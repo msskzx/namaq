@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { measure, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, type MeasuredDimensions, type SharedValue } from 'react-native-reanimated';
+import Animated, { measure, useAnimatedProps, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, type MeasuredDimensions, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { BookSearch, Check } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -100,14 +100,17 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const fromBox = useSharedValue(false);
   const boxesTall = useSharedValue(0);
   const grabbedY = useSharedValue(0);
-  const moved = useSharedValue(false);
+  const still = useAnimatedProps(() => ({ scrollEnabled: pinned && lifted.get() === NONE }));
   const answered = picked !== undefined && !!question.order?.length;
 
-  const change = (step: (now: Tray) => Tray) => setTray(now => {
-    const next = step(now);
-    if (next !== now) onDraft?.(sentTray(next));
-    return next;
-  });
+  const latest = useRef(tray);
+  const change = (step: (now: Tray) => Tray) => {
+    const next = step(latest.current);
+    if (next === latest.current) return;
+    latest.current = next;
+    setTray(next);
+    onDraft?.(sentTray(next));
+  };
 
   const count = numbers.length;
   const aim = () => {
@@ -124,18 +127,18 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     'worklet';
     fingerX.set(x);
     fingerY.set(y);
-    if (Math.abs(y - grabbedY.get()) > BOX / 2) moved.set(true);
     aim();
   };
 
   const autoScroll = useFrameCallback(() => {
     'worklet';
-    if (lifted.get() === NONE || !pinned || !moved.get()) return;
+    if (lifted.get() === NONE || !pinned) return;
     const boxes = measure(boxesRef);
     if (!boxes || fingerX.get() < boxes.pageX || fingerX.get() > boxes.pageX + boxes.width) return;
     const fromTop = fingerY.get() - boxes.pageY;
     const fromBottom = boxes.pageY + boxes.height - fingerY.get();
-    const step = fromTop < EDGE ? -SCROLL_PER_FRAME : fromBottom < EDGE ? SCROLL_PER_FRAME : 0;
+    const travel = fingerY.get() - grabbedY.get();
+    const step = fromTop < EDGE && travel < -BOX / 2 ? -SCROLL_PER_FRAME : fromBottom < EDGE && travel > BOX / 2 ? SCROLL_PER_FRAME : 0;
     const end = Math.max(0, boxesTall.get() - boxes.height);
     const to = Math.min(end, Math.max(0, boxesScrolled.get() + step));
     if (to === boxesScrolled.get()) return;
@@ -153,7 +156,6 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     lifted.set(id);
     fromBox.set(from === 'box');
     grabbedY.set(y);
-    moved.set(false);
     move(x, y);
     scheduleOnRN(lift, id, from);
   };
@@ -257,19 +259,19 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
           {open && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اسحب السورة إلى رقمها، أو اضغطها فتوضع في المربع المضيء.</Text>}
         </View>
         <View style={{ flex: pinned ? 1 : undefined, flexDirection: 'row', gap: SPLIT, paddingHorizontal: 16 }}>
-          <Animated.ScrollView ref={boxesRef} scrollEnabled={pinned && !held} onContentSizeChange={(_, height) => boxesTall.set(height)}
+          <Animated.ScrollView ref={boxesRef} animatedProps={still} onContentSizeChange={(_, height) => boxesTall.set(height)}
             style={{ flex: 1 }} contentContainerStyle={{ gap: GAP }}>
             {numbers.map(box)}
           </Animated.ScrollView>
           <Animated.View ref={listRef} onLayout={measured} style={{ flex: 1, gap: GAP, borderStartWidth: 1, borderColor: palette.rule, paddingStart: SPLIT }}>
             {searchable && <SearchField palette={palette} label="ابحث عن سورة" placeholder="ابحث عن سورة" value={typed} onChangeText={setTyped} />}
-            <ScrollView scrollEnabled={pinned && !held} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+            <Animated.ScrollView animatedProps={still} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
               style={{ flex: pinned ? 1 : undefined }} contentContainerStyle={{ gap: GAP }}>
               {shown.map(pill)}
               {!shown.length && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
                 {left.length ? 'لا سورة تبدأ بهذا.' : 'وضعتها كلها.'}
               </Text>}
-            </ScrollView>
+            </Animated.ScrollView>
           </Animated.View>
         </View>
         {open && (

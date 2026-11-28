@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, drag, expect, onScreen, open, openSource, readerPage, tab, test, openCards } from './fixtures';
+import { closeSource, drag, expect, middle, onScreen, open, openSource, readerPage, tab, test, openCards } from './fixtures';
 import { num } from '../../shared/quran/arabicNumber';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
@@ -76,6 +76,11 @@ test('ordering a long juz finds a surah by its first letters and drags it down t
   const placed = page.getByLabel(new RegExp(`، ${S(114)}، اضغط لإرجاعها$`));
   await expect(placed).toBeVisible();
   expect(shown).not.toContain((await placed.getAttribute('aria-label'))!.split('،')[0]);
+  // A box dropped anywhere on the names' side, the search field too, empties and its name goes back.
+  await search.fill('');
+  await drag(page, placed, await middle(search));
+  await expect(placed).toHaveCount(0);
+  await expect(page.getByLabel(S(114), { exact: true })).toBeVisible();
 });
 
 // The list (owner, 2026-11-24): a tall cover from the scene itself, and under it the ayah's opening and one scholar's line with its book.

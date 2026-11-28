@@ -91,6 +91,7 @@ describe('finding a surah in a long list', () => {
     expect(found('ب')).toEqual([85, 90, 98]);
     expect(found('الب')).toEqual(found('ب'));
     expect(found('ن')).toEqual([78, 79, 110, 114]);
+    expect(found('قر')).toEqual([106]);
   });
 
   it('shows every name when nothing is typed', () => {
