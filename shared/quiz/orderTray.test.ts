@@ -90,7 +90,7 @@ describe('finding a surah in a long list', () => {
   it('finds names by their first letters, with or without «ال»', () => {
     expect(found('ب')).toEqual([85, 90, 98]);
     expect(found('الب')).toEqual(found('ب'));
-    expect(found('قر')).toEqual([106]);
+    expect(found('ن')).toEqual([78, 79, 110, 114]);
   });
 
   it('shows every name when nothing is typed', () => {

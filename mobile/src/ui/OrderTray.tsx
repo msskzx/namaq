@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { measure, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, type AnimatedRef, type SharedValue } from 'react-native-reanimated';
+import Animated, { measure, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, type MeasuredDimensions, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { BookSearch, Check } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -25,18 +25,17 @@ const SCROLL_PER_FRAME = 7;
 const NONE = -1;
 const TO_LIST = -2;
 
-const over = (ref: AnimatedRef<Animated.ScrollView>, x: number, y: number) => {
+const over = (frame: MeasuredDimensions | null, x: number, y: number) => {
   'worklet';
-  const frame = measure(ref);
   return frame && x >= frame.pageX && x <= frame.pageX + frame.width && y >= frame.pageY && y <= frame.pageY + frame.height ? frame : null;
 };
 
-function Draggable({ id, from, lifted, target, at, palette, onTap, grab, follow, release, label, accessibilityLabel, style, children }: {
-  id: number; from: Lift['from']; lifted: SharedValue<number>; target: SharedValue<number>; at?: number; palette: Palette; onTap: () => void;
+function Draggable({ id, from, open, lifted, target, at, palette, onTap, grab, follow, release, label, accessibilityLabel, style, children }: {
+  id: number; from: Lift['from']; open: boolean; lifted: SharedValue<number>; target: SharedValue<number>; at?: number; palette: Palette; onTap: () => void;
   grab: (id: number, from: Lift['from'], x: number, y: number) => void; follow: (id: number, x: number, y: number) => void; release: (id: number) => void;
   label: string; accessibilityLabel?: string; style: object; children: React.ReactNode;
 }) {
-  const lift = Gesture.Pan().activateAfterLongPress(LIFT_AFTER)
+  const lift = Gesture.Pan().enabled(open).activateAfterLongPress(LIFT_AFTER)
     .onStart(event => { 'worklet'; grab(id, from, event.absoluteX, event.absoluteY); })
     .onUpdate(event => { 'worklet'; follow(id, event.absoluteX, event.absoluteY); })
     .onFinalize(() => { 'worklet'; release(id); });
@@ -47,7 +46,8 @@ function Draggable({ id, from, lifted, target, at, palette, onTap, grab, follow,
   }));
   return (
     <GestureDetector gesture={Gesture.Exclusive(lift, tap)}>
-      <Animated.View accessible accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onAccessibilityTap={onTap} style={[style, look]}>
+      <Animated.View accessible accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onAccessibilityTap={onTap}
+        accessibilityActions={[{ name: 'activate' }]} onAccessibilityAction={event => event.nativeEvent.actionName === 'activate' && onTap()} style={[style, look]}>
         {children}
       </Animated.View>
     </GestureDetector>
@@ -91,48 +91,55 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const [held, setHeld] = useState<Lift | null>(null);
   const root = useAnimatedRef<Animated.View>();
   const boxesRef = useAnimatedRef<Animated.ScrollView>();
-  const listRef = useAnimatedRef<Animated.ScrollView>();
+  const listRef = useAnimatedRef<Animated.View>();
   const boxesScrolled = useScrollOffset(boxesRef);
   const lifted = useSharedValue(NONE);
   const target = useSharedValue(NONE);
   const fingerX = useSharedValue(0);
   const fingerY = useSharedValue(0);
   const fromBox = useSharedValue(false);
+  const boxesTall = useSharedValue(0);
+  const grabbedY = useSharedValue(0);
+  const moved = useSharedValue(false);
   const answered = picked !== undefined && !!question.order?.length;
 
-  const change = (next: Tray) => {
-    setTray(next);
-    onDraft?.(sentTray(next));
-  };
+  const change = (step: (now: Tray) => Tray) => setTray(now => {
+    const next = step(now);
+    if (next !== now) onDraft?.(sentTray(next));
+    return next;
+  });
 
   const count = numbers.length;
   const aim = () => {
     'worklet';
     const x = fingerX.get();
     const y = fingerY.get();
-    const boxes = over(boxesRef, x, y);
+    const boxes = over(measure(boxesRef), x, y);
     if (boxes) {
       const at = Math.floor((y - boxes.pageY + boxesScrolled.get()) / STEP);
       target.set(at >= 0 && at < count ? at : NONE);
-    } else target.set(fromBox.get() && over(listRef, x, y) ? TO_LIST : NONE);
+    } else target.set(fromBox.get() && over(measure(listRef), x, y) ? TO_LIST : NONE);
   };
   const move = (x: number, y: number) => {
     'worklet';
     fingerX.set(x);
     fingerY.set(y);
+    if (Math.abs(y - grabbedY.get()) > BOX / 2) moved.set(true);
     aim();
   };
 
   const autoScroll = useFrameCallback(() => {
     'worklet';
-    if (lifted.get() === NONE || !pinned) return;
+    if (lifted.get() === NONE || !pinned || !moved.get()) return;
     const boxes = measure(boxesRef);
     if (!boxes || fingerX.get() < boxes.pageX || fingerX.get() > boxes.pageX + boxes.width) return;
     const fromTop = fingerY.get() - boxes.pageY;
     const fromBottom = boxes.pageY + boxes.height - fingerY.get();
     const step = fromTop < EDGE ? -SCROLL_PER_FRAME : fromBottom < EDGE ? SCROLL_PER_FRAME : 0;
-    if (!step) return;
-    scrollTo(boxesRef, 0, Math.max(0, boxesScrolled.get() + step), false);
+    const end = Math.max(0, boxesTall.get() - boxes.height);
+    const to = Math.min(end, Math.max(0, boxesScrolled.get() + step));
+    if (to === boxesScrolled.get()) return;
+    scrollTo(boxesRef, 0, to, false);
     aim();
   }, false);
 
@@ -145,6 +152,8 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     if (lifted.get() !== NONE) return;
     lifted.set(id);
     fromBox.set(from === 'box');
+    grabbedY.set(y);
+    moved.set(false);
     move(x, y);
     scheduleOnRN(lift, id, from);
   };
@@ -155,8 +164,8 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const drop = (id: number, at: number) => {
     autoScroll.setActive(false);
     setHeld(null);
-    if (at >= 0) change(dropOn(tray, values[id], at));
-    if (at === TO_LIST) change(takeOut(tray, values[id]));
+    if (at >= 0) change(now => dropOn(now, values[id], at));
+    if (at === TO_LIST) change(now => takeOut(now, values[id]));
   };
   const release = (id: number) => {
     'worklet';
@@ -170,7 +179,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const ghost = useAnimatedStyle(() => {
     const frame = measure(root);
     const list = measure(listRef);
-    const width = list?.width ?? 160;
+    const width = list ? list.width - SPLIT : 160;
     return frame ? { width, transform: [{ translateX: fingerX.get() - frame.pageX - width / 2 }, { translateY: fingerY.get() - frame.pageY - BOX }] } : { width };
   });
 
@@ -217,10 +226,10 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const open = !!onPick;
   const box = (n: number, i: number) => {
     const value = tray.boxes[i];
-    if (!value) return <EmptyBox key={n} at={i} n={n} lit={tray.at === i} target={target} palette={palette} onPress={open ? () => change(tapBox(tray, i)) : undefined} />;
+    if (!value) return <EmptyBox key={n} at={i} n={n} lit={tray.at === i} target={target} palette={palette} onPress={open ? () => change(now => tapBox(now, i)) : undefined} />;
     return (
-      <Draggable key={n} id={values.indexOf(value)} from="box" at={i} lifted={lifted} target={target} palette={palette}
-        onTap={() => open && change(tapBox(tray, i))} grab={grab} follow={follow} release={release} label={label(value)}
+      <Draggable key={n} id={values.indexOf(value)} from="box" open={open} at={i} lifted={lifted} target={target} palette={palette}
+        onTap={() => open && change(now => tapBox(now, i))} grab={grab} follow={follow} release={release} label={label(value)}
         accessibilityLabel={`${num(n)}، ${label(value)}، اضغط لإرجاعها`}
         style={{ height: BOX, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderWidth: 1, backgroundColor: palette.card, ...CARD }}>
         <Text style={{ color: palette.muted, fontSize: 15 }}>{num(n)}</Text>
@@ -233,8 +242,8 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const searchable = pinned && room > 0 && values.length * STEP > room;
   const shown = searchable ? left.filter(value => trayFinds(label(value), typed)) : left;
   const pill = (value: string) => (
-    <Draggable key={value} id={values.indexOf(value)} from="list" lifted={lifted} target={target} palette={palette}
-      onTap={() => open && change(put(tray, value))} grab={grab} follow={follow} release={release} label={label(value)}
+    <Draggable key={value} id={values.indexOf(value)} from="list" open={open} lifted={lifted} target={target} palette={palette}
+      onTap={() => open && change(now => put(now, value))} grab={grab} follow={follow} release={release} label={label(value)}
       style={{ height: BOX, borderRadius: BOX / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }}>
       <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17 }}>{label(value)}</Text>
     </Draggable>
@@ -248,19 +257,20 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
           {open && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اسحب السورة إلى رقمها، أو اضغطها فتوضع في المربع المضيء.</Text>}
         </View>
         <View style={{ flex: pinned ? 1 : undefined, flexDirection: 'row', gap: SPLIT, paddingHorizontal: 16 }}>
-          <Animated.ScrollView ref={boxesRef} scrollEnabled={pinned} style={{ flex: 1 }} contentContainerStyle={{ gap: GAP }}>
+          <Animated.ScrollView ref={boxesRef} scrollEnabled={pinned && !held} onContentSizeChange={(_, height) => boxesTall.set(height)}
+            style={{ flex: 1 }} contentContainerStyle={{ gap: GAP }}>
             {numbers.map(box)}
           </Animated.ScrollView>
-          <View onLayout={measured} style={{ flex: 1, gap: GAP, borderStartWidth: 1, borderColor: palette.rule, paddingStart: SPLIT }}>
+          <Animated.View ref={listRef} onLayout={measured} style={{ flex: 1, gap: GAP, borderStartWidth: 1, borderColor: palette.rule, paddingStart: SPLIT }}>
             {searchable && <SearchField palette={palette} label="ابحث عن سورة" placeholder="ابحث عن سورة" value={typed} onChangeText={setTyped} />}
-            <Animated.ScrollView ref={listRef} scrollEnabled={pinned} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+            <ScrollView scrollEnabled={pinned && !held} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
               style={{ flex: pinned ? 1 : undefined }} contentContainerStyle={{ gap: GAP }}>
               {shown.map(pill)}
               {!shown.length && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
                 {left.length ? 'لا سورة تبدأ بهذا.' : 'وضعتها كلها.'}
               </Text>}
-            </Animated.ScrollView>
-          </View>
+            </ScrollView>
+          </Animated.View>
         </View>
         {open && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: pinned ? 10 : 0 }}>

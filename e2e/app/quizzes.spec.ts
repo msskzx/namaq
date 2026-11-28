@@ -295,6 +295,20 @@ test.describe('«رتّب السور»', () => {
     await expect(page.getByLabel(`${num(Number(last))}، ${name(last)}، اضغط لإرجاعها`)).toBeVisible();
     // The first box is still lit: a tap puts the first surah there.
     await page.getByLabel(name(order[0]), { exact: true }).click();
+    const firstBox = page.getByLabel(new RegExp(`^${num(Number(order[0]))}، `));
+    const lastBox = page.getByLabel(new RegExp(`^${num(Number(last))}، `));
+    // A full box dragged onto another swaps the two names.
+    await drag(page, lastBox, await middle(firstBox));
+    await expect(firstBox).toHaveAccessibleName(`${num(Number(order[0]))}، ${name(last)}، اضغط لإرجاعها`);
+    await expect(lastBox).toHaveAccessibleName(`${num(Number(last))}، ${name(order[0])}، اضغط لإرجاعها`);
+    // A box dragged to the empty part of the names' column, under the last name, empties and its name goes back.
+    const column = (await page.getByLabel(name(order[1]), { exact: true }).boundingBox())!;
+    const check = (await page.getByRole('button', { name: 'تحقق' }).boundingBox())!;
+    await drag(page, firstBox, { x: column.x + column.width / 2, y: check.y - 30 });
+    await expect(page.getByLabel(name(last), { exact: true })).toBeVisible();
+    await expect(firstBox).toHaveAccessibleName(new RegExp(`^${num(Number(order[0]))}، (المربع التالي|فارغ)`));
+    await drag(page, lastBox, await middle(firstBox));
+    await drag(page, page.getByLabel(name(last), { exact: true }), await middle(lastBox));
     await page.getByRole('button', { name: 'تحقق' }).click();
     const answer = async () => (await stored<{ typed: (string | undefined)[][] }>(page, 'quiz-solo-run'))!.typed[0][0];
     await expect.poll(answer).toBeDefined();
