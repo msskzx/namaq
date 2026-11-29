@@ -193,3 +193,20 @@ export const SurahEnds = memo(function SurahEnds({ surah, palette }: { surah: nu
     </AyahMenuPress>
   );
 });
+
+export function SurahHead({ surah, palette, width }: { surah: number; palette: Palette; width: number }) {
+  const part = useMemo(() => {
+    const page = pageOfAyah(`${surah}:1`);
+    if (!page) return null;
+    const data = pageData(page);
+    const title = data.items.findIndex(item => 'surah' in item && item.surah === surah && Object.keys(item).length === 1);
+    if (title < 0) return null;
+    const basmala = 'basmala' in (data.items[title + 1] ?? {});
+    return { page, data, model: pageModel(data, surahBefore(page)), slice: { from: title, to: basmala ? title + 1 : title } };
+  }, [surah]);
+  if (!part || width <= 0) return null;
+  return (
+    <MushafPageView page={part.page} data={part.data} model={part.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO}
+      top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={part.slice} />
+  );
+}
