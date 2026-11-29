@@ -8,10 +8,10 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["الترجمة"]) --> me
-  in3(["الاختبارات"]) --> me
-  in4(["غرفة الاختبار الجماعي"]) --> me
-  in5(["الاختبار"]) --> me
+  in2(["غرفة الاختبار الجماعي"]) --> me
+  in3(["الاختبار"]) --> me
+  in4(["الاختبارات"]) --> me
+  in5(["الترجمة"]) --> me
   in6(["التراجم"]) --> me
   me -- "…" --> out0["الغزوة"]
   me -- "…" --> out1["القصة"]
@@ -23,10 +23,10 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
-- [الترجمة](person.md)
-- [الاختبارات](quizzes.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
+- [الاختبارات](quizzes.md)
+- [الترجمة](person.md)
 - [التراجم](tarajim.md)
 
 ## What it opens

@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { tapOnOpen } from '../mobile/src/lib/tabGroups';
+import { HIDES_BAR, tapOnOpen } from '../mobile/src/lib/tabGroups';
 
 const ROOT = join(__dirname, '..');
 const FIRST_FRAME = ['mobile/src/app/_layout.tsx', 'mobile/src/lib/theme.ts', 'mobile/src/lib/settings.ts'];
@@ -70,7 +70,7 @@ describe('every tab page fits the tab bar', () => {
     return /\.tsx$/.test(name) && name !== '_layout.tsx' ? [path] : [];
   });
   const pages = routes('mobile/src/app/(tabs)').map(route => {
-    const name = route.split('/').at(-1)!.replace(/\.tsx$/, '');
+    const name = route.replace(/^mobile\/src\/app\/\(tabs\)\/(\([^)]+\)\/)?/, '').replace(/\.tsx$/, '').replace(/(.)\/index$/, '$1');
     const source = readFileSync(join(ROOT, route), 'utf8');
     const screen = /require\(\s*['"]([^'"]+)['"]\s*\)/.exec(source)?.[1];
     const drawn = [route, ...(screen ? [resolve(route, screen)!] : [])];
@@ -86,11 +86,11 @@ describe('every tab page fits the tab bar', () => {
   });
 
   it('every page leaves room for the floating bar', () => {
-    expect(pages.filter(page => page.page !== MUSHAF && !/\buseTabBarSpace\(/.test(page.text)).map(page => page.page)).toEqual([]);
+    expect(pages.filter(page => page.page !== MUSHAF && !HIDES_BAR.has(page.page) && !/\buseTabBarSpace\(/.test(page.text)).map(page => page.page)).toEqual([]);
   });
 
   it('every page a tap on its open button scrolls to the top listens for that tap', () => {
-    const deaf = pages.filter(page => page.page !== MUSHAF && tapOnOpen(page.page) === 'retap'
+    const deaf = pages.filter(page => page.page !== MUSHAF && !HIDES_BAR.has(page.page) && tapOnOpen(page.page) === 'retap'
       && !new RegExp(`useTabRetap\\(\\s*['"]${page.page}['"]`).test(page.text));
     expect(deaf.map(page => page.page)).toEqual([]);
   });

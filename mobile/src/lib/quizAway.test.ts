@@ -9,17 +9,17 @@ describe('the way back to a quiz left open', () => {
 
   it('leads back to an unfinished quiz from every page but the quiz pages, and not to a finished one', () => {
     expect(run.questions.length).toBeGreaterThan(0);
-    expect(quizToReturn('(tabs)', run, null)).toBe('/quiz/play');
-    expect(quizToReturn('ayah', run, null)).toBe('/quiz/play');
-    expect(quizToReturn('quiz/play', run, null)).toBeNull();
-    expect(quizToReturn('quiz/solo', run, null)).toBeNull();
-    expect(quizToReturn('(tabs)', submit(run), null)).toBeNull();
-    expect(quizToReturn('(tabs)', null, null)).toBeNull();
+    expect(quizToReturn('/', run, null)).toBe('/quiz/play');
+    expect(quizToReturn('/ayah', run, null)).toBe('/quiz/play');
+    expect(quizToReturn('/quiz/play', run, null)).toBeNull();
+    expect(quizToReturn('/quiz/solo', run, null)).toBeNull();
+    expect(quizToReturn('/', submit(run), null)).toBeNull();
+    expect(quizToReturn('/', null, null)).toBeNull();
   });
 
   it('leads back to the group room first, since its clock runs while the player is away, from every page but the room', () => {
-    expect(quizToReturn('(tabs)', run, '123456')).toBe('/quiz/party/123456');
-    expect(quizToReturn('quiz/party/index', null, '123456')).toBe('/quiz/party/123456');
-    expect(quizToReturn('quiz/party/[code]', run, '123456')).toBeNull();
+    expect(quizToReturn('/', run, '123456')).toBe('/quiz/party/123456');
+    expect(quizToReturn('/quiz/party', null, '123456')).toBe('/quiz/party/123456');
+    expect(quizToReturn('/quiz/party/123456', run, '123456')).toBeNull();
   });
 });

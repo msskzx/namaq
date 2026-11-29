@@ -42,6 +42,7 @@ function routesIn(node, consts) {
       const route = routeLiteral(n.text);
       if (route) found.add(route);
     } else if (ts.isTemplateExpression(n)) {
+      if (n.head.text.replace(/\([^)/]+\)\//g, '') === '/') { ts.forEachChild(n, visit); return; }
       const route = routeLiteral(`${n.head.text}[param]`);
       if (route) found.add(route.replace(/\/\[param\].*$/, '/[param]'));
     } else if (ts.isIdentifier(n) && consts?.has(n.text)) {

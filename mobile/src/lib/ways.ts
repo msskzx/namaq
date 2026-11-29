@@ -20,6 +20,14 @@ export const noteRootPage = (name: string) => {
   rootListeners.forEach(listener => listener());
 };
 export const isOverTabs = () => overTabs;
+
+let openTab = '(home)';
+export const noteTab = (name: string) => { openTab = name; };
+
+function openInTab(pathname: '/ayah' | '/prophets/[slug]', params: Record<string, string>) {
+  if (overTabs && router.canDismiss()) router.dismissAll();
+  router.push({ pathname: `/(tabs)/${openTab}${pathname}`, params });
+}
 export const useRootPage = () => useSyncExternalStore(subscribeRoot, () => rootPage);
 
 export function toTab(href: Href) {
@@ -74,7 +82,10 @@ export const openUtility = (view: UtilityView, spot?: 'qibla') => {
 };
 
 export const openAyahPage = (key: string, at?: string, word?: number) =>
-  router.push({ pathname: '/ayah', params: { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}) } });
+  openInTab('/ayah', { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}) });
+
+export const openProphetStory = (slug: string, event?: number) =>
+  openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });
 
 export const openBook = (book: SahihSlug | 'forty') => router.push({ pathname: '/hadith-book', params: { book } });
 export const openKitab = (book: SahihSlug, kitab: number) => router.push({ pathname: '/hadith-kitab', params: { book, kitab: String(kitab) } });

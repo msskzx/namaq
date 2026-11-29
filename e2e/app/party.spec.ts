@@ -143,7 +143,7 @@ test('a party question looked up: the look opens the graph, a right answer after
   // Both right: the guest who knew gets ten, the host who looked five, and the host's magnifier shows now.
   await expect(page.getByText('+٥')).toBeVisible();
   await expect(page.getByText('+١٠')).toBeVisible();
-  await expect(guest.getByLabel('بحث عن الجواب')).toHaveCount(1);
+  await expect(guest.getByLabel('بحث عن الجواب').filter({ visible: true })).toHaveCount(1);
   // Under the answer, the same graph for everyone to learn from.
   await expect(guest.getByRole('heading', { name: 'الزبير بن العوام' }).first()).toBeVisible();
   expect(server.state!.players.map(player => player.score)).toEqual([5, 10]);

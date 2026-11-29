@@ -1,6 +1,6 @@
 # اختبار جماعي
 
-`mobile/src/app/quiz/party/index.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -18,8 +18,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PartyStart` | ابدأ | [غرفة الاختبار الجماعي](quiz-party-code.md) | [screens/quiz/party/index.tsx:28](../../mobile/src/screens/quiz/party/index.tsx#L28) |
-|  | انضم | [غرفة الاختبار الجماعي](quiz-party-code.md) | [screens/quiz/party/index.tsx:37](../../mobile/src/screens/quiz/party/index.tsx#L37) |
+| `PartyStart` | ابدأ | [غرفة الاختبار الجماعي](quiz-party-code.md) | [screens/quiz/party/index.tsx:32](../../mobile/src/screens/quiz/party/index.tsx#L32) |
+|  | انضم | [غرفة الاختبار الجماعي](quiz-party-code.md) | [screens/quiz/party/index.tsx:41](../../mobile/src/screens/quiz/party/index.tsx#L41) |
 
 ## Sheets
 
