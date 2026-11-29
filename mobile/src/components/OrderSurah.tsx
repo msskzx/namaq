@@ -181,7 +181,9 @@ function Saying({ cite, runs, about, palette, children }: { cite: Cite; runs: Qu
         </Tap>}
         <Source cite={cite} palette={palette} />
       </>}>
-      <BookWords runs={runs} palette={palette} lines={long && !open ? PREVIEW_LINES : undefined} />
+      <Tap disabled={!long} onPress={() => setOpen(was => !was)} accessibilityRole="button" aria-expanded={open}>
+        <BookWords runs={runs} palette={palette} lines={long && !open ? PREVIEW_LINES : undefined} />
+      </Tap>
       {open && children}
     </QuoteBar>
   );
