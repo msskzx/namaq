@@ -1,8 +1,8 @@
-import { memo, useMemo, useState } from 'react';
+import { Fragment, memo, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { ayahSlice, pageEnd, pageTop, rangeSlice, READING_LINES, surahJoin } from '@shared/quran/ayahSlice';
-import MushafPageView, { frameInner, frameOuter, type Checked, type Touch, type Write } from './MushafPageView';
+import MushafPageView, { frameInner, frameOuter, PageTurn, type Checked, type Touch, type Write } from './MushafPageView';
 import { ayahCounts, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { OPENING_ENDS } from '@shared/quran/surahOpenings';
 import type { Palette } from '@/lib/theme';
@@ -135,9 +135,12 @@ export const SurahJoin = memo(function SurahJoin({ surah, palette }: { surah: nu
     <View style={frameOuter(palette)} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
     <View style={frameInner(palette, width)}>
     <View onLayout={event => setInner(event.nativeEvent.layout.width)}>
-      {inner > 0 && parts.map(part => (
-        <MushafPageView key={part.page} page={part.page} data={part.data} model={part.model} palette={palette} width={inner} height={inner * PAGE_TEXT_RATIO}
+      {inner > 0 && parts.map((part, at) => (
+        <Fragment key={part.page}>
+        {at > 0 && <PageTurn from={part.page - 1} palette={palette} width={inner} />}
+        <MushafPageView page={part.page} data={part.data} model={part.model} palette={palette} width={inner} height={inner * PAGE_TEXT_RATIO}
           top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={part.slice} />
+        </Fragment>
       ))}
     </View>
     </View>

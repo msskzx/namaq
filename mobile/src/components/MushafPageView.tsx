@@ -101,6 +101,15 @@ function SurahNumber({ surah, ring, palette }: { surah: number; ring: number; pa
 
 export const frameOuter = (palette: Palette) => ({ borderWidth: 1, borderColor: palette.rule });
 export const frameInner = (palette: Palette, width: number) => ({ margin: 2, borderWidth: 1, borderColor: palette.rule, paddingHorizontal: width * 0.0125, paddingVertical: width * 0.015 });
+export function PageTurn({ from, palette, width }: { from: number; palette: Palette; width: number }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: width * 0.02 }}>
+      <View style={{ flex: 1, borderTopWidth: 1, borderColor: palette.rule }} />
+      <Text style={{ color: palette.muted, fontSize: smallOf(width) }}>{`${num(from)} | ${num(from + 1)}`}</Text>
+      <View style={{ flex: 1, borderTopWidth: 1, borderColor: palette.rule }} />
+    </View>
+  );
+}
 
 function MushafPageView({ page, data, model, palette, width, height, top, names, mark, playing = null, markWords = null, recite, forgot, saved, onTouch, onSelect, write, checked, zoom = 1, onHeight, focus, onFocus, slice, anonymous = false }: Props) {
   const flowing = zoom > 1;
