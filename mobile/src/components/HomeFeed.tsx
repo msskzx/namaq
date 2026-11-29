@@ -147,7 +147,7 @@ import { readAyah } from '@/lib/openReader';
 import QuizChoice, { QuizPrompt } from './QuizChoice';
 import { orderJuz } from '@shared/quiz/orderAnswer';
 import { aimItems, aimSources, linkItems, linkSources, type OrderSurah } from '@shared/quran/surahOrder';
-import { LinkWords, orderSurahList, SurahBody } from '@/components/OrderSurah';
+import { BookWords as OrderWords, LinkWords, orderSurahList, SurahCard } from '@/components/OrderSurah';
 import { CompareFeedback, CompareInputs } from './QuizCompare';
 import { QuizFeedback, QuizInputs } from './QuizTree';
 import { type Palette } from '@/lib/theme';
@@ -850,7 +850,7 @@ function SurahAimPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.order} title="مقصود السورة" open={topic('/order', 'افتح ترتيب السور')} palette={palette} />}
       open={<OpenButton label={`افتح سورة ${s.name} في ترتيب السور`} onPress={() => openOrder(s)} palette={palette} />}
       source={sourcesOf(aimSources(id))}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}><SurahBody s={s} palette={palette} /></View>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 8, gap: 6 }}><SurahCard surah={s.surah} joined={false} palette={palette} /><OrderWords runs={s.aim.runs} palette={palette} /></View>
     </Post>
   );
 }
