@@ -9,7 +9,6 @@ import type { QuizTopic } from './settings';
 import type { CompareAsk } from './compareAnswers';
 import type { PageAsk } from '../quran/writeAyah';
 import type { QuizSource } from './sources';
-import type { AdhkarOccasion } from '../adhkar';
 
 export const RECITE_SNIPPET = 'RECITE';
 export const RECITED = '1';
@@ -62,10 +61,7 @@ export type ChoiceQuestion = {
 };
 
 export type QuizLook =
-  | { view: 'ties'; slug: string; mark?: string }
-  | { view: 'life'; slug: string; mark?: string }
   | { view: 'nasab'; slugs: string[]; mark?: boolean; text?: true }
-  | { view: 'virtues'; slugs: string[]; mark?: { slug: string; index: number } }
   | { view: 'terms'; names: string[]; mark?: string }
   | { view: 'hadith'; mark?: number }
   | { view: 'sahih'; book: 'bukhari' | 'muslim'; mark?: number }
@@ -80,8 +76,8 @@ export type QuizLook =
   | { view: 'ayat'; keys: string[]; mark?: string }
   | { view: 'page'; page: number; mark?: string }
   | { view: 'order'; juz: number[]; mark?: undefined }
-  | { view: 'person'; slug: string; mark?: undefined }
-  | { view: 'adhkar'; occasion: AdhkarOccasion; mark?: undefined }
+  | { view: 'person'; slug: string; mark?: { virtue?: number; tie?: string; life?: string } }
+  | { view: 'dhikr'; id: string; mark?: undefined }
   | { view: 'own'; mark?: undefined };
 
 export const unmarked = (look: QuizLook | undefined): QuizLook | undefined => look && ({ ...look, mark: undefined });

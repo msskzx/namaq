@@ -70,7 +70,7 @@ export function yearQuestion(thing: Dated, pool: number[], random: Random): Choi
     choices: choices.map((label, i) => ({ value: String(i), labelArabic: label })),
     correctAnswer: String(choices.indexOf(right)),
     sources: uniqueSources(thing.sources),
-    look: { view: 'life', slug: thing.slug, mark: thing.mark },
+    look: { view: 'person', slug: thing.slug, mark: { life: thing.mark } },
     evidence: { claimKeys: [] },
   };
 }

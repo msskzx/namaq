@@ -387,8 +387,7 @@ function openAnswer(question: SoloQuestion) {
   if (question.family === PROPHET_STORY) return router.push({ pathname: '/prophets/[slug]', params: { slug: question.correctAnswer } });
   const look = question.look;
   switch (look?.view) {
-    case 'ties': case 'life': return person(look.slug);
-    case 'virtues': return person(look.mark?.slug ?? look.slugs[0]);
+    case 'person': return person(look.slug);
     case 'nasab': return toTab({ pathname: '/nasab', params: { slug: look.slugs.join(',') } });
     case 'terms': return toTab({ pathname: '/term', params: { name: look.mark ?? look.names[0] } });
     case 'hadith': return toTab(look.mark ? { pathname: '/hadith-forty', params: { n: String(look.mark) } } : { pathname: '/hadith-book', params: { book: 'forty' } });

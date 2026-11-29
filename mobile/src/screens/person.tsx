@@ -272,22 +272,16 @@ export function PersonHero({ person, palette, linked = true }: { person: AppPers
   );
 }
 
-export default function PersonScreen() {
-  const palette = usePalette();
-  const onScroll = useShrinkOnScroll();
-  const bottom = useTabBarSpace();
-  const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
+export type PersonMark = { virtue?: number; tie?: string; life?: string };
+
+export function PersonPage({ person, palette, linked = true, marked }: { person: AppPerson; palette: Palette; linked?: boolean; marked?: PersonMark }) {
   const width = usePageWidth();
   const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
   const showLink = (link: PersonLink) => setTie({ to: link.slug, link });
   const showBattle = (link: PersonLink) => (battleOf(link.slug) ? toTab({ pathname: '/battle', params: { slug: link.slug } }) : showLink(link));
   const [tiesView, setTiesView] = useState<DrawingOrText>('drawing');
   const [allStories, setAllStories] = useState(false);
-  const person = findPerson(slug);
-  const lifeItems = useMemo(() => (person ? personLife(person) : []), [person]);
-  const back = () => (router.canGoBack() ? router.back() : toTab('/tarajim'));
-  if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
-  const tree = () => router.push({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
+  const lifeItems = useMemo(() => personLife(person), [person]);
   const f = person.sex === 'FEMALE';
   const drawn = new Set(lifeItems.map(item => item.open?.slug));
   const battles = uniq(person.battles).filter(b => !drawn.has(b.slug));
@@ -300,91 +294,105 @@ export default function PersonScreen() {
   const tieList = ties(person);
   const head = <ShareHead title={personName(person)} palette={palette} />;
   let n = 0;
+  return <>
+    <PersonHero person={person} palette={palette} linked={linked} />
+
+    {person.virtues.length > 0 && (
+      <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0}>
+        <Virtues person={person} palette={palette} marked={marked?.virtue} />
+      </Part>
+    )}
+
+    {person.appearance.length > 0 && (
+      <Part head={head} n={++n} title={f ? 'صفتها' : 'صفته'} palette={palette} pad={0} gap={0}>
+        <Looks person={person} palette={palette} />
+      </Part>
+    )}
+
+    {(life.length > 0 || lifeItems.length > 0) && (
+      <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)}
+        row={lifeItems.length > 0 && <IconButton Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => router.push({ pathname: '/life', params: { slugs: person.slug } })} />}>
+        {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard foldable marked={marked?.life} />}
+        {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onShow={showBattle} /></Line>}
+        {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} onShow={showBattle} /></Line>}
+        {life.length > 0 && <Credit facts={life} palette={palette} quotes />}
+      </Part>
+    )}
+
+    {places.length > 0 && (
+      <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} palette={palette} pad={0} gap={0} source={placesSources(places, person, lifeItems)}>
+        <BattleMap places={places.map(battle => ({ name: battle.place!.name, at: battle.place!.at }))} palette={palette}
+          onPin={names => { const at = places.find(battle => names.includes(battle.place!.name)); if (at) openBattle(at.slug); }} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12 }}>
+          {places.map(battle => <Chip key={battle.slug} label={battle.name} on={false} small palette={palette} onPress={() => openBattle(battle.slug)} />)}
+        </View>
+      </Part>
+    )}
+
+    {tieList.length > 0 && (
+      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette}
+        above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
+        row={<>
+          <IconButton Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => router.push({ pathname: '/ties', params: { slug: person.slug } })} />
+          <IconButton Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => router.push({ pathname: '/between', params: { slugs: person.slug } })} />
+        </>}>
+        {tiesView === 'drawing'
+          ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={openPerson} onShow={setTie} marked={marked?.tie} />
+          : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onShow={showLink} /></Line>)}
+        <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
+      </Part>
+    )}
+
+    {stories.length > 0 && (
+      <Part head={head} n={++n} title={f ? 'قصصها' : 'قصصه'} palette={palette} gap={0}
+        row={stories.length > STORIES_SHOWN && !allStories && <Button pill label={f ? 'كل قصصها' : 'كل قصصه'} Icon={ChevronLeft} onPress={() => setAllStories(true)} />}>
+        {(allStories ? stories : stories.slice(0, STORIES_SHOWN)).map((story, i) => <StoryLinkRow key={story.slug} story={story} palette={palette} first={i === 0} />)}
+      </Part>
+    )}
+
+    {(ayat.length > 0 || told.length > 0) && (
+      <Part head={head} n={++n} palette={palette} source={[...factSources(ayat, true), ...told.flatMap(({ ayat: set }) => set.refs.map(citeSource))]}
+        title={allRevealed ? (f ? 'آيات نزلت فيها' : 'آيات نزلت فيه') : (f ? 'آيات فيها' : 'آيات فيه')}>
+        {groupBySentence(ayat).map(({ facts, keys }) => (
+          <View key={keys[0]} style={{ gap: 8 }}>
+            <LitAyat ayat={keys.map(key => ({ words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
+            <Button variant="plain" label={`${ayatName(keys)}${facts.some(fact => fact.kind === 'REVEALED_ABOUT') && !allRevealed ? (f ? ' · نزلت فيها' : ' · نزلت فيه') : ''}`} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
+            {facts.map(fact => (fact.sahih
+              ? <SahihSaying key={fact.text} fact={fact} names={namesOf(person)} palette={palette} />
+              : <QuoteBar key={fact.text} by={saidBy(fact) ?? `قال ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}:`} pieces={namePieces(fact.text, namesOf(person))} palette={palette} size={17} />))}
+          </View>
+        ))}
+        {told.map(({ story, ayat: set, keys }) => (
+          <View key={story.slug + set.from} style={{ gap: 8 }}>
+            <LitAyat ayat={keys.map(key => ({ words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
+            <Button variant="plain" label={ayatName(keys)} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
+            <StoryLinkRow story={story} palette={palette} />
+          </View>
+        ))}
+        {ayat.length > 0 && <Credit facts={ayat} palette={palette} quotes />}
+      </Part>
+    )}
+    <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
+  </>;
+}
+
+export default function PersonScreen() {
+  const palette = usePalette();
+  const onScroll = useShrinkOnScroll();
+  const bottom = useTabBarSpace();
+  const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
+  const person = findPerson(slug);
+  const back = () => (router.canGoBack() ? router.back() : toTab('/tarajim'));
+  if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
+  const tree = () => router.push({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} hideOnScroll>
         <IconButton Icon={Network} label="شجرة النسب" onPress={tree} />
       </TopBar>
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
-        <PersonHero person={person} palette={palette} />
-
-        {person.virtues.length > 0 && (
-          <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0}>
-            <Virtues person={person} palette={palette} />
-          </Part>
-        )}
-
-        {person.appearance.length > 0 && (
-          <Part head={head} n={++n} title={f ? 'صفتها' : 'صفته'} palette={palette} pad={0} gap={0}>
-            <Looks person={person} palette={palette} />
-          </Part>
-        )}
-
-        {(life.length > 0 || lifeItems.length > 0) && (
-          <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)}
-            row={lifeItems.length > 0 && <IconButton Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => router.push({ pathname: '/life', params: { slugs: person.slug } })} />}>
-            {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard foldable />}
-            {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onShow={showBattle} /></Line>}
-            {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} onShow={showBattle} /></Line>}
-            {life.length > 0 && <Credit facts={life} palette={palette} quotes />}
-          </Part>
-        )}
-
-        {places.length > 0 && (
-          <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} palette={palette} pad={0} gap={0} source={placesSources(places, person, lifeItems)}>
-            <BattleMap places={places.map(battle => ({ name: battle.place!.name, at: battle.place!.at }))} palette={palette}
-              onPin={names => { const at = places.find(battle => names.includes(battle.place!.name)); if (at) openBattle(at.slug); }} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12 }}>
-              {places.map(battle => <Chip key={battle.slug} label={battle.name} on={false} small palette={palette} onPress={() => openBattle(battle.slug)} />)}
-            </View>
-          </Part>
-        )}
-
-        {tieList.length > 0 && (
-          <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette}
-            above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
-            row={<>
-              <IconButton Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => router.push({ pathname: '/ties', params: { slug: person.slug } })} />
-              <IconButton Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => router.push({ pathname: '/between', params: { slugs: person.slug } })} />
-            </>}>
-            {tiesView === 'drawing'
-              ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={openPerson} onShow={setTie} />
-              : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onShow={showLink} /></Line>)}
-            <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
-          </Part>
-        )}
-
-        {stories.length > 0 && (
-          <Part head={head} n={++n} title={f ? 'قصصها' : 'قصصه'} palette={palette} gap={0}
-            row={stories.length > STORIES_SHOWN && !allStories && <Button pill label={f ? 'كل قصصها' : 'كل قصصه'} Icon={ChevronLeft} onPress={() => setAllStories(true)} />}>
-            {(allStories ? stories : stories.slice(0, STORIES_SHOWN)).map((story, i) => <StoryLinkRow key={story.slug} story={story} palette={palette} first={i === 0} />)}
-          </Part>
-        )}
-
-        {(ayat.length > 0 || told.length > 0) && (
-          <Part head={head} n={++n} palette={palette} source={[...factSources(ayat, true), ...told.flatMap(({ ayat: set }) => set.refs.map(citeSource))]}
-            title={allRevealed ? (f ? 'آيات نزلت فيها' : 'آيات نزلت فيه') : (f ? 'آيات فيها' : 'آيات فيه')}>
-            {groupBySentence(ayat).map(({ facts, keys }) => (
-              <View key={keys[0]} style={{ gap: 8 }}>
-                <LitAyat ayat={keys.map(key => ({ words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
-                <Button variant="plain" label={`${ayatName(keys)}${facts.some(fact => fact.kind === 'REVEALED_ABOUT') && !allRevealed ? (f ? ' · نزلت فيها' : ' · نزلت فيه') : ''}`} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
-                {facts.map(fact => (fact.sahih
-                  ? <SahihSaying key={fact.text} fact={fact} names={namesOf(person)} palette={palette} />
-                  : <QuoteBar key={fact.text} by={saidBy(fact) ?? `قال ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}:`} pieces={namePieces(fact.text, namesOf(person))} palette={palette} size={17} />))}
-              </View>
-            ))}
-            {told.map(({ story, ayat: set, keys }) => (
-              <View key={story.slug + set.from} style={{ gap: 8 }}>
-                <LitAyat ayat={keys.map(key => ({ words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
-                <Button variant="plain" label={ayatName(keys)} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
-                <StoryLinkRow story={story} palette={palette} />
-              </View>
-            ))}
-            {ayat.length > 0 && <Credit facts={ayat} palette={palette} quotes />}
-          </Part>
-        )}
+        <PersonPage person={person} palette={palette} />
       </ScrollView>
-      <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
     </View>
   );
 }

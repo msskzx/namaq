@@ -1,5 +1,4 @@
 import { ADHKAR, type AdhkarCitation, type AdhkarOccasion, type Dhikr } from '../adhkar';
-import { ADHKAR_TABS } from '../adhkarCite';
 import { num } from '../quran/arabicNumber';
 import { plainText } from '../sahih';
 import { shuffle, type Random } from './random';
@@ -59,7 +58,7 @@ export function completeDhikrQuestions(random: Random): ChoiceQuestion[] {
       promptArabic: `${start} …`,
       choices: choices.map((choice, i) => ({ value: String(i), labelArabic: choice.label })),
       correctAnswer: String(choices.findIndex(choice => !choice.of)),
-      look: { view: 'adhkar', occasion: ADHKAR_TABS.find(tab => item.occasions.includes(tab))! },
+      look: { view: 'dhikr', id: item.id },
       whereOf: Object.fromEntries(choices.flatMap((choice, i) => (choice.of ? [[String(i), `آخر ذكر من ${adhkarTimes(choice.of)}`]] : []))),
       sources: uniqueSources([...dhikrSources(item), ...choices.flatMap(choice => (choice.of ? [{ ...BOOKS[choice.of.citation.source], at: at(choice.of.citation), url: choice.of.citation.url }] : []))]),
       evidence: { claimKeys: [] },

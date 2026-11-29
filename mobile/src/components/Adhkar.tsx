@@ -2,13 +2,15 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 import { Bed, Bell, BellOff, ChevronLeft, ChevronRight, Circle, CircleCheck, Moon, Mosque, Sun, Sunrise } from 'lucide-react-native';
 import { ADHKAR, adhkarFor, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
-import { ADHKAR_TABS, ADHKAR_TITLES, gradeLine } from '@shared/adhkarCite';
+import { ADHKAR_TABS, ADHKAR_TITLES, adhkarSource, gradeLine } from '@shared/adhkarCite';
 import { surahName } from '@shared/quran/surahNames';
 import { searchPattern } from '@shared/bookReader';
-import { num } from '@shared/quran/arabicNumber';
+import { counted, num } from '@shared/quran/arabicNumber';
 import type { AdhkarTime } from '@shared/adhanAlerts';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
+import Folded from '@/ui/Folded';
+import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
@@ -98,11 +100,11 @@ const saidOf = (counts: SaidToday['counts'], occasion: AdhkarOccasion) => adhkar
 
 const BOOK_NOTE = 'جمعها النووي في «الأذكار»، والحكم على كل حديث باسم قائله.';
 
-function DhikrRow({ item, occasion, said, first, palette, linked = true }: { item: Dhikr; occasion: AdhkarOccasion; said: boolean; first: boolean; palette: Palette; linked?: boolean }) {
+function DhikrRow({ item, occasion, said, first, palette }: { item: Dhikr; occasion: AdhkarOccasion; said: boolean; first: boolean; palette: Palette }) {
   const grade = gradeLine(item).grades[0]?.rank;
   const line = dhikrLine(item);
   return (
-    <TapRow onPress={() => openDhikr(occasion, item.id)} disabled={!linked} label={`${line}${said ? '، قلته اليوم' : ''}`}
+    <TapRow onPress={() => openDhikr(occasion, item.id)} label={`${line}${said ? '، قلته اليوم' : ''}`}
       style={{ alignItems: 'center', gap: 10, paddingVertical: 10, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}66` }) }}>
       {said ? <CircleCheck size={22} color={palette.green} /> : <Circle size={22} color={palette.rule} />}
       <Text numberOfLines={1} style={{ flex: 1, color: said ? palette.muted : palette.ink, fontSize: 17 }}>{line}</Text>
@@ -174,22 +176,34 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
         {reminder && <IconButton Icon={bell.on ? Bell : BellOff} label={reminder.label} onPress={bell.toggle} on={bell.on} />}
       </View>
       {bell.blocked && <Button variant="plain" Icon={BellOff} label="التنبيهات موقوفة، فاسمح بها من إعدادات الجوال" onPress={openPhoneSettings} />}
-      <AdhkarList occasion={occasion} palette={palette} />
+      <Card palette={palette} pad={[4, 14]} gap={0}>
+        {items.map((item, i) => <DhikrRow key={item.id} item={item} occasion={occasion} said={saidDone(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} />)}
+      </Card>
+      <Text style={{ color: palette.muted, fontSize: 13 }}>{BOOK_NOTE}</Text>
     </View>
   );
-}
-
-export function AdhkarList({ occasion, palette, linked = true }: { occasion: AdhkarOccasion; palette: Palette; linked?: boolean }) {
-  const [count] = useSaidToday();
-  return <>
-    <Card palette={palette} pad={[4, 14]} gap={0}>
-      {adhkarFor(occasion).map((item, i) => <DhikrRow key={item.id} item={item} occasion={occasion} said={saidDone(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} linked={linked} />)}
-    </Card>
-    <Text style={{ color: palette.muted, fontSize: 13 }}>{BOOK_NOTE}</Text>
-  </>;
 }
 
 export default function Adhkar({ query = '', palette, onPlace }: { query?: string; palette: Palette; onPlace: () => void }) {
   const occasion = useAdhkarPlace();
   return occasion && !query.trim() ? <TimeList occasion={occasion} palette={palette} onPlace={onPlace} /> : <Times query={query} palette={palette} />;
+}
+
+export function DhikrCard({ item, occasion, done = false, palette }: { item: Dhikr; occasion: AdhkarOccasion; done?: boolean; palette: Palette }) {
+  return (
+    <SharedCard palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[adhkarSource(item)]} shareLabel="شارك الذكر"
+      shareHead={<ShareHead title={`من أذكار ${ADHKAR_TITLES[occasion]}`} palette={palette} />}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+        <Text style={{ flex: 1, color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>«{item.occasionQuote}»</Text>
+        {item.repeat && <Chip small on={false} role="text" label={counted(item.repeat.count, ['مرة', 'مرتين', 'مرات'])} palette={palette} />}
+      </View>
+      <DhikrBody item={item} palette={palette} />
+      {item.fullReport && (
+        <Folded credit="الحديث كاملًا كما رواه النووي" palette={palette}>
+          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }}>{item.fullReport}</Text>
+        </Folded>
+      )}
+      <GradeLine item={item} palette={palette} />
+    </SharedCard>
+  );
 }

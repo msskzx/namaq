@@ -127,7 +127,7 @@ export function virtueQuestions(people: AppPerson[] = PEOPLE, random: Random = M
         choices,
         correctAnswer: person.slug,
         sources: pageSources(virtue.refs, { text: virtue.text, by: saidBy(virtue) }),
-        look: { view: 'virtues', slugs: choices.map(choice => choice.value), mark: { slug: person.slug, index: k } },
+        look: { view: 'person', slug: person.slug, mark: { virtue: k } },
         evidence: { claimKeys: [] },
       });
     });
@@ -188,7 +188,7 @@ export function tieQuestions(people: AppPerson[] = PEOPLE): ChoiceQuestion[] {
         choices: [word(answer), ...wrong.slice(0, 3)].map(w => ({ value: w, labelArabic: w })),
         correctAnswer: word(answer),
         sources: pageSources(link.refs, { text: link.text, by: saidBy(link) }),
-        look: { view: 'ties', slug: b.slug, mark: a.slug },
+        look: { view: 'person', slug: b.slug, mark: { tie: a.slug } },
         evidence: { claimKeys: [] },
       });
     }

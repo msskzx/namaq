@@ -4,7 +4,6 @@ import { SahihLook } from '@/components/Sahih';
 import { SAHIH } from '@/lib/sahih';
 import Card, { UnderCard, useCardRow } from '@/ui/Card';
 import { ScrollView, View } from 'react-native';
-import { usePageWidth } from '@/ui/column';
 import { BookOpenCheck, BookSearch, Check } from 'lucide-react-native';
 import type { QuizLook } from '@shared/quiz/choiceKinds';
 import { LOOKED_POINTS, POINTS } from '@shared/quiz/score';
@@ -16,20 +15,18 @@ import Empty from '@/ui/Empty';
 import Sheet from '@/ui/Sheet';
 import { SearchField } from '@/ui/Field';
 import type { Palette } from '@/lib/theme';
-import { findPerson, personName, searchPeople } from '@/lib/tarajim';
+import { findPerson } from '@/lib/tarajim';
 import terms from '@shared/data/quran/balaghaTerms';
 import { plainName, termNamed } from '@shared/quran/balaghaTerms';
 import { searchForty } from '@shared/hadith';
 import { FORTY, fortyEntry } from '@/lib/hadith';
 import { FortyHadith } from '@/screens/hadithForty';
 import { NasabTree } from '@/screens/nasab';
-import { PersonHero, Virtues } from '@/screens/person';
+import { PersonPage } from '@/screens/person';
 import { StoryView } from '@/screens/story';
 import { BattleView } from '@/screens/battle';
 import { storyOf } from '@/lib/stories';
 import { battleOf } from '@/lib/battles';
-import { TieSaying } from '@/components/TieSheet';
-import type { Tie } from '@shared/tarajimGraph';
 import { GharibBody } from './GharibSheet';
 import { BalaghaBody } from './BalaghaSheet';
 import { IrabBody } from './IrabSheet';
@@ -45,71 +42,18 @@ import { tafsirSadiCredit, tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { numberVerses, type Poem } from '@shared/tajwid/poem';
 import poemData from '@shared/tajwid/tuhfat-al-atfal.json';
 import { TuhfaVerse } from '@/screens/tuhfa';
-import TiesRing from './TiesRing';
-import LifeTimeline from './LifeTimeline';
-import { personLife } from '@/lib/life';
 import { TermQuotes } from './BalaghaTerm';
 import LitAyat from './quran/text/LitAyat';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { FortyCard } from '@/components/FortyCard';
 import { OrderList, orderSurahList } from './OrderSurah';
 import { orderInJuz } from '@shared/quran/surahOrder';
-import { AdhkarList } from './Adhkar';
-import { ADHKAR_TITLES } from '@shared/adhkarCite';
+import { DhikrCard } from './Adhkar';
+import { ADHKAR_TABS } from '@shared/adhkarCite';
+import { ADHKAR } from '@shared/adhkar';
 import { PageTop } from './AyahLines';
 import { AyahMenuContext } from '@/ui/ayahMenuContext';
 
-const FOUND = 20;
-
-function TiesLook({ slug, mark, width, palette }: { slug: string; mark?: string; width: number; palette: Palette }) {
-  const [trail, setTrail] = useState([slug]);
-  const [query, setQuery] = useState('');
-  const [shown, setShown] = useState<Tie | undefined>();
-  const at = trail[trail.length - 1];
-  const go = (to: string) => { setTrail([...trail, to]); setQuery(''); setShown(undefined); };
-  const found = query.trim() ? searchPeople(query).slice(0, FOUND) : [];
-  return (
-    <View style={{ gap: 12 }}>
-      <SearchField palette={palette} label="ابحث عن شخص" placeholder="ابحث عن شخص" value={query} onChangeText={setQuery} />
-      {query.trim()
-        ? found.length
-          ? <Card palette={palette} pad={[4, 14]}>{found.map(p => <Button key={p.slug} variant="plain" label={personName(p)} onPress={() => go(p.slug)} />)}</Card>
-          : <Empty text="لا أحد بهذا الاسم في التراجم المضافة." palette={palette} />
-        : <>
-          {trail.length > 1 && (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4 }}>
-              {trail.map((s, i) => (i < trail.length - 1
-                ? <Button key={`${s}${i}`} variant="plain" label={`${personName(findPerson(s)!)} ←`} onPress={() => setTrail(trail.slice(0, i + 1))} />
-                : <Text key={`${s}${i}`} style={{ color: palette.ink, fontSize: 15 }}>{personName(findPerson(s)!)}</Text>))}
-            </View>
-          )}
-          <TiesRing slug={at} width={width} palette={palette} onPick={go} onShow={setShown} marked={mark} />
-          {shown && <TieSaying tie={shown} palette={palette} />}
-        </>}
-    </View>
-  );
-}
-
-function VirtuesLook({ slugs, mark, palette }: { slugs: string[]; mark?: { slug: string; index: number }; palette: Palette }) {
-  const people = slugs.map(findPerson).filter(p => !!p);
-  const [at, setAt] = useState(mark?.slug ?? people[0]?.slug);
-  const person = people.find(p => p.slug === at) ?? people[0];
-  if (!person) return null;
-  return (
-    <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {people.map(p => <Chip key={p.slug} label={personName(p)} on={p.slug === person.slug} palette={palette} onPress={() => setAt(p.slug)}
-          Icon={p.slug === mark?.slug ? Check : undefined} accessibilityLabel={p.slug === mark?.slug ? `${personName(p)}، الجواب` : undefined} />)}
-      </View>
-      <Card palette={palette} pad={0} clip>
-        <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right', paddingHorizontal: 16, paddingTop: 14 }}>{person.sex === 'FEMALE' ? 'مناقبها' : 'مناقبه'}</Text>
-        {person.virtues.length
-          ? <Virtues person={person} palette={palette} marked={mark?.slug === person.slug ? mark.index : undefined} />
-          : <View style={{ padding: 16 }}><Empty text="لم تُنقل له مناقب بعد." palette={palette} /></View>}
-      </Card>
-    </View>
-  );
-}
 
 function TermsLook({ names, mark, palette }: { names: string[]; mark?: string; palette: Palette }) {
   const offered = names.filter(name => termNamed(terms, name));
@@ -200,8 +144,8 @@ function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
 }
 
 const DRAWN: Record<Exclude<QuizLook['view'], 'own'>, true> = {
-  ties: true, life: true, nasab: true, virtues: true, terms: true, hadith: true, sahih: true, story: true, battle: true, word: true,
-  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, ayat: true, page: true, order: true, person: true, adhkar: true,
+  nasab: true, terms: true, hadith: true, sahih: true, story: true, battle: true, word: true,
+  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, ayat: true, page: true, order: true, person: true, dhikr: true,
 };
 
 export const lookable = (look: QuizLook | undefined): look is QuizLook => !!look && Object.hasOwn(DRAWN, look.view);
@@ -213,13 +157,8 @@ export function LookView(props: { look: QuizLook; shown: boolean; palette: Palet
 }
 
 function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; palette: Palette }): React.ReactNode {
-  const width = usePageWidth();
-  const drawW = Math.min(width - 32, 480);
   switch (look.view) {
-    case 'ties': return <TiesLook key={look.slug} slug={look.slug} mark={shown ? look.mark : undefined} width={drawW} palette={palette} />;
-    case 'life': { const person = findPerson(look.slug); return person ? <LifeTimeline items={personLife(person)} palette={palette} inCard linked={false} marked={shown ? look.mark : undefined} /> : null; }
     case 'nasab': return <View style={{ gap: 16 }}><NasabTree slugs={look.slugs} palette={palette} meetings={shown && !!look.mark} linked={false} start={look.text ? 'text' : 'drawing'} /></View>;
-    case 'virtues': return <VirtuesLook slugs={look.slugs} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'terms': return <TermsLook names={look.names} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'hadith': return <HadithLook mark={shown ? look.mark : undefined} palette={palette} />;
     case 'sahih': return <SahihLook book={SAHIH[look.book]} mark={shown ? look.mark : undefined} palette={palette} />;
@@ -239,13 +178,8 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     case 'ayat': return <AyatLook keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'page': return <PageTop page={look.page} whole mark={shown ? look.mark : undefined} palette={palette} />;
     case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} linked={false} /></View>;
-    case 'person': { const person = findPerson(look.slug); return person ? <PersonHero person={person} palette={palette} linked={false} /> : null; }
-    case 'adhkar': return (
-      <View style={{ gap: 12 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{`أذكار ${ADHKAR_TITLES[look.occasion]}`}</Text>
-        <AdhkarList occasion={look.occasion} palette={palette} linked={false} />
-      </View>
-    );
+    case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} linked={false} marked={shown ? look.mark : undefined} /></View> : null; }
+    case 'dhikr': { const item = ADHKAR.find(each => each.id === look.id); return item ? <DhikrCard item={item} occasion={ADHKAR_TABS.find(tab => item.occasions.includes(tab))!} palette={palette} /> : null; }
     case 'own': return null;
   }
   look satisfies never;

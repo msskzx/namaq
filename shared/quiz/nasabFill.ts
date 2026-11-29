@@ -92,7 +92,7 @@ export function nasabFillQuestions(people: AppPerson[] = PEOPLE, random: Random 
         correctAnswer: answer,
         note: { label: 'النسب', text: chainOf(person, line, line.length - 1) },
         sources,
-        look: { view: 'nasab' as const, slugs: [person.slug], text: true as const },
+        look: { view: 'person' as const, slug: person.slug },
         evidence: { claimKeys: [] },
       }];
     });
