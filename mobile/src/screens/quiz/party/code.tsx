@@ -457,16 +457,17 @@ function Notice({ status, palette }: { status: PartyStatus | 'started'; palette:
   );
 }
 
-function LeaveSheet({ open, onStay, onLeave, palette }: { open: boolean; onStay: () => void; onLeave: (stopAsking: boolean) => void; palette: Palette }) {
+function LeaveSheet({ open, online, onStay, onLeave, palette }: { open: boolean; online: boolean; onStay: () => void; onLeave: (stopAsking: boolean) => void; palette: Palette }) {
   const [stopAsking, setStopAsking] = useState(false);
   return (
     <Sheet open={open} onClose={onStay} palette={palette}>
       <View style={{ padding: 16, gap: 14 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>الخروج يُحسب بحثًا عن الجواب</Text>
         <Label palette={palette}>{`إن أصبت في هذا السؤال أخذت ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}، والوقت يستمر وأنت خارج الاختبار. تعود إليه من «عُد إلى الاختبار».`}</Label>
+        {!online && <Label palette={palette} muted>انقطع الاتصال بالاختبار، فلا يُحسب خروجك الآن. انتظر حتى يعود.</Label>}
         <Toggle on={stopAsking} onChange={setStopAsking} label="لا تُظهر هذه الرسالة مجددًا" palette={palette} />
         <Row>
-          <Button variant="primary" Icon={LogOut} label="اخرج" onPress={() => onLeave(stopAsking)} />
+          <Button variant="primary" Icon={LogOut} label="اخرج" disabled={!online} onPress={() => onLeave(stopAsking)} />
           <Button label="ابقَ في الاختبار" onPress={onStay} />
         </Row>
       </View>
@@ -488,7 +489,7 @@ export default function PartyRoom() {
   const costs = joined && !!view && lookCounts(view);
   const [asking, setAsking] = useState<(() => void) | null>(null);
   const allow = usePreventRemove(costs, ({ repeat }) => {
-    if (asksOnLeave()) setAsking(() => repeat);
+    if (asksOnLeave() || status !== 'open') setAsking(() => repeat);
     else { send({ type: 'look' }); repeat(); }
   });
   const goAway = (stopAsking: boolean) => {
@@ -517,7 +518,7 @@ export default function PartyRoom() {
       </TopBar>
       {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
       {body}
-      <LeaveSheet open={!!asking} onStay={() => setAsking(null)} onLeave={goAway} palette={palette} />
+      <LeaveSheet open={!!asking} online={status === 'open'} onStay={() => setAsking(null)} onLeave={goAway} palette={palette} />
     </KeyboardAvoidingView>
   );
 }

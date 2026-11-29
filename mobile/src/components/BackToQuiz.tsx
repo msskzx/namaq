@@ -10,6 +10,7 @@ import { quizToReturn, useOpenParty } from '@/lib/quizAway';
 import { useRootPage } from '@/lib/ways';
 
 const LABEL = 'عُد إلى الاختبار';
+const ABOVE_PAGE_PILLS = 64;
 
 export default function BackToQuiz() {
   const insets = useSafeAreaInsets();
@@ -18,7 +19,7 @@ export default function BackToQuiz() {
   const party = useOpenParty();
   const quiz = quizToReturn(page, run, party);
   if (!quiz) return null;
-  const bottom = page === '(tabs)' ? tabBarTop(insets.bottom) + 8 : insets.bottom + 12;
+  const bottom = page === '(tabs)' ? tabBarTop(insets.bottom) + ABOVE_PAGE_PILLS : insets.bottom + 12;
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', bottom, left: 0, right: 0, alignItems: 'center' }}>
       <GlassBar label={LABEL} plain style={{ paddingHorizontal: 8 }}>
