@@ -80,11 +80,14 @@ describe('ما صلته به؟', () => {
     for (const q of questions) expect(new Set(q.choices.map(c => c.value)).size).toBe(4);
   });
 
-  it('asks no cousin tie until the tie keeps the book\'s word', async () => {
+  it('names a cousin by the book\'s word, from the asked person\'s side', async () => {
     const { tieQuestions } = await import('./tarajim');
-    const { tieWord } = await import('../tarajimGraph');
-    const cousin = new Set(['MALE', 'FEMALE'].flatMap(a => ['MALE', 'FEMALE'].map(b => tieWord('cousin', a as 'MALE', b as 'MALE'))));
-    for (const q of tieQuestions()) expect(q.choices.filter(c => cousin.has(c.value)), q.key).toEqual([]);
+    const questions = tieQuestions();
+    const zubayr = questions.find(q => q.key === 'TARAJIM_TIE:prophet-muhammad:az-zubayr-ibn-al-awwam' || q.key === 'TARAJIM_TIE:az-zubayr-ibn-al-awwam:prophet-muhammad')!;
+    const prophetAsked = zubayr.key.startsWith('TARAJIM_TIE:prophet-muhammad');
+    expect(zubayr.correctAnswer).toBe(prophetAsked ? 'ابن خاله' : 'ابن عمته');
+    expect(zubayr.choices.map(c => c.value)).toContain(prophetAsked ? 'ابن عمته' : 'ابن خاله');
+    for (const q of questions) expect(q.choices.some(c => c.value.startsWith('قريب'))).toBe(false);
   });
 });
 

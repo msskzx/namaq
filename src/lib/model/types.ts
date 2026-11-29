@@ -173,13 +173,24 @@ export interface Identification {
 
 export type AssertionValue =
   | { spans: string[] }
-  | { object: string }
+  | { object: string; word?: KinWord }
   /**
    * A number read from its quote. `decadeFrom` is for a year printed without its decade («ثم سنة ثمان» after «سنة سبع
    * وستين»): the units come from the quote, the decade from that other span, and the print stays as it is.
    */
   | { parsed: number; spans: string[]; decadeFrom?: string }
   | { classified: string; spans: string[] };
+
+export const KIN_KINDS = ['IBN_AMM', 'BINT_AMM', 'IBN_AMMA', 'BINT_AMMA'] as const;
+export type KinKind = (typeof KIN_KINDS)[number];
+
+// see docs/person-ties.md
+export interface KinWord {
+  span: string;
+  exact: string;
+  of: 'subject' | 'object';
+  kind: KinKind;
+}
 
 export interface Assertion {
   id: string;

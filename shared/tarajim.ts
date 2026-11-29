@@ -43,7 +43,10 @@ export interface PersonLink extends PersonFact {
   name: string;
   inApp: boolean;
   sex?: 'MALE' | 'FEMALE';
+  kin?: CousinSide;
 }
+
+export type CousinSide = 'amm' | 'amma' | 'khal';
 
 export interface PersonTitle extends PersonFact {
   title: string;

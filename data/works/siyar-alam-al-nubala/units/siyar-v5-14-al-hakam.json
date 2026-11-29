@@ -257,7 +257,8 @@
       "subject": "m_hk",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_hk_as"
+        "object": "m_hk_as",
+        "word": { "span": "sp_hk_cousin", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
       },
       "restsOn": [
         "st_hk_cousin"

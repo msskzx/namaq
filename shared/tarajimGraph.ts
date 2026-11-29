@@ -1,4 +1,4 @@
-import type { AppPerson, PersonLink } from './tarajim';
+import type { AppPerson, CousinSide, PersonLink } from './tarajim';
 
 export type TieKind = 'parent' | 'child' | 'spouse' | 'sibling' | 'cousin' | 'companion' | 'accompanied';
 
@@ -24,7 +24,10 @@ export interface Tie {
   kind: TieKind;
   link: PersonLink;
   reversed?: true;
+  kin?: CousinSide;
 }
+
+const OTHER_SIDE: Record<CousinSide, CousinSide> = { amm: 'amm', amma: 'khal', khal: 'amma' };
 
 export interface PeopleGraph {
   nodes: Map<string, GraphNode>;
@@ -47,8 +50,8 @@ export function peopleGraph(people: readonly AppPerson[]): PeopleGraph {
       for (const link of person[field]) {
         if (link.slug === person.slug) continue;
         if (!nodes.has(link.slug)) nodes.set(link.slug, { slug: link.slug, name: link.name, sex: link.sex, inApp: link.inApp });
-        add(person.slug, { to: link.slug, kind, link });
-        add(link.slug, { to: person.slug, kind: REVERSE[kind], link, reversed: true });
+        add(person.slug, { to: link.slug, kind, link, ...(link.kin && { kin: link.kin }) });
+        add(link.slug, { to: person.slug, kind: REVERSE[kind], link, reversed: true, ...(link.kin && { kin: OTHER_SIDE[link.kin] }) });
       }
     }
   }
@@ -70,6 +73,7 @@ export interface Step {
   to: string;
   kind: TieKind;
   link: PersonLink;
+  kin?: CousinSide;
 }
 
 function nearestFrom(graph: PeopleGraph, from: string, to?: string): Map<string, Step> {
@@ -84,7 +88,7 @@ function nearestFrom(graph: PeopleGraph, from: string, to?: string): Map<string,
         const next = cost + COST[tie.kind] + (tie.link.disputed || tie.link.anonymous ? 3 : 0);
         if (next >= (best.get(tie.to) ?? Infinity)) continue;
         best.set(tie.to, next);
-        back.set(tie.to, { from: at, to: tie.to, kind: tie.kind, link: tie.link });
+        back.set(tie.to, { from: at, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
         (queue[next] ??= []).push(tie.to);
       }
     }
@@ -124,7 +128,11 @@ export function joining(graph: PeopleGraph, picked: readonly string[]): { steps:
   return { steps, nodes: [...nodes], apart };
 }
 
-export function tieWord(kind: TieKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex']) {
+const UNCLE: Record<CousinSide, string> = { amm: 'عم', amma: 'عمت', khal: 'خال' };
+const UNCLE_OF: Record<CousinSide, string> = { amm: 'عمِّ', amma: 'عمةِ', khal: 'خالِ' };
+const UNCLE_NAME: Record<CousinSide, string> = { amm: 'عم', amma: 'عمة', khal: 'خال' };
+
+export function tieWord(kind: TieKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex'], kin?: CousinSide) {
   const f = toSex === 'FEMALE';
   const s = fromSex === 'FEMALE' ? 'ها' : 'ه';
   switch (kind) {
@@ -132,39 +140,39 @@ export function tieWord(kind: TieKind, toSex: GraphNode['sex'], fromSex: GraphNo
     case 'child': return f ? `بنت${s}` : `ابن${s}`;
     case 'spouse': return f ? `زوجت${s}` : `زوج${s}`;
     case 'sibling': return f ? `أخت${s}` : `أخو${s}`;
-    case 'cousin': return f ? `قريبت${s}` : `قريب${s}`;
+    case 'cousin': return `${f ? 'بنت' : 'ابن'} ${UNCLE[kin ?? 'amm']}${s}`;
     case 'companion': return f ? `صاحبت${s}` : `صاحب${s}`;
     case 'accompanied': return fromSex === 'FEMALE' ? `صَحِبَت${f ? 'ها' : 'ه'}` : `صَحِب${f ? 'ها' : 'ه'}`;
   }
 }
 
-export function lineWord(kind: TieKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex']) {
+export function lineWord(kind: TieKind, toSex: GraphNode['sex'], fromSex: GraphNode['sex'], kin?: CousinSide) {
   if (kind === 'companion') return toSex === 'FEMALE' ? 'صحابية' : 'صحابي';
   if (kind === 'accompanied') return fromSex === 'FEMALE' ? 'صحابية' : 'صحابي';
-  return tieWord(kind, toSex, fromSex);
+  return tieWord(kind, toSex, fromSex, kin);
 }
 
-export function groupWord(kind: TieKind, sex: GraphNode['sex'], count = 2) {
+export function groupWord(kind: TieKind, sex: GraphNode['sex'], count = 2, kins: readonly (CousinSide | undefined)[] = []) {
   const s = sex === 'FEMALE' ? 'ها' : 'ه';
   switch (kind) {
     case 'parent': return `أبوا${s}`;
     case 'child': return `أولاد${s}`;
     case 'spouse': return sex === 'FEMALE' && count === 1 ? `زوج${s}` : `أزواج${s}`;
     case 'sibling': return `إخوت${s}`;
-    case 'cousin': return `قرابت${s}`;
+    case 'cousin': return [...new Set(kins.map((kin) => kin ?? 'amm'))].map((kin) => `أبناء ${UNCLE[kin]}${s}`).join(' و') || `أبناء عم${s}`;
     case 'companion': return `صحابت${s}`;
     case 'accompanied': return sex === 'FEMALE' ? 'صحابية' : 'صحابي';
   }
 }
 
-export function tieOf(kind: TieKind, toSex: GraphNode['sex']) {
+export function tieOf(kind: TieKind, toSex: GraphNode['sex'], kin?: CousinSide) {
   const f = toSex === 'FEMALE';
   switch (kind) {
     case 'parent': return f ? 'أمُّ' : 'أبو';
     case 'child': return f ? 'بنتُ' : 'ابنُ';
     case 'spouse': return f ? 'زوجةُ' : 'زوجُ';
     case 'sibling': return f ? 'أختُ' : 'أخو';
-    case 'cousin': return f ? 'قريبةُ' : 'قريبُ';
+    case 'cousin': return `${f ? 'بنتُ' : 'ابنُ'} ${UNCLE_OF[kin ?? 'amm']}`;
     case 'companion': return f ? 'صاحبةُ' : 'صاحبُ';
     case 'accompanied': return 'صاحبُ';
   }
@@ -177,7 +185,7 @@ export function tieName(graph: PeopleGraph, step: Step) {
   const f = who.sex === 'FEMALE';
   const kind = step.kind === 'accompanied' ? 'companion' : step.kind;
   const word = ({ parent: f ? 'أم' : 'أب', child: f ? 'بنت' : 'ابن', spouse: f ? 'زوجة' : 'زوج', sibling: f ? 'أخت' : 'أخ',
-    cousin: f ? 'قريبة' : 'قريب', companion: f ? 'صحابية' : 'صحابي' } as const)[kind];
+    cousin: `${f ? 'بنت' : 'ابن'} ${UNCLE_NAME[step.kin ?? 'amm']}`, companion: f ? 'صحابية' : 'صحابي' } as const)[kind];
   const doubt = step.link.disputed ? ' على خلاف' : step.link.anonymous ? ' فيما قيل' : '';
   return { word: word + doubt, who: who.slug, of: of.slug };
 }
@@ -189,7 +197,7 @@ export function stepClause(graph: PeopleGraph, step: Step, nameOf: (node: GraphN
   const to = graph.nodes.get(step.to)!;
   const doubt = step.link.disputed ? ' على خلاف' : step.link.anonymous ? ' فيما قيل' : '';
   if (step.kind === 'accompanied') return `${nameOf(from)} ${tieOf('companion', from.sex)} ${genitive(nameOf(to))}${doubt}`;
-  return `${nameOf(to)} ${tieOf(step.kind, to.sex)} ${genitive(nameOf(from))}${doubt}`;
+  return `${nameOf(to)} ${tieOf(step.kind, to.sex, step.kin)} ${genitive(nameOf(from))}${doubt}`;
 }
 
 export function chainSentence(graph: PeopleGraph, steps: readonly Step[], nameOf: (node: GraphNode) => string = (n) => n.name) {

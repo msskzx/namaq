@@ -404,7 +404,8 @@
       "subject": "m_ut_shaybah",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_ut_c"
+        "object": "m_ut_c",
+        "word": { "span": "sp_ut_cousin", "exact": "وَابْنُ عَمِّهِ", "of": "subject", "kind": "IBN_AMM" }
       },
       "restsOn": [
         "st_ut_cousin"

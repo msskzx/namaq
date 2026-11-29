@@ -480,7 +480,8 @@
       "subject": "m_nf_l",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_nf_prophet"
+        "object": "m_nf_prophet",
+        "word": { "span": "sp_nf_line", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
       },
       "restsOn": [
         "st_nf_line"

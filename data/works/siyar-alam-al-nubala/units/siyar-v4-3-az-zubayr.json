@@ -1582,7 +1582,8 @@
       "subject": "m_zb_cousin",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_prophet2"
+        "object": "m_prophet2",
+        "word": { "span": "sp_cousin", "exact": "ابْنُ عَمَّتِي", "of": "subject", "kind": "IBN_AMMA" }
       },
       "restsOn": ["st_cousin"],
       "status": "PROPOSED"
