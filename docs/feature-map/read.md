@@ -28,9 +28,6 @@ flowchart RL
 - [قصص الأنبياء](prophets.md)
 - [قصة النبي](prophets-slug.md)
 - [الاختبارات](quizzes.md)
-- [ترتيب السور](order.md)
-- [غرفة الاختبار الجماعي](quiz-party-code.md)
-- [الاختبار](quiz-play.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [الأدوات والأذكار](utilities.md)
@@ -39,12 +36,14 @@ flowchart RL
 - [الكتاب](book.md)
 - [الأقسام](oaths.md)
 - [فواتح السور](openings.md)
+- [غرفة الاختبار الجماعي](quiz-party-code.md)
+- [الاختبار](quiz-play.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:437](../../mobile/src/components/Reader.tsx#L437) |
+| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:447](../../mobile/src/components/Reader.tsx#L447) |
 | `WordView` | (open) | [المصحف](read.md) | [components/WordSheet.tsx:111](../../mobile/src/components/WordSheet.tsx#L111) |
 
 ## Sheets
