@@ -88,3 +88,10 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-11-28 | 7, lib leftovers | app lib/ (6 files) | React Compiler set-state-in-effect findings | 6 | 0 | the keyboard height and compass heading reset in the effect's cleanup; the party's offline status and a closed keyboard are derived; the reader books and Sahih texts load through `useLoaded`; the write boxes reset through `useAdjustOn` |
 | 2026-11-28 | 7, final | app | effects / timers / set-state-in-effect on the shrink-only list | 138 / 40 / 31 | 0 / 0 / 0 | step 7 is finished; the list holds only the compiler's refs, immutability, memoization and purity findings and the import rules |
 | 2026-11-28 | 7, final | app | React Compiler findings | 166 | 111 | |
+| 2026-11-28 | every-word tests | shared | ayat checked word for word against a second copy (Quranic Arabic Corpus) | 0 | 6236 | 77,430 page words. Before this, no test compared the page text with a copy made apart from it |
+| 2026-11-28 | every-word tests | shared | ayat whose words differ from the corpus (dropped or added) | | 0 | |
+| 2026-11-28 | every-word tests | shared | ayat whose letters differ from the corpus | | 2 | 12:39 and 12:41, KFGQPC «يَٰصَٰحِبَيِ» against Tanzil «يَٰصَىٰحِبَىِ». Reported. The printed page settles it |
+| 2026-11-28 | every-word tests | shared | Forty records from the Sahihayn checked against the Sahih text | 0 | 93 | 1 differs: Muslim 1733 route ٧٠ runs on into the next route in data/hadith/sahih. Reported for the data week |
+| 2026-11-28 | every-word tests | shared | sira-story reports checked against their hadith | 0 | 358 | 0 differ. 256 drawn moments also checked speaker by speaker |
+| 2026-11-28 | every-word tests | shared | reader-book pages checked for every character once and in order | 0 | 6897 | six books, 0 differ |
+| 2026-11-28 | every-word tests | shared | ways a dropped word slipped past the new tests, found in review | 14 | 0 | two reviewers, then a second cycle. See examples.md |
