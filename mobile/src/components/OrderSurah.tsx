@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { View, type TextStyle } from 'react-native';
 import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { BOOKS, orderSource, orderSurahs, type Cite, type OrderAyah, type OrderLinkView, type OrderSurah, type QuoteRun } from '@shared/quran/surahOrder';
@@ -11,10 +11,9 @@ import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
 import QuranWords from '@/components/quran/text/QuranWords';
 import { ayahCounts, ayahMushafWords } from '@/lib/mushaf';
 import Card from '@/ui/Card';
-import { OPENING_ENDS, WHOLE_SURAHS } from '@shared/quran/surahOpenings';
 import Ring from '@/ui/Ring';
 import QuoteBar from '@/ui/QuoteBar';
-import { Tap } from '@/ui/Tap';
+import Fold, { FOLD_OVER } from '@/ui/Fold';
 
 let surahs: OrderSurah[] | null = null;
 export const orderSurahList = () => (surahs ??= orderSurahs(ayahMushafWords, num));
@@ -109,11 +108,11 @@ function SkippedAyat({ count, palette }: { count: number; palette: Palette }) {
 }
 
 const keysOf = (surah: number, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, at) => `${surah}:${from + at}`);
-const lastOf = (surah: number) => ayahCounts.get(surah) ?? 1;
+const lastOf = (surah: number) => ayahCounts.get(surah)!;
 
 export function SurahCard({ surah, palette, joined = true }: { surah: number; palette: Palette; joined?: boolean }) {
   const count = lastOf(surah);
-  const opening = WHOLE_SURAHS.has(surah) ? count : Math.min(OPENING_ENDS[surah] ?? 1, count);
+  const opening = orderSurahList()[surah - 1].opening.length;
   const skipped = Math.max(0, count - opening - 1);
   return (
     <Card palette={palette} gap={6}>
@@ -126,27 +125,13 @@ export function SurahCard({ surah, palette, joined = true }: { surah: number; pa
   );
 }
 
-const PREVIEW_LINES = 3;
 const runChars = (runs: QuoteRun[]) => runs.reduce((sum, run) => sum + ('quran' in run ? run.quran.reduce((n, a) => n + a.words.join(' ').length, 0) : run.text.length), 0);
-const LONG_SAYING = 160;
 
 function Saying({ cite, runs, about, palette, children }: { cite: Cite; runs: QuoteRun[]; about: string; palette: Palette; children?: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const long = runChars(runs) > LONG_SAYING || !!children;
-  const scholar = BOOKS[cite.book].by;
   return (
-    <QuoteBar palette={palette} tone={palette.rule}
-      by={`${scholar}، ${about}`}
-      foot={<>
-        {long && <Tap onPress={() => setOpen(was => !was)} accessibilityRole="button" aria-expanded={open} style={{ minHeight: 36, justifyContent: 'center' }}>
-          <Text style={{ color: palette.accent, fontSize: 14 }}>{open ? 'أقل' : 'المزيد'}</Text>
-        </Tap>}
-        <Source cite={cite} palette={palette} />
-      </>}>
-      <Tap disabled={!long} onPress={() => setOpen(was => !was)} accessibilityRole="button" aria-expanded={open}>
-        <BookWords runs={runs} palette={palette} lines={long && !open ? PREVIEW_LINES : undefined} />
-      </Tap>
-      {open && children}
+    <QuoteBar palette={palette} tone={palette.rule} by={`${BOOKS[cite.book].by}، ${about}`} foot={<Source cite={cite} palette={palette} />}>
+      <Fold long={runChars(runs) > FOLD_OVER} palette={palette}>{lines => <BookWords runs={runs} palette={palette} lines={lines} />}</Fold>
+      {children}
     </QuoteBar>
   );
 }

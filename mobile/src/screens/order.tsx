@@ -15,6 +15,10 @@ import Chip from '@/ui/Chip';
 import { OrderList, orderSurahList } from '@/components/OrderSurah';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
+const PAGE_SIDE = 16;
+const SURAH_GAP = 28;
+const CHIPS_GAP = 10;
+
 // see docs/plans/quran-order-sources.md
 export default function OrderScreen() {
   const palette = usePalette();
@@ -39,7 +43,7 @@ export default function OrderScreen() {
   const pick = (value: number | null) => { setJuz(value === null ? [] : toggledJuz(juz, value)); scroll.current?.scrollTo({ y: 0, animated: false }); };
   const chip = (label: string, value: number | null) => <Chip key={label} label={label} on={value === null ? !juz.length : juz.includes(value)} onPress={() => pick(value)} palette={palette} />;
   const juzChips = (
-    <View style={{ direction: 'ltr', marginHorizontal: -16, marginBottom: -18 }}>
+    <View style={{ direction: 'ltr', marginHorizontal: -PAGE_SIDE, marginBottom: CHIPS_GAP - SURAH_GAP }}>
       <FlatList data={[null, ...ORDER_JUZ]} horizontal inverted showsHorizontalScrollIndicator={false} keyExtractor={value => String(value)}
         extraData={juz} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}
         renderItem={({ item }) => chip(item === null ? 'الكل' : num(item), item)} />
@@ -51,7 +55,7 @@ export default function OrderScreen() {
       <TopBar hub hideOnScroll help={() => setHelp(true)}
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }} />
       <ScrollView ref={scroll} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom, gap: 28 }}>
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingBottom: bottom, gap: SURAH_GAP }}>
         {juzChips}
         {!shown.length && <Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
         <OrderList shown={shown} palette={palette} />
