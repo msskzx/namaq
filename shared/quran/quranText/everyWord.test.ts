@@ -1,11 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { fromBuckwalter } from '../../../src/lib/quran/lemmas';
 import surahs from '../../data/quran/surahs.json';
 import kashshaf from '../../data/quran/kashshaf';
 import { ayahWords, mushafPages, type MushafPage } from '../readerPage';
-import { ayahWordsOf, corpusWordsAt, wordsOnly } from './ayahWords';
+import { ayahWordsOf, wordsOnly } from './ayahWords';
 
 const ROOT = join(__dirname, '../../..');
 const MUSHAF = join(ROOT, 'shared/data/quran/mushaf');
@@ -16,41 +15,18 @@ const keys = Object.keys(tokens);
 const startPage = mushafPages(pages);
 const surahBefore = (page: number) => surahs.findLast(row => row.page != null && row.page < page)?.number;
 
-const corpus = new Map<string, string[]>();
-for (const line of readFileSync(join(ROOT, 'data/quran/quranic-corpus-morphology-0.4.txt'), 'utf8').split('\n')) {
-  const match = line.match(/^\((\d+):(\d+):(\d+):\d+\)\t([^\t]+)/);
-  if (!match) continue;
-  const words = corpus.get(`${match[1]}:${match[2]}`) ?? [];
-  words[Number(match[3]) - 1] = (words[Number(match[3]) - 1] ?? '') + fromBuckwalter(match[4].replace(/ /g, ''));
-  corpus.set(`${match[1]}:${match[2]}`, words);
-}
+const complex = new Map((JSON.parse(readFileSync(join(ROOT, 'data/quran/hafsData_v18.json'), 'utf8')) as { sora: number; aya_no: number; aya_text: string }[])
+  .map(row => [`${row.sora}:${row.aya_no}`, row.aya_text.split(/\s+/).slice(0, -1)]));
 
-const lettersAndShaddas = (text: string) => text.normalize('NFC').replace(/[^ء-يٱّ]/g, '').replace(/[ءـ]/g, '')
-  .replace(/[ٱأإآ]/g, 'ا').replace(/ؤ/g, 'و').replace(/[ئى]/g, 'ي');
-
-const KFGQPC_AND_TANZIL_DIFFER: Record<string, string> = {
-  '12:39': 'the page «يَٰصَٰحِبَيِ», the corpus «يَٰصَىٰحِبَىِ»',
-  '12:41': 'the page «يَٰصَٰحِبَيِ», the corpus «يَٰصَىٰحِبَىِ»',
-};
-
-describe('every ayah against the Quranic Arabic Corpus', () => {
-  it('has the corpus\'s ayat, surah by surah', () => {
+describe('every ayah against the King Fahd Complex\'s own file', () => {
+  it('has the Complex\'s ayat, surah by surah', () => {
     expect(keys.length).toBeGreaterThan(0);
-    expect(keys).toEqual([...corpus.keys()]);
+    expect(keys).toEqual([...complex.keys()]);
     expect(surahs.map(row => [row.number, keys.filter(key => key.startsWith(`${row.number}:`)).length])).toEqual(surahs.map(row => [row.number, row.numberOfAyat]));
   });
 
-  it('gives every corpus word to the page: none dropped, none added', () => {
-    const differ = keys.filter(key => {
-      const given = wordsOnly(tokens[key]).flatMap((_, at) => corpusWordsAt(key, at));
-      return JSON.stringify(given) !== JSON.stringify(corpus.get(key)!.map((_, at) => at));
-    });
-    expect(differ).toEqual([]);
-  });
-
-  it('spells every ayah with the corpus\'s letters, except where the two copies are known to differ', () => {
-    const differ = keys.filter(key => lettersAndShaddas(wordsOnly(tokens[key]).join('')) !== lettersAndShaddas(corpus.get(key)!.join('')));
-    expect(differ).toEqual(Object.keys(KFGQPC_AND_TANZIL_DIFFER));
+  it('has every word of every ayah exactly as the Complex writes it, signs and hizb marks too', () => {
+    expect(keys.filter(key => JSON.stringify(tokens[key]) !== JSON.stringify(complex.get(key)))).toEqual([]);
   });
 });
 
