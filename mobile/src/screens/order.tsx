@@ -45,7 +45,7 @@ export default function OrderScreen() {
   const juzChips = (
     <View style={{ direction: 'ltr', marginHorizontal: -PAGE_SIDE, marginBottom: CHIPS_GAP - SURAH_GAP }}>
       <FlatList data={[null, ...ORDER_JUZ]} horizontal inverted showsHorizontalScrollIndicator={false} keyExtractor={value => String(value)}
-        extraData={juz} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}
+        extraData={juz} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingVertical: CHIPS_GAP, gap: 6 }}
         renderItem={({ item }) => chip(item === null ? 'الكل' : num(item), item)} />
     </View>
   );

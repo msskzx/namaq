@@ -54,6 +54,7 @@ describe('orderSurahs', () => {
       expect(s.opening.map(a => a.ayah)).toEqual(Array.from({ length: end }, (_, at) => at + 1));
       if (!WHOLE_SURAHS.has(s.surah)) expect(end).toBeLessThan(count);
     }
+    expect(Object.keys(OPENING_ENDS).map(Number).sort((a, b) => a - b)).toEqual(surahs.map(s => s.surah).filter(surah => !WHOLE_SURAHS.has(surah)));
     expect([...WHOLE_SURAHS].every(surah => surahs.some(s => s.surah === surah))).toBe(true);
     expect(surahs.some(s => WHOLE_SURAHS.has(s.surah))).toBe(true);
     expect(surahs.some(s => !WHOLE_SURAHS.has(s.surah))).toBe(true);

@@ -1,6 +1,5 @@
 // see docs/plans/quran-order-sources.md
 export const OPENING_ENDS: Readonly<Record<number, number>> = {
-  1: 4,
   2: 5,
   3: 3,
   4: 1,
@@ -92,28 +91,8 @@ export const OPENING_ENDS: Readonly<Record<number, number>> = {
   90: 4,
   91: 10,
   92: 4,
-  93: 3,
-  94: 4,
-  95: 4,
   96: 5,
-  97: 3,
   98: 1,
-  99: 5,
-  100: 6,
-  101: 3,
-  102: 2,
-  103: 3,
-  104: 3,
-  105: 2,
-  106: 2,
-  107: 3,
-  108: 1,
-  109: 2,
-  110: 2,
-  111: 2,
-  112: 2,
-  113: 2,
-  114: 3,
 };
 
 export const WHOLE_SURAHS: ReadonlySet<number> = new Set([1, 93, 94, 95, 97, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]);

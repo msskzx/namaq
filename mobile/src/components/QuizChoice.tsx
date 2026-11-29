@@ -26,7 +26,6 @@ import AtlasQuizMap from './battles/AtlasQuizMap';
 
 const AYAH_NUMBER = /^[٠-٩]+$/;
 
-
 export function QuizPrompt({ text, palette }: { text: string; palette: Palette }) {
   const cut = text.lastIndexOf('\n');
   const about = cut > 0 ? text.slice(0, cut) : '';
