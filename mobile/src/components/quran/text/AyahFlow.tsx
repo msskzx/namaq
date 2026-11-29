@@ -8,7 +8,7 @@ import { CARD_MARGINS, FLOW_LINE, flowFontSize, WORD_GAP, wordFontSize } from '@
 import { mushafText } from '@shared/quran/mushafText';
 import { AyahMenuPress, type AyahMenuKeys } from '@/ui/AyahMenuPress';
 import QuranLines, { type Piece } from './QuranLines';
-import { flowPieces } from '@shared/quran/quranText/flowPieces';
+import { flowPieces, signsOnly } from '@shared/quran/quranText/flowPieces';
 
 const FlowSize = createContext({ size: 0, color: '' });
 
@@ -70,10 +70,9 @@ function FlowText({ children, size, color, center, lines, guess }: { children: R
   );
 }
 
-const SIGN_ONLY = /^[\s\u0660-\u0669\u06F0-\u06F9\u06D6-\u06DE\u06E9\uFD3E\uFD3F]+$/;
 const runBand = (run: Run) => run.look?.backgroundColor as string | undefined;
 const bandOf = (piece: Piece<Run>) => {
-  const runs = piece.words.filter(run => !SIGN_ONLY.test(run.text));
+  const runs = piece.words.filter(run => !signsOnly(run.text));
   const tone = runs.length ? runBand(runs[0]) : undefined;
   return tone && runs.every(run => runBand(run) === tone) ? tone : undefined;
 };

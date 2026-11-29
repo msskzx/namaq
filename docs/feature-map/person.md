@@ -48,9 +48,8 @@ flowchart RL
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:145](../../mobile/src/components/LifeTimeline.tsx#L145) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:43](../../mobile/src/components/SahihSaying.tsx#L43) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:131](../../mobile/src/components/stories/StoryParts.tsx#L131) |
-| `Names` | (onPress) | [الترجمة](person.md) | [screens/person.tsx:210](../../mobile/src/screens/person.tsx#L210) |
-| `PersonHero` | قارن نسبه بغيره | [النسب](nasab.md) | [screens/person.tsx:240](../../mobile/src/screens/person.tsx#L240) |
-|  | (onPress) | [كل التراجم](people.md) | [screens/person.tsx:265](../../mobile/src/screens/person.tsx#L265) |
+| `PersonHero` | قارن نسبه بغيره | [النسب](nasab.md) | [screens/person.tsx:239](../../mobile/src/screens/person.tsx#L239) |
+|  | (onPress) | [كل التراجم](people.md) | [screens/person.tsx:264](../../mobile/src/screens/person.tsx#L264) |
 | `PersonPage` | (showBattle) | [الغزوة](battle.md) | [screens/person.tsx:281](../../mobile/src/screens/person.tsx#L281) |
 |  | قارن حياته بغيره | [حياتهم جنبًا إلى جنب](life.md) | [screens/person.tsx:314](../../mobile/src/screens/person.tsx#L314) |
 |  | (onPin) | [الغزوة](battle.md) | [screens/person.tsx:325](../../mobile/src/screens/person.tsx#L325) |
@@ -61,6 +60,7 @@ flowchart RL
 |  | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:368](../../mobile/src/screens/person.tsx#L368) |
 | `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:385](../../mobile/src/screens/person.tsx#L385) |
 |  | شجرة النسب | [النسب](nasab.md) | [screens/person.tsx:387](../../mobile/src/screens/person.tsx#L387) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:394](../../mobile/src/screens/person.tsx#L394) |
 
 ## Sheets
 

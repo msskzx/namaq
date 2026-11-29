@@ -315,32 +315,7 @@ Holds everywhere today.
 
 ### A screen in another tab opens through toTab, so the tab's first page sits under it
 
-Broken in 24 places today:
-
-- الاختبار → الترجمة: screens/person.tsx#Names
-- الاختبار → الصلات: screens/person.tsx#PersonPage
-- الاختبار → النسب: screens/person.tsx#PersonHero
-- الاختبار → بين عدة أشخاص: screens/person.tsx#PersonPage
-- الاختبار → حياتهم جنبًا إلى جنب: screens/person.tsx#PersonPage
-- الاختبار → كل التراجم: screens/person.tsx#PersonHero
-- الاختبارات → الترجمة: screens/person.tsx#Names
-- الاختبارات → الصلات: screens/person.tsx#PersonPage
-- الاختبارات → النسب: screens/person.tsx#PersonHero
-- الاختبارات → بين عدة أشخاص: screens/person.tsx#PersonPage
-- الاختبارات → حياتهم جنبًا إلى جنب: screens/person.tsx#PersonPage
-- الاختبارات → كل التراجم: screens/person.tsx#PersonHero
-- الرئيسية → الترجمة: screens/person.tsx#Names
-- الرئيسية → الصلات: screens/person.tsx#PersonPage
-- الرئيسية → النسب: screens/person.tsx#PersonHero
-- الرئيسية → بين عدة أشخاص: screens/person.tsx#PersonPage
-- الرئيسية → حياتهم جنبًا إلى جنب: screens/person.tsx#PersonPage
-- الرئيسية → كل التراجم: screens/person.tsx#PersonHero
-- غرفة الاختبار الجماعي → الترجمة: screens/person.tsx#Names
-- غرفة الاختبار الجماعي → الصلات: screens/person.tsx#PersonPage
-- غرفة الاختبار الجماعي → النسب: screens/person.tsx#PersonHero
-- غرفة الاختبار الجماعي → بين عدة أشخاص: screens/person.tsx#PersonPage
-- غرفة الاختبار الجماعي → حياتهم جنبًا إلى جنب: screens/person.tsx#PersonPage
-- غرفة الاختبار الجماعي → كل التراجم: screens/person.tsx#PersonHero
+Holds everywhere today.
 
 ## How the links are found
 

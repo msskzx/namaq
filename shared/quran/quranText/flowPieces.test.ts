@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from '../readerPage';
 import { ayahWordsOf, HIZB } from './ayahWords';
-import { flowPieces } from './flowPieces';
+import { flowPieces, signsOnly } from './flowPieces';
 
 const pages: MushafPage[] = Array.from({ length: 604 }, (_, at) => JSON.parse(readFileSync(join(__dirname, `../../data/quran/mushaf/${at + 1}.json`), 'utf8')));
 const words = ayahWordsOf(pages);
@@ -40,5 +40,14 @@ describe('an ayah cut into the pieces a line is made of', () => {
   it('starts a new line only where the text asks for one', () => {
     const pieces = flowPieces([run('قُلۡ هُوَ'), run('\r\nٱللَّهُ أَحَدٌ'), run('\n١')], () => glued);
     expect(pieces.map(piece => [piece.text, piece.newLine])).toEqual([['قُلۡ', false], ['هُوَ', false], ['ٱللَّهُ', true], ['أَحَدٌ', false], ['١', true]]);
+  });
+});
+
+describe('a run that holds only signs', () => {
+  it('is never a word of the mushaf, and is every ayah number and every sign written alone', () => {
+    const tokens = Object.values(words).flat();
+    expect(tokens.filter(token => token !== HIZB && signsOnly(token))).toEqual([]);
+    expect(Object.keys(words).map(key => ` ${num(Number(key.split(':')[1]))}`).filter(text => !signsOnly(text))).toEqual([]);
+    expect([HIZB, '\u06D6', '\u06DD', '\u06E9', '\uFD3F\u0661\uFD3E'].filter(sign => !signsOnly(sign))).toEqual([]);
   });
 });

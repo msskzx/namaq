@@ -3998,28 +3998,11 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 210,
-  "owner": "Names",
-  "key": "onPress",
-  "label": null,
-  "how": "push",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "الاختبارات",
-   "غرفة الاختبار الجماعي",
-   "الاختبار"
-  ]
- },
- {
-  "file": "mobile/src/screens/person.tsx",
-  "line": 240,
+  "line": 239,
   "owner": "PersonHero",
   "key": "tree",
   "label": "قارن نسبه بغيره",
-  "how": "push",
+  "how": "tab",
   "route": "/nasab",
   "opens": "النسب",
   "on": [
@@ -4032,11 +4015,11 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 265,
+  "line": 264,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
-  "how": "navigate",
+  "how": "tab",
   "route": "/people",
   "opens": "كل التراجم",
   "on": [
@@ -4070,7 +4053,7 @@
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
-  "how": "push",
+  "how": "tab",
   "route": "/life",
   "opens": "حياتهم جنبًا إلى جنب",
   "on": [
@@ -4121,7 +4104,7 @@
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
-  "how": "push",
+  "how": "tab",
   "route": "/ties",
   "opens": "الصلات",
   "on": [
@@ -4138,7 +4121,7 @@
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
-  "how": "push",
+  "how": "tab",
   "route": "/between",
   "opens": "بين عدة أشخاص",
   "on": [
@@ -4205,6 +4188,19 @@
   "how": "push",
   "route": "/nasab",
   "opens": "النسب",
+  "on": [
+   "الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/person.tsx",
+  "line": 394,
+  "owner": "PersonScreen",
+  "key": "onPerson",
+  "label": null,
+  "how": "push",
+  "route": "/person",
+  "opens": "الترجمة",
   "on": [
    "الترجمة"
   ]
