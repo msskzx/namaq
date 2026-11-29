@@ -4015,24 +4015,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 210,
-  "owner": "Names",
-  "key": "onPress",
-  "label": null,
-  "how": "tab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "الاختبارات",
-   "غرفة الاختبار الجماعي",
-   "الاختبار"
-  ]
- },
- {
-  "file": "mobile/src/screens/person.tsx",
-  "line": 240,
+  "line": 239,
   "owner": "PersonHero",
   "key": "tree",
   "label": "قارن نسبه بغيره",
@@ -4049,7 +4032,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 265,
+  "line": 264,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -4222,6 +4205,19 @@
   "how": "push",
   "route": "/nasab",
   "opens": "النسب",
+  "on": [
+   "الترجمة"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/person.tsx",
+  "line": 394,
+  "owner": "PersonScreen",
+  "key": "onPerson",
+  "label": null,
+  "how": "push",
+  "route": "/person",
+  "opens": "الترجمة",
   "on": [
    "الترجمة"
   ]
