@@ -287,6 +287,8 @@ export type PartyView = {
   error: string | null;
 };
 
+export const lookCounts = (view: Pick<PartyView, 'phase' | 'answer' | 'looked'>) => view.phase === 'question' && view.answer === null && !view.looked;
+
 // see docs/adr/0032-a-party-s-questions-are-fixed-when-the-host-starts-it.md
 export function viewFor(state: PartyState, playerId: string, now: number): PartyView {
   const revealed = state.phase === 'reveal';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, cleanSettings, createParty, expired, HOST_GRACE_MS, IDLE_MS, leaderboard, LOADING_MS, nextWake, quizQuery, viewFor, type Action, type PartyQuestion, type PartyState } from './rules';
+import { act, cleanSettings, lookCounts, createParty, expired, HOST_GRACE_MS, IDLE_MS, leaderboard, LOADING_MS, nextWake, quizQuery, viewFor, type Action, type PartyQuestion, type PartyState } from './rules';
 import { PICKS } from '../quiz/choiceKinds';
 
 const choice = (key: string, correctAnswer = 'a'): PartyQuestion => ({ key, correctAnswer, choices: [{ value: 'a', labelArabic: 'أ' }, { value: 'b', labelArabic: 'ب' }] });
@@ -173,6 +173,17 @@ describe('party questions', () => {
     ]);
     expect(state.players.map(player => player.score)).toEqual([10, 5, 0]);
     expect(viewFor(state, 'p1', 0).question?.correctAnswers).toEqual(['a', 'b']);
+  });
+
+  it('counts leaving the room as a look exactly when a look would still cost the player', () => {
+    const states = [playing(), run(playing(), [{ type: 'look', playerId: 'p1' }, { type: 'submit', playerId: 'p2', answer: 'a' }])];
+    states.push(run(states[1], [{ type: 'submit', playerId: 'p0', answer: 'a' }, { type: 'submit', playerId: 'p1', answer: 'a' }]));
+    const players = ['p0', 'p1', 'p2'];
+    for (const state of states) {
+      for (const playerId of players) expect(lookCounts(viewFor(state, playerId, 0)), `${state.phase} ${playerId}`).toBe(act(state, { type: 'look', playerId }, 0).state !== state);
+    }
+    expect(states.flatMap(state => players.map(playerId => lookCounts(viewFor(state, playerId, 0))))).toContain(true);
+    expect(states.flatMap(state => players.map(playerId => lookCounts(viewFor(state, playerId, 0))))).toContain(false);
   });
 
   it('keeps what a look points at hidden until the reveal', () => {

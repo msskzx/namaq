@@ -7,9 +7,10 @@ flowchart RL
   me["غرفة الاختبار الجماعي"]
   style me stroke-width:3px
   in0(["اختبار جماعي"]) --> me
-  me -.-> sheet0{{"LifeSheet"}}
-  me -.-> sheet1{{"SurahSheet"}}
-  me -.-> sheet2{{"TieSheet"}}
+  me -.-> sheet0{{"LeaveSheet"}}
+  me -.-> sheet1{{"LifeSheet"}}
+  me -.-> sheet2{{"SurahSheet"}}
+  me -.-> sheet3{{"TieSheet"}}
 ```
 
 ## Ways in
@@ -25,6 +26,7 @@ flowchart RL
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:145](../../mobile/src/components/LifeTimeline.tsx#L145) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:145](../../mobile/src/components/LifeTimeline.tsx#L145) |
 | `CompareFeedback` | افتح في مقارنة السور | [مقارنة السور](compare.md) | [components/QuizCompare.tsx:120](../../mobile/src/components/QuizCompare.tsx#L120) |
+| `LookViewOf` | (onPerson) | [الترجمة](person.md) | [components/QuizLook.tsx:182](../../mobile/src/components/QuizLook.tsx#L182) |
 | `TreeActions` | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/QuizTree.tsx:183](../../mobile/src/components/QuizTree.tsx#L183) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:43](../../mobile/src/components/SahihSaying.tsx#L43) |
 | `TermChips` | أمثلته في مصطلحات البلاغة | [المصطلح](term.md) | [components/TermSheet.tsx:34](../../mobile/src/components/TermSheet.tsx#L34) |
@@ -41,13 +43,14 @@ flowchart RL
 |  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/person.tsx:337](../../mobile/src/screens/person.tsx#L337) |
 |  | ‹›‹› | [صفحة الآية](ayah.md) | [screens/person.tsx:359](../../mobile/src/screens/person.tsx#L359) |
 |  | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:368](../../mobile/src/screens/person.tsx#L368) |
-| `QuestionStage` | (onOpen) | [المصحف](read.md) | [screens/quiz/party/code.tsx:361](../../mobile/src/screens/quiz/party/code.tsx#L361) |
-|  | (onOpen) | [المصحف](read.md) | [screens/quiz/party/code.tsx:401](../../mobile/src/screens/quiz/party/code.tsx#L401) |
-| `FinalResults` | (onOpen) | [المصحف](read.md) | [screens/quiz/party/code.tsx:435](../../mobile/src/screens/quiz/party/code.tsx#L435) |
+| `QuestionStage` | (onOpen) | [المصحف](read.md) | [screens/quiz/party/code.tsx:363](../../mobile/src/screens/quiz/party/code.tsx#L363) |
+|  | (onOpen) | [المصحف](read.md) | [screens/quiz/party/code.tsx:403](../../mobile/src/screens/quiz/party/code.tsx#L403) |
+| `FinalResults` | (onOpen) | [المصحف](read.md) | [screens/quiz/party/code.tsx:437](../../mobile/src/screens/quiz/party/code.tsx#L437) |
 | `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:67](../../mobile/src/screens/story.tsx#L67) |
 
 ## Sheets
 
+- `LeaveSheet`
 - `LifeSheet`
 - `SurahSheet`
 - `TieSheet`

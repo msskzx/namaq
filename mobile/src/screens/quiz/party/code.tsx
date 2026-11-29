@@ -1,15 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { Text } from '@/ui/Text';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Circle, CircleCheck, Crown, Hourglass, LogOut, Play, RotateCcw, Search, Send, X } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { PEN_NAMES } from '@/components/recite/PenSetting';
 import { WRITTEN_TOPICS } from '@shared/quiz/settings';
 import type { PenRule } from '@shared/quran/writeAyah';
-import { leaderboard, NAME_MAX, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
-import { emptyBranchAnswers, type QuestionAnswer } from '@shared/quiz/score';
+import { leaderboard, lookCounts, NAME_MAX, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
+import { emptyBranchAnswers, LOOKED_POINTS, POINTS, type QuestionAnswer } from '@shared/quiz/score';
 import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
@@ -42,6 +42,8 @@ import { reportError } from '@shared/errors';
 import { useNow } from '@/lib/hooks/useNow';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { asksOnLeave, keepParty, stopAskingOnLeave } from '@/lib/quizAway';
+import Sheet from '@/ui/Sheet';
 type QuestionChoice = { value: string; labelArabic: string };
 
 type SendAction = (action: PlayerAction) => void;
@@ -455,6 +457,23 @@ function Notice({ status, palette }: { status: PartyStatus | 'started'; palette:
   );
 }
 
+function LeaveSheet({ open, onStay, onLeave, palette }: { open: boolean; onStay: () => void; onLeave: (stopAsking: boolean) => void; palette: Palette }) {
+  const [stopAsking, setStopAsking] = useState(false);
+  return (
+    <Sheet open={open} onClose={onStay} palette={palette}>
+      <View style={{ padding: 16, gap: 14 }}>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>الخروج يُحسب بحثًا عن الجواب</Text>
+        <Label palette={palette}>{`إن أصبت في هذا السؤال أخذت ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}، والوقت يستمر وأنت خارج الاختبار. تعود إليه من «عُد إلى الاختبار».`}</Label>
+        <Toggle on={stopAsking} onChange={setStopAsking} label="لا تُظهر هذه الرسالة مجددًا" palette={palette} />
+        <Row>
+          <Button variant="primary" Icon={LogOut} label="اخرج" onPress={() => onLeave(stopAsking)} />
+          <Button label="ابقَ في الاختبار" onPress={onStay} />
+        </Row>
+      </View>
+    </Sheet>
+  );
+}
+
 export default function PartyRoom() {
   const palette = usePalette();
   useNoBackButton();
@@ -464,7 +483,22 @@ export default function PartyRoom() {
   const { view, error, status, send, offset } = usePartySocket(code, id, name);
   const joined = view !== null && view.players.some(player => player.id === view.you);
   const nameError = !joined && error && (error === 'name-taken' || error === 'name-empty') ? ERRORS[error] : null;
-  const leave = () => { if (joined) send({ type: 'leave' }); router.back(); };
+  const inRoom = joined && !!view && view.phase !== 'final' && status !== 'missing' && status !== 'removed';
+  useOnChange([inRoom, code], () => keepParty(inRoom ? code : null));
+  const costs = joined && !!view && lookCounts(view);
+  const [asking, setAsking] = useState<(() => void) | null>(null);
+  const allow = usePreventRemove(costs, ({ repeat }) => {
+    if (asksOnLeave()) setAsking(() => repeat);
+    else { send({ type: 'look' }); repeat(); }
+  });
+  const goAway = (stopAsking: boolean) => {
+    const repeat = asking;
+    setAsking(null);
+    if (stopAsking) stopAskingOnLeave();
+    send({ type: 'look' });
+    repeat?.();
+  };
+  const leave = () => { allow(); keepParty(null); if (joined) send({ type: 'leave' }); router.back(); };
   let body: React.ReactNode;
   if (status === 'missing' || status === 'removed' || (status === 'offline' && !view)) body = <Notice status={status} palette={palette} />;
   else if (!joined && error === 'started') body = <Notice status="started" palette={palette} />;
@@ -483,6 +517,7 @@ export default function PartyRoom() {
       </TopBar>
       {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
       {body}
+      <LeaveSheet open={!!asking} onStay={() => setAsking(null)} onLeave={goAway} palette={palette} />
     </KeyboardAvoidingView>
   );
 }

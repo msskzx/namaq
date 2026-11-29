@@ -8,6 +8,7 @@ import { syncPacks } from '@/lib/listenFiles';
 import { warmScreens } from '@/lib/lazyScreen';
 import ShareSheet from '@/components/ShareSheet';
 import SaveNotice from '@/components/SaveNotice';
+import BackToQuiz from '@/components/BackToQuiz';
 import AyahMenuHost from '@/components/AyahMenuHost';
 import { useStackOptions } from '@/lib/stackOptions';
 import { noteRootPage } from '@/lib/ways';
@@ -50,6 +51,7 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
             <Stack.Screen name="quiz/party/[code]" options={{ gestureEnabled: false }} />
           </Stack>
           </AyahMenuHost>
+          <BackToQuiz />
           <ShareSheet />
           <SaveNotice />
         </View>
