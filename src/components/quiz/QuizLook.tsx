@@ -140,7 +140,6 @@ function TuhfaLook({ mark }: { mark?: number }) {
   return <div dir="rtl" lang="ar" className={poemStyles.poem}><PoemChapters chapters={chapters} mark={mark} /></div>;
 }
 
-/** The looks the website draws so far; the rest come with their features (the app draws every kind, mobile/src/components/QuizLook.tsx). */
 /** Looks the shared builders made before #1276 merged them into 'person'; a solo run saved then, or an older app hosting a party, still carries them. */
 type OlderLook =
   | { view: 'ties'; slug: string; mark?: string }
@@ -148,6 +147,7 @@ type OlderLook =
   | { view: 'life'; slug: string; mark?: string };
 type Look = QuizLook | OlderLook;
 
+/** The looks the website draws so far; the rest come with their features (the app draws every kind, mobile/src/components/QuizLook.tsx). */
 const DRAWN: Look['view'][] = ['story', 'battle', 'terms', 'hadith', 'sahih', 'word', 'irab', 'balagha', 'qiraat', 'tafsir', 'tuhfa', 'ties', 'nasab', 'virtues', 'life'];
 export const canLook = (look: Look | undefined): look is Look => !!look && DRAWN.includes(look.view);
 
