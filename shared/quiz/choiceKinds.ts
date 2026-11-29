@@ -9,6 +9,7 @@ import type { QuizTopic } from './settings';
 import type { CompareAsk } from './compareAnswers';
 import type { PageAsk } from '../quran/writeAyah';
 import type { QuizSource } from './sources';
+import type { AdhkarOccasion } from '../adhkar';
 
 export const RECITE_SNIPPET = 'RECITE';
 export const RECITED = '1';
@@ -77,10 +78,10 @@ export type QuizLook =
   | { view: 'qiraat'; key: string; mark?: undefined }
   | { view: 'tuhfa'; mark?: number }
   | { view: 'ayat'; keys: string[]; mark?: string }
-  | { view: 'around'; before?: string[]; after?: string[]; mark?: undefined }
-  | { view: 'surahs'; surahs: number[]; mark?: undefined }
-  | { view: 'prompt'; key: string; word: string; first: boolean; mark?: undefined }
-  | { view: 'dhikr'; id: string; mark?: undefined }
+  | { view: 'page'; key: string; mark?: string }
+  | { view: 'order'; juz: number[]; mark?: undefined }
+  | { view: 'person'; slug: string; mark?: undefined }
+  | { view: 'adhkar'; occasion: AdhkarOccasion; mark?: undefined }
   | { view: 'own'; mark?: undefined };
 
 export const unmarked = (look: QuizLook | undefined): QuizLook | undefined => look && ({ ...look, mark: undefined });

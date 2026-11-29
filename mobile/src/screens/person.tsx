@@ -236,6 +236,42 @@ function ties(person: AppPerson) {
 const yearOf = (fact: PersonFact) => (typeof fact.value === 'number' ? `سنة ${num(fact.value)}هـ` : unvowelled(fact.text));
 const ageOf = (fact: PersonFact) => (typeof fact.value === 'number' ? counted(fact.value, ['سنة', 'سنتين', 'سنين']) : unvowelled(fact.text));
 
+export function PersonHero({ person, palette, linked = true }: { person: AppPerson; palette: Palette; linked?: boolean }) {
+  const tree = () => router.push({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
+  const names = [...person.kunya.map(fact => ({ label: `كنيت${suffixOf(person)}`, fact, kunya: true })), ...person.laqab.map(fact => ({ label: `لقب${suffixOf(person)}`, fact, kunya: false }))];
+  const f = person.sex === 'FEMALE';
+  const head = <ShareHead title={personName(person)} palette={palette} />;
+  return (
+    <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${personName(person)}`} shareHead={head}
+      row={linked && person.fullName && <IconButton Icon={FEATURE_ICON.nasab} label={f ? 'قارن نسبها بغيرها' : 'قارن نسبه بغيره'} onPress={tree} />}>
+      <View style={{ padding: 16, paddingBottom: 14, gap: 10 }}>
+        <View style={{ gap: 2 }}>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, lineHeight: 40, textAlign: 'right' }}>{personName(person)}</Text>
+          {person.fullName && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{`${saidBy(person.fullName) ? `${saidBy(person.fullName)} ` : ''}${person.fullName.text}`}</Text>}
+          {[...(person.otherNames ?? []), ...person.nameVariants].map((fact, i) => (
+            <Text key={i} style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{`${saidBy(fact) ?? 'وقيل:'} ${fact.text}`}</Text>
+          ))}
+        </View>
+        {names.map(({ label, fact, kunya }, i) => {
+          const value = kunya ? kunyaName(fact.text) : fact.text;
+          return saidBy(fact)
+            ? <Line key={i} label={label} palette={palette}><Quote fact={fact} palette={palette}><Text style={body(palette)}>{value}</Text></Quote></Line>
+            : <Text key={i} style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`${label} `}</Text>{value}</Text>;
+        })}
+        {person.titles.length > 0 && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {person.titles.map(title => (
+              <Chip key={title.title} label={title.name} on={false} small palette={palette}
+                onPress={linked && title.shared ? () => router.navigate({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
+            ))}
+          </View>
+        )}
+      </View>
+      <FactCells cells={personCells(person, true)} palette={palette} />
+    </SharedCard>
+  );
+}
+
 export default function PersonScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -252,7 +288,6 @@ export default function PersonScreen() {
   const back = () => (router.canGoBack() ? router.back() : toTab('/tarajim'));
   if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
   const tree = () => router.push({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
-  const names = [...person.kunya.map(fact => ({ label: `كنيت${suffixOf(person)}`, fact, kunya: true })), ...person.laqab.map(fact => ({ label: `لقب${suffixOf(person)}`, fact, kunya: false }))];
   const f = person.sex === 'FEMALE';
   const drawn = new Set(lifeItems.map(item => item.open?.slug));
   const battles = uniq(person.battles).filter(b => !drawn.has(b.slug));
@@ -271,33 +306,7 @@ export default function PersonScreen() {
         <IconButton Icon={Network} label="شجرة النسب" onPress={tree} />
       </TopBar>
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
-        <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${personName(person)}`} shareHead={head}
-          row={person.fullName && <IconButton Icon={FEATURE_ICON.nasab} label={f ? 'قارن نسبها بغيرها' : 'قارن نسبه بغيره'} onPress={tree} />}>
-          <View style={{ padding: 16, paddingBottom: 14, gap: 10 }}>
-            <View style={{ gap: 2 }}>
-              <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, lineHeight: 40, textAlign: 'right' }}>{personName(person)}</Text>
-              {person.fullName && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{`${saidBy(person.fullName) ? `${saidBy(person.fullName)} ` : ''}${person.fullName.text}`}</Text>}
-              {[...(person.otherNames ?? []), ...person.nameVariants].map((fact, i) => (
-                <Text key={i} style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{`${saidBy(fact) ?? 'وقيل:'} ${fact.text}`}</Text>
-              ))}
-            </View>
-            {names.map(({ label, fact, kunya }, i) => {
-              const value = kunya ? kunyaName(fact.text) : fact.text;
-              return saidBy(fact)
-                ? <Line key={i} label={label} palette={palette}><Quote fact={fact} palette={palette}><Text style={body(palette)}>{value}</Text></Quote></Line>
-                : <Text key={i} style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`${label} `}</Text>{value}</Text>;
-            })}
-            {person.titles.length > 0 && (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {person.titles.map(title => (
-                  <Chip key={title.title} label={title.name} on={false} small palette={palette}
-                    onPress={title.shared ? () => router.navigate({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
-                ))}
-              </View>
-            )}
-          </View>
-          <FactCells cells={personCells(person, true)} palette={palette} />
-        </SharedCard>
+        <PersonHero person={person} palette={palette} />
 
         {person.virtues.length > 0 && (
           <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0}>

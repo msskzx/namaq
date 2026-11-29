@@ -23,7 +23,7 @@ import { searchForty } from '@shared/hadith';
 import { FORTY, fortyEntry } from '@/lib/hadith';
 import { FortyHadith } from '@/screens/hadithForty';
 import { NasabTree } from '@/screens/nasab';
-import { Virtues } from '@/screens/person';
+import { PersonHero, Virtues } from '@/screens/person';
 import { StoryView } from '@/screens/story';
 import { BattleView } from '@/screens/battle';
 import { storyOf } from '@/lib/stories';
@@ -50,15 +50,13 @@ import LifeTimeline from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { TermQuotes } from './BalaghaTerm';
 import LitAyat from './quran/text/LitAyat';
-import { ayahMushafWords } from '@/lib/mushaf';
+import { ayahMushafWords, pageOfAyah } from '@/lib/mushaf';
 import { FortyCard } from '@/components/FortyCard';
-import { orderSurahList, SurahBody, SurahCard } from './OrderSurah';
-import { DhikrBody } from './Adhkar';
-import QuizSources from './QuizSources';
-import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
-import QuranWords from './quran/text/QuranWords';
-import { ADHKAR } from '@shared/adhkar';
-import { adhkarTimes, dhikrHint, dhikrSources } from '@shared/quiz/adhkar';
+import { OrderList, orderSurahList } from './OrderSurah';
+import { orderInJuz } from '@shared/quran/surahOrder';
+import { AdhkarList } from './Adhkar';
+import { ADHKAR_TITLES } from '@shared/adhkarCite';
+import { PAGE_LINES, PageTop } from './AyahLines';
 
 const FOUND = 20;
 
@@ -200,56 +198,6 @@ function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
   );
 }
 
-function AroundLook({ before, after, palette }: { before?: string[]; after?: string[]; palette: Palette }) {
-  const side = (label: string, words: string[]) => (
-    <View style={{ gap: 6 }}>
-      <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{label}</Text>
-      <Card palette={palette} pad={[10, 14]}>
-        <AyahFlow color={palette.ink} menu={false}><AyahWords>{words.join(' ')}</AyahWords></AyahFlow>
-      </Card>
-    </View>
-  );
-  return (
-    <View style={{ gap: 12 }}>
-      {before && side('الآية التي قبلها', before)}
-      {after && side('الآية التي بعدها', after)}
-    </View>
-  );
-}
-
-function SurahsLook({ surahs, shown, palette }: { surahs: number[]; shown: boolean; palette: Palette }) {
-  const all = orderSurahList();
-  return (
-    <View style={{ gap: 12 }}>
-      {!shown && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{surahs.length > 1 ? 'أوائل هذه السور:' : 'أول السورة:'}</Text>}
-      {surahs.map(n => all.find(s => s.surah === n)).filter(s => !!s).map(s => (shown
-        ? <SurahCard key={s.surah} s={s} palette={palette} />
-        : <Card key={s.surah} palette={palette} pad={[6, 14]}><SurahBody s={s} palette={palette} bare /></Card>))}
-    </View>
-  );
-}
-
-function PromptLook({ word, first, palette }: { word: string; first: boolean; palette: Palette }) {
-  return (
-    <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>
-      {first ? 'أول كلمة في الآية: ' : 'الكلمة التالية: '}<QuranWords>{`«${word}»`}</QuranWords>
-    </Text>
-  );
-}
-
-function DhikrLook({ id, shown, palette }: { id: string; shown: boolean; palette: Palette }) {
-  const item = ADHKAR.find(each => each.id === id);
-  if (!item) return null;
-  if (shown) return <View style={{ gap: 12 }}><DhikrBody item={item} palette={palette} /><QuizSources sources={dhikrSources(item)} palette={palette} /></View>;
-  return (
-    <View style={{ gap: 10 }}>
-      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`من ${adhkarTimes(item)}`}</Text>
-      {dhikrHint(item).map(quote => <Text key={quote} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`«${quote}»`}</Text>)}
-      <QuizSources sources={dhikrSources(item)} palette={palette} />
-    </View>
-  );
-}
-
 export const lookable = (look: QuizLook | undefined): look is QuizLook => !!look && look.view !== 'own';
 
 const bleed = { marginHorizontal: -16 } as const;
@@ -283,10 +231,15 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     case 'tafsir': return <TafsirLook key={`${look.keys.join()}/${look.mark ?? ''}`} keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'tuhfa': return <TuhfaLook mark={shown ? look.mark : undefined} palette={palette} />;
     case 'ayat': return <AyatLook keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
-    case 'around': return <AroundLook before={look.before} after={look.after} palette={palette} />;
-    case 'surahs': return <SurahsLook surahs={look.surahs} shown={shown} palette={palette} />;
-    case 'prompt': return shown ? <AyatLook keys={[look.key]} palette={palette} /> : <PromptLook word={look.word} first={look.first} palette={palette} />;
-    case 'dhikr': return <DhikrLook id={look.id} shown={shown} palette={palette} />;
+    case 'page': { const page = pageOfAyah(look.key); return page ? <PageTop page={page} lines={PAGE_LINES} mark={shown ? look.mark : undefined} palette={palette} /> : null; }
+    case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} linked={false} /></View>;
+    case 'person': { const person = findPerson(look.slug); return person ? <PersonHero person={person} palette={palette} linked={false} /> : null; }
+    case 'adhkar': return (
+      <View style={{ gap: 12 }}>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{`أذكار ${ADHKAR_TITLES[look.occasion]}`}</Text>
+        <AdhkarList occasion={look.occasion} palette={palette} linked={false} />
+      </View>
+    );
     case 'own': return null;
   }
   return look satisfies never;

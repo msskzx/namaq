@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CHOICE_KINDS } from './kinds';
-import { surahOpenings } from './pageKinds';
 import { seededRandom } from './feedQuiz';
-import { askedDhikr, dhikrEnding, dhikrHint } from './adhkar';
-import { plainText } from '../sahih';
+import { askedDhikr } from './adhkar';
+import { adhkarFor } from '../adhkar';
+import { orderInJuz, orderSurahs } from '../quran/surahOrder';
+import { kunyaName, type AppPerson } from '../tarajim';
+import { bareName } from '../tarajimLine';
+import { dataOf } from '../appData';
+import peopleJson from '../data/tarajim/people.json';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import type { ChoiceQuestion } from './choiceKinds';
@@ -12,10 +16,12 @@ const ALL = { range: null, filters: {} };
 const SAMPLE = 40;
 const asked = CHOICE_KINDS.map(kind => ({ kind, questions: kind.questions(ALL, 'medium', seededRandom(7), SAMPLE) }));
 const ayahWords = new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah.words]));
+const people = new Map((dataOf(peopleJson) as AppPerson[]).map(person => [person.slug, person]));
 const looks = <V extends ChoiceQuestion['look']['view']>(view: V) =>
   asked.flatMap(({ questions }) => questions).flatMap(question => (question.look.view === view ? [{ question, look: question.look as Extract<ChoiceQuestion['look'], { view: V }> }] : []));
+const answers = (question: ChoiceQuestion) => question.correctAnswers ?? question.order ?? [question.correctAnswer];
 
-describe('every question offers «تلميح» before it is answered (owner, 2026-11-28)', () => {
+describe('every question offers «تلميح», and it opens what the app already shows for that topic (owner, 2026-11-28/29)', () => {
   it('every registered kind is walked, so a new kind cannot slip past these rules', () => {
     for (const { kind, questions } of asked) expect(questions.length, kind.id).toBeGreaterThan(0);
   });
@@ -24,41 +30,38 @@ describe('every question offers «تلميح» before it is answered (owner, 202
     for (const { question } of looks('own')) expect(!!question.compare || !!question.tray, question.key).toBe(true);
   });
 
-  it('the word given to a reciter is one word and never all that is left to recite', () => {
-    const prompts = looks('prompt');
-    expect(prompts.length).toBeGreaterThan(0);
-    for (const { question, look } of prompts) {
-      expect(look.word.trim().split(/\s+/), question.key).toHaveLength(1);
-      const left = look.first ? ayahWords.get(look.key)! : question.reveal!;
-      expect(left.length, question.key).toBeGreaterThan(1);
-      expect(look.word, question.key).toBe(left[0]);
+  it('a mushaf hint opens the page of the asked ayah', () => {
+    const pages = looks('page');
+    expect(pages.length).toBeGreaterThan(0);
+    for (const { question, look } of pages) {
+      expect(look.key, question.key).toBe(question.ayahKey);
+      expect(ayahWords.has(look.key), question.key).toBe(true);
     }
   });
 
-  it('a one-word opening ayah is hinted by the ayah after it, since its first word is the whole answer', () => {
-    const one = surahOpenings.questions(ALL, 'medium', seededRandom(7)).filter(question => ayahWords.get(question.ayahKey!)!.length === 1);
-    expect(one.length).toBeGreaterThan(0);
-    for (const question of one) expect(question.look.view, question.key).toBe('around');
-  });
-
-  it('the ayat around an ayah are its own neighbours in its surah, never the ayah itself', () => {
-    const around = looks('around');
-    expect(around.length).toBeGreaterThan(0);
-    for (const { question, look } of around) {
-      expect(look.before || look.after, question.key).toBeTruthy();
-      const [surah, n] = question.ayahKey!.split(':').map(Number);
-      if (look.before) expect(look.before, question.key).toEqual(ayahWords.get(`${surah}:${n - 1}`));
-      if (look.after) expect(look.after, question.key).toEqual(ayahWords.get(`${surah}:${n + 1}`));
+  it('a surah-order hint opens the order page on cards that hold every asked surah', () => {
+    const orders = looks('order');
+    expect(orders.length).toBeGreaterThan(0);
+    const all = orderSurahs(key => ayahWords.get(key), String);
+    for (const { question, look } of orders) {
+      const listed = new Set(orderInJuz(all, look.juz).map(s => String(s.surah)));
+      for (const surah of answers(question)) expect(listed.has(surah), `${question.key} ${surah}`).toBe(true);
     }
   });
 
-  it('a dhikr\'s hint never quotes the ending it asks for', () => {
-    const hinted = looks('dhikr');
+  it('a name hint opens the person page whose names hold the answer', () => {
+    const named = looks('person');
+    expect(named.length).toBeGreaterThan(0);
+    for (const { question, look } of named) {
+      const person = people.get(look.slug)!;
+      const shown = [...person.kunya.map(fact => kunyaName(fact.text)), ...person.laqab.map(fact => kunyaName(fact.text)), ...person.titles.flatMap(title => [title.name, kunyaName(title.text)])].map(bareName);
+      for (const answer of answers(question)) expect(shown, question.key).toContain(bareName(answer));
+    }
+  });
+
+  it('a dhikr hint opens the adhkar list of a time that holds the asked dhikr', () => {
+    const hinted = looks('adhkar');
     expect(hinted.length).toBeGreaterThan(0);
-    for (const { question } of hinted) {
-      const item = askedDhikr(question.key)!;
-      const end = dhikrEnding(item.content.kind === 'text' ? item.content.text : '')!.end;
-      for (const quote of dhikrHint(item)) expect(plainText(quote), question.key).not.toContain(plainText(end));
-    }
+    for (const { question, look } of hinted) expect(adhkarFor(look.occasion), question.key).toContain(askedDhikr(question.key));
   });
 });

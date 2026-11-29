@@ -98,11 +98,11 @@ const saidOf = (counts: SaidToday['counts'], occasion: AdhkarOccasion) => adhkar
 
 const BOOK_NOTE = 'جمعها النووي في «الأذكار»، والحكم على كل حديث باسم قائله.';
 
-function DhikrRow({ item, occasion, said, first, palette }: { item: Dhikr; occasion: AdhkarOccasion; said: boolean; first: boolean; palette: Palette }) {
+function DhikrRow({ item, occasion, said, first, palette, linked = true }: { item: Dhikr; occasion: AdhkarOccasion; said: boolean; first: boolean; palette: Palette; linked?: boolean }) {
   const grade = gradeLine(item).grades[0]?.rank;
   const line = dhikrLine(item);
   return (
-    <TapRow onPress={() => openDhikr(occasion, item.id)} label={`${line}${said ? '، قلته اليوم' : ''}`}
+    <TapRow onPress={() => openDhikr(occasion, item.id)} disabled={!linked} label={`${line}${said ? '، قلته اليوم' : ''}`}
       style={{ alignItems: 'center', gap: 10, paddingVertical: 10, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}66` }) }}>
       {said ? <CircleCheck size={22} color={palette.green} /> : <Circle size={22} color={palette.rule} />}
       <Text numberOfLines={1} style={{ flex: 1, color: said ? palette.muted : palette.ink, fontSize: 17 }}>{line}</Text>
@@ -174,12 +174,19 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
         {reminder && <IconButton Icon={bell.on ? Bell : BellOff} label={reminder.label} onPress={bell.toggle} on={bell.on} />}
       </View>
       {bell.blocked && <Button variant="plain" Icon={BellOff} label="التنبيهات موقوفة، فاسمح بها من إعدادات الجوال" onPress={openPhoneSettings} />}
-      <Card palette={palette} pad={[4, 14]} gap={0}>
-        {items.map((item, i) => <DhikrRow key={item.id} item={item} occasion={occasion} said={saidDone(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} />)}
-      </Card>
-      <Text style={{ color: palette.muted, fontSize: 13 }}>{BOOK_NOTE}</Text>
+      <AdhkarList occasion={occasion} palette={palette} />
     </View>
   );
+}
+
+export function AdhkarList({ occasion, palette, linked = true }: { occasion: AdhkarOccasion; palette: Palette; linked?: boolean }) {
+  const [count] = useSaidToday();
+  return <>
+    <Card palette={palette} pad={[4, 14]} gap={0}>
+      {adhkarFor(occasion).map((item, i) => <DhikrRow key={item.id} item={item} occasion={occasion} said={saidDone(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} linked={linked} />)}
+    </Card>
+    <Text style={{ color: palette.muted, fontSize: 13 }}>{BOOK_NOTE}</Text>
+  </>;
 }
 
 export default function Adhkar({ query = '', palette, onPlace }: { query?: string; palette: Palette; onPlace: () => void }) {

@@ -359,6 +359,7 @@ export function orderSurahs(ayahWords: AyahWordsOf, num: (n: number) => string):
 export const orderInJuz = (surahs: OrderSurah[], juz: readonly number[]) =>
   (juz.length ? surahs.filter(s => juz.some(j => s.juz[0] <= j && j <= s.juz[1])) : surahs);
 
+export const juzOfSurahs = (surahs: number[]) => [...new Set(surahs.map(surah => juzOf(`${surah}:1`)))].sort((a, b) => a - b);
 export const toggledJuz = (juz: readonly number[], j: number) => (juz.includes(j) ? juz.filter(other => other !== j) : [...juz, j].sort((a, b) => a - b));
 
 export const linkShows = (shown: OrderSurah[], i: number) => !!shown[i].link && i > 0 && shown[i - 1].surah === shown[i].surah - 1;

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { View, type TextStyle } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { orderSource, orderSurahs, type Cite, type OrderAyah, type OrderLinkView, type OrderSurah, type QuoteRun } from '@shared/quran/surahOrder';
+import { linkShows, orderSource, orderSurahs, type Cite, type OrderAyah, type OrderLinkView, type OrderSurah, type QuoteRun } from '@shared/quran/surahOrder';
 import { Text } from '@/ui/Text';
 import SourceLine from '@/ui/SourceLine';
 import Sheet from '@/ui/Sheet';
@@ -71,12 +71,12 @@ export function LinkBlock({ link, palette }: { link: OrderLinkView; palette: Pal
   );
 }
 
-export function SurahBody({ s, palette, bare = false }: { s: OrderSurah; palette: Palette; bare?: boolean }) {
+export function SurahBody({ s, palette }: { s: OrderSurah; palette: Palette }) {
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
         <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 22, fontWeight: '700' }}>{s.name}</Text>
-        {!bare && <Text style={{ color: palette.muted, fontSize: 14 }}>{num(s.surah)}</Text>}
+        <Text style={{ color: palette.muted, fontSize: 14 }}>{num(s.surah)}</Text>
       </View>
       <AyahFlow color={palette.ink} screen menu={s.opening.map(a => `${s.surah}:${a.ayah}`)}>
         {s.opening.map(a => [
@@ -84,18 +84,25 @@ export function SurahBody({ s, palette, bare = false }: { s: OrderSurah; palette
           <AyahWords key={`${a.ayah}-n`} look={{ color: palette.amber }}>{`${num(a.ayah)} `}</AyahWords>,
         ])}
       </AyahFlow>
-      {!bare && <BookWords runs={s.aim.runs} palette={palette} style={{ marginTop: 4, marginBottom: 6 }} />}
+      <BookWords runs={s.aim.runs} palette={palette} style={{ marginTop: 4, marginBottom: 6 }} />
     </>
   );
 }
 
-export function SurahCard({ s, palette }: { s: OrderSurah; palette: Palette }) {
+export function SurahCard({ s, palette, linked = true }: { s: OrderSurah; palette: Palette; linked?: boolean }) {
   return (
     <CardWithRow palette={palette} pad={[6, 14]} source={[orderSource(s.aim.src, num)]}
-      lead={<IconButton Icon={FEATURE_ICON.mushaf} label={`افتح سورة ${s.name} في المصحف`} onPress={() => readAyah(`${s.surah}:1`)} />}>
+      lead={linked && <IconButton Icon={FEATURE_ICON.mushaf} label={`افتح سورة ${s.name} في المصحف`} onPress={() => readAyah(`${s.surah}:1`)} />}>
       <SurahBody s={s} palette={palette} />
     </CardWithRow>
   );
+}
+
+export function OrderList({ shown, palette, linked = true }: { shown: OrderSurah[]; palette: Palette; linked?: boolean }) {
+  return shown.flatMap((s, i) => [
+    ...(linkShows(shown, i) ? [<LinkBlock key={`link-${s.surah}`} link={s.link!} palette={palette} />] : []),
+    <SurahCard key={s.surah} s={s} palette={palette} linked={linked} />,
+  ]);
 }
 
 export function SurahSheet({ surah, onClose, palette, top }: { surah: number | null; onClose: () => void; palette: Palette; top?: React.ReactNode }) {

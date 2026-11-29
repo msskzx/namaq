@@ -7,7 +7,6 @@ import { num } from '@shared/quran/arabicNumber';
 import TopBar from '@/ui/TopBar';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
-import NumberPicker from '@/ui/NumberPicker';
 import QuizExplainer from '@/components/QuizExplainer';
 import Toggle from '@/ui/Toggle';
 import { QuizPenSetting } from '@/components/recite/PenSetting';
@@ -19,7 +18,7 @@ import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { memorizedQuestions, readMemorized, withMemorizedScope } from '@shared/memorized';
 import { availability, cleanSolo, SOLO_KINDS, startSolo, type SoloSettings } from '@/lib/quiz';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
-import { PAGE_TOPICS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
+import { PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
 import { usePalette } from '@/lib/theme';
 import Card from '@/ui/Card';
@@ -57,12 +56,11 @@ export default function SoloSetup() {
     const kinds = settings.kinds.includes(kind) ? settings.kinds.filter(item => item !== kind) : [...settings.kinds, kind];
     if (kinds.length) change({ kinds });
   };
-  const length = Math.min(settings.length, available);
   const later = useLater();
   const start = () => {
     setBuilding(true);
     later.afterPaint(() => {
-      setRun(startSolo({ ...settings, length }));
+      setRun(startSolo(settings));
       setBuilding(false);
       router.push('/quiz/play');
     });
@@ -108,7 +106,7 @@ export default function SoloSetup() {
         <Section title="عدد الأسئلة" palette={palette}>
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${num(available)} سؤالًا متاحًا`}</Text>
           {available > 0
-            ? <View style={{ flexDirection: 'row' }}><NumberPicker value={length} max={available} label="عدد الأسئلة" palette={palette} onChange={value => change({ length: value })} /></View>
+            ? <Row>{QUIZ_LENGTHS.map(value => <Button key={value} label={num(value)} active={settings.length === value} onPress={() => change({ length: value })} />)}</Row>
             : <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>لا أسئلة لهذا الاختيار. وسّع التصفية.</Text>}
         </Section>
         {available > 0 && (

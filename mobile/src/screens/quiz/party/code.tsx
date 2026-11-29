@@ -8,9 +8,9 @@ import { num } from '@shared/quran/arabicNumber';
 import { PEN_NAMES } from '@/components/recite/PenSetting';
 import { WRITTEN_TOPICS } from '@shared/quiz/settings';
 import type { PenRule } from '@shared/quran/writeAyah';
-import { leaderboard, NAME_MAX, PARTY_MOST, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
+import { leaderboard, NAME_MAX, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
 import { emptyBranchAnswers, type QuestionAnswer } from '@shared/quiz/score';
-import { RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
+import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
 import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
@@ -34,8 +34,7 @@ import { useKeyboardShown } from '@/lib/keyboard';
 import { WEBSITE } from '@/lib/website';
 import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { partyUrl, playerId, saveName, savedName, usePartySocket, type PartyStatus } from '@/lib/party';
-import { partyAvailable, partyQuiz, type QuestionState } from '@/lib/quiz';
-import NumberPicker from '@/ui/NumberPicker';
+import { partyQuiz, type QuestionState } from '@/lib/quiz';
 import { useNoBackButton } from '@/lib/hooks/useNoBackButton';
 import { usePalette, type Palette } from '@/lib/theme';
 import Field from '@/ui/Field';
@@ -158,17 +157,6 @@ function PartyFilters({ settings, change, palette }: { settings: PartySettings; 
   return <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} savedOnly={false} trees={settings.topics.includes('BRANCHES')} />;
 }
 
-function PartyLength({ settings, change, palette }: { settings: PartySettings; change: (next: Partial<PartySettings>) => void; palette: Palette }) {
-  const available = Math.min(partyAvailable(settings), PARTY_MOST);
-  if (!available) return <Label palette={palette} muted>لا أسئلة لهذا الاختيار. وسّع التصفية.</Label>;
-  return (
-    <>
-      <View style={{ flexDirection: 'row' }}><NumberPicker value={Math.min(settings.length, available)} max={available} label="عدد الأسئلة" palette={palette} onChange={length => change({ length })} /></View>
-      <Label palette={palette} muted>{`حتى ${num(PARTY_MOST)} سؤال في الاختبار الجماعي. إن قلّت الأسئلة المتاحة عن العدد بدأ بما وُجد.`}</Label>
-    </>
-  );
-}
-
 const PARTY_KINDS: { id: QuizTopic; name: string }[] = [{ id: 'BRANCHES', name: 'متشابهات القرآن' }, ...CHOICE_KINDS.filter(kind => kind.party)];
 
 const isAyahChoice = (question: Question): question is Question & ChoiceQuestion => Array.isArray((question as { quran?: unknown }).quran) || !!(question as { page?: unknown }).page
@@ -248,7 +236,7 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
         </>
       )}
       <Label palette={palette}>عدد الأسئلة</Label>
-      <PartyLength settings={settings} change={change} palette={palette} />
+      <Row>{QUIZ_LENGTHS.map(value => <Button key={value} label={num(value)} active={settings.length === value} onPress={() => change({ length: value })} />)}</Row>
     </Section>
   );
 }
@@ -269,7 +257,6 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
     try { quiz = partyQuiz(view.settings); } catch (error) { reportError('party: build questions', error); return setBuilt('failed'); }
     if (!quiz.questions.length) return setBuilt('short');
     setBuilt(null);
-    if (quiz.questions.length < view.settings.length) send({ type: 'settings', settings: { length: quiz.questions.length } });
     send({ type: 'start', ...(early && { early }), ...quiz });
   };
   const problem = built ?? (view.error ? (view.error === 'Not enough approved questions' ? 'short' : 'failed') : null);
