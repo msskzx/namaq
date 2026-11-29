@@ -7,7 +7,7 @@ export const WRITTEN_TOPICS: readonly QuizTopic[] = ['RECITE', 'OPENINGS', 'ENDS
 export const PAGE_TOPICS: readonly QuizTopic[] = ['SURAH', 'RECITE', 'OPENINGS', 'ENDS'];
 export const RANGED_TOPICS: readonly QuizTopic[] = ['BRANCHES', 'SURAH', 'ORDER', 'ORDER_JUZ', 'SURAH_AIM', 'RECITE', 'COMPARE', 'OPENINGS', 'ENDS', 'MEANING', 'TAFSIR', 'BALAGHA', 'IRAB', 'QIRAAT', 'QIRAAT_WHO', 'PROPHET_STORY'];
 
-export const QUIZ_LENGTHS = [5, 10, 15] as const;
+export const QUIZ_LENGTHS = [5, 10, 20, 30, 40, 50] as const;
 export type QuizLength = (typeof QUIZ_LENGTHS)[number];
 
 // see docs/quiz-ayah-branches.md

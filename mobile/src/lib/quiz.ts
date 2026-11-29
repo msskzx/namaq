@@ -78,8 +78,9 @@ const kindsOf = (settings: Pick<SoloSettings, 'kinds'>) => CHOICE_KINDS.filter(k
 export function availability(settings: Pick<SoloSettings, 'kinds' | 'list' | 'apart'>, bookmarks?: Bookmark[]) {
   const trees = settings.kinds.includes('BRANCHES') ? poolFor(settings.list, bookmarks).candidates.length : 0;
   const available = trees + kindsOf(settings).reduce((sum, kind) => sum + kind.count(scopeOf(settings)), 0);
-  return { available, lengths: QUIZ_LENGTHS.filter(length => length <= available) };
+  return { available };
 }
+
 
 export type SoloQuestion = AskedBranchQuestion | ChoiceQuestion;
 export const isTree = (question: SoloQuestion): question is AskedBranchQuestion => 'tree' in question && !!question.tree;

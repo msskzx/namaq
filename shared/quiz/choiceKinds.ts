@@ -54,17 +54,14 @@ export type ChoiceQuestion = {
   note?: { label: string; text: string };
   map?: { layer: 'life' | 'after' };
   compare?: CompareAsk;
-  look?: QuizLook;
+  look: QuizLook;
   witness?: { by: string; text: string; lit?: string };
   sources: QuizSource[];
   evidence: { claimKeys: string[] };
 };
 
 export type QuizLook =
-  | { view: 'ties'; slug: string; mark?: string }
-  | { view: 'life'; slug: string; mark?: string }
   | { view: 'nasab'; slugs: string[]; mark?: boolean; text?: true }
-  | { view: 'virtues'; slugs: string[]; mark?: { slug: string; index: number } }
   | { view: 'terms'; names: string[]; mark?: string }
   | { view: 'hadith'; mark?: number }
   | { view: 'sahih'; book: 'bukhari' | 'muslim'; mark?: number }
@@ -76,7 +73,12 @@ export type QuizLook =
   | { view: 'irab'; key: string; word: number; mark?: undefined }
   | { view: 'qiraat'; key: string; mark?: undefined }
   | { view: 'tuhfa'; mark?: number }
-  | { view: 'ayat'; keys: string[]; mark?: string };
+  | { view: 'ayat'; keys: string[]; mark?: string }
+  | { view: 'page'; page: number; mark?: string }
+  | { view: 'order'; juz: number[]; mark?: undefined }
+  | { view: 'person'; slug: string; mark?: { virtue?: number; tie?: string; life?: string } }
+  | { view: 'dhikr'; id: string; mark?: undefined }
+  | { view: 'own'; mark?: undefined };
 
 export const unmarked = (look: QuizLook | undefined): QuizLook | undefined => look && ({ ...look, mark: undefined });
 

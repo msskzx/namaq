@@ -2,13 +2,15 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 import { Bed, Bell, BellOff, ChevronLeft, ChevronRight, Circle, CircleCheck, Moon, Mosque, Sun, Sunrise } from 'lucide-react-native';
 import { ADHKAR, adhkarFor, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
-import { ADHKAR_TABS, ADHKAR_TITLES, gradeLine } from '@shared/adhkarCite';
+import { ADHKAR_TABS, ADHKAR_TITLES, adhkarSource, gradeLine } from '@shared/adhkarCite';
 import { surahName } from '@shared/quran/surahNames';
 import { searchPattern } from '@shared/bookReader';
-import { num } from '@shared/quran/arabicNumber';
+import { counted, num } from '@shared/quran/arabicNumber';
 import type { AdhkarTime } from '@shared/adhanAlerts';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
+import Folded from '@/ui/Folded';
+import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
@@ -185,4 +187,23 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
 export default function Adhkar({ query = '', palette, onPlace }: { query?: string; palette: Palette; onPlace: () => void }) {
   const occasion = useAdhkarPlace();
   return occasion && !query.trim() ? <TimeList occasion={occasion} palette={palette} onPlace={onPlace} /> : <Times query={query} palette={palette} />;
+}
+
+export function DhikrCard({ item, occasion, done = false, palette }: { item: Dhikr; occasion: AdhkarOccasion; done?: boolean; palette: Palette }) {
+  return (
+    <SharedCard palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[adhkarSource(item)]} shareLabel="شارك الذكر"
+      shareHead={<ShareHead title={`من أذكار ${ADHKAR_TITLES[occasion]}`} palette={palette} />}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+        <Text style={{ flex: 1, color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>«{item.occasionQuote}»</Text>
+        {item.repeat && <Chip small on={false} role="text" label={counted(item.repeat.count, ['مرة', 'مرتين', 'مرات'])} palette={palette} />}
+      </View>
+      <DhikrBody item={item} palette={palette} />
+      {item.fullReport && (
+        <Folded credit="الحديث كاملًا كما رواه النووي" palette={palette}>
+          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }}>{item.fullReport}</Text>
+        </Folded>
+      )}
+      <GradeLine item={item} palette={palette} />
+    </SharedCard>
+  );
 }

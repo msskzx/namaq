@@ -36,7 +36,6 @@ describe('solo quiz on the phone', () => {
       expect(available).toBe(branchQuestionPool(corpus.ayat as BranchAyah[], list.range, trees).candidates.length);
       expect(branchQuestions(corpus.ayat as BranchAyah[], list.range, trees).length).toBeLessThanOrEqual(available);
     }
-    expect(availability({ kinds: ['BRANCHES'], list: DEFAULT_LIST }, []).lengths).toEqual([5, 10, 15]);
   });
 
   it('asks only saved trees when saved only is on', () => {

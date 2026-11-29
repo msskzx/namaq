@@ -3,21 +3,18 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react-native';
 import { ADHKAR_OCCASIONS, adhkarFor, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
-import { ADHKAR_TITLES, adhkarSource } from '@shared/adhkarCite';
+import { ADHKAR_TITLES } from '@shared/adhkarCite';
 import { saidCount, saidDone, saidKey } from '@shared/adhkarCount';
-import { counted, num } from '@shared/quran/arabicNumber';
+import { num } from '@shared/quran/arabicNumber';
 import TopBar from '@/ui/TopBar';
 import Pager from '@/ui/Pager';
 import CountRing from '@/ui/CountRing';
 import StepDots from '@/ui/StepDots';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
-import Chip from '@/ui/Chip';
-import Folded from '@/ui/Folded';
-import { SharedCard, ShareHead } from '@/ui/CardShare';
 import { Text } from '@/ui/Text';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { DhikrBody, GradeLine } from '@/components/Adhkar';
+import { DhikrCard } from '@/components/Adhkar';
 import { useSaidToday } from '@/lib/adhkar';
 import { buzz } from '@/lib/haptics';
 import { toTab } from '@/lib/ways';
@@ -30,20 +27,7 @@ function DhikrPage({ item, occasion, count, onTap, onReset, height, palette }: {
   const done = count >= target;
   return (
     <ScrollView style={{ height }} contentContainerStyle={{ padding: 16, gap: 18, alignItems: 'stretch' }}>
-      <SharedCard palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[adhkarSource(item)]} shareLabel="شارك الذكر"
-        shareHead={<ShareHead title={`من أذكار ${ADHKAR_TITLES[occasion]}`} palette={palette} />}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
-          <Text style={{ flex: 1, color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>«{item.occasionQuote}»</Text>
-          {item.repeat && <Chip small on={false} role="text" label={counted(item.repeat.count, ['مرة', 'مرتين', 'مرات'])} palette={palette} />}
-        </View>
-        <DhikrBody item={item} palette={palette} />
-        {item.fullReport && (
-          <Folded credit="الحديث كاملًا كما رواه النووي" palette={palette}>
-            <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }}>{item.fullReport}</Text>
-          </Folded>
-        )}
-        <GradeLine item={item} palette={palette} />
-      </SharedCard>
+      <DhikrCard item={item} occasion={occasion} done={done} palette={palette} />
       <View style={{ alignItems: 'center', gap: 6 }}>
         <CountRing count={count} target={target} shown={num(count)} done={done} palette={palette} onPress={onTap}
           label={item.repeat ? `عُدَّ مرة، ${num(count)} من ${num(target)}` : done ? 'قلته اليوم' : 'قلته'}

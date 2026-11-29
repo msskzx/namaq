@@ -7,7 +7,6 @@ import { Check, ChevronDown, ChevronUp, Eye, Square, SquareCheck, X } from 'luci
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
 import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
-import OrderRows from '@/ui/OrderRows';
 import OrderTray from '@/ui/OrderTray';
 import { SurahSheet } from './OrderSurah';
 import Chip from '@/ui/Chip';
@@ -16,7 +15,7 @@ import QuranWords from './quran/text/QuranWords';
 import BookRuns from './quran/text/BookRuns';
 import TermChips from './TermSheet';
 import QuizSources from './QuizSources';
-import { LookButton, PlaceButton } from './QuizLook';
+import { lookable, LookButton, PlaceButton } from './QuizLook';
 import type { WriteAsk } from '@shared/quiz/score';
 import type { PenRule } from '@shared/quran/writeAyah';
 import { num } from '@shared/quran/arabicNumber';
@@ -107,7 +106,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   const diff = alike && question.quran ? alikeDiff(question.quran, alike.words) : undefined;
   const name = (value: string) => question.choices.find(choice => choice.value === value)?.labelArabic ?? '';
   const [card, setCard] = useState<number | null>(null);
-  if (question.tray) return (
+  if (orders(question)) return (
     <View style={{ flex: scroll ? 1 : undefined, paddingBottom: scroll ? 0 : 12 }}>
       <OrderTray key={question.key} question={question} picked={picked} palette={palette} pinned={scroll}
         onPick={answered ? undefined : onPick} onDraft={onTicks}
@@ -157,7 +156,6 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
         </Card>
       )}
       {!revealed && !onPage && onReveal && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button variant="primary" Icon={Eye} label="أظهر الآية" onPress={onReveal} /></View>}
-      {orders(question) && <OrderRows key={question.key} question={question} picked={picked} palette={palette} onPick={answered ? undefined : onPick} onDraft={onTicks} />}
       {question.map && (
         <AtlasQuizMap layer={question.map.layer} choices={question.choices.map(choice => choice.value)} right={answered ? question.correctAnswer : undefined}
           picked={answered ? picked : ticked[0]} onPick={answered || !onPick ? undefined : select} palette={palette} />
@@ -220,7 +218,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
             onPress={() => onPick(several ? joined(ticked) : ticked[0] ?? '')} />
         </View>
       )}
-      {!answered && revealed && question.look && onPick && <View style={{ paddingHorizontal: 16 }}><LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} /></View>}
+      {!answered && onPick && lookable(question.look) && <View style={{ paddingHorizontal: 16 }}><LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} /></View>}
       {answered && question.terms && <TermChips names={question.choices.map(choice => question.terms![choice.value]).filter(Boolean)} palette={palette} />}
       {alike && diff && (
         <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule, paddingTop: 10, gap: 4 }}>
@@ -237,7 +235,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
         </View>
       )}
       {answered && !!question.sources?.length && <View style={{ paddingHorizontal: 16 }}><QuizSources sources={question.sources} palette={palette} /></View>}
-      {answered && question.look && <View style={{ paddingHorizontal: 16 }}><PlaceButton look={question.look} palette={palette} /></View>}
+      {answered && lookable(question.look) && <View style={{ paddingHorizontal: 16 }}><PlaceButton look={question.look} palette={palette} /></View>}
       {answered && question.ayahKey && onOpen && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button Icon={FEATURE_ICON.mushaf} accessibilityLabel="في المصحف" onPress={() => onOpen(question.ayahKey!)} /></View>}
     </Box>
   );

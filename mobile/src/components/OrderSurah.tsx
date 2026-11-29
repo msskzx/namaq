@@ -63,15 +63,6 @@ export function LinkWords({ link, palette, barred = false }: { link: OrderLinkVi
   );
 }
 
-export function LinkBlock({ link, palette }: { link: OrderLinkView; palette: Palette }) {
-  return (
-    <View accessibilityLabel="الصلة بما قبلها" style={{ marginStart: 22, borderStartWidth: 2, borderColor: palette.rule, paddingStart: 14, paddingVertical: 4, gap: 2 }}>
-      <LinkWords link={link} palette={palette} />
-      <Source cite={link.src} palette={palette} />
-    </View>
-  );
-}
-
 export function SurahSheet({ surah, onClose, palette, top }: { surah: number | null; onClose: () => void; palette: Palette; top?: React.ReactNode }) {
   const s = surah === null ? undefined : orderSurahList().find(each => each.surah === surah);
   return (
@@ -142,7 +133,7 @@ const LONG_SAYING = 160;
 function Saying({ cite, runs, about, palette, children }: { cite: Cite; runs: QuoteRun[]; about: string; palette: Palette; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const long = runChars(runs) > LONG_SAYING || !!children;
-  const scholar = BOOKS[cite.book].short.split('، ')[0];
+  const scholar = BOOKS[cite.book].by;
   return (
     <QuoteBar palette={palette} tone={palette.rule}
       by={`${scholar}، ${about}`}
@@ -169,4 +160,8 @@ export function SurahSeam({ s, palette }: { s: OrderSurah; palette: Palette }) {
       {s.link && before && <Saying cite={s.link.src} runs={s.link.runs} about={`في الصلة بين ${before.name} و${s.name}`} palette={palette}>{s.link.pairs.map(([a, b]) => <View key={a.key + b.key}><PairAyah ayah={a} palette={palette} /><PairAyah ayah={b} palette={palette} /></View>)}</Saying>}
     </View>
   );
+}
+
+export function OrderList({ shown, palette }: { shown: OrderSurah[]; palette: Palette }) {
+  return shown.map(s => <SurahSeam key={s.surah} s={s} palette={palette} />);
 }

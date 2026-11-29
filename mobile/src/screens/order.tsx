@@ -12,7 +12,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import Chip from '@/ui/Chip';
-import { orderSurahList, SurahSeam } from '@/components/OrderSurah';
+import { OrderList, orderSurahList } from '@/components/OrderSurah';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
 // see docs/plans/quran-order-sources.md
@@ -54,7 +54,7 @@ export default function OrderScreen() {
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom, gap: 28 }}>
         {juzChips}
         {!shown.length && <Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
-        {shown.map(s => <SurahSeam key={s.surah} s={s} palette={palette} />)}
+        <OrderList shown={shown} palette={palette} />
       </ScrollView>
       <HelpSheet topic={help ? 'order' : null} onClose={() => setHelp(false)} palette={palette} />
     </View>
