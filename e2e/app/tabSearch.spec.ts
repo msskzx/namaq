@@ -66,7 +66,7 @@ test('the hadith tab lists its finds by kind, the Forty among them', async ({ pa
 for (const [route, field, typed, found, gone] of [
   ['/hadith-book?book=forty', 'ابحث في الأربعين النووية', 'الأعمال', 'الحديث الأول', 'الحديث الثاني'],
   ['/books', 'ابحث في المكتبة', 'الإتقان', 'الإتقان في علوم القرآن', 'تحفة الأطفال'],
-  ['/order', 'ابحث في ترتيب السور', 'الكهف', 'الكَهْفْ', 'البَقَرَةْ'],
+  ['/order', 'ابحث في ترتيب السور', 'الكهف', 'سورة الكَهْفْ', 'سورة البَقَرَةْ'],
   ['/stories', 'ابحث في قصص السيرة', 'الهجرة', 'هجرة إلى المدينة', 'عتبة بن ربيعة يعرض على النبي ﷺ'],
 ] as const) {
   test(`${route} searches its list from the top bar`, async ({ page }) => {

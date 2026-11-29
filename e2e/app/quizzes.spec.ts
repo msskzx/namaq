@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { branchNodes, givenAnswer } from '../../shared/quiz/branchAnswers';
 import type { Branch } from '../../shared/quran/branches';
 import { num } from '../../shared/quran/arabicNumber';
+import { surahName as S } from '../../shared/quran/surahNames';
 import { numberVerses, type Poem } from '../../shared/tajwid/poem';
 import poemData from '../../shared/tajwid/tuhfat-al-atfal.json';
 
@@ -317,5 +318,30 @@ test.describe('«رتّب السور»', () => {
     expect(given[order.length - 1]).toBe(last);
     for (const value of [order[0], last]) await expect(page.getByLabel(`${num(Number(value))} ${name(value)}، في مكانها`)).toBeVisible();
     for (const value of order.slice(1, -1)) await expect(page.getByLabel(`${num(Number(value))} ${name(value)}، لم تضعها`)).toBeVisible();
+  });
+});
+
+// Juz 30's 37 surahs (owner, 2026-11-28): the list is longer than the screen, so it gets a search by a name's first letters,
+// never by number (the boxes ask the numbers); a name held at the boxes' bottom edge scrolls them down to the last box.
+test.describe('«رتّب سور الجزء» in a long juz', () => {
+  test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER_JUZ'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
+
+  test('finds a surah by its first letters and drags it down to a box below the screen', async ({ page }) => {
+    await open(page, '/quiz/solo');
+    await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+    const juz = Array.from({ length: 114 - 78 + 1 }, (_, i) => 78 + i);
+    const listed = async () => (await page.locator('[role=button][aria-label]').evaluateAll(els => els.map(e => e.getAttribute('aria-label')!)))
+      .flatMap(label => juz.filter(surah => S(surah) === label));
+    const search = page.getByLabel('ابحث عن سورة');
+    await search.fill('ب');
+    await expect.poll(listed).toEqual(expect.arrayContaining([85, 90, 98]));
+    expect((await listed()).sort()).toEqual([85, 90, 98]);
+    await search.fill('٨٥');
+    await expect.poll(listed).toEqual([]);
+    await search.fill('الن');
+    const first = (await page.getByLabel(new RegExp(`^${num(78)}، `)).boundingBox())!;
+    const check = (await page.getByRole('button', { name: 'تحقق' }).boundingBox())!;
+    await drag(page, page.getByLabel(S(114), { exact: true }), { x: first.x + first.width / 2, y: check.y - 30 }, 4000);
+    await expect(page.getByLabel(new RegExp(`^${num(114)}، ${S(114)}، اضغط لإرجاعها`))).toBeVisible();
   });
 });
