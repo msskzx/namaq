@@ -140,9 +140,16 @@ function TuhfaLook({ mark }: { mark?: number }) {
   return <div dir="rtl" lang="ar" className={poemStyles.poem}><PoemChapters chapters={chapters} mark={mark} /></div>;
 }
 
+/** Looks the shared builders made before #1276 merged them into 'person'; a solo run saved then, or an older app hosting a party, still carries them. */
+type OlderLook =
+  | { view: 'ties'; slug: string; mark?: string }
+  | { view: 'virtues'; slugs: string[]; mark?: { slug: string; index: number } }
+  | { view: 'life'; slug: string; mark?: string };
+type Look = QuizLook | OlderLook;
+
 /** The looks the website draws so far; the rest come with their features (the app draws every kind, mobile/src/components/QuizLook.tsx). */
-const DRAWN: QuizLook['view'][] = ['story', 'battle', 'terms', 'hadith', 'sahih', 'word', 'irab', 'balagha', 'qiraat', 'tafsir', 'tuhfa', 'ties', 'nasab', 'virtues', 'life'];
-export const canLook = (look: QuizLook | undefined): look is QuizLook => !!look && DRAWN.includes(look.view);
+const DRAWN: Look['view'][] = ['story', 'battle', 'terms', 'hadith', 'sahih', 'word', 'irab', 'balagha', 'qiraat', 'tafsir', 'tuhfa', 'ties', 'nasab', 'virtues', 'life'];
+export const canLook = (look: Look | undefined): look is Look => !!look && DRAWN.includes(look.view);
 
 /** A person's ties round him (the app's TiesLook): anyone found by a search or clicked on the ring moves to the middle; the trail goes back. */
 function TiesLook({ slug, mark }: { slug: string; mark?: string }) {
@@ -196,7 +203,7 @@ function VirtuesLook({ slugs, mark }: { slugs: string[]; mark?: { slug: string; 
  * The feature's own view a question is looked up in (the app's LookView): the same drawing as the feature's page or the
  * reader's sheet. `shown` once the answer is: then what the look marks is lit.
  */
-export function LookView({ look, shown }: { look: QuizLook; shown: boolean }) {
+export function LookView({ look, shown }: { look: Look; shown: boolean }) {
   const view = (() => {
     switch (look.view) {
       case 'story': return <Fetched<Looked> url={`/api/sira?story=${encodeURIComponent(look.slug)}`}>{data => 'story' in data && <StoryView story={data.story} ayat={data.ayat} titled inset />}</Fetched>;
@@ -225,7 +232,7 @@ export function LookView({ look, shown }: { look: QuizLook; shown: boolean }) {
  * question. `onLook` runs as it opens (a party counts the look then, found or not); `costs` says under the button what a
  * look costs in a party; `top` stays in sight above the view, such as a party's clock (owner, 2026-11-19).
  */
-export function LookButton({ look, onLook, costs = false, top }: { look: QuizLook; onLook?: () => void; costs?: boolean; top?: ReactNode }) {
+export function LookButton({ look, onLook, costs = false, top }: { look: Look; onLook?: () => void; costs?: boolean; top?: ReactNode }) {
   const [open, setOpen] = useState(false);
   // In a feed card the button joins the row of icons under the card (owner: no buttons in a card), framed with its words so it
   // does not read as a search (owner, 2026-11-20).
