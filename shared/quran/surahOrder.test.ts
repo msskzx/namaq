@@ -1,6 +1,6 @@
+import { OPENING_ENDS } from './surahOpenings';
 import { describe, expect, it } from 'vitest';
 import corpus from './quranText/corpus';
-import surahRows from '../data/quran/surahs.json';
 import { num } from './arabicNumber';
 import { BOOKS, citeLabel, citeUrl, ORDER_AIMS, ORDER_LINKS, ORDER_JUZ, linkShows, orderInJuz, orderSurahs, toggledJuz } from './surahOrder';
 
@@ -43,21 +43,10 @@ describe('surah order data', () => {
 });
 
 describe('orderSurahs', () => {
-  it('opens each surah with whole ayat from the first', () => {
+  it('opens each surah with its ayat from the first to the named opening end', () => {
     expect(surahs).toHaveLength(114);
     expect(surahs[0]).toMatchObject({ surah: 1, name: 'الفَاتِحَةْ', juz: [1, 1] });
-    expect(surahs.at(-1)!.opening.map(a => a.ayah)).toEqual([1, 2, 3, 4]);
-    for (const s of surahs) expect(s.opening[0].ayah).toBe(1);
-  });
-
-  it('stops the opening at ten words, four ayat or the surah\'s end', () => {
-    for (const s of surahs) {
-      const counts = s.opening.map(a => a.text.split(' ').length);
-      const total = counts.reduce((x, y) => x + y, 0);
-      expect(s.opening.length).toBeLessThanOrEqual(4);
-      expect(total >= 10 || s.opening.length === 4 || s.opening.length === surahRows.find(row => row.number === s.surah)!.numberOfAyat).toBe(true);
-      expect(total - counts.at(-1)!).toBeLessThan(10);
-    }
+    for (const s of surahs) expect(s.opening.map(a => a.ayah)).toEqual(Array.from({ length: OPENING_ENDS[s.surah] }, (_, at) => at + 1));
   });
 
   it('sets every Quran quote in the books from the mushaf page words', () => {

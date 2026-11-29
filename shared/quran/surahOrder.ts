@@ -1,3 +1,4 @@
+import { OPENING_ENDS } from './surahOpenings';
 import type { QuizSource, SourceEntry } from '../quiz/sources';
 import { num as arabic } from './arabicNumber';
 import { juzOf } from './juz';
@@ -273,13 +274,8 @@ const words = (text: string) => text.split(' ').filter(w => normalizeWord(w) !==
 const names: Record<number, string> = SURAH_NAMES;
 const counts: Record<number, number> = Object.fromEntries(surahRows.map(row => [row.number, row.numberOfAyat]));
 
-function openingKeys(surah: number, text: (key: string) => string) {
-  const keys: string[] = [];
-  for (let ayah = 1, count = 0; ayah <= counts[surah] && count < 10 && keys.length < 4; ayah++) {
-    keys.push(`${surah}:${ayah}`);
-    count += words(text(`${surah}:${ayah}`)).length;
-  }
-  return keys;
+function openingKeys(surah: number) {
+  return Array.from({ length: OPENING_ENDS[surah] }, (_, at) => `${surah}:${at + 1}`);
 }
 
 // see R0043
@@ -349,7 +345,7 @@ export function orderSurahs(ayahWords: AyahWordsOf, num: (n: number) => string):
       surah,
       name: names[surah],
       juz: [juzOf(`${surah}:1`), juzOf(`${surah}:${counts[surah]}`)] as [number, number],
-      opening: openingKeys(surah, text).map(key => ({ ayah: Number(key.split(':')[1]), text: text(key) })),
+      opening: openingKeys(surah).map(key => ({ ayah: Number(key.split(':')[1]), text: text(key) })),
       aim: { ...ORDER_AIMS[surah], runs: quoteRuns(ORDER_AIMS[surah].text, surah, ayahWords) },
       link: link && { ...link, pairs: link.pairs.map(pair), runs: quoteRuns(link.text, surah, ayahWords) },
     };

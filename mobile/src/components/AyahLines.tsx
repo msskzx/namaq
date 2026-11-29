@@ -4,6 +4,7 @@ import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { ayahSlice, pageEnd, pageTop, rangeSlice, READING_LINES, surahJoin } from '@shared/quran/ayahSlice';
 import MushafPageView, { frameInner, frameOuter, type Checked, type Touch, type Write } from './MushafPageView';
 import { ayahCounts, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
+import { OPENING_ENDS } from '@shared/quran/surahOpenings';
 import type { Palette } from '@/lib/theme';
 import { SURAH_TITLES } from '@shared/quran/surahNames';
 import { AyahMenuPress, type AyahMenuKeys } from '@/ui/AyahMenuPress';
@@ -113,14 +114,20 @@ export const SurahJoin = memo(function SurahJoin({ surah, palette }: { surah: nu
     const last = surah > 1 ? `${surah - 1}:${ayahCounts.get(surah - 1)}` : null;
     const data = pageData(page);
     const model = pageModel(data, surahBefore(page));
-    const slice = surahJoin(model.lines, data.items, surah, last);
+    const end = OPENING_ENDS[surah] ?? 1;
+    const slice = surahJoin(model.lines, data.items, surah, last, end);
     if (!slice) return [];
-    const here = { page, data, model, slice };
-    if (!slice.before || !last || page < 2) return [here];
-    const before = pageData(page - 1);
-    const beforeModel = pageModel(before, surahBefore(page - 1));
-    const ending = rangeSlice(beforeModel.lines, before.items, last, last);
-    return ending ? [{ page: page - 1, data: before, model: beforeModel, slice: ending }, here] : [here];
+    const near = (at: number, from: string, to: string) => {
+      const other = pageData(at);
+      const otherModel = pageModel(other, surahBefore(at));
+      const rows = rangeSlice(otherModel.lines, other.items, from, to);
+      return rows ? [{ page: at, data: other, model: otherModel, slice: rows }] : [];
+    };
+    return [
+      ...(slice.before && last && page > 1 ? near(page - 1, last, last) : []),
+      { page, data, model, slice },
+      ...(slice.after ? near(page + 1, `${surah}:1`, `${surah}:${end}`) : []),
+    ];
   }, [surah]);
   const keys = useMemo(() => [...(surah > 1 ? [`${surah - 1}:${ayahCounts.get(surah - 1)}`] : []), `${surah}:1`], [surah]);
   return (
