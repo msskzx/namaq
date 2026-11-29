@@ -1,6 +1,6 @@
 # قصة النبي
 
-`mobile/src/app/prophets/[slug].tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

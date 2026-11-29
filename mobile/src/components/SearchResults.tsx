@@ -1,6 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
-import { router } from 'expo-router';
 import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, History, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { num } from '@shared/quran/arabicNumber';
@@ -15,7 +14,7 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
 import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
 import { openDhikr } from '@/lib/adhkar';
-import { openIntent as go, toTab } from '@/lib/ways';
+import { openIntent as go, openProphetStory, toTab } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useDebounced } from '@/lib/hooks/useDebounced';
@@ -80,7 +79,7 @@ function HitRow({ hit, palette, onWord }: { hit: SearchHit; palette: Palette; on
     case 'event': case 'sira':
       return (
         <Pressable accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]} onPress={() => (hit.kind === 'event'
-          ? router.push({ pathname: '/prophets/[slug]', params: { slug: hit.slug, event: String(hit.event) } })
+          ? openProphetStory(hit.slug, hit.event)
           : toTab(hit.slug ? { pathname: '/story', params: { slug: hit.slug } } : { pathname: '/stories', params: { chapter: hit.chapter! } }))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 13 }}>{hit.kind === 'event' ? hit.prophet : hit.chapter ? 'باب' : ''}</Text>

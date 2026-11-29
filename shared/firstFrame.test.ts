@@ -70,7 +70,7 @@ describe('every tab page fits the tab bar', () => {
     return /\.tsx$/.test(name) && name !== '_layout.tsx' ? [path] : [];
   });
   const pages = routes('mobile/src/app/(tabs)').map(route => {
-    const name = route.split('/').at(-1)!.replace(/\.tsx$/, '');
+    const name = route.replace(/^mobile\/src\/app\/\(tabs\)\/(\([^)]+\)\/)?/, '').replace(/\.tsx$/, '').replace(/(.)\/index$/, '$1');
     const source = readFileSync(join(ROOT, route), 'utf8');
     const screen = /require\(\s*['"]([^'"]+)['"]\s*\)/.exec(source)?.[1];
     const drawn = [route, ...(screen ? [resolve(route, screen)!] : [])];

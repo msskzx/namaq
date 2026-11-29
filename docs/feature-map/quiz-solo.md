@@ -1,6 +1,6 @@
 # اختبار مخصص
 
-`mobile/src/app/quiz/solo.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -18,8 +18,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SoloSetup` | ابدأ الاختبار | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:65](../../mobile/src/screens/quiz/solo.tsx#L65) |
-|  | أكمله | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:80](../../mobile/src/screens/quiz/solo.tsx#L80) |
+| `SoloSetup` | ابدأ الاختبار | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:69](../../mobile/src/screens/quiz/solo.tsx#L69) |
+|  | أكمله | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:84](../../mobile/src/screens/quiz/solo.tsx#L84) |
 
 ## Sheets
 

@@ -1,6 +1,6 @@
 # الاختبارات
 
-`mobile/src/app/(tabs)/quizzes.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

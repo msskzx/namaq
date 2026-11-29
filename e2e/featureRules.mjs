@@ -3,7 +3,7 @@ import { SCREENS } from './featureMap.mjs';
 
 const named = name => SCREENS.find(screen => screen.name === name);
 const stackOf = screen => screen.file.match(/^\(tabs\)\/(\([a-z]+\))\//)?.[1] ?? null;
-const STACK_ROOTS = new Set(['(tabs)/(home)/index', '(tabs)/(quran)/quran', '(tabs)/(hadith)/hadith', '(tabs)/(tarajim)/tarajim', '(tabs)/(library)/books']);
+const STACK_ROOTS = new Set(['(tabs)/(home)/index', '(tabs)/(quran)/quran', '(tabs)/(hadith)/hadith', '(tabs)/(tarajim)/tarajim', '(tabs)/(library)/books', '(tabs)/(read)/read', '(tabs)/(quizzes)/quizzes']);
 const where = item => `${item.file}#${item.owner}`;
 
 export const ITEM_PAGES = ['الترجمة', 'الغزوة', 'القصة', 'حديث الصحيح', 'صفحة الآية', 'قصة النبي'];

@@ -41,12 +41,6 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
           <Stack screenOptions={stack} screenListeners={({ route }) => ({ focus: () => noteRootPage(route.name) })}>
             <Stack.Screen name="(tabs)" options={{ contentStyle: { backgroundColor: palette.paper } }} />
             <Stack.Screen name="scene" options={{ contentStyle: { backgroundColor: palette.paper } }} />
-            <Stack.Screen name="library" />
-            <Stack.Screen name="ayah" />
-            <Stack.Screen name="about" />
-            <Stack.Screen name="privacy" />
-            <Stack.Screen name="attributions" />
-            <Stack.Screen name="prophets/[slug]" />
             <Stack.Screen name="quiz/play" options={{ gestureEnabled: false }} />
             <Stack.Screen name="quiz/party/[code]" options={{ gestureEnabled: false }} />
           </Stack>

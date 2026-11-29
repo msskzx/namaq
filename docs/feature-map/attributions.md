@@ -1,6 +1,6 @@
 # المصادر والتراخيص
 
-`mobile/src/app/attributions.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home)/attributions.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -20,8 +20,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `About` | (onPress) | [المصادر والتراخيص](attributions.md) | [screens/info.tsx:31](../../mobile/src/screens/info.tsx#L31) |
-| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:104](../../mobile/src/screens/info.tsx#L104) |
+| `About` | (onPress) | [المصادر والتراخيص](attributions.md) | [screens/info.tsx:32](../../mobile/src/screens/info.tsx#L32) |
+| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:106](../../mobile/src/screens/info.tsx#L106) |
 
 ## Sheets
 

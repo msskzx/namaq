@@ -1,6 +1,6 @@
 # المصحف
 
-`mobile/src/app/(tabs)/read.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(read)/read.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -25,8 +25,8 @@ flowchart RL
 - [الرئيسية](home.md)
 - [مقارنة السور](compare.md)
 - [مدونتي](library.md)
-- [قصص الأنبياء](prophets.md)
 - [قصة النبي](prophets-slug.md)
+- [قصص الأنبياء](prophets.md)
 - [الاختبارات](quizzes.md)
 - [البحث](search.md)
 - [القرآن](quran.md)

@@ -1,9 +1,10 @@
 import { memo, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, EyeOff, Lightbulb, LightbulbOff, NotebookPen, ScrollText, Send, TableOfContents } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
@@ -42,7 +43,7 @@ import { reportHadith, revealedIn } from '@shared/stories/story';
 import { factSources, pageSources, saidBy } from '@shared/tarajim';
 import { bookState, readBook, useBooks } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
-import { openIntent, toTab, openSahih } from '@/lib/ways';
+import { openIntent, openProphetStory, toTab, openSahih } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 import LitAyat from '@/components/quran/text/LitAyat';
@@ -68,7 +69,8 @@ const LINES = 4;
 
 export default function AyahScreen() {
   const palette = usePalette();
-  const insets = useSafeAreaInsets();
+  const onScroll = useShrinkOnScroll();
+  const bottom = useTabBarSpace();
   const params = useLocalSearchParams<{ key?: string; at?: string; word?: string }>();
   const key = params.key ?? '1:1';
   const [surah, number] = key.split(':').map(Number);
@@ -98,8 +100,8 @@ export default function AyahScreen() {
   const title = `${surahName(surah)} ${num(number)}`;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} title={title} />
-      <ScrollView ref={scroller} contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32, gap: 18 }}>
+      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} title={title} hideOnScroll />
+      <ScrollView ref={scroller} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
         <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
           lead={<Button pill label="في المصحف" Icon={FEATURE_ICON.mushaf} accessibilityLabel={`افتح ${title} في المصحف`} onPress={() => openIntent({ tab: 'read', at: key })} />}
           row={<>
@@ -245,7 +247,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const places = section.event.segments.map(segment => `${surahName(segment.surah)} ${num(segment.range[0])}${segment.range[1] > segment.range[0] ? `–${num(segment.range[1])}` : ''}`);
       return (
         <Part {...common} Icon={FEATURE_ICON.prophets} title={story.title} sub={story.story.phases[section.event.phase]} label={`افتح ${section.event.title} في القصة`}
-          open={() => router.push({ pathname: '/prophets/[slug]', params: { slug: section.slug, event: String(section.at) } })} source={sourcesOf(eventSources(section.event))}>
+          open={() => openProphetStory(section.slug, section.at)} source={sourcesOf(eventSources(section.event))}>
           <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 30, textAlign: 'right' }}>{section.event.title}</Text>
           {places.length > 1 && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{`تُروى في: ${places.join(' · ')}`}</Text>}
         </Part>

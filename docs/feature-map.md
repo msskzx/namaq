@@ -11,8 +11,11 @@ On the arrows, `←` separates taps made one after another, and a label in ‹�
 name, a title), something typed into the search, or a gesture. A rounded, dashed box is a screen from another section
 that leads in.
 
-A section groups screens by topic under the tab bar button that leads to them. Screens outside `mobile/src/app/(tabs)`
-open over the whole screen and cover the tab bar; the table marks them `covered`.
+A section groups screens by topic under the tab bar button that leads to them. The tab bar shows on every screen
+(owner, 2026-11-29), except the few outside `mobile/src/app/(tabs)` that fill the whole screen on purpose; the table
+marks those `covered` with the reason. A screen opened from many tabs, such as «صفحة الآية», lives in
+`(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)`, so it opens inside the tab the person is in and the way back returns there.
+The mushaf also slides the bar away while a person reads.
 
 ## القرآن
 
@@ -104,6 +107,9 @@ flowchart TB
   s30["مدونتي"]
   s31["المكتبة"]
   s32["الكتاب"]
+  s50["عن نمق"]
+  s51["سياسة الخصوصية"]
+  s52["المصادر والتراخيص"]
   bars26{{"شريط التبويب: الرئيسية"}} --> s26
   s26 -- "البحث" --> s27
   s26 -- "القبلة" --> s28
@@ -114,6 +120,9 @@ flowchart TB
   s26 -- "المكتبة" --> s31
   s31 -- "‹اسم الكتاب›" --> s32
   s26 -- "افتح تفسير السعدي" --> s32
+  s26 -- "الإعدادات ← عن نمق" --> s50
+  s26 -- "الإعدادات ← سياسة الخصوصية" --> s51
+  s26 -- "الإعدادات ← المصادر والتراخيص" --> s52
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -172,15 +181,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s50["عن نمق"]
-  s51["سياسة الخصوصية"]
-  s52["المصادر والتراخيص"]
   s53["مقاسات الأشجار"]
-  s26(["الرئيسية"])
-  class s26 elsewhere
-  s26 -- "الإعدادات ← عن نمق" --> s50
-  s26 -- "الإعدادات ← سياسة الخصوصية" --> s51
-  s26 -- "الإعدادات ← المصادر والتراخيص" --> s52
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -189,20 +190,20 @@ flowchart TB
 | Screen | Opens with | Tab bar | Reached from | File |
 | --- | --- | --- | --- | --- |
 | [القرآن](feature-map/quran.md) | `/quran` | shown | شريط التبويب: القرآن | `mobile/src/app/(tabs)/(quran)/quran.tsx` |
-| [المصحف](feature-map/read.md) | `/read` | shown | القرآن ← المصحف | `mobile/src/app/(tabs)/read.tsx` |
+| [المصحف](feature-map/read.md) | `/read` | shown | القرآن ← المصحف | `mobile/src/app/(tabs)/(read)/read.tsx` |
 | [الآيات](feature-map/ayat.md) | `/ayat` | shown | القرآن ← الآيات | `mobile/src/app/(tabs)/(quran)/ayat.tsx` |
 | [آيات السورة](feature-map/ayat-surah.md) | `/ayat-surah?surah=2` | shown | الآيات ← ‹اسم السورة› | `mobile/src/app/(tabs)/(quran)/ayat-surah.tsx` |
-| [صفحة الآية](feature-map/ayah.md) | `/ayah?key=1:1` | covered | آيات السورة ← ‹الآية›<br>المصحف ← ‹اضغط مطولًا على آية› ← صفحة الآية<br>الرئيسية ← افتح صفحة الآية | `mobile/src/app/ayah.tsx` |
+| [صفحة الآية](feature-map/ayah.md) | `/ayah?key=1:1` | shown | آيات السورة ← ‹الآية›<br>المصحف ← ‹اضغط مطولًا على آية› ← صفحة الآية<br>الرئيسية ← افتح صفحة الآية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayah.tsx` |
 | [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← متشابهات الآية ← افتح في المتشابهات | `mobile/src/app/(tabs)/(quran)/branches.tsx` |
 | [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← افتح الآيات المتشابهة | `mobile/src/app/(tabs)/(quran)/compare.tsx` |
 | [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(quran)/prophets.tsx` |
-| [قصة النبي](feature-map/prophets-slug.md) | `/prophets/musa` | covered | البحث ← ‹اكتب اسم النبي› ← ‹اسم النبي›<br>الرئيسية ← ‹بطاقة قصة نبي› | `mobile/src/app/prophets/[slug].tsx` |
+| [قصة النبي](feature-map/prophets-slug.md) | `/prophets/musa` | shown | البحث ← ‹اكتب اسم النبي› ← ‹اسم النبي›<br>الرئيسية ← ‹بطاقة قصة نبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx` |
 | [تحفة الأطفال](feature-map/tuhfa.md) | `/tuhfa` | shown | القرآن ← تحفة الأطفال | `mobile/src/app/(tabs)/(quran)/tuhfa.tsx` |
 | [ألفاظ القرآن](feature-map/words.md) | `/words` | shown | القرآن ← ألفاظ القرآن | `mobile/src/app/(tabs)/(quran)/words.tsx` |
 | [الكلمة](feature-map/word.md) | `/word?ids=814` | shown | ألفاظ القرآن ← ‹الكلمة› | `mobile/src/app/(tabs)/(quran)/word.tsx` |
 | [الأقسام](feature-map/oaths.md) | `/oaths` | shown | القرآن ← الأقسام | `mobile/src/app/(tabs)/(quran)/oaths.tsx` |
 | [مشاهد](feature-map/lataif.md) | `/lataif` | shown | الرئيسية ← مشاهد | `mobile/src/app/(tabs)/(quran)/lataif.tsx` |
-| [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered | مشاهد ← ‹غلاف المشهد› | `mobile/src/app/scene.tsx` |
+| [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | مشاهد ← ‹غلاف المشهد› | `mobile/src/app/scene.tsx` |
 | [مصطلحات البلاغة](feature-map/terms.md) | `/terms` | shown | القرآن ← مصطلحات البلاغة | `mobile/src/app/(tabs)/(quran)/terms.tsx` |
 | [المصطلح](feature-map/term.md) | `/term?name=الجناس` | shown | مصطلحات البلاغة ← ‹اسم المصطلح› | `mobile/src/app/(tabs)/(quran)/term.tsx` |
 | [القراءات](feature-map/qiraat.md) | `/qiraat` | shown | القرآن ← القراءات | `mobile/src/app/(tabs)/(quran)/qiraat.tsx` |
@@ -233,15 +234,15 @@ flowchart TB
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(tarajim)/nasab.tsx` |
 | [بين عدة أشخاص](feature-map/between.md) | `/between` | shown | التراجم ← بين عدة أشخاص | `mobile/src/app/(tabs)/(tarajim)/between.tsx` |
 | [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم جنبًا إلى جنب | `mobile/src/app/(tabs)/(tarajim)/life.tsx` |
-| [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | شريط التبويب: الاختبارات | `mobile/src/app/(tabs)/quizzes.tsx` |
-| [اختبار مخصص](feature-map/quiz-solo.md) | `/quiz/solo` | covered | الاختبارات ← اختبار مخصص | `mobile/src/app/quiz/solo.tsx` |
-| [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered | اختبار مخصص ← ابدأ الاختبار | `mobile/src/app/quiz/play.tsx` |
-| [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | covered | الاختبارات ← اختبار جماعي | `mobile/src/app/quiz/party/index.tsx` |
-| [غرفة الاختبار الجماعي](feature-map/quiz-party-code.md) | `/quiz/party/000000` | covered | اختبار جماعي ← ابدأ<br>اختبار جماعي ← انضم | `mobile/src/app/quiz/party/[code].tsx` |
-| [عن نمق](feature-map/about.md) | `/about` | covered | الرئيسية ← الإعدادات ← عن نمق | `mobile/src/app/about.tsx` |
-| [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | covered | الرئيسية ← الإعدادات ← سياسة الخصوصية | `mobile/src/app/privacy.tsx` |
-| [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | covered | الرئيسية ← الإعدادات ← المصادر والتراخيص | `mobile/src/app/attributions.tsx` |
-| [مقاسات الأشجار](feature-map/tree-sizes.md) | `/tree-sizes` | covered | لا يُفتح من التطبيق (npm run tree-sizes opens it to measure every tree) | `mobile/src/app/tree-sizes.tsx` |
+| [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | شريط التبويب: الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
+| [اختبار مخصص](feature-map/quiz-solo.md) | `/quiz/solo` | shown | الاختبارات ← اختبار مخصص | `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` |
+| [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار مخصص ← ابدأ الاختبار | `mobile/src/app/quiz/play.tsx` |
+| [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | shown | الاختبارات ← اختبار جماعي | `mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` |
+| [غرفة الاختبار الجماعي](feature-map/quiz-party-code.md) | `/quiz/party/000000` | covered: a group room in progress is left only on purpose | اختبار جماعي ← ابدأ<br>اختبار جماعي ← انضم | `mobile/src/app/quiz/party/[code].tsx` |
+| [عن نمق](feature-map/about.md) | `/about` | shown | الرئيسية ← الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home)/about.tsx` |
+| [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | shown | الرئيسية ← الإعدادات ← سياسة الخصوصية | `mobile/src/app/(tabs)/(home)/privacy.tsx` |
+| [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | shown | الرئيسية ← الإعدادات ← المصادر والتراخيص | `mobile/src/app/(tabs)/(home)/attributions.tsx` |
+| [مقاسات الأشجار](feature-map/tree-sizes.md) | `/tree-sizes` | covered: a tool for measuring the trees, not a page of the app | لا يُفتح من التطبيق (npm run tree-sizes opens it to measure every tree) | `mobile/src/app/tree-sizes.tsx` |
 
 ## On almost every screen
 
@@ -275,7 +276,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:50](../mobile/src/ui/TopBar.tsx#L50) |
 | `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:53](../mobile/src/ui/TopBar.tsx#L53) |
 | `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:70](../mobile/src/ui/TopBar.tsx#L70) |
-| `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:55](../mobile/src/components/AppShell.tsx#L55) |
+| `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:49](../mobile/src/components/AppShell.tsx#L49) |
 | `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:45](../mobile/src/components/AyahMenuHost.tsx#L45) |
 | `AyahMenuHost` |  | sheet `AyahPreviewSheet` | [components/AyahMenuHost.tsx:64](../mobile/src/components/AyahMenuHost.tsx#L64) |
 | `AyahMenuHost` |  | sheet `BalaghaSheet` | [components/AyahMenuHost.tsx:65](../mobile/src/components/AyahMenuHost.tsx#L65) |
@@ -340,4 +341,5 @@ Add the route file, then an entry in `SCREENS` in `e2e/featureMap.mjs`, and run 
 - `from`: each way in, as the screen a person is on, then the labels tapped there in order. A label in ‹› is what a
   row shows, a typed search or a gesture; every other label must appear in the app's code.
 - `sample`: for a screen that needs params, a query (`?slug=badr`) or a path (`/musa`) that gives it something to show. The party room's `/000000` is no real room, so it opens on the room's empty state.
+- `covers`: only for a screen outside `(tabs)`, why it covers the tab bar.
 - `unlinked`: why nothing in the app opens the screen, for a tool such as `tree-sizes`.

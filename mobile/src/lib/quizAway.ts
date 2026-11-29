@@ -19,10 +19,12 @@ export const useOpenParty = () => useSyncExternalStore(subscribe, () => party);
 export const asksOnLeave = () => readJson(ASK, isBoolean) ?? true;
 export const stopAskingOnLeave = () => writeJson(ASK, false);
 
-const SOLO_PAGES = ['quiz/play', 'quiz/solo'];
-const PARTY_ROOM = 'quiz/party/[code]';
+const SOLO_PAGES = ['/quiz/play', '/quiz/solo'];
 
-export function quizToReturn(page: string, run: SoloRun | null, party: string | null) {
-  if (party) return page === PARTY_ROOM ? null : `/quiz/party/${party}` as const;
-  return run && !run.submitted && run.questions.length > 0 && !SOLO_PAGES.includes(page) ? '/quiz/play' as const : null;
+export function quizToReturn(pathname: string, run: SoloRun | null, party: string | null) {
+  if (party) {
+    const room = `/quiz/party/${party}` as const;
+    return pathname === room ? null : room;
+  }
+  return run && !run.submitted && run.questions.length > 0 && !SOLO_PAGES.includes(pathname) ? '/quiz/play' as const : null;
 }

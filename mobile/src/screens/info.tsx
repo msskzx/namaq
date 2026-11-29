@@ -1,7 +1,8 @@
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/ui/Text';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
 import Card from '@/ui/Card';
 import ExternalLink from '@/ui/ExternalLink';
@@ -97,12 +98,13 @@ function Attributions({ palette }: { palette: Palette }) {
 
 export default function InfoScreen({ page }: { page: InfoPage }) {
   const palette = usePalette();
-  const insets = useSafeAreaInsets();
+  const onScroll = useShrinkOnScroll();
+  const bottom = useTabBarSpace();
   const Body = page === 'about' ? About : page === 'privacy' ? Privacy : Attributions;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} title={INFO_TITLES[page]} />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24, gap: 12 }}>
+      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} title={INFO_TITLES[page]} hideOnScroll />
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
         <Body palette={palette} />
       </ScrollView>
     </View>

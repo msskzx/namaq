@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SCREENS, SECTIONS, nameAt, urlNamed, urlOf } from './featureMap.mjs';
+import { IN_EVERY_TAB, SCREENS, SECTIONS, nameAt, urlNamed, urlOf } from './featureMap.mjs';
 import { REPO, mapData, renderPages, routeFiles } from './featureMapPages.mjs';
 
 const repo = path.resolve(__dirname, '..');
@@ -23,6 +23,24 @@ describe('the feature map', () => {
   it('gives each screen its own name, in a section of the tab bar or outside it', () => {
     expect(named.size).toBe(SCREENS.length);
     for (const screen of SCREENS) expect(SECTIONS, screen.name).toContain(screen.section);
+  });
+
+  it('shows the tab bar on every screen but those that fill the screen on purpose, each saying why', () => {
+    const covering = SCREENS.filter(screen => !screen.file.startsWith('(tabs)/')).map(screen => screen.name);
+    expect(SCREENS.filter(screen => screen.covers).map(screen => screen.name)).toEqual(covering);
+    const appShell = fs.readFileSync(path.join(repo, 'mobile/src/components/AppShell.tsx'), 'utf8');
+    const overTabs = [...appShell.matchAll(/<Stack\.Screen name="([^"]+)"/g)].map(match => match[1]).filter(name => name !== '(tabs)');
+    const coveringFiles = SCREENS.filter(screen => screen.covers).map(screen => screen.file);
+    expect(overTabs.filter(name => !coveringFiles.includes(name)), 'AppShell names a page over the tabs that the map does not list as covering').toEqual([]);
+  });
+
+  it('opens a screen many tabs lead to inside each tab, so the bar stays and the way back returns there', () => {
+    const tabsLayout = fs.readFileSync(path.join(repo, 'mobile/src/app/(tabs)/_layout.tsx'), 'utf8');
+    const tabs = [...tabsLayout.matchAll(/<Tabs\.Screen name="\(([^)]+)\)"/g)].map(match => match[1]);
+    const shared = IN_EVERY_TAB.match(/^\(tabs\)\/\(([^)]+)\)$/)![1].split(',');
+    expect(tabs.length).toBeGreaterThan(0);
+    expect([...shared].sort()).toEqual([...tabs].sort());
+    expect(SCREENS.some(screen => screen.file.startsWith(`${IN_EVERY_TAB}/`))).toBe(true);
   });
 
   it('leads into each screen only from screens on the map', () => {

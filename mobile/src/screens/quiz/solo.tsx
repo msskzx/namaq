@@ -4,6 +4,8 @@ import { Text } from '@/ui/Text';
 import { router } from 'expo-router';
 import { ArrowLeft, Play } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
@@ -28,6 +30,8 @@ const KIND_NAMES = { BRANCHES: 'متشابهات القرآن', ...Object.fromEn
 
 export default function SoloSetup() {
   const palette = usePalette();
+  const onScroll = useShrinkOnScroll();
+  const bottom = useTabBarSpace();
   const [settings, setSettings] = useState<SoloSettings>(() => {
     const saved = readSettings();
     const memorized = readMemorized();
@@ -69,8 +73,8 @@ export default function SoloSetup() {
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => router.back()} title="اختبار فردي" />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <TopBar back={() => router.back()} title="اختبار فردي" hideOnScroll />
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
         {resumable && (
           <Card palette={palette} outline={palette.accent} gap={10}>
             <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>

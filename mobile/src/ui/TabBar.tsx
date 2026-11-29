@@ -22,10 +22,10 @@ const BUTTONS: { key: string; label: string; Icon: (props: LucideProps) => React
   { key: '(hadith)', label: 'الحديث', Icon: ScrollText },
   { key: '(home)', label: 'الرئيسية', Icon: House },
   { key: '(tarajim)', label: 'التراجم', Icon: Milestone },
-  { key: 'quizzes', label: 'الاختبارات', Icon: Feather },
+  { key: '(quizzes)', label: 'الاختبارات', Icon: Feather },
 ];
 
-const LIT_BY: Record<string, string> = { read: '(quran)', '(library)': '(home)' };
+const LIT_BY: Record<string, string> = { '(read)': '(quran)', '(library)': '(home)' };
 
 const FULL = TAB_BAR.height;
 const SMALL = 44;

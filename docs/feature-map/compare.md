@@ -18,8 +18,8 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
-- [قصص الأنبياء](prophets.md)
 - [قصة النبي](prophets-slug.md)
+- [قصص الأنبياء](prophets.md)
 - [الاختبارات](quizzes.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
