@@ -72,10 +72,10 @@ export function tiesView(slug: string): TiesView | undefined {
   return {
     ...head(person),
     groups: groups.map(g => ({
-      kind: g.kind, word: groupWord(g.kind, person.sex, g.ties.length),
+      kind: g.kind, word: groupWord(g.kind, person.sex, g.ties.length, g.ties.map(tie => tie.kin)),
       ties: g.ties.map(tie => {
         const node = GRAPH.nodes.get(tie.to)!;
-        return { to: tie.to, kind: tie.kind, word: tieWord(tie.kind, node.sex, person.sex), name: personName(node), short: ringName(node), inApp: node.inApp,
+        return { to: tie.to, kind: tie.kind, word: tieWord(tie.kind, node.sex, person.sex, tie.kin), name: personName(node), short: ringName(node), inApp: node.inApp,
           says: tie.link.text || personName(node), ...(tie.link.text && saidBy(tie.link) ? { by: saidBy(tie.link) } : {}), pages: pageLabel(tie.link.refs), ...(tie.reversed ? { reversed: true as const } : {}) };
       }),
     })),

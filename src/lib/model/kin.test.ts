@@ -14,6 +14,10 @@ describe('a cousin tie by the book\'s word (owner, 2026-11-29)', () => {
       .toEqual(['IBN_AMM', 'IBN_AMM', 'IBN_AMMA', 'BINT_AMMA', 'BINT_AMM', undefined]);
   });
 
+  it('does not take a name that starts like «عم» for a cousin word', () => {
+    expect(['ابْنُ عُمَرَ', 'ابْنُ عَمْرٍو', 'بِنْتُ عُمَيْسٍ'].map(kinKindOf)).toEqual([undefined, undefined, undefined]);
+  });
+
   it('turns «ابن عمة» round to «ابن خال» on the other side, and keeps «ابن عم» as it is', () => {
     const entry = (kind: 'IBN_AMM' | 'IBN_AMMA', of: 'subject' | 'object') => ({ word: { span: '', exact: '', of, kind } }) as ProfileEntry;
     expect([cousinSide(entry('IBN_AMMA', 'subject'), true), cousinSide(entry('IBN_AMMA', 'subject'), false), cousinSide(entry('IBN_AMMA', 'object'), true), cousinSide(entry('IBN_AMM', 'subject'), true)])
