@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { router, type Href } from 'expo-router';
 import type { CompareTarget } from './compare';
 import type { SahihSlug } from '@shared/sahih';
@@ -8,9 +9,18 @@ import { utilityView, type UtilityView } from './settings';
 const TAB_OF: Record<Intent['tab'], Href> = { branches: '/branches', compare: '/compare', read: '/read' };
 
 let overTabs = false;
+let rootPage = '(tabs)';
+const rootListeners = new Set<() => void>();
+const subscribeRoot = (listener: () => void) => { rootListeners.add(listener); return () => { rootListeners.delete(listener); }; };
 
-export const noteRootPage = (name: string) => { overTabs = name !== '(tabs)'; };
+export const noteRootPage = (name: string) => {
+  overTabs = name !== '(tabs)';
+  if (name === rootPage) return;
+  rootPage = name;
+  rootListeners.forEach(listener => listener());
+};
 export const isOverTabs = () => overTabs;
+export const useRootPage = () => useSyncExternalStore(subscribeRoot, () => rootPage);
 
 export function toTab(href: Href) {
   const fromOver = overTabs;

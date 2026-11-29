@@ -27,7 +27,7 @@
  },
  {
   "file": "mobile/src/components/AppShell.tsx",
-  "line": 25,
+  "line": 26,
   "owner": "AppShell",
   "key": null,
   "label": null,
@@ -2445,6 +2445,22 @@
   ]
  },
  {
+  "file": "mobile/src/components/QuizLook.tsx",
+  "line": 182,
+  "owner": "LookViewOf",
+  "key": "onPerson",
+  "label": null,
+  "how": "tab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "الرئيسية",
+   "الاختبارات",
+   "غرفة الاختبار الجماعي",
+   "الاختبار"
+  ]
+ },
+ {
   "file": "mobile/src/components/QuizTree.tsx",
   "line": 183,
   "owner": "TreeActions",
@@ -4220,7 +4236,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 361,
+  "line": 363,
   "owner": "QuestionStage",
   "key": "onOpen",
   "label": null,
@@ -4233,7 +4249,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 401,
+  "line": 403,
   "owner": "QuestionStage",
   "key": "onOpen",
   "label": null,
@@ -4246,7 +4262,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 435,
+  "line": 437,
   "owner": "FinalResults",
   "key": "onOpen",
   "label": null,
