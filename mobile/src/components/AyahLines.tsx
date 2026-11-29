@@ -2,7 +2,7 @@ import { Fragment, memo, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { ayahSlice, pageEnd, pageTop, rangeSlice, READING_LINES, surahJoin } from '@shared/quran/ayahSlice';
-import MushafPageView, { frameInner, frameOuter, PageTurn, type Checked, type Touch, type Write } from './MushafPageView';
+import MushafPageView, { frameInner, frameOuter, PageTurn, SkippedAyat, type Checked, type Touch, type Write } from './MushafPageView';
 import { ayahCounts, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { OPENING_ENDS } from '@shared/quran/surahOpenings';
 import type { Palette } from '@/lib/theme';
@@ -142,6 +142,51 @@ export const SurahJoin = memo(function SurahJoin({ surah, palette }: { surah: nu
           top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={part.slice} />
         </Fragment>
       ))}
+    </View>
+    </View>
+    </View>
+    </AyahMenuPress>
+  );
+});
+
+type Part = { page: number; data: ReturnType<typeof pageData>; model: ReturnType<typeof pageModel>; slice: { from: number; to: number } };
+
+function pageParts(surah: number, first: number, last: number, titled: boolean): Part[] {
+  const start = pageOfAyah(`${surah}:${first}`);
+  const end = pageOfAyah(`${surah}:${last}`);
+  if (!start || !end) return [];
+  return Array.from({ length: end - start + 1 }, (_, at) => start + at).flatMap(page => {
+    const data = pageData(page);
+    const model = pageModel(data, surahBefore(page));
+    const rows = rangeSlice(model.lines, data.items, `${surah}:${first}`, `${surah}:${last}`);
+    if (!rows) return [];
+    const title = titled && page === start ? data.items.findIndex(item => 'surah' in item && item.surah === surah && Object.keys(item).length === 1) : -1;
+    return [{ page, data, model, slice: title >= 0 ? { ...rows, from: title } : rows }];
+  });
+}
+
+export const SurahEnds = memo(function SurahEnds({ surah, palette }: { surah: number; palette: Palette }) {
+  const [width, setWidth] = useState(0);
+  const [inner, setInner] = useState(0);
+  const count = ayahCounts.get(surah) ?? 1;
+  const opening = Math.min(OPENING_ENDS[surah] ?? 1, count);
+  const skipped = Math.max(0, count - opening - 1);
+  const parts = useMemo(() => [
+    pageParts(surah, 1, opening, true),
+    opening < count ? pageParts(surah, opening + 1 + skipped, count, false) : [],
+  ], [surah, opening, count, skipped]);
+  const draw = (part: Part) => (
+    <MushafPageView key={part.page} page={part.page} data={part.data} model={part.model} palette={palette} width={inner} height={inner * PAGE_TEXT_RATIO}
+      top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={part.slice} />
+  );
+  return (
+    <AyahMenuPress menu={[`${surah}:1`, `${surah}:${count}`]}>
+    <View style={frameOuter(palette)} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+    <View style={frameInner(palette, width)}>
+    <View onLayout={event => setInner(event.nativeEvent.layout.width)}>
+      {inner > 0 && parts[0].map(draw)}
+      {inner > 0 && skipped > 0 && <SkippedAyat count={skipped} palette={palette} width={inner} />}
+      {inner > 0 && parts[1].map(draw)}
     </View>
     </View>
     </View>

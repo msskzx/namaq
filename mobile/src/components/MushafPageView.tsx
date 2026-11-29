@@ -4,7 +4,7 @@ import { Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } f
 import { Text } from '@/ui/Text';
 import type { MushafPage, WordGroup } from '@shared/quran/readerPage';
 import { isSajda, juzName, quarterLabel } from '@shared/quran/mushafMarks';
-import { num } from '@shared/quran/arabicNumber';
+import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { wordAtPoint } from '@shared/quran/selection';
 import type { PageModel, reciteView } from '@shared/quran/recitePage';
 import { Mistyped, tint, Veil, WriteBox } from './quran/text/WriteBoxes';
@@ -101,6 +101,15 @@ function SurahNumber({ surah, ring, palette }: { surah: number; ring: number; pa
 
 export const frameOuter = (palette: Palette) => ({ borderWidth: 1, borderColor: palette.rule });
 export const frameInner = (palette: Palette, width: number) => ({ margin: 2, borderWidth: 1, borderColor: palette.rule, paddingHorizontal: width * 0.0125, paddingVertical: width * 0.015 });
+export function SkippedAyat({ count, palette, width }: { count: number; palette: Palette; width: number }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: width * 0.02 }}>
+      <View style={{ flex: 1, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }} />
+      <Text style={{ color: palette.muted, fontSize: smallOf(width) }}>{ayatCount(count)}</Text>
+      <View style={{ flex: 1, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }} />
+    </View>
+  );
+}
 export function PageTurn({ from, palette, width }: { from: number; palette: Palette; width: number }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: width * 0.02 }}>
