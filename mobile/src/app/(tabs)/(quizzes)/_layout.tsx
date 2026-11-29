@@ -7,7 +7,7 @@ export const unstable_settings = { initialRouteName: 'quizzes' };
 export default function QuizzesStack() {
   return (
     <Stack screenOptions={useStackOptions()}>
-      {[...HIDES_BAR].map(name => <Stack.Screen key={name} name={name} options={{ gestureEnabled: false }} />)}
+      {[...HIDES_BAR].map(name => <Stack.Screen key={name} name={name} options={{ gestureEnabled: false }} dangerouslySingular />)}
     </Stack>
   );
 }

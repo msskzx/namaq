@@ -155,6 +155,23 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await expect(page.getByRole('button', { name: 'اختبار جديد' })).toBeVisible();
 });
 
+test('a quiz left for another tab is brought back by «عُد إلى الاختبار», not opened a second time', async ({ page }) => {
+  await open(page, '/quiz/solo');
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(page).toHaveURL(/\/quiz\/play/);
+  await expect(leaves(page).first()).toBeVisible();
+  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
+  await page.getByRole('button', { name: 'افتح في متشابهات القرآن' }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/branches/);
+  await page.getByRole('button', { name: 'عُد إلى الاختبار' }).click();
+  await expect(page).toHaveURL(/\/quiz\/play/);
+  await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
+  // The same quiz, not a copy over it: back leaves the quiz for its setup.
+  await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/quiz\/solo/);
+});
+
 test('a solo quiz of which surah and recite questions: pick, reveal, then the result', async ({ page }) => {
   await open(page, '/quiz/solo');
   await page.getByRole('button', { name: 'في أي سورة؟' }).click();
