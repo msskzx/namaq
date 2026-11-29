@@ -290,6 +290,15 @@ describe('checkModel', () => {
     expect(issuesFor(add('وَلَهُ بِضْعٌ وَخَمْسُوْنَ سَنَةً', 50)).join()).toMatch(/parsed 50 but the quote reads nothing/);
   });
 
+  it('keeps a cousin tie\'s word only as the page prints it, read as the word says', () => {
+    const cousin = (word: object) => (f: UnitFile) => {
+      f.mentions.push({ id: 'm2', parent: 'sp1', exact: 'العَوَّامِ', occurrence: 1, role: 'REFERENT' });
+      f.assertions.push({ id: 'a2', subject: 'm1', predicate: 'PATERNAL_COUSIN', value: { object: 'm2', word } as never, restsOn: ['st1'], status: 'PROPOSED' });
+    };
+    expect(issuesFor(cousin({ span: 'sp1', exact: 'ابْنُ عَمَّتِي', of: 'subject', kind: 'IBN_AMMA' })).join()).toMatch(/is not in span sp1/);
+    expect(issuesFor(cousin({ span: 'sp1', exact: 'بنُ العَوَّامِ', of: 'subject', kind: 'IBN_AMM' })).join()).toMatch(/reads no tie, not IBN_AMM/);
+  });
+
   it('accepts an office of a known kind and fails an unknown or missing kind', () => {
     const office = (value: object) => (f: UnitFile) => {
       f.assertions.push({

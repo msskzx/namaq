@@ -44,7 +44,7 @@ import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { lifeSources } from '@shared/events/lifeTimeline';
 import type { QuizSource } from '@shared/quiz/sources';
 import TiesRing, { TieSheet } from '@/components/TiesRing';
-import type { Tie } from '@shared/tarajimGraph';
+import { groupWord, tieWord, type Tie } from '@shared/tarajimGraph';
 import { settledTies } from '@shared/peopleCards';
 import { Credit } from '@/components/Credit';
 
@@ -227,7 +227,10 @@ function ties(person: AppPerson) {
     { label: spouses.length > 1 ? `أزواج${s}` : `زوج${s}`, links: spouses },
     { label: `أولاد${s}`, links: settledTies(person.slug, 'child', person.children) },
     { label: `إخوت${s}`, links: person.siblings },
-    { label: `قرابت${s}`, links: person.cousins },
+    ...(['amm', 'amma', 'khal'] as const).map(kin => {
+      const links = person.cousins.filter(link => link.kin === kin);
+      return { label: links.length === 1 ? tieWord('cousin', links[0].sex, person.sex, kin) : groupWord('cousin', person.sex, links.length, [kin]), links };
+    }),
     { label: person.sex === 'FEMALE' ? 'صحبت' : 'صحب', links: person.companionOf },
   ].filter(tie => tie.links.length > 0);
 }

@@ -1,7 +1,7 @@
 // The phone app's people (owner, 2026-11-18): the app reads only the new model, so a person is in the app once the
 // entry is converted under data/works. Each value keeps the book's words, its pages and who says it.
 // scripts/model/buildAppPeople.ts writes shared/data/tarajim/people.json; shared/tarajim.ts has the shape.
-import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
+import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { bareName } from '@shared/tarajimLine';
 import { batchClaims, citationVolume, type Claim } from '../catalog/appBattles';
 import { legacyUnreviewed, type Catalog, type CatalogPerson } from '../catalog/types';
@@ -122,6 +122,14 @@ function mergeAyat(catalog: AppPerson['ayat'], own: AppPerson['ayat']): AppPerso
 }
 
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
+
+// see docs/person-ties.md
+export function cousinSide(entry: ProfileEntry, own: boolean): Pick<PersonLink, 'kin'> {
+  if (!entry.word) return {};
+  const base: CousinSide = entry.word.kind === 'IBN_AMMA' || entry.word.kind === 'BINT_AMMA' ? 'amma' : 'amm';
+  const ofLinked = own === (entry.word.of === 'object');
+  return { kin: ofLinked || base === 'amm' ? base : 'khal' };
+}
 
 export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', claims: Map<string, Claim> = batchClaims()): AppPerson[] {
   const profiles = profilesFromModel(folders, root);
@@ -256,6 +264,10 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     const nominative = (text: string) => text.replace(/^(?:أبي|أبا|ابي|ابا)(?=\s)/u, 'أبو').replace(/^(?:ذي|ذا)(?=\s)/u, 'ذو');
     const nameOf = (other: string, mention?: string) => strip(people.get(other)?.name ?? battles.get(other) ?? events.get(other) ?? nominative(strip(mention ?? mentioned.get(other) ?? other)));
     // A tie stated in more than one place (his entry and his mother's) is one tie with every page that states it.
+    const kinOf = (seen: PersonLink, link: PersonLink) => {
+      if (seen.kin && link.kin && seen.kin !== link.kin) throw new Error(`${slug} and ${link.slug}: one tie read «${seen.kin}» and «${link.kin}»`);
+      return seen.kin ?? link.kin;
+    };
     const merge = (list: PersonLink[]) => {
       const merged = new Map<string, PersonLink>();
       for (const link of list) {
@@ -270,16 +282,17 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
           refs: [...seen.refs, ...link.refs.filter((ref) => !seen.refs.some((r) => sameRef(r, ref)))],
           by,
           ...((seen.disputed || link.disputed) && { disputed: true as const }),
+          ...(kinOf(seen, link) && { kin: kinOf(seen, link) }),
         } : link);
       }
       return [...merged.values()];
     };
     const links = (predicate: ProfileEntry['predicate']): PersonLink[] => of(predicate).flatMap((entry) => {
       if (!entry.object) return [];
-      return [{ ...fact(entry), text: sentence(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: inApp.has(entry.object), ...sexOf(entry.object) }];
+      return [{ ...fact(entry), text: sentence(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: inApp.has(entry.object), ...sexOf(entry.object), ...cousinSide(entry, true) }];
     });
     const back = (predicate: ProfileEntry['predicate']): PersonLink[] => reverse(slug, predicate)
-      .map(({ other, entry }) => ({ ...fact(entry), text: sentence(entry), slug: other, name: nameOf(other), inApp: inApp.has(other), ...sexOf(other) }));
+      .map(({ other, entry }) => ({ ...fact(entry), text: sentence(entry), slug: other, name: nameOf(other), inApp: inApp.has(other), ...sexOf(other), ...cousinSide(entry, false) }));
     // A title two passages give («الصادق» from Ibn Mas'ud, «الأمين» from al-Dhahabi) is one chip with both pages and sayers.
     const titles: PersonTitle[] = [];
     for (const entry of of('title')) {
@@ -317,7 +330,10 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       children: merge(back('CHILD_OF')),
       siblings: merge([...links('SIBLING_OF'), ...back('SIBLING_OF')]),
       spouses: merge([...links('MARRIED'), ...back('MARRIED')]).filter(shownSpouse(slug)),
-      cousins: merge([...links('PATERNAL_COUSIN'), ...back('PATERNAL_COUSIN')]),
+      cousins: merge([...links('PATERNAL_COUSIN'), ...back('PATERNAL_COUSIN')]).map((link) => {
+        if (!link.kin) throw new Error(`${slug} and ${link.slug}: a cousin tie keeps no word (docs/person-ties.md)`);
+        return link;
+      }),
       companionOf: merge(links('COMPANION_OF')),
       ...attendance(merge(links('PARTICIPATED_IN')),
         merge(of('ABSENT_FROM').flatMap((entry) => entry.object ? [{ ...fact(entry), text: sentence(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: false }] : []))),

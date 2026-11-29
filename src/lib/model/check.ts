@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
 import { dateParts, dateReaders } from './dateReader';
+import { kinKindOf } from './kin';
 import { locateSpanRecord } from './render';
 import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
@@ -437,6 +438,15 @@ function checkUnit(
     }
     if ('object' in value) {
       if (!mentionIds.has(value.object)) fail(`${owner}: unknown object mention`);
+      if (value.word) {
+        const { word } = value;
+        if (assertion.predicate !== 'PATERNAL_COUSIN') fail(`${owner}: only a cousin tie keeps its word`);
+        needSpan(owner, word.span);
+        const said = matchForm(rendered.get(word.span) ?? '');
+        if (!said.includes(matchForm(word.exact))) fail(`${owner}: the word «${word.exact}» is not in span ${word.span}`);
+        if (kinKindOf(word.exact) !== word.kind) fail(`${owner}: «${word.exact}» reads ${kinKindOf(word.exact) ?? 'no tie'}, not ${word.kind}`);
+        if (word.of !== 'subject' && word.of !== 'object') fail(`${owner}: the word is of the subject or the object`);
+      }
     } else if ('spans' in value) {
       if (value.spans.length === 0) fail(`${owner}: no value spans`);
       for (const id of value.spans) needSpan(owner, id);

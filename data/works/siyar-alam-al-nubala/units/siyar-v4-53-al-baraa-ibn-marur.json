@@ -416,7 +416,8 @@
       "subject": "m_br_c",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_br_saad"
+        "object": "m_br_saad",
+        "word": { "span": "sp_br_naqib_st", "exact": "ابْنُ عَمَّةِ", "of": "subject", "kind": "IBN_AMMA" }
       },
       "restsOn": [
         "st_br_naqib"

@@ -556,7 +556,8 @@
       "subject": "m_hn_c",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_hn_nabi"
+        "object": "m_hn_nabi",
+        "word": { "span": "sp_hn_amm", "exact": "بِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
       },
       "restsOn": [
         "st_hn_amm"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { matchesQuery } from '@shared/tarajimLine';
-import { betweenView, PEOPLE, pickedSlugs, pickPeople, tarajimCardOf, tarajimItems } from './tarajim';
+import { betweenView, PEOPLE, pickedSlugs, pickPeople, tarajimCardOf, tarajimItems, tiesView } from './tarajim';
 
 describe('the person cards', () => {
   it('draw a «صلة» chain whose every step is a cited tie, and a «حياته» timeline across years', () => {
@@ -47,5 +47,13 @@ describe('pickPeople', () => {
       const typed = person.kunya[0].text.replace(/[ً-ْٰ]/g, '').replace(/[أإ]/g, 'ا');
       expect(offered.some(p => p.slug === person.slug && matchesQuery(p.hay, typed)), typed).toBe(true);
     }
+  });
+});
+
+describe('tiesView', () => {
+  it('names a cousin by the book\'s word on both pages, not «ابن عمه» for all', () => {
+    const word = (from: string, to: string) => tiesView(from)!.groups.flatMap(g => g.ties).find(tie => tie.to === to)!.word;
+    expect(word('az-zubayr-ibn-al-awwam', 'prophet-muhammad')).toBe('ابن خاله');
+    expect(word('prophet-muhammad', 'az-zubayr-ibn-al-awwam')).toBe('ابن عمته');
   });
 });

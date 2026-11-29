@@ -308,7 +308,8 @@
       "subject": "m_dr_c",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_dr_rasul"
+        "object": "m_dr_rasul",
+        "word": { "span": "sp_dr_cousin", "exact": "بِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
       },
       "restsOn": [
         "st_dr_cousin"

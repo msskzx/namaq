@@ -174,7 +174,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
         {open && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {groups.map(g => (
-              <Chip key={g.kind} small label={`${groupWord(g.kind, person.sex, g.ties.length)} ${num(g.ties.length)}`} on={g.kind === open} palette={palette}
+              <Chip key={g.kind} small label={`${groupWord(g.kind, person.sex, g.ties.length, g.ties.map(tie => tie.kin))} ${num(g.ties.length)}`} on={g.kind === open} palette={palette}
                 onPress={() => setOpen(g.kind === open ? undefined : { slug, kind: g.kind })} />
             ))}
           </View>
@@ -209,7 +209,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
             const node = GRAPH.nodes.get(spot.tie.to)!;
             return (
               <View key={`w${spot.key}`} pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(drawW - room, m.x - room / 2)), top: m.y - LABEL_H / 2, width: room, height: LABEL_H, alignItems: 'center' }}>
-                <Text numberOfLines={1} style={{ color: kindColor(palette, spot.kind), fontSize: 12, lineHeight: LABEL_H, paddingHorizontal: 3, backgroundColor: ground }}>{lineWord(spot.kind, node.sex, person.sex)}</Text>
+                <Text numberOfLines={1} style={{ color: kindColor(palette, spot.kind), fontSize: 12, lineHeight: LABEL_H, paddingHorizontal: 3, backgroundColor: ground }}>{lineWord(spot.kind, node.sex, person.sex, spot.tie.kin)}</Text>
               </View>
             );
           })}
@@ -225,7 +225,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
               top: grows === 'flex-end' ? spot.y + NODE_H / 2 - NODE_H - GROW : grows === 'flex-start' ? spot.y - NODE_H / 2 : spot.y - (NODE_H + GROW) / 2,
             };
             if ('group' in spot) {
-              const label = `${groupWord(spot.group, person.sex, spot.count)} ${num(spot.count)}`;
+              const label = `${groupWord(spot.group, person.sex, spot.count, groups.find(g => g.kind === spot.group)?.ties.map(tie => tie.kin))} ${num(spot.count)}`;
               return (
                 <View key={spot.key} style={style}>
                   <Card palette={palette} node pad={[6, 8]} outline={groups.find(g => g.kind === spot.group)?.ties.some(tie => tie.to === marked) ? palette.green : kindColor(palette, spot.kind)} accessibilityRole="button" accessibilityLabel={label}
@@ -236,7 +236,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
               );
             }
             const node = GRAPH.nodes.get(spot.tie.to)!;
-            const label = `${tieWord(spot.kind, node.sex, person.sex)}: ${personName(node)}`;
+            const label = `${tieWord(spot.kind, node.sex, person.sex, spot.tie.kin)}: ${personName(node)}`;
             return (
               <View key={spot.key} style={style}>
                 <Card palette={palette} node pad={[6, 8]} outline={node.slug === marked ? palette.green : undefined} accessibilityRole={node.inApp ? 'link' : 'button'} accessibilityLabel={label}
@@ -253,7 +253,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
             {groups.map(g => (
               <View key={g.kind} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Svg width={14} height={4}><Line x1={0} y1={2} x2={14} y2={2} stroke={kindColor(palette, g.kind)} strokeWidth={3} strokeLinecap="round" /></Svg>
-                <Text style={{ color: palette.muted, fontSize: 13 }}>{groupWord(g.kind, person.sex, g.ties.length)}</Text>
+                <Text style={{ color: palette.muted, fontSize: 13 }}>{groupWord(g.kind, person.sex, g.ties.length, g.ties.map(tie => tie.kin))}</Text>
               </View>
             ))}
           </View>

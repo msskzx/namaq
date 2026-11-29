@@ -975,7 +975,8 @@
       "subject": "m_us",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_us_khalid"
+        "object": "m_us_khalid",
+        "word": { "span": "sp_us_cousins", "exact": "بِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
       },
       "restsOn": [
         "st_us_cousins"
@@ -987,7 +988,8 @@
       "subject": "m_us",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_us_abujahl"
+        "object": "m_us_abujahl",
+        "word": { "span": "sp_us_cousins", "exact": "وَبِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
       },
       "restsOn": [
         "st_us_cousins"

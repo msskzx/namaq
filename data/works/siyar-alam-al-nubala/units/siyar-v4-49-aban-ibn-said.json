@@ -549,7 +549,8 @@
       "subject": "m_ab_c",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_ab_abujahl"
+        "object": "m_ab_abujahl",
+        "word": { "span": "sp_ab_cousin", "exact": "ابْنُ عَمَّةِ", "of": "subject", "kind": "IBN_AMMA" }
       },
       "restsOn": [
         "st_ab_cousin"
