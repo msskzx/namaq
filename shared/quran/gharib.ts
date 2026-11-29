@@ -54,6 +54,19 @@ export function mufradatOf(data: MufradatData, key: string, word: number): (Mufr
   return at < 0 ? null : Object.assign([...data.entries[at]] as MufradatEntry, { at });
 }
 
+export type MufradatAt = MufradatEntry & { at: number; words: number[] };
+
+export function mufradatAt(data: MufradatData, key: string): MufradatAt[] {
+  const articles = new Map<number, MufradatAt>();
+  (data.words[key] ?? []).forEach((at, word) => {
+    if (at < 0) return;
+    const known = articles.get(at);
+    if (known) known.words.push(word);
+    else articles.set(at, Object.assign([...data.entries[at]] as MufradatEntry, { at, words: [word] }));
+  });
+  return [...articles.values()];
+}
+
 export type GharibPlaced = GharibAt & { key: string; phrase?: boolean };
 
 export type GharibWord = [ayah: number, word: number];

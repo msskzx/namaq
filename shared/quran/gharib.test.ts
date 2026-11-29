@@ -5,7 +5,7 @@ import corpus from './quranText/corpus';
 import words from '../data/quran/words.json';
 import gharibWordsJson from '../data/quran/gharibWords.json';
 import { mushafPlacesOf, type WordsData } from './words';
-import { gharibAt, gharibCredit, gharibOfPlaces, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry, type GharibWordsData } from './gharib';
+import { gharibAt, gharibCredit, gharibOfPlaces, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatAt, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry, type GharibWordsData } from './gharib';
 
 const marks = gharibWordsJson as unknown as GharibWordsData;
 
@@ -68,6 +68,13 @@ describe("al-Raghib's al-Mufradat", () => {
 
   it('has nothing for a word with no root («مِنَ»)', () => {
     expect(mufradatOf(mufradat, '78:14', 1)).toBeNull();
+  });
+
+  it("gives each article on an ayah once, with every word it is linked to («أَبۡرَمُوٓاْ» and «مُبۡرِمُونَ» in al-Zukhruf 79)", () => {
+    const bare = (heading: string) => heading.replace(/[\u064B-\u0652]/g, '');
+    const articles = mufradatAt(mufradat, '43:79');
+    expect(articles.map(article => [bare(article[0]), article.words])).toEqual([['برم', [1, 4]], ['أمر', [2]]]);
+    for (const article of articles) for (const word of article.words) expect(mufradatOf(mufradat, '43:79', word)?.at).toBe(article.at);
   });
 });
 

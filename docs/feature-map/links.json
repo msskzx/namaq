@@ -3156,7 +3156,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 100,
+  "line": 101,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -3169,7 +3169,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 103,
+  "line": 104,
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -3182,7 +3182,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 105,
+  "line": 106,
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
@@ -3195,7 +3195,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 133,
+  "line": 134,
   "owner": "AyahScreen",
   "key": "onJump",
   "label": null,
@@ -3208,7 +3208,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 228,
+  "line": 229,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -3221,7 +3221,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 236,
+  "line": 237,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -3234,7 +3234,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 247,
+  "line": 248,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹› في القصة",
@@ -3247,7 +3247,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 256,
+  "line": 257,
   "owner": "SectionPart",
   "key": "openStory",
   "label": "افتح ‹›",
@@ -3260,7 +3260,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 265,
+  "line": 266,
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
@@ -3273,7 +3273,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 283,
+  "line": 284,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",
@@ -4014,7 +4014,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 239,
+  "line": 242,
   "owner": "PersonHero",
   "key": "tree",
   "label": "قارن نسبه بغيره",
@@ -4031,7 +4031,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 264,
+  "line": 267,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -4048,7 +4048,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 281,
+  "line": 284,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -4065,7 +4065,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 314,
+  "line": 317,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -4082,7 +4082,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 325,
+  "line": 328,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -4099,7 +4099,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 327,
+  "line": 330,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -4116,7 +4116,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 336,
+  "line": 339,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -4133,7 +4133,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 337,
+  "line": 340,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -4150,7 +4150,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 359,
+  "line": 362,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "‹›‹›",
@@ -4167,7 +4167,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 368,
+  "line": 371,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -4184,7 +4184,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 385,
+  "line": 388,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -4197,7 +4197,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 387,
+  "line": 390,
   "owner": "PersonScreen",
   "key": "tree",
   "label": "شجرة النسب",
@@ -4210,7 +4210,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 394,
+  "line": 397,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
