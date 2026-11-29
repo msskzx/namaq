@@ -4,7 +4,7 @@ import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { ayahSlice, pageEnd, pageTop, rangeSlice, READING_LINES, surahJoin } from '@shared/quran/ayahSlice';
 import MushafPageView, { frameInner, frameOuter, PageTurn, SkippedAyat, type Checked, type Touch, type Write } from './MushafPageView';
 import { ayahCounts, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
-import { OPENING_ENDS } from '@shared/quran/surahOpenings';
+import { OPENING_ENDS, WHOLE_SURAHS } from '@shared/quran/surahOpenings';
 import type { Palette } from '@/lib/theme';
 import { SURAH_TITLES } from '@shared/quran/surahNames';
 import { AyahMenuPress, type AyahMenuKeys } from '@/ui/AyahMenuPress';
@@ -169,7 +169,7 @@ export const SurahEnds = memo(function SurahEnds({ surah, palette }: { surah: nu
   const [width, setWidth] = useState(0);
   const [inner, setInner] = useState(0);
   const count = ayahCounts.get(surah) ?? 1;
-  const opening = Math.min(OPENING_ENDS[surah] ?? 1, count);
+  const opening = WHOLE_SURAHS.has(surah) ? count : Math.min(OPENING_ENDS[surah] ?? 1, count);
   const skipped = Math.max(0, count - opening - 1);
   const parts = useMemo(() => [
     pageParts(surah, 1, opening, true),

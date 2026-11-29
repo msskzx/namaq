@@ -115,3 +115,5 @@ export const OPENING_ENDS: Readonly<Record<number, number>> = {
   113: 2,
   114: 3,
 };
+
+export const WHOLE_SURAHS: ReadonlySet<number> = new Set([1, 93, 94, 95, 97, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114]);

@@ -12,10 +12,11 @@ import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
 import QuranWords from '@/components/quran/text/QuranWords';
 import { ayahCounts, ayahMushafWords } from '@/lib/mushaf';
 import IconButton from '@/ui/IconButton';
-import { CardWithRow } from '@/ui/Card';
+import Card, { CardWithRow } from '@/ui/Card';
 import { FEATURE_ICON } from '@/components/featureIcons';
-import { SurahHead } from '@/components/AyahLines';
-import { frameInner, frameOuter } from '@/components/MushafPageView';
+import { SurahEnds, SurahJoin } from '@/components/AyahLines';
+import { OPENING_ENDS, WHOLE_SURAHS } from '@shared/quran/surahOpenings';
+import { SkippedAyat } from '@/components/MushafPageView';
 
 let surahs: OrderSurah[] | null = null;
 export const orderSurahList = () => (surahs ??= orderSurahs(ayahMushafWords, num));
@@ -124,33 +125,50 @@ function FlowAyat({ keys, palette }: { keys: string[]; palette: Palette }) {
   );
 }
 
-export function SurahFlowJoin({ s, palette }: { s: OrderSurah; palette: Palette }) {
-  const [width, setWidth] = useState(0);
-  const [inner, setInner] = useState(0);
-  const last = s.surah > 1 ? `${s.surah - 1}:${ayahCounts.get(s.surah - 1)}` : null;
+function FlowHead({ surah, palette }: { surah: number; palette: Palette }) {
   return (
-    <View style={frameOuter(palette)} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-      <View style={frameInner(palette, width)}>
-        <View onLayout={event => setInner(event.nativeEvent.layout.width)} style={{ gap: 6 }}>
-          {last && <FlowAyat keys={[last]} palette={palette} />}
-          <SurahHead surah={s.surah} palette={palette} width={inner} />
-          <FlowAyat keys={s.opening.map(a => `${s.surah}:${a.ayah}`)} palette={palette} />
-        </View>
-      </View>
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
+      <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 20, fontWeight: '700' }}>{orderSurahList()[surah - 1].name}</Text>
+      <Text style={{ color: palette.muted, fontSize: 14 }}>{num(surah)}</Text>
     </View>
   );
 }
 
-export function SurahSeam({ s, palette }: { s: OrderSurah; palette: Palette }) {
+const keysOf = (surah: number, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, at) => `${surah}:${from + at}`);
+const lastOf = (surah: number) => ayahCounts.get(surah) ?? 1;
+
+function FlowEnds({ surah, palette }: { surah: number; palette: Palette }) {
+  const [width, setWidth] = useState(0);
+  const count = lastOf(surah);
+  const opening = WHOLE_SURAHS.has(surah) ? count : Math.min(OPENING_ENDS[surah] ?? 1, count);
+  const skipped = Math.max(0, count - opening - 1);
+  return (
+    <Card palette={palette} gap={6} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+      <FlowHead surah={surah} palette={palette} />
+      <FlowAyat keys={keysOf(surah, 1, opening)} palette={palette} />
+      {skipped > 0 && width > 0 && <SkippedAyat count={skipped} palette={palette} width={width} />}
+      {opening < count && <FlowAyat keys={[`${surah}:${count}`]} palette={palette} />}
+    </Card>
+  );
+}
+
+function FlowJoin({ surah, palette }: { surah: number; palette: Palette }) {
+  return (
+    <Card palette={palette} gap={6}>
+      <FlowAyat keys={[`${surah - 1}:${lastOf(surah - 1)}`]} palette={palette} />
+      <FlowHead surah={surah} palette={palette} />
+      <FlowAyat keys={keysOf(surah, 1, Math.min(OPENING_ENDS[surah] ?? 1, lastOf(surah)))} palette={palette} />
+    </Card>
+  );
+}
+
+export const SEAM_LOOK: 'page' | 'flow' = 'flow';
+
+export function SurahSeam({ s, palette, look = SEAM_LOOK }: { s: OrderSurah; palette: Palette; look?: 'page' | 'flow' }) {
   const before = s.surah > 1 ? orderSurahList()[s.surah - 2] : null;
   return (
     <View style={{ gap: 10 }}>
-      <SurahFlowJoin s={s} palette={palette} />
-      <View style={{ gap: 2 }}>
-        <Text style={{ color: palette.muted, fontSize: 14 }}>{`مقصود سورة ${s.name}`}</Text>
-        <BookWords runs={s.aim.runs} palette={palette} />
-        <Source cite={s.aim.src} palette={palette} />
-      </View>
+      {before && (look === 'page' ? <SurahJoin surah={s.surah} palette={palette} /> : <FlowJoin surah={s.surah} palette={palette} />)}
       {s.link && before && (
         <View accessibilityLabel={`الصلة بين ${before.name} و${s.name}`} style={{ borderStartWidth: 2, borderColor: palette.rule, paddingStart: 12, gap: 2 }}>
           <Text style={{ color: palette.muted, fontSize: 14 }}>{`الصلة بين ${before.name} و${s.name}`}</Text>
@@ -158,6 +176,12 @@ export function SurahSeam({ s, palette }: { s: OrderSurah; palette: Palette }) {
           <Source cite={s.link.src} palette={palette} />
         </View>
       )}
+      {look === 'page' ? <SurahEnds surah={s.surah} palette={palette} /> : <FlowEnds surah={s.surah} palette={palette} />}
+      <View style={{ gap: 2 }}>
+        <Text style={{ color: palette.muted, fontSize: 14 }}>{`مقصود سورة ${s.name}`}</Text>
+        <BookWords runs={s.aim.runs} palette={palette} />
+        <Source cite={s.aim.src} palette={palette} />
+      </View>
     </View>
   );
 }
