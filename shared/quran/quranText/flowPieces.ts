@@ -4,8 +4,12 @@ export type FlowRun = { text: string };
 export type FlowPiece<R extends FlowRun> = { text: string; runs: R[]; newLine: boolean };
 
 const SPACE = /([ \r\n]+)/;
-const JOINS_BEFORE = /^\u00A0?[\u0660-\u0669\u06F0-\u06F9\u06D6-\u06DD\u06E9\uFD3E\uFD3F]+$/;
+const AYAH_SIGNS = '\u0660-\u0669\u06F0-\u06F9\u06D6-\u06DD\u06E9\uFD3E\uFD3F';
+const JOINS_BEFORE = new RegExp(`^\u00A0?[${AYAH_SIGNS}]+$`);
+const SIGNS_ONLY = new RegExp(`^[\\s${AYAH_SIGNS}${HIZB}]+$`);
 const GLUE = '\u00A0';
+
+export const signsOnly = (text: string) => SIGNS_ONLY.test(text);
 
 const pieceOf = <R extends FlowRun>(runs: R[], newLine: boolean): FlowPiece<R> => ({ text: runs.map(run => run.text).join(''), runs, newLine });
 

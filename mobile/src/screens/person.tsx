@@ -53,7 +53,7 @@ const STORIES_SHOWN = 3;
 const RING_ROOM = 32 + 30;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
-const openPerson = (slug: string) => router.push({ pathname: '/person', params: { slug } });
+const openPerson = (slug: string) => toTab({ pathname: '/person', params: { slug } });
 
 function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10 }: { n: number; title: string; palette: Palette; children: React.ReactNode;
   pad?: number; gap?: number;
@@ -202,12 +202,12 @@ function Line({ label, palette, children }: { label: string; palette: Palette; c
   );
 }
 
-function Names({ links, palette, onShow }: { links: PersonLink[]; palette: Palette; onShow: (link: PersonLink) => void }) {
+function Names({ links, palette, linked, onShow }: { links: PersonLink[]; palette: Palette; linked: boolean; onShow: (link: PersonLink) => void }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6 }}>
       {links.map(link => (
         <View key={link.slug} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Button variant="plain" label={personName(link)} onPress={link.inApp ? () => openPerson(link.slug) : () => onShow(link)} />
+          <Button variant="plain" label={personName(link)} onPress={linked && link.inApp ? () => openPerson(link.slug) : () => onShow(link)} />
           {link.disputed && <Text style={muted(palette)}>(على خلاف)</Text>}
         </View>
       ))}
@@ -237,7 +237,7 @@ const yearOf = (fact: PersonFact) => (typeof fact.value === 'number' ? `سنة $
 const ageOf = (fact: PersonFact) => (typeof fact.value === 'number' ? counted(fact.value, ['سنة', 'سنتين', 'سنين']) : unvowelled(fact.text));
 
 function PersonHero({ person, palette, linked = true }: { person: AppPerson; palette: Palette; linked?: boolean }) {
-  const tree = () => router.push({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
+  const tree = () => toTab({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
   const names = [...person.kunya.map(fact => ({ label: `كنيت${suffixOf(person)}`, fact, kunya: true })), ...person.laqab.map(fact => ({ label: `لقب${suffixOf(person)}`, fact, kunya: false }))];
   const f = person.sex === 'FEMALE';
   const head = <ShareHead title={personName(person)} palette={palette} />;
@@ -262,7 +262,7 @@ function PersonHero({ person, palette, linked = true }: { person: AppPerson; pal
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {person.titles.map(title => (
               <Chip key={title.title} label={title.name} on={false} small palette={palette}
-                onPress={linked && title.shared ? () => router.navigate({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
+                onPress={linked && title.shared ? () => toTab({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
             ))}
           </View>
         )}
@@ -311,10 +311,10 @@ export function PersonPage({ person, palette, linked = true, marked }: { person:
 
     {(life.length > 0 || lifeItems.length > 0) && (
       <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)}
-        row={linked && lifeItems.length > 0 && <IconButton Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => router.push({ pathname: '/life', params: { slugs: person.slug } })} />}>
+        row={linked && lifeItems.length > 0 && <IconButton Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => toTab({ pathname: '/life', params: { slugs: person.slug } })} />}>
         {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard foldable={!marked?.life} linked={linked} marked={marked?.life} />}
-        {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onShow={showBattle} /></Line>}
-        {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} onShow={showBattle} /></Line>}
+        {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} linked={linked} onShow={showBattle} /></Line>}
+        {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} linked={linked} onShow={showBattle} /></Line>}
         {life.length > 0 && <Credit facts={life} palette={palette} quotes />}
       </Part>
     )}
@@ -333,12 +333,12 @@ export function PersonPage({ person, palette, linked = true, marked }: { person:
       <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette}
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
-          <IconButton Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => router.push({ pathname: '/ties', params: { slug: person.slug } })} />
-          <IconButton Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => router.push({ pathname: '/between', params: { slugs: person.slug } })} />
+          <IconButton Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => toTab({ pathname: '/ties', params: { slug: person.slug } })} />
+          <IconButton Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => toTab({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'
           ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={linked ? openPerson : () => undefined} onShow={setTie} marked={marked?.tie} />
-          : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onShow={showLink} /></Line>)}
+          : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} linked={linked} onShow={showLink} /></Line>)}
         <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
       </Part>
     )}
