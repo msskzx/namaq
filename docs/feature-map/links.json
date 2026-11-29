@@ -2407,23 +2407,6 @@
   "on": "every screen"
  },
  {
-  "file": "mobile/src/components/OrderSurah.tsx",
-  "line": 95,
-  "owner": "SurahCard",
-  "key": "onPress",
-  "label": "‹›:1",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "الرئيسية",
-   "ترتيب السور",
-   "الاختبارات",
-   "غرفة الاختبار الجماعي",
-   "الاختبار"
-  ]
- },
- {
   "file": "mobile/src/components/PathAyat.tsx",
   "line": 69,
   "owner": "PathAyat",
