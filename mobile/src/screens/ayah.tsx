@@ -123,7 +123,7 @@ export default function AyahScreen() {
           </Part>
         ) : null}
         {sections.map((section, i) => (
-          <SectionPart key={`${section.id}-${i}`} section={section} ayah={key} word={word} palette={palette} onAt={reachAt(section.id)} open={open} />
+          <SectionPart key={`${section.id}-${i}`} section={section} ayah={key} word={word} tapped={params.word === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} open={open} />
         ))}
       </ScrollView>
       <AyahPreviewSheet preview={preview} onClose={() => setPreview(null)} palette={palette} />
@@ -159,8 +159,8 @@ function BookText({ text, lines = LINES, palette }: { text: string; lines?: numb
   );
 }
 
-const SectionPart = memo(function SectionPart({ section, ayah, word, palette, open, onAt }: {
-  section: AyahSection; ayah: string; word: number; palette: Palette; open: Openers; onAt?: (y: number) => void;
+const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, palette, open, onAt }: {
+  section: AyahSection; ayah: string; word: number; tapped?: number; palette: Palette; open: Openers; onAt?: (y: number) => void;
 }) {
   const [surah] = ayah.split(':').map(Number);
   const common = { palette, onAt };
@@ -176,7 +176,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, palette, op
       );
     }
     case 'gharib':
-      return <WordsPart {...common} entries={section.entries} articles={section.articles} ayah={ayah} word={word} open={open} />;
+      return <WordsPart {...common} entries={section.entries} articles={section.articles} ayah={ayah} tapped={tapped} open={open} />;
     case 'irab': {
       const body = noteBody('irab', ayah, word, ayahMushafWords(ayah));
       if (!body || !('word' in body)) return null;
@@ -304,14 +304,14 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, palette, op
   }
 });
 
-function WordsPart({ entries, articles, ayah, word, palette, open, onAt }: { entries: GharibAt[]; articles: MufradatAt[]; ayah: string; word: number;
+function WordsPart({ entries, articles, ayah, tapped, palette, open, onAt }: { entries: GharibAt[]; articles: MufradatAt[]; ayah: string; tapped?: number;
   palette: Palette; open: Openers; onAt?: (y: number) => void }) {
+  useBooks();
   const words = useMemo(() => ayahMushafWords(ayah), [ayah]);
-  const linked = useMemo(() => articles.flatMap(article => article.words.map(at => ({ article, word: at }))).sort((a, b) => a.word - b.word), [articles]);
   const books = (['gharib', 'mufradat'] as const).filter(book => bookState(book) === 'on' && (book === 'gharib' ? entries : articles).length > 0);
-  const atWord = (book: WordBook) => (book === 'gharib'
-    ? entries.findIndex(entry => entry.words.some(([from, to]) => word >= from && word <= to))
-    : linked.findIndex(each => each.word === word));
+  const atWord = (book: WordBook) => (tapped === undefined ? -1 : book === 'gharib'
+    ? entries.findIndex(entry => entry.words.some(([from, to]) => tapped >= from && tapped <= to))
+    : articles.findIndex(article => article.words.includes(tapped)));
   const first = books.find(book => atWord(book) >= 0) ?? books[0] ?? 'gharib';
   const [shown, setShown] = useState<{ book: WordBook; picked: number }>({ book: first, picked: Math.max(0, atWord(first)) });
   const book = books.includes(shown.book) ? shown.book : books[0];
@@ -319,10 +319,11 @@ function WordsPart({ entries, articles, ayah, word, palette, open, onAt }: { ent
   const picked = book === shown.book ? shown.picked : 0;
   const chips = book === 'gharib'
     ? entries.map(each => ({ label: words.slice(each.words[0][0], each.words[0][1] + 1).join(' '), names: [], agreed: false, meaning: gharibData.meanings[each.at]?.replace(/\.$/, '') }))
-    : linked.map(each => ({ label: words[each.word], names: [], agreed: false, meaning: `[${each.article[0]}]` }));
+    : articles.map(each => ({ label: words[each.words[0]], names: [], agreed: false, meaning: `[${each[0]}]` }));
   const entry = book === 'gharib' ? entries[picked] : null;
-  const article = book === 'mufradat' ? linked[picked]?.article : null;
-  const target = { key: ayah, word: entry ? entry.words[0]?.[0] ?? 0 : linked[picked]?.word ?? 0, book };
+  const article = book === 'mufradat' ? articles[picked] : null;
+  const linkedWord = article && tapped !== undefined && article.words.includes(tapped) ? tapped : article?.words[0];
+  const target = { key: ayah, word: entry ? entry.words[0]?.[0] ?? 0 : linkedWord ?? 0, book };
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={BOOK_NAMES[book]} label="معاني كلمات الآية"
       open={() => open.gharib(target)} source={entry ? gharibSource(entry) : article ? mufradatSource(article) : undefined}>
