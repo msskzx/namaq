@@ -1,7 +1,7 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { View, type TextStyle } from 'react-native';
 import { ayatCount, num } from '@shared/quran/arabicNumber';
-import { orderSource, orderSurahs, type Cite, type OrderAyah, type OrderLinkView, type OrderSurah, type QuoteRun } from '@shared/quran/surahOrder';
+import { BOOKS, orderSource, orderSurahs, type Cite, type OrderAyah, type OrderLinkView, type OrderSurah, type QuoteRun } from '@shared/quran/surahOrder';
 import { Text } from '@/ui/Text';
 import SourceLine from '@/ui/SourceLine';
 import Sheet from '@/ui/Sheet';
@@ -16,6 +16,8 @@ import Card, { CardWithRow } from '@/ui/Card';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { OPENING_ENDS, WHOLE_SURAHS } from '@shared/quran/surahOpenings';
 import Ring from '@/ui/Ring';
+import QuoteBar from '@/ui/QuoteBar';
+import { Tap } from '@/ui/Tap';
 
 let surahs: OrderSurah[] | null = null;
 export const orderSurahList = () => (surahs ??= orderSurahs(ayahMushafWords, num));
@@ -27,9 +29,9 @@ function Source({ cite, palette }: { cite: Cite; palette: Palette }) {
 
 const quote = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' as const, writingDirection: 'rtl' as const });
 
-function BookWords({ runs, palette, style }: { runs: QuoteRun[]; palette: Palette; style?: TextStyle }) {
+function BookWords({ runs, palette, style, lines }: { runs: QuoteRun[]; palette: Palette; style?: TextStyle; lines?: number }) {
   return (
-    <Text style={[quote(palette), style]}>
+    <Text numberOfLines={lines} style={[quote(palette), style]}>
       «{runs.map((run, i) => ('quran' in run
         ? <QuranWords key={i}>{'﴿'}{run.quran.map(a => (
           <Fragment key={a.key}>{a.words.join(' ')}{a.end && <Text style={{ color: palette.amber }}>{` ${num(Number(a.key.split(':')[1]))} `}</Text>}</Fragment>))}{'﴾'}</QuranWords>
@@ -126,10 +128,10 @@ function FlowAyat({ keys, palette }: { keys: string[]; palette: Palette }) {
 
 function FlowHead({ surah, palette }: { surah: number; palette: Palette }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: surah > 1 ? 1 : 0, borderBottomWidth: 1, borderColor: palette.rule, marginVertical: 4 }}>
-      <Ring palette={palette} size={30}><Text style={{ color: palette.muted, fontSize: 13 }}>{num(surah)}</Text></Ring>
-      <Text accessibilityRole="header" style={{ flex: 1, color: palette.accent, fontSize: 20, fontWeight: '700' }}>{`سورة ${orderSurahList()[surah - 1].name}`}</Text>
-      <Text style={{ color: palette.muted, fontSize: 13 }}>{ayatCount(lastOf(surah))}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: surah > 1 ? 1 : 0, borderBottomWidth: 1, borderColor: palette.rule, marginVertical: 4 }}>
+      <View style={{ flex: 1, alignItems: 'flex-start' }}><Ring palette={palette} size={30}><Text style={{ color: palette.muted, fontSize: 13 }}>{num(surah)}</Text></Ring></View>
+      <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{`سورة ${orderSurahList()[surah - 1].name}`}</Text>
+      <View style={{ flex: 1, alignItems: 'flex-end' }}><Text style={{ color: palette.muted, fontSize: 13 }}>{ayatCount(lastOf(surah))}</Text></View>
     </View>
   );
 }
@@ -162,23 +164,36 @@ function FlowEnds({ surah, palette }: { surah: number; palette: Palette }) {
   );
 }
 
+const PREVIEW_LINES = 3;
+const runChars = (runs: QuoteRun[]) => runs.reduce((sum, run) => sum + ('quran' in run ? run.quran.reduce((n, a) => n + a.words.join(' ').length, 0) : run.text.length), 0);
+const LONG_SAYING = 160;
+
+function Saying({ cite, runs, about, palette, children }: { cite: Cite; runs: QuoteRun[]; about: string; palette: Palette; children?: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const long = runChars(runs) > LONG_SAYING || !!children;
+  const scholar = BOOKS[cite.book].short.split('، ')[0];
+  return (
+    <QuoteBar palette={palette} tone={palette.rule}
+      by={`${scholar}، ${about}`}
+      foot={<>
+        {long && <Tap onPress={() => setOpen(was => !was)} accessibilityRole="button" aria-expanded={open} style={{ minHeight: 36, justifyContent: 'center' }}>
+          <Text style={{ color: palette.accent, fontSize: 14 }}>{open ? 'أقل' : 'المزيد'}</Text>
+        </Tap>}
+        <Source cite={cite} palette={palette} />
+      </>}>
+      <BookWords runs={runs} palette={palette} lines={long && !open ? PREVIEW_LINES : undefined} />
+      {open && children}
+    </QuoteBar>
+  );
+}
+
 export function SurahSeam({ s, palette }: { s: OrderSurah; palette: Palette }) {
   const before = s.surah > 1 ? orderSurahList()[s.surah - 2] : null;
   return (
     <View style={{ gap: 10 }}>
       <FlowEnds surah={s.surah} palette={palette} />
-      <View style={{ gap: 2 }}>
-        <Text style={{ color: palette.muted, fontSize: 14 }}>{`مقصود سورة ${s.name}`}</Text>
-        <BookWords runs={s.aim.runs} palette={palette} />
-        <Source cite={s.aim.src} palette={palette} />
-      </View>
-      {s.link && before && (
-        <View accessibilityLabel={`الصلة بين ${before.name} و${s.name}`} style={{ borderStartWidth: 2, borderColor: palette.rule, paddingStart: 12, gap: 2 }}>
-          <Text style={{ color: palette.muted, fontSize: 14 }}>{`الصلة بين ${before.name} و${s.name}`}</Text>
-          <LinkWords link={s.link} palette={palette} />
-          <Source cite={s.link.src} palette={palette} />
-        </View>
-      )}
+      <Saying cite={s.aim.src} runs={s.aim.runs} about={`في مقصود سورة ${s.name}`} palette={palette} />
+      {s.link && before && <Saying cite={s.link.src} runs={s.link.runs} about={`في الصلة بين ${before.name} و${s.name}`} palette={palette}>{s.link.pairs.map(([a, b]) => <View key={a.key + b.key}><PairAyah ayah={a} palette={palette} /><PairAyah ayah={b} palette={palette} /></View>)}</Saying>}
     </View>
   );
 }
