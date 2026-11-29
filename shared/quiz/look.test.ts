@@ -16,6 +16,7 @@ const ALL = { range: null, filters: {} };
 const SAMPLE = 40;
 const asked = CHOICE_KINDS.map(kind => ({ kind, questions: kind.questions(ALL, 'medium', seededRandom(7), SAMPLE) }));
 const ayahWords = new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah.words]));
+const ayahPages = new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah.page]));
 const people = new Map((dataOf(peopleJson) as AppPerson[]).map(person => [person.slug, person]));
 const looks = <V extends ChoiceQuestion['look']['view']>(view: V) =>
   asked.flatMap(({ questions }) => questions).flatMap(question => (question.look.view === view ? [{ question, look: question.look as Extract<ChoiceQuestion['look'], { view: V }> }] : []));
@@ -30,12 +31,12 @@ describe('every question offers «تلميح», and it opens what the app alread
     for (const { question } of looks('own')) expect(!!question.compare || !!question.tray, question.key).toBe(true);
   });
 
-  it('a mushaf hint opens the page of the asked ayah', () => {
+  it('a mushaf hint opens the page of the asked ayah, and marks the ayah only once answered', () => {
     const pages = looks('page');
     expect(pages.length).toBeGreaterThan(0);
     for (const { question, look } of pages) {
-      expect(look.key, question.key).toBe(question.ayahKey);
-      expect(ayahWords.has(look.key), question.key).toBe(true);
+      expect(look.page, question.key).toBe(ayahPages.get(question.ayahKey!));
+      expect(look.mark, question.key).toBe(question.ayahKey);
     }
   });
 
@@ -49,7 +50,7 @@ describe('every question offers «تلميح», and it opens what the app alread
     }
   });
 
-  it('a name hint opens the person page whose names hold the answer', () => {
+  it('a name hint opens the card of the person the name belongs to, from their own kunya, laqab and title facts', () => {
     const named = looks('person');
     expect(named.length).toBeGreaterThan(0);
     for (const { question, look } of named) {

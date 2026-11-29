@@ -54,7 +54,7 @@ function question(ayah: BranchAyah, difficulty: Difficulty): ChoiceQuestion {
     correctAnswer: RECITED,
     ayahKey: ayah.key,
     page: { shows: shown, recite: true },
-    look: { view: 'page', key: ayah.key, mark: ayah.key },
+    look: { view: 'page', page: ayah.page, mark: ayah.key },
     sources: [mushafSource(ayah.key, ayah.page)],
     evidence: { claimKeys: [] },
   };

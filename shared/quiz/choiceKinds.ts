@@ -78,7 +78,7 @@ export type QuizLook =
   | { view: 'qiraat'; key: string; mark?: undefined }
   | { view: 'tuhfa'; mark?: number }
   | { view: 'ayat'; keys: string[]; mark?: string }
-  | { view: 'page'; key: string; mark?: string }
+  | { view: 'page'; page: number; mark?: string }
   | { view: 'order'; juz: number[]; mark?: undefined }
   | { view: 'person'; slug: string; mark?: undefined }
   | { view: 'adhkar'; occasion: AdhkarOccasion; mark?: undefined }

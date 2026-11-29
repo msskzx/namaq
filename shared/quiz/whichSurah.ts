@@ -104,7 +104,7 @@ function question(ayah: BranchAyah, alike: Alike[], difficulty: Difficulty, rand
     ayahKey: ayah.key,
     page: { title: 'hidden' },
     ...(Object.keys(closest).length && { alike: closest }),
-    look: { view: 'page', key: ayah.key, mark: ayah.key },
+    look: { view: 'page', page: ayah.page, mark: ayah.key },
     sources: [mushafSource(ayah.key, ayah.page)],
     evidence: { claimKeys: [] },
   };

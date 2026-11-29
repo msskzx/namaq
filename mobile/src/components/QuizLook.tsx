@@ -50,13 +50,14 @@ import LifeTimeline from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { TermQuotes } from './BalaghaTerm';
 import LitAyat from './quran/text/LitAyat';
-import { ayahMushafWords, pageOfAyah } from '@/lib/mushaf';
+import { ayahMushafWords } from '@/lib/mushaf';
 import { FortyCard } from '@/components/FortyCard';
 import { OrderList, orderSurahList } from './OrderSurah';
 import { orderInJuz } from '@shared/quran/surahOrder';
 import { AdhkarList } from './Adhkar';
 import { ADHKAR_TITLES } from '@shared/adhkarCite';
-import { PAGE_LINES, PageTop } from './AyahLines';
+import { PageTop } from './AyahLines';
+import { AyahMenuContext } from '@/ui/ayahMenuContext';
 
 const FOUND = 20;
 
@@ -198,12 +199,17 @@ function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
   );
 }
 
-export const lookable = (look: QuizLook | undefined): look is QuizLook => !!look && look.view !== 'own';
+const DRAWN: Record<Exclude<QuizLook['view'], 'own'>, true> = {
+  ties: true, life: true, nasab: true, virtues: true, terms: true, hadith: true, sahih: true, story: true, battle: true, word: true,
+  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, ayat: true, page: true, order: true, person: true, adhkar: true,
+};
+
+export const lookable = (look: QuizLook | undefined): look is QuizLook => !!look && Object.hasOwn(DRAWN, look.view);
 
 const bleed = { marginHorizontal: -16 } as const;
 
 export function LookView(props: { look: QuizLook; shown: boolean; palette: Palette }) {
-  return <NoShare.Provider value><LookViewOf {...props} /></NoShare.Provider>;
+  return <NoShare.Provider value><AyahMenuContext.Provider value={null}><LookViewOf {...props} /></AyahMenuContext.Provider></NoShare.Provider>;
 }
 
 function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; palette: Palette }): React.ReactNode {
@@ -231,7 +237,7 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     case 'tafsir': return <TafsirLook key={`${look.keys.join()}/${look.mark ?? ''}`} keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'tuhfa': return <TuhfaLook mark={shown ? look.mark : undefined} palette={palette} />;
     case 'ayat': return <AyatLook keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
-    case 'page': { const page = pageOfAyah(look.key); return page ? <PageTop page={page} lines={PAGE_LINES} mark={shown ? look.mark : undefined} palette={palette} /> : null; }
+    case 'page': return <PageTop page={look.page} whole mark={shown ? look.mark : undefined} palette={palette} />;
     case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} linked={false} /></View>;
     case 'person': { const person = findPerson(look.slug); return person ? <PersonHero person={person} palette={palette} linked={false} /> : null; }
     case 'adhkar': return (
@@ -242,7 +248,8 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     );
     case 'own': return null;
   }
-  return look satisfies never;
+  look satisfies never;
+  return null;
 }
 
 export function LookButton({ look, onLook, costs = false, palette, top }: { look: QuizLook; onLook?: () => void; costs?: boolean; palette: Palette; top?: React.ReactNode }) {
