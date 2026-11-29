@@ -236,7 +236,7 @@ function ties(person: AppPerson) {
 const yearOf = (fact: PersonFact) => (typeof fact.value === 'number' ? `سنة ${num(fact.value)}هـ` : unvowelled(fact.text));
 const ageOf = (fact: PersonFact) => (typeof fact.value === 'number' ? counted(fact.value, ['سنة', 'سنتين', 'سنين']) : unvowelled(fact.text));
 
-export function PersonHero({ person, palette, linked = true }: { person: AppPerson; palette: Palette; linked?: boolean }) {
+function PersonHero({ person, palette, linked = true }: { person: AppPerson; palette: Palette; linked?: boolean }) {
   const tree = () => router.push({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
   const names = [...person.kunya.map(fact => ({ label: `كنيت${suffixOf(person)}`, fact, kunya: true })), ...person.laqab.map(fact => ({ label: `لقب${suffixOf(person)}`, fact, kunya: false }))];
   const f = person.sex === 'FEMALE';
@@ -278,7 +278,7 @@ export function PersonPage({ person, palette, linked = true, marked }: { person:
   const width = usePageWidth();
   const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
   const showLink = (link: PersonLink) => setTie({ to: link.slug, link });
-  const showBattle = (link: PersonLink) => (battleOf(link.slug) ? toTab({ pathname: '/battle', params: { slug: link.slug } }) : showLink(link));
+  const showBattle = (link: PersonLink) => (linked && battleOf(link.slug) ? toTab({ pathname: '/battle', params: { slug: link.slug } }) : showLink(link));
   const [tiesView, setTiesView] = useState<DrawingOrText>('drawing');
   const [allStories, setAllStories] = useState(false);
   const lifeItems = useMemo(() => personLife(person), [person]);
@@ -312,7 +312,7 @@ export function PersonPage({ person, palette, linked = true, marked }: { person:
     {(life.length > 0 || lifeItems.length > 0) && (
       <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)}
         row={linked && lifeItems.length > 0 && <IconButton Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => router.push({ pathname: '/life', params: { slugs: person.slug } })} />}>
-        {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard foldable marked={marked?.life} />}
+        {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard foldable={!marked?.life} linked={linked} marked={marked?.life} />}
         {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onShow={showBattle} /></Line>}
         {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} onShow={showBattle} /></Line>}
         {life.length > 0 && <Credit facts={life} palette={palette} quotes />}
@@ -322,9 +322,9 @@ export function PersonPage({ person, palette, linked = true, marked }: { person:
     {places.length > 0 && (
       <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} palette={palette} pad={0} gap={0} source={placesSources(places, person, lifeItems)}>
         <BattleMap places={places.map(battle => ({ name: battle.place!.name, at: battle.place!.at }))} palette={palette}
-          onPin={names => { const at = places.find(battle => names.includes(battle.place!.name)); if (at) openBattle(at.slug); }} />
+          onPin={names => { const at = places.find(battle => names.includes(battle.place!.name)); if (at && linked) openBattle(at.slug); }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12 }}>
-          {places.map(battle => <Chip key={battle.slug} label={battle.name} on={false} small palette={palette} onPress={() => openBattle(battle.slug)} />)}
+          {places.map(battle => <Chip key={battle.slug} label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} />)}
         </View>
       </Part>
     )}
@@ -337,7 +337,7 @@ export function PersonPage({ person, palette, linked = true, marked }: { person:
           <IconButton Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => router.push({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'
-          ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={openPerson} onShow={setTie} marked={marked?.tie} />
+          ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={linked ? openPerson : () => undefined} onShow={setTie} marked={marked?.tie} />
           : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onShow={showLink} /></Line>)}
         <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
       </Part>
