@@ -7,7 +7,6 @@ import { SURAHS } from '../quran/words';
 import { shuffle, type Random } from './random';
 import { PICKS, type ChoiceKind, type ChoiceQuestion, type ChoiceScope } from './choiceKinds';
 import { MUSHAF_BOOK } from './sources';
-import { juzOfSurahs } from '../quran/surahOrder';
 import { juzOf } from '../quran/juz';
 import surahRows from '../data/quran/surahs.json';
 
@@ -54,7 +53,7 @@ export function orderQuestion(surahs: number[], random: Random, kind: string = S
     promptArabic: prompt,
     ...(kind === SURAH_ORDER_JUZ && { tray: true }),
     choices: shown.map(n => ({ value: String(n), labelArabic: SURAH_NAMES[n] })),
-    look: kind === SURAH_ORDER_JUZ ? { view: 'own' } : { view: 'order', juz: juzOfSurahs(order) },
+    look: { view: 'own' },
     correctAnswer: right.join(PICKS),
     order: right,
     whereOf: Object.fromEntries(order.map(n => [String(n), num(n)])),
