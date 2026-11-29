@@ -177,7 +177,7 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     case 'tuhfa': return <TuhfaLook mark={shown ? look.mark : undefined} palette={palette} />;
     case 'ayat': return <AyatLook keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'page': return <PageTop page={look.page} whole mark={shown ? look.mark : undefined} palette={palette} />;
-    case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} linked={false} /></View>;
+    case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} /></View>;
     case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} linked={false} marked={shown ? look.mark : undefined} /></View> : null; }
     case 'dhikr': { const item = ADHKAR.find(each => each.id === look.id); return item ? <DhikrCard item={item} occasion={ADHKAR_TABS.find(tab => item.occasions.includes(tab))!} palette={palette} /> : null; }
     case 'own': return null;

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import TapRow from '@/ui/TapRow';
+import Fold, { FOLD_OVER } from '@/ui/Fold';
 import QuoteBar, { type QuotePiece } from '@/ui/QuoteBar';
 import Card, { UnderCard, useCardRow } from '@/ui/Card';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Check, ChevronDown, ChevronUp, Eye, Square, SquareCheck, X } from 'lucide-react-native';
+import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
 import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
@@ -26,9 +26,6 @@ import AtlasQuizMap from './battles/AtlasQuizMap';
 
 const AYAH_NUMBER = /^[٠-٩]+$/;
 
-const FOLD_OVER = 160;
-const FOLD_LINES = 3;
-
 export function QuizPrompt({ text, palette }: { text: string; palette: Palette }) {
   const cut = text.lastIndexOf('\n');
   const about = cut > 0 ? text.slice(0, cut) : '';
@@ -38,22 +35,6 @@ export function QuizPrompt({ text, palette }: { text: string; palette: Palette }
     <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 6 }}>
       {about ? <Fold long={about.length > FOLD_OVER} palette={palette}>{lines => <Text numberOfLines={lines} style={{ ...style, fontSize: 18, lineHeight: 34 }}>{about}</Text>}</Fold> : null}
       <Text style={style}>{ask}</Text>
-    </View>
-  );
-}
-
-function Fold({ long, palette, children }: { long: boolean; palette: Palette; children: (lines?: number) => React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const Arrow = open ? ChevronUp : ChevronDown;
-  return (
-    <View style={{ gap: 2 }}>
-      {children(long && !open ? FOLD_LINES : undefined)}
-      {long ? (
-        <TapRow onPress={() => setOpen(was => !was)} expanded={open} label={open ? 'اطوِ النص' : 'النص كاملًا'} style={{ alignItems: 'center', gap: 4, alignSelf: 'flex-start' }}>
-          <Text style={{ color: palette.muted, fontSize: 14 }}>{open ? 'اطوِ' : 'النص كاملًا'}</Text>
-          <Arrow size={16} color={palette.muted} />
-        </TapRow>
-      ) : null}
     </View>
   );
 }

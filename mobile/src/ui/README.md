@@ -42,6 +42,7 @@ below. Never copy one into a screen.
 | `ExternalLink` (+ `openExternal`) | Opens a page outside the app | every link out of Namaq |
 | `Reference` | A book's quote with its page as a link; inside a `CardWithRow` it draws nothing and joins the card's line | a section's sources, handed up to its card's line |
 | `SourceLine` | A home card's source line under its buttons: a book icon and the books, a tap opening a sheet with where in them (a book cited in several places named once, `mergeSources`); `named` defaults to all of `sources`; `sourcesOf` turns a question's `QuizSource[]` into its entries. A `Reference` inside a `CardWithRow` hands itself up to the line (`sourceSlot.ts`) | every home card and page section (owner 2026-11-20); alone under a page's heading for the heading's own book |
+| `Fold` | Long text cut to its first lines, with «النص كاملًا» under it to open it in place and «اطوِ» to close it | a quiz's passage; a scholar's saying on the surah order page |
 | `Folded` | A fold of more content under a rule at its card's foot (not a credit: a book goes on the card's line) | other routes and reports of a hadith or story; the ayat a balagha quote fits when al-Suyuti names none |
 | `SettingRow` | A settings row that folds: icon, name, what is chosen; a tap opens the picker under it | settings' «ما أحفظه» and «اهتماماتي» |
 | `TapRow` | A frameless row of a drawing: a tap opens what it names, a long press shows its source; 44 tall | the rows of the «حياته» timeline; a year's column on the battles timeline (`style` turns it into a column) |

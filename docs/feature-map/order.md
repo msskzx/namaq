@@ -10,9 +10,7 @@ flowchart RL
   in1(["الاختبارات"]) --> me
   in2(["مدونتي"]) --> me
   in3(["القرآن"]) --> me
-  me -- "…" --> out0["المصحف"]
   me -.-> sheet0{{"HelpSheet"}}
-  me -.-> sheet1{{"SurahSheet"}}
 ```
 
 ## Ways in
@@ -24,11 +22,8 @@ flowchart RL
 
 ## What it opens
 
-| Part of the screen | Label | Opens | Code |
-| --- | --- | --- | --- |
-| `SurahCard` | ‹›:1 | [المصحف](read.md) | [components/OrderSurah.tsx:95](../../mobile/src/components/OrderSurah.tsx#L95) |
+Nothing of its own: only the bars every screen has.
 
 ## Sheets
 
 - `HelpSheet`
-- `SurahSheet`

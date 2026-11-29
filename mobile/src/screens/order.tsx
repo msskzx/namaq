@@ -1,7 +1,6 @@
 import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { FlatList, ScrollView, View } from 'react-native';
-import { ArrowDownWideNarrow, X } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
@@ -13,14 +12,12 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import Chip from '@/ui/Chip';
-import Button from '@/ui/Button';
-import OrderTray from '@/ui/OrderTray';
-import { OrderList, orderSurahList, SurahSheet } from '@/components/OrderSurah';
-import { shuffle } from '@shared/quiz/random';
+import { OrderList, orderSurahList } from '@/components/OrderSurah';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
-type Practice = { key: string; choices: { value: string; labelArabic: string }[]; order: string[]; start?: string; sent?: string };
-
+const PAGE_SIDE = 16;
+const SURAH_GAP = 28;
+const CHIPS_GAP = 10;
 
 // see docs/plans/quran-order-sources.md
 export default function OrderScreen() {
@@ -42,42 +39,27 @@ export default function OrderScreen() {
     const number = Number(typed.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)));
     return inJuz.filter(s => (Number.isInteger(number) ? s.surah === number : holdsTerms(s.name, typed)));
   }, [juz, typed]);
-  const [practice, setPractice] = useState<Practice | null>(null);
-  const [card, setCard] = useState<number | null>(null);
-  const begin = () => {
-    const choices = shuffle(shown, Math.random).map(s => ({ value: String(s.surah), labelArabic: s.name }));
-    setPractice({ key: `${juz.join(',')}:${Date.now()}`, choices, order: shown.map(s => String(s.surah)) });
-  };
   useTabRetap('order', () => { if (top.current > 4) scroll.current?.scrollTo({ y: 0, animated: true }); else setJuz([]); });
   const pick = (value: number | null) => { setJuz(value === null ? [] : toggledJuz(juz, value)); scroll.current?.scrollTo({ y: 0, animated: false }); };
   const chip = (label: string, value: number | null) => <Chip key={label} label={label} on={value === null ? !juz.length : juz.includes(value)} onPress={() => pick(value)} palette={palette} />;
+  const juzChips = (
+    <View style={{ direction: 'ltr', marginHorizontal: -PAGE_SIDE, marginBottom: CHIPS_GAP - SURAH_GAP }}>
+      <FlatList data={[null, ...ORDER_JUZ]} horizontal inverted showsHorizontalScrollIndicator={false} keyExtractor={value => String(value)}
+        extraData={juz} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingVertical: CHIPS_GAP, gap: 6 }}
+        renderItem={({ item }) => chip(item === null ? 'الكل' : num(item), item)} />
+    </View>
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar hub hideOnScroll={!practice} help={() => setHelp(true)}
-        search={practice ? undefined : { value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }}>
-        {practice
-          ? <Button variant="plain" Icon={X} accessibilityLabel="أوقف الترتيب" onPress={() => setPractice(null)} />
-          : !typed && shown.length > 1 && <Button Icon={ArrowDownWideNarrow} label="رتّبها بنفسك" onPress={begin} />}
-      </TopBar>
-      <View style={{ direction: 'ltr' }}>
-        <FlatList data={[null, ...ORDER_JUZ]} horizontal inverted showsHorizontalScrollIndicator={false} keyExtractor={value => String(value)}
-          extraData={juz} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}
-          renderItem={({ item }) => chip(item === null ? 'الكل' : num(item), item)} />
-      </View>
-      {practice ? (
-        <View style={{ flex: 1, paddingBottom: bottom }}>
-          <OrderTray key={practice.key} question={practice} picked={practice.sent} start={practice.start} palette={palette} pinned
-            onPick={sent => setPractice({ ...practice, sent })} onLook={setCard} onBox={setCard}
-            onRetry={start => setPractice({ ...practice, key: `${practice.key}+`, start, sent: undefined })} />
-          <SurahSheet surah={card} onClose={() => setCard(null)} palette={palette} />
-        </View>
-      ) : <>
+      <TopBar hub hideOnScroll help={() => setHelp(true)}
+        search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }} />
       <ScrollView ref={scroll} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom, gap: 10 }}>
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingBottom: bottom, gap: SURAH_GAP }}>
+        {juzChips}
         {!shown.length && <Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
         <OrderList shown={shown} palette={palette} />
       </ScrollView>
-      </>}
       <HelpSheet topic={help ? 'order' : null} onClose={() => setHelp(false)} palette={palette} />
     </View>
   );
