@@ -318,8 +318,8 @@ function WordsPart({ entries, articles, ayah, tapped, palette, open, onAt }: { e
   if (!book) return null;
   const picked = book === shown.book ? shown.picked : 0;
   const chips = book === 'gharib'
-    ? entries.map(each => ({ label: words.slice(each.words[0][0], each.words[0][1] + 1).join(' '), names: [], agreed: false, meaning: gharibData.meanings[each.at]?.replace(/\.$/, '') }))
-    : articles.map(each => ({ label: words[each.words[0]], names: [], agreed: false, meaning: `[${each[0]}]` }));
+    ? entries.map(each => ({ label: words.slice(each.words[0][0], each.words[0][1] + 1).join(' '), names: ['ابن قتيبة'], agreed: false, meaning: gharibData.meanings[each.at]?.replace(/\.$/, '') }))
+    : articles.map(each => ({ label: words[each.words[0]], names: ['الراغب'], agreed: false, meaning: `[${each[0]}]` }));
   const entry = book === 'gharib' ? entries[picked] : null;
   const article = book === 'mufradat' ? articles[picked] : null;
   const linkedWord = article && tapped !== undefined && article.words.includes(tapped) ? tapped : article?.words[0];
