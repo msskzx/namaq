@@ -8,6 +8,8 @@ export function openPage(segments: readonly string[]): { tab: string; page: stri
   return { tab, page: segments.slice(2).join('/') || ROOT_OF[tab] || tab };
 }
 
+export const HIDES_BAR = new Set(['quiz/play', 'quiz/party/[code]']);
+
 const WAYS_BACK = new Set(['search', 'utilities', 'dhikr', 'library', 'book', 'person', 'nasab', 'ties', 'between', 'people',
   'ayah', 'prophets/[slug]', 'about', 'privacy', 'attributions', 'quiz/solo', 'quiz/party']);
 

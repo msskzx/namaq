@@ -12,8 +12,9 @@ name, a title), something typed into the search, or a gesture. A rounded, dashed
 that leads in.
 
 A section groups screens by topic under the tab bar button that leads to them. The tab bar shows on every screen
-(owner, 2026-11-29), except the few outside `mobile/src/app/(tabs)` that fill the whole screen on purpose; the table
-marks those `covered` with the reason. A screen opened from many tabs, such as «صفحة الآية», lives in
+(owner, 2026-11-29), except the few that fill the whole screen on purpose; the table marks those `covered` with the
+reason. A quiz in progress and the group room stay in the quizzes tab, where the bar hides itself (`HIDES_BAR` in
+`mobile/src/lib/tabGroups.ts`), so a page opened from them opens over them and back returns there. A screen opened from many tabs, such as «صفحة الآية», lives in
 `(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)`, so it opens inside the tab the person is in and the way back returns there.
 The mushaf also slides the bar away while a person reads.
 
@@ -236,9 +237,9 @@ flowchart TB
 | [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم جنبًا إلى جنب | `mobile/src/app/(tabs)/(tarajim)/life.tsx` |
 | [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | شريط التبويب: الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
 | [اختبار مخصص](feature-map/quiz-solo.md) | `/quiz/solo` | shown | الاختبارات ← اختبار مخصص | `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` |
-| [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار مخصص ← ابدأ الاختبار | `mobile/src/app/quiz/play.tsx` |
+| [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار مخصص ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
 | [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | shown | الاختبارات ← اختبار جماعي | `mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` |
-| [غرفة الاختبار الجماعي](feature-map/quiz-party-code.md) | `/quiz/party/000000` | covered: a group room in progress is left only on purpose | اختبار جماعي ← ابدأ<br>اختبار جماعي ← انضم | `mobile/src/app/quiz/party/[code].tsx` |
+| [غرفة الاختبار الجماعي](feature-map/quiz-party-code.md) | `/quiz/party/000000` | covered: a group room in progress is left only on purpose | اختبار جماعي ← ابدأ<br>اختبار جماعي ← انضم | `mobile/src/app/(tabs)/(quizzes)/quiz/party/[code].tsx` |
 | [عن نمق](feature-map/about.md) | `/about` | shown | الرئيسية ← الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home)/about.tsx` |
 | [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | shown | الرئيسية ← الإعدادات ← سياسة الخصوصية | `mobile/src/app/(tabs)/(home)/privacy.tsx` |
 | [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | shown | الرئيسية ← الإعدادات ← المصادر والتراخيص | `mobile/src/app/(tabs)/(home)/attributions.tsx` |
@@ -276,7 +277,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:50](../mobile/src/ui/TopBar.tsx#L50) |
 | `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:53](../mobile/src/ui/TopBar.tsx#L53) |
 | `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:70](../mobile/src/ui/TopBar.tsx#L70) |
-| `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:49](../mobile/src/components/AppShell.tsx#L49) |
+| `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:47](../mobile/src/components/AppShell.tsx#L47) |
 | `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:45](../mobile/src/components/AyahMenuHost.tsx#L45) |
 | `AyahMenuHost` |  | sheet `AyahPreviewSheet` | [components/AyahMenuHost.tsx:64](../mobile/src/components/AyahMenuHost.tsx#L64) |
 | `AyahMenuHost` |  | sheet `BalaghaSheet` | [components/AyahMenuHost.tsx:65](../mobile/src/components/AyahMenuHost.tsx#L65) |
@@ -341,5 +342,5 @@ Add the route file, then an entry in `SCREENS` in `e2e/featureMap.mjs`, and run 
 - `from`: each way in, as the screen a person is on, then the labels tapped there in order. A label in ‹› is what a
   row shows, a typed search or a gesture; every other label must appear in the app's code.
 - `sample`: for a screen that needs params, a query (`?slug=badr`) or a path (`/musa`) that gives it something to show. The party room's `/000000` is no real room, so it opens on the room's empty state.
-- `covers`: only for a screen outside `(tabs)`, why it covers the tab bar.
+- `covers`: only for a screen outside `(tabs)` or in `HIDES_BAR`, why it covers the tab bar.
 - `unlinked`: why nothing in the app opens the screen, for a tool such as `tree-sizes`.

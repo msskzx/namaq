@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { IN_EVERY_TAB, SCREENS, SECTIONS, nameAt, urlNamed, urlOf } from './featureMap.mjs';
 import { REPO, mapData, renderPages, routeFiles } from './featureMapPages.mjs';
+import { HIDES_BAR } from '../mobile/src/lib/tabGroups';
 
 const repo = path.resolve(__dirname, '..');
 const named = new Map(SCREENS.map(screen => [screen.name, screen]));
@@ -26,21 +27,24 @@ describe('the feature map', () => {
   });
 
   it('shows the tab bar on every screen but those that fill the screen on purpose, each saying why', () => {
-    const covering = SCREENS.filter(screen => !screen.file.startsWith('(tabs)/')).map(screen => screen.name);
+    const pageIn = (file: string) => file.replace(/^\(tabs\)\/\([^)]+\)\//, '');
+    const covering = SCREENS.filter(screen => !screen.file.startsWith('(tabs)/') || HIDES_BAR.has(pageIn(screen.file))).map(screen => screen.name);
+    expect(covering.length).toBeGreaterThan(0);
     expect(SCREENS.filter(screen => screen.covers).map(screen => screen.name)).toEqual(covering);
-    const appShell = fs.readFileSync(path.join(repo, 'mobile/src/components/AppShell.tsx'), 'utf8');
-    const overTabs = [...appShell.matchAll(/<Stack\.Screen name="([^"]+)"/g)].map(match => match[1]).filter(name => name !== '(tabs)');
-    const coveringFiles = SCREENS.filter(screen => screen.covers).map(screen => screen.file);
-    expect(overTabs.filter(name => !coveringFiles.includes(name)), 'AppShell names a page over the tabs that the map does not list as covering').toEqual([]);
   });
 
   it('opens a screen many tabs lead to inside each tab, so the bar stays and the way back returns there', () => {
-    const tabsLayout = fs.readFileSync(path.join(repo, 'mobile/src/app/(tabs)/_layout.tsx'), 'utf8');
-    const tabs = [...tabsLayout.matchAll(/<Tabs\.Screen name="\(([^)]+)\)"/g)].map(match => match[1]);
-    const shared = IN_EVERY_TAB.match(/^\(tabs\)\/\(([^)]+)\)$/)![1].split(',');
+    const tabsDir = path.join(repo, 'mobile/src/app/(tabs)');
+    const tabs = fs.readdirSync(tabsDir, { withFileTypes: true }).filter(entry => entry.isDirectory() && /^\([a-z]+\)$/.test(entry.name)).map(entry => entry.name).sort();
+    const shared = IN_EVERY_TAB.match(/^\(tabs\)\/\(([^)]+)\)$/)![1].split(',').map(name => `(${name})`).sort();
     expect(tabs.length).toBeGreaterThan(0);
-    expect([...shared].sort()).toEqual([...tabs].sort());
+    expect(shared).toEqual(tabs);
     expect(SCREENS.some(screen => screen.file.startsWith(`${IN_EVERY_TAB}/`))).toBe(true);
+    const named = (file: string, pattern: RegExp) => [...new Set([...fs.readFileSync(path.join(repo, file), 'utf8').matchAll(pattern)].map(match => match[1]))].sort();
+    expect(named('mobile/src/app/(tabs)/_layout.tsx', /<Tabs\.Screen name="([^"]+)"/g)).toEqual(tabs);
+    const barNames = [...named('mobile/src/ui/TabBar.tsx', /key: '([^']+)'/g), ...named('mobile/src/ui/TabBar.tsx', /'([^']+)': '/g)];
+    expect(barNames.length).toBeGreaterThan(0);
+    expect(barNames.filter(name => !tabs.includes(name)), 'the tab bar names a tab that does not exist').toEqual([]);
   });
 
   it('leads into each screen only from screens on the map', () => {

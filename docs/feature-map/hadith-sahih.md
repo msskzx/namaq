@@ -18,10 +18,10 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
-- [الاختبارات](quizzes.md)
-- [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
+- [الاختبارات](quizzes.md)
+- [الترجمة](person.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [مشاهد](lataif.md)

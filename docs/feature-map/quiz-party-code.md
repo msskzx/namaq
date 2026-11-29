@@ -1,6 +1,6 @@
 # غرفة الاختبار الجماعي
 
-`mobile/src/app/quiz/party/[code].tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(quizzes)/quiz/party/[code].tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

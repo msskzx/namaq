@@ -55,9 +55,9 @@ export const SCREENS = [
 
   { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', tabBar: 'الاختبارات' },
   { file: '(tabs)/(quizzes)/quiz/solo', name: 'اختبار مخصص', section: 'الاختبارات', from: [['الاختبارات', 'اختبار مخصص']] },
-  { file: 'quiz/play', name: 'الاختبار', section: 'الاختبارات', covers: 'a quiz in progress is left only on purpose', from: [['اختبار مخصص', 'ابدأ الاختبار']] },
+  { file: '(tabs)/(quizzes)/quiz/play', name: 'الاختبار', section: 'الاختبارات', covers: 'a quiz in progress is left only on purpose', from: [['اختبار مخصص', 'ابدأ الاختبار']] },
   { file: '(tabs)/(quizzes)/quiz/party/index', name: 'اختبار جماعي', section: 'الاختبارات', from: [['الاختبارات', 'اختبار جماعي']] },
-  { file: 'quiz/party/[code]', name: 'غرفة الاختبار الجماعي', section: 'الاختبارات', covers: 'a group room in progress is left only on purpose', from: [['اختبار جماعي', 'ابدأ'], ['اختبار جماعي', 'انضم']], sample: '/000000' },
+  { file: '(tabs)/(quizzes)/quiz/party/[code]', name: 'غرفة الاختبار الجماعي', section: 'الاختبارات', covers: 'a group room in progress is left only on purpose', from: [['اختبار جماعي', 'ابدأ'], ['اختبار جماعي', 'انضم']], sample: '/000000' },
 
   { file: '(tabs)/(home)/about', name: 'عن نمق', section: 'الرئيسية', from: [['الرئيسية', 'الإعدادات', 'عن نمق']] },
   { file: '(tabs)/(home)/privacy', name: 'سياسة الخصوصية', section: 'الرئيسية', from: [['الرئيسية', 'الإعدادات', 'سياسة الخصوصية']] },
@@ -129,8 +129,9 @@ name, a title), something typed into the search, or a gesture. A rounded, dashed
 that leads in.
 
 A section groups screens by topic under the tab bar button that leads to them. The tab bar shows on every screen
-(owner, 2026-11-29), except the few outside \`mobile/src/app/(tabs)\` that fill the whole screen on purpose; the table
-marks those \`covered\` with the reason. A screen opened from many tabs, such as «صفحة الآية», lives in
+(owner, 2026-11-29), except the few that fill the whole screen on purpose; the table marks those \`covered\` with the
+reason. A quiz in progress and the group room stay in the quizzes tab, where the bar hides itself (\`HIDES_BAR\` in
+\`mobile/src/lib/tabGroups.ts\`), so a page opened from them opens over them and back returns there. A screen opened from many tabs, such as «صفحة الآية», lives in
 \`${IN_EVERY_TAB}\`, so it opens inside the tab the person is in and the way back returns there.
 The mushaf also slides the bar away while a person reads.
 
@@ -181,7 +182,7 @@ Add the route file, then an entry in \`SCREENS\` in \`e2e/featureMap.mjs\`, and 
 - \`from\`: each way in, as the screen a person is on, then the labels tapped there in order. A label in ‹› is what a
   row shows, a typed search or a gesture; every other label must appear in the app's code.
 - \`sample\`: for a screen that needs params, a query (\`?slug=badr\`) or a path (\`/musa\`) that gives it something to show. The party room's \`/000000\` is no real room, so it opens on the room's empty state.
-- \`covers\`: only for a screen outside \`(tabs)\`, why it covers the tab bar.
+- \`covers\`: only for a screen outside \`(tabs)\` or in \`HIDES_BAR\`, why it covers the tab bar.
 - \`unlinked\`: why nothing in the app opens the screen, for a tool such as \`tree-sizes\`.
 `;
 }
