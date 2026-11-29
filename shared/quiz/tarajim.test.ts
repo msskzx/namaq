@@ -82,17 +82,15 @@ describe('ما صلته به؟', () => {
 });
 
 describe('ابحث عن الجواب', () => {
-  it('opens each Tarajim question on the people it asks about, with the answer marked for after the reveal', async () => {
+  it('opens each Tarajim question on the page that holds its answer, marked for after the reveal (owner 2026-11-29)', async () => {
     const { tieQuestions } = await import('./tarajim');
     const safiyyah = tieQuestions().find(q => q.key === 'TARAJIM_TIE:safiyyah-bint-abd-al-muttalib:az-zubayr-ibn-al-awwam')!;
-    expect(safiyyah.look).toEqual({ view: 'ties', slug: 'az-zubayr-ibn-al-awwam', mark: 'safiyyah-bint-abd-al-muttalib' });
+    expect(safiyyah.look).toEqual({ view: 'person', slug: 'az-zubayr-ibn-al-awwam', mark: { tie: 'safiyyah-bint-abd-al-muttalib' } });
     const [nasab] = nasabQuestions();
     expect(nasab.look).toEqual({ view: 'nasab', slugs: nasab.key.split(':').slice(1), mark: true });
     for (const virtue of virtueQuestions(undefined, seededRandom(3))) {
-      expect(virtue.look?.view).toBe('virtues');
-      expect(virtue.look && 'slugs' in virtue.look && virtue.look.slugs).toEqual(virtue.choices.map(c => c.value));
       const [, slug, index] = virtue.key.split(':');
-      expect(virtue.look?.mark).toEqual({ slug, index: Number(index) });
+      expect(virtue.look).toEqual({ view: 'person', slug, mark: { virtue: Number(index) } });
       expect(slug).toBe(virtue.correctAnswer);
     }
   });

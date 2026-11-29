@@ -48,12 +48,12 @@ describe('«في أي سنة كان؟»', () => {
     }
   });
 
-  it('looks it up on a timeline that holds it', () => {
+  it('looks it up on the person page, whose timeline holds it', () => {
     for (const q of questions) {
-      const look = q.look as { view: 'life'; slug: string; mark: string };
+      const look = q.look as Extract<typeof q.look, { view: 'person' }>;
       const person = PEOPLE.find(each => each.slug === look.slug)!;
       const items = personLifeItems(person, LIFE[person.slug] ?? [], () => undefined);
-      expect(items.some(item => item.key === look.mark)).toBe(true);
+      expect(items.some(item => item.key === look.mark?.life)).toBe(true);
     }
   });
 });

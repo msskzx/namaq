@@ -60,7 +60,7 @@ export default memo(AyahLines);
 
 export const PAGE_LINES = 15;
 
-export const PageTop = memo(function PageTop({ page, palette, lines = READING_LINES }: { page: number; palette: Palette; lines?: number }) {
+export const PageTop = memo(function PageTop({ page, palette, lines = READING_LINES, mark, whole = false }: { page: number; palette: Palette; lines?: number; mark?: string; whole?: boolean }) {
   const [width, setWidth] = useState(0);
   const parts = useMemo(() => {
     const data = pageData(page);
@@ -69,7 +69,7 @@ export const PageTop = memo(function PageTop({ page, palette, lines = READING_LI
   return (
     <View onLayout={event => setWidth(event.nativeEvent.layout.width)} pointerEvents="none">
       {width > 0 && <MushafPageView page={page} data={parts.data} model={parts.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO}
-        top={surahBefore(page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={parts.slice} />}
+        top={surahBefore(page)} names={SURAH_TITLES} mark={mark} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={whole ? undefined : parts.slice} />}
     </View>
   );
 });

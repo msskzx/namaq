@@ -127,7 +127,7 @@ export function virtueQuestions(people: AppPerson[] = PEOPLE, random: Random = M
         choices,
         correctAnswer: person.slug,
         sources: pageSources(virtue.refs, { text: virtue.text, by: saidBy(virtue) }),
-        look: { view: 'virtues', slugs: choices.map(choice => choice.value), mark: { slug: person.slug, index: k } },
+        look: { view: 'person', slug: person.slug, mark: { virtue: k } },
         evidence: { claimKeys: [] },
       });
     });
@@ -188,7 +188,7 @@ export function tieQuestions(people: AppPerson[] = PEOPLE): ChoiceQuestion[] {
         choices: [word(answer), ...wrong.slice(0, 3)].map(w => ({ value: w, labelArabic: w })),
         correctAnswer: word(answer),
         sources: pageSources(link.refs, { text: link.text, by: saidBy(link) }),
-        look: { view: 'ties', slug: b.slug, mark: a.slug },
+        look: { view: 'person', slug: b.slug, mark: { tie: a.slug } },
         evidence: { claimKeys: [] },
       });
     }
@@ -229,6 +229,7 @@ export function nameQuestions(family: typeof TARAJIM_KUNYA | typeof TARAJIM_LAQA
       promptArabic,
       choices: shuffle([name, ...others.map(other => other.name)], random).map(each => ({ value: each, labelArabic: each })),
       correctAnswer: name,
+      look: { view: 'person', slug: person.slug },
       whereOf: Object.fromEntries([[name, nameOf(person)], ...wrong.map(each => [each.name, each.names])]),
       sources: uniqueSources([...pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }), ...wrong.flatMap(each => each.sources)]),
       evidence: { claimKeys: [] },
@@ -268,6 +269,7 @@ export function prophetNameQuestions(people: AppPerson[] = PEOPLE, random: Rando
       choices: choices.map(name => ({ value: name, labelArabic: name })),
       correctAnswer: correctAnswers.join(PICKS),
       correctAnswers,
+      look: { view: 'person', slug: 'prophet-muhammad' },
       whereOf: Object.fromEntries([...right.map(title => [title.name, his]), ...wrong.map(name => [name, bearer(name).names])]),
       sources: uniqueSources([...right.flatMap(title => pageSources(title.refs, { text: title.text })), ...wrong.flatMap(name => bearer(name).sources)]),
       evidence: { claimKeys: [] },

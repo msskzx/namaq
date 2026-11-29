@@ -35,6 +35,7 @@ import { WEBSITE } from '@/lib/website';
 import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { partyUrl, playerId, saveName, savedName, usePartySocket, type PartyStatus } from '@/lib/party';
 import { partyQuiz, type QuestionState } from '@/lib/quiz';
+import { useNoBackButton } from '@/lib/hooks/useNoBackButton';
 import { usePalette, type Palette } from '@/lib/theme';
 import Field from '@/ui/Field';
 import { reportError } from '@shared/errors';
@@ -174,7 +175,6 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
   const others = settings.topics.some(topic => !isTyped(topic));
   if (!editable) {
     const rows: [string, string][] = [
-      ['الأسئلة', settings.topics.map(topic => PARTY_KINDS.find(kind => kind.id === topic)?.name).filter(Boolean).join('، ')],
       ['عدد الأسئلة', num(settings.length)],
       ...(ranged ? [[branches ? 'الأشجار' : 'النطاق', scopeSummary(settings, true, branches)], ['الصعوبة', DIFFICULTY_NAMES[settings.difficulty ?? DEFAULT_DIFFICULTY]]] as [string, string][] : []),
       ...(branches ? [['الإجابات في كل سؤال', num(settings.leaves)]] as [string, string][] : []),
@@ -185,10 +185,12 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
     return (
       <Section title="إعدادات الاختبار" palette={palette}>
         <Label palette={palette} muted>يختارها المضيف.</Label>
+        <Label palette={palette}>أنواع الأسئلة</Label>
+        <Row>{PARTY_KINDS.filter(kind => settings.topics.includes(kind.id)).map(kind => <Button key={kind.id} label={kind.name} active />)}</Row>
         {rows.map(([label, value]) => (
           <View key={label} style={{ flexDirection: 'row', gap: 12 }}>
             <Text style={{ color: palette.muted, fontSize: 15, minWidth: 130, textAlign: 'right' }}>{label}</Text>
-            <Text style={{ color: palette.ink, fontSize: 15 }}>{value}</Text>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 15, textAlign: 'right' }}>{value}</Text>
           </View>
         ))}
         {branches && <QuizExplainer leaves={settings.leaves} palette={palette} />}
@@ -253,7 +255,7 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
   const begin = (early?: boolean) => {
     let quiz;
     try { quiz = partyQuiz(view.settings); } catch (error) { reportError('party: build questions', error); return setBuilt('failed'); }
-    if (quiz.questions.length < view.settings.length) return setBuilt('short');
+    if (!quiz.questions.length) return setBuilt('short');
     setBuilt(null);
     send({ type: 'start', ...(early && { early }), ...quiz });
   };
@@ -455,6 +457,7 @@ function Notice({ status, palette }: { status: PartyStatus | 'started'; palette:
 
 export default function PartyRoom() {
   const palette = usePalette();
+  useNoBackButton();
   const { code = '' } = useLocalSearchParams<{ code: string }>();
   const id = useMemo(() => playerId(), []);
   const [name, setName] = useState<string | null>(() => savedName() || null);
