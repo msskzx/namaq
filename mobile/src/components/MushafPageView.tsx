@@ -4,7 +4,7 @@ import { Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } f
 import { Text } from '@/ui/Text';
 import type { MushafPage, WordGroup } from '@shared/quran/readerPage';
 import { isSajda, juzName, quarterLabel } from '@shared/quran/mushafMarks';
-import { ayatCount, num } from '@shared/quran/arabicNumber';
+import { num } from '@shared/quran/arabicNumber';
 import { wordAtPoint } from '@shared/quran/selection';
 import type { PageModel, reciteView } from '@shared/quran/recitePage';
 import { Mistyped, tint, Veil, WriteBox } from './quran/text/WriteBoxes';
@@ -95,27 +95,6 @@ function SurahNumber({ surah, ring, palette }: { surah: number; ring: number; pa
     <View accessible={false} importantForAccessibility="no-hide-descendants" pointerEvents="none"
       style={{ position: 'absolute', right: ring * 0.3, width: ring, height: ring, borderRadius: ring / 2, borderWidth: 1, borderColor: palette.muted, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ color: palette.muted, fontSize: ring * 0.42, lineHeight: ring * 0.9 }}>{num(surah)}</Text>
-    </View>
-  );
-}
-
-export const frameOuter = (palette: Palette) => ({ borderWidth: 1, borderColor: palette.rule });
-export const frameInner = (palette: Palette, width: number) => ({ margin: 2, borderWidth: 1, borderColor: palette.rule, paddingHorizontal: width * 0.0125, paddingVertical: width * 0.015 });
-export function SkippedAyat({ count, palette, width }: { count: number; palette: Palette; width: number }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: width * 0.02 }}>
-      <View style={{ flex: 1, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }} />
-      <Text style={{ color: palette.muted, fontSize: smallOf(width) }}>{ayatCount(count)}</Text>
-      <View style={{ flex: 1, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }} />
-    </View>
-  );
-}
-export function PageTurn({ from, palette, width }: { from: number; palette: Palette; width: number }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: width * 0.02 }}>
-      <View style={{ flex: 1, borderTopWidth: 1, borderColor: palette.rule }} />
-      <Text style={{ color: palette.muted, fontSize: smallOf(width) }}>{`${num(from)} | ${num(from + 1)}`}</Text>
-      <View style={{ flex: 1, borderTopWidth: 1, borderColor: palette.rule }} />
     </View>
   );
 }
@@ -334,8 +313,8 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
         </View>
         <Text style={[{ color: palette.muted, fontSize: small }, current && surahHidden(current) ? veiled : null]}>{!anonymous && current && names[current] ? names[current] : ''}</Text>
       </View>}
-      <View style={slice ? undefined : [frameOuter(palette), flowing ? { flexGrow: 1 } : { flex: 1 }]}>
-        <View style={slice ? undefined : [frameInner(palette, width), { paddingBottom: 0 }, flowing ? { flexGrow: 1 } : { flex: 1 }]}>
+      <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), borderWidth: 1, borderColor: palette.rule }}>
+        <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), margin: 2, borderWidth: 1, borderColor: palette.rule, paddingHorizontal: width * 0.0125, paddingTop: width * 0.015 }}>
           <Pressable {...press(null)} style={slice ? { height: sliceHeight, overflow: 'hidden' } : flowing ? { flexGrow: 1 } : { flex: 1, overflow: 'hidden' }} onLayout={event => { const { width: w, height: h } = event.nativeEvent.layout; setBodies(prev => ({ ...prev, [flowing ? 'flow' : 'page']: { width: w, height: h, of: `${width}x${height}` } })); }}>
             {!measured && (
               <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 0, width: 10000, opacity: 0 }}>

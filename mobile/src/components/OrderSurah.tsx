@@ -1,6 +1,6 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { View, type TextStyle } from 'react-native';
-import { num } from '@shared/quran/arabicNumber';
+import { ayatCount, num } from '@shared/quran/arabicNumber';
 import { orderSource, orderSurahs, type Cite, type OrderAyah, type OrderLinkView, type OrderSurah, type QuoteRun } from '@shared/quran/surahOrder';
 import { Text } from '@/ui/Text';
 import SourceLine from '@/ui/SourceLine';
@@ -14,9 +14,8 @@ import { ayahCounts, ayahMushafWords } from '@/lib/mushaf';
 import IconButton from '@/ui/IconButton';
 import Card, { CardWithRow } from '@/ui/Card';
 import { FEATURE_ICON } from '@/components/featureIcons';
-import { SurahEnds, SurahJoin } from '@/components/AyahLines';
 import { OPENING_ENDS, WHOLE_SURAHS } from '@shared/quran/surahOpenings';
-import { SkippedAyat } from '@/components/MushafPageView';
+import Ring from '@/ui/Ring';
 
 let surahs: OrderSurah[] | null = null;
 export const orderSurahList = () => (surahs ??= orderSurahs(ayahMushafWords, num));
@@ -127,9 +126,20 @@ function FlowAyat({ keys, palette }: { keys: string[]; palette: Palette }) {
 
 function FlowHead({ surah, palette }: { surah: number; palette: Palette }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-      <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 20, fontWeight: '700' }}>{orderSurahList()[surah - 1].name}</Text>
-      <Text style={{ color: palette.muted, fontSize: 14 }}>{num(surah)}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: surah > 1 ? 1 : 0, borderBottomWidth: 1, borderColor: palette.rule, marginVertical: 4 }}>
+      <Ring palette={palette} size={30}><Text style={{ color: palette.muted, fontSize: 13 }}>{num(surah)}</Text></Ring>
+      <Text accessibilityRole="header" style={{ flex: 1, color: palette.accent, fontSize: 20, fontWeight: '700' }}>{`سورة ${orderSurahList()[surah - 1].name}`}</Text>
+      <Text style={{ color: palette.muted, fontSize: 13 }}>{ayatCount(lastOf(surah))}</Text>
+    </View>
+  );
+}
+
+function SkippedAyat({ count, palette }: { count: number; palette: Palette }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 4 }}>
+      <View style={{ flex: 1, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }} />
+      <Text style={{ color: palette.muted, fontSize: 12 }}>{ayatCount(count)}</Text>
+      <View style={{ flex: 1, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }} />
     </View>
   );
 }
@@ -138,37 +148,30 @@ const keysOf = (surah: number, from: number, to: number) => Array.from({ length:
 const lastOf = (surah: number) => ayahCounts.get(surah) ?? 1;
 
 function FlowEnds({ surah, palette }: { surah: number; palette: Palette }) {
-  const [width, setWidth] = useState(0);
   const count = lastOf(surah);
   const opening = WHOLE_SURAHS.has(surah) ? count : Math.min(OPENING_ENDS[surah] ?? 1, count);
   const skipped = Math.max(0, count - opening - 1);
   return (
-    <Card palette={palette} gap={6} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+    <Card palette={palette} gap={6}>
+      {surah > 1 && <FlowAyat keys={[`${surah - 1}:${lastOf(surah - 1)}`]} palette={palette} />}
       <FlowHead surah={surah} palette={palette} />
       <FlowAyat keys={keysOf(surah, 1, opening)} palette={palette} />
-      {skipped > 0 && width > 0 && <SkippedAyat count={skipped} palette={palette} width={width} />}
+      {skipped > 0 && <SkippedAyat count={skipped} palette={palette} />}
       {opening < count && <FlowAyat keys={[`${surah}:${count}`]} palette={palette} />}
     </Card>
   );
 }
 
-function FlowJoin({ surah, palette }: { surah: number; palette: Palette }) {
-  return (
-    <Card palette={palette} gap={6}>
-      <FlowAyat keys={[`${surah - 1}:${lastOf(surah - 1)}`]} palette={palette} />
-      <FlowHead surah={surah} palette={palette} />
-      <FlowAyat keys={keysOf(surah, 1, Math.min(OPENING_ENDS[surah] ?? 1, lastOf(surah)))} palette={palette} />
-    </Card>
-  );
-}
-
-export const SEAM_LOOK: 'page' | 'flow' = 'flow';
-
-export function SurahSeam({ s, palette, look = SEAM_LOOK }: { s: OrderSurah; palette: Palette; look?: 'page' | 'flow' }) {
+export function SurahSeam({ s, palette }: { s: OrderSurah; palette: Palette }) {
   const before = s.surah > 1 ? orderSurahList()[s.surah - 2] : null;
   return (
     <View style={{ gap: 10 }}>
-      {before && (look === 'page' ? <SurahJoin surah={s.surah} palette={palette} /> : <FlowJoin surah={s.surah} palette={palette} />)}
+      <FlowEnds surah={s.surah} palette={palette} />
+      <View style={{ gap: 2 }}>
+        <Text style={{ color: palette.muted, fontSize: 14 }}>{`مقصود سورة ${s.name}`}</Text>
+        <BookWords runs={s.aim.runs} palette={palette} />
+        <Source cite={s.aim.src} palette={palette} />
+      </View>
       {s.link && before && (
         <View accessibilityLabel={`الصلة بين ${before.name} و${s.name}`} style={{ borderStartWidth: 2, borderColor: palette.rule, paddingStart: 12, gap: 2 }}>
           <Text style={{ color: palette.muted, fontSize: 14 }}>{`الصلة بين ${before.name} و${s.name}`}</Text>
@@ -176,12 +179,6 @@ export function SurahSeam({ s, palette, look = SEAM_LOOK }: { s: OrderSurah; pal
           <Source cite={s.link.src} palette={palette} />
         </View>
       )}
-      {look === 'page' ? <SurahEnds surah={s.surah} palette={palette} /> : <FlowEnds surah={s.surah} palette={palette} />}
-      <View style={{ gap: 2 }}>
-        <Text style={{ color: palette.muted, fontSize: 14 }}>{`مقصود سورة ${s.name}`}</Text>
-        <BookWords runs={s.aim.runs} palette={palette} />
-        <Source cite={s.aim.src} palette={palette} />
-      </View>
     </View>
   );
 }
