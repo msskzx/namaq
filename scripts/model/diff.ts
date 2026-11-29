@@ -9,9 +9,10 @@ const TIE_FIELDS = new Set(['parents', 'spouses', 'cousins', 'companionOf', 'CHI
 
 const args = process.argv.slice(2);
 const all = args.includes('--all');
-const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : undefined;
-const slug = args.find((arg) => !arg.startsWith('--') && arg !== out);
-if (!slug && !all) {
+const outAt = args.indexOf('--out');
+const out = outAt < 0 ? undefined : args[outAt + 1];
+const slug = args.find((arg, i) => !arg.startsWith('--') && (outAt < 0 || i !== outAt + 1));
+if ((!slug && !all) || (slug && all) || (outAt >= 0 && (!all || !out || out.startsWith('--')))) {
   console.error('Usage: tsx scripts/model/diff.ts <person-slug>');
   console.error('   or: tsx scripts/model/diff.ts --all [--out <file.md>]');
   process.exit(1);
