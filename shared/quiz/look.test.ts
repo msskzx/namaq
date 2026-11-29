@@ -11,7 +11,7 @@ import { dataOf } from '../appData';
 import peopleJson from '../data/tarajim/people.json';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
-import type { ChoiceQuestion } from './choiceKinds';
+import { orders, type ChoiceQuestion } from './choiceKinds';
 
 const ALL = { range: null, filters: {} };
 const SAMPLE = 40;
@@ -29,8 +29,8 @@ describe('every question offers «تلميح», and it opens what the app alread
     for (const { kind, questions } of asked) expect(questions.length, kind.id).toBeGreaterThan(0);
   });
 
-  it('only a question whose own view draws its hint (compare blanks, the juz tray) leaves the look-up to it', () => {
-    for (const { question } of looks('own')) expect(!!question.compare || !!question.tray, question.key).toBe(true);
+  it('only a question whose own view draws its hint (compare blanks, the ordering tray) leaves the look-up to it', () => {
+    for (const { question } of looks('own')) expect(!!question.compare || orders(question), question.key).toBe(true);
   });
 
   it('a mushaf hint opens the page of the asked ayah, and marks the ayah only once answered', () => {
