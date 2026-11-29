@@ -2,7 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { ayahSlice, pageEnd, pageTop, rangeSlice, READING_LINES, surahJoin } from '@shared/quran/ayahSlice';
-import MushafPageView, { type Checked, type Touch, type Write } from './MushafPageView';
+import MushafPageView, { frameInner, frameOuter, type Checked, type Touch, type Write } from './MushafPageView';
 import { ayahCounts, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import { SURAH_TITLES } from '@shared/quran/surahNames';
@@ -94,10 +94,10 @@ export const AyatRange = memo(function AyatRange({ from, to, palette }: { from: 
   }, [from, to]);
   return (
     <AyahMenuPress menu={keys}>
-    <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ gap: 8 }}>
+    <View onLayout={event => setWidth(event.nativeEvent.layout.width)}>
       {width > 0 && parts.map(part => (
         <MushafPageView key={part.page} page={part.page} data={part.data} model={part.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO}
-          top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={part.slice} framed />
+          top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={part.slice} />
       ))}
     </View>
     </AyahMenuPress>
@@ -106,6 +106,7 @@ export const AyatRange = memo(function AyatRange({ from, to, palette }: { from: 
 
 export const SurahJoin = memo(function SurahJoin({ surah, palette }: { surah: number; palette: Palette }) {
   const [width, setWidth] = useState(0);
+  const [inner, setInner] = useState(0);
   const parts = useMemo(() => {
     const page = pageOfAyah(`${surah}:1`);
     if (!page) return [];
@@ -124,11 +125,15 @@ export const SurahJoin = memo(function SurahJoin({ surah, palette }: { surah: nu
   const keys = useMemo(() => [...(surah > 1 ? [`${surah - 1}:${ayahCounts.get(surah - 1)}`] : []), `${surah}:1`], [surah]);
   return (
     <AyahMenuPress menu={keys}>
-    <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ gap: 8 }}>
-      {width > 0 && parts.map(part => (
-        <MushafPageView key={part.page} page={part.page} data={part.data} model={part.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO}
-          top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={part.slice} framed />
+    <View style={frameOuter(palette)} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+    <View style={frameInner(palette, width)}>
+    <View onLayout={event => setInner(event.nativeEvent.layout.width)}>
+      {inner > 0 && parts.map(part => (
+        <MushafPageView key={part.page} page={part.page} data={part.data} model={part.model} palette={palette} width={inner} height={inner * PAGE_TEXT_RATIO}
+          top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={part.slice} />
       ))}
+    </View>
+    </View>
     </View>
     </AyahMenuPress>
   );
