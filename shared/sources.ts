@@ -385,7 +385,7 @@ export const SOURCES: Source[] = [
     uses: [USE.tuhfa],
   },
   {
-    id: 'kfgqpc-hafs', group: 'quran', files: ['shared/data/quran/mushaf/'],
+    id: 'kfgqpc-hafs', group: 'quran', files: ['shared/data/quran/mushaf/', 'data/quran/hafsData_v18.json'],
     title: { ar: 'مصحف المدينة برواية حفص، طبعة ١٤٤١هـ', en: 'The Madinah mushaf, Hafs, 1441 edition' }, author: { ar: 'مجمع الملك فهد لطباعة المصحف الشريف', en: 'King Fahd Glorious Quran Printing Complex' },
     link: { url: 'https://qurancomplex.gov.sa/en/techquran/dev/', label: 'qurancomplex.gov.sa' },
     licence: {

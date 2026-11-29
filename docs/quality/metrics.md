@@ -95,3 +95,4 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-11-28 | every-word tests | shared | sira-story reports checked against their hadith | 0 | 358 | 0 differ. 256 drawn moments also checked speaker by speaker |
 | 2026-11-28 | every-word tests | shared | reader-book pages checked for every character once and in order | 0 | 6897 | six books, 0 differ |
 | 2026-11-28 | every-word tests | shared | ways a dropped word slipped past the new tests, found in review | 14 | 0 | two reviewers, then a second cycle. See examples.md |
+| 2026-11-29 | every-word tests | shared | ayat checked word for word and letter for letter against the King Fahd Complex's own file (hafsData_v18) | 0 | 6236 | 0 differ. This replaces the check against the Quranic Arabic Corpus (owner: compare with our own source, the Complex) |
