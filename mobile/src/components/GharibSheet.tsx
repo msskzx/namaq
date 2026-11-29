@@ -19,9 +19,10 @@ import Pickable from '@/ui/Pickable';
 import LitAyat from './quran/text/LitAyat';
 import BookRuns from './quran/text/BookRuns';
 
-export type GharibTarget = { key: string; word: number };
+export type WordBook = 'gharib' | 'mufradat';
+export type GharibTarget = { key: string; word: number; book?: WordBook };
 
-type Book = 'gharib' | 'mufradat';
+type Book = WordBook;
 export const BOOK_NAMES: Record<Book, string> = { gharib: 'غريب القرآن لابن قتيبة', mufradat: 'المفردات للراغب' };
 
 // see docs/plans/alfaz-al-quran.md
@@ -31,7 +32,7 @@ export default function GharibSheet({ target, onClose, palette }: { target: Ghar
   return (
     <Sheet open={!!target} onClose={onClose} palette={palette}>
       <NoShare.Provider value>
-      {kept && <GharibBody key={`${kept.key}/${kept.word}`} target={kept} palette={palette} />}
+      {kept && <GharibBody key={`${kept.key}/${kept.word}/${kept.book}`} target={kept} palette={palette} />}
       </NoShare.Provider>
     </Sheet>
   );
@@ -53,7 +54,7 @@ export function GharibBody({ target, palette }: { target: GharibTarget; palette:
   const article = useMemo(() => (mufradatOn ? mufradatOf(mufradat, key, word) : null), [key, word, mufradatOn]);
   const books = (['gharib', 'mufradat'] as const).filter(book => (book === 'gharib' ? entries.length : article));
   const ownWord = entries.length > 0 && gharibOfWord(entries, word).length > 0;
-  const [shown, setShown] = useState<Book>(ownWord || !article ? 'gharib' : 'mufradat');
+  const [shown, setShown] = useState<Book>(target.book && books.includes(target.book) ? target.book : ownWord || !article ? 'gharib' : 'mufradat');
   const [picked, setPicked] = useState<number | null>(null);
   const lit: [number, number][] = shown === 'gharib' && picked !== null ? entries[picked]?.words ?? [] : [[word, word]];
   return (
@@ -92,12 +93,14 @@ function Gharib({ entries, picked, onPick, palette }: { entries: GharibAt[]; pic
   ));
 }
 
+export const mufradatSource = (article: MufradatEntry) => [{ line: MUFRADAT_BOOK, quotes: [{ text: '', cite: mufradatCredit(article), url: mufradatPage(article) },
+  { text: `${MUFRADAT_BOOK}، ${MUFRADAT_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث، كلام الراغب وحده بلا حواشي المحقق. المادة كاملة تحت عنوانه، ووُصلت بالكلمة من جذرها في المدونة القرآنية.` }],
+  places: [`ص ${num(article[1])}${article[2] !== article[1] ? `–${num(article[2])}` : ''}`], editions: [MUFRADAT_EDITION] }];
+
 export function Mufradat({ article, head, palette }: { article: MufradatEntry;
   head?: React.ReactNode; palette: Palette }) {
   return (
-    <SharedCard palette={palette} pad={[10, 14]} shareHead={head} shareLabel="شارك كلام الراغب" source={[{ line: MUFRADAT_BOOK, quotes: [{ text: '', cite: mufradatCredit(article), url: mufradatPage(article) },
-      { text: `${MUFRADAT_BOOK}، ${MUFRADAT_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث، كلام الراغب وحده بلا حواشي المحقق. المادة كاملة تحت عنوانه، ووُصلت بالكلمة من جذرها في المدونة القرآنية.` }],
-      places: [`ص ${num(article[1])}${article[2] !== article[1] ? `–${num(article[2])}` : ''}`], editions: [MUFRADAT_EDITION] }]}>
+    <SharedCard palette={palette} pad={[10, 14]} shareHead={head} shareLabel="شارك كلام الراغب" source={mufradatSource(article)}>
       <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`[${article[0]}]`}</Text>
       <BookRuns text={article[4]} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </SharedCard>

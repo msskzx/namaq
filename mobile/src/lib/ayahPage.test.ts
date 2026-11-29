@@ -8,6 +8,9 @@ import { STORIES as SIRA_STORIES } from './stories';
 import { PEOPLE } from './tarajim';
 import { inAyat } from './links';
 import { revealedIn } from '@shared/stories/story';
+import gharib from '@shared/data/quran/gharib';
+import mufradat from '@shared/data/quran/mufradat';
+import { gharibAt, mufradatOf } from '@shared/quran/gharib';
 
 vi.mock('./books', () => ({ bookState: () => 'on' }));
 
@@ -84,6 +87,18 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
           expect(topic, `${surah}:${part.from}`).toMatchObject({ section: index, title: part.title });
         }
       }
+    }
+  });
+
+  it("shows the words' meanings from both books the word sheet reads, al-Raghib's too (owner, al-Zukhruf 79)", () => {
+    const zukhruf = ayahSections('43:79').find(section => section.id === 'gharib');
+    expect(zukhruf?.id === 'gharib' && zukhruf.articles.map(article => article[0].replace(/[\u064B-\u0652]/g, ''))).toContain('برم');
+    for (const [key, links] of Object.entries(mufradat.words)) {
+      const section = ayahSections(key).find(each => each.id === 'gharib');
+      const shown = section?.id === 'gharib' ? section : null;
+      const sheet = links.flatMap((_, word) => mufradatOf(mufradat, key, word)?.at ?? []);
+      expect(shown?.articles.map(article => article.at).sort() ?? [], key).toEqual([...new Set(sheet)].sort());
+      expect(shown?.entries.map(entry => entry.at) ?? [], key).toEqual(gharibAt(gharib, key).map(entry => entry.at));
     }
   });
 
