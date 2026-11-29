@@ -1,5 +1,5 @@
 import { expect, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test } from './fixtures';
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import * as adhan from 'adhan';
 import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/prayer';
@@ -120,25 +120,34 @@ test.describe('a new user', () => {
     test.describe('the mutashabih cards', () => {
       test.use({ seed: { interests: '["mutashabih"]', 'interests-surprise': '0' } });
 
+      // The day picks the feed's trees, and on some days the first ones are trees the owner keeps as their matrix only, with no
+      // tree button. A reader scrolls on to the next tree card, so the test does too, until one can show its tree.
+      async function treeCardThatShowsTree(page: Page): Promise<Locator> {
+        const opens = page.getByRole('button', { name: 'افتح الشجرة في متشابهات القرآن' });
+        await expect(opens.first()).toBeAttached();
+        await page.mouse.move(195, 500);
+        let found: Locator | undefined;
+        await expect(async () => {
+          for (let i = 0; i < await opens.count() && !found; i++) {
+            const post = opens.nth(i).locator('xpath=ancestor::div[.//*[@aria-label="افتح متشابهات القرآن"]][1]');
+            if (await post.getByRole('button', { name: 'عرض الشجرة' }).count()) found = post;
+          }
+          if (!found) await page.mouse.wheel(0, 3000);
+          expect(found, 'no tree card in the feed can show its tree').toBeDefined();
+        }).toPass({ timeout: 20_000 });
+        return found!;
+      }
+
       test('the tree card is the branches tree with one tree, and opens it on the branches tab', async ({ page }) => {
         await open(page, '/');
-        // A card the owner keeps as its matrix only (a book's entry whose ayat share no word) has no tree button, so the
-        // card asked about is the first that can show its tree.
-        const heads = page.getByRole('heading', { name: 'من متشابهات القرآن', exact: true });
-        await expect(heads.first()).toBeAttached();
-        const postOf = (head: Locator) => head.locator('xpath=ancestor::div[.//*[@aria-label="افتح الشجرة في متشابهات القرآن"]][1]');
-        let head: Locator | undefined;
-        for (let i = 0; i < await heads.count() && !head; i++) {
-          if (await postOf(heads.nth(i)).getByRole('button', { name: 'عرض الشجرة' }).count()) head = heads.nth(i);
-        }
-        if (!head) throw new Error('no tree card in the feed can show its tree');
-        const post = postOf(head);
+        const post = await treeCardThatShowsTree(page);
+        const head = post.getByRole('heading', { name: 'من متشابهات القرآن', exact: true });
         await head.scrollIntoViewIfNeeded();
         // The card's head names where the tree's ayat are, surah first; the row's open button (the card's one way there)
         // opens the branches tab on that same tree.
         const places = (await head.locator('xpath=following-sibling::*[1]').textContent())!.trim();
         const surah = places.match(/^[^٠-٩]+/)![0].trim();
-        await post.getByRole('button', { name: 'افتح الشجرة في متشابهات القرآن' }).first().click();
+        await post.getByRole('button', { name: 'افتح الشجرة في متشابهات القرآن' }).click();
         await expect(page).toHaveURL(/\/branches/);
         await expect(page.getByLabel(/^الشجرة \S+ من /)).toBeAttached();
         // It opens as its matrix there too; its own button shows the tree, whose boxes name the surahs. The pager keeps its
@@ -153,13 +162,11 @@ test.describe('a new user', () => {
         // docs/records/R0042: tabs came back on a path that skipped the rule, and iOS shrank their labels to a speck. Since 2026-11-16
         // (owner) no tree has tabs at all.
         await open(page, '/');
-        const tree = page.getByRole('button', { name: 'افتح الشجرة في متشابهات القرآن' }).first();
-        await expect(tree).toBeAttached();
+        const post = await treeCardThatShowsTree(page);
         // A tree card opens as its matrix; its own button shows the tree, drawn once it comes near the screen.
-        await tree.scrollIntoViewIfNeeded();
-        const post = tree.locator('xpath=ancestor::div[.//*[@aria-label="عرض الشجرة"]][1]');
-        await post.getByRole('button', { name: 'عرض الشجرة' }).first().click();
-        await expect(post.getByRole('button', { name: 'عرض المصفوفة' }).first()).toBeVisible();
+        await post.scrollIntoViewIfNeeded();
+        await post.getByRole('button', { name: 'عرض الشجرة' }).click();
+        await expect(post.getByRole('button', { name: 'عرض المصفوفة' })).toBeVisible();
         await expect(page.getByTestId('node-tab')).toHaveCount(0);
       });
     });

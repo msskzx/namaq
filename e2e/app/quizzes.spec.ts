@@ -87,7 +87,7 @@ test('«من راوي الحديث؟» folds the hadith, asks by chips, and once
   // Answered, the card stays within the screen (it ran to nearly three screens with the whole view under it).
   const screen = page.viewportSize()!.height;
   expect((await page.getByRole('button', { name: 'سؤال آخر' }).boundingBox())!.y - (await head.boundingBox())!.y).toBeLessThan(screen);
-  await page.getByRole('button', { name: 'الموضع كاملًا' }).click();
+  await page.getByRole('button', { name: 'الجواب في مصدره' }).click();
   await expect(page.getByRole('button', { name: 'رجوع إلى السؤال' })).toBeVisible();
 });
 
@@ -254,8 +254,8 @@ test('a solo quiz looks an answer up in the poem, and after the answer shows the
   await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
   await choose(page, question.correctAnswer);
   await expect(page.getByRole('button', { name: 'ابحث عن الجواب' })).toHaveCount(0);
-  // «الموضع كاملًا» opens only the chapter of the verse that answers, the verse lit (owner, 2026-11-24: in a sheet).
-  await page.getByRole('button', { name: 'الموضع كاملًا' }).click();
+  // «الجواب في مصدره» opens only the chapter of the verse that answers, the verse lit (owner, 2026-11-24: in a sheet).
+  await page.getByRole('button', { name: 'الجواب في مصدره' }).click();
   await expect(page.getByLabel(`${num(question.look.mark)}: `, { exact: false }).first()).toBeVisible();
   const chapter = chapters.find(part => part.verses.some(verse => verse.number === question.look.mark))!;
   await expect(page.getByRole('heading', { name: chapter.title })).toBeVisible();
