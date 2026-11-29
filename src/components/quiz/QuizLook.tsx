@@ -43,9 +43,8 @@ import type { FortyListItem, FortyPage } from '@/lib/forty';
 import { searchForty } from '@shared/hadith';
 import Empty from '@/components/common/Empty';
 import { SearchField } from '@/components/common/Field';
-import type { DrawingsView, NasabView, PersonHead, TiesView, VirtuesView } from '@/lib/tarajim';
-import LifeTimeline from '@/components/tarajim/LifeTimeline';
-import { NasabTree, TiesRing, Virtues } from '@/components/tarajim/TarajimParts';
+import type { NasabView } from '@/lib/tarajim';
+import { NasabTree } from '@/components/tarajim/TarajimParts';
 
 type Looked = { story: AppStory; ayat: AyatPage[][] } | { battle: AppBattle };
 
@@ -141,56 +140,8 @@ function TuhfaLook({ mark }: { mark?: number }) {
 }
 
 /** The looks the website draws so far; the rest come with their features (the app draws every kind, mobile/src/components/QuizLook.tsx). */
-const DRAWN: QuizLook['view'][] = ['story', 'battle', 'terms', 'hadith', 'sahih', 'word', 'irab', 'balagha', 'qiraat', 'tafsir', 'tuhfa', 'ties', 'nasab', 'virtues', 'life'];
+const DRAWN: QuizLook['view'][] = ['story', 'battle', 'terms', 'hadith', 'sahih', 'word', 'irab', 'balagha', 'qiraat', 'tafsir', 'tuhfa', 'nasab'];
 export const canLook = (look: QuizLook | undefined): look is QuizLook => !!look && DRAWN.includes(look.view);
-
-/** A person's ties round him (the app's TiesLook): anyone found by a search or clicked on the ring moves to the middle; the trail goes back. */
-function TiesLook({ slug, mark }: { slug: string; mark?: string }) {
-  const [trail, setTrail] = useState([slug]);
-  const [query, setQuery] = useState('');
-  const at = trail[trail.length - 1];
-  const go = (to: string) => { setTrail([...trail, to]); setQuery(''); };
-  const { data: found } = useSWR<PersonHead[]>(query.trim() ? `/api/tarajim?q=${encodeURIComponent(query.trim())}` : null, fetchJson, swr);
-  const { data: view, error } = useSWR<TiesView>(`/api/tarajim?ties=${encodeURIComponent(at)}`, fetchJson, { ...swr, keepPreviousData: true });
-  return <>
-    <SearchField label="ابحث عن شخص" placeholder="ابحث عن شخص" value={query} onChangeText={setQuery} />
-    {query.trim()
-      ? found === undefined ? <Loading /> : found.length
-        ? <Card className="flex flex-col px-3.5 py-1">{found.map(p => <Button key={p.slug} variant="ghost" className="justify-start" onClick={() => go(p.slug)}>{p.name}</Button>)}</Card>
-        : <Empty text="لا أحد بهذا الاسم في التراجم المضافة." />
-      : <>
-        {trail.length > 1 && view && (
-          <div className="flex flex-wrap items-center gap-x-1">
-            <Button variant="ghost" size="sm" onClick={() => setTrail(trail.slice(0, -1))}>رجوع</Button>
-            <Button variant="ghost" size="sm" onClick={() => setTrail([slug])}>إلى أول الصلات</Button>
-          </div>
-        )}
-        {error ? <Failed /> : view ? <TiesRing view={view} marked={mark} onPick={go} /> : <Loading />}
-      </>}
-  </>;
-}
-
-/** The virtues each offered person's entry gives, one person at a time (the app's VirtuesLook); once shown, the asked one is green. */
-function VirtuesLook({ slugs, mark }: { slugs: string[]; mark?: { slug: string; index: number } }) {
-  const [at, setAt] = useState(mark?.slug ?? slugs[0]);
-  return <Fetched<VirtuesView[]> url={`/api/tarajim?virtues=${slugs.map(encodeURIComponent).join(',')}`}>{people => {
-    const person = people.find(p => p.slug === at) ?? people[0];
-    if (!person) return null;
-    return <>
-      <div className="flex flex-wrap gap-2">
-        {people.map(p => <Chip key={p.slug} role="tab" on={p.slug === person.slug} onClick={() => setAt(p.slug)}
-          name={p.slug === mark?.slug ? `${p.name}، الجواب` : undefined}
-          label={<>{p.slug === mark?.slug && <Check size={14} aria-hidden />}{p.name}</>} />)}
-      </div>
-      <Card className="flex flex-col gap-2.5 p-4">
-        <h3 className="text-[0.9375rem] text-[var(--home-accent)]">{person.sex === 'FEMALE' ? 'مناقبها' : 'مناقبه'}</h3>
-        {person.virtues.length
-          ? <Virtues view={person} marked={mark?.slug === person.slug ? mark.index : undefined} />
-          : <Empty text="لم تُنقل له مناقب بعد." />}
-      </Card>
-    </>;
-  }}</Fetched>;
-}
 
 /**
  * The feature's own view a question is looked up in (the app's LookView): the same drawing as the feature's page or the
@@ -209,10 +160,7 @@ export function LookView({ look, shown }: { look: QuizLook; shown: boolean }) {
       case 'terms': return <TermsLook key={`${look.names.join()}/${shown ? look.mark ?? '' : ''}`} names={look.names} mark={shown ? look.mark : undefined} />;
       case 'hadith': return <HadithLook key={shown ? look.mark ?? '' : ''} mark={shown ? look.mark : undefined} />;
       case 'sahih': return <Fetched<SahihIndex> url={`/api/hadith/search?book=${look.book}`}>{book => <SahihLook book={book} mark={shown ? look.mark : undefined} />}</Fetched>;
-      case 'ties': return <TiesLook key={`${look.slug}/${shown ? look.mark ?? '' : ''}`} slug={look.slug} mark={shown ? look.mark : undefined} />;
       case 'nasab': return <Fetched<NasabView> url={`/api/tarajim?nasab=${look.slugs.map(encodeURIComponent).join(',')}${shown && look.mark ? '' : '&meetings=0'}`}>{data => <NasabTree view={data} linked={false} start={look.text ? 'text' : 'drawing'} />}</Fetched>;
-      case 'virtues': return <VirtuesLook key={`${look.slugs.join()}/${shown ? look.mark?.slug ?? '' : ''}`} slugs={look.slugs} mark={shown ? look.mark : undefined} />;
-      case 'life': return <Fetched<DrawingsView> url={`/api/tarajim?drawings=${encodeURIComponent(look.slug)}`}>{data => <LifeTimeline items={data.life} inCard linked={false} marked={shown ? look.mark : undefined} />}</Fetched>;
       case 'tuhfa': return <TuhfaLook mark={shown ? look.mark : undefined} />;
       default: return null;
     }

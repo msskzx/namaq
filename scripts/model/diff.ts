@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
-import { diffAgainstCatalog, type CatalogLike } from '../../src/lib/model/diff';
+import { diffAgainstCatalog } from '../../src/lib/model/diff';
 import { loadModel } from '../../src/lib/model/load';
 import { profilesFromModel } from '../../src/lib/model/profile';
 import { tiesDiff, type TieLine } from '../../src/lib/model/tiesDiff';
@@ -37,7 +37,7 @@ async function main() {
   }
 
   const fieldLines = people.flatMap((person) =>
-    diffAgainstCatalog(profiles.get(person.slug) ?? [], person as CatalogLike)
+    diffAgainstCatalog(profiles.get(person.slug) ?? [], person)
       .filter((line) => !TIE_FIELDS.has(line.field) && !line.field.startsWith('relation '))
       .map((line) => ({ slug: person.slug, ...line })),
   );

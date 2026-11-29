@@ -9,10 +9,10 @@ export interface CatalogLike {
       { value: string }
     >
   >;
-  virtues?: { value: string }[];
-  titles?: { title: string }[];
-  ayat?: { surah: number; ayah: number }[];
-  relations?: { type: string; inverse?: string; to: string }[];
+  virtues?: readonly { value: string }[];
+  titles?: readonly { title: string }[];
+  ayat?: readonly { surah: number; ayah: number }[];
+  relations?: readonly { type: string; inverse?: string; to: string }[];
 }
 
 export interface DiffLine {
