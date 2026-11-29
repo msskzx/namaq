@@ -3,8 +3,6 @@
 import { HADITH_BOOKS, ID_KINDS, kindOf, LINK_TYPES, type Link, type LinkIndex } from '@shared/links';
 import { MUSHAF } from '@shared/data/quran/mushaf';
 import { ayahWordsOf } from '@shared/quran/quranText/ayahWords';
-import { RECIPROCAL_INVERSES } from '@/lib/relationship/categories';
-import { inverseOf, sexesOf } from './relations';
 import { UNPROFILED_PEOPLE } from './unprofiled';
 import { isHadithSource, legacyUnreviewed, type Catalog, type CatalogReportSource, type CatalogStoryEvidence, type Provenance } from './types';
 
@@ -13,8 +11,6 @@ interface Written {
   readonly from: string;
   readonly t: string;
   readonly to: string;
-  /** The type the other end reads; the same type unless both ends are people. */
-  readonly back: string;
   readonly src: readonly string[];
   /** The record it is written on, when that is not `from` (a story naming the person an ayah came down about). */
   readonly at?: string;
@@ -60,15 +56,11 @@ const evidenceSrc = (evidence: CatalogStoryEvidence) =>
  */
 function writtenLinks(catalog: Catalog, problems: LinkProblem[]): Written[] {
   const links: Written[] = [];
-  const cross = (from: string, t: string, to: string, src: readonly string[], at?: string) => links.push({ from, t, to, back: t, src, at });
-  const sexOf = sexesOf(catalog);
+  const cross = (from: string, t: string, to: string, src: readonly string[], at?: string) => links.push({ from, t, to, src, at });
 
+  // see docs/person-ties.md
   for (const person of catalog.people) {
     const id = `person:${person.slug}`;
-    for (const relation of person.relations) {
-      const back = inverseOf(relation, sexOf) ?? '';
-      links.push({ from: id, t: relation.type, to: `person:${relation.to}`, back, src: claimsSrc(relation.claims) });
-    }
     for (const ayah of person.ayat ?? []) {
       const key = `ayah:${ayah.surah}:${ayah.ayah}`;
       cross(id, ayah.kind, key, claimsSrc(ayah.claims));
@@ -141,7 +133,6 @@ function problemsOf(links: readonly Written[], catalog: Catalog, unprofiled: Rea
     const [, book, number] = id.split(':');
     return kindOf(id) === 'hadith' ? books.has(book) && /^[1-9]\d*$/.test(number ?? '') : known.has(id);
   };
-  const personTypes = new Set(Object.keys(RECIPROCAL_INVERSES));
   const problems: LinkProblem[] = [];
   for (const id of unprofiled) if (known.has(id)) problems.push({ at: id, message: 'has a record now: take it off UNPROFILED_PEOPLE' });
   for (const link of links) {
@@ -151,9 +142,7 @@ function problemsOf(links: readonly Written[], catalog: Catalog, unprofiled: Rea
       if (!(ID_KINDS as readonly string[]).includes(kindOf(end))) problems.push({ at, message: `${end} has no known kind` });
       else if (!exists(end)) problems.push({ at, message: `${end} names no record` });
     }
-    const people = kindOf(link.from) === 'person' && kindOf(link.to) === 'person';
-    if (people ? !personTypes.has(link.t) : !(link.t in LINK_TYPES)) problems.push({ at, message: `${link.t} is not a link type` });
-    if (people && !link.back) problems.push({ at, message: 'no inverse: name it, or record the other person\'s sex' });
+    if (!(link.t in LINK_TYPES)) problems.push({ at, message: `${link.t} is not a link type` });
     if (link.src.length === 0) problems.push({ at, message: 'no source' });
   }
   return problems;
@@ -178,7 +167,7 @@ export function appLinks(catalog: Catalog, unprofiled: ReadonlySet<string> = UNP
   };
   for (const link of written) {
     add(link.from, link.t, link.to, link.src, link.at ?? link.from);
-    if (link.back) add(link.to, link.back, link.from, link.src, link.at ?? link.from);
+    add(link.to, link.t, link.from, link.src, link.at ?? link.from);
   }
   const links: Record<string, Link[]> = {};
   for (const end of [...byEnd.keys()].sort(natural)) {

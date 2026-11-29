@@ -79,6 +79,13 @@ describe('ما صلته به؟', () => {
     if (prophet) expect(prophet.choices.map(c => c.value)).not.toContain('صاحبه');
     for (const q of questions) expect(new Set(q.choices.map(c => c.value)).size).toBe(4);
   });
+
+  it('asks no cousin tie until the tie keeps the book\'s word', async () => {
+    const { tieQuestions } = await import('./tarajim');
+    const { tieWord } = await import('../tarajimGraph');
+    const cousin = new Set(['MALE', 'FEMALE'].flatMap(a => ['MALE', 'FEMALE'].map(b => tieWord('cousin', a as 'MALE', b as 'MALE'))));
+    for (const q of tieQuestions()) expect(q.choices.filter(c => cousin.has(c.value)), q.key).toEqual([]);
+  });
 });
 
 describe('ابحث عن الجواب', () => {
