@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -16,7 +16,7 @@ import { BookList } from './Books';
 import LoadingDots from '@/ui/LoadingDots';
 import Sheet from '@/ui/Sheet';
 import OpenInBook from './OpenInBook';
-import LitAyat, { deepBand } from './quran/text/LitAyat';
+import LitAyat from './quran/text/LitAyat';
 import Card, { CardWithRow } from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
 import Folded from '@/ui/Folded';
@@ -24,16 +24,12 @@ import Pickable from '@/ui/Pickable';
 import Chip from '@/ui/Chip';
 import { openIntent, toTab } from '@/lib/ways';
 import { plainName, termOfParagraph } from '@shared/quran/balaghaTerms';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useLoaded } from '@/lib/hooks/useLoaded';
 
-/**
- * Balagha in the reader (owner, 2026-11-16; docs/plans/balagha.md), from two books picked with pills. Al-Itqan (built
- * in): each of al-Suyuti's paragraphs in his chapters on balagha that quotes the ayah, whole, under his own heading.
- * Al-Kashshaf (downloaded): al-Zamakhshari's whole passage, the sentences where he names a device lit with his word for
- * it in front. A tap on a paragraph or a lit sentence lights the ayah words it quotes. Each book's page folds open below.
- */
-// The reader's neutral band (MushafPageView's mark): the ink at 10%, seen on a card in both themes.
-const band = (palette: Palette) => palette.bands.mark;
-// The sentence whose ayah words are lit: a deeper band (LitAyat's deepBand).
+// see docs/plans/balagha.md
+const band = (palette: Palette) => `${palette.ink}1a`;
+const deepBand = (palette: Palette) => palette.bands.mark;
 
 type Book = 'itqan' | 'kashshaf';
 const BOOK_NAMES: Record<Book, string> = { itqan: 'الإتقان للسيوطي', kashshaf: 'الكشاف للزمخشري' };
@@ -48,7 +44,6 @@ export default function BalaghaSheet({ ayah, onClose, palette }: { ayah: string 
   );
 }
 
-/** The sheet's inside: a quiz that looks the ayah up draws it too, without `onClose` and so without the ways out of the quiz. */
 export function BalaghaBody({ ayah, palette, onClose }: { ayah: string; palette: Palette; onClose?: () => void }) {
   useBooks();
   const itqanOn = bookState('itqan') === 'on';
@@ -79,21 +74,19 @@ export function BalaghaBody({ ayah, palette, onClose }: { ayah: string; palette:
 function Itqan({ paragraphs, palette, onSpan, onClose }: { paragraphs: ItqanParagraph[]; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void }) {
   useBooks();
   const [picked, setPicked] = useState(0);
-  useEffect(() => { onSpan(paragraphs[picked]?.words ?? []); }, [paragraphs, picked, onSpan]);
+  useOnChange([paragraphs, picked, onSpan], () => onSpan(paragraphs[picked]?.words ?? []));
   if (bookState('itqan') !== 'on') return <BookList kind="balagha" palette={palette} />;
   if (!paragraphs.length) return <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لم يستشهد السيوطي بهذه الآية في أنواع البلاغة.</Text>;
   return paragraphs.map((paragraph, i) => (
     <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={picked === i && paragraphs.length > 1} row={<TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
       source={[{ line: ITQAN_BOOK, quotes: [{ text: '', cite: itqanCredit(paragraph), url: itqanPage(paragraph) },
         { text: `${ITQAN_BOOK}، ${ITQAN_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث. الفقرة كاملة كما في الكتاب، والعنوان عنوانه.` }] }]}>
-      {/* The paragraph lights the words it quotes; its reference below is a control of its own. */}
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
       <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}» · ${paragraph.kind}` : paragraph.kind}</Text>
       <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>
         {tafsirRuns(paragraph.text).map((run, j) => run.quran ? <QuranWords key={j} style={{ color: palette.accent }}>{run.text}</QuranWords> : <Text key={j}>{run.text}</Text>)}
       </Text>
       </Pickable>
-      {/* A quote that names no ayah: every ayah it fits, listed, none chosen for him (owner, 2026-11-18). */}
       {paragraph.matches.length > 0 && (
         <Folded credit={`مواضع الشاهد في القرآن: ${num(paragraph.matches.length)}، ولم يعيّن السيوطي أحدها`} palette={palette}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 4 }}>
@@ -110,12 +103,11 @@ function Itqan({ paragraphs, palette, onSpan, onClose }: { paragraphs: ItqanPara
   ));
 }
 
-/** The term his paragraph stands under, a tap from its page in «مصطلحات البلاغة». */
 function TermLink({ paragraph, palette, onClose }: { paragraph: ItqanParagraph; palette: Palette; onClose?: () => void }) {
   const term = termOfParagraph(itqan, paragraph);
   if (!term || !onClose) return null;
   const label = `تعريف ${plainName(term)}`;
-  // Under the paragraph's card, not in it (owner 2026-11-20; and a button inside the pressable paragraph is lost on the web and to screen readers, R0055).
+  // see R0055
   return (
     <Chip small label={label} on={false} palette={palette} accessibilityLabel={`${label} في مصطلحات البلاغة`}
       onPress={() => { onClose(); toTab({ pathname: '/term', params: { name: term } }); }} />
@@ -125,19 +117,12 @@ function TermLink({ paragraph, palette, onClose }: { paragraph: ItqanParagraph; 
 function Kashshaf({ ayah, palette, onSpan, onClose }: { ayah: string; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void }) {
   useBooks();
   const on = bookState('kashshaf') === 'on';
-  // null while reading the file, false when it cannot be read.
-  const [book, setBook] = useState<KashshafData | null | false>(null);
-  useEffect(() => {
-    let live = true;
-    setBook(null);
-    if (on) void readBook<KashshafData>('kashshaf').then(data => { if (live) setBook(data ?? false); });
-    return () => { live = false; };
-  }, [on]);
+  const book = useLoaded(on ? 'kashshaf' : null, () => readBook<KashshafData>('kashshaf').then(data => data ?? false));
   const passage = useMemo(() => (book ? kashshafAt(book, ayah) : null), [book, ayah]);
   const firstLit = passage ? passage.lit.findIndex((_, at) => litWords(passage, at, ayah)) : -1;
   const [picked, setPicked] = useState<number | null>(null);
   const lit = picked ?? (firstLit >= 0 ? firstLit : null);
-  useEffect(() => { const words = passage && lit !== null ? litWords(passage, lit, ayah) : null; onSpan(words ? [words] : []); }, [passage, lit, ayah, onSpan]);
+  useOnChange([passage, lit, ayah, onSpan], () => { const words = passage && lit !== null ? litWords(passage, lit, ayah) : null; onSpan(words ? [words] : []); });
   return (
     <>
       {passage && (

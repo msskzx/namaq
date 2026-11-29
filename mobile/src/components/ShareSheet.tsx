@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image, Platform, ScrollView, Share, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { captureRef } from 'react-native-view-shot';
@@ -12,14 +12,14 @@ import SharePages, { ShareBrand, type Shot } from './SharePages';
 import { num } from '@shared/quran/arabicNumber';
 import { usePalette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
+import { useLater } from '@/lib/hooks/useLater';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useLatestRun } from '@/lib/hooks/useLatestRun';
 import StepDots from '@/ui/StepDots';
 
-/** The widest the image is drawn; the phone's pixel density makes it about 1080 pixels wide. */
 const FRAME = 360;
-/** A story's pictures are drawn wider, so the reading-size text sits on them as in the agreed sketch (owner, 2026-11-21). */
 const PAGED_FRAME = 440;
 
-/** The card drawn for the image, shrunk to the image's width when it is wider (a big tree). */
 function Fit({ width, children, onReady }: { width: number; children: ReactNode; onReady: () => void }) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const scale = size ? Math.min(1, width / size.width) : 1;
@@ -34,13 +34,6 @@ function Fit({ width, children, onReady }: { width: number; children: ReactNode;
   );
 }
 
-/**
- * Share as image: the card on the page colour, with the logo and the name under it. The image is drawn once out of sight
- * (behind the preview, never in a scroll view, so nothing of it is cut), captured, and the preview shows that very file.
- * The big button shares it; beside it the card's video (where it has one), the whole page's video (compare) and its link.
- * A long drawing (a story) is shared as equal 4:5 pictures instead (`paged`, SharePages): the preview swipes through them,
- * the big button shares the one shown, and «احفظ الصور» saves them all to the phone's photos, for a post of several.
- */
 export default function ShareSheet() {
   const request = useShareRequest();
   const palette = usePalette();
@@ -55,37 +48,35 @@ export default function ShareSheet() {
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [saved, setSaved] = useState<'saving' | 'saved' | 'denied' | 'failed' | null>(null);
   const [pageWidth, setPageWidth] = useState(0);
-  useEffect(() => { setShot(null); setShots(null); setShown(0); setSaved(null); setFailed(false); setDrawn(false); }, [request]);
+  useOnChange([request], () => { setShot(null); setShots(null); setShown(0); setSaved(null); setFailed(false); setDrawn(false); });
   const gotShots = useCallback((next: Shot[]) => { setShots(next); setShot(next[0]); }, []);
   const failedShots = useCallback(() => setFailed(true), []);
-  useEffect(() => {
-    if (!drawn) return;
-    let live = true;
-    // A moment after layout, so the fonts and the shrunk tree are on screen before the capture.
-    const timer = setTimeout(() => {
+  const capture = useLater();
+  const begin = useLatestRun();
+  useOnChange([drawn], () => {
+    const live = begin();
+    if (!drawn) { capture.cancel(); return; }
+    capture.after(120, () => {
       if (!frame.current) return;
       captureRef(frame.current, { format: 'png', result: CAPTURE_RESULT })
         .then(uri => new Promise<Shot>((resolve, reject) => Image.getSize(uri, (w, h) => resolve({ uri, width: w, height: h }), reject)))
-        .then(next => { if (live) setShot(next); }, () => { if (live) setFailed(true); });
-    }, 120);
-    return () => { live = false; clearTimeout(timer); };
-  }, [drawn]);
+        .then(next => { if (live()) setShot(next); }, () => { if (live()) setFailed(true); });
+    });
+  });
   const frameWidth = request?.paged ? PAGED_FRAME : Math.min(FRAME, width - 24);
   const cardWidth = frameWidth - 32;
-  // The preview fits the whole image in the box.
   const fit = shot && box ? Math.min(box.width / shot.width, box.height / shot.height, frameWidth / shot.width) : 0;
-  // Another sheet can open only once this one has gone: on iOS when it says so (onDismiss), elsewhere after a wait.
   const pending = useRef<(() => void) | null>(null);
+  const afterClose = useLater();
   const video = (onVideo?: () => void) => {
     closeShare();
     if (!onVideo) return;
     if (Platform.OS === 'ios') pending.current = onVideo;
-    else setTimeout(onVideo, MODAL_GAP + CLOSE_MS);
+    else afterClose.after(MODAL_GAP + CLOSE_MS, onVideo);
   };
   const dismissed = () => { const next = pending.current; pending.current = null; next?.(); };
   const link = () => { if (request?.link) void Share.share({ message: request.link }); };
   const paged = request?.paged;
-  // Drawn once per request: SharePages measures these very blocks, then captures them.
   const pictures = useMemo(() => paged?.(cardWidth), [paged, cardWidth]);
   const shownShot = shots ? shots[shown] : shot;
   const saveAll = () => {

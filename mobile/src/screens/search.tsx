@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { AppKind as SearchKind } from '@/lib/searchAll';
 import TopBar from '@/ui/TopBar';
@@ -9,11 +9,9 @@ import { useTabRetap } from '@/lib/tabRetap';
 import { back } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import { SearchResults, useAppSearch } from '@/components/SearchResults';
+import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
-/**
- * One search across the app (owner, 2026-11-13), opened from the home top bar: surahs first, then ayat, words, trees, compare pages,
- * prophets' events, Tuhfa verses and the reader's notes. Each group shows three; its arrow opens the rest. docs/plans/search-everything.md
- */
+// see docs/plans/search-everything.md
 export default function SearchScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
@@ -23,7 +21,7 @@ export default function SearchScreen() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<SearchKind | null>(null);
   useTabRetap('search', () => { if (top.current > 4) scroll.current?.scrollTo({ y: 0, animated: true }); else setQuery(''); });
-  useEffect(() => { setOpen(null); }, [query]);
+  useAdjustOn([query], () => setOpen(null));
   const { found, waiting } = useAppSearch(query);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>

@@ -5,21 +5,16 @@ import BranchTree, { type Direction, type NodeActions } from '@/components/Branc
 import { aroundOf, cardOf, surahNames, treeList } from '@/lib/branches';
 import { sizeKey, type Shipped } from '@/lib/treeSizes';
 import { light } from '@/lib/theme';
+import { useLater } from '@/lib/hooks/useLater';
 
 const BATCH = 8;
 const DIRECTIONS: Direction[] = ['side', 'down'];
-/** The node buttons take room, so the trees are measured with them, as the branches tab draws them. */
 const ACTIONS: NodeActions = { onSubtree: () => {} };
 
-/**
- * Not linked from the app: `npm run tree-sizes` opens it in the web build. It draws every tree both ways, with and
- * without the surrounding ayat, and the script reads the sizes and each tree's ayah count off `window.treeSizes`
- * into src/lib/treeSizes.json.
- */
 export default function TreeSizesScreen() {
-  // A book's one-ayah entry has no tree to draw: it shows as its matrix only.
   const pieces = useMemo(() => treeList().filter(piece => piece.keys.length > 1), []);
   const [at, setAt] = useState(0);
+  const later = useLater();
   const sizes = useRef<Record<string, Shipped>>({});
   const left = useRef(0);
   const batch = pieces.slice(at, at + BATCH);
@@ -35,7 +30,7 @@ export default function TreeSizesScreen() {
     sizes.current[key] = entry;
     left.current -= 1;
     if (left.current > 0) return;
-    if (at + BATCH < pieces.length) setTimeout(() => setAt(at + BATCH), 0);
+    if (at + BATCH < pieces.length) later.after(0, () => setAt(at + BATCH));
     else (globalThis as { treeSizes?: Record<string, Shipped> }).treeSizes = sizes.current;
   };
 

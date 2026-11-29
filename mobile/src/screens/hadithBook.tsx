@@ -8,20 +8,15 @@ import TopBar from '@/ui/TopBar';
 import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { toTab } from '@/lib/ways';
+import { toTab, openBab, openKitab } from '@/lib/ways';
 import { FORTY } from '@/lib/hadith';
 import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
 import { SahihDownload, SahihKitabList, SahihShape } from '@/components/Sahih';
 import Card from '@/ui/Card';
 import Empty from '@/ui/Empty';
 import { kitabsHolding } from '@shared/sahih';
-import { FortyCard, openBab, openKitab } from './hadith';
+import { FortyCard } from '@/components/FortyCard';
 
-/**
- * A book's page. A Sahih: its shape (its kitabs as bars, a touch opening one), a search in the top bar over its kitabs and
- * bab headings, and its kitabs on a line, each with a bar as long as its hadith (owner, 2026-11-23: sketch hadith-design).
- * al-Nawawi's Forty: his hadith in his order, the search in the top bar keeping those that hold the words typed.
- */
 export default function HadithBookScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -31,7 +26,6 @@ export default function HadithBookScreen() {
   const { state } = useSahihText(sahih?.slug);
   const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
   const [query, setQuery] = useState('');
-  // The mark and «وقفت هنا» read the last hadith again each time the page comes back into view.
   const [, setSeen] = useState(0);
   useFocusEffect(useCallback(() => { setSeen(was => was + 1); }, []));
   const typed = useDeferredValue(query.trim());

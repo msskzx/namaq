@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Image, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { sharePages } from '@shared/sharePages';
@@ -8,17 +8,18 @@ import Logo from './Logo';
 import { CAPTURE_RESULT } from '@/lib/shareFile';
 import { UI_FONT_BOLD, type Palette } from '@/lib/theme';
 import type { SharePaged } from '@/lib/shareImage';
+import { useLater } from '@/lib/hooks/useLater';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useLatestRun } from '@/lib/hooks/useLatestRun';
 
 export type Shot = { uri: string; width: number; height: number };
 
 const PAD = 16;
 const TOP = 20;
 const BOTTOM = 12;
-/** The row at every picture's foot: the logo and «نمق», and «١ من ٤». */
 const FOOT = 30;
 const GAP = 10;
 
-/** The logo and «نمق» at a shared image's foot (one picture or each of a story's); `small` on a story's pictures. */
 export function ShareBrand({ small, palette }: { small?: boolean; palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -28,17 +29,10 @@ export function ShareBrand({ small, palette }: { small?: boolean; palette: Palet
   );
 }
 
-/** The source under the last picture's blocks, a hairline above it (owner, 2026-11-21: the only line in the pictures). */
 function Foot({ children, palette }: { children: React.ReactNode; palette: Palette }) {
   return <View style={{ borderTopWidth: 1, borderTopColor: palette.rule, paddingTop: 6 }}>{children}</View>;
 }
 
-/**
- * A long drawing as equal 4:5 pictures (owner, 2026-11-21: Instagram wants every picture of a post the same size): no card
- * frame, the head on the first only, the blocks flowing and evened out (shared/sharePages.ts), the tail together on the
- * last with the source under it, and on every picture's foot the logo with «نمق» and its number. Each block is measured
- * out of sight first, then the pictures are drawn there and captured one by one; `onShots` gets them in order.
- */
 export default function SharePages({ paged, width, palette, onShots, onFail }: { paged: SharePaged; width: number; palette: Palette;
   onShots: (shots: Shot[]) => void; onFail: () => void }) {
   const height = Math.round((width * 5) / 4);
@@ -58,11 +52,12 @@ export default function SharePages({ paged, width, palette, onShots, onFail }: {
   }, [ready, sizes, height, paged]);
   const refs = useRef<(ComponentRef<typeof View> | null)[]>([]);
   const pictureCount = drawn ? drawn.length : pages?.length;
-  useEffect(() => {
-    if (!pictureCount) return;
-    let live = true;
-    // A moment after layout, so the fonts are on screen before the captures.
-    const timer = setTimeout(() => {
+  const capture = useLater();
+  const begin = useLatestRun();
+  useOnChange([pictureCount, onShots, onFail], () => {
+    const live = begin();
+    if (!pictureCount) { capture.cancel(); return; }
+    capture.after(150, () => {
       void (async () => {
         const shots: Shot[] = [];
         for (const page of refs.current.slice(0, pictureCount)) {
@@ -70,11 +65,10 @@ export default function SharePages({ paged, width, palette, onShots, onFail }: {
           const uri = await captureRef(page, { format: 'png', result: CAPTURE_RESULT });
           shots.push(await new Promise<Shot>((resolve, reject) => Image.getSize(uri, (w, h) => resolve({ uri, width: w, height: h }), reject)));
         }
-        if (live) onShots(shots);
-      })().catch(() => { if (live) onFail(); });
-    }, 150);
-    return () => { live = false; clearTimeout(timer); };
-  }, [pictureCount, onShots, onFail]);
+        if (live()) onShots(shots);
+      })().catch(() => { if (live()) onFail(); });
+    });
+  });
   const total = pages?.length ?? 0;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }}>

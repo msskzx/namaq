@@ -14,8 +14,19 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   descriptions. It lives in `.claude/skills/unslop/`, so it is in the repo and
   needs no install, and it applies to every change rather than to documentation
   work alone.
-- Leave clear code uncommented. When unclear code needs context, add only a
-  reference to the relevant doc or ADR. Keep functional annotations.
+- No comments (owner, 2026-11-28). Say it in code, a test or a lint rule. When a reader
+  needs a reason the code can't show, write only `// see docs/<file>.md` or `// see R00xx`.
+  Lint directives (`eslint-disable…`, `@ts-…`, `@vitest-environment`) stay. `quality/no-comments`
+  (`shared/lint/quality.mjs`) enforces this in `mobile/` and `shared/`.
+- No raw effects or timers in app screens and components (owner, 2026-11-28): no `useEffect`,
+  `useLayoutEffect`, `useInsertionEffect`, `setTimeout`, `setInterval`, `requestAnimationFrame` or
+  `requestIdleCallback` outside `mobile/src/lib/` and test files.
+  Derive the value, act in the event handler, or use a hook from `mobile/src/lib/hooks/`. Old code is
+  listed in `mobile/eslint-suppressions.json`, which may only shrink: after removing a case, run
+  `npx eslint src scripts --prune-suppressions` in `mobile/`. See docs/quality/effects.md.
+- Import boundaries (owner, 2026-11-28): `shared/` imports only `shared/`; the app never imports the website;
+  `mobile/src/ui/` imports no feature or page; only `app/` routes import a screen. `quality/import-boundaries`
+  enforces them, from the list in `shared/lint/importZones.mjs`. See docs/quality/imports.md.
 - Invoke the `ponytail` skill before writing or reviewing code: reuse what the
   codebase already has, reach for stdlib and native platform features before a
   dependency, and stop at the shortest diff that works. It is not vendored
@@ -103,6 +114,10 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   owner applies is not a reason to hold the merge: write the change so the app
   works before the migration is applied. Do not open a PR to ask whether the
   work is right; ask before, in the plan.
+- After merging a PR that touches `mobile/` or `shared/`, check that the `expo update` run for the merge
+  commit (`.github/workflows/expo-update.yml`) succeeded: it is how the owner's Expo Go gets the change, and
+  it failed silently from #1253 to #1268. A failed run is fixed before anything else merges. Its typecheck
+  installs only `mobile/`, so code under `mobile/` (tests included) must not need the root `node_modules`.
 - The skills `pr-cycle`, `blind-test-brief`, `review-brief` and
   `expand-contract-migration` (kept in the distillate repo under `skill/`) carry the
   steps and the subagent briefs for this cycle.

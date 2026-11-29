@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { battleTimeline, legendKinds } from '@shared/battles/timeline';
@@ -13,19 +13,14 @@ import { back } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
 import BattleLine from '@/components/battles/BattleLine';
 import { Legend } from '@/components/battles/BattleTimeline';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 
-/**
- * Every battle in the app as one line down the years (owner, 2026-11-23: BattleLine), undated last; each station opens its page.
- * Opened with `year` (the feed's year card), it scrolls to that year's group once it is laid out. The top bar holds a search,
- * named for the page, with no title beside it (owner, 2026-11-23, as on the Hadith and Tarajim tabs), that keeps the battles whose name or place holds every typed word (owner, 2026-11-23).
- */
 export default function BattlesScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const groupAt = useRef(new Map<number, number>());
-  // The groups are measured inside the line, which sits under the legend: its own top adds to theirs.
   const lineAt = useRef<number | undefined>(undefined);
   const timeline = useMemo(() => battleTimeline(BATTLES), []);
   const { year: opened } = useLocalSearchParams<{ year?: string }>();
@@ -38,17 +33,15 @@ export default function BattlesScreen() {
   useTabRetap('battles', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const toYear = (year: number) => {
     const y = groupAt.current.get(year);
-    // On the web the groups report before the line does: the year waits for both.
     if (y === undefined || lineAt.current === undefined) { pending.current = year; return; }
     pending.current = undefined;
     scroll.current?.scrollTo({ y: lineAt.current + y, animated: true });
   };
-  // The screen stays in its tab's stack, so a later card's year comes as a new param: scroll now if laid out, else once it is.
-  useEffect(() => {
+  useOnChange([opened], () => {
     const year = opened ? Number(opened) : undefined;
     if (year === undefined) return;
     toYear(year);
-  }, [opened]);
+  });
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} hideOnScroll

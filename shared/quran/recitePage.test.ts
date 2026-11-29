@@ -7,7 +7,6 @@ import { joinModels, pageModel, reciteView } from './recitePage';
 
 const page = (n: number): MushafPage => JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${n}.json`), 'utf8'));
 
-/** Steps a recitation forward with the main button until the page is done. */
 function steps(model: ReturnType<typeof pageModel>, from: RecitePosition) {
   const seen: RecitePosition[] = [];
   for (let at: RecitePosition | null = from; at; at = reciteView(model, at).nextAyah()) seen.push(at);
@@ -15,7 +14,6 @@ function steps(model: ReturnType<typeof pageModel>, from: RecitePosition) {
 }
 
 describe('reciting one mushaf page', () => {
-  // Page 580 ends Al-Insan (76:31), then opens Al-Mursalat with its title and basmala.
   const model = pageModel(page(580), 76);
 
   it('makes the next surah\'s title and basmala steps of their own before its first ayah', () => {
@@ -23,11 +21,11 @@ describe('reciting one mushaf page', () => {
     const [, title, basmala, first] = steps(model, start);
     const before = reciteView(model, start);
     expect(before.upcoming).toBe('77:1');
-    expect(before.hidden('77:1', 0)).toBe(true); // title
+    expect(before.hidden('77:1', 0)).toBe(true);
     expect(reciteView(model, title).hidden('77:1', 0)).toBe(false);
-    expect(reciteView(model, title).hidden('77:1', 1)).toBe(true); // basmala
+    expect(reciteView(model, title).hidden('77:1', 1)).toBe(true);
     expect(reciteView(model, basmala).hidden('77:1', 1)).toBe(false);
-    expect(reciteView(model, basmala).hidden('77:1', 2)).toBe(true); // first word of 77:1
+    expect(reciteView(model, basmala).hidden('77:1', 2)).toBe(true);
     expect(first).toEqual({ start: '76:31', shown: '77:1', words: 0 });
   });
 
@@ -39,7 +37,6 @@ describe('reciting one mushaf page', () => {
 
   it('reveals an ayah word by word, the last word completing it', () => {
     let at: RecitePosition = { start: '77:1', shown: null, words: 0 };
-    // 77:1 is two words: وَٱلۡمُرۡسَلَٰتِ عُرۡفٗا
     at = reciteView(model, at).nextWord()!;
     expect(at).toEqual({ start: '77:1', shown: null, words: 1 });
     expect(reciteView(model, at).hidden('77:1', 0)).toBe(false);
@@ -69,7 +66,6 @@ describe('a two-page spread', () => {
 
 
 describe('reviewing forgotten words (owner, 2026-11-21)', () => {
-  // 2:2 on page 2: ذَٰلِكَ ٱلۡكِتَٰبُ لَا رَيۡبَۛ فِيهِۛ هُدٗى لِّلۡمُتَّقِينَ
   const model = pageModel(page(2));
 
   it('hides the ayah and the page after it, then shows it up to each forgotten word, then the word, to its end', () => {
@@ -79,16 +75,13 @@ describe('reviewing forgotten words (owner, 2026-11-21)', () => {
     expect(view.hidden('2:2', 0)).toBe(true);
     expect(view.hidden('2:3', 0)).toBe(true);
     expect(view.hidden('2:5', 0)).toBe(true);
-    // A review stops once its ayah shows (useRecite's `until`).
     const seen = steps(model, start).slice(0, 5);
-    // Up to رَيۡبَۛ, then رَيۡبَۛ, then up to لِّلۡمُتَّقِينَ, then لِّلۡمُتَّقِينَ, which completes the ayah.
     expect(seen.map(at => at.shown ?? at.words)).toEqual([0, 3, 4, 6, '2:2']);
     const upToFirst = reciteView(model, seen[1]);
     expect(upToFirst.hidden('2:2', 2)).toBe(false);
     expect(upToFirst.hidden('2:2', 3)).toBe(true);
     expect(upToFirst.gap).toEqual({ place: 3, at: 3 });
     expect(reciteView(model, seen[2]).gap).toBeNull();
-    // Once the ayah shows, the rest of the page stays hidden.
     expect(reciteView(model, seen[4]).hidden('2:3', 0)).toBe(true);
   });
 
@@ -103,5 +96,46 @@ describe('reviewing forgotten words (owner, 2026-11-21)', () => {
     expect(upTo.hidden('2:1', 1)).toBe(false);
     expect(upTo.hidden('2:1', 2)).toBe(true);
     expect(upTo.gap).toEqual({ place: 1, at: 2 });
+  });
+});
+
+describe('a sign inside the ayah is not a step (owner, 2026-11-28)', () => {
+  const withHizb = pageModel({ juz: 1, items: [{ surah: 2 }, { line: ['۞', 'أول', 'ثان', 1, 'بعد', 2] }] });
+
+  it('shows the ۞ together with the word after it', () => {
+    const first = reciteView(withHizb, { start: '2:1', shown: null, words: 0 }).nextWord()!;
+    expect(reciteView(withHizb, first).hidden('2:1', 0)).toBe(false);
+    expect(reciteView(withHizb, first).hidden('2:1', 1)).toBe(false);
+    expect(reciteView(withHizb, first).hidden('2:1', 2)).toBe(true);
+    expect(reciteView(withHizb, first).nextWord()).toEqual({ start: '2:1', shown: '2:1', words: 0 });
+  });
+
+  it('reviews a forgotten first word with no step that shows only the ۞', () => {
+    const view = reciteView(withHizb, { start: '2:1', gaps: [0], shown: null, words: 0 });
+    expect(view.gap).toEqual({ place: 0, at: 1 });
+    expect(reciteView(withHizb, view.nextAyah()!).hidden('2:1', 1)).toBe(false);
+  });
+
+  it('takes one tap per word on every quarter-opening ayah of the Quran', () => {
+    let top: number | undefined;
+    for (let n = 1; n <= 604; n++) {
+      const data = page(n);
+      const model = pageModel(data, top);
+      top = data.items.flatMap(item => ('surah' in item ? [item.surah] : [])).at(-1) ?? top;
+      for (const [key, signs] of Object.entries(model.signs)) {
+        let at: RecitePosition = { start: key, shown: null, words: 0 };
+        let taps = 0;
+        while (at.shown !== key) { at = reciteView(model, at).nextWord()!; taps++; }
+        expect(taps, key).toBe(model.words[key] - signs.length);
+      }
+    }
+  });
+});
+
+describe('a spread keeps each sign at its place in the ayah', () => {
+  it('counts a sign on the second page after the first page\'s words', () => {
+    const right = pageModel({ juz: 1, items: [{ surah: 2 }, { line: ['أ', 'ب'] }] });
+    const left = pageModel({ juz: 1, items: [{ line: ['۞', 'ج', 1] }] }, 2);
+    expect(joinModels([right, left]).signs['2:1']).toEqual([2]);
   });
 });
