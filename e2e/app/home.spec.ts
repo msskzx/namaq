@@ -133,7 +133,7 @@ test.describe('a new user', () => {
             if (await post.getByRole('button', { name: 'عرض الشجرة' }).count()) found = post;
           }
           if (!found) await page.mouse.wheel(0, 3000);
-          expect(found).toBeDefined();
+          expect(found, 'no tree card in the feed can show its tree').toBeDefined();
         }).toPass({ timeout: 20_000 });
         return found!;
       }
