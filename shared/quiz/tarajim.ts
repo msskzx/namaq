@@ -173,12 +173,14 @@ export function tieQuestions(people: AppPerson[] = PEOPLE): ChoiceQuestion[] {
       const kinds = new Set(ties.map(t => t.kind));
       const answer = TIE_KINDS.find(kind => kinds.has(kind))!;
       if (answer === 'accompanied') continue;
+      // see docs/person-ties.md
+      if (answer === 'cousin') continue;
       if (tieTold(nameOf(a), nameOf(b)) === answer) continue;
       if (answer === 'companion' && (a.slug === 'prophet-muhammad' || b.slug === 'prophet-muhammad')) continue;
       const word = (kind: TieKind) => tieWord(kind, a.sex, b.sex);
-      const pool = (answer === 'cousin' || answer === 'companion' ? family : family.filter(k => k !== answer));
+      const pool = (answer === 'companion' ? family : family.filter(k => k !== answer));
       const wrong = pool.filter(kind => !kinds.has(kind)).map(word).filter((w, i, all) => all.indexOf(w) === i && w !== word(answer));
-      if (answer !== 'cousin' && answer !== 'companion' && !kinds.has('companion') && wrong.length < 3) wrong.push(word('companion'));
+      if (answer !== 'companion' && !kinds.has('companion') && wrong.length < 3) wrong.push(word('companion'));
       if (wrong.length < 3) continue;
       const link = ties.find(t => t.kind === answer)!.link;
       questions.push({

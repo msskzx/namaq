@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { kindOf } from '@shared/links';
-import { RECIPROCAL_INVERSES } from '@/lib/relationship/categories';
-import type { RelationType } from '@/lib/relationship/types';
 import { appLinks, linksFile } from './appLinks';
 import { loadCatalog } from './loadCatalog';
 import { legacyUnreviewed, type Catalog, type CatalogEvent, type CatalogPerson, type Provenance } from './types';
@@ -30,23 +28,19 @@ describe('every link, both ways (owner, 2026-11-24)', async () => {
     expect(built.problems).toEqual([]);
   });
 
-  // The owner's rule: whatever a link joins, each end shows the other, read the right way (a father's daughter, the
-  // ayah revealed about him).
   it('shows every link from its other end too', () => {
     const entries = Object.entries(built.links);
     expect(entries.length).toBeGreaterThan(0);
     for (const [id, links] of entries)
-      for (const link of links) {
-        const reads = kindOf(id) === 'person' && kindOf(link.to) === 'person' ? RECIPROCAL_INVERSES[link.t as RelationType] ?? [] : [link.t];
-        expect(built.links[link.to]?.some(back => back.to === id && (reads as readonly string[]).includes(back.t)), `${link.to} back to ${id}`).toBe(true);
-      }
+      for (const link of links) expect(built.links[link.to]?.some(back => back.to === id && back.t === link.t), `${link.to} back to ${id}`).toBe(true);
   });
 
-  it('writes a link once on a record and builds the other way, the inverse by the other person\'s sex', () => {
+  it('holds no tie between two people', () => {
     const { links } = appLinks(catalog({
       people: [person('abu-bakr', 'MALE', [{ type: 'FATHER', to: 'aisha', claims: legacyUnreviewed }]), person('aisha', 'FEMALE')],
     }));
-    expect(links['person:aisha']).toEqual([{ t: 'DAUGHTER', to: 'person:abu-bakr', src: [legacyUnreviewed], at: ['person:abu-bakr'] }]);
+    expect(links).toEqual({});
+    for (const [id, each] of Object.entries(built.links)) for (const link of each) expect(kindOf(id) === 'person' && kindOf(link.to) === 'person', `${id} ${link.t} ${link.to}`).toBe(false);
   });
 
   // The same tie written on two records, as «نزل فيه» on a person and on a story is today, is one link with both sources.
@@ -94,9 +88,9 @@ describe('every link, both ways (owner, 2026-11-24)', async () => {
 
   // A relative with no record is left out of the links; once he gets a record, the list must stop leaving him out.
   it('refuses a relative kept as a plain name who now has a record', () => {
-    const { links, problems } = appLinks(catalog({ people: [person('jabr', 'MALE', [{ type: 'FATHER', to: 'atik', claims: legacyUnreviewed }])] }), new Set(['person:atik']));
-    expect([links, problems]).toEqual([{}, []]);
-    const recorded = appLinks(catalog({ people: [person('jabr', 'MALE'), person('atik', 'MALE')] }), new Set(['person:atik']));
+    const { links, problems } = appLinks(catalog({ events: [story([{ person: 'atik', claims: legacyUnreviewed }])] }), new Set(['person:atik']));
+    expect([links['person:atik'], links['event:a-story'].filter(link => link.to === 'person:atik'), problems]).toEqual([undefined, [], []]);
+    const recorded = appLinks(catalog({ people: [person('atik', 'MALE')] }), new Set(['person:atik']));
     expect(recorded.problems.map(problem => problem.message)).toEqual(['has a record now: take it off UNPROFILED_PEOPLE']);
   });
 
