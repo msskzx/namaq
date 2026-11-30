@@ -26,9 +26,6 @@ import { tafsirRuns } from '@shared/quran/tafsirSadi';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
 import { surahTopicsCredit, surahTopicsOf } from '@shared/quran/surahTopics';
 import { juzOf } from '@shared/quran/juz';
-import { itqanCredit, itqanPage, ITQAN_BOOK } from '@shared/quran/itqanBalagha';
-import { kashshafCredit, kashshafPage, KASHSHAF_BOOK } from '@shared/quran/kashshaf';
-import { ukbariCredit, ukbariPage, UKBARI_BOOK } from '@shared/quran/irab';
 import { mushafWords } from '@shared/quran/words';
 import { sadiSource } from '@shared/quiz/bookSources';
 import { citeSource, mushafSource } from '@shared/quiz/sources';
@@ -45,12 +42,11 @@ import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
 import { openIntent, openProphetStory, toTab, openSahih } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
-import { QuranWord } from '@/components/quran/text/AyahFlow';
 import LitAyat from '@/components/quran/text/LitAyat';
 import AyahPreviewSheet, { type Preview } from '@/components/AyahPreviewSheet';
-import BalaghaSheet from '@/components/BalaghaSheet';
+import BalaghaSheet, { BalaghaBody } from '@/components/BalaghaSheet';
 import GharibSheet, { WordMeanings, useWordMeanings, type GharibTarget } from '@/components/GharibSheet';
-import IrabSheet, { type IrabTarget } from '@/components/IrabSheet';
+import IrabSheet, { IrabBody, type IrabTarget } from '@/components/IrabSheet';
 import NoteSheet from '@/components/NoteSheet';
 import TopicSheet, { type TopicOpen } from '@/components/TopicSheet';
 import QiraatPlace from '@/components/QiraatPlace';
@@ -60,8 +56,6 @@ import QuranWords from '@/components/quran/text/QuranWords';
 import { shareAyah } from '@/components/AyahShare';
 
 type Icon = React.ComponentProps<typeof PostHead>['Icon'];
-
-const bookLine = (book: string, cite: string, url: string): Source => ({ line: book, quotes: [{ text: '', cite, url }] });
 
 export default function AyahScreen() {
   const palette = usePalette();
@@ -118,7 +112,7 @@ export default function AyahScreen() {
           </Part>
         ) : null}
         {sections.map((section, i) => (
-          <SectionPart key={`${section.id}-${i}`} section={section} ayah={key} word={word} tapped={params.word === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} open={open} />
+          <SectionPart key={`${key}/${section.id}/${sections.slice(0, i).filter(each => each.id === section.id).length}`} section={section} ayah={key} word={word} tapped={params.word === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} open={open} />
         ))}
       </ScrollView>
       <AyahPreviewSheet preview={preview} onClose={() => setPreview(null)} palette={palette} />
@@ -173,35 +167,14 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     }
     case 'gharib':
       return <WordsPart {...common} ayah={ayah} tapped={tapped} open={open} />;
-    case 'irab': {
-      const body = section.short && bookState('irab-words') === 'on' ? noteBody('irab', ayah, word, ayahMushafWords(ayah)) : null;
-      if (body && 'word' in body) {
-        return (
-          <Part {...common} Icon={FEATURE_ICON.irab} title="الإعراب" sub="إعراب الكلمات" label="إعراب الآية" open={() => open.irab({ key: ayah, word: body.word })} source={sourcesOf(body.sources)}>
-            <QuranWord look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{body.shown}</QuranWord>
-            <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 30, textAlign: 'right' }}>{body.role}</Text>
-            <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{body.morph}</Text>
-          </Part>
-        );
-      }
-      const passage = bookState('ukbari') === 'on' ? section.ukbari.find(each => each.from >= 0) ?? section.ukbari[0] : undefined;
-      if (!passage) return null;
-      return (
-        <Part {...common} Icon={FEATURE_ICON.irab} title="الإعراب" sub="التبيان للعكبري" label="إعراب الآية" open={() => open.irab({ key: ayah, word: passage.from < 0 ? 0 : mushafWords(ayah, passage.from)[0] })}
-          source={[bookLine(UKBARI_BOOK, ukbariCredit(passage), ukbariPage(passage))]}>
-          <QuoteBar by="قال العكبري:" palette={palette}><BookText text={passage.text} palette={palette} /></QuoteBar>
-        </Part>
-      );
-    }
+    case 'irab':
+      return <IrabPart {...common} section={section} ayah={ayah} word={word} open={open} />;
     case 'balagha': {
-      const paragraph = bookState('itqan') === 'on' ? section.itqan.find(each => each.places === 1) ?? section.itqan[0] : undefined;
-      const kashshaf = !paragraph && bookState('kashshaf') === 'on' ? section.kashshaf : null;
-      const heading = paragraph ? [paragraph.heading, 'الإتقان للسيوطي'].filter(Boolean).join(' · ') : 'الكشاف للزمخشري';
-      const source = paragraph ? [bookLine(ITQAN_BOOK, itqanCredit(paragraph), itqanPage(paragraph))]
-        : kashshaf ? [bookLine(KASHSHAF_BOOK, kashshafCredit(kashshaf), kashshafPage(kashshaf))] : [];
+      const books = [section.itqan.length > 0 && bookState('itqan') === 'on' && 'الإتقان للسيوطي', !!section.kashshaf && bookState('kashshaf') === 'on' && 'الكشاف للزمخشري'];
+      const both = books.every(Boolean);
       return (
-        <Part {...common} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={heading} label="البلاغة في الآية" open={() => open.balagha(ayah)} source={source}>
-          <QuoteBar by={paragraph ? 'قال السيوطي:' : 'قال الزمخشري:'} palette={palette}><BookText text={paragraph?.text ?? kashshaf?.text ?? ''} palette={palette} /></QuoteBar>
+        <Part {...common} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="البلاغة في الآية" open={() => open.balagha(ayah)}>
+          <BalaghaBody inline both={both} ayah={ayah} palette={palette} onClose={stay} />
         </Part>
       );
     }
@@ -308,6 +281,23 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     }
   }
 });
+
+const stay = () => {};
+
+function IrabPart({ section, ayah, word, palette, open, onAt }: { section: Extract<AyahSection, { id: 'irab' }>; ayah: string; word: number; palette: Palette; open: Openers; onAt?: (y: number) => void }) {
+  const short = section.short && bookState('irab-words') === 'on';
+  const body = short ? noteBody('irab', ayah, word, ayahMushafWords(ayah)) : null;
+  const said = bookState('ukbari') === 'on' ? section.ukbari.find(each => each.from >= 0) : undefined;
+  const start = body && 'word' in body ? body.word : said ? mushafWords(ayah, said.from)[0] : 0;
+  const [picked, setPicked] = useState(start);
+  const books = [short && 'إعراب الكلمات', section.ukbari.length > 0 && bookState('ukbari') === 'on' && 'التبيان للعكبري'];
+  return (
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.irab} title="الإعراب" sub={books.filter(Boolean).join(' · ')} label="إعراب الآية" more={false}
+      open={() => open.irab({ key: ayah, word: picked })} source={body ? sourcesOf(body.sources) : undefined}>
+      <IrabBody inline target={{ key: ayah, word: picked }} onPick={setPicked} palette={palette} onClose={stay} />
+    </Part>
+  );
+}
 
 function WordsPart({ ayah, tapped, palette, open, onAt }: { ayah: string; tapped?: number; palette: Palette; open: Openers; onAt?: (y: number) => void }) {
   const meanings = useWordMeanings(ayah, tapped);
