@@ -199,7 +199,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     case 'opening': {
       const card = openingList().find(each => each.id === section.card);
       return (
-        <Part {...common} Icon={FEATURE_ICON.openings} title="فاتحة السورة" sub="فواتح السور" label={`افتح «${section.title}» في فواتح السور`}
+        <Part {...common} Icon={FEATURE_ICON.openings} title="فاتحة السورة" sub={section.title} label={`افتح «${section.title}» في فواتح السور`}
           open={() => toTab({ pathname: '/openings', params: { at: section.card } })} source={card ? sourcesOf(openingSources(card)) : undefined}>
           {card ? <OpeningRows card={card} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{section.title}</Text>}
         </Part>
@@ -209,14 +209,14 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const place = `${surahName(surah)} ${num(section.range[0])}${section.range[1] > section.range[0] ? `–${num(section.range[1])}` : ''}`;
       const oath = oathList().find(each => each.id === section.oath);
       return (
-        <Part {...common} Icon={FEATURE_ICON.oaths} title="القسم" sub={place} label={`افتح ${place} في الأقسام`}
+        <Part {...common} Icon={FEATURE_ICON.oaths} title="القسم" sub={[place, oath?.who].filter(Boolean).join(' · ')} label={`افتح ${place} في الأقسام`}
           open={() => toTab({ pathname: '/oaths', params: { at: section.oath } })} source={sourcesOf(oathSources(section.oath))}>
           {oath ? <OathWords oath={oath} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>}
         </Part>
       );
     }
     case 'prophet':
-      return <ProphetPart {...common} section={section} />;
+      return <ProphetPart {...common} section={section} surah={surah} />;
     case 'sira': {
       const told = section.ayat;
       const story = section.story.reports[0];
@@ -236,7 +236,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       }
       return (
         <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openStory}
-          source={[...(source ?? []), ...(story ? reportSource(story, drawnReport(story)) : [])]}>
+          source={[...sourcesOf(entry?.length ? factSources(entry, true) : []), ...(story ? reportSource(story, drawnReport(story)) : [])]}>
           <SiraBody story={section.story} palette={palette} inset={0} />
         </Part>
       );
@@ -272,7 +272,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
 
 const stay = () => {};
 
-function ProphetPart({ section, palette, onAt }: { section: Extract<AyahSection, { id: 'prophet' }>; palette: Palette; onAt?: (y: number) => void }) {
+function ProphetPart({ section, surah, palette, onAt }: { section: Extract<AyahSection, { id: 'prophet' }>; surah: number; palette: Palette; onAt?: (y: number) => void }) {
   const story = prophetStory(section.slug);
   const map = useMemo(() => (story ? storyMap(story.events) : null), [story]);
   if (!story || !map) return null;
@@ -280,7 +280,7 @@ function ProphetPart({ section, palette, onAt }: { section: Extract<AyahSection,
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={story.title} sub={story.story.phases[section.event.phase]} label={`افتح ${section.event.title} في القصة`}
       open={() => go(section.at)} source={sourcesOf(eventSources(section.event))}>
-      <StoryMap map={map} events={story.events} phases={story.story.phases} at={section.event.phase} picked={{ event: section.at }} palette={palette} onPick={go} onTitle={go} />
+      <StoryMap map={map} events={story.events} phases={story.story.phases} at={section.event.phase} picked={{ event: section.at, surah }} palette={palette} onPick={go} onTitle={go} />
     </Part>
   );
 }
