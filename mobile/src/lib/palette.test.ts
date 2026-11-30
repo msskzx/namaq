@@ -2,12 +2,12 @@ import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
-import { colourDistance, contrastRatio, over, parseHex } from './contrast';
+import { contrastRatio, over, parseHex } from './contrast';
 import { BAND_TEXT, paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, WORD_TONES, type Palette, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 
-const REJECTED_AS_TOO_CLOSE_TO_INK = { tone: '#dcc5a0', ink: '#edeae2', judged: 'owner, 2026-11-30, «كلماتها» sketch in dark mode' };
+const WCAG_G183_COLOUR_ONLY_MINIMUM = 3;
 
 type Tone = { name: string; colour: string };
 type Named = { name: string; label: string; palette: Palette };
@@ -122,18 +122,48 @@ describe('text colours against what they sit on (WCAG 1.4.3)', () => {
   });
 });
 
-describe('word colours against the ink around them', () => {
-  const floor = colourDistance(REJECTED_AS_TOO_CLOSE_TO_INK.tone, REJECTED_AS_TOO_CLOSE_TO_INK.ink);
+describe('word colours against the ink around them (WCAG technique G183)', () => {
   const KNOWN_TOO_CLOSE = [
-    'dark: amber #dcc5a0 vs ink #edeae2 (13.8)',
-    'dark: marks.written #dcc5a0 vs ink #edeae2 (13.8)',
-    'dark: slots.3 #dcc5a0 vs ink #edeae2 (13.8)',
+    'Rahman scene: amber #806239 vs ink #2b2620 (2.66)',
+    'Rahman scene: green #506449 vs ink #2b2620 (2.33)',
+    'Rahman scene: marks.exact #783d49 vs ink #2b2620 (1.83)',
+    'Rahman scene: marks.root #665177 vs ink #2b2620 (2.15)',
+    'Rahman scene: marks.written #806239 vs ink #2b2620 (2.66)',
+    'Rahman scene: root #665177 vs ink #2b2620 (2.15)',
+    'Rahman scene: slots.0 #426578 vs ink #2b2620 (2.40)',
+    'Rahman scene: slots.1 #617047 vs ink #2b2620 (2.80)',
+    'Rahman scene: slots.2 #665177 vs ink #2b2620 (2.15)',
+    'Rahman scene: slots.3 #806239 vs ink #2b2620 (2.66)',
+    'dark: amber #dcc5a0 vs ink #edeae2 (1.39)',
+    'dark: green #b1c59f vs ink #edeae2 (1.54)',
+    'dark: marks.exact #d9a6b0 vs ink #edeae2 (1.74)',
+    'dark: marks.root #c3afd5 vs ink #edeae2 (1.68)',
+    'dark: marks.root #d9a6b0 vs ink #edeae2 (1.74)',
+    'dark: marks.written #d9a6b0 vs ink #edeae2 (1.74)',
+    'dark: marks.written #dcc5a0 vs ink #edeae2 (1.39)',
+    'dark: root #c3afd5 vs ink #edeae2 (1.68)',
+    'dark: slots.0 #a9c4d1 vs ink #edeae2 (1.52)',
+    'dark: slots.1 #b1c59f vs ink #edeae2 (1.54)',
+    'dark: slots.2 #c3afd5 vs ink #edeae2 (1.68)',
+    'dark: slots.3 #dcc5a0 vs ink #edeae2 (1.39)',
+    'light: amber #806239 vs ink #202c35 (2.53)',
+    'light: green #506449 vs ink #202c35 (2.21)',
+    'light: marks.exact #783d49 vs ink #202c35 (1.74)',
+    'light: marks.root #665177 vs ink #202c35 (2.04)',
+    'light: marks.root #783d49 vs ink #202c35 (1.74)',
+    'light: marks.written #783d49 vs ink #202c35 (1.74)',
+    'light: marks.written #806239 vs ink #202c35 (2.53)',
+    'light: root #665177 vs ink #202c35 (2.04)',
+    'light: slots.0 #426578 vs ink #202c35 (2.28)',
+    'light: slots.1 #617047 vs ink #202c35 (2.66)',
+    'light: slots.2 #665177 vs ink #202c35 (2.04)',
+    'light: slots.3 #806239 vs ink #202c35 (2.53)',
   ];
 
-  it('keeps every word colour farther from the ink than the tone the owner rejected, except the frozen list', () => {
+  it(`keeps every colour that marks a word among ink words at ${WCAG_G183_COLOUR_ONLY_MINIMUM}:1 from the ink, except the frozen list, which may only shrink`, () => {
     const found = [...new Set(PALETTES.flatMap(({ label, palette }) => WORD_TONES.flatMap(token => tonesOf(palette, token))
-      .filter(tone => colourDistance(tone.colour, palette.ink) <= floor)
-      .map(tone => `${label}: ${tone.name} ${tone.colour} vs ink ${palette.ink} (${colourDistance(tone.colour, palette.ink).toFixed(1)})`)))].sort();
+      .filter(tone => contrastRatio(tone.colour, palette.ink) < WCAG_G183_COLOUR_ONLY_MINIMUM)
+      .map(tone => `${label}: ${tone.name} ${tone.colour} vs ink ${palette.ink} (${contrastRatio(tone.colour, palette.ink).toFixed(2)})`)))].sort();
     expect(found).toEqual([...KNOWN_TOO_CLOSE].sort());
   });
 });
