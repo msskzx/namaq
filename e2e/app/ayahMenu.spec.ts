@@ -60,4 +60,39 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await page.getByRole('button', { name: 'احفظ الآية' }).click();
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(item => item.id)).toContain('ayah:37:3');
   });
+
+  test('«استمع» plays the ayah where you are, with the same listening bar as the mushaf', async ({ page }) => {
+    const silence = await import('node:fs').then(fs => fs.readFileSync('mobile/assets/silence.mp3'));
+    await page.route(/\.mp3($|\?)/, route => route.fulfill({ body: silence, contentType: 'audio/mpeg' }));
+    await open(page, '/ayah?key=93:3');
+    await longPress(page, page.getByText('مَا', { exact: true }).first());
+    await page.getByRole('button', { name: 'استمع من هذه الآية' }).click();
+    const bar = page.getByRole('toolbar', { name: 'الاستماع' });
+    await expect(bar).toBeVisible();
+    await expect(page).toHaveURL(/\/ayah\?key=93(%3A|:)3/);
+    await bar.getByRole('button', { name: 'التكرار والقارئ' }).click();
+    await expect(page.getByRole('button', { name: 'القارئ والتنزيل' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'أوقف الاستماع' }).click();
+    await expect(bar).toBeHidden();
+  });
+
+  test('«استمع» off the mushaf leaves the mushaf on your page, with a way back to the ayah being read', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('place-seeded')) return;
+      sessionStorage.setItem('place-seeded', '1');
+      localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null }));
+      localStorage.setItem('listen-plan', JSON.stringify({ eachAyah: 1, rangeTimes: 0, pause: 'none', speed: 1 }));
+    });
+    const silence = await import('node:fs').then(fs => fs.readFileSync('mobile/assets/silence.mp3'));
+    await page.route(/\.mp3($|\?)/, route => route.fulfill({ body: silence, contentType: 'audio/mpeg' }));
+    await open(page, '/ayah?key=93:3');
+    await longPress(page, page.getByText('مَا', { exact: true }).first());
+    await page.getByRole('button', { name: 'استمع من هذه الآية' }).click();
+    await page.getByRole('tab', { name: 'القرآن' }).click();
+    await page.getByRole('link', { name: 'المصحف', exact: true }).click();
+    await expect(page.getByRole('button', { name: /^عُد إلى الآية التي تُتلى/ })).toBeVisible();
+    await expect.poll(() => readerPage(page)).toBe(300);
+    await expect(page.getByRole('toolbar', { name: 'الاستماع' })).toHaveCount(1);
+  });
 });

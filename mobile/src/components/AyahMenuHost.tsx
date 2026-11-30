@@ -21,6 +21,7 @@ import { shareAyah } from './AyahShare';
 import GharibSheet, { type GharibTarget } from './GharibSheet';
 import IrabSheet, { type IrabTarget } from './IrabSheet';
 import WordSheet from './WordSheet';
+import { listen } from '@/lib/listen';
 import { lemmasAtMushafWord } from '@shared/quran/words';
 import { words } from '@/lib/words';
 
@@ -55,6 +56,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
         <FloatingMenu overlay at={menu.at} label={`الآية ${num(ayah)} من السورة ${num(surah)}`} onClose={close} palette={palette}
           groups={ayahMenuGroups(facts, {
             ayat: menu.keys.length > 1 ? { keys: menu.keys, picked: key, onPick: picked => setMenu({ ...menu, key: picked, word: undefined }) } : undefined,
+            listen: then(at => listen(at)),
             page: onItsPage ? undefined : then(openAyahPage),
             mushaf: then(at => openIntent({ tab: 'read', at })),
             recite: then(at => openIntent({ tab: 'read', at, recite: true })),

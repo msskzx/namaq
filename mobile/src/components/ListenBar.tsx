@@ -14,7 +14,9 @@ import { Tap } from '@/ui/Tap';
 import { surahName } from '@shared/quran/surahNames';
 import { useDelayedFlag } from '@/lib/hooks/useDelayedFlag';
 
-export const LISTEN_BAR = 58;
+import { LISTEN_BAR } from '@/ui/tabBarSpace';
+
+export { LISTEN_BAR };
 
 const named = (key: string) => {
   const [surah, ayah] = key.split(':').map(Number);
