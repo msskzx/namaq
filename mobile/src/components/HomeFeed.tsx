@@ -64,11 +64,12 @@ import TitleCells from '@/ui/TitleCells';
 import type { FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import { prophetSaying } from '@shared/battles/battle';
-import type { StoryPage } from '@shared/stories/story';
+import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/screens/nasab';
-import { OpeningRows } from '@/screens/openings';
+import { OpeningRows } from './OpeningRows';
+import { oathList, openingList } from '@/lib/quranViews';
 import TiesRing, { foldedKinds, personNode, RoundRing, ringName, ringRoom, roundLayout, TieSheet, tiesOf, DoubtedSheet } from './TiesRing';
 import LifeColumns from './LifeColumns';
 import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, livesPairs, meetItems, meetSources, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
@@ -79,10 +80,9 @@ import { atlasPins, layerBox, layerOf } from '@shared/battles/atlas';
 import { BATTLES, battleOf } from '@/lib/battles';
 import HadithScene from './HadithScene';
 import { sceneSlots } from '@shared/hadith';
-import { openingCards, type OpeningCard } from '@shared/quran/openingKinds';
-import { ayahOf, treeList, surahNames as shortNames } from '@/lib/branches';
+import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
-import { buildOaths, oathPlace, type OathView } from '@shared/quran/oaths';
+import { oathPlace } from '@shared/quran/oaths';
 import EventPlaces from './EventPlaces';
 import { placesOf as eventPlaces, storyMap } from '@shared/quran/prophets/story';
 import { STORIES as STORY_EVENTS } from '@shared/quran/prophets/stories';
@@ -801,8 +801,6 @@ function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-let openings: OpeningCard[] | undefined;
-const openingList = () => (openings ??= openingCards(ayahOf));
 
 const yearCell = (values: string[]): FactCell[] => (values.length ? [{ key: 'year', Icon: CalendarDays, label: 'السنة', readings: values.map(value => ({ value })) }] : []);
 const placeCell = (value?: string): FactCell[] => (value ? [{ key: 'place', Icon: MapPin, label: 'المكان', readings: [{ value }] }] : []);
@@ -821,8 +819,6 @@ function OpeningCardPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-let oaths: OathView[] | undefined;
-const oathList = () => (oaths ??= [...buildOaths('allah', ayahMushafWords), ...buildOaths('others', ayahMushafWords)]);
 
 function OathPost({ id, palette }: { id: string; palette: Palette }) {
   const oath = oathList().find(each => each.id === id);
@@ -1109,12 +1105,23 @@ function SiraPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح ${story.name}`} onPress={open} palette={palette} />}
       share={drawn ? <StoryShare story={story} report={report} palette={palette} /> : undefined}
       source={reportSource(report, drawn)}>
+      <SiraBody story={story} palette={palette} />
+    </Post>
+  );
+}
+
+export function SiraBody({ story, palette, inset = 16 }: { story: AppStory; palette: Palette; inset?: number }) {
+  const report = story.reports[0];
+  if (!report) return null;
+  const drawn = drawnReport(report);
+  return (
+    <>
       <TitleCells title={story.name} cells={[...yearCell((story.when?.pages ?? []).map(storyYear)), ...placeCell(story.place?.value)]} palette={palette} />
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
+      <View style={{ paddingHorizontal: inset, paddingVertical: 12, gap: 12 }}>
         {drawn ? <ReportScene report={report} palette={palette} chainAfter /> : <Report report={report} palette={palette} plain chainAfter />}
         {story.ayat.map(ayat => <StoryAyat key={ayat.from} ayat={ayat} palette={palette} folded />)}
       </View>
-    </Post>
+    </>
   );
 }
 
