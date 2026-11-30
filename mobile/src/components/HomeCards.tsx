@@ -20,8 +20,8 @@ import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { CardWithRow } from '@/ui/Card';
 import OpenButton from '@/ui/OpenButton';
 import PostHead from '@/ui/PostHead';
-import { ayahSections, sectionNames, sectionOn } from '@/lib/ayahPage';
-import { useBooks } from '@/lib/books';
+import { sectionNames } from '@/lib/ayahPage';
+import { useAyahSections } from '@/lib/ayahFeatures';
 import { followWay, openAyahPage, openIntent } from '@/lib/ways';
 import { FEATURE_ICON } from '@/components/featureIcons';
 
@@ -43,9 +43,8 @@ export function ShelfCard({ card, palette, items, open, note = false, Icon = KIN
 }) {
   const places = card.references.map(reference => `${surahName(reference.surah)} ${reference.ayat.map(num).join(reference.range ? '–' : '، ')}`).join(' · ');
   const ayah = card.kind === 'ayah' || note ? ayahOfCard(card) : null;
-  const books = useBooks();
   const saved = card.kind === 'ayah' && !note;
-  const holds = useMemo(() => (ayah && saved ? sectionNames(ayahSections(ayah).filter(sectionOn)) : []), [ayah, saved, books]); // eslint-disable-line react-hooks/exhaustive-deps
+  const holds = sectionNames(useAyahSections(saved ? ayah : null));
   return (
     <View style={{ gap: 4 }}>
       <PostHead Icon={Icon} title={places || label} sub={places && card.kind !== 'ayah' ? label : undefined} palette={palette} />

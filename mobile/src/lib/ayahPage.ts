@@ -7,6 +7,7 @@ import { gharibAt, mufradatAt, type GharibAt, type MufradatAt } from '@shared/qu
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { hasQiraat } from '@shared/quran/qiraatData';
 import { irabWordsAt } from '@shared/quran/irabData';
+import { ukbariAt, type BookPassage, type UkbariData } from '@shared/quran/irab';
 import { OATHS, type OathKind } from '@shared/quran/oaths';
 import { openingKeys, openingLike, OPENING_CARDS } from '@shared/quran/openingKinds';
 import { sectionAt, surahTopicsOf, type TopicSection } from '@shared/quran/surahTopics';
@@ -24,7 +25,7 @@ import { bookState } from './books';
 export type AyahSection =
   | { id: 'tafsir'; passage: NonNullable<ReturnType<typeof tafsirSadiOf>> }
   | { id: 'gharib'; entries: GharibAt[]; articles: MufradatAt[] }
-  | { id: 'irab' }
+  | { id: 'irab'; short: boolean; ukbari: BookPassage[] }
   | { id: 'balagha'; itqan: ItqanParagraph[]; kashshaf: KashshafPassage | null }
   | { id: 'qiraat' }
   | { id: 'trees'; count: number }
@@ -76,7 +77,7 @@ function scan(key: string): AyahSection[] {
   const entries = gharibAt(gharib, key);
   const articles = mufradatAt(mufradat, key);
   if (entries.length || articles.length) sections.push({ id: 'gharib', entries, articles });
-  if (irabWordsAt(key).some(word => word?.role)) sections.push({ id: 'irab' });
+  if (irabWordsAt(key).some(word => word?.role)) sections.push({ id: 'irab', short: true, ukbari: [] });
   const paragraphs = itqanAt(itqan, key);
   if (paragraphs.length) sections.push({ id: 'balagha', itqan: paragraphs, kashshaf: null });
   if (hasQiraat(key)) sections.push({ id: 'qiraat' });
@@ -111,15 +112,22 @@ function scan(key: string): AyahSection[] {
   return sections;
 }
 
-export function ayahSections(key: string, kashshaf?: KashshafData | null): AyahSection[] {
-  const sections = scan(key);
-  const passage = kashshaf ? kashshafAt(kashshaf, key) : null;
-  if (!passage) return sections;
-  const at = sections.findIndex(section => section.id === 'balagha');
-  if (at >= 0) return sections.map((section, i) => (i === at ? { ...section, kashshaf: passage } as AyahSection : section));
-  const before = sections.findIndex(section => ORDER.indexOf(section.id) > ORDER.indexOf('balagha'));
-  const balagha: AyahSection = { id: 'balagha', itqan: [], kashshaf: passage };
-  return before < 0 ? [...sections, balagha] : [...sections.slice(0, before), balagha, ...sections.slice(before)];
+export type AyahBooks = { kashshaf?: KashshafData | null; ukbari?: UkbariData | null };
+
+function withBook(sections: AyahSection[], section: AyahSection, merge: (found: AyahSection) => AyahSection): AyahSection[] {
+  const at = sections.findIndex(each => each.id === section.id);
+  if (at >= 0) return sections.map((each, i) => (i === at ? merge(each) : each));
+  const before = sections.findIndex(each => ORDER.indexOf(each.id) > ORDER.indexOf(section.id));
+  return before < 0 ? [...sections, section] : [...sections.slice(0, before), section, ...sections.slice(before)];
+}
+
+export function ayahSections(key: string, books: AyahBooks = {}): AyahSection[] {
+  let sections = scan(key);
+  const passage = books.kashshaf ? kashshafAt(books.kashshaf, key) : null;
+  if (passage) sections = withBook(sections, { id: 'balagha', itqan: [], kashshaf: passage }, found => ({ ...found, kashshaf: passage }) as AyahSection);
+  const ukbari = books.ukbari ? ukbariAt(books.ukbari, key) : [];
+  if (ukbari.length) sections = withBook(sections, { id: 'irab', short: false, ukbari }, found => ({ ...found, ukbari }) as AyahSection);
+  return sections;
 }
 
 export const ORDER: AyahSectionId[] = ['tafsir', 'gharib', 'irab', 'balagha', 'qiraat', 'trees', 'compare', 'opening', 'oath', 'prophet', 'sira', 'person', 'topic'];
@@ -127,7 +135,7 @@ export const ORDER: AyahSectionId[] = ['tafsir', 'gharib', 'irab', 'balagha', 'q
 export const sectionOn = (section: AyahSection) =>
   section.id === 'tafsir' ? bookState('sadi') === 'on'
     : section.id === 'gharib' ? (section.entries.length > 0 && bookState('gharib') === 'on') || (section.articles.length > 0 && bookState('mufradat') === 'on')
-    : section.id === 'irab' ? bookState('irab-words') === 'on'
+    : section.id === 'irab' ? (section.short && bookState('irab-words') === 'on') || (section.ukbari.length > 0 && bookState('ukbari') === 'on')
     : section.id === 'balagha' ? (section.itqan.length > 0 && bookState('itqan') === 'on') || (!!section.kashshaf && bookState('kashshaf') === 'on')
     : true;
 
