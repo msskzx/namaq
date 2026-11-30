@@ -61,7 +61,7 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
     </View>
   </>);
   const named = own.length ? own : inner;
-  if (inside) return <>{children}<UnderCard>{lead}{row}</UnderCard>{own.map(given => <Reference key={given.line} title={given.line} quotes={given.quotes} links={given.links} places={given.places} editions={given.editions} palette={palette} />)}</>;
+  if (inside) return <>{children}{(lead || row) && <UnderCard>{lead}{row}</UnderCard>}{own.map(given => <Reference key={given.line} title={given.line} quotes={given.quotes} links={given.links} places={given.places} editions={given.editions} palette={palette} />)}</>;
   const sources = own.length + inner.length > 0 && (sourceLine ? sourceLine(named, [...own, ...inner]) : <SourceLine named={named} sources={[...own, ...inner]} palette={palette} />);
   return (
     <View style={{ gap: 4 }}>

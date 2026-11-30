@@ -54,13 +54,14 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
   const words = useMemo(() => ayahMushafWords(ayah), [ayah]);
   const [surah, number] = ayah.split(':').map(Number);
   const tabs = !inline || both;
+  const book = tabs ? shown : paragraphs.length ? 'itqan' : 'kashshaf';
   const body = (
     <>
       <Card palette={palette} pad={[10, 14]}>
         <LitAyat ayat={[{ words, lit: span }]} menu={false} palette={palette} />
       </Card>
       {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); }} palette={palette} />}
-      {shown === 'itqan'
+      {book === 'itqan'
         ? <Itqan paragraphs={paragraphs} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />
         : <Kashshaf ayah={ayah} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />}
     </>
