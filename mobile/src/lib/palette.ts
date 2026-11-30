@@ -17,6 +17,7 @@ export const light = {
   amber: '#806239',
   highlight: '#dcc5a0',
   onHighlight: '#202c35',
+  explained: '#8a6420',
   bands: { mark: '#f6dc9a', forgot: '#f3cbcb', playing: '#f6dc9a', word: '#e6b13e', saved: '#66517759' },
   phases: ['#426578', '#8a6420', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#617047', '#665177', '#806239'],
@@ -43,6 +44,7 @@ export const dark: Palette = {
   amber: '#dcc5a0',
   highlight: '#dcc5a0',
   onHighlight: '#202c35',
+  explained: '#dcb46e',
   bands: { mark: '#6a4e14', forgot: '#783d4973', playing: '#6a4e14', word: '#94701c', saved: '#c3afd559' },
   phases: ['#a9c4d1', '#dcb46e', '#d9a6b0', '#b1c59f', '#c3afd5'],
   slots: ['#a9c4d1', '#b1c59f', '#c3afd5', '#dcc5a0'],
@@ -84,7 +86,7 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', accent: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', marks: 'text',
+  ink: 'text', muted: 'text', accent: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', marks: 'text', explained: 'text',
   onAccent: 'onTone',
   highlight: 'fill', onHighlight: 'onFill',
   bands: 'band',
@@ -102,7 +104,7 @@ export const BAND_TEXT = {
   mark: LINE_TEXT, playing: LINE_TEXT, forgot: LINE_TEXT, word: LINE_TEXT, saved: ['ink'],
 } as const satisfies Record<keyof Palette['bands'], readonly TextToken[]>;
 
-export const WORD_TONES = ['marks', 'green', 'root', 'slots', 'amber'] as const satisfies readonly TextToken[];
+export const WORD_TONES = ['marks', 'green', 'root', 'slots', 'amber', 'explained'] as const satisfies readonly TextToken[];
 
 export function paletteOf(scheme: CardMode, tint: string, mode: MarkMode): Palette {
   const base = scheme === 'dark' ? dark : light;

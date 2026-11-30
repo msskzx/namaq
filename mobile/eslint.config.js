@@ -4,7 +4,7 @@ const path = require('node:path');
 const { default: quality } = require('../shared/lint/quality.mjs');
 const { default: importZones } = require('../shared/lint/importZones.mjs');
 
-const TEXT_TOKENS = ['ink', 'muted', 'accent', 'onAccent', 'root', 'green', 'path', 'amber', 'onHighlight', 'phases', 'slots', 'marks'];
+const TEXT_TOKENS = ['ink', 'muted', 'accent', 'onAccent', 'root', 'green', 'path', 'amber', 'onHighlight', 'phases', 'slots', 'marks', 'explained'];
 
 module.exports = defineConfig([
   expoConfig,

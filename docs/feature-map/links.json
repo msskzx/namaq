@@ -3151,7 +3151,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 103,
+  "line": 99,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -3164,7 +3164,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 106,
+  "line": 102,
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -3177,7 +3177,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 108,
+  "line": 104,
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
@@ -3190,7 +3190,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 136,
+  "line": 132,
   "owner": "AyahScreen",
   "key": "onJump",
   "label": null,
@@ -3203,7 +3203,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 231,
+  "line": 227,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -3216,7 +3216,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 239,
+  "line": 235,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -3229,7 +3229,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 250,
+  "line": 246,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹› في القصة",
@@ -3242,7 +3242,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 259,
+  "line": 255,
   "owner": "SectionPart",
   "key": "openStory",
   "label": "افتح ‹›",
@@ -3255,7 +3255,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 268,
+  "line": 264,
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
@@ -3268,7 +3268,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 286,
+  "line": 282,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",

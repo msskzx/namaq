@@ -5,7 +5,7 @@ import corpus from './quranText/corpus';
 import words from '../data/quran/words.json';
 import gharibWordsJson from '../data/quran/gharibWords.json';
 import { mushafPlacesOf, type WordsData } from './words';
-import { gharibAt, gharibCredit, gharibOfPlaces, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatAt, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry, type GharibWordsData } from './gharib';
+import { ayahWordMeanings, gharibAt, gharibCredit, gharibOfPlaces, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatAt, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry, type GharibWordsData } from './gharib';
 
 const marks = gharibWordsJson as unknown as GharibWordsData;
 
@@ -75,6 +75,31 @@ describe("al-Raghib's al-Mufradat", () => {
     const articles = mufradatAt(mufradat, '43:79');
     expect(articles.map(article => [bare(article[0]), article.words])).toEqual([['برم', [1, 4]], ['أمر', [2]]]);
     for (const article of articles) for (const word of article.words) expect(mufradatOf(mufradat, '43:79', word)?.at).toBe(article.at);
+  });
+});
+
+describe("an ayah's words, each with what the two books say on it", () => {
+  it("lights «أَبۡرَمُوٓاْ» with both books and «مُبۡرِمُونَ» with al-Raghib's [برم] alone (al-Zukhruf 79)", () => {
+    const meanings = ayahWordMeanings(gharibAt(gharib, '43:79'), mufradatAt(mufradat, '43:79'));
+    expect(meanings.explained).toEqual([0, 1, 2, 4]);
+    expect(meanings.at(1).gharib.length && meanings.at(1).mufradat?.[0].replace(/[\u064B-\u0652]/g, '')).toBe('برم');
+    expect(meanings.at(4)).toEqual({ gharib: [], mufradat: expect.objectContaining({ words: [1, 4] }) });
+  });
+
+  it('reaches every entry of both books on an ayah, from a word of it or on the ayah as a whole, and lights only words with something said', () => {
+    const keys = new Set([...Object.keys(mufradat.words), ...corpus.ayat.map(ayah => ayah.key)]);
+    let whole = 0;
+    for (const key of keys) {
+      const entries = gharibAt(gharib, key);
+      const articles = mufradatAt(mufradat, key);
+      const meanings = ayahWordMeanings(entries, articles);
+      const reached = meanings.explained.map(word => meanings.at(word));
+      for (const word of meanings.explained) expect(meanings.at(word).gharib.length > 0 || meanings.at(word).mufradat !== null, `${key}:${word}`).toBe(true);
+      for (const entry of entries) expect(meanings.whole.includes(entry) || reached.some(at => at.gharib.includes(entry)), `${key} entry ${entry.at}`).toBe(true);
+      for (const article of articles) expect(reached.some(at => at.mufradat?.at === article.at), `${key} article ${article.at}`).toBe(true);
+      whole += meanings.whole.length;
+    }
+    expect(whole).toBeGreaterThan(0);
   });
 });
 
