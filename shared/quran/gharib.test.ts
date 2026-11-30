@@ -86,19 +86,20 @@ describe("an ayah's words, each with what the two books say on it", () => {
     expect(meanings.at(4)).toEqual({ gharib: [], mufradat: expect.objectContaining({ words: [1, 4] }) });
   });
 
-  it('marks a word exactly when a book says something on it, on every ayah', () => {
-    const keys = new Set([...Object.keys(mufradat.words), ...corpus.ayat.map(ayah => ayah.key).filter(key => gharibAt(gharib, key).length)]);
+  it('reaches every entry of both books on an ayah, from a word of it or on the ayah as a whole, and lights only words with something said', () => {
+    const keys = new Set([...Object.keys(mufradat.words), ...corpus.ayat.map(ayah => ayah.key)]);
+    let whole = 0;
     for (const key of keys) {
       const entries = gharibAt(gharib, key);
-      const meanings = ayahWordMeanings(entries, mufradatAt(mufradat, key));
-      const count = ayahWords.get(key)?.length ?? 0;
-      for (let word = 0; word < count; word += 1) {
-        const said = gharibOfWord(entries, word).length > 0 || mufradatOf(mufradat, key, word) !== null;
-        expect(meanings.explained.includes(word), `${key}:${word}`).toBe(said);
-        const at = meanings.at(word);
-        expect(at.gharib.length > 0 || at.mufradat !== null, `${key}:${word}`).toBe(said);
-      }
+      const articles = mufradatAt(mufradat, key);
+      const meanings = ayahWordMeanings(entries, articles);
+      const reached = meanings.explained.map(word => meanings.at(word));
+      for (const word of meanings.explained) expect(meanings.at(word).gharib.length > 0 || meanings.at(word).mufradat !== null, `${key}:${word}`).toBe(true);
+      for (const entry of entries) expect(meanings.whole.includes(entry) || reached.some(at => at.gharib.includes(entry)), `${key} entry ${entry.at}`).toBe(true);
+      for (const article of articles) expect(reached.some(at => at.mufradat?.at === article.at), `${key} article ${article.at}`).toBe(true);
+      whole += meanings.whole.length;
     }
+    expect(whole).toBeGreaterThan(0);
   });
 });
 

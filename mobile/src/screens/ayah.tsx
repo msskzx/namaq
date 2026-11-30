@@ -46,7 +46,7 @@ import { QuranWord } from '@/components/quran/text/AyahFlow';
 import LitAyat from '@/components/quran/text/LitAyat';
 import AyahPreviewSheet, { type Preview } from '@/components/AyahPreviewSheet';
 import BalaghaSheet from '@/components/BalaghaSheet';
-import GharibSheet, { BOOK_NAMES, WordMeanings, useWordMeanings, type GharibTarget } from '@/components/GharibSheet';
+import GharibSheet, { WordMeanings, useWordMeanings, type GharibTarget } from '@/components/GharibSheet';
 import IrabSheet, { type IrabTarget } from '@/components/IrabSheet';
 import NoteSheet from '@/components/NoteSheet';
 import TopicSheet, { type TopicOpen } from '@/components/TopicSheet';
@@ -304,9 +304,9 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
 
 function WordsPart({ ayah, tapped, palette, open, onAt }: { ayah: string; tapped?: number; palette: Palette; open: Openers; onAt?: (y: number) => void }) {
   const meanings = useWordMeanings(ayah, tapped);
-  if (!meanings.explained.length) return null;
+  if (!meanings.any) return null;
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={`${BOOK_NAMES.gharib} · ${BOOK_NAMES.mufradat}`} label="معاني كلمات الآية"
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="معاني كلمات الآية"
       open={() => open.gharib(meanings.target)} source={meanings.source.length ? meanings.source : undefined}>
       <WordMeanings meanings={meanings} lines={LINES} palette={palette} />
     </Part>

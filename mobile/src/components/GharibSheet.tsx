@@ -59,11 +59,13 @@ export function useWordMeanings(key: string, start?: number) {
   const gharibOn = bookState('gharib') === 'on';
   const mufradatOn = bookState('mufradat') === 'on';
   const all = useMemo(() => ayahWordMeanings(gharibOn ? gharibAt(gharib, key) : [], mufradatOn ? mufradatAt(mufradat, key) : []), [key, gharibOn, mufradatOn]);
-  const [chosen, setChosen] = useState(start);
-  const word = chosen ?? all.explained[0];
+  const [chosen, setChosen] = useState({ key, word: start });
+  const word = (chosen.key === key ? chosen.word : start) ?? all.explained[0];
   const meaning = word === undefined ? { gharib: [], mufradat: null } : all.at(word);
-  const source = [...meaning.gharib.flatMap(gharibSource), ...(meaning.mufradat ? mufradatSource(meaning.mufradat) : [])];
-  return { key, explained: all.explained, word, pick: setChosen, meaning, source, target: { key, word: word ?? 0 }, booksOff: !gharibOn || !mufradatOn, anyOn: gharibOn || mufradatOn };
+  const source = [...meaning.gharib, ...all.whole].flatMap(gharibSource).concat(meaning.mufradat ? mufradatSource(meaning.mufradat) : []);
+  const books = [gharibOn && BOOK_NAMES.gharib, mufradatOn && BOOK_NAMES.mufradat].filter(Boolean).join(' · ');
+  return { key, explained: all.explained, whole: all.whole, word, pick: (at: number) => setChosen({ key, word: at }), meaning, source, books,
+    target: { key, word: word ?? 0 }, booksOff: !gharibOn || !mufradatOn, bothOn: gharibOn && mufradatOn, any: all.explained.length > 0 || all.whole.length > 0 };
 }
 
 export type WordMeaningsState = ReturnType<typeof useWordMeanings>;
@@ -81,14 +83,17 @@ export function WordMeanings({ meanings, lines, palette }: { meanings: WordMeani
           <AyahWords key={i} look={look(i)} onPress={explained.has(i) ? () => meanings.pick(i) : undefined}>{`${i ? ' ' : ''}${text}`}</AyahWords>
           ))}
       </AyahFlow>
-      {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} text={entry.text.replace(/^[٠-٩]+-\s*/, '')} lines={lines} palette={palette} />)}
+      {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} text={unnumbered(entry.text)} lines={lines} palette={palette} />)}
       {article && <BookSays name={`${BOOK_NAMES.mufradat} · [${article[0]}]`} text={article[4]} lines={lines} palette={palette} />}
-      {!entries.length && !article && meanings.anyOn && (
+      {meanings.whole.map(entry => <BookSays key={entry.at} name={`${BOOK_NAMES.gharib} · على الآية`} text={unnumbered(entry.text)} lines={lines} palette={palette} />)}
+      {!entries.length && !article && !meanings.whole.length && meanings.bothOn && (
         <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 8 }}>{explained.size ? 'لا كلام في الكتابين على هذه الكلمة.' : 'لا كلام في الكتابين على كلمات هذه الآية.'}</Text>
       )}
     </View>
   );
 }
+
+const unnumbered = (text: string) => text.replace(/^[٠-٩]+\s*-\s*/, '');
 
 function BookSays({ name, text, lines, palette }: { name: string; text: string; lines?: number; palette: Palette }) {
   return (
