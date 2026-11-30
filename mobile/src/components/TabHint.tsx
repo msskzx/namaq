@@ -10,7 +10,7 @@ import { useImmersive } from '@/lib/chrome';
 import { useColumnSide } from '@/ui/column';
 import { hintsSeen, tourSeen, type HintId } from '@/lib/settings';
 import { HINTS } from '@shared/tabHints';
-import type { Palette } from '@/lib/theme';
+import { SHADE, type Palette } from '@/lib/theme';
 
 export default function TabHint({ id, palette, hidden }: { id: HintId; palette: Palette; hidden?: boolean }) {
   const [seen, setSeen] = hintsSeen.use();
@@ -25,7 +25,7 @@ export default function TabHint({ id, palette, hidden }: { id: HintId; palette: 
   const close = () => setSeen([...hintsSeen.get().filter(item => item !== id), id]);
   return (
     <Animated.View entering={FadeIn.duration(400).delay(600)} exiting={FadeOut.duration(200)} pointerEvents="box-none"
-      style={{ position: 'absolute', left: TAB_BAR.side + side, right: TAB_BAR.side + side, bottom, borderRadius: 14, boxShadow: '0 6px 24px rgba(0, 0, 0, 0.25)' }}>
+      style={{ position: 'absolute', left: TAB_BAR.side + side, right: TAB_BAR.side + side, bottom, borderRadius: 14, boxShadow: SHADE.hintShadow }}>
       <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={`${HINTS[id].ar} اضغط لإخفاء التلميح.`}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingStart: 14, paddingEnd: 6, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }}>
         <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />

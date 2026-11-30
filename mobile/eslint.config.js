@@ -4,6 +4,8 @@ const path = require('node:path');
 const { default: quality } = require('../shared/lint/quality.mjs');
 const { default: importZones } = require('../shared/lint/importZones.mjs');
 
+const TEXT_TOKENS = ['ink', 'muted', 'accent', 'onAccent', 'root', 'green', 'path', 'amber', 'onHighlight', 'phases', 'slots', 'marks'];
+
 module.exports = defineConfig([
   expoConfig,
   {
@@ -42,6 +44,13 @@ module.exports = defineConfig([
         { selector: "CallExpression[callee.property.name='catch'] > ArrowFunctionExpression[body.type=/Literal|Identifier/]", message: "Report the error with reportError(where, error) from @shared/errors, so its cause is not lost." },
         { selector: "CallExpression[callee.property.name='catch'] > ArrowFunctionExpression[body.operator='void']", message: "Report the error with reportError(where, error) from @shared/errors, so its cause is not lost." },
       ],
+    },
+  },
+  {
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    ignores: ['src/lib/palette.ts', 'src/**/*.test.ts', 'src/**/*.test.tsx'],
+    rules: {
+      'quality/palette-colours': ['error', { object: 'palette', text: TEXT_TOKENS }],
     },
   },
   {
