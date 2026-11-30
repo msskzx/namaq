@@ -19,6 +19,15 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toBeVisible();
   });
 
+  test('finds the pressed word the mushaf\'s way, and offers its i\'rab, meaning and places', async ({ page }) => {
+    await open(page, '/ayah?key=43:79');
+    await longPress(page, page.getByText('مُبۡرِمُونَ', { exact: true }).first());
+    await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'مواضع «مُبۡرِمُون» في القرآن' })).toBeVisible();
+    await page.getByRole('button', { name: 'معنى الكلمة' }).click();
+    await expect(page.getByText('[برم]').last()).toBeVisible();
+  });
+
   test('opens the mushaf at the ayah from the menu', async ({ page }) => {
     await open(page, '/ayah?key=93:3');
     await longPress(page, page.getByText('مَا', { exact: true }).first());

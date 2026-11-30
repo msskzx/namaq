@@ -70,7 +70,7 @@ describe('one Quran text', () => {
 
 const MENU_PRESS = 'mobile/src/ui/AyahMenuPress.tsx';
 const MENU_VIEWS: Record<string, RegExp[]> = {
-  'mobile/src/components/quran/text/AyahFlow.tsx': [/\bmenu: AyahMenuKeys;/, /<AyahMenuPress menu=\{menu\}>/],
+  'mobile/src/components/quran/text/AyahFlow.tsx': [/\bmenu: AyahMenuKeys;/, /<AyahMenuPress menu=\{menu\}[ >]/],
   'mobile/src/components/quran/text/LitAyat.tsx': [/\bmenu: AyahMenuKeys;/, /<AyahFlow\b[^>]*\bmenu=\{menu\}/],
   'mobile/src/components/AyahLines.tsx': [/\bmenu: AyahMenuKeys;/, /<AyahMenuPress menu=\{menu\}>/, /<AyahMenuPress menu=\{keys\}>/],
   'mobile/src/ui/Sheet.tsx': [/<AyahMenuContext\.Provider value=\{null\}>/],
