@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
-import { CardWithRow } from '@/ui/Card';
+import Card, { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
 import { qiraatSources } from '@shared/quiz/bookSources';
 import { num } from '@shared/quran/arabicNumber';
@@ -11,7 +11,24 @@ import { ayahMushafTokens } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import LitAyat from './quran/text/LitAyat';
 import AyahLines from './AyahLines';
-import { QiraatWord } from './AyahPreviewSheet';
+import { QuranWord } from './quran/text/AyahFlow';
+import { whoReads, type WordDifference } from '@shared/quran/qiraat';
+
+export function QiraatWord({ word, palette, bare = false, inset = 14, mark }: { word: WordDifference; palette: Palette;
+  bare?: boolean; inset?: number;
+  mark?: readonly number[] }) {
+  const rows = word.readings.map((reading, i) => {
+    const marked = !!mark?.length && reading.rawis.some(n => mark.includes(n));
+    return (
+      <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: palette.rule,
+        ...(marked ? { backgroundColor: `${palette.accent}1f`, paddingHorizontal: 8, marginHorizontal: -8 } : null) }}>
+        <QuranWord look={{ color: i ? palette.accent : palette.ink }} place={{ minWidth: 104, maxWidth: '62%', flexShrink: 1, textAlign: 'right' }}>{reading.text}</QuranWord>
+        <Text style={{ flex: 1, fontSize: 14, lineHeight: 22, textAlign: 'right', color: marked ? palette.ink : palette.muted }}>{whoReads(reading, word.readings)}</Text>
+      </View>
+    );
+  });
+  return bare ? <View style={{ paddingHorizontal: inset }}>{rows}</View> : <Card palette={palette} pad={[0, 14]}>{rows}</Card>;
+}
 
 function QiraatPlace({ ayah, words, mark, max, bare = false, lines = false, palette }: { ayah: string;
   words?: readonly number[];
