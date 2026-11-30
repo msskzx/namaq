@@ -252,10 +252,10 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | Part | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `AppShell` |  | [الأدوات والأذكار](feature-map/utilities.md) | [components/AppShell.tsx:26](../mobile/src/components/AppShell.tsx#L26) |
-| `AyahMenuHost` | (page) | [صفحة الآية](feature-map/ayah.md) | [components/AyahMenuHost.tsx:48](../mobile/src/components/AyahMenuHost.tsx#L48) |
-| `AyahMenuHost` | (mushaf) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:49](../mobile/src/components/AyahMenuHost.tsx#L49) |
-| `AyahMenuHost` | (recite) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:50](../mobile/src/components/AyahMenuHost.tsx#L50) |
-| `AyahMenuHost` | (onJump) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:67](../mobile/src/components/AyahMenuHost.tsx#L67) |
+| `AyahMenuHost` | (page) | [صفحة الآية](feature-map/ayah.md) | [components/AyahMenuHost.tsx:58](../mobile/src/components/AyahMenuHost.tsx#L58) |
+| `AyahMenuHost` | (mushaf) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:59](../mobile/src/components/AyahMenuHost.tsx#L59) |
+| `AyahMenuHost` | (recite) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:60](../mobile/src/components/AyahMenuHost.tsx#L60) |
+| `AyahMenuHost` | (onJump) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:83](../mobile/src/components/AyahMenuHost.tsx#L83) |
 | `AyahPreviewSheet` | (open) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:41](../mobile/src/components/AyahPreviewSheet.tsx#L41) |
 | `AyahPreviewSheet` | ‹›، ‹› ‹› | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:80](../mobile/src/components/AyahPreviewSheet.tsx#L80) |
 | `AyahPreviewSheet` | (onPress) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:102](../mobile/src/components/AyahPreviewSheet.tsx#L102) |
@@ -272,17 +272,21 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `SettingsSheet` | المصادر والتراخيص | [المصادر والتراخيص](feature-map/attributions.md) | [components/SettingsSheet.tsx:28](../mobile/src/components/SettingsSheet.tsx#L28) |
 | `SettingsSheet` | سياسة الخصوصية | [سياسة الخصوصية](feature-map/privacy.md) | [components/SettingsSheet.tsx:29](../mobile/src/components/SettingsSheet.tsx#L29) |
 | `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:203](../mobile/src/components/TreePager.tsx#L203) |
+| `WordView` | (open) | [المصحف](feature-map/read.md) | [components/WordSheet.tsx:111](../mobile/src/components/WordSheet.tsx#L111) |
 | `TabBar` | (press) | [القرآن](feature-map/quran.md) | [ui/TabBar.tsx:67](../mobile/src/ui/TabBar.tsx#L67) |
 | `TabBar` | (press) | [الرئيسية](feature-map/home.md) | [ui/TabBar.tsx:67](../mobile/src/ui/TabBar.tsx#L67) |
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:50](../mobile/src/ui/TopBar.tsx#L50) |
 | `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:53](../mobile/src/ui/TopBar.tsx#L53) |
 | `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:70](../mobile/src/ui/TopBar.tsx#L70) |
 | `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:47](../mobile/src/components/AppShell.tsx#L47) |
-| `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:45](../mobile/src/components/AyahMenuHost.tsx#L45) |
-| `AyahMenuHost` |  | sheet `AyahPreviewSheet` | [components/AyahMenuHost.tsx:64](../mobile/src/components/AyahMenuHost.tsx#L64) |
-| `AyahMenuHost` |  | sheet `BalaghaSheet` | [components/AyahMenuHost.tsx:65](../mobile/src/components/AyahMenuHost.tsx#L65) |
-| `AyahMenuHost` |  | sheet `NoteSheet` | [components/AyahMenuHost.tsx:66](../mobile/src/components/AyahMenuHost.tsx#L66) |
-| `AyahMenuHost` |  | sheet `TopicSheet` | [components/AyahMenuHost.tsx:67](../mobile/src/components/AyahMenuHost.tsx#L67) |
+| `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:55](../mobile/src/components/AyahMenuHost.tsx#L55) |
+| `AyahMenuHost` |  | sheet `AyahPreviewSheet` | [components/AyahMenuHost.tsx:77](../mobile/src/components/AyahMenuHost.tsx#L77) |
+| `AyahMenuHost` |  | sheet `BalaghaSheet` | [components/AyahMenuHost.tsx:78](../mobile/src/components/AyahMenuHost.tsx#L78) |
+| `AyahMenuHost` |  | sheet `NoteSheet` | [components/AyahMenuHost.tsx:79](../mobile/src/components/AyahMenuHost.tsx#L79) |
+| `AyahMenuHost` |  | sheet `IrabSheet` | [components/AyahMenuHost.tsx:80](../mobile/src/components/AyahMenuHost.tsx#L80) |
+| `AyahMenuHost` |  | sheet `GharibSheet` | [components/AyahMenuHost.tsx:81](../mobile/src/components/AyahMenuHost.tsx#L81) |
+| `AyahMenuHost` |  | sheet `WordSheet` | [components/AyahMenuHost.tsx:82](../mobile/src/components/AyahMenuHost.tsx#L82) |
+| `AyahMenuHost` |  | sheet `TopicSheet` | [components/AyahMenuHost.tsx:83](../mobile/src/components/AyahMenuHost.tsx#L83) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:72](../mobile/src/components/PathAyat.tsx#L72) |
 | `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:367](../mobile/src/components/TreePager.tsx#L367) |
 | `TreePager` |  | sheet `EvidenceSheet` | [components/TreePager.tsx:368](../mobile/src/components/TreePager.tsx#L368) |

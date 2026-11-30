@@ -9,7 +9,6 @@ flowchart RL
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
   in2(["ألفاظ القرآن"]) --> me
-  me -- "…" --> out0["المصحف"]
 ```
 
 ## Ways in
@@ -20,9 +19,7 @@ flowchart RL
 
 ## What it opens
 
-| Part of the screen | Label | Opens | Code |
-| --- | --- | --- | --- |
-| `WordView` | (open) | [المصحف](read.md) | [components/WordSheet.tsx:111](../../mobile/src/components/WordSheet.tsx#L111) |
+Nothing of its own: only the bars every screen has.
 
 ## Sheets
 

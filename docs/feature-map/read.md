@@ -31,7 +31,6 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [الأدوات والأذكار](utilities.md)
-- [الكلمة](word.md)
 - [صفحة الآية](ayah.md)
 - [الكتاب](book.md)
 - [الأقسام](oaths.md)
@@ -44,7 +43,6 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:447](../../mobile/src/components/Reader.tsx#L447) |
-| `WordView` | (open) | [المصحف](read.md) | [components/WordSheet.tsx:111](../../mobile/src/components/WordSheet.tsx#L111) |
 
 ## Sheets
 

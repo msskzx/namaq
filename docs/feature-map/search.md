@@ -33,7 +33,6 @@ flowchart RL
 |  | (onPress) | [تحفة الأطفال](tuhfa.md) | [components/SearchResults.tsx:108](../../mobile/src/components/SearchResults.tsx#L108) |
 |  | (onPress) | [الذكر](dhikr.md) | [components/SearchResults.tsx:118](../../mobile/src/components/SearchResults.tsx#L118) |
 |  | (onPress) | [المصحف](read.md) | [components/SearchResults.tsx:124](../../mobile/src/components/SearchResults.tsx#L124) |
-| `WordView` | (open) | [المصحف](read.md) | [components/WordSheet.tsx:111](../../mobile/src/components/WordSheet.tsx#L111) |
 
 ## Sheets
 

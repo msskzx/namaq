@@ -6,6 +6,7 @@ import type { MushafPage, WordGroup } from '@shared/quran/readerPage';
 import { isSajda, juzName, quarterLabel } from '@shared/quran/mushafMarks';
 import { num } from '@shared/quran/arabicNumber';
 import { wordAtPoint } from '@shared/quran/selection';
+import { useWordViews } from '@/lib/hooks/useWordViews';
 import type { PageModel, reciteView } from '@shared/quran/recitePage';
 import { Mistyped, tint, Veil, WriteBox } from './quran/text/WriteBoxes';
 import { QURAN_FONT, type Palette } from '@/lib/theme';
@@ -213,19 +214,14 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const veiled = { color: 'transparent', backgroundColor: tint(palette.muted, 0.1), borderRadius: 4 } as const;
   const upcoming = { backgroundColor: palette.paper } as const;
   const small = smallOf(width);
-  const wordViews = useRef<Record<string, ComponentRef<typeof View> | null>>({});
-  const holdWord = (key: string, word: number) => (view: ComponentRef<typeof View> | null) => { wordViews.current[`${key}:${word}`] = view; };
+  const { hold: holdWord, boxesOf } = useWordViews();
   const dragging = useRef<{ key: string; anchor: number; now: number; boxes: (Box | null)[] } | null>(null);
   const [selecting, setSelecting] = useState<string | null>(null);
   const startDrag = (key: string, anchor: number) => {
     setSelecting(key);
-    const views = Object.entries(wordViews.current).filter(([id, view]) => view && id.startsWith(`${key}:`) && id.split(':').length === 3);
     const session = { key, anchor, now: anchor, boxes: [] as (Box | null)[] };
     dragging.current = session;
-    for (const [id, view] of views) {
-      const at = Number(id.split(':')[2]);
-      view!.measure((_x: number, _y: number, w: number, h: number, x: number, y: number) => { session.boxes[at] = { x, y, w, h }; });
-    }
+    boxesOf(key, session.boxes);
   };
   const press = (key: string | null, word?: number) => ({
     onPress: (event: GestureResponderEvent) => onTouch('tap', key, event.nativeEvent.pageX, event.nativeEvent.pageY, word),

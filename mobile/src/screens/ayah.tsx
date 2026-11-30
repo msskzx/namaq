@@ -111,7 +111,7 @@ export default function AyahScreen() {
             <IconButton Icon={NotebookPen} label={note ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} on={!!note} onPress={() => setNoting(key)} />
             <IconButton Icon={Send} label="مشاركة" onPress={() => shareAyah(key, palette, note)} />
           </>}>
-          <View style={{ padding: 12 }}><LitAyat ayat={[{ words: ayahMushafWords(key), lit: [], number }]} menu={key} palette={palette} /></View>
+          <View style={{ padding: 12 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number }]} menu={key} palette={palette} /></View>
           <FactCells palette={palette} cells={[
             { key: 'surah', label: 'السورة', readings: [{ value: surahName(surah) }] },
             { key: 'ayah', label: 'الآية', readings: [{ value: num(number), by: `من ${num(ayahCounts.get(surah) ?? number)}` }] },

@@ -52,7 +52,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 48,
+  "line": 58,
   "owner": "AyahMenuHost",
   "key": "page",
   "label": null,
@@ -63,7 +63,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 49,
+  "line": 59,
   "owner": "AyahMenuHost",
   "key": "mushaf",
   "label": null,
@@ -74,7 +74,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 50,
+  "line": 60,
   "owner": "AyahMenuHost",
   "key": "recite",
   "label": null,
@@ -85,7 +85,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 67,
+  "line": 83,
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": null,
@@ -3013,12 +3013,7 @@
   "how": "navigate",
   "route": "/read",
   "opens": "المصحف",
-  "on": [
-   "البحث",
-   "القرآن",
-   "الكلمة",
-   "المصحف"
-  ]
+  "on": "every screen"
  },
  {
   "file": "mobile/src/components/battles/BattleLine.tsx",

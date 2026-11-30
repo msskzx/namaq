@@ -1262,7 +1262,7 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={lemmas.length ? 'افتح صفحة الكلمة' : 'افتح صفحة الآية'} onPress={open} palette={palette} />}
       source={gharibSource({ page, id: shamelaId })}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
-        <LitAyat ayat={[{ words, lit: gharibWordsOf(entry, ayah), number: ayah }]} menu={key} palette={palette} />
+        <LitAyat ayat={[{ key, words, lit: gharibWordsOf(entry, ayah), number: ayah }]} menu={key} palette={palette} />
         <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
         <BookRuns text={text} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </View>

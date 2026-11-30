@@ -121,7 +121,7 @@ function AyatLook({ keys, mark, palette }: { keys: string[]; mark?: string; pale
       <Card palette={palette} pad={[10, 14]}>
         <LitAyat ayat={keys.map(key => {
           const words = ayahMushafWords(key);
-          return { words, lit: key === mark ? [[0, words.length - 1] as [number, number]] : [], number: Number(key.split(':')[1]) };
+          return { key, words, lit: key === mark ? [[0, words.length - 1] as [number, number]] : [], number: Number(key.split(':')[1]) };
         })} menu={keys} palette={palette} />
       </Card>
     </View>

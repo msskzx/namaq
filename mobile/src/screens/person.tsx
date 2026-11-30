@@ -358,7 +358,7 @@ export function PersonPage({ person, palette, linked = true, marked, onPerson }:
         title={allRevealed ? (f ? 'آيات نزلت فيها' : 'آيات نزلت فيه') : (f ? 'آيات فيها' : 'آيات فيه')}>
         {groupBySentence(ayat).map(({ facts, keys }) => (
           <View key={keys[0]} style={{ gap: 8 }}>
-            <LitAyat ayat={keys.map(key => ({ words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
+            <LitAyat ayat={keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
             <Button variant="plain" label={`${ayatName(keys)}${facts.some(fact => fact.kind === 'REVEALED_ABOUT') && !allRevealed ? (f ? ' · نزلت فيها' : ' · نزلت فيه') : ''}`} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
             {facts.map(fact => (fact.sahih
               ? <SahihSaying key={fact.text} fact={fact} names={namesOf(person)} palette={palette} />
@@ -367,7 +367,7 @@ export function PersonPage({ person, palette, linked = true, marked, onPerson }:
         ))}
         {told.map(({ story, ayat: set, keys }) => (
           <View key={story.slug + set.from} style={{ gap: 8 }}>
-            <LitAyat ayat={keys.map(key => ({ words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
+            <LitAyat ayat={keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
             <Button variant="plain" label={ayatName(keys)} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
             <StoryLinkRow story={story} palette={palette} />
           </View>
