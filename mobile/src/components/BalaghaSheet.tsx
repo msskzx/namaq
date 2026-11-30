@@ -48,7 +48,7 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
   useBooks();
   const itqanOn = bookState('itqan') === 'on';
   const kashshafOn = bookState('kashshaf') === 'on';
-  const paragraphs = useMemo(() => (itqanOn ? itqanAt(itqan, ayah) : []), [ayah, itqanOn]);
+  const paragraphs = useMemo(() => (itqanOn ? [...itqanAt(itqan, ayah)].sort((a, b) => Number(b.places === 1) - Number(a.places === 1)) : []), [ayah, itqanOn]);
   const [shown, setShown] = useState<Book>(paragraphs.length || !kashshafOn ? 'itqan' : 'kashshaf');
   const [span, setSpan] = useState<[number, number][]>([]);
   const words = useMemo(() => ayahMushafWords(ayah), [ayah]);
