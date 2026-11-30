@@ -20,5 +20,7 @@ test('tapping a word of the ayah in «كلماتها» shows what each book says
 // An entry of Ibn Qutaybah tied to no word of the ayah is not dropped: it shows under «كلماتها» on the ayah as a whole.
 test('«كلماتها» keeps Ibn Qutaybah\'s entry that names no word of the ayah', async ({ page }) => {
   await open(page, '/ayah?key=2:19');
-  await expect(page.getByText('غريب القرآن لابن قتيبة · على الآية', { exact: true })).toBeAttached();
+  const whole = page.getByText('غريب القرآن لابن قتيبة · على الآية', { exact: true });
+  await whole.scrollIntoViewIfNeeded();
+  await expect(whole).toBeVisible();
 });
