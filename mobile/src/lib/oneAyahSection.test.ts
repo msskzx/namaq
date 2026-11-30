@@ -16,6 +16,10 @@ const VIEWS = [
   { feature: 'word meanings', view: 'WordMeanings', sheet: 'components/GharibSheet.tsx' },
   { feature: "i'rab", view: 'IrabBody', sheet: 'components/IrabSheet.tsx' },
   { feature: 'balagha', view: 'BalaghaBody', sheet: 'components/BalaghaSheet.tsx' },
+  { feature: 'openings', view: 'OpeningRows', sheet: 'screens/openings.tsx' },
+  { feature: 'oaths', view: 'OathWords', sheet: 'screens/oaths.tsx' },
+  { feature: 'prophet stories', view: 'StoryMap', sheet: 'components/ProphetStory.tsx' },
+  { feature: 'sira', view: 'SiraBody', sheet: 'components/HomeFeed.tsx' },
 ];
 
 const BOOK_TEXT = ['tafsirRuns', 'kashshafRuns', 'BookRuns', 'QuranWords', 'withoutOpeningQuote'];
@@ -26,12 +30,16 @@ describe("an ayah page section is its feature's own view (owner, 2026-11-30)", (
   it('draws each feature with the same view its sheet draws', () => {
     for (const { feature, view, sheet } of VIEWS) {
       expect(page, `${feature} on the ayah page`).toMatch(new RegExp(`<${view}\\b`));
-      expect(read(sheet), `${feature} in its sheet`).toMatch(new RegExp(`<${view}\\b`));
+      expect(read(sheet), `${feature} in its own place`).toMatch(new RegExp(`<${view}\\b`));
     }
   });
 
-  it('draws no book text of its own', () => {
-    for (const name of BOOK_TEXT) expect(page, name).not.toMatch(new RegExp(`\\b${name}\\b`));
+  it('draws no book text of its own, nor do the Home feed\'s ayah cards and the quiz\'s tafsir hint', () => {
+    const own = (path: string, name: string) => read(path).match(new RegExp(`function ${name}\\b[\\s\\S]*?\\n}\\)?;?\\n`))![0];
+    const views = { page, feed: own('components/HomeFeed.tsx', 'AyahNotePost'), quiz: own('components/QuizLook.tsx', 'TafsirLook') };
+    for (const [where, text] of Object.entries(views)) for (const name of BOOK_TEXT) expect(text, `${name} in the ${where}`).not.toMatch(new RegExp(`\\b${name}\\b`));
+    for (const view of ['TafsirPassage', 'IrabBody', 'BalaghaBody']) expect(views.feed, view).toMatch(new RegExp(`<${view}\\b`));
+    expect(views.quiz).toMatch(/<TafsirPassage\b/);
   });
 
   it("decides an ayah's sections in one place, reading every book of a kind", () => {
