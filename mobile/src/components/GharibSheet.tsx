@@ -5,25 +5,22 @@ import { Text } from '@/ui/Text';
 import gharib from '@shared/data/quran/gharib';
 import mufradat from '@shared/data/quran/mufradat';
 import { num } from '@shared/quran/arabicNumber';
-import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, gharibAt, gharibCredit, gharibOfWord, gharibPage, mufradatCredit, mufradatOf, mufradatPage, type GharibAt, type MufradatEntry } from '@shared/quran/gharib';
+import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, ayahWordMeanings, gharibAt, gharibCredit, gharibPage, mufradatAt, mufradatCredit, mufradatPage, type MufradatEntry } from '@shared/quran/gharib';
 import { bookState, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import { BookList } from './Books';
 import Sheet from '@/ui/Sheet';
-import Card, { CardWithRow } from '@/ui/Card';
+import { CardWithRow } from '@/ui/Card';
 import { NoShare, SharedCard } from '@/ui/CardShare';
-import Tabs from '@/ui/Tabs';
-import Pickable from '@/ui/Pickable';
-import LitAyat from './quran/text/LitAyat';
+import EdgeBar from '@/ui/EdgeBar';
+import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import BookRuns from './quran/text/BookRuns';
 
-export type WordBook = 'gharib' | 'mufradat';
-export type GharibTarget = { key: string; word: number; book?: WordBook };
+export type GharibTarget = { key: string; word: number };
 
-type Book = WordBook;
-export const BOOK_NAMES: Record<Book, string> = { gharib: 'غريب القرآن لابن قتيبة', mufradat: 'المفردات للراغب' };
+export const BOOK_NAMES = { gharib: 'غريب القرآن لابن قتيبة', mufradat: 'المفردات للراغب' } as const;
 
 // see docs/plans/alfaz-al-quran.md
 export default function GharibSheet({ target, onClose, palette }: { target: GharibTarget | null; onClose: () => void; palette: Palette }) {
@@ -32,31 +29,15 @@ export default function GharibSheet({ target, onClose, palette }: { target: Ghar
   return (
     <Sheet open={!!target} onClose={onClose} palette={palette}>
       <NoShare.Provider value>
-      {kept && <GharibBody key={`${kept.key}/${kept.word}/${kept.book}`} target={kept} palette={palette} />}
+      {kept && <GharibBody key={`${kept.key}/${kept.word}`} target={kept} palette={palette} />}
       </NoShare.Provider>
     </Sheet>
   );
 }
 
 export function GharibBody({ target, palette }: { target: GharibTarget; palette: Palette }) {
-  useBooks();
-  const { key, word } = target;
-  const [surah, ayah] = key.split(':').map(Number);
-  const words = useMemo(() => ayahMushafWords(key), [key]);
-  const gharibOn = bookState('gharib') === 'on';
-  const mufradatOn = bookState('mufradat') === 'on';
-  const entries = useMemo(() => {
-    if (!gharibOn) return [];
-    const all = gharibAt(gharib, key);
-    const own = gharibOfWord(all, word);
-    return [...own, ...all.filter(entry => !own.includes(entry))];
-  }, [key, word, gharibOn]);
-  const article = useMemo(() => (mufradatOn ? mufradatOf(mufradat, key, word) : null), [key, word, mufradatOn]);
-  const books = (['gharib', 'mufradat'] as const).filter(book => (book === 'gharib' ? entries.length : article));
-  const ownWord = entries.length > 0 && gharibOfWord(entries, word).length > 0;
-  const [shown, setShown] = useState<Book>(target.book && books.includes(target.book) ? target.book : ownWord || !article ? 'gharib' : 'mufradat');
-  const [picked, setPicked] = useState<number | null>(null);
-  const lit: [number, number][] = shown === 'gharib' && picked !== null ? entries[picked]?.words ?? [] : [[word, word]];
+  const meanings = useWordMeanings(target.key, target.word);
+  const [surah, ayah] = target.key.split(':').map(Number);
   return (
     <View style={{ flexShrink: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
@@ -64,17 +45,58 @@ export function GharibBody({ target, palette }: { target: GharibTarget; palette:
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(ayah)}`}</Text>
       </View>
       <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
-        <Card palette={palette} pad={[10, 14]}>
-          <LitAyat ayat={[{ words, lit }]} menu={false} palette={palette} />
-        </Card>
-        {books.length > 1 && <Tabs options={books.map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setPicked(null); }} palette={palette} />}
-        {!books.length && !(gharibOn && mufradatOn) ? null
-          : !books.length ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لا كلام في الكتابين على هذه الكلمة.</Text>
-          : (books.length === 1 ? books[0] : shown) === 'gharib'
-            ? <Gharib entries={entries} picked={picked} onPick={setPicked} palette={palette} />
-            : article && <Mufradat article={article} palette={palette} />}
-        {(!gharibOn || !mufradatOn) && <BookList kind="gharib" palette={palette} />}
+        <CardWithRow palette={palette} pad={[10, 14]} source={meanings.source.length ? meanings.source : undefined}>
+          <WordMeanings meanings={meanings} palette={palette} />
+        </CardWithRow>
+        {meanings.booksOff && <BookList kind="gharib" palette={palette} />}
       </ScrollView>
+    </View>
+  );
+}
+
+export function useWordMeanings(key: string, start?: number) {
+  useBooks();
+  const gharibOn = bookState('gharib') === 'on';
+  const mufradatOn = bookState('mufradat') === 'on';
+  const all = useMemo(() => ayahWordMeanings(gharibOn ? gharibAt(gharib, key) : [], mufradatOn ? mufradatAt(mufradat, key) : []), [key, gharibOn, mufradatOn]);
+  const [chosen, setChosen] = useState(start);
+  const word = chosen ?? all.explained[0];
+  const meaning = word === undefined ? { gharib: [], mufradat: null } : all.at(word);
+  const source = [...meaning.gharib.flatMap(gharibSource), ...(meaning.mufradat ? mufradatSource(meaning.mufradat) : [])];
+  return { key, explained: all.explained, word, pick: setChosen, meaning, source, target: { key, word: word ?? 0 }, booksOff: !gharibOn || !mufradatOn, anyOn: gharibOn || mufradatOn };
+}
+
+export type WordMeaningsState = ReturnType<typeof useWordMeanings>;
+
+export function WordMeanings({ meanings, lines, palette }: { meanings: WordMeaningsState; lines?: number; palette: Palette }) {
+  const words = useMemo(() => ayahMushafWords(meanings.key), [meanings.key]);
+  const explained = new Set(meanings.explained);
+  const { gharib: entries, mufradat: article } = meanings.meaning;
+  const lit = (word: number) => word === meanings.word || entries.some(entry => entry.words.some(([from, to]) => word >= from && word <= to));
+  const look = (word: number) => (lit(word) ? { backgroundColor: palette.bands.mark } : explained.has(word) ? { color: palette.explained } : undefined);
+  return (
+    <View style={{ gap: 10 }}>
+      <AyahFlow color={palette.ink} menu={false}>
+          {words.map((text, i) => (
+          <AyahWords key={i} look={look(i)} onPress={explained.has(i) ? () => meanings.pick(i) : undefined}>{`${i ? ' ' : ''}${text}`}</AyahWords>
+          ))}
+      </AyahFlow>
+      {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} text={entry.text.replace(/^[٠-٩]+-\s*/, '')} lines={lines} palette={palette} />)}
+      {article && <BookSays name={`${BOOK_NAMES.mufradat} · [${article[0]}]`} text={article[4]} lines={lines} palette={palette} />}
+      {!entries.length && !article && meanings.anyOn && (
+        <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 8 }}>{explained.size ? 'لا كلام في الكتابين على هذه الكلمة.' : 'لا كلام في الكتابين على كلمات هذه الآية.'}</Text>
+      )}
+    </View>
+  );
+}
+
+function BookSays({ name, text, lines, palette }: { name: string; text: string; lines?: number; palette: Palette }) {
+  return (
+    <View style={{ gap: 2 }}>
+      <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{name}</Text>
+      <EdgeBar tone={palette.rule}>
+        <BookRuns text={text} quran={palette.explained} lines={lines} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+      </EdgeBar>
     </View>
   );
 }
@@ -82,16 +104,6 @@ export function GharibBody({ target, palette }: { target: GharibTarget; palette:
 export const gharibSource = (entry: { page: number; id: number }) => [{ line: GHARIB_BOOK, quotes: [{ text: '', cite: gharibCredit(entry), url: gharibPage(entry) },
   { text: `${GHARIB_BOOK}، ${GHARIB_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث، كلام ابن قتيبة وحده بلا حواشي المحقق.` }],
   places: [`ص ${num(entry.page)}`], editions: [GHARIB_EDITION] }];
-
-function Gharib({ entries, picked, onPick, palette }: { entries: GharibAt[]; picked: number | null; onPick: (at: number) => void; palette: Palette }) {
-  return entries.map((entry, i) => (
-    <CardWithRow key={entry.at} palette={palette} pad={[10, 14]} picked={picked === i} source={gharibSource(entry)}>
-      <Pickable picked={picked === i} onPick={() => onPick(i)}>
-        <BookRuns text={entry.text} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
-      </Pickable>
-    </CardWithRow>
-  ));
-}
 
 export const mufradatSource = (article: MufradatEntry) => [{ line: MUFRADAT_BOOK, quotes: [{ text: '', cite: mufradatCredit(article), url: mufradatPage(article) },
   { text: `${MUFRADAT_BOOK}، ${MUFRADAT_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث، كلام الراغب وحده بلا حواشي المحقق. المادة كاملة تحت عنوانه، ووُصلت بالكلمة من جذرها في المدونة القرآنية.` }],

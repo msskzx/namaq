@@ -56,6 +56,18 @@ export function mufradatOf(data: MufradatData, key: string, word: number): (Mufr
 
 export type MufradatAt = MufradatEntry & { at: number; words: number[] };
 
+export type WordMeaning = { gharib: GharibAt[]; mufradat: MufradatAt | null };
+
+export function ayahWordMeanings(entries: GharibAt[], articles: MufradatAt[]) {
+  const explained = new Set<number>();
+  for (const entry of entries) for (const [from, to] of entry.words) for (let word = from; word <= to; word += 1) explained.add(word);
+  for (const article of articles) for (const word of article.words) explained.add(word);
+  return {
+    explained: [...explained].sort((a, b) => a - b),
+    at: (word: number): WordMeaning => ({ gharib: gharibOfWord(entries, word), mufradat: articles.find(article => article.words.includes(word)) ?? null }),
+  };
+}
+
 export function mufradatAt(data: MufradatData, key: string): MufradatAt[] {
   const articles = new Map<number, MufradatAt>();
   (data.words[key] ?? []).forEach((at, word) => {

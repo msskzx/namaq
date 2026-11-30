@@ -13,7 +13,6 @@ import PostHead from '@/ui/PostHead';
 import { CardWithRow } from '@/ui/Card';
 import FactCells from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
-import TraitChips from '@/ui/TraitChips';
 import { sourcesOf } from '@/ui/SourceLine';
 import type { Source } from '@/ui/sourceSlot';
 import { num } from '@shared/quran/arabicNumber';
@@ -26,8 +25,6 @@ import { noteBody } from '@shared/quran/ayahNoteBody';
 import { tafsirRuns } from '@shared/quran/tafsirSadi';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
 import { surahTopicsCredit, surahTopicsOf } from '@shared/quran/surahTopics';
-import type { GharibAt, MufradatAt } from '@shared/quran/gharib';
-import gharibData from '@shared/data/quran/gharib';
 import { juzOf } from '@shared/quran/juz';
 import { itqanCredit, itqanPage, ITQAN_BOOK } from '@shared/quran/itqanBalagha';
 import { kashshafCredit, kashshafPage, KASHSHAF_BOOK, type KashshafData } from '@shared/quran/kashshaf';
@@ -49,8 +46,7 @@ import { QuranWord } from '@/components/quran/text/AyahFlow';
 import LitAyat from '@/components/quran/text/LitAyat';
 import AyahPreviewSheet, { type Preview } from '@/components/AyahPreviewSheet';
 import BalaghaSheet from '@/components/BalaghaSheet';
-import GharibSheet, { BOOK_NAMES, gharibSource, mufradatSource, type GharibTarget, type WordBook } from '@/components/GharibSheet';
-import Tabs from '@/ui/Tabs';
+import GharibSheet, { BOOK_NAMES, WordMeanings, useWordMeanings, type GharibTarget } from '@/components/GharibSheet';
 import IrabSheet, { type IrabTarget } from '@/components/IrabSheet';
 import NoteSheet from '@/components/NoteSheet';
 import TopicSheet, { type TopicOpen } from '@/components/TopicSheet';
@@ -178,7 +174,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       );
     }
     case 'gharib':
-      return <WordsPart {...common} entries={section.entries} articles={section.articles} ayah={ayah} tapped={tapped} open={open} />;
+      return <WordsPart {...common} ayah={ayah} tapped={tapped} open={open} />;
     case 'irab': {
       const body = noteBody('irab', ayah, word, ayahMushafWords(ayah));
       if (!body || !('word' in body)) return null;
@@ -306,34 +302,13 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
   }
 });
 
-function WordsPart({ entries, articles, ayah, tapped, palette, open, onAt }: { entries: GharibAt[]; articles: MufradatAt[]; ayah: string; tapped?: number;
-  palette: Palette; open: Openers; onAt?: (y: number) => void }) {
-  useBooks();
-  const words = useMemo(() => ayahMushafWords(ayah), [ayah]);
-  const books = (['gharib', 'mufradat'] as const).filter(book => bookState(book) === 'on' && (book === 'gharib' ? entries : articles).length > 0);
-  const atWord = (book: WordBook) => (tapped === undefined ? -1 : book === 'gharib'
-    ? entries.findIndex(entry => entry.words.some(([from, to]) => tapped >= from && tapped <= to))
-    : articles.findIndex(article => article.words.includes(tapped)));
-  const first = books.find(book => atWord(book) >= 0) ?? books[0] ?? 'gharib';
-  const [shown, setShown] = useState<{ book: WordBook; picked: number }>({ book: first, picked: Math.max(0, atWord(first)) });
-  const book = books.includes(shown.book) ? shown.book : books[0];
-  if (!book) return null;
-  const picked = book === shown.book ? shown.picked : 0;
-  const chips = book === 'gharib'
-    ? entries.map(each => ({ label: words.slice(each.words[0][0], each.words[0][1] + 1).join(' '), names: ['ابن قتيبة'], agreed: false, meaning: gharibData.meanings[each.at]?.replace(/\.$/, '') }))
-    : articles.map(each => ({ label: words[each.words[0]], names: ['الراغب'], agreed: false, meaning: `[${each[0]}]` }));
-  const entry = book === 'gharib' ? entries[picked] : null;
-  const article = book === 'mufradat' ? articles[picked] : null;
-  const linkedWord = article && tapped !== undefined && article.words.includes(tapped) ? tapped : article?.words[0];
-  const target = { key: ayah, word: entry ? entry.words[0]?.[0] ?? 0 : linkedWord ?? 0, book };
+function WordsPart({ ayah, tapped, palette, open, onAt }: { ayah: string; tapped?: number; palette: Palette; open: Openers; onAt?: (y: number) => void }) {
+  const meanings = useWordMeanings(ayah, tapped);
+  if (!meanings.explained.length) return null;
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={BOOK_NAMES[book]} label="معاني كلمات الآية"
-      open={() => open.gharib(target)} source={entry ? gharibSource(entry) : article ? mufradatSource(article) : undefined}>
-      {books.length > 1 && <Tabs options={books.map(each => ({ key: each, label: BOOK_NAMES[each] }))} value={book} onChange={each => setShown({ book: each, picked: Math.max(0, atWord(each)) })} palette={palette} />}
-      {chips.length > 0 && <TraitChips traits={chips} quran palette={palette} picked={picked} onPick={at => setShown({ book, picked: at })} />}
-      <QuoteBar by={entry ? 'قال ابن قتيبة:' : 'قال الراغب:'} palette={palette}>
-        <BookText text={entry ? entry.text.replace(/^[٠-٩]+-\s*/, '') : article?.[4] ?? ''} palette={palette} />
-      </QuoteBar>
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={`${BOOK_NAMES.gharib} · ${BOOK_NAMES.mufradat}`} label="معاني كلمات الآية"
+      open={() => open.gharib(meanings.target)} source={meanings.source.length ? meanings.source : undefined}>
+      <WordMeanings meanings={meanings} lines={LINES} palette={palette} />
     </Part>
   );
 }
