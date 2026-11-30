@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const safwanIbnBayda = {
   kind: 'PERSON',
   slug: 'safwan-ibn-bayda',
-  name: 'صفوان ابن بيضاء',
-  nameTransliterated: 'Safwan ibn Bayda',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'صفوان بن بيضاء وهب بن ربيعة بن هلال بن مالك بن ضبة بن الحارث بن فهر القرشي الفهري',
       claims: legacyUnreviewed,
@@ -25,6 +22,6 @@ const safwanIbnBayda = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'wahb-ibn-rabiah', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default safwanIbnBayda;

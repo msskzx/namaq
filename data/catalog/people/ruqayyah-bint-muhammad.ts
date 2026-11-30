@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData9.ts entry. Her FATHER edge
@@ -11,11 +11,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ruqayyahBintMuhammad = {
   kind: 'PERSON',
   slug: 'ruqayyah-bint-muhammad',
-  name: 'رقية بنت محمد',
-  nameTransliterated: 'Ruqayyah bint Muhammad',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'رقية بنت محمد بن عبد الله بن عبد المطلب بن هاشم القرشية الهاشمية',
       claims: legacyUnreviewed,
@@ -34,6 +31,6 @@ const ruqayyahBintMuhammad = {
     { title: 'daughter-of-prophet', name: 'بنت النبي', nameTransliterated: 'Daughter of the Prophet', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ruqayyahBintMuhammad;

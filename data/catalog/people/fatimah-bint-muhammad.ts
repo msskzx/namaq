@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const fatimahBintMuhammad = {
   kind: 'PERSON',
   slug: 'fatimah-bint-muhammad',
-  name: 'فاطمة بنت محمد',
-  nameTransliterated: 'Fatimah bint Muhammad',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'بِنْتُ سَيِّدِ الخَلْقِ رَسُوْلِ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- أَبِي القَاسِمِ مُحَمَّدِ بنِ عَبْدِ اللهِ بنِ عَبْدِ المُطَّلِبِ بنِ هَاشِمِ بنِ عَبْدِ مَنَافٍ القُرَشِيَّةُ، الهَاشِمِيَّةُ',
       claims: ['fatimah-siyar/full-name'],
@@ -39,6 +36,6 @@ const fatimahBintMuhammad = {
     { type: 'DAUGHTER', inverse: 'FATHER', to: 'prophet-muhammad', claims: ['fatimah-siyar/daughter-prophet'] },
     { type: 'WIFE', inverse: 'HUSBAND', to: 'ali-ibn-abi-talib', claims: ['fatimah-siyar/wife-ali'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default fatimahBintMuhammad;

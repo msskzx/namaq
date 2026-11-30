@@ -1,4 +1,4 @@
-import { type CatalogPerson } from '@/lib/catalog/types';
+import { type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/saad-ibn-al-rabi, entry 63. The nasab is
@@ -10,11 +10,8 @@ import { type CatalogPerson } from '@/lib/catalog/types';
 const saadIbnAlRabi = {
   kind: 'PERSON',
   slug: 'saad-ibn-al-rabi',
-  name: 'سعد بن الربيع',
-  nameTransliterated: 'Saad ibn al-Rabi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['saad-ibn-al-rabi-siyar63/sex'] },
     fullName: {
       value:
         'سعد بن الربيع بن عمرو بن أبي زهير بن مالك بن امرئ القيس بن مالك بن ثعلبة بن كعب بن الخزرج الأنصاري الخزرجي الحارثي',
@@ -55,6 +52,6 @@ const saadIbnAlRabi = {
       claims: ['saad-ibn-al-rabi-siyar63/pact-brother'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default saadIbnAlRabi;

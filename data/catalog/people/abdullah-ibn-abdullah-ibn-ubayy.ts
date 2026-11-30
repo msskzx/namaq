@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Read in full from data/history/batches/abdullah-ibn-abdullah-ibn-ubayy
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdullahIbnAbdullahIbnUbayy = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-abdullah-ibn-ubayy',
-  name: 'عبد الله بن عبد الله بن أبي',
-  nameTransliterated: 'Abdullah ibn Abdullah ibn Ubayy',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عَبْدُ اللهِ بنُ عَبْدِ اللهِ بنِ أُبَيِّ بنِ مَالِكٍ بنِ الحَارِثِ بنِ عُبَيْدِ بنِ مَالِكِ بنِ سَالِمِ - وَسَالِمٌ هُوَ الَّذِي يُقَالُ لَهُ الحُبْلَى، لِعِظَمِ بَطْنِهِ - بنِ غَنْمِ بنِ عَوْفِ بنِ الخَزْرَجِ الأَنْصَارِيُّ، الخَزْرَجِيُّ',
       claims: ['abdullah-ibn-abdullah-ibn-ubayy-siyar65/full-name'],
@@ -48,6 +45,6 @@ const abdullahIbnAbdullahIbnUbayy = {
       claims: ['abdullah-ibn-abdullah-ibn-ubayy-siyar65/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnAbdullahIbnUbayy;

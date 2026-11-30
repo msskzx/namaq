@@ -1,0 +1,11 @@
+{
+  "slug": "saad-ibn-muadh",
+  "name": "سَعْدُ بنُ مُعَاذِ",
+  "nameTransliterated": "Saad ibn Muadh",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "saad-ibn-muadh-siyar56/sex"
+    ]
+  }
+}

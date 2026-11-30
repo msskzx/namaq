@@ -1,0 +1,11 @@
+{
+  "slug": "rabiah-ibn-al-harith",
+  "name": "ربيعة بن الحارث",
+  "nameTransliterated": "Rabiah ibn al-Harith",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "rabiah-ibn-al-harith-siyar46/sex"
+    ]
+  }
+}

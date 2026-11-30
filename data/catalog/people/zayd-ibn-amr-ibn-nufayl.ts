@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * No seed file declares him, so this module is his only author. He is not a
@@ -17,11 +17,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const zaydIbnAmrIbnNufayl = {
   kind: 'PERSON',
   slug: 'zayd-ibn-amr-ibn-nufayl',
-  name: 'زيد بن عمرو بن نفيل',
-  nameTransliterated: 'Zayd ibn Amr ibn Nufayl',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['zayd-amr/sex'] },
   },
   virtues: [
     {
@@ -35,6 +32,6 @@ const zaydIbnAmrIbnNufayl = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'amr-ibn-nufayl', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default zaydIbnAmrIbnNufayl;

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData10.ts entry. Her own page
@@ -11,17 +11,14 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ummAtiyyahAlAnsariyyah = {
   kind: 'PERSON',
   slug: 'umm-atiyyah-al-ansariyyah',
-  name: 'أم عطية الأنصارية',
-  nameTransliterated: 'Umm Atiyyah al-Ansariyyah',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: { value: 'نسيبة بنت الحارث الأنصارية', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ummAtiyyahAlAnsariyyah;

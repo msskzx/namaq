@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from chapter two of data/history/batches/prophet-muhammad-sira. He
@@ -9,15 +9,12 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuBakrAsSiddiq = {
   kind: 'PERSON',
   slug: 'abu-bakr-as-siddiq',
-  name: 'أبو بكر الصديق',
-  nameTransliterated: 'Abu Bakr as-Siddiq',
   hasProfile: true,
   fields: {
     // Carried from the retired seed entry, which took it from the Siyar
     // without citing it.
     fullName: { value: 'عبد الله بن أبي قحافة عثمان بن عامر التيمي القرشي', claims: legacyUnreviewed },
     appearance: { value: 'كان أبيض نحيفًا خفيف العارضين معروق الوجه.', claims: legacyUnreviewed },
-    sex: { value: 'MALE', claims: ['abu-bakr/sex'] },
   },
 
   virtues: [
@@ -72,6 +69,6 @@ const abuBakrAsSiddiq = {
     { type: 'CALLED_TO_ISLAM', inverse: 'ANSWERED_CALL_OF', to: 'talhah-ibn-ubaydullah', claims: ['talhah/answered-abu-bakr'] },
     { type: 'CALLED_TO_ISLAM', inverse: 'ANSWERED_CALL_OF', to: 'saad-ibn-abi-waqqas', claims: ['saad/answered-abu-bakr'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuBakrAsSiddiq;

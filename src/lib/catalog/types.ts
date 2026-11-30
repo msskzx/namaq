@@ -103,6 +103,20 @@ export interface CatalogVirtue {
   readonly claims: Provenance;
 }
 
+// see docs/person-identity.md
+export interface PersonIdentity {
+  readonly slug: string;
+  readonly name: string;
+  readonly nameTransliterated?: string;
+  readonly sex?: Cited<Sex>;
+}
+
+export type CatalogPersonFile = Omit<CatalogPerson, 'name' | 'nameTransliterated' | 'fields'> & {
+  readonly name?: never;
+  readonly nameTransliterated?: never;
+  readonly fields: Omit<CatalogPersonFields, 'sex'> & { readonly sex?: never };
+};
+
 export interface CatalogPerson {
   readonly kind: 'PERSON';
   readonly slug: string;

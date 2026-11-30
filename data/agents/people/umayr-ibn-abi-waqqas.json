@@ -1,0 +1,11 @@
+{
+  "slug": "umayr-ibn-abi-waqqas",
+  "name": "عمير بن أبي وقاص",
+  "nameTransliterated": "Umayr ibn Abi Waqqas",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "umayr-waqqas/sex"
+    ]
+  }
+}

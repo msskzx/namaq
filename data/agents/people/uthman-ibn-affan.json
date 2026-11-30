@@ -1,0 +1,11 @@
+{
+  "slug": "uthman-ibn-affan",
+  "name": "عثمان بن عفان",
+  "nameTransliterated": "Uthman ibn Affan",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "uthman/sex"
+    ]
+  }
+}

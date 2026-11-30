@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Year four opens with the سرية he led to قطن and closes with his death from
@@ -12,11 +12,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuSalamah = {
   kind: 'PERSON',
   slug: 'abu-salamah',
-  name: 'أَبُو سَلَمَةَ بنُ عَبْدِ الأَسَدِ بنِ هِلاَلِ',
-  nameTransliterated: 'Abu Salamah ibn Abd al-Asad',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     // The heading's name and the lineage line under it, as the edition prints
     // them; the entry number and collection marks are dropped.
     fullName: {
@@ -54,6 +51,6 @@ const abuSalamah = {
     },
     { type: 'HUSBAND', inverse: 'WIFE', to: 'umm-salamah', claims: ['abu-salamah/husband-umm-salamah'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuSalamah;

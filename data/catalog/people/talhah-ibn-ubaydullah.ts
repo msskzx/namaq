@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/talhah-ibn-ubaydullah. Arabic is verbatim
@@ -8,12 +8,9 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const talhahIbnUbaydullah = {
   kind: 'PERSON',
   slug: 'talhah-ibn-ubaydullah',
-  name: 'طَلْحَةُ بنُ عُبَيْدِ اللهِ',
-  nameTransliterated: 'Talhah ibn Ubaydullah',
   hasProfile: true,
 
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     // The heading carries the entry number and the collection marks, and the
     // lineage runs on past them into the next paragraph; both are dropped, and
     // what is left is the name as the edition prints it.
@@ -72,6 +69,6 @@ const talhahIbnUbaydullah = {
     { type: 'SON', inverse: 'FATHER', to: 'ubaydullah-ibn-uthman', claims: ['talhah/father'] },
     { type: 'COMPANION_OF', to: 'prophet-muhammad', claims: ['talhah/companion-of-prophet'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default talhahIbnUbaydullah;

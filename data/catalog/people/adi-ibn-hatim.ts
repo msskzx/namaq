@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData15.ts entry. Son of Hatim
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const adiIbnHatim = {
   kind: 'PERSON',
   slug: 'adi-ibn-hatim',
-  name: 'عدي بن حاتم',
-  nameTransliterated: 'Adi ibn Hatim',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عدي بن حاتم بن عبد الله بن سعد بن الحشرج بن امرئ القيس بن عدي الطائي',
       claims: legacyUnreviewed,
@@ -22,6 +19,6 @@ const adiIbnHatim = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default adiIbnHatim;

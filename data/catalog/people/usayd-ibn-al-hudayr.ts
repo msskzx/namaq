@@ -1,14 +1,11 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // data/history/batches/usayd-ibn-al-hudayr, entry 74.
 const usaydIbnAlHudayr = {
   kind: 'PERSON',
   slug: 'usayd-ibn-al-hudayr',
-  name: 'أسيد بن الحضير',
-  nameTransliterated: 'Usayd ibn al-Hudayr',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['usayd-ibn-al-hudayr-siyar74/sex'] },
     fullName: {
       value: 'أُسَيْدُ بنُ الحُضَيْرِ بنِ سِمَاكِ بنِ عَتِيْكٍ الأَنْصَارِيُّ بنِ نَافِعِ بنِ امْرِئِ القَيْسِ بنِ زَيْدِ بنِ عَبْدِ الأَشْهَلِ',
       claims: ['usayd-ibn-al-hudayr-siyar74/full-name'],
@@ -44,6 +41,6 @@ const usaydIbnAlHudayr = {
       claims: ['usayd-ibn-al-hudayr-siyar74/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default usaydIbnAlHudayr;

@@ -1,0 +1,9 @@
+{
+  "slug": "hassan-ibn-thabit",
+  "name": "حسان بن ثابت",
+  "nameTransliterated": "Hassan ibn Thabit",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

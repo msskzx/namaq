@@ -1,0 +1,11 @@
+{
+  "slug": "khawlah-bint-hakim",
+  "name": "خَوْلَةُ بِنْتُ حَكِيْمٍ",
+  "nameTransliterated": "Khawlah bint Hakim",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "khawlah-bint-hakim-siyar38/sex"
+    ]
+  }
+}

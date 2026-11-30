@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alNumanIbnMuqarrin = {
   kind: 'PERSON',
   slug: 'al-numan-ibn-muqarrin',
-  name: 'النعمان بن مقرن',
-  nameTransliterated: 'Al-Numan ibn Muqarrin',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'النعمان بن عمرو بن مقرن بن عائذ بن ميجا بن هجير بن نصر بن حبشية بن كعب بن ثور بن هدمة بن لاطم بن عثمان المزني',
       claims: legacyUnreviewed,
@@ -25,6 +22,6 @@ const alNumanIbnMuqarrin = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'amr-ibn-muqarrin', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alNumanIbnMuqarrin;

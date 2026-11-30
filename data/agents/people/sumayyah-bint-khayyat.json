@@ -1,0 +1,11 @@
+{
+  "slug": "sumayyah-bint-khayyat",
+  "name": "سمية بنت خياط",
+  "nameTransliterated": "Sumayyah bint Khayyat",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "sumayyah/sex"
+    ]
+  }
+}

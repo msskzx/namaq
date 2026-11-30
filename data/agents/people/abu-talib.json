@@ -1,0 +1,9 @@
+{
+  "slug": "abu-talib",
+  "name": "أبو طالب بن عبد المطلب",
+  "nameTransliterated": "Abu Talib ibn Abd al-Muttalib",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,13 +1,10 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const abdullahIbnImadAlHadrami = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-imad-al-hadrami',
-  name: 'عبد الله بن عماد',
-  nameTransliterated: 'Abdullah ibn Imad Al Hadrami',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: ['abdullah-ibn-imad-al-hadrami-siyar51/sex'] },
   },
   titles: [],
   relations: [
@@ -18,6 +15,6 @@ const abdullahIbnImadAlHadrami = {
       claims: ['al-ala-ibn-al-hadrami-siyar51/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnImadAlHadrami;

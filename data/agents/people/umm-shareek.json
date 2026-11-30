@@ -1,0 +1,11 @@
+{
+  "slug": "umm-shareek",
+  "name": "أم شريك",
+  "nameTransliterated": "Umm Shareek",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "umm-shareek-siyar33/sex"
+    ]
+  }
+}

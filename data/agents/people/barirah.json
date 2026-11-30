@@ -1,0 +1,9 @@
+{
+  "slug": "barirah",
+  "name": "بريرة",
+  "nameTransliterated": "Barirah",
+  "sex": {
+    "value": "FEMALE",
+    "claims": "legacy-unreviewed"
+  }
+}

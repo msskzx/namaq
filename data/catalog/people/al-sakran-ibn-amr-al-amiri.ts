@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,17 +9,14 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alSakranIbnAmrAlAmiri = {
   kind: 'PERSON',
   slug: 'al-sakran-ibn-amr-al-amiri',
-  name: 'السكران بن عمرو',
-  nameTransliterated: 'Al Sakran ibn Amr Al Amiri',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
     { type: 'HUSBAND', inverse: 'WIFE', to: 'sawdah-bint-zamah', claims: legacyUnreviewed },
     { type: 'BROTHER', inverse: 'BROTHER', to: 'suhail-ibn-amr', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alSakranIbnAmrAlAmiri;

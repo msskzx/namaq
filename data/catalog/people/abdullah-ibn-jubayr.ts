@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Named among the dead of Uhud. prisma/personSeedData11.ts declared him too,
@@ -12,11 +12,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdullahIbnJubayr = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-jubayr',
-  name: 'عبد الله بن جبير',
-  nameTransliterated: 'Abdullah ibn Jubayr',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['ibn-jubayr/sex'] },
     // Carried from the retired seed entry. The batch names him without his
     // nasab, so the fuller name's evidence is owed.
     fullName: {
@@ -43,6 +40,6 @@ const abdullahIbnJubayr = {
     // all.
     { type: 'BROTHER', inverse: 'BROTHER', to: 'khawwat-ibn-jubair', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnJubayr;

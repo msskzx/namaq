@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/saeed-ibn-zaid. Arabic is verbatim and
@@ -7,12 +7,9 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const saeedIbnZaid = {
   kind: 'PERSON',
   slug: 'saeed-ibn-zaid',
-  name: 'سَعِيْدُ بنُ زَيْدِ',
-  nameTransliterated: 'Sa\'id ibn Zayd',
   hasProfile: true,
 
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value:
         'سَعِيْدُ بنُ زَيْدِ بنِ عَمْرِو بنِ نُفَيْلٍ العَدَوِيُّ بنِ عَبْدِ العُزَّى بنِ رِيَاحِ بنِ قُرْطِ بنِ رَزَاحِ بنِ عَدِيِّ بنِ كَعْبِ بنِ لُؤَيِّ بنِ غَالِبٍ، أَبُو الأَعْوَرِ، القُرَشِيُّ، العَدَوِيُّ.',
@@ -54,6 +51,6 @@ const saeedIbnZaid = {
     { type: 'SON', inverse: 'FATHER', to: 'zayd-ibn-amr-ibn-nufayl', claims: ['saeed/father'] },
     { type: 'COMPANION_OF', to: 'prophet-muhammad', claims: ['saeed/companion-of-prophet'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default saeedIbnZaid;

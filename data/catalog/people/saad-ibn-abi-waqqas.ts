@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/saad-ibn-abi-waqqas. Arabic is verbatim
@@ -8,12 +8,9 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const saadIbnAbiWaqqas = {
   kind: 'PERSON',
   slug: 'saad-ibn-abi-waqqas',
-  name: 'سعد بن أبي وقاص',
-  nameTransliterated: 'Saad ibn Abi Waqqas',
   hasProfile: true,
 
   fields: {
-    sex: { value: 'MALE', claims: ['saad/sex'] },
     // The heading gives أبو وقاص by kunya and the next paragraph unpacks it to
     // مالك بن أهيب, so the two are joined; the nisbas arrive a page later.
     fullName: {
@@ -112,6 +109,6 @@ const saadIbnAbiWaqqas = {
     },
     { type: 'COMPANION_OF', to: 'prophet-muhammad', claims: ['saad/companion-of-prophet'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default saadIbnAbiWaqqas;

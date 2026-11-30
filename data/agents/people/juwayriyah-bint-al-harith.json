@@ -1,0 +1,11 @@
+{
+  "slug": "juwayriyah-bint-al-harith",
+  "name": "جُوَيْرِيَةُ بِنْتُ الحَارِثِ",
+  "nameTransliterated": "Juwayriyah bint al-Harith",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "juwayriyah-siyar39/sex"
+    ]
+  }
+}

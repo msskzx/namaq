@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-nufayl",
+  "name": "عمرو بن نفيل",
+  "nameTransliterated": "Amr ibn Nufayl",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

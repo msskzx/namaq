@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const ukkashahIbnMihsan = {
   kind: 'PERSON',
   slug: 'ukkashah-ibn-mihsan',
-  name: 'عُكَّاشَةُ بنُ مِحْصَنٍ',
-  nameTransliterated: 'Ukkashah ibn Mihsan',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عُكَّاشَةُ بنُ مِحْصَنٍ أَبُو مِحْصَنٍ الأَسَدِيُّ حَلِيْفُ قُرَيْشٍ',
       claims: ['ukkashah-ibn-mihsan-siyar60/full-name'],
@@ -41,6 +38,6 @@ const ukkashahIbnMihsan = {
     },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ukkashahIbnMihsan;

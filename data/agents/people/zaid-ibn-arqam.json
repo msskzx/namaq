@@ -1,0 +1,9 @@
+{
+  "slug": "zaid-ibn-arqam",
+  "name": "زيد بن أرقم",
+  "nameTransliterated": "Zaid ibn Arqam",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

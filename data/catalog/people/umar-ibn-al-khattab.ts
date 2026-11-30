@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // The seed entry and its graph node are retired, so this module is
 // the author; what they held and no batch cites is carried below with its
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const umarIbnAlKhattab = {
   kind: 'PERSON',
   slug: 'umar-ibn-al-khattab',
-  name: 'عمر بن الخطاب',
-  nameTransliterated: 'Umar ibn al-Khattab',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     // Carried from the retired seed entry, which took it from the Siyar
     // without citing it.
     fullName: { value: 'عمر بن الخطاب بن نفيل بن عبد العزى بن رياح بن قرط بن رزاح بن عدي بن كعب بن لؤي القرشي العدوي', claims: legacyUnreviewed },
@@ -41,6 +38,6 @@ const umarIbnAlKhattab = {
     { type: 'FATHER', inverse: 'DAUGHTER', to: 'hafsa-bint-umar', claims: legacyUnreviewed },
     { type: 'FATHER_IN_LAW', inverse: 'SON_IN_LAW', to: 'prophet-muhammad', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default umarIbnAlKhattab;

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -13,11 +13,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const shaddadIbnAws = {
   kind: 'PERSON',
   slug: 'shaddad-ibn-aws',
-  name: 'شداد بن أوس',
-  nameTransliterated: 'Shaddad ibn Aws',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'شداد بن أوس بن ثابت بن المنذر بن حرام الأنصاري النجاري الخزرجي',
       claims: legacyUnreviewed,
@@ -29,6 +26,6 @@ const shaddadIbnAws = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'aws-ibn-thabit', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default shaddadIbnAws;

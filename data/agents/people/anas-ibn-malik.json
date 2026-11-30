@@ -1,0 +1,9 @@
+{
+  "slug": "anas-ibn-malik",
+  "name": "أنس بن مالك",
+  "nameTransliterated": "Anas ibn Malik",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

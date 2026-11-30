@@ -1,0 +1,9 @@
+{
+  "slug": "abu-said-al-khudri",
+  "name": "أبو سعيد الخدري",
+  "nameTransliterated": "Abu Said al-Khudri",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

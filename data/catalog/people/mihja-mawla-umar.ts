@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * One of the fourteen the sira names as the dead of Badr. He had no subject in
@@ -10,11 +10,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const mihjaMawlaUmar = {
   kind: 'PERSON',
   slug: 'mihja-mawla-umar',
-  name: 'مِهْجَع مولى عمر',
-  nameTransliterated: 'Mihja, mawla of Umar',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['mihja/sex'] },
   },
   virtues: [
     {
@@ -26,6 +23,6 @@ const mihjaMawlaUmar = {
 
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default mihjaMawlaUmar;

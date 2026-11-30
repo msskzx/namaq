@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/abu-jandal, entry 23, immediately after
 // Abu al-Haytham ibn at-Tayyihan. The sibling tie to Abdullah ibn Suhail
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuJandal = {
   kind: 'PERSON',
   slug: 'abu-jandal',
-  name: 'أبو جندل',
-  nameTransliterated: 'Abu Jandal',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'العَاصُ بنُ سُهَيْلِ بنِ عَمْرٍو العَامِرِيُّ بنِ عَبْدِ شَمْسٍ بنِ عَبْدِ وُدٍّ بنِ نَصْرِ بنِ حِسْلِ بنِ عَامِرِ بنِ لُؤَيِّ بنِ غَالِبِ بنِ فِهْرٍ العَامِرِيُّ، القُرَشِيّ',
       claims: ['abu-jandal-siyar23/full-name'],
@@ -36,6 +33,6 @@ const abuJandal = {
       claims: ['abu-jandal-siyar23/half-brother-abdullah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuJandal;

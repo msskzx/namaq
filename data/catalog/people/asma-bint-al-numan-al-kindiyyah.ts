@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * See data/history/batches/asma-bint-al-numan-al-kindiyyah/summary.md — the
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const asmaBintAlNumanAlKindiyyah = {
   kind: 'PERSON',
   slug: 'asma-bint-al-numan-al-kindiyyah',
-  name: 'أسماء بنت النعمان',
-  nameTransliterated: 'Asma bint al-Numan al-Kindiyyah',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'أسماء بنت النعمان بن أبي الجون الكندي',
       claims: ['asma-bint-al-numan-al-kindiyyah-siyar/father'],
@@ -40,6 +37,6 @@ const asmaBintAlNumanAlKindiyyah = {
       claims: ['asma-bint-al-numan-al-kindiyyah-siyar/husband-al-muhajir'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default asmaBintAlNumanAlKindiyyah;

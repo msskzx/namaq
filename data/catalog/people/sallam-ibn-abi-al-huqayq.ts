@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const sallamIbnAbiAlHuqayq = {
   kind: 'PERSON',
   slug: 'sallam-ibn-abi-al-huqayq',
-  name: 'سَلاَمُ بنُ أَبِي الحُقَيْقِ',
-  nameTransliterated: 'Sallam ibn Abi al-Huqayq',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'سَلاَمُ بنُ أَبِي الحُقَيْقِ',
       claims: ['safiyyah-bint-huyayy-siyar/husband-sallam'],
@@ -22,6 +19,6 @@ const sallamIbnAbiAlHuqayq = {
       claims: ['safiyyah-bint-huyayy-siyar/husband-sallam'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default sallamIbnAbiAlHuqayq;

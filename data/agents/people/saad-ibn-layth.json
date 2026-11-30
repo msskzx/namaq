@@ -1,0 +1,9 @@
+{
+  "slug": "saad-ibn-layth",
+  "name": "سعد بن ليث",
+  "nameTransliterated": "Saad ibn Layth",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

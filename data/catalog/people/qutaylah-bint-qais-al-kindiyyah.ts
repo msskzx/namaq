@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -16,11 +16,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const qutaylahBintQaisAlKindiyyah = {
   kind: 'PERSON',
   slug: 'qutaylah-bint-qais-al-kindiyyah',
-  name: 'قتيلة',
-  nameTransliterated: 'Qutaylah bint Qais al-Kindiyyah',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: { value: 'قتيلة بنت قيس بن معدي كرب الكندية', claims: legacyUnreviewed },
   },
   titles: [
@@ -42,6 +39,6 @@ const qutaylahBintQaisAlKindiyyah = {
     },
     { type: 'COMPANION_OF', to: 'prophet-muhammad', claims: ['qutaylah-siyar10/companion-of-prophet'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default qutaylahBintQaisAlKindiyyah;

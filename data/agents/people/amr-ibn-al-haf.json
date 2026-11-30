@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-al-haf",
+  "name": "عمرو بن الحاف",
+  "nameTransliterated": "Amr ibn Al Haf",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

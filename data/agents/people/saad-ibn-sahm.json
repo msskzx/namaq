@@ -1,0 +1,9 @@
+{
+  "slug": "saad-ibn-sahm",
+  "name": "سعد بن سهم",
+  "nameTransliterated": "Saad ibn Sahm",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

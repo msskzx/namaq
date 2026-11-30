@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/aban-ibn-said, entry 49, sharing
 // printed page 261 with entry 50. The entry names his father but stops there,
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abanIbnSaid = {
   kind: 'PERSON',
   slug: 'aban-ibn-said',
-  name: 'أبان بن سعيد',
-  nameTransliterated: 'Aban ibn Said',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'أَبَانُ بنُ سَعِيْدٍ الأُمَوِيُّ',
       claims: ['aban-ibn-said-siyar49/fullName'],
@@ -50,6 +47,6 @@ const abanIbnSaid = {
       claims: ['aban-ibn-said-siyar49/half-brother-amr', 'amr-ibn-said-al-umawi-siyar50/brother-aban'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abanIbnSaid;

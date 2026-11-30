@@ -1,0 +1,11 @@
+{
+  "slug": "prophet-muhammad",
+  "name": "محمد ﷺ",
+  "nameTransliterated": "Muhammad",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "prophet/sex"
+    ]
+  }
+}

@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const abdullahIbnAmrIbnHaram = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-amr-ibn-haram',
-  name: 'عبد الله بن عمرو بن حرام',
-  nameTransliterated: 'Abdullah ibn Amr ibn Haram',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عَبْدُ اللهِ بنُ عَمْرِو بنِ حَرَامِ بنِ ثَعْلَبَةَ بنِ حَرَامِ بنُ كَعْبِ بنِ غَنْمِ بنُ كَعْبِ بنِ سَلَمَةِ بنِ سَعْدِ بنِ عَلِيِّ بنِ أَسَدِ بنِ سَارِدَةَ بنِ تَزِيْدَ بنِ جُشَمَ بنِ الخَزْرَجِ الأَنْصَارِيُّ، السُّلَمِيُّ',
       claims: ['abdullah-ibn-amr-ibn-haram-siyar67/full-name'],
@@ -38,6 +35,6 @@ const abdullahIbnAmrIbnHaram = {
     { type: 'SON', inverse: 'FATHER', to: 'amr-ibn-haram', claims: ['abdullah-ibn-amr-ibn-haram-siyar67/father'] },
     { type: 'FATHER', inverse: 'SON', to: 'jabir-ibn-abdullah', claims: ['abdullah-ibn-amr-ibn-haram-siyar67/child-jabir'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnAmrIbnHaram;

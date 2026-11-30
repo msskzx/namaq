@@ -1,0 +1,11 @@
+{
+  "slug": "abdullah-ibn-salam",
+  "name": "عبد الله بن سلام",
+  "nameTransliterated": "Abdullah ibn Salam",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "ibn-salam/sex"
+    ]
+  }
+}

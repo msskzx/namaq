@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData13.ts entry. No batch has
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuAlYusrAlAnsari = {
   kind: 'PERSON',
   slug: 'abu-al-yusr-al-ansari',
-  name: 'أبو اليسر كعب بن عمرو الأنصاري',
-  nameTransliterated: 'Abu al-Yusr al-Ansari',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'كعب بن عمرو الأنصاري السلمي',
       claims: legacyUnreviewed,
@@ -24,6 +21,6 @@ const abuAlYusrAlAnsari = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuAlYusrAlAnsari;

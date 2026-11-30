@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const nawfalIbnAlHarith = {
   kind: 'PERSON',
   slug: 'nawfal-ibn-al-harith',
-  name: 'نوفل بن الحارث',
-  nameTransliterated: 'Nawfal ibn al-Harith',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'نَوْفَلُ بنُ الحَارِثِ بنِ عَبْدِ المُطَّلِبِ الهَاشِمِي',
       claims: ['nawfal-ibn-al-harith-siyar27/full-name'],
@@ -52,6 +49,6 @@ const nawfalIbnAlHarith = {
       claims: ['nawfal-ibn-al-harith-siyar27/muakhah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default nawfalIbnAlHarith;

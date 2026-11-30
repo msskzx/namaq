@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-tarif",
+  "name": "عمرو بن طريف",
+  "nameTransliterated": "Amr ibn Tarif",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

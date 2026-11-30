@@ -1,0 +1,9 @@
+{
+  "slug": "thabit-ibn-al-mundhir",
+  "name": "ثابت بن المنذر",
+  "nameTransliterated": "Thabit ibn Al Mundhir",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

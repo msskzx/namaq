@@ -1,14 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const utbahIbnGhazwan = {
   kind: 'PERSON',
   slug: 'utbah-ibn-ghazwan',
-  name: 'عتبة بن غزوان',
-  nameTransliterated: 'Utbah ibn Ghazwan',
   hasProfile: true,
   fields: {
-    // The entry never states his sex outright.
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عُتْبَةُ بنُ غَزْوَانَ بنِ جَابِرِ بنِ وُهَيْبٍ',
       claims: ['utbah-ibn-ghazwan-siyar59/full-name'],
@@ -49,6 +45,6 @@ const utbahIbnGhazwan = {
       claims: ['utbah-ibn-ghazwan-siyar59/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default utbahIbnGhazwan;

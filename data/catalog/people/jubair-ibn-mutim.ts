@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -12,11 +12,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const jubairIbnMutim = {
   kind: 'PERSON',
   slug: 'jubair-ibn-mutim',
-  name: 'جبير بن مطعم',
-  nameTransliterated: 'Jubair ibn Mutim',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'جبير بن مطعم بن عدي بن نوفل بن عبد مناف بن قصي القرشي النوفلي',
       claims: legacyUnreviewed,
@@ -28,6 +25,6 @@ const jubairIbnMutim = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'mutim-ibn-adi', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default jubairIbnMutim;

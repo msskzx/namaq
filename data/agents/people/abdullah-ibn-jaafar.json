@@ -1,0 +1,9 @@
+{
+  "slug": "abdullah-ibn-jaafar",
+  "name": "عبد الله بن جعفر",
+  "nameTransliterated": "Abdullah ibn Jafar",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

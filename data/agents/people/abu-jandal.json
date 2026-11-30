@@ -1,0 +1,9 @@
+{
+  "slug": "abu-jandal",
+  "name": "أبو جندل",
+  "nameTransliterated": "Abu Jandal",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

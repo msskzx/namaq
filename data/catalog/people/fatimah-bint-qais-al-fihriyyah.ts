@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData10.ts entry. Sister of
@@ -10,17 +10,14 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const fatimahBintQaisAlFihriyyah = {
   kind: 'PERSON',
   slug: 'fatimah-bint-qais-al-fihriyyah',
-  name: 'فاطمة بنت قيس الفهرية',
-  nameTransliterated: 'Fatimah bint Qais al-Fihriyyah',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: { value: 'فاطمة بنت قيس الفهرية القرشية', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default fatimahBintQaisAlFihriyyah;

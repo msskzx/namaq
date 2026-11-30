@@ -1,0 +1,9 @@
+{
+  "slug": "ibn-umm-maktum",
+  "name": "ابن أم مكتوم",
+  "nameTransliterated": "Ibn Umm Maktum",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

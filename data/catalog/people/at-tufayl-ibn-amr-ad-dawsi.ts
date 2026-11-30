@@ -1,14 +1,11 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // data/history/batches/at-tufayl-ibn-amr-ad-dawsi, entry 75.
 const atTufaylIbnAmrAdDawsi = {
   kind: 'PERSON',
   slug: 'at-tufayl-ibn-amr-ad-dawsi',
-  name: 'الطفيل بن عمرو الدوسي',
-  nameTransliterated: 'At-Tufayl ibn Amr ad-Dawsi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['at-tufayl-ibn-amr-ad-dawsi-siyar75/sex'] },
     fullName: {
       value: 'الطُّفَيْلُ بنُ عَمْرِو بنِ طَرِيْفٍ الدَّوْسِيُّ',
       claims: ['at-tufayl-ibn-amr-ad-dawsi-siyar75/full-name'],
@@ -43,6 +40,6 @@ const atTufaylIbnAmrAdDawsi = {
       claims: ['at-tufayl-ibn-amr-ad-dawsi-siyar75/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default atTufaylIbnAmrAdDawsi;

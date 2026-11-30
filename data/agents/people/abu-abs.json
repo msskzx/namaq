@@ -1,0 +1,9 @@
+{
+  "slug": "abu-abs",
+  "name": "أبو عبس",
+  "nameTransliterated": "Abu Abs",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}
