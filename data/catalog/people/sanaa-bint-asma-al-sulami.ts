@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * See data/history/batches/sanaa-bint-asma-al-sulami/summary.md for the
@@ -8,11 +8,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const sanaaBintAsmaAlSulami = {
   kind: 'PERSON',
   slug: 'sanaa-bint-asma-al-sulami',
-  name: 'سَنَاءَ',
-  nameTransliterated: 'Sanaa bint Asma al-Sulami',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: ['sanaa-bint-asma-al-sulami-siyar/sex'] },
     fullName: { value: 'سَنَاءَ بِنْتَ أَسْمَاءَ بنِ الصَّلْتِ السُّلَمِيَّةَ', claims: ['sanaa-bint-asma-al-sulami-siyar/full-name'] },
   },
   titles: [
@@ -37,6 +34,6 @@ const sanaaBintAsmaAlSulami = {
       claims: ['sanaa-bint-asma-al-sulami-siyar/wife-of-prophet'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default sanaaBintAsmaAlSulami;

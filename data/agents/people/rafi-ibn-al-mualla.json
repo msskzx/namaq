@@ -1,0 +1,11 @@
+{
+  "slug": "rafi-ibn-al-mualla",
+  "name": "رافع بن المعلى",
+  "nameTransliterated": "Rafi ibn al-Mualla",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "rafi-mualla/sex"
+    ]
+  }
+}

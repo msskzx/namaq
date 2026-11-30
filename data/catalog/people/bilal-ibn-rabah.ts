@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // The seed entry is retired, so this module is the author; what it held and
 // no batch cites is carried below with its evidence owed. أحد أحد is what
@@ -9,11 +9,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const bilalIbnRabah = {
   kind: 'PERSON',
   slug: 'bilal-ibn-rabah',
-  name: 'بلال بن رباح',
-  nameTransliterated: 'Bilal ibn Rabah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['bilal-ibn-rabah-siyar76/sex'] },
     // Carried from the retired seed entry, which took it from the Siyar
     // without citing it.
     fullName: { value: 'بِلاَلُ بنُ رَبَاحٍ', claims: ['bilal-ibn-rabah-siyar76/full-name'] },
@@ -50,6 +47,6 @@ const bilalIbnRabah = {
     },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default bilalIbnRabah;

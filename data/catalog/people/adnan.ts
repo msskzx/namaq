@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * The terminus of the nasab chain (see
@@ -11,16 +11,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const adnan = {
   kind: 'PERSON',
   slug: 'adnan',
-  name: 'عدنان',
-  nameTransliterated: 'Adnan',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
     { type: 'FATHER', inverse: 'SON', to: 'maad-ibn-adnan', claims: ['prophet/lineage'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default adnan;

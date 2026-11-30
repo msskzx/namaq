@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-kaab",
+  "name": "عمرو بن كعب",
+  "nameTransliterated": "Amr ibn Kaab",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/qudamah-ibn-mazun, entry 10, the sibling
 // entry immediately after uthman-ibn-mazun. A Badr and Uhud veteran, twice a
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const qudamahIbnMazun = {
   kind: 'PERSON',
   slug: 'qudamah-ibn-mazun',
-  name: 'قدامة بن مظعون',
-  nameTransliterated: 'Qudamah ibn Mazun',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     kunya: { value: 'أَبُو عَمْرٍو', claims: ['qudamah-mazun-siyar10/kunya'] },
     appearance: {
       value: 'وَكَانَ طَوِيْلاً أَسْمَر',
@@ -29,6 +26,6 @@ const qudamahIbnMazun = {
     // entry's own heading never states his father's name.
     { type: 'SON', inverse: 'FATHER', to: 'mazun-ibn-habib', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default qudamahIbnMazun;

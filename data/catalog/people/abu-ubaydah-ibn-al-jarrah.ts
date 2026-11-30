@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/abu-ubaydah-pilot. Arabic is verbatim and
@@ -8,12 +8,9 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuUbaydahIbnAlJarrah = {
   kind: 'PERSON',
   slug: 'abu-ubaydah-ibn-al-jarrah',
-  name: 'أبو عبيدة بن الجراح',
-  nameTransliterated: 'Abu Ubaydah ibn al-Jarrah',
   hasProfile: true,
 
   fields: {
-    sex: { value: 'MALE', claims: ['abu-ubaydah/sex'] },
     fullName: {
       value:
         'عَامِرُ بنُ عَبْدِ اللهِ بنِ الجَرَّاحِ بنِ هِلاَلِ بنِ أُهَيْبِ بنِ ضَبَّةَ بنِ الحَارِثِ بنِ فِهْرِ بنِ مَالِكِ بنِ النَّضْرِ بنِ كِنَانَةَ بنِ خُزَيْمَةَ بنِ مُدْرِكَةَ بنِ إِلْيَاسَ بنِ مُضَرَ بنِ نِزَارِ بنِ مَعَدِّ بنِ عَدْنَانَ القُرَشِيُّ، الفِهْرِيُّ، المَكِّيُّ.',
@@ -66,6 +63,6 @@ const abuUbaydahIbnAlJarrah = {
     { type: 'SON', inverse: 'FATHER', to: 'abdullah-ibn-al-jarrah', claims: ['abu-ubaydah/full-name'] },
     { type: 'COMPANION_OF', to: 'prophet-muhammad', claims: ['abu-ubaydah/companion-of-prophet'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuUbaydahIbnAlJarrah;

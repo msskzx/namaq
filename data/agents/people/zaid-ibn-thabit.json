@@ -1,0 +1,9 @@
+{
+  "slug": "zaid-ibn-thabit",
+  "name": "زيد بن ثابت",
+  "nameTransliterated": "Zaid ibn Thabit",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

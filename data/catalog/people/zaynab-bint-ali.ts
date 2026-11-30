@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const zaynabBintAli = {
   kind: 'PERSON',
   slug: 'zaynab-bint-ali',
-  name: 'زينب بنت علي',
-  nameTransliterated: 'Zaynab bint Ali',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: { value: 'زينب بنت علي بن أبي طالب الهاشمية القرشية', claims: legacyUnreviewed },
   },
   virtues: [
@@ -28,6 +25,6 @@ const zaynabBintAli = {
   relations: [
     { type: 'DAUGHTER', inverse: 'MOTHER', to: 'fatimah-bint-muhammad', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default zaynabBintAli;

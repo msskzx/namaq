@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Graph-only, from data/history/batches/thabit-ibn-qais, entry 61. The entry
@@ -15,11 +15,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const jamilahBintAbdAllahIbnAbi = {
   kind: 'PERSON',
   slug: 'jamilah-bint-abd-allah-ibn-abi',
-  name: 'جَمِيْلَةَ بِنْتِ عَبْدِ اللهِ بنِ أُبَيِّ',
-  nameTransliterated: 'Jamilah bint Abdullah ibn Abi',
   hasProfile: false,
   fields: {
-    sex: { value: 'FEMALE', claims: ['jamilah-bint-abd-allah-ibn-abi-siyar61/sex'] },
     fullName: {
       value: 'جَمِيْلَةَ بِنْتِ عَبْدِ اللهِ بنِ أُبَيِّ ابْنِ سَلُوْلٍ',
       claims: ['jamilah-bint-abd-allah-ibn-abi-siyar61/full-name'],
@@ -43,6 +40,6 @@ const jamilahBintAbdAllahIbnAbi = {
       claims: ['thabit-ibn-qais-siyar61/wife-jamilah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default jamilahBintAbdAllahIbnAbi;

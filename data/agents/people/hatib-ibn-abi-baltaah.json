@@ -1,0 +1,11 @@
+{
+  "slug": "hatib-ibn-abi-baltaah",
+  "name": "حَاطِبُ بنُ أَبِي بَلْتَعَةَ",
+  "nameTransliterated": "Hatib ibn Abi Baltaah",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "hatib-ibn-abi-baltaah-siyar9/sex"
+    ]
+  }
+}

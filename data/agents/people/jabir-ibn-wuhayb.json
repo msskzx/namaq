@@ -1,0 +1,9 @@
+{
+  "slug": "jabir-ibn-wuhayb",
+  "name": "جابر بن وهيب",
+  "nameTransliterated": "Jabir ibn Wuhayb",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "asma-bint-abi-bakr",
+  "name": "أسماء بنت أبي بكر",
+  "nameTransliterated": "Asma bint Abi Bakr",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "asma/sex"
+    ]
+  }
+}

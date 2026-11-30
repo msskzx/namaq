@@ -1,0 +1,11 @@
+{
+  "slug": "umamah-bint-abi-al-as",
+  "name": "أُمَامَةُ بِنْتُ أَبِي العَاصِ",
+  "nameTransliterated": "Umamah bint Abi al-As",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "umamah-bint-abi-al-as/sex"
+    ]
+  }
+}

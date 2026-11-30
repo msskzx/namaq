@@ -1,0 +1,11 @@
+{
+  "slug": "hanzalah-ibn-abi-amir",
+  "name": "حنظلة بن أبي عامر",
+  "nameTransliterated": "Hanzalah ibn Abi Amir",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "hanzalah/sex"
+    ]
+  }
+}

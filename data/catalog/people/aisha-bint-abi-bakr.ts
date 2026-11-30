@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const aishaBintAbiBakr = {
   kind: 'PERSON',
   slug: 'aisha-bint-abi-bakr',
-  name: 'عائشة بنت أبي بكر',
-  nameTransliterated: 'Aisha bint Abi Bakr',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'بِنْتُ الإِمَامِ الصِّدِّيْقِ الأَكْبَرِ، خَلِيْفَةِ رَسُوْلِ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- أَبِي بَكْرٍ عَبْدِ اللهِ بنِ أَبِي قُحَافَةَ عُثْمَانَ بنِ عَامِرِ بنِ عَمْرِو بنِ كَعْبِ بنِ سَعْدِ بنِ تَيْمِ بنِ مُرَّةَ بنِ كَعْبِ بنِ لُؤَيٍّ القُرَشِيَّةُ، التَّيْمِيَّةُ',
       claims: ['aisha-siyar/full-name'],
@@ -45,6 +42,6 @@ const aishaBintAbiBakr = {
     { type: 'SISTER', inverse: 'BROTHER', to: 'abd-al-rahman-ibn-abi-bakr', claims: ['aisha-siyar/brother-abd-al-rahman'] },
     { type: 'WIFE', inverse: 'HUSBAND', to: 'prophet-muhammad', claims: ['aisha-siyar/wife-prophet'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default aishaBintAbiBakr;

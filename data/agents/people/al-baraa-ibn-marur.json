@@ -1,0 +1,11 @@
+{
+  "slug": "al-baraa-ibn-marur",
+  "name": "البراء بن معرور",
+  "nameTransliterated": "Al-Baraa ibn Marur",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "al-baraa/sex"
+    ]
+  }
+}

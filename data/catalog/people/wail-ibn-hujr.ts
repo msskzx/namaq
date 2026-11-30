@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData13.ts entry. No batch has
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const wailIbnHujr = {
   kind: 'PERSON',
   slug: 'wail-ibn-hujr',
-  name: 'وائل بن حجر',
-  nameTransliterated: 'Wail ibn Hujr',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'وائل بن حجر بن سعد الحضرمي',
       claims: legacyUnreviewed,
@@ -23,6 +20,6 @@ const wailIbnHujr = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default wailIbnHujr;

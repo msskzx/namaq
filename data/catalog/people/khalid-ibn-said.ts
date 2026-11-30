@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const khalidIbnSaid = {
   kind: 'PERSON',
   slug: 'khalid-ibn-said',
-  name: 'خَالِدُ بنُ سَعِيْدِ',
-  nameTransliterated: 'Khalid ibn Said',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'خَالِدُ بنُ سَعِيْدِ بنِ العَاصِ بنِ أُمَيَّةَ الأُمَوِيُّ بنِ عَبْدِ شَمْسٍ بنِ عَبْدِ مَنَافٍ بنِ قُصَيٍّ',
       claims: ['khalid-ibn-said-siyar48/fullName'],
@@ -41,6 +38,6 @@ const khalidIbnSaid = {
       claims: ['amr-ibn-said-al-umawi-siyar50/brother-khalid'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khalidIbnSaid;

@@ -1,0 +1,11 @@
+{
+  "slug": "dimad-al-azdi",
+  "name": "ضماد الأزدي",
+  "nameTransliterated": "Dimad al-Azdi",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "dimad/sex"
+    ]
+  }
+}

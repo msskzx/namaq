@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // The seed entry and its graph node are retired, so this module is
 // the author; what they held and no batch cites is carried below with its
@@ -7,8 +7,6 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const aliIbnAbiTalib = {
   kind: 'PERSON',
   slug: 'ali-ibn-abi-talib',
-  name: 'علي بن أبي طالب',
-  nameTransliterated: 'Ali ibn Abi Talib',
   hasProfile: true,
   fields: {
     // Carried from the retired seed entry, which took it from the Siyar
@@ -20,7 +18,6 @@ const aliIbnAbiTalib = {
     // author yet. It is now, so the value lands here and the stale Title row
     // goes when this projects.
     kunya: { value: 'أبو الحسن', claims: legacyUnreviewed },
-    sex: { value: 'MALE', claims: ['ali/sex'] },
   },
   virtues: [
     {
@@ -54,6 +51,6 @@ const aliIbnAbiTalib = {
     { type: 'FATHER', inverse: 'DAUGHTER', to: 'zaynab-bint-ali', claims: legacyUnreviewed },
     { type: 'HUSBAND', inverse: 'WIFE', to: 'fatimah-bint-muhammad', claims: ['ali/husband-fatimah'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default aliIbnAbiTalib;

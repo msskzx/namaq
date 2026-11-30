@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Read from the Siyar in data/history/batches/al-abbas-ibn-abd-al-muttalib
@@ -11,14 +11,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alAbbasIbnAbdAlMuttalib = {
   kind: 'PERSON',
   slug: 'al-abbas-ibn-abd-al-muttalib',
-  name: 'العباس بن عبد المطلب',
-  nameTransliterated: 'Al-Abbas ibn Abd al-Muttalib',
   hasProfile: true,
   fields: {
-    sex: {
-      value: 'MALE',
-      claims: ['al-abbas-ibn-abd-al-muttalib-siyar11/sex'],
-    },
     // Carried from the retired prisma/personSeedData.ts entry, uncited: the
     // batch's entry states only العباس بن عبد المطلب, never this full chain.
     fullName: { value: 'العباس بن عبد المطلب بن هاشم القرشي الهاشمي', claims: legacyUnreviewed },
@@ -66,6 +60,6 @@ const alAbbasIbnAbdAlMuttalib = {
     },
   ],
   ayat: [{ surah: 8, ayah: 70, kind: 'REVEALED_ABOUT', claims: ['al-abbas-ibn-abd-al-muttalib-siyar11/ayah-anfal'], revealedAbout: { alsoUnnamed: true } }],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alAbbasIbnAbdAlMuttalib;

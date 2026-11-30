@@ -1,0 +1,9 @@
+{
+  "slug": "zayd-ibn-muawiyah",
+  "name": "زيد بن معاوية",
+  "nameTransliterated": "Zayd ibn Muawiyah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

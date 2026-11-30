@@ -1,0 +1,9 @@
+{
+  "slug": "luay-ibn-ghalib",
+  "name": "لؤي بن غالب",
+  "nameTransliterated": "Luay ibn Ghalib",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

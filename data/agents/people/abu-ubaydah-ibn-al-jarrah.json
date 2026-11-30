@@ -1,0 +1,11 @@
+{
+  "slug": "abu-ubaydah-ibn-al-jarrah",
+  "name": "أبو عبيدة بن الجراح",
+  "nameTransliterated": "Abu Ubaydah ibn al-Jarrah",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "abu-ubaydah/sex"
+    ]
+  }
+}

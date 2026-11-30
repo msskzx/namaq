@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { loadIdentities, withIdentity } from '@/lib/catalog/identity';
 import { legacyUnreviewed, type Provenance } from '@/lib/catalog/types';
 
 // Checked against the batches themselves, so editing either side alone fails.
@@ -12,6 +13,7 @@ const batches = readdirSync(batchesRoot).map((dir) => ({
     accounts: { subjectKind: string; subjectSlug: string }[];
   }),
 }));
+const identities = loadIdentities();
 const declared = new Set(batches.flatMap((batch) => batch.claims.map((claim) => claim.key)));
 
 function modules(kind: string) {
@@ -34,7 +36,8 @@ function provenances(node: unknown, where: string): [string, Provenance][] {
 
 describe('every catalog module', () => {
   it.each(paths)('%s cites only claims a batch declares', async (path) => {
-    const loaded = (await import(`./${path.replace(/\.ts$/, '')}`)).default;
+    const file = (await import(`./${path.replace(/\.ts$/, '')}`)).default;
+    const loaded = path.startsWith('people/') ? withIdentity(file, identities) : file;
     const cited = provenances(loaded, path);
 
     // A story may stand on its reports alone, which stories.test.ts checks word for word against the source.

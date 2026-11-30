@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // The seed entry is retired, so this module is the author; what it held and
 // no batch cites is carried below with its evidence owed. The roster of the
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const khabbabIbnAlAratt = {
   kind: 'PERSON',
   slug: 'khabbab-ibn-al-aratt',
-  name: 'خباب بن الأرت',
-  nameTransliterated: 'Khabbab ibn al-Aratt',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     // Carried from the retired seed entry, which took it from the Siyar
     // without citing it.
     fullName: {
@@ -26,6 +23,6 @@ const khabbabIbnAlAratt = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khabbabIbnAlAratt;

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/saad-ibn-khaythamah, entry 52. The entry
 // never states his sex outright, so it stays on the legacy marker. The father
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const saadIbnKhaythamah = {
   kind: 'PERSON',
   slug: 'saad-ibn-khaythamah',
-  name: 'سَعْدُ بنُ خَيْثَمَةَ',
-  nameTransliterated: 'Saad ibn Khaythamah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'سَعْدُ بنُ خَيْثَمَةَ بنِ الحَارِثِ الأَنْصَارِيُّ الأَوْسِيُّ بنِ مَالِكِ بنِ كَعْبِ بنِ النَّحَّاطِ بنِ كَعْبِ بنِ حَارِثَةَ بنِ غَنْمِ بنِ السَّلْمِ',
       claims: ['saad-ibn-khaythamah-siyar52/full-name'],
@@ -47,6 +44,6 @@ const saadIbnKhaythamah = {
       claims: ['saad-ibn-khaythamah-siyar52/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default saadIbnKhaythamah;

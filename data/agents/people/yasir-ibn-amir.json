@@ -1,0 +1,9 @@
+{
+  "slug": "yasir-ibn-amir",
+  "name": "ياسر بن عامر",
+  "nameTransliterated": "Yasir ibn Amir",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

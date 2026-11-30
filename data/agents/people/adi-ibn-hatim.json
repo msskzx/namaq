@@ -1,0 +1,9 @@
+{
+  "slug": "adi-ibn-hatim",
+  "name": "عدي بن حاتم",
+  "nameTransliterated": "Adi ibn Hatim",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "amir-ibn-al-bukayr",
+  "name": "عامر بن أبي البكير",
+  "nameTransliterated": "Amir ibn Abi al-Bukayr",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

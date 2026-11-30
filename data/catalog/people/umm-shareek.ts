@@ -1,4 +1,4 @@
-import { type CatalogPerson } from '@/lib/catalog/types';
+import { type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/umm-shareek, entry 33 of سير
@@ -9,11 +9,8 @@ import { type CatalogPerson } from '@/lib/catalog/types';
 const ummShareek = {
   kind: 'PERSON',
   slug: 'umm-shareek',
-  name: 'أم شريك',
-  nameTransliterated: 'Umm Shareek',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: ['umm-shareek-siyar33/sex'] },
     kunya: { value: 'أم شريك', claims: ['umm-shareek-siyar33/kunya'] },
     tribalAffiliation: { value: 'النجارية', claims: ['umm-shareek-siyar33/tribal-affiliation'] },
   },
@@ -29,6 +26,6 @@ const ummShareek = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: ['umm-shareek-siyar33/titles'] },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ummShareek;

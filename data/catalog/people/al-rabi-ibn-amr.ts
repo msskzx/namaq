@@ -1,4 +1,4 @@
-import { type CatalogPerson } from '@/lib/catalog/types';
+import { type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Seen in data/history/batches/saad-ibn-al-rabi, entry 63, as the father in
@@ -8,11 +8,8 @@ import { type CatalogPerson } from '@/lib/catalog/types';
 const alRabiIbnAmr = {
   kind: 'PERSON',
   slug: 'al-rabi-ibn-amr',
-  name: 'الربيع بن عمرو',
-  nameTransliterated: 'Al Rabi ibn Amr',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: ['saad-ibn-al-rabi-siyar63/rabi-sex'] },
   },
   titles: [],
   relations: [
@@ -23,6 +20,6 @@ const alRabiIbnAmr = {
       claims: ['saad-ibn-al-rabi-siyar63/rabi-father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alRabiIbnAmr;

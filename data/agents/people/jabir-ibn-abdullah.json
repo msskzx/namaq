@@ -1,0 +1,9 @@
+{
+  "slug": "jabir-ibn-abdullah",
+  "name": "جابر بن عبد الله",
+  "nameTransliterated": "Jabir ibn Abdullah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

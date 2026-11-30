@@ -1,0 +1,9 @@
+{
+  "slug": "umm-habibah",
+  "name": "أم حبيبة",
+  "nameTransliterated": "Umm Habibah",
+  "sex": {
+    "value": "FEMALE",
+    "claims": "legacy-unreviewed"
+  }
+}

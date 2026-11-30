@@ -1,0 +1,9 @@
+{
+  "slug": "al-jumuh-ibn-zayd",
+  "name": "الجموح بن زيد",
+  "nameTransliterated": "Al Jumuh ibn Zayd",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

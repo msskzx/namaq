@@ -1,0 +1,9 @@
+{
+  "slug": "salman-al-farisi",
+  "name": "سلمان الفارسي",
+  "nameTransliterated": "Salman al-Farisi",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

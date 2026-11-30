@@ -1,13 +1,10 @@
-import { type CatalogPerson } from '@/lib/catalog/types';
+import { type CatalogPersonFile } from '@/lib/catalog/types';
 
 const bishrIbnAlBaraa = {
   kind: 'PERSON',
   slug: 'bishr-ibn-al-baraa',
-  name: 'بِشْرُ بنُ البَرَاءِ',
-  nameTransliterated: 'Bishr ibn al-Baraa',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['bishr-ibn-al-baraa-siyar54/sex'] },
     fullName: {
       value: 'بِشْرُ بنُ البَرَاءِ بنُ مَعْرُوْرٍ الخَزْرَجِيُّ',
       claims: ['bishr-ibn-al-baraa-siyar54/full-name'],
@@ -36,6 +33,6 @@ const bishrIbnAlBaraa = {
       claims: ['bishr-ibn-al-baraa-siyar54/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default bishrIbnAlBaraa;

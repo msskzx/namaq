@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * One line of chapter six is his: وفيها في شعبان ولد الحسين بن علي. The rest
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alHusaynIbnAli = {
   kind: 'PERSON',
   slug: 'al-husayn-ibn-ali',
-  name: 'الحسين بن علي',
-  nameTransliterated: 'Al-Husayn ibn Ali',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     // شعبان is the month; the year is the chapter's heading. The model holds
     // the year, so the month stays in the page.
     birthYearHijri: { value: '4 AH', claims: ['husayn/birth-year'] },
@@ -46,6 +43,6 @@ const alHusaynIbnAli = {
     { type: 'SON', inverse: 'MOTHER', to: 'fatimah-bint-muhammad', claims: legacyUnreviewed },
     { type: 'GRANDSON', inverse: 'GRANDFATHER', to: 'prophet-muhammad', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alHusaynIbnAli;

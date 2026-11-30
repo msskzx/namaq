@@ -1,0 +1,11 @@
+{
+  "slug": "amina-bint-wahb",
+  "name": "آمنة بنت وهب",
+  "nameTransliterated": "Aminah bint Wahb",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "prophet/mother"
+    ]
+  }
+}

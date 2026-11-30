@@ -1,10 +1,8 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const khadijahBintKhuwaylid = {
   kind: 'PERSON',
   slug: 'khadijah-bint-khuwaylid',
-  name: 'خَدِيْجَةُ بِنْتُ خُوَيْلِدِ',
-  nameTransliterated: 'Khadijah bint Khuwaylid',
   hasProfile: true,
   fields: {
     fullName: {
@@ -12,7 +10,6 @@ const khadijahBintKhuwaylid = {
       claims: ['khadijah-siyar/full-name'],
     },
     kunya: { value: 'أُمُّ القَاسِمِ', claims: ['khadijah-siyar/kunya'] },
-    sex: { value: 'FEMALE', claims: ['khadijah/sex'] },
   },
   virtues: [
     {
@@ -42,6 +39,6 @@ const khadijahBintKhuwaylid = {
     { type: 'SISTER', inverse: 'BROTHER', to: 'hizam-ibn-khuwaylid', claims: legacyUnreviewed },
     { type: 'WIFE', inverse: 'HUSBAND', to: 'prophet-muhammad', claims: ['khadijah-siyar/wife-prophet'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khadijahBintKhuwaylid;

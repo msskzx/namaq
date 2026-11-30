@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Read in full from data/history/batches/abu-sufyan-ibn-harb (Siyar entry
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuSufyanIbnHarb = {
   kind: 'PERSON',
   slug: 'abu-sufyan-ibn-harb',
-  name: 'أبو سفيان بن حرب',
-  nameTransliterated: 'Abu Sufyan ibn Harb',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['abu-sufyan-ibn-harb-siyar13/sex'] },
     fullName: {
       value: 'صَخْرُ بنُ حَرْبِ بنِ أُمَيَّةَ الأُمَوِيُّ بنِ عَبْدِ شَمْسٍ بنِ عَبْدِ مَنَافٍ بنِ قُصَيِّ بنِ كِلاَبٍ',
       claims: ['abu-sufyan-ibn-harb-siyar13/full-name'],
@@ -60,6 +57,6 @@ const abuSufyanIbnHarb = {
       claims: ['abu-sufyan-ibn-harb-siyar13/father-in-law'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuSufyanIbnHarb;

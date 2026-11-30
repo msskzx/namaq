@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData12.ts entry. No batch has
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const khuzaymahIbnThabit = {
   kind: 'PERSON',
   slug: 'khuzaymah-ibn-thabit',
-  name: 'خزيمة بن ثابت',
-  nameTransliterated: 'Khuzaymah ibn Thabit',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'خزيمة بن ثابت بن الفاكه بن ثعلبة بن ساعدة الأنصاري الخطمي',
       claims: legacyUnreviewed,
@@ -24,6 +21,6 @@ const khuzaymahIbnThabit = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khuzaymahIbnThabit;

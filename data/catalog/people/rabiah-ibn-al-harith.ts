@@ -1,13 +1,10 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const rabiahIbnAlHarith = {
   kind: 'PERSON',
   slug: 'rabiah-ibn-al-harith',
-  name: 'ربيعة بن الحارث',
-  nameTransliterated: 'Rabiah ibn al-Harith',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['rabiah-ibn-al-harith-siyar46/sex'] },
     fullName: {
       value:
         'رَبِيْعَةُ بنُ الحَارِثِ بنِ عَبْدِ المُطَّلِبِ بنِ هَاشِمٍ الهَاشِمِي',
@@ -35,6 +32,6 @@ const rabiahIbnAlHarith = {
       claims: ['abu-sufyan-ibn-al-harith-siyar32/half-brother-rabiah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default rabiahIbnAlHarith;

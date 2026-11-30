@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -11,11 +11,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const hishamIbnAlAs = {
   kind: 'PERSON',
   slug: 'hisham-ibn-al-as',
-  name: 'هشام بن العاص',
-  nameTransliterated: 'Hisham ibn al-As',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'هشام بن العاص بن وائل القرشي السهمي',
       claims: legacyUnreviewed,
@@ -27,6 +24,6 @@ const hishamIbnAlAs = {
   relations: [
     { type: 'SON', inverse: 'MOTHER', to: 'umm-harmalah-al-makhzumiyyah', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default hishamIbnAlAs;
