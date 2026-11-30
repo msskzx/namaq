@@ -24,8 +24,20 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await longPress(page, page.getByText('مُبۡرِمُونَ', { exact: true }).first());
     await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'مواضع «مُبۡرِمُون» في القرآن' })).toBeVisible();
+    const roots = await page.getByText('[برم]').count();
     await page.getByRole('button', { name: 'معنى الكلمة' }).click();
-    await expect(page.getByText('[برم]').last()).toBeVisible();
+    await expect(page.getByText('[برم]')).toHaveCount(roots + 1);
+  });
+
+  test('a press beside the words, not on one, offers no word', async ({ page }) => {
+    await open(page, '/ayah?key=43:79');
+    const word = (await page.getByText('مُبۡرِمُونَ', { exact: true }).first().boundingBox())!;
+    await page.mouse.move(word.x - 40, word.y + word.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    await page.mouse.up();
+    await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toHaveCount(0);
   });
 
   test('opens the mushaf at the ayah from the menu', async ({ page }) => {

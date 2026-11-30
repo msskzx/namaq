@@ -7,7 +7,7 @@ import { markTone, type WordMark } from '@/lib/marks';
 import { CARD_MARGINS, FLOW_LINE, flowFontSize, WORD_GAP, wordFontSize } from '@shared/quran/quranText/flow';
 import { mushafText } from '@shared/quran/mushafText';
 import { AyahMenuPress, type AyahMenuKeys } from '@/ui/AyahMenuPress';
-import type { AyahWordPlace } from '@/ui/ayahMenuContext';
+import type { WordAddress } from '@/lib/hooks/useWordViews';
 import { useWordViews } from '@/lib/hooks/useWordViews';
 import QuranLines, { type Piece } from './QuranLines';
 import { flowPieces, signsOnly } from '@shared/quran/quranText/flowPieces';
@@ -44,7 +44,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   );
 }
 
-type Run = { text: string; look?: WordLook; mark?: WordMark; lit: boolean; onPress?: () => void; place?: AyahWordPlace };
+type Run = { text: string; look?: WordLook; mark?: WordMark; lit: boolean; onPress?: () => void; place?: WordAddress };
 
 function runsOf(node: ReactNode): Run[] {
   if (typeof node === 'string' || typeof node === 'number') return [{ text: String(node), lit: false }];
@@ -94,7 +94,7 @@ export function AyahWords({ children, look, mark, lit = false, onPress }: { chil
   mark?: WordMark;
   lit?: boolean;
   onPress?: () => void;
-  place?: AyahWordPlace }) {
+  place?: WordAddress }) {
   const { size, color } = useContext(FlowSize);
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
   const word = lit || mark ? <ToneWord style={style} look={look} mark={mark} lit={lit}>{children}</ToneWord> : <Text style={{ ...style, ...look }}>{mushafText(children)}</Text>;

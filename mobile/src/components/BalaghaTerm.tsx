@@ -44,7 +44,7 @@ export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
 export const ayatName = (ayat: string[]) => placesLabel(ayat, surahNames);
 
 export function ExampleAyat({ example, palette }: { example: Pick<TermExample, 'entry' | 'ayat'>; palette: Palette }) {
-  return <LitAyat ayat={example.ayat.map(key => ({ words: ayahMushafWords(key), lit: exampleWords(itqan, example, key), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
+  return <LitAyat ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: exampleWords(itqan, example, key), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
 }
 
 export function TermExampleCard({ example, head, palette }: { example: TermExample & { inDefinition?: boolean }; head?: React.ReactNode; palette: Palette }) {
