@@ -209,3 +209,13 @@ types, but the import no longer says what it is. Each got its `type` mark back. 
 - **Effect:** a page that wrote «رحمة» where the mushaf has «رحمت» would have passed.
 - **Found by:** a reviewer, who measured each fold. Without the ة fold, still only the same 2 ayat differ.
 - **Fix:** the ة fold is gone and shadda is compared.
+
+## An i'rab section that read one book of two (one kind of ayah section)
+
+- **Where:** `mobile/src/lib/ayahPage.ts`, the sections of an ayah page.
+- **Wrong:** the i'rab section was added only when the short i'rab had a word on the ayah. Al-'Ukbari's al-Tibyan was
+  never asked, and the Home saved-ayah line built its own list without al-Zamakhshari.
+- **Effect:** on 13 ayat, al-Baqarah 1 among them, the page showed no i'rab although a downloaded book speaks on them.
+- **Found by:** the plan's review, which listed each section against every book of its kind.
+- **Fix:** one hook, `useAyahSections`, decides an ayah's sections for every caller and reads every downloaded book of a
+  kind. A test fails if anything else calls `ayahSections`.
