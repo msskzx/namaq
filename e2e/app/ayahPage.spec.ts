@@ -1,4 +1,7 @@
-import { expect, open, test } from './fixtures';
+import { closeSource, expect, open, openSource, test } from './fixtures';
+import { bookUrl } from '../../shared/books';
+import ukbari from '../../shared/data/quran/irabUkbari';
+import { UKBARI_BOOK, ukbariAt, ukbariCredit } from '../../shared/quran/irab';
 
 // The ayah page's «كلماتها» (owner, 2026-11-30, sketch ayah-sections/words-a2-calm): the ayah is the key. Each word a book
 // explains is in calm gold; tapping one lights it and shows what both books say on it, his name first; the sheet draws the same.
@@ -23,4 +26,24 @@ test('«كلماتها» keeps Ibn Qutaybah\'s entry that names no word of the a
   const whole = page.getByText('غريب القرآن لابن قتيبة · على الآية', { exact: true });
   await whole.scrollIntoViewIfNeeded();
   await expect(whole).toBeVisible();
+});
+
+// A section reads every book of its kind (owner, 2026-11-30): al-Baqarah 1 has no short i'rab, only al-'Ukbari's words on it.
+test.describe('with al-\'Ukbari downloaded', () => {
+  test.use({ seed: { 'books-saved': ['ukbari'] } });
+
+  test('the i\'rab section shows al-\'Ukbari on an ayah only he speaks on, and opens his passage', async ({ page }) => {
+    const entries = ukbari.entries.filter(([surah, ayah]) => surah === 2 && ayah === 1);
+    await page.route(bookUrl('ukbari'), route => route.fulfill({ json: { ...ukbari, entries } }));
+    await open(page, '/ayah?key=2:1');
+    const said = page.getByText('قال العكبري:', { exact: true });
+    await said.scrollIntoViewIfNeeded();
+    await expect(said).toBeVisible();
+    const credit = ukbariCredit(ukbariAt(ukbari, '2:1')[0]);
+    await openSource(page, UKBARI_BOOK);
+    await expect(page.getByText(credit, { exact: true })).toBeVisible();
+    await closeSource(page);
+    await page.getByRole('button', { name: 'إعراب الآية' }).click();
+    await expect(page.getByText(credit, { exact: true }).last()).toBeVisible();
+  });
 });
