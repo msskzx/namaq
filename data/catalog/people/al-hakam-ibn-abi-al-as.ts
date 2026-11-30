@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const alHakamIbnAbiAlAs = {
   kind: 'PERSON',
   slug: 'al-hakam-ibn-abi-al-as',
-  name: 'الحكم بن أبي العاص',
-  nameTransliterated: 'Al-Hakam ibn Abi al-As',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'الحكم بن أبي العاص بن أمية بن عبد شمس القرشي الأموي',
       claims: legacyUnreviewed,
@@ -31,6 +28,6 @@ const alHakamIbnAbiAlAs = {
       claims: ['al-hakam-ibn-abi-al-as-siyar14/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alHakamIbnAbiAlAs;

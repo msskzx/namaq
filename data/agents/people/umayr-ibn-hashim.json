@@ -1,0 +1,9 @@
+{
+  "slug": "umayr-ibn-hashim",
+  "name": "عمير بن هاشم",
+  "nameTransliterated": "Umayr ibn Hashim",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

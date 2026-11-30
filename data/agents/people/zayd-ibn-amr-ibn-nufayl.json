@@ -1,0 +1,11 @@
+{
+  "slug": "zayd-ibn-amr-ibn-nufayl",
+  "name": "زيد بن عمرو بن نفيل",
+  "nameTransliterated": "Zayd ibn Amr ibn Nufayl",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "zayd-amr/sex"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "usamah-ibn-zaid",
+  "name": "أسامة بن زيد",
+  "nameTransliterated": "Usamah ibn Zaid",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

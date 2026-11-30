@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/uthman-ibn-mazun in addition to the
 // earlier prophet-muhammad-sira batch. First to migrate to Abyssinia and
@@ -6,11 +6,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const uthmanIbnMazun = {
   kind: 'PERSON',
   slug: 'uthman-ibn-mazun',
-  name: 'عثمان بن مظعون',
-  nameTransliterated: 'Uthman ibn Mazun',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value:
         'عُثْمَانُ بنُ مَظْعُوْنِ بنِ حَبِيْبِ بنِ وَهْبٍ بنِ حُذَافَةَ بنِ جُمَح بنِ عَمْرِو بنِ هُصَيْصِ بنِ كَعْبٍ الجُمَحِيُّ',
@@ -47,6 +44,6 @@ const uthmanIbnMazun = {
     // with his nasab back to Uthman, promoting this off the legacy marker.
     { type: 'FATHER', inverse: 'SON', to: 'as-saib-ibn-uthman', claims: ['saib-uthman-siyar12/father'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default uthmanIbnMazun;

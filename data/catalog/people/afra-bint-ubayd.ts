@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const afraBintUbayd = {
   kind: 'PERSON',
   slug: 'afra-bint-ubayd',
-  name: 'عفراء بنت عبيد',
-  nameTransliterated: 'Afra Bint Ubayd',
   hasProfile: false,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
@@ -21,6 +18,6 @@ const afraBintUbayd = {
     { type: 'MOTHER', inverse: 'SON', to: 'muadh-ibn-al-harith', claims: legacyUnreviewed },
     { type: 'MOTHER', inverse: 'SON', to: 'muawwidh-ibn-afra', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default afraBintUbayd;

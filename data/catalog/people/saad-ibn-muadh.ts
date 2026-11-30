@@ -1,13 +1,10 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const saadIbnMuadh = {
   kind: 'PERSON',
   slug: 'saad-ibn-muadh',
-  name: 'سَعْدُ بنُ مُعَاذِ',
-  nameTransliterated: 'Saad ibn Muadh',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['saad-ibn-muadh-siyar56/sex'] },
     fullName: {
       value: 'سَعْدُ بنُ مُعَاذِ بنِ النُّعْمَانِ بنِ امْرِئِ القَيْسِ الأَنْصَارِيُّ بنِ زَيْدِ بنِ عَبْدِ الأَشْهَلِ',
       claims: ['saad-ibn-muadh-siyar56/full-name'],
@@ -44,6 +41,6 @@ const saadIbnMuadh = {
       claims: ['saad-ibn-muadh-siyar56/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default saadIbnMuadh;

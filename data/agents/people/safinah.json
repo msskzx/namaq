@@ -1,0 +1,9 @@
+{
+  "slug": "safinah",
+  "name": "سفينة",
+  "nameTransliterated": "Safinah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

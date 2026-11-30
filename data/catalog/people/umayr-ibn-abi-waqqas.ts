@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * One of the fourteen the sira names as the dead of Badr. He had no subject in
@@ -9,14 +9,11 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const umayrIbnAbiWaqqas = {
   kind: 'PERSON',
   slug: 'umayr-ibn-abi-waqqas',
-  name: 'عمير بن أبي وقاص',
-  nameTransliterated: 'Umayr ibn Abi Waqqas',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['umayr-waqqas/sex'] },
   },
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default umayrIbnAbiWaqqas;

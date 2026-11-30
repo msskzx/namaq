@@ -1,0 +1,9 @@
+{
+  "slug": "hisham-ibn-hakim",
+  "name": "هشام بن حكيم",
+  "nameTransliterated": "Hisham ibn Hakim",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

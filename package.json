@@ -56,6 +56,7 @@
     "hadith:sahihayn-check": "tsx scripts/hadith/checkSahihayn.ts",
     "people:sync": "tsx scripts/people/syncCanonicalPeople.ts",
     "people:validate": "tsx scripts/people/syncCanonicalPeople.ts --strict",
+    "people:identity": "tsx scripts/people/newIdentities.ts",
     "people:sync-companions": "tsx scripts/people/syncCompanionRelations.ts",
     "battles:sync": "tsx scripts/battles/syncCanonicalBattles.ts",
     "battles:validate": "tsx scripts/battles/syncCanonicalBattles.ts --strict",

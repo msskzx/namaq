@@ -1,0 +1,9 @@
+{
+  "slug": "shaddad-ibn-aws",
+  "name": "شداد بن أوس",
+  "nameTransliterated": "Shaddad ibn Aws",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

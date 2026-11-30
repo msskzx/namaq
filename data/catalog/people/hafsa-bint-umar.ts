@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const hafsaBintUmar = {
   kind: 'PERSON',
   slug: 'hafsa-bint-umar',
-  name: 'حَفْصَةُ بِنْتُ عُمَرَ',
-  nameTransliterated: 'Hafsa bint Umar',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'حَفْصَةُ بِنْتُ عُمَرَ بنِ الخَطَّابِ العَدَوِيَّةُ أُمُّ المُؤْمِنِيْنَ',
       claims: ['hafsa-bint-umar-siyar25/full-name'],
@@ -49,6 +46,6 @@ const hafsaBintUmar = {
       claims: ['hafsa-bint-umar-siyar25/husband-prophet'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default hafsaBintUmar;

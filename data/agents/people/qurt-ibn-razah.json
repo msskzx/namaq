@@ -1,0 +1,9 @@
+{
+  "slug": "qurt-ibn-razah",
+  "name": "قرط بن رزاح",
+  "nameTransliterated": "Qurt ibn Razah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

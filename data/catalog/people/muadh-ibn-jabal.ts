@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const muadhIbnJabal = {
   kind: 'PERSON',
   slug: 'muadh-ibn-jabal',
-  name: 'معاذ بن جبل',
-  nameTransliterated: 'Muadh ibn Jabal',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'معاذ بن جبل بن عمرو بن أوس بن عائذ بن عدي بن كعب بن عمرو بن عدي بن سعد بن علي بن أسد بن ساردة بن يزيد بن جشم بن الخزرج الأنصاري الخزرجي',
       claims: legacyUnreviewed,
@@ -25,6 +22,6 @@ const muadhIbnJabal = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'jabal-ibn-amr', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default muadhIbnJabal;

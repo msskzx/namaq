@@ -1,0 +1,11 @@
+{
+  "slug": "usayd-ibn-al-hudayr",
+  "name": "أسيد بن الحضير",
+  "nameTransliterated": "Usayd ibn al-Hudayr",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "usayd-ibn-al-hudayr-siyar74/sex"
+    ]
+  }
+}

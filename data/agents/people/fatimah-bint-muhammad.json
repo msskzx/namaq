@@ -1,0 +1,9 @@
+{
+  "slug": "fatimah-bint-muhammad",
+  "name": "فاطمة بنت محمد",
+  "nameTransliterated": "Fatimah bint Muhammad",
+  "sex": {
+    "value": "FEMALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/amir-ibn-al-bukayr, entry 19, the
 // fourth and last of the al-Bukayr brothers, immediately after Iyas. Their
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const amirIbnAlBukayr = {
   kind: 'PERSON',
   slug: 'amir-ibn-al-bukayr',
-  name: 'عامر بن أبي البكير',
-  nameTransliterated: 'Amir ibn Abi al-Bukayr',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'عَامِرُ بنُ أَبِي البُكَيْرِ اللَّيْثِيُّ', claims: ['amir-bukayr-siyar19/full-name'] },
     placeOfDeathArabic: { value: 'اليَمَامَةِ', claims: ['amir-bukayr-siyar19/death-place'] },
   },
@@ -25,6 +22,6 @@ const amirIbnAlBukayr = {
     // file, so this stays a one-sided reference to his existing slug.
     { type: 'PACT_BROTHER', inverse: 'PACT_BROTHER', to: 'thabit-ibn-qais', claims: ['amir-bukayr-siyar19/pact-brother-thabit'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default amirIbnAlBukayr;

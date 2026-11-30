@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-zayd",
+  "name": "عمرو بن زيد",
+  "nameTransliterated": "Amr ibn Zayd",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

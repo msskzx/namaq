@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData11.ts entry. Maternal
@@ -9,17 +9,14 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const qatadahIbnAlNuman = {
   kind: 'PERSON',
   slug: 'qatadah-ibn-al-numan',
-  name: 'قتادة بن النعمان',
-  nameTransliterated: 'Qatadah ibn al-Numan',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'قتادة بن النعمان بن زيد بن عامر الأنصاري الظفري', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default qatadahIbnAlNuman;

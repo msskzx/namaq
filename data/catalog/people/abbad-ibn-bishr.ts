@@ -1,14 +1,11 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // data/history/batches/abbad-ibn-bishr, entry 73.
 const abbadIbnBishr = {
   kind: 'PERSON',
   slug: 'abbad-ibn-bishr',
-  name: 'عباد بن بشر',
-  nameTransliterated: 'Abbad ibn Bishr',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عَبَّادُ بنُ بِشْرِ بنِ وَقْشِ بنِ زُغْبَةَ بنِ زَعُوْرَاءَ بنِ عَبْدِ الأَشْهَلِ',
       claims: ['abbad-ibn-bishr-siyar73/full-name'],
@@ -44,6 +41,6 @@ const abbadIbnBishr = {
       claims: ['abbad-ibn-bishr-siyar73/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abbadIbnBishr;

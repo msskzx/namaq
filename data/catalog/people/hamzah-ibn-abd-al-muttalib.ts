@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * The seed entry and its graph node are retired, so this module is
@@ -14,15 +14,12 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const hamzahIbnAbdAlMuttalib = {
   kind: 'PERSON',
   slug: 'hamzah-ibn-abd-al-muttalib',
-  name: 'حَمْزَةُ بنُ عَبْدِ المُطَّلِبِ',
-  nameTransliterated: 'Hamzah ibn Abd al-Muttalib',
   hasProfile: true,
   fields: {
     // Carried from the retired seed entry, which took it from the Siyar
     // without citing it.
     fullName: { value: 'حَمْزَةُ بنُ عَبْدِ المُطَّلِبِ بنِ هَاشِمِ بنِ عَبْدِ مَنَافٍ القُرَشِيُّ الهَاشِمِيُّ', claims: legacyUnreviewed },
     appearance: { value: 'كان رجلاً قوي البنية، شجاعاً، مهاباً.', claims: legacyUnreviewed },
-    sex: { value: 'MALE', claims: ['hamzah/sex'] },
     kunya: { value: 'أَبُو عُمَارَةَ، وَأَبُو يَعْلَى', claims: ['hamzah-siyar15/kunya'] },
   },
 
@@ -60,6 +57,6 @@ const hamzahIbnAbdAlMuttalib = {
     // here the way every sex-dependent reciprocal in the catalog is.
     { type: 'MILK_BROTHER', inverse: 'MILK_BROTHER', to: 'prophet-muhammad', claims: ['hamzah/rida-thuwaybah'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default hamzahIbnAbdAlMuttalib;

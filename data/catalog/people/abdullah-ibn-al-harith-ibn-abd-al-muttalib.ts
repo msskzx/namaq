@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const abdullahIbnAlHarithIbnAbdAlMuttalib = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-al-harith-ibn-abd-al-muttalib',
-  name: 'عبد الله بن الحارث',
-  nameTransliterated: 'Abdullah ibn al-Harith ibn Abd al-Muttalib',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عَبْدُ اللهِ بنُ الحَارِثِ بنِ عَبْدِ المُطَّلِبِ الهَاشِمِيُّ',
       claims: ['abdullah-ibn-al-harith-ibn-abd-al-muttalib-siyar47/full-name'],
@@ -47,6 +44,6 @@ const abdullahIbnAlHarithIbnAbdAlMuttalib = {
       claims: ['abdullah-ibn-al-harith-ibn-abd-al-muttalib-siyar47/half-brother-nawfal'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnAlHarithIbnAbdAlMuttalib;

@@ -1,9 +1,10 @@
 // The phone app's people (owner, 2026-11-18): the app reads only the new model, so a person is in the app once the
 // entry is converted under data/works. Each value keeps the book's words, its pages and who says it.
 // scripts/model/buildAppPeople.ts writes shared/data/tarajim/people.json; shared/tarajim.ts has the shape.
+import { join } from 'node:path';
 import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
-import { bareName } from '@shared/tarajimLine';
 import { batchClaims, citationVolume, type Claim } from '../catalog/appBattles';
+import { identityRoot, loadIdentities } from '../catalog/identity';
 import { legacyUnreviewed, type Catalog, type CatalogPerson } from '../catalog/types';
 import { loadModel } from './load';
 import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
@@ -131,7 +132,7 @@ export function cousinSide(entry: ProfileEntry, own: boolean): Pick<PersonLink, 
   return { kin: ofLinked || base === 'amm' ? base : 'khal' };
 }
 
-export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', claims: Map<string, Claim> = batchClaims()): AppPerson[] {
+export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', claims: Map<string, Claim> = batchClaims(), identities = loadIdentities(join(root, identityRoot))): AppPerson[] {
   const profiles = profilesFromModel(folders, root);
   const spans = new Map(folders.flatMap((folder) => folder.units.flatMap((file) => file.spans.map((span) => [span.id + '@' + file.unit.id, span] as const))));
   const units = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
@@ -158,12 +159,12 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     return name ? [[slug, name.unit] as const] : [];
   }));
   const inApp = new Set(ownUnit.keys());
-  // A linked person's sex, for «أبوه» or «أمه»: the converted entry's own, else the catalog's.
+  // A linked person's sex, for «أبوه» or «أمه»: the converted entry's own, else the identity record's.
   const sexOf = (other: string): { sex?: 'MALE' | 'FEMALE' } => {
-    const stated = profiles.get(other)?.find((entry) => entry.predicate === 'sex')?.classified ?? people.get(other)?.fields.sex.value;
+    const stated = profiles.get(other)?.find((entry) => entry.predicate === 'sex')?.classified ?? identities.get(other)?.sex?.value;
     if (stated === 'MALE' || stated === 'FEMALE') return { sex: stated };
     // Else the name says it: «نتيلة بنت جناب», «أم رومان».
-    const name = strip(people.get(other)?.name ?? mentioned.get(other) ?? '');
+    const name = strip(identities.get(other)?.name ?? mentioned.get(other) ?? '');
     return /(^|\s)بنت\s|^أم\s/u.test(name) ? { sex: 'FEMALE' } : {};
   };
   // A name for someone the catalog does not hold yet: how an entry names them.
@@ -189,19 +190,10 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     return !closed || closed.has(other);
   };
 
-  // A person the catalog does not hold is named by the name and the father; where that is another person's name too
-  // («عبد الله بن الحارث»: Ibn Jaz' and the Hashimi), the grandfather is added («عبد الله بن الحارث بن جزء»).
-  const nasabs = new Map([...ownUnit.keys()].map((slug) => {
-    const text = profiles.get(slug)!.find((entry) => entry.predicate === 'name.full')?.text;
-    return [slug, text ? nasabOf(text) : []] as const;
-  }));
-  const sexes = new Map([...ownUnit.keys()].map((slug) => [slug, profiles.get(slug)!.find((entry) => entry.predicate === 'sex')?.classified] as const));
-  const short = (slug: string, length: number) => strip(nasabs.get(slug)!.slice(0, length).join(sexes.get(slug) === 'FEMALE' ? ' بنت ' : ' بن ') || slug);
-  const firstNames = new Map([...ownUnit.keys()].map((slug) => [slug, people.has(slug) ? strip(people.get(slug)!.name) : short(slug, 2)]));
   const appName = (slug: string) => {
-    if (people.has(slug)) return firstNames.get(slug)!;
-    const taken = [...firstNames.entries()].some(([other, name]) => other !== slug && bareName(name) === bareName(firstNames.get(slug)!));
-    return taken ? short(slug, 3) : firstNames.get(slug)!;
+    const identity = identities.get(slug);
+    if (!identity) throw new Error(`${slug} has an entry of their own but no identity record in ${identityRoot} (docs/person-identity.md)`);
+    return strip(identity.name);
   };
 
   const all = [...ownUnit.entries()].map(([slug, unitId]) => {

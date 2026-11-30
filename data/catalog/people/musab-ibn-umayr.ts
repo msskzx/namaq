@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/musab-ibn-umayr in addition to the
 // earlier prophet-muhammad-sira batch. Sent to Medina after the first Aqaba
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const musabIbnUmayr = {
   kind: 'PERSON',
   slug: 'musab-ibn-umayr',
-  name: 'مصعب بن عمير',
-  nameTransliterated: 'Musab ibn Umayr',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['musab/sex'] },
     fullName: {
       value:
         'مُصْعَبُ بنُ عُمَيْرِ بنِ هَاشِمِ بنِ عَبْدِ مَنَافٍ بنِ عَبْدِ الدَّارِ بنِ قُصَيِّ بنِ كِلاَبٍ',
@@ -53,6 +50,6 @@ const musabIbnUmayr = {
       claims: legacyUnreviewed,
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default musabIbnUmayr;

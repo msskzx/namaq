@@ -1,0 +1,11 @@
+{
+  "slug": "abu-dharr-al-ghifari",
+  "name": "أبو ذر الغفاري",
+  "nameTransliterated": "Abu Dharr al-Ghifari",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "abu-dharr-al-ghifari-siyar10/sex"
+    ]
+  }
+}

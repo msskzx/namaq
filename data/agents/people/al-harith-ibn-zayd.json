@@ -1,0 +1,9 @@
+{
+  "slug": "al-harith-ibn-zayd",
+  "name": "الحارث بن زيد",
+  "nameTransliterated": "Al Harith ibn Zayd",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

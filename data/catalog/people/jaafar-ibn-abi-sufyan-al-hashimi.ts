@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const jaafarIbnAbiSufyanAlHashimi = {
   kind: 'PERSON',
   slug: 'jaafar-ibn-abi-sufyan-al-hashimi',
-  name: 'جعفر بن أبي سفيان',
-  nameTransliterated: 'Jaafar ibn Abi Sufyan al-Hashimi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'جعفر بن أبي سفيان المغيرة بن الحارث بن عبد المطلب بن هاشم القرشي الهاشمي',
       claims: legacyUnreviewed,
@@ -24,6 +21,6 @@ const jaafarIbnAbiSufyanAlHashimi = {
       claims: ['jaafar-ibn-abi-sufyan-al-hashimi-siyar33/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default jaafarIbnAbiSufyanAlHashimi;

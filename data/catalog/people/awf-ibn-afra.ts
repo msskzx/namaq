@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * One of the fourteen the sira names as the dead of Badr. He had no subject in
@@ -14,11 +14,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const awfIbnAfra = {
   kind: 'PERSON',
   slug: 'awf-ibn-afra',
-  name: 'عوف بن عفراء',
-  nameTransliterated: 'Awf ibn Afra',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['awf-afra/sex'] },
     fullName: {
       value: 'عوف بن الحارث بن رفاعة بن الحارث بن سواد بن مالك بن غنم بن مالك بن النجار الأنصاري النجاري',
       claims: legacyUnreviewed,
@@ -33,6 +30,6 @@ const awfIbnAfra = {
     { type: 'BROTHER', inverse: 'BROTHER', to: 'muadh-ibn-al-harith', claims: legacyUnreviewed },
     { type: 'BROTHER', inverse: 'BROTHER', to: 'muawwidh-ibn-afra', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default awfIbnAfra;

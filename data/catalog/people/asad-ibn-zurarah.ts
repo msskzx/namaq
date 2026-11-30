@@ -1,19 +1,16 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/asad-ibn-zurarah, entry 58. The entry
 // never states his sex outright, so sex stays on the sira chapter's claim.
 const asadIbnZurarah = {
   kind: 'PERSON',
   slug: 'asad-ibn-zurarah',
-  name: 'أسعد بن زرارة',
-  nameTransliterated: 'Asad ibn Zurarah',
   hasProfile: true,
   fields: {
     fullName: {
       value: 'أَسَعْدُ بنُ زُرَارَةَ بنِ عُدَسَ بنِ عُبَيْدِ بنِ ثَعْلَبَةَ الأَنْصَارِيُّ بنِ غَنْمِ بنِ مَالِكِ بنِ النَّجَّارِ.',
       claims: ['asad-ibn-zurarah-siyar58/full-name'],
     },
-    sex: { value: 'MALE', claims: ['asad/sex'] },
     kunya: {
       value: 'أَبُو أُمَامَةَ',
       claims: ['asad-ibn-zurarah-siyar58/kunya'],
@@ -47,6 +44,6 @@ const asadIbnZurarah = {
       claims: ['asad-ibn-zurarah-siyar58/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default asadIbnZurarah;

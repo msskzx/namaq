@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/mistah-ibn-uthathah, entry 20,
 // immediately after the fourth al-Bukayr brother. He is the Mistah named in
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const mistahIbnUthathah = {
   kind: 'PERSON',
   slug: 'mistah-ibn-uthathah',
-  name: 'مسطح بن أثاثة',
-  nameTransliterated: 'Mistah ibn Uthathah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value:
         'مِسْطَحُ بنُ أُثَاثَةَ بنِ عَبَّادِ بنِ المُطَّلِبِ بنِ عَبْدِ مَنَافٍ بنِ قُصَيٍّ، المُطَّلِبِيُّ',
@@ -40,6 +37,6 @@ const mistahIbnUthathah = {
       claims: ['mistah-siyar20/full-name'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default mistahIbnUthathah;

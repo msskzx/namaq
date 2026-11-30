@@ -1,0 +1,9 @@
+{
+  "slug": "harb-ibn-umayyah",
+  "name": "حرب بن أمية",
+  "nameTransliterated": "Harb ibn Umayyah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

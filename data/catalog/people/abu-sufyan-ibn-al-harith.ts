@@ -1,13 +1,10 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const abuSufyanIbnAlHarith = {
   kind: 'PERSON',
   slug: 'abu-sufyan-ibn-al-harith',
-  name: 'أبو سفيان بن الحارث',
-  nameTransliterated: 'Abu Sufyan ibn al-Harith',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['abu-sufyan-ibn-al-harith-siyar32/sex'] },
     // The heading and the nasab paragraph give al-Mughira; a report on 203 says
     // his name is his kunya and al-Mughira is their brother. That report is
     // full-name-alt, DISPUTED, and does not take the field.
@@ -57,6 +54,6 @@ const abuSufyanIbnAlHarith = {
       claims: ['abu-sufyan-ibn-al-harith-siyar32/half-brother-rabiah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuSufyanIbnAlHarith;

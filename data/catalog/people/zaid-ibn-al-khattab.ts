@@ -1,15 +1,12 @@
-import { type CatalogPerson } from '@/lib/catalog/types';
+import { type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/zaid-ibn-al-khattab, entry 57.
 // Sibling typing follows docs/extraction-checklist.md.
 const zaidIbnAlKhattab = {
   kind: 'PERSON',
   slug: 'zaid-ibn-al-khattab',
-  name: 'زيد بن الخطاب',
-  nameTransliterated: 'Zaid ibn al-Khattab',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['zaid-ibn-al-khattab-siyar57/sex'] },
     fullName: {
       value: 'زَيْدُ بنُ الخَطَّابِ بنِ نُفَيْلِ بنِ عَبْدِ العُزَّى بنِ رِيَاحٍ العَدَوِيُّ',
       claims: ['zaid-ibn-al-khattab-siyar57/full-name'],
@@ -63,6 +60,6 @@ const zaidIbnAlKhattab = {
       claims: ['zaid-ibn-al-khattab-siyar57/pact-brother-maan'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default zaidIbnAlKhattab;

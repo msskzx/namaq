@@ -1,0 +1,11 @@
+{
+  "slug": "mubashshir-ibn-abd-al-mundhir",
+  "name": "مبشر بن عبد المنذر",
+  "nameTransliterated": "Mubashshir ibn Abd al-Mundhir",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "mubashshir/sex"
+    ]
+  }
+}

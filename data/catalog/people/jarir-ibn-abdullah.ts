@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData13.ts entry. No batch has
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const jarirIbnAbdullah = {
   kind: 'PERSON',
   slug: 'jarir-ibn-abdullah',
-  name: 'جرير بن عبد الله',
-  nameTransliterated: 'Jarir ibn Abdullah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'جرير بن عبد الله بن جابر بن مالك بن نصر بن ثعلبة بن جشم بن عوف البجلي القسري',
       claims: legacyUnreviewed,
@@ -22,6 +19,6 @@ const jarirIbnAbdullah = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default jarirIbnAbdullah;

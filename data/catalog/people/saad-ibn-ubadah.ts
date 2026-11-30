@@ -1,13 +1,10 @@
-import { type CatalogPerson } from '@/lib/catalog/types';
+import { type CatalogPersonFile } from '@/lib/catalog/types';
 
 const saadIbnUbadah = {
   kind: 'PERSON',
   slug: 'saad-ibn-ubadah',
-  name: 'سَعْدُ بنُ عُبَادَةَ',
-  nameTransliterated: 'Saad ibn Ubadah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['saad-ibn-ubadah-siyar55/sex'] },
     fullName: {
       value: 'سَعْدُ بنُ عُبَادَةَ بنِ دُلَيْمِ بنِ حَارِثَةَ الأَنْصَارِيُّ بنِ أَبِي حَزِيْمَةَ بنِ ثَعْلَبَةَ بنِ طَرِيْفِ بنِ الخَزْرَجِ بنِ سَاعِدَةَ بنِ كَعْبِ بنِ الخَزْرَجِ',
       claims: ['saad-ibn-ubadah-siyar55/full-name'],
@@ -46,6 +43,6 @@ const saadIbnUbadah = {
       claims: ['saad-ibn-ubadah-siyar55/father-of-qays'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default saadIbnUbadah;

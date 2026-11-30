@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the Siyar entry of his son Abu Dharr (5/46-p5), whose nasab
@@ -9,16 +9,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const junadahIbnSufyanAlGhifari = {
   kind: 'PERSON',
   slug: 'junadah-ibn-sufyan-al-ghifari',
-  name: 'جنادة بن سفيان الغفاري',
-  nameTransliterated: 'Junadah ibn Sufyan al-Ghifari',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
     { type: 'FATHER', inverse: 'SON', to: 'abu-dharr-al-ghifari', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default junadahIbnSufyanAlGhifari;

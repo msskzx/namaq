@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData13.ts entry. No batch has
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const huwaytibIbnAbdAlUzza = {
   kind: 'PERSON',
   slug: 'huwaytib-ibn-abd-al-uzza',
-  name: 'حويطب بن عبد العزى القرشي',
-  nameTransliterated: 'Huwaytib ibn Abd al-Uzza',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'حويطب بن عبد العزى القرشي العامري',
       claims: legacyUnreviewed,
@@ -22,6 +19,6 @@ const huwaytibIbnAbdAlUzza = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default huwaytibIbnAbdAlUzza;

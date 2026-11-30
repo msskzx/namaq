@@ -1,0 +1,9 @@
+{
+  "slug": "maqil-ibn-yasar",
+  "name": "معقل بن يسار",
+  "nameTransliterated": "Maqil ibn Yasar",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

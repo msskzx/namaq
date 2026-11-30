@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/tulayhah-ibn-khuwaylid, entry 62. The
 // entry never states his sex outright, so it stays on the legacy marker.
@@ -11,11 +11,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const tulayhahIbnKhuwaylid = {
   kind: 'PERSON',
   slug: 'tulayhah-ibn-khuwaylid',
-  name: 'طُلَيْحَةُ بنُ خُوَيْلِدِ',
-  nameTransliterated: 'Tulayhah ibn Khuwaylid',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'طُلَيْحَةُ بنُ خُوَيْلِدِ بنِ نَوْفَلٍ الأَسَدِيُّ',
       claims: ['tulayhah-ibn-khuwaylid-siyar62/full-name'],
@@ -46,6 +43,6 @@ const tulayhahIbnKhuwaylid = {
       claims: ['tulayhah-ibn-khuwaylid-siyar62/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default tulayhahIbnKhuwaylid;

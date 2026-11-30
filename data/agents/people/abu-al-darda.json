@@ -1,0 +1,9 @@
+{
+  "slug": "abu-al-darda",
+  "name": "أبو الدرداء",
+  "nameTransliterated": "Abu al-Darda",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

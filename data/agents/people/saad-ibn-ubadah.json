@@ -1,0 +1,11 @@
+{
+  "slug": "saad-ibn-ubadah",
+  "name": "سَعْدُ بنُ عُبَادَةَ",
+  "nameTransliterated": "Saad ibn Ubadah",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "saad-ibn-ubadah-siyar55/sex"
+    ]
+  }
+}

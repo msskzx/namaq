@@ -1,0 +1,11 @@
+{
+  "slug": "muadh-ibn-al-numan",
+  "name": "معاذ بن النعمان",
+  "nameTransliterated": "Muadh ibn Al Numan",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "muadh-ibn-al-numan-siyar56/sex"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * The Prophet's granddaughter (through Zaynab and Abu al-As above), famously
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const umamahBintAbiAlAs = {
   kind: 'PERSON',
   slug: 'umamah-bint-abi-al-as',
-  name: 'أُمَامَةُ بِنْتُ أَبِي العَاصِ',
-  nameTransliterated: 'Umamah bint Abi al-As',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: ['umamah-bint-abi-al-as/sex'] },
     fullName: {
       value: 'أُمَامَةُ بِنْتُ أَبِي العَاصِ',
       claims: ['umamah-bint-abi-al-as/fullName'],
@@ -35,6 +32,6 @@ const umamahBintAbiAlAs = {
     { type: 'DAUGHTER', inverse: 'MOTHER', to: 'zaynab-bint-muhammad', claims: ['umamah-bint-abi-al-as/mother'] },
     { type: 'WIFE', inverse: 'HUSBAND', to: 'ali-ibn-abi-talib', claims: ['umamah-bint-abi-al-as/husband-ali'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default umamahBintAbiAlAs;

@@ -1,0 +1,9 @@
+{
+  "slug": "umm-sharik",
+  "name": "أم شريك",
+  "nameTransliterated": "Umm Sharik",
+  "sex": {
+    "value": "FEMALE",
+    "claims": "legacy-unreviewed"
+  }
+}

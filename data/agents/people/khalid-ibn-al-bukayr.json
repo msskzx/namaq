@@ -1,0 +1,9 @@
+{
+  "slug": "khalid-ibn-al-bukayr",
+  "name": "خالد بن البكير",
+  "nameTransliterated": "Khalid ibn al-Bukayr",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

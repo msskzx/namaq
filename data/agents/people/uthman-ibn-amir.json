@@ -1,0 +1,9 @@
+{
+  "slug": "uthman-ibn-amir",
+  "name": "عثمان بن عامر",
+  "nameTransliterated": "Uthman ibn Amir",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

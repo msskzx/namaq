@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData15.ts entry. No batch has
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const fadalahIbnUbayd = {
   kind: 'PERSON',
   slug: 'fadalah-ibn-ubayd',
-  name: 'فضالة بن عبيد',
-  nameTransliterated: 'Fadalah ibn Ubayd',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'فضالة بن عبيد بن نافذ بن قيس بن صهيب بن أصرم بن جحجبى الأنصاري الأوسي',
       claims: legacyUnreviewed,
@@ -22,6 +19,6 @@ const fadalahIbnUbayd = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default fadalahIbnUbayd;

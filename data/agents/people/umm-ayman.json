@@ -1,0 +1,9 @@
+{
+  "slug": "umm-ayman",
+  "name": "أم أيمن",
+  "nameTransliterated": "Umm Ayman",
+  "sex": {
+    "value": "FEMALE",
+    "claims": "legacy-unreviewed"
+  }
+}

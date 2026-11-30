@@ -1,0 +1,9 @@
+{
+  "slug": "kilab-ibn-murrah",
+  "name": "كلاب بن مرة",
+  "nameTransliterated": "Kilab ibn Murrah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

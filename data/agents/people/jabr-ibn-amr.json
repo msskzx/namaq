@@ -1,0 +1,9 @@
+{
+  "slug": "jabr-ibn-amr",
+  "name": "جبر بن عمرو",
+  "nameTransliterated": "Jabr ibn Amr",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

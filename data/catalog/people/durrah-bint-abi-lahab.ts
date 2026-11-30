@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -13,11 +13,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const durrahBintAbiLahab = {
   kind: 'PERSON',
   slug: 'durrah-bint-abi-lahab',
-  name: 'درة بنت أبي لهب',
-  nameTransliterated: 'Durrah bint Abi Lahab',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: { value: 'درة بنت أبي لهب بن عبد المطلب القرشية الهاشمية', claims: legacyUnreviewed },
   },
   titles: [
@@ -26,6 +23,6 @@ const durrahBintAbiLahab = {
   relations: [
     { type: 'DAUGHTER', inverse: 'FATHER', to: 'abu-lahab-ibn-abd-al-muttalib', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default durrahBintAbiLahab;

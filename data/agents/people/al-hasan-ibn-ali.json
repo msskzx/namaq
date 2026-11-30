@@ -1,0 +1,9 @@
+{
+  "slug": "al-hasan-ibn-ali",
+  "name": "الحسن بن علي",
+  "nameTransliterated": "Al-Hasan ibn Ali",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

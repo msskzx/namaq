@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -15,11 +15,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ummAlFadlBintAlHarith = {
   kind: 'PERSON',
   slug: 'umm-al-fadl-bint-al-harith',
-  name: 'أم الفضل',
-  nameTransliterated: 'Umm al-Fadl bint al-Harith',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: { value: 'لبابة بنت الحارث بن حزن بن بجير الهلالية', claims: legacyUnreviewed },
   },
   titles: [
@@ -28,6 +25,6 @@ const ummAlFadlBintAlHarith = {
   relations: [
     { type: 'DAUGHTER', inverse: 'FATHER', to: 'al-harith-ibn-hazn-al-hilali', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ummAlFadlBintAlHarith;

@@ -1,0 +1,9 @@
+{
+  "slug": "ilias-ibn-mudar",
+  "name": "إلياس بن مضر",
+  "nameTransliterated": "Ilias ibn Mudar",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

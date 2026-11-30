@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData12.ts entry. No batch has
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdullahIbnMughaffal = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-mughaffal',
-  name: 'عبد الله بن مغفل',
-  nameTransliterated: 'Abdullah ibn Mughaffal',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عبد الله بن مغفل بن عبد نهم بن عفيف المزني',
       claims: legacyUnreviewed,
@@ -24,6 +21,6 @@ const abdullahIbnMughaffal = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnMughaffal;

@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * One of the fourteen the sira names as the dead of Badr. He had no subject in
@@ -10,14 +10,11 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const mubashshirIbnAbdAlMundhir = {
   kind: 'PERSON',
   slug: 'mubashshir-ibn-abd-al-mundhir',
-  name: 'مبشر بن عبد المنذر',
-  nameTransliterated: 'Mubashshir ibn Abd al-Mundhir',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['mubashshir/sex'] },
   },
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default mubashshirIbnAbdAlMundhir;

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/aqil-ibn-al-bukayr, entry 16, the entry
 // immediately after Hamzah ibn Abd al-Muttalib. One of four brothers who
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const aqilIbnAlBukayr = {
   kind: 'PERSON',
   slug: 'aqil-ibn-al-bukayr',
-  name: 'عاقل بن البكير',
-  nameTransliterated: 'Aqil ibn al-Bukayr',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'عَاقِلُ بنُ البُكَيْرِ بنِ عَبْدِ يَا لَيْلَ بنِ نَاشِبٍ اللَّيْثِيُّ', claims: ['aqil-bukayr-siyar16/full-name'] },
   },
   virtues: [
@@ -31,6 +28,6 @@ const aqilIbnAlBukayr = {
     { type: 'SON', inverse: 'FATHER', to: 'al-bukayr-ibn-abd-yalil', claims: ['aqil-bukayr-siyar16/full-name'] },
     { type: 'PACT_BROTHER', inverse: 'PACT_BROTHER', to: 'mubashshir-ibn-abd-al-mundhir', claims: ['aqil-bukayr-siyar16/pact-brother-mubashshir'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default aqilIbnAlBukayr;

@@ -1,0 +1,11 @@
+{
+  "slug": "abdullah-ibn-imad-al-hadrami",
+  "name": "عبد الله بن عماد",
+  "nameTransliterated": "Abdullah ibn Imad Al Hadrami",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "abdullah-ibn-imad-al-hadrami-siyar51/sex"
+    ]
+  }
+}

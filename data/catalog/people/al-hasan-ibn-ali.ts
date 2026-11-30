@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -11,11 +11,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alHasanIbnAli = {
   kind: 'PERSON',
   slug: 'al-hasan-ibn-ali',
-  name: 'الحسن بن علي',
-  nameTransliterated: 'Al-Hasan ibn Ali',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'الحسن بن علي بن أبي طالب الهاشمي القرشي', claims: legacyUnreviewed },
     appearance: {
       value: 'كان يشبه النبي صلى الله عليه وسلم في ملامحه.',
@@ -42,6 +39,6 @@ const alHasanIbnAli = {
   relations: [
     { type: 'SON', inverse: 'MOTHER', to: 'fatimah-bint-muhammad', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alHasanIbnAli;

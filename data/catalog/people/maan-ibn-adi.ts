@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const maanIbnAdi = {
   kind: 'PERSON',
   slug: 'maan-ibn-adi',
-  name: 'مَعْنُ بنُ عَدِيِّ',
-  nameTransliterated: 'Maan ibn Adi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'مَعْنُ بنُ عَدِيِّ بنِ الجدِّ بنِ العَجْلاَنِ الأَنْصَارِيُّ العَجْلاَنِيُّ، العَقَبِيُّ، البَدْرِيُّ، مِنْ حُلَفَاءِ بَنِي مَالِكِ بنِ عَوْفٍ',
       claims: ['maan-ibn-adi-siyar64/full-name'],
@@ -39,6 +36,6 @@ const maanIbnAdi = {
       claims: ['maan-ibn-adi-siyar64/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default maanIbnAdi;

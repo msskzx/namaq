@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const safiyyahBintHuyayy = {
   kind: 'PERSON',
   slug: 'safiyyah-bint-huyayy',
-  name: 'صَفِيَّةُ بِنْتُ حُيَيِّ',
-  nameTransliterated: 'Safiyyah bint Huyayy',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value:
         'صَفِيَّةُ بِنْتُ حُيَيِّ بنِ أَخْطَبَ بنِ سَعْيَةَ أُمُّ المُؤْمِنِيْنَ مِنْ سِبْطِ اللاَّوِي بنِ نَبِيِّ اللهِ إِسْرَائِيْلَ بنِ إِسْحَاقَ بنِ إِبْرَاهِيْمَ - عَلَيْهِمُ السَّلاَمُ - ثُمَّ مِنْ ذُرِّيَّةِ رَسُوْلِ اللهِ هَارُوْنَ',
@@ -63,6 +60,6 @@ const safiyyahBintHuyayy = {
       claims: ['safiyyah/freedom-as-dower', 'safiyyah-bint-huyayy-siyar/marriage-prophet'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default safiyyahBintHuyayy;

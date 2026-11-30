@@ -1,13 +1,10 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const hatibIbnAbiBaltaah = {
   kind: 'PERSON',
   slug: 'hatib-ibn-abi-baltaah',
-  name: 'حَاطِبُ بنُ أَبِي بَلْتَعَةَ',
-  nameTransliterated: 'Hatib ibn Abi Baltaah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['hatib-ibn-abi-baltaah-siyar9/sex'] },
     fullName: {
       value: 'حَاطِبُ بنُ أَبِي بَلْتَعَةَ عَمْرِو بنِ عُمَيْرِ بنِ سَلَمَةَ اللَّخْمِيُّ',
       claims: ['hatib-ibn-abi-baltaah-siyar9/full-name'],
@@ -54,6 +51,6 @@ const hatibIbnAbiBaltaah = {
       claims: ['hatib-ibn-abi-baltaah-siyar9/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default hatibIbnAbiBaltaah;

@@ -1,0 +1,11 @@
+{
+  "slug": "awf-ibn-afra",
+  "name": "عوف بن عفراء",
+  "nameTransliterated": "Awf ibn Afra",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "awf-afra/sex"
+    ]
+  }
+}

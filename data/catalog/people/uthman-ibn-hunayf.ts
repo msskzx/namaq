@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData11.ts entry. Brother of
@@ -11,11 +11,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const uthmanIbnHunayf = {
   kind: 'PERSON',
   slug: 'uthman-ibn-hunayf',
-  name: 'عثمان بن حنيف',
-  nameTransliterated: 'Uthman ibn Hunayf',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عثمان بن حنيف بن واهب بن عكيم بن ثعلبة بن الحارث بن مجدعة بن عمرو بن حنش بن عوف بن عمرو بن عوف الأنصاري الأوسي القبائي',
       claims: legacyUnreviewed,
@@ -25,6 +22,6 @@ const uthmanIbnHunayf = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default uthmanIbnHunayf;

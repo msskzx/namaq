@@ -1,0 +1,9 @@
+{
+  "slug": "adnan",
+  "name": "عدنان",
+  "nameTransliterated": "Adnan",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

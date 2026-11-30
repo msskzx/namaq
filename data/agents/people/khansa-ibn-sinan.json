@@ -1,0 +1,9 @@
+{
+  "slug": "khansa-ibn-sinan",
+  "name": "خنساء بن سنان",
+  "nameTransliterated": "Khansa ibn Sinan",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

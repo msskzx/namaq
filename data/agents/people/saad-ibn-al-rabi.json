@@ -1,0 +1,11 @@
+{
+  "slug": "saad-ibn-al-rabi",
+  "name": "سعد بن الربيع",
+  "nameTransliterated": "Saad ibn al-Rabi",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "saad-ibn-al-rabi-siyar63/sex"
+    ]
+  }
+}

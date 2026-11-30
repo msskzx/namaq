@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const huyayyIbnAkhtab = {
   kind: 'PERSON',
   slug: 'huyayy-ibn-akhtab',
-  name: 'حُيَيِّ بنِ أَخْطَبَ',
-  nameTransliterated: 'Huyayy ibn Akhtab',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'حُيَيِّ بنِ أَخْطَبَ بنِ سَعْيَةَ',
       claims: ['safiyyah-bint-huyayy-siyar/father'],
@@ -22,6 +19,6 @@ const huyayyIbnAkhtab = {
       claims: ['safiyyah-bint-huyayy-siyar/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default huyayyIbnAkhtab;

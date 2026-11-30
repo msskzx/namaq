@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const ummAyman = {
   kind: 'PERSON',
   slug: 'umm-ayman',
-  name: 'أم أيمن',
-  nameTransliterated: 'Umm Ayman',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: { value: 'بَرَكَةٌ', claims: ['umm-ayman-siyar24/full-name'] },
   },
   virtues: [
@@ -40,6 +37,6 @@ const ummAyman = {
       claims: ['umm-ayman-siyar24/son-usamah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ummAyman;

@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * One of the fourteen the sira names as the dead of Badr. He had no subject in
@@ -9,14 +9,11 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const rafiIbnAlMualla = {
   kind: 'PERSON',
   slug: 'rafi-ibn-al-mualla',
-  name: 'رافع بن المعلى',
-  nameTransliterated: 'Rafi ibn al-Mualla',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['rafi-mualla/sex'] },
   },
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default rafiIbnAlMualla;

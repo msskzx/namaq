@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -13,11 +13,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ibnUmmMaktum = {
   kind: 'PERSON',
   slug: 'ibn-umm-maktum',
-  name: 'ابن أم مكتوم',
-  nameTransliterated: 'Ibn Umm Maktum',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'عبد الله بن قيس بن زائدة بن الأصم بن رواحة القرشي العامري', claims: legacyUnreviewed },
   },
   titles: [
@@ -26,6 +23,6 @@ const ibnUmmMaktum = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'qais-ibn-zaidah', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ibnUmmMaktum;
