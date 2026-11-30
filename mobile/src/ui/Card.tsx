@@ -31,11 +31,12 @@ const NO_SOURCES = { set: () => {} };
 
 const FADE = 72;
 
-export function CardWithRow({ lead, row, menu, cap = false, source, sourceLine, bar, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
+export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, bar, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
   lead?: React.ReactNode;
   row?: React.ReactNode;
   menu?: MoreItem[];
   cap?: boolean;
+  whole?: React.ReactNode;
   source?: Source[];
   sourceLine?: (named: Source[], all: Source[]) => React.ReactNode;
   bar?: React.ReactNode; children: React.ReactNode }) {
@@ -79,9 +80,9 @@ export function CardWithRow({ lead, row, menu, cap = false, source, sourceLine, 
           </Card>
         </RowSlot.Provider>
       </SourceSlotContext.Provider>
-      {buttonRow(lifted, menu, capped && !lead ? <OpenButton label="اقرأ البطاقة كاملة" onPress={() => setWhole(true)} /> : lead)}
+      {buttonRow(lifted, menu, capped && !lead ? cut ?? <OpenButton label="اقرأ البطاقة كاملة" onPress={() => setWhole(true)} /> : lead)}
       {sources}
-      {(capped || whole) && <Sheet open={whole} onClose={() => setWhole(false)} palette={palette}>
+      {(capped || whole) && !cut && <Sheet open={whole} onClose={() => setWhole(false)} palette={palette}>
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 12, gap: 4 }}>
           <SourceSlotContext.Provider value={NO_SOURCES}>
             <RowSlot.Provider value={slotWhole}><Card palette={palette} pad={card.pad} gap={card.gap} clip={card.clip}>{children}</Card></RowSlot.Provider>

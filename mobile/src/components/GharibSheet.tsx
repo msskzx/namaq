@@ -70,7 +70,7 @@ export function useWordMeanings(key: string, start?: number) {
 
 export type WordMeaningsState = ReturnType<typeof useWordMeanings>;
 
-export function WordMeanings({ meanings, lines, palette }: { meanings: WordMeaningsState; lines?: number; palette: Palette }) {
+export function WordMeanings({ meanings, palette }: { meanings: WordMeaningsState; palette: Palette }) {
   const words = useMemo(() => ayahMushafWords(meanings.key), [meanings.key]);
   const explained = new Set(meanings.explained);
   const { gharib: entries, mufradat: article } = meanings.meaning;
@@ -83,9 +83,9 @@ export function WordMeanings({ meanings, lines, palette }: { meanings: WordMeani
           <AyahWords key={i} look={look(i)} onPress={explained.has(i) ? () => meanings.pick(i) : undefined}>{`${i ? ' ' : ''}${text}`}</AyahWords>
           ))}
       </AyahFlow>
-      {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} text={unnumbered(entry.text)} lines={lines} palette={palette} />)}
-      {article && <BookSays name={`${BOOK_NAMES.mufradat} · [${article[0]}]`} text={article[4]} lines={lines} palette={palette} />}
-      {meanings.whole.map(entry => <BookSays key={entry.at} name={`${BOOK_NAMES.gharib} · على الآية`} text={unnumbered(entry.text)} lines={lines} palette={palette} />)}
+      {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} text={unnumbered(entry.text)} palette={palette} />)}
+      {article && <BookSays name={`${BOOK_NAMES.mufradat} · [${article[0]}]`} text={article[4]} palette={palette} />}
+      {meanings.whole.map(entry => <BookSays key={entry.at} name={`${BOOK_NAMES.gharib} · على الآية`} text={unnumbered(entry.text)} palette={palette} />)}
       {!entries.length && !article && !meanings.whole.length && meanings.bothOn && (
         <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 8 }}>{explained.size ? 'لا كلام في الكتابين على هذه الكلمة.' : 'لا كلام في الكتابين على كلمات هذه الآية.'}</Text>
       )}
@@ -95,12 +95,12 @@ export function WordMeanings({ meanings, lines, palette }: { meanings: WordMeani
 
 const unnumbered = (text: string) => text.replace(/^[٠-٩]+\s*-\s*/, '');
 
-function BookSays({ name, text, lines, palette }: { name: string; text: string; lines?: number; palette: Palette }) {
+function BookSays({ name, text, palette }: { name: string; text: string; palette: Palette }) {
   return (
     <View style={{ gap: 2 }}>
       <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{name}</Text>
       <EdgeBar tone={palette.rule}>
-        <BookRuns text={text} quran={palette.explained} lines={lines} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+        <BookRuns text={text} quran={palette.explained} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </EdgeBar>
     </View>
   );
