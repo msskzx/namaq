@@ -34,7 +34,9 @@ import FloatingMenu from '@/ui/FloatingMenu';
 import { ayahMenuGroups, useAyahMenuFacts } from './AyahMenu';
 import FasilaIcon from './FasilaIcon';
 import { shareAyah } from './AyahShare';
-import { LISTEN_BAR } from './ListenBar';
+import ListenFloat from './ListenFloat';
+import ListenSheet from './ListenSheet';
+import { useOwnListenBar } from '@/lib/listenBarOwner';
 import RecitePill, { RECITE_BAR } from './recite/RecitePill';
 import FloatingBar from '@/ui/FloatingBar';
 import IconButton from '@/ui/IconButton';
@@ -92,6 +94,7 @@ export default function Reader() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
+  useOwnListenBar(focused);
   const place = useMemo(() => readJson(PLACE, isPlace), []);
   const [page, setPage] = useState(() => Math.min(PAGES, Math.max(1, place?.page ?? 1)));
   const [position, setPosition] = useState<RecitePosition | null>(place?.position ?? null);
@@ -122,10 +125,12 @@ export default function Reader() {
   const fasila = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas).quran ?? null;
   const [noting, setNoting] = useState<string | null>(null);
   const listening = useListening();
+  const [listenFrom, setListenFrom] = useState<string | null>(null);
+  const [listenOpen, setListenOpen] = useState(false);
   const [following, setFollowing] = useState(true);
   const listenPage = listening ? pageOfAyah(listening.key) ?? null : null;
   useOnChange([listenPage, following, position], () => { if (listenPage && following && !position) setPage(listenPage); });
-  useOnChange([listening?.range], () => { if (listening) setFollowing(true); });
+  useOnChange([listening?.range], () => { if (listening) setFollowing(focused); });
   useOnChange([listening], () => { if (!listening) setFollowing(true); });
   const saved = useMemo(() => new Set(bookmarks.filter(item => item.id.startsWith('ayah:')).map(item => item.id.slice(5))), [bookmarks]);
   const forgotten = useMemo(() => forgottenAyat(Object.keys(forgot)), [forgot]);
@@ -480,7 +485,7 @@ export default function Reader() {
       <GharibSheet target={gharib} onClose={() => setGharib(null)} palette={palette} />
       {position && size && (
         <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} screen={size} clear={barClear} palette={palette}
-          start={{ x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 - (listening ? LISTEN_BAR + 8 : 0) }}>
+          start={{ x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 }}>
           {fold => (
             <RecitePill recite={recite} writing={writing} onWriting={toggleWriting} onClose={stopRecite} onRestart={reviewing ? undefined : restartPage} palette={palette} onFold={fold}
               more={reviewing ? !!reviewNext : page < PAGES} after={reviewing ? { Icon: ArrowLeft, label: 'الآية المنسية التالية', name: 'آية منسية' } : undefined}
@@ -492,6 +497,10 @@ export default function Reader() {
               ) : null} />
           )}
         </FloatingBar>
+      )}
+      {listening && size && (
+        <ListenFloat screen={size} clear={barClear} lift={reciting ? RECITE_BAR + 8 : 0} palette={palette}
+          onRepeat={() => { setListenFrom(listening.key); setListenOpen(true); }} />
       )}
       {listening && listenPage && listenPage !== page && (
         <Pressable onPress={() => { setFollowing(true); setPage(listenPage); setActions(null); }} accessibilityRole="button" accessibilityLabel={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
@@ -511,6 +520,7 @@ export default function Reader() {
           <Text style={{ color: palette.ink, fontSize: 15 }}>{`عُد إلى فاصلتك · ${plainSurah(fasila.key)}`}</Text>
         </Pressable>
       )}
+      <ListenSheet open={listenOpen} start={listenFrom} onClose={() => setListenOpen(false)} palette={palette} />
       {boxes.field}
       <TabHint id="read" palette={palette} hidden={reciting || !!actions || !!listening} />
       <IndexSheet open={sheet === 'index'} query={phrase} onClose={() => { setSheet(null); setPhrase(null); }} onJump={jump} palette={palette} page={page} recite={reciting} />

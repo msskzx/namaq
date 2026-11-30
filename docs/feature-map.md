@@ -287,7 +287,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahMenuHost` |  | sheet `GharibSheet` | [components/AyahMenuHost.tsx:83](../mobile/src/components/AyahMenuHost.tsx#L83) |
 | `AyahMenuHost` |  | sheet `WordSheet` | [components/AyahMenuHost.tsx:84](../mobile/src/components/AyahMenuHost.tsx#L84) |
 | `AyahMenuHost` |  | sheet `TopicSheet` | [components/AyahMenuHost.tsx:85](../mobile/src/components/AyahMenuHost.tsx#L85) |
-| `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:28](../mobile/src/components/ListenHost.tsx#L28) |
+| `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:72](../mobile/src/components/PathAyat.tsx#L72) |
 | `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:367](../mobile/src/components/TreePager.tsx#L367) |
 | `TreePager` |  | sheet `EvidenceSheet` | [components/TreePager.tsx:368](../mobile/src/components/TreePager.tsx#L368) |
