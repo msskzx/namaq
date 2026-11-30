@@ -119,9 +119,6 @@
   "src/screens/ayah.tsx": {
     "react-hooks/preserve-manual-memoization": {
       "count": 5
-    },
-    "react-hooks/refs": {
-      "count": 1
     }
   },
   "src/screens/battle.tsx": {
@@ -172,11 +169,6 @@
   "src/ui/LoadingScreen.tsx": {
     "quality/import-boundaries": {
       "count": 1
-    }
-  },
-  "src/ui/OrderRows.tsx": {
-    "react-hooks/immutability": {
-      "count": 6
     }
   },
   "src/ui/Sheet.tsx": {

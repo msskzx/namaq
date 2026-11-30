@@ -63,8 +63,6 @@ type Icon = React.ComponentProps<typeof PostHead>['Icon'];
 
 const bookLine = (book: string, cite: string, url: string): Source => ({ line: book, quotes: [{ text: '', cite, url }] });
 
-const LINES = 4;
-
 export default function AyahScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -88,15 +86,15 @@ export default function AyahScreen() {
   const open = useMemo<Openers>(() => ({ preview: setPreview, balagha: setBalagha, gharib: setGharib, irab: setIrab, topic: setTopic }), []);
   const word = params.word === undefined ? 0 : Number(params.word);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const scrolledTo = useRef(false);
-  const reachAt = (id: string) => (id === params.at && !scrolledTo.current
-    ? (y: number) => { scrolledTo.current = true; scroller.current?.scrollTo({ y: Math.max(0, y - 8), animated: false }); }
+  const moved = useRef(false);
+  const reachAt = (id: string) => (id === params.at
+    ? (y: number) => { if (!moved.current) scroller.current?.scrollTo({ y: Math.max(0, y - 8), animated: false }); }
     : undefined);
   const title = `${surahName(surah)} ${num(number)}`;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} title={title} />
-      <ScrollView ref={scroller} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
+      <ScrollView ref={scroller} onScroll={onScroll} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
         <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
           lead={<Button pill label="في المصحف" Icon={FEATURE_ICON.mushaf} accessibilityLabel={`افتح ${title} في المصحف`} onPress={() => openIntent({ tab: 'read', at: key })} />}
           row={<>
@@ -116,7 +114,7 @@ export default function AyahScreen() {
         </CardWithRow>
         {note ? (
           <Part Icon={NotebookPen} title="ما دوّنته" palette={palette} open={() => setNoting(key)} label="عدّل ما دوّنته">
-            <Text numberOfLines={LINES} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{note}</Text>
+            <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{note}</Text>
           </Part>
         ) : null}
         {sections.map((section, i) => (
@@ -133,12 +131,13 @@ export default function AyahScreen() {
   );
 }
 
-function Part({ Icon, title, sub, open, label, source, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open: () => void; label: string;
-  source?: Source[]; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
+function Part({ Icon, title, sub, open, label, more = true, source, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open: () => void; label: string;
+  more?: boolean; source?: Source[]; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
+  const button = <OpenButton label={label} onPress={open} />;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={[10, 14]} gap={6} lead={<OpenButton label={label} onPress={open} />} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap lead={more ? button : undefined} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }
@@ -148,9 +147,9 @@ type Openers = {
   topic: (open: TopicOpen) => void;
 };
 
-function BookText({ text, lines = LINES, palette }: { text: string; lines?: number; palette: Palette }) {
+function BookText({ text, palette }: { text: string; palette: Palette }) {
   return (
-    <Text numberOfLines={lines} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right', writingDirection: 'rtl' }}>
+    <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right', writingDirection: 'rtl' }}>
       {tafsirRuns(text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: palette.accent }}>{run.text}</QuranWords> : run.text))}
     </Text>
   );
@@ -166,7 +165,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const { passage } = section;
       const run = passage.from === passage.to ? num(passage.from) : `${num(passage.from)}–${num(passage.to)}`;
       return (
-        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير كاملًا"
+        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير كاملًا" more={false}
           open={() => open.preview({ kind: 'tafsir', key: ayah })} source={sourcesOf([sadiSource(passage)])}>
           <QuoteBar by="قال السعدي:" palette={palette}><BookText text={withoutOpeningQuote(passage.text)} palette={palette} /></QuoteBar>
         </Part>
@@ -181,7 +180,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
           <Part {...common} Icon={FEATURE_ICON.irab} title="الإعراب" sub="إعراب الكلمات" label="إعراب الآية" open={() => open.irab({ key: ayah, word: body.word })} source={sourcesOf(body.sources)}>
             <QuranWord look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{body.shown}</QuranWord>
             <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 30, textAlign: 'right' }}>{body.role}</Text>
-            <Text numberOfLines={2} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{body.morph}</Text>
+            <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{body.morph}</Text>
           </Part>
         );
       }
@@ -217,7 +216,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return (
         <Part {...common} Icon={FEATURE_ICON.trees} title="المتشابهات" sub={section.count > 1 ? `في ${num(section.count)} أشجار` : 'في شجرة'} label="متشابهات الآية"
           open={() => open.preview({ kind: 'trees', key: ayah })}>
-          <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>
+          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>
             {others.length ? `تشبه: ${ayahPlaces(others, PLACE_NAMES)}` : 'تتشابه مواضع في الآية نفسها'}
           </Text>
         </Part>
@@ -268,7 +267,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         const hadith = ref && reportHadith(ref);
         return (
           <Part {...common} Icon={ScrollText} title="فيمن نزلت" sub={section.story.name} label={`افتح ${section.story.name}`} open={openStory} source={source}>
-            {ref ? <Text numberOfLines={LINES} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`«${ref.text}»`}</Text> : null}
+            {ref ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`«${ref.text}»`}</Text> : null}
             {hadith ? <Button variant="plain" Icon={FEATURE_ICON.hadith} label={ref.cite} onPress={() => openSahih(hadith.book, hadith.n)} /> : null}
             <People people={told.about ? [told.about] : section.story.people} palette={palette} />
           </Part>
@@ -277,7 +276,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return (
         <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openStory} source={source}>
           <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{told.label}</Text>
-          {first ? <Text numberOfLines={LINES} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{first}</Text> : null}
+          {first ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{first}</Text> : null}
         </Part>
       );
     }
@@ -290,7 +289,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
           label={`افتح ${personName(person)}`} open={() => toTab({ pathname: '/person', params: { slug: person.slug } })} source={sourcesOf(factSources(facts, true))}>
           {facts.map(fact => (
             <QuoteBar key={fact.text} by={saidBy(fact) ?? `قال ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}:`} palette={palette}>
-              <Text numberOfLines={LINES} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{fact.text}</Text>
+              <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{fact.text}</Text>
             </QuoteBar>
           ))}
         </Part>
@@ -314,9 +313,9 @@ function WordsPart({ ayah, tapped, palette, open, onAt }: { ayah: string; tapped
   const meanings = useWordMeanings(ayah, tapped);
   if (!meanings.any) return null;
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="معاني كلمات الآية"
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="معاني كلمات الآية" more={false}
       open={() => open.gharib(meanings.target)} source={meanings.source.length ? meanings.source : undefined}>
-      <WordMeanings meanings={meanings} lines={LINES} palette={palette} />
+      <WordMeanings meanings={meanings} palette={palette} />
     </Part>
   );
 }

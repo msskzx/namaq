@@ -1,5 +1,6 @@
 import { closeSource, expect, open, openSource, test } from './fixtures';
 import { bookUrl } from '../../shared/books';
+import { surahName as S } from '../../shared/quran/surahNames';
 import ukbari from '../../shared/data/quran/irabUkbari';
 import { UKBARI_BOOK, ukbariAt, ukbariCredit } from '../../shared/quran/irab';
 
@@ -18,6 +19,19 @@ test('tapping a word of the ayah in «كلماتها» shows what each book says
   await page.getByRole('button', { name: 'معاني كلمات الآية' }).click();
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toHaveCount(2);
   await expect(page.getByText(/مغلول اليد/).last()).toBeVisible();
+});
+
+// One kind of section (owner, 2026-11-30): the feature's view in a card capped at 2/3 of the screen with a fade; «افتح» only
+// when the view is cut there, or when the feature holds more than the ayah's part of it.
+test('a section cut by the cap offers its whole view; one that fits does not', async ({ page }) => {
+  await open(page, '/ayah?key=2:282');
+  const whole = page.getByRole('button', { name: 'التفسير كاملًا' });
+  await whole.scrollIntoViewIfNeeded();
+  await whole.click();
+  await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(2);
+  await open(page, '/ayah?key=112:1');
+  await expect(page.getByText('قال السعدي:', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'التفسير كاملًا' })).toHaveCount(0);
 });
 
 // An entry of Ibn Qutaybah tied to no word of the ayah is not dropped: it shows under «كلماتها» on the ayah as a whole.
