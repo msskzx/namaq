@@ -86,15 +86,15 @@ export default function AyahScreen() {
   const open = useMemo<Openers>(() => ({ preview: setPreview, balagha: setBalagha, gharib: setGharib, irab: setIrab, topic: setTopic }), []);
   const word = params.word === undefined ? 0 : Number(params.word);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const scrolledTo = useRef(false);
-  const reachAt = (id: string) => (id === params.at && !scrolledTo.current
-    ? (y: number) => { scrolledTo.current = true; scroller.current?.scrollTo({ y: Math.max(0, y - 8), animated: false }); }
+  const moved = useRef(false);
+  const reachAt = (id: string) => (id === params.at
+    ? (y: number) => { if (!moved.current) scroller.current?.scrollTo({ y: Math.max(0, y - 8), animated: false }); }
     : undefined);
   const title = `${surahName(surah)} ${num(number)}`;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} title={title} />
-      <ScrollView ref={scroller} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
+      <ScrollView ref={scroller} onScroll={onScroll} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
         <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
           lead={<Button pill label="في المصحف" Icon={FEATURE_ICON.mushaf} accessibilityLabel={`افتح ${title} في المصحف`} onPress={() => openIntent({ tab: 'read', at: key })} />}
           row={<>
