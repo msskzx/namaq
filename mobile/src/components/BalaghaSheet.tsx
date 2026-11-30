@@ -44,7 +44,7 @@ export default function BalaghaSheet({ ayah, onClose, palette }: { ayah: string 
   );
 }
 
-export function BalaghaBody({ ayah, palette, onClose, inline = false }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean }) {
+export function BalaghaBody({ ayah, palette, onClose, inline = false, both = true }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; both?: boolean }) {
   useBooks();
   const itqanOn = bookState('itqan') === 'on';
   const kashshafOn = bookState('kashshaf') === 'on';
@@ -53,7 +53,7 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false }: { ayah: 
   const [span, setSpan] = useState<[number, number][]>([]);
   const words = useMemo(() => ayahMushafWords(ayah), [ayah]);
   const [surah, number] = ayah.split(':').map(Number);
-  const tabs = !inline || (paragraphs.length > 0 && kashshafOn);
+  const tabs = !inline || both;
   const body = (
     <>
       <Card palette={palette} pad={[10, 14]}>
@@ -84,7 +84,7 @@ function Itqan({ paragraphs, palette, onSpan, onClose, inline }: { paragraphs: I
   if (bookState('itqan') !== 'on') return inline ? null : <BookList kind="balagha" palette={palette} />;
   if (!paragraphs.length) return <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لم يستشهد السيوطي بهذه الآية في أنواع البلاغة.</Text>;
   return paragraphs.map((paragraph, i) => (
-    <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={picked === i && paragraphs.length > 1} row={<TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
+    <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={picked === i && paragraphs.length > 1} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
       source={[{ line: ITQAN_BOOK, quotes: [{ text: '', cite: itqanCredit(paragraph), url: itqanPage(paragraph) },
         { text: `${ITQAN_BOOK}، ${ITQAN_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث. الفقرة كاملة كما في الكتاب، والعنوان عنوانه.` }] }]}>
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
@@ -132,7 +132,7 @@ function Kashshaf({ ayah, palette, onSpan, onClose, inline }: { ayah: string; pa
   return (
     <>
       {passage && (
-        <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook book="kashshaf" ayah={ayah} onClose={onClose} palette={palette} />}
+        <CardWithRow palette={palette} pad={[10, 14]} lead={inline ? undefined : <OpenInBook book="kashshaf" ayah={ayah} onClose={onClose} palette={palette} />}
           source={[{ line: KASHSHAF_BOOK, quotes: [{ text: '', cite: kashshafCredit(passage), url: kashshafPage(passage) },
             { text: `${KASHSHAF_BOOK}، ${KASHSHAF_EDITION}. نص الموسوعة القرآنية، إصدار ${book ? book.source.version : ''}، بلا حواشي الكتب المطبوعة معه. تضاء الجملة التي يسمّي فيها الزمخشري فنًّا من فنون البلاغة.` }] }]}>
           <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>

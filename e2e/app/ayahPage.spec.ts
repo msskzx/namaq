@@ -64,10 +64,12 @@ test('the i\'rab section switches words in place, and the balagha section shows 
   await open(page, '/ayah?key=1:2');
   const chips = page.getByRole('tablist', { name: 'كلمات الآية' });
   await chips.scrollIntoViewIfNeeded();
-  await chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true }).click({ timeout: 5000 });
+  await expect(page.getByText('مضاف إليه', { exact: true })).toHaveCount(0);
+  await chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true }).click();
   await expect(chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText('مضاف إليه', { exact: true })).toBeVisible();
   const itqanParagraph = page.getByText(drawn('«الصِّفَةُ»'), { exact: false }).first();
   await itqanParagraph.scrollIntoViewIfNeeded();
-  await expect(itqanParagraph).toBeVisible();
+  await expect(itqanParagraph).toBeAttached();
+  await expect(page.getByRole('button', { name: /^تعريف / })).toHaveCount(0);
 });

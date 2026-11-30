@@ -52,7 +52,7 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick }: {
   const headChip = words.findIndex((_, i) => corpusWords(key, i).some(c => heads.has(c)));
   const none = !shortOn && !ukbariOn;
   const sources = shortOn && (
-    <View style={{ marginHorizontal: inline ? 0 : 16, marginTop: 6, marginBottom: inline ? 0 : 8, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+    <View style={{ marginHorizontal: 16, marginTop: 6, marginBottom: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {IRAB_SOURCES.map(source => <ExternalLink key={source.url} url={source.url} color={palette.muted} size={13}>{source.name}</ExternalLink>)}
     </View>
   );
@@ -89,7 +89,7 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick }: {
       {!inline && (none || !ukbariOn || ukbari === false) && <BookList kind="irab" palette={palette} />}
     </>
   );
-  if (inline) return <View style={{ gap: 10 }}>{body}{sources}</View>;
+  if (inline) return <View style={{ gap: 10 }}>{body}</View>;
   return (
     <View style={{ flexShrink: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>

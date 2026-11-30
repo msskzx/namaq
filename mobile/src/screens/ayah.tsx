@@ -112,7 +112,7 @@ export default function AyahScreen() {
           </Part>
         ) : null}
         {sections.map((section, i) => (
-          <SectionPart key={`${section.id}-${i}`} section={section} ayah={key} word={word} tapped={params.word === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} open={open} />
+          <SectionPart key={`${key}/${section.id}/${sections.slice(0, i).filter(each => each.id === section.id).length}`} section={section} ayah={key} word={word} tapped={params.word === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} open={open} />
         ))}
       </ScrollView>
       <AyahPreviewSheet preview={preview} onClose={() => setPreview(null)} palette={palette} />
@@ -171,9 +171,10 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return <IrabPart {...common} section={section} ayah={ayah} word={word} open={open} />;
     case 'balagha': {
       const books = [section.itqan.length > 0 && bookState('itqan') === 'on' && 'الإتقان للسيوطي', !!section.kashshaf && bookState('kashshaf') === 'on' && 'الكشاف للزمخشري'];
+      const both = books.every(Boolean);
       return (
         <Part {...common} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="البلاغة في الآية" more={false} open={() => open.balagha(ayah)}>
-          <BalaghaBody inline ayah={ayah} palette={palette} onClose={stay} />
+          <BalaghaBody inline both={both} ayah={ayah} palette={palette} onClose={stay} />
         </Part>
       );
     }
@@ -287,12 +288,12 @@ function IrabPart({ section, ayah, word, palette, open, onAt }: { section: Extra
   const short = section.short && bookState('irab-words') === 'on';
   const body = short ? noteBody('irab', ayah, word, ayahMushafWords(ayah)) : null;
   const said = bookState('ukbari') === 'on' ? section.ukbari.find(each => each.from >= 0) : undefined;
-  const start = body && 'word' in body ? body.word : said ? mushafWords(ayah, said.from)[0] : 0;
+  const start = body && 'word' in body ? body.word : (said && mushafWords(ayah, said.from)[0]) ?? 0;
   const [picked, setPicked] = useState(start);
   const books = [short && 'إعراب الكلمات', section.ukbari.length > 0 && bookState('ukbari') === 'on' && 'التبيان للعكبري'];
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.irab} title="الإعراب" sub={books.filter(Boolean).join(' · ')} label="إعراب الآية" more={false}
-      open={() => open.irab({ key: ayah, word: picked })}>
+      open={() => open.irab({ key: ayah, word: picked })} source={body ? sourcesOf(body.sources) : undefined}>
       <IrabBody inline target={{ key: ayah, word: picked }} onPick={setPicked} palette={palette} onClose={stay} />
     </Part>
   );
