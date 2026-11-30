@@ -20,14 +20,11 @@ import { surahName } from '@shared/quran/surahNames';
 import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
 import { ayahBookmarkId, ayahHref, readDueMarks, subscribeDueMarks, toggleForgotten } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
-import { withoutOpeningQuote } from '@shared/quran/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
-import { tafsirRuns } from '@shared/quran/tafsirSadi';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
 import { surahTopicsCredit, surahTopicsOf } from '@shared/quran/surahTopics';
 import { juzOf } from '@shared/quran/juz';
 import { mushafWords } from '@shared/quran/words';
-import { sadiSource } from '@shared/quiz/bookSources';
 import { citeSource, mushafSource } from '@shared/quiz/sources';
 import { eventSources, oathSources } from '@shared/drawingCards';
 import type { AyahSection } from '@/lib/ayahPage';
@@ -43,7 +40,7 @@ import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf'
 import { openIntent, openProphetStory, toTab, openSahih } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
-import AyahPreviewSheet, { type Preview } from '@/components/AyahPreviewSheet';
+import AyahPreviewSheet, { CompareBody, TafsirPassage, type Preview } from '@/components/AyahPreviewSheet';
 import BalaghaSheet, { BalaghaBody } from '@/components/BalaghaSheet';
 import GharibSheet, { WordMeanings, useWordMeanings, type GharibTarget } from '@/components/GharibSheet';
 import IrabSheet, { IrabBody, type IrabTarget } from '@/components/IrabSheet';
@@ -52,7 +49,6 @@ import TopicSheet, { type TopicOpen } from '@/components/TopicSheet';
 import QiraatPlace from '@/components/QiraatPlace';
 import SurahRoute from '@/components/SurahRoute';
 import { FEATURE_ICON } from '@/components/featureIcons';
-import QuranWords from '@/components/quran/text/QuranWords';
 import { shareAyah } from '@/components/AyahShare';
 
 type Icon = React.ComponentProps<typeof PostHead>['Icon'];
@@ -141,14 +137,6 @@ type Openers = {
   topic: (open: TopicOpen) => void;
 };
 
-function BookText({ text, palette }: { text: string; palette: Palette }) {
-  return (
-    <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right', writingDirection: 'rtl' }}>
-      {tafsirRuns(text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: palette.accent }}>{run.text}</QuranWords> : run.text))}
-    </Text>
-  );
-}
-
 const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, palette, open, onAt }: {
   section: AyahSection; ayah: string; word: number; tapped?: number; palette: Palette; open: Openers; onAt?: (y: number) => void;
 }) {
@@ -160,8 +148,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const run = passage.from === passage.to ? num(passage.from) : `${num(passage.from)}–${num(passage.to)}`;
       return (
         <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير كاملًا" more={false}
-          open={() => open.preview({ kind: 'tafsir', key: ayah })} source={sourcesOf([sadiSource(passage)])}>
-          <QuoteBar by="قال السعدي:" palette={palette}><BookText text={withoutOpeningQuote(passage.text)} palette={palette} /></QuoteBar>
+          open={() => open.preview({ kind: 'tafsir', key: ayah })}>
+          <TafsirPassage ayah={ayah} passage={passage} palette={palette} onClose={stay} />
         </Part>
       );
     }
@@ -180,8 +168,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     }
     case 'qiraat':
       return (
-        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات كاملة" open={() => open.preview({ kind: 'readings', key: ayah })}>
-          <QiraatPlace ayah={ayah} max={2} palette={palette} />
+        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات كاملة" more={false} open={() => open.preview({ kind: 'readings', key: ayah })}>
+          <QiraatPlace ayah={ayah} palette={palette} />
         </Part>
       );
     case 'trees': {
@@ -197,8 +185,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     }
     case 'compare':
       return (
-        <Part {...common} Icon={FEATURE_ICON.compare} title="المقارنة" sub="بين موضعين من سورتين" label="الآية في المقارنة" open={() => open.preview({ kind: 'compare', key: ayah })}>
-          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{section.count > 1 ? `في ${num(section.count)} مقارنات` : 'في مقارنة واحدة'}</Text>
+        <Part {...common} Icon={FEATURE_ICON.compare} title="المقارنة" sub={section.count > 1 ? `في ${num(section.count)} مقارنات` : 'في مقارنة واحدة'} label="الآية في المقارنة" open={() => open.preview({ kind: 'compare', key: ayah })}>
+          <CompareBody ayah={ayah} palette={palette} onClose={stay} />
         </Part>
       );
     case 'opening':
