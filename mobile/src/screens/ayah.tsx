@@ -26,20 +26,27 @@ import { surahTopicsCredit, surahTopicsOf } from '@shared/quran/surahTopics';
 import { juzOf } from '@shared/quran/juz';
 import { mushafWords } from '@shared/quran/words';
 import { citeSource, mushafSource } from '@shared/quiz/sources';
-import { eventSources, oathSources } from '@shared/drawingCards';
+import { eventSources, oathSources, openingSources } from '@shared/drawingCards';
 import type { AyahSection } from '@/lib/ayahPage';
 import { useAyahSections } from '@/lib/ayahFeatures';
 import { treePiecesOfAyah } from '@/lib/ayahPreview';
 import { prophetStory } from '@/lib/prophets';
 import { findPerson, personName } from '@/lib/tarajim';
 import { People } from '@/components/battles/BattleParts';
-import { reportHadith, revealedIn } from '@shared/stories/story';
+import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
 import { factSources, pageSources, saidBy } from '@shared/tarajim';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
 import { openIntent, openProphetStory, toTab, openSahih } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
+import OathWords from '@/components/OathWords';
+import StoryMap from '@/components/StoryMap';
+import { OpeningRows } from '@/components/OpeningRows';
+import { SiraBody } from '@/components/HomeFeed';
+import { reportSource } from '@/components/stories/StoryParts';
+import { oathList, openingList } from '@/lib/quranViews';
+import { storyMap } from '@shared/quran/prophets/story';
 import AyahPreviewSheet, { CompareBody, TafsirPassage, type Preview } from '@/components/AyahPreviewSheet';
 import BalaghaSheet, { BalaghaBody } from '@/components/BalaghaSheet';
 import GharibSheet, { WordMeanings, useWordMeanings, type GharibTarget } from '@/components/GharibSheet';
@@ -189,37 +196,30 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
           <CompareBody ayah={ayah} palette={palette} onClose={stay} />
         </Part>
       );
-    case 'opening':
+    case 'opening': {
+      const card = openingList().find(each => each.id === section.card);
       return (
         <Part {...common} Icon={FEATURE_ICON.openings} title="فاتحة السورة" sub="فواتح السور" label={`افتح «${section.title}» في فواتح السور`}
-          open={() => toTab({ pathname: '/openings', params: { at: section.card } })}>
-          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{section.title}</Text>
+          open={() => toTab({ pathname: '/openings', params: { at: section.card } })} source={card ? sourcesOf(openingSources(card)) : undefined}>
+          {card ? <OpeningRows card={card} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{section.title}</Text>}
         </Part>
       );
+    }
     case 'oath': {
       const place = `${surahName(surah)} ${num(section.range[0])}${section.range[1] > section.range[0] ? `–${num(section.range[1])}` : ''}`;
+      const oath = oathList().find(each => each.id === section.oath);
       return (
         <Part {...common} Icon={FEATURE_ICON.oaths} title="القسم" sub={place} label={`افتح ${place} في الأقسام`}
           open={() => toTab({ pathname: '/oaths', params: { at: section.oath } })} source={sourcesOf(oathSources(section.oath))}>
-          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>
+          {oath ? <OathWords oath={oath} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>}
         </Part>
       );
     }
-    case 'prophet': {
-      const story = prophetStory(section.slug);
-      if (!story) return null;
-      const places = section.event.segments.map(segment => `${surahName(segment.surah)} ${num(segment.range[0])}${segment.range[1] > segment.range[0] ? `–${num(segment.range[1])}` : ''}`);
-      return (
-        <Part {...common} Icon={FEATURE_ICON.prophets} title={story.title} sub={story.story.phases[section.event.phase]} label={`افتح ${section.event.title} في القصة`}
-          open={() => openProphetStory(section.slug, section.at)} source={sourcesOf(eventSources(section.event))}>
-          <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 30, textAlign: 'right' }}>{section.event.title}</Text>
-          {places.length > 1 && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{`تُروى في: ${places.join(' · ')}`}</Text>}
-        </Part>
-      );
-    }
+    case 'prophet':
+      return <ProphetPart {...common} section={section} />;
     case 'sira': {
       const told = section.ayat;
-      const first = section.story.reports[0]?.moments[0]?.text;
+      const story = section.story.reports[0];
       const openStory = () => toTab({ pathname: '/story', params: { slug: section.story.slug } });
       const entry = told.about && findPerson(told.about.slug)?.ayat.filter(fact => fact.value === ayah);
       const source = sourcesOf([...told.refs.map(citeSource), ...(entry?.length ? factSources(entry, true) : [])]);
@@ -235,9 +235,9 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         );
       }
       return (
-        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openStory} source={source}>
-          <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{told.label}</Text>
-          {first ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{first}</Text> : null}
+        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openStory}
+          source={[...(source ?? []), ...(story ? reportSource(story, drawnReport(story)) : [])]}>
+          <SiraBody story={section.story} palette={palette} inset={0} />
         </Part>
       );
     }
@@ -271,6 +271,19 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
 });
 
 const stay = () => {};
+
+function ProphetPart({ section, palette, onAt }: { section: Extract<AyahSection, { id: 'prophet' }>; palette: Palette; onAt?: (y: number) => void }) {
+  const story = prophetStory(section.slug);
+  const map = useMemo(() => (story ? storyMap(story.events) : null), [story]);
+  if (!story || !map) return null;
+  const go = (event: number) => openProphetStory(section.slug, event);
+  return (
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={story.title} sub={story.story.phases[section.event.phase]} label={`افتح ${section.event.title} في القصة`}
+      open={() => go(section.at)} source={sourcesOf(eventSources(section.event))}>
+      <StoryMap map={map} events={story.events} phases={story.story.phases} at={section.event.phase} picked={{ event: section.at }} palette={palette} onPick={go} onTitle={go} />
+    </Part>
+  );
+}
 
 function IrabPart({ section, ayah, word, palette, open, onAt }: { section: Extract<AyahSection, { id: 'irab' }>; ayah: string; word: number; palette: Palette; open: Openers; onAt?: (y: number) => void }) {
   const short = section.short && bookState('irab-words') === 'on';

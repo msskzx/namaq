@@ -73,3 +73,13 @@ test('the i\'rab section switches words in place, and the balagha section shows 
   await expect(itqanParagraph).toBeAttached();
   await expect(page.getByRole('button', { name: /^تعريف / })).toHaveCount(0);
 });
+
+// Sections that open another page draw that feature's own card view (owner, 2026-11-30): the oath's ayat, the story's map.
+test('the oath and prophet-story sections draw their feed views', async ({ page }) => {
+  await open(page, '/ayah?key=91:1&at=oath');
+  await expect(page.getByText(/^المُقسَم به/)).toHaveCount(0);
+  await expect(page.getByText('التبيان · ابن القيم', { exact: false }).first()).toBeVisible();
+  await open(page, '/ayah?key=12:4&at=prophet');
+  await page.getByText('كيد إخوته', { exact: true }).click();
+  await expect(page).toHaveURL(/prophet/);
+});

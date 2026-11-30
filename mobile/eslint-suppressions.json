@@ -16,7 +16,7 @@
   },
   "src/components/HomeFeed.tsx": {
     "quality/import-boundaries": {
-      "count": 5
+      "count": 4
     },
     "react-hooks/purity": {
       "count": 1
