@@ -41,7 +41,7 @@ import RecitePill, { RECITE_BAR } from './recite/RecitePill';
 import FloatingBar from '@/ui/FloatingBar';
 import IconButton from '@/ui/IconButton';
 import { useRecite } from './recite/useRecite';
-import { listen, useListening } from '@/lib/listen';
+import { listen, readListening, useListening } from '@/lib/listen';
 import { firstAyahOfPage, PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { spreadOf } from '@shared/quran/readerPage';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
@@ -127,10 +127,11 @@ export default function Reader() {
   const listening = useListening();
   const [listenFrom, setListenFrom] = useState<string | null>(null);
   const [listenOpen, setListenOpen] = useState(false);
-  const [following, setFollowing] = useState(true);
+  const [following, setFollowing] = useState(() => !readListening());
+  const [startedHere, setStartedHere] = useState(false);
   const listenPage = listening ? pageOfAyah(listening.key) ?? null : null;
   useOnChange([listenPage, following, position], () => { if (listenPage && following && !position) setPage(listenPage); });
-  useOnChange([listening?.range], () => { if (listening) setFollowing(focused); });
+  useOnChange([listening?.range], () => { if (listening) setFollowing(startedHere); setStartedHere(false); });
   useOnChange([listening], () => { if (!listening) setFollowing(true); });
   const saved = useMemo(() => new Set(bookmarks.filter(item => item.id.startsWith('ayah:')).map(item => item.id.slice(5))), [bookmarks]);
   const forgotten = useMemo(() => forgottenAyat(Object.keys(forgot)), [forgot]);
@@ -445,7 +446,7 @@ export default function Reader() {
       {actions && (
         <FloatingMenu at={actionsAt} label={`الآية ${num(actionAyah)} من السورة ${num(actionSurah)}`} onClose={() => setActions(null)} top={pageInsets.top} palette={palette}
           groups={ayahMenuGroups(facts, {
-            listen: () => { const key = actions.key; setActions(null); setFollowing(true); listen(key); },
+            listen: () => { const key = actions.key; setActions(null); setStartedHere(true); listen(key); },
             page: () => { const key = actions.key; setActions(null); openAyahPage(key); },
             recite: reciting ? undefined : () => startRecite(actions.key),
             forgot: lit
@@ -498,9 +499,9 @@ export default function Reader() {
           )}
         </FloatingBar>
       )}
-      {listening && size && (
+      {listening && size && focused && (
         <ListenFloat screen={size} clear={barClear} lift={reciting ? RECITE_BAR + 8 : 0} palette={palette}
-          onRepeat={() => { setListenFrom(listening.key); setListenOpen(true); }} />
+          onRepeat={() => { setStartedHere(true); setListenFrom(listening.key); setListenOpen(true); }} />
       )}
       {listening && listenPage && listenPage !== page && (
         <Pressable onPress={() => { setFollowing(true); setPage(listenPage); setActions(null); }} accessibilityRole="button" accessibilityLabel={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
