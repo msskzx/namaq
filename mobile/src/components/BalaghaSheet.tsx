@@ -44,38 +44,44 @@ export default function BalaghaSheet({ ayah, onClose, palette }: { ayah: string 
   );
 }
 
-export function BalaghaBody({ ayah, palette, onClose }: { ayah: string; palette: Palette; onClose?: () => void }) {
+export function BalaghaBody({ ayah, palette, onClose, inline = false }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean }) {
   useBooks();
   const itqanOn = bookState('itqan') === 'on';
+  const kashshafOn = bookState('kashshaf') === 'on';
   const paragraphs = useMemo(() => (itqanOn ? itqanAt(itqan, ayah) : []), [ayah, itqanOn]);
-  const [shown, setShown] = useState<Book>(paragraphs.length || bookState('kashshaf') !== 'on' ? 'itqan' : 'kashshaf');
+  const [shown, setShown] = useState<Book>(paragraphs.length || !kashshafOn ? 'itqan' : 'kashshaf');
   const [span, setSpan] = useState<[number, number][]>([]);
   const words = useMemo(() => ayahMushafWords(ayah), [ayah]);
   const [surah, number] = ayah.split(':').map(Number);
+  const tabs = !inline || (paragraphs.length > 0 && kashshafOn);
+  const body = (
+    <>
+      <Card palette={palette} pad={[10, 14]}>
+        <LitAyat ayat={[{ words, lit: span }]} menu={false} palette={palette} />
+      </Card>
+      {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); }} palette={palette} />}
+      {shown === 'itqan'
+        ? <Itqan paragraphs={paragraphs} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />
+        : <Kashshaf ayah={ayah} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />}
+    </>
+  );
+  if (inline) return <View style={{ gap: 10 }}>{body}</View>;
   return (
     <View style={{ flexShrink: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
         <Sparkles size={20} color={palette.muted} />
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(number)}`}</Text>
       </View>
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
-        <Card palette={palette} pad={[10, 14]}>
-          <LitAyat ayat={[{ words, lit: span }]} menu={false} palette={palette} />
-        </Card>
-        <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); }} palette={palette} />
-        {shown === 'itqan'
-          ? <Itqan paragraphs={paragraphs} palette={palette} onSpan={setSpan} onClose={onClose} />
-          : <Kashshaf ayah={ayah} palette={palette} onSpan={setSpan} onClose={onClose} />}
-      </ScrollView>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>{body}</ScrollView>
     </View>
   );
 }
 
-function Itqan({ paragraphs, palette, onSpan, onClose }: { paragraphs: ItqanParagraph[]; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void }) {
+function Itqan({ paragraphs, palette, onSpan, onClose, inline }: { paragraphs: ItqanParagraph[]; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void; inline: boolean }) {
   useBooks();
   const [picked, setPicked] = useState(0);
   useOnChange([paragraphs, picked, onSpan], () => onSpan(paragraphs[picked]?.words ?? []));
-  if (bookState('itqan') !== 'on') return <BookList kind="balagha" palette={palette} />;
+  if (bookState('itqan') !== 'on') return inline ? null : <BookList kind="balagha" palette={palette} />;
   if (!paragraphs.length) return <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لم يستشهد السيوطي بهذه الآية في أنواع البلاغة.</Text>;
   return paragraphs.map((paragraph, i) => (
     <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={picked === i && paragraphs.length > 1} row={<TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
@@ -114,7 +120,7 @@ function TermLink({ paragraph, palette, onClose }: { paragraph: ItqanParagraph; 
   );
 }
 
-function Kashshaf({ ayah, palette, onSpan, onClose }: { ayah: string; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void }) {
+function Kashshaf({ ayah, palette, onSpan, onClose, inline }: { ayah: string; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void; inline: boolean }) {
   useBooks();
   const on = bookState('kashshaf') === 'on';
   const book = useLoaded(on ? 'kashshaf' : null, () => readBook<KashshafData>('kashshaf').then(data => data ?? false));
@@ -144,7 +150,7 @@ function Kashshaf({ ayah, palette, onSpan, onClose }: { ayah: string; palette: P
       {on && book === null && <LoadingDots fill />}
       {book && !passage && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لا كلام للكشاف على هذه الآية.</Text>}
       {on && book === false && <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>تعذّرت قراءة الكشاف على هاتفك. احذفه ونزّله مرة أخرى.</Text>}
-      {!on && (
+      {!on && !inline && (
         <>
           <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>نزّل الكشاف للزمخشري لتقرأ كلامه على الآية، وتضاء فيه الجمل التي يسمّي فيها فنون البلاغة. يعمل بلا اتصال بعد تنزيله.</Text>
           <BookList kind="balagha" palette={palette} />

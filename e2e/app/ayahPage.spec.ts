@@ -1,8 +1,9 @@
-import { closeSource, expect, open, openSource, test } from './fixtures';
+import { expect, open, test } from './fixtures';
 import { bookUrl } from '../../shared/books';
 import { surahName as S } from '../../shared/quran/surahNames';
+import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import ukbari from '../../shared/data/quran/irabUkbari';
-import { UKBARI_BOOK, ukbariAt, ukbariCredit } from '../../shared/quran/irab';
+import { ukbariAt, ukbariCredit } from '../../shared/quran/irab';
 
 // The ayah page's «كلماتها» (owner, 2026-11-30, sketch ayah-sections/words-a2-calm): the ayah is the key. Each word a book
 // explains is in calm gold; tapping one lights it and shows what both books say on it, his name first; the sheet draws the same.
@@ -46,18 +47,27 @@ test('«كلماتها» keeps Ibn Qutaybah\'s entry that names no word of the a
 test.describe('with al-\'Ukbari downloaded', () => {
   test.use({ seed: { 'books-saved': ['ukbari'] } });
 
-  test('the i\'rab section shows al-\'Ukbari on an ayah only he speaks on, and opens his passage', async ({ page }) => {
+  test('the i\'rab section shows al-\'Ukbari on an ayah only he speaks on, with his page', async ({ page }) => {
     const entries = ukbari.entries.filter(([surah, ayah]) => surah === 2 && ayah === 1);
     await page.route(bookUrl('ukbari'), route => route.fulfill({ json: { ...ukbari, entries } }));
     await open(page, '/ayah?key=2:1');
-    const said = page.getByText('قال العكبري:', { exact: true });
-    await said.scrollIntoViewIfNeeded();
-    await expect(said).toBeVisible();
-    const credit = ukbariCredit(ukbariAt(ukbari, '2:1')[0]);
-    await openSource(page, UKBARI_BOOK);
-    await expect(page.getByText(credit, { exact: true })).toBeVisible();
-    await closeSource(page);
-    await page.getByRole('button', { name: 'إعراب الآية' }).click();
-    await expect(page.getByText(credit, { exact: true }).last()).toBeVisible();
+    const credit = page.getByText(ukbariCredit(ukbariAt(ukbari, '2:1')[0]), { exact: false });
+    await credit.scrollIntoViewIfNeeded();
+    await expect(credit).toBeVisible();
+    await expect(page.getByText('التبيان للعكبري', { exact: true })).toBeVisible();
   });
+});
+
+// I'rab and balagha draw their sheets' own views on the page (owner, 2026-11-30): the word chips work in place, and
+// al-Suyuti's paragraph shows with the ayah it lights.
+test('the i\'rab section switches words in place, and the balagha section shows al-Suyuti\'s paragraph', async ({ page }) => {
+  await open(page, '/ayah?key=1:2');
+  const chips = page.getByRole('tablist', { name: 'كلمات الآية' });
+  await chips.scrollIntoViewIfNeeded();
+  await chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true }).click({ timeout: 5000 });
+  await expect(chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('مضاف إليه', { exact: true })).toBeVisible();
+  const itqanParagraph = page.getByText(drawn('«الصِّفَةُ»'), { exact: false }).first();
+  await itqanParagraph.scrollIntoViewIfNeeded();
+  await expect(itqanParagraph).toBeVisible();
 });
