@@ -13,10 +13,9 @@ flowchart RL
   me -.-> sheet3{{"GharibSheet"}}
   me -.-> sheet4{{"IndexSheet"}}
   me -.-> sheet5{{"IrabSheet"}}
-  me -.-> sheet6{{"ListenSheet"}}
-  me -.-> sheet7{{"NoteSheet"}}
-  me -.-> sheet8{{"TopicSheet"}}
-  me -.-> sheet9{{"WordSheet"}}
+  me -.-> sheet6{{"NoteSheet"}}
+  me -.-> sheet7{{"TopicSheet"}}
+  me -.-> sheet8{{"WordSheet"}}
 ```
 
 ## Ways in
@@ -42,7 +41,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:447](../../mobile/src/components/Reader.tsx#L447) |
+| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:444](../../mobile/src/components/Reader.tsx#L444) |
 
 ## Sheets
 
@@ -52,7 +51,6 @@ flowchart RL
 - `GharibSheet`
 - `IndexSheet`
 - `IrabSheet`
-- `ListenSheet`
 - `NoteSheet`
 - `TopicSheet`
 - `WordSheet`

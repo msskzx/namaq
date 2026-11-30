@@ -6,7 +6,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { ArrowLeft, EyeOff, Headphones, Lightbulb, LightbulbOff, History, Pointer, Search } from 'lucide-react-native';
+import { ArrowLeft, EyeOff, Lightbulb, LightbulbOff, History, Pointer, Search } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
 import { ayahBookmarkId, ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
@@ -17,7 +17,7 @@ import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selecti
 import { forgottenAyat, isKey, nextInReview, reviewedBefore, reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import TabHint from './TabHint';
 import TopBar, { TOP_BAR } from '@/ui/TopBar';
-import { TAB_BAR, tabBarBottom, tabBarTop } from '@/ui/tabBarSpace';
+import { tabBarBottom, tabBarTop } from '@/ui/tabBarSpace';
 import ReaderPager from './ReaderPager';
 import MushafPageView, { type Touch, type Write } from './MushafPageView';
 import { IndexSheet, type Jump } from './ReaderSheets';
@@ -34,12 +34,11 @@ import FloatingMenu from '@/ui/FloatingMenu';
 import { ayahMenuGroups, useAyahMenuFacts } from './AyahMenu';
 import FasilaIcon from './FasilaIcon';
 import { shareAyah } from './AyahShare';
-import ListenBar, { LISTEN_BAR } from './ListenBar';
+import { LISTEN_BAR } from './ListenBar';
 import RecitePill, { RECITE_BAR } from './recite/RecitePill';
 import FloatingBar from '@/ui/FloatingBar';
 import IconButton from '@/ui/IconButton';
 import { useRecite } from './recite/useRecite';
-import ListenSheet from './ListenSheet';
 import { listen, useListening } from '@/lib/listen';
 import { firstAyahOfPage, PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { spreadOf } from '@shared/quran/readerPage';
@@ -123,8 +122,6 @@ export default function Reader() {
   const fasila = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas).quran ?? null;
   const [noting, setNoting] = useState<string | null>(null);
   const listening = useListening();
-  const [listenFrom, setListenFrom] = useState<string | null>(null);
-  const [listenOpen, setListenOpen] = useState(false);
   const [following, setFollowing] = useState(true);
   const listenPage = listening ? pageOfAyah(listening.key) ?? null : null;
   useOnChange([listenPage, following, position], () => { if (listenPage && following && !position) setPage(listenPage); });
@@ -483,7 +480,7 @@ export default function Reader() {
       <GharibSheet target={gharib} onClose={() => setGharib(null)} palette={palette} />
       {position && size && (
         <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} screen={size} clear={barClear} palette={palette}
-          start={{ x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 }}>
+          start={{ x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 - (listening ? LISTEN_BAR + 8 : 0) }}>
           {fold => (
             <RecitePill recite={recite} writing={writing} onWriting={toggleWriting} onClose={stopRecite} onRestart={reviewing ? undefined : restartPage} palette={palette} onFold={fold}
               more={reviewing ? !!reviewNext : page < PAGES} after={reviewing ? { Icon: ArrowLeft, label: 'الآية المنسية التالية', name: 'آية منسية' } : undefined}
@@ -496,13 +493,6 @@ export default function Reader() {
           )}
         </FloatingBar>
       )}
-      {listening && size && (
-        <FloatingBar id="listen" label="شريط الاستماع" Icon={Headphones} screen={size} clear={barClear} palette={palette}
-          start={{ x: size.width / 2, y: size.height - barClear.bottom - LISTEN_BAR / 2 - (reciting ? RECITE_BAR + 8 : 0) }}>
-          {fold => <ListenBar width={Math.min(size.width - TAB_BAR.side * 2, 420)} palette={palette} onFold={fold}
-            onRepeat={() => { setListenFrom(listening?.key ?? null); setListenOpen(true); }} />}
-        </FloatingBar>
-      )}
       {listening && listenPage && listenPage !== page && (
         <Pressable onPress={() => { setFollowing(true); setPage(listenPage); setActions(null); }} accessibilityRole="button" accessibilityLabel={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
           style={{ position: 'absolute', alignSelf: 'center', top: barClear.top, height: 36, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }}>
@@ -511,7 +501,6 @@ export default function Reader() {
           <Text style={{ color: palette.ink, fontSize: 14 }}>{`عُد إلى الآية · ${plainSurah(listening.key)}`}</Text>
         </Pressable>
       )}
-      <ListenSheet open={listenOpen} start={listenFrom} onClose={() => setListenOpen(false)} palette={palette} />
       {tools && !position && fasila && fasila.page !== page && (
         <Pressable onPress={() => jump({ page: fasila.page, key: fasila.key, mark: false })} accessibilityRole="button"
           accessibilityLabel={`عد إلى فاصلتك، ${surahName(Number(fasila.key.split(':')[0]))} ${num(Number(fasila.key.split(':')[1]))}`}
