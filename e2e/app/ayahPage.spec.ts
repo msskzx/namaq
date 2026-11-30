@@ -81,5 +81,5 @@ test('the oath and prophet-story sections draw their feed views', async ({ page 
   await expect.poll(() => page.locator('body').ariaSnapshot()).toContain('وَٱلۡقَمَرِ إِذَا تَلَىٰهَا ٢');
   await open(page, '/ayah?key=12:4&at=prophet');
   await page.getByText('كيد إخوته', { exact: true }).click();
-  await expect(page).not.toHaveURL(/\/ayah/);
+  await expect(page).toHaveURL(/\/prophets\//);
 });
