@@ -69,8 +69,8 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
         <RowSlot.Provider value={slot}>
           <Card testID="feed-card" {...card}>
             {cap ? (
-              <View style={capped ? { maxHeight: most, overflow: 'hidden' } : undefined}>
-                <View onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
+              <View style={{ maxHeight: most, overflow: 'hidden' }}>
+                <View style={{ gap: card.gap }} onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
                 {capped && <Svg pointerEvents="none" width="100%" height={FADE} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
                   <Defs><LinearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={palette.card} stopOpacity={0} /><Stop offset="1" stopColor={palette.card} stopOpacity={1} /></LinearGradient></Defs>
                   <Rect width="100%" height={FADE} fill="url(#cap)" />

@@ -63,7 +63,6 @@ type Icon = React.ComponentProps<typeof PostHead>['Icon'];
 
 const bookLine = (book: string, cite: string, url: string): Source => ({ line: book, quotes: [{ text: '', cite, url }] });
 
-
 export default function AyahScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -181,7 +180,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
           <Part {...common} Icon={FEATURE_ICON.irab} title="الإعراب" sub="إعراب الكلمات" label="إعراب الآية" open={() => open.irab({ key: ayah, word: body.word })} source={sourcesOf(body.sources)}>
             <QuranWord look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{body.shown}</QuranWord>
             <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 30, textAlign: 'right' }}>{body.role}</Text>
-            <Text numberOfLines={2} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{body.morph}</Text>
+            <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{body.morph}</Text>
           </Part>
         );
       }
@@ -217,7 +216,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return (
         <Part {...common} Icon={FEATURE_ICON.trees} title="المتشابهات" sub={section.count > 1 ? `في ${num(section.count)} أشجار` : 'في شجرة'} label="متشابهات الآية"
           open={() => open.preview({ kind: 'trees', key: ayah })}>
-          <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>
+          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>
             {others.length ? `تشبه: ${ayahPlaces(others, PLACE_NAMES)}` : 'تتشابه مواضع في الآية نفسها'}
           </Text>
         </Part>
