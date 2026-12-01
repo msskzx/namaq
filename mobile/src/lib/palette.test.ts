@@ -74,8 +74,7 @@ describe('text colours against what they sit on (WCAG 1.4.3)', () => {
 
 describe('the lint rule and the palette agree on which colours are text', () => {
   it('lets a style colour use exactly the text tokens', () => {
-    const config: { rules?: Record<string, unknown> }[] = createRequire(import.meta.url)('../../eslint.config.js');
-    const options = config.map(block => block.rules?.['quality/palette-colours']).find(Boolean) as [string, { text: string[] }];
-    expect([...options[1].text].sort()).toEqual([...TEXT_TOKENS].sort());
+    const linted: string[] = createRequire(import.meta.url)('../../textTokens.json');
+    expect([...linted].sort()).toEqual([...TEXT_TOKENS].sort());
   });
 });
