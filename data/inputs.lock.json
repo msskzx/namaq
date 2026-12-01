@@ -1,56 +1,56 @@
 {
   "hadith-api-ara-bukhari": {
-    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json",
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-bukhari.json",
     "sha256": "e34a3402889ca378871da3c5984b7875c680920e93f1c8738ac7afe502179562",
     "what": "second witness for Sahih al-Bukhari, fawazahmed0/hadith-api"
   },
   "hadith-api-ara-muslim": {
-    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.json",
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-muslim.json",
     "sha256": "194073b24090c5368e4d14a3f55c9e0ef144c7437bd7e5aa83aa4d2bc54a8ea0",
     "what": "second witness for Sahih Muslim, fawazahmed0/hadith-api"
   },
   "kfgqpc-hafs-data-v18": {
-    "url": "https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/main/hafs/data/hafsData_v18.json",
+    "url": "https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/hafs/data/hafsData_v18.json",
     "sha256": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
     "what": "King Fahd Complex Hafs text, version 18 (hafsData_v18.json)"
   },
   "natural-earth-land-50m": {
-    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_land.geojson",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_land.geojson",
     "sha256": "e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b",
     "what": "Natural Earth 1:50m land polygons"
   },
   "quran-api-ara-quranbazzi": {
-    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/ara-quranbazzi.min.json",
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranbazzi.min.json",
     "sha256": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
     "what": "KFGQPC bazzi text, fawazahmed0/quran-api"
   },
   "quran-api-ara-qurandoori": {
-    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/ara-qurandoori.min.json",
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-qurandoori.min.json",
     "sha256": "ec9ce972e3d6d7320bd1ecc2dfb398fa74687af8e44dd5fb8a0a5891fd2a17f4",
     "what": "KFGQPC doori text, fawazahmed0/quran-api"
   },
   "quran-api-ara-quranqaloon": {
-    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/ara-quranqaloon.min.json",
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranqaloon.min.json",
     "sha256": "538519e539f37946b1dcb33ac8353fbf4ad75979e01a9d3738d2371ad3b9f398",
     "what": "KFGQPC qaloon text, fawazahmed0/quran-api"
   },
   "quran-api-ara-quranqumbul": {
-    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/ara-quranqumbul.min.json",
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranqumbul.min.json",
     "sha256": "837c59c7fa5d8ace393fbbc6bb97e4016be285b05e4430035f1878583c4f5b06",
     "what": "KFGQPC qumbul text, fawazahmed0/quran-api"
   },
   "quran-api-ara-quranshouba": {
-    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/ara-quranshouba.min.json",
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranshouba.min.json",
     "sha256": "412ab91e95eba4a6d76786b44e369de2b2542463df82fc4e818f2415988a94ce",
     "what": "KFGQPC shouba text, fawazahmed0/quran-api"
   },
   "quran-api-ara-quransoosi": {
-    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/ara-quransoosi.min.json",
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quransoosi.min.json",
     "sha256": "38a2da3d73e4865f1c8e0fce963bee0fb96d0e8ddb5f0f582f8edacfc2d651be",
     "what": "KFGQPC soosi text, fawazahmed0/quran-api"
   },
   "quran-api-ara-quranwarsh": {
-    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/ara-quranwarsh.min.json",
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranwarsh.min.json",
     "sha256": "bce3bd2ec734e17699ae0ee72e96510103fc5bf640da6f746006719e30b0cf65",
     "what": "KFGQPC warsh text, fawazahmed0/quran-api"
   },
@@ -70,7 +70,7 @@
     "url": "https://quranpedia.net/dumps/morphology.json.gz",
     "sha256": "6f49a0410e31136089e561e9412b5753d156a393890868ea5d533f45fe9139ce",
     "gzip": true,
-    "what": "morphology, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; this 2026-11-28 copy prints untranslated labels (morphology.tags.V ...), so scripts/quran/buildIrab.ts refuses it until it is reviewed"
+    "what": "morphology, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; this 2026-11-28 copy prints more untranslated labels (morphology.tags.V ...) than the old one, which already had 14, so scripts/quran/buildIrab.ts refuses it until it is reviewed"
   },
   "quranpedia-qiraat": {
     "url": "https://quranpedia.net/dumps/qiraat.json.gz",
@@ -88,7 +88,7 @@
     "url": "https://quranpedia.net/dumps/syntax.json.gz",
     "sha256": "85172934ea363eb56da0d35f7cb8a1e66b92b9cdf778ba87640687be1ccffd59",
     "gzip": true,
-    "what": "syntax, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; this 2026-11-28 copy prints untranslated labels (morphology.tags.V ...), so scripts/quran/buildIrab.ts refuses it until it is reviewed"
+    "what": "syntax, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; this 2026-11-28 copy carries the same two untranslated labels (root, NonRel) the old one had. scripts/quran/buildIrab.ts refuses it together with morphology until both are reviewed"
   },
   "quranpedia-tafsir-book-3": {
     "url": "https://quranpedia.net/dumps/tafsir-book-3.json.gz",
