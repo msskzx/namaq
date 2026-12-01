@@ -120,26 +120,41 @@ not that the stored page is the complete printed page. Seven such pages were
 found by chance in the batches landed 2026-10-01 (`v4/320`, `v4/321`,
 `v4/324`, `v4/330`, `v4/334` half-filled; `v4/322`, `v4/323` absent).
 
-`npm run history:sweep [report.json]` compares every stored page (body and
-`.notes.md`) with the same volume and printed page of the book's turath.io
-export, pinned in `data/inputs.lock.json`. Both sides are cut to Arabic
-letters (tashkeel, digits, punctuation and footnote markers dropped, the
-honorific signs of `scripts/quran/signs.ts` spelled out) and diffed word by
-word; a run that differs only in spacing is not counted. It prints, per book,
-the pages that lack text the export has, add text, spell a word differently,
-or are not in the export, and writes the runs themselves to the report.
+`npm run history:sweep` compares every stored page (body and `.notes.md`)
+with the same volume and printed page of the book's turath.io export, pinned
+in `data/inputs.lock.json`, and writes what it finds to
+`data/history/store-sweep.json` (commit it after a run, so the next run can be
+diffed). Both sides are cut to Arabic letters (tashkeel, digits, punctuation
+and footnote markers dropped, the honorific signs of `scripts/quran/signs.ts`
+spelled out) and diffed word by word; a run that differs only in spacing is
+not counted. Digits are not compared, so a page missing only numbers is not
+reported. Per book it lists the pages that lack text the export has, add
+text, differ in a run of words (a page cut mid-word lands here), or are not in
+the export. For Siyar, whose store holds whole volumes, it also lists export
+pages inside a volume's declared range that the store does not have.
 Sunan al-Tirmidhi is not swept: its pages are cut at the print marks inside
 the export pages, so an export page is not a printed page.
+
+The export is not an independent witness. It is the same Shamela digitization
+the store was copied from (for Fath al-Bari, al-Kawkab and Zad al-Ma'ad, the
+same host). A match means the stored page is the whole page as the host has
+it; it does not check the text against the print.
 
 First run, 2026-12-01 (Siyar 2,976 pages, Fath al-Bari 8, al-Kawkab 74, Zad
 al-Ma'ad 11): only Siyar has findings, and the seven pages above now match.
 
-- Lack text the export has: `v4/5` (the volume's opening line «الجزء الأول،
-  بسم الله الرحمن الرحيم وبه نستعين»), `v4/68` and `v5/269` (the end of a
-  footnote), `v4/187` («أخوهم الرابع») and `v4/201` («وابنه») in the body.
-- Add text the export lacks: `v1/30`–`v1/43` (footnotes of the Shamela copy
-  that the turath export of the first volume does not carry), `v4/193`
-  («عبد الله بن سهيل بن عمرو العامري»), `v5/265` (a footnote).
+- Lack text the export has (5): `v4/5` (the volume's opening line «الجزء
+  الأول، بسم الله الرحمن الرحيم وبه نستعين»), `v4/68` and `v5/269` (the end
+  of a footnote; v4/68's runs on from p. 67 and is nowhere in the store),
+  `v4/187` («أخوهم الرابع») and `v4/201` («وابنه») in the body.
+- Add text the export lacks (16): 13 pages in `v1/30`–`v1/43` (all but
+  `v1/37`; footnotes of the Shamela copy that this export of the first volume
+  does not carry), `v4/193` («عبد الله بن سهيل بن عمرو العامري»), `v5/265` (a
+  footnote), and `v2/491`, where the export prints the sign ﵅, which
+  `scripts/quran/signs.ts` does not yet spell («رضي الله عنهن»; nor ﵏
+  «رحمهم الله»), so it is our normalizer's gap, not the page's.
+- Not stored (15): `v6/535`–`v6/549`, inside the range `source.json` declares
+  for the volume (to p. 549); the store ends at p. 534.
 
 These are findings to settle from the print, not fixes: no store page was
 changed.

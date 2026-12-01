@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { SourceManifest } from '../../src/lib/history/sourceStore';
 import { sourcesRoot } from '../../src/lib/history/sourceStore';
 import { pinnedJson } from '../inputs/pinned';
 import { SIGNS } from '../quran/signs';
@@ -7,14 +8,14 @@ import { SIGNS } from '../quran/signs';
 // see docs/data-pipelines.md
 
 interface TurathPage { text: string; vol?: string; page?: number }
-interface Book { input: string; volume: (stored: number) => string; footnotes: boolean }
+interface Book { input: string; volume: (stored: number) => string; footnotes: boolean; wholeVolumes: boolean }
 
 const SIYAR_SIRA = ['', 'سيرة 1', 'سيرة 2', 'راشدون'];
 const BOOKS: Record<string, Book> = {
-  'siyar-alam-al-nubala-risalah': { input: 'turath-10906', volume: n => SIYAR_SIRA[n] ?? String(n - 3), footnotes: true },
-  'fath-al-bari': { input: 'turath-1673', volume: String, footnotes: false },
-  'kawkab-wahhaj': { input: 'turath-18268', volume: String, footnotes: true },
-  'zad-al-maad-risalah': { input: 'turath-21713', volume: String, footnotes: true },
+  'siyar-alam-al-nubala-risalah': { input: 'turath-10906', volume: n => SIYAR_SIRA[n] ?? String(n - 3), footnotes: true, wholeVolumes: true },
+  'fath-al-bari': { input: 'turath-1673', volume: String, footnotes: false, wholeVolumes: false },
+  'kawkab-wahhaj': { input: 'turath-18268', volume: String, footnotes: true, wholeVolumes: false },
+  'zad-al-maad-risalah': { input: 'turath-21713', volume: String, footnotes: true, wholeVolumes: false },
 };
 const NOT_SWEPT: Record<string, string> = {
   'sunan-al-tirmidhi-shakir': 'its pages are cut at the print marks inside the export pages, so an export page is not a printed page',
@@ -55,9 +56,20 @@ function sweep(slug: string, book: Book) {
   }
   const findings: Finding[] = [];
   const absent: string[] = [];
+  const unstored: string[] = [];
+  const manifest = JSON.parse(readFileSync(join(sourcesRoot, slug, 'source.json'), 'utf8')) as SourceManifest;
   let pages = 0;
   for (const dir of readdirSync(join(sourcesRoot, slug)).filter(name => /^v\d+$/.test(name))) {
     const volume = Number(dir.slice(1));
+    if (book.wholeVolumes) {
+      const stored = readdirSync(join(sourcesRoot, slug, dir)).filter(name => /^\d+\.md$/.test(name)).map(name => Number(name.slice(0, -3)));
+      const declared = manifest.volumes.find(entry => entry.number === volume);
+      const first = declared?.firstPrintedPage ?? Math.min(...stored);
+      const last = declared?.lastPrintedPage ?? Math.max(...stored);
+      for (let printed = first; printed <= last; printed++)
+        if (!stored.includes(printed) && !declared?.skippedPrintedPages?.includes(printed) && byPage.has(`${book.volume(volume)}/${printed}`))
+          unstored.push(`${slug}/${dir}/${printed}`);
+    }
     for (const file of readdirSync(join(sourcesRoot, slug, dir)).filter(name => /^\d+\.md$/.test(name))) {
       pages++;
       const printed = Number(file.slice(0, -3));
@@ -78,17 +90,16 @@ function sweep(slug: string, book: Book) {
       });
     }
   }
-  return { pages, absent, findings };
+  return { pages, absent, unstored, findings };
 }
 
-const report: { book: string; input: string; pages: number; absent: string[]; findings: Finding[] }[] = [];
+const report: { book: string; input: string; pages: number; absent: string[]; unstored: string[]; findings: Finding[] }[] = [];
 for (const [slug, book] of Object.entries(BOOKS)) {
-  const { pages, absent, findings } = sweep(slug, book);
-  report.push({ book: slug, input: book.input, pages, absent, findings });
+  const { pages, absent, unstored, findings } = sweep(slug, book);
+  report.push({ book: slug, input: book.input, pages, absent, unstored, findings });
   const count = (side: 'lacks' | 'adds' | 'differs') => findings.filter(finding => finding[side].length).length;
-  console.log(`${slug}: ${pages} pages; ${count('lacks')} lack text the export has, ${count('adds')} add text, ${count('differs')} spell a word differently, ${absent.length} not in the export`);
+  console.log(`${slug}: ${pages} pages; ${count('lacks')} lack text the export has, ${count('adds')} add text, ${count('differs')} differ in a run of words, ${absent.length} not in the export${book.wholeVolumes ? `, ${unstored.length} export pages inside a volume not stored` : ''}`);
 }
 for (const slug of readdirSync(sourcesRoot).filter(slug => !BOOKS[slug] && !slug.includes('.')))
   console.log(`${slug}: not swept, ${NOT_SWEPT[slug] ?? 'no export is named for it here'}`);
-const out = process.argv[2];
-if (out) writeFileSync(out, `${JSON.stringify(report, null, 1)}\n`);
+writeFileSync(process.argv[2] ?? 'data/history/store-sweep.json', `${JSON.stringify(report, null, 1)}\n`);
