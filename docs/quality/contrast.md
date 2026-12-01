@@ -41,7 +41,10 @@ Light bands are soft so the black ink reads; dark bands are deep so the white in
 drawn in ink: `AyahFlow` sets it whenever a run has a background, and the tree, the balagha runs and ayah
 numbers on a mushaf band do the same. A word the recite check grades keeps its grade colour and drops its band. The videos draw the same bands (`SceneWord.band`, `drawAyat` in shared/video/compareVideo.ts).
 
-Adjacent words of one tone share one band (owner, 2026-12-01: "these words should not be disconnected"). Every place joins them through `bandRuns` / `bandJoins` in `shared/quran/quranText/bands.ts` or `WordBand`.
+Adjacent words of one tone share one band (owner, 2026-12-01: "these words should not be disconnected"). Every place joins them through `bandRuns` / `bandJoins` in `shared/quran/quranText/bands.ts` or `WordBand`. Two things keep it so:
+
+- A screen hands `AyahWords` a kind (`mark`, `lit`, or `chosen` for the chosen word), never a colour: `WordLook` has no `backgroundColor`. Band and mark colours are read only in `src/lib/`, the Quran text module and `WordBand`; elsewhere `quality/band-colours` fails, and the colour comes from `@/lib/marks` (`markTone`, `bandTone`, `modeTones`).
+- A row of `AyahFlow` holds only `AyahWords` and `RowItem` (blanks, badges) and throws on anything else, and a word inside a `RowItem` throws too, so no wrapper can hide a word from the join. A word that needs a box of its own (the matrix measures each word) passes `box`.
 
 The band against the card it sits on (1.4.11, 3:1) is not checked: in light mode it forces bands too dark for
 black ink, which the owner rejected.

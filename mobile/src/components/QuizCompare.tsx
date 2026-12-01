@@ -10,7 +10,7 @@ import type { Hints } from '@shared/quiz/hints';
 import { useKeyboardShown } from '@/lib/keyboard';
 import { openCompare } from '@/lib/ways';
 import { type Palette } from '@/lib/theme';
-import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
+import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import IconButton from '@/ui/IconButton';
 import Card, { UnderCard } from '@/ui/Card';
 import { BlankBoxes } from './quran/text/WriteBoxes';
@@ -71,7 +71,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
           <Line line={ask.asked} palette={palette}>
             {pieces.map((piece, i) => 'given' in piece
               ? wordsOf(ask.asked, piece.given, palette, String(i))
-              : <BlankBoxes key={i} blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} />)}
+              : <RowItem key={i}><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>)}
           </Line>
         </View>
       </ScrollView>
@@ -133,7 +133,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
               const row = rows[piece.blank];
               const words = blankWords(ask, piece.blank);
               const cut = neededCut(words, row.needed);
-              return [<Badge key={`b${i}`} row={row} palette={palette} />, ...words.map((word, at) => (
+              return [<RowItem key={`b${i}`}><Badge row={row} palette={palette} /></RowItem>, ...words.map((word, at) => (
                 <AyahWords key={`${i}:${at}`} look={at < cut ? { textDecorationLine: 'underline', textDecorationColor: palette.accent } : undefined}>{word}</AyahWords>
               ))];
             })}

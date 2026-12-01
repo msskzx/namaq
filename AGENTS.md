@@ -398,17 +398,20 @@ When a bug comes back, or a fix would have to be repeated in another feature,
 do not add a guard on your own. A guard written alone tends to fence the
 symptom and leave the second path open (the tree bug returned after R0031,
 R0042 and R0051, each cited by the next fix, until the owner agreed one
-builder for every tree). Stop and bring the owner a short proposal first:
-the one pipeline every feature should go through (entry, levels, what each
-feature passes in), the callers that leave it today, and the guard that
-would fail on any other path. Before it reaches the owner, a second agent
-votes on it: give a fresh subagent the bug, the code and the proposed guard
-(not your reasoning), and ask it to find a caller the pipeline misses and to
-show the guard fails when the old path is put back. The proposal goes to the
-owner with both votes, and the second agent's objections are written in it
-if the two disagree. Build the pipeline and the guard, and add the row here,
-only after the owner agrees. A new row in this table is always the owner's
-decision.
+builder for every tree). Write a short proposal first: the one pipeline every
+feature should go through (entry, levels, what each feature passes in), the
+callers that leave it today, and the guard that would fail on any other path.
+Then two fresh subagents, given the bug, the code and the proposal but not your
+reasoning, review it in turn (owner, 2026-12-01):
+
+1. A skeptic judges whether the guard is needed at all or is a bad idea. If it
+   is not needed, drop it.
+2. If the skeptic agrees it is needed, an idea reviewer checks that the idea is
+   correct: it looks for a caller the pipeline misses and shows that the guard
+   fails when the old path is put back. You and the reviewer settle on one form.
+
+Then build the pipeline and the guard, add the row here, and merge without
+waiting for the owner, unless a real open question remains.
 
 | Thing | Entry | Guard |
 | --- | --- | --- |
@@ -423,6 +426,7 @@ decision.
 | Tap size (44 × 44 pt at least, owner 2026-11-19) | app: `Tap` in `mobile/src/ui/Tap.tsx` widens its hit slop to `MIN_TAP` (`mobile/src/ui/tapSize.ts`); website: `Button`'s `TAP_FLOOR` | `shared/tapSize.test.ts` |
 | Bar floating over a page | `FloatingBar` (`mobile/src/ui/FloatingBar.tsx`, `src/components/common/FloatingBar.tsx`), places in `shared/barPlaces.ts` | `e2e/app/mushaf.spec.ts` (the recite bar floats) |
 | Words of a Sahih hadith in a catalog file (owner, 2026-11-24: one hadith text) | `sahih('bukhari', n, from, to)` in `src/lib/catalog/sahihText.ts`, read from `data/hadith/sahih`; `npm run catalog:story -- <slug>` prints a story with its words | `data/catalog/catalogRules.test.ts` ("copies no words of a Sahih hadith it cites") |
+| Band behind marked words (owner, 2026-12-01: adjacent words of one tone share one band) | AyahWords given a kind (`mark`, `lit`, `chosen`), never a colour; a row of `AyahFlow` holds only `AyahWords` and `RowItem`, and joins the bands itself (`bandJoins`, `WordBand`); measured drawings (mushaf, tree, videos) join with `bandRuns` in `shared/quran/quranText/bands.ts`; colours come from `@/lib/marks` | `quality/band-colours` (`shared/lint/bandColours.test.ts`); `AyahFlow` throws on any other child of a row |
 | Link between two things (owner, 2026-11-24: everything links both ways, from one source) | written once on the catalog record that cites it (`data/catalog`); `appLinks` (`src/lib/catalog/appLinks.ts`, run by `npm run battles:app`) adds the other direction and writes `shared/data/links.json`, never edited by hand | `src/lib/catalog/appLinks.test.ts` (stale file, an end with no record, no source, a link missing its other end) |
 
 ### Quran text

@@ -1,3 +1,4 @@
+import { markTone } from '@/lib/marks';
 import { bandJoins, type BandJoin } from '@shared/quran/quranText/bands';
 import { createContext, Fragment, memo, useContext, useId, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
@@ -108,8 +109,8 @@ function tonesOf(words: string[], ayahKeys: string[], at: number, shared: Shared
   return words.map((word, i) => {
     if (given) {
       const written = writtenForms({ forms }, i, word, shared.paths?.lit);
-      if (written.length > 1 || (bare(written[0].word) !== bare(word) && !isMark(word))) return palette.marks.written;
-      return given[i] === 'written' ? palette.marks.written : given[i] && palette.marks[given[i] === 'related' ? 'root' : given[i]];
+      if (written.length > 1 || (bare(written[0].word) !== bare(word) && !isMark(word))) return markTone(palette, { kind: 'written' });
+      return given[i] === 'written' ? markTone(palette, { kind: 'written' }) : given[i] && markTone(palette, { kind: given[i] });
     }
     const kinds = marks ? [likenessAt(marks, i)] : ayahKeys.map(key => {
       const match = matches[key];
@@ -118,10 +119,10 @@ function tonesOf(words: string[], ayahKeys: string[], at: number, shared: Shared
     const all = !isMark(word) && kinds.length > 0 && kinds.every(Boolean);
     const kind = all ? (kinds.includes('root') ? 'root' : kinds.includes('written') ? 'written' : 'exact') : undefined;
     const written = writtenForms({ forms }, i, word, shared.paths?.lit);
-    if (differs?.includes(i)) return palette.marks.written;
-    if (kind === 'root' && written.length === 1) return palette.marks.root;
-    if (written.length > 1 || (bare(written[0].word) !== bare(word) && !isMark(word))) return palette.marks.written;
-    return kind && palette.marks[kind];
+    if (differs?.includes(i)) return markTone(palette, { kind: 'written' });
+    if (kind === 'root' && written.length === 1) return markTone(palette, { kind: 'root' });
+    if (written.length > 1 || (bare(written[0].word) !== bare(word) && !isMark(word))) return markTone(palette, { kind: 'written' });
+    return kind && markTone(palette, { kind });
   });
 }
 
@@ -157,7 +158,7 @@ function Written({ form, banded = false, palette }: { form: WrittenForm; banded?
 
 function Strand({ words, refs, size, palette }: { words: string; refs: string; size: number; palette: Palette }) {
   const frame = usePart({ size: 0, frame: true });
-  const band = palette.marks.written;
+  const band = markTone(palette, { kind: 'written' });
   const text = usePart({ size, words: [{ text: words, color: palette.ink, band }], lineHeight: size * FLOW_LINE });
   const label = usePart({ label: refs, size: 11, align: 'center' });
   return (

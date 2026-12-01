@@ -20,7 +20,7 @@ import type { Size } from '@/lib/camera';
 import { around as aroundSetting } from '@/lib/settings';
 import { useKeyboardShown } from '@/lib/keyboard';
 import { type Palette } from '@/lib/theme';
-import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
+import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import { toTab } from '@/lib/ways';
 import Card, { UnderCard } from '@/ui/Card';
 import { BlankBoxes } from './quran/text/WriteBoxes';
@@ -34,9 +34,9 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 export type TreeQuestion = ScoredQuestion & { tree: Branch; prefixes?: Variant[]; sources?: QuizSource[] };
 
 
-function LeadingSigns({ node, palette }: { node: Branch; palette: Palette }) {
+function signsBefore(node: Branch, palette: Palette) {
   const signs = leadingSigns(node.words);
-  return signs.length ? <AyahWords look={{ color: palette.muted }}>{signs.join(' ')}</AyahWords> : null;
+  return signs.length ? <AyahWords key="signs" look={{ color: palette.muted }}>{signs.join(' ')}</AyahWords> : null;
 }
 
 export function treeBlanks(question: TreeQuestion): WriteBlank[] {
@@ -88,8 +88,8 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
                 return at < 0
                   ? <AyahWords key={index}>{values[index]}</AyahWords>
                   : <Fragment key={index}>
-                    <LeadingSigns node={nodes[index]} palette={palette} />
-                    <BlankBoxes blank={blanks[at]} index={at} write={write} palette={palette} hint={hints[index]} name={`الطرف ${num(at + 1)}`} />
+                    {signsBefore(nodes[index], palette)}
+                    <RowItem key="blank"><BlankBoxes blank={blanks[at]} index={at} write={write} palette={palette} hint={hints[index]} name={`الطرف ${num(at + 1)}`} /></RowItem>
                   </Fragment>;
               })}
             </AyahFlow>

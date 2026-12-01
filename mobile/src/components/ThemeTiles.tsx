@@ -3,8 +3,9 @@ import { Text } from '@/ui/Text';
 import { Check } from 'lucide-react-native';
 import { MODE_PREVIEW, THEME_TILES, cardColour, currentTile, tintSurfaces, type CardMode } from '@shared/cardTint';
 import { cardTints, markMode, themeChoice } from '@/lib/settings';
-import { MARK_LEGEND, MARK_MODE_NAMES, MARK_MODES, MARK_SETTING_LABEL, markTones, type Likeness } from '@shared/quran/wordMatch';
-import { dark, light, type Palette } from '@/lib/theme';
+import { MARK_LEGEND, MARK_MODE_NAMES, MARK_MODES, MARK_SETTING_LABEL, type Likeness } from '@shared/quran/wordMatch';
+import type { Palette } from '@/lib/theme';
+import { modeTones } from '@/lib/marks';
 import Card from '@/ui/Card';
 import { MiniQuran } from './quran/text/AyahFlow';
 import { SAMPLE_AYAH, TILE_SHARE } from '@shared/viewPreview';
@@ -65,18 +66,15 @@ export default function ThemeTiles({ palette }: { palette: Palette }) {
   );
 }
 
-const baseMarks = (palette: Palette): Record<Likeness, string | undefined> => (palette.scheme === 'dark' ? dark : light).marks as Record<Likeness, string | undefined>;
-
 export function MarkTiles({ palette }: { palette: Palette }) {
   const [mode, setMode] = markMode.use();
-  const tones = baseMarks(palette);
   const words = MARK_LEGEND.filter((item): item is typeof item & { kind: Likeness } => item.kind !== 'plain');
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.muted, fontSize: 14 }}>{MARK_SETTING_LABEL.ar}</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={MARK_SETTING_LABEL.ar} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
         {MARK_MODES.map(option => {
-          const shown = markTones(option, tones);
+          const shown = modeTones(palette, option);
           return (
             <Tile key={option} name={MARK_MODE_NAMES[option].ar} on={mode === option} onPress={() => setMode(option)} palette={palette}>
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card }}>
@@ -92,7 +90,7 @@ export function MarkTiles({ palette }: { palette: Palette }) {
 
 export function LookPreview({ palette }: { palette: Palette }) {
   const [mode] = markMode.use();
-  const shown = markTones(mode, baseMarks(palette));
+  const shown = modeTones(palette, mode);
   const words = MARK_LEGEND.filter((item): item is typeof item & { kind: Likeness } => item.kind !== 'plain');
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} node>

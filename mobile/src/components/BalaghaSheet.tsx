@@ -1,5 +1,6 @@
 import { bandRuns } from '@shared/quran/quranText/bands';
 import { Fragment, useMemo, useState } from 'react';
+import { bandTone } from '@/lib/marks';
 import { ScrollView, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -30,7 +31,7 @@ import { useLoaded } from '@/lib/hooks/useLoaded';
 
 // see docs/plans/balagha.md
 const band = (palette: Palette) => washOf(palette, 'ink');
-const deepBand = (palette: Palette) => palette.bands.mark;
+const deepBand = (palette: Palette) => bandTone(palette, 'mark');
 
 const sentences = <Run extends { lit: number | null }>(runs: Run[]) =>
   bandRuns(runs.map(run => (run.lit === null ? undefined : String(run.lit)))).map(({ from, to }) => ({ from, runs: runs.slice(from, to), said: runs[from].lit }));
