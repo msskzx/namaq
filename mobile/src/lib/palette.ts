@@ -6,7 +6,7 @@ export const light = {
   paper: '#f8f6f0',
   paperDeep: '#eee8da',
   card: '#f4ecdb',
-  ink: '#202c35',
+  ink: '#16191c',
   muted: '#62645e',
   rule: '#b9a386',
   accent: '#783d49',
@@ -16,15 +16,14 @@ export const light = {
   path: '#426578',
   amber: '#806239',
   highlight: '#dcc5a0',
-  onHighlight: '#202c35',
-  explained: '#8a6420',
-  bands: { mark: '#f6dc9a', forgot: '#f3cbcb', playing: '#f6dc9a', word: '#e6b13e', saved: '#66517759' },
+  onHighlight: '#16191c',
+  bands: { mark: '#a97c06', forgot: '#ba6e7a', playing: '#a97c06', saved: '#9377b3', wa: '#62904d', fa: '#9377b3' },
   phases: ['#426578', '#8a6420', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#617047', '#665177', '#806239'],
   glass: '#f8f6f0b8',
   glassEdge: '#202c351f',
   scheme: 'light' as 'light' | 'dark',
-  marks: { exact: '#783d49', written: '#806239', root: '#665177' } as Partial<Record<Likeness, string>>,
+  marks: { exact: '#5689ab', written: '#918601', root: '#9377b3' } as Partial<Record<Likeness, string>>,
 };
 
 export type Palette = typeof light;
@@ -33,7 +32,7 @@ export const dark: Palette = {
   paper: '#15191b',
   paperDeep: '#242727',
   card: '#242727',
-  ink: '#edeae2',
+  ink: '#fcfbf8',
   muted: '#c0b7a8',
   rule: '#88775f',
   accent: '#d9a6b0',
@@ -43,15 +42,14 @@ export const dark: Palette = {
   path: '#a9c4d1',
   amber: '#dcc5a0',
   highlight: '#dcc5a0',
-  onHighlight: '#202c35',
-  explained: '#dcb46e',
-  bands: { mark: '#6a4e14', forgot: '#783d4973', playing: '#6a4e14', word: '#94701c', saved: '#c3afd559' },
+  onHighlight: '#16191c',
+  bands: { mark: '#926a02', forgot: '#a65c68', playing: '#926a02', saved: '#8166a0', wa: '#507d3b', fa: '#8166a0' },
   phases: ['#a9c4d1', '#dcb46e', '#d9a6b0', '#b1c59f', '#c3afd5'],
   slots: ['#a9c4d1', '#b1c59f', '#c3afd5', '#dcc5a0'],
   glass: '#242727b3',
   glassEdge: '#edeae21a',
   scheme: 'dark',
-  marks: { exact: '#d9a6b0', written: '#dcc5a0', root: '#c3afd5' },
+  marks: { exact: '#437697', written: '#7d7304', root: '#8166a0' },
 };
 
 export const DAY_SKY = { night: '#0c0f1a', glow: '#8a5a4a', day: '#dcc5a0', twilight: '#6d6a78' };
@@ -86,10 +84,10 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', accent: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', marks: 'text', explained: 'text',
+  ink: 'text', muted: 'text', accent: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text',
   onAccent: 'onTone',
   highlight: 'fill', onHighlight: 'onFill',
-  bands: 'band',
+  bands: 'band', marks: 'band',
   rule: 'line', glassEdge: 'line',
   scheme: 'scheme',
 } as const satisfies Record<keyof Palette, TokenRole>;
@@ -97,18 +95,10 @@ export const ROLE = {
 type Token = keyof Palette;
 const holdsText = (role: TokenRole) => role === 'text' || role === 'onTone' || role === 'onFill';
 export const TEXT_TOKENS = (Object.keys(ROLE) as Token[]).filter(token => holdsText(ROLE[token]));
-export type TextToken = { [K in Token]: (typeof ROLE)[K] extends 'text' ? K : never }[Token];
-
-const LINE_TEXT = ['ink', 'muted', 'accent', 'green', 'amber'] as const satisfies readonly TextToken[];
-export const BAND_TEXT = {
-  mark: LINE_TEXT, playing: LINE_TEXT, forgot: LINE_TEXT, word: LINE_TEXT, saved: ['ink'],
-} as const satisfies Record<keyof Palette['bands'], readonly TextToken[]>;
-
-export const WORD_TONES = ['marks', 'green', 'root', 'slots', 'amber', 'explained'] as const satisfies readonly TextToken[];
 
 export function paletteOf(scheme: CardMode, tint: string, mode: MarkMode): Palette {
   const base = scheme === 'dark' ? dark : light;
   const surfaces = tintSurfaces(scheme, tint);
   const page = surfaces ? { ...surfaces, glass: `${surfaces.paperDeep}b3` } : null;
-  return { ...base, ...page, card: cardColour(scheme, tint), marks: markTones(mode, { exact: base.accent, written: base.amber, root: base.root }) };
+  return { ...base, ...page, card: cardColour(scheme, tint), marks: markTones(mode, { exact: base.marks.exact!, written: base.marks.written!, root: base.marks.root! }) };
 }

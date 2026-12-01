@@ -19,6 +19,7 @@ export function QuranLine({ spread, width, scale = 1, gap, origin = 'right', chi
 
 const BASE = 40;
 const BAND_ROUND = 4;
+const FRAME_WIDTH = 1.5;
 const MEASURE_ROOM = 100 * BASE;
 const widths = new Map<string, number>();
 const ELLIPSIS = '…';
@@ -40,9 +41,10 @@ const runsOf = (from: number, to: number, tone: (at: number) => string | undefin
 
 const widthKey = (piece: { text: string; bold: boolean }, scale: number) => `${scale}${piece.bold ? 'b' : 'r'}${piece.text}`;
 
-export default function QuranLines<W>({ pieces, size, color, draw, band, center = false, lines, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
+export default function QuranLines<W>({ pieces, size, color, draw, band, frame, center = false, lines, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
   draw: (piece: Piece<W>, at: number) => ReactNode;
   band?: (piece: Piece<W>) => string | undefined;
+  frame?: (piece: Piece<W>) => string | undefined;
   center?: boolean;
   lines?: number;
   label?: string;
@@ -92,7 +94,13 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
             <QuranLine spread={spread} width={width} scale={Math.min(1, width / drawn)} gap={0} origin={center ? 'center' : 'right'}>
               {runsOf(from, to, at => band?.(pieces[at])).map(({ start, end, tone }, k) => {
                 const spacer = (at: number) => <View key={`${at}-`} style={spread ? { flexGrow: 1 } : { width: gap }} />;
-                const drawn = Array.from({ length: end - start }, (_, i) => [i > 0 && spacer(start + i), <Fragment key={start + i}>{draw(pieces[start + i], start + i)}</Fragment>]);
+                const framed = (at: number) => {
+                  const edge = frame?.(pieces[at]);
+                  return edge
+                    ? <View key={at} style={{ borderWidth: FRAME_WIDTH, borderColor: edge, borderRadius: BAND_ROUND, marginVertical: -FRAME_WIDTH }}>{draw(pieces[at], at)}</View>
+                    : <Fragment key={at}>{draw(pieces[at], at)}</Fragment>;
+                };
+                const drawn = Array.from({ length: end - start }, (_, i) => [i > 0 && spacer(start + i), framed(start + i)]);
                 return [
                   k > 0 && spacer(start),
                   tone

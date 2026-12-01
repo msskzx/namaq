@@ -2,7 +2,7 @@ import { createContext, Fragment, isValidElement, useContext, useState, type Com
 import { View, type TextStyle, type ViewStyle } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
-import { QURAN_FONT, usePalette } from '@/lib/theme';
+import { QURAN_FONT, usePalette, type Palette } from '@/lib/theme';
 import { markTone, type WordMark } from '@/lib/marks';
 import { CARD_MARGINS, FLOW_LINE, flowFontSize, WORD_GAP, wordFontSize } from '@shared/quran/quranText/flow';
 import { mushafText } from '@shared/quran/mushafText';
@@ -44,7 +44,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   );
 }
 
-type Run = { text: string; look?: WordLook; mark?: WordMark; lit: boolean; onPress?: () => void; place?: WordAddress };
+type Run = { text: string; look?: WordLook; mark?: WordMark; lit: boolean; framed?: boolean; onPress?: () => void; place?: WordAddress };
 
 function runsOf(node: ReactNode): Run[] {
   if (typeof node === 'string' || typeof node === 'number') return [{ text: String(node), lit: false }];
@@ -52,8 +52,8 @@ function runsOf(node: ReactNode): Run[] {
   if (!isValidElement(node)) return [];
   if (node.type === Fragment) return runsOf((node.props as { children?: ReactNode }).children);
   if (node.type !== AyahWords) throw new Error('AyahFlow draws only AyahWords, text and fragments');
-  const { children, look, mark, lit = false, onPress, place } = node.props as Parameters<typeof AyahWords>[0];
-  return [{ text: children, look, mark, lit, onPress, place }];
+  const { children, look, mark, lit = false, framed, onPress, place } = node.props as Parameters<typeof AyahWords>[0];
+  return [{ text: children, look, mark, lit, framed, onPress, place }];
 }
 
 const BOLD = new Set<TextStyle['fontWeight']>(['700', 'bold']);
@@ -62,18 +62,20 @@ const piecesOf = (runs: Run[]): Piece<Run>[] => flowPieces<Run>(runs, text => ({
   .map(piece => ({ text: piece.text, bold: piece.runs.some(run => BOLD.has(run.look?.fontWeight)), words: piece.runs, newLine: piece.newLine }));
 
 function FlowText({ children, size, color, center, lines, guess }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; guess: number }) {
-  const pieces = piecesOf(runsOf(children));
+  const palette = usePalette();
+  const pieces = piecesOf(runsOf(children).map(run => ({ ...run, look: { ...toneOf(palette, run), ...run.look } })));
   const hold = useContext(HoldWord);
   const pressed = pieces.some(piece => piece.words.some(run => run.onPress));
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
   return (
     <QuranLines pieces={pieces} size={size} color={color} guess={guess} center={center} lines={lines} label={pressed ? undefined : mushafText(pieces.map(piece => piece.text).join(' '))}
       band={bandOf}
+      frame={piece => (piece.words.some(run => run.framed) ? color : undefined)}
       draw={(piece, at) => {
         const place = piece.words.find(run => run.place)?.place;
         return (
         <Text key={at} style={style} ref={place && hold ? hold(place.key, place.word) : undefined}>
-          {piece.words.map((run, k) => <AyahWords key={k} look={unbanded(run, piece)} mark={run.mark} lit={run.lit} onPress={run.onPress}>{run.text}</AyahWords>)}
+          {piece.words.map((run, k) => <AyahWords key={k} look={unbanded(run, piece)} onPress={run.onPress}>{run.text}</AyahWords>)}
         </Text>
         );
       }} />
@@ -93,6 +95,7 @@ export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationL
 export function AyahWords({ children, look, mark, lit = false, onPress }: { children: string; look?: WordLook;
   mark?: WordMark;
   lit?: boolean;
+  framed?: boolean;
   onPress?: () => void;
   place?: WordAddress }) {
   const { size, color } = useContext(FlowSize);
@@ -101,10 +104,14 @@ export function AyahWords({ children, look, mark, lit = false, onPress }: { chil
   return onPress ? <Text onPress={onPress} accessibilityRole="link">{word}</Text> : word;
 }
 
+const toneOf = (palette: Palette, { mark, lit }: { mark?: WordMark; lit: boolean }): WordLook => {
+  const band = lit ? palette.bands.mark : mark && markTone(palette, mark);
+  return band ? { backgroundColor: band } : {};
+};
+
 function ToneWord({ children, style, look, mark, lit }: { children: string; style: TextStyle; look?: WordLook; mark?: WordMark; lit: boolean }) {
   const palette = usePalette();
-  const tone = lit ? { color: palette.onHighlight, backgroundColor: palette.highlight } : { color: (mark && markTone(palette, mark)) || style.color };
-  return <Text style={{ ...style, ...tone, ...look }}>{mushafText(children)}</Text>;
+  return <Text style={{ ...style, ...toneOf(palette, { mark, lit }), ...look }}>{mushafText(children)}</Text>;
 }
 
 export const useWordSize = () => wordFontSize(usePageWidth());

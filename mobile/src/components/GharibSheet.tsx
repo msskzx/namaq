@@ -75,12 +75,12 @@ export function WordMeanings({ meanings, palette }: { meanings: WordMeaningsStat
   const explained = new Set(meanings.explained);
   const { gharib: entries, mufradat: article } = meanings.meaning;
   const lit = (word: number) => word === meanings.word || entries.some(entry => entry.words.some(([from, to]) => word >= from && word <= to));
-  const look = (word: number) => (lit(word) ? { backgroundColor: palette.bands.mark } : explained.has(word) ? { color: palette.explained } : undefined);
+  const look = (word: number) => (lit(word) || explained.has(word) ? { backgroundColor: palette.bands.mark } : undefined);
   return (
     <View style={{ gap: 10 }}>
       <AyahFlow color={palette.ink} menu={false}>
           {words.map((text, i) => (
-          <AyahWords key={i} look={look(i)} onPress={explained.has(i) ? () => meanings.pick(i) : undefined}>{`${i ? ' ' : ''}${text}`}</AyahWords>
+          <AyahWords key={i} look={look(i)} framed={i === meanings.word} onPress={explained.has(i) ? () => meanings.pick(i) : undefined}>{`${i ? ' ' : ''}${text}`}</AyahWords>
           ))}
       </AyahFlow>
       {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} text={unnumbered(entry.text)} palette={palette} />)}
@@ -100,7 +100,7 @@ function BookSays({ name, text, palette }: { name: string; text: string; palette
     <View style={{ gap: 2 }}>
       <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{name}</Text>
       <EdgeBar tone={palette.rule}>
-        <BookRuns text={text} quran={palette.explained} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+        <BookRuns text={text} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </EdgeBar>
     </View>
   );
