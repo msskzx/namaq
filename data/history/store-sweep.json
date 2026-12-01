@@ -1,0 +1,219 @@
+[
+ {
+  "book": "siyar-alam-al-nubala-risalah",
+  "input": "turath-10906",
+  "pages": 2976,
+  "absent": [],
+  "unstored": [
+   "siyar-alam-al-nubala-risalah/v6/535",
+   "siyar-alam-al-nubala-risalah/v6/536",
+   "siyar-alam-al-nubala-risalah/v6/537",
+   "siyar-alam-al-nubala-risalah/v6/538",
+   "siyar-alam-al-nubala-risalah/v6/539",
+   "siyar-alam-al-nubala-risalah/v6/540",
+   "siyar-alam-al-nubala-risalah/v6/541",
+   "siyar-alam-al-nubala-risalah/v6/542",
+   "siyar-alam-al-nubala-risalah/v6/543",
+   "siyar-alam-al-nubala-risalah/v6/544",
+   "siyar-alam-al-nubala-risalah/v6/545",
+   "siyar-alam-al-nubala-risalah/v6/546",
+   "siyar-alam-al-nubala-risalah/v6/547",
+   "siyar-alam-al-nubala-risalah/v6/548",
+   "siyar-alam-al-nubala-risalah/v6/549"
+  ],
+  "findings": [
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/30",
+    "lacks": [],
+    "adds": [
+     "الإنباه على قبائل الرواة ص السيرة لابن هشام بتحقيق السقا والأبياري وشلبي"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/31",
+    "lacks": [],
+    "adds": [
+     "الطبقات السيرة لابن هشام بتحقيق السقا والأبياري وشلبي الطبقات"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/32",
+    "lacks": [],
+    "adds": [
+     "مسلم"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/33",
+    "lacks": [],
+    "adds": [
+     "كتب المؤلف بخطه على الهامش أنها في نسخة أخرى يوم الترمذي وليس فيه كنا لدين وقال حديث حسن غريب هو خليفة بن خياط صاحب التاريخ والطبقات"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/34",
+    "lacks": [],
+    "adds": [
+     "تاريخ خليفة بن خياط ص تاريخه ص"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/35",
+    "lacks": [],
+    "adds": [
+     "مسلم"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/36",
+    "lacks": [],
+    "adds": [
+     "كتاب المعرفة والتاريخ الطبقات"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/38",
+    "lacks": [],
+    "adds": [
+     "البخاري مسلم"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/39",
+    "lacks": [],
+    "adds": [
+     "كتب المؤلف على حاشية نسخته خ الرحمة أي هكذا وردت في نسخة أخرى"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/40",
+    "lacks": [],
+    "adds": [
+     "الشمائل للترمذي ص البخاري مسلم"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/41",
+    "lacks": [],
+    "adds": [
+     "دلائل النبوة للبيهقي الموبذان كاهن المجوسية في الدولة الساسانية"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/42",
+    "lacks": [],
+    "adds": [
+     "كتب المؤلف بخطه وفي الدلائل وابن كثير وجناء والوجن الأرض الصلبة"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v1/43",
+    "lacks": [],
+    "adds": [
+     "ابن هشام تهامة الأرض المنخفضة المنحدرة نحو البحر وبها سميت تهامة"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v2/491",
+    "lacks": [],
+    "adds": [
+     "رضي الله عنهن"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v4/187",
+    "lacks": [
+     "أخوهم الرابع"
+    ],
+    "adds": [],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v4/193",
+    "lacks": [],
+    "adds": [
+     "عبد الله بن سهيل بن عمرو العامري"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v4/201",
+    "lacks": [
+     "وابنه"
+    ],
+    "adds": [],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v4/5",
+    "lacks": [
+     "الجزء الأول بسم الله الرحمن الرحيم وبه نستعين"
+    ],
+    "adds": [],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v4/68",
+    "lacks": [
+     "القاف نوع أبيض من ردئ الكمأة الفدفد الأرض المستوية وفقع الفدفد مثل للذليل وقال الكرماني أشارت بقولها عقوبة المتعمد إلى قوله تعالى ومن يقتل مؤمنا متعمدا فجزاؤه جهنم خالدا فيها وغضب الله عليه ولعنه وأعد له عذابا عظيما النساء وقال غيره عقوبة المتعمد أن يقتل قصاصا"
+    ],
+    "adds": [],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v5/265",
+    "lacks": [],
+    "adds": [
+     "إسناده صحيح وقد تقدم تخريجه في الصفحة تعليق"
+    ],
+    "differs": []
+   },
+   {
+    "page": "siyar-alam-al-nubala-risalah/v5/269",
+    "lacks": [
+     "والحطمة بفتح الحاء وسكون الطاء الزحمة أي قبل أن يزدحموا ويحطم بعضهم بعضا"
+    ],
+    "adds": [],
+    "differs": []
+   }
+  ]
+ },
+ {
+  "book": "fath-al-bari",
+  "input": "turath-1673",
+  "pages": 8,
+  "absent": [],
+  "unstored": [],
+  "findings": []
+ },
+ {
+  "book": "kawkab-wahhaj",
+  "input": "turath-18268",
+  "pages": 74,
+  "absent": [],
+  "unstored": [],
+  "findings": []
+ },
+ {
+  "book": "zad-al-maad-risalah",
+  "input": "turath-21713",
+  "pages": 11,
+  "absent": [],
+  "unstored": [],
+  "findings": []
+ }
+]

@@ -102,6 +102,11 @@
     "gzip": true,
     "what": "al-Kashshaf, quranpedia dump"
   },
+  "turath-10906": {
+    "url": "https://files.turath.io/books-v3/10906.json",
+    "sha256": "1c4a17f93245afa883e345d65e63318c9f8363834721aa8b289dfaff682a447e",
+    "what": "Siyar A'lam al-Nubala, al-Risalah print, turath.io export of Shamela 10906; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
   "turath-11151": {
     "url": "https://files.turath.io/books-v3/11151.json",
     "sha256": "80f9cd10c22d479048ababaf4c29e7e080e8ee3e39a692c8142839b66f2013a2",
@@ -147,6 +152,11 @@
     "sha256": "eb9ff364153549ef0ac9c6e37a1551736653937514eec295c98aac38c3306fcb",
     "what": "Sunan al-Tirmidhi (Shakir), turath digital copy"
   },
+  "turath-1673": {
+    "url": "https://files.turath.io/books-v3/1673.json",
+    "sha256": "f5b70882b4c4fdcfd392c46a048f3c2139c8e7b990c286f151cc7c9ec790c216",
+    "what": "Fath al-Bari, Salafiyya print, turath.io export of Shamela 1673; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
   "turath-1681": {
     "url": "https://files.turath.io/books-v3/1681.json",
     "sha256": "4c996e02ce331188a332b4716ba9196ffb9646eb582d0873da4a8c57ab95665e",
@@ -167,10 +177,20 @@
     "sha256": "04f4159a0426704a83c3f966507c2421e0f12e9553965b485294ea2870803075",
     "what": "Sahih Muslim (Abd al-Baqi), turath digital copy"
   },
+  "turath-18268": {
+    "url": "https://files.turath.io/books-v3/18268.json",
+    "sha256": "2ff2d03346fdfb79e75a796bca4dcebbd1c1c99de5c8bb0b6120e6dca74fae7a",
+    "what": "al-Kawkab al-Wahhaj, the committee-reviewed print (Hashim Muhammad Ali Mahdi), turath.io export of Shamela 18268; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
   "turath-1956": {
     "url": "https://files.turath.io/books-v3/1956.json",
     "sha256": "81620232dd6f74000f10e2bcf53a80a7921eb9d9ff5db02dd106599f7fb467ba",
     "what": "al-Adhkar, al-Nawawi, turath digital copy"
+  },
+  "turath-21713": {
+    "url": "https://files.turath.io/books-v3/21713.json",
+    "sha256": "f83393d2635f36e62486d271f29291ef727ea2d221bfb07a9f764c7625e792d5",
+    "what": "Zad al-Ma'ad, al-Risalah print, turath.io export of Shamela 21713; scripts/history/sweepStorePages.ts compares the page store against it"
   },
   "turath-21795": {
     "url": "https://files.turath.io/books-v3/21795.json",

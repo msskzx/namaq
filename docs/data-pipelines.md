@@ -110,22 +110,54 @@ whose entry crosses a volume names the volume per page (`23-p9` in Talhah's
 case became `4/23-p17` once the anchor carried its real volume); every other
 page takes its account's own `volumeNumber`.
 
-### Known gap: undetected partial pages
+### Sweep: is each stored page the whole printed page?
 
 A store page can silently hold only one entry's half of a printed page that
-carries two. This happens because the store was originally seeded out of
-each batch's own account pages rather than from the printed page itself, so
-a page sitting between two entries kept only whichever entry's batch created
-it. `history:validate` does not catch this — it range-checks that an anchor
-names a paragraph that exists, not that the stored page is the complete
-printed page, so a page missing its neighbour's half validates clean.
+carries two, because the store was first seeded out of each batch's own
+account pages rather than from the printed page itself. `history:validate`
+does not catch this: it checks that an anchor names a paragraph that exists,
+not that the stored page is the complete printed page. Seven such pages were
+found by chance in the batches landed 2026-10-01 (`v4/320`, `v4/321`,
+`v4/324`, `v4/330`, `v4/334` half-filled; `v4/322`, `v4/323` absent).
 
-Seven such pages surfaced in the batches landed 2026-10-01 — five held only
-half their text (`v4/320`, `v4/321`, `v4/324`, `v4/330`, `v4/334`) and two
-were absent from the store entirely (`v4/322`, `v4/323`) — each found only
-because the entry being extracted happened to touch it, not by any
-systematic check. A sweep of the whole store for pages that are a strict
-prefix of their Shamela original, to find the rest, is still owed.
+`npm run history:sweep` compares every stored page (body and `.notes.md`)
+with the same volume and printed page of the book's turath.io export, pinned
+in `data/inputs.lock.json`, and writes what it finds to
+`data/history/store-sweep.json` (commit it after a run, so the next run can be
+diffed). Both sides are cut to Arabic letters (tashkeel, digits, punctuation
+and footnote markers dropped, the honorific signs of `scripts/quran/signs.ts`
+spelled out) and diffed word by word; a run that differs only in spacing is
+not counted. Digits are not compared, so a page missing only numbers is not
+reported. Per book it lists the pages that lack text the export has, add
+text, differ in a run of words (a page cut mid-word lands here), or are not in
+the export. For Siyar, whose store holds its first six volumes whole, it also lists export
+pages inside a volume's declared range that the store does not have.
+Sunan al-Tirmidhi is not swept: its pages are cut at the print marks inside
+the export pages, so an export page is not a printed page.
+
+The export is not an independent witness. It is the same Shamela digitization
+the store was copied from (for Fath al-Bari, al-Kawkab and Zad al-Ma'ad, the
+same host). A match means the stored page is the whole page as the host has
+it; it does not check the text against the print.
+
+First run, 2026-12-01 (Siyar 2,976 pages, Fath al-Bari 8, al-Kawkab 74, Zad
+al-Ma'ad 11): only Siyar has findings, and the seven pages above now match.
+
+- Lack text the export has (5): `v4/5` (the volume's opening line «الجزء
+  الأول، بسم الله الرحمن الرحيم وبه نستعين»), `v4/68` and `v5/269` (the end
+  of a footnote; v4/68's runs on from p. 67 and is nowhere in the store),
+  `v4/187` («أخوهم الرابع») and `v4/201` («وابنه») in the body.
+- Add text the export lacks (16): 13 pages in `v1/30`–`v1/43` (all but
+  `v1/37`; footnotes of the Shamela copy that this export of the first volume
+  does not carry), `v4/193` («عبد الله بن سهيل بن عمرو العامري»), `v5/265` (a
+  footnote), and `v2/491`, where the export prints the sign ﵅, which
+  `scripts/quran/signs.ts` does not yet spell («رضي الله عنهن»; nor ﵏
+  «رحمهم الله»), so it is our normalizer's gap, not the page's.
+- Not stored (15): `v6/535`–`v6/549`, inside the range `source.json` declares
+  for the volume (to p. 549); the store ends at p. 534.
+
+These are findings to settle from the print, not fixes: no store page was
+changed.
 
 ### Extraction
 
