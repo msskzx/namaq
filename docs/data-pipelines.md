@@ -130,7 +130,7 @@ spelled out) and diffed word by word; a run that differs only in spacing is
 not counted. Digits are not compared, so a page missing only numbers is not
 reported. Per book it lists the pages that lack text the export has, add
 text, differ in a run of words (a page cut mid-word lands here), or are not in
-the export. For Siyar, whose store holds whole volumes, it also lists export
+the export. For Siyar, whose store holds its first six volumes whole, it also lists export
 pages inside a volume's declared range that the store does not have.
 Sunan al-Tirmidhi is not swept: its pages are cut at the print marks inside
 the export pages, so an export page is not a printed page.
