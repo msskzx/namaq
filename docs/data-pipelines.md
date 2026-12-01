@@ -406,7 +406,8 @@ printed edition, carried digitally. It is never edited in place.
 A correction is a record in `data/hadith/sahih-text-fixes.json`: the hadith,
 the route, the wrong text, the right text and the printed page that shows it.
 The build applies each record after cutting the text, and refuses one whose
-wrong text does not occur exactly once in its route, since it could not say
+wrong text does not occur exactly once in its route (or across the hadith's
+routes when the record names none), since it could not say
 which occurrence it corrects. `shared/sahihTextFixes.test.ts` checks each
 record names a printed page and holds in the built text.
 
@@ -434,7 +435,7 @@ Muslim 2,735 in 1,941 of 7,125 routes; 14 and 226 routes have no witness text
 close enough to compare. The differences mix slips in our copy (Muslim 868
 «كلمات» for «كلماتك», 16 «الهداني» for «الهمداني»), spelling conventions
 (السماوات/السموات, ههنا/ها هنا), carrier or editor text inside a route (the
-basmala heading many of Muslim's chapters), edition variants, routes the two
+basmala heading many chapters in both books), edition variants, routes the two
 copies cut differently, and routes matched to the wrong witness text by a
 shared chain. (The 141 Muslim and 13 Bukhari candidates counted in November,
 plan L4, came from a narrower filter in another thread.)
