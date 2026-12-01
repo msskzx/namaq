@@ -55,6 +55,13 @@ module.exports = defineConfig([
   },
   {
     files: ['src/**/*.ts', 'src/**/*.tsx'],
+    ignores: ['src/lib/**', 'src/components/quran/text/**', 'src/ui/WordBand.tsx', 'src/**/*.test.ts', 'src/**/*.test.tsx'],
+    rules: {
+      'quality/band-colours': ['error', { objects: ['palette', 'dark', 'light'] }],
+    },
+  },
+  {
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
     ignores: ['src/lib/**', 'src/**/*.test.ts', 'src/**/*.test.tsx'],
     rules: {
       'quality/no-raw-effects': 'error',

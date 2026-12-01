@@ -97,6 +97,7 @@ export const WASHES = {
   ink: ['ink', '1a', ['ink', 'accent']],
   accent: ['accent', '1f', ['ink', 'accent']],
   accentStrong: ['accent', '28', ['ink', 'green']],
+  pressed: ['paperDeep', '88', ['ink']],
 } as const satisfies Record<string, readonly [keyof Palette, string, readonly (keyof Palette)[]]>;
 export const LINE_WASHES = {
   rule: ['rule', '66'],

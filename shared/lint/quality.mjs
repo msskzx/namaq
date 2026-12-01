@@ -144,6 +144,34 @@ const quality = {
         };
       },
     },
+    'band-colours': {
+      meta: {
+        type: 'problem',
+        schema: [{ type: 'object', properties: { objects: { type: 'array', items: { type: 'string' } } }, required: ['objects'], additionalProperties: false }],
+        messages: {
+          band: 'A band colour is read only where bands are drawn (owner, 2026-12-01: adjacent marked words share one band). Hand AyahWords a kind (mark, lit, chosen), or take the colour from @/lib/marks (markTone, bandTone, modeTones). See docs/quality/contrast.md.',
+        },
+      },
+      create(context) {
+        const objects = new Set(context.options[0].objects);
+        const paletteLike = node => (node.type === 'Identifier' && objects.has(node.name))
+          || (node.type === 'MemberExpression' && !node.computed && objects.has(node.property.name))
+          || (node.type === 'ConditionalExpression' && (paletteLike(node.consequent) || paletteLike(node.alternate)))
+          || (node.type === 'LogicalExpression' && (paletteLike(node.left) || paletteLike(node.right)))
+          || (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'usePalette');
+        const band = name => name === 'bands' || name === 'marks';
+        return {
+          MemberExpression(node) {
+            const name = node.computed ? node.property.type === 'Literal' && String(node.property.value) : node.property.name;
+            if (band(name) && paletteLike(node.object)) context.report({ node, messageId: 'band' });
+          },
+          VariableDeclarator(node) {
+            if (node.id.type !== 'ObjectPattern' || !node.init || !paletteLike(node.init)) return;
+            node.id.properties.forEach(property => { if (property.type === 'Property' && band(keyName(property.key))) context.report({ node: property, messageId: 'band' }); });
+          },
+        };
+      },
+    },
     'no-raw-effects': {
       meta: {
         type: 'problem',

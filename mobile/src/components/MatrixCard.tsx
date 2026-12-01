@@ -12,8 +12,7 @@ import { matrixOf, readId, surahNames, type MatrixAyah, type MatrixCell, type Pr
 import { sharedMark } from '@/lib/marks';
 import type { Size } from '@/lib/camera';
 import { toneColor, type Palette, CARD } from '@/lib/theme';
-import AyahFlow, { AyahWords, wordBand } from './quran/text/AyahFlow';
-import { bandJoins } from '@shared/quran/quranText/bands';
+import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import Hourglass from '@/ui/Hourglass';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { connectionTone, wordConnections, type ConnectionEnd } from '@shared/quran/mutashabih/connections';
@@ -65,25 +64,23 @@ function isLit(ayah: MatrixAyah, i: number, light?: Light, read?: Read) {
 }
 
 const UNSEEN = { color: 'transparent' } as const;
-function Ayah({ ayah, palette, muted, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; muted: boolean; light?: Light; read?: Read; shown?: number }) {
+type WordViews = NonNullable<React.ContextType<typeof Words>>;
+
+function measuredWords({ ayah, palette, light, read, shown = Infinity, registry }: { ayah: MatrixAyah; palette: Palette; light?: Light; read?: Read; shown?: number; registry: WordViews }) {
   const [, number] = ayah.key.split(':').map(Number);
-  const registry = useContext(Words);
   const press = (i: number) => {
     const link = light && ayah.links?.get(i)?.link;
     return link ? () => light.onWord(link) : undefined;
   };
-  const tones = ayah.words.map((_, i) => (i >= shown ? undefined : wordBand(palette, { lit: isLit(ayah, i, light, read), mark: sharedMark(ayah, i) })));
-  const joins = bandJoins(tones);
-  if (registry && !muted) return <>
-    {ayah.words.map((word, i) => {
-      const lit = isLit(ayah, i, light, read);
-      return <View key={i} ref={view => { if (view) registry.words.set(`${ayah.key}:${i}`, view); else registry.words.delete(`${ayah.key}:${i}`); }} onLayout={registry.measure} collapsable={false}>
-        {i >= shown ? <AyahWords look={UNSEEN}>{word}</AyahWords> : <AyahWords lit={lit} mark={sharedMark(ayah, i)} join={joins[i]} onPress={press(i)}>{word}</AyahWords>}
-      </View>;
-    })}
-    <AyahWords look={{ color: palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{num(number)}</AyahWords>
-  </>;
-  return <>{ayahRuns({ ayah, palette, muted, light, read, shown })}</>;
+  const box = (i: number) => function Measured(word: React.ReactElement) {
+    return <View ref={view => { if (view) registry.words.set(`${ayah.key}:${i}`, view); else registry.words.delete(`${ayah.key}:${i}`); }} onLayout={registry.measure} collapsable={false}>{word}</View>;
+  };
+  return [
+    ...ayah.words.map((word, i) => (i >= shown
+      ? <AyahWords key={`${ayah.key}:${i}`} look={UNSEEN} box={box(i)}>{word}</AyahWords>
+      : <AyahWords key={`${ayah.key}:${i}`} lit={isLit(ayah, i, light, read)} mark={sharedMark(ayah, i)} box={box(i)} onPress={press(i)}>{word}</AyahWords>)),
+    <AyahWords key={`${ayah.key}#`} look={{ color: palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{num(number)}</AyahWords>,
+  ];
 }
 
 function ayahRuns({ ayah, palette, muted, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; muted: boolean; light?: Light; read?: Read; shown?: number }) {
@@ -104,7 +101,7 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
   stacked?: boolean;
   onPress?: () => void; light?: Light; note?: Props['note']; still?: boolean; read?: Read;
   tools?: React.ReactNode }) {
-  const wordViews = !!useContext(Words);
+  const registry = useContext(Words);
   const [head, setHead] = useState(26);
   if (!cell) return <View style={{ width }} />;
   const own = cell.ayat[0];
@@ -139,8 +136,8 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
           {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, muted: false, light: tapped, read, shown: shownOf(index) }), ' '])}
           {aroundOf(around.after, 'after')}
         </AyahFlow>
-      : wordViews && !muted
-        ? <AyahFlow row center color={palette.ink} menu={false}>{cell.ayat.map((ayah, index) => <Ayah key={ayah.key} ayah={ayah} palette={palette} muted={muted} light={tapped} read={muted ? undefined : read} shown={shownOf(index)} />)}</AyahFlow>
+      : registry && !muted
+        ? <AyahFlow row center color={palette.ink} menu={false}>{cell.ayat.flatMap((ayah, index) => measuredWords({ ayah, palette, light: tapped, read, shown: shownOf(index), registry }))}</AyahFlow>
         : <AyahFlow center color={muted ? palette.muted : palette.ink} menu={false}>
           {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, muted, light: tapped, read: muted ? undefined : read, shown: shownOf(index) }), ' '])}
         </AyahFlow>}

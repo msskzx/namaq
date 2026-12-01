@@ -15,6 +15,7 @@ import { flowPieces, signsOnly } from '@shared/quran/quranText/flowPieces';
 import { bandJoins, type BandJoin } from '@shared/quran/quranText/bands';
 
 const FlowSize = createContext({ size: 0, color: '', row: false });
+const InItem = createContext(false);
 const HoldWord = createContext<ReturnType<typeof useWordViews>['hold'] | null>(null);
 
 export const useAyahSize = () => useContext(FlowSize).size;
@@ -36,18 +37,20 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
     <AyahMenuPress menu={menu} wordAt={wordAt}>
     <View style={style} onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
       <HoldWord.Provider value={hold}>
+      <InItem.Provider value={false}>
       <FlowSize.Provider value={{ size, color, row }}>
         {row
           ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(palette, children)}</View>
           : <FlowText size={size} color={color} center={center} lines={lines} guess={width}>{children}</FlowText>}
       </FlowSize.Provider>
+      </InItem.Provider>
       </HoldWord.Provider>
     </View>
     </AyahMenuPress>
   );
 }
 
-type Run = { text: string; look?: WordLook; mark?: WordMark; lit: boolean; onPress?: () => void; place?: WordAddress };
+type Run = { text: string; look?: Shown; mark?: WordMark; lit: boolean; chosen?: boolean; onPress?: () => void; place?: WordAddress };
 
 function runsOf(node: ReactNode): Run[] {
   if (typeof node === 'string' || typeof node === 'number') return [{ text: String(node), lit: false }];
@@ -55,8 +58,8 @@ function runsOf(node: ReactNode): Run[] {
   if (!isValidElement(node)) return [];
   if (node.type === Fragment) return runsOf((node.props as { children?: ReactNode }).children);
   if (node.type !== AyahWords) throw new Error('AyahFlow draws only AyahWords, text and fragments');
-  const { children, look, mark, lit = false, onPress, place } = node.props as Parameters<typeof AyahWords>[0];
-  return [{ text: children, look, mark, lit, onPress, place }];
+  const { children, look, mark, lit = false, chosen, onPress, place } = node.props as Parameters<typeof AyahWords>[0];
+  return [{ text: children, look, mark, lit, chosen, onPress, place }];
 }
 
 const BOLD = new Set<TextStyle['fontWeight']>(['700', 'bold']);
@@ -92,29 +95,41 @@ const bandOf = (piece: Piece<Run>) => {
 };
 const unbanded = (run: Run, piece: Piece<Run>) => (bandOf(piece) ? { ...run.look, backgroundColor: undefined } : run.look);
 
-export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationLine' | 'textDecorationColor' | 'backgroundColor'>;
+export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationLine' | 'textDecorationColor'>;
+export type SwatchLook = WordLook & { backgroundColor?: string };
+type Shown = SwatchLook;
 
-export function AyahWords({ children, look, mark, lit = false, join, onPress }: { children: string; look?: WordLook;
+export function AyahWords({ children, look, mark, lit = false, chosen = false, join, box, onPress }: { children: string; look?: WordLook;
   mark?: WordMark;
   lit?: boolean;
+  chosen?: boolean;
   join?: BandJoin;
+  box?: (word: ReactElement) => ReactElement;
   onPress?: () => void;
   place?: WordAddress }) {
   const { size, color, row } = useContext(FlowSize);
+  if (useContext(InItem)) throw new Error('A word in a row of AyahFlow is its own child of the row, never inside a RowItem, so its band joins its neighbours');
   const palette = usePalette();
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
-  const shown = wordLook(palette, { look, mark, lit });
+  const shown = wordLook(palette, { look, mark, lit, chosen });
   const { backgroundColor, ...rest } = shown;
   const text = <Text style={{ ...style, ...(row ? rest : shown) }}>{mushafText(children)}</Text>;
   const word = onPress ? <Text onPress={onPress} accessibilityRole="link">{text}</Text> : text;
   if (!row) return word;
-  return <WordBand tone={backgroundColor as string | undefined} join={join} gap={size * WORD_GAP}>{word}</WordBand>;
+  const band = <WordBand tone={backgroundColor} join={join} gap={size * WORD_GAP}>{word}</WordBand>;
+  return box ? box(band) : band;
 }
 
-export const wordLook = (palette: Palette, { look, mark, lit = false }: { look?: WordLook; mark?: WordMark; lit?: boolean }) =>
-  inked(palette, { ...toneOf(palette, { mark, lit }), ...look });
+export function RowItem({ children }: { children: ReactNode }) {
+  return <InItem.Provider value>{children}</InItem.Provider>;
+}
 
-export const wordBand = (palette: Palette, word: { look?: WordLook; mark?: WordMark; lit?: boolean }) => wordLook(palette, word).backgroundColor as string | undefined;
+type Marked = { look?: Shown; mark?: WordMark; lit?: boolean; chosen?: boolean };
+
+const wordLook = (palette: Palette, { look, mark, lit = false, chosen = false }: Marked): Shown =>
+  inked(palette, { ...toneOf(palette, { mark, lit, chosen }), ...look });
+
+const wordBand = (palette: Palette, word: Marked) => wordLook(palette, word).backgroundColor;
 
 export const flat = (children: ReactNode, under = ''): ReactElement[] => Children.toArray(children).filter(isValidElement).flatMap(child => (child.type === Fragment
   ? flat((child.props as { children?: ReactNode }).children, `${under}${child.key}/`)
@@ -122,15 +137,18 @@ export const flat = (children: ReactNode, under = ''): ReactElement[] => Childre
 
 function joined(palette: Palette, children: ReactNode) {
   const items = flat(children);
+  items.forEach(child => {
+    if (child.type !== AyahWords && child.type !== RowItem) throw new Error('A row of AyahFlow holds only AyahWords and RowItem (blanks, badges, signs), so every word reaches the band join');
+  });
   const tones = items.map(child => (child.type === AyahWords ? wordBand(palette, child.props as Parameters<typeof AyahWords>[0]) : undefined));
   const joins = bandJoins(tones);
   return items.map((child, at) => (child.type === AyahWords ? cloneElement(child as ReactElement<Parameters<typeof AyahWords>[0]>, { join: joins[at] }) : child));
 }
 
-const inked = (palette: Palette, look: WordLook): WordLook => (look.backgroundColor && look.color !== 'transparent' ? { ...look, color: palette.ink } : look);
+const inked = (palette: Palette, look: Shown): Shown => (look.backgroundColor && look.color !== 'transparent' ? { ...look, color: palette.ink } : look);
 
-const toneOf = (palette: Palette, { mark, lit }: { mark?: WordMark; lit: boolean }): WordLook => {
-  const band = lit ? palette.bands.mark : mark && markTone(palette, mark);
+const toneOf = (palette: Palette, { mark, lit, chosen }: { mark?: WordMark; lit: boolean; chosen: boolean }): Shown => {
+  const band = chosen ? palette.bands.word : lit ? palette.bands.mark : mark && markTone(palette, mark);
   return band ? { backgroundColor: band } : {};
 };
 
@@ -138,7 +156,7 @@ export const useWordSize = () => wordFontSize(usePageWidth());
 
 export type WordPlace = Pick<TextStyle, 'flex' | 'flexShrink' | 'minWidth' | 'maxWidth' | 'textAlign' | 'alignSelf'>;
 
-export function QuranWord({ children, look, place, lines, header = false }: { children: string; look?: WordLook; place?: WordPlace;
+export function QuranWord({ children, look, place, lines, header = false }: { children: string; look?: SwatchLook; place?: WordPlace;
   lines?: number;
   header?: boolean }) {
   const size = useWordSize();
@@ -149,13 +167,13 @@ export function QuranWord({ children, look, place, lines, header = false }: { ch
   );
 }
 
-export function TreeText({ ref, children, look, center = false }: { ref?: Ref<ComponentRef<typeof Text>>; children: ReactNode; look?: WordLook; center?: boolean }) {
+export function TreeText({ ref, children, look, center = false }: { ref?: Ref<ComponentRef<typeof Text>>; children: ReactNode; look?: SwatchLook; center?: boolean }) {
   const size = useWordSize();
   const { ink } = usePalette();
   return <Text ref={ref} style={{ color: ink, fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, writingDirection: 'rtl', textAlign: center ? 'center' : undefined, ...look }}>{children}</Text>;
 }
 
-export function MiniQuran({ share, children, look, lines, center = true }: { share: number; children: ReactNode; look?: WordLook; lines?: number; center?: boolean }) {
+export function MiniQuran({ share, children, look, lines, center = true }: { share: number; children: ReactNode; look?: SwatchLook; lines?: number; center?: boolean }) {
   const size = useWordSize() * share;
   const { ink } = usePalette();
   return <Text numberOfLines={lines} style={{ color: ink, fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, textAlign: center ? 'center' : undefined, ...look }}>{children}</Text>;

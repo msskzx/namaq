@@ -15,7 +15,7 @@ import { buzz } from '@/lib/haptics';
 import { ALERTS_SUPPORTED, allowAlerts, openPhoneSettings, useForeground } from '@/lib/adhan';
 import { useAlertsBlocked } from '@/lib/alertsBlocked';
 import { anyAlert } from '@shared/adhanAlerts';
-import { type Palette, QIBLA_ART } from '@/lib/theme';
+import { type Palette, QIBLA_ART, washOf } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import Card from '@/ui/Card';
 import { SearchField } from '@/ui/Field';
@@ -247,7 +247,7 @@ function BellButton({ on, color, name, sunrise = false, onPress }: { on: boolean
 function Radio({ label, on, onPress, palette }: { label: string; on: boolean; onPress: () => void; palette: Palette }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 11, borderBottomWidth: 1, borderColor: palette.paperDeep, backgroundColor: on ? palette.paperDeep : pressed ? `${palette.paperDeep}88` : 'transparent' })}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 11, borderBottomWidth: 1, borderColor: palette.paperDeep, backgroundColor: on ? palette.paperDeep : pressed ? washOf(palette, 'pressed') : 'transparent' })}>
       <Text style={{ flex: 1, color: palette.ink, fontSize: 17 }}>{label}</Text>
       <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: on ? 5 : 1.5, borderColor: on ? palette.accent : palette.rule }} />
     </Pressable>

@@ -1,3 +1,4 @@
+import { markTone } from '@/lib/marks';
 import { ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
@@ -11,7 +12,7 @@ export type HelpTopic = 'branches' | 'compare' | 'prophets' | 'order';
 
 function Legend({ palette }: { palette: Palette }) {
   return <>
-    {MARK_LEGEND.map(item => <Key key={item.kind} word={item.word} band={item.kind === 'plain' ? undefined : palette.marks[item.kind]} text={item.ar} palette={palette} />)}
+    {MARK_LEGEND.map(item => <Key key={item.kind} word={item.word} band={item.kind === 'plain' ? undefined : markTone(palette, { kind: item.kind })} text={item.ar} palette={palette} />)}
     <Text style={{ color: palette.muted, fontSize: 13 }}>{LEGEND_SOURCE.ar}</Text>
   </>;
 }
@@ -50,7 +51,7 @@ export default function HelpSheet({ topic, note, onClose, palette }: { topic: He
           <Text style={paragraph}>كل صفحة تجمع سورتين، وكل بطاقة تضع آية من كل سورة جنبًا إلى جنب. اختيرت البطاقات لأن الآيتين في المشهد نفسه أو تشتركان في عبارة نادرة، لا لعدد الكلمات المشتركة. اضغط كلمة ملوّنة لتضيء نظيرتها في الآية الأخرى. النص برواية حفص.</Text>
           <View style={{ gap: 4, borderTopWidth: 1, borderColor: palette.rule, paddingTop: 10 }}>
             <Legend palette={palette} />
-            {palette.marks.root && <Key word="بَيَانٌ" band={palette.marks.root} text="من جذر مشترك بلفظ مختلف، وقد يختلف المعنى" palette={palette} />}
+            {markTone(palette, { kind: 'root' }) && <Key word="بَيَانٌ" band={markTone(palette, { kind: 'root' })} text="من جذر مشترك بلفظ مختلف، وقد يختلف المعنى" palette={palette} />}
           </View>
         </>}
       </ScrollView>}

@@ -75,13 +75,12 @@ export function WordMeanings({ meanings, palette }: { meanings: WordMeaningsStat
   const explained = new Set(meanings.explained);
   const { gharib: entries, mufradat: article } = meanings.meaning;
   const chosen = (word: number) => word === meanings.word || entries.some(entry => entry.words.some(([from, to]) => word >= from && word <= to));
-  const look = (word: number) => (chosen(word) ? { backgroundColor: palette.bands.word } : explained.has(word) ? { backgroundColor: palette.bands.mark } : undefined);
   const named = meanings.word === undefined ? [] : chosenWords(words, entries, meanings.word);
   return (
     <View style={{ gap: 10 }}>
       <AyahFlow color={palette.ink} menu={false}>
           {words.map((text, i) => (
-          <AyahWords key={i} look={look(i)} onPress={explained.has(i) ? () => meanings.pick(i) : undefined}>{`${i ? ' ' : ''}${text}`}</AyahWords>
+          <AyahWords key={i} chosen={chosen(i)} lit={!chosen(i) && explained.has(i)} onPress={explained.has(i) ? () => meanings.pick(i) : undefined}>{`${i ? ' ' : ''}${text}`}</AyahWords>
           ))}
       </AyahFlow>
       {named.length > 0 && (entries.length > 0 || article) ? (

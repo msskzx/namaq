@@ -1,5 +1,6 @@
 import { bandRuns } from '@shared/quran/quranText/bands';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { bandTone } from '@/lib/marks';
 import Svg, { Ellipse } from 'react-native-svg';
 import { Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Text } from '@/ui/Text';
@@ -81,11 +82,6 @@ const bodyOf = (width: number, height: number): Body => ({
   height: height - width * (0.03 + 0.02 + 0.015) - headerOf(width) - footerOf(width) - 8,
 });
 type Band = 'playing' | 'mark' | 'forgot' | null;
-const BAND_TINT: Record<NonNullable<Band>, (palette: Palette) => string> = {
-  playing: palette => palette.bands.playing,
-  mark: palette => palette.bands.mark,
-  forgot: palette => palette.bands.forgot,
-};
 type Cell = { band: Band; word?: boolean };
 
 const groupText = (word: string, marks: number[]) => `${word}${marks.map(end => `${word ? ' ' : ''}${num(end)}`).join('')}`;
@@ -265,7 +261,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
       const top = Math.min(...found.map(box => box.y)), bottom = Math.max(...found.map(box => box.y + box.h));
       return <View key={`${key}${run.from}`} pointerEvents="none" style={{ position: 'absolute', left, top, width: right - left, height: bottom - top, borderRadius: 4, backgroundColor: run.tone }} />;
     });
-    return [...layer('b', cells.map(cell => (cell.band ? BAND_TINT[cell.band](palette) : undefined))), ...layer('w', cells.map(cell => (cell.word ? palette.bands.word : undefined)))];
+    return [...layer('b', cells.map(cell => (cell.band ? bandTone(palette, cell.band) : undefined))), ...layer('w', cells.map(cell => (cell.word ? bandTone(palette, 'word') : undefined)))];
   };
 
   const counts: Record<string, number> = {};
@@ -382,7 +378,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                           <View key={end} style={{ flexDirection: 'row', alignItems: 'center' }}>
                             {group.word ? <Text style={{ fontFamily: QURAN_FONT, fontSize: size }}>{' '}</Text> : null}
                             <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-                              {isSaved(end) ? <View style={{ position: 'absolute', width: size * SAVED_CIRCLE, height: size * SAVED_CIRCLE, borderRadius: size, backgroundColor: palette.bands.saved }} /> : null}
+                              {isSaved(end) ? <View style={{ position: 'absolute', width: size * SAVED_CIRCLE, height: size * SAVED_CIRCLE, borderRadius: size, backgroundColor: bandTone(palette, 'saved') }} /> : null}
                               <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: isSaved(end) ? palette.ink : tone(end) }}>{endHidden(end) ? EMPTY_END : num(end)}</Text>
                             </View>
                           </View>
