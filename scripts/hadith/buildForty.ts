@@ -1,9 +1,6 @@
 // see docs/audits/2026-11-18-hadith-sources.md
-import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pinnedJson, readLock } from '../inputs/pinned';
 
 import { COLLECTOR, type AppForty, type AppIsnad, type FortyGrade, type FortyRecord } from '../../shared/hadith';
 import { layoutIsnad } from '../../src/lib/model/isnadGraph';
@@ -29,15 +26,10 @@ export const BOOKS = {
 } as const;
 type BookKey = keyof typeof BOOKS;
 export type RecordBook = Exclude<BookKey, 'nawawi' | 'ibnrajab'>;
-const PINS: Record<number, string> = JSON.parse(readFileSync('data/hadith/forty-pins.json', 'utf8'));
+const pinOf = (id: number) => readLock()[`turath-${id}`].sha256;
 
 export function load(id: number): Page[] {
-  const path = join(tmpdir(), `turath-${id}.json`);
-  if (!existsSync(path)) writeFileSync(path, execFileSync('curl', ['-fsSL', `https://files.turath.io/books-v3/${id}.json`], { maxBuffer: 64 * 1024 * 1024 }));
-  const raw = readFileSync(path);
-  const sha = createHash('sha256').update(raw).digest('hex');
-  if (PINS[id] !== sha) throw new Error(`turath book ${id} changed (sha256 ${sha}); check the records again`);
-  return (JSON.parse(raw.toString('utf8')) as { pages: Page[] }).pages;
+  return pinnedJson<{ pages: Page[] }>(`turath-${id}`).pages;
 }
 
 export const AR = '٠١٢٣٤٥٦٧٨٩';
@@ -274,7 +266,7 @@ export function buildForty() {
       ...(m.grades ? { grades: gradesOf(entry.n, m.grades, { ...entry, text }, records, chapters[entry.n - 1]) } : {}),
     };
   });
-  const books = Object.fromEntries(Object.entries(BOOKS).map(([k, b]) => [k, { shamela: b.id, title: b.title, edition: b.edition, sha256: PINS[b.id] }]));
+  const books = Object.fromEntries(Object.entries(BOOKS).map(([k, b]) => [k, { shamela: b.id, title: b.title, edition: b.edition, sha256: pinOf(b.id) }]));
   return { books, entries, ibnRajab: chapters };
 }
 

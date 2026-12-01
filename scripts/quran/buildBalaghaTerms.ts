@@ -1,26 +1,19 @@
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { pinnedJson, readLock } from '../inputs/pinned';
 import { readParagraphs, type TurathPage } from './itqanBalagha';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { termOf, type BalaghaTerm, type BalaghaTermsData, type TermQuote } from '../../shared/quran/balaghaTerms';
 
 const OUT = join(__dirname, '../../shared/data/quran');
-const ITQAN = { book: 11728, sha: '56e52b86c23a0d363a6e51d8fee677eec4f582ceb580e14d2beb8c851400d9f9' };
-const TALKHIS = { book: 11151, sha: '80f9cd10c22d479048ababaf4c29e7e080e8ee3e39a692c8142839b66f2013a2' };
+const ITQAN = { book: 11728 };
+const TALKHIS = { book: 11151 };
 const FIRST = 884;
 const LAST = 1095;
 const STRAY = 942;
 
-function turath({ book, sha }: { book: number; sha: string }): { pages: TurathPage[]; sha: string } {
-  const path = join(tmpdir(), `turath-${book}.json`);
-  if (!existsSync(path)) writeFileSync(path, execFileSync('curl', ['-fsSL', `https://files.turath.io/books-v3/${book}.json`], { maxBuffer: 64 * 1024 * 1024 }));
-  const raw = readFileSync(path);
-  const got = createHash('sha256').update(raw).digest('hex');
-  if (sha && got !== sha) throw new Error(`Turath ${book}: sha ${got}, expected ${sha}`);
-  return { pages: JSON.parse(raw.toString('utf8')).pages, sha: got };
+function turath({ book }: { book: number }): { pages: TurathPage[]; sha: string } {
+  return { pages: pinnedJson<{ pages: TurathPage[] }>(`turath-${book}`).pages, sha: readLock()[`turath-${book}`].sha256 };
 }
 
 type Definitions = Record<string, { defines: boolean; itqan: [number, string][]; talkhis?: [number, string][] }>;

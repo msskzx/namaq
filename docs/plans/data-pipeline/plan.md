@@ -123,9 +123,11 @@ Two gates (owner, 2026-12-01): **review** (agents, the owner, later scholars) an
 
 ## Guards
 
-- **Now:** a data or meaning guard needs a second agent's vote and the owner's sign-off.
-- **Later (proposal):** after the owner approves about 10 data guards without change, a second fresh agent may approve a guard alone if it shows (1) the guard fails with the old bug put back, (2) where the rule does not apply, (3) no clear reading it blocks on a sample. Any disagreement between the two agents goes to the owner.
-- Examples to learn from: [guard-proposals.md](../guard-proposals.md), [docs/quality/examples.md](../../quality/examples.md), R0006 (a guard that blocked clear readings).
+Every guard (owner, 2026-12-01):
+
+1. A **skeptic** reviewer first judges whether the guard is needed at all, or is a bad idea.
+2. Only if the skeptic agrees it is needed, a second reviewer checks that the idea is correct and reaches agreement with the agent that proposed it.
+3. Then it merges. Guards no longer wait for the owner: [guard-proposals.md](../guard-proposals.md), [docs/quality/examples.md](../../quality/examples.md) and R0006 (a guard that blocked clear readings) are the base to judge by.
 
 ## Reverse ties
 
@@ -145,7 +147,7 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 ## Order of work
 
 1. Make main green. `catalog:validate` prints 141 issue lines: 11 batches (6 edited after approval, 5 never approved) cascade into about 130 "no batch declares claim" lines, and 5 are unknown-person links. The 5 are relatives the owner kept as plain names (`src/lib/catalog/unprofiled.ts`), which the test already allowed and the CLI did not. Fix: one `checkCatalog` function that the CLI and the test both call, where a stale approval is reported as "not reviewed at this revision" instead of failing (see "Review and publish"). Never re-approve hashes in bulk.
-2. Pin every outside input (L0); run the page-store sweep.
+2. Pin every outside input (L0): `data/inputs.lock.json` names each download with its URL and sha256, and builders read it only through `scripts/inputs/pinned.ts`; `npm run inputs:pin -- <name>` takes a host's newer copy on purpose. Then run the page-store sweep.
 3. Real Sahihayn witness (L1); backfill Muslim 868.
 4. Declared schemas (L3).
 5. The SQLite check (L5): keys first, then each rule as approved.
@@ -160,7 +162,7 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 | `history:validate` | after step 6 | batches still read |
 | A build script's own source reading | in the PR that adds its adapter | scripts outside adapters |
 | `data/catalog` | no field authored there | fields left |
-| Prisma and Neo4j projections | rebuilt from L5 tables when the website returns | none now |
+| Prisma and Neo4j projections, `history:import` and its approval check | unused now; rebuilt from L5 tables when the owner decides to use them again (owner, 2026-12-01) | none now |
 
 ## Decisions (owner, 2026-12-01)
 

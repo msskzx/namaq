@@ -1,7 +1,7 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { pinnedJson, readLock } from '../inputs/pinned';
 import corrections from './qiraatCorrections.json';
 import type { MushafPage } from '../../shared/quran/readerPage';
 import { farshGroups, sameForm, type DumpReading } from './qiraatFarsh';
@@ -11,18 +11,13 @@ import handVowels from './qiraatVowels.json';
 import { trimShared } from './qiraatTrim';
 
 // see docs/plans/quran-qiraat.md
-const VERSION = '2026-11-14';
-const URL = 'https://quranpedia.net/dumps/qiraat.json.gz';
+const VERSION = '2026-11-28';
 const DATA = join(__dirname, '../../shared/data/quran');
 const OUT = join(DATA, 'qiraat.json');
 const REVIEW = process.argv[2] ?? join(tmpdir(), 'qiraat-review.md');
 
-const dumpPath = join(tmpdir(), `quranpedia-qiraat-${VERSION}.json`);
-if (!existsSync(dumpPath)) {
-  execFileSync('sh', ['-c', `curl -sSf "${URL}" | gunzip > "${dumpPath}"`]);
-}
 type DumpWord = { ayah_word: string; qiraat: { qiraa_text: string; rewayat: { rawi: { id: number } }[] }[] };
-const dump = JSON.parse(readFileSync(dumpPath, 'utf8')) as { license: { version: string }; data: { surah: number; ayah: number; qiraat: DumpWord[] }[] };
+const dump = pinnedJson<{ license: { version: string }; data: { surah: number; ayah: number; qiraat: DumpWord[] }[] }>('quranpedia-qiraat');
 if (dump.license.version !== VERSION) throw new Error(`dump version ${dump.license.version}, expected ${VERSION}`);
 
 const hafs = new Map<string, string[]>();
@@ -70,9 +65,7 @@ function anchor(s: number, a: number, phrase: string): { key: string; at: [numbe
 
 const KFGQPC: Record<number, string> = { 1: 'quranqaloon', 2: 'quranwarsh', 3: 'quranbazzi', 4: 'quranqumbul', 5: 'qurandoori', 6: 'quransoosi', 9: 'quranshouba' };
 function edition(name: string): Map<string, string[]> {
-  const file = join(tmpdir(), `kfgqpc-${name}.json`);
-  if (!existsSync(file)) execFileSync('curl', ['-sSfL', '-o', file, `https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/ara-${name}.min.json`]);
-  const rows = (JSON.parse(readFileSync(file, 'utf8')) as { quran: { chapter: number; verse: number; text: string }[] }).quran;
+  const rows = pinnedJson<{ quran: { chapter: number; verse: number; text: string }[] }>(`quran-api-ara-${name}`).quran;
   return new Map(rows.map(r => [`${r.chapter}:${r.verse}`, r.text.replace(/([\u064B-\u064D\u08F0-\u08F2]\u0651?)\s+(?=[اى])/g, '$1').split(/\s+/)]));
 }
 const official = new Map(Object.entries(KFGQPC).map(([rawi, name]) => [Number(rawi), edition(name)]));
@@ -237,7 +230,7 @@ const sorted = Object.fromEntries(Object.entries(ayat)
   .map(([key, list]) => [key, list.sort((x, y) => x.at[0] - y.at[0])]));
 const count = Object.values(sorted).reduce((n, list) => n + list.length, 0);
 writeFileSync(OUT, `${JSON.stringify({
-  source: { name: 'الموسوعة القرآنية', url: 'https://quranpedia.net', dump: URL, version: VERSION },
+  source: { name: 'الموسوعة القرآنية', url: 'https://quranpedia.net', dump: readLock()['quranpedia-qiraat'].url, version: VERSION },
   ayat: sorted,
 })}\n`);
 writeFileSync(REVIEW, `# Qira'at build: entries to review\n\nDump ${VERSION}: ${positions} word positions, ${count} word differences kept in ${Object.keys(sorted).length} ayat.\n\n${review.join('\n')}\n`);

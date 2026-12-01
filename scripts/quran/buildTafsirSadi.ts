@@ -1,22 +1,18 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { pinnedJson } from '../inputs/pinned';
 import { FIRST_PAGE, LAST_PAGE, cleanPiece, joinPieces } from './sadiClean';
 import { audit, fillGaps, indexShamela, loadShamela } from './sadiShamela';
 
 // see docs/plans/sadi-tafsir.md
 const VERSION = '2026-08-10';
-const URL = 'https://quranpedia.net/dumps/tafsir-book-3.json.gz';
 const OUT = join(__dirname, '../../shared/data/quran/tafsirSadi.json');
 
-const dumpPath = join(tmpdir(), `quranpedia-sadi-${VERSION}.json`);
-if (!existsSync(dumpPath)) execFileSync('sh', ['-c', `curl -sSf "${URL}" | gunzip > "${dumpPath}"`]);
-const dump = JSON.parse(readFileSync(dumpPath, 'utf8')) as {
+const dump = pinnedJson<{
   license: { version: string };
   book: { id: number; name: string; edition: string; nasher: string; mohaqeq: string };
   ayahs: { surah: number; ayah: number; content: { text: string; part: string; page: number | null }[] }[];
-};
+}>('quranpedia-tafsir-book-3');
 if (dump.license.version !== VERSION) throw new Error(`dump version ${dump.license.version}, expected ${VERSION}`);
 if (dump.book.id !== 3) throw new Error('expected book 3, al-Sa\'di');
 

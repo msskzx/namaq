@@ -1,13 +1,12 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
+import { pinnedJson } from '../inputs/pinned';
 import { clipRing, type Box, type LonLat } from '../../shared/battles/map';
 
 export const LAND_BOX: Box = [24, 12, 52, 40];
 
 type Geometry = { type: 'Polygon'; coordinates: number[][][] } | { type: 'MultiPolygon'; coordinates: number[][][][] };
 
-const file = process.argv[2];
-if (!file) throw new Error('Usage: npm run battles:land -- <path to ne_50m_land.geojson>, from https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_land.geojson');
-const { features } = JSON.parse(readFileSync(file, 'utf8')) as { features: { geometry: Geometry }[] };
+const { features } = pinnedJson<{ features: { geometry: Geometry }[] }>('natural-earth-land-50m');
 const rings = features
   .flatMap(({ geometry }) => (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates))
   .flatMap(polygon => polygon)

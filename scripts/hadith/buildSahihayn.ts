@@ -1,6 +1,6 @@
 // see docs/audits/2026-11-18-hadith-sources.md, docs/audits/2026-11-19-sahihayn-full.md
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { pinnedJson } from '../inputs/pinned';
 
 import type { SahihBook, SahihHadith, SahihIndex, SahihKitab, SahihKitabFile, SahihRoute, SahihText } from '../../shared/sahih';
 import { BOOKS, bare, bareText, cut, en, joined, load } from './buildForty';
@@ -9,7 +9,7 @@ interface TocEntry { title: string; level: number; page: number }
 interface Heading { at: number; title: string; level: 1 | 2; text?: string }
 
 function toc(id: number): TocEntry[] {
-  const raw = JSON.parse(readFileSync(join('/tmp', `turath-${id}.json`), 'utf8')) as Record<string, unknown>;
+  const raw = pinnedJson<Record<string, unknown>>(`turath-${id}`);
   const meta = Object.values(raw).find(v => v && typeof v === 'object' && !Array.isArray(v) && Object.values(v as object).some(Array.isArray)) as Record<string, unknown>;
   const list = Object.values(meta).find(v => Array.isArray(v) && typeof (v as unknown[])[0] === 'object') as TocEntry[];
   return list;

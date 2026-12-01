@@ -1,22 +1,11 @@
-import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { pinnedJson } from '../inputs/pinned';
 import { SIGNS } from './signs';
 
 // see docs/plans/sadi-tafsir.md
 export const SHAMELA_BOOK = 42;
-const URL = `https://files.turath.io/books-v3/${SHAMELA_BOOK}.json`;
-export const SHAMELA_SHA256 = 'c63a752640a91b2d597d0e6173a2ecf8f2fb0142406bdd11def584df2b3c302b';
 
 export function loadShamela(): string {
-  const path = join(tmpdir(), `turath-${SHAMELA_BOOK}-${SHAMELA_SHA256.slice(0, 12)}.json`);
-  if (!existsSync(path)) execFileSync('curl', ['-sSf', '-o', path, URL]);
-  const raw = readFileSync(path);
-  const sha = createHash('sha256').update(raw).digest('hex');
-  if (sha !== SHAMELA_SHA256) throw new Error(`turath book ${SHAMELA_BOOK} changed (sha256 ${sha}); check the fills again`);
-  const book = JSON.parse(raw.toString('utf8')) as { pages: { text: string; page: number }[] };
+  const book = pinnedJson<{ pages: { text: string; page: number }[] }>(`turath-${SHAMELA_BOOK}`);
   return book.pages.map(p => p.text.split('_________')[0]).join('\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&quot;/g, '"').replace(/&amp;/g, '&')

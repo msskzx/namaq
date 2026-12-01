@@ -1,8 +1,6 @@
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { pinnedJson, readLock } from '../inputs/pinned';
 import { skeleton } from './irabUkbari';
 import { firstWords, gharibEntry, headingsFor, letters, meaningOf, meaningPicks, placeEntry, quotesOf, readGharib, readMufradat, type MushafWord, type TurathPage } from './gharib';
 import type { GharibData, GharibPlace, MufradatData } from '../../shared/quran/gharib';
@@ -10,18 +8,13 @@ import type { GharibData, GharibPlace, MufradatData } from '../../shared/quran/g
 // see docs/plans/alfaz-al-quran.md
 const OUT = join(__dirname, '../../shared/data/quran');
 const BOOKS = {
-  gharib: { id: 3259, sha: '80470a2c1cc8a81fd6d30379ef6901635c3c3c5b399c0b0ebb87675f1159c749' },
-  mufradat: { id: 23636, sha: '35d8257c65e9e5fcaf975f7bbdbebf36a3ff2227f5e5d4e9610fe0e0121dc296' },
+  gharib: { id: 3259, sha: readLock()['turath-3259'].sha256 },
+  mufradat: { id: 23636, sha: readLock()['turath-23636'].sha256 },
 };
 const GHARIB_FIRST = 36;
 
-function load({ id, sha }: { id: number; sha: string }) {
-  const path = join(tmpdir(), `turath-${id}.json`);
-  if (!existsSync(path)) writeFileSync(path, execFileSync('curl', ['-fsSL', `https://files.turath.io/books-v3/${id}.json`], { maxBuffer: 32 * 1024 * 1024 }));
-  const raw = readFileSync(path);
-  const got = createHash('sha256').update(raw).digest('hex');
-  if (got !== sha) throw new Error(`Turath ${id}: sha ${got}, expected ${sha}`);
-  return (JSON.parse(raw.toString('utf8')) as { pages: TurathPage[] }).pages.map((page, i) => ({ ...page, id: i + 1 }));
+function load({ id }: { id: number }) {
+  return pinnedJson<{ pages: TurathPage[] }>(`turath-${id}`).pages.map((page, i) => ({ ...page, id: i + 1 }));
 }
 
 const mushaf: MushafWord[] = [];
