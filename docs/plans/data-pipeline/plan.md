@@ -1,6 +1,6 @@
 # Data pipeline plan
 
-Agreed with the owner on 2026-12-01. Nothing in it is built yet. The diagram is in [diagram.md](diagram.md).
+Agreed with the owner on 2026-12-01. Nothing it proposes is built yet. The diagram is in [diagram.md](diagram.md).
 
 ## How we got here
 
