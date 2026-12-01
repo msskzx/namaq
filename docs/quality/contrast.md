@@ -41,7 +41,7 @@ Light bands are soft so the black ink reads; dark bands are deep so the white in
 drawn in ink: `AyahFlow` sets it whenever a run has a background, and the tree, the balagha runs and ayah
 numbers on a mushaf band do the same. A word the recite check grades keeps its grade colour and drops its band. The videos draw the same bands (`SceneWord.band`, `drawAyat` in shared/video/compareVideo.ts).
 
-Adjacent words of one tone share one band (owner, 2026-12-01: "these words should not be disconnected"). Every place joins them through `bandRuns` / `bandJoins` in `shared/quran/quranText/bands.ts` or `WordBand`; `shared/quran/oneBand.test.ts` fails on a band painted any other way, or on marked words hidden from `AyahFlow`'s join in a wrapper or a box of their own.
+Adjacent words of one tone share one band (owner, 2026-12-01: "these words should not be disconnected"). Every place joins them through `bandRuns` / `bandJoins` in `shared/quran/quranText/bands.ts` or `WordBand`.
 
 The band against the card it sits on (1.4.11, 3:1) is not checked: in light mode it forces bands too dark for
 black ink, which the owner rejected.
