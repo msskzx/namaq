@@ -56,7 +56,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] The copied level drops only the page position. It keeps the tashkeel, the number medallion and every waqf, sajda and hizb sign, in tree and matrix boxes too. (owner 11-17)
 - [ ] KFGQPC Hafs for every Quran word (ayat, tree nodes, quiz choices and leaves, typed answers, Quran words in prompts), set only by the Quran module. Amiri for everything else, surah and prophet names included. No third font. (owner 11-11)
 - [ ] Ayat are justified like the mushaf, with one number mark per ayah, the number never written as a word, and the sajda sign on the right word.
-- [ ] Reader highlights are continuous bands, not boxes per word. Only hidden recite words get boxes. A saved ayah shows a purple number, a forgotten ayah an accent band, and a plain number is muted. (owner 11-10)
+- [ ] Reader highlights are continuous bands, not boxes per word. Only hidden recite words get boxes. A saved ayah's number sits in a filled circle, a forgotten ayah has the rose band, a number on a band is ink, and a plain number is muted. (owner 11-10, 12-01)
 - [ ] Nothing of ours is drawn in the reader's text area, in the app or on the website. The reader background matches its surroundings. (owner 11-17)
 - [ ] Recite: the last word and the ayah number are separate boxes, and the number box looks different, so an empty page still shows where each ayah ends. (owner 11-09, 11-10)
 - [ ] Page size stays the same from page to page: a hizb chip does not change it, and the header has a fixed height. (owner 11-10)
@@ -106,8 +106,8 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Long-press and card menus use `FloatingMenu` with `ActButtons` (icon, label under). An "on" action shows in the mark colour, with no square behind.
 - [ ] Where a parent clips (`overflow: hidden`, or Android bounds), the box itself is 44 pt. Neighbouring hit slops do not overlap. (AGENTS, owner 11-19)
 - [ ] Chips, pills and buttons in one row share one size. No card inside a card. Keep the 12 pt margin, padding and card borders.
-- [ ] A new card is built from the shared `Card` (one 14 px radius, the card colour) and the compare page's mark styles. No new card style and no background highlight for matches. (owner 11-13, 11-14)
-- [ ] Colours mark kinds of sameness by the mutashabih books' categories, with al-Zarkashi's terms in the legend. Colouring goes word by word. Matrix: words every row shares in full colour, words some rows share faded, a tapped word lit in every row. (owner 11-11, 11-13, 11-14)
+- [ ] A new card is built from the shared `Card` (one 14 px radius, the card colour) and the compare page's mark styles. No new card style. (owner 11-13, 11-14)
+- [ ] Colours mark kinds of sameness by the mutashabih books' categories, with al-Zarkashi's terms in the legend. A marked word is ink on a band, never coloured text: blue the same word, olive another spelling, purple the root, whether all rows or some share it; a tapped word lit in every row. See docs/quality/contrast.md. (owner 11-11, 11-13, 11-14, 12-01)
 - [ ] Toggles run left to right everywhere: on means the knob is on the right. (owner 11-09)
 - [ ] Numbers on the phone are picked with `NumberPicker` or chips, never typed, and there are no +/- steppers. The party join code is the one exception. (owner 11-10)
 - [ ] The keyboard never covers a filter, sheet or submit button. Search does not auto-focus, and tapping empty space dismisses the keyboard. (owner 11-10, 11-11)
