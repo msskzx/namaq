@@ -31,6 +31,9 @@ No single textbook problem covers all of it. The closest name is **knowledge bas
 
 ## The layers
 
+L0 to L7 are the layers in order, from the outside book to the app. A **witness** is a copy of a book's text we compare against (for example the turath or Shamela digital copy of a printed edition). **LEGACY** marks a value we hold without a source yet. L0 and L1 are the medallion's raw layer, L2 to L5 its checked layer, L6 and L7 its served layer.
+
+
 Every error names the file, the record kind, the record and the rule. Each rule lives in one layer.
 
 ### L0 Fetch: a pinned copy of the outside source
@@ -66,7 +69,7 @@ Every error names the file, the record kind, the record and the rule. Each rule 
 
 ### L5 Integrity and meaning: the throwaway database
 
-- **Does:** builds a fresh SQLite file from the repo on every run (`node:sqlite`, no server). New tables for the model (Source, Page, Span, Agent, Mention, Identification, Statement, Assertion) with foreign keys, unique keys and allowed values. The loader inserts every record, collects every refusal, then runs `PRAGMA foreign_key_check` and the rule queries. Meaning rules are queries that return failing rows. The file is thrown away.
+- **Does:** builds a fresh SQLite file from the repo on every run (`node:sqlite`, no server). New tables for the model (Source, Page, Span, Agent, Mention, Identification, Statement, Assertion, Review) with foreign keys, unique keys and allowed values. The loader inserts every record, collects every refusal, then runs `PRAGMA foreign_key_check` and the rule queries. Meaning rules are queries that return failing rows. The file is thrown away.
 - **Checks:** every failing row; a LEGACY count that may only fall.
 - **Learned from:** today's Prisma model tables (`prisma/schema.prisma`) store links as plain text with no foreign keys, so loading into them catches nothing. `catalog:project` stopped at its first error after 283 people. `prisma format` silently restored a removed relation (R0005). A new column broke every query until migrated by hand (R0012).
 
@@ -94,10 +97,10 @@ Every error names the file, the record kind, the record and the rule. Each rule 
 
 ## Reading the data
 
-Today 68 non-test files in `mobile/src` and `shared` read `shared/data` directly; 17 go through `dataOf`. Switching storage would mean touching all of them.
+Today about 70 non-test files in `mobile/src` and `shared` import from `shared/data`; 16 of them read through `dataOf`. Switching storage would mean touching all of them.
 
 - **One module per domain** (tarajim, hadith, quran, events, quiz), not one class for everything. Each exposes the questions the app asks (`personCard(slug)`, `tiesOf(slug)`, `searchPeople(q)`) and returns view types, not rows. This is the [repository pattern](https://martinfowler.com/eaaCatalog/repository.html) and the repo's own "one entry for each shared thing" rule.
-- **A guard:** only the domain modules may import `shared/data`. A shrink-only list starts at 68 files.
+- **A guard:** only the domain modules may import `shared/data`. A shrink-only list starts with every file that imports from `shared/data` when the guard is built.
 - **Sync stays sync.** JSON and on-phone SQLite (expo-sqlite has `openDatabaseSync`) both answer synchronously. Only questions answered by the cloud are async, with a loading and an offline state.
 - **"Still works after a switch"** means every storage behind a module passes the same contract tests: the same question gives the same answer. Queries themselves are rewritten per storage.
 
@@ -114,7 +117,7 @@ The owner may serve some services, or the whole website, from the cloud in relea
 
 Two gates (owner, 2026-12-01): **review** (agents, the owner, later scholars) and **publish**. Nothing is published unreviewed after go-live. While building, everything is published.
 
-- Review status is computed from review records against each record's content hash (ADR 0008). An edited record becomes "not reviewed at this revision"; it is not an error.
+- Review status is computed from review records against each record's content hash, keeping review apart from visibility (ADR 0008) and reviewed-at-current-revision (ADR 0023). An edited record becomes "not reviewed at this revision"; it is not an error.
 - Publishing is a build target (ADR 0023): Preview holds every record with its status; Prod holds only records reviewed at their current revision.
 - **Now:** the app ships Preview. **At go-live:** the owner sets the review rules and the app switches to Prod, a one-line build choice.
 
@@ -126,7 +129,7 @@ Two gates (owner, 2026-12-01): **review** (agents, the owner, later scholars) an
 
 ## Reverse ties
 
-A reverse tie is kept and marked as derived, not stated: it names the rule and the sentence it comes from, and the app shows it with that sentence («من ترجمة الآخر», as `shared/tarajimGraph.ts` does). This follows Wikidata's "based on heuristic: inferred from inverse property" and PROV-O `wasDerivedFrom`. The inverse table (ابن عم ↔ ابن عم, ابن عمة ↔ ابن خال, أب ↔ ابن/بنت) is approved once, not item by item.
+A reverse tie is kept and marked as derived, not stated: it names the rule and the sentence it comes from, and the app shows it with that sentence («من ترجمة الآخر», as `mobile/src/components/TieSheet.tsx` does today). This follows Wikidata's "based on heuristic: inferred from inverse property" and PROV-O `wasDerivedFrom`. The inverse table (ابن عم ↔ ابن عم, ابن عمة ↔ ابن خال, أب ↔ ابن/بنت) is approved once, not item by item.
 
 Never reversed: مولى (two senses), «من رهطه». Kept when reversed: لأبيه/لأمه, من الرضاعة. Flagged: a reverse that needs the other person's sex when it is unknown, and «ابن فلان» in a nasab where it may mean descendant.
 
@@ -146,7 +149,7 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 3. Real Sahihayn witness (L1); backfill Muslim 868.
 4. Declared schemas (L3).
 5. The SQLite check (L5): keys first, then each rule as approved.
-6. One field at a time out of the catalog.
+6. One field at a time out of the catalog. (ADR 0023 archives the whole catalog at once at a `pre-model` tag; this plan moves it field by field instead, so it needs a new ADR, open point 6.)
 7. Builders move when touched, one per PR, byte-identical.
 8. Phone SQLite pilot for tarajim, measured.
 
