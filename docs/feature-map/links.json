@@ -140,7 +140,7 @@
  },
  {
   "file": "mobile/src/components/BalaghaSheet.tsx",
-  "line": 108,
+  "line": 109,
   "owner": "Itqan",
   "key": "onPress",
   "label": "افتح ‹› ‹› في المصحف",
@@ -151,7 +151,7 @@
  },
  {
   "file": "mobile/src/components/BalaghaSheet.tsx",
-  "line": 124,
+  "line": 125,
   "owner": "TermLink",
   "key": "onPress",
   "label": "‹› في مصطلحات البلاغة",
@@ -2364,7 +2364,7 @@
  },
  {
   "file": "mobile/src/components/MatrixCard.tsx",
-  "line": 151,
+  "line": 148,
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",

@@ -1,6 +1,6 @@
 import { markTones, type Likeness, type MarkMode } from '@shared/quran/wordMatch';
 import { likenessAt, type MatrixLink, type Shared } from './branches';
-import { dark, light, type Palette } from './theme';
+import { dark, light, type Palette } from './palette';
 
 export type WordMark = { kind: Likeness | 'related'; some?: boolean };
 
