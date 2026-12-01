@@ -3,16 +3,14 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
 import { legacyUnreviewed, type Cited, type Provenance } from '@/lib/catalog/types';
-import { validateCatalog } from '@/lib/catalog/validateCatalog';
-import { UNPROFILED_PEOPLE } from '@/lib/catalog/unprofiled';
+import { checkCatalog } from '@/lib/catalog/catalogCheck';
 import { loadBatch } from '@/lib/history/loadBatch';
-import { loadModel } from '@/lib/model/load';
 import { ANCHORED, hadithText, type SahihBook } from '@/lib/catalog/sahihText';
 import { createHash } from 'node:crypto';
 
 // Rules every person, battle, event and ordering must keep, checked over the whole catalog
-// rather than one subject at a time. Which batch is approved is a separate
-// question (npm run catalog:validate): here every declared claim counts.
+// rather than one subject at a time. Every declared claim counts: whether a batch is reviewed is a status that
+// npm run catalog:validate reports, not a rule (review and publish are two gates, owner 2026-12-01).
 
 const catalog = await loadCatalog();
 const claims = readdirSync('data/history/batches').flatMap((dir) => loadBatch(join('data/history/batches', dir)).batch.claims);
@@ -61,24 +59,7 @@ describe('the whole catalog', () => {
   });
 
   it('passes the catalog validator', async () => {
-    const people = new Set<string>();
-    for (const file of readdirSync('prisma').filter((name) => /^personSeedData\d*\.ts$/.test(name))) {
-      const seed = (await import(join(process.cwd(), 'prisma', file))) as { people?: { slug: string }[] };
-      seed.people?.forEach((person) => people.add(person.slug));
-    }
-    const spans = new Set(
-      loadModel('.').flatMap((folder) => folder.units.flatMap((file) => file.spans.map((span) => `${file.unit.id}#${span.id}`))),
-    );
-    const claimSources = new Map(claims.map((claim) => [claim.key, [...new Set(claim.citations.map((c) => c.sourceSlug))]]));
-
-    const issues = validateCatalog(catalog, { people, claims: new Set(claimByKey.keys()), spans, claimSources });
-
-    // Relatives a person's entry names who have no profile stay a plain name (src/lib/catalog/unprofiled.ts lists
-    // them). Only a person's own relations may name one, and each on the list is still named and still has no record.
-    const unprofiled = (issue: { path: string; message: string }) =>
-      /^people\/[^.]+\.relations\./.test(issue.path) && UNPROFILED_PEOPLE.has(issue.message.replace(/^unknown person /, ''));
-    expect(issues.filter((issue) => !unprofiled(issue))).toEqual([]);
-    expect(new Set(issues.filter(unprofiled).map((issue) => issue.message.replace(/^unknown person /, '')))).toEqual(UNPROFILED_PEOPLE);
+    expect((await checkCatalog(catalog)).issues).toEqual([]);
   });
 
   // A claim may back a whole sentence (no field) or one value; a count never rests on a claim stating another value.
