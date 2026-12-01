@@ -11,8 +11,8 @@ async function main() {
   );
   console.log(`relatives named without a record (UNPROFILED_PEOPLE): ${unprofiled.size}`);
   if (unreviewed.length > 0) {
-    console.log(`not reviewed at their current revision (published while the app is built): ${unreviewed.length} batch(es)`);
-    unreviewed.forEach(({ batch, reason }) => console.log(`  ${batch}: ${reason}`));
+    console.log(`not reviewed at their current revision: ${unreviewed.length} batch(es)`);
+    unreviewed.forEach(({ batch, reason, values }) => console.log(`  ${batch}: ${values} catalog value(s) cite it; ${reason}`));
   }
 
   if (issues.length === 0) {

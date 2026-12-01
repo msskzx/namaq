@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { loadBatch } from '@/lib/history/loadBatch';
 import { checkApproval } from '@/lib/history/batchSchema';
 import { loadModel } from '@/lib/model/load';
@@ -10,6 +11,8 @@ import { validateCatalog, type CatalogIssue } from './validateCatalog';
 export interface UnreviewedBatch {
   readonly batch: string;
   readonly reason: string;
+  /** Catalog values that cite one of its claims: what a review of this batch would cover. */
+  readonly values: number;
 }
 
 export interface CatalogCheck {
@@ -27,13 +30,24 @@ export interface CatalogCheck {
 async function seedPeople(root: string): Promise<Set<string>> {
   const people = new Set<string>();
   for (const file of readdirSync(join(root, 'prisma')).filter((name) => /^personSeedData\d*\.ts$/.test(name))) {
-    const seed = (await import(join(root, 'prisma', file))) as { people?: { slug: string }[] };
+    const seed = (await import(pathToFileURL(resolve(root, 'prisma', file)).href)) as { people?: { slug: string }[] };
     seed.people?.forEach((person) => people.add(person.slug));
   }
   return people;
 }
 
 const unknownPerson = /^unknown person /;
+
+/** Every claim key a catalog value cites, once per value (each `claims` list in the catalog). */
+function citedKeys(value: unknown, into: string[][] = []): string[][] {
+  if (Array.isArray(value)) value.forEach((item) => citedKeys(item, into));
+  else if (value && typeof value === 'object')
+    for (const [key, inner] of Object.entries(value)) {
+      if (key === 'claims' && Array.isArray(inner) && inner.every((item) => typeof item === 'string')) into.push(inner);
+      else citedKeys(inner, into);
+    }
+  return into;
+}
 
 /** The one catalog check: npm run catalog:validate prints it and data/catalog/catalogRules.test.ts expects it to pass. */
 export async function checkCatalog(catalog: Catalog, root = process.cwd()): Promise<CatalogCheck> {
@@ -60,9 +74,12 @@ export async function checkCatalog(catalog: Catalog, root = process.cwd()): Prom
       .map((slug) => ({ path: 'src/lib/catalog/unprofiled.ts', message: `${slug} is no longer named without a record: take it off UNPROFILED_PEOPLE` })),
   ];
 
+  const cited = citedKeys(catalog);
   const unreviewed = batches.flatMap(({ dir, batch }) => {
     const approval = checkApproval(batch);
-    return approval.approved ? [] : [{ batch: dir, reason: approval.reason }];
+    if (approval.approved) return [];
+    const keys = new Set(batch.claims.map((claim) => claim.key));
+    return [{ batch: dir, reason: approval.reason, values: cited.filter((list) => list.some((key) => keys.has(key))).length }];
   });
 
   return { issues, unprofiled: named, unreviewed };
