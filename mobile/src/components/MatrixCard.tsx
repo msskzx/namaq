@@ -75,7 +75,7 @@ function Ayah({ ayah, palette, muted, light, read, shown = Infinity }: { ayah: M
     {ayah.words.map((word, i) => {
       const lit = isLit(ayah, i, light, read);
       return <View key={i} ref={view => { if (view) registry.words.set(`${ayah.key}:${i}`, view); else registry.words.delete(`${ayah.key}:${i}`); }} onLayout={registry.measure} collapsable={false}>
-        <Text><AyahWords lit={lit} mark={sharedMark(ayah, i)} onPress={press(i)} look={i >= shown ? UNSEEN : undefined}>{word}</AyahWords></Text>
+        <Text>{i >= shown ? <AyahWords look={UNSEEN}>{word}</AyahWords> : <AyahWords lit={lit} mark={sharedMark(ayah, i)} onPress={press(i)}>{word}</AyahWords>}</Text>
       </View>;
     })}
     <AyahWords look={{ color: palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{num(number)}</AyahWords>
@@ -88,7 +88,8 @@ function ayahRuns({ ayah, palette, muted, light, read, shown = Infinity }: { aya
   return [
     ...ayah.words.map((word, i) => {
       const link = light && ayah.links?.get(i)?.link;
-      return <AyahWords key={i} lit={isLit(ayah, i, light, read)} mark={sharedMark(ayah, i)} onPress={link ? () => light.onWord(link) : undefined} look={i >= shown ? UNSEEN : undefined}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>;
+      if (i >= shown) return <AyahWords key={i} look={UNSEEN}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>;
+      return <AyahWords key={i} lit={isLit(ayah, i, light, read)} mark={sharedMark(ayah, i)} onPress={link ? () => light.onWord(link) : undefined}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>;
     }),
     <AyahWords key="n" look={{ color: muted ? palette.muted : palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{` ${num(number)} `}</AyahWords>,
   ];

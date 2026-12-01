@@ -39,7 +39,8 @@ export type MarkColours = { marks: Partial<Record<Likeness, string>>; muted: str
 
 export function markColour(kind: MarkKind | undefined, colours: MarkColours, written = false): string | undefined {
   const { marks } = colours;
-  if (kind === 'root' || kind === 'related') return marks.root;
+  if (kind === 'root') return marks.root;
+  if (kind === 'related') return marks.root && blend(marks.root, colours.muted, 0.45);
   if (!kind) return undefined;
   return written ? marks.written : marks.exact;
 }

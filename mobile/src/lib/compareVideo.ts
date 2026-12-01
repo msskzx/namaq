@@ -10,7 +10,7 @@ import { QURAN_FAMILY } from '@/components/quran/text/quranFont';
 
 export const compareLook = (palette: Palette): CompareLook => ({
   paper: palette.paper, card: palette.card, deep: palette.paperDeep, ink: palette.ink, muted: palette.muted, rule: palette.rule, accent: palette.accent, green: palette.green,
-  highlight: palette.bands.mark, onHighlight: palette.ink, marks: markColours(palette), marksAsBands: true,
+  highlight: palette.bands.mark, onHighlight: palette.ink, marks: { ...markColours(palette), related: palette.marks.root }, marksAsBands: true,
   font: `"${QURAN_FAMILY}"`, ui: `"${UI_FONT}"`, logo: logoUrl(palette.ink, palette.accent),
 });
 

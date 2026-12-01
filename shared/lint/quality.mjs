@@ -116,9 +116,13 @@ const quality = {
           }
         };
         const faded = value => {
-          const templates = value?.type === 'TemplateLiteral' ? [value] : value?.type === 'ConditionalExpression' ? [value.consequent, value.alternate].filter(each => each.type === 'TemplateLiteral') : [];
-          for (const node of templates) node.expressions.forEach((expression, i) => {
-            if (tokensIn(expression, object).length && /^[0-9a-f]{2}(?![0-9a-z])/i.test(node.quasis[i + 1].value.raw)) context.report({ node, messageId: 'faded' });
+          if (!value) return;
+          if (value.type === 'ConditionalExpression') { faded(value.consequent); faded(value.alternate); return; }
+          if (value.type === 'LogicalExpression') { faded(value.left); faded(value.right); return; }
+          const alpha = /^[0-9a-f]{2}(?![0-9a-z])/i;
+          if (value.type === 'BinaryExpression' && value.operator === '+' && tokensIn(value.left, object).length && value.right.type === 'Literal' && alpha.test(String(value.right.value))) context.report({ node: value, messageId: 'faded' });
+          if (value.type === 'TemplateLiteral') value.expressions.forEach((expression, i) => {
+            if (tokensIn(expression, object).length && alpha.test(value.quasis[i + 1].value.raw)) context.report({ node: value, messageId: 'faded' });
           });
         };
         return {

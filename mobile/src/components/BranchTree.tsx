@@ -7,7 +7,6 @@ import type { BranchPiece } from '@shared/quran/branchInventory';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { ayatLabel, closingSign, endedIn, keys, shownAyat, withStarts, type Branch } from '@shared/quran/branches';
 import { pathToggleKey } from '@shared/quran/pathHighlight';
-import { markColour } from '@shared/quran/compareCardLook';
 import { bare } from '@shared/quran/quranText/ayahWords';
 import { writtenForms, writtenPieces, writtenStrands, type WrittenForm } from '@shared/quran/writtenForms';
 import { num } from '@shared/quran/arabicNumber';
@@ -108,7 +107,7 @@ function tonesOf(words: string[], ayahKeys: string[], at: number, shared: Shared
     if (given) {
       const written = writtenForms({ forms }, i, word, shared.paths?.lit);
       if (written.length > 1 || (bare(written[0].word) !== bare(word) && !isMark(word))) return palette.marks.written;
-      return markColour(given[i] === 'written' ? 'exact' : given[i], palette, given[i] === 'written');
+      return given[i] === 'written' ? palette.marks.written : given[i] && palette.marks[given[i] === 'related' ? 'root' : given[i]];
     }
     const kinds = marks ? [likenessAt(marks, i)] : ayahKeys.map(key => {
       const match = matches[key];

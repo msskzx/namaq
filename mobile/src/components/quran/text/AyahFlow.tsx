@@ -102,7 +102,7 @@ export function AyahWords({ children, look, mark, lit = false, onPress }: { chil
   return onPress ? <Text onPress={onPress} accessibilityRole="link">{word}</Text> : word;
 }
 
-const inked = (palette: Palette, look: WordLook): WordLook => (look.backgroundColor ? { ...look, color: palette.ink } : look);
+const inked = (palette: Palette, look: WordLook): WordLook => (look.backgroundColor && look.color !== 'transparent' ? { ...look, color: palette.ink } : look);
 
 const toneOf = (palette: Palette, { mark, lit }: { mark?: WordMark; lit: boolean }): WordLook => {
   const band = lit ? palette.bands.mark : mark && markTone(palette, mark);
