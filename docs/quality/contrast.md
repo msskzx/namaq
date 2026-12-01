@@ -11,7 +11,10 @@ WCAG success criterion 1.4.3: text is at least 4.5:1 from what it sits on.
 each word-mark mode) through `paletteOf`, the function `usePalette` calls, plus the Rahman scene's palette. It
 checks, from the role of each token in `ROLE` (`mobile/src/lib/palette.ts`):
 
-- every `text` token on every `surface` (paper, deep paper, card, and the glass bars laid over paper);
+- every `text` token on every `surface` (paper, deep paper, card, and the glass bars laid over paper), and on
+  every `TINTS` entry (a tree path box, an isnad level), the mixes code draws behind text;
+- the text tokens each `WASHES` entry names, on that see-through wash laid over paper and card (a picked chip,
+  a marked reading, a selected paragraph). `LINE_WASHES` hold lines only and are not checked as backgrounds;
 - the ink on every `band` (`bands.*` and `marks.*`). A see-through band is laid over each surface first;
 - `onAccent` on every text token used as a fill (buttons, tag chips);
 - `onHighlight` on `highlight`.
@@ -34,8 +37,9 @@ A word is never told apart by its text colour (WCAG technique G183 asks for a se
 | `bands.forgot` rose | a forgotten ayah, only that |
 | `bands.saved` | the circle behind a bookmarked ayah's number |
 
-Light bands are soft so the black ink reads; dark bands are deep so the white ink reads. Ayah numbers on a band
-are drawn in ink. The videos draw the same bands (`SceneWord.band`, `drawAyat` in shared/video/compareVideo.ts).
+Light bands are soft so the black ink reads; dark bands are deep so the white ink reads. Any text on a band is
+drawn in ink: `AyahFlow` sets it whenever a run has a background, and the tree, the balagha runs and ayah
+numbers on a mushaf band do the same. A word the recite check grades keeps its grade colour and drops its band. The videos draw the same bands (`SceneWord.band`, `drawAyat` in shared/video/compareVideo.ts).
 
 The band against the card it sits on (1.4.11, 3:1) is not checked: in light mode it forces bands too dark for
 black ink, which the owner rejected.
@@ -47,15 +51,18 @@ black ink, which the owner rejected.
 - It fails on a colour written in code: a hex value, `rgb()`, `hsl()` or another colour function, anywhere in a
   string, and a CSS colour name (`white`, `red`) in a colour property. `transparent` is allowed. Shadows,
   scrims and drawing colours live in `palette.ts` too (`SHADE`, `QIBLA_ART`, `SEA_ART`).
-- It fails when a style's `color` uses a palette token that is not a text token, such as `palette.rule` or
-  `palette.card`, because the test does not check that token as text. The text tokens are listed in
-  `mobile/eslint.config.js`. A test fails if that list and `ROLE` disagree.
+- It fails when a style's `color`, `textDecorationColor` or `placeholderTextColor` uses a palette token that is not a
+  text token, such as `palette.rule` or `palette.card` (also through `shared.palette.rule` or `palette['rule']`),
+  because the test does not check that token as text. The text tokens are listed in `mobile/eslint.config.js`. A
+  test fails if that list and `ROLE` disagree.
+- It fails on a see-through palette colour made in code (`${palette.ink}1a`) as a text or background colour: use
+  `washOf` or `tintOf` from the palette, where the test sees it.
 
 A new token needs a role in `ROLE` or the typecheck fails. A text token is checked against every surface as
 soon as it is added.
 
-What the rule cannot see: a colour computed at run time passed as text. One place is frozen in
-`mobile/eslint-suppressions.json`: the faint letters drawn in the rule colour in the branch tree.
+What the rule cannot see: a token reached through an alias or destructuring (`const { rule } = palette`), and
+colours in canvas code (the videos). Review covers those, and axe (below) will measure what a screen draws.
 
 ## Later
 

@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useId, useRef, useState, type ComponentRef } from 'react';
+import { createContext, Fragment, memo, useContext, useId, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Text, UI_SCALE } from '@/ui/Text';
@@ -15,7 +15,7 @@ import { quranText } from '@/lib/quranText';
 import { aroundOf, likenessAt, mixedBefore, NOTHING_SHARED, subtreeOf, type Around, type Beside, type Matches, type Presentation, type Shared as SharedWords } from '@/lib/branches';
 import { lineId, nodeIndices, nodeId } from '@/lib/growth';
 import { CURVE, litSpine, type Span } from '@/lib/litSpine';
-import { blend, toneOf, UI_FONT, type Palette, CARD } from '@/lib/theme';
+import { tintOf, toneOf, UI_FONT, type Palette, CARD } from '@/lib/theme';
 import Hourglass from '@/ui/Hourglass';
 import TreeIcon from './TreeIcon';
 import type { SceneBox, SceneEdge, ScenePart, SceneText, TreeScene } from '@/lib/scene';
@@ -139,12 +139,13 @@ function BraidEdge({ count, join, palette }: { count: number; join?: boolean; pa
 }
 
 function Word({ form, color, band, size, palette }: { form: WrittenForm; color: string; band?: string; size: number; palette: Palette }) {
-  const part = usePart({ size, words: [{ text: quranText(form.word), color, band }], lineHeight: size * FLOW_LINE });
-  return <TreeText ref={part} look={{ color, backgroundColor: band }}><Written form={form} palette={palette} /></TreeText>;
+  const ink = band ? palette.ink : color;
+  const part = usePart({ size, words: [{ text: quranText(form.word), color: ink, band }], lineHeight: size * FLOW_LINE });
+  return <TreeText ref={part} look={{ color: ink, backgroundColor: band }}><Written form={form} banded={!!band} palette={palette} /></TreeText>;
 }
 
-function Written({ form, palette }: { form: WrittenForm; palette: Palette }) {
-  return <>{quranText(form.word)}{form.faint ? <Text style={{ color: palette.rule }}>{form.faint}</Text> : null}</>;
+function Written({ form, banded = false, palette }: { form: WrittenForm; banded?: boolean; palette: Palette }) {
+  return <>{quranText(form.word)}{form.faint ? <Text style={{ color: banded ? palette.ink : palette.muted }}>{form.faint}</Text> : null}</>;
 }
 
 function Strand({ words, refs, size, palette }: { words: string; refs: string; size: number; palette: Palette }) {
@@ -172,7 +173,7 @@ function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs
     return (
       <TreeText ref={part} center look={{ color: color ?? palette.ink }}>
         {pieces.map((piece, n) => piece.kind === 'word' && (
-          <Text key={n} style={tones[piece.index] ? { backgroundColor: tones[piece.index] } : undefined}>{n > 0 ? ' ' : ''}<Written form={writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit)[0]} palette={palette} /></Text>
+          <Fragment key={n}>{n > 0 ? ' ' : ''}<Text style={tones[piece.index] ? { color: palette.ink, backgroundColor: tones[piece.index] } : undefined}><Written form={writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit)[0]} banded={!!tones[piece.index]} palette={palette} /></Text></Fragment>
         ))}
       </TreeText>
     );
@@ -204,7 +205,7 @@ function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs
 
 const sceneWords = ({ words, ayahKeys, at, shared, size, marks, color, forms, differs, tones: given }: WordsProps) => {
   const tones = tonesOf(words, ayahKeys, at, shared, marks, forms, differs, given);
-  return { size, lineHeight: size * FLOW_LINE, words: words.map((word, i) => ({ text: quranText(writtenForms({ forms }, i, word, shared.paths?.lit)[0].word), color: color ?? shared.palette.ink, band: tones[i] })) };
+  return { size, lineHeight: size * FLOW_LINE, words: words.map((word, i) => ({ text: quranText(writtenForms({ forms }, i, word, shared.paths?.lit)[0].word), color: tones[i] ? shared.palette.ink : color ?? shared.palette.ink, band: tones[i] })) };
 };
 
 function Tool({ label, Icon, onPress, palette, on }: { label: string; Icon: (props: LucideProps) => React.ReactNode; onPress: () => void; palette: Palette; on?: boolean }) {
@@ -249,7 +250,7 @@ function Box({ id, ayahKeys, leaf, shared, muted, text, tools, width, children }
           borderWidth: 1,
           borderStyle: muted ? 'dashed' : 'solid',
           borderColor: asked ? palette.accent : growth.now.has(id) || onPath || selected ? palette.path : pressed ? palette.accent : muted ? palette.muted : palette.rule,
-          backgroundColor: onPath ? blend(palette.path, palette.paper, selected ? 0.22 : 0.12) : muted ? 'transparent' : palette.card,
+          backgroundColor: onPath ? tintOf(palette, selected ? 'pathPicked' : 'pathLit') : muted ? 'transparent' : palette.card,
           ...CARD,
         }}>
         <Pressable onPress={tap} onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)} accessibilityRole="button" accessibilityLabel={asked ? 'اكشف الكلمة التالية' : undefined}>

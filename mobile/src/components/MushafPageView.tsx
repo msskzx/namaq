@@ -367,7 +367,8 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 const at = group.word && group.word !== '۞' ? (plain[key] = (plain[key] ?? -1) + 1) : undefined;
                 const rel = word - (group.ayah === 1 && group.surah !== undefined ? titled?.get(group.surah) ?? 0 : 0);
                 const lit = mark === key && !!markWords && at !== undefined && at >= markWords.from && at <= markWords.to;
-                const band: Band = wordHidden ? null : playing === key ? 'playing' : mark === key ? 'mark' : forgot[key] || (at !== undefined && forgot[`${key}:${at}`]) ? 'forgot' : null;
+                const graded = checked?.key === key && (checked.right.includes(rel) || checked.wrong.includes(rel));
+                const band: Band = wordHidden || graded ? null : playing === key ? 'playing' : mark === key ? 'mark' : forgot[key] || (at !== undefined && forgot[`${key}:${at}`]) ? 'forgot' : null;
                 return { group, key, wordHidden, rel, at, band, word: band === 'mark' && lit };
               });
               const holdsFocus = flowing && !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);

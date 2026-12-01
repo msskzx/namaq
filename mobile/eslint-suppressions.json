@@ -1,8 +1,5 @@
 {
   "src/components/BranchTree.tsx": {
-    "quality/palette-colours": {
-      "count": 1
-    },
     "react-hooks/refs": {
       "count": 3
     }

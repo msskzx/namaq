@@ -41,7 +41,7 @@ export default function TopBar({ children, title, middle, away: putAway = false,
   return (
     <Animated.View {...hiddenProps(putAway)} style={[{ paddingTop: insets.top, overflow: 'hidden' }, bar.content]}>
       <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: `${palette.paper}b8` }]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
       <Animated.View {...hiddenProps(folded)} style={[{ overflow: 'hidden' }, row.frame]}>
       <Animated.View style={[{ height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }, row.content]}>
         {back && <Tap onPress={back} accessibilityRole="button" accessibilityLabel="رجوع" hitSlop={10} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>

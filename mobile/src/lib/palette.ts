@@ -1,5 +1,6 @@
 import { cardColour, tintSurfaces, type CardMode } from '@shared/cardTint';
 import { markTones, type Likeness, type MarkMode } from '@shared/quran/wordMatch';
+import { blend } from '@shared/quran/compareCardLook';
 
 // see docs/palette.md, docs/quality/contrast.md
 export const light = {
@@ -12,7 +13,7 @@ export const light = {
   accent: '#783d49',
   onAccent: '#fff9f0',
   root: '#665177',
-  green: '#506449',
+  green: '#4c6046',
   path: '#426578',
   amber: '#806239',
   highlight: '#dcc5a0',
@@ -67,7 +68,7 @@ export const SEA_ART = {
 } as const;
 
 export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#eadcc2', card: '#f3ead8', ink: '#2b2620', muted: '#6a6050',
-  rule: '#cdbd9c', accent: '#a4412c', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'],
+  rule: '#cdbd9c', accent: '#9e3f2a', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#596641', '#665177', '#785c36'] };
 export const RAHMAN_ART = { table: '#2a2724', frame: '#b9a888', title: '#8a5a2e', mark: '#d9ccb2', lit: '#2f6b5e' } as const;
 
@@ -80,6 +81,32 @@ export const SHADE = {
 } as const;
 
 export const QIBLA_ART = { kaaba: '#1d1b19', kiswaBand: '#c9a24a' } as const;
+
+export const TINTS = {
+  pathLit: ['path', 'paper', 0.08],
+  pathPicked: ['path', 'paper', 0.10],
+  levelShade: ['ink', 'card', 0.025],
+} as const satisfies Record<string, readonly [keyof Palette, keyof Palette, number]>;
+export type Tint = keyof typeof TINTS;
+export const tintOf = (palette: Palette, tint: Tint) => {
+  const [top, under, weight] = TINTS[tint];
+  return blend(palette[top], palette[under], weight);
+};
+
+export const WASHES = {
+  ink: ['ink', '1a', ['ink', 'accent']],
+  accent: ['accent', '1f', ['ink', 'accent']],
+  accentStrong: ['accent', '28', ['ink', 'green']],
+} as const satisfies Record<string, readonly [keyof Palette, string, readonly (keyof Palette)[]]>;
+export const LINE_WASHES = {
+  rule: ['rule', '66'],
+  ruleStrong: ['rule', '80'],
+} as const satisfies Record<string, readonly [keyof Palette, string]>;
+export type Wash = keyof typeof WASHES | keyof typeof LINE_WASHES;
+export const washOf = (palette: Palette, wash: Wash) => {
+  const [token, alpha] = wash in WASHES ? WASHES[wash as keyof typeof WASHES] : LINE_WASHES[wash as keyof typeof LINE_WASHES];
+  return `${palette[token]}${alpha}`;
+};
 
 export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'band' | 'line' | 'scheme';
 

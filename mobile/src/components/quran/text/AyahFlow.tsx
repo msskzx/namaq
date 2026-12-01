@@ -63,7 +63,7 @@ const piecesOf = (runs: Run[]): Piece<Run>[] => flowPieces<Run>(runs, text => ({
 
 function FlowText({ children, size, color, center, lines, guess }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; guess: number }) {
   const palette = usePalette();
-  const pieces = piecesOf(runsOf(children).map(run => ({ ...run, look: { ...toneOf(palette, run), ...run.look } })));
+  const pieces = piecesOf(runsOf(children).map(run => ({ ...run, look: inked(palette, { ...toneOf(palette, run), ...run.look }) })));
   const hold = useContext(HoldWord);
   const pressed = pieces.some(piece => piece.words.some(run => run.onPress));
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
@@ -102,6 +102,8 @@ export function AyahWords({ children, look, mark, lit = false, onPress }: { chil
   return onPress ? <Text onPress={onPress} accessibilityRole="link">{word}</Text> : word;
 }
 
+const inked = (palette: Palette, look: WordLook): WordLook => (look.backgroundColor ? { ...look, color: palette.ink } : look);
+
 const toneOf = (palette: Palette, { mark, lit }: { mark?: WordMark; lit: boolean }): WordLook => {
   const band = lit ? palette.bands.mark : mark && markTone(palette, mark);
   return band ? { backgroundColor: band } : {};
@@ -109,7 +111,7 @@ const toneOf = (palette: Palette, { mark, lit }: { mark?: WordMark; lit: boolean
 
 function ToneWord({ children, style, look, mark, lit }: { children: string; style: TextStyle; look?: WordLook; mark?: WordMark; lit: boolean }) {
   const palette = usePalette();
-  return <Text style={{ ...style, ...toneOf(palette, { mark, lit }), ...look }}>{mushafText(children)}</Text>;
+  return <Text style={{ ...style, ...inked(palette, { ...toneOf(palette, { mark, lit }), ...look }) }}>{mushafText(children)}</Text>;
 }
 
 export const useWordSize = () => wordFontSize(usePageWidth());

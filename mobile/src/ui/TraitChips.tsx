@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
-import type { Palette } from '@/lib/theme';
+import { washOf, type Palette } from '@/lib/theme';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 
 export type Trait = { label: string; names: string[]; agreed: boolean; meaning?: string };
@@ -12,7 +12,7 @@ export default function TraitChips({ traits, palette, quran = false, picked, onP
     const lit = trait.agreed || picked === at;
     const said = `${trait.label}${trait.meaning ? `: ${trait.meaning}` : ''}${trait.names.length ? `، عند ${trait.names.join('، ')}` : ''}`;
     const look = { borderWidth: 1, borderColor: lit ? palette.accent : palette.rule, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6,
-      alignItems: 'center' as const, minHeight: 44, justifyContent: 'center' as const, backgroundColor: picked === at ? `${palette.accent}18` : undefined };
+      alignItems: 'center' as const, minHeight: 44, justifyContent: 'center' as const, backgroundColor: picked === at ? washOf(palette, 'accent') : undefined };
     const inner = <>
       {quran ? <QuranWord look={{ color: palette.ink }} place={{ textAlign: 'center' }}>{trait.label}</QuranWord>
         : <Text style={{ color: palette.ink, fontSize: 17 }}>{trait.label}</Text>}

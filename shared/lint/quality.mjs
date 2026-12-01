@@ -24,9 +24,12 @@ const stringsIn = node => {
   if (node.type === 'JSXExpressionContainer') return stringsIn(node.expression);
   return [];
 };
+const namesObject = (node, object) => (node.type === 'Identifier' && node.name === object) || (node.type === 'MemberExpression' && !node.computed && node.property.name === object);
+const tokenName = node => (!node.computed ? node.property.name : node.property.type === 'Literal' && typeof node.property.value === 'string' ? node.property.value : null);
+const TEXT_KEY = /^(color|textDecorationColor|placeholderTextColor)$/;
 const tokensIn = (node, object) => {
   if (!node || typeof node !== 'object') return [];
-  if (node.type === 'MemberExpression' && !node.computed && node.object.type === 'Identifier' && node.object.name === object) return [node];
+  if (node.type === 'MemberExpression' && namesObject(node.object, object) && tokenName(node)) return [node];
   if (/Function/.test(node.type)) return [];
   return Object.entries(node).filter(([key]) => key !== 'parent').flatMap(([, child]) => (Array.isArray(child) ? child.flatMap(each => tokensIn(each, object)) : tokensIn(child, object)));
 };
@@ -97,6 +100,7 @@ const quality = {
         schema: [{ type: 'object', properties: { object: { type: 'string' }, text: { type: 'array', items: { type: 'string' } } }, required: ['object', 'text'], additionalProperties: false }],
         messages: {
           literal: 'No colour written in app code (owner, 2026-11-30): use a palette token from @/lib/theme, or add one to lib/palette.ts, where the contrast test checks it. See docs/quality/contrast.md.',
+          faded: 'A see-through palette colour made in code is a background the contrast test never sees: add it to lib/palette.ts (a band or a tint) so text on it is checked. See docs/quality/contrast.md.',
           notText: '{{object}}.{{token}} is not a text colour, so the contrast test does not check it as text. Use a text token ({{text}}), or give this token a text role in lib/palette.ts. See docs/quality/contrast.md.',
         },
       },
@@ -107,21 +111,31 @@ const quality = {
         const named = value => { for (const node of stringsIn(value)) if (NAMED.has(node.value.toLowerCase())) context.report({ node, messageId: 'literal' }); };
         const textColour = value => {
           for (const node of tokensIn(value, object)) {
-            if (!allowed.has(node.property.name)) context.report({ node, messageId: 'notText', data: { object, token: node.property.name, text: text.join(', ') } });
+            const token = tokenName(node);
+            if (!allowed.has(token)) context.report({ node, messageId: 'notText', data: { object, token, text: text.join(', ') } });
           }
+        };
+        const faded = value => {
+          const templates = value?.type === 'TemplateLiteral' ? [value] : value?.type === 'ConditionalExpression' ? [value.consequent, value.alternate].filter(each => each.type === 'TemplateLiteral') : [];
+          for (const node of templates) node.expressions.forEach((expression, i) => {
+            if (tokensIn(expression, object).length && /^[0-9a-f]{2}(?![0-9a-z])/i.test(node.quasis[i + 1].value.raw)) context.report({ node, messageId: 'faded' });
+          });
         };
         return {
           Literal: node => typeof node.value === 'string' && literal(node, node.value),
           TemplateElement: node => literal(node, node.value.cooked ?? node.value.raw),
+
           Property(node) {
             const key = keyName(node.key);
             if (!key || !COLOUR_KEY.test(key)) return;
             named(node.value);
-            if (key === 'color') textColour(node.value);
+            if (TEXT_KEY.test(key)) textColour(node.value);
+            if (TEXT_KEY.test(key) || key === 'backgroundColor') faded(node.value);
           },
           JSXAttribute(node) {
             const key = keyName(node.name);
             if (key && COLOUR_KEY.test(key)) named(node.value);
+            if (key === 'placeholderTextColor' && node.value?.type === 'JSXExpressionContainer') textColour(node.value.expression);
           },
         };
       },

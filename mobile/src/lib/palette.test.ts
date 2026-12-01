@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
-import { paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, type Palette, type TokenRole } from './palette';
+import { paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 
@@ -29,14 +29,23 @@ function tonesOf(palette: Palette, token: keyof Palette): Tone[] {
 
 function surfacesOf(palette: Palette): Tone[] {
   return tokensWith('surface').flatMap(token => tonesOf(palette, token))
-    .map(tone => ({ name: tone.name, colour: over(tone.colour, palette.paper) }));
+    .map(tone => ({ name: tone.name, colour: over(tone.colour, palette.paper) }))
+    .concat((Object.keys(TINTS) as Tint[]).map(tint => ({ name: `tint ${tint}`, colour: tintOf(palette, tint) })));
+}
+
+function onWashesOf(palette: Palette) {
+  const opaque = surfacesOf(palette).filter(surface => ['paper', 'card'].includes(surface.name));
+  return (Object.keys(WASHES) as (keyof typeof WASHES)[]).flatMap(wash => opaque.flatMap(surface => {
+    const back = { name: `wash ${wash} on ${surface.name}`, colour: over(washOf(palette, wash), surface.colour) };
+    return WASHES[wash][2].flatMap(token => tonesOf(palette, token)).map(front => ({ front, back }));
+  }));
 }
 
 function pairsOf({ palette }: Named) {
   const surfaces = surfacesOf(palette);
   const text = tokensWith('text').flatMap(token => tonesOf(palette, token));
   const onSurfaces = surfaces.flatMap(back => text.map(front => ({ front, back })));
-  const opaque = surfaces.filter(surface => surface.name !== 'glass');
+  const opaque = surfacesOf(palette).filter(surface => surface.name !== 'glass');
   const ink = { name: 'ink', colour: palette.ink };
   const onBands = tokensWith('band').flatMap(token => tonesOf(palette, token)).flatMap(band => (parseHex(band.colour).a === 1 ? [band]
     : opaque.map(surface => ({ name: `${band.name} on ${surface.name}`, colour: over(band.colour, surface.colour) }))))
@@ -45,7 +54,8 @@ function pairsOf({ palette }: Named) {
     .flatMap(front => text.map(back => ({ front, back })));
   const onFills = tokensWith('onFill').flatMap(token => tonesOf(palette, token))
     .flatMap(front => tokensWith('fill').flatMap(token => tonesOf(palette, token)).map(back => ({ front, back })));
-  return [...onSurfaces, ...onBands, ...onTones, ...onFills];
+  const onWashes = onWashesOf(palette);
+  return [...onSurfaces, ...onBands, ...onWashes, ...onTones, ...onFills];
 }
 
 const failing = (named: Named) => pairsOf(named)

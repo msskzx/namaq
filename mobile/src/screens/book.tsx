@@ -25,7 +25,7 @@ import { useReaderBook, type ReaderBook } from '@/lib/readerBook';
 import { setIntent } from '@/lib/intent';
 import { toTab } from '@/lib/ways';
 import { buzz } from '@/lib/haptics';
-import { usePalette, type Palette } from '@/lib/theme';
+import { usePalette, washOf, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import Tabs from '@/ui/Tabs';
 import { SearchField } from '@/ui/Field';
@@ -225,7 +225,7 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
               const on = lit?.entry === slice.entry && lit.at === at;
               return (
                 <Pressable key={at} onLongPress={event => onLong({ entry: slice.entry, at }, event.nativeEvent.pageY)} delayLongPress={350} onPress={onTap}
-                  style={{ marginVertical: 3, borderRadius: 8, paddingHorizontal: 4, marginHorizontal: -4, backgroundColor: on ? `${palette.ink}14` : 'transparent' }}>
+                  style={{ marginVertical: 3, borderRadius: 8, paddingHorizontal: 4, marginHorizontal: -4, backgroundColor: on ? washOf(palette, 'ink') : 'transparent' }}>
                   {saved.has(key) && <View style={{ position: 'absolute', right: -MARGIN + 4, top: 6 }}><FasilaRibbon color={palette.root} height={16} width={8} /></View>}
                   <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl' }}>
                     {runsIn(entry.text, at, end).map((run, i) => (run.quran
