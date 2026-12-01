@@ -371,8 +371,8 @@ the matrix, compare, quizzes, ayah search and the surrounding-ayat cards read th
 The older 1421 pages that `npm run quran:reader` fetched from Quran.com are gone.
 
 The reader at `/quran/read` draws the 1441 Madinah mushaf, the edition
-in print today, from `shared/data/quran/mushaf/`. `npm run quran:mushaf --
-<pages dir> <hafsData_v18.json>` builds those files from two downloads:
+in print today, from `shared/data/quran/mushaf/`. `npm run quran:mushaf`
+builds those files from two downloads, both pinned in `data/inputs.lock.json`:
 
 - the `pages/` folder of the npm package `quran-qcf4` (MIT data), which gives
   each printed line of the 1441 edition as ayah keys and word positions, with

@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { pinnedFolder, pinnedJson } from '../inputs/pinned';
 import { join } from 'node:path';
 import type { MushafItem, MushafPage } from '../../shared/quran/readerPage';
 
@@ -10,12 +11,11 @@ type LayoutWord = { type: string; verse_key?: string; position?: number | null; 
 type LayoutPage = { lines: { words: LayoutWord[] }[] };
 type HafsAyah = { sora: number; aya_no: number; aya_text: string };
 
-const [layoutDir, hafsFile] = process.argv.slice(2);
-if (!layoutDir || !hafsFile) throw new Error('usage: npm run quran:mushaf -- <quran-qcf4 pages dir> <hafsData_v18.json>');
+const layoutDir = join(pinnedFolder('quran-qcf4-1.1.0'), 'package/pages');
 
 const layout = Array.from({ length: 604 }, (_, i): LayoutPage => JSON.parse(readFileSync(join(layoutDir, `${String(i + 1).padStart(3, '0')}.json`), 'utf8')));
 const hafs = new Map(
-  (JSON.parse(readFileSync(hafsFile, 'utf8')) as HafsAyah[]).map(row => [`${row.sora}:${row.aya_no}`, row.aya_text.split(/\s+/).slice(0, -1).filter(word => word !== '۞')]),
+  pinnedJson<HafsAyah[]>('kfgqpc-hafs-data-v18').map(row => [`${row.sora}:${row.aya_no}`, row.aya_text.split(/\s+/).slice(0, -1).filter(word => word !== '۞')]),
 );
 
 const bare = (text: string) => text.replace(/ٱ/g, 'ا').replace(/[^ء-ي]/g, '').replace(/ا/g, '');

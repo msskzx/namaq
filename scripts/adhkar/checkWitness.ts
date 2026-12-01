@@ -1,12 +1,11 @@
 import { ADHKAR, type AdhkarCitation } from '../../shared/adhkar';
+import { pinnedJson } from '../inputs/pinned';
 
 type Book = { pages: { text: string; vol: string; page: number }[] };
 const BOOKS = { 'adhkar-nawawi': 1956, 'nataij-afkar': 30108 } as const;
 
 async function book(id: number): Promise<Book> {
-  const response = await fetch(`https://files.turath.io/books-v3/${id}.json`);
-  if (!response.ok) throw new Error(`Turath ${id}: ${response.status}`);
-  return response.json() as Promise<Book>;
+  return pinnedJson<Book>(`turath-${id}`);
 }
 
 async function main() {

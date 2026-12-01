@@ -1,7 +1,6 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { pinnedJson } from '../inputs/pinned';
 import { skeleton } from './irabUkbari';
 import { entryOf, litSentences, markQuran, readPassages, type Dump, type Exclusion } from './kashshaf';
 import surahs from '../../shared/data/quran/surahs.json';
@@ -9,12 +8,9 @@ import type { KashshafData } from '../../shared/quran/kashshaf';
 
 // see docs/plans/balagha.md
 const VERSION = '2026-08-10';
-const URL = 'https://quranpedia.net/dumps/tafsir-book-346.json.gz';
 const OUT = join(__dirname, '../../shared/data/quran');
 
-const path = join(tmpdir(), `quranpedia-tafsir-book-346-${VERSION}.json`);
-if (!existsSync(path)) execFileSync('sh', ['-c', `curl -sSf "${URL}" | gunzip > "${path}"`]);
-const dump: Dump & { license: { version: string } } = JSON.parse(readFileSync(path, 'utf8'));
+const dump = pinnedJson<Dump & { license: { version: string } }>('quranpedia-tafsir-book-346');
 if (dump.license.version !== VERSION) throw new Error(`dump version ${dump.license.version}, expected ${VERSION}`);
 
 type Item = { surah?: number; line?: (string | number)[] };

@@ -1,15 +1,12 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pinnedJson } from '../inputs/pinned';
 
 import type { SahihSlug, SahihText } from '../../shared/sahih';
 
 interface Witness { hadithnumber: number; arabicnumber?: string | number; text: string }
 
 function witness(slug: SahihSlug): Witness[] {
-  const path = join('/tmp', `hadith-api-ara-${slug}.json`);
-  if (!existsSync(path)) writeFileSync(path, execFileSync('curl', ['-fsSL', `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-${slug}.json`], { maxBuffer: 64 * 1024 * 1024 }));
-  return (JSON.parse(readFileSync(path, 'utf8')) as { hadiths: Witness[] }).hadiths;
+  return pinnedJson<{ hadiths: Witness[] }>(`hadith-api-ara-${slug}`).hadiths;
 }
 
 const words = (text: string) => text

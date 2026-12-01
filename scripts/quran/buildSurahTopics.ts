@@ -1,17 +1,13 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { pinnedJson } from '../inputs/pinned';
 import { noteLines, parseSurahTopics, rangeGaps, type Section, type SurahTopics } from './surahTopicsParse';
 
 // see docs/plans/surah-topics.md
-const VERSION = '2026-11-14';
-const URL = 'https://quranpedia.net/dumps/surahs.json.gz';
+const VERSION = '2026-11-28';
 const DATA = join(__dirname, '../../shared/data/quran');
 
-const dumpPath = join(tmpdir(), `quranpedia-surahs-${VERSION}.json`);
-if (!existsSync(dumpPath)) execFileSync('sh', ['-c', `curl -sSf "${URL}" | gunzip > "${dumpPath}"`]);
-const dump = JSON.parse(readFileSync(dumpPath, 'utf8')) as { license: { version: string }; data: { surah: number; information: { topics?: { value?: string | null } } }[] };
+const dump = pinnedJson<{ license: { version: string }; data: { surah: number; information: { topics?: { value?: string | null } } }[] }>('quranpedia-surahs');
 if (dump.license.version !== VERSION) throw new Error(`dump version ${dump.license.version}, expected ${VERSION}`);
 const counts = JSON.parse(readFileSync(join(DATA, 'surahs.json'), 'utf8')) as { number: number; numberOfAyat: number }[];
 

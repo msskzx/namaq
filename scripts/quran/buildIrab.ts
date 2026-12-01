@@ -1,11 +1,9 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { pinnedJson } from '../inputs/pinned';
 import { readUkbari, matchHeading, type UkbariEntry } from './irabUkbari';
 
 // see docs/plans/irab.md
-const DUMPS = 'https://quranpedia.net/dumps';
 const VERSIONS = { morphology: '2026-11-14', syntax: '2026-11-14', 'e3rab-book-309': '2026-08-10' } as const;
 const OUT = join(__dirname, '../../shared/data/quran');
 
@@ -15,9 +13,7 @@ function writeData(name: string, type: string, data: unknown) {
 }
 
 function dump<T>(name: keyof typeof VERSIONS): T & { license: { version: string } } {
-  const path = join(tmpdir(), `quranpedia-${name}-${VERSIONS[name]}.json`);
-  if (!existsSync(path)) execFileSync('sh', ['-c', `curl -sSf "${DUMPS}/${name}.json.gz" | gunzip > "${path}"`]);
-  const data = JSON.parse(readFileSync(path, 'utf8'));
+  const data = pinnedJson<T & { license: { version: string } }>(`quranpedia-${name}`);
   if (data.license.version !== VERSIONS[name]) throw new Error(`${name} is version ${data.license.version}, expected ${VERSIONS[name]}`);
   return data;
 }

@@ -1,26 +1,19 @@
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { pinnedJson, readLock } from '../inputs/pinned';
 import { skeleton } from './irabUkbari';
 import { entryOf, firstWords, placeQuotes, readParagraphs, type MushafWord, type TurathPage } from './itqanBalagha';
 import type { ItqanData } from '../../shared/quran/itqanBalagha';
 
 // see docs/plans/balagha.md
 const BOOK = 11728;
-const SHA = '56e52b86c23a0d363a6e51d8fee677eec4f582ceb580e14d2beb8c851400d9f9';
 const OUT = join(__dirname, '../../shared/data/quran');
 const FIRST = 884;
 const LAST = 1095;
 const STRAY = 942;
 
-const path = join(tmpdir(), `turath-${BOOK}.json`);
-if (!existsSync(path)) writeFileSync(path, execFileSync('curl', ['-fsSL', `https://files.turath.io/books-v3/${BOOK}.json`], { maxBuffer: 32 * 1024 * 1024 }));
-const raw = readFileSync(path);
-const sha = createHash('sha256').update(raw).digest('hex');
-if (SHA && sha !== SHA) throw new Error(`Turath ${BOOK}: sha ${sha}, expected ${SHA}`);
-const book: { pages: TurathPage[] } = JSON.parse(raw.toString('utf8'));
+const book = pinnedJson<{ pages: TurathPage[] }>(`turath-${BOOK}`);
+const sha = readLock()[`turath-${BOOK}`].sha256;
 
 const pages = book.pages.map((page, i) => ({ ...page, id: i + 1 })).filter(page => page.id >= FIRST && page.id <= LAST && page.id !== STRAY);
 const { paragraphs, kinds } = readParagraphs(pages);
