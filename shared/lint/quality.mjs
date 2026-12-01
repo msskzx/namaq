@@ -157,7 +157,8 @@ const quality = {
         const paletteLike = node => (node.type === 'Identifier' && objects.has(node.name))
           || (node.type === 'MemberExpression' && !node.computed && objects.has(node.property.name))
           || (node.type === 'ConditionalExpression' && (paletteLike(node.consequent) || paletteLike(node.alternate)))
-          || (node.type === 'LogicalExpression' && (paletteLike(node.left) || paletteLike(node.right)));
+          || (node.type === 'LogicalExpression' && (paletteLike(node.left) || paletteLike(node.right)))
+          || (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'usePalette');
         const band = name => name === 'bands' || name === 'marks';
         return {
           MemberExpression(node) {

@@ -16,6 +16,7 @@ describe('band colours are read only where bands are drawn', () => {
     expect(lint('const { marks } = palette;')).toEqual(['quality/band-colours']);
     expect(lint('const a = (scheme === "dark" ? dark : light).marks;')).toEqual(['quality/band-colours']);
     expect(lint('const a = dark.marks;')).toEqual(['quality/band-colours']);
+    expect(lint('const { bands } = usePalette();')).toEqual(['quality/band-colours']);
   });
 
   it('lets a screen read other palette colours and other things called marks', () => {

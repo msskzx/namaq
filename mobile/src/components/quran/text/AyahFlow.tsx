@@ -37,11 +37,13 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
     <AyahMenuPress menu={menu} wordAt={wordAt}>
     <View style={style} onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
       <HoldWord.Provider value={hold}>
+      <InItem.Provider value={false}>
       <FlowSize.Provider value={{ size, color, row }}>
         {row
           ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(palette, children)}</View>
           : <FlowText size={size} color={color} center={center} lines={lines} guess={width}>{children}</FlowText>}
       </FlowSize.Provider>
+      </InItem.Provider>
       </HoldWord.Provider>
     </View>
     </AyahMenuPress>
