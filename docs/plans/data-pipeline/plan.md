@@ -144,7 +144,7 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 
 ## Order of work
 
-1. Make main green. `catalog:validate` prints 141 issue lines: 11 batches (6 edited after approval, 5 never approved) cascade into about 130 "no batch declares claim" lines, and 5 are unknown-person links. Change the check so a stale approval means "not reviewed at this revision" instead of failing (see "Review and publish"), and fix the 5 links. Never re-approve hashes in bulk.
+1. Make main green. `catalog:validate` prints 141 issue lines: 11 batches (6 edited after approval, 5 never approved) cascade into about 130 "no batch declares claim" lines, and 5 are unknown-person links. The 5 are relatives the owner kept as plain names (`src/lib/catalog/unprofiled.ts`), which the test already allowed and the CLI did not. Fix: one `checkCatalog` function that the CLI and the test both call, where a stale approval is reported as "not reviewed at this revision" instead of failing (see "Review and publish"). Never re-approve hashes in bulk.
 2. Pin every outside input (L0); run the page-store sweep.
 3. Real Sahihayn witness (L1); backfill Muslim 868.
 4. Declared schemas (L3).
@@ -168,7 +168,7 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 - zod may be added. New libraries are fine when they serve an agreed plan; agents still do not add libraries on their own.
 - Approval: two gates, everything published while building.
 - Reverse ties: keep, marked as derived.
-- Points still open are listed in [open-points.md](open-points.md).
+- The remaining decisions are in [open-points.md](open-points.md) (titled "Owner decisions").
 
 ## Reviews
 

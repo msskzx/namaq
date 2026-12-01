@@ -1,10 +1,13 @@
-# Open points
+# Owner decisions
 
-Points the owner still decides, after the 2026-12-01 discussion. See [plan.md](plan.md).
+All points from the 2026-12-01 discussion are decided. See [plan.md](plan.md).
 
-1. **Network features.** Which features may need the network in release 1, beyond party, book download and listen sync?
-2. **CI required.** May CI become a required check once main is green?
-3. **Guard threshold.** Is "about 10 data guards approved without change" the right point for a second agent to approve guards alone?
-4. **Reverse ties with unknown sex.** Show them without a word, or hide them?
-5. **Neo4j.** ADR 0006 keeps offline-computed derived properties (such as graph measures) in Neo4j. Replace that with precomputing in L6 and SQL first?
-6. **Catalog vs model.** ADR 0023 makes the model files the authority and archives the whole catalog at once at a `pre-model` tag; the 2026-11-24 debate made the catalog the one source again. This plan proposes a new ADR: the model is the authority, and catalog fields move one at a time.
+| # | Point | Decision (owner, 2026-12-01) |
+| --- | --- | --- |
+| 1 | Network features in release 1 | Only the three that need it today: group quiz, book download, listen sync. Any other needs the owner's yes. Everything else works offline. |
+| 2 | CI as a required check | Yes, once main is green. |
+| 3 | When agents may approve data guards alone | After the owner approves 10 data guards without change, a second fresh agent may approve one alone. A disagreement between the two agents goes to the owner. |
+| 4 | Ties to a person without a record | Ties connect only people who both have a record. A tie to someone without one fails the L5 foreign key; the fix is to add the record. (Relatives already named as a plain name, `src/lib/catalog/unprofiled.ts`, get records in the data work.) |
+| 5 | Neo4j (ADR 0006) | Graph answers are computed in L6 and with SQL first. Neo4j runs in the cloud only when a measured query needs it. |
+| 6 | Catalog vs model | The model is the authority. Catalog fields move to it one at a time; a new ADR replaces ADR 0023's all-at-once archive. |
+| — | Start building | Yes, from step 1 (main green). |
