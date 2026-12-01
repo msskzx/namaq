@@ -4,6 +4,7 @@ import type { SourceManifest } from '../../src/lib/history/sourceStore';
 import { sourcesRoot } from '../../src/lib/history/sourceStore';
 import { pinnedJson } from '../inputs/pinned';
 import { SIGNS } from '../quran/signs';
+import { wordHunks } from '../text/wordDiff';
 
 // see docs/data-pipelines.md
 
@@ -28,23 +29,6 @@ const words = (text: string) => text.replace(/<[^>]+>/g, ' ').replace(/./gu, sig
   .replace(/[^ء-ي]+/g, ' ')
   .split(' ')
   .filter(Boolean);
-
-function hunks(mine: string[], theirs: string[]) {
-  const width = theirs.length + 1;
-  const table = new Uint16Array((mine.length + 1) * width);
-  for (let i = mine.length - 1; i >= 0; i--)
-    for (let j = theirs.length - 1; j >= 0; j--)
-      table[i * width + j] = mine[i] === theirs[j] ? table[(i + 1) * width + j + 1] + 1 : Math.max(table[(i + 1) * width + j], table[i * width + j + 1]);
-  const found: { mine: string[]; theirs: string[] }[] = [];
-  let i = 0, j = 0, open: { mine: string[]; theirs: string[] } | null = null;
-  while (i < mine.length || j < theirs.length) {
-    if (i < mine.length && j < theirs.length && mine[i] === theirs[j]) { open = null; i++; j++; continue; }
-    if (!open) found.push(open = { mine: [], theirs: [] });
-    if (j < theirs.length && (i === mine.length || table[i * width + j + 1] >= table[(i + 1) * width + j])) open.theirs.push(theirs[j++]);
-    else open.mine.push(mine[i++]);
-  }
-  return found.filter(hunk => hunk.mine.join('') !== hunk.theirs.join(''));
-}
 
 interface Finding { page: string; lacks: string[]; adds: string[]; differs: string[] }
 
@@ -79,14 +63,14 @@ function sweep(slug: string, book: Book) {
       const exported = byPage.get(`${book.volume(volume)}/${printed}`);
       if (!exported) { absent.push(page); continue; }
       const whole = exported.join('\n');
-      const found = hunks(words(stored), words(book.footnotes ? whole : whole.split(RULE)[0]));
+      const found = wordHunks(words(stored), words(book.footnotes ? whole : whole.split(RULE)[0]));
       if (!found.length) continue;
       const text = (run: string[]) => run.join(' ');
       findings.push({
         page,
-        lacks: found.filter(hunk => !hunk.mine.length).map(hunk => text(hunk.theirs)),
-        adds: found.filter(hunk => !hunk.theirs.length).map(hunk => text(hunk.mine)),
-        differs: found.filter(hunk => hunk.mine.length && hunk.theirs.length).map(hunk => `${text(hunk.mine)} | ${text(hunk.theirs)}`),
+        lacks: found.filter(hunk => !hunk.ours.length).map(hunk => text(hunk.theirs)),
+        adds: found.filter(hunk => !hunk.theirs.length).map(hunk => text(hunk.ours)),
+        differs: found.filter(hunk => hunk.ours.length && hunk.theirs.length).map(hunk => `${text(hunk.ours)} | ${text(hunk.theirs)}`),
       });
     }
   }

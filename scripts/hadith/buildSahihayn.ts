@@ -219,7 +219,8 @@ function fixText(built: Built) {
   for (const fix of fixes) {
     const hadith = built.files.flatMap(file => file.hadith).find(each => each.n === fix.n);
     const route = hadith?.routes.find(each => (fix.route ? each.route === fix.route : each.text.includes(fix.wrong)));
-    if (!route || !route.text.includes(fix.wrong)) throw new Error(`${fix.book} ${fix.n}: «${fix.wrong}» is not in its text`);
+    const times = route ? route.text.split(fix.wrong).length - 1 : 0;
+    if (!route || times !== 1) throw new Error(`${fix.book} ${fix.n}: «${fix.wrong}» occurs ${times} times in its text, so the fix cannot say which one it corrects`);
     route.text = route.text.replace(fix.wrong, fix.right);
   }
 }
