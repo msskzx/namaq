@@ -2,6 +2,7 @@ import type { CardAyah, MarkKind, PairCard } from '../quran/compareCards';
 import { num } from '../quran/arabicNumber';
 import { mushafText } from '../quran/mushafText';
 import { ayahStarts, stepTime, type ReadStep } from '../quran/readPlan';
+import { BAND_RUNS } from '../quran/quranText/bands';
 import { COMPARE_CARD, markColour, sideView, UI_SCALE, writtenLinks, type CardPiece, type MarkColours, type SideName } from '../quran/compareCardLook';
 import { stepEnds, videoParts, videoTimeline, type Segment } from './pageVideo';
 import { OUTRO, PAUSE, READY, VIDEO_TYPES } from './recorder';
@@ -16,7 +17,7 @@ export type VideoSide = { label: string; back?: boolean; many?: boolean; pieces:
 export type VideoCard = { options: [VideoSide, VideoSide][]; same: boolean; steps: ReadStep[]; starts: number[]; ends: number[] };
 export type CompareLook = {
   paper: string; card: string; deep: string; ink: string; muted: string; rule: string; accent: string; green: string; highlight: string; onHighlight: string;
-  marks: Partial<Record<MarkKind | 'written', string>>; font: string; ui: string; logo: string;
+  marks: Partial<Record<MarkKind | 'written', string>>; marksAsBands?: boolean; font: string; ui: string; logo: string;
 };
 export type CompareVideoInput = {
   title: string;
@@ -107,6 +108,7 @@ export function compareRecorderPage(input: CompareVideoInput, fontFace = '') {
 var INPUT = ${JSON.stringify(input).replace(/</g, '\\u003c')};
 ${READY}
 ${OUTRO}
+${BAND_RUNS}
 ${RECORDER}
 </script></body></html>`;
 }
@@ -273,17 +275,27 @@ function drawCard(card, step, at, done, dx, scroll) {
   ctx.restore();
 }
 
-// One stretch of ayat: same word in the accent, same root in purple, the lit word and its partner on the highlight, the word read underlined on the page's deeper shade.
+// One stretch of ayat: each marked word in its mark's colour (as ink on that band when marksAsBands), the lit word and its partner on the highlight, the word read underlined on the page's deeper shade.
 function drawAyat(row, x0, y, step, size) {
   var piece = row.piece, base = piece.plain ? look.muted : look.ink;
   if (row.inset) { ctx.fillStyle = piece.picked ? look.accent : 'transparent'; if (piece.picked) ctx.fillRect(x0 + INNER - M.pickBar * K, y, M.pickBar * K, row.h); }
   ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.font = size + 'px ' + look.font;
-  row.laid.words.forEach(function (word) {
-    var t = word.token, x = x0 + word.x, baseline = y + word.row * row.line + row.line / 2 + size * 0.32;
+  var words = row.laid.words.map(function (word) {
+    var t = word.token;
     var reading = !piece.plain && step && step.side === row.side && step.ayah === t.ayah && step.word === t.word;
     var lit = !piece.plain && step && step.link && t.link === step.link;
-    if (lit || reading) { ctx.fillStyle = lit ? look.highlight : look.deep; ctx.fillRect(x - word.w, baseline - size * 1.05, word.w, size * 1.55); }
-    ctx.fillStyle = t.seal ? look.accent : lit ? look.onHighlight : t.kind ? (look.marks[t.kind] || base) : base;
+    var mark = !piece.plain && t.kind ? look.marks[t.kind] : undefined;
+    return { word: word, reading: reading, lit: lit, mark: mark, band: lit ? look.highlight : reading ? look.deep : look.marksAsBands ? mark : undefined };
+  });
+  bandRuns(words.map(function (each) { return each.band ? each.band + '|' + each.word.row : undefined; })).forEach(function (run) {
+    if (!run.tone) return;
+    var first = words[run.from].word, last = words[run.to - 1].word, baseline = y + first.row * row.line + row.line / 2 + size * 0.32;
+    ctx.fillStyle = words[run.from].band; ctx.fillRect(x0 + last.x - last.w, baseline - size * 1.05, first.x - last.x + last.w, size * 1.55);
+  });
+  words.forEach(function (each) {
+    var word = each.word, t = word.token, x = x0 + word.x, baseline = y + word.row * row.line + row.line / 2 + size * 0.32;
+    var reading = each.reading, lit = each.lit, mark = each.mark;
+    ctx.fillStyle = t.seal ? look.accent : lit ? look.onHighlight : !look.marksAsBands && mark ? mark : base;
     ctx.fillText(t.text, x, baseline);
     if (reading) { ctx.fillStyle = look.accent; ctx.fillRect(x - word.w, baseline + size * 0.3, word.w, Math.max(2, size / 22)); }
   });

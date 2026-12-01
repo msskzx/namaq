@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
 import { MIN_TAP } from '@/ui/tapSize';
-import type { Palette } from '@/lib/theme';
+import { washOf, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 export default function StripTabs({ labels, names, at, onPick, progress = false, palette }: {
@@ -34,7 +34,7 @@ export default function StripTabs({ labels, names, at, onPick, progress = false,
           </Tap>
         ))}
       </ScrollView>
-      {progress && <View style={{ height: 3, backgroundColor: `${palette.rule}80` }}>
+      {progress && <View style={{ height: 3, backgroundColor: washOf(palette, 'ruleStrong') }}>
         <View style={{ height: 3, width: `${((at + 1) / labels.length) * 100}%`, backgroundColor: palette.accent, alignSelf: 'flex-end' }} />
       </View>}
     </View>

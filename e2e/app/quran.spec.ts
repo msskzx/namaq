@@ -228,7 +228,7 @@ test.describe('branches', () => {
     await expect(page.getByRole('button', { name: 'إيقاف مؤقت' })).toBeVisible();
     // Once grown, each ayah's path is lit in turn and its ayah read under the tree word by word, the word read lit.
     await expect(page.getByRole('button', { name: `قارن ${S(15)} ٤٥` })).toBeVisible({ timeout: 20_000 });
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('span, div')].some(item => getComputedStyle(item).backgroundColor === 'rgb(220, 197, 160)')), { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('span, div')].some(item => getComputedStyle(item).backgroundColor === 'rgb(246, 220, 154)')), { timeout: 15_000 }).toBe(true);
   });
 
   test('the tree video draws each box from where the app laid out its labels and words', async ({ page }) => {

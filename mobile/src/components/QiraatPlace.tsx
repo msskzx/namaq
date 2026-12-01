@@ -8,7 +8,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { qiraatOf } from '@shared/quran/qiraatData';
 import { surahName } from '@shared/quran/surahNames';
 import { ayahMushafTokens } from '@/lib/mushaf';
-import type { Palette } from '@/lib/theme';
+import { washOf, type Palette } from '@/lib/theme';
 import LitAyat from './quran/text/LitAyat';
 import AyahLines from './AyahLines';
 import { QuranWord } from './quran/text/AyahFlow';
@@ -21,7 +21,7 @@ export function QiraatWord({ word, palette, bare = false, inset = 14, mark }: { 
     const marked = !!mark?.length && reading.rawis.some(n => mark.includes(n));
     return (
       <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: palette.rule,
-        ...(marked ? { backgroundColor: `${palette.accent}1f`, paddingHorizontal: 8, marginHorizontal: -8 } : null) }}>
+        ...(marked ? { backgroundColor: washOf(palette, 'accent'), paddingHorizontal: 8, marginHorizontal: -8 } : null) }}>
         <QuranWord look={{ color: i ? palette.accent : palette.ink }} place={{ minWidth: 104, maxWidth: '62%', flexShrink: 1, textAlign: 'right' }}>{reading.text}</QuranWord>
         <Text style={{ flex: 1, fontSize: 14, lineHeight: 22, textAlign: 'right', color: marked ? palette.ink : palette.muted }}>{whoReads(reading, word.readings)}</Text>
       </View>

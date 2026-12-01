@@ -4,7 +4,7 @@ import { Check } from 'lucide-react-native';
 import { MODE_PREVIEW, THEME_TILES, cardColour, currentTile, tintSurfaces, type CardMode } from '@shared/cardTint';
 import { cardTints, markMode, themeChoice } from '@/lib/settings';
 import { MARK_LEGEND, MARK_MODE_NAMES, MARK_MODES, MARK_SETTING_LABEL, markTones, type Likeness } from '@shared/quran/wordMatch';
-import type { Palette } from '@/lib/theme';
+import { dark, light, type Palette } from '@/lib/theme';
 import Card from '@/ui/Card';
 import { MiniQuran } from './quran/text/AyahFlow';
 import { SAMPLE_AYAH, TILE_SHARE } from '@shared/viewPreview';
@@ -65,9 +65,11 @@ export default function ThemeTiles({ palette }: { palette: Palette }) {
   );
 }
 
+const baseMarks = (palette: Palette): Record<Likeness, string | undefined> => (palette.scheme === 'dark' ? dark : light).marks as Record<Likeness, string | undefined>;
+
 export function MarkTiles({ palette }: { palette: Palette }) {
   const [mode, setMode] = markMode.use();
-  const tones = { exact: palette.accent, written: palette.amber, root: palette.root };
+  const tones = baseMarks(palette);
   const words = MARK_LEGEND.filter((item): item is typeof item & { kind: Likeness } => item.kind !== 'plain');
   return (
     <View style={{ gap: 8 }}>
@@ -78,7 +80,7 @@ export function MarkTiles({ palette }: { palette: Palette }) {
           return (
             <Tile key={option} name={MARK_MODE_NAMES[option].ar} on={mode === option} onPress={() => setMode(option)} palette={palette}>
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card }}>
-                {words.map(item => <MiniQuran key={item.kind} share={TILE_SHARE.words} look={{ color: shown[item.kind] ?? palette.ink }}>{item.word}</MiniQuran>)}
+                {words.map(item => <MiniQuran key={item.kind} share={TILE_SHARE.words} look={{ color: palette.ink, backgroundColor: shown[item.kind] }}>{item.word}</MiniQuran>)}
               </View>
             </Tile>
           );
@@ -90,14 +92,14 @@ export function MarkTiles({ palette }: { palette: Palette }) {
 
 export function LookPreview({ palette }: { palette: Palette }) {
   const [mode] = markMode.use();
-  const shown = markTones(mode, { exact: palette.accent, written: palette.amber, root: palette.root });
+  const shown = markTones(mode, baseMarks(palette));
   const words = MARK_LEGEND.filter((item): item is typeof item & { kind: Likeness } => item.kind !== 'plain');
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} node>
       <Text style={{ color: palette.muted, fontSize: 13 }}>هكذا تبدو البطاقات الآن</Text>
       <MiniQuran share={0.9} look={{ color: palette.ink }}>{SAMPLE_AYAH.start} {SAMPLE_AYAH.end} <Text style={{ color: palette.accent }}>{SAMPLE_AYAH.ending}</Text></MiniQuran>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14 }}>
-        {words.map(item => <MiniQuran key={item.kind} share={0.6} look={{ color: shown[item.kind] ?? palette.ink }}>{item.word}</MiniQuran>)}
+        {words.map(item => <MiniQuran key={item.kind} share={0.6} look={{ color: palette.ink, backgroundColor: shown[item.kind] }}>{item.word}</MiniQuran>)}
       </View>
       <Text style={{ color: palette.muted, fontSize: 12 }}>الطور ١٧</Text>
     </Card>

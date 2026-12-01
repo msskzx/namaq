@@ -260,10 +260,10 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahPreviewSheet` | (onPress) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:75](../mobile/src/components/AyahPreviewSheet.tsx#L75) |
 | `AyahPreviewSheet` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:75](../mobile/src/components/AyahPreviewSheet.tsx#L75) |
 | `CompareBody` | ‹›، ‹› ‹› | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:101](../mobile/src/components/AyahPreviewSheet.tsx#L101) |
-| `Itqan` | افتح ‹› ‹› في المصحف | [المصحف](feature-map/read.md) | [components/BalaghaSheet.tsx:104](../mobile/src/components/BalaghaSheet.tsx#L104) |
-| `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:120](../mobile/src/components/BalaghaSheet.tsx#L120) |
+| `Itqan` | افتح ‹› ‹› في المصحف | [المصحف](feature-map/read.md) | [components/BalaghaSheet.tsx:108](../mobile/src/components/BalaghaSheet.tsx#L108) |
+| `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:124](../mobile/src/components/BalaghaSheet.tsx#L124) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
-| `Cell` | قراءة ‹› ‹› | [المصحف](feature-map/read.md) | [components/MatrixCard.tsx:147](../mobile/src/components/MatrixCard.tsx#L147) |
+| `Cell` | قراءة ‹› ‹› | [المصحف](feature-map/read.md) | [components/MatrixCard.tsx:151](../mobile/src/components/MatrixCard.tsx#L151) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:52](../mobile/src/components/MutashabihFace.tsx#L52) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [components/OpenInBook.tsx:11](../mobile/src/components/OpenInBook.tsx#L11) |
 | `PathAyat` | قارن ‹› | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:69](../mobile/src/components/PathAyat.tsx#L69) |

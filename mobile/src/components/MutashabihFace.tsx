@@ -12,7 +12,7 @@ import { cardAnswers, type CardAnswer } from '@shared/quran/mutashabih/bookAnswe
 import { TAGS, type Group } from '@shared/quran/mutashabih/types';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { openBookPage } from '@/lib/ways';
-import type { Palette } from '@/lib/theme';
+import { washOf, type Palette } from '@/lib/theme';
 import DifferenceWords from './quran/text/DifferenceWords';
 import BookRuns from './quran/text/BookRuns';
 import { FEATURE_ICON } from './featureIcons';
@@ -45,7 +45,7 @@ export function BookAnswers({ group, palette }: { group: Group; palette: Palette
       <CardWithRow palette={palette} pad={[10, 14]} gap={12} source={source}>
         {shown.map((answer, at) => (
           <Fragment key={answer.id}>
-            {at > 0 && <View style={{ height: 1, backgroundColor: `${palette.rule}66` }} />}
+            {at > 0 && <View style={{ height: 1, backgroundColor: washOf(palette, 'rule') }} />}
             <QuoteBar by={`قال ${answer.name}:`} palette={palette} foot={
               <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${answer.title}، ${pageName(answer)}`}</Text>

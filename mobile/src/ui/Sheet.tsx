@@ -8,7 +8,7 @@ import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTi
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
-import type { Palette } from '@/lib/theme';
+import { SHADE, type Palette } from '@/lib/theme';
 import { Text } from '@/ui/Text';
 import { SourceSlotContext } from '@/ui/sourceSlot';
 import { AyahMenuContext } from './ayahMenuContext';
@@ -64,7 +64,7 @@ export default function Sheet({ open, onClose, palette, tall, full, title, onDis
       <SourceSlotContext.Provider value={null}>
       <AyahMenuContext.Provider value={null}>
       <GestureHandlerRootView style={{ flex: 1, paddingBottom: keyboard }}>
-        {!full && <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)' }, dim]}>
+        {!full && <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: SHADE.scrim }, dim]}>
           <Pressable accessibilityLabel="إغلاق" onPress={onClose} style={{ flex: 1 }} />
         </Animated.View>}
         {!full && <View pointerEvents="none" style={{ flex: 1 }} />}

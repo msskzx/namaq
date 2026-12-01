@@ -13,10 +13,9 @@ import { aloneNote, aroundOf, besideRows, partLabel, rowSides, runsLabel, savedI
 import { around as aroundSetting, besideLayout, type BranchView } from '@/lib/settings';
 import CompareTree from './CompareTree';
 import { Gap, PartRule, Silent, StartRule } from './StoryParts';
-import { blend, type Palette } from '@/lib/theme';
+import type { Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { COMPARE_CARD, sideTitle, sideView, writtenLinks, type SideName } from '@shared/quran/compareCardLook';
-import { likenessAt } from '@/lib/branches';
 import { nextSpeed, useReadAlong } from './useReadAlong';
 import VideoSheet from './VideoSheet';
 import { shareCard } from '@/lib/shareImage';
@@ -70,11 +69,7 @@ function AyahText({ ayah, surah, palette, light, plain = false }: { ayah: CardAy
 
 function neighbourWords(ayah: AroundAyah, palette: Palette) {
   return [
-    ...ayah.words.map((word, i) => {
-      const kind = likenessAt(ayah, i);
-      const color = kind && palette.marks[kind];
-      return <AyahWords key={i} look={{ color: color ? blend(color, palette.card, 0.8) : palette.muted }}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>;
-    }),
+    ...ayah.words.map((word, i) => <AyahWords key={i} look={{ color: palette.muted }}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>),
     <AyahWords key="n" look={{ color: palette.muted }}>{`\u00A0${num(ayah.number)}`}</AyahWords>,
   ];
 }

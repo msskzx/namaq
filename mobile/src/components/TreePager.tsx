@@ -111,8 +111,8 @@ function ConnectionChips({ group, selected, onToggle, palette }: { group: Group;
           <View key={tag} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
             <Pressable onPress={() => onToggle(tag)} hitSlop={4} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={TAGS[tag].ar}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: tone, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: on ? tone : 'transparent' }}>
-              <Tags size={13} color={on ? palette.paper : tone} />
-              <Text style={{ color: on ? palette.paper : tone, fontSize: 13 }}>{TAGS[tag].ar}</Text>
+              <Tags size={13} color={on ? palette.onAccent : tone} />
+              <Text style={{ color: on ? palette.onAccent : tone, fontSize: 13 }}>{TAGS[tag].ar}</Text>
             </Pressable>
             {example ? <Text style={{ color: palette.ink, fontSize: 14 }}>{example}</Text> : group.words?.[tag] ? <DifferenceWords words={group.words[tag]!} color={palette.ink} fontSize={14} /> : null}
           </View>

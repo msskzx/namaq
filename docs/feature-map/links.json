@@ -140,7 +140,7 @@
  },
  {
   "file": "mobile/src/components/BalaghaSheet.tsx",
-  "line": 104,
+  "line": 108,
   "owner": "Itqan",
   "key": "onPress",
   "label": "افتح ‹› ‹› في المصحف",
@@ -151,7 +151,7 @@
  },
  {
   "file": "mobile/src/components/BalaghaSheet.tsx",
-  "line": 120,
+  "line": 124,
   "owner": "TermLink",
   "key": "onPress",
   "label": "‹› في مصطلحات البلاغة",
@@ -175,7 +175,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 100,
+  "line": 95,
   "owner": "SideHead",
   "key": "onPress",
   "label": null,
@@ -189,7 +189,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 101,
+  "line": 96,
   "owner": "SideHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -203,7 +203,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 112,
+  "line": 107,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "اقرأ ‹› في المصحف",
@@ -217,7 +217,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 113,
+  "line": 108,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -231,7 +231,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 344,
+  "line": 339,
   "owner": "CompareCard",
   "key": "onPress",
   "label": null,
@@ -245,7 +245,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 354,
+  "line": 349,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في المتشابهات",
@@ -2364,7 +2364,7 @@
  },
  {
   "file": "mobile/src/components/MatrixCard.tsx",
-  "line": 147,
+  "line": 151,
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",
@@ -2996,7 +2996,7 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 378,
+  "line": 376,
   "owner": "Month",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",
@@ -3009,7 +3009,7 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 408,
+  "line": 406,
   "owner": "Calendar",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",

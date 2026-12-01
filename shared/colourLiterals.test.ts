@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '..');
 const BASELINE = join(__dirname, 'colourLiterals.baseline.json');
-const THEMES = ['src/app/theme.css', 'mobile/src/lib/theme.ts'];
+const THEMES = ['src/app/theme.css', 'mobile/src/lib/palette.ts'];
 const COLOUR = /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?)\(/g;
 
 function walk(dir: string): string[] {

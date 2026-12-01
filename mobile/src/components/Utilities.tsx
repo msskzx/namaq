@@ -15,7 +15,7 @@ import { buzz } from '@/lib/haptics';
 import { ALERTS_SUPPORTED, allowAlerts, openPhoneSettings, useForeground } from '@/lib/adhan';
 import { useAlertsBlocked } from '@/lib/alertsBlocked';
 import { anyAlert } from '@shared/adhanAlerts';
-import { type Palette } from '@/lib/theme';
+import { type Palette, QIBLA_ART } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import Card from '@/ui/Card';
 import { SearchField } from '@/ui/Field';
@@ -284,8 +284,6 @@ export function PlaceSheet({ open, onClose, palette }: { open: boolean; onClose:
   );
 }
 
-const KAABA = '#1d1b19';
-
 function Qibla({ place, palette, on }: { place: Place; palette: Palette; on: boolean }) {
   const bearing = useMemo(() => qiblaFor(place), [place]);
   const heading = useHeading(on);
@@ -314,8 +312,8 @@ function Qibla({ place, palette, on }: { place: Place; palette: Palette; on: boo
           <G rotation={bearing}>
             <Line x1={0} y1={18} x2={0} y2={-(R - 46)} stroke={tone} strokeWidth={5} strokeLinecap="round" />
             <Polygon points={`0,${-(R - 26)} -13,${-(R - 50)} 13,${-(R - 50)}`} fill={tone} />
-            <Rect x={-12} y={-(R + 2)} width={24} height={22} rx={3} fill={KAABA} stroke={palette.rule} strokeWidth={1} />
-            <Rect x={-12} y={-(R + 2) + 6} width={24} height={3} fill="#c9a24a" />
+            <Rect x={-12} y={-(R + 2)} width={24} height={22} rx={3} fill={QIBLA_ART.kaaba} stroke={palette.rule} strokeWidth={1} />
+            <Rect x={-12} y={-(R + 2) + 6} width={24} height={3} fill={QIBLA_ART.kiswaBand} />
           </G>
           <Circle r={7} fill={tone} />
         </G>

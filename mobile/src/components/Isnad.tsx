@@ -5,7 +5,7 @@ import type { AppIsnad } from '@shared/hadith';
 import { isnadMetro, metroOrder, type Metro, type MetroStation } from '@shared/isnadMetro';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import { blend, type Palette } from '@/lib/theme';
+import { tintOf, type Palette } from '@/lib/theme';
 
 const R = 8;
 const STROKE = 4;
@@ -62,7 +62,7 @@ function RouteMap({ metro, width, palette }: { metro: Metro; width: number; pale
   const left = NAME_W / 2;
   const right = width - NAME_W / 2;
   const x = (across: number) => (metro.cols > 1 ? right - across * (right - left) : width / 2);
-  const shade = blend(palette.ink, palette.card, 0.05);
+  const shade = tintOf(palette, 'levelShade');
   const ground = (level: number) => (metro.levels[level]?.tabaqa && level % 2 === 1 ? shade : palette.card);
   const BAND = { above: 26, below: LEVEL - 34 };
   const groundAt = (py: number) => {

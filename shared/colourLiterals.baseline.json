@@ -1,9 +1,4 @@
 {
-  "mobile/src/components/TabHint.tsx": 1,
-  "mobile/src/components/Utilities.tsx": 2,
-  "mobile/src/ui/FloatingMenu.tsx": 2,
-  "mobile/src/ui/Sheet.tsx": 1,
-  "mobile/src/ui/TabBar.tsx": 1,
   "shared/cardTint.ts": 14,
   "src/app/layout.tsx": 2,
   "src/app/manifest.ts": 2,

@@ -7,7 +7,7 @@ import { router, useSegments } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BookOpenText, Feather, House, Milestone, ScrollText, type LucideProps } from 'lucide-react-native';
 import { TAB_BAR, tabBarBottom } from '@/ui/tabBarSpace';
-import { usePalette } from '@/lib/theme';
+import { usePalette, SHADE } from '@/lib/theme';
 import { retapTab } from '@/lib/tabRetap';
 import { setCompact, useCompact, useImmersive } from '@/lib/chrome';
 import { HIDES_BAR, openPage, tapOnOpen } from '@/lib/tabGroups';
@@ -51,7 +51,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const slide = useSlideAway(away, 'bottom', FULL + tabBarBottom(insets.bottom) + 24);
   return (
     <Animated.View {...hiddenProps(away, 'box-none')} style={[{ position: 'absolute', left: TAB_BAR.side + side, right: TAB_BAR.side + side, bottom: tabBarBottom(insets.bottom),
-      borderRadius: 999, boxShadow: '0 6px 24px rgba(0, 0, 0, 0.3)' }, slide.content]}>
+      borderRadius: 999, boxShadow: SHADE.barShadow }, slide.content]}>
       <Animated.View style={[{ flexDirection: 'row', paddingHorizontal: 6, borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }, row]}>
         <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />

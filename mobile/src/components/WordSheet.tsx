@@ -14,7 +14,7 @@ import { bookState, useBooks } from '@/lib/books';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { TOP, nextCompact, type ScrollPoint } from '@/lib/scrollShrink';
 import { corpusText, words } from '@/lib/words';
-import type { Palette } from '@/lib/theme';
+import { washOf, type Palette } from '@/lib/theme';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
 import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
 import LitAyat from './quran/text/LitAyat';
@@ -208,7 +208,7 @@ function GharibCard({ entry, onOpen, head, palette }: { entry: GharibPlaced; onO
       lead={<IconButton Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => onOpen(entry.key)} />}
       row={<Text style={{ color: palette.muted, fontSize: 14 }}>{place}</Text>}>
       <LitAyat ayat={[{ words: ayah, lit: entry.words }]} menu={false} palette={palette} />
-      <View style={{ height: 1, backgroundColor: `${palette.rule}60`, marginVertical: 6 }} />
+      <View style={{ height: 1, backgroundColor: washOf(palette, 'rule'), marginVertical: 6 }} />
       <BookRuns text={entry.text} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </SharedCard>
   );

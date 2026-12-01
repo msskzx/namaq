@@ -1,3 +1,4 @@
+import { bandRuns } from '@shared/quran/quranText/bands';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { Text } from '@/ui/Text';
@@ -28,15 +29,8 @@ export type Piece<W> = { text: string; bold: boolean; words: W[]; newLine?: bool
 const paragraphs = (pieces: { newLine?: boolean }[]) => pieces.reduce<[number, number][]>((list, piece, at) =>
   piece.newLine || !list.length ? [...list, [at, at + 1]] : [...list.slice(0, -1), [list[list.length - 1][0], at + 1]], []);
 
-const runsOf = (from: number, to: number, tone: (at: number) => string | undefined) => {
-  const runs: { start: number; end: number; tone?: string }[] = [];
-  for (let at = from; at < to; at++) {
-    const last = runs[runs.length - 1];
-    if (last && last.tone && last.tone === tone(at)) last.end = at + 1;
-    else runs.push({ start: at, end: at + 1, tone: tone(at) });
-  }
-  return runs;
-};
+const runsOf = (from: number, to: number, tone: (at: number) => string | undefined) =>
+  bandRuns(Array.from({ length: to - from }, (_, i) => tone(from + i))).map(run => ({ start: from + run.from, end: from + run.to, tone: run.tone }));
 
 const widthKey = (piece: { text: string; bold: boolean }, scale: number) => `${scale}${piece.bold ? 'b' : 'r'}${piece.text}`;
 

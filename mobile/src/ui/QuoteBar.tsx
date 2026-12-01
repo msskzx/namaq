@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import EdgeBar from '@/ui/EdgeBar';
 import { Text } from '@/ui/Text';
-import type { Palette } from '@/lib/theme';
+import { washOf, type Palette } from '@/lib/theme';
 
 export type QuotePiece = { text: string; name?: boolean; mark?: boolean };
 
@@ -16,7 +16,7 @@ export default function QuoteBar({ pieces = [], by, tone, palette, size = 18, ma
     {children ?? <Text numberOfLines={lines} style={{ color: marked ? palette.green : palette.ink, fontSize: size, lineHeight: size * 1.7, textAlign: 'right' }}>
       {quoted ? <Text style={{ color: tone ?? palette.accent }}>« </Text> : null}
       {pieces.map((piece, i) => (piece.name ? <Text key={i} style={{ color: palette.accent }}>{piece.text}</Text>
-        : piece.mark ? <Text key={i} style={{ backgroundColor: `${palette.accent}38` }}>{piece.text}</Text> : piece.text))}
+        : piece.mark ? <Text key={i} style={{ backgroundColor: washOf(palette, 'accentStrong') }}>{piece.text}</Text> : piece.text))}
       {quoted ? <Text style={{ color: tone ?? palette.accent }}> »</Text> : null}
     </Text>}
     {foot}

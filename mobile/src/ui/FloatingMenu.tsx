@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { OutsideCard } from '@/ui/cardContext';
 import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Palette } from '@/lib/theme';
+import { SHADE, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 export type MenuAt = { x: number; y: number };
@@ -35,7 +35,7 @@ export default function FloatingMenu({ at, label, onClose, overlay = false, top:
         top: size ? place : at.y + 20,
         left,
         padding: 5, gap: 4, borderRadius: bubble ? 36 : 12, borderWidth: 1, borderColor: bubble ? palette.accent : palette.rule,
-        backgroundColor: palette.paper, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 10, elevation: 6,
+        backgroundColor: palette.paper, shadowColor: SHADE.shadow, shadowOpacity: 0.15, shadowRadius: 10, elevation: 6,
       }}>
       {tip}
       {(groups ?? [children]).map((group, at) => (
@@ -46,7 +46,7 @@ export default function FloatingMenu({ at, label, onClose, overlay = false, top:
   if (!overlay) return bar || null;
   return (
     <Modal visible={!!at} transparent statusBarTranslucent animationType="none" onRequestClose={onClose}>
-      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.18)' }]} onPress={onClose} accessibilityLabel="أغلق" accessibilityRole="button" />
+      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: SHADE.menuScrim }]} onPress={onClose} accessibilityLabel="أغلق" accessibilityRole="button" />
       <OutsideCard>{bar}</OutsideCard>
     </Modal>
   );

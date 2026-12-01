@@ -2,14 +2,16 @@ import type { Beat } from './growth';
 import { OUTRO, PAUSE, READY } from '@shared/video/recorder';
 import { FLOW_LINE } from '@shared/quran/quranText/flow';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
+import { BAND_RUNS } from '@shared/quran/quranText/bands';
 
 export { VIDEO_TYPES } from '@shared/video/recorder';
 
-export type SceneText = { size: number; words: { text: string; color: string }[]; header?: string; footer?: string; muted?: boolean; bare?: boolean; keys?: string[];
+export type SceneWord = { text: string; color: string; band?: string };
+export type SceneText = { size: number; words: SceneWord[]; header?: string; footer?: string; muted?: boolean; bare?: boolean; keys?: string[];
   parts?: ScenePart[] };
 export type ScenePart = { x: number; y: number; w: number; h: number; size: number; label?: string; align?: 'center' | 'right'; rule?: boolean;
   tab?: boolean | 'dashed';
-  words?: { text: string; color: string }[]; lineHeight?: number;
+  words?: SceneWord[]; lineHeight?: number;
   frame?: boolean;
   braid?: { count: number; join: boolean } };
 export type SceneBox = SceneText & { id: string; x: number; y: number; w: number; h: number };
@@ -48,7 +50,7 @@ export const geometry = (): Geometry => new Function(`${GEOMETRY}; return { plac
 
 export type Look = { paper: string; ink: string; muted: string; rule: string; accent: string; path: string; green: string; deep: string; card: string; lit: string; font: string; ui: string; logo: string;
   highlight?: string; onHighlight?: string };
-export type VideoAyah = { key: string; chip: string; name: string; label: string; words: { text: string; color: string; end?: boolean; id?: string }[] };
+export type VideoAyah = { key: string; chip: string; name: string; label: string; words: (SceneWord & { end?: boolean; id?: string })[] };
 export type VideoInput = { scene: TreeScene; beats: Beat[]; look: Look; speed: number; ask: boolean; timer: number; types: string[]; ayat: VideoAyah[] };
 
 
@@ -71,6 +73,7 @@ export function recorderPage(input: VideoInput, fontFace = '') {
 <body><canvas width="${FRAME.width}" height="${FRAME.height}"></canvas><script>
 var INPUT = ${mushafMarkOrder(JSON.stringify(input)).replace(/</g, '\\u003c')};
 ${GEOMETRY}
+${BAND_RUNS}
 ${READY}
 ${OUTRO}
 ${RECORDER}
@@ -115,13 +118,23 @@ function wrap(words, width, size) {
   words.forEach(function (word) {
     var w = ctx.measureText(word.text).width;
     if (line.length && used + space + w > width) { lines.push({ words: line, width: used }); line = []; used = 0; }
-    used += (line.length ? space : 0) + w; line.push({ text: word.text, color: word.color, width: w, end: word.end, id: word.id });
+    used += (line.length ? space : 0) + w; line.push({ text: word.text, color: word.color, band: word.band, width: w, end: word.end, id: word.id });
   });
   if (line.length) lines.push({ words: line, width: used });
   return lines;
 }
 
 // Words centred line by line in their place, as Words sets them (a line every FLOW_LINE of the size).
+function drawBands(tones, alphas, xs, words, top, height) {
+  bandRuns(tones.map(function (tone, i) { return tone && tone + ' ' + alphas[i]; })).forEach(function (run) {
+    if (!run.tone) return;
+    var left = xs[run.to - 1], right = xs[run.from] + words[run.from].width;
+    ctx.globalAlpha = alphas[run.from];
+    roundRect(left - 4, top, right - left + 8, height, 8); ctx.fillStyle = tones[run.from]; ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+}
+
 function drawWords(words, size, lineHeight, rect) {
   // The place is exactly as wide as its longest line: a pixel of slack keeps rounding from breaking that line in two.
   // A line more than the app broke into keeps inside the place, so it never runs onto the box's references.
@@ -130,12 +143,10 @@ function drawWords(words, size, lineHeight, rect) {
   ctx.font = size + 'px ' + look.font; ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   var space = ctx.measureText(' ').width;
   lines.forEach(function (line) {
-    var x = rect.x + rect.w / 2 + line.width / 2;
-    line.words.forEach(function (word) {
-      x -= word.width;
-      ctx.fillStyle = word.color; ctx.fillText(word.text, x, y + height / 2);
-      x -= space;
-    });
+    var x = rect.x + rect.w / 2 + line.width / 2, at = [];
+    line.words.forEach(function (word) { x -= word.width; at.push(x); x -= space; });
+    drawBands(line.words.map(function (word) { return word.band; }), line.words.map(function () { return 1; }), at, line.words, y + height * 0.12, height * 0.76);
+    line.words.forEach(function (word, i) { ctx.fillStyle = word.color; ctx.fillText(word.text, at[i], y + height / 2); });
     y += height;
   });
 }
@@ -306,15 +317,17 @@ function drawCard(key, t) {
   ctx.font = card.size + 'px ' + look.font; ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   var space = ctx.measureText(' ').width, index = 0, read = 0;
   card.lines.forEach(function (line) {
-    var at = x + width - pad;
+    var at = x + width - pad, xs = [], alphas = [], readings = [];
     line.words.forEach(function (word) {
-      at -= word.width;
+      at -= word.width; xs.push(at); at -= space;
       if (!word.end) read++;
-      var a = wordAlpha(key, index++, read, t);
-      var reading = word.id && now[word.id] && look.highlight;
-      if (reading) { roundRect(at - 4, y + lineHeight * 0.12, word.width + 8, lineHeight * 0.76, 8); ctx.fillStyle = look.highlight; ctx.fill(); }
-      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = reading ? look.onHighlight : word.color; ctx.fillText(word.text, at, y + lineHeight / 2); ctx.globalAlpha = 1; }
-      at -= space;
+      alphas.push(wordAlpha(key, index++, read, t));
+      readings.push(!!(word.id && now[word.id] && look.highlight));
+    });
+    drawBands(line.words.map(function (word, i) { return readings[i] ? look.highlight : alphas[i] > 0 ? word.band : undefined; }),
+      alphas.map(function (alpha, i) { return readings[i] ? 1 : alpha; }), xs, line.words, y + lineHeight * 0.12, lineHeight * 0.76);
+    line.words.forEach(function (word, i) {
+      if (alphas[i] > 0) { ctx.globalAlpha = alphas[i]; ctx.fillStyle = readings[i] ? look.onHighlight : word.color; ctx.fillText(word.text, xs[i], y + lineHeight / 2); ctx.globalAlpha = 1; }
     });
     y += lineHeight;
   });
