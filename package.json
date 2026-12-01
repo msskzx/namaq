@@ -74,6 +74,7 @@
     "model:app-people": "tsx scripts/model/buildAppPeople.ts",
     "battles:app": "tsx scripts/battles/buildAppBattles.ts",
     "battles:land": "tsx scripts/battles/buildLand.ts",
+    "history:sweep": "tsx scripts/history/sweepStorePages.ts",
     "inputs:pin": "tsx scripts/inputs/pin.ts",
     "history:validate": "tsx scripts/history/validateBatch.ts",
     "history:import": "tsx scripts/history/importBatch.ts",

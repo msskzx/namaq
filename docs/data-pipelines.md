@@ -110,22 +110,39 @@ whose entry crosses a volume names the volume per page (`23-p9` in Talhah's
 case became `4/23-p17` once the anchor carried its real volume); every other
 page takes its account's own `volumeNumber`.
 
-### Known gap: undetected partial pages
+### Sweep: is each stored page the whole printed page?
 
 A store page can silently hold only one entry's half of a printed page that
-carries two. This happens because the store was originally seeded out of
-each batch's own account pages rather than from the printed page itself, so
-a page sitting between two entries kept only whichever entry's batch created
-it. `history:validate` does not catch this — it range-checks that an anchor
-names a paragraph that exists, not that the stored page is the complete
-printed page, so a page missing its neighbour's half validates clean.
+carries two, because the store was first seeded out of each batch's own
+account pages rather than from the printed page itself. `history:validate`
+does not catch this: it checks that an anchor names a paragraph that exists,
+not that the stored page is the complete printed page. Seven such pages were
+found by chance in the batches landed 2026-10-01 (`v4/320`, `v4/321`,
+`v4/324`, `v4/330`, `v4/334` half-filled; `v4/322`, `v4/323` absent).
 
-Seven such pages surfaced in the batches landed 2026-10-01 — five held only
-half their text (`v4/320`, `v4/321`, `v4/324`, `v4/330`, `v4/334`) and two
-were absent from the store entirely (`v4/322`, `v4/323`) — each found only
-because the entry being extracted happened to touch it, not by any
-systematic check. A sweep of the whole store for pages that are a strict
-prefix of their Shamela original, to find the rest, is still owed.
+`npm run history:sweep [report.json]` compares every stored page (body and
+`.notes.md`) with the same volume and printed page of the book's turath.io
+export, pinned in `data/inputs.lock.json`. Both sides are cut to Arabic
+letters (tashkeel, digits, punctuation and footnote markers dropped, the
+honorific signs of `scripts/quran/signs.ts` spelled out) and diffed word by
+word; a run that differs only in spacing is not counted. It prints, per book,
+the pages that lack text the export has, add text, spell a word differently,
+or are not in the export, and writes the runs themselves to the report.
+Sunan al-Tirmidhi is not swept: its pages are cut at the print marks inside
+the export pages, so an export page is not a printed page.
+
+First run, 2026-12-01 (Siyar 2,976 pages, Fath al-Bari 8, al-Kawkab 74, Zad
+al-Ma'ad 11): only Siyar has findings, and the seven pages above now match.
+
+- Lack text the export has: `v4/5` (the volume's opening line «الجزء الأول،
+  بسم الله الرحمن الرحيم وبه نستعين»), `v4/68` and `v5/269` (the end of a
+  footnote), `v4/187` («أخوهم الرابع») and `v4/201` («وابنه») in the body.
+- Add text the export lacks: `v1/30`–`v1/43` (footnotes of the Shamela copy
+  that the turath export of the first volume does not carry), `v4/193`
+  («عبد الله بن سهيل بن عمرو العامري»), `v5/265` (a footnote).
+
+These are findings to settle from the print, not fixes: no store page was
+changed.
 
 ### Extraction
 
