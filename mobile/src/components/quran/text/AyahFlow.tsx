@@ -44,7 +44,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   );
 }
 
-type Run = { text: string; look?: WordLook; mark?: WordMark; lit: boolean; framed?: boolean; onPress?: () => void; place?: WordAddress };
+type Run = { text: string; look?: WordLook; mark?: WordMark; lit: boolean; onPress?: () => void; place?: WordAddress };
 
 function runsOf(node: ReactNode): Run[] {
   if (typeof node === 'string' || typeof node === 'number') return [{ text: String(node), lit: false }];
@@ -52,8 +52,8 @@ function runsOf(node: ReactNode): Run[] {
   if (!isValidElement(node)) return [];
   if (node.type === Fragment) return runsOf((node.props as { children?: ReactNode }).children);
   if (node.type !== AyahWords) throw new Error('AyahFlow draws only AyahWords, text and fragments');
-  const { children, look, mark, lit = false, framed, onPress, place } = node.props as Parameters<typeof AyahWords>[0];
-  return [{ text: children, look, mark, lit, framed, onPress, place }];
+  const { children, look, mark, lit = false, onPress, place } = node.props as Parameters<typeof AyahWords>[0];
+  return [{ text: children, look, mark, lit, onPress, place }];
 }
 
 const BOLD = new Set<TextStyle['fontWeight']>(['700', 'bold']);
@@ -70,7 +70,6 @@ function FlowText({ children, size, color, center, lines, guess }: { children: R
   return (
     <QuranLines pieces={pieces} size={size} color={color} guess={guess} center={center} lines={lines} label={pressed ? undefined : mushafText(pieces.map(piece => piece.text).join(' '))}
       band={bandOf}
-      frame={piece => (piece.words.some(run => run.framed) ? color : undefined)}
       draw={(piece, at) => {
         const place = piece.words.find(run => run.place)?.place;
         return (
@@ -95,7 +94,6 @@ export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationL
 export function AyahWords({ children, look, mark, lit = false, onPress }: { children: string; look?: WordLook;
   mark?: WordMark;
   lit?: boolean;
-  framed?: boolean;
   onPress?: () => void;
   place?: WordAddress }) {
   const { size, color } = useContext(FlowSize);

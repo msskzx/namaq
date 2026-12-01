@@ -17,13 +17,13 @@ export const light = {
   amber: '#806239',
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
-  bands: { mark: '#a97c06', forgot: '#ba6e7a', playing: '#a97c06', saved: '#9377b3', wa: '#62904d', fa: '#9377b3' },
+  bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#dec4fe' },
   phases: ['#426578', '#8a6420', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#617047', '#665177', '#806239'],
   glass: '#f8f6f0b8',
   glassEdge: '#202c351f',
   scheme: 'light' as 'light' | 'dark',
-  marks: { exact: '#5689ab', written: '#918601', root: '#9377b3' } as Partial<Record<Likeness, string>>,
+  marks: { exact: '#a0d5f9', written: '#ddd162', root: '#dec4fe' } as Partial<Record<Likeness, string>>,
 };
 
 export type Palette = typeof light;
@@ -43,7 +43,7 @@ export const dark: Palette = {
   amber: '#dcc5a0',
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
-  bands: { mark: '#926a02', forgot: '#a65c68', playing: '#926a02', saved: '#8166a0', wa: '#507d3b', fa: '#8166a0' },
+  bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#8166a0' },
   phases: ['#a9c4d1', '#dcb46e', '#d9a6b0', '#b1c59f', '#c3afd5'],
   slots: ['#a9c4d1', '#b1c59f', '#c3afd5', '#dcc5a0'],
   glass: '#242727b3',
