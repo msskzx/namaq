@@ -27,7 +27,7 @@
  },
  {
   "file": "mobile/src/components/AppShell.tsx",
-  "line": 26,
+  "line": 27,
   "owner": "AppShell",
   "key": null,
   "label": null,
@@ -52,7 +52,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 58,
+  "line": 60,
   "owner": "AyahMenuHost",
   "key": "page",
   "label": null,
@@ -63,7 +63,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 59,
+  "line": 61,
   "owner": "AyahMenuHost",
   "key": "mushaf",
   "label": null,
@@ -74,7 +74,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 60,
+  "line": 62,
   "owner": "AyahMenuHost",
   "key": "recite",
   "label": null,
@@ -85,7 +85,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 83,
+  "line": 85,
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": null,
@@ -2505,7 +2505,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 447,
+  "line": 450,
   "owner": "Reader",
   "key": "page",
   "label": null,

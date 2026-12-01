@@ -64,11 +64,15 @@ import TitleCells from '@/ui/TitleCells';
 import type { FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import { prophetSaying } from '@shared/battles/battle';
-import type { StoryPage } from '@shared/stories/story';
+import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/screens/nasab';
-import { OpeningRows } from '@/screens/openings';
+import { OpeningRows } from './OpeningRows';
+import { BalaghaBody } from './BalaghaSheet';
+import { IrabBody } from './IrabSheet';
+import { TafsirPassage } from './AyahPreviewSheet';
+import { oathList, openingList } from '@/lib/quranViews';
 import TiesRing, { foldedKinds, personNode, RoundRing, ringName, ringRoom, roundLayout, TieSheet, tiesOf, DoubtedSheet } from './TiesRing';
 import LifeColumns from './LifeColumns';
 import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, livesPairs, meetItems, meetSources, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
@@ -79,10 +83,9 @@ import { atlasPins, layerBox, layerOf } from '@shared/battles/atlas';
 import { BATTLES, battleOf } from '@/lib/battles';
 import HadithScene from './HadithScene';
 import { sceneSlots } from '@shared/hadith';
-import { openingCards, type OpeningCard } from '@shared/quran/openingKinds';
-import { ayahOf, treeList, surahNames as shortNames } from '@/lib/branches';
+import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
-import { buildOaths, oathPlace, type OathView } from '@shared/quran/oaths';
+import { oathPlace } from '@shared/quran/oaths';
 import EventPlaces from './EventPlaces';
 import { placesOf as eventPlaces, storyMap } from '@shared/quran/prophets/story';
 import { STORIES as STORY_EVENTS } from '@shared/quran/prophets/stories';
@@ -136,9 +139,7 @@ import surahCounts from '@shared/data/quran/surahs.json';
 import { allAyat, itqanSureAyat, type AyahNote } from '@shared/quran/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
 import { qiraatAyat } from '@shared/quran/qiraatData';
-import { singleAyahPassages } from '@shared/quran/tafsirSadiData';
-import { tafsirRuns } from '@shared/quran/tafsirSadi';
-import QuranWords from './quran/text/QuranWords';
+import { singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { momentItem, nameItem, rajabItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { STORY_GROUPS } from '@shared/quran/prophets/storyGroup';
@@ -171,7 +172,6 @@ import { ADHKAR_TABS, adhkarSource } from '@shared/adhkarCite';
 import { adhkarTimes, askedDhikr } from '@shared/quiz/adhkar';
 import { openDhikr } from '@/lib/adhkar';
 import { DhikrBody } from './Adhkar';
-import { QuranWord } from '@/components/quran/text/AyahFlow';
 import { dataOf } from '@shared/appData';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
@@ -801,8 +801,6 @@ function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-let openings: OpeningCard[] | undefined;
-const openingList = () => (openings ??= openingCards(ayahOf));
 
 const yearCell = (values: string[]): FactCell[] => (values.length ? [{ key: 'year', Icon: CalendarDays, label: 'السنة', readings: values.map(value => ({ value })) }] : []);
 const placeCell = (value?: string): FactCell[] => (value ? [{ key: 'place', Icon: MapPin, label: 'المكان', readings: [{ value }] }] : []);
@@ -821,8 +819,6 @@ function OpeningCardPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-let oaths: OathView[] | undefined;
-const oathList = () => (oaths ??= [...buildOaths('allah', ayahMushafWords), ...buildOaths('others', ayahMushafWords)]);
 
 function OathPost({ id, palette }: { id: string; palette: Palette }) {
   const oath = oathList().find(each => each.id === id);
@@ -1109,12 +1105,23 @@ function SiraPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح ${story.name}`} onPress={open} palette={palette} />}
       share={drawn ? <StoryShare story={story} report={report} palette={palette} /> : undefined}
       source={reportSource(report, drawn)}>
+      <SiraBody story={story} palette={palette} />
+    </Post>
+  );
+}
+
+export function SiraBody({ story, palette, inset = 16 }: { story: AppStory; palette: Palette; inset?: number }) {
+  const report = story.reports[0];
+  if (!report) return null;
+  const drawn = drawnReport(report);
+  return (
+    <>
       <TitleCells title={story.name} cells={[...yearCell((story.when?.pages ?? []).map(storyYear)), ...placeCell(story.place?.value)]} palette={palette} />
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
+      <View style={{ paddingHorizontal: inset, paddingVertical: 12, gap: 12 }}>
         {drawn ? <ReportScene report={report} palette={palette} chainAfter /> : <Report report={report} palette={palette} plain chainAfter />}
         {story.ayat.map(ayat => <StoryAyat key={ayat.from} ayat={ayat} palette={palette} folded />)}
       </View>
-    </Post>
+    </>
   );
 }
 
@@ -1337,7 +1344,6 @@ const NOTE_TOPICS: Record<AyahNote, { onPress: () => void; label: string }> = {
   irab: topic('/books', 'افتح المكتبة'),
   qiraat: topic('/qiraat', 'افتح القراءات'),
 };
-const NOTE_LINES = 4;
 
 const noteBookOn = (kind: AyahNote) => (kind === 'tafsir' ? bookState('sadi') === 'on' : kind === 'balagha' ? bookState('itqan') === 'on' : kind === 'irab' ? bookState('irab-words') === 'on' : true);
 
@@ -1349,26 +1355,18 @@ const AyahNotePost = memo(function AyahNotePost({ kind, id, day, palette }: { ki
   const [surah, number] = note.key.split(':').map(Number);
   const head = NOTE_HEADS[kind];
   const show = () => openAyahPage(note.key, kind, 'word' in note ? note.word : undefined);
+  const tafsir = kind === 'tafsir' ? tafsirSadiOf(note.key) : null;
   return (
     <Post palette={palette} head={<PostHead Icon={head.Icon} title={head.title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={NOTE_TOPICS[kind]} palette={palette} />}
         open={<OpenButton label={`افتح صفحة الآية، ${head.open}`} onPress={show} palette={palette} />}
-        source={sourcesOf(note.sources)}>
-        {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} max={2} lines bare palette={palette} /></View> : <View style={{ paddingVertical: 10, gap: 6 }}>
-          <View style={{ paddingHorizontal: 12 }}>
-            <AyahLines ayah={note.key} menu={note.key} palette={palette} shown whole write={null} checked={null} />
-          </View>
-          {'text' in note && <View style={{ paddingHorizontal: 14, paddingTop: 4 }}>
-            <QuoteBar by={[note.heading, `قال ${note.sources[0]?.author ?? ''}:`].filter(Boolean).join(' · ')} palette={palette}>
-              <Text numberOfLines={NOTE_LINES} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right', writingDirection: 'rtl' }}>
-                {tafsirRuns(note.text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: palette.accent }}>{run.text}</QuranWords> : run.text))}
-              </Text>
-            </QuoteBar>
-          </View>}
-          {'word' in note && <View style={{ paddingHorizontal: 14, gap: 2 }}>
-            <QuranWord look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{note.shown}</QuranWord>
-            <Text style={{ color: palette.ink, fontSize: 19, lineHeight: 31, textAlign: 'right' }}>{note.role}</Text>
-            <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{note.morph}</Text>
-          </View>}
+        source={kind === 'tafsir' || kind === 'balagha' ? undefined : sourcesOf(note.sources)}>
+        {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} max={2} lines bare palette={palette} /></View> : <View style={{ paddingVertical: 10, paddingHorizontal: 14, gap: 10 }}>
+          {kind === 'balagha' ? <BalaghaBody inline both={false} ayah={note.key} palette={palette} />
+            : 'word' in note ? <IrabBody inline target={{ key: note.key, word: note.word }} palette={palette} />
+            : <>
+              <AyahLines ayah={note.key} menu={note.key} palette={palette} shown whole write={null} checked={null} />
+              {kind === 'tafsir' && tafsir ? <TafsirPassage ayah={note.key} passage={tafsir} palette={palette} /> : null}
+            </>}
         </View>}
     </Post>
   );

@@ -10,6 +10,7 @@ import ShareSheet from '@/components/ShareSheet';
 import SaveNotice from '@/components/SaveNotice';
 import BackToQuiz from '@/components/BackToQuiz';
 import AyahMenuHost from '@/components/AyahMenuHost';
+import ListenHost from '@/components/ListenHost';
 import { useStackOptions } from '@/lib/stackOptions';
 import { noteRootPage } from '@/lib/ways';
 import { leave } from '@/lib/storage';
@@ -43,6 +44,7 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
             <Stack.Screen name="scene" options={{ contentStyle: { backgroundColor: palette.paper } }} />
           </Stack>
           </AyahMenuHost>
+          <ListenHost />
           <BackToQuiz />
           <ShareSheet />
           <SaveNotice />

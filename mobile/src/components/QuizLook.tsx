@@ -31,7 +31,7 @@ import { battleOf } from '@/lib/battles';
 import { GharibBody } from './GharibSheet';
 import { BalaghaBody } from './BalaghaSheet';
 import { IrabBody } from './IrabSheet';
-import { SadiText } from './AyahPreviewSheet';
+import { TafsirPassage } from './AyahPreviewSheet';
 import QiraatPlace from './QiraatPlace';
 import { BookList } from './Books';
 import ExternalLink from '@/ui/ExternalLink';
@@ -39,7 +39,6 @@ import { bookState, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
 import { QIRAAT_SOURCE } from '@shared/quran/qiraat';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
-import { tafsirSadiCredit, tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { numberVerses, type Poem } from '@shared/tajwid/poem';
 import poemData from '@shared/tajwid/tuhfat-al-atfal.json';
 import { TuhfaVerse } from '@/screens/tuhfa';
@@ -104,10 +103,7 @@ function TafsirLook({ keys, mark, palette }: { keys: string[]; mark?: string; pa
         {keys.map(key => <Chip key={key} label={name(key)} on={key === at} palette={palette} onPress={() => setAt(key)}
           Icon={key === mark ? Check : undefined} accessibilityLabel={key === mark ? `${name(key)}، الجواب` : undefined} />)}
       </View>
-      {passage && <Card palette={palette} gap={8}>
-        <SadiText text={passage.text} palette={palette} />
-        <ExternalLink url={tafsirSadiPage(passage)} color={palette.muted} size={14} style={{ textAlign: 'right' }}>{tafsirSadiCredit(passage)}</ExternalLink>
-      </Card>}
+      {passage && <TafsirPassage key={at} ayah={at} passage={passage} palette={palette} />}
     </View>
   );
 }

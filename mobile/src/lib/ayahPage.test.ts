@@ -11,6 +11,10 @@ import { revealedIn } from '@shared/stories/story';
 import gharib from '@shared/data/quran/gharib';
 import mufradat from '@shared/data/quran/mufradat';
 import { gharibAt, mufradatOf } from '@shared/quran/gharib';
+import ukbari from '@shared/data/quran/irabUkbari';
+import kashshaf from '@shared/data/quran/kashshaf';
+import { ukbariAt } from '@shared/quran/irab';
+import { kashshafAt } from '@shared/quran/kashshaf';
 
 vi.mock('./books', () => ({ bookState: () => 'on' }));
 
@@ -109,5 +113,32 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
     const names = sectionNames(ayahSections(key!));
     expect(names).toEqual([...new Set(names)]);
     expect(names.filter(name => name === 'قصة')).toHaveLength(1);
+  });
+});
+
+describe("an ayah's sections read every book of their kind (owner, 2026-11-30)", () => {
+  it("shows the i'rab section where only al-'Ukbari speaks, with all he says on the ayah", () => {
+    let alone = 0;
+    for (const key of new Set(ukbari.entries.map(([surah, ayah]) => `${surah}:${ayah}`))) {
+      const section = ayahSections(key, { ukbari }).find(each => each.id === 'irab');
+      expect(section?.id === 'irab' && section.ukbari, key).toEqual(ukbariAt(ukbari, key));
+      if (section?.id === 'irab' && !section.short) alone += 1;
+    }
+    expect(alone).toBeGreaterThan(0);
+  });
+
+  it("shows the balagha section where only al-Zamakhshari speaks, with his passage", () => {
+    for (const key of new Set(kashshaf.entries.map(([surah, from]) => `${surah}:${from}`))) {
+      const passage = kashshafAt(kashshaf, key);
+      const section = ayahSections(key, { kashshaf }).find(each => each.id === 'balagha');
+      expect(section?.id === 'balagha' && section.kashshaf, key).toEqual(passage);
+    }
+  });
+
+  it('keeps the agreed order with both books added', () => {
+    for (let ayah = 1; ayah <= 286; ayah++) {
+      const at = ayahSections(`2:${ayah}`, { kashshaf, ukbari }).map(section => ORDER.indexOf(section.id));
+      expect(at, `2:${ayah}`).toEqual([...at].sort((a, b) => a - b));
+    }
   });
 });

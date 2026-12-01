@@ -23,7 +23,7 @@ export type BookPassage = { surah: number; ayah: number; from: number; to: numbe
 
 const indexes = new WeakMap<UkbariData, Map<string, number[]>>();
 
-export function ukbariOf(data: UkbariData, key: string, words: number[]): BookPassage[] {
+export function ukbariAt(data: UkbariData, key: string): BookPassage[] {
   let index = indexes.get(data);
   if (!index) {
     index = new Map();
@@ -33,10 +33,15 @@ export function ukbariOf(data: UkbariData, key: string, words: number[]): BookPa
     });
     indexes.set(data, index);
   }
-  const all = (index.get(key) ?? []).map(at => data.entries[at]).map(([surah, ayah, from, to, page, text]) => ({ surah, ayah, from, to, page, text }));
+  return (index.get(key) ?? []).map(at => data.entries[at]).map(([surah, ayah, from, to, page, text]) => ({ surah, ayah, from, to, page, text }));
+}
+
+export function ukbariOf(data: UkbariData, key: string, words: number[]): BookPassage[] {
+  const all = ukbariAt(data, key);
   const onWord = all.filter(passage => passage.from >= 0 && words.some(word => word >= passage.from && word <= passage.to));
   return onWord.length ? onWord : all.filter(passage => passage.from < 0);
 }
 
-export const ukbariCredit = (passage: BookPassage) => `التبيان في إعراب القرآن للعكبري، ص ${num(passage.page)}`;
+export const UKBARI_BOOK = 'التبيان في إعراب القرآن';
+export const ukbariCredit = (passage: BookPassage) => `${UKBARI_BOOK} للعكبري، ص ${num(passage.page)}`;
 export const ukbariPage = (passage: BookPassage) => `https://quranpedia.net/book/309/1/${passage.page}`;
