@@ -1,3 +1,4 @@
+import { bandRuns } from '@shared/quran/quranText/bands';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import Svg, { Ellipse } from 'react-native-svg';
 import { Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
@@ -256,39 +257,15 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
       return old && old.x === x && old.y === y && old.w === w && old.h === h ? prev : { ...prev, [id]: { x, y, w, h } };
     });
   };
-  const litRuns = (cells: Cell[]) => {
-    const runs: number[][] = [];
-    cells.forEach((cell, at) => {
-      if (!cell.word) return;
-      const run = runs[runs.length - 1];
-      if (run && run[run.length - 1] === at - 1) run.push(at);
-      else runs.push([at]);
-    });
-    return runs;
-  };
   const bands = (line: string, cells: Cell[]) => {
-    const runs: number[][] = [];
-    cells.forEach((cell, at) => {
-      if (!cell.band) return;
-      const run = runs[runs.length - 1];
-      if (run && run[run.length - 1] === at - 1 && BAND_TINT[cells[run[0]].band!](palette) === BAND_TINT[cell.band](palette)) run.push(at);
-      else runs.push([at]);
-    });
-    return runs.map(run => {
-      const found = run.map(at => boxes[`${line}:${at}`]).filter(Boolean);
-      if (!found.length) return null;
-      const left = Math.min(...found.map(box => box.x));
-      const right = Math.max(...found.map(box => box.x + box.w));
-      const top = Math.min(...found.map(box => box.y));
-      const bottom = Math.max(...found.map(box => box.y + box.h));
-      return <View key={`b${run[0]}`} pointerEvents="none" style={{ position: 'absolute', left, top, width: right - left, height: bottom - top, borderRadius: 4, backgroundColor: BAND_TINT[cells[run[0]].band!](palette) }} />;
-    }).concat(litRuns(cells).map(run => {
-      const found = run.map(at => boxes[`${line}:${at}`]).filter(Boolean);
+    const layer = (key: string, tones: (string | undefined)[]) => bandRuns(tones).filter(run => run.tone).map(run => {
+      const found = cells.slice(run.from, run.to).map((_, i) => boxes[`${line}:${run.from + i}`]).filter(Boolean);
       if (!found.length) return null;
       const left = Math.min(...found.map(box => box.x)), right = Math.max(...found.map(box => box.x + box.w));
       const top = Math.min(...found.map(box => box.y)), bottom = Math.max(...found.map(box => box.y + box.h));
-      return <View key={`w${run[0]}`} pointerEvents="none" style={{ position: 'absolute', left, top, width: right - left, height: bottom - top, borderRadius: 4, backgroundColor: palette.bands.word }} />;
-    }));
+      return <View key={`${key}${run.from}`} pointerEvents="none" style={{ position: 'absolute', left, top, width: right - left, height: bottom - top, borderRadius: 4, backgroundColor: run.tone }} />;
+    });
+    return [...layer('b', cells.map(cell => (cell.band ? BAND_TINT[cell.band](palette) : undefined))), ...layer('w', cells.map(cell => (cell.word ? palette.bands.word : undefined)))];
   };
 
   const counts: Record<string, number> = {};

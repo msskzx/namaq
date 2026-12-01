@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { bandRuns } from '@shared/quran/quranText/bands';
+import { Fragment, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -30,6 +31,9 @@ import { useLoaded } from '@/lib/hooks/useLoaded';
 // see docs/plans/balagha.md
 const band = (palette: Palette) => washOf(palette, 'ink');
 const deepBand = (palette: Palette) => palette.bands.mark;
+
+const sentences = <Run extends { lit: number | null }>(runs: Run[]) =>
+  bandRuns(runs.map(run => (run.lit === null ? undefined : String(run.lit)))).map(({ from, to }) => ({ from, runs: runs.slice(from, to), said: runs[from].lit }));
 
 type Book = 'itqan' | 'kashshaf';
 const BOOK_NAMES: Record<Book, string> = { itqan: 'الإتقان للسيوطي', kashshaf: 'الكشاف للزمخشري' };
@@ -137,12 +141,14 @@ function Kashshaf({ ayah, palette, onSpan, onClose, inline }: { ayah: string; pa
           source={[{ line: KASHSHAF_BOOK, quotes: [{ text: '', cite: kashshafCredit(passage), url: kashshafPage(passage) },
             { text: `${KASHSHAF_BOOK}، ${KASHSHAF_EDITION}. نص الموسوعة القرآنية، إصدار ${book ? book.source.version : ''}، بلا حواشي الكتب المطبوعة معه. تضاء الجملة التي يسمّي فيها الزمخشري فنًّا من فنون البلاغة.` }] }]}>
           <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>
-            {kashshafRuns(passage).map((run, i) => (
-              <Text key={i} onPress={run.lit !== null ? () => setPicked(run.lit) : undefined}
-                accessibilityState={run.lit !== null ? { selected: run.lit === lit } : undefined}
-                style={run.lit !== null ? { backgroundColor: run.lit === lit ? deepBand(palette) : band(palette) } : undefined}>
-                {run.opens && <Text style={{ fontSize: 14, color: run.lit !== null ? palette.ink : palette.muted }}>{` ${run.devices.map(device => `«${device}»`).join(' ')} `}</Text>}
-                {run.quran ? <QuranWords style={{ color: run.lit !== null ? palette.ink : palette.accent }}>{run.text}</QuranWords> : run.text}
+            {sentences(kashshafRuns(passage)).map(({ from, runs, said }) => (
+              <Text key={from} onPress={said !== null ? () => setPicked(said) : undefined}
+                accessibilityState={said !== null ? { selected: said === lit } : undefined}
+                style={said !== null ? { backgroundColor: said === lit ? deepBand(palette) : band(palette) } : undefined}>
+                {runs.map((run, i) => <Fragment key={i}>
+                  {run.opens && <Text style={{ fontSize: 14, color: run.lit !== null ? palette.ink : palette.muted }}>{` ${run.devices.map(device => `«${device}»`).join(' ')} `}</Text>}
+                  {run.quran ? <QuranWords style={{ color: run.lit !== null ? palette.ink : palette.accent }}>{run.text}</QuranWords> : run.text}
+                </Fragment>)}
               </Text>
             ))}
           </Text>

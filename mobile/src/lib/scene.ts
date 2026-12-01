@@ -2,6 +2,7 @@ import type { Beat } from './growth';
 import { OUTRO, PAUSE, READY } from '@shared/video/recorder';
 import { FLOW_LINE } from '@shared/quran/quranText/flow';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
+import { BAND_RUNS } from '@shared/quran/quranText/bands';
 
 export { VIDEO_TYPES } from '@shared/video/recorder';
 
@@ -72,6 +73,7 @@ export function recorderPage(input: VideoInput, fontFace = '') {
 <body><canvas width="${FRAME.width}" height="${FRAME.height}"></canvas><script>
 var INPUT = ${mushafMarkOrder(JSON.stringify(input)).replace(/</g, '\\u003c')};
 ${GEOMETRY}
+${BAND_RUNS}
 ${READY}
 ${OUTRO}
 ${RECORDER}
@@ -123,6 +125,17 @@ function wrap(words, width, size) {
 }
 
 // Words centred line by line in their place, as Words sets them (a line every FLOW_LINE of the size).
+// Neighbouring words of one band colour share one band, as in the app (bandRuns, shared/quran/quranText/bands.ts).
+function drawBands(tones, xs, words, top, height, alphaOf) {
+  bandRuns(tones).forEach(function (run) {
+    if (!run.tone) return;
+    var left = xs[run.to - 1], right = xs[run.from] + words[run.from].width;
+    ctx.globalAlpha = alphaOf ? alphaOf(run) : 1;
+    roundRect(left - 4, top, right - left + 8, height, 8); ctx.fillStyle = run.tone; ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+}
+
 function drawWords(words, size, lineHeight, rect) {
   // The place is exactly as wide as its longest line: a pixel of slack keeps rounding from breaking that line in two.
   // A line more than the app broke into keeps inside the place, so it never runs onto the box's references.
@@ -131,13 +144,10 @@ function drawWords(words, size, lineHeight, rect) {
   ctx.font = size + 'px ' + look.font; ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   var space = ctx.measureText(' ').width;
   lines.forEach(function (line) {
-    var x = rect.x + rect.w / 2 + line.width / 2;
-    line.words.forEach(function (word) {
-      x -= word.width;
-      if (word.band) { roundRect(x - 4, y + height * 0.12, word.width + 8, height * 0.76, 8); ctx.fillStyle = word.band; ctx.fill(); }
-      ctx.fillStyle = word.color; ctx.fillText(word.text, x, y + height / 2);
-      x -= space;
-    });
+    var x = rect.x + rect.w / 2 + line.width / 2, at = [];
+    line.words.forEach(function (word) { x -= word.width; at.push(x); x -= space; });
+    drawBands(line.words.map(function (word) { return word.band; }), at, line.words, y + height * 0.12, height * 0.76);
+    line.words.forEach(function (word, i) { ctx.fillStyle = word.color; ctx.fillText(word.text, at[i], y + height / 2); });
     y += height;
   });
 }
@@ -308,16 +318,17 @@ function drawCard(key, t) {
   ctx.font = card.size + 'px ' + look.font; ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   var space = ctx.measureText(' ').width, index = 0, read = 0;
   card.lines.forEach(function (line) {
-    var at = x + width - pad;
+    var at = x + width - pad, xs = [], alphas = [], readings = [];
     line.words.forEach(function (word) {
-      at -= word.width;
+      at -= word.width; xs.push(at); at -= space;
       if (!word.end) read++;
-      var a = wordAlpha(key, index++, read, t);
-      var reading = word.id && now[word.id] && look.highlight;
-      var band = reading ? look.highlight : word.band;
-      if (band && (reading || a > 0)) { ctx.globalAlpha = reading ? 1 : a; roundRect(at - 4, y + lineHeight * 0.12, word.width + 8, lineHeight * 0.76, 8); ctx.fillStyle = band; ctx.fill(); ctx.globalAlpha = 1; }
-      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = reading ? look.onHighlight : word.color; ctx.fillText(word.text, at, y + lineHeight / 2); ctx.globalAlpha = 1; }
-      at -= space;
+      alphas.push(wordAlpha(key, index++, read, t));
+      readings.push(!!(word.id && now[word.id] && look.highlight));
+    });
+    drawBands(line.words.map(function (word, i) { return readings[i] ? look.highlight : alphas[i] > 0 ? word.band : undefined; }), xs, line.words, y + lineHeight * 0.12, lineHeight * 0.76,
+      function (run) { var shown = 1; for (var i = run.from; i < run.to; i++) if (!readings[i]) shown = Math.min(shown, alphas[i]); return shown; });
+    line.words.forEach(function (word, i) {
+      if (alphas[i] > 0) { ctx.globalAlpha = alphas[i]; ctx.fillStyle = readings[i] ? look.onHighlight : word.color; ctx.fillText(word.text, xs[i], y + lineHeight / 2); ctx.globalAlpha = 1; }
     });
     y += lineHeight;
   });

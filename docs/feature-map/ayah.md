@@ -6,14 +6,14 @@
 flowchart RL
   me["صفحة الآية"]
   style me stroke-width:3px
-  me -- "افتح ‹›" --> out0["الترجمة"]
-  me -- "…" --> out1["الرئيسية"]
-  me -- "افتح ‹› في المصحف" --> out2["المصحف"]
+  me -- "افتح ‹› في المصحف" --> out0["المصحف"]
+  me -- "افتح ‹›" --> out1["الترجمة"]
+  me -- "…" --> out2["الرئيسية"]
   me -- "افتح «‹›» في فواتح السور" --> out3["فواتح السور"]
   me -- "افتح ‹› في الأقسام" --> out4["الأقسام"]
-  me -- "افتح ‹› في القصة" --> out5["قصة النبي"]
-  me -- "افتح ‹›" --> out6["القصة"]
-  me -- "…" --> out7["حديث الصحيح"]
+  me -- "افتح ‹›" --> out5["القصة"]
+  me -- "…" --> out6["حديث الصحيح"]
+  me -- "…" --> out7["قصة النبي"]
   me -.-> sheet0{{"AyahPreviewSheet"}}
   me -.-> sheet1{{"BalaghaSheet"}}
   me -.-> sheet2{{"GharibSheet"}}
@@ -39,17 +39,18 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
+| `OpeningRows` | ‹›:1 | [المصحف](read.md) | [components/OpeningRows.tsx:58](../../mobile/src/components/OpeningRows.tsx#L58) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:113](../../mobile/src/components/battles/BattleParts.tsx#L113) |
-| `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:99](../../mobile/src/screens/ayah.tsx#L99) |
-|  | افتح ‹› في المصحف | [المصحف](read.md) | [screens/ayah.tsx:102](../../mobile/src/screens/ayah.tsx#L102) |
-|  | سمّع من هذه الآية | [المصحف](read.md) | [screens/ayah.tsx:104](../../mobile/src/screens/ayah.tsx#L104) |
-|  | (onJump) | [المصحف](read.md) | [screens/ayah.tsx:132](../../mobile/src/screens/ayah.tsx#L132) |
-| `SectionPart` | افتح «‹›» في فواتح السور | [فواتح السور](openings.md) | [screens/ayah.tsx:227](../../mobile/src/screens/ayah.tsx#L227) |
-|  | افتح ‹› في الأقسام | [الأقسام](oaths.md) | [screens/ayah.tsx:235](../../mobile/src/screens/ayah.tsx#L235) |
-|  | افتح ‹› في القصة | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:246](../../mobile/src/screens/ayah.tsx#L246) |
-|  | افتح ‹› | [القصة](story.md) | [screens/ayah.tsx:255](../../mobile/src/screens/ayah.tsx#L255) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:264](../../mobile/src/screens/ayah.tsx#L264) |
-|  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:282](../../mobile/src/screens/ayah.tsx#L282) |
+| `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:93](../../mobile/src/screens/ayah.tsx#L93) |
+|  | افتح ‹› في المصحف | [المصحف](read.md) | [screens/ayah.tsx:96](../../mobile/src/screens/ayah.tsx#L96) |
+|  | سمّع من هذه الآية | [المصحف](read.md) | [screens/ayah.tsx:98](../../mobile/src/screens/ayah.tsx#L98) |
+|  | (onJump) | [المصحف](read.md) | [screens/ayah.tsx:126](../../mobile/src/screens/ayah.tsx#L126) |
+| `SectionPart` | افتح «‹›» في فواتح السور | [فواتح السور](openings.md) | [screens/ayah.tsx:203](../../mobile/src/screens/ayah.tsx#L203) |
+|  | افتح ‹› في الأقسام | [الأقسام](oaths.md) | [screens/ayah.tsx:213](../../mobile/src/screens/ayah.tsx#L213) |
+|  | افتح ‹› | [القصة](story.md) | [screens/ayah.tsx:223](../../mobile/src/screens/ayah.tsx#L223) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:232](../../mobile/src/screens/ayah.tsx#L232) |
+|  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:250](../../mobile/src/screens/ayah.tsx#L250) |
+| `ProphetPart` | (go) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:279](../../mobile/src/screens/ayah.tsx#L279) |
 
 ## Sheets
 

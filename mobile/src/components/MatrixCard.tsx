@@ -12,7 +12,8 @@ import { matrixOf, readId, surahNames, type MatrixAyah, type MatrixCell, type Pr
 import { sharedMark } from '@/lib/marks';
 import type { Size } from '@/lib/camera';
 import { toneColor, type Palette, CARD } from '@/lib/theme';
-import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
+import AyahFlow, { AyahWords, wordBand } from './quran/text/AyahFlow';
+import { bandJoins } from '@shared/quran/quranText/bands';
 import Hourglass from '@/ui/Hourglass';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { connectionTone, wordConnections, type ConnectionEnd } from '@shared/quran/mutashabih/connections';
@@ -71,11 +72,13 @@ function Ayah({ ayah, palette, muted, light, read, shown = Infinity }: { ayah: M
     const link = light && ayah.links?.get(i)?.link;
     return link ? () => light.onWord(link) : undefined;
   };
+  const tones = ayah.words.map((_, i) => (i >= shown ? undefined : wordBand(palette, { lit: isLit(ayah, i, light, read), mark: sharedMark(ayah, i) })));
+  const joins = bandJoins(tones);
   if (registry && !muted) return <>
     {ayah.words.map((word, i) => {
       const lit = isLit(ayah, i, light, read);
       return <View key={i} ref={view => { if (view) registry.words.set(`${ayah.key}:${i}`, view); else registry.words.delete(`${ayah.key}:${i}`); }} onLayout={registry.measure} collapsable={false}>
-        <Text>{i >= shown ? <AyahWords look={UNSEEN}>{word}</AyahWords> : <AyahWords lit={lit} mark={sharedMark(ayah, i)} onPress={press(i)}>{word}</AyahWords>}</Text>
+        {i >= shown ? <AyahWords look={UNSEEN}>{word}</AyahWords> : <AyahWords lit={lit} mark={sharedMark(ayah, i)} join={joins[i]} onPress={press(i)}>{word}</AyahWords>}
       </View>;
     })}
     <AyahWords look={{ color: palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{num(number)}</AyahWords>

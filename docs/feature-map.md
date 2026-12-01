@@ -256,14 +256,14 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahMenuHost` | (mushaf) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:61](../mobile/src/components/AyahMenuHost.tsx#L61) |
 | `AyahMenuHost` | (recite) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:62](../mobile/src/components/AyahMenuHost.tsx#L62) |
 | `AyahMenuHost` | (onJump) | [المصحف](feature-map/read.md) | [components/AyahMenuHost.tsx:85](../mobile/src/components/AyahMenuHost.tsx#L85) |
-| `AyahPreviewSheet` | (open) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:41](../mobile/src/components/AyahPreviewSheet.tsx#L41) |
-| `AyahPreviewSheet` | ‹›، ‹› ‹› | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:80](../mobile/src/components/AyahPreviewSheet.tsx#L80) |
-| `AyahPreviewSheet` | (onPress) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:102](../mobile/src/components/AyahPreviewSheet.tsx#L102) |
-| `AyahPreviewSheet` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:102](../mobile/src/components/AyahPreviewSheet.tsx#L102) |
-| `Itqan` | افتح ‹› ‹› في المصحف | [المصحف](feature-map/read.md) | [components/BalaghaSheet.tsx:97](../mobile/src/components/BalaghaSheet.tsx#L97) |
-| `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:113](../mobile/src/components/BalaghaSheet.tsx#L113) |
+| `AyahPreviewSheet` | (open) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:40](../mobile/src/components/AyahPreviewSheet.tsx#L40) |
+| `AyahPreviewSheet` | (onPress) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:75](../mobile/src/components/AyahPreviewSheet.tsx#L75) |
+| `AyahPreviewSheet` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:75](../mobile/src/components/AyahPreviewSheet.tsx#L75) |
+| `CompareBody` | ‹›، ‹› ‹› | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:101](../mobile/src/components/AyahPreviewSheet.tsx#L101) |
+| `Itqan` | افتح ‹› ‹› في المصحف | [المصحف](feature-map/read.md) | [components/BalaghaSheet.tsx:104](../mobile/src/components/BalaghaSheet.tsx#L104) |
+| `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:120](../mobile/src/components/BalaghaSheet.tsx#L120) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
-| `Cell` | قراءة ‹› ‹› | [المصحف](feature-map/read.md) | [components/MatrixCard.tsx:147](../mobile/src/components/MatrixCard.tsx#L147) |
+| `Cell` | قراءة ‹› ‹› | [المصحف](feature-map/read.md) | [components/MatrixCard.tsx:151](../mobile/src/components/MatrixCard.tsx#L151) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:52](../mobile/src/components/MutashabihFace.tsx#L52) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [components/OpenInBook.tsx:11](../mobile/src/components/OpenInBook.tsx#L11) |
 | `PathAyat` | قارن ‹› | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:69](../mobile/src/components/PathAyat.tsx#L69) |
@@ -292,7 +292,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:367](../mobile/src/components/TreePager.tsx#L367) |
 | `TreePager` |  | sheet `EvidenceSheet` | [components/TreePager.tsx:368](../mobile/src/components/TreePager.tsx#L368) |
 | `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:369](../mobile/src/components/TreePager.tsx#L369) |
-| `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:59](../mobile/src/ui/Card.tsx#L59) |
+| `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:60](../mobile/src/ui/Card.tsx#L60) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
 | `TopBar` |  | sheet `SettingsSheet` | [ui/TopBar.tsx:75](../mobile/src/ui/TopBar.tsx#L75) |
 

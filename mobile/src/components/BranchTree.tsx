@@ -1,3 +1,4 @@
+import { bandJoins, type BandJoin } from '@shared/quran/quranText/bands';
 import { createContext, Fragment, memo, useContext, useId, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -16,6 +17,7 @@ import { lineId, nodeIndices, nodeId } from '@/lib/growth';
 import { CURVE, litSpine, type Span } from '@/lib/litSpine';
 import { tintOf, toneOf, UI_FONT, type Palette, CARD } from '@/lib/theme';
 import Hourglass from '@/ui/Hourglass';
+import WordBand from '@/ui/WordBand';
 import TreeIcon from './TreeIcon';
 import type { SceneBox, SceneEdge, ScenePart, SceneText, TreeScene } from '@/lib/scene';
 import { TreeText, useWordSize } from './quran/text/AyahFlow';
@@ -137,10 +139,16 @@ function BraidEdge({ count, join, palette }: { count: number; join?: boolean; pa
   );
 }
 
-function Word({ form, color, band, size, palette }: { form: WrittenForm; color: string; band?: string; size: number; palette: Palette }) {
+const TREE_GAP = 0.28;
+
+function Word({ form, color, band, join, size, palette }: { form: WrittenForm; color: string; band?: string; join: BandJoin; size: number; palette: Palette }) {
   const ink = band ? palette.ink : color;
   const part = usePart({ size, words: [{ text: quranText(form.word), color: ink, band }], lineHeight: size * FLOW_LINE });
-  return <TreeText ref={part} look={{ color: ink, backgroundColor: band }}><Written form={form} banded={!!band} palette={palette} /></TreeText>;
+  return (
+    <WordBand tone={band} join={join} pad={size * TREE_GAP}>
+      <TreeText ref={part} look={{ color: ink }}><Written form={form} banded={!!band} palette={palette} /></TreeText>
+    </WordBand>
+  );
 }
 
 function Written({ form, banded = false, palette }: { form: WrittenForm; banded?: boolean; palette: Palette }) {
@@ -167,22 +175,24 @@ function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs
   const { palette } = shared;
   const pieces = writtenPieces(words.length, i => writtenForms({ forms }, i, words[i], shared.paths?.lit).length > 1);
   const braided = pieces.some(piece => piece.kind === 'braid');
+  const joins = bandJoins(pieces.map(piece => (piece.kind === 'word' ? tones[piece.index] : undefined))).map((join, n) => [pieces[n], join] as const)
+    .reduce<Record<number, BandJoin>>((all, [piece, join]) => (piece.kind === 'word' ? { ...all, [piece.index]: join } : all), {});
   const part = usePart(sceneWords({ words, ayahKeys, at, shared, size, marks, color, forms, differs, tones: given }));
   if (!braided) {
     return (
       <TreeText ref={part} center look={{ color: color ?? palette.ink }}>
         {pieces.map((piece, n) => piece.kind === 'word' && (
-          <Fragment key={n}>{n > 0 ? ' ' : ''}<Text style={tones[piece.index] ? { color: palette.ink, backgroundColor: tones[piece.index] } : undefined}><Written form={writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit)[0]} banded={!!tones[piece.index]} palette={palette} /></Text></Fragment>
+          <Fragment key={n}>{n > 0 ? <Text style={joins[piece.index].before ? { backgroundColor: tones[piece.index] } : undefined}> </Text> : null}<Text style={tones[piece.index] ? { color: palette.ink, backgroundColor: tones[piece.index] } : undefined}><Written form={writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit)[0]} banded={!!tones[piece.index]} palette={palette} /></Text></Fragment>
         ))}
       </TreeText>
     );
   }
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: size * 0.28 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
       {pieces.map((piece, n) => {
         if (piece.kind === 'word') {
           const written = writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit);
-          return <Word key={n} form={written[0]} color={color ?? palette.ink} band={tones[piece.index]} size={size} palette={palette} />;
+          return <Word key={n} form={written[0]} color={color ?? palette.ink} band={tones[piece.index]} join={joins[piece.index]} size={size} palette={palette} />;
         }
         const strands = writtenStrands({ forms }, piece.from, piece.to, shared.paths?.lit);
         return (
