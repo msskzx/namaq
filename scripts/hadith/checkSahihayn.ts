@@ -5,11 +5,11 @@ import type { SahihSlug, SahihText } from '../../shared/sahih';
 
 interface Witness { hadithnumber: number; arabicnumber?: string | number; text: string }
 
-function witness(slug: SahihSlug): Witness[] {
+export function witness(slug: SahihSlug): Witness[] {
   return pinnedJson<{ hadiths: Witness[] }>(`hadith-api-ara-${slug}`).hadiths;
 }
 
-const words = (text: string) => text
+export const words = (text: string) => text
   .replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
   .replace(/[^ء-ي ]/g, ' ').split(/\s+/).filter(Boolean);
 const runs = (text: string) => {
@@ -17,7 +17,7 @@ const runs = (text: string) => {
   return new Set(w.slice(0, Math.max(0, w.length - 3)).map((_, i) => w.slice(i, i + 4).join(' ')));
 };
 
-function lookup(entries: { n: number; text: string }[]) {
+export function lookup(entries: { n: number; text: string }[]) {
   const index = new Map<string, number[]>();
   entries.forEach((entry, i) => { for (const run of runs(entry.text)) index.set(run, [...(index.get(run) ?? []), i]); });
   return (text: string) => {
@@ -26,17 +26,21 @@ function lookup(entries: { n: number; text: string }[]) {
     for (const run of mine) for (const i of new Set(index.get(run) ?? [])) hits.set(i, (hits.get(i) ?? 0) + 1);
     const top = Math.max(0, ...hits.values());
     const ns = [...hits].filter(([, count]) => count >= top * 0.97).map(([i]) => entries[i].n);
-    return { ns, share: mine.size ? top / mine.size : 0 };
+    const near = [...hits].filter(([, count]) => count >= top * 0.97).sort((a, b) => b[1] - a[1]).map(([i]) => entries[i]);
+    return { ns, share: mine.size ? top / mine.size : 0, near };
   };
+}
+
+export function witnessEntries(slug: SahihSlug) {
+  return witness(slug).flatMap(w => {
+    const n = Math.floor(Number(slug === 'bukhari' ? w.hadithnumber : w.arabicnumber));
+    return Number.isFinite(n) && n > 0 && w.text ? [{ n, text: w.text }] : [];
+  });
 }
 
 function check(slug: SahihSlug) {
   const files = (JSON.parse(readFileSync(`data/hadith/sahih/${slug}.json`, 'utf8')) as SahihText).kitabs;
-  const entries = witness(slug).flatMap(w => {
-    const n = Math.floor(Number(slug === 'bukhari' ? w.hadithnumber : w.arabicnumber));
-    return Number.isFinite(n) && n > 0 && w.text ? [{ n, text: w.text }] : [];
-  });
-  const best = lookup(entries);
+  const best = lookup(witnessEntries(slug));
   const wrong: string[] = [];
   let checked = 0;
   for (const file of files) for (const hadith of file.hadith) for (const route of hadith.routes) {

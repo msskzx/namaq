@@ -396,6 +396,56 @@ graph-only property. Each runs as a report first and writes only with `--apply`.
 Evidence does not sync. Claims and citations stay in PostgreSQL and no citation
 becomes a node or an edge.
 
+## The Sahihayn text
+
+`npm run hadith:sahihayn` builds `data/hadith/sahih/{bukhari,muslim}.json`
+from the turath.io exports of Shamela 1681 and 1727, pinned in
+`data/inputs.lock.json`. That text is the witness we cite through: the
+printed edition, carried digitally. It is never edited in place.
+
+A correction is a record in `data/hadith/sahih-text-fixes.json`: the hadith,
+the route, the wrong text, the right text and the printed page that shows it.
+The build applies each record after cutting the text, and refuses one whose
+wrong text does not occur exactly once in its route (or across the hadith's
+routes when the record names none), since it could not say
+which occurrence it corrects. `shared/sahihTextFixes.test.ts` checks each
+record names a printed page and holds in the built text.
+
+The second witness is hadith-api (fawazahmed0), a separate digital copy,
+pinned in the lock. It names no edition and its provenance is unknown (it may
+share an ancestor with Shamela), so a difference with it is only a lead, never
+evidence: the print decides. Two scripts compare against it:
+
+- `npm run hadith:sahihayn-check` matches each route to the witness text that
+  shares most of its four-word runs and fails on a numbering disagreement not
+  in `data/hadith/sahihayn-check-known.json`.
+- `npm run hadith:witness-diff [out.json]` diffs each route word by word with
+  its closest witness text (the one with the hadith's own number when it is
+  among the closest) and writes every differing run, and the routes it could
+  not compare, to `.cache/hadith-witness-diff.json`. Both sides are cut to
+  letters: tashkeel dropped, أإآ folded to ا, ؤ and ئ to ء, ى to ي, ة to ه,
+  «ابن» to «بن», ﷺ and ﷽ spelled out, and bracketed references with digits
+  («[٢/البقرة/ آية ٢٨٤]», carrier text inside our routes) left out. Runs that
+  differ only in spacing are not counted. It reports and never fails, and the
+  report is not committed: until each difference has a decision it would only
+  be a frozen list.
+
+First run, 2026-12-01: Bukhari 1,533 differences in 1,240 of 7,413 routes,
+Muslim 2,735 in 1,941 of 7,125 routes; 14 and 226 routes have no witness text
+close enough to compare. The differences mix slips in our copy (Muslim 868
+«كلمات» for «كلماتك», 16 «الهداني» for «الهمداني»), spelling conventions
+(السماوات/السموات, ههنا/ها هنا), carrier or editor text inside a route (the
+basmala heading many chapters in both books), edition variants, routes the two
+copies cut differently, and routes matched to the wrong witness text by a
+shared chain. (The 141 Muslim and 13 Bukhari candidates counted in November,
+plan L4, came from a narrower filter in another thread.)
+
+Not built yet: the diff with vowels (both copies are vowelled, so a vowel
+slip is invisible here), the decision record that settles a difference as a
+fix or as a kept edition variant, and the reader's mark on corrected words.
+Each difference is settled from the print once data work resumes; until then
+nothing in the text changes.
+
 ## The Quran reader
 
 The 1441 Madinah mushaf pages under `shared/data/quran/mushaf/` are the only stored Quran text (AGENTS.md, "Quran text"). Trees,

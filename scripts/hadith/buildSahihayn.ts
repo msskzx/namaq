@@ -218,8 +218,10 @@ function fixText(built: Built) {
   const fixes = (JSON.parse(readFileSync('data/hadith/sahih-text-fixes.json', 'utf8')) as TextFix[]).filter(fix => fix.book === built.index.slug);
   for (const fix of fixes) {
     const hadith = built.files.flatMap(file => file.hadith).find(each => each.n === fix.n);
-    const route = hadith?.routes.find(each => (fix.route ? each.route === fix.route : each.text.includes(fix.wrong)));
-    if (!route || !route.text.includes(fix.wrong)) throw new Error(`${fix.book} ${fix.n}: «${fix.wrong}» is not in its text`);
+    const routes = hadith?.routes.filter(each => !fix.route || each.route === fix.route) ?? [];
+    const times = routes.reduce((sum, each) => sum + each.text.split(fix.wrong).length - 1, 0);
+    const route = routes.find(each => each.text.includes(fix.wrong));
+    if (!route || times !== 1) throw new Error(`${fix.book} ${fix.n}: «${fix.wrong}» occurs ${times} times in its text, so the fix cannot say which one it corrects`);
     route.text = route.text.replace(fix.wrong, fix.right);
   }
 }
