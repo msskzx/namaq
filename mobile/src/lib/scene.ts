@@ -5,11 +5,12 @@ import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
 
 export { VIDEO_TYPES } from '@shared/video/recorder';
 
-export type SceneText = { size: number; words: { text: string; color: string }[]; header?: string; footer?: string; muted?: boolean; bare?: boolean; keys?: string[];
+export type SceneWord = { text: string; color: string; band?: string };
+export type SceneText = { size: number; words: SceneWord[]; header?: string; footer?: string; muted?: boolean; bare?: boolean; keys?: string[];
   parts?: ScenePart[] };
 export type ScenePart = { x: number; y: number; w: number; h: number; size: number; label?: string; align?: 'center' | 'right'; rule?: boolean;
   tab?: boolean | 'dashed';
-  words?: { text: string; color: string }[]; lineHeight?: number;
+  words?: SceneWord[]; lineHeight?: number;
   frame?: boolean;
   braid?: { count: number; join: boolean } };
 export type SceneBox = SceneText & { id: string; x: number; y: number; w: number; h: number };
@@ -48,7 +49,7 @@ export const geometry = (): Geometry => new Function(`${GEOMETRY}; return { plac
 
 export type Look = { paper: string; ink: string; muted: string; rule: string; accent: string; path: string; green: string; deep: string; card: string; lit: string; font: string; ui: string; logo: string;
   highlight?: string; onHighlight?: string };
-export type VideoAyah = { key: string; chip: string; name: string; label: string; words: { text: string; color: string; end?: boolean; id?: string }[] };
+export type VideoAyah = { key: string; chip: string; name: string; label: string; words: (SceneWord & { end?: boolean; id?: string })[] };
 export type VideoInput = { scene: TreeScene; beats: Beat[]; look: Look; speed: number; ask: boolean; timer: number; types: string[]; ayat: VideoAyah[] };
 
 
@@ -115,7 +116,7 @@ function wrap(words, width, size) {
   words.forEach(function (word) {
     var w = ctx.measureText(word.text).width;
     if (line.length && used + space + w > width) { lines.push({ words: line, width: used }); line = []; used = 0; }
-    used += (line.length ? space : 0) + w; line.push({ text: word.text, color: word.color, width: w, end: word.end, id: word.id });
+    used += (line.length ? space : 0) + w; line.push({ text: word.text, color: word.color, band: word.band, width: w, end: word.end, id: word.id });
   });
   if (line.length) lines.push({ words: line, width: used });
   return lines;
@@ -133,6 +134,7 @@ function drawWords(words, size, lineHeight, rect) {
     var x = rect.x + rect.w / 2 + line.width / 2;
     line.words.forEach(function (word) {
       x -= word.width;
+      if (word.band) { roundRect(x - 4, y + height * 0.12, word.width + 8, height * 0.76, 8); ctx.fillStyle = word.band; ctx.fill(); }
       ctx.fillStyle = word.color; ctx.fillText(word.text, x, y + height / 2);
       x -= space;
     });
@@ -312,7 +314,8 @@ function drawCard(key, t) {
       if (!word.end) read++;
       var a = wordAlpha(key, index++, read, t);
       var reading = word.id && now[word.id] && look.highlight;
-      if (reading) { roundRect(at - 4, y + lineHeight * 0.12, word.width + 8, lineHeight * 0.76, 8); ctx.fillStyle = look.highlight; ctx.fill(); }
+      var band = reading ? look.highlight : word.band;
+      if (band && (reading || a > 0)) { ctx.globalAlpha = reading ? 1 : a; roundRect(at - 4, y + lineHeight * 0.12, word.width + 8, lineHeight * 0.76, 8); ctx.fillStyle = band; ctx.fill(); ctx.globalAlpha = 1; }
       if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = reading ? look.onHighlight : word.color; ctx.fillText(word.text, at, y + lineHeight / 2); ctx.globalAlpha = 1; }
       at -= space;
     });

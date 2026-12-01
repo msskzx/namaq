@@ -24,8 +24,7 @@ export function videoAyat(beats: Beat[], presentation: Presentation | undefined,
     const row: MatrixAyah[] = found?.row.ayah?.ayat ?? [{ key, page: 0, words: ayahOf(key)?.words ?? [], ...NOTHING_SHARED }];
     const words = row.flatMap(ayah => [
       ...ayah.words.map((word, i) => {
-        const color = sharedTone(palette, ayah, i) ?? palette.ink;
-        return { text: mushafText(word), color, id: readId(r, ayah.key, i) };
+        return { text: mushafText(word), color: palette.ink, band: sharedTone(palette, ayah, i), id: readId(r, ayah.key, i) };
       }),
       { text: num(Number(ayah.key.split(':')[1])), color: palette.accent, end: true },
     ]);

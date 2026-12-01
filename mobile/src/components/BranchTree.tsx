@@ -138,9 +138,9 @@ function BraidEdge({ count, join, palette }: { count: number; join?: boolean; pa
   );
 }
 
-function Word({ form, color, size, palette }: { form: WrittenForm; color: string; size: number; palette: Palette }) {
-  const part = usePart({ size, words: [{ text: quranText(form.word), color }], lineHeight: size * FLOW_LINE });
-  return <TreeText ref={part} look={{ color }}><Written form={form} palette={palette} /></TreeText>;
+function Word({ form, color, band, size, palette }: { form: WrittenForm; color: string; band?: string; size: number; palette: Palette }) {
+  const part = usePart({ size, words: [{ text: quranText(form.word), color, band }], lineHeight: size * FLOW_LINE });
+  return <TreeText ref={part} look={{ color, backgroundColor: band }}><Written form={form} palette={palette} /></TreeText>;
 }
 
 function Written({ form, palette }: { form: WrittenForm; palette: Palette }) {
@@ -149,12 +149,12 @@ function Written({ form, palette }: { form: WrittenForm; palette: Palette }) {
 
 function Strand({ words, refs, size, palette }: { words: string; refs: string; size: number; palette: Palette }) {
   const frame = usePart({ size: 0, frame: true });
-  const ink = palette.marks.written ?? palette.ink;
-  const text = usePart({ size, words: [{ text: words, color: ink }], lineHeight: size * FLOW_LINE });
+  const band = palette.marks.written;
+  const text = usePart({ size, words: [{ text: words, color: palette.ink, band }], lineHeight: size * FLOW_LINE });
   const label = usePart({ label: refs, size: 11, align: 'center' });
   return (
     <View ref={frame} testID="strand" style={{ alignItems: 'center', borderWidth: 1, borderColor: palette.rule, borderRadius: 10, paddingHorizontal: 8 }}>
-      <TreeText ref={text} look={{ color: ink }}>{words}</TreeText>
+      <TreeText ref={text} look={{ color: palette.ink, backgroundColor: band }}>{words}</TreeText>
       <Text ref={label} style={{ fontFamily: UI_FONT, fontSize: 11, lineHeight: 14, color: palette.muted, marginTop: -4, paddingBottom: 2, maxWidth: 200, textAlign: 'center' }}>{refs}</Text>
     </View>
   );
@@ -172,7 +172,7 @@ function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs
     return (
       <TreeText ref={part} center look={{ color: color ?? palette.ink }}>
         {pieces.map((piece, n) => piece.kind === 'word' && (
-          <Text key={n} style={tones[piece.index] ? { color: tones[piece.index] } : undefined}>{n > 0 ? ' ' : ''}<Written form={writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit)[0]} palette={palette} /></Text>
+          <Text key={n} style={tones[piece.index] ? { backgroundColor: tones[piece.index] } : undefined}>{n > 0 ? ' ' : ''}<Written form={writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit)[0]} palette={palette} /></Text>
         ))}
       </TreeText>
     );
@@ -182,7 +182,7 @@ function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs
       {pieces.map((piece, n) => {
         if (piece.kind === 'word') {
           const written = writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit);
-          return <Word key={n} form={written[0]} color={tones[piece.index] ?? color ?? palette.ink} size={size} palette={palette} />;
+          return <Word key={n} form={written[0]} color={color ?? palette.ink} band={tones[piece.index]} size={size} palette={palette} />;
         }
         const strands = writtenStrands({ forms }, piece.from, piece.to, shared.paths?.lit);
         return (
@@ -204,7 +204,7 @@ function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs
 
 const sceneWords = ({ words, ayahKeys, at, shared, size, marks, color, forms, differs, tones: given }: WordsProps) => {
   const tones = tonesOf(words, ayahKeys, at, shared, marks, forms, differs, given);
-  return { size, lineHeight: size * FLOW_LINE, words: words.map((word, i) => ({ text: quranText(writtenForms({ forms }, i, word, shared.paths?.lit)[0].word), color: tones[i] ?? color ?? shared.palette.ink })) };
+  return { size, lineHeight: size * FLOW_LINE, words: words.map((word, i) => ({ text: quranText(writtenForms({ forms }, i, word, shared.paths?.lit)[0].word), color: color ?? shared.palette.ink, band: tones[i] })) };
 };
 
 function Tool({ label, Icon, onPress, palette, on }: { label: string; Icon: (props: LucideProps) => React.ReactNode; onPress: () => void; palette: Palette; on?: boolean }) {

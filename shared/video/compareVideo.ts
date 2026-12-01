@@ -273,7 +273,7 @@ function drawCard(card, step, at, done, dx, scroll) {
   ctx.restore();
 }
 
-// One stretch of ayat: same word in the accent, same root in purple, the lit word and its partner on the highlight, the word read underlined on the page's deeper shade.
+// One stretch of ayat: each marked word in ink on its mark's band, the lit word and its partner on the highlight, the word read underlined on the page's deeper shade.
 function drawAyat(row, x0, y, step, size) {
   var piece = row.piece, base = piece.plain ? look.muted : look.ink;
   if (row.inset) { ctx.fillStyle = piece.picked ? look.accent : 'transparent'; if (piece.picked) ctx.fillRect(x0 + INNER - M.pickBar * K, y, M.pickBar * K, row.h); }
@@ -282,8 +282,9 @@ function drawAyat(row, x0, y, step, size) {
     var t = word.token, x = x0 + word.x, baseline = y + word.row * row.line + row.line / 2 + size * 0.32;
     var reading = !piece.plain && step && step.side === row.side && step.ayah === t.ayah && step.word === t.word;
     var lit = !piece.plain && step && step.link && t.link === step.link;
-    if (lit || reading) { ctx.fillStyle = lit ? look.highlight : look.deep; ctx.fillRect(x - word.w, baseline - size * 1.05, word.w, size * 1.55); }
-    ctx.fillStyle = t.seal ? look.accent : lit ? look.onHighlight : t.kind ? (look.marks[t.kind] || base) : base;
+    var band = lit ? look.highlight : reading ? look.deep : !piece.plain && t.kind ? look.marks[t.kind] : undefined;
+    if (band) { ctx.fillStyle = band; ctx.fillRect(x - word.w, baseline - size * 1.05, word.w, size * 1.55); }
+    ctx.fillStyle = t.seal ? look.accent : lit ? look.onHighlight : base;
     ctx.fillText(t.text, x, baseline);
     if (reading) { ctx.fillStyle = look.accent; ctx.fillRect(x - word.w, baseline + size * 0.3, word.w, Math.max(2, size / 22)); }
   });

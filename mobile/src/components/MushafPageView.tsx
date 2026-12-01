@@ -376,10 +376,10 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                   style={[{ height: flowing ? size * FLOW_LINE : oval ? oneLine : lineHeight, flexDirection: 'row', alignItems: 'center', justifyContent: (centred && !flowing) || oval || (flowing && opening) ? 'center' : 'flex-start' }, inBlock]}>
                   <QuranLine spread={!centred} width={width} scale={scale} gap={GAP * size} origin={oval ? 'center' : 'right'}>
                     {bands(row.id, cells)}
-                    {cells.map(({ group, key, wordHidden, rel, at: wordAt }, at) => {
+                    {cells.map(({ group, key, wordHidden, rel, at: wordAt, band }, at) => {
                       const endHidden = (end: number) => !!hidden?.(`${group.surah}:${end}`, Number.MAX_SAFE_INTEGER);
                       const isSaved = (end: number) => saved.has(`${group.surah}:${end}`) && !endHidden(end);
-                      const tone = (end: number) => (!endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.accent : palette.muted);
+                      const tone = (end: number) => (band ? palette.ink : !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.accent : palette.muted);
                       const loose = !group.marks.some(isSaved);
                       const writing = !!group.word && wordHidden && write?.key === key;
                       const graded = !wordHidden && checked?.key === key ? (checked.right.includes(rel) ? palette.green : checked.wrong.includes(rel) ? palette.amber : null) : null;

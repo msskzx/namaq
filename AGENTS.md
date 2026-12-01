@@ -26,7 +26,8 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   `npx eslint src scripts --prune-suppressions` in `mobile/`. See docs/quality/effects.md.
 - Colours only from the palette (owner, 2026-11-30): no hex, `rgb()` or colour name in `mobile/src` outside
   `mobile/src/lib/palette.ts`, and a style's `color` uses a text token. `quality/palette-colours` enforces it, and
-  `mobile/src/lib/palette.test.ts` checks every text token against WCAG. See docs/quality/contrast.md.
+  `mobile/src/lib/palette.test.ts` checks every text token against WCAG. A marked word is ink on a band, never a
+  coloured word. See docs/quality/contrast.md.
 - Import boundaries (owner, 2026-11-28): `shared/` imports only `shared/`; the app never imports the website;
   `mobile/src/ui/` imports no feature or page; only `app/` routes import a screen. `quality/import-boundaries`
   enforces them, from the list in `shared/lint/importZones.mjs`. See docs/quality/imports.md.

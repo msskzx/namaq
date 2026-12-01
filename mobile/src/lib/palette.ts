@@ -18,8 +18,8 @@ export const light = {
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
   bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#dec4fe' },
-  phases: ['#426578', '#8a6420', '#783d49', '#506449', '#665177'],
-  slots: ['#426578', '#617047', '#665177', '#806239'],
+  phases: ['#426578', '#86611f', '#783d49', '#506449', '#665177'],
+  slots: ['#426578', '#5f6d45', '#665177', '#806239'],
   glass: '#f8f6f0b8',
   glassEdge: '#202c351f',
   scheme: 'light' as 'light' | 'dark',
@@ -66,8 +66,9 @@ export const SEA_ART = {
     wave: ['#0e1b23', '#081218'], edge: ['#9fbccb', '#6d8a99'], badge: 'rgba(0,0,0,0.75)', badgeInk: '#fff' },
 } as const;
 
-export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#eadcc2', card: '#f3ead8', ink: '#2b2620', muted: '#7a6e5c',
-  rule: '#cdbd9c', accent: '#a8432d' };
+export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#eadcc2', card: '#f3ead8', ink: '#2b2620', muted: '#6a6050',
+  rule: '#cdbd9c', accent: '#a4412c', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'],
+  slots: ['#426578', '#596641', '#665177', '#785c36'] };
 export const RAHMAN_ART = { table: '#2a2724', frame: '#b9a888', title: '#8a5a2e', mark: '#d9ccb2', lit: '#2f6b5e' } as const;
 
 export const SHADE = {
