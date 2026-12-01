@@ -23,8 +23,8 @@ const ayahOf = (key: string) => Number(key.split(':')[1]);
 
 type Asked = { compare: CompareAsk; sources?: QuizSource[] };
 
-const Words = ({ line, at, palette }: { line: CompareLine; at: number[]; palette: Palette }) =>
-  <>{at.map(i => <AyahWords key={i} mark={line.tones[i] && { kind: line.tones[i]! }} look={line.tones[i] ? undefined : { color: palette.ink }}>{line.words[i]}</AyahWords>)}</>;
+const wordsOf = (line: CompareLine, at: number[], palette: Palette, key = '') =>
+  at.map(i => <AyahWords key={`${key}:${i}`} mark={line.tones[i] && { kind: line.tones[i]! }} look={line.tones[i] ? undefined : { color: palette.ink }}>{line.words[i]}</AyahWords>);
 
 function Line({ line, palette, children, after }: { line: CompareLine; palette: Palette; children: React.ReactNode; after?: React.ReactNode }) {
   return (
@@ -67,10 +67,10 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
       <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
         {header}
         <View style={{ gap: 10, padding: 12 }}>
-          <Line line={ask.shown} palette={palette}><Words line={ask.shown} at={ask.shown.words.map((_, i) => i)} palette={palette} /></Line>
+          <Line line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>
           <Line line={ask.asked} palette={palette}>
             {pieces.map((piece, i) => 'given' in piece
-              ? <Words key={i} line={ask.asked} at={piece.given} palette={palette} />
+              ? wordsOf(ask.asked, piece.given, palette, String(i))
               : <BlankBoxes key={i} blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} />)}
           </Line>
         </View>
@@ -123,13 +123,13 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
       <ScrollView {...fit} style={{ flex: 1 }}>
         {header}
         <View style={{ gap: 10, padding: 12 }}>
-          <Line line={ask.shown} palette={palette}><Words line={ask.shown} at={ask.shown.words.map((_, i) => i)} palette={palette} /></Line>
+          <Line line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>
           <Line line={ask.asked} palette={palette}
             after={<View style={{ gap: 6, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderColor: palette.rule }}>
               {rows.map(row => <Mark key={row.index} row={row} palette={palette} hinted={!!hints?.[row.index]} />)}
             </View>}>
             {pieces.map((piece, i) => {
-              if ('given' in piece) return <Words key={i} line={ask.asked} at={piece.given} palette={palette} />;
+              if ('given' in piece) return wordsOf(ask.asked, piece.given, palette, String(i));
               const row = rows[piece.blank];
               const words = blankWords(ask, piece.blank);
               const cut = neededCut(words, row.needed);

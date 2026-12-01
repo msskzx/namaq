@@ -116,8 +116,11 @@ export const wordLook = (palette: Palette, { look, mark, lit = false }: { look?:
 
 export const wordBand = (palette: Palette, word: { look?: WordLook; mark?: WordMark; lit?: boolean }) => wordLook(palette, word).backgroundColor as string | undefined;
 
+const flat = (children: ReactNode): ReactNode[] => Children.toArray(children)
+  .flatMap(child => (isValidElement(child) && child.type === Fragment ? flat((child.props as { children?: ReactNode }).children) : [child]));
+
 function joined(palette: Palette, children: ReactNode) {
-  const words = Children.toArray(children);
+  const words = flat(children);
   const tones = words.map(child => (isValidElement(child) && child.type === AyahWords ? wordBand(palette, child.props as Parameters<typeof AyahWords>[0]) : undefined));
   const joins = bandJoins(tones);
   return words.map((child, at) => (isValidElement(child) && child.type === AyahWords ? cloneElement(child as ReactElement<Parameters<typeof AyahWords>[0]>, { join: joins[at] }) : child));
