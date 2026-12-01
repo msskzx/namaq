@@ -26,8 +26,8 @@ export function lookup(entries: { n: number; text: string }[]) {
     for (const run of mine) for (const i of new Set(index.get(run) ?? [])) hits.set(i, (hits.get(i) ?? 0) + 1);
     const top = Math.max(0, ...hits.values());
     const ns = [...hits].filter(([, count]) => count >= top * 0.97).map(([i]) => entries[i].n);
-    const closest = [...hits].find(([, count]) => count === top)?.[0];
-    return { ns, share: mine.size ? top / mine.size : 0, closest: closest === undefined ? undefined : entries[closest] };
+    const near = [...hits].filter(([, count]) => count >= top * 0.97).sort((a, b) => b[1] - a[1]).map(([i]) => entries[i]);
+    return { ns, share: mine.size ? top / mine.size : 0, near };
   };
 }
 
