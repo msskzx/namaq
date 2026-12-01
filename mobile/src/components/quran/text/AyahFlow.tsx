@@ -38,7 +38,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
       <HoldWord.Provider value={hold}>
       <FlowSize.Provider value={{ size, color, row }}>
         {row
-          ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start' }}>{joined(palette, children)}</View>
+          ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(palette, children)}</View>
           : <FlowText size={size} color={color} center={center} lines={lines} guess={width}>{children}</FlowText>}
       </FlowSize.Provider>
       </HoldWord.Provider>
@@ -108,7 +108,7 @@ export function AyahWords({ children, look, mark, lit = false, join, onPress }: 
   const text = <Text style={{ ...style, ...(row ? rest : shown) }}>{mushafText(children)}</Text>;
   const word = onPress ? <Text onPress={onPress} accessibilityRole="link">{text}</Text> : text;
   if (!row) return word;
-  return <WordBand tone={backgroundColor as string | undefined} join={join} pad={size * WORD_GAP}>{word}</WordBand>;
+  return <WordBand tone={backgroundColor as string | undefined} join={join} gap={size * WORD_GAP}>{word}</WordBand>;
 }
 
 export const wordLook = (palette: Palette, { look, mark, lit = false }: { look?: WordLook; mark?: WordMark; lit?: boolean }) =>
@@ -116,14 +116,15 @@ export const wordLook = (palette: Palette, { look, mark, lit = false }: { look?:
 
 export const wordBand = (palette: Palette, word: { look?: WordLook; mark?: WordMark; lit?: boolean }) => wordLook(palette, word).backgroundColor as string | undefined;
 
-const flat = (children: ReactNode): ReactNode[] => Children.toArray(children)
-  .flatMap(child => (isValidElement(child) && child.type === Fragment ? flat((child.props as { children?: ReactNode }).children) : [child]));
+export const flat = (children: ReactNode, under = ''): ReactElement[] => Children.toArray(children).filter(isValidElement).flatMap(child => (child.type === Fragment
+  ? flat((child.props as { children?: ReactNode }).children, `${under}${child.key}/`)
+  : [cloneElement(child, { key: `${under}${child.key}` })]));
 
 function joined(palette: Palette, children: ReactNode) {
-  const words = flat(children);
-  const tones = words.map(child => (isValidElement(child) && child.type === AyahWords ? wordBand(palette, child.props as Parameters<typeof AyahWords>[0]) : undefined));
+  const items = flat(children);
+  const tones = items.map(child => (child.type === AyahWords ? wordBand(palette, child.props as Parameters<typeof AyahWords>[0]) : undefined));
   const joins = bandJoins(tones);
-  return words.map((child, at) => (isValidElement(child) && child.type === AyahWords ? cloneElement(child as ReactElement<Parameters<typeof AyahWords>[0]>, { join: joins[at] }) : child));
+  return items.map((child, at) => (child.type === AyahWords ? cloneElement(child as ReactElement<Parameters<typeof AyahWords>[0]>, { join: joins[at] }) : child));
 }
 
 const inked = (palette: Palette, look: WordLook): WordLook => (look.backgroundColor && look.color !== 'transparent' ? { ...look, color: palette.ink } : look);

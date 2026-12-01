@@ -4,11 +4,17 @@ import type { BandJoin } from '@shared/quran/quranText/bands';
 
 const ROUND = 4;
 
-export default function WordBand({ tone, join, pad, children }: { tone?: string; join?: BandJoin; pad: number; children: ReactNode }) {
-  const right = join?.before ? 0 : ROUND;
-  const left = join?.after ? 0 : ROUND;
+const side = (joined: boolean | undefined, gap: number) => {
+  const reach = joined ? gap / 2 : gap / 4;
+  return { margin: -reach, padding: reach, round: joined ? 0 : ROUND };
+};
+
+export default function WordBand({ tone, join, gap, children }: { tone?: string; join?: BandJoin; gap: number; children: ReactNode }) {
+  const right = side(join?.before, gap);
+  const left = side(join?.after, gap);
   return (
-    <View style={{ paddingHorizontal: pad / 2, backgroundColor: tone, borderTopRightRadius: right, borderBottomRightRadius: right, borderTopLeftRadius: left, borderBottomLeftRadius: left }}>
+    <View style={{ backgroundColor: tone, marginRight: right.margin, paddingRight: right.padding, marginLeft: left.margin, paddingLeft: left.padding,
+      borderTopRightRadius: right.round, borderBottomRightRadius: right.round, borderTopLeftRadius: left.round, borderBottomLeftRadius: left.round }}>
       {children}
     </View>
   );

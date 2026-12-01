@@ -145,7 +145,7 @@ function Word({ form, color, band, join, size, palette }: { form: WrittenForm; c
   const ink = band ? palette.ink : color;
   const part = usePart({ size, words: [{ text: quranText(form.word), color: ink, band }], lineHeight: size * FLOW_LINE });
   return (
-    <WordBand tone={band} join={join} pad={size * TREE_GAP}>
+    <WordBand tone={band} join={join} gap={size * TREE_GAP}>
       <TreeText ref={part} look={{ color: ink }}><Written form={form} banded={!!band} palette={palette} /></TreeText>
     </WordBand>
   );
@@ -188,7 +188,7 @@ function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs
     );
   }
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: size * TREE_GAP }}>
       {pieces.map((piece, n) => {
         if (piece.kind === 'word') {
           const written = writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit);

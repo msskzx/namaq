@@ -125,13 +125,12 @@ function wrap(words, width, size) {
 }
 
 // Words centred line by line in their place, as Words sets them (a line every FLOW_LINE of the size).
-// Neighbouring words of one band colour share one band, as in the app (bandRuns, shared/quran/quranText/bands.ts).
-function drawBands(tones, xs, words, top, height, alphaOf) {
-  bandRuns(tones).forEach(function (run) {
+function drawBands(tones, alphas, xs, words, top, height) {
+  bandRuns(tones.map(function (tone, i) { return tone && tone + ' ' + alphas[i]; })).forEach(function (run) {
     if (!run.tone) return;
     var left = xs[run.to - 1], right = xs[run.from] + words[run.from].width;
-    ctx.globalAlpha = alphaOf ? alphaOf(run) : 1;
-    roundRect(left - 4, top, right - left + 8, height, 8); ctx.fillStyle = run.tone; ctx.fill();
+    ctx.globalAlpha = alphas[run.from];
+    roundRect(left - 4, top, right - left + 8, height, 8); ctx.fillStyle = tones[run.from]; ctx.fill();
     ctx.globalAlpha = 1;
   });
 }
@@ -146,7 +145,7 @@ function drawWords(words, size, lineHeight, rect) {
   lines.forEach(function (line) {
     var x = rect.x + rect.w / 2 + line.width / 2, at = [];
     line.words.forEach(function (word) { x -= word.width; at.push(x); x -= space; });
-    drawBands(line.words.map(function (word) { return word.band; }), at, line.words, y + height * 0.12, height * 0.76);
+    drawBands(line.words.map(function (word) { return word.band; }), line.words.map(function () { return 1; }), at, line.words, y + height * 0.12, height * 0.76);
     line.words.forEach(function (word, i) { ctx.fillStyle = word.color; ctx.fillText(word.text, at[i], y + height / 2); });
     y += height;
   });
@@ -325,8 +324,8 @@ function drawCard(key, t) {
       alphas.push(wordAlpha(key, index++, read, t));
       readings.push(!!(word.id && now[word.id] && look.highlight));
     });
-    drawBands(line.words.map(function (word, i) { return readings[i] ? look.highlight : alphas[i] > 0 ? word.band : undefined; }), xs, line.words, y + lineHeight * 0.12, lineHeight * 0.76,
-      function (run) { var shown = 1; for (var i = run.from; i < run.to; i++) if (!readings[i]) shown = Math.min(shown, alphas[i]); return shown; });
+    drawBands(line.words.map(function (word, i) { return readings[i] ? look.highlight : alphas[i] > 0 ? word.band : undefined; }),
+      alphas.map(function (alpha, i) { return readings[i] ? 1 : alpha; }), xs, line.words, y + lineHeight * 0.12, lineHeight * 0.76);
     line.words.forEach(function (word, i) {
       if (alphas[i] > 0) { ctx.globalAlpha = alphas[i]; ctx.fillStyle = readings[i] ? look.onHighlight : word.color; ctx.fillText(word.text, xs[i], y + lineHeight / 2); ctx.globalAlpha = 1; }
     });
