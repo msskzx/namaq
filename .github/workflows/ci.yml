@@ -31,6 +31,7 @@ jobs:
           path: .cache/inputs
           key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
           restore-keys: pinned-inputs-
+      - run: npm run inputs:fetch
       - run: npx prisma generate
       - run: npm run lint
       - run: npx tsc --noEmit

@@ -33,18 +33,6 @@ export function writeBuild(name: string, files: string[], outputs: Outputs) {
   writeFileSync(join(ROOT, MANIFEST), `${JSON.stringify(sorted(Object.entries({ ...readManifest(), [name]: build })), null, 1)}\n`);
 }
 
-export function staleness(name: string, build: Build): string[] {
-  const lock = readLock();
-  const changed = (kind: string, recorded: Record<string, string>, now: (key: string) => string | undefined) =>
-    Object.entries(recorded).flatMap(([key, sha]) => (now(key) === sha ? [] : [`${kind} ${key} changed`]));
-  const exists = (path: string) => (existsSync(join(ROOT, path)) ? hashOf(path) : undefined);
-  return [
-    ...changed('input', build.pinned, input => lock[input]?.sha256),
-    ...changed('file', build.files, exists),
-    ...changed('output', build.outputs, exists),
-  ].map(problem => `${name}: ${problem}; run ${build.command}`);
-}
-
 export function rebuilt(name: string, build: Build, outputs: Outputs): string[] {
   const current = (path: string) => (existsSync(join(ROOT, path)) ? readFileSync(join(ROOT, path), 'utf8') : undefined);
   return [
