@@ -1,5 +1,5 @@
-// docs/plans/data-model/plan.md, section 2
-import type { Span } from './span';
+// docs/plans/data-model/plan.md, section 2; docs/plans/data-pipeline/plan.md, L3
+import { z } from 'zod';
 
 export const genres = ['TARAJEM', 'SIRA', 'HADITH', 'SHARH', 'TAFSIR', 'HISTORY'] as const;
 export const voices = ['AUTHOR', 'TRANSMITTED', 'EDITOR_NOTE', 'REPORTED_ANONYMOUS'] as const;
@@ -63,167 +63,176 @@ export type StatementRole = (typeof statementRoles)[number];
 export type BasisRole = (typeof basisRoles)[number];
 export type Predicate = (typeof predicates)[number];
 
-export interface Work {
-  slug: string;
-  author: string;
-  genre: Genre;
-}
-
-export interface Edition {
-  slug: string;
-  work: string;
-  publisher: string;
-  editors: string[];
-  printing: string;
-}
-
-export interface Witness {
-  slug: string;
-  edition: string;
-  vowelled: boolean;
-  hasFootnotes: boolean;
-  checkedAgainstPrint: boolean;
-}
-
-export interface SpanRecord extends Span {
-  id: string;
-  edition: string;
-  volume: number;
-  page: string;
-  layer: 'MAIN' | 'NOTES';
-}
-
-export interface Unit {
-  id: string;
-  work: string;
-  type: string;
-  numbers: Record<string, string>;
-}
-
-export interface Turn {
-  id: string;
-  ordinal: number;
-  speaker?: string;
-  derivedBy?: string;
-  addressee?: string;
-  spans: string[];
-}
-
-export interface Scene {
-  ordinal: number;
-  inTurn?: string;
-  narrator?: string;
-  turns: Turn[];
-}
-
-export interface Link {
-  narrator: string;
-  mode: string[];
-  modeKey: string;
-}
-
-export interface Gap {
-  kind: 'GAP';
-  marker?: string[];
-}
-
-export interface Chain {
-  elements: (Link | Gap)[];
-  branches?: Chain[];
-  tahwil?: string[];
-}
-
-export interface Report {
-  id: string;
-  unit: string;
-  ordinal: number;
-  voice: Voice;
-  voiceBasis?: string;
-  frame?: string[];
-  isnadSpan?: string;
-  scenes?: Scene[];
-  origin: { mention: string } | { workAuthor: true };
-  chain?: Chain;
-  chainState: 'COMPLETE' | 'DEFERRED';
-}
-
-export interface Statement {
-  id: string;
-  report: string;
-  spans: string[];
-  role: StatementRole;
-}
-
-export interface Mention {
-  id: string;
-  parent: string;
-  exact: string;
-  occurrence: number;
-  role: 'SPEAKER' | 'NARRATOR' | 'SUBJECT' | 'REFERENT';
-}
-
-export interface Identification {
-  id: string;
-  mention: string;
-  agent?: string;
-  event?: string;
-  basis: { span: string; role: BasisRole }[];
-  status: 'PROPOSED' | 'DISPUTED' | 'REJECTED';
-}
-
-export type AssertionValue =
-  | { spans: string[] }
-  | { object: string; word?: KinWord }
-  /**
-   * A number read from its quote. `decadeFrom` is for a year printed without its decade («ثم سنة ثمان» after «سنة سبع
-   * وستين»): the units come from the quote, the decade from that other span, and the print stays as it is.
-   */
-  | { parsed: number; spans: string[]; decadeFrom?: string }
-  | { classified: string; spans: string[] };
-
 export const KIN_KINDS = ['IBN_AMM', 'BINT_AMM', 'IBN_AMMA', 'BINT_AMMA'] as const;
 export type KinKind = (typeof KIN_KINDS)[number];
 
+const ids = z.array(z.string());
+
+export const WorkSchema = z.strictObject({ slug: z.string(), author: z.string(), genre: z.enum(genres) });
+
+export const EditionSchema = z.strictObject({
+  slug: z.string(),
+  work: z.string(),
+  publisher: z.string(),
+  editors: z.array(z.string()),
+  printing: z.string(),
+});
+
+export const WitnessSchema = z.strictObject({
+  slug: z.string(),
+  edition: z.string(),
+  vowelled: z.boolean(),
+  hasFootnotes: z.boolean(),
+  checkedAgainstPrint: z.boolean(),
+});
+
+export const EditionsFileSchema = z.strictObject({ editions: z.array(EditionSchema), witnesses: z.array(WitnessSchema) });
+
+// docs/adr/0021-a-span-selects-text-by-quote.md
+export const SpanSchema = z.strictObject({ exact: z.string(), prefix: z.string().optional(), suffix: z.string().optional() });
+
+export const SpanRecordSchema = SpanSchema.extend({
+  id: z.string(),
+  edition: z.string(),
+  volume: z.number().int(),
+  page: z.string(),
+  layer: z.enum(layers),
+});
+
+export const UnitSchema = z.strictObject({
+  id: z.string(),
+  work: z.string(),
+  type: z.string(),
+  numbers: z.record(z.string(), z.string()),
+});
+
+export const TurnSchema = z.strictObject({
+  id: z.string(),
+  ordinal: z.number().int(),
+  speaker: z.string().optional(),
+  derivedBy: z.string().optional(),
+  addressee: z.string().optional(),
+  spans: ids,
+});
+
+export const SceneSchema = z.strictObject({
+  ordinal: z.number().int(),
+  inTurn: z.string().optional(),
+  narrator: z.string().optional(),
+  turns: z.array(TurnSchema),
+});
+
+export const LinkSchema = z.strictObject({ narrator: z.string(), mode: z.array(z.string()), modeKey: z.string() });
+export const GapSchema = z.strictObject({ kind: z.literal('GAP'), marker: z.array(z.string()).optional() });
+
+export const ChainSchema = z.strictObject({
+  elements: z.array(z.union([LinkSchema, GapSchema])),
+  get branches() {
+    return z.array(ChainSchema).optional();
+  },
+  tahwil: z.array(z.string()).optional(),
+});
+
+export const ReportSchema = z.strictObject({
+  id: z.string(),
+  unit: z.string(),
+  ordinal: z.number().int(),
+  voice: z.enum(voices),
+  voiceBasis: z.string().optional(),
+  frame: ids.optional(),
+  isnadSpan: z.string().optional(),
+  scenes: z.array(SceneSchema).optional(),
+  origin: z.union([z.strictObject({ mention: z.string() }), z.strictObject({ workAuthor: z.literal(true) })]),
+  chain: ChainSchema.optional(),
+  chainState: z.enum(chainStates),
+});
+
+export const StatementSchema = z.strictObject({ id: z.string(), report: z.string(), spans: ids, role: z.enum(statementRoles) });
+
+export const MentionSchema = z.strictObject({
+  id: z.string(),
+  parent: z.string(),
+  exact: z.string(),
+  occurrence: z.number().int().min(1),
+  role: z.enum(mentionRoles),
+});
+
+export const IdentificationSchema = z.strictObject({
+  id: z.string(),
+  mention: z.string(),
+  agent: z.string().optional(),
+  event: z.string().optional(),
+  basis: z.array(z.strictObject({ span: z.string(), role: z.enum(basisRoles) })),
+  status: z.enum(identificationStatuses),
+});
+
 // see docs/person-ties.md
-export interface KinWord {
-  span: string;
-  exact: string;
-  of: 'subject' | 'object';
-  kind: KinKind;
-}
+export const KinWordSchema = z.strictObject({
+  span: z.string(),
+  exact: z.string(),
+  of: z.enum(['subject', 'object']),
+  kind: z.enum(KIN_KINDS),
+});
 
-export interface Assertion {
-  id: string;
-  subject: string;
-  predicate: Predicate;
-  value: AssertionValue;
-  restsOn: string[];
-  status: 'LEGACY' | 'PROPOSED' | 'DISPUTED' | 'REJECTED';
-}
+export const AssertionValueSchema = z.xor(
+  [
+    z.strictObject({ spans: ids }),
+    z.strictObject({ object: z.string(), word: KinWordSchema.optional() }),
+    /**
+     * A number read from its quote. `decadeFrom` is for a year printed without its decade («ثم سنة ثمان» after «سنة سبع
+     * وستين»): the units come from the quote, the decade from that other span, and the print stays as it is.
+     */
+    z.strictObject({ parsed: z.number(), spans: ids, decadeFrom: z.string().optional() }),
+    z.strictObject({ classified: z.string(), spans: ids }),
+  ],
+  { error: 'a value is one of { spans }, { object, word? }, { parsed, spans, decadeFrom? } or { classified, spans }' },
+);
 
-export interface SharhLink {
-  id: string;
-  explains: string;
-  basis: string[];
-}
+export const AssertionSchema = z.strictObject({
+  id: z.string(),
+  subject: z.string(),
+  predicate: z.enum(predicates),
+  value: AssertionValueSchema,
+  restsOn: ids,
+  status: z.enum(assertionStatuses),
+});
 
-export interface EventLink {
-  id: string;
-  units: string[];
-  basis: string[];
-}
+export const SharhLinkSchema = z.strictObject({ id: z.string(), explains: z.string(), basis: ids });
+export const EventLinkSchema = z.strictObject({ id: z.string(), units: ids, basis: ids });
 
-export interface UnitFile {
-  unit: Unit;
-  spans: SpanRecord[];
-  reports: Report[];
-  statements: Statement[];
-  mentions: Mention[];
-  identifications: Identification[];
-  assertions: Assertion[];
-  sharhLinks?: SharhLink[];
-  eventLinks?: EventLink[];
-}
+export const UnitFileSchema = z.strictObject({
+  unit: UnitSchema,
+  spans: z.array(SpanRecordSchema).default([]),
+  reports: z.array(ReportSchema).default([]),
+  statements: z.array(StatementSchema).default([]),
+  mentions: z.array(MentionSchema).default([]),
+  identifications: z.array(IdentificationSchema).default([]),
+  assertions: z.array(AssertionSchema).default([]),
+  sharhLinks: z.array(SharhLinkSchema).optional(),
+  eventLinks: z.array(EventLinkSchema).optional(),
+});
+
+export type Work = z.infer<typeof WorkSchema>;
+export type Edition = z.infer<typeof EditionSchema>;
+export type Witness = z.infer<typeof WitnessSchema>;
+export type Span = z.infer<typeof SpanSchema>;
+export type SpanRecord = z.infer<typeof SpanRecordSchema>;
+export type Unit = z.infer<typeof UnitSchema>;
+export type Turn = z.infer<typeof TurnSchema>;
+export type Scene = z.infer<typeof SceneSchema>;
+export type Link = z.infer<typeof LinkSchema>;
+export type Gap = z.infer<typeof GapSchema>;
+export type Chain = z.infer<typeof ChainSchema>;
+export type Report = z.infer<typeof ReportSchema>;
+export type Statement = z.infer<typeof StatementSchema>;
+export type Mention = z.infer<typeof MentionSchema>;
+export type Identification = z.infer<typeof IdentificationSchema>;
+export type KinWord = z.infer<typeof KinWordSchema>;
+export type AssertionValue = z.infer<typeof AssertionValueSchema>;
+export type Assertion = z.infer<typeof AssertionSchema>;
+export type SharhLink = z.infer<typeof SharhLinkSchema>;
+export type EventLink = z.infer<typeof EventLinkSchema>;
+export type UnitFile = z.infer<typeof UnitFileSchema>;
 
 export interface WorkFolder {
   work: Work;
