@@ -33,7 +33,7 @@ export function WriteBox({ text, size, palette, typed, active, onPress, onActive
     <Pressable ref={box} onPress={onPress} accessibilityRole="button" accessibilityLabel={label ? `${label}${typed ? `: ${typed}` : ''}` : typed ? `كلمة مكتوبة: ${typed}` : 'اكتب هذه الكلمة'} accessibilityState={{ selected: active }}
       style={{ height: size * 1.25, overflow: 'hidden', justifyContent: 'center', borderRadius: 5, backgroundColor: palette.paper, borderWidth: active ? 2 : 1, borderColor: active ? palette.accent : palette.rule }}>
       <Text selectable={false} style={{ fontFamily: QURAN_FONT, fontSize: size, color: 'transparent', marginVertical: -size }}>{text}</Text>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, paddingHorizontal: 3, justifyContent: 'center' }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'center' }}>
         <FitLine text={typed || hint || ''} size={size * 0.72} lineHeight={size * 1.1} style={{ color: typed ? palette.ink : palette.muted }} />
       </View>
     </Pressable>
