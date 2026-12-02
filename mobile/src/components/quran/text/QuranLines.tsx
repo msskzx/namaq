@@ -30,7 +30,7 @@ const paragraphs = (pieces: { newLine?: boolean }[]) => pieces.reduce<[number, n
   piece.newLine || !list.length ? [...list, [at, at + 1]] : [...list.slice(0, -1), [list[list.length - 1][0], at + 1]], []);
 
 const runsOf = (from: number, to: number, tone: (at: number) => string | undefined) =>
-  bandRuns(Array.from({ length: to - from }, (_, i) => tone(from + i))).map(run => ({ start: from + run.from, end: from + run.to, tone: run.tone }));
+  bandRuns(Array.from({ length: to - from }, (_, i) => tone(from + i))).map(run => ({ ...run, start: from + run.from, end: from + run.to }));
 
 const widthKey = (piece: { text: string; bold: boolean }, scale: number) => `${scale}${piece.bold ? 'b' : 'r'}${piece.text}`;
 
@@ -84,15 +84,25 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
         return (
           <View key={n} style={{ height: line, flexDirection: 'row', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start' }}>
             <QuranLine spread={spread} width={width} scale={Math.min(1, width / drawn)} gap={0} origin={center ? 'center' : 'right'}>
-              {runsOf(from, to, at => band?.(pieces[at])).map(({ start, end, tone }, k) => {
-                const spacer = (at: number) => <View key={`${at}-`} style={spread ? { flexGrow: 1 } : { width: gap }} />;
+              {runsOf(from, to, at => band?.(pieces[at])).map(({ start, end, tone, before: meets, after: meetsNext }, k, runs) => {
+                const room = spread ? { flexGrow: 1 } : { width: gap };
+                const spacer = (at: number) => <View key={`${at}-`} style={room} />;
+                const before = runs[k - 1]?.tone;
+                const meeting = (at: number, right: string, left: string) => (
+                  <View key={`${at}-`} style={{ ...room, alignSelf: 'stretch', flexDirection: 'row' }}>
+                    <View style={{ flex: 1, backgroundColor: right }} />
+                    <View style={{ flex: 1, backgroundColor: left }} />
+                  </View>
+                );
                 const drawn = Array.from({ length: end - start }, (_, i) => [i > 0 && spacer(start + i), <Fragment key={start + i}>{draw(pieces[start + i], start + i)}</Fragment>]);
                 const basis = spread && end - start > 1 ? pieces.slice(start, end).reduce((sum, piece) => sum + sized(piece), 0) : undefined;
+                const right = meets ? 0 : BAND_ROUND, left = meetsNext ? 0 : BAND_ROUND;
                 return [
-                  k > 0 && spacer(start),
+                  k > 0 && (meets && before ? meeting(start, before, tone!) : spacer(start)),
                   tone
                     // see R0074
-                    ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, width: basis, flexDirection: 'row', alignItems: 'center', backgroundColor: tone, borderRadius: BAND_ROUND }}>{drawn}</View>
+                    ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, width: basis, flexDirection: 'row', alignItems: 'center', backgroundColor: tone,
+                      borderTopRightRadius: right, borderBottomRightRadius: right, borderTopLeftRadius: left, borderBottomLeftRadius: left }}>{drawn}</View>
                     : drawn,
                 ];
               })}

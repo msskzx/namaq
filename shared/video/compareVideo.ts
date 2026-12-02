@@ -290,7 +290,10 @@ function drawAyat(row, x0, y, step, size) {
   bandRuns(words.map(function (each) { return each.band ? each.band + '|' + each.word.row : undefined; })).forEach(function (run) {
     if (!run.tone) return;
     var first = words[run.from].word, last = words[run.to - 1].word, baseline = y + first.row * row.line + row.line / 2 + size * 0.32;
-    ctx.fillStyle = words[run.from].band; ctx.fillRect(x0 + last.x - last.w, baseline - size * 1.05, first.x - last.x + last.w, size * 1.55);
+    var before = words[run.from - 1], after = words[run.to];
+    var right = before && before.band && before.word.row === first.row ? (first.x + before.word.x - before.word.w) / 2 : first.x;
+    var left = after && after.band && after.word.row === last.row ? (last.x - last.w + after.word.x) / 2 : last.x - last.w;
+    ctx.fillStyle = words[run.from].band; ctx.fillRect(x0 + left, baseline - size * 1.05, right - left, size * 1.55);
   });
   words.forEach(function (each) {
     var word = each.word, t = word.token, x = x0 + word.x, baseline = y + word.row * row.line + row.line / 2 + size * 0.32;
