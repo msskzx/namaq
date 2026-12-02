@@ -19,7 +19,7 @@ export function CardPicture({ head, sources, width, palette, pad = 0, gap, child
   pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; children: React.ReactNode }) {
   const [inner, setInner] = useState<Record<string, Source[]>>({});
   const slot = useMemo(() => ({ set: (id: string, source: Source[] | null) => setInner(now => {
-    if (source ? now[id]?.map(given => given.line).join('|') === source.map(given => given.line).join('|') : !(id in now)) return now;
+    if (source ? JSON.stringify(now[id]) === JSON.stringify(source) : !(id in now)) return now;
     const next = { ...now };
     if (source) next[id] = source; else delete next[id];
     return next;

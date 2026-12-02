@@ -61,19 +61,19 @@ function Book({ source, first, onClose, palette }: { source: Source; first: bool
     <View style={{ gap: 4, paddingTop: first ? 4 : 12, marginTop: first ? 0 : 12, borderTopWidth: first ? 0 : 1, borderColor: palette.rule }}>
       <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', textAlign: 'right' }}>{source.line}</Text>
       {editions.map(edition => <Text key={edition} style={DETAIL(palette)}>{edition}</Text>)}
-      {quotes.map((quote, i) => <Cited key={`${i}:${quote.text}`} quote={quote} onClose={onClose} palette={palette} />)}
+      {quotes.map((quote, i) => <Cited key={`${i}:${quote.text}`} quote={quote} book={source.line} onClose={onClose} palette={palette} />)}
       {(source.links ?? []).map(link => <ExternalLink key={link.url} url={link.url} color={palette.accent} size={14} style={{ textAlign: 'right' }}>{link.label}</ExternalLink>)}
     </View>
   );
 }
 
-function Cited({ quote, onClose, palette }: { quote: Quote; onClose: () => void; palette: Palette }) {
+function Cited({ quote, book, onClose, palette }: { quote: Quote; book: string; onClose: () => void; palette: Palette }) {
   if (!quote.url) return <Text style={quote.text.startsWith('«') ? QUOTE(palette) : DETAIL(palette)}>{quote.text}{quote.cite ? ` ${quote.cite}` : ''}</Text>;
   return (
     <View style={{ gap: 2 }}>
       {quote.text ? <Text style={QUOTE(palette)}>{`«${quote.text}»`}</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <ExternalLink url={quote.url} color={palette.accent} size={14} style={{ textAlign: 'right', paddingVertical: 4 }}>{quote.cite}</ExternalLink>
+        <ExternalLink url={quote.url} color={palette.accent} size={14} accessibilityLabel={`افتح ${book} ${quote.cite ?? ''}`} style={{ textAlign: 'right', paddingVertical: 4 }}>{quote.cite}</ExternalLink>
         {quote.read && <OpenInBook book={quote.read.book} printed={quote.read.printed} onClose={onClose} palette={palette} />}
       </View>
     </View>

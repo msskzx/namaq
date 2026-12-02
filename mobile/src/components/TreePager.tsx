@@ -57,6 +57,7 @@ const DOUBLE_TAP = 280;
 const SWIPE = 0.2;
 const FLICK = 500;
 const FOOT = 78;
+const SOURCE_ROW = 44;
 
 function useSaved(piece: BranchPiece) {
   return isSaved(piece, useSyncExternalStore(subscribeBookmarks, readBookmarks));
@@ -99,7 +100,7 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
   );
 }
 
-function PieceSources({ piece, palette }: { piece: BranchPiece; palette: Palette }) {
+export function PieceSources({ piece, palette }: { piece: BranchPiece; palette: Palette }) {
   const sources = useMemo(() => sourcesOf(pieceSources(piece.keys, piece.group)), [piece]);
   return <SourceLine named={sources} sources={sources} palette={palette} />;
 }
@@ -362,7 +363,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                     <TreeCard piece={pieces[at]} list={list} palette={palette} view={page} lane={at === index ? lane : undefined} around={atAround}
                       rotated={rotatedId === pieces[at].id} growth={at === index ? treeGrowth : undefined} sceneRef={at === index ? sceneRef : undefined} shareRef={at === index ? shareRef : undefined}
                       initialCamera={at === index ? restore.current : undefined}
-                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
+                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT + SOURCE_ROW} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
                   )}</ScrollingTree>}
             </View>
             );
