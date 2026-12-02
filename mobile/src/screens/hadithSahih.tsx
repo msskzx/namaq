@@ -9,7 +9,7 @@ import { storiesOfHadith } from '@/lib/links';
 import { People } from '@/components/battles/BattleParts';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
 import { rangeName, reportHadith } from '@shared/stories/story';
-import { findHadith, lastLink, placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
+import { findHadith, placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
@@ -95,7 +95,7 @@ export default function HadithSahihScreen() {
   const [index, setIndex] = useState(-1);
   const shown = index >= 0 ? index : start;
   const hadith = all[shown];
-  useOnChange([book, hadith], () => { if (book && hadith) rememberOpened(book.slug, hadith.n, lastLink(hadith.routes[0]), opening(hadith)); });
+  useOnChange([book, hadith], () => { if (book && hadith) rememberOpened(book.slug, hadith.n, opening(hadith)); });
   const [width, setWidth] = useState(0);
   const list = useRef<FlatList<SahihHadith>>(null);
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {

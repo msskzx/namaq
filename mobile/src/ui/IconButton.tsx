@@ -58,7 +58,7 @@ export default function IconButton({ Icon, name, label = name, onPress, size = '
       style={({ pressed }) => ({
         minWidth: small ? dims.box : 44, height: small ? dims.box : undefined, minHeight: small ? undefined : NAMED_HEIGHT,
         flexDirection: small ? 'row' : 'column', alignItems: 'center', justifyContent: small ? 'center' : 'flex-start', gap: small ? 4 : 2, paddingHorizontal: framed ? 14 : 4,
-        paddingTop: small ? 0 : Math.max(0, centre - (round ? dims.box : dims.icon) / 2),
+        paddingTop: small ? 0 : Math.max(0, centre - (round ? dims.box : dims.icon) / 2), paddingBottom: framed ? 6 : 0,
         opacity: disabled && !round ? 0.4 : pressed ? 0.6 : 1,
       })}>
       {framed && <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, borderRadius: 12, borderWidth: 1, borderColor: palette.rule }} />}

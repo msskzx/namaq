@@ -23,9 +23,10 @@ import { shuffle } from '@shared/quiz/random';
 import { orders, recited, ticks } from '@shared/quiz/choiceKinds';
 import { writeAsk } from '@shared/quiz/writeAsk';
 import { surahName } from '@shared/quran/surahNames';
+import { nowQuiz } from './later';
 
 export type QuizList = { filters: GroupFilters; range: JuzRange | null; saved: boolean };
-export const SOLO_KINDS: QuizTopic[] = ['BRANCHES', ...CHOICE_TOPICS];
+export const SOLO_KINDS: QuizTopic[] = ['BRANCHES', ...CHOICE_TOPICS.filter(nowQuiz)];
 export type SoloSettings = { kinds: QuizTopic[]; list: QuizList; difficulty: Difficulty; leaves: number; length: number; apart?: boolean };
 export const DEFAULT_LIST: QuizList = { filters: { categories: QUIZ_CATEGORIES }, range: null, saved: false };
 export const DEFAULT_SOLO: SoloSettings = { kinds: ['BRANCHES'], list: DEFAULT_LIST, difficulty: DEFAULT_DIFFICULTY, leaves: DEFAULT_LEAVES, length: 5 };
@@ -73,7 +74,7 @@ function poolFor(list: QuizList, bookmarks: Bookmark[] = readBookmarks()): Pool 
 }
 
 const scopeOf = (settings: Pick<SoloSettings, 'list' | 'apart'>): ChoiceScope => ({ range: settings.list.range, filters: { ...settings.list.filters, ...(settings.apart && { apart: '1' }) } });
-const kindsOf = (settings: Pick<SoloSettings, 'kinds'>) => CHOICE_KINDS.filter(kind => settings.kinds.includes(kind.id));
+const kindsOf = (settings: Pick<SoloSettings, 'kinds'>) => CHOICE_KINDS.filter(kind => nowQuiz(kind.id) && settings.kinds.includes(kind.id));
 
 export function availability(settings: Pick<SoloSettings, 'kinds' | 'list' | 'apart'>, bookmarks?: Bookmark[]) {
   const trees = settings.kinds.includes('BRANCHES') ? poolFor(settings.list, bookmarks).candidates.length : 0;
@@ -167,7 +168,7 @@ export function partyQuiz(settings: PartySettings, random: Random = Math.random)
   const trees = settings.topics.includes('BRANCHES')
     ? branchQuiz(branchQuestionPool(corpus.ayat as BranchAyah[], range, quizTrees(range, scope)), settings.length * 3, settings.leaves, random, settings.difficulty)
     : [];
-  const kinds = CHOICE_KINDS.filter(kind => settings.topics.includes(kind.id)).map(kind => kind.questions(choiceScope, settings.difficulty, random, settings.length * 3));
+  const kinds = CHOICE_KINDS.filter(kind => nowQuiz(kind.id) && settings.topics.includes(kind.id)).map(kind => kind.questions(choiceScope, settings.difficulty, random, settings.length * 3));
   const written = settings.topics.some(topic => WRITTEN_TOPICS.includes(topic));
   const questions = kunyaNotFirst(mixQuestions<SoloQuestion>([trees, ...kinds], settings.length, random, questionAyat)).map(question => {
     const choice = question as ChoiceQuestion;

@@ -23,10 +23,10 @@ import { DRAW_MODES, type DrawMode } from '@shared/hadith';
 
 
 
-export function StoryView({ story, palette, titled }: { story: AppStory; palette: Palette; titled?: boolean }) {
+export function StoryView({ story, palette, textOnly }: { story: AppStory; palette: Palette; textOnly?: boolean }) {
   const [main, ...rest] = story.reports;
   const place = story.place ? sourcesOf(uniqueSources(story.place.refs.map(citeSource))) : [];
-  const drawn = !titled && !!main && drawnReport(main);
+  const drawn = !textOnly && !!main && drawnReport(main);
   const [mode, setMode] = useState<DrawMode>('drawing');
   const lines = drawn ? reportLines(main) : [];
   const slots = reportSlots(lines, palette.slots.length);
@@ -46,7 +46,7 @@ export function StoryView({ story, palette, titled }: { story: AppStory; palette
     </View>
     {main ? (
       <CardWithRow palette={palette} pad={16} gap={0} source={reportSource(main, drawing)} lead={<HadithOpen report={main} />} row={drawn ? <StoryShare story={story} report={main} palette={palette} /> : undefined}>
-        {drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} titled={titled} plain />}
+        {drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} plain />}
       </CardWithRow>
     ) : null}
     {story.ayat.map(ayat => <CardWithRow key={ayat.from} palette={palette}><StoryAyat ayat={ayat} palette={palette} /></CardWithRow>)}
@@ -54,7 +54,7 @@ export function StoryView({ story, palette, titled }: { story: AppStory; palette
       <View style={{ gap: 10 }}>
         <Folded credit={rest.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب'} palette={palette}>
           <View style={{ gap: 10 }}>
-            {rest.map(report => <CardWithRow key={report.url + (report.isnad ?? '')} palette={palette} pad={16} gap={0} source={reportSource(report)} lead={<HadithOpen report={report} />}><Report report={report} palette={palette} titled={titled} plain /></CardWithRow>)}
+            {rest.map(report => <CardWithRow key={report.url + (report.isnad ?? '')} palette={palette} pad={16} gap={0} source={reportSource(report)} lead={<HadithOpen report={report} />}><Report report={report} palette={palette} plain /></CardWithRow>)}
           </View>
         </Folded>
       </View>
