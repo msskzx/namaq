@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
@@ -11,9 +11,13 @@ import type { BranchPiece } from '@shared/quran/branchInventory';
 import { indexRows, placesCount, surahCounts, type IndexRow } from '@shared/quran/mutashabih/surahIndex';
 import { TAGS } from '@shared/quran/mutashabih/types';
 import type { Palette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { useCompact, useShrinkOnScroll } from '@/lib/chrome';
+import Animated from 'react-native-reanimated';
+import Pager from '@/ui/Pager';
+import { useSlideAway } from '@/ui/motion';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 
+const STRIP = 70;
 const words = new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words]));
 const placeName = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
 const booksLine = (names: string[]) => (names.length > 2 ? `${num(names.length)} كتب` : names.join(' و'));
@@ -42,24 +46,38 @@ function Row({ row, palette, onOpen }: { row: IndexRow; palette: Palette; onOpen
   );
 }
 
-export default function MutashabihIndex({ pieces, start, onOpen, palette, bottom }: {
-  pieces: BranchPiece[]; start?: number; onOpen: (piece: BranchPiece, surah: number) => void; palette: Palette; bottom: number;
+function SurahPage({ pieces, surah, palette, bottom, onOpen }: {
+  pieces: BranchPiece[]; surah: number; palette: Palette; bottom: number; onOpen: (piece: BranchPiece, surah: number) => void;
 }) {
-  const counts = useMemo(() => surahCounts(pieces), [pieces]);
-  const first = counts.findIndex(Boolean) + 1;
-  const [picked, setPicked] = useState(start && counts[start - 1] ? start : first);
-  const rows = useMemo(() => indexRows(pieces, picked), [pieces, picked]);
+  const rows = useMemo(() => indexRows(pieces, surah), [pieces, surah]);
   const onScroll = useShrinkOnScroll();
   return (
-    <FlatList data={rows} keyExtractor={row => `${row.piece.id}:${row.place.key}:${row.place.start}`} initialNumToRender={12} windowSize={7} onScroll={onScroll} scrollEventThrottle={16}
+    <FlatList data={rows} keyExtractor={row => `${row.piece.id}:${row.place.key}:${row.place.start}`} initialNumToRender={8} windowSize={7} onScroll={onScroll} scrollEventThrottle={16}
       contentContainerStyle={{ paddingBottom: bottom }}
-      ListHeaderComponent={<View style={{ paddingHorizontal: 16, paddingBottom: 6, gap: 8 }}>
-        <BarStrip counts={counts} picked={picked - 1} onPick={at => setPicked(at + 1)} name={at => surahName(at + 1)} height={64} label="مواضع المتشابه في كل سورة" palette={palette} />
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20 }}>{surahName(picked)}</Text>
-          <Text style={{ color: palette.muted, fontSize: 14 }}>{placesCount(rows.length)}</Text>
-        </View>
+      ListHeaderComponent={<View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 6 }}>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20 }}>{surahName(surah)}</Text>
+        <Text style={{ color: palette.muted, fontSize: 14 }}>{placesCount(rows.length)}</Text>
       </View>}
-      renderItem={({ item }) => <Row row={item} palette={palette} onOpen={() => onOpen(item.piece, picked)} />} />
+      renderItem={({ item }) => <Row row={item} palette={palette} onOpen={() => onOpen(item.piece, surah)} />} />
+  );
+}
+
+export default function MutashabihIndex({ pieces, surah, onSurah, onOpen, palette, bottom }: {
+  pieces: BranchPiece[]; surah: number; onSurah: (surah: number) => void; onOpen: (piece: BranchPiece, surah: number) => void; palette: Palette; bottom: number;
+}) {
+  const counts = useMemo(() => surahCounts(pieces), [pieces]);
+  const surahs = useMemo(() => counts.flatMap((count, at) => (count ? [at + 1] : [])), [counts]);
+  const page = Math.max(0, surahs.indexOf(surah));
+  const strip = useSlideAway(useCompact(), 'top', STRIP);
+  return (
+    <View style={{ flex: 1 }}>
+      <Animated.View style={[{ overflow: 'hidden' }, strip.frame]}>
+        <Animated.View style={[{ paddingHorizontal: 16, paddingBottom: 6 }, strip.content]}>
+          <BarStrip counts={counts} picked={surahs[page] - 1} onPick={at => onSurah(at + 1)} name={at => surahName(at + 1)} pill={false} height={STRIP - 6} label="مواضع المتشابه في كل سورة" palette={palette} />
+        </Animated.View>
+      </Animated.View>
+      <Pager data={surahs} index={page} onIndex={at => onSurah(surahs[at])} keyOf={String}
+        renderPage={each => <SurahPage pieces={pieces} surah={each} palette={palette} bottom={bottom} onOpen={onOpen} />} />
+    </View>
   );
 }
