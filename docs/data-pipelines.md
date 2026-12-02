@@ -418,6 +418,13 @@ adding that person's record, which waits for data work to resume. `src/lib/model
 check in the tests, so CI runs it with `npm test`.
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
+The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
+chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn
+speaker and addressee, chain narrator, report origin, identification, assertion subject and object), unknown statement
+and report, a report naming another unit, a scene quoted in an unknown turn, an unknown event, an unknown sharh or event
+link unit, a duplicate id in a unit, a duplicate sharh link, an edition with two witnesses. The agent key is new:
+`model:check` never asked that an identified person have a record (owner, 2026-12-01: a tie joins only people who both
+have records; a missing record is fixed by adding it, and a record is a name, not a profile page).
 
 ## The Sahihayn text
 
