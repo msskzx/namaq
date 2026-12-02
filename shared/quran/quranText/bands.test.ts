@@ -10,7 +10,7 @@ const SAMPLES: (string | undefined)[][] = [
 
 describe('one band for neighbouring words of one colour (owner 2026-12-01)', () => {
   it('joins neighbours that share a colour and breaks at a change or an unmarked word', () => {
-    expect(bandRuns(['blue', 'blue', 'purple', 'blue', undefined, 'blue'])).toEqual([
+    expect(bandRuns(['blue', 'blue', 'purple', 'blue', undefined, 'blue']).map(({ from, to, tone }) => ({ from, to, tone }))).toEqual([
       { from: 0, to: 2, tone: 'blue' }, { from: 2, to: 3, tone: 'purple' }, { from: 3, to: 4, tone: 'blue' },
       { from: 4, to: 5, tone: undefined }, { from: 5, to: 6, tone: 'blue' },
     ]);
@@ -21,9 +21,12 @@ describe('one band for neighbouring words of one colour (owner 2026-12-01)', () 
   });
 
   it('a band meets its neighbour of any colour, so no gap shows between marked words (owner 2026-12-02)', () => {
-    expect(bandJoins(['yellow', 'gold', 'yellow', undefined, 'blue'])).toEqual([
+    expect(bandJoins(['yellow', 'gold', 'gold', undefined, 'blue'])).toEqual([
       { before: false, after: true }, { before: true, after: true }, { before: true, after: false },
       { before: false, after: false }, { before: false, after: false },
+    ]);
+    expect(bandRuns(['yellow', 'gold', 'gold', undefined, 'blue']).map(({ before, after }) => ({ before, after }))).toEqual([
+      { before: false, after: true }, { before: true, after: false }, { before: false, after: false }, { before: false, after: false },
     ]);
   });
 

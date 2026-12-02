@@ -257,8 +257,8 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
     const layer = (key: string, tones: (string | undefined)[]) => bandRuns(tones).filter(run => run.tone).map(run => {
       const found = cells.slice(run.from, run.to).map((_, i) => boxes[`${line}:${run.from + i}`]).filter(Boolean);
       if (!found.length) return null;
-      const before = tones[run.from - 1] ? boxes[`${line}:${run.from - 1}`] : undefined;
-      const after = tones[run.to] ? boxes[`${line}:${run.to}`] : undefined;
+      const before = run.before ? boxes[`${line}:${run.from - 1}`] : undefined;
+      const after = run.after ? boxes[`${line}:${run.to}`] : undefined;
       const edge = Math.max(...found.map(box => box.x + box.w)), end = Math.min(...found.map(box => box.x));
       const right = before ? (edge + before.x) / 2 : edge, left = after ? (end + after.x + after.w) / 2 : end;
       const top = Math.min(...found.map(box => box.y)), bottom = Math.max(...found.map(box => box.y + box.h));

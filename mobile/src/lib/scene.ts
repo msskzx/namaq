@@ -106,10 +106,10 @@ function holds(box) { return !!(lit && box.keys && box.keys.indexOf(lit) >= 0); 
 function alpha(id, t) { if (hidden[id]) return 0; var at = shownAt[id]; return at === undefined ? 1 : Math.min(1, (t - at) / FADE); }
 
 // A box as CARD draws it: round at 14 on every corner, the border inside its edge.
-function roundRect(x, y, w, h, r) {
-  r = Math.min(r === undefined ? RADIUS : r, w / 2, h / 2);
-  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+function roundRect(x, y, w, h, r, right) {
+  var l = Math.min(r === undefined ? RADIUS : r, w / 2, h / 2), rr = right === undefined ? l : Math.min(right, w / 2, h / 2);
+  ctx.beginPath(); ctx.moveTo(x + l, y); ctx.arcTo(x + w, y, x + w, y + h, rr); ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, l); ctx.arcTo(x, y, x + w, y, l); ctx.closePath();
 }
 
 function wrap(words, width, size) {
@@ -128,14 +128,11 @@ function wrap(words, width, size) {
 function drawBands(tones, alphas, xs, words, top, height) {
   bandRuns(tones.map(function (tone, i) { return tone && tone + ' ' + alphas[i]; })).forEach(function (run) {
     if (!run.tone) return;
-    var before = tones[run.from - 1], after = tones[run.to];
     var left = xs[run.to - 1], right = xs[run.from] + words[run.from].width;
-    right = before ? (right + xs[run.from - 1]) / 2 : right + 4;
-    left = after ? (left + xs[run.to] + words[run.to].width) / 2 : left - 4;
-    var rr = before ? 0 : 8, rl = after ? 0 : 8;
+    right = run.before ? (right + xs[run.from - 1]) / 2 : right + 4;
+    left = run.after ? (left + xs[run.to] + words[run.to].width) / 2 : left - 4;
     ctx.globalAlpha = alphas[run.from];
-    ctx.beginPath(); ctx.moveTo(left + rl, top); ctx.arcTo(right, top, right, top + height, rr); ctx.arcTo(right, top + height, left, top + height, rr);
-    ctx.arcTo(left, top + height, left, top, rl); ctx.arcTo(left, top, right, top, rl); ctx.closePath();
+    roundRect(left, top, right - left, height, run.after ? 0 : 8, run.before ? 0 : 8);
     ctx.fillStyle = tones[run.from]; ctx.fill();
     ctx.globalAlpha = 1;
   });

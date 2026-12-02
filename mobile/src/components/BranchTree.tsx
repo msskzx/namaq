@@ -169,6 +169,11 @@ function Strand({ words, refs, size, palette }: { words: string; refs: string; s
   );
 }
 
+function Space({ before, after }: { before?: string; after?: string }) {
+  if (before === after) return <Text style={after ? { backgroundColor: after } : undefined}> </Text>;
+  return <><Text style={{ backgroundColor: before }}>{'\u2009'}</Text><Text style={{ backgroundColor: after }}>{'\u2009'}</Text></>;
+}
+
 // see docs/adr/0035-a-tree-node-shows-words-only-as-the-mushaf-writes-them.md
 // see docs/adr/0036-a-word-written-differently-moves-to-its-neighbour.md
 function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs, tones: given }: WordsProps) {
@@ -183,7 +188,7 @@ function Words({ words, ayahKeys, at, shared, size, marks, color, forms, differs
     return (
       <TreeText ref={part} center look={{ color: color ?? palette.ink }}>
         {pieces.map((piece, n) => piece.kind === 'word' && (
-          <Fragment key={n}>{n > 0 ? <Text style={joins[piece.index].before ? { backgroundColor: tones[piece.index] } : undefined}> </Text> : null}<Text style={tones[piece.index] ? { color: palette.ink, backgroundColor: tones[piece.index] } : undefined}><Written form={writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit)[0]} banded={!!tones[piece.index]} palette={palette} /></Text></Fragment>
+          <Fragment key={n}>{n > 0 ? <Space before={joins[piece.index].before ? tones[(pieces[n - 1] as { index: number }).index] : undefined} after={joins[piece.index].before ? tones[piece.index] : undefined} /> : null}<Text style={tones[piece.index] ? { color: palette.ink, backgroundColor: tones[piece.index] } : undefined}><Written form={writtenForms({ forms }, piece.index, words[piece.index], shared.paths?.lit)[0]} banded={!!tones[piece.index]} palette={palette} /></Text></Fragment>
         ))}
       </TreeText>
     );
