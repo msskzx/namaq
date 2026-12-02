@@ -16,7 +16,7 @@ import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selecti
 import { forgottenAyat, isKey, nextInReview, reviewedBefore, reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import TabHint from './TabHint';
 import TopBar, { TOP_BAR } from '@/ui/TopBar';
-import { tabBarBottom, tabBarTop } from '@/ui/tabBarSpace';
+import { LISTEN_BAR, tabBarBottom, tabBarTop } from '@/ui/tabBarSpace';
 import ReaderPager from './ReaderPager';
 import MushafPageView, { type Touch, type Write } from './MushafPageView';
 import { IndexSheet, type Jump } from './ReaderSheets';
@@ -233,7 +233,7 @@ export default function Reader() {
   const root = useRef<ComponentRef<typeof View>>(null);
   const origin = useRef(0);
   const popAt = (x: number, y: number, kind: Pop['kind'], on: boolean) => setPop(was => ({ id: (was?.id ?? 0) + 1, x, y: y - origin.current, kind, on }));
-  const [undo, setUndo] = useState<QuranFasila | null>(null);
+  const [undo, setUndo] = useState<{ from: QuranFasila; to: QuranFasila } | null>(null);
   const undoLater = useLater();
   const [hints] = hintsSeen.use();
   const [fasilaHint, setFasilaHint] = useState(false);
@@ -242,13 +242,15 @@ export default function Reader() {
     const was = readFasilas().quran;
     setQuranFasila(next);
     if (size) popAt(size.width / 2, origin.current + size.height / 2, 'fasila', !!next);
-    if (next && was && was.page !== next.page) {
-      setUndo(was);
-      undoLater.after(UNDO_FASILA, () => setUndo(null));
-    } else {
-      undoLater.cancel();
-      setUndo(null);
-    }
+    if (next && was?.page === next.page) return;
+    undoLater.cancel();
+    setUndo(next && was ? { from: was, to: next } : null);
+    if (next && was) undoLater.after(UNDO_FASILA, () => setUndo(null));
+  };
+  const putFasilaBack = () => {
+    if (undo && readFasilas().quran?.page === undo.to.page) { buzz(); setQuranFasila(undo.from); }
+    undoLater.cancel();
+    setUndo(null);
   };
   const liftFasila = () => { setActions(null); placeFasila({ key: firstAyahOfPage(page), page }); };
   const run = (action: GestureAction, key: string | null, x: number, y: number, word?: number, gesture?: Touching) => {
@@ -433,7 +435,7 @@ export default function Reader() {
         onScrollEndDrag={() => { setScrollTop(scrolled.current); keep(); }} onMomentumScrollEnd={() => { setScrollTop(scrolled.current); keep(); }}
         style={{ flex: 1 }} contentContainerStyle={{ paddingTop: pageInsets.top, paddingBottom: keyboard ? keyboard + RECITE_BAR + 24 : pageInsets.bottom }}>
         {size && height > 0 && (
-          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} onPull={keyboard ? undefined : openIndex} onLift={keyboard ? undefined : liftFasila} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
+          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} onPull={keyboard ? undefined : openIndex} onLift={keyboard || reciting ? undefined : liftFasila} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
             scroll={scrollGesture} onPinch={onPinch} hold={!!actions?.holding} />
         )}
       </ScrollView>
@@ -529,8 +531,9 @@ export default function Reader() {
           text={`عُد إلى الآية · ${plainSurah(listening.key)}`} style={{ top: barClear.top }} />
       )}
       {undo && (
-        <GlassPill onPress={() => { setQuranFasila(undo); undoLater.cancel(); setUndo(null); buzz(); }} label={`أعد الفاصلة إلى ${plainSurah(undo.key)}`}
-          icon={<FasilaIcon size={18} color={palette.accent} />} text={`أعِد الفاصلة إلى ${plainSurah(undo.key)}`} style={{ bottom: barClear.bottom }} />
+        <GlassPill onPress={putFasilaBack} label={`أعد الفاصلة إلى ${plainSurah(undo.from.key)}`}
+          icon={<FasilaIcon size={18} color={palette.accent} />} text={`أعِد الفاصلة إلى ${plainSurah(undo.from.key)}`}
+          style={{ bottom: barClear.bottom + (reciting ? RECITE_BAR + 8 : 0) + (listening ? LISTEN_BAR + 8 : 0) }} />
       )}
       {!undo && tools && !position && fasila && fasila.page !== page && (
         <GlassPill onPress={() => jump({ page: fasila.page, key: fasila.key, mark: false })}

@@ -554,7 +554,7 @@ test.describe('moving the فاصلة', () => {
   test.use({ seed: { 'reading-fasila': { quran: { key: '2:1', page: 2 } } } });
   const fasilaPage = (page: import('@playwright/test').Page) => stored<{ quran?: { page: number } }>(page, 'reading-fasila').then(marks => marks?.quran?.page);
 
-  // The swipe up (owner, 2026-12-02) calls the same move; the web export cannot drive a vertical pull, so the phone check covers the gesture.
+  // The swipe up (owner, 2026-12-02) makes the same move. The web export cannot drive a vertical pull, so the swipe itself waits for the owner's check on the phone.
   test('moving the فاصلة offers to put it back where it was', async ({ page }) => {
     await open(page, '/read');
     await page.getByText(HAMD, { exact: true }).first().click();
@@ -562,5 +562,6 @@ test.describe('moving the فاصلة', () => {
     await expect.poll(() => fasilaPage(page)).toBe(1);
     await page.getByRole('button', { name: new RegExp(`^أعد الفاصلة إلى ${S(2)}`) }).click();
     await expect.poll(() => fasilaPage(page)).toBe(2);
+    await expect(page.getByRole('button', { name: /^أعد الفاصلة/ })).toHaveCount(0);
   });
 });

@@ -12,7 +12,7 @@ const STRIKE = Math.hypot(20, 20);
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 const BULB = 'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5';
 const BOOKMARK = 'm19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z';
-const FASILA = 'M9 3h6v18l-3-3.2L9 21z';
+export const FASILA = 'M9 3h6v18l-3-3.2L9 21z';
 
 function Bulb({ color, drawn, glow }: { color: string; drawn: SharedValue<number>; glow: boolean }) {
   const strike = useAnimatedProps(() => ({ strokeDashoffset: STRIKE * (1 - drawn.value) }));

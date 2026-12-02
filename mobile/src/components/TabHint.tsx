@@ -19,8 +19,9 @@ export default function TabHint({ id, palette, hidden }: { id: HintId; palette: 
   const space = useTabBarSpace();
   const insets = useSafeAreaInsets();
   const column = useColumnSide();
-  const side = id === 'read' ? column : 0;
-  const bottom = useImmersive() && id === 'read' ? tabBarBottom(insets.bottom) : space;
+  const reader = id === 'read' || id === 'fasila';
+  const side = reader ? column : 0;
+  const bottom = useImmersive() && reader ? tabBarBottom(insets.bottom) : space;
   if (hidden || !toured || !focused || seen.includes(id)) return null;
   const close = () => setSeen([...hintsSeen.get().filter(item => item !== id), id]);
   return (
