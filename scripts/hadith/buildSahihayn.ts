@@ -156,8 +156,9 @@ function openings(book: string, sorted: Heading[], cuts: Cut[]): (Heading & { fr
     const hadith = cuts.findLast(each => each.start < at);
     const heading = opened.findLast(each => each.at < at);
     const headed = heading && (!hadith || heading.at > hadith.start);
-    if (!head || (!hadith && !heading) || (cut && cut.start < head.at) || head.from < head.at) continue;
     const bare = (from: number, to: number) => book.slice(from, to).replace(/⟦[\d:]*⟧|⦗[٠-٩]+⦘|⟪باب⟫/g, '').split('\n').filter(line => line.trim());
+    const adjacent = head && !bare(m.index + m[0].length, Math.ceil(head.at)).length;
+    if (!head || (!hadith && !heading && !adjacent) || (cut && cut.start < head.at) || head.from < head.at) continue;
     if (headed && bare(Math.ceil(heading.at), at).length < 2 && bare(m.index + m[0].length, Math.ceil(head.at)).length) continue;
     head.from = at;
   }
@@ -212,7 +213,7 @@ function assemble(book: string, heads: Heading[], cuts: Cut[], meta: SahihBook, 
     const bab = kitab.babs[kitab.babs.length - 1];
     const titled = book.indexOf('⟪باب⟫', c.start);
     const end = Math.min(c.end, sorted[h]?.from ?? book.length, titled < 0 ? book.length : titled);
-    const piece = cut(book, c.start, Math.ceil(end));
+    const piece = cut(book, c.start, c.start + book.slice(c.start, Math.ceil(end)).replace(/(?:\s|⟦[\d:]*⟧|⦗[٠-٩]+⦘)+$/, '').length);
     const text = unmark(piece.text.replace(/\s+بَ?ا?بٌ?ُ?:?$/, '').replace(/([».،:؟])\s*[٠-٩]+(?:\s*-\s*[٠-٩]+)*\s*-?$/, '$1').replace(/^[٠-٩]+(?: \(م\))?(?:(?: ?- ?| )[٠-٩]+)* ?-?(?: ?[٠-٩]+ ?-?)*\s*/, '').replace(/^(?:[٠-٩]+ ?)?(?:- )?(?:٠ )?(?:م(?: [٠-٩]+)? ?)?(?:- )?\([٠-٩]+(?:\/ ?[٠-٩]+)?\)(?: -)?\s*/, '').replace(/^\(م\)\s*/, ''), c.n);
     const route: SahihRoute = { ...(c.route ? { route: c.route } : {}), ...(piece.chain ? { chain: piece.chain } : {}), text, volume: piece.volume, pages: piece.pages, shamela: piece.shamela };
     const earlier = muslim ? byNumber.get(c.n) : undefined;

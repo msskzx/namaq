@@ -70,6 +70,14 @@ describe('where a kitab begins', () => {
     expect(plainText(placeOf(muslim, 519)!.kitab.title)).toBe(plainText('كتاب الصلاة'));
     expect(plainText(placeOf(muslim, 520)!.kitab.title)).toBe(plainText('كتاب المساجد ومواضع الصلاة'));
   });
+
+  it('opens Muslim\'s Muqaddima with the basmala printed over «الحمد لله رب العالمين» (1/3)', () => {
+    expect(plainText((muslimIndex as SahihIndex).kitabs[0].opening!)).toBe(plainText('بسم الله الرحمن الرحيم'));
+  });
+
+  it('gives a hadith no page that holds only the next kitab\'s basmala (Muslim 222 ends on 1/202; 1/203 opens «كتاب الطهارة»)', () => {
+    expect(findHadith(muslimText, 222)!.hadith.routes.at(-1)!.pages).toEqual([202]);
+  });
 });
 
 describe('a book page\'s search', () => {

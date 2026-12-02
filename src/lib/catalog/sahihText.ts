@@ -8,7 +8,7 @@ export type SahihBook = 'bukhari' | 'muslim';
 export const SAHIH_SOURCE: Record<SahihBook, string> = { bukhari: 'sahih-al-bukhari', muslim: 'sahih-muslim' };
 
 /** The sha256 (first 16) of each book's file when the catalog's positions were taken (catalogRules.test.ts). */
-export const ANCHORED: Record<SahihBook, string> = { bukhari: '582a5eaad44638c5', muslim: 'd8f05154f6c2b1ae' };
+export const ANCHORED: Record<SahihBook, string> = { bukhari: '84f30ceef5cb98d3', muslim: '7aedc92f5dfbcd6f' };
 
 const books = new Map<SahihBook, SahihText>();
 const book = (name: SahihBook) => {
