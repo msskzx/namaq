@@ -275,9 +275,9 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `WordView` | (open) | [المصحف](feature-map/read.md) | [components/WordSheet.tsx:111](../mobile/src/components/WordSheet.tsx#L111) |
 | `TabBar` | (press) | [القرآن](feature-map/quran.md) | [ui/TabBar.tsx:67](../mobile/src/ui/TabBar.tsx#L67) |
 | `TabBar` | (press) | [الرئيسية](feature-map/home.md) | [ui/TabBar.tsx:67](../mobile/src/ui/TabBar.tsx#L67) |
-| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:48](../mobile/src/ui/TopBar.tsx#L48) |
-| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:51](../mobile/src/ui/TopBar.tsx#L51) |
-| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:67](../mobile/src/ui/TopBar.tsx#L67) |
+| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:49](../mobile/src/ui/TopBar.tsx#L49) |
+| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:50](../mobile/src/ui/TopBar.tsx#L50) |
+| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:64](../mobile/src/ui/TopBar.tsx#L64) |
 | `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:49](../mobile/src/components/AppShell.tsx#L49) |
 | `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:56](../mobile/src/components/AyahMenuHost.tsx#L56) |
 | `AyahMenuHost` |  | sheet `AyahPreviewSheet` | [components/AyahMenuHost.tsx:79](../mobile/src/components/AyahMenuHost.tsx#L79) |
@@ -294,7 +294,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:370](../mobile/src/components/TreePager.tsx#L370) |
 | `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:60](../mobile/src/ui/Card.tsx#L60) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
-| `TopBar` |  | sheet `SettingsSheet` | [ui/TopBar.tsx:72](../mobile/src/ui/TopBar.tsx#L72) |
+| `TopBar` |  | sheet `SettingsSheet` | [ui/TopBar.tsx:69](../mobile/src/ui/TopBar.tsx#L69) |
 
 ## Rules
 

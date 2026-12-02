@@ -30,12 +30,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SideHead` | (onPress) | [المصحف](read.md) | [components/CompareCard.tsx:95](../../mobile/src/components/CompareCard.tsx#L95) |
-|  | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/CompareCard.tsx:96](../../mobile/src/components/CompareCard.tsx#L96) |
-| `LaneHead` | اقرأ ‹› في المصحف | [المصحف](read.md) | [components/CompareCard.tsx:107](../../mobile/src/components/CompareCard.tsx#L107) |
-|  | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/CompareCard.tsx:108](../../mobile/src/components/CompareCard.tsx#L108) |
-| `CompareCard` | (onPress) | [المصحف](read.md) | [components/CompareCard.tsx:339](../../mobile/src/components/CompareCard.tsx#L339) |
-|  | افتح في المتشابهات | [متشابهات القرآن](branches.md) | [components/CompareCard.tsx:349](../../mobile/src/components/CompareCard.tsx#L349) |
+| `SideHead` | (onPress) | [المصحف](read.md) | [components/CompareCard.tsx:96](../../mobile/src/components/CompareCard.tsx#L96) |
+|  | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/CompareCard.tsx:97](../../mobile/src/components/CompareCard.tsx#L97) |
+| `LaneHead` | اقرأ ‹› في المصحف | [المصحف](read.md) | [components/CompareCard.tsx:108](../../mobile/src/components/CompareCard.tsx#L108) |
+|  | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/CompareCard.tsx:109](../../mobile/src/components/CompareCard.tsx#L109) |
+| `CompareCard` | اقرأ | [المصحف](read.md) | [components/CompareCard.tsx:340](../../mobile/src/components/CompareCard.tsx#L340) |
+|  | افتح في المتشابهات | [متشابهات القرآن](branches.md) | [components/CompareCard.tsx:350](../../mobile/src/components/CompareCard.tsx#L350) |
 
 ## Sheets
 
