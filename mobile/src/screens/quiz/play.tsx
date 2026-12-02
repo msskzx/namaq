@@ -95,7 +95,7 @@ export default function QuizPlay() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <TopBar pinned back={() => router.back()} middle={run.submitted ? undefined : dots}>
-        <Button variant="plain" Icon={LogOut} accessibilityLabel="الخروج للإعدادات" onPress={() => { setRun(null); router.back(); }} />
+        <Button variant="plain" Icon={LogOut} label="خروج" accessibilityLabel="الخروج للإعدادات" onPress={() => { setRun(null); router.back(); }} />
       </TopBar>
       {run.submitted ? <Results run={run} palette={palette} /> : (
         <>
@@ -121,14 +121,14 @@ export default function QuizPlay() {
             {!checked && (isTree(question) || isCompare(question)) && (
               <Row>
                 <Button variant="primary" Icon={Check} label="تحقق" onPress={() => update(check(run))} />
-                <Button Icon={Eraser} accessibilityLabel="مسح الإجابات" disabled={!hasTyped(run)} onPress={() => update(clearAnswers(run))} />
+                <Button Icon={Eraser} label="امسح" accessibilityLabel="مسح الإجابات" disabled={!hasTyped(run)} onPress={() => update(clearAnswers(run))} />
               </Row>
             )}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Button Icon={ArrowRight} accessibilityLabel="السابق" disabled={current === 0} onPress={() => update(goTo(run, current - 1))} />
+              <Button Icon={ArrowRight} label="السابق" disabled={current === 0} onPress={() => update(goTo(run, current - 1))} />
               {last
                 ? <Button variant="primary" Icon={Send} label="إرسال" onPress={() => update(submit(run))} />
-                : <Button Icon={ArrowLeft} accessibilityLabel="التالي" onPress={() => update(goTo(run, current + 1))} />}
+                : <Button Icon={ArrowLeft} label="التالي" onPress={() => update(goTo(run, current + 1))} />}
             </View>
           </View>}
         </>

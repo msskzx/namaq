@@ -7,12 +7,11 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X } from 'lucide-react-native';
 import { SHADE, type Palette } from '@/lib/theme';
 import { Text } from '@/ui/Text';
 import { SourceSlotContext } from '@/ui/sourceSlot';
 import { AyahMenuContext } from './ayahMenuContext';
-import IconButton from '@/ui/IconButton';
+import { StandardButton } from '@/ui/IconButton';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 const OPEN_MS = 260;
@@ -49,7 +48,7 @@ export default function Sheet({ open, onClose, palette, tall, full, title, onDis
       {full
         ? <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 }}>
           <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '600', paddingHorizontal: 8 }}>{title}</Text>
-          <IconButton label="إغلاق" onPress={onClose} Icon={X} tone="ink" />
+          <StandardButton label="إغلاق" onPress={onClose} kind="close" tone="ink" />
         </View>
         : <View style={{ alignItems: 'center', paddingVertical: 10 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: palette.rule }} />

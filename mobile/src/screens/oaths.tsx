@@ -57,8 +57,8 @@ function OathCard({ oath, palette }: { oath: OathView; palette: Palette }) {
         {oath.who && <Text style={{ color: palette.muted, fontSize: 14 }}>{oath.who}</Text>}
       </View>
       <CardWithRow palette={palette} pad={[6, 14]} source={[...(quotes ? [{ line: citesOf(quotes), quotes }] : []), ...sourcesOf([mushafSource(oath.id)])]}
-        lead={<IconButton Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
-        row={<IconButton Icon={Send} label={`شارك ${place}`} onPress={() => shareOath(oath)} />}>
+        lead={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
+        row={<IconButton name="شارك" Icon={Send} label={`شارك ${place}`} onPress={() => shareOath(oath)} />}>
         <OathWords oath={oath} palette={palette} />
       </CardWithRow>
     </View>

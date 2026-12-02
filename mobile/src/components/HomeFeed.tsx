@@ -183,8 +183,8 @@ const rajab = dataOf(rajabFile);
 
 type IconType = (props: LucideProps) => React.ReactNode;
 
-function Action({ Icon, label, on, onPress, tone, disabled }: { Icon: IconType; label: string; on?: boolean; onPress: () => void; palette: Palette; tone?: 'green'; disabled?: boolean }) {
-  return <IconButton Icon={Icon} label={label} onPress={onPress} on={on} disabled={disabled} tone={tone} />;
+function Action({ Icon, name, label, on, onPress, tone, disabled }: { Icon: IconType; name: string; label: string; on?: boolean; onPress: () => void; palette: Palette; tone?: 'green'; disabled?: boolean }) {
+  return <IconButton Icon={Icon} name={name} label={label} onPress={onPress} on={on} disabled={disabled} tone={tone} />;
 }
 
 function SwapButton<K extends string>({ options, value, onChange, Icons }: { options: readonly { key: K; label: string }[]; value: K;
@@ -229,7 +229,7 @@ function SaveAction({ text }: { text: string }) {
   const id = menu ? cardMenuSaveId(menu.kind, menu.item) : null;
   if (!id) return null;
   const on = saved.some(item => item.id === id);
-  return <IconButton Icon={Bookmark} label={on ? 'أزلها من المحفوظات' : 'احفظ البطاقة'} on={on} fill onPress={() => toggleBookmark({ id, text, href: '' })} />;
+  return <IconButton name={on ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={on ? 'أزلها من المحفوظات' : 'احفظ البطاقة'} on={on} fill onPress={() => toggleBookmark({ id, text, href: '' })} />;
 }
 
 function useNotMine(): MoreItem[] {
@@ -333,7 +333,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
       <Button pill label="تذكّرتها" Icon={done?.did === 'remembered' ? CircleCheck : Check} tone="green" active={done?.did === 'remembered'} onPress={() => mark('remembered')} />
       {!forgotten && <Button pill label="نسيتها" Icon={LightbulbOff} active={done?.did === 'forgot'} onPress={() => mark('forgot')} />}
     </View>
-    {review && <Action Icon={EyeOff} label={REVIEW_LABEL} onPress={review} palette={palette} />}
+    {review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />}
   </>;
   const open = <OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />;
   const head = ownHead ?? (forgotten ? { onPress: () => toTab({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
@@ -373,7 +373,7 @@ function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, marks
 }
 
 function ReciteAction({ palette }: { palette: Palette }) {
-  return <Action Icon={EyeOff} label="تسميع" onPress={() => openIntent({ tab: 'read', recite: true })} palette={palette} />;
+  return <Action Icon={EyeOff} name="سمّع" label="تسميع" onPress={() => openIntent({ tab: 'read', recite: true })} palette={palette} />;
 }
 
 function openAnswer(question: SoloQuestion) {
@@ -456,7 +456,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
   return (
     <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
-        : (isTree(question) || isCompare(question)) && !checked ? <Action Icon={Check} label="تحقق" onPress={() => setRun(check(run))} palette={palette} /> : undefined}
+        : (isTree(question) || isCompare(question)) && !checked ? <Action Icon={Check} name="تحقق" label="تحقق" onPress={() => setRun(check(run))} palette={palette} /> : undefined}
       actions={kind === RECITE_SNIPPET && !answered && <ReciteAction palette={palette} />}>
       {isCompare(question)
         ? <View style={{ height: roomHeight }}>
@@ -828,7 +828,7 @@ function OathPost({ id, palette }: { id: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} title="من الأقسام" sub={[place, oath.who].filter(Boolean).join(' · ')} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />}
       open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />}
-      actions={<Action Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} palette={palette} />}
+      actions={<Action Icon={FEATURE_ICON.mushaf} name="المصحف" label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} palette={palette} />}
       source={sourcesOf(oathSources(id))}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 6 }}><OathWords oath={oath} palette={palette} /></View>
     </Post>
@@ -982,7 +982,7 @@ function JuzPost({ palette }: { palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} title="جزء اليوم" sub={[juzLabel(juz), date?.replace(/ هـ$/, '')].filter(Boolean).join(' · ')} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
       open={<OpenButton label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />} press={{ onPress: open, label: `أول ${juzLabel(juz)}، الصفحة ${num(page)} من المصحف` }}
-      actions={<Action Icon={read ? CircleCheck : Check} label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />}
+      actions={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />}
       source={sourcesOf([mushafPage(start.surah, page)])}>
       <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}><PageTop page={page} lines={JUZ_LINES} palette={palette} /></View>
     </Post>
@@ -1012,8 +1012,8 @@ function PrayerPost({ prayer, times, palette }: { prayer: Exclude<PrayerKey, 'su
     <Post palette={palette} head={<PostHead Icon={Clock} title={title} sub={[date, place?.name].filter(Boolean).join(' · ')} open={topic('/utilities', 'افتح مواقيت الصلاة')} palette={palette} />}
       share={false}
       actions={<>
-        <Action Icon={Clock} label="مواقيت الصلاة" onPress={() => openUtility('tools')} palette={palette} />
-        <Action Icon={Compass} label="القبلة" onPress={() => openUtility('tools', 'qibla')} palette={palette} />
+        <Action Icon={Clock} name="المواقيت" label="مواقيت الصلاة" onPress={() => openUtility('tools')} palette={palette} />
+        <Action Icon={Compass} name="القبلة" label="القبلة" onPress={() => openUtility('tools', 'qibla')} palette={palette} />
       </>}
       source={[{ line: `طريقة الحساب · ${method}`, quotes: [{ text: `حُسبت المواقيت بطريقة ${method}${settings.hanafi ? '، والعصر على مذهب الحنفية' : ''}، وتُغيَّر من مواقيت الصلاة.` }] }]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12 }}>
@@ -1231,7 +1231,7 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.balagha} title="من مصطلحات البلاغة" sub={quote.book === 'itqan' ? 'الإتقان للسيوطي' : 'تلخيص المفتاح للقزويني'} open={topic('/terms', 'افتح مصطلحات البلاغة')} palette={palette} />}
       open={<OpenButton label={`${name}: تعريفه وأمثلته`} onPress={open} palette={palette} />}
-      actions={<Action Icon={ListTree} label="مصطلحات البلاغة" onPress={() => toTab('/terms')} palette={palette} />}
+      actions={<Action Icon={ListTree} name="المصطلحات" label="مصطلحات البلاغة" onPress={() => toTab('/terms')} palette={palette} />}
       source={sourcesOf([termSource(quote)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>

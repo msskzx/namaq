@@ -29,8 +29,8 @@ import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { setCompact } from '@/lib/chrome';
 
-function BarButton({ label, onPress, Icon, on, dot }: { label: string; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; palette: Palette; on?: boolean; dot?: boolean }) {
-  return <IconButton Icon={Icon} label={label} onPress={onPress} on={on} dot={dot} />;
+function BarButton({ name, label, onPress, Icon, on, dot }: { name: string; label: string; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; palette: Palette; on?: boolean; dot?: boolean }) {
+  return <IconButton Icon={Icon} name={name} label={label} onPress={onPress} on={on} dot={dot} />;
 }
 
 type Opening = { id?: string; query?: string; view?: 'tree' };
@@ -110,8 +110,8 @@ export default function BranchesScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub help={() => setHelp(true)}>
-        <BarButton label="ابحث" onPress={() => setSearching(true)} Icon={Search} palette={palette} dot={!!list.query || isFiltered(list)} />
-        <BarButton label="فهرس المتشابه بالسور" onPress={toIndex} Icon={List} palette={palette} on={browsing} />
+        <BarButton name="ابحث" label="ابحث" onPress={() => setSearching(true)} Icon={Search} palette={palette} dot={!!list.query || isFiltered(list)} />
+        <BarButton name="الفهرس" label="فهرس المتشابه بالسور" onPress={toIndex} Icon={List} palette={palette} on={browsing} />
         {(list.query || list.surah || list.ayah) ? <View style={{ flex: 1, flexDirection: 'row', gap: 6, overflow: 'hidden' }}>
           {list.query ? <Chip on={false} label={`«${list.query}»`} onClear={() => change({ ...list, query: '' })} palette={palette} /> : null}
           {list.surah ? <Chip on={false} label={`سورة ${surahNames[list.surah]}`} onClear={() => change({ ...list, surah: undefined })} palette={palette} /> : null}

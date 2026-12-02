@@ -173,7 +173,7 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21 }}>أذكار {ADHKAR_TITLES[occasion]}</Text>
           <Text style={{ color: palette.muted, fontSize: 14 }}>{adhkarCount(items.length)}{said ? ` · قلت ${num(said)} اليوم` : ''}</Text>
         </View>
-        {reminder && <IconButton Icon={bell.on ? Bell : BellOff} label={reminder.label} onPress={bell.toggle} on={bell.on} />}
+        {reminder && <IconButton name="ذكّرني" Icon={bell.on ? Bell : BellOff} label={reminder.label} onPress={bell.toggle} on={bell.on} />}
       </View>
       {bell.blocked && <Button variant="plain" Icon={BellOff} label="التنبيهات موقوفة، فاسمح بها من إعدادات الجوال" onPress={openPhoneSettings} />}
       <Card palette={palette} pad={[4, 14]} gap={0}>

@@ -108,8 +108,8 @@ export const draftValid = (draft: FilterDraft) => !['juz', 'surah', 'page'].incl
 export function FilterActions({ onReset, onApply, valid, palette }: { onReset: () => void; onApply: () => void; valid: boolean; palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderTopWidth: 1, borderColor: palette.rule, paddingTop: 4 }}>
-      <IconButton label="إعادة ضبط" onPress={onReset} Icon={RotateCcw} tone="ink" />
-      <IconButton Icon={Check} label="تطبيق" onPress={onApply} round big disabled={!valid} />
+      <IconButton name="أعِد" label="إعادة ضبط" onPress={onReset} Icon={RotateCcw} tone="ink" />
+      <IconButton name="طبّق" Icon={Check} label="تطبيق" onPress={onApply} round big disabled={!valid} />
     </View>
   );
 }

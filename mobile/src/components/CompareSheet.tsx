@@ -135,7 +135,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
               <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, color: filtered ? palette.accent : palette.ink, textAlign: 'right' }}>{scopeText(filter, memorized)}</Text>
               <View style={{ transform: [{ rotate: filtering ? '180deg' : '0deg' }] }}><ChevronDown size={16} color={palette.muted} /></View>
             </Pressable>
-            {filtered && <IconButton Icon={RotateCcw} label="إعادة ضبط" onPress={() => { onFilter({}); setDraftState(draftOf(listOfFilter({}))); }} tone="ink" />}
+            {filtered && <IconButton name="أعِد" Icon={RotateCcw} label="إعادة ضبط" onPress={() => { onFilter({}); setDraftState(draftOf(listOfFilter({}))); }} tone="ink" />}
           </View>
           {filtering
             ? <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 4, paddingVertical: 8, gap: 18 }} keyboardShouldPersistTaps="handled">

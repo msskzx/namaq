@@ -85,7 +85,7 @@ export default function AdhkarSketch() {
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1 }}><Tabs label="وقت الذكر" options={occasions} value={occasion} onChange={setOccasion} palette={dark} fill /></View>
-          {(occasion === 'morning' || occasion === 'evening') && <IconButton Icon={Bell} label="تذكير بعد الفجر والعصر" onPress={noop} />}
+          {(occasion === 'morning' || occasion === 'evening') && <IconButton Icon={Bell} name="ذكّرني" label="تذكير بعد الفجر والعصر" onPress={noop} />}
         </View>
         {items.map(item => (
           <Card key={item.id} palette={dark} pad={18} gap={14}>

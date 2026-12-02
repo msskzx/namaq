@@ -515,7 +515,7 @@ export default function PartyRoom() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <TopBar pinned back={() => router.back()} middle={progress && <Text style={{ color: palette.muted, fontSize: 15 }}>{progress}</Text>}>
         {(status === 'connecting' || status === 'closed' || status === 'offline') && view ? <Text style={{ color: palette.muted, fontSize: 14 }}>يعيد الاتصال…</Text> : null}
-        {joined && <Button variant="plain" Icon={LogOut} accessibilityLabel="غادر" onPress={leave} />}
+        {joined && <Button variant="plain" Icon={LogOut} label="غادر" onPress={leave} />}
       </TopBar>
       {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
       {!progress && <View style={{ paddingHorizontal: 16 }}><PageTitle text="اختبار جماعي" /></View>}

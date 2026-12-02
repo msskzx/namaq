@@ -89,10 +89,10 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
         <View key={place.surah} style={{ gap: 4 }} onLayout={e => onLayoutPlace(place.surah, e.nativeEvent.layout.y)}>
           <CardWithRow palette={palette} gap={4} picked={focus === place.surah}
             source={sourcesOf([storySource([{ phase: 0, segments: place.segments.map(g => ({ surah: place.surah, range: g.range })) }], 0)])}
-            lead={readable && <IconButton Icon={FEATURE_ICON.mushaf} label={`افتح ${place.name} في المصحف`} onPress={() => readAyah(`${place.surah}:${place.segments[0].range[0]}`)} />}
+            lead={readable && <IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place.name} في المصحف`} onPress={() => readAyah(`${place.surah}:${place.segments[0].range[0]}`)} />}
             row={readable && <>
               <CompareButton place={place} targets={targets.filter(t => t.lead !== t.other && (t.lead === place.surah || t.other === place.surah))} onChoose={setChoosing} palette={palette} />
-              <IconButton Icon={Send} label={`شارك ${place.name}`} onPress={() => share(place, k)} />
+              <IconButton name="شارك" Icon={Send} label={`شارك ${place.name}`} onPress={() => share(place, k)} />
             </>}>
             {focus === place.surah && <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{event.title}</Text>}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -113,6 +113,6 @@ function CompareButton({ place, targets, onChoose }: { place: Place; targets: Co
   if (!targets.length) return null;
   const own = targets.map(t => (t.lead === place.surah ? t : { lead: t.other, other: t.lead, ayat: [t.ayat[1], t.ayat[0]] as [number, number] }));
   return (
-    <IconButton Icon={ArrowLeftRight} label={`قارن ${place.name}`} onPress={() => (own.length === 1 ? openCompare(own[0]) : onChoose(own))} />
+    <IconButton name="قارن" Icon={ArrowLeftRight} label={`قارن ${place.name}`} onPress={() => (own.length === 1 ? openCompare(own[0]) : onChoose(own))} />
   );
 }

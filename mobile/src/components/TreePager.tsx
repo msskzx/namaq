@@ -81,20 +81,20 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
   if (studio && current && !embedded) return <StudioControls palette={palette} onVideo={onVideo} choice={choice} />;
   const save = () => toggleSaved(piece);
   const tone = embedded ? 'muted' : 'ink';
-  const saveButton = <IconButton Icon={Bookmark} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} on={saved} fill tone={tone}
+  const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} on={saved} fill tone={tone}
     render={shown => <Animated.View style={popped}><Bookmark {...shown} /></Animated.View>} />;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: embedded ? 0 : 4, paddingHorizontal: embedded ? 0 : 8 }}>
       {extra?.lead}
       {!embedded && saveButton}
       {!embedded && <StudioButton palette={palette} />}
-      {onView && <IconButton Icon={onView.mode === 'tree' ? GalleryHorizontal : TreeIcon} label={onView.mode === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة'} onPress={onView.toggle} tone={tone} />}
-      <IconButton Icon={UnfoldHorizontal} label="الآيات المحيطة" onPress={onAround.toggle} on={onAround.on} tone={tone} />
-      {onRotate && <IconButton Icon={RotateCwSquare} label="تدوير الشجرة" onPress={onRotate} tone={tone} />}
-      {evidence && <IconButton Icon={BookMarked} label="المصادر" onPress={() => onEvidence(evidence)} tone={tone} />}
-      {targets.length > 0 && <IconButton Icon={ArrowLeftRight} label="في المقارنة" onPress={() => onCompare(targets)} tone={tone} />}
+      {onView && <IconButton name={onView.mode === 'tree' ? 'المصفوفة' : 'الشجرة'} Icon={onView.mode === 'tree' ? GalleryHorizontal : TreeIcon} label={onView.mode === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة'} onPress={onView.toggle} tone={tone} />}
+      <IconButton name="ما حولها" Icon={UnfoldHorizontal} label="الآيات المحيطة" onPress={onAround.toggle} on={onAround.on} tone={tone} />
+      {onRotate && <IconButton name="دوّر" Icon={RotateCwSquare} label="تدوير الشجرة" onPress={onRotate} tone={tone} />}
+      {evidence && <IconButton name="المصادر" Icon={BookMarked} label="المصادر" onPress={() => onEvidence(evidence)} tone={tone} />}
+      {targets.length > 0 && <IconButton name="قارن" Icon={ArrowLeftRight} label="في المقارنة" onPress={() => onCompare(targets)} tone={tone} />}
       {embedded && saveButton}
-      <IconButton Icon={Send} label="مشاركة" onPress={onShare} tone={tone} />
+      <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={onShare} tone={tone} />
       {extra?.aside ? <><View style={{ flex: 1 }} />{extra.aside}</> : null}
     </View>
   );

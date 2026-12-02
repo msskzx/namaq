@@ -3,7 +3,7 @@ import OpenButton from '@/ui/OpenButton';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
-import { Bookmark, Clapperboard, Columns2, GalleryHorizontal, Rows2, Pause, UnfoldHorizontal, Play, RotateCcw, Send, X } from 'lucide-react-native';
+import { Bookmark, Clapperboard, Columns2, GalleryHorizontal, Rows2, Pause, UnfoldHorizontal, Play, RotateCcw, Send } from 'lucide-react-native';
 import type { CardAyah, CardSide, PairCard } from '@shared/quran/compareCards';
 import { ayahStarts, isRefrain, type ReadStep } from '@shared/quran/readPlan';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
@@ -27,7 +27,7 @@ import { compareAnchor } from '@shared/compareBookmarks';
 import { toTab } from '@/lib/ways';
 import { readAyah } from '@/lib/openReader';
 import { compareMatrixOnly } from '@shared/quran/compareViews';
-import IconButton from '@/ui/IconButton';
+import IconButton, { StandardButton } from '@/ui/IconButton';
 import ChoiceSheet, { type Choice } from '@/ui/ChoiceSheet';
 import { Tap } from '@/ui/Tap';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
@@ -92,8 +92,8 @@ function SideHead({ label, at, palette, group, bare = false }: { label: string; 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       {!bare && <View style={{ position: 'absolute', right: 0, flexDirection: 'row-reverse', alignItems: 'center', zIndex: 1 }}>
-        <IconButton Icon={FEATURE_ICON.mushaf} label={read} onPress={() => readAyah(at)} size="small" />
-        {group && <IconButton Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => toTab({ pathname: '/branches', params: { tree: group } })} size="small" />}
+        <IconButton name="اقرأ" Icon={FEATURE_ICON.mushaf} label={read} onPress={() => readAyah(at)} size="small" />
+        {group && <IconButton name="المتشابهات" Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => toTab({ pathname: '/branches', params: { tree: group } })} size="small" />}
       </View>}
       <Text style={{ flex: 1, color: palette.muted, fontSize: COMPARE_CARD.labelSize, textAlign: 'center', paddingHorizontal: bare ? 0 : group ? 64 : 32, minHeight: 30, lineHeight: 30 }}>{label}</Text>
     </View>
@@ -104,8 +104,8 @@ function LaneHead({ label, at, palette, group, bare = false }: { label: string; 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 30 }}>
       <Text style={{ color: palette.muted, fontSize: COMPARE_CARD.labelSize, textAlign: 'center', flexShrink: 1 }}>{label}</Text>
-      {!bare && <IconButton Icon={FEATURE_ICON.mushaf} label={`اقرأ ${label} في المصحف`} onPress={() => readAyah(at)} size="small" />}
-      {!bare && group && <IconButton Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => toTab({ pathname: '/branches', params: { tree: group } })} size="small" />}
+      {!bare && <IconButton name="اقرأ" Icon={FEATURE_ICON.mushaf} label={`اقرأ ${label} في المصحف`} onPress={() => readAyah(at)} size="small" />}
+      {!bare && group && <IconButton name="المتشابهات" Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => toTab({ pathname: '/branches', params: { tree: group } })} size="small" />}
     </View>
   );
 }
@@ -133,11 +133,11 @@ function Studio({ read, palette, record }: { read: ReturnType<typeof useReadAlon
         <Tap onPress={nextSpeed} accessibilityRole="button" accessibilityLabel={`السرعة ${read.speed}×`} style={[button, { minWidth: 44, alignItems: 'center' }]}>
           <Text style={{ color: palette.muted, fontSize: 15 }}>{read.speed}×</Text>
         </Tap>
-        <IconButton Icon={playing ? Pause : Play} label={label} onPress={() => (playing ? read.pause() : read.play())} on={active} />
-        <IconButton Icon={RotateCcw} label="إعادة ضبط" onPress={read.reset} />
-        <IconButton Icon={Send} label="مشاركة كفيديو" onPress={record} />
+        <IconButton name={playing ? 'أوقف' : 'شغّل'} Icon={playing ? Pause : Play} label={label} onPress={() => (playing ? read.pause() : read.play())} on={active} />
+        <IconButton name="أعِد" Icon={RotateCcw} label="إعادة ضبط" onPress={read.reset} />
+        <IconButton name="فيديو" Icon={Send} label="مشاركة كفيديو" onPress={record} />
         <View style={{ flex: 1 }} />
-        <IconButton Icon={X} label="إغلاق الاستوديو" onPress={read.close} />
+        <StandardButton kind="close" label="إغلاق الاستوديو" onPress={read.close} />
       </View>
     </View>
   );
@@ -320,7 +320,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside }: { card: Pair
   const link = card.book ? tanasubLink(card.book) : undefined;
   const sources = useMemo(() => (link ? sourcesOf([tanasubSource(link)]) : []), [link]);
   const quote = link && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right', writingDirection: 'rtl', borderTopWidth: tree ? 0 : 1, borderTopColor: palette.rule, paddingTop: 6 }}>«{link.text}»</Text>;
-  const saveButton = <IconButton Icon={Bookmark} label={saved ? 'إزالة من المحفوظة' : 'حفظ'} onPress={() => toggleCardSaved(card)} on={saved} fill
+  const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظة' : 'حفظ'} onPress={() => toggleCardSaved(card)} on={saved} fill
     render={icon => <Animated.View style={popped}><Bookmark {...icon} /></Animated.View>} />;
   return (
     <View style={{ gap: 4 }}>
@@ -332,27 +332,27 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside }: { card: Pair
       {read.studio ? <Studio read={read} palette={palette} record={record} /> : (
         <View style={{ flexDirection: 'row', justifyContent: 'flex-start', flexWrap: 'wrap' }}>
           {onOpen && <OpenButton label="افتحها في المقارنة" onPress={onOpen} />}
-          {onOpen && <ChoiceSheet Icon={FEATURE_ICON.mushaf} title="اقرأ في المصحف" choices={([0, 1] as const).map(i => {
+          {onOpen && <ChoiceSheet Icon={FEATURE_ICON.mushaf} name="المصحف" title="اقرأ في المصحف" choices={([0, 1] as const).map(i => {
             const view = sideView(card, i, selected, []);
             const label = sideTitle(view.name, surahName);
             const at = readAt(view.name, sides[i], selected);
-            return { key: at, label, Icon: FEATURE_ICON.mushaf, accessibilityLabel: `اقرأ ${label} في المصحف`, onPress: () => readAyah(at) };
+            return { key: at, name: 'اقرأ', label, Icon: FEATURE_ICON.mushaf, accessibilityLabel: `اقرأ ${label} في المصحف`, onPress: () => readAyah(at) };
           })} />}
           {!onOpen && saveButton}
-          <IconButton Icon={Clapperboard} label="استوديو القراءة" onPress={read.open} />
-          {!parts && <IconButton Icon={UnfoldHorizontal} label="الآيات المحيطة" onPress={() => setAround(!aroundOn)} on={aroundOn} />}
-          {!tree && <IconButton Icon={beside ? Rows2 : Columns2} label={beside ? 'السورتان بعضهما تحت بعض' : 'السورتان جنبًا إلى جنب'} onPress={() => setBeside(!beside)} />}
+          <IconButton name="استوديو" Icon={Clapperboard} label="استوديو القراءة" onPress={read.open} />
+          {!parts && <IconButton name="ما حولها" Icon={UnfoldHorizontal} label="الآيات المحيطة" onPress={() => setAround(!aroundOn)} on={aroundOn} />}
+          {!tree && <IconButton name={beside ? 'تحت بعض' : 'متجاورتان'} Icon={beside ? Rows2 : Columns2} label={beside ? 'السورتان بعضهما تحت بعض' : 'السورتان جنبًا إلى جنب'} onPress={() => setBeside(!beside)} />}
           {(() => {
-            const switchView: Choice | null = matrixOnly ? null : { key: 'view', label: view === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة', Icon: view === 'tree' ? GalleryHorizontal : TreeIcon,
+            const switchView: Choice | null = matrixOnly ? null : { key: 'view', name: view === 'tree' ? 'المصفوفة' : 'الشجرة', label: view === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة', Icon: view === 'tree' ? GalleryHorizontal : TreeIcon,
               onPress: () => setView(view === 'tree' ? 'matrix' : 'tree') };
-            const openTree: Choice | null = !(tree || onOpen) || !card.group ? null : { key: 'branches', label: 'افتح في المتشابهات', accessibilityLabel: 'افتح في متشابهات القرآن', Icon: FEATURE_ICON.trees,
+            const openTree: Choice | null = !(tree || onOpen) || !card.group ? null : { key: 'branches', name: 'المتشابهات', label: 'افتح في المتشابهات', accessibilityLabel: 'افتح في متشابهات القرآن', Icon: FEATURE_ICON.trees,
               onPress: () => toTab({ pathname: '/branches', params: { tree: card.group } }) };
             const both = [switchView, openTree].filter((choice): choice is Choice => choice !== null);
-            if (both.length === 2 && view !== 'tree') return <ChoiceSheet Icon={FEATURE_ICON.trees} title="المتشابهات" choices={both} />;
-            return both.map(({ key, label, accessibilityLabel, Icon, onPress }) => <IconButton key={key} Icon={Icon} label={accessibilityLabel ?? label} onPress={onPress} />);
+            if (both.length === 2 && view !== 'tree') return <ChoiceSheet Icon={FEATURE_ICON.trees} name="المتشابهات" title="المتشابهات" choices={both} />;
+            return both.map(({ key, name, label, accessibilityLabel, Icon, onPress }) => <IconButton key={key} Icon={Icon} name={name} label={accessibilityLabel ?? label} onPress={onPress} />);
           })()}
           {onOpen && saveButton}
-          <IconButton Icon={Send} label="مشاركة" onPress={() => share()} />
+          <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={() => share()} />
           {aside ? <><View style={{ flex: 1 }} />{aside}</> : null}
         </View>
       )}

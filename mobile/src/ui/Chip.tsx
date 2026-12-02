@@ -1,6 +1,6 @@
 import { View } from 'react-native';
-import { Check, X, type LucideProps } from 'lucide-react-native';
-import IconButton from '@/ui/IconButton';
+import { Check, type LucideProps } from 'lucide-react-native';
+import { StandardButton } from '@/ui/IconButton';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
@@ -27,7 +27,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   if (onClear) return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32, paddingStart: 12, paddingEnd: 4, flexShrink: 1, borderRadius: 999, borderWidth: 1, borderColor: palette.rule }}>
       <Text numberOfLines={1} style={{ flexShrink: 1, color: palette.ink, fontSize: 14 }}>{label}</Text>
-      <IconButton Icon={X} label={`إزالة ${label}`} onPress={onClear} size="small" />
+      <StandardButton kind="close" label={`إزالة ${label}`} onPress={onClear} size="small" />
     </View>
   );
   return (

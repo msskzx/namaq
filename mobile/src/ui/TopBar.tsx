@@ -45,17 +45,13 @@ export default function TopBar({ children, middle, away: putAway = false, settin
         {back && <Tap onPress={back} accessibilityRole="button" accessibilityLabel="رجوع" hitSlop={10} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
           <ChevronRight size={28} color={palette.ink} />
         </Tap>}
-        {!back && hub && <Tap onPress={toHub} accessibilityRole="button" accessibilityLabel="أدوات القرآن" hitSlop={8} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-          <LayoutGrid size={24} color={palette.ink} />
-        </Tap>}
-        {!back && shelf && <Tap onPress={toShelf} accessibilityRole="button" accessibilityLabel="المكتبة" hitSlop={8} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-          <LibraryBig size={24} color={palette.ink} />
-        </Tap>}
+        {!back && hub && <IconButton Icon={LayoutGrid} name="الأدوات" label="أدوات القرآن" tone="ink" onPress={toHub} />}
+        {!back && shelf && <IconButton Icon={LibraryBig} name="المكتبة" label="المكتبة" tone="ink" onPress={toShelf} />}
         {middle && <View style={{ flex: 1, minWidth: 0 }}>{middle}</View>}
         {center && <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, left: side, right: side, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>{children}</View>}
         <View pointerEvents="box-none" style={[{ flexGrow: middle ? 0 : 1, flexShrink: 0, minWidth: 0, flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: 4 },
           search ? { flexGrow: 1, flexShrink: 1, flexBasis: 0 } : null]}>
-          {withSettings && <IconButton Icon={Settings} label="الإعدادات" onPress={() => setSettings(true)} />}
+          {withSettings && <IconButton name="الإعدادات" Icon={Settings} label="الإعدادات" onPress={() => setSettings(true)} />}
           {search && <View style={{ flex: 1, minWidth: 0, maxWidth: TOP_BAR_SEARCH_MAX }}>
             {typeof search === 'function'
               ? <SearchOpener palette={palette} label="البحث" onPress={search} />
@@ -63,7 +59,7 @@ export default function TopBar({ children, middle, away: putAway = false, settin
           </View>}
           {center ? null : children}
         </View>
-        {help && <IconButton Icon={CircleHelp} label="مساعدة" onPress={help} />}
+        {help && <IconButton name="مساعدة" Icon={CircleHelp} label="مساعدة" onPress={help} />}
         {withSettings && <Tap onPress={() => toTab('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
           <Logo size={34} />
         </Tap>}

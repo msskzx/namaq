@@ -14,7 +14,7 @@ function Control({ Icon, label, name, onPress, disabled, on, muted, small, palet
   Icon: Icon; label: string; name: string; onPress: () => void; disabled?: boolean; on?: boolean; muted?: boolean; small: boolean; palette: Palette;
 }) {
   return small
-    ? <IconButton Icon={Icon} label={label} size="small" tone={muted ? 'muted' : 'ink'} on={on} disabled={disabled} onPress={onPress} />
+    ? <IconButton Icon={Icon} name={name} label={label} size="small" tone={muted ? 'muted' : 'ink'} on={on} disabled={disabled} onPress={onPress} />
     : <ActButton Icon={Icon} label={label} name={name} palette={palette} color={muted ? palette.muted : palette.ink} on={on} disabled={disabled} onPress={onPress} shrink />;
 }
 
