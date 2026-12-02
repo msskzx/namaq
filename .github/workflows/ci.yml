@@ -19,8 +19,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
 
       - run: npm ci
+      - run: npm ci
+        working-directory: mobile
       - run: npx prisma generate
       - run: npm run lint
       - run: npx tsc --noEmit
