@@ -16,7 +16,7 @@ import MatrixCard, { MatrixShare } from './MatrixCard';
 import { shareCard } from '@/lib/shareImage';
 import VideoSheet from './VideoSheet';
 import PageProgress from './PageProgress';
-import SurahChips from './SurahChips';
+import SurahChips, { TUCK } from './SurahChips';
 import { StudioButton, StudioControls, StudioProgress } from './Studio';
 import { aroundOf, cardOf, evidenceOf, growthParts, isSaved, matrixReading, toggleSaved, withPathReading } from '@/lib/branches';
 import { WEBSITE } from '@/lib/website';
@@ -363,7 +363,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                     <TreeCard piece={pieces[at]} list={list} palette={palette} view={page} lane={at === index ? lane : undefined} around={atAround}
                       rotated={rotatedId === pieces[at].id} growth={at === index ? treeGrowth : undefined} sceneRef={at === index ? sceneRef : undefined} shareRef={at === index ? shareRef : undefined}
                       initialCamera={at === index ? restore.current : undefined}
-                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT + SOURCE_ROW} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
+                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT + SOURCE_ROW + TUCK} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
                   )}</ScrollingTree>}
             </View>
             );
