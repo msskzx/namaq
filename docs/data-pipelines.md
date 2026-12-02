@@ -403,13 +403,28 @@ from the turath.io exports of Shamela 1681 and 1727, pinned in
 `data/inputs.lock.json`. That text is the witness we cite through: the
 printed edition, carried digitally. It is never edited in place.
 
-A correction is a record in `data/hadith/sahih-text-fixes.json`: the hadith,
-the route, the wrong text, the right text and the printed page that shows it.
-The build applies each record after cutting the text, and refuses one whose
-wrong text does not occur exactly once in its route (or across the hadith's
-routes when the record names none), since it could not say
-which occurrence it corrects. `shared/sahihTextFixes.test.ts` checks each
-record names a printed page and holds in the built text.
+Every decision on the text is a record in
+`data/hadith/sahih-text-decisions.json`. Its zod schema and only
+reader are `scripts/hadith/decisions.ts` (not `shared/`, which imports no
+packages so the phone's bundler can read it): it refuses a record whose `witness` does not name a printed edition
+followed by its volume/page, and two records for the same thing (`hadith:witness-diff` also refuses two kept records that name the same difference once folded). A record has
+one of two decisions:
+
+- `fix`: our digital copy is wrong and the print shows it. The record holds
+  the hadith, the route, the wrong text and the right text. The build applies
+  it after cutting the text, and refuses one whose wrong text does not occur
+  exactly once in its route (or across the hadith's routes when the record
+  names none), since it could not say which occurrence it corrects.
+  `shared/sahihTextDecisions.test.ts` checks each fix holds in the built text.
+- `kept`: our text stays. The record holds the route, the witness entry it was
+  compared with (`against`, hadith-api's number), our run and the witness's
+  run as `hadith:witness-diff` shows them (or quoted from either text: both
+  are folded the same way before matching), how many times that pair occurs
+  in the route (`times`, default 1), and `why`: `print` (the print reads as
+  ours, so the witness's edition or copy differs) or `alignment` (the two
+  copies cut the route differently or the diff matched the wrong witness
+  text, so it is not a difference in the text). A spelling convention is not
+  kept one by one: it is folded in the diff once a standard rule covers it.
 
 The second witness is hadith-api (fawazahmed0), a separate digital copy,
 pinned in the lock. It names no edition and its provenance is unknown (it may
@@ -426,9 +441,13 @@ evidence: the print decides. Two scripts compare against it:
   letters: tashkeel dropped, أإآ folded to ا, ؤ and ئ to ء, ى to ي, ة to ه,
   «ابن» to «بن», ﷺ and ﷽ spelled out, and bracketed references with digits
   («[٢/البقرة/ آية ٢٨٤]», carrier text inside our routes) left out. Runs that
-  differ only in spacing are not counted. It reports and never fails, and the
-  report is not committed: until each difference has a decision it would only
-  be a frozen list.
+  differ only in spacing are not counted. A difference with a `kept` decision
+  for the same route, witness entry and number of occurrences is left out; a
+  fix removes its own difference by changing our text. It prints how many
+  differences are undecided and how many are kept, and lists any kept decision
+  that no longer matches (a stale record only lets its difference show again). It reports and never fails, and the report
+  is not committed: until each difference has a decision it would only be a
+  frozen list.
 
 First run, 2026-12-01: Bukhari 1,533 differences in 1,240 of 7,413 routes,
 Muslim 2,735 in 1,941 of 7,125 routes; 14 and 226 routes have no witness text
@@ -441,8 +460,9 @@ shared chain. (The 141 Muslim and 13 Bukhari candidates counted in November,
 plan L4, came from a narrower filter in another thread.)
 
 Not built yet: the diff with vowels (both copies are vowelled, so a vowel
-slip is invisible here), the decision record that settles a difference as a
-fix or as a kept edition variant, and the reader's mark on corrected words.
+slip is invisible here) and the reader's mark on corrected words. One
+decision is recorded (the fix to Muslim 395); the rest wait for data work to
+resume.
 Each difference is settled from the print once data work resumes; until then
 nothing in the text changes.
 

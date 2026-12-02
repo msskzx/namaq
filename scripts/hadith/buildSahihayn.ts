@@ -4,6 +4,7 @@ import { pinnedJson } from '../inputs/pinned';
 
 import type { SahihBook, SahihHadith, SahihIndex, SahihKitab, SahihKitabFile, SahihRoute, SahihText } from '../../shared/sahih';
 import { BOOKS, bare, bareText, cut, en, joined, load } from './buildForty';
+import { readDecisions, type TextFix } from './decisions';
 
 interface TocEntry { title: string; level: number; page: number }
 interface Heading { at: number; title: string; level: 1 | 2; text?: string }
@@ -213,9 +214,8 @@ function muslimUnmarked(misprinted: Record<string, string[]>) {
   return { unmark, check };
 }
 
-type TextFix = { book: string; n: number; route?: string; wrong: string; right: string; witness: string };
 function fixText(built: Built) {
-  const fixes = (JSON.parse(readFileSync('data/hadith/sahih-text-fixes.json', 'utf8')) as TextFix[]).filter(fix => fix.book === built.index.slug);
+  const fixes = readDecisions().filter((decision): decision is TextFix => decision.decision === 'fix' && decision.book === built.index.slug);
   for (const fix of fixes) {
     const hadith = built.files.flatMap(file => file.hadith).find(each => each.n === fix.n);
     const routes = hadith?.routes.filter(each => !fix.route || each.route === fix.route) ?? [];
