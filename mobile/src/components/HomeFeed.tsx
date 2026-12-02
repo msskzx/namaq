@@ -790,7 +790,7 @@ function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
   if (!found) return null;
   const { unit, report, scene } = found;
   const slots = sceneSlots([{ ordinal: 0, lines: report.scenes.flatMap(each => each.lines) }], palette.slots.length)[0];
-  const isnad = printedIsnad(report);
+  const isnad = scene === report.scenes[0] ? printedIsnad(report) : undefined;
   const open = () => toTab({ pathname: '/hadith-unit', params: { unit: unit.id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} title={`من ${unit.book}`} sub={unit.kitab} open={topic('/hadith', 'افتح الحديث')} palette={palette} />}

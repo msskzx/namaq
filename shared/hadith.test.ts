@@ -90,14 +90,14 @@ describe('splitLead (the words before a bubble)', () => {
 describe('printedIsnad', () => {
   const reports = (units as unknown as AppHadith).units.flatMap(unit => unit.reports).filter(report => report.scenes.length && report.fullText);
   const links = (chain: ChainView): string[] => [...chain.links.flatMap(link => (link.gap || !link.text ? [] : [link.text])), ...(chain.branches ?? []).flatMap(links)];
-  it('is the printed text from its start through every narrator, so the chain over the scenes is never cut', () => {
+  it('is the printed text from its start through every narrator, so the chain over the scenes is never cut and the scenes hold the rest word for word', () => {
     expect(reports.length).toBeGreaterThan(0);
     for (const report of reports) {
       const isnad = printedIsnad(report)!;
       expect(report.fullText!.startsWith(isnad)).toBe(true);
       for (const link of links(report.chain!)) expect(isnad).toContain(link);
-      const firstWord = (text: string) => text.trim().split(/\s+/)[0];
-      expect(firstWord(report.fullText!.slice(isnad.length))).toBe(firstWord(report.scenes[0].lines[0].text));
+      const letters = (text: string) => text.replace(/[\s«»"]/g, '');
+      expect(letters(report.fullText!.slice(isnad.length))).toBe(letters(report.scenes.flatMap(scene => scene.lines.map(line => line.text)).join('')));
     }
   });
 });
