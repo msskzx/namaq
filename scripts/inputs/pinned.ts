@@ -30,8 +30,11 @@ export function download(url: string): Buffer {
   return execFileSync('curl', ['-fsSL', url], { maxBuffer: 256 * 1024 * 1024 });
 }
 
+export const readInputs = new Set<string>();
+
 export function servedBytes(name: string): Buffer {
   const input = readLock()[name];
+  readInputs.add(name);
   if (!input) throw new Error(`no input named ${name} in data/inputs.lock.json`);
   const cached = join(CACHE, input.sha256);
   if (existsSync(cached)) return readFileSync(cached);

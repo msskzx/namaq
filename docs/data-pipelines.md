@@ -426,6 +426,25 @@ link unit, a duplicate id in a unit, a duplicate sharh link, an edition with two
 `model:check` never asked that an identified person have a record (owner, 2026-12-01: a tie joins only people who both
 have records; a missing record is fixed by adding it, and a record is a name, not a profile page).
 
+## Built files
+
+A builder that has moved onto the pipeline writes its files through `writeBuild` (`scripts/build/manifest.ts`), which
+also records in `data/build-manifest.json`, under the builder's npm script:
+
+- `code`: every file of the builder's own code, found by following its imports from the entry script (type-only imports
+  left out), each with its sha256;
+- `pinned`: every outside input it read through `scripts/inputs/pinned.ts`, with the sha256 the lock holds;
+- `files`: the repo data files it names (for the forty, `data/hadith/forty-map.json`), with their sha256;
+- `outputs`: each file it wrote, with its sha256.
+
+`scripts/build/manifest.test.ts` checks every recorded builder without running it and without the network: a changed
+code file, a new file in its code, a re-pinned input, a changed data file or an output edited by hand fails, and the
+message names the command that rebuilds it. A rebuild after a code change that does not change the output still
+rewrites the record, so the test can tell an output that is current from one that is stale.
+
+The first builder on it is the forty (`npm run hadith:forty`, owner 2026-12-01: a pilot of a few files, byte-identical).
+Its three files did not change when it moved. Other builders move one per pull request when they are next touched.
+
 ## The Sahihayn text
 
 `npm run hadith:sahihayn` builds `data/hadith/sahih/{bukhari,muslim}.json`
