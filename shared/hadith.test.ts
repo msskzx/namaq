@@ -96,6 +96,7 @@ describe('printedIsnad', () => {
       const isnad = printedIsnad(report)!;
       expect(report.fullText!.startsWith(isnad)).toBe(true);
       for (const link of links(report.chain!)) expect(isnad).toContain(link);
+      // see docs/release-plan.md
       const letters = (text: string) => text.replace(/[\s«»"]/g, '');
       expect(letters(report.fullText!.slice(isnad.length))).toBe(letters(report.scenes.flatMap(scene => scene.lines.map(line => line.text)).join('')));
     }

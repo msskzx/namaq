@@ -20,15 +20,13 @@ export function Tags({ story, palette }: { story: AppStory; palette: Palette }) 
   return story.tags.length ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{story.tags.join(' · ')}</Text> : null;
 }
 
-export function Report({ report, palette, plain, titled }: { report: AppReport; palette: Palette;
-  plain?: boolean;
-  titled?: boolean }) {
+export function Report({ report, palette, plain }: { report: AppReport; palette: Palette;
+  plain?: boolean }) {
   return (
     <View style={{ gap: 12 }}>
       {report.isnad ? <IsnadLine isnad={report.isnad} palette={palette} /> : null}
       {report.moments.map(moment => (
         <View key={moment.title} style={{ gap: 2 }}>
-          {titled ? <Text style={{ color: palette.accent, fontSize: 14, fontWeight: '700', textAlign: 'right' }}>{moment.title}</Text> : null}
           <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{moment.text}</Text>
         </View>
       ))}
@@ -76,12 +74,16 @@ export function ReportScene({ report, slots, palette }: { report: AppReport; slo
 
 function storyPictures(story: AppStory, report: AppReport, palette: Palette): SharePaged {
   const lines = reportLines(report);
-  const blocks = sceneBlocks(lines, reportSlots(lines, palette.slots.length), palette);
+  const slots = reportSlots(lines, palette.slots.length);
+  const blocks = sceneBlocks(lines, slots, palette);
   const lastFrom = lines.length - (report.moments.at(-1)?.turns?.length ?? 0);
   const tailFrom = blocks.findIndex(block => block.line >= lastFrom);
   return {
     head: (
-      <Text style={{ color: palette.ink, fontSize: 22, fontFamily: UI_FONT_BOLD, lineHeight: 36, textAlign: 'right' }}>{story.name}</Text>
+      <View style={{ gap: 10 }}>
+        <Text style={{ color: palette.ink, fontSize: 22, fontFamily: UI_FONT_BOLD, lineHeight: 36, textAlign: 'right' }}>{story.name}</Text>
+        <SceneKey lines={lines} slots={slots} palette={palette} />
+      </View>
     ),
     blocks: [...(report.isnad ? [<IsnadLine key="isnad" isnad={report.isnad} palette={palette} />] : []), ...blocks.map(block => block.node)],
     ...(tailFrom > 0 ? { tailFrom: tailFrom + (report.isnad ? 1 : 0) } : {}),

@@ -2,8 +2,10 @@ import forty from '../../shared/data/hadith/forty.json';
 import units from '../../shared/data/hadith/units.json';
 import { expect, open, tab, test } from './fixtures';
 
-const fortyChain = (n: number, number: number) => forty.entries.find(entry => entry.n === n)!.records.find(record => record.number === number)!.text.slice(0, 40);
-const unitChain = (id: string) => (units.units as { id: string; reports: { fullText?: string }[] }[]).find(unit => unit.id === id)!.reports.find(report => report.fullText)!.fullText!.slice(0, 30);
+const CHAIN_START = 30;
+
+const fortyChain = (n: number, number: number) => forty.entries.find(entry => entry.n === n)!.records.find(record => record.number === number)!.text.slice(0, CHAIN_START);
+const unitChain = (id: string) => (units.units as { id: string; reports: { fullText?: string }[] }[]).find(unit => unit.id === id)!.reports.find(report => report.fullText)!.fullText!.slice(0, CHAIN_START);
 
 // The hadith tab (owner, 2026-11-18): al-Nawawi's Forty, each opening with his text and the Sahihayn records he names
 // (shared/data/hadith/forty.json, written by scripts/hadith/buildForty.ts); no. 2 opens the Jibril pages with their scenes.

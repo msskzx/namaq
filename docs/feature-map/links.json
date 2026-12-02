@@ -3055,7 +3055,7 @@
  },
  {
   "file": "mobile/src/components/stories/StoryParts.tsx",
-  "line": 105,
+  "line": 107,
   "owner": "StoryLinkRow",
   "key": "onPress",
   "label": null,

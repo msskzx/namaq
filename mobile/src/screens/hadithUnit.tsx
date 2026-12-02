@@ -59,7 +59,7 @@ export default function HadithUnitScreen() {
   const head = <ShareHead title={view.book} sub={[view.kitab, view.bab].filter(Boolean).join('، ') || undefined} palette={palette} />;
   const share = { head };
   const sharePaged = (report: (typeof hadith)[number]) => <IconButton Icon={Send} label="شارك الحديث" onPress={() => shareCard({ content: () => null, paged: () => ({
-    head: <ShareHead title={view.book} palette={palette} />,
+    head: <View style={{ gap: 10 }}><ShareHead title={view.book} palette={palette} /><SceneKey lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} /></View>,
     blocks: [
       ...(printedIsnad(report) ? [<Text key="isnad" style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{printedIsnad(report)}</Text>] : []),
       ...report.scenes.flatMap(scene => sceneBlocks(scene.lines, slots.get(report.id)!, palette).map(block => block.node)),
