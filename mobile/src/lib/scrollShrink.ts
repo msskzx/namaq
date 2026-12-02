@@ -12,3 +12,8 @@ export function nextCompact(compact: boolean, last: ScrollPoint, now: ScrollPoin
   if (dy < -STEP) return false;
   return compact;
 }
+
+export function nextCompactBy(compact: boolean, last: ScrollPoint, now: ScrollPoint, byFinger: boolean): boolean {
+  if (byFinger) return nextCompact(compact, last, now);
+  return now.y <= TOP ? false : compact;
+}

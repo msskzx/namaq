@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ayahHref, clearForgotten, markAyah, markWord, wordMarkKey, dueMarks, markForgotten, readAyahMarks, readDueMarks, mostForgotten, rememberAyah, restoreMark, toggleForgotten } from './ayahMarks';
+import { ayahHref, clearForgotten, forgotWord, markAyah, markWord, wordMarkKey, dueMarks, markForgotten, readAyahMarks, readDueMarks, mostForgotten, rememberAyah, restoreMark, toggleForgotten } from './ayahMarks';
 
 describe('ayahMarks', () => {
   beforeEach(() => localStorage.clear());
@@ -8,6 +8,17 @@ describe('ayahMarks', () => {
   it('opens a forgotten word\'s ayah', () => {
     expect(ayahHref('2:255')).toBe('/quran/read/ayah/2/255');
     expect(ayahHref('2:255:3')).toBe('/quran/read/ayah/2/255');
+  });
+
+  it('marks every word of a forgotten ayah, and only the forgotten words of a partly forgotten one', () => {
+    const now = Date.now();
+    toggleForgotten('2:255', now);
+    toggleForgotten([wordMarkKey('2:256', 3), wordMarkKey('2:256', 4)], now);
+    const due = readDueMarks(now);
+    expect(forgotWord(due, '2:255', 0)).toBe(true);
+    expect(forgotWord(due, '2:255')).toBe(true);
+    expect([2, 3, 4, 5].map(word => forgotWord(due, '2:256', word))).toEqual([false, true, true, false]);
+    expect(forgotWord(due, '2:256')).toBe(false);
   });
 
   it('counts each time an ayah is forgotten', () => {
