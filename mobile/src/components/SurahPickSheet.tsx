@@ -14,11 +14,11 @@ const CELL = 64;
 export default function SurahPickSheet({ open, counts, picked, onPick, onClose, palette }: {
   open: boolean; counts: number[] | null; picked?: number; onPick: (surah: number) => void; onClose: () => void; palette: Palette;
 }) {
-  const surahs = counts?.map((count, at) => ({ surah: at + 1, count })) ?? [];
+  const surahs = (counts ?? []).map((count, at) => ({ surah: at + 1, count }));
   const row = picked ? Math.floor((picked - 1) / COLUMNS) : 0;
   return (
     <Sheet open={open} onClose={onClose} palette={palette} tall>
-      <FlatList data={surahs} numColumns={COLUMNS} keyExtractor={each => String(each.surah)} initialNumToRender={15} ListEmptyComponent={<LoadingDots />}
+      {counts ? <FlatList data={surahs} numColumns={COLUMNS} keyExtractor={each => String(each.surah)} initialNumToRender={15}
         getItemLayout={(_, at) => ({ length: CELL + 6, offset: (CELL + 6) * at, index: at })}
         initialScrollIndex={Math.max(0, row - 2)} onScrollToIndexFailed={() => {}}
         contentContainerStyle={{ paddingHorizontal: 13, paddingBottom: 24 }}
@@ -38,7 +38,7 @@ export default function SurahPickSheet({ open, counts, picked, onPick, onClose, 
               </Card>
             </View>
           );
-        }} />
+        }} /> : <LoadingDots />}
     </Sheet>
   );
 }
