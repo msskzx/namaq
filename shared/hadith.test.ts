@@ -96,6 +96,8 @@ describe('printedIsnad', () => {
       const isnad = printedIsnad(report)!;
       expect(report.fullText!.startsWith(isnad)).toBe(true);
       for (const link of links(report.chain!)) expect(isnad).toContain(link);
+      const firstWord = (text: string) => text.trim().split(/\s+/)[0];
+      expect(firstWord(report.fullText!.slice(isnad.length))).toBe(firstWord(report.scenes[0].lines[0].text));
     }
   });
 });

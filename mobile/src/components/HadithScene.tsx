@@ -33,21 +33,19 @@ export function sceneBlocks(lines: SceneLine[], slots: Map<string, number>, pale
   });
 }
 
-export default function HadithScene({ lines, slots, palette, keyed = true }: { lines: SceneLine[]; slots: Map<string, number>; palette: Palette;
-  keyed?: boolean }) {
+export function SceneKey({ lines, slots, palette }: { lines: SceneLine[]; slots: Map<string, number>; palette: Palette }) {
   const agents = new Map(lines.filter(line => line.kind === 'turn' && line.speaker).map(line => [line.speaker!, line.agent]));
   const colourOf = (speaker?: string) => palette.slots[slots.get(speaker ?? '') ?? 0];
   const people = sceneSpeakers(lines);
-  return (
-    <View style={{ gap: 10 }}>
-      {keyed && people.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {people.map(({ speaker }) => (
-            <Chip key={speaker} label={named(speaker, agents.get(speaker))} on lit tint={colourOf(speaker)} role="text" small palette={palette} />
-          ))}
-        </View>
-      )}
-      {sceneBlocks(lines, slots, palette).map(block => block.node)}
+  return people.length > 0 ? (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {people.map(({ speaker }) => (
+        <Chip key={speaker} label={named(speaker, agents.get(speaker))} on lit tint={colourOf(speaker)} role="text" small palette={palette} />
+      ))}
     </View>
-  );
+  ) : null;
+}
+
+export default function HadithScene({ lines, slots, palette }: { lines: SceneLine[]; slots: Map<string, number>; palette: Palette }) {
+  return <View style={{ gap: 10 }}>{sceneBlocks(lines, slots, palette).map(block => block.node)}</View>;
 }

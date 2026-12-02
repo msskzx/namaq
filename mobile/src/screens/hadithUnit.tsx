@@ -6,7 +6,7 @@ import { DRAW_MODES, printedIsnad, sceneSlots, type DrawMode, type ReaderPage } 
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import Tabs from '@/ui/Tabs';
-import HadithScene, { sceneBlocks } from '@/components/HadithScene';
+import HadithScene, { SceneKey, sceneBlocks } from '@/components/HadithScene';
 import { PictureRefs, ShareHead } from '@/ui/CardShare';
 import { shareCard } from '@/lib/shareImage';
 import { Section } from '@/components/QuizForm';
@@ -48,7 +48,7 @@ export default function HadithUnitScreen() {
   const view = hadithUnit(id);
   const [mode, setMode] = useState<DrawMode>('drawing');
   const hadith = useMemo(() => view?.reports.filter(report => report.voice !== 'AUTHOR') ?? [], [view]);
-  const slots = useMemo(() => new Map(hadith.map(report => [report.id, sceneSlots(report.scenes, palette.slots.length)])), [hadith, palette.slots.length]);
+  const slots = useMemo(() => new Map(hadith.map(report => [report.id, sceneSlots([{ ordinal: 0, lines: report.scenes.flatMap(scene => scene.lines) }], palette.slots.length)[0]])), [hadith, palette.slots.length]);
   const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
   if (!view) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
   const isSharh = view.explains.length > 0;
@@ -62,7 +62,7 @@ export default function HadithUnitScreen() {
     head: <ShareHead title={view.book} palette={palette} />,
     blocks: [
       ...(printedIsnad(report) ? [<Text key="isnad" style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{printedIsnad(report)}</Text>] : []),
-      ...report.scenes.flatMap((scene, i) => sceneBlocks(scene.lines, slots.get(report.id)![i], palette).map(block => block.node)),
+      ...report.scenes.flatMap(scene => sceneBlocks(scene.lines, slots.get(report.id)!, palette).map(block => block.node)),
     ],
     foot: <PictureRefs sources={source} palette={palette} />,
   }) })} />;
@@ -79,9 +79,10 @@ export default function HadithUnitScreen() {
           <Section key={report.id} title="الحديث" palette={palette} source={source}
             {...(mode === 'drawing' && report.scenes.length > 0 ? { row: sharePaged(report) } : { share })}>
             {mode === 'drawing' && report.scenes.length > 0 ? <>
+              <SceneKey lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} />
               {printedIsnad(report) ? <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{printedIsnad(report)}</Text> : null}
               <View style={{ gap: 28 }}>
-                {report.scenes.map((scene, i) => <HadithScene key={scene.ordinal} lines={scene.lines} slots={slots.get(report.id)![i]} palette={palette} />)}
+                {report.scenes.map(scene => <HadithScene key={scene.ordinal} lines={scene.lines} slots={slots.get(report.id)!} palette={palette} />)}
               </View>
             </> : <>
               {report.frame ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{report.frame}</Text> : null}

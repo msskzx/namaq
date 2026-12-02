@@ -27,6 +27,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 ## 1. Content and sources
 
 - [ ] Two layers (owner 12-02): a book's text is shown in its printed words with nothing of ours inside it; our splitting, heads, chips, dots and buttons sit visibly outside it. No speaker name over or inside a bubble: colour marks the speaker, the chips at the top name him.
+- [ ] Look at every screenshot for anything of ours between pieces of a book's text (chips, names, labels between the isnad and the matn or inside bubbles), not only at the words. (owner 12-02)
 - [ ] A chain is never cut (owner 12-02): no last-narrator line anywhere; the whole printed isnad, open and muted, before the matn, on pages and small cards. No isnad drawing in release 1.
 - [ ] Only correct, established information. If the book's author or editor calls something weak or unknown, reports it only "for wonder", or gives it by a broken chain with no grade, it does not ship. (owner 11-18, 11-19)
 - [ ] A disputed point is shown attributed, as one answer holding every opinion with its reference («قيل فيه كذا، عند فلان»). It is not dropped and not stated as settled. A two-year date reads «السنة ٥ أو ٦». (owner 11-18)

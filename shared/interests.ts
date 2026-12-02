@@ -21,7 +21,7 @@ export type FeedCardKind = (typeof FEED_CARD_KINDS)[number];
 
 export const onWebsite = (interest: Interest): Interest => ({ ...interest, cards: interest.cards.filter(kind => !(PHONE_ONLY_KINDS as readonly FeedCardKind[]).includes(kind)) });
 
-export const DRAWN_KINDS: readonly FeedCardKind[] = ['pair', 'tree', 'recorded', 'prophets', 'tie', 'life', ...DRAWING_CARD_KINDS, ...PHONE_ONLY_KINDS];
+export const DRAWN_KINDS: readonly FeedCardKind[] = ['pair', 'tree', 'isnad', 'recorded', 'prophets', 'tie', 'life', ...DRAWING_CARD_KINDS, ...PHONE_ONLY_KINDS];
 
 export type Interest = {
   id: string; name: string; section: SectionId;
@@ -39,7 +39,7 @@ export const INTERESTS: readonly Interest[] = [
   { id: 'tajwid', name: 'التجويد', section: 'quran', ours: true, cards: ['tuhfa'], quizzes: ['TUHFA_COMPLETE', 'TUHFA_NEXT', 'TUHFA_RULE'] },
   { id: 'irab', name: 'الإعراب', section: 'lisan', cards: ['note-irab'], quizzes: ['IRAB'] },
   { id: 'balagha', name: 'البلاغة', section: 'lisan', cards: ['note-balagha', 'term', 'scene'], quizzes: ['BALAGHA', 'TERM'] },
-  { id: 'hadith', name: 'الحديث', section: 'hadith', cards: ['hadith', 'rajab', 'recorded', 'isnad', 'bukhari', 'muslim', 'hadith-scene'], quizzes: ['HADITH_NARRATOR', 'HADITH_COMPLETE', 'HADITH_BOOK', 'SAHIH_KITAB'] },
+  { id: 'hadith', name: 'الحديث', section: 'hadith', cards: ['hadith', 'rajab', 'recorded', 'isnad', 'bukhari', 'muslim', 'hadith-scene'], quizzes: ['HADITH_NARRATOR', 'HADITH_COMPLETE', 'HADITH_BOOK', 'HADITH_CHAIN', 'SAHIH_KITAB'] },
   { id: 'adhkar', name: 'الأذكار', section: 'hadith', cards: ['adhkar'], quizzes: ['ADHKAR_COMPLETE'] },
   { id: 'prophets', name: 'قصص الأنبياء', section: 'history', ours: true, cards: ['prophets', 'event'], quizzes: ['PROPHET_STORY'] },
   { id: 'sira', name: 'السيرة والمغازي', section: 'history', cards: ['sira', 'moment', 'battle', 'battle-year', 'battle-armies'], quizzes: ['SIRA', 'PROPHET_NAMES', 'ATLAS_WHERE'] },

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { rangeName, reportLines, reportSlots, whenName, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
-import HadithScene, { sceneBlocks } from '@/components/HadithScene';
+import HadithScene, { SceneKey, sceneBlocks } from '@/components/HadithScene';
 import { BookMarked, ChevronLeft, Send } from 'lucide-react-native';
 import { toTab } from '@/lib/ways';
 import TapRow from '@/ui/TapRow';
@@ -63,10 +63,12 @@ export const reportSource = (report: AppReport, drawing = false) =>
 
 export function ReportScene({ report, slots, palette }: { report: AppReport; slots?: Map<string, number>; palette: Palette }) {
   const lines = reportLines(report);
+  const shown = slots ?? reportSlots(lines, palette.slots.length);
   return (
     <View style={{ gap: 10 }}>
+      {slots ? null : <SceneKey lines={lines} slots={shown} palette={palette} />}
       {report.isnad ? <IsnadLine isnad={report.isnad} palette={palette} /> : null}
-      <HadithScene lines={lines} slots={slots ?? reportSlots(lines, palette.slots.length)} keyed={!slots} palette={palette} />
+      <HadithScene lines={lines} slots={shown} palette={palette} />
       {report.grading ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 22, textAlign: 'right' }}>{report.grading}</Text> : null}
     </View>
   );

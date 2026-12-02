@@ -79,8 +79,9 @@ import type { Tie } from '@shared/tarajimGraph';
 import BattleMap from './battles/BattleMap';
 import { atlasPins, layerBox, layerOf } from '@shared/battles/atlas';
 import { BATTLES, battleOf } from '@/lib/battles';
-import HadithScene from './HadithScene';
-import { sceneSlots } from '@shared/hadith';
+import HadithScene, { SceneKey } from './HadithScene';
+import { forPhone, nowQuiz } from '@/lib/later';
+import { printedIsnad, sceneSlots } from '@shared/hadith';
 import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
 import { oathPlace } from '@shared/quran/oaths';
@@ -787,14 +788,19 @@ function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
 function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
   const found = sceneOf(HADITH.units, id);
   if (!found) return null;
-  const { unit, report, scene, at } = found;
-  const slots = sceneSlots(report.scenes, palette.slots.length)[at];
+  const { unit, report, scene } = found;
+  const slots = sceneSlots([{ ordinal: 0, lines: report.scenes.flatMap(each => each.lines) }], palette.slots.length)[0];
+  const isnad = printedIsnad(report);
   const open = () => toTab({ pathname: '/hadith-unit', params: { unit: unit.id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} title={`من ${unit.book}`} sub={unit.kitab} open={topic('/hadith', 'افتح الحديث')} palette={palette} />}
       open={<OpenButton label={`افتح الحديث في ${unit.book}`} onPress={open} palette={palette} />}
       source={sourcesOf(sceneSources(unit))}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><HadithScene lines={scene.lines} slots={slots} palette={palette} /></View>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 10 }}>
+        <SceneKey lines={scene.lines} slots={slots} palette={palette} />
+        {isnad ? <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text> : null}
+        <HadithScene lines={scene.lines} slots={slots} palette={palette} />
+      </View>
     </Post>
   );
 }
@@ -1423,12 +1429,12 @@ function warmFeed(day: number, memorized: Memorized | null) {
   warmed = true;
   const steps: (() => unknown)[] = [
     ...LIST_KINDS.map(kind => () => itemsOf(kind)),
-    ...FEED_QUIZ_KINDS.filter(kind => kind !== OPENINGS).map(kind => () => {
+    ...FEED_QUIZ_KINDS.filter(kind => kind !== OPENINGS && nowQuiz(kind)).map(kind => () => {
       const book = QUIZ_BOOKS[kind];
       if (!book || bookState(book) === 'on') feedRun(kind, feedQuizSeed(day, 0), memorized);
     }),
     () => orderSurahList(),
-    ...activeInterests(pickedInterests.read()).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
+    ...activeInterests(pickedInterests.read()).map(forPhone).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
       for (const slot of feedRound([interest], round, day)) {
         const book = QUIZ_BOOKS[slot.kind as FeedQuizKind];
         if (slot.quiz && slot.kind !== OPENINGS && (!book || bookState(book) === 'on')) feedRun(slot.kind as QuizTopic, feedQuizSeed(day, round), memorized);
@@ -1570,9 +1576,9 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   useOnChange([], () => warmFeed(day, memorized && questions ? memorized : null));
   const frozen = useMemo(() => ({ picked, surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const { active, others } = useMemo(() => {
-    if (only) return { active: INTERESTS.filter(interest => interest.id === only), others: [] };
+    if (only) return { active: INTERESTS.filter(interest => interest.id === only).map(forPhone), others: [] };
     const chosen = activeInterests(frozen.picked);
-    return { active: chosen, others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosen.includes(interest)) : [] };
+    return { active: chosen.map(forPhone), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosen.includes(interest)).map(forPhone) : [] };
   }, [frozen, only]);
   const step = Math.max(1, Math.ceil(STEP_CARDS / (active.length + (others.length ? 1 : 0))));
   const batches = more.view === view && more.batches ? more.batches : step;
