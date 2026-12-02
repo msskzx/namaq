@@ -18,11 +18,7 @@ function Route({ quote, names, palette, size, tone, marked }: { quote: SahihQuot
   const lead = leadOf(quote.words);
   return (
     <View style={{ gap: 4 }}>
-      {quote.isnad ? (
-        <Folded bare credit="الإسناد" palette={palette}>
-          <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{quote.isnad}</Text>
-        </Folded>
-      ) : null}
+      {quote.isnad ? <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{quote.isnad}</Text> : null}
       <EdgeBar tone={tone ?? palette.accent}>
         <Text style={{ color: marked ? palette.green : palette.ink, fontSize: size, lineHeight: size * 1.7, textAlign: 'right' }}>
           {lead ? <Text style={{ color: palette.muted }}>{quote.words.slice(0, lead)}</Text> : null}

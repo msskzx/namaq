@@ -12,18 +12,14 @@ const named = (speaker: string, agent?: string) => (agent === PROPHET_AGENT ? PR
 export function sceneBlocks(lines: SceneLine[], slots: Map<string, number>, palette: Palette): { line: number; node: React.ReactNode }[] {
   const sides = bubbleSides(lines);
   const colourOf = (speaker?: string) => palette.slots[slots.get(speaker ?? '') ?? 0];
-  let narrator: string | undefined;
   return lines.flatMap((line, i) => {
     if (line.kind === 'narration') {
       const next = lines[i + 1];
       const split = next?.kind === 'turn' && next.lead === undefined ? splitLead(line.text) : { before: line.text };
-      const changed = line.speaker && line.speaker !== narrator;
-      if (line.speaker) narrator = line.speaker;
-      if (!changed && !split.before) return [];
+      if (!split.before) return [];
       return [{ line: i, node: (
         <View key={i} style={{ paddingHorizontal: 4 }}>
-          {changed ? <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{line.speaker}</Text> : null}
-          {split.before ? <Text style={body(palette)}>{split.before}</Text> : null}
+          <Text style={body(palette)}>{split.before}</Text>
         </View>
       ) }];
     }
