@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import bukhariIndex from './data/hadith/bukhari.json';
 import muslimIndex from './data/hadith/muslim.json';
 import { findHadith, kitabsHolding, placeOf, plainText, searchSahih, type SahihIndex, type SahihText } from './sahih';
+import { bareHadith } from './hadith';
 import { sahihKitabQuestions } from './quiz/sahih';
 import { seededRandom } from './quiz/feedQuiz';
 
