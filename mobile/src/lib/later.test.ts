@@ -5,8 +5,8 @@ import { SOLO_KINDS } from './quiz';
 
 describe('release-2 items stay off the phone', () => {
   it('are still in the shared lists the website reads, so the phone has something to hide', () => {
-    expect(INTERESTS.some(interest => interest.cards.some(kind => LATER_CARDS.includes(kind)))).toBe(true);
-    expect(INTERESTS.some(interest => interest.quizzes.some(kind => (LATER_QUIZZES as readonly string[]).includes(kind)))).toBe(true);
+    for (const kind of LATER_CARDS) expect(INTERESTS.some(interest => interest.cards.includes(kind)), kind).toBe(true);
+    for (const kind of LATER_QUIZZES) expect(INTERESTS.some(interest => (interest.quizzes as readonly string[]).includes(kind)), kind).toBe(true);
   });
 
   it('leave no interest with a later card or quiz once it reaches the phone', () => {

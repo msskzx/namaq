@@ -53,7 +53,7 @@ import { yearTitle } from '@shared/battles/timeline';
 import TapRow from '@/ui/TapRow';
 import { STORIES } from '@/lib/stories';
 import { FORTY, fortyEntry, HADITH } from '@/lib/hadith';
-import { compilerOf, fromSahihayn, rajabFeedPassages, recordedIn, type RajabChapter } from '@shared/hadith';
+import { compilerOf, drawnBukhari, fromSahihayn, rajabFeedPassages, recordedIn, type RajabChapter } from '@shared/hadith';
 import HadithBooks from '@/components/HadithBooks';
 import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import IbnRajab from '@/components/IbnRajab';
@@ -112,7 +112,9 @@ import { around as aroundSetting, penRule, prayerPlace, prayerSettings } from '@
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
 import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
-import { SahihHadithView } from '@/components/Sahih';
+import { ChainSaying, SahihHadithView } from '@/components/Sahih';
+import Isnad from '@/components/Isnad';
+import { chainLinks } from '@shared/isnadMetro';
 import { findHadith, placeOf, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
 import { BookCard, Shelf, TUHFA } from '@/screens/books';
@@ -1136,6 +1138,25 @@ export function SiraBody({ story, palette, inset = 16 }: { story: AppStory; pale
 
 const FEED_FORTY = FORTY.entries.filter(fromSahihayn);
 
+const FEED_CHAINS = FEED_FORTY.filter(entry => drawnBukhari(entry));
+
+function IsnadPost({ id, palette }: { id: string; palette: Palette }) {
+  const entry = FEED_CHAINS.find(each => String(each.n) === id);
+  const record = entry && drawnBukhari(entry);
+  if (!entry || !record) return null;
+  const open = () => toTab({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.chain} title="من الإسناد" sub={entry.heading} open={fortyTopic(entry.n)} palette={palette} />}
+      open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
+      source={sourcesOf([recordSource(record)])}>
+      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
+        <Isnad isnad={record.isnad!} palette={palette} />
+        <ChainSaying chain={record.text.slice(0, record.isnadEnd)} links={chainLinks(record.isnad!)} words={record.text.slice(record.isnadEnd)} lines={3} palette={palette} />
+      </View>
+    </Post>
+  );
+}
+
 const RAJAB_PASSAGES = rajabFeedPassages(rajab as RajabChapter[], FORTY.entries);
 const rajabId = ({ chapter, passage }: (typeof RAJAB_PASSAGES)[number]) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]));
 
@@ -1398,7 +1419,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   muslim: () => sahihNumbers('muslim'),
   rajab: () => RAJAB_PASSAGES.map(rajabId),
   recorded: () => FEED_FORTY.map(entry => String(entry.n)),
-  isnad: () => [],
+  isnad: () => FEED_CHAINS.map(entry => String(entry.n)),
   prophets: () => STORY_GROUPS.map(group => storyItem(group.slug, group.phase)),
   sira: () => STORIES.filter(story => story.reports[0]).map(story => story.slug),
   moment: () => MOMENTS.map(momentId),
@@ -1482,6 +1503,7 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'battle': return <BattlePost slug={item} palette={palette} />;
     case 'battle-year': return <BattleYearPost id={item} palette={palette} />;
     case 'battle-armies': return <ArmiesPost id={item} palette={palette} />;
+    case 'isnad': return <IsnadPost id={item} palette={palette} />;
     case 'hadith-scene': return <HadithScenePost id={item} palette={palette} />;
     case 'opening': return <OpeningCardPost id={item} palette={palette} />;
     case 'oath': return <OathPost id={item} palette={palette} />;

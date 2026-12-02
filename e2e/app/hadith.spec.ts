@@ -9,7 +9,7 @@ const unitChain = (id: string) => (units.units as { id: string; reports: { fullT
 
 // The hadith tab (owner, 2026-11-18): al-Nawawi's Forty, each opening with his text and the Sahihayn records he names
 // (shared/data/hadith/forty.json, written by scripts/hadith/buildForty.ts); no. 2 opens the Jibril pages with their scenes.
-test('the hadith tab lists the Forty, and one opens with its whole printed chain', async ({ page }) => {
+test('the hadith tab lists the Forty, and one opens with its chain drawn or its whole printed text', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
   await expect(page.getByRole('textbox', { name: 'ابحث في الصحيحين' }).filter({ visible: true })).toBeVisible();
@@ -21,9 +21,10 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
   await expect(page.getByRole('heading', { name: 'في صحيح البخاري' })).toBeVisible();
   // «من أخرجه» (owner, 2026-11-19): each book with its number, al-Nawawi's own marked.
   await expect(page.getByLabel('البخاري ٦٠١٨، سمّاه النووي؛ مسلم ٤٧، سمّاه النووي')).toBeVisible();
-  // Owner, 2026-12-02: the chain is never cut and not drawn in release 1; the printed isnad stands whole before the words,
-  // with no «الرسم» tab.
-  await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(0);
+  await expect(page.getByLabel(/^الإسناد: البخاري، قُتَيْبَةُ/)).toBeVisible();
+  // Owner, 2026-12-02: the text view is the printed isnad whole before the words, never a last-narrator line.
+  await page.getByRole('tab', { name: 'النص', exact: true }).click();
+  await expect(page.getByLabel(/^الإسناد: البخاري/)).toHaveCount(0);
   await expect(page.getByText(fortyChain(15, 6018), { exact: false })).toBeVisible();
   // The hadith button tapped on a hadith goes back to the list it was opened from.
   await tab(page, 'الحديث').click();
@@ -151,4 +152,24 @@ test.describe('the «من أخرجه» card', () => {
     await page.getByRole('button', { name: 'افتح الحديث الخامس عشر' }).first().click();
     await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
   });
+});
+
+test.describe('the «من الإسناد» card', () => {
+  test.use({ seed: { bookmarks: [{ id: 'card:isnad:15', text: '', href: '', savedAt: Date.now() }] } });
+
+  // Owner, 2026-11-19: al-Bukhari's chain drawn as on the hadith's page, and its head opens that page.
+  test('a saved card draws al-Bukhari\'s chain and opens its hadith', async ({ page }) => {
+    await open(page, '/library');
+    await expect(page.getByLabel(/^الإسناد: البخاري، قُتَيْبَةُ/)).toBeVisible();
+    await page.getByRole('button', { name: 'افتح الحديث الخامس عشر' }).first().click();
+    await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
+  });
+});
+
+// Owner, 2026-11-24 (sketch hadith-design/sketch4): the line carries the narrators only; the Prophet ﷺ named before his
+// words heads the saying, not the drawing.
+test('a drawn chain names the narrators, and the Prophet ﷺ heads his words under it', async ({ page }) => {
+  await open(page, '/hadith-forty?n=1');
+  await expect(page.getByLabel(/^الإسناد: البخاري، عَبْدُ اللهِ بْنُ مَسْلَمَةَ، مَالِكٌ/).first()).toBeVisible();
+  await expect(page.getByText('رَسُولَ اللهِ ﷺ قَالَ:').first()).toBeVisible();
 });
