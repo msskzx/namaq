@@ -459,8 +459,47 @@ copies cut differently, and routes matched to the wrong witness text by a
 shared chain. (The 141 Muslim and 13 Bukhari candidates counted in November,
 plan L4, came from a narrower filter in another thread.)
 
-Not built yet: the diff with vowels (both copies are vowelled, so a vowel
-slip is invisible here) and the reader's mark on corrected words. One
+The same run compares vowels (`scripts/text/vowels.ts`), the way collation
+tools do: words are aligned on their folded letters, then each matched pair
+is compared letter by letter in its own spelling (marks put in Unicode NFC
+order). A letter marked on one side only is not compared, because both copies
+leave many marks out. Each difference is labelled:
+
+- `vowel`: both sides give the letter a vowel and they share none (a letter
+  carrying two vowels agrees with either).
+- `sukun`: a vowel against a sukun. Mostly the edition's convention
+  («وَهُوَ»/«وَهْوَ»), kept apart so `vowel` stays high-signal.
+- `shadda`: both sides vowel the letter and only one doubles it («حَدَثَ» for
+  «حَدَّثَ»).
+- `hamza`: the seat differs between أ, إ and آ («أَنَّ»/«إِنَّ»), which the
+  letter diff folds away.
+
+Differences on a word's last letter are listed apart as `endings` (case
+endings and person endings: «قُلْتُ»/«قُلْتَ»), and the vowel that joins a
+word to a following hamzat al-wasl («عَنِ ابْنِ») is not counted. The run
+also lists, from our text, `bare` words: an unvowelled word between two
+vowelled ones, unless every letter but its last is an alif or comes before
+one («لا», «قال»), marked when the word also sits at a consonant difference
+with the witness, the strongest sign of a patched spot (Muslim 868
+«كلمات»); and `twoVowels`: letters carrying two vowels, the Sultaniyya's way
+of printing both readings («تَُرْجُمَانٌ»). A few repeat one vowel («مََّ») or pair a vowel with a sukun, which look like typing slips.
+
+First run, 2026-12-02 (counted per letter, so a word differing on two letters counts twice):
+
+| | vowel | sukun | shadda | hamza | endings | bare (at a difference) | two vowels |
+|---|---|---|---|---|---|---|---|
+| Bukhari | 216 | 750 | 32 | 45 | 309 | 16 (0) | 476 |
+| Muslim | 493 | 233 | 12 | 201 | 941 | 1,040 (148) | 0 |
+
+Muslim's list includes «عَنْدَ» for «عِنْدَ» (19), «عَنْقَهَا» for «عُنُقَهَا»
+and «صَاعَنْا» for «صَاعِنَا», which look like one upstream substitution of
+«عَنْ» inside longer words, unvowelled «إن» in our text against «أَنَّ» in the
+witness (135 of the 201 hamza differences, one source difference rather than
+135 slips), and «الْمُسَيِّبِ»/«الْمُسَيَّبِ» (102), a known
+difference of pronunciation. Muslim's bare words come mostly from long
+unvowelled stretches of its chains.
+
+Not built yet: the reader's mark on corrected words. One
 decision is recorded (the fix to Muslim 395); the rest wait for data work to
 resume.
 Each difference is settled from the print once data work resumes; until then
