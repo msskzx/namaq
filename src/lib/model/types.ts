@@ -174,7 +174,7 @@ export const KinWordSchema = z.strictObject({
   kind: z.enum(KIN_KINDS),
 });
 
-const valueShapes = z.union(
+export const AssertionValueSchema = z.xor(
   [
     z.strictObject({ spans: ids }),
     z.strictObject({ object: z.string(), word: KinWordSchema.optional() }),
@@ -185,10 +185,8 @@ const valueShapes = z.union(
     z.strictObject({ parsed: z.number(), spans: ids, decadeFrom: z.string().optional() }),
     z.strictObject({ classified: z.string(), spans: ids }),
   ],
+  { error: 'a value is one of { spans }, { object, word? }, { parsed, spans, decadeFrom? } or { classified, spans }' },
 );
-export const AssertionValueSchema = z.custom<z.infer<typeof valueShapes>>((value) => valueShapes.safeParse(value).success, {
-  error: 'a value is one of { spans }, { object, word? }, { parsed, spans, decadeFrom? } or { classified, spans }',
-});
 
 export const AssertionSchema = z.strictObject({
   id: z.string(),
