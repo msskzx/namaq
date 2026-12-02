@@ -76,9 +76,9 @@ export function SurahSheet({ surah, onClose, palette, top }: { surah: number | n
   );
 }
 
-function FlowAyat({ keys, palette }: { keys: string[]; palette: Palette }) {
+function FlowAyat({ keys, palette, color = palette.ink }: { keys: string[]; palette: Palette; color?: string }) {
   return (
-    <AyahFlow color={palette.ink} screen menu={keys}>
+    <AyahFlow color={color} screen menu={keys}>
       {keys.map(key => [
         <AyahWords key={key}>{`${ayahMushafWords(key).join(' ')} `}</AyahWords>,
         <AyahWords key={`${key}-n`} look={{ color: palette.amber }}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>,
@@ -93,6 +93,16 @@ function FlowHead({ surah, joined, palette }: { surah: number; joined: boolean; 
       <View style={{ flex: 1, alignItems: 'flex-start' }}><Ring palette={palette} size={30}><Text style={{ color: palette.muted, fontSize: 13 }}>{num(surah)}</Text></Ring></View>
       <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{`سورة ${orderSurahList()[surah - 1].name}`}</Text>
       <View style={{ flex: 1, alignItems: 'flex-end' }}><Text style={{ color: palette.muted, fontSize: 13 }}>{ayatCount(lastOf(surah))}</Text></View>
+    </View>
+  );
+}
+
+function EndingHead({ surah, palette }: { surah: number; palette: Palette }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 6, borderBottomWidth: 1, borderStyle: 'dashed', borderColor: palette.rule }}>
+      <Ring palette={palette} size={24}><Text style={{ color: palette.muted, fontSize: 11 }}>{num(surah)}</Text></Ring>
+      <Text style={{ color: palette.muted, fontSize: 15, flex: 1 }}>{`سورة ${orderSurahList()[surah - 1].name}`}</Text>
+      <Text style={{ color: palette.muted, fontSize: 13 }}>{`آية ${num(lastOf(surah))}`}</Text>
     </View>
   );
 }
@@ -116,7 +126,8 @@ export function SurahCard({ surah, palette, joined = true }: { surah: number; pa
   const skipped = Math.max(0, count - opening - 1);
   return (
     <Card palette={palette} gap={6}>
-      {joined && surah > 1 && <FlowAyat keys={[`${surah - 1}:${lastOf(surah - 1)}`]} palette={palette} />}
+      {joined && surah > 1 && <EndingHead surah={surah - 1} palette={palette} />}
+      {joined && surah > 1 && <FlowAyat keys={[`${surah - 1}:${lastOf(surah - 1)}`]} palette={palette} color={palette.muted} />}
       <FlowHead surah={surah} joined={joined && surah > 1} palette={palette} />
       <FlowAyat keys={keysOf(surah, 1, opening)} palette={palette} />
       {skipped > 0 && <SkippedAyat count={skipped} palette={palette} />}
