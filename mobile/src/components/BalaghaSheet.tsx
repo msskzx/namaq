@@ -17,7 +17,7 @@ import QuranWords from './quran/text/QuranWords';
 import { BookList } from './Books';
 import LoadingDots from '@/ui/LoadingDots';
 import Sheet from '@/ui/Sheet';
-import OpenInBook from './OpenInBook';
+import OpenInBook from '@/ui/OpenInBook';
 import LitAyat from './quran/text/LitAyat';
 import Card, { CardWithRow } from '@/ui/Card';
 import Tabs from '@/ui/Tabs';

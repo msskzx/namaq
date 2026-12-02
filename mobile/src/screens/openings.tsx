@@ -33,7 +33,7 @@ function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Pale
       <CardWithRow palette={palette} pad={[9, 16]} row={<>
         <IconButton Icon={Send} label={`شارك ${card.title}`} onPress={share} />
       </>}>
-        {card.refs && !soleCard(card) && <Reference title={card.refs[0].cite!} quotes={card.refs} palette={palette} />}
+        {card.refs && !soleCard(card) && <Reference sources={[{ line: card.refs[0].cite!, quotes: card.refs }]} palette={palette} />}
         <OpeningRows card={card} palette={palette} conditions />
       </CardWithRow>
     </View>
