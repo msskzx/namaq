@@ -1,15 +1,15 @@
 import { eventSlugs } from '../../src/lib/catalog/loadCatalog';
 import { checkModel } from '../../src/lib/model/check';
 import { checkInferences, loadInferences } from '../../src/lib/model/inference';
-import { loadModel } from '../../src/lib/model/load';
+import { readModel } from '../../src/lib/model/load';
 import { lapsedReviews, loadReviews } from '../../src/lib/model/review';
 
 async function main() {
   const root = process.argv[2] ?? '.';
-  const folders = loadModel(root);
+  const { folders, problems } = readModel(root);
   const inferences = loadInferences(root);
   const events = await eventSlugs(`${root}/data/catalog`);
-  const issues = [...checkModel(folders, root, events), ...checkInferences(folders, inferences)];
+  const issues = [...problems, ...checkModel(folders, root, events), ...checkInferences(folders, inferences)];
   for (const issue of issues) console.error(`FAIL ${issue}`);
   if (issues.length === 0) {
     for (const review of lapsedReviews(folders, loadReviews(root), root, inferences)) {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { eventSlugs } from '../catalog/loadCatalog';
 import { checkModel } from './check';
-import { loadModel } from './load';
+import { readModel } from './load';
 
 describe('the authored model under data/works', () => {
   it('passes model:check', async () => {
-    const folders = loadModel('.');
+    const { folders, problems } = readModel('.');
     expect(folders.length).toBeGreaterThan(0);
-    expect(checkModel(folders, '.', await eventSlugs())).toEqual([]);
+    expect([...problems, ...checkModel(folders, '.', await eventSlugs())]).toEqual([]);
   });
 });
