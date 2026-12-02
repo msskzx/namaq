@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Send } from 'lucide-react-native';
-import { DRAW_MODES, printedIsnad, sceneSlots, type DrawMode, type ReaderPage } from '@shared/hadith';
+import { DRAW_MODES, type DrawMode, type ReaderPage } from '@shared/hadith';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import Tabs from '@/ui/Tabs';
-import HadithScene, { SceneKey, sceneBlocks } from '@/components/HadithScene';
+import { DrawnReport, scenePictures } from '@/components/HadithScene';
 import { PictureRefs, ShareHead } from '@/ui/CardShare';
 import { shareCard } from '@/lib/shareImage';
 import { Section } from '@/components/QuizForm';
@@ -48,7 +48,6 @@ export default function HadithUnitScreen() {
   const view = hadithUnit(id);
   const [mode, setMode] = useState<DrawMode>('drawing');
   const hadith = useMemo(() => view?.reports.filter(report => report.voice !== 'AUTHOR') ?? [], [view]);
-  const slots = useMemo(() => new Map(hadith.map(report => [report.id, sceneSlots([{ ordinal: 0, lines: report.scenes.flatMap(scene => scene.lines) }], palette.slots.length)[0]])), [hadith, palette.slots.length]);
   const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
   if (!view) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
   const isSharh = view.explains.length > 0;
@@ -58,12 +57,10 @@ export default function HadithUnitScreen() {
   const read = (unit: string, label: string) => <IconButton Icon={BookOpen} name="اقرأ" label={label} onPress={() => open(unit)} />;
   const head = <ShareHead title={view.book} sub={[view.kitab, view.bab].filter(Boolean).join('، ') || undefined} palette={palette} />;
   const share = { head };
-  const sharePaged = (report: (typeof hadith)[number]) => <IconButton name="شارك" Icon={Send} label="شارك الحديث" onPress={() => shareCard({ content: () => null, paged: () => ({
-    head: <View style={{ gap: 10 }}><ShareHead title={view.book} palette={palette} /><SceneKey lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} /></View>,
-    blocks: [
-      ...(printedIsnad(report) ? [<Text key="isnad" style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{printedIsnad(report)}</Text>] : []),
-      ...report.scenes.flatMap(scene => sceneBlocks(scene.lines, slots.get(report.id)!, palette).map(block => block.node)),
-    ],
+  const sharePaged = (report: (typeof hadith)[number]) => <IconButton name="شارك" Icon={Send} label="شارك الحديث" onPress={() => shareCard({ content: () => null, paged: () => scenePictures({
+    report,
+    palette,
+    head: <ShareHead title={view.book} palette={palette} />,
     foot: <PictureRefs sources={source} palette={palette} />,
   }) })} />;
   return (
@@ -78,11 +75,9 @@ export default function HadithUnitScreen() {
         {!isSharh && hadith.map(report => (
           <Section key={report.id} title="الحديث" palette={palette} source={source}
             {...(mode === 'drawing' && report.scenes.length > 0 ? { row: sharePaged(report) } : { share })}>
-            {mode === 'drawing' && report.scenes.length > 0 ? <>
-              <SceneKey lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} />
-              {printedIsnad(report) ? <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{printedIsnad(report)}</Text> : null}
-              <HadithScene lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} />
-            </> : <>
+            {mode === 'drawing' && report.scenes.length > 0 ? (
+              <DrawnReport report={report} palette={palette} />
+            ) : <>
               {report.frame ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{report.frame}</Text> : null}
               {(report.fullText ? [report.fullText] : report.statements).map((text, i) => <Text key={i} style={body(palette)}>{text}</Text>)}
             </>}
