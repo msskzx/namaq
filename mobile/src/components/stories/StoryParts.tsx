@@ -1,6 +1,6 @@
 import { View } from 'react-native';
-import { rangeName, reportLines, reportSlots, whenName, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
-import HadithScene, { SceneKey, sceneBlocks } from '@/components/HadithScene';
+import { rangeName, reportLines, whenName, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
+import { DrawnReport, scenePictures } from '@/components/HadithScene';
 import { BookMarked, ChevronLeft, Send } from 'lucide-react-native';
 import { toTab } from '@/lib/ways';
 import TapRow from '@/ui/TapRow';
@@ -60,13 +60,9 @@ export const reportSource = (report: AppReport, drawing = false) =>
   ]));
 
 export function ReportScene({ report, slots, palette }: { report: AppReport; slots?: Map<string, number>; palette: Palette }) {
-  const lines = reportLines(report);
-  const shown = slots ?? reportSlots(lines, palette.slots.length);
   return (
     <View style={{ gap: 10 }}>
-      {slots ? null : <SceneKey lines={lines} slots={shown} palette={palette} />}
-      {report.isnad ? <IsnadLine isnad={report.isnad} palette={palette} /> : null}
-      <HadithScene lines={lines} slots={shown} palette={palette} />
+      <DrawnReport isnad={report.isnad} lines={reportLines(report)} {...(slots ? { slots } : {})} chips={!slots} palette={palette} />
       {report.grading ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 22, textAlign: 'right' }}>{report.grading}</Text> : null}
     </View>
   );
@@ -74,26 +70,19 @@ export function ReportScene({ report, slots, palette }: { report: AppReport; slo
 
 function storyPictures(story: AppStory, report: AppReport, palette: Palette): SharePaged {
   const lines = reportLines(report);
-  const slots = reportSlots(lines, palette.slots.length);
-  const blocks = sceneBlocks(lines, slots, palette);
-  const lastFrom = lines.length - (report.moments.at(-1)?.turns?.length ?? 0);
-  const tailFrom = blocks.findIndex(block => block.line >= lastFrom);
-  return {
-    head: (
-      <View style={{ gap: 10 }}>
-        <Text style={{ color: palette.ink, fontSize: 22, fontFamily: UI_FONT_BOLD, lineHeight: 36, textAlign: 'right' }}>{story.name}</Text>
-        <SceneKey lines={lines} slots={slots} palette={palette} />
-      </View>
-    ),
-    blocks: [...(report.isnad ? [<IsnadLine key="isnad" isnad={report.isnad} palette={palette} />] : []), ...blocks.map(block => block.node)],
-    ...(tailFrom > 0 ? { tailFrom: tailFrom + (report.isnad ? 1 : 0) } : {}),
+  return scenePictures({
+    isnad: report.isnad,
+    lines,
+    palette,
+    tailLine: lines.length - (report.moments.at(-1)?.turns?.length ?? 0),
+    head: <Text style={{ color: palette.ink, fontSize: 22, fontFamily: UI_FONT_BOLD, lineHeight: 36, textAlign: 'right' }}>{story.name}</Text>,
     foot: (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <BookMarked size={15} color={palette.muted} />
         <Text style={{ color: palette.muted, fontSize: 14 }}>{report.cite}</Text>
       </View>
     ),
-  };
+  });
 }
 
 export function StoryShare({ story, report, palette }: { story: AppStory; report: AppReport; palette: Palette }) {
