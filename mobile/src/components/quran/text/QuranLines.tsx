@@ -1,6 +1,7 @@
 import { bandRuns } from '@shared/quran/quranText/bands';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { SEAM } from '@/ui/WordBand';
 import { Text } from '@/ui/Text';
 import { QURAN_FONT } from '@/lib/theme';
 import { breakLines } from '@/lib/pageZoom';
@@ -89,9 +90,9 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
                 const spacer = (at: number) => <View key={`${at}-`} style={room} />;
                 const before = runs[k - 1]?.tone;
                 const meeting = (at: number, right: string, left: string) => (
-                  <View key={`${at}-`} style={{ ...room, alignSelf: 'stretch', flexDirection: 'row' }}>
-                    <View style={{ flex: 1, backgroundColor: right }} />
-                    <View style={{ flex: 1, backgroundColor: left }} />
+                  <View key={`${at}-`} style={{ ...room, alignSelf: 'stretch' }}>
+                    <View style={{ position: 'absolute', top: 0, bottom: 0, right: -SEAM, left: '50%', backgroundColor: right }} />
+                    <View style={{ position: 'absolute', top: 0, bottom: 0, left: -SEAM, right: '50%', backgroundColor: left }} />
                   </View>
                 );
                 const drawn = Array.from({ length: end - start }, (_, i) => [i > 0 && spacer(start + i), <Fragment key={start + i}>{draw(pieces[start + i], start + i)}</Fragment>]);

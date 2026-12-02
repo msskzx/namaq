@@ -1087,14 +1087,14 @@ function BooksPost({ day, palette }: { day: number; palette: Palette }) {
 const ScenePost = memo(function ScenePost({ id, palette }: { id: string; palette: Palette }) {
   const width = usePageWidth();
   if (id === RAHMAN_KEY) return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub="الرحمن" palette={palette} open={{ onPress: () => toTab('/lataif'), label: 'افتح المشاهد' }} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub="الرحمن" palette={palette} open={{ onPress: () => toTab('/scenes'), label: 'افتح المشاهد' }} />}
       open={<RahmanActions only="open" />} share={<RahmanActions only="share" />} source={rahmanSourceList()}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}><RahmanCard palette={palette} width={Math.round((width - 64) * 0.8)} onPress={openRahman} /></View>
     </Post>
   );
   if (id !== DARK_SEA_KEY) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub={darkSeaName()} palette={palette} open={{ onPress: () => toTab('/lataif'), label: 'افتح المشاهد' }} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub={darkSeaName()} palette={palette} open={{ onPress: () => toTab('/scenes'), label: 'افتح المشاهد' }} />}
       open={<DarkSeaActions palette={palette} only="open" feed />} share={<DarkSeaActions palette={palette} only="share" />}
       source={darkSeaSourceList()}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}><DarkSeaCard palette={palette} onPress={openDarkSea} /></View>

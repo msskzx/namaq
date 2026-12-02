@@ -24,7 +24,7 @@ flowchart RL
 - [الترجمة](person.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [مشاهد](lataif.md)
+- [مشاهد](scenes.md)
 - [المشهد](scene.md)
 - [صفحة الآية](ayah.md)
 - [الحديث](hadith.md)
