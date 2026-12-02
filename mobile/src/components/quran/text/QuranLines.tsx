@@ -90,7 +90,8 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
                 return [
                   k > 0 && spacer(start),
                   tone
-                    ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, flexDirection: 'row', alignItems: 'center', backgroundColor: tone, borderRadius: BAND_ROUND }}>{drawn}</View>
+                    // see R0074
+                    ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, flexShrink: 0, flexBasis: spread ? span(start, end) - (end - start - 1) * gap : 'auto', flexDirection: 'row', alignItems: 'center', backgroundColor: tone, borderRadius: BAND_ROUND }}>{drawn}</View>
                     : drawn,
                 ];
               })}
