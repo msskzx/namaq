@@ -1,6 +1,6 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
-import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { nextCompact, type ScrollPoint } from './scrollShrink';
+import { Platform, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { nextCompactBy, type ScrollPoint } from './scrollShrink';
 
 function flag() {
   let value = false;
@@ -26,12 +26,20 @@ const compact = flag();
 export const setCompact = compact.set;
 export const useCompact = compact.use;
 
+let dragged = false;
+export const touchStarted = () => { dragged = false; };
+export const touchMoved = () => { dragged = true; };
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  window.addEventListener('wheel', touchMoved, { passive: true, capture: true });
+  window.addEventListener('mousedown', touchStarted, { capture: true });
+}
+
 export function useShrinkOnScroll() {
   const last = useRef<ScrollPoint | null>(null);
   return useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
     const now = { y: contentOffset.y, maxY: Math.max(0, contentSize.height - layoutMeasurement.height) };
-    compact.set(nextCompact(compact.get(), last.current ?? { y: 0, maxY: now.maxY }, now));
+    compact.set(nextCompactBy(compact.get(), last.current ?? { y: 0, maxY: now.maxY }, now, dragged));
     last.current = now;
   }, []);
 }

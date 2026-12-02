@@ -1,4 +1,5 @@
 import { AppState, Dimensions, Platform, View } from 'react-native';
+import { touchMoved, touchStarted } from '@/lib/chrome';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { isTablet } from '@/ui/column';
 import { Stack, ThemeProvider, DarkTheme, DefaultTheme, LocaleProvider } from 'expo-router';
@@ -37,7 +38,7 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
   return (
     <ThemeProvider value={theme}>
       <LocaleProvider direction="rtl">
-        <View style={{ flex: 1, direction: 'rtl', backgroundColor: palette.paper }}>
+        <View style={{ flex: 1, direction: 'rtl', backgroundColor: palette.paper }} onTouchStart={touchStarted} onTouchMove={touchMoved}>
           <AyahMenuHost>
           <Stack screenOptions={stack} screenListeners={({ route }) => ({ focus: () => noteRootPage(route.name) })}>
             <Stack.Screen name="(tabs)" options={{ contentStyle: { backgroundColor: palette.paper } }} />
