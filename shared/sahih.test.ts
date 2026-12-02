@@ -46,7 +46,10 @@ describe('where a kitab begins', () => {
   const books = [{ index, text }, { index: muslimIndex as SahihIndex, text: muslimText }];
 
   it('stamps each book\'s index with the text it was built with, so the app knows a downloaded copy is out of date', () => {
-    for (const book of books) expect(book.text.stamp).toBe(book.index.text);
+    for (const book of books) {
+      expect(book.index.text).toMatch(/^[0-9a-f]{16}$/);
+      expect(book.text.stamp).toBe(book.index.text);
+    }
   });
 
   it('ends no hadith with the basmala the print sets over the next kitab or bab', () => {
@@ -54,6 +57,7 @@ describe('where a kitab begins', () => {
   });
 
   it('ends Heraclius\'s hadith (al-Bukhari 7) where the print does, and opens «كتاب الإيمان» with its basmala (Sultaniyya 1/9-10)', () => {
+    expect(findHadith(text, 7)!.hadith.routes[0].text).not.toContain('﷽');
     expect(plainText(findHadith(text, 7)!.hadith.routes[0].text).endsWith(plainText('رَوَاهُ صَالِحُ بْنُ كَيْسَانَ، وَيُونُسُ، وَمَعْمَرٌ، عَنِ الزُّهْرِيِّ.'))).toBe(true);
     const faith = index.kitabs.find(kitab => kitab.from === 8)!;
     expect(plainText(faith.title)).toBe(plainText('كتاب الإيمان'));

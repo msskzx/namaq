@@ -145,7 +145,7 @@ function muslimMarks(book: string, start: number, last: number, { fixes, absent 
 const clean = (text: string) => text.replace(/⁅\d+⁆([^⁆]*)⁆/g, '$1').replace(/\[\d+\]/g, '').replace(/⟦[\d:]*⟧?/g, ' ').replace(/⦗[٠-٩]+⦘/g, ' ').replace(/⟪باب⟫/g, '').replace(/\s+/g, ' ').replace(/\s+([،.:؛])/g, '$1').trim();
 
 interface Cut { start: number; end: number; n: number; route?: string; also?: number[] }
-
+interface Built { index: Omit<SahihIndex, 'text'>; files: SahihKitabFile[] }
 
 function openings(book: string, sorted: Heading[], cuts: Cut[]): (Heading & { from: number })[] {
   const opened = sorted.map(head => ({ ...head, from: head.at }));
@@ -164,7 +164,7 @@ function openings(book: string, sorted: Heading[], cuts: Cut[]): (Heading & { fr
   }
   return opened;
 }
-interface Built { index: Omit<SahihIndex, 'text'>; files: SahihKitabFile[] }
+
 
 function assemble(book: string, heads: Heading[], cuts: Cut[], meta: SahihBook, muslim: boolean, unmark: (text: string, n: number) => string): Built {
   const kitabs: SahihKitab[] = [];
@@ -175,7 +175,7 @@ function assemble(book: string, heads: Heading[], cuts: Cut[], meta: SahihBook, 
   let kitabHead: Heading | undefined;
   const lead = (upTo: number) => {
     if (!kitabHead || kitabs[kitabs.length - 1].babs.length) return '';
-    const text = clean(book.slice(Math.ceil(kitabHead.at), upTo)).replace(/^\(?[٠-٩]+\)? ?- ?/, '').replace(kitabHead.title, '').trim();
+    const text = clean(book.slice(Math.ceil(kitabHead.at), upTo)).replace(/^\(?[٠-٩]+\)? ?- ?/, '').replace(new RegExp(`^\\(?${kitabHead.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)?`), '').trim();
     return /\p{L}/u.test(text) ? text : '';
   };
   for (const c of cuts) {
@@ -271,7 +271,7 @@ function fixText(built: Built) {
 function write(built: Built) {
   fixText(built);
   const slug = built.index.slug;
-  const stamp = createHash('sha256').update(JSON.stringify(built.files)).digest('hex').slice(0, 16);
+  const stamp = createHash('sha256').update(JSON.stringify(built.files.map(file => ({ n: file.n, said: file.said.length, hadith: file.hadith.map(hadith => [hadith.n, hadith.bab]) })))).digest('hex').slice(0, 16);
   writeFileSync(`shared/data/hadith/${slug}.json`, `${JSON.stringify({ ...built.index, text: stamp } satisfies SahihIndex)}\n`);
   mkdirSync('data/hadith/sahih', { recursive: true });
   writeFileSync(`data/hadith/sahih/${slug}.json`, `${JSON.stringify({ stamp, kitabs: built.files } satisfies SahihText)}\n`);
