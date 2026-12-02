@@ -146,14 +146,23 @@ test('every matrix has one studio: the read-along, and on a book matrix a switch
   await expect(page.getByRole('button', { name: 'شاهد الروابط' })).toBeVisible();
 });
 
-test('the mutashabih tab opens on its index by surah; a row opens its card, which gives each book\'s answer, and the list button comes back', async ({ page }) => {
+test('the mutashabih tab opens on its index by surah; a row opens its card, which gives each book\'s answer, and the list button picks a surah', async ({ page }) => {
   // Owner, 2026-11-24 (sketch quran-design/mutashabih-page): the index (design ب) leads to the card's page (design أ).
+  // Owner, 2026-12-02 (sketch mutashabih-surah-pick, option ب): the list button opens a sheet of the surahs, from a card too,
+  // and a sideways swipe on the index turns to the next surah.
   await open(page, '/branches');
-  await expect(page.getByRole('heading', { name: 'الفَاتِحَةْ' })).toBeVisible();
+  const heading = (name: string) => page.getByRole('heading', { name }).filter({ visible: true });
+  await expect(heading('الفَاتِحَةْ')).toBeVisible();
   await page.getByRole('link', { name: /^الفَاتِحَةْ ١: / }).first().click();
   await expect(page.getByLabel(/^الشجرة ١ من /)).toBeAttached();
   await page.getByRole('button', { name: 'فهرس المتشابه بالسور' }).click();
-  await expect(page.getByRole('link', { name: /^الفَاتِحَةْ ١: / }).first()).toBeVisible();
+  await page.getByRole('button', { name: /^١٨ سورة الكَهْفْ، / }).click();
+  await expect(heading('الكَهْفْ')).toBeInViewport();
+  await page.evaluate(() => {
+    const pager = [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('x') && div.scrollWidth > div.clientWidth * 1.5);
+    if (pager) pager.scrollLeft += pager.clientWidth;
+  });
+  await expect(heading('مَرْيَمْ')).toBeInViewport();
   // Al-Baqarah 126 and Ibrahim 35: three books give their reason, oldest author first, each from where his answer starts.
   await page.getByRole('button', { name: 'ابحث' }).click();
   const box = page.getByLabel('ابحث عن عبارة مشتركة بين آيتين أو أكثر');

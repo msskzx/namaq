@@ -11,6 +11,8 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import HelpSheet from '@/components/HelpSheet';
 import TreePager from '@/components/TreePager';
 import MutashabihIndex from '@/components/MutashabihIndex';
+import SurahPickSheet from '@/components/SurahPickSheet';
+import { surahCounts } from '@shared/quran/mutashabih/surahIndex';
 import LoadingDots from '@/ui/LoadingDots';
 import BranchSearch from '@/components/BranchSearch';
 import { surahNames } from '@/lib/branches';
@@ -46,6 +48,9 @@ export default function BranchesScreen() {
   const [browsing, setBrowsing] = useState(() => indexes(list));
   const [indexSurah, setIndexSurah] = useState<number | undefined>(list.surah);
   const [start, setStart] = useState<Opening | undefined>(undefined);
+  const [picking, setPicking] = useState(false);
+  const [pickCounts, setPickCounts] = useState<number[] | null>(null);
+  const counting = useLater();
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const [pieces, setPieces] = useState<BranchPiece[] | null>(null);
   useOnChange([], () => loadPrefs(readJson('branches-grow', isRecord) as Partial<Prefs> | undefined, prefs => writeJson('branches-grow', prefs)));
@@ -98,6 +103,20 @@ export default function BranchesScreen() {
     change({ ...EMPTY_LIST, filters: list.filters });
   };
   const openCard = (piece: BranchPiece, surah: number) => { setIndexSurah(surah); change(list, { id: piece.id }); };
+  const indexList = useMemo(() => ({ ...EMPTY_LIST, filters: list.filters }), [list.filters]);
+  const openPicker = () => {
+    setPicking(true);
+    if (browsing && pieces) { setPickCounts(surahCounts(pieces)); return; }
+    setPickCounts(null);
+    counting.afterPaint(() => setPickCounts(surahCounts(branchList(indexList, bookmarks))));
+  };
+  const showSurah = (surah: number) => { setCompact(false); setIndexSurah(surah); };
+  const shownSurah = pickCounts && !(indexSurah && pickCounts[indexSurah - 1]) ? pickCounts.findIndex(Boolean) + 1 : indexSurah;
+  const pickSurah = (surah: number) => {
+    setPicking(false);
+    setIndexSurah(surah);
+    if (!browsing) change(indexList);
+  };
   const { tree, view } = useLocalSearchParams<{ tree?: string; view?: string }>();
   useOnChange([tree], () => {
     if (!tree) return;
@@ -111,7 +130,7 @@ export default function BranchesScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub help={() => setHelp(true)}>
         <BarButton name="ابحث" label="ابحث" onPress={() => setSearching(true)} Icon={Search} palette={palette} dot={!!list.query || isFiltered(list)} />
-        <BarButton name="الفهرس" label="فهرس المتشابه بالسور" onPress={toIndex} Icon={List} palette={palette} on={browsing} />
+        <BarButton name="الفهرس" label="فهرس المتشابه بالسور" onPress={openPicker} Icon={List} palette={palette} />
         {(list.query || list.surah || list.ayah) ? <View style={{ flex: 1, flexDirection: 'row', gap: 6, overflow: 'hidden' }}>
           {list.query ? <Chip on={false} label={`«${list.query}»`} onClear={() => change({ ...list, query: '' })} palette={palette} /> : null}
           {list.surah ? <Chip on={false} label={`سورة ${surahNames[list.surah]}`} onClear={() => change({ ...list, surah: undefined })} palette={palette} /> : null}
@@ -122,13 +141,14 @@ export default function BranchesScreen() {
         {PAGE_KINDS.map(kind => <Chip key={kind.id} role="tab" label={kind.ar} on={tabOf(list) === kind.id} palette={palette}
           onPress={() => { if (tabOf(list) !== kind.id) change({ ...list, filters: { ...list.filters, categories: kind.id } }); }} />)}
       </View>
-      {pieces?.length && browsing ? <MutashabihIndex key={tabOf(list)} pieces={pieces} start={indexSurah} onOpen={openCard} palette={palette} bottom={bottom} />
+      {pieces?.length && browsing ? <MutashabihIndex key={tabOf(list)} pieces={pieces} surah={indexSurah ?? 0} onSurah={showSurah} onOpen={openCard} palette={palette} bottom={bottom} />
         : pieces?.length ? <TreePager key={listKey} pieces={pieces} list={list} palette={palette} around={around} start={startIndex} startMode={startMode} onIndex={onIndex} onPull={openSearch} onOpen={openPart} bottom={bottom} />
         : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingBottom: bottom }}>
           {pieces ? <Empty palette={palette} text={list.query ? `لا شجرة تطابق «${list.query}».` : list.saved && !isFiltered({ ...list, saved: false }) ? 'لا شجرة محفوظة بعد. احفظ شجرة بزر الحفظ تحتها أولًا.' : isFiltered(list) ? 'لا مواضع متشابهة تطابق التصفية.' : 'لا شجرة في هذا النطاق.'} /> : <LoadingDots />}
         </View>}
       {searching && <BranchSearch state={list} bookmarks={bookmarks} palette={palette} onClose={() => setSearching(false)}
         onApply={(next, opening) => { setSearching(false); change(next, opening); }} />}
+      <SurahPickSheet open={picking} counts={pickCounts} picked={shownSurah} onPick={pickSurah} onClose={() => setPicking(false)} palette={palette} />
       <HelpSheet topic={help ? 'branches' : null} onClose={() => setHelp(false)} palette={palette} />
       <TabHint id="branches" palette={palette} hidden={searching || browsing} />
     </View>

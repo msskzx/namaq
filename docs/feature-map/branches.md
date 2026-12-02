@@ -15,6 +15,7 @@ flowchart RL
   in6(["البحث"]) --> me
   in7(["القرآن"]) --> me
   me -.-> sheet0{{"HelpSheet"}}
+  me -.-> sheet1{{"SurahPickSheet"}}
 ```
 
 ## Ways in
@@ -35,3 +36,4 @@ Nothing of its own: only the bars every screen has.
 ## Sheets
 
 - `HelpSheet`
+- `SurahPickSheet`
