@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { OutsideCard } from '@/ui/cardContext';
 import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
-import { touchStarted } from '@/lib/chrome';
 import { COLUMN, PageWidthProvider } from './column';
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -64,7 +63,7 @@ export default function Sheet({ open, onClose, palette, tall, full, title, onDis
     <Modal visible={shown} transparent animationType="none" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent>
       <SourceSlotContext.Provider value={null}>
       <AyahMenuContext.Provider value={null}>
-      <GestureHandlerRootView style={{ flex: 1, paddingBottom: keyboard }} onTouchStart={touchStarted}>
+      <GestureHandlerRootView style={{ flex: 1, paddingBottom: keyboard }}>
         {!full && <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: SHADE.scrim }, dim]}>
           <Pressable accessibilityLabel="إغلاق" onPress={onClose} style={{ flex: 1 }} />
         </Animated.View>}

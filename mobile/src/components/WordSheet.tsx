@@ -12,7 +12,8 @@ import { ayahOf, surahNames } from '@/lib/branches';
 import { readAyah } from '@/lib/openReader';
 import { bookState, useBooks } from '@/lib/books';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { TOP, nextCompact, type ScrollPoint } from '@/lib/scrollShrink';
+import { TOP, nextCompactBy, type ScrollPoint } from '@/lib/scrollShrink';
+import { byFinger } from '@/lib/chrome';
 import { corpusText, words } from '@/lib/words';
 import { washOf, type Palette } from '@/lib/theme';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
@@ -59,7 +60,7 @@ export function useHideOnScroll(): [boolean, (event: NativeSyntheticEvent<Native
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
     const now = { y: contentOffset.y, maxY: Math.max(0, contentSize.height - layoutMeasurement.height) };
-    setHidden(was => nextCompact(was, last.current ?? { y: 0, maxY: now.maxY }, now));
+    setHidden(was => nextCompactBy(was, last.current ?? { y: 0, maxY: now.maxY }, now, byFinger()));
     last.current = now;
   }, []);
   return [hidden, onScroll, useCallback(() => setHidden(false), [])];
