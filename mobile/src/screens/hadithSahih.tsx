@@ -51,7 +51,7 @@ function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith:
             <View key={entry.n} style={{ gap: 10 }}>
               <Card palette={palette} pad={[4, 14]}>
                 <HadithBooks boxes={recordedIn(entry)} namer={compilerOf(entry).name} citedIn={`${compilerOf(entry).title} ${num(entry.n)}`}
-                  here={`${book.slug}:${hadith.n}`} onOpen={box => { const to = recordRoute(box); if (to) router.push(to); }} palette={palette} />
+                  here={[hadith.n, ...(hadith.also ?? [])].map(each => `${book.slug}:${each}`)} onOpen={box => { const to = recordRoute(box); if (to) router.push(to); }} palette={palette} />
               </Card>
               <OpenButton what={`${compilerOf(entry).title} ${num(entry.n)}`} label={`افتح ${compilerOf(entry).title} ${num(entry.n)}`} onPress={() => router.push({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} palette={palette} />
             </View>

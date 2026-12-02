@@ -16,11 +16,11 @@ export const recordRoute = (box: BookBox) => {
 export const bookPlace = (box: Pick<BookBox, 'name' | 'number'>) => (box.number ? `${box.name} ${num(box.number)}` : box.name);
 
 export default function HadithBooks({ boxes, namer, citedIn, here, onOpen, palette }: {
-  boxes: BookBox[]; namer: string; citedIn?: string; here?: string; onOpen?: (box: BookBox) => void; palette: Palette;
+  boxes: BookBox[]; namer: string; citedIn?: string; here?: string[]; onOpen?: (box: BookBox) => void; palette: Palette;
 }) {
-  const notes = (box: BookBox) => (box.key === here ? ['هذا الحديث'] : []);
+  const notes = (box: BookBox) => (here?.includes(box.key) ? ['هذا الحديث'] : []);
   const said = (box: BookBox) => [bookPlace(box), ...notes(box)].join('، ');
-  const opens = (box: BookBox) => !!onOpen && box.key !== here && isSahihSlug(box.key.split(':')[0]);
+  const opens = (box: BookBox) => !!onOpen && !here?.includes(box.key) && isSahihSlug(box.key.split(':')[0]);
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`الكتب التي ذكرها ${namer}${citedIn ? ` في ${citedIn}` : ''}، ومواضع الحديث فيها`}</Text>

@@ -24,11 +24,22 @@ describe('recordedIn («من أخرجه»)', () => {
       const boxes = recordedIn(entry);
       expect([...new Set(boxes.map(box => box.name))], `${entry.n}`).toEqual(entry.named);
       for (const record of entry.records.filter(each => entry.named.includes(COLLECTOR[each.book]) && !each.from)) {
-        expect(boxes.filter(box => box.number === undefined && box.name === COLLECTOR[record.book]), `${entry.n}: ${record.book}`).toEqual([]);
+        expect(boxes.some(box => box.key === `${record.book}:${record.number}`), `${entry.n}: ${record.book} ${record.number}`).toBe(true);
       }
       for (const record of entry.records.filter(each => each.from)) {
         expect(boxes.some(box => box.key === `${record.book}:${record.number}`), `${entry.n}: ${record.book} ${record.number} is another narrator's report`).toBe(false);
       }
+    }
+  });
+
+  it('leaves out a book al-Nawawi does not name, though we hold its record (no. 19, عبد بن حميد)', () => {
+    const entry = ENTRIES.find(each => each.records.some(record => !each.named.includes(COLLECTOR[record.book])))!;
+    expect(recordedIn(entry).map(box => box.name)).toEqual(entry.named);
+  });
+
+  it('lists every Sahih record of a hadith, so a Sahih page always finds itself in its own list', () => {
+    for (const entry of ENTRIES) for (const record of entry.records.filter(each => each.book === 'bukhari' || each.book === 'muslim')) {
+      expect(recordedIn(entry).some(box => box.key === `${record.book}:${record.number}`), `${entry.n}: ${record.book} ${record.number}`).toBe(true);
     }
   });
 
