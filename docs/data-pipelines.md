@@ -459,8 +459,21 @@ copies cut differently, and routes matched to the wrong witness text by a
 shared chain. (The 141 Muslim and 13 Bukhari candidates counted in November,
 plan L4, came from a narrower filter in another thread.)
 
-Not built yet: the diff with vowels (both copies are vowelled, so a vowel
-slip is invisible here) and the reader's mark on corrected words. One
+The same run compares vowels (`scripts/text/vowels.ts`). For each pair of
+words the letter diff matched, it lists the word when a letter carries marks
+on both sides and neither side's marks contain the other's. Two places are
+left out. The last letter is not compared, because case endings and the
+vowel that joins a word to the next one («عَنِ ابْنِ») differ by edition
+and by reading. A letter marked on one side only is not compared either,
+because both copies leave many marks out. It also lists each unvowelled word
+of two or more letters that stands between two vowelled words of our text,
+the kind of spot where a digital copy was patched (Muslim 395 «بين», 868
+«كلمات»). First run: Bukhari 766 words vowelled differently and 138 bare
+words; Muslim 604 and 1,204. Examples: «عَنْدَ» for «عِنْدَ», «عَنْقَهَا» for
+«عُنُقَهَا», next to edition conventions such as «وَهُوَ»/«وَهْوَ» and
+«الْمُسَيِّبِ»/«الْمُسَيَّبِ».
+
+Not built yet: the reader's mark on corrected words. One
 decision is recorded (the fix to Muslim 395); the rest wait for data work to
 resume.
 Each difference is settled from the print once data work resumes; until then
