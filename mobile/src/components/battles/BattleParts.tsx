@@ -17,7 +17,7 @@ export { battleLine } from '@shared/battles/battle';
 
 export function Refs({ refs, palette }: { refs: AppCite[]; palette: Palette }) {
   if (!refs.length) return null;
-  return <Reference title={refs[0].cite} quotes={refs} palette={palette} />;
+  return <Reference sources={[{ line: refs[0].cite, quotes: refs }]} palette={palette} />;
 }
 
 export function Readings({ values, palette }: { values: readonly (AppCited<unknown> | undefined)[]; palette: Palette }) {

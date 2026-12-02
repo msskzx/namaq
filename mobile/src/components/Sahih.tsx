@@ -59,8 +59,7 @@ export function SahihRouteView({ book, n, route, mode, palette, big }: { book: S
       {mode === 'drawing' && drawsWhole
         ? <><SahihChain book={book} route={route} palette={palette} /><ChainSaying chain={chain} links={route.chain!} words={words} palette={palette} big={big} /></>
         : <Text style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>}
-      <Reference title={book.title} palette={palette} places={[place]} editions={[book.edition]}
-        quotes={[{ text: '', cite: place, url: sahihPage(book, route.shamela) }, { text: `${book.title}، ${book.edition}` }]} />
+      <Reference sources={[{ line: book.title, places: [place], editions: [book.edition], quotes: [{ text: '', cite: place, url: sahihPage(book, route.shamela) }] }]} palette={palette} />
     </View>
   );
 }

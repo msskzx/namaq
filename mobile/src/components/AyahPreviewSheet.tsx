@@ -22,7 +22,7 @@ import QuranWords from './quran/text/QuranWords';
 import Sheet from '@/ui/Sheet';
 import TreeIcon from './TreeIcon';
 import TreePager from './TreePager';
-import OpenInBook from './OpenInBook';
+import OpenInBook from '@/ui/OpenInBook';
 import Card, { CardWithRow } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
 import QiraatPlace from './QiraatPlace';

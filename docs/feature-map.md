@@ -265,14 +265,14 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
 | `Cell` | قراءة ‹› ‹› | [المصحف](feature-map/read.md) | [components/MatrixCard.tsx:149](../mobile/src/components/MatrixCard.tsx#L149) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:52](../mobile/src/components/MutashabihFace.tsx#L52) |
-| `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [components/OpenInBook.tsx:11](../mobile/src/components/OpenInBook.tsx#L11) |
 | `PathAyat` | قارن ‹› | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:69](../mobile/src/components/PathAyat.tsx#L69) |
 | `PathAyat` | (onPick) | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:72](../mobile/src/components/PathAyat.tsx#L72) |
 | `SettingsSheet` | عن نمق | [عن نمق](feature-map/about.md) | [components/SettingsSheet.tsx:27](../mobile/src/components/SettingsSheet.tsx#L27) |
 | `SettingsSheet` | المصادر والتراخيص | [المصادر والتراخيص](feature-map/attributions.md) | [components/SettingsSheet.tsx:28](../mobile/src/components/SettingsSheet.tsx#L28) |
 | `SettingsSheet` | سياسة الخصوصية | [سياسة الخصوصية](feature-map/privacy.md) | [components/SettingsSheet.tsx:29](../mobile/src/components/SettingsSheet.tsx#L29) |
-| `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:204](../mobile/src/components/TreePager.tsx#L204) |
+| `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:207](../mobile/src/components/TreePager.tsx#L207) |
 | `WordView` | (open) | [المصحف](feature-map/read.md) | [components/WordSheet.tsx:111](../mobile/src/components/WordSheet.tsx#L111) |
+| `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:11](../mobile/src/ui/OpenInBook.tsx#L11) |
 | `TabBar` | (press) | [القرآن](feature-map/quran.md) | [ui/TabBar.tsx:67](../mobile/src/ui/TabBar.tsx#L67) |
 | `TabBar` | (press) | [الرئيسية](feature-map/home.md) | [ui/TabBar.tsx:67](../mobile/src/ui/TabBar.tsx#L67) |
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:48](../mobile/src/ui/TopBar.tsx#L48) |
@@ -289,9 +289,8 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahMenuHost` |  | sheet `TopicSheet` | [components/AyahMenuHost.tsx:85](../mobile/src/components/AyahMenuHost.tsx#L85) |
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:72](../mobile/src/components/PathAyat.tsx#L72) |
-| `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:368](../mobile/src/components/TreePager.tsx#L368) |
-| `TreePager` |  | sheet `EvidenceSheet` | [components/TreePager.tsx:369](../mobile/src/components/TreePager.tsx#L369) |
-| `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:370](../mobile/src/components/TreePager.tsx#L370) |
+| `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:372](../mobile/src/components/TreePager.tsx#L372) |
+| `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:373](../mobile/src/components/TreePager.tsx#L373) |
 | `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:60](../mobile/src/ui/Card.tsx#L60) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
 | `TopBar` |  | sheet `SettingsSheet` | [ui/TopBar.tsx:72](../mobile/src/ui/TopBar.tsx#L72) |

@@ -40,7 +40,7 @@ function Conditions({ surah, after, palette }: { surah: number; after: number; p
         </View>
       ))}
       <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 21, textAlign: 'right', paddingTop: 4 }}>{note.text}</Text>
-      <Reference title={note.source.title} quotes={[]} links={[{ label: note.source.title, url: note.source.url }]} palette={palette} />
+      <Reference sources={[{ line: note.source.title, quotes: [], links: [{ label: note.source.title, url: note.source.url }] }]} palette={palette} />
     </View>
   );
 }

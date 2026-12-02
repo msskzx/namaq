@@ -2,8 +2,12 @@ import type { AppCite } from '../battles/battle';
 import type { Citation } from '../quran/mutashabih/types';
 import { num } from '../quran/arabicNumber';
 import { SURAH_NAMES } from '../quran/surahNames';
+import { citationInBook } from '../readerBooks';
+import type { ReaderBookId } from '../bookReader';
 
-export type QuizSource = { book: string; author?: string; at?: string; quote?: string; by?: string; url?: string; edition?: string };
+export type InBook = { book: ReaderBookId; printed: string };
+
+export type QuizSource = { book: string; author?: string; at?: string; quote?: string; by?: string; url?: string; edition?: string; read?: InBook };
 
 export const ayahPlace = (key: string) => {
   const [surah, ayah] = key.split(':').map(Number);
@@ -39,19 +43,22 @@ const digits = (text: string) => text.replace(/\d/g, digit => '٠١٢٣٤٥٦٧�
 
 const MUTASHABIH_SHORT: Record<string, string> = { K: 'أسرار التكرار', I: 'درة التنزيل', G: 'ملاك التأويل', Z: 'البرهان في علوم القرآن' };
 
-export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator' | 'quote' | 'url'>): QuizSource {
+export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator' | 'quote' | 'url'> & Partial<Pick<Citation, 'edition'>>): QuizSource {
   const comma = citation.book.indexOf('، ');
   const title = comma < 0 ? citation.book : citation.book.slice(comma + 2);
+  const read = citationInBook(citation);
   return {
     book: MUTASHABIH_SHORT[citation.id[0]] ?? title,
     ...(comma >= 0 && { author: citation.book.slice(0, comma) }),
     at: digits(citation.locator.replace(/^§\s*/, '')),
     quote: citation.quote,
     url: citation.url,
+    ...(citation.edition && { edition: citation.edition }),
+    ...(read && { read }),
   };
 }
 
-export type ReferenceLine = { text: string; cite?: string; url?: string };
+export type ReferenceLine = { text: string; cite?: string; url?: string; read?: InBook };
 
 export const MUSHAF_LINE = 'المصحف';
 
@@ -76,7 +83,7 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
     if (at && !cited.includes(at)) cited.push(at);
     placesOf.set(title, cited);
     if (source.by) lines.push({ text: source.by });
-    if (source.url) lines.push({ text: source.quote ?? '', cite: at, url: source.url });
+    if (source.url) lines.push({ text: source.quote ?? '', cite: at, url: source.url, ...(source.read && { read: source.read }) });
     else lines.push({ text: source.quote ? `«${source.quote}»${at ? `، ${at}` : ''}` : at });
     groups.set(title, lines);
     const printed = editions.get(title) ?? [];

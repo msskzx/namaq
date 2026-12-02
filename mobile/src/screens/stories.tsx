@@ -79,7 +79,7 @@ function YearPage({ page, width, height, bottom, palette, scrollers }: { page: S
         <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
           {page.key === 'none' ? 'ما لم يضعه مصدر في سنة، على أبواب صحيح البخاري' : 'على أبواب صحيح البخاري'}
         </Text>
-        {page.refs.length ? <Reference title="مصدر السنة" quotes={page.refs} palette={palette} /> : null}
+        {page.refs.length ? <Reference sources={[{ line: 'مصدر السنة', quotes: page.refs }]} palette={palette} /> : null}
       </View>
       {page.chapters.map(chapter => <ChapterCard key={chapter.name} chapter={chapter} palette={palette} />)}
     </ScrollView>

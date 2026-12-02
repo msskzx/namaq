@@ -17,9 +17,9 @@ const NO_ROW: Slot = { set: () => {} };
 export function CardPicture({ head, sources, width, palette, pad = 0, gap, children }: { head?: React.ReactNode; sources?: Source[]; width: number;
   palette: Palette;
   pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; children: React.ReactNode }) {
-  const [inner, setInner] = useState<Record<string, Source>>({});
-  const slot = useMemo(() => ({ set: (id: string, source: Source | null) => setInner(now => {
-    if (source ? now[id]?.line === source.line : !(id in now)) return now;
+  const [inner, setInner] = useState<Record<string, Source[]>>({});
+  const slot = useMemo(() => ({ set: (id: string, source: Source[] | null) => setInner(now => {
+    if (source ? now[id]?.map(given => given.line).join('|') === source.map(given => given.line).join('|') : !(id in now)) return now;
     const next = { ...now };
     if (source) next[id] = source; else delete next[id];
     return next;
@@ -32,7 +32,7 @@ export function CardPicture({ head, sources, width, palette, pad = 0, gap, child
           <Card palette={palette} pad={pad} gap={gap} clip>{children}</Card>
         </SourceSlotContext.Provider>
       </RowSlot.Provider>
-      <PictureRefs sources={[...(sources ?? []), ...Object.values(inner)]} palette={palette} />
+      <PictureRefs sources={[...(sources ?? []), ...Object.values(inner).flat()]} palette={palette} />
     </View>
   );
 }
