@@ -65,6 +65,7 @@ function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
         contentContainerStyle={{ padding: 16, paddingBottom: bottom }}
         ListHeaderComponent={<View style={{ gap: 6, marginBottom: 6 }}>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`${book.title} · الكتاب ${num(kitab.n)}`}</Text>
+          {kitab.opening && <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 40, textAlign: 'right' }}>{kitab.opening}</Text>}
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{kitab.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
             {`${num(headed)} ${headed > 10 ? 'بابًا' : headed > 2 ? 'أبواب' : headed === 2 ? 'بابان' : 'باب'}${kitab.from ? ` · الأحاديث ${num(kitab.from)}–${num(kitab.to)}` : ''}`}
@@ -102,6 +103,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
         <View style={{ flexDirection: 'row' }}>
           <Button variant="plain" label={`${kitab.title}${bab.title ? ` · الباب ${num(babNumber(kitab, at))} من ${num(headed)}` : ''}`} onPress={() => router.replace({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n) } })} />
         </View>
+        {bab.opening && <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 40, textAlign: 'right' }}>{bab.opening}</Text>}
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, lineHeight: 44, textAlign: 'right' }}>{bab.title || 'في أول الكتاب، قبل أول باب'}</Text>
         {book.headingsBy === 'nawawi' && bab.title !== '' && <View style={{ flexDirection: 'row' }}><Chip label="تبويب النووي" on={false} small role="text" palette={palette} /></View>}
         {state !== 'on' ? <SahihDownload slug={book.slug} state={state} palette={palette} /> : !text ? <LoadingDots /> : <>
