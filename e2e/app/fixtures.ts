@@ -170,12 +170,12 @@ export async function writeBlank(page: Page, name: string, text: string, nth = 0
  */
 export async function openSource(page: Page, book?: string) {
   await page.getByRole('button', { name: book ? `المصدر: ${book}` : /^المصدر: / }).first().click();
-  await expect(page.getByRole('heading', { name: 'المصدر', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toBeVisible();
 }
 
 /** A tap above the source sheet closes it, back to what was under it. */
 export async function closeSource(page: Page) {
   // Above every sheet: the screen's top bar.
   await page.mouse.click(page.viewportSize()!.width / 2, 40);
-  await expect(page.getByRole('heading', { name: 'المصدر', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toHaveCount(0);
 }

@@ -307,7 +307,7 @@ test.describe('a new user', () => {
       await expect(page.getByRole('button', { name: /ليس من اهتماماتي$/ })).toHaveCount(0);
       const line = card.getByRole('button', { name: 'المصدر: تيسير الكريم الرحمن · السعدي' });
       await line.click();
-      await expect(page.getByRole('heading', { name: 'المصدر', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toBeVisible();
       await expect(page.getByRole('link', { name: /^ص [٠-٩]+/ }).last()).toBeVisible();
       // The Quran's own cards have a line too: the mushaf at the ayah.
       await expect(page.getByRole('button', { name: /^المصدر: المصحف · / }).first()).toBeAttached({ timeout: 20_000 });
