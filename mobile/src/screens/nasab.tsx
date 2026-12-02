@@ -20,6 +20,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { toTab } from '@/lib/ways';
 import { findPerson, PEOPLE, personName, PROPHET, searchPeople } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
+import { useLinked } from '@/lib/linksOff';
 
 const LINE = 1.5;
 const MIN_SCALE = 0.5;
@@ -86,11 +87,12 @@ function Fitted({ children }: { children: (scale: number) => React.ReactNode }) 
   );
 }
 
-export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked = true, text: withText = true, start = 'drawing', inCard = false }: { slugs: string[]; palette: Palette; meetings?: boolean;
+export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false }: { slugs: string[]; palette: Palette; meetings?: boolean;
   inCard?: boolean;
   linked?: boolean;
   text?: boolean;
   start?: DrawingOrText }) {
+  const linked = useLinked(asked);
   const [picked, setShown] = useState<DrawingOrText>(start);
   const single = slugs.length < 2;
   const shown: DrawingOrText = single ? 'text' : picked;

@@ -13,6 +13,7 @@ import { openIntent } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import BookRuns from './quran/text/BookRuns';
 import LitAyat from './quran/text/LitAyat';
+import { useLinked } from '@/lib/linksOff';
 
 
 export function BookWords({ text, palette, lines, size = 18 }: { text: string; palette: Palette; lines?: number; size?: number }) {
@@ -48,13 +49,14 @@ export function ExampleAyat({ example, palette }: { example: Pick<TermExample, '
 }
 
 export function TermExampleCard({ example, head, palette }: { example: TermExample & { inDefinition?: boolean }; head?: React.ReactNode; palette: Palette }) {
+  const linked = useLinked();
   return (
     <SharedCard palette={palette} pad={[10, 14]} gap={6} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`} row={
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 4 }}>
         {example.ayat.map(key => {
           const [surah, number] = key.split(':').map(Number);
           const name = `${surahNames[surah] ?? num(surah)} ${num(number)}`;
-          return <Chip key={key} small label={name} on={false} palette={palette} accessibilityLabel={`افتح ${name} في المصحف`} onPress={() => openIntent({ tab: 'read', at: key })} />;
+          return <Chip key={key} small label={name} on={false} palette={palette} accessibilityLabel={linked ? `افتح ${name} في المصحف` : undefined} role={linked ? 'button' : 'text'} onPress={linked ? () => openIntent({ tab: 'read', at: key }) : undefined} />;
         })}
       </View>}>
       <ExampleAyat example={example} palette={palette} />
