@@ -22,5 +22,6 @@ export function usePageTouch(onGesture: OnGesture, waitForDouble: () => boolean)
     if (!latest.current.waitForDouble()) return fire('tap');
     pending.current = setTimeout(() => { pending.current = null; fire('tap'); }, DOUBLE_TAP);
   }, [cancel]);
-  return { touch, cancel };
+  const waiting = useCallback(() => !!pending.current, []);
+  return { touch, cancel, waiting };
 }
