@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, type StyleProp, type TextStyle } from 'react-native';
+import { PixelRatio, View, type StyleProp, type TextStyle } from 'react-native';
 import { Text, UI_SCALE } from '@/ui/Text';
 import { UI_FONT } from '@/lib/theme';
 
@@ -8,8 +8,9 @@ const ROUNDING = 1;
 
 const unrounded = (fontSize: number, lineHeight: number) => ({ fontFamily: UI_FONT, fontSize: fontSize * UI_SCALE, lineHeight: lineHeight * UI_SCALE });
 
-export function fittedSize(size: number, room: number, natural: number) {
-  return room > 0 && natural > room - ROUNDING ? (size * (room - ROUNDING)) / natural : size;
+export function fittedSize(size: number, room: number, natural: number, grid = UI_SCALE * PixelRatio.get() * PixelRatio.getFontScale()) {
+  if (natural <= 0 || room <= ROUNDING || natural <= room - ROUNDING) return size;
+  return Math.floor(((size * (room - ROUNDING)) / natural) * grid) / grid;
 }
 
 export default function FitLine({ text, size, lineHeight, style, label }: { text: string; size: number; lineHeight: number; style?: StyleProp<TextStyle>; label?: string }) {
