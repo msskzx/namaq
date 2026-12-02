@@ -12,6 +12,7 @@ import { seededRandom } from './quiz/feedQuiz';
 
 const index = bukhariIndex as SahihIndex;
 const text = JSON.parse(readFileSync(join(__dirname, '../data/hadith/sahih/bukhari.json'), 'utf8')) as SahihText;
+const muslimText = JSON.parse(readFileSync(join(__dirname, '../data/hadith/sahih/muslim.json'), 'utf8')) as SahihText;
 
 describe('the Sahihayn', () => {
   it('opens a number Abd al-Baqi gives a record printed under another to that record', () => {
@@ -37,6 +38,37 @@ describe('the Sahihayn', () => {
       expect(words).toMatch(/فضل/);
       expect(words).toMatch(/الوضوء/);
     }
+  });
+});
+
+describe('where a kitab begins', () => {
+  const basmala = /(?:﷽|[.»"] -? ?بسم الله الرحمن الرحيم\.?)$/;
+  const books = [{ index, text }, { index: muslimIndex as SahihIndex, text: muslimText }];
+
+  it('stamps each book\'s index with the text it was built with, so the app knows a downloaded copy is out of date', () => {
+    for (const book of books) expect(book.text.stamp).toBe(book.index.text);
+  });
+
+  it('ends no hadith with the basmala the print sets over the next kitab or bab', () => {
+    for (const book of books) for (const route of book.text.kitabs.flatMap(file => file.hadith).flatMap(hadith => hadith.routes)) expect(bareHadith(route.text).trim()).not.toMatch(basmala);
+  });
+
+  it('ends Heraclius\'s hadith (al-Bukhari 7) where the print does, and opens «كتاب الإيمان» with its basmala (Sultaniyya 1/9-10)', () => {
+    expect(plainText(findHadith(text, 7)!.hadith.routes[0].text).endsWith(plainText('رَوَاهُ صَالِحُ بْنُ كَيْسَانَ، وَيُونُسُ، وَمَعْمَرٌ، عَنِ الزُّهْرِيِّ.'))).toBe(true);
+    const faith = index.kitabs.find(kitab => kitab.from === 8)!;
+    expect(plainText(faith.title)).toBe(plainText('كتاب الإيمان'));
+    expect(faith.opening).toBe('﷽');
+  });
+
+  it('keeps al-Bukhari\'s words that open a kitab before its first bab («كتاب الإكراه», Sultaniyya 9/19)', () => {
+    const kitab = index.kitabs.find(each => plainText(each.title) === plainText('كتاب الإكراه'))!;
+    expect(plainText(text.kitabs.find(file => file.n === kitab.n)!.said[0]).startsWith(plainText('قول الله تعالى ﴿إلا من أكره'))).toBe(true);
+  });
+
+  it('starts a Muslim kitab at the heading Abd al-Baqi prints with its number («٥ - كتاب المساجد» before 520, 1/370)', () => {
+    const muslim = muslimIndex as SahihIndex;
+    expect(plainText(placeOf(muslim, 519)!.kitab.title)).toBe(plainText('كتاب الصلاة'));
+    expect(plainText(placeOf(muslim, 520)!.kitab.title)).toBe(plainText('كتاب المساجد ومواضع الصلاة'));
   });
 });
 

@@ -24,8 +24,8 @@ import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
 import LoadingDots from '@/ui/LoadingDots';
 import type { Palette } from '@/lib/theme';
-import { addBook, type BookState } from '@/lib/books';
-import { lastOpened } from '@/lib/sahih';
+import { addBook } from '@/lib/books';
+import { lastOpened, type SahihState } from '@/lib/sahih';
 
 
 const body = (palette: Palette, big = false) => ({ color: palette.ink, fontSize: big ? 21 : 19, lineHeight: big ? 40 : 36, textAlign: 'right' as const });
@@ -100,12 +100,12 @@ export function SahihHadithCard({ hadith, palette, onPress }: { hadith: SahihHad
   );
 }
 
-export function SahihDownload({ slug, state, palette }: { slug: SahihIndex['slug']; state: BookState; palette: Palette }) {
+export function SahihDownload({ slug, state, palette }: { slug: SahihIndex['slug']; state: SahihState; palette: Palette }) {
   const book = bookOf(slug);
   if (state === 'downloading') return <LoadingDots label={`ينزل ${book.title}`} />;
   return (
     <Card palette={palette} gap={8}>
-      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{`نص ${book.title} يُنزَّل مرة واحدة (${num(book.megabytes)} م.ب)، ثم يُقرأ بلا إنترنت.`}</Text>
+      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{state === 'stale' ? `نسخة ${book.title} التي على جهازك أقدم من التطبيق، فنزّل النسخة الجديدة (${num(book.megabytes)} م.ب).` : `نص ${book.title} يُنزَّل مرة واحدة (${num(book.megabytes)} م.ب)، ثم يُقرأ بلا إنترنت.`}</Text>
       {state === 'failed' && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يكتمل التنزيل، فأعد المحاولة.</Text>}
       <View style={{ flexDirection: 'row' }}><Button Icon={Download} variant="primary" label="نزّل الكتاب" onPress={() => { void addBook(slug); }} /></View>
     </Card>

@@ -3650,7 +3650,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 92,
+  "line": 93,
   "owner": "BabPage",
   "key": "back",
   "label": null,
@@ -3663,7 +3663,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 93,
+  "line": 94,
   "owner": "BabPage",
   "key": "go",
   "label": null,
@@ -3676,7 +3676,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 103,
+  "line": 104,
   "owner": "BabPage",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3689,7 +3689,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 116,
+  "line": 118,
   "owner": "BabPage",
   "key": "onPress",
   "label": null,
@@ -3702,7 +3702,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 132,
+  "line": 134,
   "owner": "HadithKitabScreen",
   "key": "back",
   "label": null,
