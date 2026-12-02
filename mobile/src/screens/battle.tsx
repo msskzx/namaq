@@ -15,7 +15,7 @@ import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { LeadLink } from '@/ui/ExternalLink';
 import { Section } from '@/components/QuizForm';
 import { usePalette, type Palette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
@@ -165,7 +165,7 @@ export default function BattleScreen() {
     current, past,
     go: i => measure(() => {
       const y = sceneAt.current.get(i);
-      if (y !== undefined) scroll.current?.scrollTo({ y: Math.max(0, y - contentsHeight.current - UNDER_GAP), animated: true });
+      if (y !== undefined) appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, y - contentsHeight.current - UNDER_GAP), animated: true }), true);
     }),
     sized: height => { contentsHeight.current = height; },
     held: (i, view) => { if (view) scenes.current.set(i, view); else scenes.current.delete(i); },

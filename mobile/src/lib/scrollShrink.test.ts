@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextCompact } from './scrollShrink';
+import { nextCompact, nextCompactBy } from './scrollShrink';
 
 const at = (y: number, maxY = 1000) => ({ y, maxY });
 
@@ -25,6 +25,13 @@ describe('the shrinking tab bar', () => {
   it('ignores the bounce past the bottom of the page', () => {
     expect(nextCompact(true, at(1030), at(1000))).toBe(true);
     expect(nextCompact(true, at(1000), at(1020))).toBe(true);
+  });
+
+  it('stays as it is when the app scrolls the page itself, as after picking a chapter (owner, 2026-12-02)', () => {
+    expect(nextCompactBy(false, at(100), at(600), false)).toBe(false);
+    expect(nextCompactBy(true, at(600), at(100), false)).toBe(true);
+    expect(nextCompactBy(true, at(600), at(0), false)).toBe(false);
+    expect(nextCompactBy(false, at(100), at(130), true)).toBe(true);
   });
 
   it('stays small when its own shrinking makes the page taller at the bottom', () => {
