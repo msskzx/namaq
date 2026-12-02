@@ -12,6 +12,7 @@ import SplitBar from '@/ui/SplitBar';
 import Step from '@/ui/Step';
 import UnitDots from '@/ui/UnitDots';
 import type { Palette } from '@/lib/theme';
+import { useLinked } from '@/lib/linksOff';
 
 export { battleLine } from '@shared/battles/battle';
 
@@ -104,11 +105,12 @@ export function Counts({ battle, palette }: { battle: AppBattle; palette: Palett
 export function People({ people, palette, tints, more = [] }: { people: AppPersonLink[]; palette: Palette;
   tints?: Map<string, string>;
   more?: { name: string; tint: string }[] }) {
+  const linked = useLinked();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {people.map(person => {
         const tint = tints?.get(person.slug);
-        const page = !!findPerson(person.slug);
+        const page = linked && !!findPerson(person.slug);
         return <Chip key={person.slug} label={person.slug === PROPHET_AGENT ? PROPHET_LABEL : person.name} on={!!tint} lit={!!tint} tint={tint} small palette={palette}
           role={page ? 'button' : 'text'} onPress={page ? () => toTab({ pathname: '/person', params: { slug: person.slug } }) : undefined} />;
       })}

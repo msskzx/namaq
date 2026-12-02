@@ -14,6 +14,12 @@ import { SourceSlotContext } from '@/ui/sourceSlot';
 import { AyahMenuContext } from './ayahMenuContext';
 import IconButton from '@/ui/IconButton';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useCloseOnLeave } from '@/lib/routeLeaf';
+
+function CloseOnLeave({ onClose }: { onClose: () => void }) {
+  useCloseOnLeave(onClose);
+  return null;
+}
 
 const OPEN_MS = 260;
 export const CLOSE_MS = 220;
@@ -61,6 +67,8 @@ export default function Sheet({ open, onClose, palette, tall, full, title, onDis
     : tall ? { height: Math.round((screen - keyboard) * 0.85) } : { maxHeight: '85%' as const };
   const edge = full ? {} : { borderTopWidth: 1, borderColor: palette.rule, borderTopLeftRadius: 16, borderTopRightRadius: 16, width: '100%' as const, maxWidth: COLUMN, alignSelf: 'center' as const };
   return (
+    <>
+    {open && <CloseOnLeave onClose={onClose} />}
     <Modal visible={shown} transparent animationType="none" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent>
       <SourceSlotContext.Provider value={null}>
       <AyahMenuContext.Provider value={null}>
@@ -77,5 +85,6 @@ export default function Sheet({ open, onClose, palette, tall, full, title, onDis
       </AyahMenuContext.Provider>
       </SourceSlotContext.Provider>
     </Modal>
+    </>
   );
 }

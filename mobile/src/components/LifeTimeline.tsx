@@ -15,6 +15,7 @@ import Button, { Row } from '@/ui/Button';
 import ExternalLink from '@/ui/ExternalLink';
 import type { Palette } from '@/lib/theme';
 import { toTab } from '@/lib/ways';
+import { useLinked } from '@/lib/linksOff';
 
 export const lifeColor = (palette: Palette, kind: LifeKind) =>
   ({ ghazwah: palette.accent, sariyyah: palette.path, battle: palette.root, event: palette.muted, story: palette.green, own: palette.amber })[kind];
@@ -149,7 +150,7 @@ export function LifeSheet({ item, onClose, palette }: { item?: LifeItem; onClose
   );
 }
 
-export default function LifeTimeline({ items, palette, onCompare, inCard = false, compact = false, linked = true, marked, foldable = false }: {
+export default function LifeTimeline({ items, palette, onCompare, inCard = false, compact = false, linked: asked, marked, foldable = false }: {
   items: LifeItem[]; palette: Palette; onCompare?: () => void;
   inCard?: boolean;
   compact?: boolean;
@@ -157,6 +158,7 @@ export default function LifeTimeline({ items, palette, onCompare, inCard = false
   marked?: string;
   foldable?: boolean;
 }) {
+  const linked = useLinked(asked);
   const [filter, setFilter] = useState<number | undefined>();
   const [shown, setShown] = useState<LifeItem | undefined>();
   const filters = useMemo(() => lifeFilters(items), [items]);

@@ -47,6 +47,7 @@ import TiesRing, { TieSheet } from '@/components/TiesRing';
 import { groupWord, tieWord, type Tie } from '@shared/tarajimGraph';
 import { settledTies } from '@shared/peopleCards';
 import { Credit } from '@/components/Credit';
+import { useLinked } from '@/lib/linksOff';
 
 const siyar = sourceById('siyar')!;
 const STORIES_SHOWN = 3;
@@ -238,7 +239,8 @@ function ties(person: AppPerson) {
 const yearOf = (fact: PersonFact) => (typeof fact.value === 'number' ? `سنة ${num(fact.value)}هـ` : unvowelled(fact.text));
 const ageOf = (fact: PersonFact) => (typeof fact.value === 'number' ? counted(fact.value, ['سنة', 'سنتين', 'سنين']) : unvowelled(fact.text));
 
-function PersonHero({ person, palette, linked = true }: { person: AppPerson; palette: Palette; linked?: boolean }) {
+function PersonHero({ person, palette, linked: asked }: { person: AppPerson; palette: Palette; linked?: boolean }) {
+  const linked = useLinked(asked);
   const tree = () => toTab({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
   const names = [...person.kunya.map(fact => ({ label: `كنيت${suffixOf(person)}`, fact, kunya: true })), ...person.laqab.map(fact => ({ label: `لقب${suffixOf(person)}`, fact, kunya: false }))];
   const f = person.sex === 'FEMALE';
@@ -276,8 +278,10 @@ function PersonHero({ person, palette, linked = true }: { person: AppPerson; pal
 
 export type PersonMark = { virtue?: number; tie?: string; life?: string };
 
-export function PersonPage({ person, palette, linked = true, marked, onPerson }: { person: AppPerson; palette: Palette; linked?: boolean; marked?: PersonMark;
+export function PersonPage({ person, palette, linked: asked, marked, onPerson: asOpen }: { person: AppPerson; palette: Palette; linked?: boolean; marked?: PersonMark;
   onPerson?: (slug: string) => void }) {
+  const linked = useLinked(asked);
+  const onPerson = linked ? asOpen : undefined;
   const width = usePageWidth();
   const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
   const showLink = (link: PersonLink) => setTie({ to: link.slug, link });
@@ -340,7 +344,7 @@ export function PersonPage({ person, palette, linked = true, marked, onPerson }:
           <IconButton Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => toTab({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'
-          ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={onPerson ?? (() => undefined)} onShow={setTie} marked={marked?.tie} />
+          ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
           : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onPerson={onPerson} onShow={showLink} /></Line>)}
         <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
       </Part>
@@ -359,7 +363,7 @@ export function PersonPage({ person, palette, linked = true, marked, onPerson }:
         {groupBySentence(ayat).map(({ facts, keys }) => (
           <View key={keys[0]} style={{ gap: 8 }}>
             <LitAyat ayat={keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
-            <Button variant="plain" label={`${ayatName(keys)}${facts.some(fact => fact.kind === 'REVEALED_ABOUT') && !allRevealed ? (f ? ' · نزلت فيها' : ' · نزلت فيه') : ''}`} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
+            <AyahPageLink keys={keys} label={`${ayatName(keys)}${facts.some(fact => fact.kind === 'REVEALED_ABOUT') && !allRevealed ? (f ? ' · نزلت فيها' : ' · نزلت فيه') : ''}`} linked={linked} palette={palette} />
             {facts.map(fact => (fact.sahih
               ? <SahihSaying key={fact.text} fact={fact} names={namesOf(person)} palette={palette} />
               : <QuoteBar key={fact.text} by={saidBy(fact) ?? `قال ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}:`} pieces={namePieces(fact.text, namesOf(person))} palette={palette} size={17} />))}
@@ -368,7 +372,7 @@ export function PersonPage({ person, palette, linked = true, marked, onPerson }:
         {told.map(({ story, ayat: set, keys }) => (
           <View key={story.slug + set.from} style={{ gap: 8 }}>
             <LitAyat ayat={keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
-            <Button variant="plain" label={ayatName(keys)} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
+            <AyahPageLink keys={keys} label={ayatName(keys)} linked={linked} palette={palette} />
             <StoryLinkRow story={story} palette={palette} />
           </View>
         ))}
@@ -398,6 +402,12 @@ export default function PersonScreen() {
       </ScrollView>
     </View>
   );
+}
+
+function AyahPageLink({ keys, label, linked, palette }: { keys: string[]; label: string; linked: boolean; palette: Palette }) {
+  return linked
+    ? <Button variant="plain" label={label} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
+    : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{label}</Text>;
 }
 
 const openBattle = (slug: string) => toTab({ pathname: '/battle', params: { slug } });

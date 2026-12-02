@@ -15,6 +15,7 @@ import { Readings, Refs } from '@/components/battles/BattleParts';
 import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import type { Palette } from '@/lib/theme';
+import { useLinked } from '@/lib/linksOff';
 
 export function Tags({ story, palette }: { story: AppStory; palette: Palette }) {
   return story.tags.length ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{story.tags.join(' · ')}</Text> : null;
@@ -103,6 +104,13 @@ export function StoryShare({ story, report, palette }: { story: AppStory; report
 export function StoryLinkRow({ story, palette, first = false }: { story: AppStory; palette: Palette;
   first?: boolean }) {
   const line = [whenName(story), story.reports[0]?.cite].filter(Boolean).join(' · ');
+  const linked = useLinked();
+  if (!linked) return (
+    <View style={{ gap: 2, paddingVertical: 8, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}70` }) }}>
+      <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{story.name}</Text>
+      {line ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{line}</Text> : null}
+    </View>
+  );
   return (
     <TapRow onPress={() => toTab({ pathname: '/story', params: { slug: story.slug } })} role="link" label={story.name}
       style={{ alignItems: 'center', gap: 8, paddingVertical: 8, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}70` }) }}>

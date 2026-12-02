@@ -297,6 +297,29 @@ test('a solo quiz of the year of a thing looks it up on the timeline, then names
   await expect(page.getByText('سير أعلام النبلاء').first()).toBeVisible();
 });
 
+test('a hint shows the person without links, and a link in «الجواب في مصدره» closes the sheet on its way to the page', async ({ page }) => {
+  await open(page, '/quiz/solo');
+  await page.getByRole('button', { name: 'صاحب المنقبة' }).click();
+  await page.getByRole('button', { name: 'متشابهات القرآن', exact: true }).click();
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
+  const run = await stored<{ questions: { correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] }>(page, 'quiz-solo-run');
+  const question = run!.questions[0];
+  const compareNasab = page.getByRole('button', { name: /^قارن نسب/ });
+  // The hint is for looking and coming back (owner, 2026-12-02): nothing in it leaves the question.
+  await page.getByRole('button', { name: 'ابحث عن الجواب' }).click();
+  await expect(page.getByText('مناقبه', { exact: false }).or(page.getByText('مناقبها', { exact: false })).first()).toBeVisible();
+  await expect(compareNasab).toHaveCount(0);
+  await expect(page.getByRole('link')).toHaveCount(0);
+  await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
+  await choose(page, question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic);
+  // Answered, the source is a page to go to and stay: its link opens the page and the sheet does not stay over it.
+  await page.getByRole('button', { name: 'الجواب في مصدره' }).click();
+  await compareNasab.click();
+  await expect(page).toHaveURL(/\/nasab/);
+  await expect(page.getByRole('button', { name: 'رجوع إلى السؤال' })).toHaveCount(0);
+});
+
 test.describe('«رتّب السور»', () => {
   test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
 
