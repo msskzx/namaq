@@ -17,7 +17,7 @@ export const SCREENS = [
   { file: '(tabs)/(quran)/words', name: 'ألفاظ القرآن', section: 'القرآن', from: [['القرآن', 'ألفاظ القرآن']] },
   { file: '(tabs)/(quran)/word', name: 'الكلمة', section: 'القرآن', from: [['ألفاظ القرآن', '‹الكلمة›']], sample: '?ids=814' },
   { file: '(tabs)/(quran)/oaths', name: 'الأقسام', section: 'القرآن', from: [['القرآن', 'الأقسام']] },
-  { file: '(tabs)/(quran)/lataif', name: 'مشاهد', section: 'القرآن', from: [['الرئيسية', 'مشاهد']] },
+  { file: '(tabs)/(quran)/scenes', name: 'مشاهد', section: 'القرآن', from: [['الرئيسية', 'مشاهد']] },
   { file: 'scene', name: 'المشهد', section: 'القرآن', covers: 'a scene fills the screen', from: [['مشاهد', '‹غلاف المشهد›']], sample: '?id=rahman' },
   { file: '(tabs)/(quran)/terms', name: 'مصطلحات البلاغة', section: 'القرآن', from: [['القرآن', 'مصطلحات البلاغة']] },
   { file: '(tabs)/(quran)/term', name: 'المصطلح', section: 'القرآن', from: [['مصطلحات البلاغة', '‹اسم المصطلح›']], sample: '?name=الجناس' },

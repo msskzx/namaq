@@ -10,7 +10,7 @@ const BUTTONS: { label: string; Icon: (props: LucideProps) => React.ReactNode; o
   { label: 'القبلة', Icon: Compass, open: () => openUtility('tools', 'qibla') },
   { label: 'الأذكار', Icon: SunMoon, open: () => openUtility('adhkar') },
   { label: 'المكتبة', Icon: LibraryBig, open: () => toTab('/books') },
-  { label: 'مشاهد', Icon: Presentation, open: () => toTab('/lataif') },
+  { label: 'مشاهد', Icon: Presentation, open: () => toTab('/scenes') },
   { label: 'مدونتي', Icon: NotebookPen, open: () => router.push('/library') },
 ];
 

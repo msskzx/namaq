@@ -11,13 +11,13 @@ import { DarkSeaCard, darkSeaSourceList, openDarkSea } from '@/components/DarkSe
 import { RahmanCard, openRahman } from '@/components/RahmanScene';
 import { usePageWidth } from '@/ui/column';
 
-export default function LataifScreen() {
+export default function ScenesScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
   const onScroll = useShrinkOnScroll();
   const width = usePageWidth();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useTabRetap('lataif', () => scroll.current?.scrollTo({ y: 0, animated: true }));
+  useTabRetap('scenes', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub />
