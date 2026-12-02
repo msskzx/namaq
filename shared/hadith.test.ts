@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import forty from './data/hadith/forty.json';
 import units from './data/hadith/units.json';
-import { COLLECTOR, PROPHET_AGENT, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type AppForty, type AppHadith, type SceneView } from './hadith';
+import { COLLECTOR, PROPHET_AGENT, printedIsnad, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type AppForty, type AppHadith, type ChainView, type SceneView } from './hadith';
 
 const ENTRIES = (forty as AppForty).entries;
 
@@ -83,6 +83,21 @@ describe('splitLead (the words before a bubble)', () => {
       if (line.kind !== 'narration') continue;
       const { before, lead } = splitLead(line.text);
       expect([before, lead].filter(Boolean).join(' ').replace(/\s+/g, ' ')).toBe(line.text.trim().replace(/\s+/g, ' '));
+    }
+  });
+});
+
+// Owner, 2026-12-02: a chain is never cut. Over the scenes the isnad is the printed text itself, from its first word through
+// its last narrator, so the isnad and the scene that follows it leave no printed word out between them.
+describe('printedIsnad', () => {
+  const reports = (units as unknown as AppHadith).units.flatMap(unit => unit.reports).filter(report => report.scenes.length && report.fullText);
+  const links = (chain: ChainView): string[] => [...chain.links.flatMap(link => (link.gap || !link.text ? [] : [link.text])), ...(chain.branches ?? []).flatMap(links)];
+  it('is the printed text from its start through every narrator of the chain', () => {
+    expect(reports.length).toBeGreaterThan(0);
+    for (const report of reports) {
+      const isnad = printedIsnad(report)!;
+      expect(report.fullText!.startsWith(isnad)).toBe(true);
+      for (const link of links(report.chain!)) expect(isnad).toContain(link);
     }
   });
 });
