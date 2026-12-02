@@ -19,8 +19,13 @@ async function main() {
   const known = JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[];
   const { fresh, fixed } = againstKnown(failing, known);
   if (process.argv.includes('--shrink')) {
-    if (fresh.length) throw new Error(`--shrink only removes fixed rows; ${fresh.length} rows fail that the list does not hold`);
-    writeFileSync(knownFailuresFile, `${JSON.stringify(known.filter((line) => !fixed.includes(line)), null, 1)}\n`);
+    if (fresh.length) {
+      for (const line of fresh) console.error(`FAIL ${line}`);
+      console.error(`--shrink only takes fixed rows off; fix these ${fresh.length} new rows first`);
+      process.exitCode = 1;
+      return;
+    }
+    writeFileSync(knownFailuresFile, `${JSON.stringify(failing.toSorted(), null, 1)}\n`);
     console.log(`${fixed.length} fixed rows taken off ${knownFailuresFile}`);
     return;
   }

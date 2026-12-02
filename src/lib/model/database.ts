@@ -1,7 +1,7 @@
 // docs/plans/data-pipeline/plan.md, L5
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { splitRef } from './refs';
-import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type WorkFolder } from './types';
+import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from './types';
 
 const among = (column: string, values: readonly string[]) => `CHECK (${column} IN (${values.map((value) => `'${value}'`).join(', ')}))`;
 const inUnit = (column: string, table: string) => `FOREIGN KEY (unit, ${column}) REFERENCES ${table} (unit, id)`;
@@ -10,16 +10,19 @@ const TABLES = `
 CREATE TABLE agent (slug TEXT PRIMARY KEY);
 CREATE TABLE event (slug TEXT PRIMARY KEY);
 CREATE TABLE work (slug TEXT PRIMARY KEY, genre TEXT NOT NULL ${among('genre', genres)});
-CREATE TABLE edition (slug TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work);
+CREATE TABLE edition (slug TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work, UNIQUE (work, slug));
 CREATE TABLE witness (slug TEXT PRIMARY KEY, edition TEXT NOT NULL UNIQUE REFERENCES edition);
 CREATE TABLE unit (id TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work, type TEXT NOT NULL);
-CREATE TABLE span (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, edition TEXT NOT NULL REFERENCES edition,
-  layer TEXT NOT NULL ${among('layer', layers)}, PRIMARY KEY (unit, id));
-CREATE TABLE report (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, voice TEXT NOT NULL ${among('voice', voices)},
-  origin TEXT, PRIMARY KEY (unit, id), ${inUnit('origin', 'mention')});
+CREATE TABLE record (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, PRIMARY KEY (unit, id));
+CREATE TABLE span (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, work TEXT NOT NULL, edition TEXT NOT NULL,
+  layer TEXT NOT NULL ${among('layer', layers)}, PRIMARY KEY (unit, id), FOREIGN KEY (work, edition) REFERENCES edition (work, slug));
+CREATE TABLE report (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, named_unit TEXT NOT NULL CHECK (named_unit = unit),
+  voice TEXT NOT NULL ${among('voice', voices)}, origin TEXT, PRIMARY KEY (unit, id), ${inUnit('origin', 'mention')});
+CREATE TABLE narrator (unit TEXT NOT NULL, report TEXT NOT NULL, mention TEXT NOT NULL, ${inUnit('report', 'report')}, ${inUnit('mention', 'mention')});
 CREATE TABLE report_span (unit TEXT NOT NULL, report TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('report', 'report')}, ${inUnit('span', 'span')});
 CREATE TABLE turn (unit TEXT NOT NULL, id TEXT NOT NULL, report TEXT NOT NULL, speaker TEXT, addressee TEXT, PRIMARY KEY (unit, id),
   ${inUnit('report', 'report')}, ${inUnit('speaker', 'mention')}, ${inUnit('addressee', 'mention')});
+CREATE TABLE quoted_in (unit TEXT NOT NULL, report TEXT NOT NULL, turn TEXT NOT NULL, ${inUnit('report', 'report')}, ${inUnit('turn', 'turn')});
 CREATE TABLE turn_span (unit TEXT NOT NULL, turn TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('turn', 'turn')}, ${inUnit('span', 'span')});
 CREATE TABLE statement (unit TEXT NOT NULL, id TEXT NOT NULL, report TEXT NOT NULL, role TEXT NOT NULL ${among('role', statementRoles)},
   PRIMARY KEY (unit, id), ${inUnit('report', 'report')});
@@ -50,6 +53,12 @@ CREATE TABLE event_basis (unit TEXT NOT NULL, link TEXT NOT NULL, span TEXT NOT 
 
 type Row = Record<string, SQLInputValue | undefined>;
 
+function chainParts(chain: Chain): { spans: string[]; narrators: string[] } {
+  const own = chain.elements.map((element) => ('kind' in element ? { spans: element.marker ?? [], narrators: [] } : { spans: element.mode, narrators: [element.narrator] }));
+  const parts = [...own, { spans: chain.tahwil ?? [], narrators: [] }, ...(chain.branches ?? []).map(chainParts)];
+  return { spans: parts.flatMap((part) => part.spans), narrators: parts.flatMap((part) => part.narrators) };
+}
+
 function rowsOf(folders: WorkFolder[], agents: Iterable<string>, events: Iterable<string>) {
   const rows: [table: string, row: Row][] = [];
   const add = (table: string, row: Row) => rows.push([table, row]);
@@ -62,15 +71,23 @@ function rowsOf(folders: WorkFolder[], agents: Iterable<string>, events: Iterabl
     for (const file of units) {
       const unit = file.unit.id;
       add('unit', { id: unit, work: file.unit.work, type: file.unit.type });
-      for (const span of file.spans) add('span', { unit, id: span.id, edition: span.edition, layer: span.layer });
+      for (const kind of [file.spans, file.reports, file.statements, file.mentions, file.identifications, file.assertions, file.sharhLinks ?? [], file.eventLinks ?? []])
+        for (const { id } of kind) add('record', { unit, id });
+      for (const report of file.reports) for (const scene of report.scenes ?? []) for (const { id } of scene.turns) add('record', { unit, id });
+      for (const span of file.spans) add('span', { unit, id: span.id, work: file.unit.work, edition: span.edition, layer: span.layer });
       for (const report of file.reports) {
-        add('report', { unit, id: report.id, voice: report.voice, origin: 'mention' in report.origin ? report.origin.mention : undefined });
-        for (const span of [...(report.frame ?? []), ...(report.isnadSpan ? [report.isnadSpan] : [])]) add('report_span', { unit, report: report.id, span });
-        for (const scene of report.scenes ?? [])
+        add('report', { unit, id: report.id, named_unit: report.unit, voice: report.voice, origin: 'mention' in report.origin ? report.origin.mention : undefined });
+        const chain = report.chain ? chainParts(report.chain) : { spans: [], narrators: [] };
+        const spans = [...(report.frame ?? []), report.isnadSpan, report.voiceBasis, ...chain.spans].filter((span) => span !== undefined);
+        for (const span of spans) add('report_span', { unit, report: report.id, span });
+        for (const mention of chain.narrators) add('narrator', { unit, report: report.id, mention });
+        for (const scene of report.scenes ?? []) {
+          if (scene.inTurn !== undefined) add('quoted_in', { unit, report: report.id, turn: scene.inTurn });
           for (const turn of scene.turns) {
             add('turn', { unit, id: turn.id, report: report.id, speaker: turn.speaker, addressee: turn.addressee });
             for (const span of turn.spans) add('turn_span', { unit, turn: turn.id, span });
           }
+        }
       }
       for (const statement of file.statements) {
         add('statement', { unit, id: statement.id, report: statement.report, role: statement.role });
@@ -106,8 +123,8 @@ function rowsOf(folders: WorkFolder[], agents: Iterable<string>, events: Iterabl
   return rows;
 }
 
-const described = (table: string, row: Row) =>
-  `${table} ${Object.entries(row).filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => `${key}=${String(value)}`).join(' ')}`;
+const named = (row: Row, keys: string[]) => keys.filter((key) => row[key] !== undefined && row[key] !== null).map((key) => `${key}=${String(row[key])}`).join(' ');
+const described = (table: string, row: Row) => `${table} ${named(row, 'id' in row ? ['unit', 'id', 'slug'] : Object.keys(row))}`;
 
 export function checkDatabase(folders: WorkFolder[], agents: Iterable<string>, events: Iterable<string>): string[] {
   const db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
@@ -128,7 +145,7 @@ export function checkDatabase(folders: WorkFolder[], agents: Iterable<string>, e
   for (const { table, rowid, parent, fkid } of failed) {
     const key = (db.prepare(`PRAGMA foreign_key_list(${table})`).all() as { id: number; from: string }[]).filter((each) => each.id === fkid).map((each) => each.from);
     const row = db.prepare(`SELECT * FROM ${table} WHERE rowid = ?`).get(rowid) as Row;
-    problems.push(`${described(table, row)}: no ${parent} row for ${key.map((column) => `${column}=${String(row[column])}`).join(' ')}`);
+    problems.push(`${described(table, row)}: no ${parent} row for ${named(row, key)}`);
   }
   db.close();
   return problems;
@@ -136,8 +153,16 @@ export function checkDatabase(folders: WorkFolder[], agents: Iterable<string>, e
 
 export const knownFailuresFile = 'data/known-failures.json';
 
+function without(lines: string[], taken: string[]) {
+  const left = new Map<string, number>();
+  for (const line of taken) left.set(line, (left.get(line) ?? 0) + 1);
+  return lines.filter((line) => {
+    const count = left.get(line) ?? 0;
+    left.set(line, count - 1);
+    return count <= 0;
+  });
+}
+
 export function againstKnown(failing: string[], known: string[]) {
-  const listed = new Set(known);
-  const now = new Set(failing);
-  return { fresh: failing.filter((line) => !listed.has(line)), fixed: known.filter((line) => !now.has(line)) };
+  return { fresh: without(failing, known), fixed: without(known, failing) };
 }

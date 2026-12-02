@@ -52,7 +52,8 @@ describe('the throwaway database', () => {
       file.statements[0].spans = ['s1', 'missing'];
     });
     expect(failing).toEqual([
-      expect.stringMatching(/^mention unit=u1 id=m1 .*UNIQUE constraint failed/),
+      'record unit=u1 id=m1: UNIQUE constraint failed: record.unit, record.id',
+      'mention unit=u1 id=m1: UNIQUE constraint failed: mention.unit, mention.id',
       expect.stringMatching(/^statement_span .*: no span row for unit=u1 span=missing$/),
     ]);
   });
@@ -61,6 +62,42 @@ describe('the throwaway database', () => {
     expect(check((file) => (file.identifications[0].basis[0].span = 'u2#s1'))).toEqual([
       expect.stringMatching(/^identification_basis .*: no span row for span_unit=u2 span=s1$/),
     ]);
+  });
+
+  it('follows the links of a report: its voice basis, its chain and a scene quoted in a turn', () => {
+    const failing = check((file) => {
+      const report = file.reports[0];
+      report.voiceBasis = 'v';
+      report.chain = { elements: [{ narrator: 'n', mode: ['md'], modeKey: 'haddathana' }, { kind: 'GAP', marker: ['mk'] }], tahwil: ['th'] };
+      report.scenes = [{ ordinal: 1, inTurn: 'nt', turns: [] }];
+    });
+    expect(failing.map((line) => line.split(': ')[1]).sort()).toEqual([
+      'no mention row for unit=u1 mention=n',
+      ...['md', 'mk', 'th', 'v'].map((span) => `no span row for unit=u1 span=${span}`),
+      'no turn row for unit=u1 turn=nt',
+    ]);
+  });
+
+  it('keeps one id per record in a unit, whatever its kind', () => {
+    expect(check((file) => (file.mentions[0].id = 's1')).join()).toMatch(/^record unit=u1 id=s1: UNIQUE constraint failed/);
+  });
+
+  it("refuses a span in another work's edition and a report naming another unit", () => {
+    const failing = check((file) => {
+      file.spans[0].edition = 'elsewhere';
+      file.reports[0].unit = 'u2';
+    });
+    expect(failing).toEqual(expect.arrayContaining([
+      'report unit=u1 id=r1: CHECK constraint failed: named_unit = unit',
+      'span unit=u1 id=s1: no edition row for work=w edition=elsewhere',
+    ]));
+  });
+});
+
+describe('the known failures', () => {
+  it('counts a repeated line once for each time it fails', () => {
+    expect(againstKnown(['a', 'a'], ['a'])).toEqual({ fresh: ['a'], fixed: [] });
+    expect(againstKnown(['a'], ['a', 'a', 'b'])).toEqual({ fresh: [], fixed: ['a', 'b'] });
   });
 });
 
