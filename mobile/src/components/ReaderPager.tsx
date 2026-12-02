@@ -10,6 +10,7 @@ import { useOnLeave } from '@/lib/hooks/useOnLeave';
 
 const PULL = 70;
 const PULL_FLICK = 600;
+const HOME_EDGE = 24;
 const TURN = 220;
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
   onMove: () => void;
   render: (page: number) => ReactNode;
   onPull?: () => void;
+  onLift?: () => void;
   zoom?: number;
   onZoom?: (zoom: number, focalY: number) => void;
   backEdge?: boolean;
@@ -30,7 +32,7 @@ type Props = {
   hold?: boolean;
 };
 
-export default function ReaderPager({ page, count, width, height, onPage, onMove, render, onPull, zoom = 1, onZoom, backEdge, scrollTop = 0, scroll, onPinch, hold = false }: Props) {
+export default function ReaderPager({ page, count, width, height, onPage, onMove, render, onPull, onLift, zoom = 1, onZoom, backEdge, scrollTop = 0, scroll, onPinch, hold = false }: Props) {
   const offset = useSharedValue((page - 1) * width);
   const from = useSharedValue(0);
   const settled = useRef(page);
@@ -94,6 +96,18 @@ export default function ReaderPager({ page, count, width, height, onPage, onMove
       if (onPull && success && !pinching.value && (event.translationY > PULL || event.velocityY > PULL_FLICK)) scheduleOnRN(onPull);
     });
 
+  const lift = Gesture.Pan()
+    .enabled(!!onLift && zoom === 1 && !hold)
+    .maxPointers(1)
+    .hitSlop({ bottom: -HOME_EDGE })
+    .activeOffsetY(-24)
+    .failOffsetX([-16, 16])
+    .onStart(() => scheduleOnRN(onMove))
+    .onEnd((event, success) => {
+      scheduleOnRN(onMove);
+      if (onLift && success && !pinching.value && (-event.translationY > PULL || -event.velocityY > PULL_FLICK)) scheduleOnRN(onLift);
+    });
+
   const pinch = Gesture.Pinch()
     .enabled(!!onZoom)
     .onStart(event => {
@@ -124,7 +138,7 @@ export default function ReaderPager({ page, count, width, height, onPage, onMove
   });
   const shown = [page - 1, page, page + 1].filter(at => at >= 1 && at <= count);
   return (
-    <GestureDetector gesture={Gesture.Simultaneous(pinch, Gesture.Race(pan, pull))}>
+    <GestureDetector gesture={Gesture.Simultaneous(pinch, Gesture.Race(pan, pull, lift))}>
       <View style={{ width, height, overflow: 'hidden' }}>
         <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width, height, direction: 'ltr' }, track]}>
           {shown.map(at => (

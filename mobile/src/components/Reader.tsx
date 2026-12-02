@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { BlurView } from 'expo-blur';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,17 +10,18 @@ import { num } from '@shared/quran/arabicNumber';
 import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
 import { ayahBookmarkId, ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
-import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas } from '@shared/readingMarks';
+import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas, type QuranFasila } from '@shared/readingMarks';
 import { readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
 import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
 import { forgottenAyat, isKey, nextInReview, reviewedBefore, reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import TabHint from './TabHint';
 import TopBar, { TOP_BAR } from '@/ui/TopBar';
-import { tabBarBottom, tabBarTop } from '@/ui/tabBarSpace';
+import { LISTEN_BAR, tabBarBottom, tabBarTop } from '@/ui/tabBarSpace';
 import ReaderPager from './ReaderPager';
 import MushafPageView, { type Touch, type Write } from './MushafPageView';
 import { IndexSheet, type Jump } from './ReaderSheets';
 import BulbPop, { type Pop } from '@/ui/BulbPop';
+import GlassPill from '@/ui/GlassPill';
 import AyahPreviewSheet, { type Preview } from './AyahPreviewSheet';
 import TopicSheet, { type TopicOpen } from './TopicSheet';
 import NoteSheet from './NoteSheet';
@@ -57,7 +57,7 @@ import { usePageTouch } from '@/lib/usePageTouch';
 import { settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { usePalette } from '@/lib/theme';
-import { mushafSpread, penRule } from '@/lib/settings';
+import { hintsSeen, mushafSpread, penRule } from '@/lib/settings';
 import { isWide } from '@/ui/column';
 import { surahName, SURAH_TITLES } from '@shared/quran/surahNames';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -67,6 +67,7 @@ import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 
 const PLACE = 'reader-place';
 const INDICATOR = 20;
+const UNDO_FASILA = 5000;
 const LAST_RECITE = 'reader-recite-last';
 type Place = { page: number; position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; y?: number };
 const isPosition = (value: unknown): value is RecitePosition =>
@@ -232,6 +233,26 @@ export default function Reader() {
   const root = useRef<ComponentRef<typeof View>>(null);
   const origin = useRef(0);
   const popAt = (x: number, y: number, kind: Pop['kind'], on: boolean) => setPop(was => ({ id: (was?.id ?? 0) + 1, x, y: y - origin.current, kind, on }));
+  const [undo, setUndo] = useState<{ from: QuranFasila; to: QuranFasila } | null>(null);
+  const undoLater = useLater();
+  const [hints] = hintsSeen.use();
+  const [fasilaHint, setFasilaHint] = useState(false);
+  const placeFasila = (next: QuranFasila | null) => {
+    buzz();
+    const was = readFasilas().quran;
+    setQuranFasila(next);
+    if (size) popAt(size.width / 2, origin.current + size.height / 2, 'fasila', !!next);
+    if (next && was?.page === next.page) return;
+    undoLater.cancel();
+    setUndo(next && was ? { from: was, to: next } : null);
+    if (next && was) undoLater.after(UNDO_FASILA, () => setUndo(null));
+  };
+  const putFasilaBack = () => {
+    if (undo && readFasilas().quran?.page === undo.to.page) { buzz(); setQuranFasila(undo.from); }
+    undoLater.cancel();
+    setUndo(null);
+  };
+  const liftFasila = () => { setActions(null); placeFasila({ key: firstAyahOfPage(page), page }); };
   const run = (action: GestureAction, key: string | null, x: number, y: number, word?: number, gesture?: Touching) => {
     if (action === 'tools') setTools(on => !on);
     else if (action === 'next-ayah') revealNextAyah();
@@ -414,7 +435,7 @@ export default function Reader() {
         onScrollEndDrag={() => { setScrollTop(scrolled.current); keep(); }} onMomentumScrollEnd={() => { setScrollTop(scrolled.current); keep(); }}
         style={{ flex: 1 }} contentContainerStyle={{ paddingTop: pageInsets.top, paddingBottom: keyboard ? keyboard + RECITE_BAR + 24 : pageInsets.bottom }}>
         {size && height > 0 && (
-          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} onPull={keyboard ? undefined : openIndex} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
+          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} onPull={keyboard ? undefined : openIndex} onLift={keyboard || reciting ? undefined : liftFasila} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
             scroll={scrollGesture} onPinch={onPinch} hold={!!actions?.holding} />
         )}
       </ScrollView>
@@ -422,7 +443,7 @@ export default function Reader() {
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
           <TopBar away={!tools}>
             <IconButton Icon={Search} label="فهرس السور والبحث" tone="ink" onPress={() => setSheet('index')} />
-            <Pressable onPress={() => { buzz(); setQuranFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} accessibilityRole="button"
+            <Pressable onPress={() => { setFasilaHint(true); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} accessibilityRole="button"
               accessibilityState={{ selected: fasilaHere }} accessibilityLabel={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'}
               hitSlop={6} style={{ padding: 9 }}>
               <FasilaIcon size={24} color={palette.accent} filled={fasilaHere} />
@@ -506,26 +527,23 @@ export default function Reader() {
           onRepeat={() => { setStartedHere(true); setListenFrom(listening.key); setListenOpen(true); }} />
       )}
       {listening && listenPage && listenPage !== page && (
-        <Pressable onPress={() => { setFollowing(true); setPage(listenPage); setActions(null); }} accessibilityRole="button" accessibilityLabel={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
-          style={{ position: 'absolute', alignSelf: 'center', top: barClear.top, height: 36, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }}>
-          <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
-          <Text style={{ color: palette.ink, fontSize: 14 }}>{`عُد إلى الآية · ${plainSurah(listening.key)}`}</Text>
-        </Pressable>
+        <GlassPill small onPress={() => { setFollowing(true); setPage(listenPage); setActions(null); }} label={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
+          text={`عُد إلى الآية · ${plainSurah(listening.key)}`} style={{ top: barClear.top }} />
       )}
-      {tools && !position && fasila && fasila.page !== page && (
-        <Pressable onPress={() => jump({ page: fasila.page, key: fasila.key, mark: false })} accessibilityRole="button"
-          accessibilityLabel={`عد إلى فاصلتك، ${surahName(Number(fasila.key.split(':')[0]))} ${num(Number(fasila.key.split(':')[1]))}`}
-          style={{ position: 'absolute', alignSelf: 'center', bottom: tabBarTop(insets.bottom) + 10, height: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }}>
-          <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
-          <View><FasilaIcon size={18} color={palette.accent} /></View>
-          <Text style={{ color: palette.ink, fontSize: 15 }}>{`عُد إلى فاصلتك · ${plainSurah(fasila.key)}`}</Text>
-        </Pressable>
+      {undo && (
+        <GlassPill onPress={putFasilaBack} label={`أعد الفاصلة إلى ${plainSurah(undo.from.key)}`}
+          icon={<FasilaIcon size={18} color={palette.accent} />} text={`أعِد الفاصلة إلى ${plainSurah(undo.from.key)}`}
+          style={{ bottom: barClear.bottom + (reciting ? RECITE_BAR + 8 : 0) + (listening ? LISTEN_BAR + 8 : 0) }} />
+      )}
+      {!undo && tools && !position && fasila && fasila.page !== page && (
+        <GlassPill onPress={() => jump({ page: fasila.page, key: fasila.key, mark: false })}
+          label={`عد إلى فاصلتك، ${surahName(Number(fasila.key.split(':')[0]))} ${num(Number(fasila.key.split(':')[1]))}`}
+          icon={<FasilaIcon size={18} color={palette.accent} />} text={`عُد إلى فاصلتك · ${plainSurah(fasila.key)}`} style={{ bottom: tabBarTop(insets.bottom) + 10 }} />
       )}
       <ListenSheet open={listenOpen} start={listenFrom} onClose={() => setListenOpen(false)} palette={palette} />
       {boxes.field}
-      <TabHint id="read" palette={palette} hidden={reciting || !!actions || !!listening} />
+      <TabHint id="read" palette={palette} hidden={!!undo || reciting || !!actions || !!listening} />
+      <TabHint id="fasila" palette={palette} hidden={!fasilaHint || !hints.includes('read') || !!undo || reciting || !!actions || !!listening} />
       <IndexSheet open={sheet === 'index'} query={phrase} onClose={() => { setSheet(null); setPhrase(null); }} onJump={jump} palette={palette} page={page} recite={reciting} />
     </View>
   );

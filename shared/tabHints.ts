@@ -1,11 +1,12 @@
-export type HintId = 'read' | 'branches' | 'compare' | 'prophets' | 'utilities';
+export type HintId = 'read' | 'fasila' | 'branches' | 'compare' | 'prophets' | 'utilities';
 
-export const HINT_IDS: HintId[] = ['read', 'branches', 'compare', 'prophets', 'utilities'];
+export const HINT_IDS: HintId[] = ['read', 'fasila', 'branches', 'compare', 'prophets', 'utilities'];
 
 export const HINTS_SEEN = 'hints-seen';
 
 export const HINTS: Record<HintId, { ar: string; en: string }> = {
   read: { ar: 'اضغط آية لتظلّلها، وأطل الضغط لتظهر أزرارها، واضغطها مرتين لحفظها.', en: 'Tap an ayah to highlight it, hold it for its buttons, and double-tap to save it.' },
+  fasila: { ar: 'اسحب الصفحة إلى الأعلى لتضع فيها الفاصلة دون إظهار الأزرار.', en: 'Swipe the page up to move your bookmark ribbon to it without showing the buttons.' },
   branches: { ar: 'اضغط فرعًا ليضيء طريقه وتظهر آيته، واضغط الشجرة مرتين لحفظها.', en: 'Tap a branch to light its path and show its ayah; double-tap the tree to save it.' },
   compare: { ar: 'اضغط كلمة ملوّنة لتضيء نظيرتها.', en: 'Tap a coloured word to light its match.' },
   prophets: { ar: 'اضغط دائرة لتقرأ آياتها في السورة.', en: 'Tap a dot to read its ayat in that surah.' },

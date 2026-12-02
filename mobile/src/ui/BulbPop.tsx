@@ -4,7 +4,7 @@ import Animated, { Easing, interpolate, useAnimatedProps, useAnimatedStyle, useR
 import type { Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-export type Pop = { id: number; x: number; y: number; kind: 'forgot' | 'save'; on: boolean };
+export type Pop = { id: number; x: number; y: number; kind: 'forgot' | 'save' | 'fasila'; on: boolean };
 
 const SIZE = 110;
 const DURATION = 600;
@@ -12,6 +12,7 @@ const STRIKE = Math.hypot(20, 20);
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 const BULB = 'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5';
 const BOOKMARK = 'm19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z';
+export const FASILA = 'M9 3h6v18l-3-3.2L9 21z';
 
 function Bulb({ color, drawn, glow }: { color: string; drawn: SharedValue<number>; glow: boolean }) {
   const strike = useAnimatedProps(() => ({ strokeDashoffset: STRIKE * (1 - drawn.value) }));
@@ -25,9 +26,9 @@ function Bulb({ color, drawn, glow }: { color: string; drawn: SharedValue<number
   );
 }
 
-const Bookmark = ({ color, filled }: { color: string; filled: boolean }) => (
+const Mark = ({ path, color, filled }: { path: string; color: string; filled: boolean }) => (
   <Svg width={SIZE} height={SIZE} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-    <Path d={BOOKMARK} />
+    <Path d={path} />
   </Svg>
 );
 
@@ -54,14 +55,15 @@ export default function BulbPop({ pop, palette }: { pop: Pop | null; palette: Pa
   const before = useAnimatedStyle(() => ({ opacity: 1 - turned.value }));
   const after = useAnimatedStyle(() => ({ opacity: turned.value }));
   if (!pop || reduced) return null;
+  const mark = pop.kind === 'fasila' ? { path: FASILA, color: palette.accent } : { path: BOOKMARK, color: palette.root };
   return (
     <Animated.View pointerEvents="none" style={[styles.pop, { left: pop.x - SIZE / 2, top: pop.y - SIZE / 2 }, box]}>
       {pop.kind === 'forgot' ? <>
         <Animated.View style={[StyleSheet.absoluteFill, lit]}><Bulb color={palette.highlight} drawn={drawn} glow /></Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, struck]}><Bulb color={palette.accent} drawn={drawn} glow={false} /></Animated.View>
       </> : <>
-        <Animated.View style={[StyleSheet.absoluteFill, before]}><Bookmark color={palette.root} filled={!pop.on} /></Animated.View>
-        <Animated.View style={[StyleSheet.absoluteFill, after]}><Bookmark color={palette.root} filled={pop.on} /></Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, before]}><Mark path={mark.path} color={mark.color} filled={!pop.on} /></Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, after]}><Mark path={mark.path} color={mark.color} filled={pop.on} /></Animated.View>
       </>}
     </Animated.View>
   );
