@@ -1,17 +1,6 @@
 {
  "hadith:forty": {
   "command": "npm run hadith:forty",
-  "entry": "scripts/hadith/buildForty.ts",
-  "code": {
-   "scripts/build/manifest.ts": "702c047334e54280767bec5b31a10499da0a95450e477b54c764e005a5c6e517",
-   "scripts/hadith/buildForty.ts": "bbca410428ec5b4270ff73de436ebbae10779960e93eed3b914de3db419b9123",
-   "scripts/inputs/pinned.ts": "5437e8d4fd5b18f33b1c089bc47f6c8683d0bd5e7303944542b69e8c448403c6",
-   "scripts/quran/signs.ts": "2c4083b8f89be3ff182e43e13c3c53880a27ee78516eb54fef3157f8a47e00db",
-   "shared/hadith.ts": "14c684a9a134ec4301fcbbbaaaafd44c422184a4de9c2090c18af34636a3fcff",
-   "shared/quran/normalize.ts": "e92c109925e31fda0f877c5b8eb75c0768b4f7c54c69791dad77ad4508bdbc9d",
-   "src/lib/model/isnadGraph.ts": "d172a8eab87ac17c7ab826147f12cab3bedd44bd0a0b374eddf48d0d9ff21835",
-   "src/lib/model/tabaqa.ts": "9ac0354e5904295ad86d8111c2a5fb07b26560e7cc9021c37ab96a880f2854c0"
-  },
   "pinned": {
    "turath-1198": "331ddfdee4d24036809d44df943fdce98d048ef99232fd2b8bbd2add954df88c",
    "turath-12836": "c81be373cd88782dc3010e8ec1dfb57e1e75ec26ac8c11c3b9112c9a84ebde6a",

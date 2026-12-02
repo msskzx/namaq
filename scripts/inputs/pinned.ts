@@ -34,8 +34,8 @@ export const readInputs = new Set<string>();
 
 export function servedBytes(name: string): Buffer {
   const input = readLock()[name];
-  readInputs.add(name);
   if (!input) throw new Error(`no input named ${name} in data/inputs.lock.json`);
+  readInputs.add(name);
   const cached = join(CACHE, input.sha256);
   if (existsSync(cached)) return readFileSync(cached);
   const bytes = download(input.url);

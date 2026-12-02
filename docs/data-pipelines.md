@@ -428,22 +428,22 @@ have records; a missing record is fixed by adding it, and a record is a name, no
 
 ## Built files
 
-A builder that has moved onto the pipeline writes its files through `writeBuild` (`scripts/build/manifest.ts`), which
-also records in `data/build-manifest.json`, under the builder's npm script:
+A builder that has moved onto the pipeline is listed in `scripts/build/builders.ts` as a function that returns its
+files, and writes them through `writeBuild` (`scripts/build/manifest.ts`). That also records, in
+`data/build-manifest.json` under the builder's npm script, the sha256 of every outside input it read through
+`scripts/inputs/pinned.ts`, of the repo data files it names, and of each file it wrote.
 
-- `code`: every file of the builder's own code, found by following its imports from the entry script (type-only imports
-  left out), each with its sha256;
-- `pinned`: every outside input it read through `scripts/inputs/pinned.ts`, with the sha256 the lock holds;
-- `files`: the repo data files it names (for the forty, `data/hadith/forty-map.json`), with their sha256;
-- `outputs`: each file it wrote, with its sha256.
-
-`scripts/build/manifest.test.ts` checks every recorded builder without running it and without the network: a changed
-code file, a new file in its code, a re-pinned input, a changed data file or an output edited by hand fails, and the
-message names the command that rebuilds it. A rebuild after a code change that does not change the output still
-rewrites the record, so the test can tell an output that is current from one that is stale.
+`scripts/build/manifest.test.ts` judges a file stale the standard way for generated files kept in the repo: it reruns
+the builder and fails when the result differs from the committed file by a byte, naming the command that rebuilds it.
+So a code change that leaves the output as it was needs nothing, and a change anywhere the builder reads (code, a
+package, an undeclared file) that does change it is caught. The recorded hashes add a quick check that needs no
+rebuild: an output edited by hand, or an input re-pinned without a rebuild. The rebuild reads the pinned inputs from
+`.cache/inputs`, downloading any that are missing; CI keeps that folder between runs, keyed on `data/inputs.lock.json`,
+so the books are fetched again only when the lock changes.
 
 The first builder on it is the forty (`npm run hadith:forty`, owner 2026-12-01: a pilot of a few files, byte-identical).
-Its three files did not change when it moved. Other builders move one per pull request when they are next touched.
+Its three files did not change when it moved, and a rebuild takes about 4 seconds once its books are cached. Other
+builders move one per pull request when they are next touched, after the pilot is judged.
 
 ## The Sahihayn text
 

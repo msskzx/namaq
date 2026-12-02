@@ -26,6 +26,11 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: mobile
+      - uses: actions/cache@v4
+        with:
+          path: .cache/inputs
+          key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
+          restore-keys: pinned-inputs-
       - run: npx prisma generate
       - run: npm run lint
       - run: npx tsc --noEmit
