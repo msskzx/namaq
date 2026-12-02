@@ -28,7 +28,7 @@ export const useCompact = compact.use;
 
 let appUntil = 0;
 export function appScroll(scroll: () => void, animated: boolean) {
-  appUntil = Date.now() + (animated ? 700 : 150);
+  appUntil = Date.now() + (animated ? 900 : 500);
   scroll();
 }
 export const byReader = () => Date.now() > appUntil;

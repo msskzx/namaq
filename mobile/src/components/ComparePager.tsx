@@ -4,7 +4,7 @@ import type { Visit } from '@shared/quran/compareCards';
 import { cardsFor, focusIndex, visitKey } from '@/lib/compare';
 import type { Palette } from '@/lib/theme';
 import CompareCard from './CompareCard';
-import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import PageVideo from './PageVideo';
 import Empty from '@/ui/Empty';
@@ -53,7 +53,7 @@ const PairPage = memo(function PairPage({ visit, width, height, palette, savedOn
     const at = pending.current;
     if (at <= 0 || heights.current.slice(0, at).filter(Boolean).length < at) return;
     const offset = heights.current.slice(0, at).reduce((sum, height) => sum + height + GAP, header.current);
-    list.current?.scrollToOffset({ offset, animated: false });
+    appScroll(() => list.current?.scrollToOffset({ offset, animated: false }), false);
   }, []);
   const stop = useCallback(() => { pending.current = -1; landed.current?.(); }, []);
   const shrink = useShrinkOnScroll();

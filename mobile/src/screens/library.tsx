@@ -138,8 +138,8 @@ export default function LibraryScreen() {
         keyExtractor={row => (row.row === 'entry' ? row.entry.id : row.row === 'surah' ? `surah:${row.surah}` : 'others')}
         contentContainerStyle={{ padding: 16, paddingBottom: bottom + 16, gap: 12 }}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
-          list.current?.scrollToOffset({ offset: index * averageItemLength });
-          retry.after(300, () => list.current?.scrollToIndex({ index, viewPosition: 0 }));
+          appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength }), true);
+          retry.after(300, () => appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0 }), true));
         }}
         ListHeaderComponent={<View style={{ gap: 14, marginBottom: 4 }}>
           <Tabs options={TABS} value={tab} onChange={setTab} label="ما يُعرض" palette={palette} fill />
