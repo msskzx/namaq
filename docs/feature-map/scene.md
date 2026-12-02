@@ -17,14 +17,14 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
-- [مشاهد](lataif.md)
+- [مشاهد](scenes.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DarkSea` | رجوع | [مشاهد](lataif.md) | [components/DarkSea.tsx:138](../../mobile/src/components/DarkSea.tsx#L138) |
-| `RahmanScene` | رجوع | [مشاهد](lataif.md) | [components/RahmanScene.tsx:121](../../mobile/src/components/RahmanScene.tsx#L121) |
+| `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:138](../../mobile/src/components/DarkSea.tsx#L138) |
+| `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:121](../../mobile/src/components/RahmanScene.tsx#L121) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:119](../../mobile/src/components/scenes/RahmanPage.tsx#L119) |
 
 ## Sheets
