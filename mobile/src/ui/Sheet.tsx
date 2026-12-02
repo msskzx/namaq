@@ -45,14 +45,15 @@ export default function Sheet({ open, onClose, palette, tall, full, title, onDis
   const dim = useAnimatedStyle(() => ({ opacity: interpolate(drag.value, [0, screen * 0.6], [1, 0], 'clamp') }));
   const handle = (
     <GestureDetector gesture={swipe}>
-      {full
-        ? <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 }}>
-          <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '600', paddingHorizontal: 8 }}>{title}</Text>
-          <StandardButton label="إغلاق" onPress={onClose} kind="close" tone="ink" />
-        </View>
-        : <View style={{ alignItems: 'center', paddingVertical: 10 }}>
+      <View>
+        {!full && <View style={{ alignItems: 'center', paddingVertical: 10 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: palette.rule }} />
         </View>}
+        {(full || title) && <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 }}>
+          <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '600', paddingHorizontal: 8 }}>{title}</Text>
+          <StandardButton label="إغلاق" onPress={onClose} kind="close" tone="ink" />
+        </View>}
+      </View>
     </GestureDetector>
   );
   const size = full ? { flex: 1, paddingTop: insets.top }

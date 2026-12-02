@@ -4,7 +4,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { Text } from '@/ui/Text';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { ArrowLeftRight, Bookmark, BookMarked, GalleryHorizontal, RotateCwSquare, Send, Tags, UnfoldHorizontal } from 'lucide-react-native';
+import { ArrowLeftRight, Bookmark, GalleryHorizontal, RotateCwSquare, Send, Tags, UnfoldHorizontal } from 'lucide-react-native';
 import TreeIcon from './TreeIcon';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
@@ -16,13 +16,14 @@ import MatrixCard, { MatrixShare } from './MatrixCard';
 import { shareCard } from '@/lib/shareImage';
 import VideoSheet from './VideoSheet';
 import PageProgress from './PageProgress';
-import SurahChips from './SurahChips';
+import SurahChips, { TUCK } from './SurahChips';
 import { StudioButton, StudioControls, StudioProgress } from './Studio';
 import { aroundOf, cardOf, evidenceOf, growthParts, isSaved, matrixReading, toggleSaved, withPathReading } from '@/lib/branches';
 import { WEBSITE } from '@/lib/website';
 import { compareTargetsFor, type CompareTarget } from '@/lib/compare';
 import { setIntent } from '@/lib/intent';
-import EvidenceSheet from './EvidenceSheet';
+import SourceLine, { sourcesOf } from '@/ui/SourceLine';
+import { pieceSources } from '@shared/quran/pieceSources';
 import { TanasubQuote } from './TanasubQuote';
 import { BookAnswers, MutashabihCells } from './MutashabihFace';
 import CompareTargetsSheet from './CompareTargetsSheet';
@@ -56,17 +57,17 @@ const DOUBLE_TAP = 280;
 const SWIPE = 0.2;
 const FLICK = 500;
 const FOOT = 78;
+const SOURCE_ROW = 44;
 
 function useSaved(piece: BranchPiece) {
   return isSaved(piece, useSyncExternalStore(subscribeBookmarks, readBookmarks));
 }
 
-function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onShare, onEvidence, onCompare, onRotate, onView, onAround, choice }: { piece: BranchPiece; palette: Palette; pop: number; current: boolean; onVideo?: () => void; onShare: () => void; onEvidence: (group: Group) => void; onCompare: (targets: CompareTarget[]) => void; onRotate?: () => void;
+function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onShare, onCompare, onRotate, onView, onAround, choice }: { piece: BranchPiece; palette: Palette; pop: number; current: boolean; onVideo?: () => void; onShare: () => void; onCompare: (targets: CompareTarget[]) => void; onRotate?: () => void;
   embedded?: boolean;
   extra?: { lead?: React.ReactNode; aside?: React.ReactNode };
   onView?: { mode: BranchView; toggle: () => void }; onAround: { on: boolean; toggle: () => void };
   choice?: { connections: boolean; toggle: () => void } }) {
-  const evidence = useMemo(() => evidenceOf(piece), [piece]);
   const targets = useMemo(() => compareTargetsFor(piece.keys), [piece]);
   const saved = useSaved(piece);
   const studio = useGrowth().studio;
@@ -91,13 +92,17 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
       {onView && <IconButton name={onView.mode === 'tree' ? 'المصفوفة' : 'الشجرة'} Icon={onView.mode === 'tree' ? GalleryHorizontal : TreeIcon} label={onView.mode === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة'} onPress={onView.toggle} tone={tone} />}
       <IconButton name="ما حولها" Icon={UnfoldHorizontal} label="الآيات المحيطة" onPress={onAround.toggle} on={onAround.on} tone={tone} />
       {onRotate && <IconButton name="دوّر" Icon={RotateCwSquare} label="تدوير الشجرة" onPress={onRotate} tone={tone} />}
-      {evidence && <IconButton name="المصادر" Icon={BookMarked} label="المصادر" onPress={() => onEvidence(evidence)} tone={tone} />}
       {targets.length > 0 && <IconButton name="قارن" Icon={ArrowLeftRight} label="في المقارنة" onPress={() => onCompare(targets)} tone={tone} />}
       {embedded && saveButton}
       <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={onShare} tone={tone} />
       {extra?.aside ? <><View style={{ flex: 1 }} />{extra.aside}</> : null}
     </View>
   );
+}
+
+export function PieceSources({ piece, palette }: { piece: BranchPiece; palette: Palette }) {
+  const sources = useMemo(() => sourcesOf(pieceSources(piece.keys, piece.group)), [piece]);
+  return <SourceLine named={sources} sources={sources} palette={palette} />;
 }
 
 function ConnectionChips({ group, selected, onToggle, palette }: { group: Group; selected: Tag[]; onToggle: (tag: Tag) => void; palette: Palette }) {
@@ -192,7 +197,6 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   const shareRef = useRef<(() => React.ReactNode) | null>(null);
   const beatsRef = useRef<{ watch: ReturnType<typeof growthBeats>; ask: ReturnType<typeof growthBeats> } | null>(null);
   const [video, setVideo] = useState<VideoInput | null>(null);
-  const [evidence, setEvidence] = useState<Group | null>(null);
   const [connectorsOn] = connectors.use();
   const [picked, setPicked] = useState<{ id: string; tags: Tag[] } | null>(null);
   const tagsOf = (at: BranchPiece, group: Group) => picked?.id === at.id ? picked.tags : connectorsOn ? group.tags : [];
@@ -329,7 +333,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                 <View style={{ height: FOOT }}>
                   {current && !embedded && <StudioProgress palette={palette} />}
                   <Actions piece={pieces[at]} palette={palette} pop={pop} current={current}
-                    embedded={!!embedded} extra={embedded?.extra} onVideo={atMode === 'tree' && current ? () => void openVideo() : undefined} onShare={() => share(pieces[at])} onEvidence={setEvidence} onCompare={compare}
+                    embedded={!!embedded} extra={embedded?.extra} onVideo={atMode === 'tree' && current ? () => void openVideo() : undefined} onShare={() => share(pieces[at])} onCompare={compare}
                     onRotate={atMode === 'tree' ? () => setRotatedId(rotatedId === pieces[at].id ? null : pieces[at].id) : undefined}
                     onView={matrixOnly(pieces[at]) ? undefined : { mode: atMode, toggle: () => switchCard(pieces[at], { mode: atMode === 'tree' ? 'matrix' : 'tree' }) }}
                     onAround={{ on: atAround, toggle: () => switchCard(pieces[at], { around: !atAround }) }}
@@ -337,6 +341,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                 </View>
                 {atMode === 'matrix' && <SurahChips tuck={!(current && growth.studio)} ayahKeys={cardOf(pieces[at], list).presentation.ayat.map(ayah => ayah.key)} palette={palette} />}
                 {linked && <ConnectionChips group={linked} selected={tagsOf(pieces[at], linked)} onToggle={tag => toggleTag(pieces[at], linked, tag)} palette={palette} />}
+                {!embedded && <PieceSources piece={pieces[at]} palette={palette} />}
               </View>
             );
             return (
@@ -358,7 +363,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                     <TreeCard piece={pieces[at]} list={list} palette={palette} view={page} lane={at === index ? lane : undefined} around={atAround}
                       rotated={rotatedId === pieces[at].id} growth={at === index ? treeGrowth : undefined} sceneRef={at === index ? sceneRef : undefined} shareRef={at === index ? shareRef : undefined}
                       initialCamera={at === index ? restore.current : undefined}
-                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
+                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT + SOURCE_ROW + TUCK} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
                   )}</ScrollingTree>}
             </View>
             );
@@ -366,7 +371,6 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
         </Animated.View>}
       </View>
       <VideoSheet input={video} onClose={() => setVideo(null)} palette={palette} />
-      <EvidenceSheet group={evidence} onClose={() => setEvidence(null)} palette={palette} />
       <CompareTargetsSheet targets={choosing} onPick={target => { setChoosing(null); openCompare(target); }} onClose={() => setChoosing(null)} palette={palette} />
     </View>
   );

@@ -42,9 +42,9 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   bar?: React.ReactNode; children: React.ReactNode }) {
   const [lifted, slot] = useLifted();
   const [liftedWhole, slotWhole] = useLifted();
-  const [handed, setHanded] = useState<[string, Source | null][]>([]);
-  const sourceSlot = useMemo(() => ({ set: (id: string, given: Source | null) => setHanded(now => keyed(now, id, given)) }), []);
-  const inner = handed.map(([, given]) => given).filter((given): given is Source => !!given);
+  const [handed, setHanded] = useState<[string, Source[]][]>([]);
+  const sourceSlot = useMemo(() => ({ set: (id: string, given: Source[] | null) => setHanded(now => keyed(now, id, given)) }), []);
+  const inner = handed.flatMap(([, given]) => given);
   const own = source ?? [];
   const { height: screen } = useWindowDimensions();
   const most = Math.round(screen * CARD_CAP_SHARE);
@@ -61,7 +61,7 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
     </View>
   </>);
   const named = own.length ? own : inner;
-  if (inside) return <>{children}{(lead || row) && <UnderCard>{lead}{row}</UnderCard>}{own.map(given => <Reference key={given.line} title={given.line} quotes={given.quotes} links={given.links} places={given.places} editions={given.editions} palette={palette} />)}</>;
+  if (inside) return <>{children}{(lead || row) && <UnderCard>{lead}{row}</UnderCard>}<Reference sources={own} palette={palette} /></>;
   const sources = own.length + inner.length > 0 && (sourceLine ? sourceLine(named, [...own, ...inner]) : <SourceLine named={named} sources={[...own, ...inner]} palette={palette} />);
   return (
     <View style={{ gap: 4 }}>

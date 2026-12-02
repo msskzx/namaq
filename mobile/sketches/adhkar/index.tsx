@@ -94,7 +94,7 @@ export default function AdhkarSketch() {
               : <QuranPage page={pageOfAyah(`${item.content.ranges[0].surah}:${item.content.ranges[0].from}`)!} />}
             {item.virtueQuote && <Text style={{ color: dark.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>«{item.virtueQuote}»</Text>}
             {item.repeat && <Counter count={item.repeat.count} />}
-            <Reference title={`${cite(item.citation)} · ${item.collections.join('، ')}`} palette={dark} quotes={quotes(item)} />
+            <Reference sources={[{ line: `${cite(item.citation)} · ${item.collections.join("، ")}`, quotes: quotes(item) }]} palette={dark} />
           </Card>
         ))}
       </ScrollView>

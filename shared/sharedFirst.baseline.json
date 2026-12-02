@@ -46,7 +46,6 @@
     "mobile/src/components/CompareSheet.tsx": 5,
     "mobile/src/components/CompareTargetsSheet.tsx": 1,
     "mobile/src/components/CrashScreen.tsx": 1,
-    "mobile/src/components/EvidenceSheet.tsx": 1,
     "mobile/src/components/ListenBar.tsx": 1,
     "mobile/src/components/ListenSheet.tsx": 4,
     "mobile/src/components/MatrixCard.tsx": 4,
