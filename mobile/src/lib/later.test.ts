@@ -20,3 +20,10 @@ describe('release-2 items stay off the phone', () => {
     for (const kind of LATER_QUIZZES) expect(SOLO_KINDS).not.toContain(kind);
   });
 });
+
+describe('on release-2', () => {
+  it('the chain card and the chain quiz reach the phone', () => {
+    expect(INTERESTS.map(forPhone).some(interest => interest.cards.includes('isnad'))).toBe(true);
+    expect(SOLO_KINDS).toContain('HADITH_CHAIN');
+  });
+});

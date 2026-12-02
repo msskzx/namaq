@@ -247,7 +247,7 @@ const sourceLine = (palette: Palette) => function SourceLineOf(named: Source[], 
 
 const topic = (href: Href, label: string) => ({ onPress: () => toTab(href), label });
 const personTopic = (slug: string) => ({ onPress: () => toTab({ pathname: '/person', params: { slug } }), label: `افتح ترجمة ${personName(GRAPH.nodes.get(slug)!)}` });
-const fortyTopic = (n: number) => (n > 42 ? topic({ pathname: '/hadith-book', params: { book: 'added' } }, 'افتح زيادات ابن رجب')
+const fortyTopic = (n: number) => (FORTY.entries.find(entry => entry.n === n)?.source === 'ibnrajab' ? topic({ pathname: '/hadith-book', params: { book: 'added' } }, 'افتح زيادات ابن رجب')
   : topic({ pathname: '/hadith-book', params: { book: 'forty' } }, 'افتح الأربعين النووية'));
 
 const placesOf = (keys: string[]) => ayahPlaces(keys, shortNames);

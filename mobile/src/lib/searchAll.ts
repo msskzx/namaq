@@ -9,7 +9,7 @@ import { listedPairs } from './compare';
 import { STORIES, STORY_CHAPTERS } from './stories';
 import { personLine, personName, searchPeople } from './tarajim';
 import { BATTLES } from './battles';
-import { FORTY } from './hadith';
+import { ADDED_TITLE, FORTY } from './hadith';
 import bukhari from '@shared/data/hadith/bukhari.json';
 import muslim from '@shared/data/hadith/muslim.json';
 
@@ -41,7 +41,7 @@ const SAHIH_SLUGS: SahihSlug[] = ['bukhari', 'muslim'];
 
 function hadithHits(query: string): Extract<AppHit, { kind: 'hadith' }>[] {
   const forty = (/[ء-ي]/.test(query) ? searchForty(FORTY.entries, query) : [])
-    .map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: sayingStart(entry.text), place: `${FORTY.books.nawawi.title}، ${entry.heading}` }));
+    .map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: sayingStart(entry.text), place: `${entry.source === 'ibnrajab' ? ADDED_TITLE : FORTY.books.nawawi.title}، ${entry.heading}` }));
   const babs = SAHIH_SLUGS.flatMap(slug => searchSahih([{ index: SAHIH[slug] }], query, FIND).babs).map(hit => {
     const book = SAHIH[hit.book];
     const kitab = book.kitabs.find(each => each.n === hit.kitab);

@@ -4,7 +4,10 @@ import { expect, open, tab, test } from './fixtures';
 
 const CHAIN_START = 30;
 
-const fortyChain = (n: number, number: number) => forty.entries.find(entry => entry.n === n)!.records.find(record => record.number === number)!.text.slice(0, CHAIN_START);
+const fortyChain = (n: number, number: number) => {
+  const record = forty.entries.find(entry => entry.n === n)!.records.find(each => each.number === number)!;
+  return record.text.slice(0, record.isnadEnd);
+};
 const unitChain = (id: string) => (units.units as { id: string; reports: { fullText?: string }[] }[]).find(unit => unit.id === id)!.reports.find(report => report.fullText)!.fullText!.slice(0, CHAIN_START);
 
 // The hadith tab (owner, 2026-11-18): al-Nawawi's Forty, each opening with his text and the Sahihayn records he names

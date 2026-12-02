@@ -33,8 +33,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:157](../../mobile/src/screens/hadithForty.tsx#L157) |
-|  | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:159](../../mobile/src/screens/hadithForty.tsx#L159) |
+| `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:158](../../mobile/src/screens/hadithForty.tsx#L158) |
+|  | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:160](../../mobile/src/screens/hadithForty.tsx#L160) |
 
 ## Sheets
 

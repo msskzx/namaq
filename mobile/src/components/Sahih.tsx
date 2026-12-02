@@ -41,7 +41,9 @@ export function SahihChain({ book, route, palette }: { book: SahihIndex; route: 
 
 export function ChainSaying({ chain, links, words, palette, big, lines }: { chain: string; links: readonly ChainLink[]; words: string; palette: Palette; big?: boolean;
   lines?: number }) {
-  const { lead, prophet } = leadIn(chain, links) ?? { lead: '' };
+  const said = leadIn(chain, links);
+  if (!said) return <Text numberOfLines={lines} style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>;
+  const { lead, prophet } = said;
   return <>
     {lead ? <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{lead}</Text> : null}
     {prophet

@@ -1,3 +1,4 @@
+import { ADDED_TITLE } from './hadith';
 import { describe, expect, it } from 'vitest';
 import { searchApp } from './searchAll';
 
@@ -63,6 +64,10 @@ describe('people, battles and hadith in the app search (owner, 2026-11-24: it fo
   it('finds one of the Forty by its words and a Sahih bab by its heading, each with where it opens', () => {
     expect(group('إنما الأعمال بالنيات', 'hadith')).toContainEqual(expect.objectContaining({ book: 'forty', n: 1 }));
     expect(group('سدوا الأبواب', 'hadith')).toContainEqual(expect.objectContaining({ book: 'bukhari', kitab: expect.any(Number) }));
+  });
+
+  it('names Ibn Rajab\'s added hadith by his book, never as al-Nawawi\'s', () => {
+    expect(group('ما ملأ آدمي وعاء شرا من بطن', 'hadith')).toContainEqual(expect.objectContaining({ book: 'forty', n: 47, place: expect.stringMatching(new RegExp(`^${ADDED_TITLE}`)) }));
   });
 
   it('lists no hadith for a number, which holds no Arabic word to match', () => {
