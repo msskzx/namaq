@@ -1,0 +1,9 @@
+{
+  "slug": "ibrahim-ibn-muhammad",
+  "name": "إبراهيم بن محمد",
+  "nameTransliterated": "Ibrahim ibn Muhammad",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const abuDujanahAlAnsari = {
   kind: 'PERSON',
   slug: 'abu-dujanah-al-ansari',
-  name: 'أبو دجانة الأنصاري',
-  nameTransliterated: 'Abu Dujanah al-Ansari',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'سماك بن خرشة بن لوذان بن عبد ود بن زيد الأنصاري الساعدي',
       claims: legacyUnreviewed,
@@ -37,6 +34,6 @@ const abuDujanahAlAnsari = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'khirashah-ibn-lawdhan', claims: ['abu-dujanah-al-ansari-siyar39/father'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuDujanahAlAnsari;

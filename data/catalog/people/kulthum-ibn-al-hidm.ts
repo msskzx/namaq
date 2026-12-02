@@ -1,13 +1,10 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const kulthumIbnAlHidm = {
   kind: 'PERSON',
   slug: 'kulthum-ibn-al-hidm',
-  name: 'كُلْثُوْمُ بنُ الهِدْمِ',
-  nameTransliterated: 'Kulthum ibn al-Hidm',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['kulthum-ibn-al-hidm-siyar38/sex'] },
     fullName: {
       value:
         'كُلْثُوْمُ بنُ الهِدْمِ بنِ امْرِئِ القَيْسِ بنِ الحَارِثِ الأَنْصَارِيُّ بنِ زَيْدِ بنِ عُبَيْدِ بنِ زَيْدِ بنِ مَالِكِ بنِ عَوْفِ بنِ عَمْرِو بنِ عَوْفِ بنِ مَالِكِ بنِ الأَوْسِ الأَنْصَارِيُّ، العَوْفِيُّ',
@@ -38,6 +35,6 @@ const kulthumIbnAlHidm = {
       claims: ['kulthum-ibn-al-hidm-siyar38/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default kulthumIbnAlHidm;

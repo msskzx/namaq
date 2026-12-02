@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNoBackButton } from '@/lib/hooks/useNoBackButton';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { router } from 'expo-router';
@@ -67,16 +68,16 @@ function Results({ run, palette }: { run: SoloRun; palette: Palette }) {
   );
 }
 
-/** A solo quiz in progress: the question strip, the tree to complete, and check / next at the bottom within thumb reach. */
 export default function QuizPlay() {
   const palette = usePalette();
+  useNoBackButton();
   const insets = useSafeAreaInsets();
   const run = useRun();
   const typing = useKeyboardShown();
   if (!run || run.questions.length === 0) {
     return (
       <View style={{ flex: 1, backgroundColor: palette.paper }}>
-        <TopBar back={() => router.back()} />
+        <TopBar pinned back={() => router.back()} />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
           <Empty palette={palette} text={run ? 'لا توجد أسئلة كافية لهذا الاختيار.' : 'لا يوجد اختبار مفتوح.'} />
           <Button label="العودة للإعداد" onPress={() => { setRun(null); router.back(); }} />
@@ -89,12 +90,11 @@ export default function QuizPlay() {
   const checked = run.checked[current];
   const last = current === run.questions.length - 1;
   const update = (next: SoloRun) => setRun(next);
-  // The prompt scrolls away with the tree; the question circles sit in the top bar.
   const top = <QuizPrompt text={question.promptArabic} palette={palette} />;
   const dots = <QuestionDots inBar states={run.questions.map((_, i) => questionState(run, i))} current={current} onPick={i => update(goTo(run, i))} palette={palette} />;
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <TopBar back={() => router.back()} title={run.submitted ? 'النتيجة' : undefined} middle={run.submitted ? undefined : dots}>
+      <TopBar pinned back={() => router.back()} middle={run.submitted ? undefined : dots}>
         <Button variant="plain" Icon={LogOut} accessibilityLabel="الخروج للإعدادات" onPress={() => { setRun(null); router.back(); }} />
       </TopBar>
       {run.submitted ? <Results run={run} palette={palette} /> : (
@@ -117,7 +117,6 @@ export default function QuizPlay() {
               : <QuizInputs key={question.key} question={question} typed={run.typed[current]} onType={(node, text) => update(typeAnswer(run, node, text))} palette={palette} names={surahNames} header={top}
                 hints={run.hints?.[current] ?? {}} onHints={hints => update(setHints(run, hints))} />}
           </QuestionSwipe>
-          {/* Check, next and the rest do not matter while typing, so they stay behind the keyboard. */}
           {!typing && <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 10, gap: 10, borderTopWidth: 1, borderColor: palette.rule }}>
             {!checked && (isTree(question) || isCompare(question)) && (
               <Row>

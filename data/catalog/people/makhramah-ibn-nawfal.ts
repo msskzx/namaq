@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const makhramahIbnNawfal = {
   kind: 'PERSON',
   slug: 'makhramah-ibn-nawfal',
-  name: 'مخرمة بن نوفل',
-  nameTransliterated: 'Makhramah ibn Nawfal',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'مخرمة بن نوفل بن أهيب بن عبد مناف بن زهرة بن كلاب القرشي الزهري',
       claims: legacyUnreviewed,
@@ -26,6 +23,6 @@ const makhramahIbnNawfal = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'nawfal-ibn-uhayb', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default makhramahIbnNawfal;

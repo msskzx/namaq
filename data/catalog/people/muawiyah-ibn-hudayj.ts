@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData14.ts entry. No batch has
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const muawiyahIbnHudayj = {
   kind: 'PERSON',
   slug: 'muawiyah-ibn-hudayj',
-  name: 'معاوية بن حديج',
-  nameTransliterated: 'Muawiyah ibn Hudayj',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'معاوية بن حديج بن جفنة بن قتيرة الكندي السكوني',
       claims: legacyUnreviewed,
@@ -23,6 +20,6 @@ const muawiyahIbnHudayj = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default muawiyahIbnHudayj;

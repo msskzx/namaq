@@ -1,6 +1,7 @@
+import { OPENING_ENDS, WHOLE_SURAHS } from './surahOpenings';
+import surahRows from '../data/quran/surahs.json';
 import { describe, expect, it } from 'vitest';
 import corpus from './quranText/corpus';
-import surahRows from '../data/quran/surahs.json';
 import { num } from './arabicNumber';
 import { BOOKS, citeLabel, citeUrl, ORDER_AIMS, ORDER_LINKS, ORDER_JUZ, linkShows, orderInJuz, orderSurahs, toggledJuz } from './surahOrder';
 
@@ -43,24 +44,22 @@ describe('surah order data', () => {
 });
 
 describe('orderSurahs', () => {
-  it('opens each surah with whole ayat from the first', () => {
-    expect(surahs).toHaveLength(114);
+  it('opens every surah from its first ayah to a named end inside it, and shows a short surah whole', () => {
+    expect(surahs.map(s => s.surah)).toEqual(surahRows.map(row => row.number));
     expect(surahs[0]).toMatchObject({ surah: 1, name: 'الفَاتِحَةْ', juz: [1, 1] });
-    expect(surahs.at(-1)!.opening.map(a => a.ayah)).toEqual([1, 2, 3, 4]);
-    for (const s of surahs) expect(s.opening[0].ayah).toBe(1);
-  });
-
-  it('stops the opening at ten words, four ayat or the surah\'s end', () => {
     for (const s of surahs) {
-      const counts = s.opening.map(a => a.text.split(' ').length);
-      const total = counts.reduce((x, y) => x + y, 0);
-      expect(s.opening.length).toBeLessThanOrEqual(4);
-      expect(total >= 10 || s.opening.length === 4 || s.opening.length === surahRows.find(row => row.number === s.surah)!.numberOfAyat).toBe(true);
-      expect(total - counts.at(-1)!).toBeLessThan(10);
+      const count = surahRows.find(row => row.number === s.surah)!.numberOfAyat;
+      const end = WHOLE_SURAHS.has(s.surah) ? count : OPENING_ENDS[s.surah];
+      expect(end).toBeGreaterThanOrEqual(1);
+      expect(s.opening.map(a => a.ayah)).toEqual(Array.from({ length: end }, (_, at) => at + 1));
+      if (!WHOLE_SURAHS.has(s.surah)) expect(end).toBeLessThan(count);
     }
+    expect(Object.keys(OPENING_ENDS).map(Number).sort((a, b) => a - b)).toEqual(surahs.map(s => s.surah).filter(surah => !WHOLE_SURAHS.has(surah)));
+    expect([...WHOLE_SURAHS].every(surah => surahs.some(s => s.surah === surah))).toBe(true);
+    expect(surahs.some(s => WHOLE_SURAHS.has(s.surah))).toBe(true);
+    expect(surahs.some(s => !WHOLE_SURAHS.has(s.surah))).toBe(true);
   });
 
-  // Owner 2026-11-21: the books' Quran quotes showed without the mushaf's tashkeel; every quote is set from the page words.
   it('sets every Quran quote in the books from the mushaf page words', () => {
     const runs = surahs.flatMap(s => [...s.aim.runs, ...(s.link?.runs ?? [])]);
     expect(runs.some(run => 'quran' in run)).toBe(true);
@@ -68,14 +67,11 @@ describe('orderSurahs', () => {
       expect(data(key)!.join(' ')).toContain(words.join(' '));
     }
     const quotes = (surah: number) => surahs.find(s => s.surah === surah)!.link!.runs.flatMap(run => ('quran' in run ? [run.quran.map(a => a.key)] : []));
-    // A quote over three ayat at the end of the surah before.
     expect(quotes(15)[0]).toEqual(['14:48', '14:49', '14:50']);
-    // «"١"» names the surah's own first ayah, though the same words open 4:19 first (review, 2026-11-21).
     expect(quotes(5)[1]).toEqual(['5:1']);
   });
 
   it('leaves a quote in the book\'s words when the ayah the book names does not hold it', () => {
-    // al-Suyuti cites «"طه: ١٢٩"» for words 20:129 does not have; they are 42:14's, which he did not name.
     const link = surahs.find(s => s.surah === 21)!.link!;
     expect(link.runs.some(run => 'text' in run && run.text.startsWith('﴿وَلَوْلا كَلِمَةٌ'))).toBe(true);
   });
@@ -99,10 +95,8 @@ describe('orderSurahs', () => {
   it('shows several juz together, each surah once, and a link only after the surah before it', () => {
     const shown = orderInJuz(surahs, [1, 30]);
     expect(shown.map(s => s.surah)).toEqual([1, 2, ...Array.from({ length: 37 }, (_, k) => 78 + k)]);
-    // al-Naba' follows al-Baqara here, but its link is to al-Mursalat, which is not shown.
     expect(shown.map((_, i) => linkShows(shown, i)).filter(Boolean)).toHaveLength(1 + 36);
     expect(linkShows(shown, 2)).toBe(false);
-    // Juz 26 and 27 share al-Dhariyat: it shows once.
     expect(orderInJuz(surahs, [26, 27]).filter(s => s.surah === 51)).toHaveLength(1);
   });
 

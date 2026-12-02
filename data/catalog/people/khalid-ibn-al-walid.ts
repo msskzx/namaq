@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const khalidIbnAlWalid = {
   kind: 'PERSON',
   slug: 'khalid-ibn-al-walid',
-  name: 'خالد بن الوليد',
-  nameTransliterated: 'Khalid ibn al-Walid',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'خالد بن الوليد بن المغيرة بن عبد الله بن عمر بن مخزوم بن يقظة القرشي المخزومي',
       claims: legacyUnreviewed,
@@ -25,6 +22,6 @@ const khalidIbnAlWalid = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'al-walid-ibn-al-mughirah', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khalidIbnAlWalid;

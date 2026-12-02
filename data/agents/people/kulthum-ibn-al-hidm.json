@@ -1,0 +1,11 @@
+{
+  "slug": "kulthum-ibn-al-hidm",
+  "name": "كُلْثُوْمُ بنُ الهِدْمِ",
+  "nameTransliterated": "Kulthum ibn al-Hidm",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "kulthum-ibn-al-hidm-siyar38/sex"
+    ]
+  }
+}

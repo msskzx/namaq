@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData15.ts entry. No fullName
@@ -11,16 +11,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const safinah = {
   kind: 'PERSON',
   slug: 'safinah',
-  name: 'سفينة',
-  nameTransliterated: 'Safinah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default safinah;

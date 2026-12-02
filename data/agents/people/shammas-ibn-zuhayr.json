@@ -1,0 +1,9 @@
+{
+  "slug": "shammas-ibn-zuhayr",
+  "name": "شماس بن زهير",
+  "nameTransliterated": "Shammas ibn Zuhayr",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

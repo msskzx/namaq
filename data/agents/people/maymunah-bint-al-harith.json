@@ -1,0 +1,11 @@
+{
+  "slug": "maymunah-bint-al-harith",
+  "name": "ميمونة بنت الحارث",
+  "nameTransliterated": "Maymunah bint al-Harith",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "maymunah-siyar27/sex"
+    ]
+  }
+}

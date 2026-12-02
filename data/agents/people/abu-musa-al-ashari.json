@@ -1,0 +1,9 @@
+{
+  "slug": "abu-musa-al-ashari",
+  "name": "أبو موسى الأشعري",
+  "nameTransliterated": "Abu Musa al-Ashari",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

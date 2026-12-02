@@ -1,0 +1,9 @@
+{
+  "slug": "al-aliyah",
+  "name": "العالية",
+  "nameTransliterated": "Al-Aliyah",
+  "sex": {
+    "value": "FEMALE",
+    "claims": "legacy-unreviewed"
+  }
+}

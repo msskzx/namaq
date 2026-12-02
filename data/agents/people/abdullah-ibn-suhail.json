@@ -1,0 +1,9 @@
+{
+  "slug": "abdullah-ibn-suhail",
+  "name": "عبد الله بن سهيل",
+  "nameTransliterated": "Abdullah ibn Suhail",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

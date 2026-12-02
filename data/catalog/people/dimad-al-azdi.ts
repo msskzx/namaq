@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * No seed file declares him, so this module is his only author. He is a
@@ -9,11 +9,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const dimadAlAzdi = {
   kind: 'PERSON',
   slug: 'dimad-al-azdi',
-  name: 'ضماد الأزدي',
-  nameTransliterated: 'Dimad al-Azdi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['dimad/sex'] },
   },
   virtues: [
     {
@@ -25,6 +22,6 @@ const dimadAlAzdi = {
 
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default dimadAlAzdi;

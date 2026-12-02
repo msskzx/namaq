@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Read in full from data/history/batches/ikrimah-ibn-abi-jahl (Siyar entry
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ikrimahIbnAbiJahl = {
   kind: 'PERSON',
   slug: 'ikrimah-ibn-abi-jahl',
-  name: 'عِكْرِمَةُ بنُ أَبِي جَهْلٍ',
-  nameTransliterated: 'Ikrimah ibn Abi Jahl',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عِكْرِمَةُ بنُ أَبِي جَهْلٍ عَمْرِو بنِ هِشَامٍ المَخْزُوْمِيُّ بنِ المُغِيْرَةِ بنِ عَبْدِ اللهِ بنِ عُمَرَ بنِ مَخْزُوْمِ بنِ يَقَظَةَ بنِ مُرَّةَ بنِ كَعْبِ بنِ لُؤَيٍّ',
       claims: ['ikrimah-ibn-abi-jahl-siyar66/full-name'],
@@ -45,6 +42,6 @@ const ikrimahIbnAbiJahl = {
       claims: ['ikrimah-ibn-abi-jahl-siyar66/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ikrimahIbnAbiJahl;

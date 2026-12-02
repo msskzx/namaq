@@ -1,0 +1,9 @@
+{
+  "slug": "amir-ibn-kurayz",
+  "name": "عامر بن كريز",
+  "nameTransliterated": "Amir ibn Kurayz",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

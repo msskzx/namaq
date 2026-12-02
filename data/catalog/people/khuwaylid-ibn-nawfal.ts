@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,16 +9,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const khuwaylidIbnNawfal = {
   kind: 'PERSON',
   slug: 'khuwaylid-ibn-nawfal',
-  name: 'خويلد بن نوفل',
-  nameTransliterated: 'Khuwaylid ibn Nawfal',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
     { type: 'FATHER', inverse: 'SON', to: 'tulayhah-ibn-khuwaylid', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khuwaylidIbnNawfal;

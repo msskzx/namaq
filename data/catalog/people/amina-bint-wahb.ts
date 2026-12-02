@@ -1,4 +1,4 @@
-import { type CatalogPerson } from '@/lib/catalog/types';
+import { type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * The Prophet's mother, named on the sira's page السيرة ١/٣٢ right after his
@@ -9,17 +9,14 @@ import { type CatalogPerson } from '@/lib/catalog/types';
 const aminaBintWahb = {
   kind: 'PERSON',
   slug: 'amina-bint-wahb',
-  name: 'آمنة بنت وهب',
-  nameTransliterated: 'Aminah bint Wahb',
   hasProfile: false,
   fields: {
-    sex: { value: 'FEMALE', claims: ['prophet/mother'] },
   },
   titles: [],
   relations: [
     // The same line names her father: آمنة بنت وهب بن عبد مناف بن زهرة.
     { type: 'DAUGHTER', inverse: 'FATHER', to: 'wahb-ibn-abd-manaf-al-zuhri', claims: ['aminah/father'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default aminaBintWahb;

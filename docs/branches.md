@@ -15,3 +15,4 @@ Rules:
 On `release-2` so far:
 
 - Ibn Rajab's eight hadith added to the Forty («زوائد ابن رجب»), which #1216 hid on `main`.
+- The chain drawing (owner 2026-12-02, #1318 hid it on `main`): the «الرسم/النص» isnad toggle on the Sahih and Forty pages (text view = the whole printed isnad, never a last-narrator line), the «من الإسناد» feed card and the «من حدّث به؟» quiz. `mobile/src/lib/later.ts` lists nothing here. Still to rebuild from data records, not text parsing (release plan); the hadith-unit pages keep the printed isnad.

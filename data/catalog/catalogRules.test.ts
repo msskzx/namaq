@@ -1,15 +1,16 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
 import { legacyUnreviewed, type Cited, type Provenance } from '@/lib/catalog/types';
-import { validateCatalog } from '@/lib/catalog/validateCatalog';
+import { checkCatalog } from '@/lib/catalog/catalogCheck';
 import { loadBatch } from '@/lib/history/loadBatch';
-import { loadModel } from '@/lib/model/load';
+import { ANCHORED, hadithText, type SahihBook } from '@/lib/catalog/sahihText';
+import { createHash } from 'node:crypto';
 
 // Rules every person, battle, event and ordering must keep, checked over the whole catalog
-// rather than one subject at a time. Which batch is approved is a separate
-// question (npm run catalog:validate): here every declared claim counts.
+// rather than one subject at a time. Every declared claim counts: whether a batch is reviewed is a status that
+// npm run catalog:validate reports, not a rule (review and publish are two gates, owner 2026-12-01).
 
 const catalog = await loadCatalog();
 const claims = readdirSync('data/history/batches').flatMap((dir) => loadBatch(join('data/history/batches', dir)).batch.claims);
@@ -20,33 +21,45 @@ const keysOf = (provenance: Provenance | undefined): readonly string[] =>
 const COUNTS = ['muslimForceCount', 'nonMuslimForceCount', 'muslimDeathCount', 'nonMuslimDeathCount'];
 
 describe('the whole catalog', () => {
-  // Relations need their reciprocal, statuses fit their participation, every
-  // person, event and claim named exists, and so on: src/lib/catalog/validateCatalog.ts.
-  it('passes the catalog validator', async () => {
-    const people = new Set<string>();
-    for (const file of readdirSync('prisma').filter((name) => /^personSeedData\d*\.ts$/.test(name))) {
-      const seed = (await import(join(process.cwd(), 'prisma', file))) as { people?: { slug: string }[] };
-      seed.people?.forEach((person) => people.add(person.slug));
+  // One hadith text (owner, 2026-11-24): data/hadith/sahih holds a Sahih hadith's words, and a catalog file names only
+  // where they are, sahih('bukhari', 3854, 161, 346). Five words in a row from a hadith the file cites, in any string,
+  // fail; a few words (a speaker's name, «رسول الله ﷺ») do not. Notes in comments are not the story's text.
+  it('copies no words of a Sahih hadith it cites', () => {
+    const BOOK: Record<string, SahihBook> = { 'sahih-al-bukhari': 'bukhari', 'sahih-muslim': 'muslim' };
+    const RUN = 5;
+    const runs = (text: string) => {
+      const words = text.split(/\s+/).filter(Boolean);
+      return words.slice(0, Math.max(0, words.length - RUN + 1)).map((_, i) => words.slice(i, i + RUN).join(' '));
+    };
+    const copies = readdirSync('data/catalog').filter((kind) => !kind.includes('.')).flatMap((kind) =>
+      readdirSync(join('data/catalog', kind)).filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts')).flatMap((file) => {
+        const source = readFileSync(join('data/catalog', kind, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+          // A witness is another book's words (Fath al-Bari quoting the hadith to name its speaker), not a copy.
+          .replace(/witness: \{[^}]*\}/g, '');
+        const cited = new Set([
+          ...[...source.matchAll(/(?:slug|source): ['"](sahih-al-bukhari|sahih-muslim)['"][^}]*?hadith: (\d+)/g)].map((m) => `${BOOK[m[1]]} ${m[2]}`),
+          ...[...source.matchAll(/hadith: (\d+)[^}]*?(?:slug|source): ['"](sahih-al-bukhari|sahih-muslim)['"]/g)].map((m) => `${BOOK[m[2]]} ${m[1]}`),
+          ...[...source.matchAll(/sahih\('(bukhari|muslim)', (\d+)/g)].map((m) => `${m[1]} ${m[2]}`),
+        ]);
+        const inHadith = new Set([...cited].flatMap((ref) => runs(hadithText(ref.split(' ')[0] as SahihBook, Number(ref.split(' ')[1])))));
+        return [...source.matchAll(/"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)]
+          .map((m) => (m[1] ?? m[2] ?? m[3]).replace(/\\(.)/g, '$1'))
+          .filter((literal) => runs(literal).some((run) => inHadith.has(run)))
+          .map((literal) => `${kind}/${file}: ${literal.slice(0, 40)}`);
+      }));
+    expect(copies).toEqual([]);
+  });
+
+  // The positions are into the Sahih text as it was when the stories were anchored to it. Rebuilding that text (a fix to
+  // a word, a route split another way) moves every position after it, so the stories are re-anchored in the same change.
+  it('points into the Sahih text its positions were taken from', () => {
+    for (const [book, sha] of Object.entries(ANCHORED)) {
+      expect(createHash('sha256').update(readFileSync(`data/hadith/sahih/${book}.json`)).digest('hex').slice(0, 16), `data/hadith/sahih/${book}.json changed: re-anchor the sahih() positions`).toBe(sha);
     }
-    const spans = new Set(
-      loadModel('.').flatMap((folder) => folder.units.flatMap((file) => file.spans.map((span) => `${file.unit.id}#${span.id}`))),
-    );
-    const claimSources = new Map(claims.map((claim) => [claim.key, [...new Set(claim.citations.map((c) => c.sourceSlug))]]));
+  });
 
-    const issues = validateCatalog(catalog, { people, claims: new Set(claimByKey.keys()), spans, claimSources });
-
-    // Relatives an entry names who have no profile. The phone shows them as a
-    // plain name (on the ring, a tap opens the sentence that names them), which
-    // the owner kept (2026-11-22). The website's graph needs a row for each, so
-    // a new one is a choice to make, not a slip: add it here on purpose.
-    const withoutProfile = [
-      'people/jabr-ibn-atik.relations.FATHER: unknown person atik-ibn-jabr',
-      'people/jabr-ibn-atik.relations.FATHER: unknown person abdullah-ibn-jabr',
-      'people/jabr-ibn-atik.relations.FATHER: unknown person umm-thabit-bint-jabr',
-      'people/jabr-ibn-atik.relations.PATERNAL_UNCLE: unknown person al-harith-ibn-qais-ibn-hayshah-al-awsi',
-      'people/umayr-ibn-saad-al-ansari.relations.FATHER: unknown person abd-al-rahman-ibn-umayr-ibn-saad',
-    ];
-    expect(issues.map((issue) => `${issue.path}: ${issue.message}`)).toEqual(withoutProfile);
+  it('passes the catalog validator', async () => {
+    expect((await checkCatalog(catalog)).issues).toEqual([]);
   });
 
   // A claim may back a whole sentence (no field) or one value; a count never rests on a claim stating another value.

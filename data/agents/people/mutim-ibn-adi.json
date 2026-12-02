@@ -1,0 +1,9 @@
+{
+  "slug": "mutim-ibn-adi",
+  "name": "المطعم بن عدي",
+  "nameTransliterated": "Mutim ibn Adi",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

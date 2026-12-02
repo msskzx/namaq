@@ -1,0 +1,11 @@
+{
+  "slug": "harithah-ibn-suraqah",
+  "name": "حارثة بن سراقة",
+  "nameTransliterated": "Harithah ibn Suraqah",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "harithah/sex"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * See data/history/batches/asma-bint-al-numan-al-kindiyyah/summary.md for the
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alMuhajirIbnAbiUmayyahAlMakhzumi = {
   kind: 'PERSON',
   slug: 'al-muhajir-ibn-abi-umayyah-al-makhzumi',
-  name: 'المهاجر بن أبي أمية',
-  nameTransliterated: 'Al-Muhajir ibn Abi Umayyah al-Makhzumi',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
@@ -22,6 +19,6 @@ const alMuhajirIbnAbiUmayyahAlMakhzumi = {
       claims: ['asma-bint-al-numan-al-kindiyyah-siyar/husband-al-muhajir'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alMuhajirIbnAbiUmayyahAlMakhzumi;

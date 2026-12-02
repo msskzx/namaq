@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-abi-zuhayr",
+  "name": "عمرو بن أبي زهير",
+  "nameTransliterated": "Amr ibn Abi Zuhayr",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

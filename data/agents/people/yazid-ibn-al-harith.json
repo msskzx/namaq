@@ -1,0 +1,11 @@
+{
+  "slug": "yazid-ibn-al-harith",
+  "name": "يزيد بن الحارث",
+  "nameTransliterated": "Yazid ibn al-Harith",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "yazid-harith/sex"
+    ]
+  }
+}

@@ -19,6 +19,7 @@ The owner's rule:
 - The «فاصلة» is where the reader stopped. The reader sets it, from the long-press buttons, and nothing else moves it. There is one for the mushaf and one for each book (`reading-fasila`).
 - The page last open is kept by itself (`reader-place` in the mushaf, `book-last` for books), so the reader opens where it was left. Peeking at another page moves that and never the فاصلة.
 - Away from the فاصلة's page, a button «عُد إلى فاصلتك» goes back to it. In the mushaf it shows with the bars (a tap), so it never covers the page's last line.
+- In the phone's mushaf, a swipe up with one finger moves the فاصلة to the page in view (owner, 2026-12-02, release 1). It only moves it, never removes it, and plays the same pop as the double tap's «نسيت» and «احفظ». A pull down still opens the index. The swipe is off while the text is zoomed, since a swipe up scrolls the page then; the top-bar button stays the way to set it there and with VoiceOver. For five seconds after a move, a pill «أعِد الفاصلة إلى …» puts it back where it was.
 
 The marks are in `shared/readingMarks.ts`, and the website keeps them the same way.
 

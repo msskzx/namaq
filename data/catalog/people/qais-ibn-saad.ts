@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const qaisIbnSaad = {
   kind: 'PERSON',
   slug: 'qais-ibn-saad',
-  name: 'قيس بن سعد',
-  nameTransliterated: 'Qais ibn Saad',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'قيس بن سعد بن عبادة بن دليم بن حارثة بن أبي حزيمة بن ثعلبة بن طريف بن الخزرج بن ساعدة بن كعب بن الخزرج الأنصاري الخزرجي الساعدي',
       claims: legacyUnreviewed,
@@ -26,6 +23,6 @@ const qaisIbnSaad = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'saad-ibn-ubadah', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default qaisIbnSaad;

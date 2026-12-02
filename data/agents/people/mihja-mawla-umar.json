@@ -1,0 +1,11 @@
+{
+  "slug": "mihja-mawla-umar",
+  "name": "مِهْجَع مولى عمر",
+  "nameTransliterated": "Mihja, mawla of Umar",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "mihja/sex"
+    ]
+  }
+}

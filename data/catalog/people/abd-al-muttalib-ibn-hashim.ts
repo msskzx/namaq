@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Named in prophet-muhammad.ts's own nasab chain (see
@@ -8,16 +8,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdAlMuttalibIbnHashim = {
   kind: 'PERSON',
   slug: 'abd-al-muttalib-ibn-hashim',
-  name: 'عبد المطلب بن هاشم',
-  nameTransliterated: 'Abd al-Muttalib ibn Hashim',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'hashim-ibn-abd-manaf', claims: ['prophet/lineage'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdAlMuttalibIbnHashim;

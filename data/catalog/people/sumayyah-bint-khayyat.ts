@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * No seed file declares her, so this module is her only author. The chapter
@@ -13,11 +13,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const sumayyahBintKhayyat = {
   kind: 'PERSON',
   slug: 'sumayyah-bint-khayyat',
-  name: 'سمية بنت خياط',
-  nameTransliterated: 'Sumayyah bint Khayyat',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: ['sumayyah/sex'] },
   },
   virtues: [
     {
@@ -28,6 +25,6 @@ const sumayyahBintKhayyat = {
 
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default sumayyahBintKhayyat;

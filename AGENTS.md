@@ -2,14 +2,35 @@
 
 Rules for any agent (Claude Code or otherwise) making changes in this repo.
 
+## Release plan
+
+- [docs/release-plan.md](docs/release-plan.md) holds everything the owner agreed for release 1,
+  release 2 and later, and his answers to open questions. Read it before starting work, decide
+  which release the work belongs to, and add new agreements there.
+
 ## Writing
 
 - Invoke the `unslop` skill before writing prose: docs, commit messages, PR
   descriptions. It lives in `.claude/skills/unslop/`, so it is in the repo and
   needs no install, and it applies to every change rather than to documentation
   work alone.
-- Leave clear code uncommented. When unclear code needs context, add only a
-  reference to the relevant doc or ADR. Keep functional annotations.
+- No comments (owner, 2026-11-28). Say it in code, a test or a lint rule. When a reader
+  needs a reason the code can't show, write only `// see docs/<file>.md` or `// see R00xx`.
+  Lint directives (`eslint-disable…`, `@ts-…`, `@vitest-environment`) stay. `quality/no-comments`
+  (`shared/lint/quality.mjs`) enforces this in `mobile/` and `shared/`.
+- No raw effects or timers in app screens and components (owner, 2026-11-28): no `useEffect`,
+  `useLayoutEffect`, `useInsertionEffect`, `setTimeout`, `setInterval`, `requestAnimationFrame` or
+  `requestIdleCallback` outside `mobile/src/lib/` and test files.
+  Derive the value, act in the event handler, or use a hook from `mobile/src/lib/hooks/`. Old code is
+  listed in `mobile/eslint-suppressions.json`, which may only shrink: after removing a case, run
+  `npx eslint src scripts --prune-suppressions` in `mobile/`. See docs/quality/effects.md.
+- Colours only from the palette (owner, 2026-11-30): no hex, `rgb()` or colour name in `mobile/src` outside
+  `mobile/src/lib/palette.ts`, and a style's `color` uses a text token. `quality/palette-colours` enforces it, and
+  `mobile/src/lib/palette.test.ts` checks every text token against WCAG. A marked word is ink on a band, never a
+  coloured word. See docs/quality/contrast.md.
+- Import boundaries (owner, 2026-11-28): `shared/` imports only `shared/`; the app never imports the website;
+  `mobile/src/ui/` imports no feature or page; only `app/` routes import a screen. `quality/import-boundaries`
+  enforces them, from the list in `shared/lint/importZones.mjs`. See docs/quality/imports.md.
 - Invoke the `ponytail` skill before writing or reviewing code: reuse what the
   codebase already has, reach for stdlib and native platform features before a
   dependency, and stop at the shortest diff that works. It is not vendored
@@ -61,6 +82,8 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   `page.tsx` may only export `default`, `metadata`, and the other names
   Next recognizes; anything else, like a helper function, fails only here)
   — run it before every PR, not just when something feels risky.
+- [docs/feature-map.md](docs/feature-map.md) names every screen of the phone app and the tap that opens it. Use those
+  names when writing about the app; a new screen gets an entry in `e2e/featureMap.mjs` (its test fails until it does).
 - A change to the phone app is used before it merges (owner, 2026-11-21): run
   `npm run phone -- start` and tap through the feature you changed step by step,
   looking at each dark, iPhone-size screenshot as a person would, then save the
@@ -89,12 +112,16 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
 - Opening the PR means the work is finished: `npm run lint`, `npx tsc --noEmit`,
   `npm test` and `npm run build` pass (the same checks as "Before considering a
   change finished"), the review findings are fixed or answered in the PR body, and the
-  PR can merge once those checks pass (plus `npm run typecheck` in `mobile/` for
+  PR can merge once those checks pass (plus `npm run lint` and `npm run typecheck` in `mobile/` for
   app changes) unless the owner comments on it. GitHub CI is off for now (manual
   run only), so the local run is the gate. A migration the
   owner applies is not a reason to hold the merge: write the change so the app
   works before the migration is applied. Do not open a PR to ask whether the
   work is right; ask before, in the plan.
+- After merging a PR that touches `mobile/` or `shared/`, check that the `expo update` run for the merge
+  commit (`.github/workflows/expo-update.yml`) succeeded: it is how the owner's Expo Go gets the change, and
+  it failed silently from #1253 to #1268. A failed run is fixed before anything else merges. Its typecheck
+  installs only `mobile/`, so code under `mobile/` (tests included) must not need the root `node_modules`.
 - The skills `pr-cycle`, `blind-test-brief`, `review-brief` and
   `expand-contract-migration` (kept in the distillate repo under `skill/`) carry the
   steps and the subagent briefs for this cycle.
@@ -371,17 +398,20 @@ When a bug comes back, or a fix would have to be repeated in another feature,
 do not add a guard on your own. A guard written alone tends to fence the
 symptom and leave the second path open (the tree bug returned after R0031,
 R0042 and R0051, each cited by the next fix, until the owner agreed one
-builder for every tree). Stop and bring the owner a short proposal first:
-the one pipeline every feature should go through (entry, levels, what each
-feature passes in), the callers that leave it today, and the guard that
-would fail on any other path. Before it reaches the owner, a second agent
-votes on it: give a fresh subagent the bug, the code and the proposed guard
-(not your reasoning), and ask it to find a caller the pipeline misses and to
-show the guard fails when the old path is put back. The proposal goes to the
-owner with both votes, and the second agent's objections are written in it
-if the two disagree. Build the pipeline and the guard, and add the row here,
-only after the owner agrees. A new row in this table is always the owner's
-decision.
+builder for every tree). Write a short proposal first: the one pipeline every
+feature should go through (entry, levels, what each feature passes in), the
+callers that leave it today, and the guard that would fail on any other path.
+Then two fresh subagents, given the bug, the code and the proposal but not your
+reasoning, review it in turn (owner, 2026-12-01):
+
+1. A skeptic judges whether the guard is needed at all or is a bad idea. If it
+   is not needed, drop it.
+2. If the skeptic agrees it is needed, an idea reviewer checks that the idea is
+   correct: it looks for a caller the pipeline misses and shows that the guard
+   fails when the old path is put back. You and the reviewer settle on one form.
+
+Then build the pipeline and the guard, add the row here, and merge without
+waiting for the owner, unless a real open question remains.
 
 | Thing | Entry | Guard |
 | --- | --- | --- |
@@ -395,6 +425,9 @@ decision.
 | Surah name | `surahName` / `SURAH_NAMES` in `shared/quran/surahNames.ts` (pause form with tashkeel, «البَقَرَةْ»); `SURAH_TITLES` only for a mushaf page's surah headers; the plain `name` only for matching | `shared/quran/oneSurahName.test.ts` |
 | Tap size (44 × 44 pt at least, owner 2026-11-19) | app: `Tap` in `mobile/src/ui/Tap.tsx` widens its hit slop to `MIN_TAP` (`mobile/src/ui/tapSize.ts`); website: `Button`'s `TAP_FLOOR` | `shared/tapSize.test.ts` |
 | Bar floating over a page | `FloatingBar` (`mobile/src/ui/FloatingBar.tsx`, `src/components/common/FloatingBar.tsx`), places in `shared/barPlaces.ts` | `e2e/app/mushaf.spec.ts` (the recite bar floats) |
+| Words of a Sahih hadith in a catalog file (owner, 2026-11-24: one hadith text) | `sahih('bukhari', n, from, to)` in `src/lib/catalog/sahihText.ts`, read from `data/hadith/sahih`; `npm run catalog:story -- <slug>` prints a story with its words | `data/catalog/catalogRules.test.ts` ("copies no words of a Sahih hadith it cites") |
+| Band behind marked words (owner, 2026-12-01: adjacent words of one tone share one band; 2026-12-02: neighbouring bands of two tones meet halfway across the space between them) | AyahWords given a kind (`mark`, `lit`, `chosen`, `forgot`), never a colour; a row of `AyahFlow` holds only `AyahWords` and `RowItem`, and joins the bands itself (`bandJoins`, `WordBand`); measured drawings (mushaf, tree, videos) join with `bandRuns` in `shared/quran/quranText/bands.ts`; colours come from `@/lib/marks` | `quality/band-colours` (`shared/lint/bandColours.test.ts`); `AyahFlow` throws on any other child of a row |
+| Link between two things (owner, 2026-11-24: everything links both ways, from one source) | written once on the catalog record that cites it (`data/catalog`); `appLinks` (`src/lib/catalog/appLinks.ts`, run by `npm run battles:app`) adds the other direction and writes `shared/data/links.json`, never edited by hand | `src/lib/catalog/appLinks.test.ts` (stale file, an end with no record, no source, a link missing its other end) |
 
 ### Quran text
 

@@ -1,0 +1,9 @@
+{
+  "slug": "zayd-ibn-jusham",
+  "name": "زيد بن جشم",
+  "nameTransliterated": "Zayd ibn Jusham",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

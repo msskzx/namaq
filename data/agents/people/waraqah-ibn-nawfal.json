@@ -1,0 +1,11 @@
+{
+  "slug": "waraqah-ibn-nawfal",
+  "name": "ورقة بن نوفل",
+  "nameTransliterated": "Waraqah ibn Nawfal",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "waraqah/sex"
+    ]
+  }
+}

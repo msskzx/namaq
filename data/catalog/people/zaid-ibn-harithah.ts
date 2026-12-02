@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const zaidIbnHarithah = {
   kind: 'PERSON',
   slug: 'zaid-ibn-harithah',
-  name: 'زيد بن حارثة',
-  nameTransliterated: 'Zaid ibn Harithah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value:
         'زيد بن حارثة بن شراحيل بن كعب بن عبد العزى بن يزيد بن امرئ القيس بن عامر بن النعمان الكلبي',
@@ -29,6 +26,9 @@ const zaidIbnHarithah = {
     },
   ],
 
+  ayat: [
+    { surah: 33, ayah: 5, kind: 'REVEALED_ABOUT', claims: ['zaid-ibn-harithah-siyar36/ayah-al-ahzab-5'], revealedAbout: {} },
+  ],
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
@@ -40,6 +40,6 @@ const zaidIbnHarithah = {
       claims: ['zaid-ibn-harithah-siyar36/usamah-son'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default zaidIbnHarithah;

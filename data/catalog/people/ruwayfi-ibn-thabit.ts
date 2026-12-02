@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData14.ts entry. No
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ruwayfiIbnThabit = {
   kind: 'PERSON',
   slug: 'ruwayfi-ibn-thabit',
-  name: 'رويفع بن ثابت',
-  nameTransliterated: 'Ruwayfi ibn Thabit',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'رويفع بن ثابت الأنصاري النجاري',
       claims: legacyUnreviewed,
@@ -21,6 +18,6 @@ const ruwayfiIbnThabit = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ruwayfiIbnThabit;

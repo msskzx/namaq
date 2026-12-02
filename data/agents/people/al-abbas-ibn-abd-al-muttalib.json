@@ -1,0 +1,11 @@
+{
+  "slug": "al-abbas-ibn-abd-al-muttalib",
+  "name": "العباس بن عبد المطلب",
+  "nameTransliterated": "Al-Abbas ibn Abd al-Muttalib",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "al-abbas-ibn-abd-al-muttalib-siyar11/sex"
+    ]
+  }
+}

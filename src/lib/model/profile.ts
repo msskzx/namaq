@@ -2,7 +2,7 @@
 import { joinName } from './name';
 import { standingAgent } from './referents';
 import { renderSpanRecord } from './render';
-import type { Identification, Predicate, WorkFolder } from './types';
+import type { Identification, KinWord, Predicate, WorkFolder } from './types';
 
 export type Origin = { author: string } | { mention: string };
 
@@ -21,6 +21,7 @@ export interface ProfileEntry {
   origins: Origin[];
   status: string;
   identification: Identification['status'];
+  word?: KinWord;
 }
 
 /** Who a mention in a unit is: its identification's agent, or the standing referent of its text. */
@@ -97,6 +98,7 @@ export function profilesFromModel(folders: WorkFolder[], root: string) {
           if ('object' in value) {
             entry.object = objects[0]?.agent ?? objects[0]?.event;
             entry.objectMention = mentionText.get(value.object);
+            if (value.word) entry.word = value.word;
           }
           profiles.set(subject.agent, [...(profiles.get(subject.agent) ?? []), entry]);
         }

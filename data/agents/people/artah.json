@@ -1,0 +1,9 @@
+{
+  "slug": "artah",
+  "name": "أرطاة",
+  "nameTransliterated": "Artah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

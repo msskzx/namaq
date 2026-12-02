@@ -1,0 +1,9 @@
+{
+  "slug": "safwan-ibn-bayda",
+  "name": "صفوان ابن بيضاء",
+  "nameTransliterated": "Safwan ibn Bayda",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

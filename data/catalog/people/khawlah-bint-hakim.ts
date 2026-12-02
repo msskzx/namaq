@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/khawlah-bint-hakim, entry 38 in
 // سير أعلام النبلاء. The entry does not call her أم المؤمنين or صحابية
@@ -6,11 +6,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const khawlahBintHakim = {
   kind: 'PERSON',
   slug: 'khawlah-bint-hakim',
-  name: 'خَوْلَةُ بِنْتُ حَكِيْمٍ',
-  nameTransliterated: 'Khawlah bint Hakim',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: ['khawlah-bint-hakim-siyar38/sex'] },
     fullName: {
       value: 'خَوْلَةُ بِنْتُ حَكِيْمٍ',
       claims: ['khawlah-bint-hakim-siyar38/full-name'],
@@ -33,6 +30,6 @@ const khawlahBintHakim = {
       claims: ['khawlah-bint-hakim-siyar38/wife-of-prophet'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khawlahBintHakim;

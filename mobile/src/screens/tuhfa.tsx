@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Check } from 'lucide-react-native';
@@ -13,15 +13,15 @@ import TopBar from '@/ui/TopBar';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import { ICON_BUTTON } from '@/ui/IconButton';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 
 const poem = poemData as Poem;
 const chapters = numberVerses(poem);
 const count = chapters.reduce((sum, chapter) => sum + chapter.verses.length, 0);
 
-/** One verse, its first half on the right and its second on the left, its number on the right (a quiz that looks the poem up draws it too). */
 export function TuhfaVerse({ verse, marked, palette, onLayout }: { verse: NumberedVerse; marked: boolean; palette: Palette; onLayout?: (event: LayoutChangeEvent) => void }) {
   return (
     <View accessible accessibilityLabel={`${num(verse.number)}: ${verse.first}، ${verse.second}`} onLayout={onLayout}
@@ -35,10 +35,6 @@ export function TuhfaVerse({ verse, marked, palette, onLayout }: { verse: Number
   );
 }
 
-/**
- * The website's /quran/tajwid/tuhfat-al-atfal on the phone: the whole poem in al-Warraqi's vowelling, one verse under the other,
- * its first half on the right and its second on the left, the verse number on the right. The chapter's name in the top bar opens the chapters.
- */
 export default function TuhfaScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
@@ -47,7 +43,6 @@ export default function TuhfaScreen() {
   const tops = useRef<number[]>([]);
   const [chapter, setChapter] = useState(0);
   const [picking, setPicking] = useState(false);
-  // The search opens a verse with ?verse=<number>: scrolled to it once laid out, and marked until the next search.
   const verseY = useRef<Record<number, number>>({});
   const { verse } = useLocalSearchParams<{ verse?: string }>();
   const [marked, setMarked] = useState<number>();
@@ -59,16 +54,16 @@ export default function TuhfaScreen() {
     const y = number === undefined ? undefined : verseY.current[number];
     if (top === undefined || y === undefined) return;
     pending.current = undefined;
-    scroll.current?.scrollTo({ y: Math.max(0, top + y - 60), animated: false });
+    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, top + y - 60), animated: false }), false);
   };
-  useEffect(() => {
+  useOnChange([verse], () => {
     const number = Number(verse);
     if (!verse || !Number.isInteger(number)) return;
     setMarked(number);
     pending.current = number;
     router.setParams({ verse: undefined });
     toVerse();
-  }, [verse]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
   useTabRetap('tuhfa', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     shrink(event);
@@ -76,28 +71,25 @@ export default function TuhfaScreen() {
     const y = contentOffset.y + 40;
     let at = 0;
     tops.current.forEach((top, i) => { if (top <= y) at = i; });
-    // The last chapter is too short to reach the top: at the end of the page it is the one being read.
     if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 2) at = chapters.length - 1;
     if (at !== chapter) setChapter(at);
   };
   const jump = (i: number) => {
     setPicking(false);
     setChapter(i);
-    scroll.current?.scrollTo({ y: i === 0 ? 0 : tops.current[i] ?? 0, animated: false });
+    appScroll(() => scroll.current?.scrollTo({ y: i === 0 ? 0 : tops.current[i] ?? 0, animated: false }), false);
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar hub hideOnScroll center>
+      <TopBar hub center>
         <BarPicker text={chapters[chapter].title} label={`اختر بابًا: ${chapters[chapter].title}`} onPress={() => setPicking(true)} />
       </TopBar>
       <ScrollView ref={scroll} onScroll={onScroll} onContentSizeChange={toVerse} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: bottom }}>
         <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>{poem.title}</Text>
         <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center', marginTop: 4 }}>{`${poem.author}، ${num(poem.composed)}هـ، ${num(count)} بيتًا`}</Text>
-        {/* The edition and the transcription it was checked against, on the book line (owner 2026-11-20). */}
         <SourceLine palette={palette} sources={[{ line: poem.title, quotes: [{ text: '', cite: `الضبط: ${poem.edition.name}`, url: poem.edition.url }, { text: '', cite: 'قوبل به كل بيت من نسخة رقمية', url: poem.transcription }] }]} />
         {chapters.map((part, i) => (
           <View key={part.title} onLayout={event => { tops.current[i] = event.nativeEvent.layout.y; toVerse(); }} style={{ marginTop: 18 }}>
-            {/* Each chapter shares as one picture, its verses' numbers and the poem's edition written out (release 1: every page shares). */}
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
               <View style={{ width: ICON_BUTTON.bar.box }} />
               <Text accessibilityRole="header" style={{ flex: 1, color: palette.accent, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{part.title}</Text>

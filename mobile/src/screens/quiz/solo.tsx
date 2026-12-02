@@ -4,7 +4,10 @@ import { Text } from '@/ui/Text';
 import { router } from 'expo-router';
 import { ArrowLeft, Play } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
+import PageTitle from '@/ui/PageTitle';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
 import QuizExplainer from '@/components/QuizExplainer';
@@ -18,18 +21,18 @@ import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { memorizedQuestions, readMemorized, withMemorizedScope } from '@shared/memorized';
 import { availability, cleanSolo, SOLO_KINDS, startSolo, type SoloSettings } from '@/lib/quiz';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
-import { PAGE_TOPICS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
+import { PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
 import { usePalette } from '@/lib/theme';
 import Card from '@/ui/Card';
+import { useLater } from '@/lib/hooks/useLater';
 
-/** What each kind is called on its chip. */
 const KIND_NAMES = { BRANCHES: 'متشابهات القرآن', ...Object.fromEntries(CHOICE_KINDS.map(kind => [kind.id, kind.name])) } as Record<QuizTopic, string>;
 
-/** The solo quiz setup: the kinds of question mixed, the part of the Quran (the branches tab's filters), how many leaves to type per tree, how many questions. */
 export default function SoloSetup() {
   const palette = usePalette();
-  // «الأسئلة مما أحفظ فقط» on: the setup opens on what is memorized (settings, «ما أحفظه»); the range can still be changed here.
+  const onScroll = useShrinkOnScroll();
+  const bottom = useTabBarSpace();
   const [settings, setSettings] = useState<SoloSettings>(() => {
     const saved = readSettings();
     const memorized = readMemorized();
@@ -42,7 +45,6 @@ export default function SoloSetup() {
     setSettings(clean);
     writeSettings(clean);
   };
-  // The branches tab's filter fields; a range still being picked keeps the last whole one.
   const [draft, setDraftState] = useState<FilterDraft>(() => draftOf({ ...EMPTY_LIST, ...settings.list }));
   const setDraft = (next: FilterDraft) => {
     setDraftState(next);
@@ -50,35 +52,31 @@ export default function SoloSetup() {
     if (applied) change({ list: { filters: applied.filters, range: applied.range, saved: applied.saved } });
   };
   useSyncExternalStore(subscribeBookmarks, readBookmarks);
-  const { available, lengths } = availability(settings);
+  const { available } = availability(settings);
   const trees = settings.kinds.includes('BRANCHES');
-  // Recite, «في أي سورة؟» and the written kinds are asked on the ayah's mushaf page (owner, 2026-11-17).
   const onPage = settings.kinds.some(kind => PAGE_TOPICS.includes(kind));
   const [pageBefore, setPageBefore] = quizPageBefore.use();
-  // A kind that does not ask the Quran (the Tuhfa's lines) has no range to pick.
   const ranged = settings.kinds.some(kind => RANGED_TOPICS.includes(kind));
-  // At least one kind stays picked.
   const toggleKind = (kind: QuizTopic) => {
     const kinds = settings.kinds.includes(kind) ? settings.kinds.filter(item => item !== kind) : [...settings.kinds, kind];
     if (kinds.length) change({ kinds });
   };
-  // A length the range cannot fill gives way to the first one it can, as on the website.
-  const length = lengths.includes(settings.length as never) ? settings.length : lengths[0];
+  const later = useLater();
   const start = () => {
     setBuilding(true);
-    // Building the trees of a narrow juz range takes a moment; the loader shows first.
-    requestAnimationFrame(() => setTimeout(() => {
-      setRun(startSolo({ ...settings, length }));
+    later.afterPaint(() => {
+      setRun(startSolo(settings));
       setBuilding(false);
       router.push('/quiz/play');
-    }, 0));
+    });
   };
   const resumable = unfinished && !unfinished.submitted && unfinished.questions.length > 0 ? unfinished : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => router.back()} title="اختبار فردي" />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <TopBar back={() => router.back()} />
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
+        <PageTitle text="اختبار فردي" />
         {resumable && (
           <Card palette={palette} outline={palette.accent} gap={10}>
             <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>
@@ -113,11 +111,11 @@ export default function SoloSetup() {
         </Section>}
         <Section title="عدد الأسئلة" palette={palette}>
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${num(available)} سؤالًا متاحًا`}</Text>
-          {lengths.length > 0
-            ? <Row>{lengths.map(value => <Button key={value} label={num(value)} active={length === value} onPress={() => change({ length: value })} />)}</Row>
-            : <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>لا توجد خمسة أسئلة لهذا الاختيار. وسّع التصفية.</Text>}
+          {available > 0
+            ? <Row>{QUIZ_LENGTHS.map(value => <Button key={value} label={num(value)} active={settings.length === value} onPress={() => change({ length: value })} />)}</Row>
+            : <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>لا أسئلة لهذا الاختيار. وسّع التصفية.</Text>}
         </Section>
-        {lengths.length > 0 && (
+        {available > 0 && (
           <View style={{ alignItems: 'flex-start', minHeight: 50, justifyContent: 'center' }}>
             {building ? <LoadingDots /> : <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" onPress={start} />}
           </View>

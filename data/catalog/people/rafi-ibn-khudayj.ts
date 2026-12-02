@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData15.ts entry. No batch has
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const rafiIbnKhudayj = {
   kind: 'PERSON',
   slug: 'rafi-ibn-khudayj',
-  name: 'رافع بن خديج',
-  nameTransliterated: 'Rafi ibn Khudayj',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'رافع بن خديج بن رافع بن عدي بن تزيد الأنصاري الخزرجي المدني',
       claims: legacyUnreviewed,
@@ -22,6 +19,6 @@ const rafiIbnKhudayj = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default rafiIbnKhudayj;

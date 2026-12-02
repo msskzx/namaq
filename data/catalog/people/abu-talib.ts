@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * The seed entry (prisma/personSeedData.ts) and the graph node's edges
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuTalib = {
   kind: 'PERSON',
   slug: 'abu-talib',
-  name: 'أبو طالب بن عبد المطلب',
-  nameTransliterated: 'Abu Talib ibn Abd al-Muttalib',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'عبد مناف بن عبد المطلب بن هاشم القرشي الهاشمي (أبو طالب)', claims: legacyUnreviewed },
   },
   virtues: [
@@ -28,6 +25,6 @@ const abuTalib = {
     { type: 'SON', inverse: 'FATHER', to: 'abd-al-muttalib-ibn-hashim', claims: legacyUnreviewed },
     { type: 'HUSBAND', inverse: 'WIFE', to: 'fatimah-bint-asad', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuTalib;

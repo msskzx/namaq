@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const amrIbnAlJumuh = {
   kind: 'PERSON',
   slug: 'amr-ibn-al-jumuh',
-  name: 'عمرو بن الجموح',
-  nameTransliterated: 'Amr ibn al-Jumuh',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value:
         'عَمْرُو بنُ الجَمُوْحِ بنِ زَيْدِ بنِ حَرَامٍ السَّلَمِيُّ بنِ كَعْبِ بنِ غَنْمِ بنِ كَعْبِ بنِ سَلِمَةَ بن سَعْدِ بنِ عَلِيِّ بنِ أَسَدِ بنِ سَارِدَةَ بنِ تَزِيْدَ بنِ جُشَمَ بنِ الخَزْرَجِ الأَنْصَارِيُّ، السَّلَمِيَ، الغَنْمِيُّ',
@@ -50,6 +47,6 @@ const amrIbnAlJumuh = {
       claims: ['amr-ibn-al-jumuh-siyar44/child-khallad'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default amrIbnAlJumuh;

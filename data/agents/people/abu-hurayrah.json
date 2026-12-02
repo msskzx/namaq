@@ -1,0 +1,9 @@
+{
+  "slug": "abu-hurayrah",
+  "name": "أبو هريرة",
+  "nameTransliterated": "Abu Hurayrah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "aws-ibn-thabit",
+  "name": "أوس بن ثابت",
+  "nameTransliterated": "Aws ibn Thabit",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

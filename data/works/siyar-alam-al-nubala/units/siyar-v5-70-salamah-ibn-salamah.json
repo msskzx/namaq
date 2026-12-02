@@ -493,7 +493,8 @@
       "subject": "m_s8",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_o10"
+        "object": "m_o10",
+        "word": { "span": "ku_l", "exact": "ابْنُ عَمَّةِ", "of": "subject", "kind": "IBN_AMMA" }
       },
       "restsOn": [
         "st_7"

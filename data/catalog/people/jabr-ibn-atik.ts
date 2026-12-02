@@ -1,14 +1,11 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // data/history/batches/jabr-ibn-atik, entry 7.
 const jabrIbnAtik = {
   kind: 'PERSON',
   slug: 'jabr-ibn-atik',
-  name: 'جَبْرُ بنُ عَتِيْكِ',
-  nameTransliterated: 'Jabr ibn Atik',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'جَبْرُ بنُ عَتِيْكِ بنِ قَيْسِ بنِ هَيْشَةَ بنِ الحَارِثِ بنِ أُمَيَّةَ بنِ مُعَاوِيَةَ بنِ مَالِكِ بنِ عَوْفِ بنِ عَمْرِو بنِ عَوْفٍ الأَنْصَارِيُّ',
       claims: ['jabr-ibn-atik-siyar/full-name'],
@@ -53,6 +50,6 @@ const jabrIbnAtik = {
       claims: ['jabr-ibn-atik-siyar/paternal-uncle-harith'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default jabrIbnAtik;

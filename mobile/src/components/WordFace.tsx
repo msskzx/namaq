@@ -6,7 +6,7 @@ import OpenButton from '@/ui/OpenButton';
 import { CardWithRow } from '@/ui/Card';
 import FactCells from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
-import TraitChips from '@/ui/TraitChips';
+import Pickable from '@/ui/Pickable';
 import type { Source } from '@/ui/sourceSlot';
 import gharib from '@shared/data/quran/gharib';
 import { num } from '@shared/quran/arabicNumber';
@@ -17,6 +17,7 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import { QuranWord } from './quran/text/AyahFlow';
 import BookRuns from './quran/text/BookRuns';
+import LitAyat from './quran/text/LitAyat';
 import { gharibSource } from './GharibSheet';
 import { FEATURE_ICON } from './featureIcons';
 
@@ -24,17 +25,9 @@ const CORPUS: Source = { line: 'المدوّنة القرآنية العربية
 
 const bookStyle = { color: '', fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' } as const;
 
-/**
- * The head of a word's page (owner, 2026-11-24: sketch quran-design/word-page, designs أ and ب together, with its «أصلها»
- * and «مواضعها»): the word with its root and counts as a person's card gives his, al-Raghib's opening words on its root,
- * then Ibn Qutaybah's meanings of it, each on a line of its own: the ayah's words he explains, his meaning under them, the ayah's place (owner 2026-11-24), the picked one's
- * entry whole under them. The ayat follow it
- * on the page (components/WordSheet.tsx WordView).
- */
 export default function WordFace({ name, root, count, ayat, counts, entries, article, onOpen, onWhole, palette }: {
   name: string; root?: string; count: number; ayat: number; counts: number[]; entries: GharibPlaced[];
   article?: MufradatEntry; onOpen: (key: string) => void;
-  /** Opens al-Raghib's whole article in the page's own section. */
   onWhole: () => void; palette: Palette;
 }) {
   const surahs = counts.filter(Boolean).length;
@@ -43,8 +36,6 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
   const branches = useMemo(() => meaningBranches(gharib, entries), [entries]);
   const [picked, setPicked] = useState(0);
   const branch = branches[Math.min(picked, branches.length - 1)];
-  // The ayah's words he explains, from the mushaf page, before his meaning of them (owner, 2026-11-24).
-  const quoted = (each: GharibPlaced) => { const page = ayahMushafWords(each.key); return each.words.map(([from, to]) => page.slice(from, to + 1).join(' ')).join(' … '); };
   const placeOf = (key: string) => { const [surah, number] = key.split(':').map(Number); return `${surahNames[surah] ?? num(surah)} ${num(number)}`; };
   return (
     <View style={{ gap: 18 }}>
@@ -77,9 +68,14 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
           <PostHead Icon={FEATURE_ICON.words} title="معانيها في القرآن" sub="عند ابن قتيبة، بلفظه" palette={palette} />
           <CardWithRow palette={palette} pad={[10, 14]} gap={10} source={gharibSource(branch)}
             lead={<OpenButton label={`افتح ${placeOf(branch.key)} في المصحف`} onPress={() => onOpen(branch.key)} />}>
-            {branches.length > 1 && <TraitChips lines palette={palette} picked={picked} onPick={setPicked}
-              quran
-              traits={branches.map(each => ({ label: quoted(each), meaning: each.meaning, names: [], agreed: false, place: placeOf(each.key) }))} />}
+            {branches.length > 1 && branches.map((each, i) => (
+              <Pickable key={`${each.key}/${each.at}`} picked={picked === i} onPick={() => setPicked(i)} label={`${placeOf(each.key)}: ${each.meaning}`}>
+                <View style={{ gap: 2, borderTopWidth: i ? 1 : 0, borderTopColor: palette.rule, paddingTop: i ? 10 : 0 }}>
+                  <LitAyat ayat={[{ key: each.key, words: ayahMushafWords(each.key), lit: each.words }]} menu={each.key} palette={palette} />
+                  <Text style={{ color: picked === i ? palette.accent : palette.muted, fontSize: 15, textAlign: 'right' }}>{`${placeOf(each.key)} · معناها: ${each.meaning}`}</Text>
+                </View>
+              </Pickable>
+            ))}
             <QuoteBar by={`قال ابن قتيبة في ${placeOf(branch.key)}:`} palette={palette}>
               <BookRuns text={branch.text.replace(/^[٠-٩]+-\s*/, '')} quran={palette.accent} style={{ ...bookStyle, color: palette.ink }} />
             </QuoteBar>

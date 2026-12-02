@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { ListTree } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -19,14 +19,11 @@ import Sheet from '@/ui/Sheet';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
+import { useLoaded } from '@/lib/hooks/useLoaded';
 
 export type IrabTarget = { key: string; word: number };
 
-/**
- * A word's i'rab (owner, 2026-11-15; docs/plans/irab.md): the ayah's words as chips, the pressed one lit; under it the
- * short line from the corpus and treebank, then al-'Ukbari's passages on the word when his book is on the phone. A
- * tap on another chip moves to that word. With no i'rab book kept, the sheet offers them.
- */
+// see docs/plans/irab.md
 export default function IrabSheet({ target, onClose, palette }: { target: IrabTarget | null; onClose: () => void; palette: Palette }) {
   const [kept, setKept] = useState(target);
   if (target && target !== kept) setKept(target);
@@ -37,77 +34,74 @@ export default function IrabSheet({ target, onClose, palette }: { target: IrabTa
   );
 }
 
-/** The sheet's inside: a quiz that looks the word up draws it too, without `onClose` and so without the ways out of the quiz. */
-export function IrabBody({ target, palette, onClose }: { target: IrabTarget; palette: Palette; onClose?: () => void }) {
+export function IrabBody({ target, palette, onClose, inline = false, onPick }: { target: IrabTarget; palette: Palette; onClose?: () => void; inline?: boolean; onPick?: (word: number) => void }) {
   useBooks();
   const { key } = target;
   const [surah, ayah] = key.split(':').map(Number);
   const words = useMemo(() => ayahMushafWords(key), [key]);
   const lines = useMemo(() => irabWordsAt(key), [key]);
-  const [picked, setPicked] = useState(Math.min(target.word, Math.max(0, words.length - 1)));
+  const [own, setOwn] = useState(Math.min(target.word, Math.max(0, words.length - 1)));
+  const picked = onPick ? Math.min(target.word, Math.max(0, words.length - 1)) : own;
+  const setPicked = onPick ?? setOwn;
   const corpus = corpusWords(key, picked);
   const shortOn = bookState('irab-words') === 'on';
   const ukbariOn = bookState('ukbari') === 'on';
-  // null while reading the file, false when it cannot be read.
-  const [ukbari, setUkbari] = useState<UkbariData | null | false>(null);
-  useEffect(() => {
-    let live = true;
-    setUkbari(null);
-    if (ukbariOn) void readBook<UkbariData>('ukbari').then(data => { if (live) setUkbari(data ?? false); });
-    return () => { live = false; };
-  }, [ukbariOn]);
+  const ukbari = useLoaded(ukbariOn ? 'ukbari' : null, () => readBook<UkbariData>('ukbari').then(data => data ?? false));
   const passages = ukbari ? ukbariOf(ukbari, key, corpus) : [];
-  // The word the role points at («صفة» of «ٱللَّهِ»), outlined among the chips.
   const heads = new Set(corpus.map(i => lines[i]?.head).filter((head): head is number => head !== null && head !== undefined));
   const headChip = words.findIndex((_, i) => corpusWords(key, i).some(c => heads.has(c)));
   const none = !shortOn && !ukbariOn;
+  const sources = shortOn && (
+    <View style={{ marginHorizontal: 16, marginTop: 6, marginBottom: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      {IRAB_SOURCES.map(source => <ExternalLink key={source.url} url={source.url} color={palette.muted} size={13}>{source.name}</ExternalLink>)}
+    </View>
+  );
+  const body = (
+    <>
+      {!none && (
+        <View accessibilityRole="tablist" accessibilityLabel="كلمات الآية" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {words.map((word, i) => {
+            const on = i === picked;
+            const head = i === headChip && !on;
+            return (
+              <Chip key={i} role="tab" lit quran dashed={head} label={word} on={on} onPress={() => setPicked(i)} palette={palette} />
+            );
+          })}
+        </View>
+      )}
+      {shortOn && (
+        <Card palette={palette} pad={[10, 14]} gap={4}>
+          <QuranWord look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{words[picked]}</QuranWord>
+          {corpus.map(i => lines[i] && (
+            <View key={i} style={{ gap: 2 }}>
+              {lines[i].role && <Text style={{ color: palette.ink, fontSize: 21, lineHeight: 34, textAlign: 'right' }}>{lines[i].role}</Text>}
+              <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{lines[i].morph}</Text>
+            </View>
+          ))}
+        </Card>
+      )}
+      {ukbariOn && ukbari && (passages.length ? passages.map((passage, i) => <Passage key={i} passage={passage} onWord={passage.from >= 0} palette={palette} onClose={onClose} />)
+        : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingHorizontal: 2 }}>لم يتكلم العكبري على هذه الكلمة ولا على آيتها.</Text>)}
+      {none && !inline && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>لم تبقِ كتابًا للإعراب على هاتفك. اختر ما تريد، ويعمل بلا اتصال.</Text>}
+      {ukbariOn && ukbari === false && (
+        <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>تعذّرت قراءة كتاب العكبري على هاتفك. احذفه ونزّله مرة أخرى.</Text>
+      )}
+      {!inline && (none || !ukbariOn || ukbari === false) && <BookList kind="irab" palette={palette} />}
+    </>
+  );
+  if (inline) return <View style={{ gap: 10 }}>{body}</View>;
   return (
     <View style={{ flexShrink: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
         <ListTree size={20} color={palette.muted} />
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(ayah)}`}</Text>
       </View>
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
-        {!none && (
-          <View accessibilityRole="tablist" accessibilityLabel="كلمات الآية" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            {words.map((word, i) => {
-              const on = i === picked;
-              const head = i === headChip && !on;
-              return (
-                <Chip key={i} role="tab" lit quran dashed={head} label={word} on={on} onPress={() => setPicked(i)} palette={palette} />
-              );
-            })}
-          </View>
-        )}
-        {shortOn && (
-          <Card palette={palette} pad={[10, 14]} gap={4}>
-            <QuranWord look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{words[picked]}</QuranWord>
-            {corpus.map(i => lines[i] && (
-              <View key={i} style={{ gap: 2 }}>
-                {lines[i].role && <Text style={{ color: palette.ink, fontSize: 21, lineHeight: 34, textAlign: 'right' }}>{lines[i].role}</Text>}
-                <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{lines[i].morph}</Text>
-              </View>
-            ))}
-          </Card>
-        )}
-        {ukbariOn && ukbari && (passages.length ? passages.map((passage, i) => <Passage key={i} passage={passage} onWord={passage.from >= 0} palette={palette} onClose={onClose} />)
-          : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingHorizontal: 2 }}>لم يتكلم العكبري على هذه الكلمة ولا على آيتها.</Text>)}
-        {none && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>لم تبقِ كتابًا للإعراب على هاتفك. اختر ما تريد، ويعمل بلا اتصال.</Text>}
-        {ukbariOn && ukbari === false && (
-          <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>تعذّرت قراءة كتاب العكبري على هاتفك. احذفه ونزّله مرة أخرى.</Text>
-        )}
-        {(none || !ukbariOn || ukbari === false) && <BookList kind="irab" palette={palette} />}
-      </ScrollView>
-      {shortOn && (
-        <View style={{ marginHorizontal: 16, marginTop: 6, marginBottom: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {IRAB_SOURCES.map(source => <ExternalLink key={source.url} url={source.url} color={palette.muted} size={13}>{source.name}</ExternalLink>)}
-        </View>
-      )}
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>{body}</ScrollView>
+      {sources}
     </View>
   );
 }
 
-/** One of al-'Ukbari's passages: the book and page on top (a link to the page), then his text with Quran words in the Quran font. */
 function Passage({ passage, onWord, palette, onClose }: { passage: BookPassage; onWord: boolean; palette: Palette; onClose?: () => void }) {
   return (
     <Card palette={palette} pad={[10, 14]} gap={4}>

@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * No seed file declares him, so this module is his only author. He is not a
@@ -17,11 +17,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const waraqahIbnNawfal = {
   kind: 'PERSON',
   slug: 'waraqah-ibn-nawfal',
-  name: 'ورقة بن نوفل',
-  nameTransliterated: 'Waraqah ibn Nawfal',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['waraqah/sex'] },
   },
   virtues: [
     {
@@ -40,6 +37,6 @@ const waraqahIbnNawfal = {
       claims: ['waraqah/cousin-khadijah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default waraqahIbnNawfal;

@@ -15,10 +15,6 @@ import itqan from '@shared/data/quran/itqanBalagha';
 import { num } from '@shared/quran/arabicNumber';
 import { chapterTitle, plainName, examplesOf, termNamed } from '@shared/quran/balaghaTerms';
 
-/**
- * A balagha term's page (owner, 2026-11-18): its definition in the scholars' words, each quote whole with its page, then
- * every paragraph of al-Suyuti's under it that quotes an ayah, the quoted words lit and the ayat a tap from the mushaf.
- */
 export default function BalaghaTermScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -32,7 +28,7 @@ export default function BalaghaTermScreen() {
   const head = <ShareHead title={plainName(term.name)} sub={`${chapterTitle(itqan, term.kind)} · الإتقان للسيوطي`} palette={palette} />;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll />
+      <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
         <View style={{ gap: 2 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{plainName(term.name)}</Text>

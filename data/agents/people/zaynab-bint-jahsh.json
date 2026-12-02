@@ -1,0 +1,11 @@
+{
+  "slug": "zaynab-bint-jahsh",
+  "name": "زينب بنت جحش",
+  "nameTransliterated": "Zaynab bint Jahsh",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "zaynab-jahsh/sex"
+    ]
+  }
+}

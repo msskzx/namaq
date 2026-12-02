@@ -1,0 +1,11 @@
+{
+  "slug": "zaid-ibn-al-khattab",
+  "name": "زيد بن الخطاب",
+  "nameTransliterated": "Zaid ibn al-Khattab",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "zaid-ibn-al-khattab-siyar57/sex"
+    ]
+  }
+}

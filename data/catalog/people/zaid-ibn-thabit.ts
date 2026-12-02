@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -12,11 +12,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const zaidIbnThabit = {
   kind: 'PERSON',
   slug: 'zaid-ibn-thabit',
-  name: 'زيد بن ثابت',
-  nameTransliterated: 'Zaid ibn Thabit',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'زيد بن ثابت بن الضحاك بن زيد بن لوذان بن عمرو بن عبد عوف بن غنم بن مالك بن النجار بن ثعلبة الأنصاري الخزرجي النجاري',
       claims: legacyUnreviewed,
@@ -28,6 +25,6 @@ const zaidIbnThabit = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'thabit-ibn-al-dahhak', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default zaidIbnThabit;

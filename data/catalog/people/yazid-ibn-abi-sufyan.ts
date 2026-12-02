@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Read in full from data/history/batches/yazid-ibn-abi-sufyan (Siyar entry
@@ -12,11 +12,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const yazidIbnAbiSufyan = {
   kind: 'PERSON',
   slug: 'yazid-ibn-abi-sufyan',
-  name: 'يزيد بن أبي سفيان',
-  nameTransliterated: 'Yazid ibn Abi Sufyan',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'يَزِيْدُ بنُ أَبِي سُفْيَانَ بنِ حَرْبِ بنِ أُمَيَّةَ بنِ عَبْدِ شَمْسٍ بنِ عَبْدِ مَنَافٍ بنِ قُصَيِّ الأُمَوِيُّ',
       claims: ['yazid-ibn-abi-sufyan-siyar68/full-name'],
@@ -54,6 +51,6 @@ const yazidIbnAbiSufyan = {
       claims: ['yazid-ibn-abi-sufyan-siyar68/half-brother'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default yazidIbnAbiSufyan;

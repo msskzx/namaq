@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Read against data/history/batches/sawdah-bint-zamah, her own Siyar entry
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const sawdahBintZamah = {
   kind: 'PERSON',
   slug: 'sawdah-bint-zamah',
-  name: 'سَوْدَةُ بِنْتُ زَمْعَةَ',
-  nameTransliterated: 'Sawdah bint Zam\'ah',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'سَوْدَةُ أُمُّ المُؤْمِنِيْنَ بِنْتُ زَمْعَةَ بنِ قَيْسٍ العَامِرِيَّةُ القُرَشِيَّةُ، العَامِرِيَّةُ',
       claims: ['sawdah-bint-zamah-siyar40/full-name'],
@@ -51,6 +48,6 @@ const sawdahBintZamah = {
       claims: ['sawdah-bint-zamah-siyar40/husband-sakran'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default sawdahBintZamah;

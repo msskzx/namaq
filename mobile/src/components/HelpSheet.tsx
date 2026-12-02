@@ -1,27 +1,26 @@
+import { markTone } from '@/lib/marks';
 import { ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import ExternalLink from '@/ui/ExternalLink';
 import { BOOKS, ORDER_HELP } from '@shared/quran/surahOrder';
-import { blend, type Palette } from '@/lib/theme';
+import type { Palette } from '@/lib/theme';
 import { LEGEND_SOURCE, MARK_LEGEND } from '@shared/quran/wordMatch';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 
 export type HelpTopic = 'branches' | 'compare' | 'prophets' | 'order';
 
-/** A coloured sample word and what its colour means. */
-/** The colour of each likeness (MARK_LEGEND), as the colour setting draws it, with the kind of difference the books name for it. */
 function Legend({ palette }: { palette: Palette }) {
   return <>
-    {MARK_LEGEND.map(item => <Key key={item.kind} word={item.word} color={(item.kind !== 'plain' && palette.marks[item.kind]) || palette.ink} text={item.ar} palette={palette} />)}
+    {MARK_LEGEND.map(item => <Key key={item.kind} word={item.word} band={item.kind === 'plain' ? undefined : markTone(palette, { kind: item.kind })} text={item.ar} palette={palette} />)}
     <Text style={{ color: palette.muted, fontSize: 13 }}>{LEGEND_SOURCE.ar}</Text>
   </>;
 }
 
-function Key({ word, color, text, palette }: { word: string; color: string; text: string; palette: Palette }) {
+function Key({ word, band, text, palette }: { word: string; band?: string; text: string; palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <QuranWord look={{ color }} place={{ minWidth: 64, textAlign: 'center' }}>{word}</QuranWord>
+      <QuranWord look={{ color: palette.ink, backgroundColor: band }} place={{ minWidth: 64, textAlign: 'center' }}>{word}</QuranWord>
       <Text style={{ flex: 1, color: palette.ink, fontSize: 15, textAlign: 'right' }}>{text}</Text>
     </View>
   );
@@ -29,10 +28,6 @@ function Key({ word, color, text, palette }: { word: string; color: string; text
 
 const TITLES: Record<HelpTopic, string> = { branches: 'قواعد المطابقة', compare: 'كيف نقارن؟', prophets: 'كيف تُقرأ القصة؟', order: 'من أين هذا الكلام؟' };
 
-/**
- * The page help the website keeps in its settings sheet (MatchingRules in src/app/quran/branches/BranchHeading.tsx),
- * with the colour legend inside it. Shared by the branches and compare tabs.
- */
 export default function HelpSheet({ topic, note, onClose, palette }: { topic: HelpTopic | null; note?: string; onClose: () => void; palette: Palette }) {
   const paragraph = { color: palette.ink, fontSize: 15, lineHeight: 25, textAlign: 'right' as const };
   return (
@@ -56,7 +51,7 @@ export default function HelpSheet({ topic, note, onClose, palette }: { topic: He
           <Text style={paragraph}>كل صفحة تجمع سورتين، وكل بطاقة تضع آية من كل سورة جنبًا إلى جنب. اختيرت البطاقات لأن الآيتين في المشهد نفسه أو تشتركان في عبارة نادرة، لا لعدد الكلمات المشتركة. اضغط كلمة ملوّنة لتضيء نظيرتها في الآية الأخرى. النص برواية حفص.</Text>
           <View style={{ gap: 4, borderTopWidth: 1, borderColor: palette.rule, paddingTop: 10 }}>
             <Legend palette={palette} />
-            {palette.marks.root && <Key word="بَيَانٌ" color={blend(palette.marks.root, palette.muted, 0.45)} text="من جذر مشترك بلفظ مختلف، وقد يختلف المعنى" palette={palette} />}
+            {markTone(palette, { kind: 'root' }) && <Key word="بَيَانٌ" band={markTone(palette, { kind: 'root' })} text="من جذر مشترك بلفظ مختلف، وقد يختلف المعنى" palette={palette} />}
           </View>
         </>}
       </ScrollView>}

@@ -1,5 +1,3 @@
-// The compare quiz (shared/quiz/compareQuiz.ts) as the matrix only (owner, 2026-11-17: no trees): the given ayah whole, the
-// asked ayah with a box wherever it parts from it. Grading, hints and the checked marks follow the tree quiz's.
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useFitReport, type OnFit } from '@/lib/useFit';
@@ -12,7 +10,7 @@ import type { Hints } from '@shared/quiz/hints';
 import { useKeyboardShown } from '@/lib/keyboard';
 import { openCompare } from '@/lib/ways';
 import { type Palette } from '@/lib/theme';
-import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
+import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import IconButton from '@/ui/IconButton';
 import Card, { UnderCard } from '@/ui/Card';
 import { BlankBoxes } from './quran/text/WriteBoxes';
@@ -25,11 +23,9 @@ const ayahOf = (key: string) => Number(key.split(':')[1]);
 
 type Asked = { compare: CompareAsk; sources?: QuizSource[] };
 
-/** Given words in the app-wide word-match colours: same words terracotta, written differently amber, same root purple. */
-const Words = ({ line, at, palette }: { line: CompareLine; at: number[]; palette: Palette }) =>
-  <>{at.map(i => <AyahWords key={i} mark={line.tones[i] && { kind: line.tones[i]! }} look={line.tones[i] ? undefined : { color: palette.ink }}>{line.words[i]}</AyahWords>)}</>;
+const wordsOf = (line: CompareLine, at: number[], palette: Palette, key = '') =>
+  at.map(i => <AyahWords key={`${key}:${i}`} mark={line.tones[i] && { kind: line.tones[i]! }} look={line.tones[i] ? undefined : { color: palette.ink }}>{line.words[i]}</AyahWords>);
 
-/** One ayah of the matrix in its card: its reference above, its words flowing right to left, then its number. */
 function Line({ line, palette, children, after }: { line: CompareLine; palette: Palette; children: React.ReactNode; after?: React.ReactNode }) {
   return (
     <Card palette={palette} pad={10} gap={2}>
@@ -43,21 +39,17 @@ function Line({ line, palette, children, after }: { line: CompareLine; palette: 
   );
 }
 
-function Bar({ label, onPress, Icon, palette }: { label: string; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; palette: Palette }) {
+function Bar({ label, onPress, Icon }: { label: string; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; palette: Palette }) {
   return (
     <IconButton Icon={Icon} label={label} onPress={onPress} tone="ink" />
   );
 }
 
-/** The buttons under a question, on the right as across the app. */
 const Buttons = ({ children }: { children: React.ReactNode }) =>
   <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>{children}</View></UnderCard>;
 
-/** The question: the given ayah, then the asked one with a box in each part, and the hint bulb. */
 export function CompareInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit }: { question: Asked; typed: string[]; onType: (blank: number, text: string) => void; palette: Palette; header?: React.ReactNode;
-  /** The hints shown so far, when the quiz keeps them (solo, so the review can mark them); otherwise they live here. */
   hints?: Hints; onHints?: (hints: Hints) => void;
-  /** In a feed card that follows its content: how much taller it is than its room (lib/useFit.ts). */
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
@@ -66,7 +58,6 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
   const hints = kept ?? own;
   const shown = useMemo(() => compareHintsOf(ask, hints), [ask, hints]);
   const pieces = useMemo(() => comparePieces(ask), [ask]);
-  // Each blank in recite mode's boxes (owner, 2026-11-19): its first two words to write, the rest faint.
   const blanks = useMemo(() => ask.blanks.map((_, blank) => writeBlank(blank, blankWords(ask, blank))), [ask]);
   const write = useWriteBlanks({ id: `${ask.card}:${ask.asked.key}`, blanks, texts: typed, onType });
   const typing = useKeyboardShown();
@@ -76,11 +67,11 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
       <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
         {header}
         <View style={{ gap: 10, padding: 12 }}>
-          <Line line={ask.shown} palette={palette}><Words line={ask.shown} at={ask.shown.words.map((_, i) => i)} palette={palette} /></Line>
+          <Line line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>
           <Line line={ask.asked} palette={palette}>
             {pieces.map((piece, i) => 'given' in piece
-              ? <Words key={i} line={ask.asked} at={piece.given} palette={palette} />
-              : <BlankBoxes key={i} blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} />)}
+              ? wordsOf(ask.asked, piece.given, palette, String(i))
+              : <RowItem key={i}><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>)}
           </Line>
         </View>
       </ScrollView>
@@ -99,7 +90,6 @@ function Badge({ row, palette }: { row: Correction; palette: Palette }) {
   );
 }
 
-/** A checked blank under the asked ayah: its number and verdict, a bulb when hinted, and what was typed when wrong. */
 function Mark({ row, palette, hinted }: { row: Correction; palette: Palette; hinted: boolean }) {
   const typed = row.typed ? row.typed.split(/\s+/) : [];
   return (
@@ -119,12 +109,7 @@ function Mark({ row, palette, hinted }: { row: Correction; palette: Palette; hin
   );
 }
 
-/**
- * The checked question: each blank shows its words, the ones enough to type underlined, after its numbered badge, and under the
- * ayah each blank's verdict and what was typed when wrong. The card opens on the compare page.
- */
 export function CompareFeedback({ question, typed, palette, header, hints, onFit }: { question: Asked; typed: string[]; palette: Palette; header?: React.ReactNode; hints?: Hints;
-  /** In a feed card that follows its content: how much taller it is than its room (lib/useFit.ts). */
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
@@ -138,17 +123,17 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
       <ScrollView {...fit} style={{ flex: 1 }}>
         {header}
         <View style={{ gap: 10, padding: 12 }}>
-          <Line line={ask.shown} palette={palette}><Words line={ask.shown} at={ask.shown.words.map((_, i) => i)} palette={palette} /></Line>
+          <Line line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>
           <Line line={ask.asked} palette={palette}
             after={<View style={{ gap: 6, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderColor: palette.rule }}>
               {rows.map(row => <Mark key={row.index} row={row} palette={palette} hinted={!!hints?.[row.index]} />)}
             </View>}>
             {pieces.map((piece, i) => {
-              if ('given' in piece) return <Words key={i} line={ask.asked} at={piece.given} palette={palette} />;
+              if ('given' in piece) return wordsOf(ask.asked, piece.given, palette, String(i));
               const row = rows[piece.blank];
               const words = blankWords(ask, piece.blank);
               const cut = neededCut(words, row.needed);
-              return [<Badge key={`b${i}`} row={row} palette={palette} />, ...words.map((word, at) => (
+              return [<RowItem key={`b${i}`}><Badge row={row} palette={palette} /></RowItem>, ...words.map((word, at) => (
                 <AyahWords key={`${i}:${at}`} look={at < cut ? { textDecorationLine: 'underline', textDecorationColor: palette.accent } : undefined}>{word}</AyahWords>
               ))];
             })}

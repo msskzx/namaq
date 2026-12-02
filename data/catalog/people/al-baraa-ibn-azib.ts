@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData15.ts entry. Maternal
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alBaraaIbnAzib = {
   kind: 'PERSON',
   slug: 'al-baraa-ibn-azib',
-  name: 'البراء بن عازب',
-  nameTransliterated: 'Al-Baraa ibn Azib',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'البراء بن عازب بن الحارث الأنصاري الحارثي المدني',
       claims: legacyUnreviewed,
@@ -23,6 +20,6 @@ const alBaraaIbnAzib = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alBaraaIbnAzib;

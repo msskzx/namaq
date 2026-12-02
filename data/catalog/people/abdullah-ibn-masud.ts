@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // The seed entry is retired, so this module is the author; what it held and
 // no batch cites is carried below with its evidence owed. The chapter puts
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdullahIbnMasud = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-masud',
-  name: 'عبد الله بن مسعود',
-  nameTransliterated: 'Abdullah ibn Masud',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     // Carried from the retired seed entry, which took it from the Siyar
     // without citing it.
     fullName: {
@@ -40,6 +37,6 @@ const abdullahIbnMasud = {
     // here or not at all.
     { type: 'SON', inverse: 'FATHER', to: 'masud-ibn-ghafil', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnMasud;

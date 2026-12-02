@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData15.ts entry. Poet; real
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alNabighahAlJadi = {
   kind: 'PERSON',
   slug: 'al-nabighah-al-jadi',
-  name: 'النابغة الجعدي',
-  nameTransliterated: 'Al-Nabighah al-Jadi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'قيس بن عبد الله بن عدس بن ربيعة بن جعدة',
       claims: legacyUnreviewed,
@@ -21,6 +18,6 @@ const alNabighahAlJadi = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alNabighahAlJadi;

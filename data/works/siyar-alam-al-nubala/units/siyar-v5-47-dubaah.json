@@ -346,7 +346,8 @@
       "subject": "m_db_c",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_db_rasul"
+        "object": "m_db_rasul",
+        "word": { "span": "sp_db_cousin", "exact": "بِنْتُ عَمِّ", "of": "subject", "kind": "BINT_AMM" }
       },
       "restsOn": [
         "st_db_cousin"

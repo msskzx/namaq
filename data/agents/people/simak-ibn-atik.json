@@ -1,0 +1,9 @@
+{
+  "slug": "simak-ibn-atik",
+  "name": "سماك بن عتيك",
+  "nameTransliterated": "Simak ibn Atik",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

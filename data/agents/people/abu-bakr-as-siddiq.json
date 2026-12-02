@@ -1,0 +1,11 @@
+{
+  "slug": "abu-bakr-as-siddiq",
+  "name": "أبو بكر الصديق",
+  "nameTransliterated": "Abu Bakr as-Siddiq",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "abu-bakr/sex"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "fatimah-bint-asad",
+  "name": "فَاطِمَةُ بِنْتُ أَسَدِ",
+  "nameTransliterated": "Fatimah bint Asad",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "fatimah-bint-asad-siyar17/sex"
+    ]
+  }
+}

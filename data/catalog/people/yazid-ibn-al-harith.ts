@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * One of the fourteen the sira names as the dead of Badr. He had no subject in
@@ -9,14 +9,11 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const yazidIbnAlHarith = {
   kind: 'PERSON',
   slug: 'yazid-ibn-al-harith',
-  name: 'يزيد بن الحارث',
-  nameTransliterated: 'Yazid ibn al-Harith',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['yazid-harith/sex'] },
   },
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default yazidIbnAlHarith;

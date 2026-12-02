@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/al-baraa-ibn-malik, entry 26, the tenth
 // and final chapter of this run (immediately after Suhail ibn Amr, entry
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alBaraaIbnMalik = {
   kind: 'PERSON',
   slug: 'al-baraa-ibn-malik',
-  name: 'البراء بن مالك',
-  nameTransliterated: 'Al-Baraa ibn Malik',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'البَرَاءُ بنُ مَالِكِ بنِ النَّضْرِ بنِ ضَمْضَمٍ الأَنْصَارِيُّ بنِ زَيْدِ بنِ حَرَامِ بنِ جُنْدَبِ بنِ عَامِرِ بنِ غَنْمِ بنِ عَدِيِّ بنِ النَّجَّارِ الأَنْصَارِيُّ، النَّجَّارِيُّ، المَدَنِيُّ',
       claims: ['al-baraa-ibn-malik-siyar26/full-name'],
@@ -46,6 +43,6 @@ const alBaraaIbnMalik = {
       claims: ['al-baraa-ibn-malik-siyar26/half-brother'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alBaraaIbnMalik;

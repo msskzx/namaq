@@ -1,0 +1,11 @@
+{
+  "slug": "abdullah-ibn-jubayr",
+  "name": "عبد الله بن جبير",
+  "nameTransliterated": "Abdullah ibn Jubayr",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "ibn-jubayr/sex"
+    ]
+  }
+}

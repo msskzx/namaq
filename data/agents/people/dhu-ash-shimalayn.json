@@ -1,0 +1,11 @@
+{
+  "slug": "dhu-ash-shimalayn",
+  "name": "ذو الشمالين عمير بن عبد عمرو",
+  "nameTransliterated": "Dhu ash-Shimalayn",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "dhu-ash-shimalayn/sex"
+    ]
+  }
+}

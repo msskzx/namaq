@@ -1,13 +1,24 @@
-// docs/plans/quran-relations-page.md
+// see docs/plans/quran-relations-page.md
 const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ⁠࣓-ࣿ]/g;
 const BASMALA = 'بسم الله الرحمن الرحيم';
 
-/** The page writes a hamza on a seat as the seat with a hamza mark (يٕ, وٕ); typed text and older texts as one letter (ئ, ؤ). */
 export const seated = (word: string) => word
   .replace(/[يى]([\u064B-\u0652]*)[\u0654\u0655]/g, 'ئ$1')
   .replace(/و([\u064B-\u0652]*)[\u0654\u0655]/g, 'ؤ$1');
 
+const normalized = new Map<string, string>();
+const NORMALIZED_MAX = 60_000;
+
 export function normalizeWord(token: string): string {
+  let value = normalized.get(token);
+  if (value === undefined) {
+    if (normalized.size >= NORMALIZED_MAX) normalized.clear();
+    normalized.set(token, (value = normalizeUncached(token)));
+  }
+  return value;
+}
+
+function normalizeUncached(token: string): string {
   return seated(token)
     .replace(/\u200f/g, '')
     .replace(MARKS, '')
@@ -16,6 +27,19 @@ export function normalizeWord(token: string): string {
     .replace(/ة/g, 'ه')
     .replace(/ک/g, 'ك');
 }
+
+const TYPED_ARTICLE = /^ال/;
+const LEADING_NON_LETTERS = /^[^ء-ي]+/;
+const SHORTEST_WITH_ARTICLE = 5;
+
+export type SearchTerm = { term: string; bare?: string };
+
+export function searchTerm(typed: string, normalized: string): SearchTerm {
+  const article = TYPED_ARTICLE.test(plainName(typed).replace(LEADING_NON_LETTERS, '')) && normalized.length >= SHORTEST_WITH_ARTICLE;
+  return article ? { term: normalized, bare: normalized.slice(2) } : { term: normalized };
+}
+
+export const holdsWord = (normalizedHay: string, { term, bare }: SearchTerm) => normalizedHay.includes(term) || (!!bare && normalizedHay.includes(bare));
 
 export type AyahWords = { display: string[]; norm: string[] };
 

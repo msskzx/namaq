@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/al-baraa-ibn-marur, entry 53. The seed
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alBaraaIbnMarur = {
   kind: 'PERSON',
   slug: 'al-baraa-ibn-marur',
-  name: 'البراء بن معرور',
-  nameTransliterated: 'Al-Baraa ibn Marur',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['al-baraa/sex'] },
     fullName: {
       value: 'البَرَاءُ بنُ مَعْرُوْرِ بنِ صَخْرِ بنِ خَنْسَاءَ بنِ سِنَانَ الخَزْرَجِيُّ',
       claims: ['al-baraa-ibn-marur-siyar53/full-name'],
@@ -50,6 +47,6 @@ const alBaraaIbnMarur = {
     // so the edge stays uncited: see the batch's summary.md.
     { type: 'FATHER', inverse: 'SON', to: 'bishr-ibn-al-baraa', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alBaraaIbnMarur;

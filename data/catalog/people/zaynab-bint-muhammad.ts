@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Read in full from data/history/batches/zaynab-bint-muhammad. The Siyar gives
@@ -11,11 +11,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const zaynabBintMuhammad = {
   kind: 'PERSON',
   slug: 'zaynab-bint-muhammad',
-  name: 'زينب بنت محمد',
-  nameTransliterated: 'Zaynab bint Muhammad',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'زينب بنت محمد بن عبد الله بن عبد المطلب بن هاشم القرشية الهاشمية',
       claims: legacyUnreviewed,
@@ -58,6 +55,6 @@ const zaynabBintMuhammad = {
       claims: ['zaynab-siyar28/husband'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default zaynabBintMuhammad;

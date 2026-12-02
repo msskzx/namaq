@@ -1,15 +1,12 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/amr-ibn-said-al-umawi, entry 50, the
 // page between his brothers Khalid (entry 48) and Aban (entry 49).
 const amrIbnSaidAlUmawi = {
   kind: 'PERSON',
   slug: 'amr-ibn-said-al-umawi',
-  name: 'عمرو بن سعيد الأموي',
-  nameTransliterated: 'Amr ibn Said al-Umawi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عَمْرُو بنُ سَعِيْدِ بنِ العَاصِ الأُمَوِيُّ',
       claims: ['amr-ibn-said-al-umawi-siyar50/fullName'],
@@ -43,6 +40,6 @@ const amrIbnSaidAlUmawi = {
       claims: ['amr-ibn-said-al-umawi-siyar50/brother-aban'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default amrIbnSaidAlUmawi;

@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Named among the dead of Uhud, with no subject in the app until this batch
@@ -10,11 +10,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const hanzalahIbnAbiAmir = {
   kind: 'PERSON',
   slug: 'hanzalah-ibn-abi-amir',
-  name: 'حنظلة بن أبي عامر',
-  nameTransliterated: 'Hanzalah ibn Abi Amir',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['hanzalah/sex'] },
   },
   virtues: [
     {
@@ -26,6 +23,6 @@ const hanzalahIbnAbiAmir = {
 
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default hanzalahIbnAbiAmir;

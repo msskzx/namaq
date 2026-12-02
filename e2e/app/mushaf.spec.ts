@@ -1,5 +1,6 @@
 import { closeSource, expect, longPress, open, openSource, readerPage, reciteBarsHidden, stored, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
+import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { itqanAt, itqanCredit } from '../../shared/quran/itqanBalagha';
@@ -118,18 +119,18 @@ test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is do
   await expect(page.getByText('لم يتكلم العكبري على هذه الكلمة ولا على آيتها.')).toBeVisible();
 });
 
-test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah on the ayah behind the other pill', async ({ page }) => {
+test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah on another word tapped in the ayah', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
   await page.getByRole('button', { name: 'معنى الكلمة' }).click();
   await expect(page.getByRole('heading', { name: `${S(1)} ٢` })).toBeVisible();
-  // Ibn Qutaybah explains «ٱلۡعَٰلَمِينَ» in this ayah, not the pressed word, so the sheet opens on al-Raghib's root article.
-  await expect(page.getByRole('tab', { name: 'المفردات للراغب' })).toHaveAttribute('aria-selected', 'true');
+  // Ibn Qutaybah explains «ٱلۡعَٰلَمِينَ» in this ayah, not the pressed word, so only al-Raghib's root article shows under it.
   await expect(page.getByText(/الثناء عليه بالفضيلة/).first()).toBeVisible();
+  await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toHaveCount(0);
   await openSource(page);
   await expect(page.getByText('المفردات للراغب، ص ٢٥٦')).toBeVisible();
   await closeSource(page);
-  await page.getByRole('tab', { name: 'غريب القرآن لابن قتيبة' }).click();
+  await page.getByRole('link', { name: /عَٰلَمِينَ/ }).last().click();
   await expect(page.getByText(/أصناف الخلق/).first()).toBeVisible();
   await openSource(page);
   await expect(page.getByText('غريب القرآن لابن قتيبة، ص ٣٨')).toBeVisible();
@@ -145,7 +146,7 @@ test('an ayah\'s balagha shows al-Suyuti\'s paragraphs, then al-Zamakhshari\'s p
   await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
   await expect(page.getByRole('heading', { name: `${S(1)} ٢` })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'الإتقان للسيوطي' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText('«الصِّفَةُ»', { exact: false }).first()).toBeVisible();
+  await expect(page.getByText(drawn('«الصِّفَةُ»'), { exact: false }).first()).toBeVisible();
   await openSource(page);
   // The first source line is the first paragraph's: its part and page.
   await expect(page.getByText(itqanCredit(itqanAt(itqan, '1:2')[0]), { exact: true })).toBeVisible();
@@ -192,7 +193,7 @@ test.describe('surah topics', () => {
     await open(page, '/read');
     await pressWord(page, 'عَنِ');
     await page.getByRole('button', { name: 'موضوع الآية في السورة' }).click();
-    await expect(page.getByRole('heading', { name: `موضوعات سورة ${S(78)}` })).toBeVisible();
+    await expect(page.getByRole('heading', { name: drawn(`موضوعات سورة ${S(78)}`) })).toBeVisible();
     await expect(page.getByText(/^مقصودها الدلالة على أن يوم القيامة/)).toBeVisible();
     await expect(page.getByText('التفسير الموضوعي لسور القرآن الكريم، جامعة الشارقة، ج ٩ ص ٤')).toBeVisible();
     await page.getByRole('button', { name: /^٤\. جزاء المتقين/ }).click();
@@ -386,6 +387,26 @@ test('recite from the top bar starts at the page start', async ({ page }) => {
   await reciteBarsHidden(page);
 });
 
+test('the recite bar keeps the owner\'s order, right to left, and every button fits inside it on a 360-point phone', async ({ page }) => {
+  // Owner, 2026-11-28: from the left, fold, end, page reset, step back, pen, next ayah, next word, each with its name under it.
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page, '/read');
+  await page.getByText(IHDINA, { exact: true }).first().click();
+  await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
+  await page.getByRole('button', { name: 'سمّع من أول الصفحة' }).click();
+  const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
+  const edge = (await bar.boundingBox())!;
+  const fromLeft = ['اطوِ', 'إنهاء', 'أعد الصفحة', 'تراجع', 'اكتب', 'آية', 'كلمة'];
+  const buttons = await Promise.all(fromLeft.map(name => bar.getByRole('button').filter({ hasText: name }).boundingBox()));
+  for (const [at, box] of buttons.entries()) {
+    expect(box!.x).toBeGreaterThanOrEqual(edge.x);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(edge.x + edge.width);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(edge.y + edge.height);
+    expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
+    if (at) expect(box!.x).toBeGreaterThanOrEqual(buttons[at - 1]!.x + buttons[at - 1]!.width);
+  }
+});
+
 test('the eye offers the selected ayah, and nothing to continue or review on a first visit', async ({ page }) => {
   const start = async () => (await stored<{ position: { start: string } }>(page, 'reader-recite-last'))?.position.start;
   await open(page, '/read');
@@ -416,6 +437,38 @@ test.describe('the eye with a recitation to continue and a forgotten ayah', () =
     await expect(page.getByText(/مراجعة/)).toBeVisible();
   });
 });
+
+const LONG_REVIEWS = [
+  { surahs: [2], shown: 'مراجعة ١ من ٢٨٦' },
+  { surahs: [2, 3, 4, 5, 6, 7], shown: 'مراجعة ١ من ١١٥٣' },
+];
+for (const { surahs, shown } of LONG_REVIEWS) {
+  test.describe(`a review of ${surahs.length} surahs`, () => {
+    const sizes: Record<number, number> = { 2: 286, 3: 200, 4: 176, 5: 120, 6: 165, 7: 206 };
+    const forgot = Object.fromEntries(surahs.flatMap(surah => Array.from({ length: sizes[surah] }, (_, at) => [`${surah}:${at + 1}`, { forgot: 1, at: 1 }])));
+    test.use({ seed: { 'ayah-forgot': forgot } });
+    test('its count fits in the recite bar beside every button on a 360-point phone', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      await open(page, '/read');
+      await page.getByText(HAMD, { exact: true }).first().click();
+      await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
+      await page.getByRole('button', { name: 'راجع ما نسيت' }).click();
+      const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
+      const edge = (await bar.boundingBox())!;
+      const inside = (box: { x: number; y: number; width: number; height: number }) => {
+        expect(box.x).toBeGreaterThanOrEqual(edge.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(edge.x + edge.width);
+        expect(box.y + box.height).toBeLessThanOrEqual(edge.y + edge.height);
+      };
+      inside((await bar.getByLabel(shown).boundingBox())!);
+      for (const button of await bar.getByRole('button').all()) {
+        const box = (await button.boundingBox())!;
+        inside(box);
+        expect(box.width).toBeGreaterThanOrEqual(44);
+      }
+    });
+  });
+}
 
 test('recite from an ayah\'s long-press menu starts at that ayah', async ({ page }) => {
   const start = async () => (await stored<{ position: { start: string } }>(page, 'reader-recite-last'))?.position.start;
@@ -494,5 +547,21 @@ test.describe('zoom', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(() => stored<number>(page, 'reader-zoom')).toBe(1);
     await expect.poll(bottom).toBeLessThan(screen);
+  });
+});
+
+test.describe('moving the فاصلة', () => {
+  test.use({ seed: { 'reading-fasila': { quran: { key: '2:1', page: 2 } } } });
+  const fasilaPage = (page: import('@playwright/test').Page) => stored<{ quran?: { page: number } }>(page, 'reading-fasila').then(marks => marks?.quran?.page);
+
+  // The swipe up (owner, 2026-12-02) makes the same move. The web export cannot drive a vertical pull, so the swipe itself waits for the owner's check on the phone.
+  test('moving the فاصلة offers to put it back where it was', async ({ page }) => {
+    await open(page, '/read');
+    await page.getByText(HAMD, { exact: true }).first().click();
+    await page.getByRole('button', { name: 'ضع الفاصلة في هذه الصفحة: هنا توقفت' }).click();
+    await expect.poll(() => fasilaPage(page)).toBe(1);
+    await page.getByRole('button', { name: new RegExp(`^أعد الفاصلة إلى ${S(2)}`) }).click();
+    await expect.poll(() => fasilaPage(page)).toBe(2);
+    await expect(page.getByRole('button', { name: /^أعد الفاصلة/ })).toHaveCount(0);
   });
 });

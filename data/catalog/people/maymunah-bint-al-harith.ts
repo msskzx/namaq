@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const maymunahBintAlHarith = {
   kind: 'PERSON',
   slug: 'maymunah-bint-al-harith',
-  name: 'ميمونة بنت الحارث',
-  nameTransliterated: 'Maymunah bint al-Harith',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: ['maymunah-siyar27/sex'] },
     fullName: {
       value:
         'ميمونة بنت الحارث بن حزن بن بجير بن الهزم بن رويبة بن عبد الله بن هلال بن عامر بن صعصعة الهلالية',
@@ -57,6 +54,6 @@ const maymunahBintAlHarith = {
       claims: ['maymunah-siyar27/husband-prophet'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default maymunahBintAlHarith;

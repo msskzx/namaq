@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/az-zubayr-ibn-al-awwam. Arabic is verbatim
@@ -8,12 +8,9 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const azZubayrIbnAlAwwam = {
   kind: 'PERSON',
   slug: 'az-zubayr-ibn-al-awwam',
-  name: 'الزبير بن العوام',
-  nameTransliterated: 'Al-Zubayr ibn al-Awwam',
   hasProfile: true,
 
   fields: {
-    sex: { value: 'MALE', claims: ['zubayr/sex'] },
     // The heading carries the entry number and the collection marks, and the
     // lineage runs on past them into the next paragraph; both are dropped.
     fullName: {
@@ -84,6 +81,6 @@ const azZubayrIbnAlAwwam = {
       claims: legacyUnreviewed,
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default azZubayrIbnAlAwwam;

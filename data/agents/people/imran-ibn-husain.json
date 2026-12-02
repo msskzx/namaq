@@ -1,0 +1,9 @@
+{
+  "slug": "imran-ibn-husain",
+  "name": "عمران بن حصين",
+  "nameTransliterated": "Imran ibn Husain",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

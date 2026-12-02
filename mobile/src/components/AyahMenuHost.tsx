@@ -18,16 +18,19 @@ import BalaghaSheet from './BalaghaSheet';
 import NoteSheet from './NoteSheet';
 import TopicSheet, { type TopicOpen } from './TopicSheet';
 import { shareAyah } from './AyahShare';
+import GharibSheet, { type GharibTarget } from './GharibSheet';
+import IrabSheet, { type IrabTarget } from './IrabSheet';
+import WordSheet from './WordSheet';
+import { listen } from '@/lib/listen';
+import { lemmasAtMushafWord } from '@shared/quran/words';
+import { words } from '@/lib/words';
 
-/**
- * The reader's long-press menu for every ayah drawn off the mushaf (owner, 2026-11-22; ayah-page/agreed.md part 4): an
- * ayah view (AyahFlow, AyahLines) opens it here, once for the app, with the ayah's page and the mushaf first. A view of
- * several ayat (an oath, a story's place) opens it on the first, with a row of the ayat to pick the one meant. Its sheets
- * open over the page the ayah is on.
- */
 export default function AyahMenuHost({ children }: { children: ReactNode }) {
   const palette = usePalette();
-  const [menu, setMenu] = useState<{ keys: readonly string[]; key: string; at: MenuAt } | null>(null);
+  const [menu, setMenu] = useState<{ keys: readonly string[]; key: string; at: MenuAt; word?: number } | null>(null);
+  const [irab, setIrab] = useState<IrabTarget | null>(null);
+  const [gharib, setGharib] = useState<GharibTarget | null>(null);
+  const [lemmas, setLemmas] = useState<number[] | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [balagha, setBalagha] = useState<string | null>(null);
   const [noting, setNoting] = useState<string | null>(null);
@@ -36,23 +39,24 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
   const due = useSyncExternalStore(subscribeDueMarks, readDueMarks);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const facts = useAyahMenuFacts(menu?.key);
-  const open = useMemo<OpenAyahMenu>(() => (keys, at) => setMenu({ keys, key: keys[0], at }), []);
+  const open = useMemo<OpenAyahMenu>(() => (keys, at, word) => setMenu({ keys, key: word?.key ?? keys[0], at, word: word?.word }), []);
   const key = menu?.key ?? '';
   const [surah, ayah] = key.split(':').map(Number);
   const close = () => setMenu(null);
-  // On the ayah's own page, «صفحة الآية» would open it again.
   const path = usePathname();
   const params = useGlobalSearchParams<{ key?: string }>();
   const onItsPage = path === '/ayah' && params.key === key;
-  // Each button closes the menu, then does its thing for this ayah.
   const then = (act: (key: string) => void) => () => { close(); act(key); };
+  const word = menu?.word;
+  const wordLemmas = word === undefined ? [] : lemmasAtMushafWord(words, key, word);
   return (
     <AyahMenuContext.Provider value={open}>
       {children}
       {menu && (
         <FloatingMenu overlay at={menu.at} label={`الآية ${num(ayah)} من السورة ${num(surah)}`} onClose={close} palette={palette}
           groups={ayahMenuGroups(facts, {
-            ayat: menu.keys.length > 1 ? { keys: menu.keys, picked: key, onPick: picked => setMenu({ ...menu, key: picked }) } : undefined,
+            ayat: menu.keys.length > 1 ? { keys: menu.keys, picked: key, onPick: picked => setMenu({ ...menu, key: picked, word: undefined }) } : undefined,
+            listen: then(at => listen(at)),
             page: onItsPage ? undefined : then(openAyahPage),
             mushaf: then(at => openIntent({ tab: 'read', at })),
             recite: then(at => openIntent({ tab: 'read', at, recite: true })),
@@ -60,6 +64,9 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
             save: { on: bookmarks.some(item => item.id === ayahBookmarkId(key)), onPress: then(at => toggleBookmark({ id: ayahBookmarkId(at), text: ayahText(at), href: ayahHref(at) })) },
             note: { on: !!notes[key], onPress: then(setNoting) },
             tafsir: then(at => setPreview({ kind: 'tafsir', key: at })),
+            irab: word === undefined ? undefined : then(at => setIrab({ key: at, word })),
+            meaning: word === undefined ? undefined : then(at => setGharib({ key: at, word })),
+            places: wordLemmas.length ? { label: `مواضع «${words.lemmas[wordLemmas[0]][0]}» في القرآن`, onPress: then(() => setLemmas(wordLemmas)) } : undefined,
             balagha: then(setBalagha),
             readings: then(at => setPreview({ kind: 'readings', key: at })),
             trees: then(at => setPreview({ kind: 'trees', key: at })),
@@ -72,6 +79,9 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
       <AyahPreviewSheet preview={preview} onClose={() => setPreview(null)} palette={palette} />
       <BalaghaSheet ayah={balagha} onClose={() => setBalagha(null)} palette={palette} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
+      <IrabSheet target={irab} onClose={() => setIrab(null)} palette={palette} />
+      <GharibSheet target={gharib} onClose={() => setGharib(null)} palette={palette} />
+      <WordSheet lemmas={lemmas} onClose={() => setLemmas(null)} palette={palette} />
       <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openIntent({ tab: 'read', at: `${s}:${a}` })} palette={palette} />
     </AyahMenuContext.Provider>
   );

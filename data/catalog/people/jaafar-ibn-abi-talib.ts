@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const jaafarIbnAbiTalib = {
   kind: 'PERSON',
   slug: 'jaafar-ibn-abi-talib',
-  name: 'جَعْفَرُ بنُ أَبِي طَالِبٍ',
-  nameTransliterated: 'Jaafar ibn Abi Talib',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value:
         'جَعْفَرُ بنُ أَبِي طَالِبٍ عَبْدِ مَنَافٍ الهَاشِمِيُّ ابْنُ عَمِّ رَسُوْلِ اللهِ -صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ- عَبْدِ مَنَافٍ بنِ عَبْدِ المُطَّلِبِ بنِ هَاشِمِ بنِ عَبْدِ مَنَافٍ بنِ قُصَيِّ الهَاشِمِيُّ',
@@ -67,6 +64,6 @@ const jaafarIbnAbiTalib = {
       claims: ['jaafar-ibn-abi-talib-siyar34/pact-brother-muadh'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default jaafarIbnAbiTalib;

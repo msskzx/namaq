@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, onScreen, open, openSource, readerPage, tab, test } from './fixtures';
+import { closeSource, expect, onScreen, open, openSource, readerPage, tab, test, openCards } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
+import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 
 test('the Quran hub links to every tool', async ({ page }) => {
   await open(page, '/');
@@ -14,11 +15,28 @@ test('the Quran hub links to every tool', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'متشابهات القرآن' })).toBeVisible();
 });
 
+// Every ayah page is reached from the Quran tab, beside the mushaf (owner, 2026-11-28).
+test('«الآيات» opens every ayah page: a surah, then its ayah, or a typed place', async ({ page }) => {
+  await open(page, '/');
+  await tab(page, 'القرآن').click();
+  await page.getByRole('link', { name: 'الآيات', exact: true }).click();
+  await page.getByRole('link', { name: `سورة ${S(2)}، ٢٨٦ آية` }).click();
+  await expect(page.getByRole('heading', { name: S(2) })).toBeVisible();
+  await page.getByRole('link', { name: new RegExp(`^${S(2)} ٥: `) }).click();
+  await expect(page).toHaveURL(/\/ayah\?key=2(%3A|:)5/);
+  await open(page, '/ayat');
+  await page.getByLabel('ابحث عن سورة أو آية').fill('البقرة ٣٦');
+  await page.getByRole('link', { name: new RegExp(`^${S(2)} ٣٦: `) }).click();
+  await expect(page).toHaveURL(/\/ayah\?key=2(%3A|:)36/);
+});
+
 test('the surah order narrows to a juz and cites its books', async ({ page }) => {
   await open(page, '/order');
   await expect(page.getByRole('heading', { name: `${S(1)}` })).toBeVisible();
   await page.getByRole('button', { name: '١', exact: true }).click();
   await expect(page.getByRole('heading', { name: `${S(2)}` })).toBeVisible();
+  // The ayah above a surah's name is the last of the surah before it, so its small head names that surah (owner, 2026-12-02).
+  await expect(page.getByText('آية ٧', { exact: true })).toBeVisible();
   await page.evaluate(() => { window.open = url => { (window as unknown as { externalUrl: string }).externalUrl = String(url); return null; }; });
   // Its books are on the source line under it; a tap opens each with its page (owner, 2026-11-20).
   await openSource(page, 'السيوطي، تناسق الدرر');
@@ -32,15 +50,15 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
     if (strip) strip.scrollLeft = strip.scrollWidth;
   });
   await page.getByRole('button', { name: '٣٠', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `${S(78)}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: drawn(S(78)) })).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: البقاعي، نظم الدرر/ }).first()).toBeVisible();
 });
 
 // The list (owner, 2026-11-24): a tall cover from the scene itself, and under it the ayah's opening and one scholar's line with its book.
 test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it opens full screen and walks an-Nur 40, each saying with who says it, never «قيل»', async ({ page }) => {
-  await open(page, '/lataif');
+  await open(page, '/scenes');
   await expect(page.getByText(/وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ.*جامع البيان ١٧\/٣٢٩/)).toBeVisible();
-  await page.getByRole('link', { name: /^افتح مشهد/ }).click();
+  await page.getByRole('link', { name: /^افتح مشهد (?!الرحمن)/ }).click();
   await expect(page).toHaveURL(/\/scene/);
   for (const shot of ['بحر لجي', 'موج', 'موج فوقه', 'سحاب', 'ظلمات بعضها فوق بعض']) {
     await page.getByRole('tab', { name: shot, exact: true }).click();
@@ -64,9 +82,26 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
   await expect(page.getByText('ما هذه الظلمات؟')).toBeHidden();
 });
 
+// «الرحمن» (owner, 2026-11-24): still pages, the first with the name and its counts, the hadith pages each naming it; the
+// share button shares the very pages shown.
+test('«الرحمن» opens from «مشاهد» on its name and counts, turns its pages, and shares them', async ({ page }) => {
+  test.setTimeout(90_000);
+  await open(page, '/scenes');
+  await page.getByRole('link', { name: 'افتح مشهد الرحمن' }).click();
+  await expect(page).toHaveURL(/\/scene/);
+  await expect(page.getByText(/^١ من /)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/حديثًا من الصحيحين/).last()).toBeVisible();
+  // On the web the wheel turns the page a finger would.
+  await page.mouse.move(220, 480);
+  await page.mouse.wheel(0, 600);
+  await expect(page.getByText(/^٢ من /)).toBeVisible();
+  await page.getByRole('button', { name: 'شارك هذه الصفحات' }).click();
+  await expect(page.getByRole('button', { name: 'مشاركة هذه الصورة' })).toBeVisible({ timeout: 30_000 });
+});
+
 test('a new user\'s branches open as the matrix, with a switch to the tree', async ({ page }) => {
   // The matrix is the default view (owner, 2026-11-17).
-  await open(page, '/branches');
+  await openCards(page);
   await expect(page.getByRole('button', { name: /^قراءة / }).first()).toBeVisible();
   await page.getByRole('button', { name: 'عرض الشجرة' }).first().click();
   await expect(page.getByRole('button', { name: 'عرض المصفوفة' }).first()).toBeVisible();
@@ -83,7 +118,7 @@ test('every matrix has one studio: the read-along, and on a book matrix a switch
     }
     return found;
   };
-  await open(page, '/branches');
+  await openCards(page);
   await expect(page.getByLabel(/^الشجرة ١ من /)).toBeAttached();
   await expect.poll(async () => (await onScreen('استوديو القراءة')).length).toBe(1);
   expect(await onScreen('استوديو الروابط')).toHaveLength(0);
@@ -111,6 +146,24 @@ test('every matrix has one studio: the read-along, and on a book matrix a switch
   await expect(page.getByRole('button', { name: 'شاهد الروابط' })).toBeVisible();
 });
 
+test('the mutashabih tab opens on its index by surah; a row opens its card, which gives each book\'s answer, and the list button comes back', async ({ page }) => {
+  // Owner, 2026-11-24 (sketch quran-design/mutashabih-page): the index (design ب) leads to the card's page (design أ).
+  await open(page, '/branches');
+  await expect(page.getByRole('heading', { name: 'الفَاتِحَةْ' })).toBeVisible();
+  await page.getByRole('link', { name: /^الفَاتِحَةْ ١: / }).first().click();
+  await expect(page.getByLabel(/^الشجرة ١ من /)).toBeAttached();
+  await page.getByRole('button', { name: 'فهرس المتشابه بالسور' }).click();
+  await expect(page.getByRole('link', { name: /^الفَاتِحَةْ ١: / }).first()).toBeVisible();
+  // Al-Baqarah 126 and Ibrahim 35: three books give their reason, oldest author first, each from where his answer starts.
+  await page.getByRole('button', { name: 'ابحث' }).click();
+  const box = page.getByLabel('ابحث عن عبارة مشتركة بين آيتين أو أكثر');
+  await box.fill('رب اجعل هذا');
+  await box.press('Enter');
+  const said = page.getByText(/^قال (الإسكافي|الكرماني|ابن الزبير):$/).filter({ visible: true });
+  await expect(said).toHaveText(['قال الإسكافي:', 'قال الكرماني:', 'قال ابن الزبير:']);
+  await expect(page.getByText(/^والجواب عن ذلك من وجهين/).filter({ visible: true })).toBeVisible();
+});
+
 test.describe('branches', () => {
   // These tests are about the tree. Every card opens as its matrix (no setting picks the tree since 2026-11-23), so each
   // test switches the open card to its tree with the card's own button.
@@ -135,7 +188,7 @@ test.describe('branches', () => {
   };
 
   test('the tree switches to the matrix and back', async ({ page }) => {
-    await open(page, '/branches');
+    await openCards(page);
     await expect(page.getByLabel(/^الشجرة ١ من /)).toBeAttached();
     // Each card has its own switch, under it.
     await showTree(page);
@@ -146,7 +199,7 @@ test.describe('branches', () => {
   });
 
   test('a tree is saved, shows in «مدونتي» on home, and its «افتح» opens the tree', async ({ page }) => {
-    await open(page, '/branches');
+    await openCards(page);
     await page.getByRole('button', { name: 'حفظ الشجرة' }).first().click();
     await tab(page, 'الرئيسية').click();
     await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
@@ -177,7 +230,7 @@ test.describe('branches', () => {
     await expect(page.getByRole('button', { name: 'إيقاف مؤقت' })).toBeVisible();
     // Once grown, each ayah's path is lit in turn and its ayah read under the tree word by word, the word read lit.
     await expect(page.getByRole('button', { name: `قارن ${S(15)} ٤٥` })).toBeVisible({ timeout: 20_000 });
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('span, div')].some(item => getComputedStyle(item).backgroundColor === 'rgb(220, 197, 160)')), { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('span, div')].some(item => getComputedStyle(item).backgroundColor === 'rgb(246, 220, 154)')), { timeout: 15_000 }).toBe(true);
   });
 
   test('the tree video draws each box from where the app laid out its labels and words', async ({ page }) => {
@@ -303,7 +356,9 @@ test.describe('a saved compare card', () => {
     await page.getByRole('button', { name: 'الشجرة', exact: true }).first().click();
     await expect(page).toHaveURL(/\/branches/);
     await expect(page.getByRole('button', { name: 'عرض المصفوفة' }).filter({ visible: true }).first()).toBeVisible();
+    // The tab opens on its index again; its first card opens as the matrix.
     await page.reload();
+    await page.getByRole('link', { name: /^الفَاتِحَةْ ١: / }).first().click();
     await expect(page.getByRole('button', { name: /^قراءة / }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'عرض المصفوفة' })).toHaveCount(0);
   });
@@ -369,16 +424,16 @@ test('an opened word shows where it gathers: a bar picks a surah, names it with 
   await expect(page.getByRole('button', { name: new RegExp(`^افتح ${S(7)} .* في المصحف$`) }).first()).toBeInViewport();
 });
 
-test("a word's page opens with al-Raghib's words on its root and Ibn Qutaybah's meanings as chips at their ayat, each opening his entry", async ({ page }) => {
+test("a word's page opens with al-Raghib's words on its root and Ibn Qutaybah's meanings at their whole ayat, each opening his entry", async ({ page }) => {
   await open(page, '/words');
   await page.getByLabel('ابحث عن كلمة في القرآن').fill('فتنة');
   await page.getByRole('button', { name: /^فِتۡنَة، / }).click();
   await expect(page.getByText('قال الراغب:', { exact: true })).toBeVisible();
   await expect(page.getByText(/^أصل الفَتْنِ: إدخال الذّهب النار/)).toBeVisible();
-  // Each line: the ayah's words he explains, his meaning of them in his words, the ayah's place; the first is open.
-  const branches = page.getByRole('tab', { name: /، .* [٠-٩]+$/ });
-  await expect(branches.first()).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: new RegExp(`: الكفر، ${S(3)} ٧$`) }).click();
+  // Each place (owner, 2026-11-28): its whole ayah with his words lit, then the place and his meaning; the first is open.
+  const branches = page.getByRole('button', { name: /^.+ [٠-٩]+: .+$/ });
+  await expect(branches.first()).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: `${S(3)} ٧: الكفر`, exact: true }).click();
   await expect(page.getByText(`قال ابن قتيبة في ${S(3)} ٧:`)).toBeVisible();
   // «كاملًا» brings al-Raghib's whole article in the page's own section.
   await page.getByRole('button', { name: 'كلام الراغب فيها كاملًا' }).click();
@@ -390,7 +445,7 @@ test("a word's page holds Ibn Qutaybah's note on a phrase that explains it, and 
   await page.getByLabel('ابحث عن كلمة في القرآن').fill('ريب');
   await page.getByRole('button', { name: /^رَيۡب، / }).click();
   // His note is a branch of the word's meanings at the top too; the book's own section adds its card under them.
-  const note = page.getByText('لا شكَّ فيه', { exact: false });
+  const note = page.getByText(drawn('لا شكَّ فيه'), { exact: false });
   await expect(note.first()).toBeVisible();
   const before = await note.count();
   await page.getByRole('tab', { name: 'غريب القرآن لابن قتيبة' }).click();

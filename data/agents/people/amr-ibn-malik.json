@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-malik",
+  "name": "عمرو بن مالك",
+  "nameTransliterated": "Amr ibn Malik",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

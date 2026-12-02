@@ -2,7 +2,7 @@ import { expect, longPress, open, readerPage, stored, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 
 // The reader's long-press menu on every ayah view (owner, 2026-11-22; /mnt/project-files/ayah-page/agreed.md part 4):
-// the same buttons as the mushaf's, with the mushaf (and the ayah's page, away from it) first.
+// the same buttons as the mushaf's, with the mushaf first and the ayah's page first of the tools (owner, 2026-11-28).
 test.describe('a long press on an ayah off the mushaf', () => {
   test('on the ayah page, opens the reader\'s menu: its sheets, its marks, and the mushaf at the ayah', async ({ page }) => {
     await open(page, '/ayah?key=93:3');
@@ -16,7 +16,28 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.some(item => item.id === 'ayah:93:3')).toBe(true);
     await longPress(page, ayah);
     await page.getByRole('button', { name: 'تفسير السعدي' }).click();
-    await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toHaveCount(2);
+  });
+
+  test('finds the pressed word the mushaf\'s way, and offers its i\'rab, meaning and places', async ({ page }) => {
+    await open(page, '/ayah?key=43:79');
+    await longPress(page, page.getByText('مُبۡرِمُونَ', { exact: true }).first());
+    await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'مواضع «مُبۡرِمُون» في القرآن' })).toBeVisible();
+    const roots = await page.getByText('[برم]').count();
+    await page.getByRole('button', { name: 'معنى الكلمة' }).click();
+    await expect(page.getByText('[برم]')).toHaveCount(roots + 1);
+  });
+
+  test('a press beside the words, not on one, offers no word', async ({ page }) => {
+    await open(page, '/ayah?key=43:79');
+    const piece = (await page.getByText('مُبۡرِمُونَ', { exact: true }).first().locator('xpath=..').boundingBox())!;
+    await page.mouse.move(piece.x - 24, piece.y + piece.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    await page.mouse.up();
+    await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toHaveCount(0);
   });
 
   test('opens the mushaf at the ayah from the menu', async ({ page }) => {
@@ -38,5 +59,40 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await page.getByRole('radio', { name: 'الآية ٣' }).click();
     await page.getByRole('button', { name: 'احفظ الآية' }).click();
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(item => item.id)).toContain('ayah:37:3');
+  });
+
+  test('«استمع» plays the ayah where you are, with the same listening bar as the mushaf', async ({ page }) => {
+    const silence = await import('node:fs').then(fs => fs.readFileSync('mobile/assets/silence.mp3'));
+    await page.route(/\.mp3($|\?)/, route => route.fulfill({ body: silence, contentType: 'audio/mpeg' }));
+    await open(page, '/ayah?key=93:3');
+    await longPress(page, page.getByText('مَا', { exact: true }).first());
+    await page.getByRole('button', { name: 'استمع من هذه الآية' }).click();
+    const bar = page.getByRole('toolbar', { name: 'الاستماع' });
+    await expect(bar).toBeVisible();
+    await expect(page).toHaveURL(/\/ayah\?key=93(%3A|:)3/);
+    await bar.getByRole('button', { name: 'التكرار والقارئ' }).click();
+    await expect(page.getByRole('button', { name: 'القارئ والتنزيل' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'أوقف الاستماع' }).click();
+    await expect(bar).toBeHidden();
+  });
+
+  test('«استمع» off the mushaf leaves the mushaf on your page, with a way back to the ayah being read', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('place-seeded')) return;
+      sessionStorage.setItem('place-seeded', '1');
+      localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null }));
+      localStorage.setItem('listen-plan', JSON.stringify({ eachAyah: 1, rangeTimes: 0, pause: 'none', speed: 1 }));
+    });
+    const silence = await import('node:fs').then(fs => fs.readFileSync('mobile/assets/silence.mp3'));
+    await page.route(/\.mp3($|\?)/, route => route.fulfill({ body: silence, contentType: 'audio/mpeg' }));
+    await open(page, '/ayah?key=93:3');
+    await longPress(page, page.getByText('مَا', { exact: true }).first());
+    await page.getByRole('button', { name: 'استمع من هذه الآية' }).click();
+    await page.getByRole('tab', { name: 'القرآن' }).click();
+    await page.getByRole('link', { name: 'المصحف', exact: true }).click();
+    await expect(page.getByRole('button', { name: /^عُد إلى الآية التي تُتلى/ })).toBeVisible();
+    await expect.poll(() => readerPage(page)).toBe(300);
+    await expect(page.getByRole('toolbar', { name: 'الاستماع' })).toHaveCount(1);
   });
 });

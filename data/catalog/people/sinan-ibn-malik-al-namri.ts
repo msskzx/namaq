@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const sinanIbnMalikAlNamri = {
   kind: 'PERSON',
   slug: 'sinan-ibn-malik-al-namri',
-  name: 'سنان بن مالك',
-  nameTransliterated: 'Sinan ibn Malik Al Namri',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
@@ -23,6 +20,6 @@ const sinanIbnMalikAlNamri = {
     // the tie, with its evidence owed like the rest.
     { type: 'FATHER', inverse: 'SON', to: 'suhaib-ibn-sinan', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default sinanIbnMalikAlNamri;

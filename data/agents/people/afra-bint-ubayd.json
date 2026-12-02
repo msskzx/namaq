@@ -1,0 +1,9 @@
+{
+  "slug": "afra-bint-ubayd",
+  "name": "عفراء بنت عبيد",
+  "nameTransliterated": "Afra Bint Ubayd",
+  "sex": {
+    "value": "FEMALE",
+    "claims": "legacy-unreviewed"
+  }
+}

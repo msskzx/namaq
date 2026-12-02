@@ -1,0 +1,9 @@
+{
+  "slug": "amir-ibn-ghanm",
+  "name": "عامر بن غنم",
+  "nameTransliterated": "Amir ibn Ghanm",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

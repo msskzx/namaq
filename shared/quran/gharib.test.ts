@@ -5,7 +5,7 @@ import corpus from './quranText/corpus';
 import words from '../data/quran/words.json';
 import gharibWordsJson from '../data/quran/gharibWords.json';
 import { mushafPlacesOf, type WordsData } from './words';
-import { gharibAt, gharibCredit, gharibOfPlaces, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry, type GharibWordsData } from './gharib';
+import { ayahWordMeanings, gharibAt, gharibCredit, gharibOfPlaces, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatAt, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry, type GharibWordsData } from './gharib';
 
 const marks = gharibWordsJson as unknown as GharibWordsData;
 
@@ -61,13 +61,45 @@ describe("al-Raghib's al-Mufradat", () => {
 
   it('links the right word in an ayah the page spaces otherwise («بَعۡدَ مَا» in 2:181)', () => {
     const heading = (word: number) => mufradatOf(mufradat, '2:181', word)?.[0].replace(/[\u064B-\u0652]/g, '');
-    expect(heading(4)).toBe('سمع'); // «سَمِعَهُۥ»
-    expect(heading(12)).toBe('سمع'); // «سَمِيعٌ»
-    expect(heading(13)).toBe('علم'); // «عَلِيمٌ»
+    expect(heading(4)).toBe('سمع');
+    expect(heading(12)).toBe('سمع');
+    expect(heading(13)).toBe('علم');
   });
 
   it('has nothing for a word with no root («مِنَ»)', () => {
     expect(mufradatOf(mufradat, '78:14', 1)).toBeNull();
+  });
+
+  it("gives each article on an ayah once, with every word it is linked to («أَبۡرَمُوٓاْ» and «مُبۡرِمُونَ» in al-Zukhruf 79)", () => {
+    const bare = (heading: string) => heading.replace(/[\u064B-\u0652]/g, '');
+    const articles = mufradatAt(mufradat, '43:79');
+    expect(articles.map(article => [bare(article[0]), article.words])).toEqual([['برم', [1, 4]], ['أمر', [2]]]);
+    for (const article of articles) for (const word of article.words) expect(mufradatOf(mufradat, '43:79', word)?.at).toBe(article.at);
+  });
+});
+
+describe("an ayah's words, each with what the two books say on it", () => {
+  it("lights «أَبۡرَمُوٓاْ» with both books and «مُبۡرِمُونَ» with al-Raghib's [برم] alone (al-Zukhruf 79)", () => {
+    const meanings = ayahWordMeanings(gharibAt(gharib, '43:79'), mufradatAt(mufradat, '43:79'));
+    expect(meanings.explained).toEqual([0, 1, 2, 4]);
+    expect(meanings.at(1).gharib.length && meanings.at(1).mufradat?.[0].replace(/[\u064B-\u0652]/g, '')).toBe('برم');
+    expect(meanings.at(4)).toEqual({ gharib: [], mufradat: expect.objectContaining({ words: [1, 4] }) });
+  });
+
+  it('reaches every entry of both books on an ayah, from a word of it or on the ayah as a whole, and lights only words with something said', () => {
+    const keys = new Set([...Object.keys(mufradat.words), ...corpus.ayat.map(ayah => ayah.key)]);
+    let whole = 0;
+    for (const key of keys) {
+      const entries = gharibAt(gharib, key);
+      const articles = mufradatAt(mufradat, key);
+      const meanings = ayahWordMeanings(entries, articles);
+      const reached = meanings.explained.map(word => meanings.at(word));
+      for (const word of meanings.explained) expect(meanings.at(word).gharib.length > 0 || meanings.at(word).mufradat !== null, `${key}:${word}`).toBe(true);
+      for (const entry of entries) expect(meanings.whole.includes(entry) || reached.some(at => at.gharib.includes(entry)), `${key} entry ${entry.at}`).toBe(true);
+      for (const article of articles) expect(reached.some(at => at.mufradat?.at === article.at), `${key} article ${article.at}`).toBe(true);
+      whole += meanings.whole.length;
+    }
+    expect(whole).toBeGreaterThan(0);
   });
 });
 
@@ -82,8 +114,6 @@ describe("a word's meanings on the words page", () => {
   });
 
   it('puts an entry quoting a phrase on the page of the word he explains, and one explaining the phrase whole «في عبارة»', () => {
-    // «﴿وَالنَّخْلَ بَاسِقَاتٍ﴾ أي طوالا» explains باسقات alone: on its page, never on نخل's. «﴿أَعْجَازُ نَخْلٍ﴾ أي أصولُ نخل» explains
-    // the phrase whole: on نخل's page and أعجاز's under «في عبارة», never as either word's own meaning.
     const nakhl = gharibOfPlaces(gharib, marks, placesOfWord('نَخۡل'));
     expect(nakhl.some(entry => entry.text.includes('أي طوالا'))).toBe(false);
     expect(nakhl.filter(entry => !entry.phrase)).toEqual([]);
@@ -93,7 +123,6 @@ describe("a word's meanings on the words page", () => {
   });
 
   it("lists a word's own meanings before the phrases it is in, a phrase across two ayat too", () => {
-    // «﴿فَهَبْ لِي مِنْ لَدُنْكَ وَلِيًّا * يَرِثُنِي﴾ يعني الولد» explains the phrase whole, though at 19:6 it quotes يرثني alone.
     const found = gharibOfPlaces(gharib, marks, placesOfWord('أَجۡر'));
     const first = found.findIndex(entry => entry.phrase);
     expect(first).toBeGreaterThan(0);
@@ -124,7 +153,6 @@ describe("a word's meanings on the words page", () => {
   });
 
   it("gives al-Raghib's one article on the root of «نَخۡل» and of «نَّخِيل», a stray link outvoted", () => {
-    // In 2:181 the link for «سَمِيعٌ» lands on أله, one of 47 places of «سَمِيع».
     expect(mufradatOfPlaces(mufradat, placesOfWord('سَمِيع')).map(article => article[0].replace(/[\u064B-\u0652]/g, ''))).toEqual(['سمع']);
     expect(mufradatOfPlaces(mufradat, placesOfWord('نَخۡل')).map(article => article[0].replace(/[\u064B-\u0652]/g, ''))).toEqual(['نخل']);
     expect(mufradatOfPlaces(mufradat, placesOfWord('نَّخِيل')).map(article => article[0].replace(/[\u064B-\u0652]/g, ''))).toEqual(['نخل']);

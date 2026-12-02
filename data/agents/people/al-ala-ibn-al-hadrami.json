@@ -1,0 +1,11 @@
+{
+  "slug": "al-ala-ibn-al-hadrami",
+  "name": "العلاء بن الحضرمي",
+  "nameTransliterated": "Al-Ala ibn al-Hadrami",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "al-ala-ibn-al-hadrami-siyar51/sex"
+    ]
+  }
+}

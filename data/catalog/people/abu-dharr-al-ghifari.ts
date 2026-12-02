@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // The seed entry is retired, so this module is the author; what it held and
 // no batch cites is carried below with its evidence owed. The chapter gives
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuDharrAlGhifari = {
   kind: 'PERSON',
   slug: 'abu-dharr-al-ghifari',
-  name: 'أبو ذر الغفاري',
-  nameTransliterated: 'Abu Dharr al-Ghifari',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['abu-dharr-al-ghifari-siyar10/sex'] },
     fullName: {
       value: 'جُنْدُبُ بنُ جُنَادَةَ الغِفَارِيُّ',
       claims: ['abu-dharr-al-ghifari-siyar10/full-name'],
@@ -55,6 +52,6 @@ const abuDharrAlGhifari = {
       claims: ['abu-dharr-al-ghifari-siyar10/brother-unays'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuDharrAlGhifari;

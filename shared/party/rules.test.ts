@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, cleanSettings, createParty, expired, HOST_GRACE_MS, IDLE_MS, leaderboard, LOADING_MS, nextWake, quizQuery, viewFor, type Action, type PartyQuestion, type PartyState } from './rules';
+import { act, cleanSettings, lookCounts, createParty, expired, HOST_GRACE_MS, IDLE_MS, leaderboard, LOADING_MS, nextWake, quizQuery, viewFor, type Action, type PartyQuestion, type PartyState } from './rules';
 import { PICKS } from '../quiz/choiceKinds';
 
 const choice = (key: string, correctAnswer = 'a'): PartyQuestion => ({ key, correctAnswer, choices: [{ value: 'a', labelArabic: 'أ' }, { value: 'b', labelArabic: 'ب' }] });
@@ -76,6 +76,12 @@ describe('party lobby', () => {
     expect(act(state, { type: 'start', playerId: 'p1', early: true }, 0).error).toBe('not-host');
   });
 
+  it('asks the questions the host’s phone sent with its start at once, with no website to ask', () => {
+    const state = act(lobby('Host', 'Amina'), { type: 'start', playerId: 'p0', early: true, questions: [choice('q1'), choice('q2')], surahNames: { 2: 'البقرة' } }, 0).state;
+    expect(state).toMatchObject({ phase: 'question', current: 0, surahNames: { 2: 'البقرة' } });
+    expect(state.questions.map(question => question.key)).toEqual(['q1', 'q2']);
+  });
+
   it('lets the host remove a player in the lobby only', () => {
     const state = lobby('Host', 'Amina');
     expect(act(state, { type: 'remove', playerId: 'p0', target: 'p1' }, 0).state.players.map(player => player.name)).toEqual(['Host']);
@@ -147,7 +153,6 @@ describe('party questions', () => {
     expect(viewFor(state, 'p0', 0).looked).toBe(true);
     expect(viewFor(state, 'p2', 0).looked).toBe(false);
     expect(viewFor(state, 'p2', 0).players.map(player => player.looked)).toEqual([null, null, null]);
-    // Looking after the answer is sent is for learning only.
     state = run(state, [{ type: 'submit', playerId: 'p2', answer: 'a' }, { type: 'look', playerId: 'p2' }, { type: 'submit', playerId: 'p1', answer: 'b' }]);
     expect(state.phase).toBe('reveal');
     expect(state.players.map(player => player.score)).toEqual([5, 0, 10]);
@@ -166,9 +171,19 @@ describe('party questions', () => {
       { type: 'submit', playerId: 'p1', answer: ['a'] },
       { type: 'submit', playerId: 'p2', answer: ['a', 'c'] },
     ]);
-    // All right: ten; one of two: five; one right and one wrong: nothing.
     expect(state.players.map(player => player.score)).toEqual([10, 5, 0]);
     expect(viewFor(state, 'p1', 0).question?.correctAnswers).toEqual(['a', 'b']);
+  });
+
+  it('counts leaving the room as a look exactly when a look would still cost the player', () => {
+    const states = [playing(), run(playing(), [{ type: 'look', playerId: 'p1' }, { type: 'submit', playerId: 'p2', answer: 'a' }])];
+    states.push(run(states[1], [{ type: 'submit', playerId: 'p0', answer: 'a' }, { type: 'submit', playerId: 'p1', answer: 'a' }]));
+    const players = ['p0', 'p1', 'p2'];
+    for (const state of states) {
+      for (const playerId of players) expect(lookCounts(viewFor(state, playerId, 0)), `${state.phase} ${playerId}`).toBe(act(state, { type: 'look', playerId }, 0).state !== state);
+    }
+    expect(states.flatMap(state => players.map(playerId => lookCounts(viewFor(state, playerId, 0))))).toContain(true);
+    expect(states.flatMap(state => players.map(playerId => lookCounts(viewFor(state, playerId, 0))))).toContain(false);
   });
 
   it('keeps what a look points at hidden until the reveal', () => {
@@ -311,7 +326,6 @@ describe('party helpers', () => {
     const words = ['قُلۡ', 'هُوَ', 'ٱللَّهُ', 'أَحَدٌ'];
     const written = { ...choice('ENDS:112:1', '1'), ayahKey: '112:1', page: { shows: 0, recite: true }, reveal: ['x'], write: { words, asked: [0, 1, 2, 3] } };
     let state = playing([written, choice('q2')]);
-    // The question names its ayah and is drawn on its page, so the ayah stays; its words wait for the reveal.
     expect(viewFor(state, 'p1', 0).question).toMatchObject({ key: 'q0', ayahKey: '112:1', write: { asked: [0, 1, 2, 3] }, reveal: undefined });
     expect((viewFor(state, 'p1', 0).question?.write as { words?: string[] }).words).toBeUndefined();
     state = run(state, [

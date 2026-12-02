@@ -1,0 +1,9 @@
+{
+  "slug": "damdam-ibn-zayd",
+  "name": "ضمضم بن زيد",
+  "nameTransliterated": "Damdam ibn Zayd",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

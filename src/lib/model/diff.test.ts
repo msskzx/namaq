@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import azZubayr from '../../../data/catalog/people/az-zubayr-ibn-al-awwam';
+import zubayrFile from '../../../data/catalog/people/az-zubayr-ibn-al-awwam';
+import { loadIdentities, withIdentity } from '../catalog/identity';
 import { diffAgainstCatalog, type CatalogLike } from './diff';
 import { loadModel } from './load';
 import { profilesFromModel } from './profile';
+
+const azZubayr = withIdentity(zubayrFile, loadIdentities());
 
 const entries = profilesFromModel(loadModel('.'), '.').get('az-zubayr-ibn-al-awwam') ?? [];
 const byField = (lines: ReturnType<typeof diffAgainstCatalog>, field: string) =>

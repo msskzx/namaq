@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { bandRuns } from '@shared/quran/quranText/bands';
+import { Fragment, useMemo, useState } from 'react';
+import { bandTone } from '@/lib/marks';
 import { ScrollView, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -10,13 +12,13 @@ import { tafsirRuns } from '@shared/quran/tafsirSadi';
 import { bookState, readBook, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
-import type { Palette } from '@/lib/theme';
+import { washOf, type Palette } from '@/lib/theme';
 import QuranWords from './quran/text/QuranWords';
 import { BookList } from './Books';
 import LoadingDots from '@/ui/LoadingDots';
 import Sheet from '@/ui/Sheet';
 import OpenInBook from './OpenInBook';
-import LitAyat, { deepBand } from './quran/text/LitAyat';
+import LitAyat from './quran/text/LitAyat';
 import Card, { CardWithRow } from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
 import Folded from '@/ui/Folded';
@@ -24,16 +26,15 @@ import Pickable from '@/ui/Pickable';
 import Chip from '@/ui/Chip';
 import { openIntent, toTab } from '@/lib/ways';
 import { plainName, termOfParagraph } from '@shared/quran/balaghaTerms';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useLoaded } from '@/lib/hooks/useLoaded';
 
-/**
- * Balagha in the reader (owner, 2026-11-16; docs/plans/balagha.md), from two books picked with pills. Al-Itqan (built
- * in): each of al-Suyuti's paragraphs in his chapters on balagha that quotes the ayah, whole, under his own heading.
- * Al-Kashshaf (downloaded): al-Zamakhshari's whole passage, the sentences where he names a device lit with his word for
- * it in front. A tap on a paragraph or a lit sentence lights the ayah words it quotes. Each book's page folds open below.
- */
-// The reader's neutral band (MushafPageView's mark): the ink at 10%, seen on a card in both themes.
-const band = (palette: Palette) => palette.bands.mark;
-// The sentence whose ayah words are lit: a deeper band (LitAyat's deepBand).
+// see docs/plans/balagha.md
+const band = (palette: Palette) => washOf(palette, 'ink');
+const deepBand = (palette: Palette) => bandTone(palette, 'mark');
+
+const sentences = <Run extends { lit: number | null }>(runs: Run[]) =>
+  bandRuns(runs.map(run => (run.lit === null ? undefined : String(run.lit)))).map(({ from, to }) => ({ from, runs: runs.slice(from, to), said: runs[from].lit }));
 
 type Book = 'itqan' | 'kashshaf';
 const BOOK_NAMES: Record<Book, string> = { itqan: 'الإتقان للسيوطي', kashshaf: 'الكشاف للزمخشري' };
@@ -48,52 +49,56 @@ export default function BalaghaSheet({ ayah, onClose, palette }: { ayah: string 
   );
 }
 
-/** The sheet's inside: a quiz that looks the ayah up draws it too, without `onClose` and so without the ways out of the quiz. */
-export function BalaghaBody({ ayah, palette, onClose }: { ayah: string; palette: Palette; onClose?: () => void }) {
+export function BalaghaBody({ ayah, palette, onClose, inline = false, both = true }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; both?: boolean }) {
   useBooks();
   const itqanOn = bookState('itqan') === 'on';
-  const paragraphs = useMemo(() => (itqanOn ? itqanAt(itqan, ayah) : []), [ayah, itqanOn]);
-  const [shown, setShown] = useState<Book>(paragraphs.length || bookState('kashshaf') !== 'on' ? 'itqan' : 'kashshaf');
+  const kashshafOn = bookState('kashshaf') === 'on';
+  const paragraphs = useMemo(() => (itqanOn ? [...itqanAt(itqan, ayah)].sort((a, b) => Number(b.places === 1) - Number(a.places === 1)) : []), [ayah, itqanOn]);
+  const [shown, setShown] = useState<Book>(paragraphs.length || !kashshafOn ? 'itqan' : 'kashshaf');
   const [span, setSpan] = useState<[number, number][]>([]);
   const words = useMemo(() => ayahMushafWords(ayah), [ayah]);
   const [surah, number] = ayah.split(':').map(Number);
+  const tabs = !inline || both;
+  const book = tabs ? shown : paragraphs.length ? 'itqan' : 'kashshaf';
+  const body = (
+    <>
+      <Card palette={palette} pad={[10, 14]}>
+        <LitAyat ayat={[{ words, lit: span }]} menu={false} palette={palette} />
+      </Card>
+      {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); }} palette={palette} />}
+      {book === 'itqan'
+        ? <Itqan paragraphs={paragraphs} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />
+        : <Kashshaf ayah={ayah} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />}
+    </>
+  );
+  if (inline) return <View style={{ gap: 10 }}>{body}</View>;
   return (
     <View style={{ flexShrink: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
         <Sparkles size={20} color={palette.muted} />
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(number)}`}</Text>
       </View>
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
-        <Card palette={palette} pad={[10, 14]}>
-          <LitAyat ayat={[{ words, lit: span }]} menu={false} palette={palette} />
-        </Card>
-        <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); }} palette={palette} />
-        {shown === 'itqan'
-          ? <Itqan paragraphs={paragraphs} palette={palette} onSpan={setSpan} onClose={onClose} />
-          : <Kashshaf ayah={ayah} palette={palette} onSpan={setSpan} onClose={onClose} />}
-      </ScrollView>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>{body}</ScrollView>
     </View>
   );
 }
 
-function Itqan({ paragraphs, palette, onSpan, onClose }: { paragraphs: ItqanParagraph[]; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void }) {
+function Itqan({ paragraphs, palette, onSpan, onClose, inline }: { paragraphs: ItqanParagraph[]; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void; inline: boolean }) {
   useBooks();
   const [picked, setPicked] = useState(0);
-  useEffect(() => { onSpan(paragraphs[picked]?.words ?? []); }, [paragraphs, picked, onSpan]);
-  if (bookState('itqan') !== 'on') return <BookList kind="balagha" palette={palette} />;
+  useOnChange([paragraphs, picked, onSpan], () => onSpan(paragraphs[picked]?.words ?? []));
+  if (bookState('itqan') !== 'on') return inline ? null : <BookList kind="balagha" palette={palette} />;
   if (!paragraphs.length) return <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لم يستشهد السيوطي بهذه الآية في أنواع البلاغة.</Text>;
   return paragraphs.map((paragraph, i) => (
-    <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={picked === i && paragraphs.length > 1} row={<TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
+    <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={picked === i && paragraphs.length > 1} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
       source={[{ line: ITQAN_BOOK, quotes: [{ text: '', cite: itqanCredit(paragraph), url: itqanPage(paragraph) },
         { text: `${ITQAN_BOOK}، ${ITQAN_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث. الفقرة كاملة كما في الكتاب، والعنوان عنوانه.` }] }]}>
-      {/* The paragraph lights the words it quotes; its reference below is a control of its own. */}
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
       <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}» · ${paragraph.kind}` : paragraph.kind}</Text>
       <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>
         {tafsirRuns(paragraph.text).map((run, j) => run.quran ? <QuranWords key={j} style={{ color: palette.accent }}>{run.text}</QuranWords> : <Text key={j}>{run.text}</Text>)}
       </Text>
       </Pickable>
-      {/* A quote that names no ayah: every ayah it fits, listed, none chosen for him (owner, 2026-11-18). */}
       {paragraph.matches.length > 0 && (
         <Folded credit={`مواضع الشاهد في القرآن: ${num(paragraph.matches.length)}، ولم يعيّن السيوطي أحدها`} palette={palette}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingTop: 4 }}>
@@ -110,47 +115,41 @@ function Itqan({ paragraphs, palette, onSpan, onClose }: { paragraphs: ItqanPara
   ));
 }
 
-/** The term his paragraph stands under, a tap from its page in «مصطلحات البلاغة». */
 function TermLink({ paragraph, palette, onClose }: { paragraph: ItqanParagraph; palette: Palette; onClose?: () => void }) {
   const term = termOfParagraph(itqan, paragraph);
   if (!term || !onClose) return null;
   const label = `تعريف ${plainName(term)}`;
-  // Under the paragraph's card, not in it (owner 2026-11-20; and a button inside the pressable paragraph is lost on the web and to screen readers, R0055).
+  // see R0055
   return (
     <Chip small label={label} on={false} palette={palette} accessibilityLabel={`${label} في مصطلحات البلاغة`}
       onPress={() => { onClose(); toTab({ pathname: '/term', params: { name: term } }); }} />
   );
 }
 
-function Kashshaf({ ayah, palette, onSpan, onClose }: { ayah: string; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void }) {
+function Kashshaf({ ayah, palette, onSpan, onClose, inline }: { ayah: string; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void; inline: boolean }) {
   useBooks();
   const on = bookState('kashshaf') === 'on';
-  // null while reading the file, false when it cannot be read.
-  const [book, setBook] = useState<KashshafData | null | false>(null);
-  useEffect(() => {
-    let live = true;
-    setBook(null);
-    if (on) void readBook<KashshafData>('kashshaf').then(data => { if (live) setBook(data ?? false); });
-    return () => { live = false; };
-  }, [on]);
+  const book = useLoaded(on ? 'kashshaf' : null, () => readBook<KashshafData>('kashshaf').then(data => data ?? false));
   const passage = useMemo(() => (book ? kashshafAt(book, ayah) : null), [book, ayah]);
   const firstLit = passage ? passage.lit.findIndex((_, at) => litWords(passage, at, ayah)) : -1;
   const [picked, setPicked] = useState<number | null>(null);
   const lit = picked ?? (firstLit >= 0 ? firstLit : null);
-  useEffect(() => { const words = passage && lit !== null ? litWords(passage, lit, ayah) : null; onSpan(words ? [words] : []); }, [passage, lit, ayah, onSpan]);
+  useOnChange([passage, lit, ayah, onSpan], () => { const words = passage && lit !== null ? litWords(passage, lit, ayah) : null; onSpan(words ? [words] : []); });
   return (
     <>
       {passage && (
-        <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook book="kashshaf" ayah={ayah} onClose={onClose} palette={palette} />}
+        <CardWithRow palette={palette} pad={[10, 14]} lead={inline ? undefined : <OpenInBook book="kashshaf" ayah={ayah} onClose={onClose} palette={palette} />}
           source={[{ line: KASHSHAF_BOOK, quotes: [{ text: '', cite: kashshafCredit(passage), url: kashshafPage(passage) },
             { text: `${KASHSHAF_BOOK}، ${KASHSHAF_EDITION}. نص الموسوعة القرآنية، إصدار ${book ? book.source.version : ''}، بلا حواشي الكتب المطبوعة معه. تضاء الجملة التي يسمّي فيها الزمخشري فنًّا من فنون البلاغة.` }] }]}>
           <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>
-            {kashshafRuns(passage).map((run, i) => (
-              <Text key={i} onPress={run.lit !== null ? () => setPicked(run.lit) : undefined}
-                accessibilityState={run.lit !== null ? { selected: run.lit === lit } : undefined}
-                style={run.lit !== null ? { backgroundColor: run.lit === lit ? deepBand(palette) : band(palette) } : undefined}>
-                {run.opens && <Text style={{ fontSize: 14, color: palette.muted }}>{` ${run.devices.map(device => `«${device}»`).join(' ')} `}</Text>}
-                {run.quran ? <QuranWords style={{ color: palette.accent }}>{run.text}</QuranWords> : run.text}
+            {sentences(kashshafRuns(passage)).map(({ from, runs, said }) => (
+              <Text key={from} onPress={said !== null ? () => setPicked(said) : undefined}
+                accessibilityState={said !== null ? { selected: said === lit } : undefined}
+                style={said !== null ? { backgroundColor: said === lit ? deepBand(palette) : band(palette) } : undefined}>
+                {runs.map((run, i) => <Fragment key={i}>
+                  {run.opens && <Text style={{ fontSize: 14, color: run.lit !== null ? palette.ink : palette.muted }}>{` ${run.devices.map(device => `«${device}»`).join(' ')} `}</Text>}
+                  {run.quran ? <QuranWords style={{ color: run.lit !== null ? palette.ink : palette.accent }}>{run.text}</QuranWords> : run.text}
+                </Fragment>)}
               </Text>
             ))}
           </Text>
@@ -159,7 +158,7 @@ function Kashshaf({ ayah, palette, onSpan, onClose }: { ayah: string; palette: P
       {on && book === null && <LoadingDots fill />}
       {book && !passage && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لا كلام للكشاف على هذه الآية.</Text>}
       {on && book === false && <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>تعذّرت قراءة الكشاف على هاتفك. احذفه ونزّله مرة أخرى.</Text>}
-      {!on && (
+      {!on && !inline && (
         <>
           <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>نزّل الكشاف للزمخشري لتقرأ كلامه على الآية، وتضاء فيه الجمل التي يسمّي فيها فنون البلاغة. يعمل بلا اتصال بعد تنزيله.</Text>
           <BookList kind="balagha" palette={palette} />

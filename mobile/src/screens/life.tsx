@@ -7,11 +7,13 @@ import { Text } from '@/ui/Text';
 import { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
 import TopBar from '@/ui/TopBar';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import PageTitle from '@/ui/PageTitle';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import Sheet from '@/ui/Sheet';
 import { SearchField } from '@/ui/Field';
-import { usePalette, type Palette } from '@/lib/theme';
+import { usePalette } from '@/lib/theme';
 import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { toTab } from '@/lib/ways';
@@ -20,13 +22,10 @@ import { lifeOf, personLife } from '@/lib/life';
 import { LifeSheet } from '@/components/LifeTimeline';
 import LifeColumns from '@/components/LifeColumns';
 
-/**
- * «حياتهما» (owner, 2026-11-18; sketch timeline-events/sketch-dark.png, screen 4): two lives or more side by side, a
- * column each, by year; what they shared on one row joined by a line, what one did alone in his own column.
- */
 export default function LifeScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const onScroll = useShrinkOnScroll();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useTabRetap('life', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
@@ -38,13 +37,13 @@ export default function LifeScreen() {
   const name = (slug: string) => personName(findPerson(slug)!);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} title={picked.length === 2 ? 'حياتهما' : picked.length > 2 ? 'حياتهم' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} />
-      <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+      <TopBar back={back} />
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+        <PageTitle text={picked.length === 2 ? 'حياتهما' : picked.length > 2 ? 'حياتهم' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => setPicked(picked.filter(p => p !== s)) : undefined} />)}
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
         </View>
-        {/* The lives in the home card's shape, every sentence they rest on named on the book line (owner 2026-11-20). */}
         {picked.length > 1 && (
           <CardWithRow palette={palette} pad={[14, 8]} gap={6} source={sourcesOf(lifeSources(picked.flatMap(s => personLife(findPerson(s)!))))}>
             <LifeColumns slugs={picked} palette={palette} show={setShown} />

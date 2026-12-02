@@ -1,9 +1,7 @@
 // docs/adr/0021-a-span-selects-text-by-quote.md
-export interface Span {
-  exact: string;
-  prefix?: string;
-  suffix?: string;
-}
+import type { Span } from './types';
+
+export type { Span };
 
 const FOOTNOTE = /\(\s*[٠-٩0-9]+\s*\)/g;
 const MIN_EXACT = 12;

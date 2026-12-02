@@ -67,9 +67,9 @@ describe('approved quiz assembly', () => {
   it('asks Tuhfat al-Atfal questions without the bank, whatever the juz range', async () => {
     const topics = ['TUHFA_COMPLETE', 'TUHFA_NEXT', 'TUHFA_RULE'] as const;
     expect(await availableQuestionCount([...topics], undefined, { from: 30, to: 30 })).toBe(61 + 60 + 84);
-    const questions = await assembleQuiz({ topics: [...topics], juz: { from: 30, to: 30 }, length: 15, random: Math.random });
+    const questions = await assembleQuiz({ topics: [...topics], juz: { from: 30, to: 30 }, length: 20, random: Math.random });
     expect(findMany).not.toHaveBeenCalled();
-    expect(questions).toHaveLength(15);
+    expect(questions).toHaveLength(20);
     expect(new Set(questions.map((question) => question.family))).toEqual(new Set(topics));
   });
 
@@ -95,7 +95,7 @@ describe('approved quiz assembly', () => {
   });
 
   it('asks the chosen number of leaves and gives every other node', async () => {
-    const questions = await assembleQuiz({ topics: ['BRANCHES'], leaves: 2, length: 15, random: () => 0.3 });
+    const questions = await assembleQuiz({ topics: ['BRANCHES'], leaves: 2, length: 20, random: () => 0.3 });
     for (const question of questions) {
       const nodes = branchNodes(question.tree!);
       const leafCount = nodes.filter((node) => node.children.length === 0).length;

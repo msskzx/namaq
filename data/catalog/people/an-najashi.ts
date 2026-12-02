@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData7.ts entry. The Negus of
@@ -12,16 +12,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const anNajashi = {
   kind: 'PERSON',
   slug: 'an-najashi',
-  name: 'النجاشي',
-  nameTransliterated: 'An-Najashi (the Negus)',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default anNajashi;

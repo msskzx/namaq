@@ -1,0 +1,9 @@
+{
+  "slug": "habib-ibn-abd-shams",
+  "name": "حبيب بن عبد شمس",
+  "nameTransliterated": "Habib ibn Abd Shams",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

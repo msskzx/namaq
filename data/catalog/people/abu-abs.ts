@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/abu-abs, entry 21, immediately after
 // Mistah ibn Uthathah. The heading's brotherhood pairing (with Khunays ibn
@@ -6,11 +6,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuAbs = {
   kind: 'PERSON',
   slug: 'abu-abs',
-  name: 'أبو عبس',
-  nameTransliterated: 'Abu Abs',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'أَبُو عَبْسٍ بنُ جَبْرِ بنِ عَمْرٍو الأَوْسِيُّ بنِ زَيْدِ بنِ جُشَمَ بنِ حَارِثَةَ بنِ الحَارِثِ الأَوْسِيُّ. وَاسْمُهُ: عَبْدُ الرَّحْمَنِ',
       claims: ['abu-abs-siyar21/full-name'],
@@ -27,6 +24,6 @@ const abuAbs = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'jabr-ibn-amr', claims: ['abu-abs-siyar21/full-name'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuAbs;

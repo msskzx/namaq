@@ -1,0 +1,11 @@
+{
+  "slug": "abu-sufyan-ibn-harb",
+  "name": "أبو سفيان بن حرب",
+  "nameTransliterated": "Abu Sufyan ibn Harb",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "abu-sufyan-ibn-harb-siyar13/sex"
+    ]
+  }
+}

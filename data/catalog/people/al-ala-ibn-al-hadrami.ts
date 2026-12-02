@@ -1,13 +1,10 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const alAlaIbnAlHadrami = {
   kind: 'PERSON',
   slug: 'al-ala-ibn-al-hadrami',
-  name: 'العلاء بن الحضرمي',
-  nameTransliterated: 'Al-Ala ibn al-Hadrami',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['al-ala-ibn-al-hadrami-siyar51/sex'] },
     fullName: {
       value: 'العَلاَءُ بنُ عَبْدِ اللهِ بنِ عِمَادِ بنِ أَكْبَرَ بنِ رَبِيْعَةَ بنِ مُقَنَّعِ بنِ حَضْرَمَوْتَ مِنْ حُلَفَاءِ بَنِي أُمَيَّةَ',
       claims: ['al-ala-ibn-al-hadrami-siyar51/full-name'],
@@ -38,6 +35,6 @@ const alAlaIbnAlHadrami = {
       claims: ['al-ala-ibn-al-hadrami-siyar51/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alAlaIbnAlHadrami;

@@ -1,0 +1,9 @@
+{
+  "slug": "zayd-ibn-al-numan",
+  "name": "زيد بن النعمان",
+  "nameTransliterated": "Zayd ibn Al Numan",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

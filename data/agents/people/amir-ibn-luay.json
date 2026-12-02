@@ -1,0 +1,9 @@
+{
+  "slug": "amir-ibn-luay",
+  "name": "عامر بن لؤي",
+  "nameTransliterated": "Amir ibn Luay",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

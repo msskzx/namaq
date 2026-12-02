@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * One of the fourteen the sira names as the dead of Badr. He had no subject in
@@ -10,11 +10,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const umayrIbnAlHumam = {
   kind: 'PERSON',
   slug: 'umayr-ibn-al-humam',
-  name: 'عمير بن الحمام',
-  nameTransliterated: 'Umayr ibn al-Humam',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['umayr-humam/sex'] },
   },
   virtues: [
     {
@@ -26,6 +23,6 @@ const umayrIbnAlHumam = {
 
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default umayrIbnAlHumam;

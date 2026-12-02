@@ -1,0 +1,9 @@
+{
+  "slug": "zayd-ibn-haram",
+  "name": "زيد بن حرام",
+  "nameTransliterated": "Zayd ibn Haram",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

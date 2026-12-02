@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData12.ts entry. No batch has
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const muayqibIbnAbiFatimahAlDawsi = {
   kind: 'PERSON',
   slug: 'muayqib-ibn-abi-fatimah-al-dawsi',
-  name: 'معيقيب بن أبي فاطمة الدوسي',
-  nameTransliterated: 'Muayqib ibn Abi Fatimah al-Dawsi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'معيقيب بن أبي فاطمة الدوسي',
       claims: legacyUnreviewed,
@@ -24,6 +21,6 @@ const muayqibIbnAbiFatimahAlDawsi = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default muayqibIbnAbiFatimahAlDawsi;

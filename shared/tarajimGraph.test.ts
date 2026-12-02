@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { AppPerson } from './tarajim';
+import { inAppOrder, type AppPerson } from './tarajim';
 import peopleJson from './data/tarajim/people.json';
+import tiePairsJson from './tarajimTiePairs.json';
+import { tieItem } from './feedItems';
 import { chainBetween, chainSentence, genitive, joining, linkedPairs, peopleGraph, tieGroups } from './tarajimGraph';
 
 const people = peopleJson as AppPerson[];
@@ -19,14 +21,12 @@ describe('chainBetween', () => {
     const chain = chainBetween(graph, 'az-zubayr-ibn-al-awwam', 'aisha-bint-abi-bakr')!;
     expect(chain[0].from).toBe('az-zubayr-ibn-al-awwam');
     expect(chain.at(-1)!.to).toBe('aisha-bint-abi-bakr');
-    // It reads along the chain: the first clause starts from Aisha, each next one from the person the last one ended on.
     const sentence = chainSentence(graph, chain);
     expect(sentence.startsWith('عائشة')).toBe(true);
     expect(sentence.endsWith('الزبير بن العوام')).toBe(true);
   });
 
   it('prefers family to companionship', () => {
-    // al-Zubayr is the Prophet's ﷺ cousin and his companion: the chain is the one step of kinship.
     expect(chainBetween(graph, 'az-zubayr-ibn-al-awwam', 'prophet-muhammad')!.map((s) => s.kind)).toEqual(['cousin']);
   });
 
@@ -58,6 +58,15 @@ describe('linkedPairs', () => {
     }
     expect(pairs.every((pair) => pair.steps.length > 1 && pair.steps.length <= 3)).toBe(true);
     expect(pairs.some((pair) => pair.steps.some((step) => step.kind === 'companion' || step.kind === 'accompanied'))).toBe(false);
+  });
+
+  it('finds each chain as chainBetween does for that pair alone', () => {
+    const graph = peopleGraph(inAppOrder(peopleJson as AppPerson[]));
+    for (const pair of linkedPairs(graph)) expect(pair.steps).toEqual(chainBetween(graph, pair.a, pair.b));
+  });
+
+  it('is what the app reads from tiePairs.json (rebuild with npm run model:app-people)', () => {
+    expect(tiePairsJson).toEqual(linkedPairs(peopleGraph(inAppOrder(peopleJson as AppPerson[]))).map((pair) => tieItem(pair.a, pair.b)));
   });
 });
 

@@ -1,6 +1,6 @@
 import { expect, open, tab, test } from './fixtures';
 import stories from '../../shared/data/events/stories.json';
-import { narratorOf, type AppStory } from '../../shared/stories/story';
+import type { AppStory } from '../../shared/stories/story';
 
 // The sira stories (owner, 2026-11-18): from the tarajim tab, «قصص السيرة» by tag, and a story whole as the source tells
 // it, in moments, with the ayat recited in full in the mushaf's lines and the source's other reports folded
@@ -9,7 +9,7 @@ test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fuss
   await open(page, '/');
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: 'قصص السيرة' }).click();
-  await expect(page.getByRole('heading', { name: 'قصص السيرة' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'ابحث في قصص السيرة' }).filter({ visible: true })).toBeVisible();
   // The first year page is «قبل الهجرة», on al-Bukhari's chapters (owner, 2026-11-23); a tag narrows every year.
   await page.getByRole('button', { name: 'إسلامهم' }).click();
   await expect(page.getByRole('button', { name: 'أذى المشركين بمكة' })).toHaveCount(0);
@@ -31,22 +31,19 @@ test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fuss
 });
 
 // Owner, 2026-11-21: a story whose speakers a book names is drawn as a conversation («الرسم»), each saying in its
-// speaker's bubble in his colour, with no name ring beside it (owner, 2026-11-22); «النص» is the source's text as printed, chain first.
-test('Dimad\'s story is drawn by speaker, and «النص» shows it as Muslim prints it', async ({ page }) => {
+// speaker's bubble in his colour, with no name over it (owner, 2026-12-02: colour only, the chips name them); «النص» is the
+// source's text as printed. Owner, 2026-12-02: the chain is never cut, so both show it whole, before the story.
+test('Dimad\'s story is drawn by speaker under its whole chain, and «النص» shows it as Muslim prints it', async ({ page }) => {
   const report = (stories as AppStory[]).find(story => story.slug === 'islam-of-dimad')!.reports[0];
   const chain = report.isnad!.slice(0, 30);
   const saying = report.moments.flatMap(moment => moment.turns ?? []).find(turn => turn.speaker?.name === 'ضماد')!.text;
   await open(page, '/story?slug=islam-of-dimad');
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveAttribute('aria-selected', 'true');
-  // The chain is one line, its last link; the saying stands alone in its bubble, its lead-in outside it.
-  await expect(page.getByText(chain, { exact: false })).toHaveCount(0);
+  await expect(page.getByText(chain, { exact: false })).toBeVisible();
   await expect(page.getByText(saying, { exact: true })).toBeVisible();
   // No name ring to tap beside a bubble: the chips are the key, and they are not buttons.
   await expect(page.getByRole('button', { name: 'ضماد', exact: true })).toHaveCount(0);
   await page.getByRole('tab', { name: 'النص', exact: true }).click();
-  // The whole chain opens from its last link (owner, 2026-11-23).
-  await expect(page.getByText(chain, { exact: false })).toHaveCount(0);
-  await page.getByRole('button', { name: `${narratorOf(report.isnad!)}، السند كاملا` }).click();
   await expect(page.getByText(chain, { exact: false })).toBeVisible();
   await expect(page.getByText(saying, { exact: true })).toHaveCount(0);
 });

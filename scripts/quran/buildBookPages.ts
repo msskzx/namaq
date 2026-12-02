@@ -1,6 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pinnedJson } from '../inputs/pinned';
 import { cleanPage } from './kashshaf';
 import { clean as cleanUkbari } from './irabUkbari';
 import { FIRST_PAGE, LAST_PAGE, cleanPiece } from './sadiClean';
@@ -9,14 +9,11 @@ import sadi from '../../shared/data/quran/tafsirSadi.json';
 import kashshaf from '../../shared/data/quran/kashshaf';
 import ukbari from '../../shared/data/quran/irabUkbari';
 
-// docs/plans/book-reader.md: the printed pages of the books the book reader turns, written to
-// shared/data/quran/bookPages.json. Reads the same Quranpedia dumps the books were built from (run their builders first
-// to fetch them).
+// see docs/plans/book-reader.md
 type Piece = { text: string; part: string; page: number | null };
 type Dump = { license: { version: string }; ayahs: { surah: number; ayah: number; content: Piece[] }[] };
-const dump = (name: string): Dump => JSON.parse(readFileSync(join(tmpdir(), `${name}.json`), 'utf8'));
+const dump = (name: string): Dump => pinnedJson<Dump>(name);
 
-/** The dump's pieces in page order, each kept once (a piece repeats under every ayah its passage holds). */
 function pagesOf(data: Dump, keep: (piece: Piece) => boolean, cleanText: (html: string) => string): RawPage[] {
   const pieces = new Map<string, { part: number; page: number; owner: number; text: string }>();
   for (const row of data.ayahs) for (const piece of row.content) {
@@ -41,10 +38,10 @@ function pagesOf(data: Dump, keep: (piece: Piece) => boolean, cleanText: (html: 
 const out: Record<string, PageBreak[]> = {};
 const books: [string, string[], RawPage[]][] = [
   ['sadi', (sadi.passages as unknown[][]).map(row => row[5] as string),
-    pagesOf(dump('quranpedia-sadi-2026-08-10'), piece => piece.page! >= FIRST_PAGE && piece.page! <= LAST_PAGE, cleanPiece)],
+    pagesOf(dump('quranpedia-tafsir-book-3'), piece => piece.page! >= FIRST_PAGE && piece.page! <= LAST_PAGE, cleanPiece)],
   ['kashshaf', kashshaf.entries.map(entry => entry[6]),
-    pagesOf(dump('quranpedia-tafsir-book-346-2026-08-10'), piece => /^\d+$/.test(piece.part), cleanPage)],
-  ['ukbari', ukbari.entries.map(entry => entry[5]), pagesOf(dump('quranpedia-e3rab-book-309-2026-08-10'), () => true, cleanUkbari)],
+    pagesOf(dump('quranpedia-tafsir-book-346'), piece => /^\d+$/.test(piece.part), cleanPage)],
+  ['ukbari', ukbari.entries.map(entry => entry[5]), pagesOf(dump('quranpedia-e3rab-book-309'), () => true, cleanUkbari)],
 ];
 for (const [id, texts, pages] of books) {
   const { breaks, lost } = pageBreaks(texts, pages);

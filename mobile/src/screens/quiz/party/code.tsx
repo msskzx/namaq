@@ -1,23 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { Text } from '@/ui/Text';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Circle, CircleCheck, Crown, Hourglass, LogOut, Play, RotateCcw, Search, Send, X } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { PEN_NAMES } from '@/components/recite/PenSetting';
 import { WRITTEN_TOPICS } from '@shared/quiz/settings';
 import type { PenRule } from '@shared/quran/writeAyah';
-import { leaderboard, NAME_MAX, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
-import { emptyBranchAnswers, type QuestionAnswer } from '@shared/quiz/score';
+import { leaderboard, lookCounts, NAME_MAX, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
+import { emptyBranchAnswers, LOOKED_POINTS, POINTS, type QuestionAnswer } from '@shared/quiz/score';
 import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
 import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
 import { LookButton, LookedNote, LookView } from '@/components/QuizLook';
 import { readAyah } from '@/lib/openReader';
-type QuestionChoice = { value: string; labelArabic: string };
 import TopBar from '@/ui/TopBar';
+import PageTitle from '@/ui/PageTitle';
 import Toggle from '@/ui/Toggle';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
@@ -35,12 +35,20 @@ import { useKeyboardShown } from '@/lib/keyboard';
 import { WEBSITE } from '@/lib/website';
 import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { partyUrl, playerId, saveName, savedName, usePartySocket, type PartyStatus } from '@/lib/party';
-import type { QuestionState } from '@/lib/quiz';
+import { partyQuiz, type QuestionState } from '@/lib/quiz';
+import { useNoBackButton } from '@/lib/hooks/useNoBackButton';
 import { usePalette, type Palette } from '@/lib/theme';
 import Field from '@/ui/Field';
+import { reportError } from '@shared/errors';
+import { useNow } from '@/lib/hooks/useNow';
+import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { asksOnLeave, keepParty, stopAskingOnLeave } from '@/lib/quizAway';
+import Sheet from '@/ui/Sheet';
+import { nowQuiz } from '@/lib/later';
+type QuestionChoice = { value: string; labelArabic: string };
 
-type Send = (action: PlayerAction) => void;
-/** A choice question sent with nothing picked. */
+type SendAction = (action: PlayerAction) => void;
 const SKIPPED = '';
 
 type Question = PartyQuestion & { promptArabic?: string; choices?: QuestionChoice[]; look?: QuizLook };
@@ -72,7 +80,6 @@ function NameForm({ initial, error, onSubmit, palette }: { initial: string; erro
     <View style={{ padding: 16 }}>
       <Section title="اسمك" palette={palette}>
         <Field value={name} onChangeText={setName} onSubmitEditing={submit} maxLength={NAME_MAX} autoFocus label="اسمك" palette={palette} />
-        {/* A name error belongs to the name that was sent; editing the name clears it. */}
         {error && name.trim() === sent ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right' }}>{error}</Text> : null}
         <View style={{ alignItems: 'flex-start' }}><Button variant="primary" label="انضم" disabled={!name.trim()} onPress={submit} /></View>
       </Section>
@@ -80,13 +87,8 @@ function NameForm({ initial, error, onSubmit, palette }: { initial: string; erro
   );
 }
 
-/** Time left on the party's clock (the worker's time, corrected by `offset`), with a bar that empties. */
 function Countdown({ deadline, total, offset, palette, big }: { deadline: number; total: number; offset: number; palette: Palette; big?: boolean }) {
-  const [now, setNow] = useState(() => Date.now() + offset);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now() + offset), 250);
-    return () => clearInterval(timer);
-  }, [offset]);
+  const now = useNow(250) + offset;
   const left = Math.max(0, Math.ceil((deadline - now) / 1000));
   const urgent = left <= 10;
   const fill = urgent ? palette.accent : 'transparent';
@@ -118,13 +120,11 @@ function Leaderboard({ players, you, palette, final, answering }: { players: Pla
                 <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16, flexShrink: 1 }}>{player.name}</Text>
                 {answering && (player.submitted ? <CircleCheck size={16} color={palette.green} accessibilityLabel="أجاب" /> : <LoadingDots />)}
               </View>
-              {/* Faded green is the score before this question, full green what this question added. */}
               <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: palette.rule }}>
                 <View style={{ width: `${(earlier / top) * 100}%`, backgroundColor: palette.green, opacity: final ? 1 : 0.5 }} />
                 {!final && !!player.earned && <View style={{ width: `${(player.earned / top) * 100}%`, backgroundColor: player.looked ? palette.amber : palette.green }} />}
               </View>
             </View>
-            {/* Who looked the answer up shows only once it is revealed: the magnifier, and its points in amber. */}
             {player.earned !== null && !final && player.looked && <Search size={14} color={palette.amber} accessibilityLabel="بحث عن الجواب" />}
             {player.earned !== null && !final && <Text style={{ color: !player.earned ? palette.muted : player.looked ? palette.amber : palette.green, fontSize: 14 }}>{`+${num(player.earned)}`}</Text>}
             <Text style={{ color: palette.ink, fontWeight: '700', minWidth: 28, textAlign: 'left' }}>{num(player.score)}</Text>
@@ -150,36 +150,28 @@ function Invite({ code, palette }: { code: string; palette: Palette }) {
   );
 }
 
-/** The branches tab's filters for the host (saved only is left out: each phone saves its own trees). */
 function PartyFilters({ settings, change, palette }: { settings: PartySettings; change: (next: Partial<PartySettings>) => void; palette: Palette }) {
   const range = settings.juzFrom === 1 && settings.juzTo === 30 ? null : { from: settings.juzFrom, to: settings.juzTo };
   const [draft, setDraftState] = useState<FilterDraft>(() => draftOf({ ...EMPTY_LIST, filters: settings.filters ?? {}, range }));
   const setDraft = (next: FilterDraft) => {
     setDraftState(next);
     const applied = applyDraft(next);
-    // «سور متباعدة» is no range filter, so a range picked keeps it.
     if (applied) change({ juzFrom: applied.range?.from ?? 1, juzTo: applied.range?.to ?? 30, filters: { ...applied.filters, ...(settings.filters?.apart && { apart: settings.filters.apart }) } });
   };
   return <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} savedOnly={false} trees={settings.topics.includes('BRANCHES')} />;
 }
 
-/** The kinds a party can mix (a recited snippet stays solo: the reader grades it alone). */
-const PARTY_KINDS: { id: QuizTopic; name: string }[] = [{ id: 'BRANCHES', name: 'متشابهات القرآن' }, ...CHOICE_KINDS.filter(kind => kind.party)];
+const PARTY_KINDS: { id: QuizTopic; name: string }[] = [{ id: 'BRANCHES', name: 'متشابهات القرآن' }, ...CHOICE_KINDS.filter(kind => kind.party && nowQuiz(kind.id))];
 
-/** A choice question with something over its choices (an ayah, a page, a book's passage), or its plain choices. */
 const isAyahChoice = (question: Question): question is Question & ChoiceQuestion => Array.isArray((question as { quran?: unknown }).quran) || !!(question as { page?: unknown }).page
   || typeof (question as { passage?: unknown }).passage === 'string'
-  // Several right choices tick boxes, which QuizChoice draws.
   || Array.isArray((question as { correctAnswers?: unknown }).correctAnswers)
-  // So do choices put in order, which QuizChoice hands to OrderRows.
   || Array.isArray((question as { order?: unknown }).order);
 
-/** What the host chose; the host can change it until the quiz starts, everyone else only reads it. */
-function Settings({ settings, editable, send, palette }: { settings: PartySettings; editable: boolean; send: Send; palette: Palette }) {
+function Settings({ settings, editable, send, palette }: { settings: PartySettings; editable: boolean; send: SendAction; palette: Palette }) {
   const change = (next: Partial<PartySettings>) => send({ type: 'settings', settings: next });
   const branches = settings.topics.includes('BRANCHES');
   const ranged = settings.topics.some(topic => RANGED_TOPICS.includes(topic));
-  // Trees, compare questions and recited ayat are typed, so they run on the longer time.
   const isTyped = (topic: QuizTopic) => topic === 'BRANCHES' || topic === 'COMPARE' || WRITTEN_TOPICS.includes(topic);
   const typed = settings.topics.filter(isTyped);
   const written = settings.topics.some(topic => WRITTEN_TOPICS.includes(topic));
@@ -187,7 +179,6 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
   const others = settings.topics.some(topic => !isTyped(topic));
   if (!editable) {
     const rows: [string, string][] = [
-      ['الأسئلة', settings.topics.map(topic => PARTY_KINDS.find(kind => kind.id === topic)?.name).filter(Boolean).join('، ')],
       ['عدد الأسئلة', num(settings.length)],
       ...(ranged ? [[branches ? 'الأشجار' : 'النطاق', scopeSummary(settings, true, branches)], ['الصعوبة', DIFFICULTY_NAMES[settings.difficulty ?? DEFAULT_DIFFICULTY]]] as [string, string][] : []),
       ...(branches ? [['الإجابات في كل سؤال', num(settings.leaves)]] as [string, string][] : []),
@@ -198,10 +189,12 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
     return (
       <Section title="إعدادات الاختبار" palette={palette}>
         <Label palette={palette} muted>يختارها المضيف.</Label>
+        <Label palette={palette}>أنواع الأسئلة</Label>
+        <Row>{PARTY_KINDS.filter(kind => settings.topics.includes(kind.id)).map(kind => <Button key={kind.id} label={kind.name} active />)}</Row>
         {rows.map(([label, value]) => (
           <View key={label} style={{ flexDirection: 'row', gap: 12 }}>
             <Text style={{ color: palette.muted, fontSize: 15, minWidth: 130, textAlign: 'right' }}>{label}</Text>
-            <Text style={{ color: palette.ink, fontSize: 15 }}>{value}</Text>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 15, textAlign: 'right' }}>{value}</Text>
           </View>
         ))}
         {branches && <QuizExplainer leaves={settings.leaves} palette={palette} />}
@@ -252,14 +245,25 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
   );
 }
 
-function Lobby({ view, send, error, palette }: { view: PartyView; send: Send; error: ActionError | null; palette: Palette }) {
+function Lobby({ view, send, error, palette }: { view: PartyView; send: SendAction; error: ActionError | null; palette: Palette }) {
   const isHost = view.you === view.hostId;
   const me = view.players.find(player => player.id === view.you);
   const others = view.players.filter(player => player.id !== view.hostId);
   const readyCount = others.filter(player => player.ready).length;
   const [confirming, setConfirming] = useState(false);
-  useEffect(() => { if (error === 'not-ready') setConfirming(true); }, [error]);
-  useEffect(() => { if (readyCount === others.length) setConfirming(false); }, [readyCount, others.length]);
+  useAdjustOn([error], () => { if (error === 'not-ready') setConfirming(true); });
+  useAdjustOn([readyCount, others.length], () => { if (readyCount === others.length) setConfirming(false); });
+  const [built, setBuilt] = useState<'short' | 'failed' | null>(null);
+  const settingsKey = JSON.stringify(view.settings);
+  useAdjustOn([settingsKey], () => setBuilt(null));
+  const begin = (early?: boolean) => {
+    let quiz;
+    try { quiz = partyQuiz(view.settings); } catch (error) { reportError('party: build questions', error); return setBuilt('failed'); }
+    if (!quiz.questions.length) return setBuilt('short');
+    setBuilt(null);
+    send({ type: 'start', ...(early && { early }), ...quiz });
+  };
+  const problem = built ?? (view.error ? (view.error === 'Not enough approved questions' ? 'short' : 'failed') : null);
   return (
     <>
       <Invite code={view.code} palette={palette} />
@@ -274,18 +278,18 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: Send; er
         ))}
       </Section>
       <Settings settings={view.settings} editable={isHost} send={send} palette={palette} />
-      {view.error ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right' }}>{view.error === 'Not enough approved questions' ? 'لا توجد أسئلة كافية لهذه الإعدادات.' : 'تعذر إنشاء الاختبار.'}</Text> : null}
+      {problem ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right' }}>{problem === 'short' ? 'لا توجد أسئلة كافية لهذه الإعدادات.' : 'تعذر إنشاء الاختبار.'}</Text> : null}
       {isHost ? (confirming ? (
         <Section title="تأكيد البدء" palette={palette}>
           <Label palette={palette}>{`استعد ${num(readyCount)} من ${num(others.length)}. أتبدأ الآن؟`}</Label>
           <Row>
-            <Button variant="primary" Icon={Play} label="ابدأ الآن" onPress={() => { setConfirming(false); send({ type: 'start', early: true }); }} />
+            <Button variant="primary" Icon={Play} label="ابدأ الآن" onPress={() => { setConfirming(false); begin(true); }} />
             <Button label="انتظر" onPress={() => setConfirming(false)} />
           </Row>
         </Section>
       ) : (
         <Row gap={12}>
-          <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" disabled={!view.settings.topics.length} onPress={() => send({ type: 'start' })} />
+          <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" disabled={!view.settings.topics.length} onPress={() => begin()} />
           <Label palette={palette} muted>{`استعد ${num(readyCount)} من ${num(others.length)}`}</Label>
         </Row>
       )) : (
@@ -317,16 +321,13 @@ function Choices({ question, answer, revealed, onPick, palette }: { question: Qu
   );
 }
 
-function QuestionStage({ view, send, offset, palette }: { view: PartyView; send: Send; offset: number; palette: Palette }) {
+function QuestionStage({ view, send, offset, palette }: { view: PartyView; send: SendAction; offset: number; palette: Palette }) {
   const insets = useSafeAreaInsets();
   const typing = useKeyboardShown();
   const question = view.question as Question;
-  // On a tree the prompt scrolls away with it; the countdown stays.
   const prompt = question.promptArabic ? <QuizPrompt text={question.promptArabic} palette={palette} /> : null;
   const revealed = view.phase === 'reveal';
   const [typed, setTyped] = useState<string[]>(() => question.compare ? emptyCompareAnswers(question) : emptyBranchAnswers(question));
-  // What is typed goes to the party as it is typed, so the time running out grades it as sent (owner, 2026-11-21: right
-  // answers were lost for not pressing «أرسل»).
   const draftTyped = (at: number, text: string) => {
     const next = typed.map((value, i) => i === at ? text : value);
     setTyped(next);
@@ -336,23 +337,20 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
   const isHost = view.you === view.hostId;
   const last = view.index + 1 >= view.total;
   const total = (question.tree || question.compare || question.write ? view.settings.treeSeconds : view.settings.seconds) * 1000;
-  // A recited ayah: each word goes as a draft, the last as the answer, sent again if the connection dropped it.
   const finished = useRef<string[] | null>(null);
-  useEffect(() => {
+  useOnChange([view, send], () => {
     if (finished.current && view.phase === 'question' && view.answer === null) send({ type: 'submit', answer: finished.current });
-  }, [view, send]);
+  });
   const write = (answer: string[], done: boolean) => {
     if (done) finished.current = answer;
     send({ type: done ? 'submit' : 'draft', answer });
   };
-  // A party counts a look before the answer is sent: a right answer after it earns LOOKED_POINTS (shared/quiz/score.ts).
   const look = () => { if (!view.looked) send({ type: 'look' }); };
 
   if (!revealed && sent) return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
       {view.deadline !== null && <Countdown big deadline={view.deadline} total={total} offset={offset} palette={palette} />}
       <Label palette={palette} muted>أُرسلت إجابتك، وتظهر الإجابة حين يجيب الجميع.</Label>
-      {/* Looking once the answer is sent is for learning: it costs nothing. */}
       {question.look && <LookButton look={question.look} palette={palette} />}
       <Leaderboard players={view.players} you={view.you} palette={palette} answering />
     </ScrollView>
@@ -384,7 +382,6 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
       </View>
     </ScrollView>
   );
-  // Sent with nothing picked or typed (owner, 2026-11-19): a player who does not know need not wait out the clock.
   const skip = <View style={{ paddingHorizontal: 16, paddingTop: 8, alignItems: 'flex-start' }}><Button Icon={Send} label="أرسل بلا إجابة" onPress={() => send({ type: 'submit', answer: SKIPPED })} /></View>;
   const clock = view.deadline !== null ? <Countdown deadline={view.deadline} total={total} offset={offset} palette={palette} /> : undefined;
   return (
@@ -423,7 +420,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
   );
 }
 
-function FinalResults({ view, send, palette }: { view: PartyView; send: Send; palette: Palette }) {
+function FinalResults({ view, send, palette }: { view: PartyView; send: SendAction; palette: Palette }) {
   const insets = useSafeAreaInsets();
   const [review, setReview] = useState<number | null>(null);
   const entries = view.review ?? [];
@@ -462,16 +459,49 @@ function Notice({ status, palette }: { status: PartyStatus | 'started'; palette:
   );
 }
 
-/** A party room: the lobby, then each question for everyone at once, the reveal with the leaderboard, and the final results. */
+function LeaveSheet({ open, online, onStay, onLeave, palette }: { open: boolean; online: boolean; onStay: () => void; onLeave: (stopAsking: boolean) => void; palette: Palette }) {
+  const [stopAsking, setStopAsking] = useState(false);
+  return (
+    <Sheet open={open} onClose={onStay} palette={palette}>
+      <View style={{ padding: 16, gap: 14 }}>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>الخروج يُحسب بحثًا عن الجواب</Text>
+        <Label palette={palette}>{`إن أصبت في هذا السؤال أخذت ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}، والوقت يستمر وأنت خارج الاختبار. تعود إليه من «عُد إلى الاختبار».`}</Label>
+        {!online && <Label palette={palette} muted>انقطع الاتصال بالاختبار، فلا يُحسب خروجك الآن. انتظر حتى يعود.</Label>}
+        <Toggle on={stopAsking} onChange={setStopAsking} label="لا تُظهر هذه الرسالة مجددًا" palette={palette} />
+        <Row>
+          <Button variant="primary" Icon={LogOut} label="اخرج" disabled={!online} onPress={() => onLeave(stopAsking)} />
+          <Button label="ابقَ في الاختبار" onPress={onStay} />
+        </Row>
+      </View>
+    </Sheet>
+  );
+}
+
 export default function PartyRoom() {
   const palette = usePalette();
+  useNoBackButton();
   const { code = '' } = useLocalSearchParams<{ code: string }>();
   const id = useMemo(() => playerId(), []);
   const [name, setName] = useState<string | null>(() => savedName() || null);
   const { view, error, status, send, offset } = usePartySocket(code, id, name);
   const joined = view !== null && view.players.some(player => player.id === view.you);
   const nameError = !joined && error && (error === 'name-taken' || error === 'name-empty') ? ERRORS[error] : null;
-  const leave = () => { if (joined) send({ type: 'leave' }); router.back(); };
+  const inRoom = joined && !!view && view.phase !== 'final' && status !== 'missing' && status !== 'removed';
+  useOnChange([inRoom, code], () => keepParty(inRoom ? code : null));
+  const costs = joined && !!view && lookCounts(view);
+  const [asking, setAsking] = useState<(() => void) | null>(null);
+  const allow = usePreventRemove(costs, ({ repeat }) => {
+    if (asksOnLeave() || status !== 'open') setAsking(() => repeat);
+    else { send({ type: 'look' }); repeat(); }
+  });
+  const goAway = (stopAsking: boolean) => {
+    const repeat = asking;
+    setAsking(null);
+    if (stopAsking) stopAskingOnLeave();
+    send({ type: 'look' });
+    repeat?.();
+  };
+  const leave = () => { allow(); keepParty(null); if (joined) send({ type: 'leave' }); router.back(); };
   let body: React.ReactNode;
   if (status === 'missing' || status === 'removed' || (status === 'offline' && !view)) body = <Notice status={status} palette={palette} />;
   else if (!joined && error === 'started') body = <Notice status="started" palette={palette} />;
@@ -481,15 +511,17 @@ export default function PartyRoom() {
   else if (view.phase === 'loading') body = <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}><LoadingDots /><Label palette={palette} muted>تُجهَّز الأسئلة…</Label></View>;
   else if (view.phase === 'final') body = <FinalResults view={view} send={send} palette={palette} />;
   else body = <QuestionStage key={`${view.index}:${view.question?.key}`} view={view} send={send} offset={offset} palette={palette} />;
-  const title = view && (view.phase === 'question' || view.phase === 'reveal') ? `السؤال ${num(view.index + 1)} من ${num(view.total)}` : 'اختبار جماعي';
+  const progress = view && (view.phase === 'question' || view.phase === 'reveal') ? `السؤال ${num(view.index + 1)} من ${num(view.total)}` : undefined;
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <TopBar back={() => router.back()} title={title}>
+      <TopBar pinned back={() => router.back()} middle={progress && <Text style={{ color: palette.muted, fontSize: 15 }}>{progress}</Text>}>
         {(status === 'connecting' || status === 'closed' || status === 'offline') && view ? <Text style={{ color: palette.muted, fontSize: 14 }}>يعيد الاتصال…</Text> : null}
         {joined && <Button variant="plain" Icon={LogOut} accessibilityLabel="غادر" onPress={leave} />}
       </TopBar>
       {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
+      {!progress && <View style={{ paddingHorizontal: 16 }}><PageTitle text="اختبار جماعي" /></View>}
       {body}
+      <LeaveSheet open={!!asking} online={status === 'open'} onStay={() => setAsking(null)} onLeave={goAway} palette={palette} />
     </KeyboardAvoidingView>
   );
 }

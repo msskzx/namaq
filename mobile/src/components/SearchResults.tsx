@@ -1,24 +1,24 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
-import { router } from 'expo-router';
 import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, History, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { num } from '@shared/quran/arabicNumber';
-import type { SearchGroup, SearchHit, SearchKind } from '@shared/quran/searchAll';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
+import TapRow from '@/ui/TapRow';
 import TreeIcon from '@/components/TreeIcon';
 import WordSheet from '@/components/WordSheet';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 import LitAyat from '@/components/quran/text/LitAyat';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
-import { GROUP_MAX, searchApp, warmSearch } from '@/lib/searchAll';
+import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
 import { openDhikr } from '@/lib/adhkar';
-import { openIntent as go, toTab } from '@/lib/ways';
+import { openIntent as go, openProphetStory, toTab } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
+import { useAfter } from '@/lib/hooks/useAfter';
+import { useDebounced } from '@/lib/hooks/useDebounced';
 
-/** Results a group shows until its arrow opens the rest. */
 export const GROUP_SHOWN = 3;
 
 export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucideProps) => React.ReactNode }> = {
@@ -29,6 +29,9 @@ export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucidePro
   compare: { title: 'المقارنة', Icon: ArrowLeftRight },
   event: { title: 'قصص الأنبياء', Icon: History },
   sira: { title: 'قصص السيرة', Icon: ScrollText },
+  person: { title: 'التراجم', Icon: FEATURE_ICON.person },
+  battle: { title: 'الغزوات والمعارك', Icon: FEATURE_ICON.battles },
+  hadith: { title: 'الحديث', Icon: FEATURE_ICON.hadith },
   tuhfa: { title: 'تحفة الأطفال', Icon: ScrollText },
   adhkar: { title: 'الأذكار', Icon: HandHeart },
   note: { title: 'تأملاتي', Icon: NotebookPen },
@@ -36,7 +39,6 @@ export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucidePro
 
 const ayahLabel = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
 
-/** One row or card per result; a tap opens it where it lives. */
 function HitRow({ hit, palette, onWord }: { hit: SearchHit; palette: Palette; onWord: (id: number) => void }) {
   const row = { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 6, paddingVertical: 6, borderBottomWidth: 1, borderColor: `${palette.rule}60` } as const;
   const pressed = (on: boolean) => (on ? { backgroundColor: palette.paperDeep } : null);
@@ -49,11 +51,9 @@ function HitRow({ hit, palette, onWord }: { hit: SearchHit; palette: Palette; on
         </Pressable>
       );
     case 'ayah':
-      // The whole ayah as the page sets it, its number after it, the words found on the band (the Quran text pipeline:
-      // an ayah is never cut to a few words around the find).
       return (
         <Card palette={palette} pad={[8, 12]} onPress={() => go({ tab: 'read', at: hit.key })} accessibilityRole="link" accessibilityLabel={ayahLabel(hit.key)} style={{ marginBottom: 8 }}>
-          <LitAyat ayat={[{ words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} palette={palette} />
+          <LitAyat ayat={[{ key: hit.key, words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayahLabel(hit.key)}</Text>
         </Card>
       );
@@ -77,14 +77,31 @@ function HitRow({ hit, palette, onWord }: { hit: SearchHit; palette: Palette; on
         </Pressable>
       );
     case 'event': case 'sira':
-      // A prophet's story, a sira story, or a chapter of the sira (which opens «الفهرس» at it).
       return (
         <Pressable accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]} onPress={() => (hit.kind === 'event'
-          ? router.push({ pathname: '/prophets/[slug]', params: { slug: hit.slug, event: String(hit.event) } })
+          ? openProphetStory(hit.slug, hit.event)
           : toTab(hit.slug ? { pathname: '/story', params: { slug: hit.slug } } : { pathname: '/stories', params: { chapter: hit.chapter! } }))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 13 }}>{hit.kind === 'event' ? hit.prophet : hit.chapter ? 'باب' : ''}</Text>
         </Pressable>
+      );
+    case 'person': case 'battle':
+      return (
+        <TapRow role="link" label={hit.name} style={row} onPress={() => toTab({ pathname: hit.kind === 'person' ? '/person' : '/battle', params: { slug: hit.slug } })}>
+          <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{hit.name}</Text>
+          {hit.line ? <Text numberOfLines={1} style={{ flexShrink: 1, maxWidth: '50%', color: palette.muted, fontSize: 13, textAlign: 'left' }}>{hit.line}</Text> : null}
+        </TapRow>
+      );
+    case 'hadith':
+      return (
+        <TapRow role="link" label={hit.title} style={row} onPress={() => toTab(hit.book === 'forty'
+          ? { pathname: '/hadith-forty', params: { n: String(hit.n) } }
+          : hit.n ? { pathname: '/hadith-sahih', params: { book: hit.book, n: String(hit.n) } } : { pathname: '/hadith-kitab', params: { book: hit.book, kitab: String(hit.kitab) } })}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{hit.title}</Text>
+            <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{hit.place}</Text>
+          </View>
+        </TapRow>
       );
     case 'tuhfa':
       return (
@@ -125,32 +142,26 @@ const hitKey = (hit: SearchHit) => {
     case 'sira': return `q${hit.slug ?? hit.chapter}`;
     case 'tuhfa': return `v${hit.verse}`;
     case 'adhkar': return `d${hit.id}`;
+    case 'person': return `p${hit.slug}`;
+    case 'battle': return `b${hit.slug}`;
+    case 'hadith': return `h${hit.book}${hit.n}:${hit.kitab ?? ''}:${hit.title}`;
   }
 };
 
-/**
- * The one search's results for what is typed, a moment after the typing stops (the home search page and the Quran tab share it).
- * `keep` limits the groups, as the Quran tab leaves out the adhkar. The ayah index is built once the page has opened, not on the first letter typed.
- */
 export function useAppSearch(query: string, keep?: (kind: SearchKind) => boolean) {
-  const [found, setFound] = useState<{ query: string; groups: SearchGroup[] }>({ query: '', groups: [] });
-  useEffect(() => { const timer = setTimeout(warmSearch, 400); return () => clearTimeout(timer); }, []);
-  // A note written or changed elsewhere shows on coming back, with the same search still typed.
+  useAfter(400, warmSearch);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
-  useEffect(() => {
-    const typed = query.trim();
-    if (!typed) { setFound({ query: '', groups: [] }); return; }
-    const timer = setTimeout(() => {
-      const groups = searchApp(typed);
-      setFound({ query: typed, groups: keep ? groups.filter(group => keep(group.kind)) : groups });
-    }, 150);
-    return () => clearTimeout(timer);
-    // `keep` is a fixed rule of the page that calls this, not a value that changes.
-  }, [query, notes]);
-  return { found, waiting: query.trim() !== found.query };
+  const typed = query.trim();
+  const settled = useDebounced(typed, 150);
+  const found = useMemo<{ query: string; groups: SearchGroup[]; notes: typeof notes }>(() => {
+    if (!settled) return { query: '', groups: [], notes };
+    const groups = searchApp(settled);
+    return { query: settled, groups: keep ? groups.filter(group => keep(group.kind)) : groups, notes };
+  }, [settled, keep, notes]);
+  if (!typed) return { found: { query: '', groups: [], notes }, waiting: false };
+  return { found, waiting: typed !== found.query };
 }
 
-/** The groups found, each with three results until its arrow opens the rest (`open`); a word opens its sheet. */
 export function SearchResults({ groups, open, onOpen, palette }: {
   groups: SearchGroup[]; open: SearchKind | null; onOpen: (kind: SearchKind | null) => void; palette: Palette;
 }) {

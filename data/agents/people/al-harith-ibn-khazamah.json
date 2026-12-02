@@ -1,0 +1,11 @@
+{
+  "slug": "al-harith-ibn-khazamah",
+  "name": "الحارث بن خزمة",
+  "nameTransliterated": "al-Harith ibn Khazamah",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "al-harith-khazamah-siyar18/sex"
+    ]
+  }
+}

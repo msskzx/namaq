@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -15,11 +15,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ummSulaymAlGhumaysa = {
   kind: 'PERSON',
   slug: 'umm-sulaym-al-ghumaysa',
-  name: 'أم سليم الغميصاء',
-  nameTransliterated: 'Umm Sulaym al-Ghumaysa',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'الغميصاء بنت ملحان بن خالد بن زيد بن حرام بن جندب بن عامر بن غنم بن عدي بن النجار الأنصارية الخزرجية',
       claims: legacyUnreviewed,
@@ -32,6 +29,6 @@ const ummSulaymAlGhumaysa = {
     { type: 'DAUGHTER', inverse: 'FATHER', to: 'milhan-ibn-khalid-al-najjari', claims: legacyUnreviewed },
     { type: 'WIFE', inverse: 'HUSBAND', to: 'malik-ibn-al-najjar', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ummSulaymAlGhumaysa;

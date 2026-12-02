@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData11.ts entry. Known as Ibn
@@ -10,17 +10,14 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdullahIbnZaydAlNajjari = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-zayd-al-najjari',
-  name: 'عبد الله بن زيد النجاري',
-  nameTransliterated: 'Abdullah ibn Zayd al-Najjari',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'عبد الله بن زيد بن عاصم بن كعب الأنصاري المازني النجاري', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnZaydAlNajjari;

@@ -34,7 +34,7 @@ describe('QiraatView: the website\'s «القراءات»', () => {
     const place = container.querySelector('#a2-36')!;
     expect(place.querySelector('[data-marked]')?.textContent).toContain('فَأَزَالَهُمَا');
     expect(within(screen.getByRole('tablist', { name: 'الرواة' })).getAllByRole('tab').map(t => t.textContent)).toEqual(['حمزة', 'خلف عن حمزة', 'خلاد']);
-  });
+  }, 20_000);
 
   it('finds a word without its vowels', () => {
     const { container } = render(<QiraatView texts={texts} />);

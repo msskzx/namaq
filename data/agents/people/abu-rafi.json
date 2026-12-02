@@ -1,0 +1,9 @@
+{
+  "slug": "abu-rafi",
+  "name": "أبو رافع",
+  "nameTransliterated": "Abu Rafi",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

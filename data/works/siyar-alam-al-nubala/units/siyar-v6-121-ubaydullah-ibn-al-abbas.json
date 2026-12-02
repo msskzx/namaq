@@ -765,7 +765,8 @@
       "subject": "m_ua_c",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_ua_prophet"
+        "object": "m_ua_prophet",
+        "word": { "span": "sp_ua_cousin", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
       },
       "restsOn": [
         "st_ua_cousin"

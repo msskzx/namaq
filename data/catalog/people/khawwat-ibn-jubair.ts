@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData11.ts entry. Brother of
@@ -7,17 +7,14 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const khawwatIbnJubair = {
   kind: 'PERSON',
   slug: 'khawwat-ibn-jubair',
-  name: 'خوات بن جبير',
-  nameTransliterated: 'Khawwat ibn Jubair',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'خوات بن جبير بن النعمان بن أمية بن البرك الأنصاري الأوسي', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khawwatIbnJubair;

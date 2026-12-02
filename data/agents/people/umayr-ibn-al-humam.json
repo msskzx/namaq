@@ -1,0 +1,11 @@
+{
+  "slug": "umayr-ibn-al-humam",
+  "name": "عمير بن الحمام",
+  "nameTransliterated": "Umayr ibn al-Humam",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "umayr-humam/sex"
+    ]
+  }
+}

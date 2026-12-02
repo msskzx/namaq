@@ -1,0 +1,9 @@
+{
+  "slug": "nasr-ibn-hasl",
+  "name": "نصر بن حسل",
+  "nameTransliterated": "Nasr ibn Hasl",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,0 +1,177 @@
+# Data pipeline plan
+
+Agreed with the owner on 2026-12-01. Nothing it proposes is built yet. The diagram is in [diagram.md](diagram.md).
+
+## How we got here
+
+- **Seeds without sources (before 2026-11).** Agents wrote the Postgres and Neo4j seeds from the Siyar without citations. They were "mostly correct and evidentially worthless": the seed put Talhah at Badr, which the Siyar says he missed (ADR 0013). The seeds were deleted.
+- **One catalog (2026-11-24).** A five-agent debate compared JSON, SQLite and a graph database. Outcome: the format matters less than the build; `data/catalog` is the one source; each link is written once and the build writes it both ways (`shared/data/links.json`, #1230). No graph database.
+- **The model grows beside the catalog (2026-11).** Spans, mentions and assertions in `data/works` were built next to the catalog. Identity records followed (#1289). The two now disagree on 203 full names, 17 death years, 51 titles and 88 virtues.
+- **The owner's question (2026-11-30).** Should we keep a database-like structure in JSON files, or load the data into a database that enforces the rules? The owner's answer: keep files in the repo, and load them into a throwaway database on each check so that foreign keys and unique keys catch the errors. Nothing online.
+- **Six reviewers (2026-11-30).** A skeptic, a text-fidelity reviewer, a storage reviewer, an operations reviewer, a history reviewer and a theory reviewer read the draft against the code and the records. Their findings shaped every section below.
+
+## The problem in computer-science terms
+
+No single textbook problem covers all of it. The closest name is **knowledge base construction from text with stand-off annotation**: facts are pulled from books into a database, and each fact points back at the exact words that state it, without editing the book.
+
+| Our part | Established name | What we take | What we do differently |
+| --- | --- | --- | --- |
+| Span (exact words on a page) | [W3C Web Annotation](https://www.w3.org/TR/annotation-model/): TextQuoteSelector, TextPositionSelector, refinedBy | The quote is the authority, character offsets are a cache | We never re-anchor by similarity; a changed page fails the check |
+| Page files never edited | [TEI stand-off markup](https://tei-c.org/Vault/P5/3.0.0/doc/tei-p5-doc/en/html/) | Text stays untouched; annotations live apart | TEI only as a later export |
+| Assertion with sources, opinions side by side | [Wikidata statement model](https://www.wikidata.org/wiki/Help:Qualifiers) | Several values per property, each with references and qualifiers | No rank chosen by us |
+| "Namaq never picks" | [Factoid prosopography](https://www.kcl.ac.uk/factoid-prosopography/about) | "A spot in a source that says something about a person" | Nothing; closest prior work |
+| Who fetched, fixed, extracted, reviewed | [W3C PROV-O](https://www.w3.org/TR/prov-o/) | Record the run that produced each record, not only the reviewer | Nothing |
+| Claim + sources + review as one unit | [Nanopublications](https://arxiv.org/abs/1809.06532) | A claim ships with its provenance | Nothing |
+| Extracting facts | [DeepDive](https://arxiv.org/abs/1502.00731) | Measure extraction precision on samples | A reviewed span, not a probability, keeps a fact |
+| Which mention is which person | [Entity resolution](https://arxiv.org/abs/1905.06397) | Consistency checks | No matching by name similarity |
+| Picking the "true" value | [Truth discovery](https://arxiv.org/abs/1505.02463) | Nothing | Explicit non-goal: we attribute, we do not resolve |
+| Raw, checked, served | [Medallion architecture](https://docs.databricks.com/aws/en/lakehouse/medallion) | Raw is append-only; each layer has a gate | The middle layer points at raw text, not a cleaned copy |
+| Link, unique, allowed-value checks | Referential integrity; [dbt data tests](https://docs.getdbt.com/docs/build/data-tests) | Declared checks; each returns its failing rows | Link checks generated from declared keys |
+| Data access behind one interface | [Repository pattern](https://martinfowler.com/eaaCatalog/repository.html); ports and adapters | Features ask questions; storage is swappable | See "Reading the data" |
+
+## The layers
+
+L0 to L7 are the layers in order, from the outside book to the app. A **witness** is a copy of a book's text we compare against (for example the turath or Shamela digital copy of a printed edition). **LEGACY** marks a value we hold without a source yet. L0 and L1 are the medallion's raw layer, L2 to L5 its checked layer, L6 and L7 its served layer.
+
+
+Every error names the file, the record kind, the record and the rule. Each rule lives in one layer.
+
+### L0 Fetch: a pinned copy of the outside source
+
+- **Does:** saves the raw download in the repo (or by content hash) with URL, host book id, fetch date and sha256 per file and per page. Applies Unicode NFC first. Each source has its own named normalizer.
+- **Checks:** hashes match; a re-fetch writes a diff report and never overwrites.
+- **Learned from:** the Quran builders pin turath exports by sha256 and it worked (R0040, R0050, R0061, R0067). The hadith second witness comes from a moving `@1` tag in `/tmp`. Seven partial pages in the page store were found by chance.
+
+### L1 Witness: the book's text, frozen
+
+- **Does:** keeps page files as fetched. Corrections are separate fix records: anchored to a span, the wrong text occurs exactly once, a named pinned second witness, and what that witness's spelling can show (R0028). The reader marks corrected words. Text added by a host or editor (al-Albani's grades on Tirmidhi, bracketed commentary in al-Kawkab) is marked as theirs. Print checks are recorded per page with reviewer and image.
+- **Which text we cite (owner, 2026-12-01):** we cite the printed edition (for Muslim, Abd al-Baqi's); Shamela or turath is only the digital carrier. Each correction stores the wrong text, the right text and a named printed witness with volume and page, and the reference sheet shows it. If a cleaner digital copy of the same edition exists, the whole book switches to it, never one hadith at a time. The second witness must be a separate edition or copy, never our own build output.
+- **Checks:** page hash manifest; fixes unique; a word-by-word diff with vowels against the second witness, where every difference is either fixed or has a recorded decision ("edition variant, ours kept"), and any new difference fails; flag for an unvowelled word in a vowelled text.
+- **Learned from:** the Sahihayn "witness" is our build output with fixes applied (`scripts/hadith/buildSahihayn.ts` reads an unpinned `/tmp` file). Fixes use `String.replace`, which changes only the first match. Muslim 868 «مِثْلَ كلمات هَؤُلَاءِ» passes every test. Muslim 395 «بيني» was found by the owner (#1240).
+
+### L2 Extraction: spans, mentions and claims
+
+- **Does:** records spans, mentions, identifications and assertions that point at L1 by span, never copied text. Each record names the run that produced it and who reviewed it. A value without a source has status LEGACY.
+- **Narrator notes are not speech.** A speech turn holds only its speaker's words. Notes such as «شعبة الشاك», «يعني …» and «أو قال» get their own speakerless turn kind (how it is drawn needs a sketch first).
+- **Learned from:** sourceless seeds (ADR 0013). Stories as hadith id plus offsets: 1,088 moments, all exact (#1235). The `legacy-unreviewed` ledger worked.
+
+### L3 Shape: one declared schema
+
+- **Does:** one zod schema per record kind. TypeScript types come from it, files are validated at load, editors get its JSON Schema. Replaces hand-written `types.ts` and `JSON.parse(...) as T` (`src/lib/model/load.ts`). The schemas live beside the model code (`src/lib/model/types.ts`), not in `shared/`: code in `shared/` may import no package, and the phone app reads no model file.
+- **Checks:** every file matches; one test that every field maps to a database column or is marked not stored.
+- **Learned from:** shape checks pass the wrong meaning (R0005, R0013), so L3 replaces no later rule.
+
+### L4 Text fidelity
+
+- **Checks:** span resolves; exact quote; occurrence counted by whole word (today «عمر» counts inside «عمرو»); pieces rebuild the entry, with a coverage number; speaker turns start and end at the right word, and a speech turn may not contain narrator-note markers unless listed as reviewed; each grade is spoken by its scholar; the Prophet's ﷺ words, grades and quiz text diffed against the second witness. A disagreement blocks "reviewed" and the quiz, not the build.
+- **Review rule:** reviewers compare the shown text with a second source, never only with our own copy, and check who says each piece.
+- **Learned from:** the Muslim 868 slip («كلمات» for «كلماتك») is in turath/Shamela 1727 itself; a word diff against hadith-api finds 141 candidates in Muslim and 13 in Bukhari, often unvowelled words. Valid spans hid missing turns and 318 unmodeled sentences (R0008, R0014); «شعبة الشاك» inside the Prophet's turn in Bukhari 3854; a cut grade quote reversed the verdict (R0063).
+
+### L5 Integrity and meaning: the throwaway database
+
+- **Does:** builds a fresh SQLite file from the repo on every run (`node:sqlite`, no server). New tables for the model (Source, Page, Span, Agent, Mention, Identification, Statement, Assertion, Review) with foreign keys, unique keys and allowed values. The loader inserts every record, collects every refusal, then runs `PRAGMA foreign_key_check` and the rule queries. Meaning rules are queries that return failing rows. The file is thrown away.
+- **Checks:** every failing row; a LEGACY count that may only fall.
+- **Learned from:** today's Prisma model tables (`prisma/schema.prisma`) store links as plain text with no foreign keys, so loading into them catches nothing. `catalog:project` stopped at its first error after 283 people. `prisma format` silently restored a removed relation (R0005). A new column broke every query until migrated by hand (R0012).
+
+### L6 Build: files the app reads
+
+- **Does:** builders read only through L0 adapters; each output records builder version and input hashes; one manifest (builder, inputs, outputs) drives one generic stale-file test; graph answers are computed here.
+- **Checks:** golden tests; stale-file test; byte-identical output when a builder moves.
+- **Learned from:** a fix in code did not fix rows built before it (R0009). Precomputed tie pairs replaced 58,000 searches that froze the home page for 3.4 s (#1227). `catalog:validate` and `catalogRules.test.ts` disagree today; the CLI and the test will call one function.
+
+### L7 Serve
+
+- **Does:** the phone reads JSON assets for now. A measured pilot tries one SQLite file for tarajim (cold start, memory, update size). If adopted, one database per domain so over-the-air updates stay small (#1238). Arabic search uses a column normalized with `normalizeWord`. Cloud services (website, heavy search, graph queries) are built from the same L5 tables (see "Cloud services and the offline floor").
+- **Learned from:** #1238 cut the web bundle from 81 MB to 36 MB; the first frame once waited on 12 MB of data (R0038); Neo4j cannot run on a phone.
+
+## Rules across layers
+
+1. **One author per field.** When a field moves to the model, the old place stops accepting it in the same PR. Until then a per-field table says which side wins.
+2. **Every check is a guard** and follows the guard process (see "Guards").
+3. **One command, one answer.** `npm run data:check` runs L3 to L5 in one process. Tests call the same function.
+4. **Generated files are committed in each PR.** A file older than its inputs fails. On a conflict, take main's copy and rerun the builder; never edit by hand.
+5. **LEGACY may only shrink.**
+6. **Review and publish are two gates** (see "Review and publish").
+7. **Nothing reads a source outside its adapter.**
+8. **No floating inputs:** no `/tmp`, no moving tags, no command-line folders. Known-disagreement lists may only shrink.
+
+## Reading the data
+
+Today about 70 non-test files in `mobile/src` and `shared` import from `shared/data`; 16 of them read through `dataOf`. Switching storage would mean touching all of them.
+
+- **One module per domain** (tarajim, hadith, quran, events, quiz), not one class for everything. Each exposes the questions the app asks (`personCard(slug)`, `tiesOf(slug)`, `searchPeople(q)`) and returns view types, not rows. This is the [repository pattern](https://martinfowler.com/eaaCatalog/repository.html) and the repo's own "one entry for each shared thing" rule.
+- **A guard:** only the domain modules may import `shared/data`. A shrink-only list starts with every file that imports from `shared/data` when the guard is built.
+- **Sync stays sync.** JSON and on-phone SQLite (expo-sqlite has `openDatabaseSync`) both answer synchronously. Only questions answered by the cloud are async, with a loading and an offline state.
+- **"Still works after a switch"** means every storage behind a module passes the same contract tests: the same question gives the same answer. Queries themselves are rewritten per storage.
+
+## Cloud services and the offline floor
+
+The owner may serve some services, or the whole website, from the cloud in release 1.
+
+- **Offline floor:** everything shipped with the app works with no network: reading, profiles, ties, quizzes, basic search.
+- **Listed network features** only, each with an offline state. Today: party (Cloudflare), book download, listen sync (`namaq.vercel.app`, down while Vercel is paused). Later: heavy search and complex queries.
+- **Same data:** cloud databases are built from the L5 tables and carry the same build hash as the app's files, so phone and cloud never disagree.
+- **Graph queries:** precompute in L6, then SQL `WITH RECURSIVE`; a graph database only when a measured query needs it.
+
+## Review and publish
+
+Two gates (owner, 2026-12-01): **review** (agents, the owner, later scholars) and **publish**. Nothing is published unreviewed after go-live. While building, everything is published.
+
+- Review status is computed from review records against each record's content hash, keeping review apart from visibility (ADR 0008) and reviewed-at-current-revision (ADR 0023). An edited record becomes "not reviewed at this revision"; it is not an error.
+- Publishing is a build target (ADR 0023): Preview holds every record with its status; Prod holds only records reviewed at their current revision.
+- **Now:** the app ships Preview. **At go-live:** the owner sets the review rules and the app switches to Prod, a one-line build choice.
+
+## Guards
+
+Every guard (owner, 2026-12-01):
+
+1. A **skeptic** reviewer first judges whether the guard is needed at all, or is a bad idea.
+2. Only if the skeptic agrees it is needed, a second reviewer checks that the idea is correct and reaches agreement with the agent that proposed it.
+3. Then it merges. Guards no longer wait for the owner: [guard-proposals.md](../guard-proposals.md), [docs/quality/examples.md](../../quality/examples.md) and R0006 (a guard that blocked clear readings) are the base to judge by.
+
+## Reverse ties
+
+A reverse tie is kept and marked as derived, not stated: it names the rule and the sentence it comes from, and the app shows it with that sentence («من ترجمة الآخر», as `mobile/src/components/TieSheet.tsx` does today). This follows Wikidata's "based on heuristic: inferred from inverse property" and PROV-O `wasDerivedFrom`. The inverse table (ابن عم ↔ ابن عم, ابن عمة ↔ ابن خال, أب ↔ ابن/بنت) is approved once, not item by item.
+
+Never reversed: مولى (two senses), «من رهطه». Kept when reversed: لأبيه/لأمه, من الرضاعة. Flagged: a reverse that needs the other person's sex when it is unknown, and «ابن فلان» in a nasab where it may mean descendant.
+
+## CI
+
+CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the repo is public, so runners are free):
+
+- Node 22 in every job (`node:sqlite` needs 22.5 or later; the `checks` job pins 20 today).
+- `concurrency` with `cancel-in-progress`, so a new push cancels the old run.
+- `data:check` and the stale-file test join when they exist.
+- Visible but not required until main is green; then required.
+
+## Order of work
+
+1. Make main green. `catalog:validate` prints 141 issue lines: 11 batches (6 edited after approval, 5 never approved) cascade into about 130 "no batch declares claim" lines, and 5 are unknown-person links. The 5 are relatives the owner kept as plain names (`src/lib/catalog/unprofiled.ts`), which the test already allowed and the CLI did not. Fix: one `checkCatalog` function that the CLI and the test both call, where a stale approval is reported as "not reviewed at this revision" instead of failing (see "Review and publish"). Never re-approve hashes in bulk.
+2. Pin every outside input (L0): `data/inputs.lock.json` names each download with its URL and sha256, and builders read it only through `scripts/inputs/pinned.ts`; `npm run inputs:pin -- <name>` takes a host's newer copy on purpose. Moving refs are pinned to commit hashes. This is part of L0 only: the raw bytes are cached outside the repo, there is no fetch date and no diff report on a re-pin yet, and a host that deletes a copy (quranpedia replaced its 2026-11-14 dumps) leaves us unable to rebuild. Keeping raw snapshots (git LFS or a release asset; quranpedia about 16 MB, turath about 44 MB gzipped) is a follow-up. The page-store sweep is built (`npm run history:sweep`); its first findings are in `data/history/store-sweep.json` and docs/data-pipelines.md, to settle from the print.
+3. Real Sahihayn witness (L1); backfill Muslim 868. Built so far (owner, 2026-12-01: the mechanism only, no data changes): the turath and hadith-api copies are pinned, a fix must match exactly once, and `npm run hadith:witness-diff` lists every unvowelled word difference against hadith-api (docs/data-pipelines.md, "The Sahihayn text"). Each difference is settled by a decision record (`fix` or `kept`, with its printed page, in `data/hadith/sahih-text-decisions.json`), which the diff subtracts. The diff also compares vowels and lists bare words inside vowelled text. Next, still without data changes: the reader's mark on corrected words. Settling the differences, Muslim 868 included, waits for data work to resume.
+4. Declared schemas (L3). Built for the model files (`data/works`): `src/lib/model/types.ts` declares each record kind as a strict zod schema and the types come from it; `loadModel` checks every file, returns the records the schema read, and otherwise throws one error with every mismatch, one line each, naming the file and the record. `model:check` prints those lines and stops, because its link and text rules assume records of the right shape. The closed-list and number-shape checks `model:check` kept by hand moved into the schema. Left: inference and review records (`data/inferences`, `data/reviews`) still have hand-written types, because no such file exists yet outside test fixtures; the JSON Schema for editors; and the test that every field maps to a column or is marked not stored, which needs the tables of step 5.
+5. The SQLite check (L5): keys first, then each rule as approved. Keys built: `npm run data:check` (docs/data-pipelines.md, "The data check"); 420 identifications of people without a record are the known failures, which may only shrink. Next: the field-to-column test, and moving `model:check`'s link rules out family by family.
+6. One field at a time out of the catalog. (ADR 0023 archives the whole catalog at once at a `pre-model` tag; this plan moves it field by field instead, so it needs a new ADR, open point 6.)
+7. Builders move when touched, one per PR, byte-identical. Pilot (owner 2026-12-01: a few files only): the forty moved onto `data/build-manifest.json` and its stale-file test (docs/data-pipelines.md, "Built files"), its outputs unchanged. The rest waits until the pilot is judged.
+8. Phone SQLite pilot for tarajim, measured.
+
+| Old system | Goes when | Measure |
+| --- | --- | --- |
+| `catalog:validate` | its last rule is in `data:check` | rules left |
+| Link rules in `model:check` | replaced by L5 keys, family by family | rules left |
+| `history:validate` | after step 6 | batches still read |
+| A build script's own source reading | in the PR that adds its adapter | scripts outside adapters |
+| `data/catalog` | no field authored there | fields left |
+| Prisma and Neo4j projections, `history:import` and its approval check | unused now; rebuilt from L5 tables when the owner decides to use them again (owner, 2026-12-01) | none now |
+
+## Decisions (owner, 2026-12-01)
+
+- Plan agreed.
+- zod may be added. New libraries are fine when they serve an agreed plan; agents still do not add libraries on their own.
+- Approval: two gates, everything published while building.
+- Reverse ties: keep, marked as derived.
+- The remaining decisions are in [open-points.md](open-points.md) (titled "Owner decisions").
+
+## Reviews
+
+The six reviewer reports are kept outside the repo, in the project's shared files under `data-plan/pipeline/reviews/`. Record numbers (R00xx) are in [docs/records](../../records).
