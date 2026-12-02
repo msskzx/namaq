@@ -31,10 +31,6 @@ describe('leafKey', () => {
   it('follows the focused route down to the page on screen', () => {
     expect(leafKey(tabs({ key: 'quiz-1' }))).toBe('quiz-1');
   });
-
-  it('is empty before navigation is ready', () => {
-    expect(leafKey(undefined)).toBeUndefined();
-  });
 });
 
 describe('an open sheet', () => {

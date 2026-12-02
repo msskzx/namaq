@@ -5,6 +5,7 @@ import { openBookAt, openBookPage } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
 
+// see docs/plans/book-reader.md
 export default function OpenInBook({ book, ayah, printed, onClose, palette }: { book: ReaderBookId; onClose?: () => void; palette: Palette } & ({ ayah: string; printed?: never } | { printed: string; ayah?: never })) {
   const linked = useLinked();
   if (!onClose || !linked) return null;
