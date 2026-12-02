@@ -403,13 +403,24 @@ from the turath.io exports of Shamela 1681 and 1727, pinned in
 `data/inputs.lock.json`. That text is the witness we cite through: the
 printed edition, carried digitally. It is never edited in place.
 
-A correction is a record in `data/hadith/sahih-text-fixes.json`: the hadith,
-the route, the wrong text, the right text and the printed page that shows it.
-The build applies each record after cutting the text, and refuses one whose
-wrong text does not occur exactly once in its route (or across the hadith's
-routes when the record names none), since it could not say
-which occurrence it corrects. `shared/sahihTextFixes.test.ts` checks each
-record names a printed page and holds in the built text.
+Every decision on the text is a record in
+`data/hadith/sahih-text-decisions.json`, read only through
+`scripts/hadith/decisions.ts`, whose zod schema refuses a record that does not
+name the printed volume and page that shows it. A record has one of two
+decisions:
+
+- `fix`: our digital copy is wrong and the print shows it. The record holds
+  the hadith, the route, the wrong text and the right text. The build applies
+  it after cutting the text, and refuses one whose wrong text does not occur
+  exactly once in its route (or across the hadith's routes when the record
+  names none), since it could not say which occurrence it corrects.
+- `kept`: the print reads as our copy does, so the difference with the second
+  witness is the witness's edition or spelling, and our text stays. The
+  record holds our run (`ours`, quoted from our text) and the witness's run
+  (`theirs`), as `hadith:witness-diff` shows them.
+
+`shared/sahihTextDecisions.test.ts` checks each fix holds in the built text
+and each kept record still quotes our text.
 
 The second witness is hadith-api (fawazahmed0), a separate digital copy,
 pinned in the lock. It names no edition and its provenance is unknown (it may
@@ -426,9 +437,12 @@ evidence: the print decides. Two scripts compare against it:
   letters: tashkeel dropped, أإآ folded to ا, ؤ and ئ to ء, ى to ي, ة to ه,
   «ابن» to «بن», ﷺ and ﷽ spelled out, and bracketed references with digits
   («[٢/البقرة/ آية ٢٨٤]», carrier text inside our routes) left out. Runs that
-  differ only in spacing are not counted. It reports and never fails, and the
-  report is not committed: until each difference has a decision it would only
-  be a frozen list.
+  differ only in spacing are not counted. A difference with a `kept` decision
+  is left out; a fix removes its own difference by changing our text. It
+  prints how many differences are undecided and lists any kept decision that
+  no longer matches a difference. It reports and never fails, and the report
+  is not committed: until each difference has a decision it would only be a
+  frozen list.
 
 First run, 2026-12-01: Bukhari 1,533 differences in 1,240 of 7,413 routes,
 Muslim 2,735 in 1,941 of 7,125 routes; 14 and 226 routes have no witness text
@@ -441,8 +455,9 @@ shared chain. (The 141 Muslim and 13 Bukhari candidates counted in November,
 plan L4, came from a narrower filter in another thread.)
 
 Not built yet: the diff with vowels (both copies are vowelled, so a vowel
-slip is invisible here), the decision record that settles a difference as a
-fix or as a kept edition variant, and the reader's mark on corrected words.
+slip is invisible here) and the reader's mark on corrected words. One
+decision is recorded (the fix to Muslim 395); the rest wait for data work to
+resume.
 Each difference is settled from the print once data work resumes; until then
 nothing in the text changes.
 

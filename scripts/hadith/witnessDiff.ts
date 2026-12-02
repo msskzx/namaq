@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import type { SahihSlug, SahihText } from '../../shared/sahih';
 import { wordHunks } from '../text/wordDiff';
 import { lookup, witnessEntries, words } from './checkSahihayn';
+import { type KeptDifference, readDecisions } from './decisions';
 
 // see docs/plans/data-pipeline/plan.md
 
@@ -14,8 +15,13 @@ const spelled = (text: string) => words(text
 
 interface Difference { n: number; route?: string; witness: number; shared: number; differs: [ours: string, theirs: string][] }
 
+const kept = readDecisions().filter((decision): decision is KeptDifference => decision.decision === 'kept');
+const keyOf = (n: number, route: string | undefined, ours: string, theirs: string) => `${n}/${route ?? ''}/${ours}/${theirs}`;
+
 function diff(slug: SahihSlug) {
   const best = lookup(witnessEntries(slug));
+  const decided = new Map(kept.filter(each => each.book === slug).map(each => [keyOf(each.n, each.route, spelled(each.ours).join(' '), spelled(each.theirs).join(' ')), each]));
+  const used = new Set<KeptDifference>();
   const book = JSON.parse(readFileSync(`data/hadith/sahih/${slug}.json`, 'utf8')) as SahihText;
   const found: Difference[] = [];
   let compared = 0;
@@ -26,10 +32,18 @@ function diff(slug: SahihSlug) {
     const closest = near.find(entry => numbers.includes(entry.n)) ?? near[0];
     if (!closest || share < 0.5) { unmatched.push(`${hadith.n}${route.route ? `/${route.route}` : ''}`); continue; }
     compared++;
-    const differs = wordHunks(spelled(route.text), spelled(closest.text)).map(hunk => [hunk.ours.join(' '), hunk.theirs.join(' ')] as [string, string]);
+    const differs = wordHunks(spelled(route.text), spelled(closest.text))
+      .map(hunk => [hunk.ours.join(' '), hunk.theirs.join(' ')] as [string, string])
+      .filter(([ours, theirs]) => {
+        const decision = decided.get(keyOf(hadith.n, route.route, ours, theirs)) ?? decided.get(keyOf(hadith.n, undefined, ours, theirs));
+        if (decision) used.add(decision);
+        return !decision;
+      });
     if (differs.length) found.push({ n: hadith.n, ...(route.route ? { route: route.route } : {}), witness: closest.n, shared: Math.round(share * 100), differs });
   }
-  console.log(`${slug}: ${compared} routes compared, ${unmatched.length} without a close witness text; ${found.reduce((sum, each) => sum + each.differs.length, 0)} differences in ${found.length} routes`);
+  const stale = [...decided.values()].filter(each => !used.has(each)).map(each => `${each.n}${each.route ? `/${each.route}` : ''} «${each.ours}» | «${each.theirs}»`);
+  console.log(`${slug}: ${compared} routes compared, ${unmatched.length} without a close witness text; ${found.reduce((sum, each) => sum + each.differs.length, 0)} undecided differences in ${found.length} routes, ${used.size} kept by decision`);
+  if (stale.length) console.log(`${slug}: kept decisions that match no difference any more:\n${stale.join('\n')}`);
   return { found, unmatched };
 }
 
