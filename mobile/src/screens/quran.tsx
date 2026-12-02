@@ -56,7 +56,7 @@ export default function QuranHub() {
   const rest = found.groups.filter(group => group.kind !== 'surah');
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar hideOnScroll search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث عن علم أو سورة أو آية', label: 'ابحث في علوم القرآن' }} />
+      <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث عن علم أو سورة أو آية', label: 'ابحث في علوم القرآن' }} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
         {query.trim() ? <>

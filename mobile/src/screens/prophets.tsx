@@ -27,7 +27,7 @@ export default function ProphetsTab() {
   return (
     <View style={{ flex: 1 }}>
       <ProphetStory key={slug} slug={slug} inTab header={help => (
-        <TopBar hub hideOnScroll center help={help}>
+        <TopBar hub center help={help}>
           <BarPicker text={name} label={`اختر نبيًّا: ${name}`} onPress={() => setPicking(true)} />
         </TopBar>
       )} />

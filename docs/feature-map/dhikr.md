@@ -28,7 +28,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DhikrScreen` | (back) | [الأدوات والأذكار](utilities.md) | [screens/dhikr.tsx:59](../../mobile/src/screens/dhikr.tsx#L59) |
+| `DhikrScreen` | (back) | [الأدوات والأذكار](utilities.md) | [screens/dhikr.tsx:62](../../mobile/src/screens/dhikr.tsx#L62) |
 
 ## Sheets
 

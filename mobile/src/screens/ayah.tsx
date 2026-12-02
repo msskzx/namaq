@@ -90,7 +90,7 @@ export default function AyahScreen() {
   const title = `${surahName(surah)} ${num(number)}`;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} title={title} />
+      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} />
       <ScrollView ref={scroller} onScroll={onScroll} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
         <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
           lead={<Button pill label="في المصحف" Icon={FEATURE_ICON.mushaf} accessibilityLabel={`افتح ${title} في المصحف`} onPress={() => openIntent({ tab: 'read', at: key })} />}

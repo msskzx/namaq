@@ -28,7 +28,7 @@ export default function BalaghaTermsScreen() {
   }, [query]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في مصطلحات البلاغة', label: 'ابحث عن مصطلح' }} />
+      <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في مصطلحات البلاغة', label: 'ابحث عن مصطلح' }} />
       <ScrollView ref={scroll} onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 10 }}>
         {!chapters.length && <Empty text="لا مصطلح بهذا الاسم. جرّب كلمة أقصر." palette={palette} />}
         {chapters.map(([kind, list]) => (

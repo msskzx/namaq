@@ -45,7 +45,7 @@ export default function BookScreen() {
       {book ? <BookReader key={id} id={id} book={book} palette={palette} entry={params.entry} at={params.at} ayah={params.ayah} printed={params.printed} />
         : (
           <>
-            <TopBar shelf title={bookOf(id).title} />
+            <TopBar shelf middle={<BookName id={id} />} />
             {book === null ? <LoadingDots fill /> : (
               <View style={{ padding: 16, gap: 12 }}>
                 <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>هذا الكتاب ليس على هاتفك. نزّله ليُقرأ هنا بلا اتصال.</Text>
@@ -164,7 +164,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
         )}
       </ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-        <TopBar shelf title={bookOf(id).title}>
+        <TopBar pinned shelf middle={<BookName id={id} />}>
           <IconButton Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="accent"
             render={icon => <FasilaIcon size={icon.size} color={icon.color} filled={onFasila} />} />
           <IconButton Icon={Search} label="ابحث في الكتاب" onPress={() => setSheet('search')} />
@@ -197,6 +197,11 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
 }
 
 const MARGIN = 20;
+
+function BookName({ id }: { id: ReaderBookId }) {
+  const palette = usePalette();
+  return <Text accessibilityRole="header" numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '600', textAlign: 'right' }}>{bookOf(id).title}</Text>;
+}
 
 const BookPageView = memo(function BookPageView({ book, entries, page, index, palette, minHeight, bottom, top, lit, saved, onHeight, onLong, onTap, onAyah }: {
   book: ReaderBookId; entries: BookEntry[]; page: BookPage; index: number; palette: Palette; minHeight: number; bottom: number; top: number;

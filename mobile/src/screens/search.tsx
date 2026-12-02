@@ -25,7 +25,7 @@ export default function SearchScreen() {
   const { found, waiting } = useAppSearch(query);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (open ? setOpen(null) : back())} hideOnScroll search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث', label: 'ابحث في كل شيء' }} />
+      <TopBar back={() => (open ? setOpen(null) : back())} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث', label: 'ابحث في كل شيء' }} />
       <ScrollView ref={scroll} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: bottom, gap: 14 }}>
         {!waiting && found.query !== '' && !(open ? found.groups.some(group => group.kind === open) : found.groups.length) && <Empty text="لا توجد نتيجة مطابقة." palette={palette} />}

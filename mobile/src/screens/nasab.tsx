@@ -6,6 +6,8 @@ import { chainOf, foldTop, lineOf, meetingOf, nasabTree, type NasabNode } from '
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import PageTitle from '@/ui/PageTitle';
 import Card, { CardWithRow, useInsideCard } from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
@@ -156,6 +158,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
 export default function NasabScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const onScroll = useShrinkOnScroll();
   const { slug = '', pick } = useLocalSearchParams<{ slug?: string; pick?: string }>();
   const [picked, setPicked] = useState(() => slug.split(',').filter(s => findPerson(s)));
   const [adding, setAdding] = useState(!!pick || !picked.length);
@@ -163,8 +166,9 @@ export default function NasabScreen() {
   const back = () => (router.canGoBack() ? router.back() : toTab('/tarajim'));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} title="النسب" />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 16 }}>
+      <TopBar back={back} />
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 16 }}>
+        <PageTitle text="النسب" />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {picked.map(s => (
             <Chip key={s} label={personName(findPerson(s)!)} on palette={palette}

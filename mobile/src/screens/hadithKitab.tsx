@@ -59,7 +59,7 @@ function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
   const headed = kitab.babs.filter(bab => bab.title).length;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll search={{ value: query, onChangeText: setQuery, placeholder: `ابحث في أبواب ${kitab.title}`, label: `ابحث في أبواب ${kitab.title}` }} />
+      <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: `ابحث في أبواب ${kitab.title}`, label: `ابحث في أبواب ${kitab.title}` }} />
       <FlatList data={shown} onScroll={onScroll} scrollEventThrottle={16} initialNumToRender={16} windowSize={9}
         keyExtractor={at => String(at)}
         contentContainerStyle={{ padding: 16, paddingBottom: bottom }}
@@ -97,7 +97,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
   const saidBy = book.headingsBy === 'author' ? 'ترجمة البخاري للباب' : 'ما قبل أحاديث الباب';
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll />
+      <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
         <View style={{ flexDirection: 'row' }}>
           <Button variant="plain" label={`${kitab.title}${bab.title ? ` · الباب ${num(babNumber(kitab, at))} من ${num(headed)}` : ''}`} onPress={() => router.replace({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n) } })} />

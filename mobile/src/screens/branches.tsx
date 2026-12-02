@@ -27,6 +27,7 @@ import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { setCompact } from '@/lib/chrome';
 
 function BarButton({ label, onPress, Icon, on, dot }: { label: string; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; palette: Palette; on?: boolean; dot?: boolean }) {
   return <IconButton Icon={Icon} label={label} onPress={onPress} on={on} dot={dot} />;
@@ -51,6 +52,7 @@ export default function BranchesScreen() {
   const savedKey = list.saved ? bookmarks : null;
   const build = useLater();
   useOnChange([list, savedKey, start], () => build.afterPaint(() => setPieces(branchList(list, bookmarks))));
+  useOnChange([browsing], () => setCompact(false));
 
   const change = useCallback((next: ListState, opening?: Opening) => {
     closeStudio();
@@ -106,7 +108,7 @@ export default function BranchesScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar hub hideOnScroll help={() => setHelp(true)}>
+      <TopBar hub help={() => setHelp(true)}>
         <BarButton label="ابحث" onPress={() => setSearching(true)} Icon={Search} palette={palette} dot={!!list.query || isFiltered(list)} />
         <BarButton label="فهرس المتشابه بالسور" onPress={toIndex} Icon={List} palette={palette} on={browsing} />
         {(list.query || list.surah || list.ayah) ? <View style={{ flex: 1, flexDirection: 'row', gap: 6, overflow: 'hidden' }}>
@@ -119,12 +121,11 @@ export default function BranchesScreen() {
         {PAGE_KINDS.map(kind => <Chip key={kind.id} role="tab" label={kind.ar} on={tabOf(list) === kind.id} palette={palette}
           onPress={() => { if (tabOf(list) !== kind.id) change({ ...list, filters: { ...list.filters, categories: kind.id } }); }} />)}
       </View>
-      {pieces?.length && browsing ? <MutashabihIndex key={tabOf(list)} pieces={pieces} start={indexSurah} onOpen={openCard} palette={palette} bottom={0} />
-        : pieces?.length ? <TreePager key={listKey} pieces={pieces} list={list} palette={palette} around={around} start={startIndex} startMode={startMode} onIndex={onIndex} onPull={openSearch} onOpen={openPart} />
-        : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      {pieces?.length && browsing ? <MutashabihIndex key={tabOf(list)} pieces={pieces} start={indexSurah} onOpen={openCard} palette={palette} bottom={bottom} />
+        : pieces?.length ? <TreePager key={listKey} pieces={pieces} list={list} palette={palette} around={around} start={startIndex} startMode={startMode} onIndex={onIndex} onPull={openSearch} onOpen={openPart} bottom={bottom} />
+        : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingBottom: bottom }}>
           {pieces ? <Empty palette={palette} text={list.query ? `لا شجرة تطابق «${list.query}».` : list.saved && !isFiltered({ ...list, saved: false }) ? 'لا شجرة محفوظة بعد. احفظ شجرة بزر الحفظ تحتها أولًا.' : isFiltered(list) ? 'لا مواضع متشابهة تطابق التصفية.' : 'لا شجرة في هذا النطاق.'} /> : <LoadingDots />}
         </View>}
-      <View style={{ height: bottom }} />
       {searching && <BranchSearch state={list} bookmarks={bookmarks} palette={palette} onClose={() => setSearching(false)}
         onApply={(next, opening) => { setSearching(false); change(next, opening); }} />}
       <HelpSheet topic={help ? 'branches' : null} onClose={() => setHelp(false)} palette={palette} />

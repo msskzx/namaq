@@ -7,6 +7,7 @@ import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
 import TopBar from '@/ui/TopBar';
+import { useShrinkOnScroll } from '@/lib/chrome';
 import { openIntent, toTab } from '@/lib/ways';
 import { markAyah, mostForgotten, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
@@ -73,6 +74,7 @@ const SurahHead = ({ surah, palette }: { surah: number; palette: Palette }) => (
 export default function LibraryScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const onScroll = useShrinkOnScroll();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(TABS.some(item => item.key === params.tab) ? params.tab as Tab : 'all');
   const [query, setQuery] = useState('');
@@ -132,7 +134,7 @@ export default function LibraryScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
-      <FlatList ref={list} data={rows} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+      <FlatList ref={list} data={rows} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={row => (row.row === 'entry' ? row.entry.id : row.row === 'surah' ? `surah:${row.surah}` : 'others')}
         contentContainerStyle={{ padding: 16, paddingBottom: bottom + 16, gap: 12 }}
         onScrollToIndexFailed={({ index, averageItemLength }) => {

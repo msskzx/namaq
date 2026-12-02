@@ -21,7 +21,7 @@ export default function WordScreen() {
   const lemmas = ids.split(',').map(Number).filter(id => Number.isInteger(id) && id >= 0 && id < words.lemmas.length);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll />
+      <TopBar back={back} />
       {lemmas.length > 0 && <View style={{ flex: 1, paddingTop: 8 }}><WordView key={ids} full lemmas={lemmas} toTop={toTop} hidden={hidden} onScroll={onScroll} reveal={() => setCompact(false)} bottom={bottom} palette={palette} /></View>}
     </View>
   );

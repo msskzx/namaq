@@ -390,7 +390,7 @@ export default function PersonScreen() {
   const tree = () => router.push({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll>
+      <TopBar back={back}>
         <IconButton Icon={Network} label="شجرة النسب" onPress={tree} />
       </TopBar>
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>

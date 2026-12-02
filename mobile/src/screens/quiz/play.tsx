@@ -77,7 +77,7 @@ export default function QuizPlay() {
   if (!run || run.questions.length === 0) {
     return (
       <View style={{ flex: 1, backgroundColor: palette.paper }}>
-        <TopBar back={() => router.back()} />
+        <TopBar pinned back={() => router.back()} />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
           <Empty palette={palette} text={run ? 'لا توجد أسئلة كافية لهذا الاختيار.' : 'لا يوجد اختبار مفتوح.'} />
           <Button label="العودة للإعداد" onPress={() => { setRun(null); router.back(); }} />
@@ -94,7 +94,7 @@ export default function QuizPlay() {
   const dots = <QuestionDots inBar states={run.questions.map((_, i) => questionState(run, i))} current={current} onPick={i => update(goTo(run, i))} palette={palette} />;
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <TopBar back={() => router.back()} title={run.submitted ? 'النتيجة' : undefined} middle={run.submitted ? undefined : dots}>
+      <TopBar pinned back={() => router.back()} middle={run.submitted ? undefined : dots}>
         <Button variant="plain" Icon={LogOut} accessibilityLabel="الخروج للإعدادات" onPress={() => { setRun(null); router.back(); }} />
       </TopBar>
       {run.submitted ? <Results run={run} palette={palette} /> : (

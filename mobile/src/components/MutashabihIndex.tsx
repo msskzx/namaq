@@ -11,6 +11,7 @@ import type { BranchPiece } from '@shared/quran/branchInventory';
 import { indexRows, placesCount, surahCounts, type IndexRow } from '@shared/quran/mutashabih/surahIndex';
 import { TAGS } from '@shared/quran/mutashabih/types';
 import type { Palette } from '@/lib/theme';
+import { useShrinkOnScroll } from '@/lib/chrome';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 
 const words = new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words]));
@@ -48,8 +49,9 @@ export default function MutashabihIndex({ pieces, start, onOpen, palette, bottom
   const first = counts.findIndex(Boolean) + 1;
   const [picked, setPicked] = useState(start && counts[start - 1] ? start : first);
   const rows = useMemo(() => indexRows(pieces, picked), [pieces, picked]);
+  const onScroll = useShrinkOnScroll();
   return (
-    <FlatList data={rows} keyExtractor={row => `${row.piece.id}:${row.place.key}:${row.place.start}`} initialNumToRender={12} windowSize={7}
+    <FlatList data={rows} keyExtractor={row => `${row.piece.id}:${row.place.key}:${row.place.start}`} initialNumToRender={12} windowSize={7} onScroll={onScroll} scrollEventThrottle={16}
       contentContainerStyle={{ paddingBottom: bottom }}
       ListHeaderComponent={<View style={{ paddingHorizontal: 16, paddingBottom: 6, gap: 8 }}>
         <BarStrip counts={counts} picked={picked - 1} onPick={at => setPicked(at + 1)} name={at => surahName(at + 1)} height={64} label="مواضع المتشابه في كل سورة" palette={palette} />

@@ -5,6 +5,7 @@ import { cardsFor, focusIndex, visitKey } from '@/lib/compare';
 import type { Palette } from '@/lib/theme';
 import CompareCard from './CompareCard';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
+import { useTabBarSpace } from '@/ui/tabBarSpace';
 import PageVideo from './PageVideo';
 import Empty from '@/ui/Empty';
 import { Text } from '@/ui/Text';
@@ -31,6 +32,7 @@ function PairNote({ link, palette }: { link: Link; palette: Palette }) {
 }
 
 const PairPage = memo(function PairPage({ visit, width, height, palette, savedOnly, savedIds, focus, onLanded }: { visit: Visit; width: number; height: number; palette: Palette; savedOnly: boolean; savedIds: (id: string) => boolean; focus?: string[]; onLanded?: () => void }) {
+  const bottom = useTabBarSpace();
   const all = cardsFor(visit.lead, visit.other);
   const cards = savedOnly ? all.filter(card => savedIds(card.id)) : all;
   const list = useRef<FlatList<(typeof cards)[number]>>(null);
@@ -61,7 +63,7 @@ const PairPage = memo(function PairPage({ visit, width, height, palette, savedOn
     <View style={{ width, height, direction: 'rtl' }}>
       <PageVideo lead={visit.lead} other={visit.other} cards={cards} open={video} onClose={() => setVideo(false)} palette={palette} />
       <FlatList ref={list} data={cards} keyExtractor={card => card.id} initialNumToRender={Math.max(4, target + 2)} windowSize={5} onContentSizeChange={land} onLayout={land} onScrollBeginDrag={stop} onScroll={shrink} scrollEventThrottle={16}
-        contentContainerStyle={{ padding: 12, gap: GAP, paddingBottom: 32 }}
+        contentContainerStyle={{ padding: 12, gap: GAP, paddingBottom: bottom + 24 }}
         ListHeaderComponent={note && <View onLayout={event => { header.current = event.nativeEvent.layout.height + GAP; land(); }}><PairNote link={note} palette={palette} /></View>}
         ListEmptyComponent={<Empty palette={palette} text={savedOnly ? 'لا بطاقات محفوظة بين السورتين.' : 'لا آيات متشابهة بين السورتين.'} />}
         renderItem={({ item, index }) => <View onLayout={event => { heights.current[index] = event.nativeEvent.layout.height; land(); }}><CompareCard card={item} palette={palette} onPageVideo={pageVideo} /></View>} />

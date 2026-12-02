@@ -43,7 +43,7 @@ function SurahAyat({ surah }: { surah: SurahRow }) {
   const keys = useMemo(() => (typed ? surahAyatFound(surah.number, typed) : surahAyat(surah.number).map(ayah => ayah.key)), [surah.number, typed]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll search={{ value: query, onChangeText: setQuery, placeholder: `ابحث في آيات ${name}`, label: `ابحث في آيات سورة ${name}` }} />
+      <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: `ابحث في آيات ${name}`, label: `ابحث في آيات سورة ${name}` }} />
       <FlatList ref={list} data={keys} keyExtractor={key => key} initialNumToRender={10} windowSize={7}
         onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: bottom }}

@@ -106,10 +106,9 @@ export default function HadithSahihScreen() {
   const scrolled = useWebScrollEnd(settle);
   const layout = useCallback((_: unknown, i: number) => ({ length: width, offset: width * i, index: i }), [width]);
   const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
-  const title = book ? `${book.title} ${num(hadith?.n ?? Number(at))}` : undefined;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} title={title} hideOnScroll />
+      <TopBar back={back} />
       {!book ? null
         : state !== 'on' ? <View style={{ padding: 16 }}><SahihDownload slug={book.slug} state={state} palette={palette} /></View>
         : !text ? <LoadingDots fill />
