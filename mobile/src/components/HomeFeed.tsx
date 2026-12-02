@@ -785,6 +785,9 @@ function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
+const wholeReport = (item: string) => sceneItems(HADITH.units).find(other => sceneOf(HADITH.units, other)?.report === sceneOf(HADITH.units, item)?.report) ?? item;
+const savedItem = (kind: string, item: string) => (kind === 'hadith-scene' ? wholeReport(item) : item);
+
 function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
   const found = sceneOf(HADITH.units, id);
   if (!found) return null;
@@ -1408,7 +1411,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   battle: () => battleItems(BATTLES),
   'battle-year': () => battleYearItems(BATTLES),
   'battle-armies': () => armiesItems(BATTLES),
-  'hadith-scene': () => sceneItems(HADITH.units).filter((item, i, all) => all.findIndex(other => sceneOf(HADITH.units, other)?.report === sceneOf(HADITH.units, item)?.report) === i),
+  'hadith-scene': () => [...new Set(sceneItems(HADITH.units).map(wholeReport))],
   opening: () => openingItems(openingList()),
   oath: () => oathItems(oathList()),
   event: () => eventItems(STORY_EVENTS),
@@ -1498,10 +1501,10 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
 export function SavedFeedCard({ id, palette }: { id: string; palette: Palette }) {
   const card = cardOfBookmark(id);
   const { day } = useToday();
-  if (!card || !(LIST_KINDS as readonly string[]).includes(card.kind) || !itemsOf(card.kind as ListKind).includes(card.item)) return null;
+  if (!card || !(LIST_KINDS as readonly string[]).includes(card.kind) || !itemsOf(card.kind as ListKind).includes(savedItem(card.kind, card.item))) return null;
   const kind = card.kind as ListKind;
   const menu: CardMenu = { kind, item: card.item, interest: interestOf(kind)?.id ?? '', savedOnly: true };
-  return <CardMenuContext.Provider value={menu}><ContentPost kind={kind} item={card.item} day={day} palette={palette} /></CardMenuContext.Provider>;
+  return <CardMenuContext.Provider value={menu}><ContentPost kind={kind} item={savedItem(kind, card.item)} day={day} palette={palette} /></CardMenuContext.Provider>;
 }
 
 function SurpriseLine({ interest, added, palette }: { interest: string; added: boolean; palette: Palette }) {

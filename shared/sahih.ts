@@ -120,7 +120,6 @@ export function kitabsHolding(index: SahihIndex, query: string): Map<number, num
 
 export const bookOf = ({ slug, title, author, died, edition, shamela, headingsBy }: SahihIndex): SahihBook => ({ slug, title, author, died, edition, shamela, headingsBy });
 
-
 export interface ChainLink { name: string; mode: string }
 
 export function chainRest(chainText: string, links: readonly ChainLink[]): string | undefined {
