@@ -14,7 +14,7 @@ export function bandRuns(tones: readonly (string | undefined)[]): BandRun[] {
 export type BandJoin = { before: boolean; after: boolean };
 
 export const bandJoins = (tones: readonly (string | undefined)[]): BandJoin[] =>
-  tones.map((tone, at) => ({ before: !!tone && tones[at - 1] === tone, after: !!tone && tones[at + 1] === tone }));
+  tones.map((tone, at) => ({ before: !!tone && !!tones[at - 1], after: !!tone && !!tones[at + 1] }));
 
 export const BAND_RUNS = String.raw`
 function bandRuns(tones) {

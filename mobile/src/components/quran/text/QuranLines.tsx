@@ -84,15 +84,25 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
         return (
           <View key={n} style={{ height: line, flexDirection: 'row', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start' }}>
             <QuranLine spread={spread} width={width} scale={Math.min(1, width / drawn)} gap={0} origin={center ? 'center' : 'right'}>
-              {runsOf(from, to, at => band?.(pieces[at])).map(({ start, end, tone }, k) => {
-                const spacer = (at: number) => <View key={`${at}-`} style={spread ? { flexGrow: 1 } : { width: gap }} />;
+              {runsOf(from, to, at => band?.(pieces[at])).map(({ start, end, tone }, k, runs) => {
+                const room = spread ? { flexGrow: 1 } : { width: gap };
+                const spacer = (at: number) => <View key={`${at}-`} style={room} />;
+                const before = runs[k - 1]?.tone;
+                const meeting = (at: number, right: string, left: string) => (
+                  <View key={`${at}-`} style={{ ...room, alignSelf: 'stretch', flexDirection: 'row' }}>
+                    <View style={{ flex: 1, backgroundColor: right }} />
+                    <View style={{ flex: 1, backgroundColor: left }} />
+                  </View>
+                );
                 const drawn = Array.from({ length: end - start }, (_, i) => [i > 0 && spacer(start + i), <Fragment key={start + i}>{draw(pieces[start + i], start + i)}</Fragment>]);
                 const basis = spread && end - start > 1 ? pieces.slice(start, end).reduce((sum, piece) => sum + sized(piece), 0) : undefined;
+                const right = before ? 0 : BAND_ROUND, left = runs[k + 1]?.tone ? 0 : BAND_ROUND;
                 return [
-                  k > 0 && spacer(start),
+                  k > 0 && (tone && before ? meeting(start, before, tone) : spacer(start)),
                   tone
                     // see R0074
-                    ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, width: basis, flexDirection: 'row', alignItems: 'center', backgroundColor: tone, borderRadius: BAND_ROUND }}>{drawn}</View>
+                    ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, width: basis, flexDirection: 'row', alignItems: 'center', backgroundColor: tone,
+                      borderTopRightRadius: right, borderBottomRightRadius: right, borderTopLeftRadius: left, borderBottomLeftRadius: left }}>{drawn}</View>
                     : drawn,
                 ];
               })}

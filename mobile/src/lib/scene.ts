@@ -128,9 +128,15 @@ function wrap(words, width, size) {
 function drawBands(tones, alphas, xs, words, top, height) {
   bandRuns(tones.map(function (tone, i) { return tone && tone + ' ' + alphas[i]; })).forEach(function (run) {
     if (!run.tone) return;
+    var before = tones[run.from - 1], after = tones[run.to];
     var left = xs[run.to - 1], right = xs[run.from] + words[run.from].width;
+    right = before ? (right + xs[run.from - 1]) / 2 : right + 4;
+    left = after ? (left + xs[run.to] + words[run.to].width) / 2 : left - 4;
+    var rr = before ? 0 : 8, rl = after ? 0 : 8;
     ctx.globalAlpha = alphas[run.from];
-    roundRect(left - 4, top, right - left + 8, height, 8); ctx.fillStyle = tones[run.from]; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(left + rl, top); ctx.arcTo(right, top, right, top + height, rr); ctx.arcTo(right, top + height, left, top + height, rr);
+    ctx.arcTo(left, top + height, left, top, rl); ctx.arcTo(left, top, right, top, rl); ctx.closePath();
+    ctx.fillStyle = tones[run.from]; ctx.fill();
     ctx.globalAlpha = 1;
   });
 }

@@ -20,15 +20,11 @@ describe('one band for neighbouring words of one colour (owner 2026-12-01)', () 
     expect(bandRuns([undefined, undefined]).every(run => run.to - run.from === 1)).toBe(true);
   });
 
-  it('tells each word whether its band runs on into the word before and after', () => {
-    for (const tones of SAMPLES) {
-      const joins = bandJoins(tones);
-      const runs = bandRuns(tones);
-      tones.forEach((_, at) => {
-        const run = runs.find(each => at >= each.from && at < each.to)!;
-        expect(joins[at]).toEqual({ before: !!run.tone && at > run.from, after: !!run.tone && at < run.to - 1 });
-      });
-    }
+  it('a band meets its neighbour of any colour, so no gap shows between marked words (owner 2026-12-02)', () => {
+    expect(bandJoins(['yellow', 'gold', 'yellow', undefined, 'blue'])).toEqual([
+      { before: false, after: true }, { before: true, after: true }, { before: true, after: false },
+      { before: false, after: false }, { before: false, after: false },
+    ]);
   });
 
   it('the videos run the same code as the app', () => {

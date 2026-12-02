@@ -257,9 +257,14 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
     const layer = (key: string, tones: (string | undefined)[]) => bandRuns(tones).filter(run => run.tone).map(run => {
       const found = cells.slice(run.from, run.to).map((_, i) => boxes[`${line}:${run.from + i}`]).filter(Boolean);
       if (!found.length) return null;
-      const left = Math.min(...found.map(box => box.x)), right = Math.max(...found.map(box => box.x + box.w));
+      const before = tones[run.from - 1] ? boxes[`${line}:${run.from - 1}`] : undefined;
+      const after = tones[run.to] ? boxes[`${line}:${run.to}`] : undefined;
+      const edge = Math.max(...found.map(box => box.x + box.w)), end = Math.min(...found.map(box => box.x));
+      const right = before ? (edge + before.x) / 2 : edge, left = after ? (end + after.x + after.w) / 2 : end;
       const top = Math.min(...found.map(box => box.y)), bottom = Math.max(...found.map(box => box.y + box.h));
-      return <View key={`${key}${run.from}`} pointerEvents="none" style={{ position: 'absolute', left, top, width: right - left, height: bottom - top, borderRadius: 4, backgroundColor: run.tone }} />;
+      const r = before ? 0 : 4, l = after ? 0 : 4;
+      return <View key={`${key}${run.from}`} pointerEvents="none" style={{ position: 'absolute', left, top, width: right - left, height: bottom - top,
+        borderTopRightRadius: r, borderBottomRightRadius: r, borderTopLeftRadius: l, borderBottomLeftRadius: l, backgroundColor: run.tone }} />;
     });
     return [...layer('b', cells.map(cell => (cell.band ? bandTone(palette, cell.band) : undefined))), ...layer('w', cells.map(cell => (cell.word ? bandTone(palette, 'word') : undefined)))];
   };
