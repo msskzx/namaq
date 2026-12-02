@@ -82,7 +82,7 @@ export default function HadithUnitScreen() {
               <SceneKey lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} />
               {printedIsnad(report) ? <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{printedIsnad(report)}</Text> : null}
               <View style={{ gap: 28 }}>
-                {report.scenes.map(scene => <HadithScene key={scene.ordinal} lines={scene.lines} slots={slots.get(report.id)!} palette={palette} />)}
+                <HadithScene lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} />
               </View>
             </> : <>
               {report.frame ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{report.frame}</Text> : null}

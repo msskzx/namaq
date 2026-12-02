@@ -788,18 +788,19 @@ function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
 function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
   const found = sceneOf(HADITH.units, id);
   if (!found) return null;
-  const { unit, report, scene } = found;
-  const slots = sceneSlots([{ ordinal: 0, lines: report.scenes.flatMap(each => each.lines) }], palette.slots.length)[0];
-  const isnad = scene === report.scenes[0] ? printedIsnad(report) : undefined;
+  const { unit, report } = found;
+  const lines = report.scenes.flatMap(each => each.lines);
+  const slots = sceneSlots([{ ordinal: 0, lines }], palette.slots.length)[0];
+  const isnad = printedIsnad(report);
   const open = () => toTab({ pathname: '/hadith-unit', params: { unit: unit.id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} title={`من ${unit.book}`} sub={unit.kitab} open={topic('/hadith', 'افتح الحديث')} palette={palette} />}
       open={<OpenButton label={`افتح الحديث في ${unit.book}`} onPress={open} palette={palette} />}
       source={sourcesOf(sceneSources(unit))}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 10 }}>
-        <SceneKey lines={scene.lines} slots={slots} palette={palette} />
+        <SceneKey lines={lines} slots={slots} palette={palette} />
         {isnad ? <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text> : null}
-        <HadithScene lines={scene.lines} slots={slots} palette={palette} />
+        <HadithScene lines={lines} slots={slots} palette={palette} />
       </View>
     </Post>
   );
@@ -1407,7 +1408,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   battle: () => battleItems(BATTLES),
   'battle-year': () => battleYearItems(BATTLES),
   'battle-armies': () => armiesItems(BATTLES),
-  'hadith-scene': () => sceneItems(HADITH.units),
+  'hadith-scene': () => sceneItems(HADITH.units).filter((item, i, all) => all.findIndex(other => sceneOf(HADITH.units, other)?.report === sceneOf(HADITH.units, item)?.report) === i),
   opening: () => openingItems(openingList()),
   oath: () => oathItems(oathList()),
   event: () => eventItems(STORY_EVENTS),
