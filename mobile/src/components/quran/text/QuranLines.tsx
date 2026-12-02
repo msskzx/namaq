@@ -87,12 +87,12 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
               {runsOf(from, to, at => band?.(pieces[at])).map(({ start, end, tone }, k) => {
                 const spacer = (at: number) => <View key={`${at}-`} style={spread ? { flexGrow: 1 } : { width: gap }} />;
                 const drawn = Array.from({ length: end - start }, (_, i) => [i > 0 && spacer(start + i), <Fragment key={start + i}>{draw(pieces[start + i], start + i)}</Fragment>]);
-                const basis = spread && end - start > 1 ? pieces.slice(start, end).reduce((sum, piece) => sum + sized(piece), 0) : 'auto';
+                const basis = spread && end - start > 1 ? pieces.slice(start, end).reduce((sum, piece) => sum + sized(piece), 0) : undefined;
                 return [
                   k > 0 && spacer(start),
                   tone
                     // see R0074
-                    ? <View key={`r${start}-${basis}`} style={{ flexGrow: spread ? end - start - 1 : 0, flexBasis: basis, flexDirection: 'row', alignItems: 'center', backgroundColor: tone, borderRadius: BAND_ROUND }}>{drawn}</View>
+                    ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, width: basis, flexDirection: 'row', alignItems: 'center', backgroundColor: tone, borderRadius: BAND_ROUND }}>{drawn}</View>
                     : drawn,
                 ];
               })}
