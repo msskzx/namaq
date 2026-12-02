@@ -396,6 +396,36 @@ graph-only property. Each runs as a report first and writes only with `--apply`.
 Evidence does not sync. Claims and citations stay in PostgreSQL and no citation
 becomes a node or an edge.
 
+## The data check
+
+`npm run data:check` reads the model files (`data/works`) through their schema (`src/lib/model/types.ts`), then loads
+every record into a fresh SQLite database in memory (`src/lib/model/database.ts`, Node's built-in `node:sqlite`, so
+Node 22 or later). The tables give each record kind its key, its allowed values and a foreign key for each link: a
+mention to its span, an identification to its mention and to a person record (`data/agents/people`) or a catalog event,
+an assertion to its subject, object and statements, a report to its voice basis and to the narrators and spans of its
+chain, a basis in another unit by its `unit#span` reference, and so on. Every id is unique within its unit across all
+record kinds, and a span's edition must belong to the unit's work.
+Every row is inserted, a refused row is written down and the rest go on, then `PRAGMA foreign_key_check` lists every
+link that names no row. Each failing row is one line that names its table, its unit and id (or, for a row with no id
+of its own, every column), and the missing row; other fields stay out of the line, so editing them does not change it. The
+database is thrown away.
+
+Rows that fail today are in `data/known-failures.json`. The check fails on a row that is not in the list, and on a
+listed row that no longer fails, so the list can only shrink: after fixing data, `npm run data:check -- --shrink`
+takes the fixed rows off. The list started with 420 identifications that name a person with no record yet (388 people
+the books name only in passing, such as kin; see docs/person-identity.md, "Not yet in a record"). Each is fixed by
+adding that person's record, which waits for data work to resume. `src/lib/model/database.test.ts` runs the same
+check in the tests, so CI runs it with `npm test`.
+
+The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
+The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
+chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn
+speaker and addressee, chain narrator, report origin, identification, assertion subject and object), unknown statement
+and report, a report naming another unit, a scene quoted in an unknown turn, an unknown event, an unknown sharh or event
+link unit, a duplicate id in a unit, a duplicate sharh link, an edition with two witnesses. The agent key is new:
+`model:check` never asked that an identified person have a record (owner, 2026-12-01: a tie joins only people who both
+have records; a missing record is fixed by adding it, and a record is a name, not a profile page).
+
 ## The Sahihayn text
 
 `npm run hadith:sahihayn` builds `data/hadith/sahih/{bukhari,muslim}.json`
