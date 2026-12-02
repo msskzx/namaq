@@ -87,12 +87,10 @@ describe('splitLead (the words before a bubble)', () => {
   });
 });
 
-// Owner, 2026-12-02: a chain is never cut. Over the scenes the isnad is the printed text itself, from its first word through
-// its last narrator, so the isnad and the scene that follows it leave no printed word out between them.
 describe('printedIsnad', () => {
   const reports = (units as unknown as AppHadith).units.flatMap(unit => unit.reports).filter(report => report.scenes.length && report.fullText);
   const links = (chain: ChainView): string[] => [...chain.links.flatMap(link => (link.gap || !link.text ? [] : [link.text])), ...(chain.branches ?? []).flatMap(links)];
-  it('is the printed text from its start through every narrator of the chain', () => {
+  it('is the printed text from its start through every narrator, so the chain over the scenes is never cut', () => {
     expect(reports.length).toBeGreaterThan(0);
     for (const report of reports) {
       const isnad = printedIsnad(report)!;
