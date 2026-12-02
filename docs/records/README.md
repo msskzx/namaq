@@ -187,3 +187,4 @@ counts for neither.
 | [R0072](R0072-a-page-wider-for-its-height-is-held-by-its-line-height.md) | A mushaf page wider for its height is held by its line height | challenge | solved |
 | [R0073](R0073-a-page-many-tabs-open-lives-in-every-tab.md) | A page many tabs open lives in every tab | challenge | solved |
 | [R0074](R0074-a-row-that-grows-inside-a-spread-line-needs-its-own-basis.md) | A row that grows inside a spread line needs its own basis | challenge | solved |
+| [R0075](R0075-a-line-that-fits-its-box-is-measured-unbounded.md) | A line that fits its box is measured unbounded | challenge | solved |
