@@ -34,7 +34,7 @@ function DhikrPage({ item, occasion, count, onTap, onReset, height, palette, onS
         <CountRing count={count} target={target} shown={num(count)} done={done} palette={palette} onPress={onTap}
           label={item.repeat ? `عُدَّ مرة، ${num(count)} من ${num(target)}` : done ? 'قلته اليوم' : 'قلته'}
           hint={done ? 'قلته اليوم' : item.repeat ? `من ${num(target)} · اضغط` : 'اضغط إذا قلته'} />
-        {count > 0 && <IconButton Icon={RotateCcw} label="من جديد" onPress={onReset} />}
+        {count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={onReset} />}
       </View>
     </ScrollView>
   );

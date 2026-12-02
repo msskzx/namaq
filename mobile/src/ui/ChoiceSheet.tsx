@@ -8,14 +8,14 @@ import Button, { Row } from '@/ui/Button';
 import Sheet from '@/ui/Sheet';
 
 type Icon = (props: LucideProps) => React.ReactNode;
-export type Choice = { key: string; label: string; Icon: Icon; accessibilityLabel?: string; onPress: () => void };
+export type Choice = { key: string; name: string; label: string; Icon: Icon; accessibilityLabel?: string; onPress: () => void };
 
-export default function ChoiceSheet({ Icon, title, choices }: { Icon: Icon; title: string; choices: Choice[] }) {
+export default function ChoiceSheet({ Icon, name, title, choices }: { Icon: Icon; name: string; title: string; choices: Choice[] }) {
   const palette = usePalette();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <IconButton Icon={Icon} label={title} onPress={() => setOpen(true)} expanded={open} />
+      <IconButton Icon={Icon} name={name} label={title} onPress={() => setOpen(true)} expanded={open} />
       <Sheet open={open} onClose={() => setOpen(false)} palette={palette}>
         <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}>
           <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{title}</Text>

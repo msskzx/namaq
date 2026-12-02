@@ -86,6 +86,21 @@ export function bubbleSides(lines: Pick<SceneLine, 'kind' | 'speaker'>[]): boole
   });
 }
 
+const chainTexts = (chain: ChainView): string[] => [
+  ...chain.links.flatMap(link => (!link.gap && link.text ? [link.text] : [])),
+  ...(chain.branches ?? []).flatMap(chainTexts),
+];
+
+export function printedIsnad(report: Pick<ReportView, 'fullText' | 'chain'>): string | undefined {
+  const text = report.fullText;
+  if (!text || !report.chain) return undefined;
+  const ends = chainTexts(report.chain).filter(link => text.includes(link)).map(link => text.indexOf(link) + link.length);
+  if (!ends.length) return undefined;
+  const last = Math.max(...ends);
+  const end = last + (text.slice(last).match(/^[\s؛،:.]*/)?.[0].length ?? 0);
+  return text.slice(0, end).trim();
+}
+
 export const DRAW_MODES = [{ key: 'drawing', label: 'الرسم' }, { key: 'text', label: 'النص' }] as const;
 export type DrawMode = (typeof DRAW_MODES)[number]['key'];
 

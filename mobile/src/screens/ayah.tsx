@@ -93,13 +93,13 @@ export default function AyahScreen() {
       <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} />
       <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
         <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
-          lead={<Button pill label="في المصحف" Icon={FEATURE_ICON.mushaf} accessibilityLabel={`افتح ${title} في المصحف`} onPress={() => openIntent({ tab: 'read', at: key })} />}
+          lead={<IconButton framed tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openIntent({ tab: 'read', at: key })} />}
           row={<>
-            <IconButton Icon={EyeOff} label="سمّع من هذه الآية" onPress={() => openIntent({ tab: 'read', at: key, recite: true })} />
-            <IconButton Icon={forgot ? LightbulbOff : Lightbulb} label={forgot ? 'تذكّرتها' : 'نسيت الآية'} on={forgot} onPress={() => toggleForgotten(key)} />
-            <IconButton Icon={Bookmark} label={saved ? 'أزلها من المحفوظات' : 'احفظ الآية'} on={saved} fill onPress={() => toggleBookmark({ id: ayahBookmarkId(key), text: ayahText(key), href: ayahHref(key) })} />
-            <IconButton Icon={NotebookPen} label={note ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} on={!!note} onPress={() => setNoting(key)} />
-            <IconButton Icon={Send} label="مشاركة" onPress={() => shareAyah(key, palette, note)} />
+            <IconButton name="سمّع" Icon={EyeOff} label="سمّع من هذه الآية" onPress={() => openIntent({ tab: 'read', at: key, recite: true })} />
+            <IconButton name="نسيتها" Icon={forgot ? LightbulbOff : Lightbulb} label={forgot ? 'تذكّرتها' : 'نسيت الآية'} on={forgot} onPress={() => toggleForgotten(key)} />
+            <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'أزلها من المحفوظات' : 'احفظ الآية'} on={saved} fill onPress={() => toggleBookmark({ id: ayahBookmarkId(key), text: ayahText(key), href: ayahHref(key) })} />
+            <IconButton name={note ? 'تدوينتك' : 'دوّن'} Icon={NotebookPen} label={note ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} on={!!note} onPress={() => setNoting(key)} />
+            <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={() => shareAyah(key, palette, note)} />
           </>}>
           <View style={{ padding: 12 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></View>
           <FactCells palette={palette} cells={[

@@ -6,8 +6,8 @@ import type { Palette } from '@/lib/theme';
 
 export type TabOption<K extends string> = { key: K; label: string; Icon?: (props: LucideProps) => React.ReactNode };
 
-export default function Tabs<K extends string>({ options, value, onChange, label, palette, fill = false, iconOnly = false }: {
-  options: readonly TabOption<K>[]; value: K; onChange: (key: K) => void; label?: string; palette: Palette; fill?: boolean; iconOnly?: boolean;
+export default function Tabs<K extends string>({ options, value, onChange, label, palette, fill = false }: {
+  options: readonly TabOption<K>[]; value: K; onChange: (key: K) => void; label?: string; palette: Palette; fill?: boolean;
 }) {
   return (
     <View accessibilityRole="tablist" accessibilityLabel={label}
@@ -17,10 +17,10 @@ export default function Tabs<K extends string>({ options, value, onChange, label
         const color = on ? palette.onAccent : palette.muted;
         return (
           <Tap key={key} onPress={() => onChange(key)} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={name}
-            style={({ pressed }) => ({ flex: fill ? 1 : undefined, minHeight: 36, paddingVertical: 6, minWidth: iconOnly ? 52 : undefined, paddingHorizontal: iconOnly ? 0 : 14, flexDirection: 'row', gap: 6,
+            style={({ pressed }) => ({ flex: fill ? 1 : undefined, minHeight: 36, paddingVertical: 6, paddingHorizontal: 14, flexDirection: 'row', gap: 6,
               alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: on ? palette.accent : 'transparent', opacity: pressed && !on ? 0.6 : 1 })}>
-            {Icon && <Icon size={iconOnly ? 20 : 16} color={color} />}
-            {!iconOnly && <Text style={{ fontSize: 15, color }}>{name}</Text>}
+            {Icon && <Icon size={16} color={color} />}
+            <Text style={{ fontSize: 15, color }}>{name}</Text>
           </Tap>
         );
       })}

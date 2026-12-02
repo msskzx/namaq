@@ -17,8 +17,8 @@ test('the tarajim tab opens the atlas; a year lights its places and a search ope
   await page.getByRole('button', { name: 'معركة اليرموك' }).click();
   await expect(page.getByRole('button', { name: 'ارفع اللوح' })).toBeVisible();
   // The pin's sheet names the book that places it and the GeoNames record of its coordinates.
-  await expect(page.getByRole('dialog').getByRole('button', { name: /^معجم البلدان، / }).first()).toBeVisible();
-  await expect(page.getByRole('dialog').getByRole('button', { name: /^GeoNames، رقم / }).first()).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^المصدر: .*معجم البلدان، / }).first()).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^المصدر: .*GeoNames، رقم / }).first()).toBeVisible();
   await expect(page.getByRole('tab', { name: 'بعده ﷺ', selected: true })).toBeVisible();
 });
 
@@ -44,5 +44,5 @@ test('«أين كانت؟» asks a battle\'s place on the map and names the plac
   await pins.first().click();
   await page.getByRole('button', { name: 'تحقق', exact: true }).click();
   await expect(page.getByRole('button', { name: /^موضع / })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^GeoNames، رقم / }).or(page.getByText(/GeoNames/)).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^المصدر: .*GeoNames، رقم / }).or(page.getByText(/GeoNames/)).first()).toBeVisible();
 });

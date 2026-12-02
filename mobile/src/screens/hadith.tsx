@@ -17,7 +17,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { FORTY } from '@/lib/hadith';
 import { SAHIH, SAHIH_SLUGS, lastRead, useSahihTexts, type LastRead } from '@/lib/sahih';
-import { bookState, useBooks } from '@/lib/books';
+import { useBooks } from '@/lib/books';
 import { findHadith } from '@shared/sahih';
 import { SahihDownload, SahihShape, opening } from '@/components/Sahih';
 import OpenButton from '@/ui/OpenButton';
@@ -34,7 +34,7 @@ function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
     <CardWithRow palette={palette} gap={6} lead={<OpenButton label={`افتح ${name}`} onPress={() => openSahih(read.slug, read.n)} />}
       source={[{ line: `${name}${kitab ? `، ${kitab.title}` : ''}`, quotes: [{ text: `${book.title}، ${book.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${book.shamela}` }] }]}>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تابع من حيث وقفت</Text>
-      <QuoteBar by={read.from ? `${read.from}:` : undefined} pieces={[{ text: read.words.trim() }]} lines={3} palette={palette} />
+      <QuoteBar pieces={[{ text: read.words.trim() }]} lines={3} palette={palette} />
     </CardWithRow>
   );
 }
@@ -80,9 +80,9 @@ export default function HadithScreen() {
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
   useBooks();
-  const { texts, reading } = useSahihTexts(!!typed);
+  const { texts, states, reading } = useSahihTexts(!!typed);
   const found = useMemo(() => (typed ? searchSahih(SAHIH_SLUGS.map(slug => ({ index: SAHIH[slug], text: texts[slug] })), typed, Infinity) : null), [typed, texts]);
-  const missing = SAHIH_SLUGS.filter(slug => bookState(slug) !== 'on');
+  const missing = SAHIH_SLUGS.filter(slug => states[slug] !== 'on');
   const forty = useMemo(() => (/[ء-ي]/.test(typed) ? searchForty(FORTY.entries, typed) : []), [typed]);
   const [picked, setPicked] = useState<{ typed: string; key: Found } | null>(null);
   const lists = found ? ([
@@ -120,7 +120,7 @@ export default function HadithScreen() {
             })}
             {reading ? <LoadingDots label="يقرأ نص الصحيحين" />
               : !found.hadith.length && missing.length < SAHIH_SLUGS.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
-            {missing.map(slug => <SahihDownload key={slug} slug={slug} state={bookState(slug)} palette={palette} />)}
+            {missing.map(slug => <SahihDownload key={slug} slug={slug} state={states[slug]} palette={palette} />)}
           </>}
         </> : <>
           {read && <ContinueCard read={read} palette={palette} />}

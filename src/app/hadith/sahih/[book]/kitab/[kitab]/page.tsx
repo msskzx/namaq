@@ -32,15 +32,17 @@ export default async function SahihKitabPage({ params }: { params: Params }) {
     <div dir="rtl" lang="ar" className="mx-auto flex w-full max-w-2xl flex-col gap-3 p-4 text-[var(--home-ink)]">
       <div className="flex flex-col gap-0.5">
         <Link href={`/hadith/sahih/${book.slug}`} className="text-sm text-[var(--home-muted)] hover:underline">{book.title}</Link>
+        {kitab.opening && <p className="text-[1.375rem]">{kitab.opening}</p>}
         <h1 className="text-[1.625rem]">{kitab.title}</h1>
         {kitab.from > 0 && <p className="text-sm text-[var(--home-muted)]">{`الأحاديث ${num(kitab.from)}–${num(kitab.to)}`}</p>}
       </div>
       {kitab.babs.map((bab, i) => {
         const hadith = file?.hadith.filter(item => item.bab === i) ?? [];
         const said = file?.said[i];
-        if (!bab.title && !said && !hadith.length) return null;
+        if (!bab.title && !bab.opening && !said && !hadith.length) return null;
         return (
           <section key={i} className="flex flex-col gap-2.5">
+            {bab.opening && <p className="mt-2 text-[1.375rem]">{bab.opening}</p>}
             {bab.title && <h2 className="mt-2 text-lg leading-[1.8] text-[var(--home-accent)]">{bab.title}</h2>}
             {book.headingsBy === 'nawawi' && bab.title && <Chip label="تبويب النووي" small className="self-start" />}
             {said && <p className="leading-[1.9] text-[var(--home-muted)]">{said}</p>}

@@ -17,7 +17,7 @@ import QuranWords from './quran/text/QuranWords';
 import { BookList } from './Books';
 import LoadingDots from '@/ui/LoadingDots';
 import Sheet from '@/ui/Sheet';
-import OpenInBook from './OpenInBook';
+import OpenInBook from '@/ui/OpenInBook';
 import LitAyat from './quran/text/LitAyat';
 import Card, { CardWithRow } from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
@@ -138,7 +138,7 @@ function Kashshaf({ ayah, palette, onSpan, onClose, inline }: { ayah: string; pa
   return (
     <>
       {passage && (
-        <CardWithRow palette={palette} pad={[10, 14]} lead={inline ? undefined : <OpenInBook book="kashshaf" ayah={ayah} onClose={onClose} palette={palette} />}
+        <CardWithRow palette={palette} pad={[10, 14]} lead={inline ? undefined : <OpenInBook lead book="kashshaf" ayah={ayah} onClose={onClose} palette={palette} />}
           source={[{ line: KASHSHAF_BOOK, quotes: [{ text: '', cite: kashshafCredit(passage), url: kashshafPage(passage) },
             { text: `${KASHSHAF_BOOK}، ${KASHSHAF_EDITION}. نص الموسوعة القرآنية، إصدار ${book ? book.source.version : ''}، بلا حواشي الكتب المطبوعة معه. تضاء الجملة التي يسمّي فيها الزمخشري فنًّا من فنون البلاغة.` }] }]}>
           <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>

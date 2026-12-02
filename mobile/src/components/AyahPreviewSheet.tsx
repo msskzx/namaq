@@ -21,8 +21,8 @@ import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import QuranWords from './quran/text/QuranWords';
 import Sheet from '@/ui/Sheet';
 import TreeIcon from './TreeIcon';
-import TreePager from './TreePager';
-import OpenInBook from './OpenInBook';
+import TreePager, { PieceSources } from './TreePager';
+import OpenInBook from '@/ui/OpenInBook';
 import Card, { CardWithRow } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
 import QiraatPlace from './QiraatPlace';
@@ -63,6 +63,7 @@ export default function AyahPreviewSheet({ preview, onClose, palette }: { previe
             <TreePager key={preview.key} pieces={trees} list={EMPTY_LIST} palette={palette} around={around} start={0} onIndex={setTreeAt} embedded={embedded} />
           </View>
         )}
+        {preview.kind === 'trees' && trees[treeAt] && <PieceSources piece={trees[treeAt]} palette={palette} />}
         {preview.kind !== 'trees' && <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 4 }}>
           {preview.kind === 'tafsir' && !tafsir && <>
             <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>لم تبقِ تفسيرًا على هاتفك. اختر ما تريد، ويعمل بلا اتصال.</Text>
@@ -85,7 +86,7 @@ export default function AyahPreviewSheet({ preview, onClose, palette }: { previe
 
 export function TafsirPassage({ ayah, passage, palette, onClose }: { ayah: string; passage: NonNullable<ReturnType<typeof tafsirSadiOf>>; palette: Palette; onClose?: () => void }) {
   return (
-    <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
+    <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
       source={sourcesOf([{ ...sadiSource(passage), edition: tafsirSadiCredit(passage) }])}>
       <QuoteBar by="قال السعدي:" palette={palette}><SadiText text={passage.text} palette={palette} /></QuoteBar>
     </CardWithRow>

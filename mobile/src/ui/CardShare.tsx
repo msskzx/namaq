@@ -17,9 +17,9 @@ const NO_ROW: Slot = { set: () => {} };
 export function CardPicture({ head, sources, width, palette, pad = 0, gap, children }: { head?: React.ReactNode; sources?: Source[]; width: number;
   palette: Palette;
   pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; children: React.ReactNode }) {
-  const [inner, setInner] = useState<Record<string, Source>>({});
-  const slot = useMemo(() => ({ set: (id: string, source: Source | null) => setInner(now => {
-    if (source ? now[id]?.line === source.line : !(id in now)) return now;
+  const [inner, setInner] = useState<Record<string, Source[]>>({});
+  const slot = useMemo(() => ({ set: (id: string, source: Source[] | null) => setInner(now => {
+    if (source ? JSON.stringify(now[id]) === JSON.stringify(source) : !(id in now)) return now;
     const next = { ...now };
     if (source) next[id] = source; else delete next[id];
     return next;
@@ -32,7 +32,7 @@ export function CardPicture({ head, sources, width, palette, pad = 0, gap, child
           <Card palette={palette} pad={pad} gap={gap} clip>{children}</Card>
         </SourceSlotContext.Provider>
       </RowSlot.Provider>
-      <PictureRefs sources={[...(sources ?? []), ...Object.values(inner)]} palette={palette} />
+      <PictureRefs sources={[...(sources ?? []), ...Object.values(inner).flat()]} palette={palette} />
     </View>
   );
 }
@@ -72,7 +72,7 @@ export function PictureRefs({ sources, palette }: { sources: Source[]; palette: 
 
 export default function CardShare({ label = 'شارك البطاقة', head, sources, palette, pad, gap, children }: { label?: string; head?: React.ReactNode;
   sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; children: React.ReactNode }) {
-  return <IconButton Icon={Send} label={label} onPress={() => shareCard({ content: width => (
+  return <IconButton name="شارك" Icon={Send} label={label} onPress={() => shareCard({ content: width => (
     <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap}>{children}</CardPicture>
   ) })} />;
 }

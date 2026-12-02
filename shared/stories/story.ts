@@ -2,7 +2,6 @@ import type { AppCite, AppPersonLink } from '../battles/battle';
 import { sceneSlots, type SceneLine } from '../hadith';
 import { num } from '../quran/arabicNumber';
 import { surahName } from '../quran/surahNames';
-import { plainName } from '../quran/normalize';
 import surahRows from '../data/quran/surahs.json';
 
 export type AppTurn = { lead?: string; text: string; speaker?: { name: string; person?: string }; witness?: AppCite };
@@ -45,31 +44,6 @@ export const reportLines = (report: AppReport): SceneLine[] => report.moments.fl
     ? { kind: 'turn', speaker: turn.speaker.name, ...(turn.speaker.person ? { agent: turn.speaker.person } : {}), text: turn.text, ...(turn.lead ? { lead: turn.lead } : {}) }
     : { kind: 'narration', text: turn.text });
 
-export function isnadParts(isnad: string): { head: string; tail: string } {
-  const text = isnad.replace(/\s+/g, ' ').trim();
-  const words = [...text.matchAll(/\S+/g)].map(match => {
-    const plain = plainName(match[0]).replace(/^[«(:،؛.]+|[:،؛.,)»]+$/g, '');
-    return { at: match.index, plain: /^[فو]/.test(plain) && [...LINK_WORDS, ...SAID].includes(plain.slice(1)) ? plain.slice(1) : plain };
-  });
-  const starts = words.flatMap((each, i) => {
-    const next = words[i + 1]?.plain;
-    if (SAID.includes(each.plain)) return next && !LINK_WORDS.includes(next) && !NOT_LINKS.includes(next) && !SAID.includes(next) && next !== 'لي' && !/^ف|^أ\S*ت$/.test(next) ? [i] : [];
-    return LINK_WORDS.includes(each.plain) && !(each.plain === 'عن' && NOT_LINKS.includes(next ?? '')) ? [i] : [];
-  });
-  let last = starts.length - 1;
-  const kin = (i: number) => KIN.includes(words[i + 1]?.plain ?? '') || (OWN_KIN.includes(words[i + 1]?.plain ?? '') && words[i].plain !== 'عن');
-  while (last > 0 && kin(starts[last])) last--;
-  const from = last < 0 ? 0 : words[starts[last]].at;
-  return { head: text.slice(0, from).trim(), tail: text.slice(from).trim() };
-}
-
-const LINK_WORDS = ['حدثتني', 'حدثنا', 'حدثني', 'أخبرنا', 'أخبرني', 'أنبأنا', 'سمعت', 'سمع', 'أن', 'عن'];
-const NOT_LINKS = ['النبي', 'رسول'];
-const KIN = ['أبيه', 'أبيها', 'جده', 'عمه', 'أمه'];
-const OWN_KIN = ['أبي', 'جدي'];
-const SAID = ['قال', 'قالت'];
-
-export const narratorOf = (isnad: string) => isnadParts(isnad).tail.replace(/[؛،:,.\s]+$/, '');
 
 export const reportSlots = (lines: SceneLine[], count: number) => sceneSlots([{ ordinal: 0, lines }], count)[0];
 

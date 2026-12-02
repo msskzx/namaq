@@ -79,7 +79,7 @@ function YearPage({ page, width, height, bottom, palette, scrollers }: { page: S
         <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
           {page.key === 'none' ? 'ما لم يضعه مصدر في سنة، على أبواب صحيح البخاري' : 'على أبواب صحيح البخاري'}
         </Text>
-        {page.refs.length ? <Reference title="مصدر السنة" quotes={page.refs} palette={palette} /> : null}
+        {page.refs.length ? <Reference sources={[{ line: 'مصدر السنة', quotes: page.refs }]} palette={palette} /> : null}
       </View>
       {page.chapters.map(chapter => <ChapterCard key={chapter.name} chapter={chapter} palette={palette} />)}
     </ScrollView>
@@ -164,7 +164,7 @@ export default function StoriesScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في قصص السيرة', label: 'ابحث في قصص السيرة' }}>
-        <IconButton Icon={List} label="الفهرس" onPress={() => { setStartAt(undefined); setContents(true); }} size="bar" />
+        <IconButton name="الفهرس" Icon={List} label="الفهرس" onPress={() => { setStartAt(undefined); setContents(true); }} size="bar" />
       </TopBar>
       {typed ? (
         <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 10 }}>

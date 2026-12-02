@@ -23,10 +23,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `LibraryScreen` | (back) | [الرئيسية](home.md) | [screens/books.tsx:44](../../mobile/src/screens/books.tsx#L44) |
-|  | (onPress) | [تحفة الأطفال](tuhfa.md) | [screens/books.tsx:53](../../mobile/src/screens/books.tsx#L53) |
-| `BookCard` | (open) | [كتاب الحديث](hadith-book.md) | [screens/books.tsx:62](../../mobile/src/screens/books.tsx#L62) |
-|  | (open) | [الكتاب](book.md) | [screens/books.tsx:63](../../mobile/src/screens/books.tsx#L63) |
+| `LibraryScreen` | (back) | [الرئيسية](home.md) | [screens/books.tsx:43](../../mobile/src/screens/books.tsx#L43) |
+|  | (onPress) | [تحفة الأطفال](tuhfa.md) | [screens/books.tsx:52](../../mobile/src/screens/books.tsx#L52) |
+| `BookCard` | (open) | [كتاب الحديث](hadith-book.md) | [screens/books.tsx:61](../../mobile/src/screens/books.tsx#L61) |
+|  | (open) | [الكتاب](book.md) | [screens/books.tsx:62](../../mobile/src/screens/books.tsx#L62) |
 
 ## Sheets
 

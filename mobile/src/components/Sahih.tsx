@@ -2,16 +2,11 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Check, Download } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
-import { lastLink, leadIn, sahihName, searchSahih, splitRoute, type ChainLink, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
+import { sahihName, searchSahih, splitRoute, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
-import { DRAW_MODES, type DrawMode } from '@shared/hadith';
 import { Text } from '@/ui/Text';
 import Card, { CardWithRow } from '@/ui/Card';
-import QuoteBar from '@/ui/QuoteBar';
-import Isnad from '@/components/Isnad';
-import { chainIsnad } from '@shared/isnadMetro';
 import type { Source } from '@/ui/sourceSlot';
-import Tabs from '@/ui/Tabs';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
 import Button from '@/ui/Button';
@@ -24,8 +19,8 @@ import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
 import LoadingDots from '@/ui/LoadingDots';
 import type { Palette } from '@/lib/theme';
-import { addBook, type BookState } from '@/lib/books';
-import { lastOpened } from '@/lib/sahih';
+import { addBook } from '@/lib/books';
+import { lastOpened, type SahihState } from '@/lib/sahih';
 
 
 const body = (palette: Palette, big = false) => ({ color: palette.ink, fontSize: big ? 21 : 19, lineHeight: big ? 40 : 36, textAlign: 'right' as const });
@@ -35,50 +30,25 @@ export const sahihPage = (book: SahihIndex, shamela: number) => `https://shamela
 
 export const opening = (hadith: SahihHadith) => splitRoute(hadith.routes[0]).words.trim();
 
-export function SahihChain({ book, route, palette }: { book: SahihIndex; route: SahihRoute; palette: Palette }) {
-  return <Isnad isnad={chainIsnad(book.slug === 'bukhari' ? 'البخاري' : 'مسلم', route.chain ?? [])} palette={palette} />;
-}
-
-export function ChainSaying({ chain, links, words, palette, big, lines }: { chain: string; links: readonly ChainLink[]; words: string; palette: Palette; big?: boolean;
-  lines?: number }) {
-  const { lead, prophet } = leadIn(chain, links) ?? { lead: '' };
-  return <>
-    {lead ? <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{lead}</Text> : null}
-    {prophet
-      ? <QuoteBar by={prophet} tone={palette.amber} palette={palette}><Text numberOfLines={lines} style={body(palette, big)}>{words.trim()}</Text></QuoteBar>
-      : <Text numberOfLines={lines} style={body(palette, big)}>{words.trim()}</Text>}
-  </>;
-}
-
-export function SahihRouteView({ book, n, route, mode, palette, big }: { book: SahihIndex; n: number; route: SahihRoute; mode: DrawMode; palette: Palette; big?: boolean }) {
+export function SahihRouteView({ book, n, route, palette, big }: { book: SahihIndex; n: number; route: SahihRoute; palette: Palette; big?: boolean }) {
   const { chain, words } = splitRoute(route);
-  const drawsWhole = !!route.chain && leadIn(chain, route.chain) !== undefined;
   const place = `${sahihName(book, n, num, route.route)}، ج ${num(route.volume)}، ${pagesName(route.pages)}`;
   return (
     <View style={{ gap: 10 }}>
-      {mode === 'drawing' && drawsWhole
-        ? <><SahihChain book={book} route={route} palette={palette} /><ChainSaying chain={chain} links={route.chain!} words={words} palette={palette} big={big} /></>
-        : <Text style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>}
-      <Reference title={book.title} palette={palette} places={[place]} editions={[book.edition]}
-        quotes={[{ text: '', cite: place, url: sahihPage(book, route.shamela) }, { text: `${book.title}، ${book.edition}` }]} />
+      <Text style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>
+      <Reference sources={[{ line: book.title, places: [place], editions: [book.edition], quotes: [{ text: '', cite: place, url: sahihPage(book, route.shamela) }] }]} palette={palette} />
     </View>
   );
 }
 
 export function SahihHadithView({ book, hadith, palette }: { book: SahihIndex; hadith: SahihHadith; palette: Palette }) {
-  const [mode, setMode] = useState<DrawMode>('drawing');
   const [first, ...rest] = hadith.routes;
-  const from = lastLink(first);
-  const drawsWhole = (route: SahihRoute) => !!route.chain && leadIn(splitRoute(route).chain, route.chain) !== undefined;
-  const drawn = hadith.routes.some(drawsWhole);
   return (
     <View style={{ gap: 12 }}>
-      {from && !(mode === 'drawing' && drawsWhole(first)) && <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{from}</Text>}
-      {drawn && <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} />}
-      <SahihRouteView book={book} n={hadith.n} route={first} mode={mode} palette={palette} big />
+      <SahihRouteView book={book} n={hadith.n} route={first} palette={palette} big />
       {rest.length > 0 && (
         <Folded credit={`طرق أخرى عند ${book.slug === 'muslim' ? 'مسلم' : 'البخاري'} (${num(rest.length)})`} palette={palette}>
-          {rest.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} mode={mode} palette={palette} />)}
+          {rest.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} />)}
         </Folded>
       )}
     </View>
@@ -86,26 +56,22 @@ export function SahihHadithView({ book, hadith, palette }: { book: SahihIndex; h
 }
 
 export function SahihHadithCard({ hadith, palette, onPress }: { hadith: SahihHadith; palette: Palette; onPress: () => void }) {
-  const from = lastLink(hadith.routes[0]);
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ');
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityLabel={`الحديث ${numbers}`} onPress={onPress}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={{ color: palette.accent, fontSize: 15 }}>{numbers}</Text>
-        {from && <Text numberOfLines={1} style={{ flexShrink: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{from}</Text>}
-      </View>
+      <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
       <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{opening(hadith)}</Text>
       {hadith.routes.length > 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${num(hadith.routes.length)} طرق`}</Text>}
     </Card>
   );
 }
 
-export function SahihDownload({ slug, state, palette }: { slug: SahihIndex['slug']; state: BookState; palette: Palette }) {
+export function SahihDownload({ slug, state, palette }: { slug: SahihIndex['slug']; state: SahihState; palette: Palette }) {
   const book = bookOf(slug);
   if (state === 'downloading') return <LoadingDots label={`ينزل ${book.title}`} />;
   return (
     <Card palette={palette} gap={8}>
-      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{`نص ${book.title} يُنزَّل مرة واحدة (${num(book.megabytes)} م.ب)، ثم يُقرأ بلا إنترنت.`}</Text>
+      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{state === 'stale' ? `نسخة ${book.title} التي على جهازك أقدم من التطبيق، فنزّل النسخة الجديدة (${num(book.megabytes)} م.ب).` : `نص ${book.title} يُنزَّل مرة واحدة (${num(book.megabytes)} م.ب)، ثم يُقرأ بلا إنترنت.`}</Text>
       {state === 'failed' && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يكتمل التنزيل، فأعد المحاولة.</Text>}
       <View style={{ flexDirection: 'row' }}><Button Icon={Download} variant="primary" label="نزّل الكتاب" onPress={() => { void addBook(slug); }} /></View>
     </Card>

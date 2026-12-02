@@ -31,9 +31,9 @@ function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Pale
     <View style={{ marginBottom: 20, gap: 2 }} onLayout={onLayout && (e => onLayout(e.nativeEvent.layout.y))}>
       {!soleCard(card) && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingHorizontal: 4, paddingBottom: 4 }}>{card.title}</Text>}
       <CardWithRow palette={palette} pad={[9, 16]} row={<>
-        <IconButton Icon={Send} label={`شارك ${card.title}`} onPress={share} />
+        <IconButton name="شارك" Icon={Send} label={`شارك ${card.title}`} onPress={share} />
       </>}>
-        {card.refs && !soleCard(card) && <Reference title={card.refs[0].cite!} quotes={card.refs} palette={palette} />}
+        {card.refs && !soleCard(card) && <Reference sources={[{ line: card.refs[0].cite!, quotes: card.refs }]} palette={palette} />}
         <OpeningRows card={card} palette={palette} conditions />
       </CardWithRow>
     </View>

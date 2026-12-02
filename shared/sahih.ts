@@ -1,15 +1,15 @@
 import { normalizeWord } from './quran/normalize';
-import { bareHadith } from './hadith';
 
 export type SahihSlug = 'bukhari' | 'muslim';
 
 export interface SahihBab {
   title: string;
+  opening?: string;
   from: number;
   to: number;
 }
 
-export interface SahihKitab { n: number; title: string; from: number; to: number; babs: SahihBab[] }
+export interface SahihKitab { n: number; title: string; opening?: string; from: number; to: number; babs: SahihBab[] }
 
 export interface SahihBook {
   slug: SahihSlug;
@@ -21,7 +21,7 @@ export interface SahihBook {
   headingsBy: 'author' | 'nawawi';
 }
 
-export interface SahihIndex extends SahihBook { kitabs: SahihKitab[] }
+export interface SahihIndex extends SahihBook { text: string; kitabs: SahihKitab[] }
 
 export interface SahihRoute {
   route?: string;
@@ -42,7 +42,7 @@ export interface SahihHadith {
 
 export interface SahihKitabFile { n: number; said: string[]; hadith: SahihHadith[] }
 
-export interface SahihText { kitabs: SahihKitabFile[] }
+export interface SahihText { stamp?: string; kitabs: SahihKitabFile[] }
 
 export const kitabOf = (index: SahihIndex, n: number) => index.kitabs.find(kitab => n >= kitab.from && n <= kitab.to);
 
@@ -121,9 +121,6 @@ export function kitabsHolding(index: SahihIndex, query: string): Map<number, num
 
 export const bookOf = ({ slug, title, author, died, edition, shamela, headingsBy }: SahihIndex): SahihBook => ({ slug, title, author, died, edition, shamela, headingsBy });
 
-const PROPHET = /(?:^|[\s،:])(?:عن|أن|ان|إن|سمعت|سمع|قال|فقال|وقال) (?:رسول الله|رسول اللّه|النبي|نبي الله|أبا القاسم|ابا القاسم|أبو القاسم) ?ﷺ/g;
-const SAYING_ONLY = /^[\s،,]*(وهو\s+)?(ف?قال|ف?يقول)?\s*:?\s*$/;
-
 export interface ChainLink { name: string; mode: string }
 
 export function chainRest(chainText: string, links: readonly ChainLink[]): string | undefined {
@@ -137,18 +134,3 @@ export function chainRest(chainText: string, links: readonly ChainLink[]): strin
   return chainText.slice(at);
 }
 
-export function leadIn(chainText: string, links: readonly ChainLink[]): { lead: string; prophet?: string } | undefined {
-  const rest = chainRest(chainText, links);
-  if (rest === undefined) return undefined;
-  const text = rest.replace(/^[\s،,.:؛]+/, '').trim();
-  const shown = (part: string) => (/\p{L}/u.test(part) ? part : '');
-  let plain = '';
-  const at: number[] = [];
-  for (let i = 0; i < text.length; i++) if (bare(text[i])) { plain += text[i]; at.push(i); }
-  const mention = [...plain.matchAll(PROPHET)].pop();
-  if (!mention || !SAYING_ONLY.test(plain.slice(mention.index! + mention[0].length))) return { lead: shown(text) };
-  const split = at[mention.index! + (/[\s،:]/.test(plain[mention.index!]) ? 1 : 0)];
-  const lead = shown(text.slice(0, split).replace(/[\s،,]+$/, '').trim());
-  return { lead, prophet: text.slice(split).trim() };
-}
-const bare = bareHadith;

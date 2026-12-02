@@ -16,7 +16,7 @@ import surahRows from '@shared/data/quran/surahs.json';
 import { surahNames } from '@/lib/branches';
 import { draftRange, UNIT_MAX, type FilterDraft, type FilterUnit } from '@/lib/branchList';
 import type { Palette } from '@/lib/theme';
-import IconButton from '@/ui/IconButton';
+import IconButton, { roundCentre } from '@/ui/IconButton';
 import Chip from '@/ui/Chip';
 
 const UNITS: { value: FilterUnit; label: string }[] = [
@@ -107,9 +107,9 @@ export const draftValid = (draft: FilterDraft) => !['juz', 'surah', 'page'].incl
 
 export function FilterActions({ onReset, onApply, valid, palette }: { onReset: () => void; onApply: () => void; valid: boolean; palette: Palette }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderTopWidth: 1, borderColor: palette.rule, paddingTop: 4 }}>
-      <IconButton label="إعادة ضبط" onPress={onReset} Icon={RotateCcw} tone="ink" />
-      <IconButton Icon={Check} label="تطبيق" onPress={onApply} round big disabled={!valid} />
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 12, borderTopWidth: 1, borderColor: palette.rule, paddingTop: 4 }}>
+      <IconButton centre={roundCentre(true)} name="أعِد" label="إعادة ضبط" onPress={onReset} Icon={RotateCcw} tone="ink" />
+      <IconButton name="طبّق" Icon={Check} label="تطبيق" onPress={onApply} round big disabled={!valid} />
     </View>
   );
 }
