@@ -149,7 +149,7 @@ const quality = {
         type: 'problem',
         schema: [{ type: 'object', properties: { objects: { type: 'array', items: { type: 'string' } } }, required: ['objects'], additionalProperties: false }],
         messages: {
-          band: 'A band colour is read only where bands are drawn (owner, 2026-12-01: adjacent marked words share one band). Hand AyahWords a kind (mark, lit, chosen), or take the colour from @/lib/marks (markTone, bandTone, modeTones). See docs/quality/contrast.md.',
+          band: 'A band colour is read only where bands are drawn (owner, 2026-12-01: adjacent marked words share one band). Hand AyahWords a kind (mark, lit, chosen, forgot), or take the colour from @/lib/marks (markTone, bandTone, modeTones). See docs/quality/contrast.md.',
         },
       },
       create(context) {
