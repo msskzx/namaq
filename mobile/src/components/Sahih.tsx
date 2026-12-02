@@ -36,8 +36,7 @@ export function SahihRouteView({ book, n, route, palette, big }: { book: SahihIn
   return (
     <View style={{ gap: 10 }}>
       <Text style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>
-      <Reference title={book.title} palette={palette} places={[place]} editions={[book.edition]}
-        quotes={[{ text: '', cite: place, url: sahihPage(book, route.shamela) }, { text: `${book.title}، ${book.edition}` }]} />
+      <Reference sources={[{ line: book.title, places: [place], editions: [book.edition], quotes: [{ text: '', cite: place, url: sahihPage(book, route.shamela) }] }]} palette={palette} />
     </View>
   );
 }

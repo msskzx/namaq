@@ -107,7 +107,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 75,
+  "line": 76,
   "owner": "AyahPreviewSheet",
   "key": "onPress",
   "label": null,
@@ -118,7 +118,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 75,
+  "line": 76,
   "owner": "AyahPreviewSheet",
   "key": "onPress",
   "label": null,
@@ -129,7 +129,7 @@
  },
  {
   "file": "mobile/src/components/AyahPreviewSheet.tsx",
-  "line": 101,
+  "line": 102,
   "owner": "CompareBody",
   "key": "onPress",
   "label": "‹›، ‹› ‹›",
@@ -2357,28 +2357,6 @@
   "on": "every screen"
  },
  {
-  "file": "mobile/src/components/OpenInBook.tsx",
-  "line": 11,
-  "owner": "OpenInBook",
-  "key": "onPress",
-  "label": "اقرأ في الكتاب",
-  "how": "tab",
-  "route": "/book",
-  "opens": "الكتاب",
-  "on": "every screen"
- },
- {
-  "file": "mobile/src/components/OpenInBook.tsx",
-  "line": 11,
-  "owner": "OpenInBook",
-  "key": "onPress",
-  "label": "اقرأ في الكتاب",
-  "how": "tab",
-  "route": "/book",
-  "opens": "الكتاب",
-  "on": "every screen"
- },
- {
   "file": "mobile/src/components/OpeningRows.tsx",
   "line": 58,
   "owner": "OpeningRows",
@@ -2957,7 +2935,7 @@
  },
  {
   "file": "mobile/src/components/TreePager.tsx",
-  "line": 204,
+  "line": 208,
   "owner": "TreePager",
   "key": "openCompare",
   "label": null,
@@ -4738,6 +4716,28 @@
   "on": [
    "ألفاظ القرآن"
   ]
+ },
+ {
+  "file": "mobile/src/ui/OpenInBook.tsx",
+  "line": 11,
+  "owner": "OpenInBook",
+  "key": "onPress",
+  "label": "اقرأ في الكتاب",
+  "how": "tab",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": "every screen"
+ },
+ {
+  "file": "mobile/src/ui/OpenInBook.tsx",
+  "line": 11,
+  "owner": "OpenInBook",
+  "key": "onPress",
+  "label": "اقرأ في الكتاب",
+  "how": "tab",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": "every screen"
  },
  {
   "file": "mobile/src/ui/TabBar.tsx",
