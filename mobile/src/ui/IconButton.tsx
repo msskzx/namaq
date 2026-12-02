@@ -15,6 +15,7 @@ export const ICON_BUTTON = {
 } as const;
 export const NAMED_HEIGHT = 48;
 export const ICON_CENTRE = BUTTON_HEIGHT / 2;
+export const roundCentre = (big = false) => ICON_BUTTON[big ? 'roundBig' : 'round'].box / 2;
 const HIT = 8;
 const NAME = { fontSize: 11, lineHeight: 14 } as const;
 
@@ -37,9 +38,10 @@ type Props = Look & {
   round?: boolean;
   big?: boolean;
   render?: (icon: { size: number; color: string; fill: string }) => React.ReactNode;
+  centre?: number;
 };
 
-export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone = 'muted', on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button' }: Props) {
+export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone = 'muted', on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button', centre = ICON_CENTRE }: Props) {
   const palette = usePalette();
   const dims = round ? ICON_BUTTON[big ? 'roundBig' : 'round'] : ICON_BUTTON[size];
   const off = tone === 'ink' ? palette.ink : tone === 'accent' ? palette.accent : tone === 'green' ? palette.green : palette.muted;
@@ -55,7 +57,7 @@ export default function IconButton({ Icon, name, label = name, onPress, size = '
       style={({ pressed }) => ({
         minWidth: small ? dims.box : 44, height: small ? dims.box : undefined, minHeight: small ? undefined : NAMED_HEIGHT,
         flexDirection: small ? 'row' : 'column', alignItems: 'center', justifyContent: small ? 'center' : 'flex-start', gap: small ? 4 : 2, paddingHorizontal: 4,
-        paddingTop: small ? 0 : Math.max(0, ICON_CENTRE - (round ? dims.box : dims.icon) / 2),
+        paddingTop: small ? 0 : Math.max(0, centre - (round ? dims.box : dims.icon) / 2),
         opacity: disabled && !round ? 0.4 : pressed ? 0.6 : 1,
       })}>
       <View style={round ? { width: dims.box, height: dims.box, borderRadius: dims.box / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: disabled ? palette.rule : palette.accent } : null}>

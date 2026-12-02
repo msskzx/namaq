@@ -9,7 +9,7 @@ import { stopListening, togglePlaying, useListening } from '@/lib/listen';
 import { readListenPlan, serverListenPlan, subscribeListenPlan } from '@shared/listenSettings';
 
 import type { Palette } from '@/lib/theme';
-import IconButton, { StandardButton } from '@/ui/IconButton';
+import IconButton, { StandardButton, roundCentre } from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
 import { surahName } from '@shared/quran/surahNames';
 import { useDelayedFlag } from '@/lib/hooks/useDelayedFlag';
@@ -36,18 +36,18 @@ export default function ListenBar({ width, onRepeat, onFold, palette }: { width:
   const note = failed ? 'تعذّر تشغيل الآية' : slow && loading ? 'جارٍ التحميل…' : null;
   return (
     <View accessibilityRole="toolbar" accessibilityLabel="الاستماع"
-      style={{ width, height: LISTEN_BAR, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }}>
+      style={{ width, height: LISTEN_BAR, flexDirection: 'row', alignItems: 'flex-start', paddingTop: 1, paddingHorizontal: 6, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }}>
       <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
       <IconButton name={failed ? 'أعِد' : playing ? 'أوقف' : 'استمع'} Icon={playing ? Pause : Play} label={failed ? 'أعد المحاولة' : playing ? 'إيقاف مؤقت' : 'استمع'} onPress={togglePlaying} round />
-      <IconButton name="التكرار" Icon={Repeat} label="التكرار والقارئ" onPress={onRepeat} on={repeating} tone="ink" />
-      <Tap onPress={onRepeat} accessibilityRole="button" accessibilityLabel={`${named(listening.key)}، ${reciterName(reciterOf(listening.reciter))}`} style={{ flex: 1, paddingHorizontal: 4 }}>
+      <IconButton centre={roundCentre()} name="التكرار" Icon={Repeat} label="التكرار والقارئ" onPress={onRepeat} on={repeating} tone="ink" />
+      <Tap onPress={onRepeat} accessibilityRole="button" accessibilityLabel={`${named(listening.key)}، ${reciterName(reciterOf(listening.reciter))}`} style={{ flex: 1, paddingHorizontal: 4, minHeight: 2 * roundCentre(), justifyContent: 'center' }}>
         <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{named(listening.key)}</Text>
         <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, textAlign: 'right' }}>
           {note ?? `${reciterOf(listening.reciter).name} · ${rangeText(listening.keys[0], listening.keys[listening.keys.length - 1])}`}
         </Text>
       </Tap>
-      <IconButton name="اطوِ" Icon={Minimize2} label="اطوِ الشريط في دائرة" onPress={onFold} />
+      <IconButton centre={roundCentre()} name="اطوِ" Icon={Minimize2} label="اطوِ الشريط في دائرة" onPress={onFold} />
       <StandardButton kind="close" label="أوقف الاستماع" onPress={stopListening} />
     </View>
   );

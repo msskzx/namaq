@@ -61,7 +61,7 @@ export function UtilityPicker({ palette, progress }: { palette: Palette; progres
         return (
           <Pressable key={id} onPress={() => setView(id)} accessibilityRole="radio" aria-checked={view === id} accessibilityLabel={label} hitSlop={4}
             onLayout={event => { const { x, width } = event.nativeEvent.layout; setSpots(all => { const next = [...all]; next[i] = { x, width }; return next; }); }}
-            style={{ paddingHorizontal: 18, paddingVertical: 7, borderRadius: 10, backgroundColor: on && !(measured && progress) ? palette.accent : 'transparent' }}>
+            style={{ minWidth: 124, alignItems: 'center', paddingHorizontal: 18, paddingVertical: 7, borderRadius: 10, backgroundColor: on && !(measured && progress) ? palette.accent : 'transparent' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon size={20} color={on ? palette.onAccent : palette.ink} />
               <Text style={{ fontSize: 15, color: on ? palette.onAccent : palette.ink }}>{label}</Text>

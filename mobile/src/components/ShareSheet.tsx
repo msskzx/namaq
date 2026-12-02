@@ -11,7 +11,7 @@ import { CAPTURE_RESULT, saveImageFiles, shareImageFile } from '@/lib/shareFile'
 import SharePages, { ShareBrand, type Shot } from './SharePages';
 import { num } from '@shared/quran/arabicNumber';
 import { usePalette } from '@/lib/theme';
-import IconButton from '@/ui/IconButton';
+import IconButton, { roundCentre } from '@/ui/IconButton';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLatestRun } from '@/lib/hooks/useLatestRun';
@@ -123,12 +123,12 @@ export default function ShareSheet() {
             {saved === 'saving' ? 'جارٍ حفظ الصور' : saved === 'saved' ? `حُفظت الصور في الجهاز (${num(shots?.length ?? 0)})` : saved === 'denied' ? 'لم يُسمح بحفظ الصور.' : 'تعذّر حفظ الصور.'}
           </Text>
         ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 72, backgroundColor: palette.paper }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 12, minHeight: 72, backgroundColor: palette.paper }}>
           <IconButton name="شارك" Icon={Send} label={shots ? 'مشاركة هذه الصورة' : 'مشاركة كصورة'} onPress={() => shownShot && void shareImageFile(shownShot.uri)} round big disabled={!shownShot} />
-          {paged && <IconButton name="احفظ" Icon={ImageDown} label="احفظ الصور في الجهاز" onPress={saveAll} tone="ink" disabled={!shots || saved === 'saving'} />}
-          {request?.onVideo && <IconButton name="فيديو" label="مشاركة كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
-          {request?.onPageVideo && <IconButton name="فيديو الصفحة" label="مشاركة الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}
-          {request?.link && <IconButton name="الرابط" label="مشاركة الرابط" onPress={link} Icon={Link} tone="ink" />}
+          {paged && <IconButton centre={roundCentre(true)} name="احفظ" Icon={ImageDown} label="احفظ الصور في الجهاز" onPress={saveAll} tone="ink" disabled={!shots || saved === 'saving'} />}
+          {request?.onVideo && <IconButton centre={roundCentre(true)} name="فيديو" label="مشاركة كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
+          {request?.onPageVideo && <IconButton centre={roundCentre(true)} name="فيديو الصفحة" label="مشاركة الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}
+          {request?.link && <IconButton centre={roundCentre(true)} name="الرابط" label="مشاركة الرابط" onPress={link} Icon={Link} tone="ink" />}
         </View>
       </View>
     </Sheet>
