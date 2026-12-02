@@ -9,7 +9,7 @@ import Reference from '@/ui/Reference';
 import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { ayahOf, surahNames } from '@/lib/branches';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { shareCard } from '@/lib/shareImage';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
@@ -61,7 +61,7 @@ export default function OpeningsScreen() {
     const { kind: top, card, done } = place.current;
     if (done || top === undefined || card === undefined) return;
     place.current.done = true;
-    later.nextFrame(() => scroll.current?.scrollTo({ y: top + card, animated: false }));
+    later.nextFrame(() => appScroll(() => scroll.current?.scrollTo({ y: top + card, animated: false }), false));
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>

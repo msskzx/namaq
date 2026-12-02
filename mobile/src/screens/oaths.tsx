@@ -15,7 +15,7 @@ import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { WEBSITE } from '@/lib/website';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { readAyah } from '@/lib/openReader';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
@@ -84,7 +84,7 @@ export default function OathsScreen() {
   useOnChange([atRow, at], () => {
     if (atRow < 0) return;
     reached.current = at;
-    later.nextFrame(() => list.current?.scrollToIndex({ index: atRow, animated: false, viewOffset: 8 }));
+    later.nextFrame(() => appScroll(() => list.current?.scrollToIndex({ index: atRow, animated: false, viewOffset: 8 }), false));
   });
   useTabRetap('oaths', () => { if (top.current > 4) list.current?.scrollToOffset({ offset: 0, animated: true }); else setBy(null); });
   const pick = (next: OathKind) => { setKind(next); setBy(null); list.current?.scrollToOffset({ offset: 0, animated: false }); };
@@ -99,8 +99,8 @@ export default function OathsScreen() {
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: bottom, gap: 10 }}
         ListEmptyComponent={<Empty text="لا قسم فيه هذه الكلمات" palette={palette} />}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
-          list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
-          later.after(50, () => list.current?.scrollToIndex({ index, animated: false, viewOffset: 8 }));
+          appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false }), false);
+          later.after(50, () => appScroll(() => list.current?.scrollToIndex({ index, animated: false, viewOffset: 8 }), false));
         }}
         ListHeaderComponent={
           <View style={{ gap: 4 }}>
