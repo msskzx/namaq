@@ -17,26 +17,29 @@ export interface Build {
 export type Outputs = Record<string, string>;
 
 const hashOf = (path: string) => sha256(readFileSync(join(ROOT, path)));
-const sorted = <T>(entries: [string, T][]) => Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b)));
+const sorted = <T>(entries: [string, T][]) => Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : 1)));
 
 export const readManifest = (): Record<string, Build> => (existsSync(join(ROOT, MANIFEST)) ? JSON.parse(readFileSync(join(ROOT, MANIFEST), 'utf8')) : {});
 
-export function writeBuild(name: string, files: string[], outputs: Outputs) {
+export function writeBuild(name: string, files: string[], build: () => Outputs) {
+  readInputs.clear();
+  const outputs = build();
   for (const [path, text] of Object.entries(outputs)) writeFileSync(join(ROOT, path), text);
   const lock = readLock();
-  const build: Build = {
+  const record: Build = {
     command: `npm run ${name}`,
     pinned: sorted([...readInputs].map(input => [input, lock[input].sha256])),
     files: sorted(files.map(path => [path, hashOf(path)])),
     outputs: sorted(Object.keys(outputs).map(path => [path, hashOf(path)])),
   };
-  writeFileSync(join(ROOT, MANIFEST), `${JSON.stringify(sorted(Object.entries({ ...readManifest(), [name]: build })), null, 1)}\n`);
+  writeFileSync(join(ROOT, MANIFEST), `${JSON.stringify(sorted(Object.entries({ ...readManifest(), [name]: record })), null, 1)}\n`);
 }
 
 export function rebuilt(name: string, build: Build, outputs: Outputs): string[] {
   const current = (path: string) => (existsSync(join(ROOT, path)) ? readFileSync(join(ROOT, path), 'utf8') : undefined);
   return [
     ...Object.keys(build.outputs).filter(path => !(path in outputs)).map(path => `it no longer builds ${path}`),
+    ...Object.keys(outputs).filter(path => !(path in build.outputs)).map(path => `it now builds ${path}, which it did not record`),
     ...Object.entries(outputs).filter(([path, text]) => current(path) !== text).map(([path]) => `a rebuild changes ${path}`),
   ].map(problem => `${name}: ${problem}; run ${build.command}`);
 }

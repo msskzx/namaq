@@ -310,4 +310,4 @@ export function fortyOutputs(): Outputs {
   };
 }
 
-if (process.argv[1]?.endsWith('buildForty.ts')) writeBuild('hadith:forty', ['data/hadith/forty-map.json'], fortyOutputs());
+if (process.argv[1]?.endsWith('buildForty.ts')) writeBuild('hadith:forty', ['data/hadith/forty-map.json'], fortyOutputs);
