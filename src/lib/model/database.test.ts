@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { eventSlugs } from '../catalog/loadCatalog';
+import { loadIdentities } from '../catalog/identity';
+import { againstKnown, checkDatabase, knownFailuresFile } from './database';
+import { loadModel } from './load';
+import type { UnitFile, WorkFolder } from './types';
+
+function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
+  const file: UnitFile = {
+    unit: { id: 'u1', work: 'w', type: 'entry', numbers: {} },
+    spans: [{ id: 's1', edition: 'e', volume: 1, page: '1', layer: 'MAIN', exact: 'عمر بن الخطاب' }],
+    reports: [{ id: 'r1', unit: 'u1', ordinal: 1, voice: 'AUTHOR', origin: { workAuthor: true }, chainState: 'COMPLETE' }],
+    statements: [{ id: 'st1', report: 'r1', spans: ['s1'], role: 'AUTHOR_REPORT' }],
+    mentions: [{ id: 'm1', parent: 's1', exact: 'عمر', occurrence: 1, role: 'SUBJECT' }],
+    identifications: [{ id: 'i1', mention: 'm1', agent: 'umar', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' }],
+    assertions: [{ id: 'a1', subject: 'm1', predicate: 'name.full', value: { spans: ['s1'] }, restsOn: ['st1'], status: 'PROPOSED' }],
+  };
+  change(file);
+  return [{
+    work: { slug: 'w', author: 'a', genre: 'TARAJEM' },
+    editions: [{ slug: 'e', work: 'w', publisher: 'p', editors: [], printing: '1' }],
+    witnesses: [{ slug: 'wit', edition: 'e', vowelled: true, hasFootnotes: false, checkedAgainstPrint: false }],
+    units: [file],
+  }];
+}
+
+const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), ['umar'], []);
+
+describe('the throwaway database', () => {
+  it('accepts a unit whose every link names a row', () => {
+    expect(check()).toEqual([]);
+  });
+
+  it('names every link to a missing row, not only the first', () => {
+    const failing = check((file) => {
+      file.mentions[0].parent = 'gone';
+      file.assertions[0].restsOn = ['nothing'];
+      file.identifications[0].agent = 'nobody';
+    });
+    expect(failing).toEqual(expect.arrayContaining([
+      expect.stringMatching(/^mention .*: no span row for unit=u1 parent=gone$/),
+      expect.stringMatching(/^rests_on .*: no statement row for unit=u1 statement=nothing$/),
+      expect.stringMatching(/^identification .*: no agent row for agent=nobody$/),
+    ]));
+    expect(failing).toHaveLength(3);
+  });
+
+  it('refuses a record id used twice in one unit and keeps checking', () => {
+    const failing = check((file) => {
+      file.mentions.push({ ...file.mentions[0] });
+      file.statements[0].spans = ['s1', 'missing'];
+    });
+    expect(failing).toEqual([
+      expect.stringMatching(/^mention unit=u1 id=m1 .*UNIQUE constraint failed/),
+      expect.stringMatching(/^statement_span .*: no span row for unit=u1 span=missing$/),
+    ]);
+  });
+
+  it('reads a basis in another unit by its unit#span reference', () => {
+    expect(check((file) => (file.identifications[0].basis[0].span = 'u2#s1'))).toEqual([
+      expect.stringMatching(/^identification_basis .*: no span row for span_unit=u2 span=s1$/),
+    ]);
+  });
+});
+
+describe('the repo data', () => {
+  it('fails only the rows the known list holds, and the list holds no fixed row', async () => {
+    const failing = checkDatabase(loadModel('.'), loadIdentities().keys(), await eventSlugs());
+    const known = JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[];
+    expect(againstKnown(failing, known)).toEqual({ fresh: [], fixed: [] });
+  });
+});

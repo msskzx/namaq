@@ -1,10 +1,13 @@
-# Off for now: threads run these checks locally before merging, and CI was slow.
-# To turn it back on, add `pull_request:` under `on:` again.
-# It can still be run by hand from the Actions tab.
+# see docs/plans/data-pipeline/plan.md, "CI"
 name: CI
 
 on:
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
@@ -14,7 +17,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
@@ -22,6 +25,7 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
+      - run: npm run data:check
 
   mobile:
     runs-on: ubuntu-latest
