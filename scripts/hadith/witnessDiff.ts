@@ -21,7 +21,12 @@ const keyOf = (n: number, route: string | undefined, against: number, ours: stri
 function diff(slug: SahihSlug) {
   const best = lookup(witnessEntries(slug));
   const book = JSON.parse(readFileSync(`data/hadith/sahih/${slug}.json`, 'utf8')) as SahihText;
-  const decided = new Map(kept.filter(each => each.book === slug).map(each => [keyOf(each.n, each.route, each.against, spelled(each.ours).join(' '), spelled(each.theirs).join(' ')), each]));
+  const decided = new Map<string, KeptDifference>();
+  for (const each of kept.filter(record => record.book === slug)) {
+    const key = keyOf(each.n, each.route, each.against, spelled(each.ours).join(' '), spelled(each.theirs).join(' '));
+    if (decided.has(key)) throw new Error(`${slug} ${key}: two kept records name the same difference once folded`);
+    decided.set(key, each);
+  }
   const used = new Set<KeptDifference>();
   const found: Difference[] = [];
   let compared = 0, keptDifferences = 0;

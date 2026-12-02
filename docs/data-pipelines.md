@@ -407,7 +407,7 @@ Every decision on the text is a record in
 `data/hadith/sahih-text-decisions.json`. Its zod schema and only
 reader are `scripts/hadith/decisions.ts` (not `shared/`, which imports no
 packages so the phone's bundler can read it): it refuses a record whose `witness` does not name a printed edition
-followed by its volume/page, and two records for the same thing. A record has
+followed by its volume/page, and two records for the same thing (`hadith:witness-diff` also refuses two kept records that name the same difference once folded). A record has
 one of two decisions:
 
 - `fix`: our digital copy is wrong and the print shows it. The record holds
