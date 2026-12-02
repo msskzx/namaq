@@ -118,7 +118,7 @@ export default function RahmanScene() {
         )}
         <ForcePalette value={dark}>
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <IconButton Icon={ChevronRight} label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : toTab('/lataif'))} />
+          <IconButton Icon={ChevronRight} label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : toTab('/scenes'))} />
           <View style={{ flex: 1 }} />
           <IconButton Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
         </View>
