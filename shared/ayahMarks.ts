@@ -35,6 +35,7 @@ export const REST_DAYS = [1, 3, 7, 30];
 export const markAyah = (key: string) => key.split(':').slice(0, 2).join(':');
 export const markWord = (key: string) => key.split(':').length === 3 ? Number(key.split(':')[2]) : undefined;
 export const wordMarkKey = (ayah: string, word: number) => `${ayah}:${word}`;
+export const forgotWord = (due: Readonly<Record<string, unknown>>, ayah: string, word?: number) => !!due[ayah] || (word !== undefined && !!due[wordMarkKey(ayah, word)]);
 
 export function clearForgotten(key: string) {
   const marks = { ...readAyahMarks() };

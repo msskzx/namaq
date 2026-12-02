@@ -10,7 +10,7 @@ import Tabs from '@/ui/Tabs';
 import RowScroll from '@/ui/RowScroll';
 import Empty from '@/ui/Empty';
 import { usePalette, type Palette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { useBooks } from '@/lib/books';
@@ -25,6 +25,7 @@ import { readMissed, subscribeMissed } from '@shared/quiz/missedQuestions';
 import { memorizedQuestions, readMemorized, subscribeMemorized, withMemorizedScope } from '@shared/memorized';
 import { bareName } from '@shared/tarajimLine';
 import { PAGE_TOPICS, type QuizTopic } from '@shared/quiz/settings';
+import { forPhone } from '@/lib/later';
 
 type Asked = { kind: FeedQuizKind; seed: number };
 
@@ -35,7 +36,7 @@ const TAB_NAMES: Record<SectionId, string> = { quran: 'القرآن', lisan: 'ا
 const freshSeed = () => Math.floor(Math.random() * 2 ** 31);
 const sectionOf = (kind: FeedQuizKind): SectionId => interestOf(kind)?.section ?? 'quran';
 
-const branchesOf = (section: SectionId): TreeBranch<FeedQuizKind>[] => INTERESTS.filter(interest => interest.section === section)
+const branchesOf = (section: SectionId): TreeBranch<FeedQuizKind>[] => INTERESTS.filter(interest => interest.section === section).map(forPhone)
   .map(interest => ({ id: interest.id, name: interest.name, Icon: QUIZ_ICON[interest.quizzes[0] as FeedKind],
     leaves: interest.quizzes.map(kind => ({ key: kind, name: FEED_QUIZ_NAMES[kind] })) }));
 
@@ -68,7 +69,7 @@ export default function QuizzesScreen() {
     setSection(id);
     setAsked(now => ({ ...now, [id]: next }));
     setQuery('');
-    scroll.current?.scrollTo({ y: Math.max(0, cardAt.current - 8), animated: true });
+    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, cardAt.current - 8), animated: true }), true);
   };
   const list = useList();
   const five = (kind: FeedQuizKind) => {

@@ -16,11 +16,12 @@ import { breakLines, FLOW_LINE, flowSize } from '@/lib/pageZoom';
 import { WORD_GAP } from '@shared/quran/quranText/flow';
 import { QuranLine } from './quran/text/QuranLines';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import SavedCircle from '@/ui/SavedCircle';
+import { forgotWord } from '@shared/ayahMarks';
 
 const BASMALA = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 const BASE = 40;
 const EMPTY_END = '\u06DD';
-const SAVED_CIRCLE = 0.86;
 const GAP = WORD_GAP;
 const SQUEEZE = 0.9;
 const STRETCH = 1.15;
@@ -346,7 +347,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 const rel = word - (group.ayah === 1 && group.surah !== undefined ? titled?.get(group.surah) ?? 0 : 0);
                 const lit = mark === key && !!markWords && at !== undefined && at >= markWords.from && at <= markWords.to;
                 const graded = checked?.key === key && (checked.right.includes(rel) || checked.wrong.includes(rel));
-                const band: Band = wordHidden || graded ? null : playing === key ? 'playing' : mark === key ? 'mark' : forgot[key] || (at !== undefined && forgot[`${key}:${at}`]) ? 'forgot' : null;
+                const band: Band = wordHidden || graded ? null : playing === key ? 'playing' : mark === key ? 'mark' : forgotWord(forgot, key, at) ? 'forgot' : null;
                 return { group, key, wordHidden, rel, at, band, word: band === 'mark' && lit };
               });
               const holdsFocus = flowing && !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);
@@ -383,7 +384,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                           <View key={end} style={{ flexDirection: 'row', alignItems: 'center' }}>
                             {group.word ? <Text style={{ fontFamily: QURAN_FONT, fontSize: size }}>{' '}</Text> : null}
                             <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-                              {isSaved(end) ? <View style={{ position: 'absolute', width: size * SAVED_CIRCLE, height: size * SAVED_CIRCLE, borderRadius: size, backgroundColor: bandTone(palette, 'saved') }} /> : null}
+                              {isSaved(end) ? <SavedCircle size={size} palette={palette} /> : null}
                               <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: isSaved(end) ? palette.ink : tone(end) }}>{endHidden(end) ? EMPTY_END : num(end)}</Text>
                             </View>
                           </View>

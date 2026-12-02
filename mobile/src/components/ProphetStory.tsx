@@ -11,7 +11,7 @@ import HelpSheet from '@/components/HelpSheet';
 import StoryMap from '@/components/StoryMap';
 import { prophetStory } from '@/lib/prophets';
 import { usePalette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useLater } from '@/lib/hooks/useLater';
 
 export default function ProphetStory({ slug, header, inTab = false, startEvent, startSurah }: { slug: string; header: (help: () => void) => React.ReactNode; inTab?: boolean;
@@ -35,7 +35,7 @@ export default function ProphetStory({ slug, header, inTab = false, startEvent, 
   if (!prophet || !map) return <View style={{ flex: 1, backgroundColor: palette.paper }}>{header(() => setHelp(true))}</View>;
 
   const { title, story, events } = prophet;
-  const scrollTo = (y: number) => later.nextFrame(() => scroll.current?.scrollTo({ y, animated: true }));
+  const scrollTo = (y: number) => later.nextFrame(() => appScroll(() => scroll.current?.scrollTo({ y, animated: true }), true));
   const read = (event: number, surah?: number) => {
     pending.current = undefined;
     if (surah === undefined) scrollTo(detailY.current);
