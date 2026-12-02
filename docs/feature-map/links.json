@@ -3548,7 +3548,7 @@
  },
  {
   "file": "mobile/src/screens/hadithForty.tsx",
-  "line": 142,
+  "line": 140,
   "owner": "HadithFortyScreen",
   "key": "back",
   "label": null,
@@ -3561,7 +3561,7 @@
  },
  {
   "file": "mobile/src/screens/hadithForty.tsx",
-  "line": 144,
+  "line": 142,
   "owner": "HadithFortyScreen",
   "key": "unit",
   "label": null,
@@ -3665,7 +3665,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 43,
+  "line": 39,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3678,26 +3678,13 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 43,
+  "line": 39,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "‹›‹›",
   "how": "push",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
-  "on": [
-   "حديث الصحيح"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 54,
-  "owner": "SahihPage",
-  "key": "onOpen",
-  "label": null,
-  "how": "push",
-  "route": "/hadith-sahih",
-  "opens": "حديث الصحيح",
   "on": [
    "حديث الصحيح"
   ]
@@ -3707,7 +3694,7 @@
   "line": 56,
   "owner": "SahihPage",
   "key": "onPress",
-  "label": null,
+  "label": "افتح الأربعين النووية ‹›",
   "how": "push",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
@@ -3717,7 +3704,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 77,
+  "line": 79,
   "owner": "InHadith",
   "key": "onPress",
   "label": "‹› · ‹›",
@@ -3730,7 +3717,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 108,
+  "line": 110,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,

@@ -231,26 +231,18 @@ export interface BookBox {
   key: string;
   name: string;
   number?: number;
-  named: boolean;
-  notes: string[];
 }
 
-export function recordedIn(entry: Pick<FortyEntry, 'named' | 'records' | 'partial'>): BookBox[] {
+export function recordedIn(entry: Pick<FortyEntry, 'named' | 'records'>): BookBox[] {
   const boxes = new Map<string, BookBox>();
-  for (const book of RECORD_BOOKS) {
-    for (const record of entry.records.filter(each => each.book === book)) {
+  for (const book of RECORD_BOOKS.filter(each => entry.named.includes(COLLECTOR[each]))) {
+    for (const record of entry.records.filter(each => each.book === book).sort((a, b) => a.number - b.number)) {
       const key = `${book}:${record.number}`;
-      if (boxes.has(key)) continue;
-      const routes = entry.records.filter(each => each.book === book && each.number === record.number);
-      const notes = [
-        ...(routes.every(each => each.partial) || (entry.partial && (book === 'bukhari' || book === 'muslim')) ? ['بعضه'] : []),
-        ...(record.from ? [record.mursal ? 'مرسلًا' : fromCompanion(record.from)] : []),
-      ];
-      boxes.set(key, { key, name: COLLECTOR[book], number: record.number, named: entry.named.includes(COLLECTOR[book]), notes });
+      if (!boxes.has(key)) boxes.set(key, { key, name: COLLECTOR[book], number: record.number });
     }
   }
   const held = new Set([...boxes.values()].map(box => box.name));
-  for (const name of entry.named.filter(each => !held.has(each))) boxes.set(name, { key: name, name, named: true, notes: [] });
+  for (const name of entry.named.filter(each => !held.has(each))) boxes.set(name, { key: name, name });
   return [...boxes.values()];
 }
 

@@ -1,41 +1,47 @@
 import { View } from 'react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import type { BookBox } from '@shared/hadith';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import Card from '@/ui/Card';
+import TapRow from '@/ui/TapRow';
+import { MIN_TAP } from '@/ui/tapSize';
 import type { Palette } from '@/lib/theme';
+import { isSahihSlug } from '@/lib/sahih';
 
-const STEM = 12;
+export const recordRoute = (box: BookBox) => {
+  const [book, n] = box.key.split(':');
+  return isSahihSlug(book) && n ? { pathname: '/hadith-sahih' as const, params: { book, n } } : undefined;
+};
 
-function Branch({ first, last, palette }: { first: boolean; last: boolean; palette: Palette }) {
-  const line = (shown: boolean) => <View style={{ flex: 1, height: 1, backgroundColor: shown ? palette.rule : 'transparent' }} />;
+export const bookPlace = (box: Pick<BookBox, 'name' | 'number'>) => (box.number ? `${box.name} ${num(box.number)}` : box.name);
+
+export default function HadithBooks({ boxes, namer, citedIn, here, onOpen, palette }: {
+  boxes: BookBox[]; namer: string; citedIn?: string; here?: string; onOpen?: (box: BookBox) => void; palette: Palette;
+}) {
+  const notes = (box: BookBox) => (box.key === here ? ['هذا الحديث'] : []);
+  const said = (box: BookBox) => [bookPlace(box), ...notes(box)].join('، ');
+  const opens = (box: BookBox) => !!onOpen && box.key !== here && isSahihSlug(box.key.split(':')[0]);
   return (
-    <View style={{ alignSelf: 'stretch', alignItems: 'center' }}>
-      <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>{line(!first)}{line(!last)}</View>
-      <View style={{ width: 1, height: STEM, backgroundColor: palette.rule }} />
-    </View>
-  );
-}
-
-export default function HadithBooks({ top, boxes, onOpen, namer = 'النووي', palette }: { top: string; boxes: BookBox[]; onOpen?: (box: BookBox) => void; namer?: string; palette: Palette }) {
-  const said = (box: BookBox) => [box.number ? `${box.name} ${num(box.number)}` : box.name, ...(box.named ? [`سمّاه ${namer}`] : []), ...box.notes].join('، ');
-  return (
-    <View accessible={!onOpen} accessibilityLabel={boxes.map(said).join('؛ ')} style={{ alignItems: 'center' }}>
-      <Card palette={palette} pad={[2, 14]} node><Text style={{ color: palette.green, fontSize: 15.5, textAlign: 'center' }}>{top}</Text></Card>
-      <View style={{ width: 1, height: STEM, backgroundColor: palette.rule }} />
-      <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>
-        {boxes.map((box, i) => (
-          <View key={box.key} style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
-            <Branch first={i === 0} last={i === boxes.length - 1} palette={palette} />
-            <Card palette={palette} pad={[2, 8]} node style={{ alignItems: 'center', maxWidth: '94%' }}
-              onPress={onOpen ? () => onOpen(box) : undefined} accessibilityLabel={onOpen ? said(box) : undefined}>
-              <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'center' }}>{box.name}</Text>
-              {box.number ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{num(box.number)}</Text> : null}
-            </Card>
-            {box.named && <Text style={{ color: palette.accent, fontSize: 12.5, textAlign: 'center', marginTop: 3 }}>{`سمّاه ${namer}`}</Text>}
-            {box.notes.map(note => <Text key={note} style={{ color: palette.muted, fontSize: 12.5, textAlign: 'center' }}>{note}</Text>)}
-          </View>
-        ))}
+    <View style={{ gap: 6 }}>
+      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{citedIn ? `كما ذكر ${namer} في ${citedIn}` : `كما ذكر ${namer}`}</Text>
+      <View accessible={!onOpen} accessibilityLabel={onOpen ? undefined : boxes.map(said).join('؛ ')}>
+        {boxes.map((box, i) => {
+          const line = (
+            <>
+              <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{bookPlace(box)}</Text>
+              {notes(box).length ? <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 13.5, textAlign: 'left' }}>{notes(box).join(' · ')}</Text> : null}
+            </>
+          );
+          const style = { alignItems: 'center' as const, gap: 10, paddingVertical: 8, ...(i === 0 ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}70` }) };
+          return opens(box) ? (
+            <TapRow key={box.key} onPress={() => onOpen!(box)} role="link" label={said(box)} style={style}>
+              {line}
+              <ChevronLeft size={18} color={palette.muted} />
+            </TapRow>
+          ) : (
+            <View key={box.key} style={{ flexDirection: 'row', minHeight: MIN_TAP, ...style }}>{line}</View>
+          );
+        })}
       </View>
     </View>
   );

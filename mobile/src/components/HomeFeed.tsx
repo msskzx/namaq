@@ -1196,7 +1196,7 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
       source={sourcesOf(uniqueSources([...entry.records.map(recordSource), compiledSource(entry)]))}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
         <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{entry.text}</Text>
-        <HadithBooks top={entry.heading} boxes={recordedIn(entry)} namer={compilerOf(entry).name} palette={palette} />
+        <HadithBooks boxes={recordedIn(entry)} namer={compilerOf(entry).name} palette={palette} />
       </View>
     </Post>
   );

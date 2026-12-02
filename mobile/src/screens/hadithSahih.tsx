@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, MessagesSquare } from 'lucide-react-native';
-import { CardWithRow } from '@/ui/Card';
+import { ChevronLeft } from 'lucide-react-native';
+import Card, { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { storiesOfHadith } from '@/lib/links';
@@ -14,7 +14,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
-import Button, { Row } from '@/ui/Button';
+import Button from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -22,15 +22,11 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { openAyahPage, toTab, openBab, openKitab } from '@/lib/ways';
 import { SAHIH, fortyOf, isSahihSlug, rememberOpened, useSahihText } from '@/lib/sahih';
 import { SahihDownload, SahihHadithView, opening } from '@/components/Sahih';
-import HadithBooks from '@/components/HadithBooks';
-import { recordedIn, type BookBox } from '@shared/hadith';
+import HadithBooks, { recordRoute } from '@/components/HadithBooks';
+import OpenButton from '@/ui/OpenButton';
+import { compilerOf, recordedIn } from '@shared/hadith';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-
-const openBox = (box: BookBox) => {
-  const [book, n] = box.key.split(':');
-  if (isSahihSlug(book) && n) router.push({ pathname: '/hadith-sahih', params: { book, n } });
-};
 
 function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith: SahihHadith; width: number; palette: Palette }) {
   const onScroll = useShrinkOnScroll();
@@ -51,9 +47,15 @@ function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith:
       {forty.length > 0 && (
         <View style={{ gap: 8 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>من أخرجه</Text>
-          {forty.map(entry => <HadithBooks key={entry.n} top={`${book.title} ${num(hadith.n)}`} boxes={recordedIn(entry)} palette={palette} onOpen={box => openBox(box)} />)}
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>من الأربعين النووية</Text>
-          <Row>{forty.map(entry => <Button key={entry.n} Icon={MessagesSquare} label={entry.heading} onPress={() => router.push({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}</Row>
+          {forty.map(entry => (
+            <View key={entry.n} style={{ gap: 10 }}>
+              <Card palette={palette} pad={[4, 14]}>
+                <HadithBooks boxes={recordedIn(entry)} namer={compilerOf(entry).name} citedIn={`الأربعين النووية ${num(entry.n)}`}
+                  here={`${book.slug}:${hadith.n}`} onOpen={box => { const to = recordRoute(box); if (to) router.push(to); }} palette={palette} />
+              </Card>
+              <OpenButton what={`الأربعين النووية ${num(entry.n)}`} label={`افتح الأربعين النووية ${num(entry.n)}`} onPress={() => router.push({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} palette={palette} />
+            </View>
+          ))}
         </View>
       )}
     </ScrollView>
