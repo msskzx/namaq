@@ -35,6 +35,8 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
   await expect(page.getByRole('heading', { name: `${S(1)}` })).toBeVisible();
   await page.getByRole('button', { name: '١', exact: true }).click();
   await expect(page.getByRole('heading', { name: `${S(2)}` })).toBeVisible();
+  // The ayah above a surah's name is the last of the surah before it, so its small head names that surah (owner, 2026-12-02).
+  await expect(page.getByText('آية ٧', { exact: true })).toBeVisible();
   await page.evaluate(() => { window.open = url => { (window as unknown as { externalUrl: string }).externalUrl = String(url); return null; }; });
   // Its books are on the source line under it; a tap opens each with its page (owner, 2026-11-20).
   await openSource(page, 'السيوطي، تناسق الدرر');
