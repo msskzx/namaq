@@ -57,7 +57,7 @@ export default function DhikrScreen() {
     buzz();
     const target = item.repeat?.count ?? 1;
     say(id, target);
-    if (saidCount(count, id) + 1 >= target && at + 1 < items.length) next.after(600, () => setIndex(at + 1));
+    if (saidCount(count, id) + 1 >= target && at + 1 < items.length) next.after(600, () => { setCompact(false); setIndex(at + 1); });
   };
   const back = () => (router.canGoBack() ? router.back() : toTab('/utilities'));
   const said = items.filter(item => saidDone(count, saidKey(occasion, item.id))).length;

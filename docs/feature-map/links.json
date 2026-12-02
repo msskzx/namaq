@@ -4232,7 +4232,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 363,
+  "line": 364,
   "owner": "QuestionStage",
   "key": "onOpen",
   "label": null,
@@ -4245,7 +4245,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 403,
+  "line": 404,
   "owner": "QuestionStage",
   "key": "onOpen",
   "label": null,
@@ -4258,7 +4258,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 437,
+  "line": 438,
   "owner": "FinalResults",
   "key": "onOpen",
   "label": null,

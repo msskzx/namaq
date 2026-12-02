@@ -56,6 +56,7 @@ export default function BranchesScreen() {
 
   const change = useCallback((next: ListState, opening?: Opening) => {
     closeStudio();
+    setCompact(false);
     setBrowsing(!opening?.id && indexes(next));
     setPieces(null);
     setStart(opening ?? {});

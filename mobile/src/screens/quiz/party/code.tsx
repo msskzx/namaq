@@ -17,6 +17,7 @@ import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
 import { LookButton, LookedNote, LookView } from '@/components/QuizLook';
 import { readAyah } from '@/lib/openReader';
 import TopBar from '@/ui/TopBar';
+import PageTitle from '@/ui/PageTitle';
 import Toggle from '@/ui/Toggle';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
@@ -517,6 +518,7 @@ export default function PartyRoom() {
         {joined && <Button variant="plain" Icon={LogOut} accessibilityLabel="غادر" onPress={leave} />}
       </TopBar>
       {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
+      {!progress && <View style={{ paddingHorizontal: 16 }}><PageTitle text="اختبار جماعي" /></View>}
       {body}
       <LeaveSheet open={!!asking} online={status === 'open'} onStay={() => setAsking(null)} onLeave={goAway} palette={palette} />
     </KeyboardAvoidingView>

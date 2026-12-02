@@ -33,7 +33,7 @@ export default function TiesScreen() {
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);
   const back = () => (trail.length > 1 ? setTrail(trail.slice(0, -1)) : router.canGoBack() ? router.back() : toTab('/tarajim'));
   const go = (to: string) => setTrail([...trail, to]);
-  if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
+  if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /><View style={{ padding: 16 }}><PageTitle text="الصلات" /></View></View>;
 
   const drawW = Math.min(width - 32 - 30, 480);
   const battles = [...new Map(person.battles.map(b => [b.slug, b])).values()];

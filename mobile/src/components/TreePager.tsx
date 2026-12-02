@@ -130,7 +130,7 @@ function ScrollingTree({ view, studio, children }: { view: Size; studio: boolean
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useOnChange([added], () => { if (!added) scroller.current?.scrollTo({ y: 0, animated: false }); });
   return (
-    <ScrollView ref={scroller} scrollEnabled={added > 0} showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
+    <ScrollView ref={scroller} scrollEnabled={added > 0} showsVerticalScrollIndicator={false} style={{ height: view.height, flexGrow: 0 }}>
       {children({ width: view.width, height: view.height + added }, studio ? undefined : ayatRoom, added > 0)}
     </ScrollView>
   );
