@@ -188,3 +188,4 @@ counts for neither.
 | [R0073](R0073-a-page-many-tabs-open-lives-in-every-tab.md) | A page many tabs open lives in every tab | challenge | solved |
 | [R0074](R0074-a-row-that-grows-inside-a-spread-line-needs-its-own-basis.md) | A row that grows inside a spread line needs its own basis | challenge | solved |
 | [R0075](R0075-a-basmala-on-its-own-line-opens-the-next-section.md) | A basmala on its own line opens the next section | challenge | solved |
+| [R0076](R0076-a-line-that-fits-its-box-is-measured-unbounded.md) | A line that fits its box is measured unbounded | challenge | solved |
