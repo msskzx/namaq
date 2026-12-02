@@ -84,7 +84,7 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
   const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} on={saved} fill tone={tone}
     render={shown => <Animated.View style={popped}><Bookmark {...shown} /></Animated.View>} />;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: embedded ? 0 : 4, paddingHorizontal: embedded ? 0 : 8 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: embedded ? 0 : 4, paddingHorizontal: embedded ? 0 : 8 }}>
       {extra?.lead}
       {!embedded && saveButton}
       {!embedded && <StudioButton palette={palette} />}

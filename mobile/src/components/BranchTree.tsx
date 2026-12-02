@@ -24,6 +24,7 @@ import type { SceneBox, SceneEdge, ScenePart, SceneText, TreeScene } from '@/lib
 import { TreeText, useWordSize } from './quran/text/AyahFlow';
 import { FLOW_LINE } from '@shared/quran/quranText/flow';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import IconButton from '@/ui/IconButton';
 
 type Tap = (ayahKeys: string[], lightPath?: () => void) => void;
 export type Paths = { lit: Set<string>; pinned: Map<string, string[]>; pin: (id: string, keys: string[]) => void };
@@ -223,13 +224,8 @@ const sceneWords = ({ words, ayahKeys, at, shared, size, marks, color, forms, di
   return { size, lineHeight: size * FLOW_LINE, words: words.map((word, i) => ({ text: quranText(writtenForms({ forms }, i, word, shared.paths?.lit)[0].word), color: tones[i] ? shared.palette.ink : color ?? shared.palette.ink, band: tones[i] })) };
 };
 
-function Tool({ label, Icon, onPress, palette, on }: { label: string; Icon: (props: LucideProps) => React.ReactNode; onPress: () => void; palette: Palette; on?: boolean }) {
-  return (
-    <Pressable onPress={onPress} hitSlop={4} accessibilityRole="button" accessibilityLabel={label} accessibilityState={on === undefined ? undefined : { selected: on }}
-      style={{ padding: 5, borderRadius: 8, borderWidth: 1, borderColor: on ? palette.accent : palette.rule }}>
-      <Icon size={16} color={on ? palette.accent : palette.muted} />
-    </Pressable>
-  );
+function Tool({ name, label, Icon, onPress, on }: { name: string; label: string; Icon: (props: LucideProps) => React.ReactNode; onPress: () => void; palette: Palette; on?: boolean }) {
+  return <IconButton Icon={Icon} name={name} label={label} onPress={onPress} on={on} size="small" />;
 }
 
 function Tools({ shared, subtree, inTree }: { shared: Shared; subtree?: BranchPiece;
@@ -240,8 +236,8 @@ function Tools({ shared, subtree, inTree }: { shared: Shared; subtree?: BranchPi
   const found = !!inTree && !!paths?.pinned.has(pathToggleKey(`t${inTree}`, [inTree]));
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, paddingBottom: 6 }}>
-      {subtree && <Tool label="عرض هذا الجزء وحده" Icon={ZoomIn} palette={palette} onPress={() => actions.onSubtree(subtree)} />}
-      {inTree && <Tool label="في هذه الشجرة" Icon={TreeIcon} palette={palette} on={found} onPress={() => paths?.pin(`t${inTree}`, [inTree])} />}
+      {subtree && <Tool name="وحده" label="عرض هذا الجزء وحده" Icon={ZoomIn} palette={palette} onPress={() => actions.onSubtree(subtree)} />}
+      {inTree && <Tool name="في الشجرة" label="في هذه الشجرة" Icon={TreeIcon} palette={palette} on={found} onPress={() => paths?.pin(`t${inTree}`, [inTree])} />}
     </View>
   );
 }

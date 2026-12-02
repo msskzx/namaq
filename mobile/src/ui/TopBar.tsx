@@ -18,6 +18,7 @@ const HEIGHT = 52;
 export const TOP_BAR = HEIGHT;
 export const TOP_BAR_SEARCH_MAX = 480;
 const SIDE = 54;
+const NAMED_SIDE = 64;
 
 export default function TopBar({ children, middle, away: putAway = false, settings: withSettings = false, pinned = false, center = false, help, back, hub = false, shelf = false, search }: { children?: React.ReactNode;
   away?: boolean;
@@ -30,7 +31,7 @@ export default function TopBar({ children, middle, away: putAway = false, settin
   help?: () => void;
 }) {
   const palette = usePalette();
-  const side = Math.max(SIDE, 12 + ((back || hub || shelf) ? 42 : 0) + [withSettings].filter(Boolean).length * 44);
+  const side = Math.max(SIDE, 12 + (back ? 42 : (hub || shelf) ? NAMED_SIDE : 0) + (withSettings ? NAMED_SIDE + 8 : 0));
   const insets = useSafeAreaInsets();
   const [settings, setSettings] = useState(false);
   const folded = useCompact() && !pinned;

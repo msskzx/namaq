@@ -3,6 +3,7 @@ import { ChevronRight, Search, X, type LucideProps } from 'lucide-react-native';
 import { usePalette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
 import { Text } from '@/ui/Text';
+import { BUTTON_HEIGHT } from '@/ui/Button';
 
 type IconType = (props: LucideProps) => React.ReactNode;
 
@@ -13,6 +14,7 @@ export const ICON_BUTTON = {
   roundBig: { icon: 26, box: 56 },
 } as const;
 export const NAMED_HEIGHT = 48;
+export const ICON_CENTRE = BUTTON_HEIGHT / 2;
 const HIT = 8;
 const NAME = { fontSize: 11, lineHeight: 14 } as const;
 
@@ -52,8 +54,9 @@ export default function IconButton({ Icon, name, label = name, onPress, size = '
       accessibilityState={{ ...(on === undefined ? {} : { selected: on }), ...(expanded === undefined ? {} : { expanded }), ...(disabled ? { disabled } : {}) }}
       style={({ pressed }) => ({
         minWidth: small ? dims.box : 44, height: small ? dims.box : undefined, minHeight: small ? undefined : NAMED_HEIGHT,
-        flexDirection: small ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap: small ? 4 : 2, paddingHorizontal: 4,
-        opacity: disabled ? 0.4 : pressed ? 0.6 : 1,
+        flexDirection: small ? 'row' : 'column', alignItems: 'center', justifyContent: small ? 'center' : 'flex-start', gap: small ? 4 : 2, paddingHorizontal: 4,
+        paddingTop: small ? 0 : Math.max(0, ICON_CENTRE - (round ? dims.box : dims.icon) / 2),
+        opacity: disabled && !round ? 0.4 : pressed ? 0.6 : 1,
       })}>
       <View style={round ? { width: dims.box, height: dims.box, borderRadius: dims.box / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: disabled ? palette.rule : palette.accent } : null}>
         {glyph}

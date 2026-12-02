@@ -26,7 +26,7 @@ function BookRow({ book, palette, first }: { book: Book; palette: Palette; first
         : state === 'on' ? (
           <IconButton Icon={Trash2} name="احذف" label={`احذف ${book.title}`} onPress={() => removeBook(book.id)} />
         ) : (
-          <IconButton Icon={state === 'failed' ? RotateCw : Download} name={state === 'failed' ? 'أعد' : book.builtIn ? 'أعد' : 'نزّل'} label={`${book.builtIn ? 'أعد' : 'نزّل'} ${book.title}`} tone="accent" onPress={() => addBook(book.id)} />
+          <IconButton Icon={state === 'failed' ? RotateCw : Download} name={state === 'failed' ? 'أعد' : book.builtIn ? 'أعد' : 'نزّل'} label={`${state === 'failed' ? 'أعد تنزيل' : book.builtIn ? 'أعد' : 'نزّل'} ${book.title}`} tone="accent" onPress={() => addBook(book.id)} />
         )}
     </View>
   );

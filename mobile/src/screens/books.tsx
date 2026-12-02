@@ -19,8 +19,7 @@ import { useTabRetap } from '@/lib/tabRetap';
 import { toTab } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import Card from '@/ui/Card';
-import IconButton from '@/ui/IconButton';
-import { Tap } from '@/ui/Tap';
+import IconButton, { NAMED_HEIGHT } from '@/ui/IconButton';
 import LoadingDots from '@/ui/LoadingDots';
 
 export const TUHFA = { id: 'tuhfa', kind: 'التجويد', title: 'تحفة الأطفال', by: 'سليمان الجمزوري' } as const;
@@ -74,26 +73,17 @@ export function BookCard({ book, palette, editing, fasila, width }: { book: Book
   );
 }
 
-function Action({ book, state, editing, palette }: { book: Book; state: BookState; editing: boolean; palette: Palette }) {
-  if (state === 'downloading') return <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><LoadingDots label={`ينزل ${book.title}`} /></View>;
+function Action({ book, state, editing }: { book: Book; state: BookState; editing: boolean; palette: Palette }) {
+  if (state === 'downloading') return <View style={{ width: 44, height: NAMED_HEIGHT, alignItems: 'center', justifyContent: 'center' }}><LoadingDots label={`ينزل ${book.title}`} /></View>;
   const on = state === 'on';
   if (on && !editing) return null;
-  if (state === 'failed' && editing) return <Button Icon={Trash2} label={`احذف ${book.title}`} press={() => removeBook(book.id)} muted palette={palette} />;
+  if (state === 'failed' && editing) return <IconButton Icon={Trash2} name="احذف" label={`احذف ${book.title}`} onPress={() => removeBook(book.id)} />;
   if (state === 'off' && book.builtIn && !editing) return null;
-  const [Icon, label, press] = on
-    ? book.builtIn ? [EyeOff, `أخفِ ${book.title}`, () => removeBook(book.id)] as const : [Trash2, `احذف ${book.title}`, () => removeBook(book.id)] as const
-    : book.builtIn ? [Eye, `أظهر ${book.title}`, () => addBook(book.id)] as const
-    : [state === 'failed' ? RotateCw : Download, `نزّل ${book.title}`, () => addBook(book.id)] as const;
-  return <Button Icon={Icon} label={label} press={press} muted={on} palette={palette} />;
-}
-
-function Button({ Icon, label, press, muted, palette }: { Icon: typeof Trash2; label: string; press: () => void; muted: boolean; palette: Palette }) {
-  return (
-    <Tap onPress={press} accessibilityRole="button" accessibilityLabel={label}
-      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.rule, opacity: pressed ? 0.6 : 1 })}>
-      <Icon size={20} color={muted ? palette.muted : palette.accent} />
-    </Tap>
-  );
+  const [Icon, name, press] = on
+    ? book.builtIn ? [EyeOff, 'أخفِ', () => removeBook(book.id)] as const : [Trash2, 'احذف', () => removeBook(book.id)] as const
+    : book.builtIn ? [Eye, 'أظهر', () => addBook(book.id)] as const
+    : [state === 'failed' ? RotateCw : Download, state === 'failed' ? 'أعد' : 'نزّل', () => addBook(book.id)] as const;
+  return <IconButton Icon={Icon} name={name} label={`${state === 'failed' && !on ? 'أعد تنزيل' : name} ${book.title}`} onPress={press} tone={on ? 'muted' : 'accent'} />;
 }
 
 const BOOK_SHAPE = 1.2;

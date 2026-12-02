@@ -45,7 +45,7 @@ export function StudioControls({ palette, onVideo, choice }: { palette: Palette;
       {ask && <Chip label={`مهلة السؤال ${growth.timer ? num(growth.timer) : '∞'}`} text={growth.timer ? `${growth.timer}s` : '∞'} onPress={() => setPrefs({ timer: next(TIMERS, growth.timer) })} palette={palette} active={!!growth.timer} />}
       {choice && <IconButton name="الروابط" label="الروابط" onPress={choice.toggle} Icon={Spline} on={choice.connections} tone="ink" />}
       {askable && <IconButton name={labels.askName} label={labels.ask} onPress={() => setPrefs({ mode: ask ? 'watch' : 'ask' })} Icon={Timer} on={ask} tone="ink" />}
-      <IconButton name={playing ? 'أوقف' : growth.status === 'paused' ? 'تابع' : 'شاهد'} label={label} onPress={() => (active ? pause(playing) : void play())} Icon={playing ? Pause : Play} on={active} tone="ink" />
+      <IconButton name={playing ? 'أوقف' : growth.status === 'paused' ? 'تابع' : growth.status === 'done' ? 'أعِد' : 'شاهد'} label={label} onPress={() => (active ? pause(playing) : void play())} Icon={playing ? Pause : Play} on={active} tone="ink" />
       <IconButton name="أعِد" label="إعادة ضبط" onPress={stop} Icon={RotateCcw} tone="ink" />
       {onVideo && <IconButton name="فيديو" label="مشاركة كفيديو" onPress={onVideo} Icon={Send} tone="ink" />}
       <View style={{ flex: 1 }} />
