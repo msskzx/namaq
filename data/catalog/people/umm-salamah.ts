@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Married in شوال of year four, once her عدة for Abu Salamah had run. The
@@ -11,15 +11,12 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ummSalamah = {
   kind: 'PERSON',
   slug: 'umm-salamah',
-  name: 'أم سلمة',
-  nameTransliterated: 'Umm Salamah',
   hasProfile: true,
   fields: {
     fullName: {
       value: 'هند بنت أبي أمية بن المغيرة بن عبد الله بن عمر بن مخزوم القرشية المخزومية',
       claims: ['umm-salamah/full-name'],
     },
-    sex: { value: 'FEMALE', claims: ['umm-salamah/sex'] },
     // Carried from the retired prisma/personSeedData.ts entry, uncited.
     appearance: { value: 'وصفت بأنها كانت من أجمل النساء.', claims: legacyUnreviewed },
   },
@@ -44,6 +41,6 @@ const ummSalamah = {
     // disputes his ism, حذيفة or سهيل, which the edge does not hold either way.
     { type: 'DAUGHTER', inverse: 'FATHER', to: 'abi-umayyah-ibn-al-mughirah', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ummSalamah;

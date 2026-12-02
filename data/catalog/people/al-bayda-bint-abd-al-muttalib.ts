@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -14,11 +14,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alBaydaBintAbdAlMuttalib = {
   kind: 'PERSON',
   slug: 'al-bayda-bint-abd-al-muttalib',
-  name: 'البيضاء بنت عبد المطلب',
-  nameTransliterated: 'Al-Bayda bint Abd al-Muttalib (Umm Hakim)',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'البيضاء أم حكيم بنت عبد المطلب بن هاشم القرشية الهاشمية',
       claims: legacyUnreviewed,
@@ -32,6 +29,6 @@ const alBaydaBintAbdAlMuttalib = {
     { type: 'WIFE', inverse: 'HUSBAND', to: 'uqba-ibn-abi-muayt', claims: legacyUnreviewed },
     { type: 'WIFE', inverse: 'HUSBAND', to: 'kurayz-ibn-rabiah', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alBaydaBintAbdAlMuttalib;

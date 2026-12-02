@@ -161,7 +161,7 @@
       "subjectKind": "PERSON",
       "subjectSlug": "abdullah-ibn-amr-ibn-haram",
       "field": "virtues",
-      "assertion": "أحد النقباء ليلة العقبة؛ ما زالت الملائكة تظلله بأجنحته حتى رفعتموه؛ قال رسول الله صلى الله عليه وسلم: زملوهم بجراحهم، فأنا شهيد عليهم؛ قال له: ألا أخبرك أن الله كلمك كفاحاً؛ سأل الله أن يرده إلى الدنيا فيقتل فيه ثانياً.",
+      "assertion": "أحد النقباء ليلة العقبة؛ ما زالت الملائكة تظلله بأجنحته حتى رفعتموه؛ قال رسول الله صلى الله عليه وسلم: زملوهم بجراحهم، فأنا شهيد عليهم؛ قال له: ألا أخبرك أن الله كلم أباك كفاحاً؛ سأل الله أن يرده إلى الدنيا فيقتل فيه ثانياً.",
       "confidence": "ESTABLISHED",
       "reviewStatus": "NOT_REVIEWED",
       "citations": [
@@ -198,7 +198,7 @@
           "volume": "4",
           "pageReference": "327",
           "extractionUrl": "https://shamela.ws/book/10906/1753",
-          "excerptArabic": "ألا أخبرك أن الله كلمك كفاحاً",
+          "excerptArabic": "أَلاَ أُخْبِرُكَ أَنَّ اللهَ كَلَّمَ أَبَاكَ كِفَاحاً",
           "accessedAt": "2026-09-29"
         },
         {
@@ -207,7 +207,7 @@
           "volume": "4",
           "pageReference": "327",
           "extractionUrl": "https://shamela.ws/book/10906/1753",
-          "excerptArabic": "أسألك أن ترددني إلى الدنيا، فأقتل فيك ثانياً",
+          "excerptArabic": "أَسْأَلُكَ أَنْ تَرُدَّنِي إِلَى الدُّنْيَا، فَأُقْتَلَ فِيْكَ ثَانِياً",
           "accessedAt": "2026-09-29"
         }
       ]
@@ -253,6 +253,26 @@
           "extractionUrl": "https://shamela.ws/book/10906/1751",
           "excerptArabic": "استشهد يوم أحد",
           "accessedAt": "2026-09-29"
+        }
+      ]
+    },
+    {
+      "key": "abdullah-ibn-amr-ibn-haram-siyar67/ayah-al-imran",
+      "subjectKind": "PERSON",
+      "subjectSlug": "abdullah-ibn-amr-ibn-haram",
+      "field": "ayat",
+      "assertion": "سأل ربه أن يبلغ من وراءه فأنزل الله: {ولا تحسبن الذين قتلوا في سبيل الله أمواتا}، آل عمران ١٦٩، من حديث جابر.",
+      "confidence": "ESTABLISHED",
+      "reviewStatus": "NOT_REVIEWED",
+      "citations": [
+        {
+          "sourceSlug": "siyar-alam-al-nubala-risalah",
+          "passageAnchor": "4/327-p14",
+          "volume": "4",
+          "pageReference": "327–328",
+          "extractionUrl": "https://shamela.ws/book/10906/1753",
+          "excerptArabic": "قَالَ: يَا رَبِّ! فَأَبْلِغْ مَنْ وَرَائِي. فَأَنْزَلَ اللهُ: {وَلاَ تَحْسَبَنَّ الَّذِيْنَ قُتِلُوا فِي سَبِيْلِ اللهِ أَمْوَاتاً، بَلْ أَحْيَاءٌ عِنْدَ رَبِّهِم يُرْزَقُوْنَ} [آلُ عِمْرَانَ : ١٦٩]",
+          "accessedAt": "2026-11-24"
         }
       ]
     }

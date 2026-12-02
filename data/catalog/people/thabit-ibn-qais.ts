@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/thabit-ibn-qais, entry 61, the Siyar's
@@ -16,11 +16,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const thabitIbnQais = {
   kind: 'PERSON',
   slug: 'thabit-ibn-qais',
-  name: 'ثَابِتُ بنُ قَيْسِ',
-  nameTransliterated: 'Thabit ibn Qais',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value:
         'ثابت بن قيس بن شماس بن زهير بن مالك بن امرئ القيس بن مالك الأغر بن ثعلبة بن كعب بن الخزرج بن الحارث بن الخزرج',
@@ -72,6 +69,6 @@ const thabitIbnQais = {
       claims: ['thabit-ibn-qais-siyar61/half-brother-abdullah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default thabitIbnQais;

@@ -1,0 +1,9 @@
+{
+  "slug": "jundub-al-azdi",
+  "name": "جندب الأزدي",
+  "nameTransliterated": "Jundub al-Azdi",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Named only in prophet-muhammad.ts's nasab chain (see
@@ -9,16 +9,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const murrahIbnKaab = {
   kind: 'PERSON',
   slug: 'murrah-ibn-kaab',
-  name: 'مرة بن كعب',
-  nameTransliterated: 'Murrah ibn Kaab',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'kaab-ibn-luay', claims: ['prophet/lineage'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default murrahIbnKaab;

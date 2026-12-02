@@ -4,7 +4,10 @@ import { Text } from '@/ui/Text';
 import { router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { NAME_MAX } from '@shared/party/rules';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
+import PageTitle from '@/ui/PageTitle';
 import Button from '@/ui/Button';
 import { Section } from '@/components/QuizForm';
 import { NoPartyServer, playerId, saveName, savedName, startParty } from '@/lib/party';
@@ -13,9 +16,10 @@ import Field from '@/ui/Field';
 
 const toLatin = (text: string) => text.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '');
 
-/** Start a party and share its number, or join one by its number (the website's /quizzes/party). */
 export default function PartyStart() {
   const palette = usePalette();
+  const onScroll = useShrinkOnScroll();
+  const bottom = useTabBarSpace();
   const [name, setName] = useState(savedName);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -39,8 +43,9 @@ export default function PartyStart() {
   };
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <TopBar back={() => router.back()} title="اختبار جماعي" />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
+      <TopBar back={() => router.back()} />
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
+        <PageTitle text="اختبار جماعي" />
         <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>
           يبدأ أحدكم الاختبار ويشارك رقمه، ويدخل الباقون من أجهزتهم. يجيب الجميع السؤال نفسه، وتظهر الإجابة والترتيب بعد أن يجيب الكل.
         </Text>

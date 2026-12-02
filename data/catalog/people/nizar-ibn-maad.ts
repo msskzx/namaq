@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Named only in prophet-muhammad.ts's nasab chain (see
@@ -9,16 +9,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const nizarIbnMaad = {
   kind: 'PERSON',
   slug: 'nizar-ibn-maad',
-  name: 'نزار بن معد',
-  nameTransliterated: 'Nizar ibn Maad',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'maad-ibn-adnan', claims: ['prophet/lineage'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default nizarIbnMaad;

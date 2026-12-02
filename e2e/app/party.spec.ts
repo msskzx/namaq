@@ -45,6 +45,7 @@ test('a party quiz: host and guest join, answer each question and see the final 
   await expect(page.getByText('الضيف')).toBeVisible();
 
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect.poll(() => server.hostSentQuestions).toBe(true);
   const total = server.state!.settings.length;
   for (let index = 0; index < total; index++) {
     await expect(leaves(page).first()).toBeVisible();
@@ -130,7 +131,7 @@ test('a party question looked up: the look opens the graph, a right answer after
 
   // The host looks it up: al-Zubayr's ties round him, his mother among them, and the look is counted at once.
   await page.getByRole('button', { name: 'ابحث عن الجواب' }).click();
-  await expect(page.getByRole('heading', { name: 'الزبير بن العوام' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'الزبير بن العوام' }).first()).toBeVisible();
   await expect.poll(() => server.state?.looked).toEqual({ [server.state!.hostId]: true });
   // The look-up sheet keeps the clock in sight (owner, 2026-11-19): nothing covers its middle.
   await expect(uncovered(page.getByRole('dialog').getByLabel('الوقت المتبقي'))).resolves.toBe(true);
@@ -142,10 +143,55 @@ test('a party question looked up: the look opens the graph, a right answer after
   // Both right: the guest who knew gets ten, the host who looked five, and the host's magnifier shows now.
   await expect(page.getByText('+٥')).toBeVisible();
   await expect(page.getByText('+١٠')).toBeVisible();
-  await expect(guest.getByLabel('بحث عن الجواب')).toHaveCount(1);
+  await expect(guest.getByLabel('بحث عن الجواب').filter({ visible: true })).toHaveCount(1);
   // Under the answer, the same graph for everyone to learn from.
-  await expect(guest.getByRole('heading', { name: 'الزبير بن العوام' })).toBeVisible();
+  await expect(guest.getByRole('heading', { name: 'الزبير بن العوام' }).first()).toBeVisible();
   expect(server.state!.players.map(player => player.score)).toEqual([5, 10]);
+  await guestContext.close();
+});
+
+test('a party player who leaves mid-question is told it counts as a look, and comes back to the same question', async ({ page, browser, errors }) => {
+  test.setTimeout(90_000);
+  const server = new PartyServer('ties');
+  await server.attach(page.context());
+  const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });
+  await guestContext.addInitScript(() => localStorage.setItem('tour-seen', 'true'));
+  await server.attach(guestContext);
+  const guest = await guestContext.newPage();
+  guest.on('pageerror', error => errors.push(`guest pageerror: ${error.message}`));
+
+  await open(page, '/quiz/party');
+  await page.getByLabel('اسمك').fill('المضيف');
+  await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/quiz/party/${server.code}`));
+  await open(guest, `/quiz/party/${server.code}`);
+  await expect(guest.getByLabel('اسمك').last()).toBeFocused();
+  await guest.keyboard.type('الضيف');
+  await guest.keyboard.press('Enter');
+  await guest.getByRole('button', { name: 'أنا مستعد' }).click();
+  await expect(page.getByText('الضيف')).toBeVisible();
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(page.getByRole('button', { name: 'ابحث عن الجواب' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'رجوع' }).first().click();
+  const sheet = page.getByRole('heading', { name: 'الخروج يُحسب بحثًا عن الجواب' });
+  await expect(sheet).toBeVisible();
+  if (process.env.E2E_SHOTS) { await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.E2E_SHOTS}/party-leave.png` }); }
+  await page.getByRole('button', { name: 'ابقَ في الاختبار' }).click();
+  await expect(sheet).toBeHidden();
+  expect(server.state?.looked ?? {}).toEqual({});
+
+  await page.getByRole('button', { name: 'رجوع' }).first().click();
+  await page.getByRole('button', { name: 'اخرج', exact: true }).click();
+  await expect.poll(() => server.state?.looked).toEqual({ [server.state!.hostId]: true });
+  const back = page.getByRole('button', { name: 'عُد إلى الاختبار' });
+  await expect(back).toBeVisible();
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/party-away.png` });
+  await back.click();
+  await expect(page).toHaveURL(new RegExp(`/quiz/party/${server.code}`));
+  await expect(page.getByText(/^بحثتَ عنه/)).toBeVisible();
+  await page.getByRole('button', { name: 'رجوع' }).first().click();
+  await expect(back).toBeVisible();
   await guestContext.close();
 });
 

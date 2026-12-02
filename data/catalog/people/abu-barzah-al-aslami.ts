@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData14.ts entry. His own page
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuBarzahAlAslami = {
   kind: 'PERSON',
   slug: 'abu-barzah-al-aslami',
-  name: 'أبو برزة الأسلمي',
-  nameTransliterated: 'Abu Barzah al-Aslami',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'نضلة بن عبيد الأسلمي',
       claims: legacyUnreviewed,
@@ -23,6 +20,6 @@ const abuBarzahAlAslami = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuBarzahAlAslami;

@@ -1,0 +1,9 @@
+{
+  "slug": "ubayd-ibn-zayd",
+  "name": "عبيد بن زيد",
+  "nameTransliterated": "Ubayd ibn Zayd",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "qais-ibn-shammas",
+  "name": "قيس بن شماس",
+  "nameTransliterated": "Qais ibn Shammas",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

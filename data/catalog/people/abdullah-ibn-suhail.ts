@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/abdullah-ibn-suhail, entry 24, right
 // after his half-brother Abu Jandal (entry 23). The half-brother tie was
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdullahIbnSuhail = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-suhail',
-  name: 'عبد الله بن سهيل',
-  nameTransliterated: 'Abdullah ibn Suhail',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عَبْدُ اللهِ بنُ سُهَيْلِ بنِ عَمْرٍو العَامِرِيُّ',
       claims: ['abdullah-ibn-suhail-siyar24/full-name'],
@@ -34,6 +31,6 @@ const abdullahIbnSuhail = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'suhail-ibn-amr', claims: ['abdullah-ibn-suhail-siyar24/father'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnSuhail;

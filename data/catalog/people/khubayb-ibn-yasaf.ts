@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const khubaybIbnYasaf = {
   kind: 'PERSON',
   slug: 'khubayb-ibn-yasaf',
-  name: 'خبيب بن يساف',
-  nameTransliterated: 'Khubayb ibn Yasaf',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'خبيب بن يساف بن عنبة بن عمرو بن خديج بن عامر بن جشم بن الحارث الأنصاري الخزرجي',
       claims: legacyUnreviewed,
@@ -25,6 +22,6 @@ const khubaybIbnYasaf = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'yasaf-ibn-inabah', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khubaybIbnYasaf;

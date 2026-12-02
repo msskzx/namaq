@@ -1,0 +1,9 @@
+{
+  "slug": "abu-ayyub-al-ansari",
+  "name": "أبو أيوب الأنصاري",
+  "nameTransliterated": "Abu Ayyub al-Ansari",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

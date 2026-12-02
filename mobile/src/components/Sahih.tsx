@@ -2,16 +2,11 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Check, Download } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
-import { lastLink, leadIn, sahihName, searchSahih, splitRoute, type ChainLink, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
+import { sahihName, searchSahih, splitRoute, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
-import { DRAW_MODES, type DrawMode } from '@shared/hadith';
 import { Text } from '@/ui/Text';
 import Card, { CardWithRow } from '@/ui/Card';
-import QuoteBar from '@/ui/QuoteBar';
-import Isnad from '@/components/Isnad';
-import { chainIsnad } from '@shared/isnadMetro';
 import type { Source } from '@/ui/sourceSlot';
-import Tabs from '@/ui/Tabs';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
 import Button from '@/ui/Button';
@@ -31,92 +26,47 @@ import { lastOpened } from '@/lib/sahih';
 const body = (palette: Palette, big = false) => ({ color: palette.ink, fontSize: big ? 21 : 19, lineHeight: big ? 40 : 36, textAlign: 'right' as const });
 const pagesName = (pages: number[]) => (pages.length > 1 ? `ص ${num(pages[0])}–${num(pages[pages.length - 1])}` : `ص ${num(pages[0])}`);
 
-/** A page of a Sahih on Shamela, by the page's id there. */
 export const sahihPage = (book: SahihIndex, shamela: number) => `https://shamela.ws/book/${book.shamela}/${shamela}`;
 
-/** The opening of a hadith's words, for a list: its first route's words after the chain. */
 export const opening = (hadith: SahihHadith) => splitRoute(hadith.routes[0]).words.trim();
 
-/** A plain chain (one line, no ح) drawn as the metro line, the collector on top. */
-export function SahihChain({ book, route, palette }: { book: SahihIndex; route: SahihRoute; palette: Palette }) {
-  return <Isnad isnad={chainIsnad(book.slug === 'bukhari' ? 'البخاري' : 'مسلم', route.chain ?? [])} palette={palette} />;
-}
-
-/**
- * The printed words after the drawn chain (owner 2026-11-24, sketch hadith-design/sketch4): the last narrator's link with
- * what he tells, muted, then the saying; when the Prophet ﷺ is named just before it, the saying under that line in amber.
- */
-export function ChainSaying({ chain, links, words, palette, big, lines }: { chain: string; links: readonly ChainLink[]; words: string; palette: Palette; big?: boolean;
-  /** At most these lines of the words, for a card that opens the whole (never cut with «…»). */
-  lines?: number }) {
-  const { lead, prophet } = leadIn(chain, links) ?? { lead: '' };
-  return <>
-    {lead ? <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{lead}</Text> : null}
-    {prophet
-      ? <QuoteBar by={prophet} tone={palette.amber} palette={palette}><Text numberOfLines={lines} style={body(palette, big)}>{words.trim()}</Text></QuoteBar>
-      : <Text numberOfLines={lines} style={body(palette, big)}>{words.trim()}</Text>}
-  </>;
-}
-
-/** One printed text: its chain drawn and its words under it, or the whole text with the chain in muted ink; its page folded. */
-export function SahihRouteView({ book, n, route, mode, palette, big }: { book: SahihIndex; n: number; route: SahihRoute; mode: DrawMode; palette: Palette; big?: boolean }) {
+export function SahihRouteView({ book, n, route, palette, big }: { book: SahihIndex; n: number; route: SahihRoute; palette: Palette; big?: boolean }) {
   const { chain, words } = splitRoute(route);
-  const drawsWhole = !!route.chain && leadIn(chain, route.chain) !== undefined;
   const place = `${sahihName(book, n, num, route.route)}، ج ${num(route.volume)}، ${pagesName(route.pages)}`;
   return (
     <View style={{ gap: 10 }}>
-      {mode === 'drawing' && drawsWhole
-        ? <><SahihChain book={book} route={route} palette={palette} /><ChainSaying chain={chain} links={route.chain!} words={words} palette={palette} big={big} /></>
-        : <Text style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>}
-      {/* In a card with a row, the book joins its line and the page (linked to al-Shamela) its sheet (owner 2026-11-20). */}
+      <Text style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>
       <Reference title={book.title} palette={palette} places={[place]} editions={[book.edition]}
         quotes={[{ text: '', cite: place, url: sahihPage(book, route.shamela) }, { text: `${book.title}، ${book.edition}` }]} />
     </View>
   );
 }
 
-/**
- * A hadith of a Sahih whole (owner's sketch, 2026-11-19): the narrator it comes from, its words large, «الرسم» or «النص»
- * when its chain is drawn, and in Muslim its other routes folded under the first. The page, the feed card and a quiz's
- * look-up all draw it.
- */
 export function SahihHadithView({ book, hadith, palette }: { book: SahihIndex; hadith: SahihHadith; palette: Palette }) {
-  const [mode, setMode] = useState<DrawMode>('drawing');
   const [first, ...rest] = hadith.routes;
-  const from = lastLink(first);
-  const drawsWhole = (route: SahihRoute) => !!route.chain && leadIn(splitRoute(route).chain, route.chain) !== undefined;
-  const drawn = hadith.routes.some(drawsWhole);
   return (
     <View style={{ gap: 12 }}>
-      {from && !(mode === 'drawing' && drawsWhole(first)) && <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{from}</Text>}
-      {drawn && <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} />}
-      <SahihRouteView book={book} n={hadith.n} route={first} mode={mode} palette={palette} big />
+      <SahihRouteView book={book} n={hadith.n} route={first} palette={palette} big />
       {rest.length > 0 && (
         <Folded credit={`طرق أخرى عند ${book.slug === 'muslim' ? 'مسلم' : 'البخاري'} (${num(rest.length)})`} palette={palette}>
-          {rest.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} mode={mode} palette={palette} />)}
+          {rest.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} />)}
         </Folded>
       )}
     </View>
   );
 }
 
-/** A hadith in a kitab's list: its number, the narrator it comes from and the opening of its words; a tap opens it. */
 export function SahihHadithCard({ hadith, palette, onPress }: { hadith: SahihHadith; palette: Palette; onPress: () => void }) {
-  const from = lastLink(hadith.routes[0]);
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ');
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityLabel={`الحديث ${numbers}`} onPress={onPress}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={{ color: palette.accent, fontSize: 15 }}>{numbers}</Text>
-        {from && <Text numberOfLines={1} style={{ flexShrink: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{from}</Text>}
-      </View>
+      <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
       <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{opening(hadith)}</Text>
       {hadith.routes.length > 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${num(hadith.routes.length)} طرق`}</Text>}
     </Card>
   );
 }
 
-/** A Sahih's text is not on the phone yet: what it is and a button to download it once, or the loader while it comes. */
 export function SahihDownload({ slug, state, palette }: { slug: SahihIndex['slug']; state: BookState; palette: Palette }) {
   const book = bookOf(slug);
   if (state === 'downloading') return <LoadingDots label={`ينزل ${book.title}`} />;
@@ -129,17 +79,10 @@ export function SahihDownload({ slug, state, palette }: { slug: SahihIndex['slug
   );
 }
 
-/** «باب واحد», «بابان», «٣ أبواب», «٤٣ بابًا». */
 const babsName = (n: number) => (n === 1 ? 'باب واحد' : n === 2 ? 'بابان' : `${num(n)} ${n % 100 >= 3 && n % 100 <= 10 ? 'أبواب' : n % 100 >= 11 ? 'بابًا' : 'باب'}`);
 
-/** How many hadith a kitab holds by its numbers (none for a kitab of headings only). */
 const sizeOf = (kitab: SahihIndex['kitabs'][number]) => (kitab.from ? kitab.to - kitab.from + 1 : 0);
 
-/**
- * A Sahih's shape (owner, 2026-11-23: sketch hadith-design): its name and author, how many kitabs and hadith, and a bar for
- * each kitab as tall as its hadith, the first on the right. A touch names the kitab under the finger and lifting it opens
- * that kitab; the mark is over the kitab read last. On the hadith tab its head opens the book.
- */
 export function SahihShape({ book, onOpenBook, onOpenKitab, palette }: { book: SahihIndex; onOpenBook?: () => void; onOpenKitab: (kitab: number) => void; palette: Palette }) {
   const [picked, setPicked] = useState<number | null>(null);
   const last = lastOpened(book.slug);
@@ -176,17 +119,10 @@ export function SahihShape({ book, onOpenBook, onOpenKitab, palette }: { book: S
   );
 }
 
-/**
- * A Sahih's kitabs on one line down the card (owner, 2026-11-23: sketch hadith-design), each its number in a ring, its
- * name, a bar as long as its hadith beside the longest kitab's, its babs and hadith numbers; «وقفت هنا» on the kitab read
- * last when `here`. `mark` checks one (a quiz's answer). The book's page opens a kitab on a tap; a quiz's look-up opens its bab headings under it.
- */
-export function SahihKitabList({ book, onOpen, mark, open, found, here: showHere = false, palette, source }: { book: SahihIndex; onOpen: (kitab: number) => void; mark?: number; open?: number; palette: Palette;
-  /** «وقفت هنا» on the kitab read last (the book's page, never a quiz). */
+export function SahihKitabList({ book, onOpen, onOpenBab, mark, open, found, here: showHere = false, palette, source }: { book: SahihIndex; onOpen: (kitab: number) => void; mark?: number; open?: number; palette: Palette;
+  onOpenBab?: (kitab: number, bab: number) => void;
   here?: boolean;
-  /** A search's hits: only these kitabs, each with the bab headings that hold the words (none when its name holds them). */
   found?: Map<number, number[]>;
-  /** The book itself, on the line under the list (the book's page). */
   source?: Source[] }) {
   const longest = Math.max(1, ...book.kitabs.map(sizeOf));
   const last = showHere ? lastOpened(book.slug) : undefined;
@@ -218,9 +154,11 @@ export function SahihKitabList({ book, onOpen, mark, open, found, here: showHere
                   </View>
                 </View>
               </TapRow>
-              {(open === kitab.n ? kitab.babs : (found?.get(kitab.n) ?? []).map(at => kitab.babs[at])).filter(bab => bab.title).map((bab, at) => (
-                <Text key={at} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right', paddingBottom: 6, paddingRight: 38 }}>{bab.title}</Text>
-              ))}
+              {(open === kitab.n ? kitab.babs.map((_, at) => at) : found?.get(kitab.n) ?? []).filter(at => kitab.babs[at].title).map(at => onOpenBab
+                ? <TapRow key={at} role="link" label={kitab.babs[at].title} onPress={() => onOpenBab(kitab.n, at)} style={{ paddingRight: 38 }}>
+                  <Text style={{ flex: 1, color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{kitab.babs[at].title}</Text>
+                </TapRow>
+                : <Text key={at} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right', paddingBottom: 6, paddingRight: 38 }}>{kitab.babs[at].title}</Text>)}
             </View>
           );
         })}
@@ -229,7 +167,6 @@ export function SahihKitabList({ book, onOpen, mark, open, found, here: showHere
   );
 }
 
-/** A quiz's look-up for «في أيّ كتاب؟»: a search over the book's bab headings, or its kitabs, each opening its headings. */
 export function SahihLook({ book, mark, palette }: { book: SahihIndex; mark?: number; palette: Palette }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<number | undefined>();

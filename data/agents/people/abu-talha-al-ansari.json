@@ -1,0 +1,11 @@
+{
+  "slug": "abu-talha-al-ansari",
+  "name": "أبو طلحة الأنصاري",
+  "nameTransliterated": "Abu Talha al-Ansari",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "abu-talha-al-ansari-siyar5/sex"
+    ]
+  }
+}

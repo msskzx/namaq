@@ -1,0 +1,11 @@
+{
+  "slug": "zayd-ibn-al-dathinah",
+  "name": "زيد بن الدثنة",
+  "nameTransliterated": "Zayd ibn al-Dathinah",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "zayd-dathinah-siyar17/sex"
+    ]
+  }
+}

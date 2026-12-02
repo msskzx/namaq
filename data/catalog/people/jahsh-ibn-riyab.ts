@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,16 +9,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const jahshIbnRiyab = {
   kind: 'PERSON',
   slug: 'jahsh-ibn-riyab',
-  name: 'جحش بن رئاب',
-  nameTransliterated: 'Jahsh ibn Riyab',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
     { type: 'HUSBAND', inverse: 'WIFE', to: 'umaymah-bint-abd-al-muttalib', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default jahshIbnRiyab;

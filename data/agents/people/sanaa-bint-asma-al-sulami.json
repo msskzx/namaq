@@ -1,0 +1,11 @@
+{
+  "slug": "sanaa-bint-asma-al-sulami",
+  "name": "سَنَاءَ",
+  "nameTransliterated": "Sanaa bint Asma al-Sulami",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "sanaa-bint-asma-al-sulami-siyar/sex"
+    ]
+  }
+}

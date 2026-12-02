@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData13.ts entry. No batch has
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const saidIbnYarbuAlQurashi = {
   kind: 'PERSON',
   slug: 'said-ibn-yarbu-al-qurashi',
-  name: 'سعيد بن يربوع القرشي',
-  nameTransliterated: 'Said ibn Yarbu al-Qurashi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'سعيد بن يربوع القرشي المخزومي',
       claims: legacyUnreviewed,
@@ -23,6 +20,6 @@ const saidIbnYarbuAlQurashi = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default saidIbnYarbuAlQurashi;

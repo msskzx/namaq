@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/khubayb-ibn-adi, entry 40, the martyr of
 // al-Raji'. The entry never states his sex outright, so it stays on the
@@ -6,11 +6,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const khubaybIbnAdi = {
   kind: 'PERSON',
   slug: 'khubayb-ibn-adi',
-  name: 'خُبَيْبُ بنُ عَدِيِّ',
-  nameTransliterated: 'Khubayb ibn Adi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'خُبَيْبُ بنُ عَدِيِّ بنِ عَامِرِ بنِ مَجْدَعَةَ الأَنْصَارِيُّ بنِ جَحْجَبَا الأَنْصَارِيُّ',
       claims: ['khubayb-ibn-adi-siyar40/full-name'],
@@ -41,6 +38,6 @@ const khubaybIbnAdi = {
       claims: ['khubayb-ibn-adi-siyar40/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default khubaybIbnAdi;

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // The seed entry and its graph node are retired, so this module is
 // the author; what they held and no batch cites is carried below with its
@@ -7,15 +7,12 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const uthmanIbnAffan = {
   kind: 'PERSON',
   slug: 'uthman-ibn-affan',
-  name: 'عثمان بن عفان',
-  nameTransliterated: 'Uthman ibn Affan',
   hasProfile: true,
   fields: {
     // Carried from the retired seed entry, which took it from the Siyar
     // without citing it.
     fullName: { value: 'عثمان بن عفان بن أبي العاص الأموي القرشي', claims: legacyUnreviewed },
     appearance: { value: 'كان حسن الوجه، كث اللحية، طويل القامة.', claims: legacyUnreviewed },
-    sex: { value: 'MALE', claims: ['uthman/sex'] },
   },
   virtues: [
     {
@@ -48,6 +45,6 @@ const uthmanIbnAffan = {
     { type: 'HUSBAND', inverse: 'WIFE', to: 'ruqayyah-bint-muhammad', claims: ['uthman/husband-ruqayyah'] },
     { type: 'HUSBAND', inverse: 'WIFE', to: 'umm-kulthum-bint-muhammad', claims: ['uthman/husband-umm-kulthum'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default uthmanIbnAffan;

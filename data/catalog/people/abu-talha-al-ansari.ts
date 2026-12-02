@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuTalhaAlAnsari = {
   kind: 'PERSON',
   slug: 'abu-talha-al-ansari',
-  name: 'أبو طلحة الأنصاري',
-  nameTransliterated: 'Abu Talha al-Ansari',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['abu-talha-al-ansari-siyar5/sex'] },
     fullName: {
       value: 'زيد بن سهل بن الأسود بن حرام بن عمرو بن زيد مناة بن عدي بن عمرو بن مالك بن النجار الأنصاري الخزرجي النجاري',
       claims: ['abu-talha-al-ansari-siyar5/full-name'],
@@ -61,6 +58,6 @@ const abuTalhaAlAnsari = {
     // the print labels it [التوبة: 42] (see data/history/batches/abu-talha-al-ansari).
     { surah: 9, ayah: 41, kind: 'ACTED_ON', claims: ['abu-talha-al-ansari-siyar5/ayah-al-tawbah'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuTalhaAlAnsari;

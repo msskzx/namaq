@@ -1,11 +1,9 @@
-/** Saved trees, kept on this device for now. Accounts can later sync this list behind the same functions. */
+import { reportError } from './errors';
 export type Bookmark = { id: string; text: string; href: string; savedAt: number };
 
-/** Where the list is kept: localStorage on the website, the app's own key-value store on the phone. */
 export type BookmarkStorage = {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
-  /** Changes made elsewhere (another browser tab). */
   subscribe?(listener: () => void): () => void;
 };
 
@@ -31,25 +29,24 @@ export function setBookmarkStorage(next: BookmarkStorage) {
 
 export function readBookmarks(): Bookmark[] {
   let raw: string | null = null;
-  try { raw = storage.getItem(KEY); } catch {}
+  try { raw = storage.getItem(KEY); } catch (error) { reportError('bookmarks: read', error); }
   if (raw === cache.raw) return cache.list;
   let list: Bookmark[] = [];
   try {
     const parsed = raw ? JSON.parse(raw) : [];
     if (Array.isArray(parsed)) list = parsed.filter(item => item && typeof item.id === 'string' && typeof item.href === 'string');
-  } catch {}
+  } catch (error) { reportError('bookmarks: parse', error); }
   cache = { raw, list };
   return list;
 }
 
 function write(list: Bookmark[]) {
-  try { storage.setItem(KEY, JSON.stringify(list)); } catch {}
+  try { storage.setItem(KEY, JSON.stringify(list)); } catch (error) { reportError('bookmarks: save', error); }
   listeners.forEach(listener => listener());
 }
 
 export const isBookmarked = (id: string) => readBookmarks().some(item => item.id === id);
 
-/** Saves the tree, or removes it when it is already saved. Returns whether it is saved now. */
 export function toggleBookmark(item: Omit<Bookmark, 'savedAt'>, aliases: string[] = []): boolean {
   const list = readBookmarks();
   const ids = new Set([item.id, ...aliases]);

@@ -875,7 +875,8 @@
       "subject": "m_qa_cz",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_qa_prophet_c"
+        "object": "m_qa_prophet_c",
+        "word": { "span": "sp_qa_cousin", "exact": "ابْنُ عَمِّ", "of": "subject", "kind": "IBN_AMM" }
       },
       "restsOn": [
         "st_qa_cousin"

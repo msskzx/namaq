@@ -1,0 +1,9 @@
+{
+  "slug": "al-husayn-ibn-ali",
+  "name": "الحسين بن علي",
+  "nameTransliterated": "Al-Husayn ibn Ali",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,4 +1,4 @@
-import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, createContext, useCallback, useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Text } from '@/ui/Text';
 import { readAyah } from '@/lib/openReader';
@@ -22,51 +22,41 @@ import IconButton from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
 import { useInsideCard } from '@/ui/Card';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
+import { useLater } from '@/lib/hooks/useLater';
+import { useLatestRun } from '@/lib/hooks/useLatestRun';
 
 type Props = {
-  /** In a feed card that follows its content: how much taller the rows are than the card (lib/useFit.ts). */
   onFit?: OnFit;
   presentation: Presentation; palette: Palette; view: Size; lane?: Lane; around: boolean; onTap: (ayahKeys: string[] | null) => void; onMove: () => void;
-  /** The bookmark row, after the last ayah. */
   footer?: React.ReactNode;
-  /** The footer stays under the scrolling rows instead of after them, as on home's tree card, so its buttons are always in sight; the rows then scroll inside one framed card. */
   pinFooter?: boolean;
-  /** A book group's word connections (the website's GroupConnections): drawn for the tags given, between the ayat in the middle column. */
+  bottom?: number;
   connections?: { group: Group; tags: Tag[] };
-  /** The connections studio playing: lines still hidden (`r<n>`), and the one waiting for an answer. The read-along lights what `now` names (matrixReading). */
   growth?: { hidden: Set<string>; now: Set<string>; ask?: { id: string; left: number; seconds: number } };
-  /** The read-along studio is playing: the word read lights with its matches in the other rows. */
   reading?: boolean;
-  /** Told when a swipe moved off the ayah column to the ayah before or after. */
   onColumn?: () => void;
-  /** A gesture around the card that should still see sideways drags (the tour's step swipe). */
   alongside?: GestureType;
-  /** Shown under an ayah's text in the middle column, by the row's first ayah (a checked quiz answer). */
   note?: (key: string) => React.ReactNode;
-  /** Inside the card under its rows, in the middle column (a book's words under the ayat it names). */
   below?: React.ReactNode;
-  /** The rows scrolled (the branches tab hides its top bar while they scroll down). */
+  after?: React.ReactNode;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void };
 
 type Host = ComponentRef<typeof View>;
-/** Where each word of the middle column registers itself, keyed `ayah:index` as the group's positions are. */
 const Words = createContext<{ words: Map<string, Host>; measure: () => void } | null>(null);
 type Route = { id: string; tag: Tag; d: string; from: { x: number; y: number }; to: { x: number; y: number } };
 
-/** A column is most of the card wide, so the next one peeks in beside it (the website's 86%). */
 const SHARE = 0.86;
 const GAP = 8;
-/** The matrix card's inner margin, round all its columns. */
 const PAD = 12;
 const EDGE = 16;
 const SWIPE = 0.2;
 const FLICK = 500;
 
 type Light = { lit: string | null; onWord: (link: string) => void };
-/** The read-along in one row: the word being read (`row:key:index`) and its link (`link:<link>`), lit together. */
 type Read = { row: number; now: Set<string> };
 
-/** A tapped word and its partners, or the word the read-along is on and the words matched with it in the other rows. */
 function isLit(ayah: MatrixAyah, i: number, light?: Light, read?: Read) {
   const link = ayah.links?.get(i)?.link;
   if (link && light?.lit === link) return true;
@@ -74,45 +64,46 @@ function isLit(ayah: MatrixAyah, i: number, light?: Light, read?: Read) {
   return read.now.has(readId(read.row, ayah.key, i)) || !!(link && read.now.has(`link:${link}`));
 }
 
-/** `shown`: how many of this ayah's words show (the studio's growing ayah); the rest keep their place unseen. */
 const UNSEEN = { color: 'transparent' } as const;
-function Ayah({ ayah, palette, muted, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; muted: boolean; light?: Light; read?: Read; shown?: number }) {
+type WordViews = NonNullable<React.ContextType<typeof Words>>;
+
+function measuredWords({ ayah, palette, light, read, shown = Infinity, registry }: { ayah: MatrixAyah; palette: Palette; light?: Light; read?: Read; shown?: number; registry: WordViews }) {
   const [, number] = ayah.key.split(':').map(Number);
-  const registry = useContext(Words);
   const press = (i: number) => {
     const link = light && ayah.links?.get(i)?.link;
     return link ? () => light.onWord(link) : undefined;
   };
-  if (registry && !muted) return <>
-    {ayah.words.map((word, i) => {
-      const lit = isLit(ayah, i, light, read);
-      return <View key={i} ref={view => { if (view) registry.words.set(`${ayah.key}:${i}`, view); else registry.words.delete(`${ayah.key}:${i}`); }} onLayout={registry.measure} collapsable={false}>
-        <Text><AyahWords lit={lit} mark={sharedMark(ayah, i)} onPress={press(i)} look={i >= shown ? UNSEEN : undefined}>{word}</AyahWords></Text>
-      </View>;
-    })}
-    <AyahWords look={{ color: palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{num(number)}</AyahWords>
-  </>;
-  return <>
-    {ayah.words.map((word, i) => {
-      const lit = isLit(ayah, i, light, read);
-      return <Text key={i}>{i > 0 ? ' ' : ''}<AyahWords lit={lit} mark={sharedMark(ayah, i)} onPress={press(i)} look={i >= shown ? UNSEEN : undefined}>{word}</AyahWords></Text>;
-    })}
-    <Text style={[{ color: muted ? palette.muted : palette.accent }, ayah.words.length > shown && UNSEEN]}> {num(number)} </Text>
-  </>;
+  const box = (i: number) => function Measured(word: React.ReactElement) {
+    return <View ref={view => { if (view) registry.words.set(`${ayah.key}:${i}`, view); else registry.words.delete(`${ayah.key}:${i}`); }} onLayout={registry.measure} collapsable={false}>{word}</View>;
+  };
+  return [
+    ...ayah.words.map((word, i) => (i >= shown
+      ? <AyahWords key={`${ayah.key}:${i}`} look={UNSEEN} box={box(i)}>{word}</AyahWords>
+      : <AyahWords key={`${ayah.key}:${i}`} lit={isLit(ayah, i, light, read)} mark={sharedMark(ayah, i)} box={box(i)} onPress={press(i)}>{word}</AyahWords>)),
+    <AyahWords key={`${ayah.key}#`} look={{ color: palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{num(number)}</AyahWords>,
+  ];
 }
 
-/** One ayah card of the matrix; the tree's lit-path card under the tree is this card too (owner, 2026-11-14). */
+function ayahRuns({ ayah, palette, muted, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; muted: boolean; light?: Light; read?: Read; shown?: number }) {
+  const [, number] = ayah.key.split(':').map(Number);
+  return [
+    ...ayah.words.map((word, i) => {
+      const link = light && ayah.links?.get(i)?.link;
+      if (i >= shown) return <AyahWords key={i} look={UNSEEN}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>;
+      return <AyahWords key={i} lit={isLit(ayah, i, light, read)} mark={sharedMark(ayah, i)} onPress={link ? () => light.onWord(link) : undefined}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>;
+    }),
+    <AyahWords key="n" look={{ color: muted ? palette.muted : palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{` ${num(number)} `}</AyahWords>,
+  ];
+}
+
 export function Cell({ cell, at, palette, width, current, onPress, light, note, still, read, tools, stacked = false, shown, around }: { cell: MatrixCell; at: 'before' | 'ayah' | 'after'; palette: Palette; width: number; current: boolean;
-  /** The ayat drawn around this one (the card under a tree with the surrounding ayat on): read with it and named in its range. */
   around?: { before: MatrixAyah[]; after: MatrixAyah[] };
-  /** The studio's growing ayah: how many words of the cell (its ayat in turn) show; the rest keep their place unseen. */
   shown?: number;
-  /** One row of the matrix's single card (owner, 2026-11-14): no card of its own, the rows parted by rules, as the compare card stacks its sides. */
   stacked?: boolean;
-  /** Left out where the card is only read (under the tree): it is then no button, so its own buttons stay reachable. */
   onPress?: () => void; light?: Light; note?: Props['note']; still?: boolean; read?: Read;
-  /** More buttons beside the read button. */
   tools?: React.ReactNode }) {
+  const registry = useContext(Words);
+  const [head, setHead] = useState(26);
   if (!cell) return <View style={{ width }} />;
   const own = cell.ayat[0];
   const first = around?.before[0] ?? own;
@@ -121,27 +112,20 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
   const [lastSurah, lastNumber] = last.key.split(':').map(Number);
   const range = first === last ? num(number) : `${num(number)}–${lastSurah === surah ? num(lastNumber) : `${surahNames[lastSurah]} ${num(lastNumber)}`}`;
   const muted = at !== 'ayah';
-  const wordViews = !!useContext(Words);
-  const [head, setHead] = useState(26);
-  // Each ayah of a passage shows what is left of `shown` after the ayat before it.
   const shownOf = (index: number) => shown === undefined ? undefined : shown - cell.ayat.slice(0, index).reduce((sum, item) => sum + item.words.length, 0);
-  // A word takes the touch from the cell, so it does the cell's tap too (double tap to save, the studio's answer…).
   const tapped = current && !muted && light ? { lit: light.lit, onWord: (link: string) => { light.onWord(link); onPress?.(); } } : undefined;
-  // The ayat around this one, drawn as the tree now draws their boxes (as its own), each with the basmala, muted, between it
-  // and the next surah's first ayah.
   const mutedText = { color: palette.muted };
-  const aroundOf = (ayat: MatrixAyah[], side: 'before' | 'after') => ayat.map(ayah => <Text key={ayah.key}>
-    {side === 'after' && ayah.basmala && <AyahWords look={mutedText}>{`${ayah.basmala.join(' ')} `}</AyahWords>}
-    <Ayah ayah={ayah} palette={palette} muted={false} />
-    {side === 'before' && ayah.basmala && <AyahWords look={mutedText}>{` ${ayah.basmala.join(' ')} `}</AyahWords>}
-  </Text>);
+  const aroundOf = (ayat: MatrixAyah[], side: 'before' | 'after') => ayat.flatMap(ayah => [
+    side === 'after' && ayah.basmala && <AyahWords key={`${ayah.key}b`} look={mutedText}>{`${ayah.basmala.join(' ')} `}</AyahWords>,
+    ...ayahRuns({ ayah, palette, muted: false }),
+    side === 'before' && ayah.basmala && <AyahWords key={`${ayah.key}a`} look={mutedText}>{` ${ayah.basmala.join(' ')} `}</AyahWords>,
+    ' ',
+  ]);
   const basmala = first.basmala && <AyahFlow center color={palette.muted} menu={false}><AyahWords>{first.basmala.join(' ')}</AyahWords></AyahFlow>;
   return (
-    // The card's own buttons sit beside its tap area, not in it: a button inside a pressable is lost on the web and to screen readers (R0055).
+    // see R0055
     <View style={stacked ? { width, paddingVertical: 8 } : { width, opacity: current ? 1 : 0.45, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD, paddingHorizontal: 12, paddingVertical: 8 }}>
     <Tap onPress={onPress} accessible={!!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={`${surahNames[surah]} ${range}`}>
-      {/* As the compare card heads a side (owner, 2026-11-15): the buttons at the right edge, in the thumb's reach, and the surah's
-          name and number in the middle. The row is set left to right and filled from its right end, in any host. */}
       <View {...({ dir: 'ltr' } as object)} onLayout={event => setHead(event.nativeEvent.layout.height)} style={{ direction: 'ltr', flexDirection: 'row-reverse', alignItems: 'center', gap: 4, marginBottom: 4, minHeight: 26 }}>
         <Text style={{ flex: 1, color: palette.muted, fontSize: 15, textAlign: 'center', paddingHorizontal: current && !still ? (tools ? 64 : 32) : 0 }}>
           {lastSurah !== surah ? `${surahNames[surah]} ${num(number)} ثم ${surahNames[lastSurah]} ${num(lastNumber)}` : `${surahNames[surah]} ${range}`}{at === 'before' ? ' · قبلها' : at === 'after' ? ' · بعدها' : ''}
@@ -150,19 +134,17 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
       {at === 'after' && basmala}
       {around ? <AyahFlow center color={palette.ink} menu={false}>
           {aroundOf(around.before, 'before')}
-          {cell.ayat.map((ayah, index) => <Ayah key={ayah.key} ayah={ayah} palette={palette} muted={false} light={tapped} read={read} shown={shownOf(index)} />)}
+          {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, muted: false, light: tapped, read, shown: shownOf(index) }), ' '])}
           {aroundOf(around.after, 'after')}
         </AyahFlow>
-      : wordViews && !muted
-        // Each word its own box, so the connection lines can find it: a wrapping row from the right, as the text runs.
-        ? <AyahFlow row center color={palette.ink} menu={false}>{cell.ayat.map((ayah, index) => <Ayah key={ayah.key} ayah={ayah} palette={palette} muted={muted} light={tapped} read={muted ? undefined : read} shown={shownOf(index)} />)}</AyahFlow>
+      : registry && !muted
+        ? <AyahFlow row center color={palette.ink} menu={false}>{cell.ayat.flatMap((ayah, index) => measuredWords({ ayah, palette, light: tapped, read, shown: shownOf(index), registry }))}</AyahFlow>
         : <AyahFlow center color={muted ? palette.muted : palette.ink} menu={false}>
-          {cell.ayat.map((ayah, index) => <Ayah key={ayah.key} ayah={ayah} palette={palette} muted={muted} light={tapped} read={muted ? undefined : read} shown={shownOf(index)} />)}
+          {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, muted, light: tapped, read: muted ? undefined : read, shown: shownOf(index) }), ' '])}
         </AyahFlow>}
       {at === 'before' && basmala}
       {at === 'ayah' && note?.(own.key)}
     </Tap>
-    {/* Centred on the heading row, as when they sat in it. */}
     {current && !still && <View style={{ position: 'absolute', top: 8, right: stacked ? 0 : 12, height: head, flexDirection: 'row-reverse', alignItems: 'center', gap: 4, zIndex: 1 }}>
       <IconButton Icon={FEATURE_ICON.mushaf} label={`قراءة ${surahNames[own.key.split(':').map(Number)[0]]} ${num(Number(own.key.split(':')[1]))}`} onPress={() => readAyah(own.key)} size="small" />
       {tools}
@@ -171,7 +153,6 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
   );
 }
 
-/** The matrix as share as image draws it: the ayah column only, one card per row. */
 export function MatrixShare({ presentation, palette, width }: { presentation: Presentation; palette: Palette; width: number }) {
   const matrix = useMemo(() => matrixOf(presentation, false), [presentation]);
   return (
@@ -181,37 +162,28 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
   );
 }
 
-/**
- * The website's ayah matrix: a row per ayah of the tree, coloured where every row shares a word. With the surrounding switch,
- * the ayah before and after each sit in columns either side; a sideways swipe steps a column, then on to the next tree.
- */
-export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, connections, growth, reading, onColumn, alongside, note, below, onScroll }: Props) {
+export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, connections, growth, reading, onColumn, alongside, note, below, after, onScroll, bottom = 0 }: Props) {
   const matrix = useMemo(() => matrixOf(presentation, around), [presentation, around]);
   const count = matrix.columns.length;
-  // One column fills the card; with the ayat around it, its neighbours peek in from the sides.
-  // On home the card's frame is the view's edge; on the branches page it keeps a margin from the screen's.
-  // Inside a card (a checked quiz in a feed card) the matrix draws no frame of its own: no box in a box (owner, 2026-11-19).
   const inside = useInsideCard();
   const framed = !pinFooter && !inside;
   const width = count === 1 ? view.width - 2 * PAD - (framed ? 2 * EDGE : 0) : Math.round(view.width * SHARE);
   const step = width + GAP;
-  // Columns run right to left like the text: the ayah before on the right, the ayah after on the left.
   const xOf = (i: number) => PAD + (count - 1 - i) * step;
   const shiftOf = (i: number) => view.width / 2 - (xOf(i) + width / 2);
   const start = matrix.columns.indexOf('ayah');
   const [column, setColumn] = useState(start);
-  useEffect(() => { if (column !== start) onColumn?.(); }, [column]); // eslint-disable-line react-hooks/exhaustive-deps
+  useOnChange([column], () => { if (column !== start) onColumn?.(); });
   const shift = useSharedValue(shiftOf(start));
   const base = useSharedValue(shiftOf(start));
   const at = useSharedValue(start);
   const mode = useSharedValue<'column' | 'swipe' | 'none'>('none');
   const from = useSharedValue(0);
   const shifts = matrix.columns.map((_, i) => shiftOf(i));
-  // A new card width (the phone turned) keeps the same column in the middle.
-  useEffect(() => {
+  useOnChange([view.width], () => {
     base.value = shifts[at.value];
     shift.value = shifts[at.value];
-  }, [view.width]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   const goTo = (i: number) => {
     at.value = i;
@@ -261,13 +233,10 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
   const lanes = useAnimatedStyle(() => ({ transform: [{ translateX: shift.value }] }));
   const middle = matrix.columns.indexOf('ayah');
   const lines = useConnectionLines(connections, column === middle, palette);
-  // In the studio's recall mode, a mark where the next line lands waits for a tap (or its timer).
   const asked = growth?.ask && lines.routes.find(route => route.id === growth.ask!.id);
   const keysOf = (cell: MatrixCell) => cell?.ayat.map(ayah => ayah.key) ?? [];
-  // A tapped word lights the words lined up with it in the other rows, as on the compare tab.
   const [lit, setLit] = useState<string | null>(null);
-  // Links are numbered per tree, so a new tree starts with nothing lit.
-  useEffect(() => setLit(null), [presentation]);
+  useAdjustOn([presentation], () => setLit(null));
   const light: Light = { lit, onWord: link => setLit(current => (current === link ? null : link)) };
   const fit = useFitReport(onFit);
 
@@ -275,9 +244,8 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
   return (
     <GestureDetector gesture={pan}>
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
-        <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD } : { flex: 1 }} contentContainerStyle={{ paddingVertical: framed ? 12 : 0 }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD } : { flex: 1 }} contentContainerStyle={{ paddingTop: framed ? 12 : 0, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           <Words.Provider value={connections ? lines.registry : null}>
-          {/* One card as wide as all its columns (owner, 2026-11-14): the rows parted by rules, solid between surahs and dashed within one. */}
           <Animated.View ref={lines.frame} onLayout={lines.measure} collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (
               <Fragment key={r}>
@@ -312,6 +280,7 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
           </Animated.View>
           </Words.Provider>
           {!pinFooter && footer}
+          {!pinFooter && after}
         </ScrollView>
         {pinFooter && footer}
       </View>
@@ -321,7 +290,6 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
 
 const surahOf = (cell: MatrixCell) => cell?.ayat[0]?.key.split(':')[0];
 
-/** A rule across the matrix card between two rows; iOS draws no dashed border on one edge only, so a dashed box is clipped to its top edge. */
 function RowRule({ dashed, color }: { dashed: boolean; color: string }) {
   if (!dashed) return <View style={{ height: 1, backgroundColor: color }} />;
   return <View style={{ height: 1, overflow: 'hidden' }}><View style={{ height: 3, borderWidth: 1, borderColor: color, borderStyle: 'dashed' }} /></View>;
@@ -329,26 +297,24 @@ function RowRule({ dashed, color }: { dashed: boolean; color: string }) {
 
 type Box = { left: number; right: number; top: number; bottom: number };
 
-/**
- * The website's ConnectionLines: a curve from each word of one ayah to its counterpart in the next, coloured by the kind of
- * difference; a word missing on one side points at the gap where it would sit. Words are measured in the lane's own points.
- */
 function useConnectionLines(connections: Props['connections'], shown: boolean, palette: Palette) {
   const words = useRef(new Map<string, Host>()).current;
   const frame = useRef<Host>(null);
   const [routes, setRoutes] = useState<Route[]>([]);
   const [layout, setLayout] = useState(0);
-  // Many words report their layout at once: measure once, on the next frame.
   const pending = useRef(false);
+  const frameLater = useLater();
   const measure = useCallback(() => {
     if (pending.current) return;
     pending.current = true;
-    requestAnimationFrame(() => { pending.current = false; setLayout(value => value + 1); });
-  }, []);
+    frameLater.nextFrame(() => { pending.current = false; setLayout(value => value + 1); });
+  }, [frameLater]);
+  const begin = useLatestRun();
   const registry = useMemo(() => ({ words, measure }), [words, measure]);
   const group = connections?.group;
   const tags = connections?.tags.join(' ') ?? '';
-  useEffect(() => {
+  useOnChange([group, tags, shown, layout, words, palette], () => {
+    const live = begin();
     const root = frame.current;
     if (!root || !group || !tags || !shown) { setRoutes([]); return; }
     const links = tags.split(' ').flatMap(tag => wordConnections(group, tag as Tag).map(link => ({ ...link, tag: tag as Tag })));
@@ -369,7 +335,6 @@ function useConnectionLines(connections: Props['connections'], shown: boolean, p
       const all = boxes as Box[];
       return { left: Math.min(...all.map(box => box.left)), right: Math.max(...all.map(box => box.right)), top: Math.min(...all.map(box => box.top)), bottom: Math.max(...all.map(box => box.bottom)) };
     };
-    let active = true;
     void Promise.all(links.map(async (link, index) => {
       const [a, b] = await Promise.all([end(link.from), end(link.to)]);
       if (!a || !b) return [];
@@ -377,8 +342,7 @@ function useConnectionLines(connections: Props['connections'], shown: boolean, p
       const to = { x: (b.left + b.right) / 2, y: b.top - 2 };
       const mid = (from.y + to.y) / 2;
       return [{ id: `r${index}`, tag: link.tag, from, to, d: `M ${from.x} ${from.y} C ${from.x} ${mid}, ${to.x} ${mid}, ${to.x} ${to.y}` }];
-    })).then(found => { if (active) setRoutes(found.flat()); });
-    return () => { active = false; };
-  }, [group, tags, shown, layout, words, palette]);
+    })).then(found => { if (live()) setRoutes(found.flat()); });
+  });
   return { registry, frame, routes, measure };
 }

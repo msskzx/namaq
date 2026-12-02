@@ -3,13 +3,13 @@ import { Text } from '@/ui/Text';
 import { Check } from 'lucide-react-native';
 import { MODE_PREVIEW, THEME_TILES, cardColour, currentTile, tintSurfaces, type CardMode } from '@shared/cardTint';
 import { cardTints, markMode, themeChoice } from '@/lib/settings';
-import { MARK_LEGEND, MARK_MODE_NAMES, MARK_MODES, MARK_SETTING_LABEL, markTones, type Likeness } from '@shared/quran/wordMatch';
+import { MARK_LEGEND, MARK_MODE_NAMES, MARK_MODES, MARK_SETTING_LABEL, type Likeness } from '@shared/quran/wordMatch';
 import type { Palette } from '@/lib/theme';
+import { modeTones } from '@/lib/marks';
 import Card from '@/ui/Card';
 import { MiniQuran } from './quran/text/AyahFlow';
 import { SAMPLE_AYAH, TILE_SHARE } from '@shared/viewPreview';
 
-/** A small page with a card on it: the tile's page colour, card tint and the sample ayah, its ending in the accent. */
 function Mini({ mode, tint, small }: { mode: CardMode; tint: string; small?: boolean }) {
   const colours = MODE_PREVIEW[mode];
   const card = cardColour(mode, tint);
@@ -24,7 +24,6 @@ function Mini({ mode, tint, small }: { mode: CardMode; tint: string; small?: boo
   );
 }
 
-/** One preview tile: a small picture with a check when chosen, and its name under it. */
 function Tile({ name, on, onPress, palette, children }: { name: string; on: boolean; onPress: () => void; palette: Palette; children: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={name}
@@ -40,7 +39,6 @@ function Tile({ name, on, onPress, palette, children }: { name: string; on: bool
   );
 }
 
-/** The look as preview tiles, as on the website: light paper or lighter, device, dark or black. */
 export default function ThemeTiles({ palette }: { palette: Palette }) {
   const [theme, setTheme] = themeChoice.use();
   const [tints, setTints] = cardTints.use();
@@ -68,21 +66,19 @@ export default function ThemeTiles({ palette }: { palette: Palette }) {
   );
 }
 
-/** How words the ayat share are coloured: each tile draws the legend's words as that choice colours them. */
 export function MarkTiles({ palette }: { palette: Palette }) {
   const [mode, setMode] = markMode.use();
-  const tones = { exact: palette.accent, written: palette.amber, root: palette.root };
   const words = MARK_LEGEND.filter((item): item is typeof item & { kind: Likeness } => item.kind !== 'plain');
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.muted, fontSize: 14 }}>{MARK_SETTING_LABEL.ar}</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={MARK_SETTING_LABEL.ar} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
         {MARK_MODES.map(option => {
-          const shown = markTones(option, tones);
+          const shown = modeTones(palette, option);
           return (
             <Tile key={option} name={MARK_MODE_NAMES[option].ar} on={mode === option} onPress={() => setMode(option)} palette={palette}>
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card }}>
-                {words.map(item => <MiniQuran key={item.kind} share={TILE_SHARE.words} look={{ color: shown[item.kind] ?? palette.ink }}>{item.word}</MiniQuran>)}
+                {words.map(item => <MiniQuran key={item.kind} share={TILE_SHARE.words} look={{ color: palette.ink, backgroundColor: shown[item.kind] }}>{item.word}</MiniQuran>)}
               </View>
             </Tile>
           );
@@ -92,20 +88,16 @@ export function MarkTiles({ palette }: { palette: Palette }) {
   );
 }
 
-/**
- * The settings' preview (owner, 2026-11-24): a card as the app draws it now, in the chosen look, with the sample ayah and
- * the shared words in the chosen colours; it stays at the top of the settings while they change under it.
- */
 export function LookPreview({ palette }: { palette: Palette }) {
   const [mode] = markMode.use();
-  const shown = markTones(mode, { exact: palette.accent, written: palette.amber, root: palette.root });
+  const shown = modeTones(palette, mode);
   const words = MARK_LEGEND.filter((item): item is typeof item & { kind: Likeness } => item.kind !== 'plain');
   return (
-    <Card palette={palette} pad={[10, 14]} gap={4}>
+    <Card palette={palette} pad={[10, 14]} gap={4} node>
       <Text style={{ color: palette.muted, fontSize: 13 }}>هكذا تبدو البطاقات الآن</Text>
-      <MiniQuran share={0.9}>{SAMPLE_AYAH.start} {SAMPLE_AYAH.end} <Text style={{ color: palette.accent }}>{SAMPLE_AYAH.ending}</Text></MiniQuran>
+      <MiniQuran share={0.9} look={{ color: palette.ink }}>{SAMPLE_AYAH.start} {SAMPLE_AYAH.end} <Text style={{ color: palette.accent }}>{SAMPLE_AYAH.ending}</Text></MiniQuran>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14 }}>
-        {words.map(item => <MiniQuran key={item.kind} share={0.6} look={{ color: shown[item.kind] ?? palette.ink }}>{item.word}</MiniQuran>)}
+        {words.map(item => <MiniQuran key={item.kind} share={0.6} look={{ color: palette.ink, backgroundColor: shown[item.kind] }}>{item.word}</MiniQuran>)}
       </View>
       <Text style={{ color: palette.muted, fontSize: 12 }}>الطور ١٧</Text>
     </Card>

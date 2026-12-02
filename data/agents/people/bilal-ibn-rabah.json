@@ -1,0 +1,11 @@
+{
+  "slug": "bilal-ibn-rabah",
+  "name": "بلال بن رباح",
+  "nameTransliterated": "Bilal ibn Rabah",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "bilal-ibn-rabah-siyar76/sex"
+    ]
+  }
+}

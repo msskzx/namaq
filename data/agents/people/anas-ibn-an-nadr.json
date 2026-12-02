@@ -1,0 +1,11 @@
+{
+  "slug": "anas-ibn-an-nadr",
+  "name": "أنس بن النضر",
+  "nameTransliterated": "Anas ibn an-Nadr",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "anas-nadr/sex"
+    ]
+  }
+}

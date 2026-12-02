@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import forty from './data/hadith/forty.json';
 import units from './data/hadith/units.json';
-import { COLLECTOR, PROPHET_AGENT, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type AppForty, type AppHadith, type SceneView } from './hadith';
+import { COLLECTOR, PROPHET_AGENT, printedIsnad, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type AppForty, type AppHadith, type ChainView, type SceneView } from './hadith';
 
 const ENTRIES = (forty as AppForty).entries;
 
@@ -23,7 +23,6 @@ describe('recordedIn («من أخرجه»)', () => {
     for (const entry of ENTRIES) {
       const boxes = recordedIn(entry);
       for (const name of entry.named) expect(boxes.some(box => box.name === name && box.named), `${entry.n}: ${name}`).toBe(true);
-      // A named book we hold a record of is one numbered box, never a second unnumbered one beside it.
       for (const record of entry.records) expect(boxes.filter(box => box.number === undefined && box.name === COLLECTOR[record.book]), `${entry.n}: ${record.book}`).toEqual([]);
       for (const box of boxes) expect(box.named, `${entry.n}: ${box.name}`).toBe(entry.named.includes(box.name));
     }
@@ -54,7 +53,6 @@ describe('the colours of a scene\'s speakers', () => {
 
   it('never gives two speakers of one scene the same colour while there are colours enough, nor anyone else the Prophet\'s', () => {
     for (const scenes of SCENES) {
-      // A colour for each speaker besides the one kept for the Prophet ﷺ: just enough.
       const enough = 1 + Math.max(...scenes.map(scene => sceneSpeakers(scene.lines).length));
       for (const [i, slots] of sceneSlots(scenes, enough).entries()) {
         const speakers = sceneSpeakers(scenes[i].lines);
@@ -85,6 +83,22 @@ describe('splitLead (the words before a bubble)', () => {
       if (line.kind !== 'narration') continue;
       const { before, lead } = splitLead(line.text);
       expect([before, lead].filter(Boolean).join(' ').replace(/\s+/g, ' ')).toBe(line.text.trim().replace(/\s+/g, ' '));
+    }
+  });
+});
+
+describe('printedIsnad', () => {
+  const reports = (units as unknown as AppHadith).units.flatMap(unit => unit.reports).filter(report => report.scenes.length && report.fullText);
+  const links = (chain: ChainView): string[] => [...chain.links.flatMap(link => (link.gap || !link.text ? [] : [link.text])), ...(chain.branches ?? []).flatMap(links)];
+  it('is the printed text from its start through every narrator, so the chain over the scenes is never cut and the scenes hold the rest word for word', () => {
+    expect(reports.length).toBeGreaterThan(0);
+    for (const report of reports) {
+      const isnad = printedIsnad(report)!;
+      expect(report.fullText!.startsWith(isnad)).toBe(true);
+      for (const link of links(report.chain!)) expect(isnad).toContain(link);
+      // see docs/release-plan.md
+      const letters = (text: string) => text.replace(/[\s«»"]/g, '');
+      expect(letters(report.fullText!.slice(isnad.length))).toBe(letters(report.scenes.flatMap(scene => scene.lines.map(line => line.text)).join('')));
     }
   });
 });

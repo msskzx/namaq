@@ -1,0 +1,11 @@
+{
+  "slug": "musab-ibn-umayr",
+  "name": "مصعب بن عمير",
+  "nameTransliterated": "Musab ibn Umayr",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "musab/sex"
+    ]
+  }
+}

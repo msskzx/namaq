@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Graph-only: named in data/history/batches/arwa-bint-abd-al-muttalib-siyar175
@@ -8,14 +8,11 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const artah = {
   kind: 'PERSON',
   slug: 'artah',
-  name: 'أرطاة',
-  nameTransliterated: 'Artah',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default artah;

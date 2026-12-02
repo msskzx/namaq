@@ -1,13 +1,10 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const ubaydahIbnAlHarith = {
   kind: 'PERSON',
   slug: 'ubaydah-ibn-al-harith',
-  name: 'عُبَيْدَةُ بنُ الحَارِثِ',
-  nameTransliterated: 'Ubaydah ibn al-Harith',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['ubaydah-ibn-al-harith-siyar45/sex'] },
     fullName: {
       value: 'عُبَيْدَةُ بنُ الحَارِثِ بنِ المُطَّلِبِ بنِ عَبْدِ مَنَافٍ بنِ قُصَيٍّ القُرَشِيُّ المُطَّلِبِيُّ',
       claims: ['ubaydah-ibn-al-harith-siyar45/fullName'],
@@ -32,6 +29,6 @@ const ubaydahIbnAlHarith = {
     { type: 'HUSBAND', inverse: 'WIFE', to: 'zaynab-bint-khuzaymah', claims: ['zaynab-khuzaymah/wife-ubaydah'] },
     { type: 'SON', inverse: 'FATHER', to: 'al-harith-ibn-al-muttalib', claims: ['ubaydah-ibn-al-harith-siyar45/father'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ubaydahIbnAlHarith;

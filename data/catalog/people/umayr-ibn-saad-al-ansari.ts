@@ -1,14 +1,11 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // data/history/batches/umayr-ibn-saad-al-ansari, entry 12.
 const umayrIbnSaadAlAnsari = {
   kind: 'PERSON',
   slug: 'umayr-ibn-saad-al-ansari',
-  name: 'عُمَيْرُ بنُ سَعْدٍ الأَنْصَارِيُّ',
-  nameTransliterated: 'Umayr ibn Saad al-Ansari',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عُمَيْرُ بنُ سَعْدِ بنِ شُهَيْدٍ الأَنْصَارِيُّ الأَوْسِيُّ',
       claims: ['umayr-ibn-saad-al-ansari-siyar/full-name'],
@@ -44,6 +41,6 @@ const umayrIbnSaadAlAnsari = {
       claims: ['umayr-ibn-saad-al-ansari-siyar/son-abd-al-rahman'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default umayrIbnSaadAlAnsari;

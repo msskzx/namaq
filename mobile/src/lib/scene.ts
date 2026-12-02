@@ -1,35 +1,24 @@
 import type { Beat } from './growth';
 import { OUTRO, PAUSE, READY } from '@shared/video/recorder';
 import { FLOW_LINE } from '@shared/quran/quranText/flow';
+import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
+import { BAND_RUNS } from '@shared/quran/quranText/bands';
 
 export { VIDEO_TYPES } from '@shared/video/recorder';
 
-/** A box's words and labels, as the video draws them. */
-export type SceneText = { size: number; words: { text: string; color: string }[]; header?: string; footer?: string; muted?: boolean; bare?: boolean; keys?: string[];
-  /** Each label and run of words where the app laid it out in the box; without them the words are centred in the box. */
+export type SceneWord = { text: string; color: string; band?: string };
+export type SceneText = { size: number; words: SceneWord[]; header?: string; footer?: string; muted?: boolean; bare?: boolean; keys?: string[];
   parts?: ScenePart[] };
-/** A label (a reference, `rule` when a line runs under it, `tab` on a tab over the box's edge) or the box's words, at its place in the tree, in tree points. */
 export type ScenePart = { x: number; y: number; w: number; h: number; size: number; label?: string; align?: 'center' | 'right'; rule?: boolean;
-  /** A label on a tab over the box's edge, outlined as the box is: 'dashed' on a surrounding ayah's box. */
   tab?: boolean | 'dashed';
-  words?: { text: string; color: string }[]; lineHeight?: number;
-  /** A braid's strand: its outline, round at 10, in the rule colour (its words and references are parts of their own). */
+  words?: SceneWord[]; lineHeight?: number;
   frame?: boolean;
-  /** The lines into (`join` false) or out of a braid, one per strand, as BranchTree's BraidEdge draws them. */
   braid?: { count: number; join: boolean } };
 export type SceneBox = SceneText & { id: string; x: number; y: number; w: number; h: number };
-/** A connector from a box to one in its fan; `back` fans open before the root (words and ayat before the phrase). */
 export type SceneEdge = { from: string; to: string; back: boolean };
-/** The drawn tree, measured in its own points. */
 export type TreeScene = { width: number; height: number; down: boolean; boxes: SceneBox[]; edges: SceneEdge[] };
 
-/** A vertical story frame, as Instagram and WhatsApp status show it. */
 export const FRAME = { width: 1080, height: 1920 };
-/**
- * Where the tree sits in the frame (scaled to fill its middle, centred), and each connector's corners in tree points:
- * out of the parent's side (or foot, top down), along the spine, into the child, matching BranchTree's stub and elbow.
- * Plain JavaScript, since the recorder runs it inside a web view (the phone's engine cannot hand a function's source over).
- */
 const GEOMETRY = String.raw`
 // BranchTree's measures: the stub out of a box (14) meets the spine's 2-point line at its middle; the first and last child's
 // lines curve into the spine with a radius of 10. Boxes are round at 14 on every corner, as CARD.
@@ -57,35 +46,23 @@ function edgePath(from, to, down, back) {
 type Point = [number, number];
 type Area = { x: number; y: number; width: number; height: number };
 type Geometry = { placeTree: (scene: Pick<TreeScene, 'width' | 'height'>, area?: Area) => { scale: number; x: number; y: number }; edgePath: (from: SceneBox, to: SceneBox, down: boolean, back: boolean) => Point[] };
-/** The recorder's geometry, run here for the tests. */
 export const geometry = (): Geometry => new Function(`${GEOMETRY}; return { placeTree: placeTree, edgePath: edgePath };`)();
 
-/** The app's colours; `lit` is a box on the lit path, the path's blue over the paper as BranchTree blends it. */
 export type Look = { paper: string; ink: string; muted: string; rule: string; accent: string; path: string; green: string; deep: string; card: string; lit: string; font: string; ui: string; logo: string;
-  /** The read-along's highlight, as the app's: the word read on it. */
   highlight?: string; onHighlight?: string };
-/**
- * An ayah of the tree as the video's chip and card show it, as the matrix's ayah card does in the app: the chip's surah and number,
- * the card's surah name and «الآية …» line, and its words coloured as the matrix colours them, each ayah's number at its end.
- */
-export type VideoAyah = { key: string; chip: string; name: string; label: string; words: { text: string; color: string; end?: boolean; id?: string }[] };
+export type VideoAyah = { key: string; chip: string; name: string; label: string; words: (SceneWord & { end?: boolean; id?: string })[] };
 export type VideoInput = { scene: TreeScene; beats: Beat[]; look: Look; speed: number; ask: boolean; timer: number; types: string[]; ayat: VideoAyah[] };
 
 
-/**
- * The page that records the video: it grows the tree on a canvas with the beats the studio plays, records it,
- * and posts the file back as base64 (to the app's WebView, or to the web build's parent page).
- * Plain JavaScript in a string, since it runs inside a web view.
- */
-/** What the recorder page says back, checked: a finished video (base64 of a video type) or a failure, an empty recording included; anything else is nothing. */
-export type RecorderMessage = { type: 'video'; data: string; mime: string } | { type: 'error' };
+export type RecorderMessage = { type: 'video'; data: string; mime: string } | { type: 'error' | 'warning'; reason: string };
 export function readRecorderMessage(text: string): RecorderMessage | null {
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { return null; }
   if (!parsed || typeof parsed !== 'object') return null;
-  const { type, data, mime } = parsed as { type?: unknown; data?: unknown; mime?: unknown };
-  // A recording with no data is a failed one: there is nothing to share.
-  if (type === 'error' || (type === 'video' && data === '')) return { type: 'error' };
+  const { type, data, mime, message } = parsed as { type?: unknown; data?: unknown; mime?: unknown; message?: unknown };
+  if (type === 'error') return { type: 'error', reason: typeof message === 'string' && message ? message : 'the recorder failed without a message' };
+  if (type === 'video' && data === '') return { type: 'error', reason: 'the recording is empty' };
+  if (type === 'warning' && typeof message === 'string') return { type, reason: message };
   if (type === 'video' && typeof data === 'string' && data.length > 0 && typeof mime === 'string' && mime.startsWith('video/')) return { type, data, mime };
   return null;
 }
@@ -94,8 +71,9 @@ export function recorderPage(input: VideoInput, fontFace = '') {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${fontFace}html,body{margin:0;height:100%;background:${input.look.paper};overflow:hidden}canvas{display:block;height:100%;width:auto;margin:0 auto;max-width:100%;object-fit:contain}</style></head>
 <body><canvas width="${FRAME.width}" height="${FRAME.height}"></canvas><script>
-var INPUT = ${JSON.stringify(input).replace(/</g, '\\u003c')};
+var INPUT = ${mushafMarkOrder(JSON.stringify(input)).replace(/</g, '\\u003c')};
 ${GEOMETRY}
+${BAND_RUNS}
 ${READY}
 ${OUTRO}
 ${RECORDER}
@@ -128,10 +106,10 @@ function holds(box) { return !!(lit && box.keys && box.keys.indexOf(lit) >= 0); 
 function alpha(id, t) { if (hidden[id]) return 0; var at = shownAt[id]; return at === undefined ? 1 : Math.min(1, (t - at) / FADE); }
 
 // A box as CARD draws it: round at 14 on every corner, the border inside its edge.
-function roundRect(x, y, w, h, r) {
-  r = Math.min(r === undefined ? RADIUS : r, w / 2, h / 2);
-  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+function roundRect(x, y, w, h, r, right) {
+  var l = Math.min(r === undefined ? RADIUS : r, w / 2, h / 2), rr = right === undefined ? l : Math.min(right, w / 2, h / 2);
+  ctx.beginPath(); ctx.moveTo(x + l, y); ctx.arcTo(x + w, y, x + w, y + h, rr); ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, l); ctx.arcTo(x, y, x + w, y, l); ctx.closePath();
 }
 
 function wrap(words, width, size) {
@@ -140,13 +118,26 @@ function wrap(words, width, size) {
   words.forEach(function (word) {
     var w = ctx.measureText(word.text).width;
     if (line.length && used + space + w > width) { lines.push({ words: line, width: used }); line = []; used = 0; }
-    used += (line.length ? space : 0) + w; line.push({ text: word.text, color: word.color, width: w, end: word.end, id: word.id });
+    used += (line.length ? space : 0) + w; line.push({ text: word.text, color: word.color, band: word.band, width: w, end: word.end, id: word.id });
   });
   if (line.length) lines.push({ words: line, width: used });
   return lines;
 }
 
 // Words centred line by line in their place, as Words sets them (a line every FLOW_LINE of the size).
+function drawBands(tones, alphas, xs, words, top, height) {
+  bandRuns(tones.map(function (tone, i) { return tone && tone + ' ' + alphas[i]; })).forEach(function (run) {
+    if (!run.tone) return;
+    var left = xs[run.to - 1], right = xs[run.from] + words[run.from].width;
+    right = run.before ? (right + xs[run.from - 1]) / 2 : right + 4;
+    left = run.after ? (left + xs[run.to] + words[run.to].width) / 2 : left - 4;
+    ctx.globalAlpha = alphas[run.from];
+    roundRect(left, top, right - left, height, run.after ? 0 : 8, run.before ? 0 : 8);
+    ctx.fillStyle = tones[run.from]; ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+}
+
 function drawWords(words, size, lineHeight, rect) {
   // The place is exactly as wide as its longest line: a pixel of slack keeps rounding from breaking that line in two.
   // A line more than the app broke into keeps inside the place, so it never runs onto the box's references.
@@ -155,12 +146,10 @@ function drawWords(words, size, lineHeight, rect) {
   ctx.font = size + 'px ' + look.font; ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   var space = ctx.measureText(' ').width;
   lines.forEach(function (line) {
-    var x = rect.x + rect.w / 2 + line.width / 2;
-    line.words.forEach(function (word) {
-      x -= word.width;
-      ctx.fillStyle = word.color; ctx.fillText(word.text, x, y + height / 2);
-      x -= space;
-    });
+    var x = rect.x + rect.w / 2 + line.width / 2, at = [];
+    line.words.forEach(function (word) { x -= word.width; at.push(x); x -= space; });
+    drawBands(line.words.map(function (word) { return word.band; }), line.words.map(function () { return 1; }), at, line.words, y + height * 0.12, height * 0.76);
+    line.words.forEach(function (word, i) { ctx.fillStyle = word.color; ctx.fillText(word.text, at[i], y + height / 2); });
     y += height;
   });
 }
@@ -331,15 +320,17 @@ function drawCard(key, t) {
   ctx.font = card.size + 'px ' + look.font; ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   var space = ctx.measureText(' ').width, index = 0, read = 0;
   card.lines.forEach(function (line) {
-    var at = x + width - pad;
+    var at = x + width - pad, xs = [], alphas = [], readings = [];
     line.words.forEach(function (word) {
-      at -= word.width;
+      at -= word.width; xs.push(at); at -= space;
       if (!word.end) read++;
-      var a = wordAlpha(key, index++, read, t);
-      var reading = word.id && now[word.id] && look.highlight;
-      if (reading) { roundRect(at - 4, y + lineHeight * 0.12, word.width + 8, lineHeight * 0.76, 8); ctx.fillStyle = look.highlight; ctx.fill(); }
-      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = reading ? look.onHighlight : word.color; ctx.fillText(word.text, at, y + lineHeight / 2); ctx.globalAlpha = 1; }
-      at -= space;
+      alphas.push(wordAlpha(key, index++, read, t));
+      readings.push(!!(word.id && now[word.id] && look.highlight));
+    });
+    drawBands(line.words.map(function (word, i) { return readings[i] ? look.highlight : alphas[i] > 0 ? word.band : undefined; }),
+      alphas.map(function (alpha, i) { return readings[i] ? 1 : alpha; }), xs, line.words, y + lineHeight * 0.12, lineHeight * 0.76);
+    line.words.forEach(function (word, i) {
+      if (alphas[i] > 0) { ctx.globalAlpha = alphas[i]; ctx.fillStyle = readings[i] ? look.onHighlight : word.color; ctx.fillText(word.text, xs[i], y + lineHeight / 2); ctx.globalAlpha = 1; }
     });
     y += lineHeight;
   });
@@ -477,7 +468,7 @@ else {
   }
   ${PAUSE}
   var uiFont = document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load('40px ' + look.ui), document.fonts.load('bold 40px ' + look.ui), document.fonts.load('40px ' + look.font)]).catch(function () {})
+    ? Promise.all([document.fonts.load('40px ' + look.ui), document.fonts.load('bold 40px ' + look.ui), document.fonts.load('40px ' + look.font)]).catch(function (error) { send({ type: 'warning', message: 'fonts did not load: ' + String(error) }); })
     : Promise.resolve();
   // The chips, the card and the tree's place are measured once the app's fonts have loaded.
   uiFont.then(function () { layout(); ready(logo, look.font, function () { start = performance.now(); recorder.start(); started(); enter(0, 0); requestAnimationFrame(tick); }); });

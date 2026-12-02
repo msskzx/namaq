@@ -1,0 +1,11 @@
+{
+  "slug": "muawwidh-ibn-afra",
+  "name": "معوذ بن عفراء",
+  "nameTransliterated": "Muawwidh ibn Afra",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "muawwidh-afra/sex"
+    ]
+  }
+}

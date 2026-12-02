@@ -1,8 +1,15 @@
+import forty from '../../shared/data/hadith/forty.json';
+import units from '../../shared/data/hadith/units.json';
 import { expect, open, tab, test } from './fixtures';
+
+const CHAIN_START = 30;
+
+const fortyChain = (n: number, number: number) => forty.entries.find(entry => entry.n === n)!.records.find(record => record.number === number)!.text.slice(0, CHAIN_START);
+const unitChain = (id: string) => (units.units as { id: string; reports: { fullText?: string }[] }[]).find(unit => unit.id === id)!.reports.find(report => report.fullText)!.fullText!.slice(0, CHAIN_START);
 
 // The hadith tab (owner, 2026-11-18): al-Nawawi's Forty, each opening with his text and the Sahihayn records he names
 // (shared/data/hadith/forty.json, written by scripts/hadith/buildForty.ts); no. 2 opens the Jibril pages with their scenes.
-test('the hadith tab lists the Forty, and one opens with its chain drawn or its whole text', async ({ page }) => {
+test('the hadith tab lists the Forty, and one opens with its whole printed chain', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
   await expect(page.getByRole('textbox', { name: 'ابحث في الصحيحين' }).filter({ visible: true })).toBeVisible();
@@ -14,10 +21,10 @@ test('the hadith tab lists the Forty, and one opens with its chain drawn or its 
   await expect(page.getByRole('heading', { name: 'في صحيح البخاري' })).toBeVisible();
   // «من أخرجه» (owner, 2026-11-19): each book with its number, al-Nawawi's own marked.
   await expect(page.getByLabel('البخاري ٦٠١٨، سمّاه النووي؛ مسلم ٤٧، سمّاه النووي')).toBeVisible();
-  await expect(page.getByLabel(/^الإسناد: البخاري، قُتَيْبَةُ/)).toBeVisible();
-  await page.getByRole('tab', { name: 'النص', exact: true }).click();
-  await expect(page.getByLabel(/^الإسناد: البخاري/)).toHaveCount(0);
-  await expect(page.getByText(/^٦٠١٨ - /)).toBeVisible();
+  // Owner, 2026-12-02: the chain is never cut and not drawn in release 1; the printed isnad stands whole before the words,
+  // with no «الرسم» tab.
+  await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(0);
+  await expect(page.getByText(fortyChain(15, 6018), { exact: false })).toBeVisible();
   // The hadith button tapped on a hadith goes back to the list it was opened from.
   await tab(page, 'الحديث').click();
   await expect(page).toHaveURL(/\/hadith-book\?book=forty$/);
@@ -62,13 +69,29 @@ test('a Sahih\'s page finds kitabs and bab headings by a word', async ({ page })
   await expect(page.getByRole('link', { name: 'كِتَابُ الْحَيْضِ', exact: true })).toBeVisible();
   await expect(page.getByText(/^بَابُ اعْتِزَالِ/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'بدء الوحي', exact: true })).toHaveCount(0);
+  // A bab the search found opens its own page (owner 2026-11-24: a bab's name did not open it).
+  await page.getByRole('link', { name: /^بَابُ اعْتِزَالِ/ }).first().click();
+  await expect(page).toHaveURL(/\/hadith-kitab\?book=bukhari&kitab=\d+&bab=\d+/);
+});
+
+// A kitab is the list of its babs, each a link to the bab's own page (owner's choice 2026-11-24, sketch hadith-design/sketch5 «أ»).
+test('a kitab lists its babs, and a bab opens on its own page with the next one a tap away', async ({ page }) => {
+  await open(page, '/hadith-kitab?book=bukhari&kitab=2');
+  await expect(page.getByRole('heading', { name: 'كِتَابُ الْإِيمَانِ' }).first()).toBeVisible();
+  await page.getByRole('link', { name: 'بَابُ أُمُورِ الْإِيمَانِ', exact: true }).click();
+  await expect(page).toHaveURL(/bab=2$/);
+  await expect(page.getByRole('heading', { name: 'بَابُ أُمُورِ الْإِيمَانِ' }).first()).toBeVisible();
+  await page.getByText('افتح الباب التالي').filter({ visible: true }).click();
+  await expect(page).toHaveURL(/bab=3$/);
 });
 
 test('the hadith of Jibril opens its scenes in al-Bukhari and in Muslim', async ({ page }) => {
   await open(page, '/hadith-forty?n=2');
   await page.getByRole('button', { name: 'رواية أبي هريرة في البخاري' }).click();
   await expect(page).toHaveURL(/\/hadith-unit\?unit=bukhari-jibril/);
-  await expect(page.getByLabel(/^الإسناد: البخاري، مُسَدَّدٌ/)).toBeVisible();
+  // Owner, 2026-12-02: the chain as printed, never drawn in release 1, before the scenes.
+  await expect(page.getByLabel(/^الإسناد: /)).toHaveCount(0);
+  await expect(page.getByText(unitChain('bukhari-jibril'), { exact: false })).toBeVisible();
   // The scenes are drawn with the speakers' chips, and no «المشهد ١» heading of ours (owner, 2026-11-22).
   await expect(page.getByText('رسول الله ﷺ', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/^المشهد /)).toHaveCount(0);
@@ -78,7 +101,7 @@ test('the hadith of Jibril opens its scenes in al-Bukhari and in Muslim', async 
   // Where else the same event is: Muslim's hadith opens over it, and back comes back.
   await page.getByRole('button', { name: 'اقرأ الحديث في صحيح مسلم' }).click();
   await expect(page).toHaveURL(/unit=muslim-jibril/);
-  await expect(page.getByLabel(/^الإسناد: مسلم/)).toBeVisible();
+  await expect(page.getByLabel(/^الإسناد: /)).toHaveCount(0);
   await page.getByRole('button', { name: 'رجوع' }).last().click();
   await expect(page).toHaveURL(/unit=bukhari-jibril/);
 });
@@ -128,24 +151,4 @@ test.describe('the «من أخرجه» card', () => {
     await page.getByRole('button', { name: 'افتح الحديث الخامس عشر' }).first().click();
     await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
   });
-});
-
-test.describe('the «من الإسناد» card', () => {
-  test.use({ seed: { bookmarks: [{ id: 'card:isnad:15', text: '', href: '', savedAt: Date.now() }] } });
-
-  // Owner, 2026-11-19: al-Bukhari's chain drawn as on the hadith's page, and its head opens that page.
-  test('a saved card draws al-Bukhari\'s chain and opens its hadith', async ({ page }) => {
-    await open(page, '/library');
-    await expect(page.getByLabel(/^الإسناد: البخاري، قُتَيْبَةُ/)).toBeVisible();
-    await page.getByRole('button', { name: 'افتح الحديث الخامس عشر' }).first().click();
-    await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
-  });
-});
-
-// Owner, 2026-11-24 (sketch hadith-design/sketch4): the line carries the narrators only; the Prophet ﷺ named before his
-// words heads the saying, not the drawing.
-test('a drawn chain names the narrators, and the Prophet ﷺ heads his words under it', async ({ page }) => {
-  await open(page, '/hadith-forty?n=1');
-  await expect(page.getByLabel(/^الإسناد: البخاري، عَبْدُ اللهِ بْنُ مَسْلَمَةَ، مَالِكٌ/).first()).toBeVisible();
-  await expect(page.getByText('رَسُولَ اللهِ ﷺ قَالَ:').first()).toBeVisible();
 });

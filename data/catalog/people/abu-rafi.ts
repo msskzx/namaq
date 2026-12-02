@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData8.ts entry. A Coptic mawla
@@ -10,16 +10,13 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuRafi = {
   kind: 'PERSON',
   slug: 'abu-rafi',
-  name: 'أبو رافع',
-  nameTransliterated: 'Abu Rafi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuRafi;

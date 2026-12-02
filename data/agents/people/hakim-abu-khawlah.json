@@ -1,0 +1,11 @@
+{
+  "slug": "hakim-abu-khawlah",
+  "name": "حكيم",
+  "nameTransliterated": "Hakim",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "khawlah-bint-hakim-siyar38/full-name"
+    ]
+  }
+}

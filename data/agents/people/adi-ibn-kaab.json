@@ -1,0 +1,9 @@
+{
+  "slug": "adi-ibn-kaab",
+  "name": "عدي بن كعب",
+  "nameTransliterated": "Adi ibn Kaab",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

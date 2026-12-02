@@ -1,0 +1,11 @@
+{
+  "slug": "saad-ibn-abi-waqqas",
+  "name": "سعد بن أبي وقاص",
+  "nameTransliterated": "Saad ibn Abi Waqqas",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "saad/sex"
+    ]
+  }
+}

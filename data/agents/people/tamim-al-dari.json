@@ -1,0 +1,9 @@
+{
+  "slug": "tamim-al-dari",
+  "name": "تميم الداري",
+  "nameTransliterated": "Tamim al-Dari",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

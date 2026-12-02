@@ -1,0 +1,80 @@
+import { createRequire } from 'node:module';
+import { describe, expect, it } from 'vitest';
+import { CARD_TINTS } from '@shared/cardTint';
+import { MARK_MODES } from '@shared/quran/wordMatch';
+import { contrastRatio, over, parseHex } from './contrast';
+import { paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
+
+const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
+
+type Tone = { name: string; colour: string };
+type Named = { name: string; label: string; palette: Palette };
+
+const PALETTES: Named[] = [
+  ...(['light', 'dark'] as const).flatMap(scheme => CARD_TINTS[scheme].flatMap(tint => MARK_MODES.map(mode => ({
+    name: `${scheme}, ${tint.key} cards, ${mode} marks`, label: scheme, palette: paletteOf(scheme, tint.key, mode),
+  })))),
+  { name: 'Rahman scene', label: 'Rahman scene', palette: RAHMAN_PAPER },
+];
+
+const tokensWith = (role: TokenRole) => (Object.keys(ROLE) as (keyof Palette)[]).filter(token => ROLE[token] === role);
+
+function tonesOf(palette: Palette, token: keyof Palette): Tone[] {
+  const value: unknown = palette[token];
+  if (typeof value === 'string') return [{ name: token, colour: value }];
+  return Object.entries(value as Record<string, string | undefined>)
+    .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+    .map(([key, colour]) => ({ name: `${token}.${key}`, colour }));
+}
+
+function surfacesOf(palette: Palette): Tone[] {
+  return tokensWith('surface').flatMap(token => tonesOf(palette, token))
+    .map(tone => ({ name: tone.name, colour: over(tone.colour, palette.paper) }))
+    .concat((Object.keys(TINTS) as Tint[]).map(tint => ({ name: `tint ${tint}`, colour: tintOf(palette, tint) })));
+}
+
+function onWashesOf(palette: Palette) {
+  const opaque = surfacesOf(palette).filter(surface => ['paper', 'card'].includes(surface.name));
+  return (Object.keys(WASHES) as (keyof typeof WASHES)[]).flatMap(wash => opaque.flatMap(surface => {
+    const back = { name: `wash ${wash} on ${surface.name}`, colour: over(washOf(palette, wash), surface.colour) };
+    return WASHES[wash][2].flatMap(token => tonesOf(palette, token)).map(front => ({ front, back }));
+  }));
+}
+
+function pairsOf({ palette }: Named) {
+  const surfaces = surfacesOf(palette);
+  const text = tokensWith('text').flatMap(token => tonesOf(palette, token));
+  const onSurfaces = surfaces.flatMap(back => text.map(front => ({ front, back })));
+  const opaque = surfacesOf(palette).filter(surface => surface.name !== 'glass');
+  const ink = { name: 'ink', colour: palette.ink };
+  const onBands = tokensWith('band').flatMap(token => tonesOf(palette, token)).flatMap(band => (parseHex(band.colour).a === 1 ? [band]
+    : opaque.map(surface => ({ name: `${band.name} on ${surface.name}`, colour: over(band.colour, surface.colour) }))))
+    .map(back => ({ front: ink, back }));
+  const onTones = tokensWith('onTone').flatMap(token => tonesOf(palette, token))
+    .flatMap(front => text.map(back => ({ front, back })));
+  const onFills = tokensWith('onFill').flatMap(token => tonesOf(palette, token))
+    .flatMap(front => tokensWith('fill').flatMap(token => tonesOf(palette, token)).map(back => ({ front, back })));
+  const onWashes = onWashesOf(palette);
+  return [...onSurfaces, ...onBands, ...onWashes, ...onTones, ...onFills];
+}
+
+const failing = (named: Named) => pairsOf(named)
+  .filter(({ front, back }) => contrastRatio(front.colour, back.colour) < WCAG_1_4_3_TEXT_MINIMUM)
+  .map(({ front, back }) => `${named.name}: ${front.name} ${front.colour} on ${back.name} ${back.colour} (${contrastRatio(front.colour, back.colour).toFixed(2)})`);
+
+describe('text colours against what they sit on (WCAG 1.4.3)', () => {
+  it('checks every palette the settings can build, and the Rahman scene', () => {
+    expect(PALETTES).toHaveLength(['light', 'dark'].reduce((sum, scheme) => sum + CARD_TINTS[scheme as 'light' | 'dark'].length * MARK_MODES.length, 1));
+  });
+
+  it(`keeps every text colour at ${WCAG_1_4_3_TEXT_MINIMUM}:1 or more on every surface, and the ink on every band`, () => {
+    expect([...new Set(PALETTES.flatMap(failing))]).toEqual([]);
+  });
+});
+
+describe('the lint rule and the palette agree on which colours are text', () => {
+  it('lets a style colour use exactly the text tokens', () => {
+    const linted: string[] = createRequire(import.meta.url)('../../textTokens.json');
+    expect([...linted].sort()).toEqual([...TEXT_TOKENS].sort());
+  });
+});

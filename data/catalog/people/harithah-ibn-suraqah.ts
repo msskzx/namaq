@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * One of the fourteen the sira names as the dead of Badr. He had no subject in
@@ -9,14 +9,11 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const harithahIbnSuraqah = {
   kind: 'PERSON',
   slug: 'harithah-ibn-suraqah',
-  name: 'حارثة بن سراقة',
-  nameTransliterated: 'Harithah ibn Suraqah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['harithah/sex'] },
   },
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default harithahIbnSuraqah;

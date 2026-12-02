@@ -1,0 +1,9 @@
+{
+  "slug": "an-najashi",
+  "name": "النجاشي",
+  "nameTransliterated": "An-Najashi (the Negus)",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

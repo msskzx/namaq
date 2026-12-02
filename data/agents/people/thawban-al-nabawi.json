@@ -1,0 +1,9 @@
+{
+  "slug": "thawban-al-nabawi",
+  "name": "ثوبان",
+  "nameTransliterated": "Thawban al-Nabawi",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

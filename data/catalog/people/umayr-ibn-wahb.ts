@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Graph-only: named in data/history/batches/arwa-bint-abd-al-muttalib-siyar175
@@ -8,14 +8,11 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const umayrIbnWahb = {
   kind: 'PERSON',
   slug: 'umayr-ibn-wahb',
-  name: 'عمير بن وهب',
-  nameTransliterated: 'Umayr ibn Wahb',
   hasProfile: false,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default umayrIbnWahb;

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { aimChoice, askable, surahAimQuiz } from './surahAimQuiz';
 import { seededRandom } from './feedQuiz';
-import { ORDER_AIMS } from '../quran/surahOrder';
+import { BOOKS, ORDER_AIMS } from '../quran/surahOrder';
+import { SURAH_NAMES } from '../quran/surahNames';
 import { juzOf } from '../quran/juz';
 
 const ALL = { range: null, filters: {} };
@@ -21,10 +22,15 @@ describe('«ما مقصود هذه السورة؟»', () => {
     }
   });
 
+  it('names in the question the scholar whose words the choices are, so a reader knows whose aim is asked (owner, 2026-11-28)', () => {
+    for (const question of surahAimQuiz.questions(ALL, 'medium', seededRandom(5))) {
+      const by = BOOKS[ORDER_AIMS[Number(question.correctAnswer)].src.book].by;
+      expect(question.promptArabic).toBe(`ما مقصود سورة ${SURAH_NAMES[Number(question.correctAnswer)]} عند ${by}؟`);
+    }
+  });
+
   it('never asks nor offers a saying that names the surah or one near it (owner, 2026-11-21)', () => {
-    // «واسمها الكوثر», «مدلول اسمها النصر», «على آخر يس» each point at the answer.
     for (const surah of [108, 110, 37, 4]) expect(askable(surah)).toBe(false);
-    // A far surah's name used as a word names no surah: al-Fatiha's «مراقبة العباد لربهم» and al-An'am's saying stay.
     expect(askable(1)).toBe(true);
     expect(askable(6)).toBe(true);
   });

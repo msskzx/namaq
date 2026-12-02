@@ -1,21 +1,21 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Animated, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, G, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { Bell, BellOff, CalendarDays, Check, HandHeart, ChevronDown, ChevronLeft, ChevronRight, Compass, Infinity as InfinityIcon, List, LocateFixed, MapPin, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
-import { hijriDate, hijriDay, todaysJuz } from '@shared/hijri';
-import { inMinutes } from '@shared/homeFeed';
+import { hijriDate, todaysJuz } from '@shared/hijri';
 import { readQiblaAsks, subscribeQiblaAsks, takeQiblaAsk } from '@/lib/ways';
 import { juzLabel, openJuz } from '@/lib/juz';
 import Button from '@/ui/Button';
-import { ALL, clock, dayDigits, FACING, hijriMonth, METHODS, MY_LOCATION, nextPrayer, PRAYER_NAMES, qiblaLabel, searchPlaces, turnTo, type Place, type PrayerKey } from '@shared/prayer';
+import { dayDigits, FACING, hijriMonth, METHODS, MY_LOCATION, nextPrayer, PRAYER_NAMES, qiblaLabel, searchPlaces, turnTo, type Place, type PrayerKey } from '@shared/prayer';
 import { locate, qiblaFor, timesFor, useHeading, useMinute } from '@/lib/prayer';
 import { adhanAlerts, prayerPlace, prayerView, type PrayerView, prayerSettings, utilityView, type UtilityView } from '@/lib/settings';
 import { buzz } from '@/lib/haptics';
-import { ALERTS_SUPPORTED, allowAlerts, alertsAllowed, openPhoneSettings, useForeground } from '@/lib/adhan';
+import { ALERTS_SUPPORTED, allowAlerts, openPhoneSettings, useForeground } from '@/lib/adhan';
+import { useAlertsBlocked } from '@/lib/alertsBlocked';
 import { anyAlert } from '@shared/adhanAlerts';
-import { type Palette } from '@/lib/theme';
+import { type Palette, QIBLA_ART, washOf } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import Card from '@/ui/Card';
 import { SearchField } from '@/ui/Field';
@@ -26,8 +26,9 @@ import { DayDial, DayLine, MonthMoons, TimeCells } from './DayView';
 import { Tap } from '@/ui/Tap';
 import TapRow from '@/ui/TapRow';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 
-/** The two drawings of the day's times (owner, 2026-11-24). */
 const DAY_VIEWS = [{ key: 'dial', label: 'دائرة' }, { key: 'line', label: 'خط' }] as const satisfies readonly { key: PrayerView; label: string }[];
 
 const VIEWS: { id: UtilityView; Icon: (props: LucideProps) => React.ReactNode; label: string }[] = [
@@ -35,23 +36,17 @@ const VIEWS: { id: UtilityView; Icon: (props: LucideProps) => React.ReactNode; l
   { id: 'adhkar', Icon: HandHeart, label: 'الأذكار' },
 ];
 
-/**
- * The icons at the top of the utilities tab. The highlight slides with the pages under it:
- * `progress` is the pager's place, 0 on the first page and 1 on the second (owner, 2026-11-15).
- */
 export function UtilityPicker({ palette, progress }: { palette: Palette; progress?: Animated.Value }) {
   const [view, setView] = utilityView.use();
   const [spots, setSpots] = useState<{ x: number; width: number }[]>([]);
-  // The icon under most of the highlight is drawn light, so it stays readable while the highlight moves.
   const [lit, setLit] = useState(() => Math.max(0, VIEWS.findIndex(item => item.id === view)));
-  useEffect(() => {
+  useWhileOpen(() => {
     if (!progress) { setLit(Math.max(0, VIEWS.findIndex(item => item.id === view))); return; }
     const id = progress.addListener(({ value }) => setLit(Math.round(value)));
     return () => progress.removeListener(id);
   }, [progress, view]);
   const measured = spots.length === VIEWS.length && spots.every(Boolean);
   const steps = VIEWS.map((_, i) => i);
-  // Laid out left to right with the order reversed, so the first sits on the right and the highlight's left is the screen's left in either layout direction.
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="الأدوات"
       style={{ direction: 'ltr', flexDirection: 'row-reverse', borderWidth: 1, borderColor: palette.rule, borderRadius: 12, padding: 2, gap: 2 }}>
@@ -77,29 +72,19 @@ export function UtilityPicker({ palette, progress }: { palette: Palette; progres
 
 export const UTILITY_VIEWS = VIEWS.map(view => view.id);
 
-/**
- * One utility's page: the tools or the adhkar. `on` runs the compass only while its page is on screen; `scrollTo` brings
- * the qibla into view; `reach` is how far down the
- * page has been seen, so the compass asks for the location only once it is reached.
- */
-export function UtilityPage({ view, palette, on = true, onPlace, scrollTo, reach = Infinity }: { view: UtilityView; palette: Palette; on?: boolean; onPlace: () => void; scrollTo?: (y: number) => void; reach?: number }) {
-  return view === 'adhkar' ? <Adhkar palette={palette} onPlace={onPlace} />
+export function UtilityPage({ view, palette, on = true, onPlace, scrollTo, reach = Infinity, query }: { view: UtilityView; palette: Palette; on?: boolean; onPlace: () => void; scrollTo?: (y: number) => void; reach?: number; query?: string }) {
+  return view === 'adhkar' ? <Adhkar query={query} palette={palette} onPlace={onPlace} />
     : <Tools palette={palette} on={on} onPlace={onPlace} scrollTo={scrollTo} reach={reach} />;
 }
 
-/**
- * The tools page (owner, 2026-11-23: prayer times, the qibla and the Hijri date on one page; sketch
- * /mnt/project-files/adhkar-page-redesign/utilities-sketch-dark.png): today's date and week, the next prayer and the six
- * times with their bells, the place and the way they are worked out, then the qibla.
- */
 function Tools({ palette, on, onPlace, scrollTo, reach }: { palette: Palette; on: boolean; onPlace: () => void; scrollTo?: (y: number) => void; reach: number }) {
   const [place] = prayerPlace.use();
   const [qiblaY, setQiblaY] = useState(0);
   const asks = useSyncExternalStore(subscribeQiblaAsks, readQiblaAsks);
-  useEffect(() => {
+  useOnChange([asks, place, qiblaY, scrollTo], () => {
     if (!place) takeQiblaAsk();
     else if (qiblaY && takeQiblaAsk()) scrollTo?.(qiblaY - 8);
-  }, [asks, place, qiblaY, scrollTo]);
+  });
   const reached = qiblaY > 0 && qiblaY + 80 <= reach;
   return (
     <View style={{ gap: 16 }}>
@@ -120,7 +105,6 @@ function Tools({ palette, on, onPlace, scrollTo, reach }: { palette: Palette; on
   );
 }
 
-/** Before any place is known: the two ways to give one. Location is asked for only on a tap. */
 function FirstUse({ palette, onPick }: { palette: Palette; onPick: () => void }) {
   const [busy, setBusy] = useState(false);
   const here = async () => {
@@ -151,7 +135,6 @@ function Wide({ Icon, label, onPress, palette, primary, disabled }: { Icon: (pro
   );
 }
 
-/** The place, as a chip that opens the place sheet. */
 function PlaceChip({ place, palette, onPress }: { place: Place; palette: Palette; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`المكان: ${place.name}`} hitSlop={4}
@@ -163,7 +146,6 @@ function PlaceChip({ place, palette, onPress }: { place: Place; palette: Palette
   );
 }
 
-/** The next prayer large with the time left, then the six times, each with its bell (owner, 2026-11-23: the sunrise too), then the place line. */
 function Times({ place, palette, onPlace }: { place: Place; palette: Palette; onPlace: () => void }) {
   const now = useMinute();
   const [settings, setSettings] = prayerSettings.use();
@@ -171,7 +153,6 @@ function Times({ place, palette, onPlace }: { place: Place; palette: Palette; on
   const [methods, setMethods] = useState(false);
   const dayKey = now.toDateString();
   const times = useMemo(() => timesFor(place, now, settings), [place, settings, dayKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  // After isha, the next is tomorrow's fajr.
   const tomorrow = useMemo(() => timesFor(place, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12), settings), [place, settings, dayKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = nextPrayer(times, now);
   const nextAt = next ? times[next] : tomorrow.fajr;
@@ -180,19 +161,11 @@ function Times({ place, palette, onPlace }: { place: Place; palette: Palette; on
   const [alerts, setAlerts] = adhanAlerts.use();
   const [view, setView] = prayerView.use();
   const upcoming = { key: next ?? 'fajr', at: nextAt, left } as const;
-  // Switched on but the phone blocks notifications: say so under the card.
-  const [blocked, setBlocked] = useState(false);
   const back = useForeground();
-  useEffect(() => {
-    if (!ALERTS_SUPPORTED || !anyAlert(alerts)) { setBlocked(false); return; }
-    let gone = false;
-    alertsAllowed().then(ok => { if (!gone) setBlocked(!ok); });
-    return () => { gone = true; };
-  }, [alerts, dayKey, back]);
+  const [blocked, setBlocked] = useAlertsBlocked(ALERTS_SUPPORTED && anyAlert(alerts), [alerts, dayKey, back]);
   const toggle = async (key: PrayerKey) => {
     buzz();
     if (alerts[key]) { setAlerts({ ...adhanAlerts.get(), [key]: false }); return; }
-    // The permission is asked for only here, the first time a time is switched on.
     const ok = await allowAlerts();
     setBlocked(!ok);
     if (ok) setAlerts({ ...adhanAlerts.get(), [key]: true });
@@ -210,7 +183,6 @@ function Times({ place, palette, onPlace }: { place: Place; palette: Palette; on
             <TimeCells times={times} next={upcoming} palette={palette} bell={bell} />
           </>
         ) : <DayLine times={times} now={now} next={upcoming} palette={palette} bell={bell} />}
-        {/* The place and the way the times are worked out: the card's source line; a tap opens them to change. */}
         <TapRow onPress={() => setOpen(true)} label={`المكان وطريقة الحساب: ${place.name}، ${method.label}`} style={{ alignItems: 'center', gap: 6, borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 8 }}>
           {place.name === MY_LOCATION ? <LocateFixed size={16} color={palette.muted} /> : <MapPin size={16} color={palette.muted} />}
           <Text numberOfLines={1} style={{ flex: 1, color: palette.muted, fontSize: 14 }}>{place.name} · الحساب: {method.label} · العصر: {settings.hanafi ? 'الحنفي' : 'الجمهور'}</Text>
@@ -262,7 +234,6 @@ function Times({ place, palette, onPlace }: { place: Place; palette: Palette; on
 
 const BELL = 20;
 
-/** The adhan switch on a prayer's row: a bell when it rings, a struck bell when it doesn't. */
 function BellButton({ on, color, name, sunrise = false, onPress }: { on: boolean; color: string; name: string; sunrise?: boolean; onPress: () => void }) {
   const Icon = on ? Bell : BellOff;
   return (
@@ -276,21 +247,20 @@ function BellButton({ on, color, name, sunrise = false, onPress }: { on: boolean
 function Radio({ label, on, onPress, palette }: { label: string; on: boolean; onPress: () => void; palette: Palette }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 11, borderBottomWidth: 1, borderColor: palette.paperDeep, backgroundColor: on ? palette.paperDeep : pressed ? `${palette.paperDeep}88` : 'transparent' })}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 11, borderBottomWidth: 1, borderColor: palette.paperDeep, backgroundColor: on ? palette.paperDeep : pressed ? washOf(palette, 'pressed') : 'transparent' })}>
       <Text style={{ flex: 1, color: palette.ink, fontSize: 17 }}>{label}</Text>
       <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: on ? 5 : 1.5, borderColor: on ? palette.accent : palette.rule }} />
     </Pressable>
   );
 }
 
-/** Where the times are for: the phone's place, or a city from the list. */
 export function PlaceSheet({ open, onClose, palette }: { open: boolean; onClose: () => void; palette: Palette }) {
   const [place] = prayerPlace.use();
   const [query, setQuery] = useState('');
   const [refused, setRefused] = useState(false);
   const [busy, setBusy] = useState(false);
   const shown = useMemo(() => searchPlaces(query), [query]);
-  useEffect(() => { if (!open) { setQuery(''); setRefused(false); } }, [open]);
+  useOnChange([open], () => { if (!open) { setQuery(''); setRefused(false); } });
   const here = async () => {
     setBusy(true);
     const found = await locate();
@@ -314,10 +284,6 @@ export function PlaceSheet({ open, onClose, palette }: { open: boolean; onClose:
   );
 }
 
-/** The Kaaba's black cloth and gold band, the same in both themes. */
-const KAABA = '#1d1b19';
-
-/** The qibla: a dial that turns with the phone, north marked «ش», and the Kaaba on the qibla's bearing. */
 function Qibla({ place, palette, on }: { place: Place; palette: Palette; on: boolean }) {
   const bearing = useMemo(() => qiblaFor(place), [place]);
   const heading = useHeading(on);
@@ -325,12 +291,10 @@ function Qibla({ place, palette, on }: { place: Place; palette: Palette; on: boo
   const turn = live ? turnTo(heading, bearing) : null;
   const facing = turn !== null && Math.abs(turn) <= FACING;
   const was = useRef(false);
-  useEffect(() => { if (facing && !was.current) buzz(); was.current = facing; }, [facing]);
-  // Without a compass the dial stays north up, so the arrow still shows the direction against a map.
+  useOnChange([facing], () => { if (facing && !was.current) buzz(); was.current = facing; });
   const spin = live ? -heading : 0;
   const tone = facing ? palette.green : palette.accent;
   const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
-  // As wide as the card allows (owner, 2026-11-24: the qibla alone across the page).
   const [width, setWidth] = useState(0);
   const DIAL = Math.min(width, 360);
   const R = DIAL / 2 - 10;
@@ -348,8 +312,8 @@ function Qibla({ place, palette, on }: { place: Place; palette: Palette; on: boo
           <G rotation={bearing}>
             <Line x1={0} y1={18} x2={0} y2={-(R - 46)} stroke={tone} strokeWidth={5} strokeLinecap="round" />
             <Polygon points={`0,${-(R - 26)} -13,${-(R - 50)} 13,${-(R - 50)}`} fill={tone} />
-            <Rect x={-12} y={-(R + 2)} width={24} height={22} rx={3} fill={KAABA} stroke={palette.rule} strokeWidth={1} />
-            <Rect x={-12} y={-(R + 2) + 6} width={24} height={3} fill="#c9a24a" />
+            <Rect x={-12} y={-(R + 2)} width={24} height={22} rx={3} fill={QIBLA_ART.kaaba} stroke={palette.rule} strokeWidth={1} />
+            <Rect x={-12} y={-(R + 2) + 6} width={24} height={3} fill={QIBLA_ART.kiswaBand} />
           </G>
           <Circle r={7} fill={tone} />
         </G>
@@ -376,12 +340,7 @@ function Qibla({ place, palette, on }: { place: Place; palette: Palette; on: boo
 }
 
 const WEEK = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
-const WEEK_NAMES = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 
-/**
- * Today at the top of the tools page (owner, 2026-11-23): the Hijri date over the Gregorian one, and this week's days from
- * Saturday with today marked; the calendar button opens the whole month in a sheet.
- */
 function Today({ palette }: { palette: Palette }) {
   const now = useMinute();
   const dayKey = now.toDateString();
@@ -399,10 +358,6 @@ function Today({ palette }: { palette: Palette }) {
   );
 }
 
-/**
- * The month under the qibla (owner, 2026-11-24): its days as moons with today ringed, today's juz, and the calendar
- * button that opens the whole month in a sheet. Its source is the Umm al-Qura calendar.
- */
 function Month({ palette }: { palette: Palette }) {
   const now = useMinute();
   const [open, setOpen] = useState(false);
@@ -427,7 +382,6 @@ function Month({ palette }: { palette: Palette }) {
   );
 }
 
-/** The Hijri month, Saturday first, with the Gregorian day under each day. */
 function Calendar({ palette }: { palette: Palette }) {
   const now = useMinute();
   const [offset, setOffset] = useState(0);
@@ -449,7 +403,6 @@ function Calendar({ palette }: { palette: Palette }) {
         </Pressable>
         {arrow(ChevronLeft, 1, 'الشهر التالي')}
       </View>
-      {/* Today's juz, which follows the Hijri day (owner, 2026-11-18: its shortcut lives here and as a card on home). */}
       {juz && <View style={{ alignItems: 'center' }}><Button Icon={FEATURE_ICON.mushaf} label={`اقرأ جزء اليوم: ${juzLabel(juz)}`} onPress={() => openJuz(juz[0])} /></View>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
         {WEEK.map(day => <Text key={day} style={{ width: `${100 / 7}%`, color: palette.muted, fontSize: 14, textAlign: 'center' }}>{day}</Text>)}

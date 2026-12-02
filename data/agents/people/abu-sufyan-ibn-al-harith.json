@@ -1,0 +1,11 @@
+{
+  "slug": "abu-sufyan-ibn-al-harith",
+  "name": "أبو سفيان بن الحارث",
+  "nameTransliterated": "Abu Sufyan ibn al-Harith",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "abu-sufyan-ibn-al-harith-siyar32/sex"
+    ]
+  }
+}

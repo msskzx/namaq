@@ -768,7 +768,8 @@
       "subject": "m_zj",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_zj_prophet_c"
+        "object": "m_zj_prophet_c",
+        "word": { "span": "sp_zj_cousin", "exact": "وَابْنَةُ عَمَّةِ", "of": "subject", "kind": "BINT_AMMA" }
       },
       "restsOn": [
         "st_zj_cousin"

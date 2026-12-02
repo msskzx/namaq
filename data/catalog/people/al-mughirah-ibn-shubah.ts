@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData14.ts entry. No batch has
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alMughirahIbnShubah = {
   kind: 'PERSON',
   slug: 'al-mughirah-ibn-shubah',
-  name: 'المغيرة بن شعبة',
-  nameTransliterated: 'Al-Mughirah ibn Shubah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'المغيرة بن شعبة بن أبي عامر بن مسعود بن معتب الثقفي',
       claims: legacyUnreviewed,
@@ -22,6 +19,6 @@ const alMughirahIbnShubah = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alMughirahIbnShubah;

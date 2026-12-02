@@ -1,0 +1,11 @@
+{
+  "slug": "bishr-ibn-al-baraa",
+  "name": "بِشْرُ بنُ البَرَاءِ",
+  "nameTransliterated": "Bishr ibn al-Baraa",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "bishr-ibn-al-baraa-siyar54/sex"
+    ]
+  }
+}

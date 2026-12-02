@@ -1,0 +1,11 @@
+{
+  "slug": "abdur-rahman-ibn-awf",
+  "name": "عبد الرحمن بن عوف",
+  "nameTransliterated": "Abdur Rahman ibn Awf",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "awf/sex"
+    ]
+  }
+}

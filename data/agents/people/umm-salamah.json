@@ -1,0 +1,11 @@
+{
+  "slug": "umm-salamah",
+  "name": "أم سلمة",
+  "nameTransliterated": "Umm Salamah",
+  "sex": {
+    "value": "FEMALE",
+    "claims": [
+      "umm-salamah/sex"
+    ]
+  }
+}

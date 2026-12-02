@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const abdullahIbnRawahah = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-rawahah',
-  name: 'عبد الله بن رواحة',
-  nameTransliterated: 'Abdullah ibn Rawahah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عبد الله بن رواحة بن ثعلبة بن امرئ القيس بن ثعلبة الأنصاري الخزرجي',
       claims: ['abdullah-ibn-rawahah-siyar37/full-name'],
@@ -42,6 +39,6 @@ const abdullahIbnRawahah = {
       claims: ['abdullah-ibn-rawahah-siyar37/half-brother'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnRawahah;

@@ -1,0 +1,11 @@
+{
+  "slug": "at-tufayl-ibn-amr-ad-dawsi",
+  "name": "الطفيل بن عمرو الدوسي",
+  "nameTransliterated": "At-Tufayl ibn Amr ad-Dawsi",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "at-tufayl-ibn-amr-ad-dawsi-siyar75/sex"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-al-as",
+  "name": "عمرو بن العاص",
+  "nameTransliterated": "Amr ibn al-As",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

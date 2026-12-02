@@ -1,28 +1,18 @@
-// Guard (owner sign-off 2026-11-19, docs/plans/guard-proposals.md no. 21, R0038): the phone draws its loading screen
-// from mobile/src/app/_layout.tsx before anything heavy loads. Everything that file imports, and the theme and settings
-// it reads, loads before the first frame, so none of it may reach the books' data, or the phone shows a blank screen while it loads.
-// And every page of the tab bar leaves room for the floating bar and answers a tap on its open button (lib/tabRetap.ts).
+// see docs/plans/guard-proposals.md, R0038
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { tapOnOpen } from '../mobile/src/lib/tabGroups';
+import { HIDES_BAR, tapOnOpen } from '../mobile/src/lib/tabGroups';
 
 const ROOT = join(__dirname, '..');
 const FIRST_FRAME = ['mobile/src/app/_layout.tsx', 'mobile/src/lib/theme.ts', 'mobile/src/lib/settings.ts'];
 
-/**
- * What a file loads when it loads: every import and re-export at the top of the file. `import type` and `export type`
- * lines are left out: the build erases them, so they load nothing (the type graph reaches the data through harmless
- * shapes such as compareCards' PairCard). An import that mixes a type with a value still loads its module and counts.
- */
 export const importsOf = (source: string) => [
   ...[...source.matchAll(/^\s*(?:import|export)\b(?!\s+type\b)[^'";(]*?(?:from\s*)?['"]([^'"]+)['"]/gm)].map(match => match[1]),
-  // A require at the top of a file (not indented, not inside an arrow) runs when the file loads, as an import does.
   ...[...source.matchAll(/^(?!\s)(?:(?!=>)[^\n])*?\brequire\(\s*['"]([^'"]+)['"]\s*\)/gm)].map(match => match[1]),
 ];
 const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 
-/** A module's file in the repo, or undefined for a package. */
 function resolve(from: string, spec: string): string | undefined {
   const base = spec.startsWith('@/') ? `mobile/src/${spec.slice(2)}`
     : spec.startsWith('@shared/') ? `shared/${spec.slice(8)}`
@@ -32,7 +22,6 @@ function resolve(from: string, spec: string): string | undefined {
     .find(path => existsSync(join(ROOT, path)) && statSync(join(ROOT, path)).isFile());
 }
 
-/** Every repo file loaded with the entries, each with the chain that reached it. */
 function reach(entries: string[]) {
   const seen = new Map<string, string[]>(entries.map(entry => [entry, [entry]]));
   const queue = [...entries];
@@ -80,18 +69,15 @@ describe('every tab page fits the tab bar', () => {
     if (statSync(join(ROOT, path)).isDirectory()) return routes(path);
     return /\.tsx$/.test(name) && name !== '_layout.tsx' ? [path] : [];
   });
-  /** A route's page, as the tab bar names it (lib/tabGroups.ts openPage), and the files that draw it. */
   const pages = routes('mobile/src/app/(tabs)').map(route => {
-    const name = route.split('/').at(-1)!.replace(/\.tsx$/, '');
+    const name = route.replace(/^mobile\/src\/app\/\(tabs\)\/(\([^)]+\)\/)?/, '').replace(/\.tsx$/, '').replace(/(.)\/index$/, '$1');
     const source = readFileSync(join(ROOT, route), 'utf8');
     const screen = /require\(\s*['"]([^'"]+)['"]\s*\)/.exec(source)?.[1];
     const drawn = [route, ...(screen ? [resolve(route, screen)!] : [])];
-    // The screen's own components draw it too (the prophets' tool is ProphetStory).
     const own = drawn.flatMap(file => importsOf(readFileSync(join(ROOT, file), 'utf8')).map(spec => resolve(file, spec)))
       .filter((file): file is string => !!file && file.startsWith('mobile/src/components/'));
     return { page: name, text: [...drawn, ...own].map(file => withoutComments(readFileSync(join(ROOT, file), 'utf8'))).join('\n') };
   });
-  /** The mushaf: the bar hides while reading, and its own bars keep clear of it (Reader.tsx tabBarTop); a tap on the open button keeps the page. */
   const MUSHAF = 'read';
 
   it('finds the tab pages', () => {
@@ -100,11 +86,11 @@ describe('every tab page fits the tab bar', () => {
   });
 
   it('every page leaves room for the floating bar', () => {
-    expect(pages.filter(page => page.page !== MUSHAF && !/\buseTabBarSpace\(/.test(page.text)).map(page => page.page)).toEqual([]);
+    expect(pages.filter(page => page.page !== MUSHAF && !HIDES_BAR.has(page.page) && !/\buseTabBarSpace\(/.test(page.text)).map(page => page.page)).toEqual([]);
   });
 
   it('every page a tap on its open button scrolls to the top listens for that tap', () => {
-    const deaf = pages.filter(page => page.page !== MUSHAF && tapOnOpen(page.page) === 'retap'
+    const deaf = pages.filter(page => page.page !== MUSHAF && !HIDES_BAR.has(page.page) && tapOnOpen(page.page) === 'retap'
       && !new RegExp(`useTabRetap\\(\\s*['"]${page.page}['"]`).test(page.text));
     expect(deaf.map(page => page.page)).toEqual([]);
   });

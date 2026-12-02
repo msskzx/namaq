@@ -432,7 +432,8 @@
       "subject": "m_sb",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_sb_uthman"
+        "object": "m_sb_uthman",
+        "word": { "span": "sp_sb_sidanah", "exact": "لابْنِ عَمِّهِ", "of": "object", "kind": "IBN_AMM" }
       },
       "restsOn": [
         "st_sb_sidanah"

@@ -1,0 +1,9 @@
+{
+  "slug": "qais-ibn-saad",
+  "name": "قيس بن سعد",
+  "nameTransliterated": "Qais ibn Saad",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

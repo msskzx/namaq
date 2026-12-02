@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 // The seed entry is retired, so this module is the author; what it held and
 // no batch cites is carried below with its evidence owed. The roster gives
@@ -9,11 +9,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const suhaibIbnSinan = {
   kind: 'PERSON',
   slug: 'suhaib-ibn-sinan',
-  name: 'صُهَيْبُ بنُ سِنَانٍ',
-  nameTransliterated: 'Suhayb ibn Sinan',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['suhaib-ibn-sinan-siyar4/sex'] },
     fullName: {
       value: 'صُهَيْبُ بنُ سِنَانِ بنِ مَالِكِ بنِ عَبْدِ عَمْرٍو بنِ عُقَيْلِ بنِ عَامِرٍ النَّمِرِيُّ',
       claims: ['suhaib-ibn-sinan-siyar4/full-name'],
@@ -54,6 +51,6 @@ const suhaibIbnSinan = {
       claims: ['suhaib-ibn-sinan-siyar4/father'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default suhaibIbnSinan;

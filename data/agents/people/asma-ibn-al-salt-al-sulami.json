@@ -1,0 +1,11 @@
+{
+  "slug": "asma-ibn-al-salt-al-sulami",
+  "name": "أسماء بن الصلت السلمي",
+  "nameTransliterated": "Asma ibn al-Salt al-Sulami",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "sanaa-bint-asma-al-sulami-siyar/father"
+    ]
+  }
+}

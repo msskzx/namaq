@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/salim-mawla-abi-hudhayfah, entry 14,
 // the entry immediately after abu-hudhayfah. One of the early Muslims who
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const salimMawlaAbiHudhayfah = {
   kind: 'PERSON',
   slug: 'salim-mawla-abi-hudhayfah',
-  name: 'سالم مولى أبي حذيفة',
-  nameTransliterated: 'Salim, mawla of Abi Hudhayfah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'سَالِمُ بنُ مَعْقِلٍ', claims: ['salim-siyar14/full-name'] },
   },
   virtues: [
@@ -36,6 +33,6 @@ const salimMawlaAbiHudhayfah = {
     // it -- see summary.md.
     { type: 'PACT_BROTHER', inverse: 'PACT_BROTHER', to: 'abu-ubaydah-ibn-al-jarrah', claims: ['salim-siyar14/pact-brother-abu-ubaydah'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default salimMawlaAbiHudhayfah;

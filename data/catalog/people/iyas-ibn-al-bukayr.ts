@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/iyas-ibn-al-bukayr, entry 18, the
 // third of the four al-Bukayr brothers, immediately after Khalid. Their
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const iyasIbnAlBukayr = {
   kind: 'PERSON',
   slug: 'iyas-ibn-al-bukayr',
-  name: 'إياس بن أبي البكير',
-  nameTransliterated: 'Iyas ibn Abi al-Bukayr',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'إِيَاسُ بنُ أَبِي البُكَيْرِ بنِ عَبْدِ يَا لَيْلَ اللَّيْثِيُّ', claims: ['iyas-bukayr-siyar18/full-name'] },
     deathYearHijri: { value: '34', claims: ['iyas-bukayr-siyar18/death-year'] },
   },
@@ -23,6 +20,6 @@ const iyasIbnAlBukayr = {
     { type: 'SON', inverse: 'FATHER', to: 'al-bukayr-ibn-abd-yalil', claims: ['iyas-bukayr-siyar18/full-name'] },
     { type: 'PACT_BROTHER', inverse: 'PACT_BROTHER', to: 'al-harith-ibn-khazamah', claims: ['iyas-bukayr-siyar18/pact-brother-harith'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default iyasIbnAlBukayr;

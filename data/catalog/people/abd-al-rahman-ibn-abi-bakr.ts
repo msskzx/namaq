@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -13,11 +13,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdAlRahmanIbnAbiBakr = {
   kind: 'PERSON',
   slug: 'abd-al-rahman-ibn-abi-bakr',
-  name: 'عبد الرحمن بن أبي بكر',
-  nameTransliterated: 'Abd al-Rahman ibn Abi Bakr',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'عبد الرحمن بن أبي بكر الصديق', claims: legacyUnreviewed },
   },
   titles: [
@@ -26,6 +23,6 @@ const abdAlRahmanIbnAbiBakr = {
   relations: [
     { type: 'BROTHER', inverse: 'SISTER', to: 'aisha-bint-abi-bakr', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdAlRahmanIbnAbiBakr;

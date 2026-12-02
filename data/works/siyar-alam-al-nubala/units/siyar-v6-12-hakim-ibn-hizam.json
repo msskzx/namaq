@@ -1064,7 +1064,8 @@
       "subject": "m_hk",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_hk_zubayr"
+        "object": "m_hk_zubayr",
+        "word": { "span": "sp_hk_zubayr", "exact": "ابْنَ عَمِّهِ", "of": "object", "kind": "IBN_AMM" }
       },
       "restsOn": [
         "st_hk_zubayr"

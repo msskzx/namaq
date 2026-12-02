@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData11.ts entry. Distinct from
@@ -9,17 +9,14 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const uthmanIbnAbiAlAs = {
   kind: 'PERSON',
   slug: 'uthman-ibn-abi-al-as',
-  name: 'عثمان بن أبي العاص',
-  nameTransliterated: 'Uthman ibn Abi al-As',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'عثمان بن أبي العاص الثقفي الطائفي', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default uthmanIbnAbiAlAs;

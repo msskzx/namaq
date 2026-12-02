@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/abu-al-haytham-ibn-at-tayyihan, entry
 // 22, immediately after Abu Abs. Ibn Amarah's competing nasab and tribal
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuAlHaythamIbnAtTayyihan = {
   kind: 'PERSON',
   slug: 'abu-al-haytham-ibn-at-tayyihan',
-  name: 'أبو الهيثم بن التيهان',
-  nameTransliterated: 'Abu al-Haytham ibn at-Tayyihan',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'مَالِكُ بنُ التَّيِّهَانِ الأَنْصَارِيُّ بنِ بَلِيِّ بنِ عَمْرِو بنِ الحَافِ بنِ قُضَاعَةَ الأَنْصَارِيُّ',
       claims: ['abu-al-haytham-siyar22/full-name'],
@@ -43,6 +40,6 @@ const abuAlHaythamIbnAtTayyihan = {
       claims: ['abu-al-haytham-siyar22/pact-brother-uthman'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuAlHaythamIbnAtTayyihan;

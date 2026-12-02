@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -16,11 +16,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const arwaBintAbdAlMuttalib = {
   kind: 'PERSON',
   slug: 'arwa-bint-abd-al-muttalib',
-  name: 'أروى بنت عبد المطلب',
-  nameTransliterated: 'Arwa bint Abd al-Muttalib',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: { value: 'أروى بنت عبد المطلب بن هاشم القرشية الهاشمية', claims: legacyUnreviewed },
   },
   virtues: [
@@ -38,6 +35,6 @@ const arwaBintAbdAlMuttalib = {
     { type: 'WIFE', inverse: 'HUSBAND', to: 'umayr-ibn-wahb', claims: ['arwa-siyar175/husband-umayr'] },
     { type: 'WIFE', inverse: 'HUSBAND', to: 'artah', claims: ['arwa-siyar175/husband-artah'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default arwaBintAbdAlMuttalib;

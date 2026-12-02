@@ -11,7 +11,7 @@ Darwish («إعراب القرآن وبيانه», d. 1982), Safi («الجدو�
 
 ## Data
 
-`npm run quran:irab` reads the three dumps (versions pinned in `scripts/quran/buildIrab.ts`) and writes two files. Both are modules that parse a JSON string, with a declaration beside them, like `compareCards.js`: as plain JSON, TypeScript ran out of memory inferring their types.
+`npm run quran:irab` reads the three dumps (versions pinned in `scripts/quran/buildIrab.ts`) and writes two files. It cannot run now: quranpedia replaced the 2026-11-14 morphology and syntax dumps the committed files were built from, and the 2026-11-28 copies (pinned in `data/inputs.lock.json`) print more untranslated morphology labels, so the builder refuses them until someone reviews the new dumps. The committed files stay as built. Both are modules that parse a JSON string, with a declaration beside them, like `compareCards.js`: as plain JSON, TypeScript ran out of memory inferring their types.
 
 - `shared/data/quran/irab.js` (2.9 MB, built into the app): for each of the 6,236 ayat in mushaf order, each corpus word's `[role, morphology, head]`, the strings stored once. 67,604 of 77,429 words have a role; the rest (mostly the subject of a nominal sentence, which the treebank leaves unnamed) show their morphology only.
 - `shared/data/quran/irabUkbari.js` (3.3 MB, downloaded by the phone, read on the server by the website): 5,795 passages `[surah, ayah, firstWord, lastWord, page, text]`, 5,616 on words and 179 on a whole ayah.

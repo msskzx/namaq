@@ -1,0 +1,9 @@
+{
+  "slug": "habib-ibn-wahb",
+  "name": "حبيب بن وهب",
+  "nameTransliterated": "Habib ibn Wahb",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

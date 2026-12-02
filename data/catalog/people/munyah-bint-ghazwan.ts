@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,17 +9,14 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const munyahBintGhazwan = {
   kind: 'PERSON',
   slug: 'munyah-bint-ghazwan',
-  name: 'منية بنت غزوان',
-  nameTransliterated: 'Munyah Bint Ghazwan',
   hasProfile: false,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
   },
   titles: [],
   relations: [
     { type: 'DAUGHTER', inverse: 'FATHER', to: 'ghazwan-ibn-jabir', claims: legacyUnreviewed },
     { type: 'SISTER', inverse: 'BROTHER', to: 'utbah-ibn-ghazwan', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default munyahBintGhazwan;

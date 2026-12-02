@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-absah",
+  "name": "عمرو بن عبسة",
+  "nameTransliterated": "Amr ibn Absah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

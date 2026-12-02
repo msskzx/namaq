@@ -1,0 +1,9 @@
+{
+  "slug": "abu-hudhayfah",
+  "name": "أبو حذيفة",
+  "nameTransliterated": "Abu Hudhayfah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

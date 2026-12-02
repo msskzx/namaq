@@ -1,12 +1,9 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 const fatimahBintAsad = {
   kind: 'PERSON',
   slug: 'fatimah-bint-asad',
-  name: 'فَاطِمَةُ بِنْتُ أَسَدِ',
-  nameTransliterated: 'Fatimah bint Asad',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: ['fatimah-bint-asad-siyar17/sex'] },
     fullName: {
       value: 'فَاطِمَةُ بِنْتُ أَسَدِ بنِ هَاشِمِ بنِ عَبْدِ مَنَافٍ بنِ قُصَيٍّ الهَاشِمِيَّةُ',
       claims: ['fatimah-bint-asad-siyar17/fullName'],
@@ -42,6 +39,6 @@ const fatimahBintAsad = {
       claims: ['fatimah-bint-asad-siyar17/mother-ali'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default fatimahBintAsad;

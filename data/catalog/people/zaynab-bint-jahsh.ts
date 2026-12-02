@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Married بأيام يسيرة after Umm Salamah, in the same year. The chapter gives
@@ -12,12 +12,9 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const zaynabBintJahsh = {
   kind: 'PERSON',
   slug: 'zaynab-bint-jahsh',
-  name: 'زينب بنت جحش',
-  nameTransliterated: 'Zaynab bint Jahsh',
   hasProfile: true,
   fields: {
     fullName: { value: 'زينب بنت جحش بن رئاب الأسدي', claims: ['zaynab-jahsh/full-name'] },
-    sex: { value: 'FEMALE', claims: ['zaynab-jahsh/sex'] },
     // Carried from the retired prisma/personSeedData.ts entry, uncited.
     appearance: {
       value: 'وصفت بأنها كانت جميلة وذات صنعة، وكانت تعمل بيديها وتتصدق.',
@@ -48,6 +45,6 @@ const zaynabBintJahsh = {
       claims: ['zaynab-jahsh/mother-umaymah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default zaynabBintJahsh;

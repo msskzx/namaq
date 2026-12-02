@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData15.ts entry. Distinct
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const jabirIbnSamurah = {
   kind: 'PERSON',
   slug: 'jabir-ibn-samurah',
-  name: 'جابر بن سمرة',
-  nameTransliterated: 'Jabir ibn Samurah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'جابر بن سمرة بن جنادة بن جندب السوائي',
       claims: legacyUnreviewed,
@@ -23,6 +20,6 @@ const jabirIbnSamurah = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default jabirIbnSamurah;

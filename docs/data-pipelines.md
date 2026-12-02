@@ -110,22 +110,54 @@ whose entry crosses a volume names the volume per page (`23-p9` in Talhah's
 case became `4/23-p17` once the anchor carried its real volume); every other
 page takes its account's own `volumeNumber`.
 
-### Known gap: undetected partial pages
+### Sweep: is each stored page the whole printed page?
 
 A store page can silently hold only one entry's half of a printed page that
-carries two. This happens because the store was originally seeded out of
-each batch's own account pages rather than from the printed page itself, so
-a page sitting between two entries kept only whichever entry's batch created
-it. `history:validate` does not catch this — it range-checks that an anchor
-names a paragraph that exists, not that the stored page is the complete
-printed page, so a page missing its neighbour's half validates clean.
+carries two, because the store was first seeded out of each batch's own
+account pages rather than from the printed page itself. `history:validate`
+does not catch this: it checks that an anchor names a paragraph that exists,
+not that the stored page is the complete printed page. Seven such pages were
+found by chance in the batches landed 2026-10-01 (`v4/320`, `v4/321`,
+`v4/324`, `v4/330`, `v4/334` half-filled; `v4/322`, `v4/323` absent).
 
-Seven such pages surfaced in the batches landed 2026-10-01 — five held only
-half their text (`v4/320`, `v4/321`, `v4/324`, `v4/330`, `v4/334`) and two
-were absent from the store entirely (`v4/322`, `v4/323`) — each found only
-because the entry being extracted happened to touch it, not by any
-systematic check. A sweep of the whole store for pages that are a strict
-prefix of their Shamela original, to find the rest, is still owed.
+`npm run history:sweep` compares every stored page (body and `.notes.md`)
+with the same volume and printed page of the book's turath.io export, pinned
+in `data/inputs.lock.json`, and writes what it finds to
+`data/history/store-sweep.json` (commit it after a run, so the next run can be
+diffed). Both sides are cut to Arabic letters (tashkeel, digits, punctuation
+and footnote markers dropped, the honorific signs of `scripts/quran/signs.ts`
+spelled out) and diffed word by word; a run that differs only in spacing is
+not counted. Digits are not compared, so a page missing only numbers is not
+reported. Per book it lists the pages that lack text the export has, add
+text, differ in a run of words (a page cut mid-word lands here), or are not in
+the export. For Siyar, whose store holds its first six volumes whole, it also lists export
+pages inside a volume's declared range that the store does not have.
+Sunan al-Tirmidhi is not swept: its pages are cut at the print marks inside
+the export pages, so an export page is not a printed page.
+
+The export is not an independent witness. It is the same Shamela digitization
+the store was copied from (for Fath al-Bari, al-Kawkab and Zad al-Ma'ad, the
+same host). A match means the stored page is the whole page as the host has
+it; it does not check the text against the print.
+
+First run, 2026-12-01 (Siyar 2,976 pages, Fath al-Bari 8, al-Kawkab 74, Zad
+al-Ma'ad 11): only Siyar has findings, and the seven pages above now match.
+
+- Lack text the export has (5): `v4/5` (the volume's opening line «الجزء
+  الأول، بسم الله الرحمن الرحيم وبه نستعين»), `v4/68` and `v5/269` (the end
+  of a footnote; v4/68's runs on from p. 67 and is nowhere in the store),
+  `v4/187` («أخوهم الرابع») and `v4/201` («وابنه») in the body.
+- Add text the export lacks (16): 13 pages in `v1/30`–`v1/43` (all but
+  `v1/37`; footnotes of the Shamela copy that this export of the first volume
+  does not carry), `v4/193` («عبد الله بن سهيل بن عمرو العامري»), `v5/265` (a
+  footnote), and `v2/491`, where the export prints the sign ﵅, which
+  `scripts/quran/signs.ts` does not yet spell («رضي الله عنهن»; nor ﵏
+  «رحمهم الله»), so it is our normalizer's gap, not the page's.
+- Not stored (15): `v6/535`–`v6/549`, inside the range `source.json` declares
+  for the volume (to p. 549); the store ends at p. 534.
+
+These are findings to settle from the print, not fixes: no store page was
+changed.
 
 ### Extraction
 
@@ -364,6 +396,165 @@ graph-only property. Each runs as a report first and writes only with `--apply`.
 Evidence does not sync. Claims and citations stay in PostgreSQL and no citation
 becomes a node or an edge.
 
+## The data check
+
+`npm run data:check` reads the model files (`data/works`) through their schema (`src/lib/model/types.ts`), then loads
+every record into a fresh SQLite database in memory (`src/lib/model/database.ts`, Node's built-in `node:sqlite`, so
+Node 22 or later). The tables give each record kind its key, its allowed values and a foreign key for each link: a
+mention to its span, an identification to its mention and to a person record (`data/agents/people`) or a catalog event,
+an assertion to its subject, object and statements, a report to its voice basis and to the narrators and spans of its
+chain, a basis in another unit by its `unit#span` reference, and so on. Every id is unique within its unit across all
+record kinds, and a span's edition must belong to the unit's work.
+Every row is inserted, a refused row is written down and the rest go on, then `PRAGMA foreign_key_check` lists every
+link that names no row. Each failing row is one line that names its table, its unit and id (or, for a row with no id
+of its own, every column), and the missing row; other fields stay out of the line, so editing them does not change it. The
+database is thrown away.
+
+Rows that fail today are in `data/known-failures.json`. The check fails on a row that is not in the list, and on a
+listed row that no longer fails, so the list can only shrink: after fixing data, `npm run data:check -- --shrink`
+takes the fixed rows off. The list started with 420 identifications that name a person with no record yet (388 people
+the books name only in passing, such as kin; see docs/person-identity.md, "Not yet in a record"). Each is fixed by
+adding that person's record, which waits for data work to resume. `src/lib/model/database.test.ts` runs the same
+check in the tests, so CI runs it with `npm test`.
+
+The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
+The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
+chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn
+speaker and addressee, chain narrator, report origin, identification, assertion subject and object), unknown statement
+and report, a report naming another unit, a scene quoted in an unknown turn, an unknown event, an unknown sharh or event
+link unit, a duplicate id in a unit, a duplicate sharh link, an edition with two witnesses. The agent key is new:
+`model:check` never asked that an identified person have a record (owner, 2026-12-01: a tie joins only people who both
+have records; a missing record is fixed by adding it, and a record is a name, not a profile page).
+
+## Built files
+
+A builder that has moved onto the pipeline is listed in `scripts/build/builders.ts` as a function that returns its
+files, and writes them through `writeBuild` (`scripts/build/manifest.ts`). That also records, in
+`data/build-manifest.json` under the builder's npm script, the sha256 of every outside input it read through
+`scripts/inputs/pinned.ts`, of the repo data files it names, and of each file it wrote.
+
+`scripts/build/manifest.test.ts` judges a file stale the standard way for generated files kept in the repo: it reruns
+the builder and fails when the result differs from the committed file by a byte, naming the command that rebuilds it.
+So a code change that leaves the output as it was needs nothing, and a change anywhere the builder reads (code, a
+package, an undeclared file) that does change it is caught. The recorded hashes are the record of which inputs built
+which files; they are not checked on their own, because the rebuild already catches what they would. The rebuild reads
+the pinned inputs from `.cache/inputs`; `npm run inputs:fetch` downloads every input a recorded builder reads. CI runs it
+as its own step before the tests, so a download failure is named as one, and keeps that folder between runs, keyed on
+`data/inputs.lock.json`, so the books are fetched again only when the lock changes.
+
+The first builder on it is the forty (`npm run hadith:forty`, owner 2026-12-01: a pilot of a few files, byte-identical).
+Its three files did not change when it moved, and a rebuild takes about 4 seconds once its books are cached. Other
+builders move one per pull request when they are next touched, after the pilot is judged.
+
+## The Sahihayn text
+
+`npm run hadith:sahihayn` builds `data/hadith/sahih/{bukhari,muslim}.json`
+from the turath.io exports of Shamela 1681 and 1727, pinned in
+`data/inputs.lock.json`. That text is the witness we cite through: the
+printed edition, carried digitally. It is never edited in place.
+
+Every decision on the text is a record in
+`data/hadith/sahih-text-decisions.json`. Its zod schema and only
+reader are `scripts/hadith/decisions.ts` (not `shared/`, which imports no
+packages so the phone's bundler can read it): it refuses a record whose `witness` does not name a printed edition
+followed by its volume/page, and two records for the same thing (`hadith:witness-diff` also refuses two kept records that name the same difference once folded). A record has
+one of two decisions:
+
+- `fix`: our digital copy is wrong and the print shows it. The record holds
+  the hadith, the route, the wrong text and the right text. The build applies
+  it after cutting the text, and refuses one whose wrong text does not occur
+  exactly once in its route (or across the hadith's routes when the record
+  names none), since it could not say which occurrence it corrects.
+  `shared/sahihTextDecisions.test.ts` checks each fix holds in the built text.
+- `kept`: our text stays. The record holds the route, the witness entry it was
+  compared with (`against`, hadith-api's number), our run and the witness's
+  run as `hadith:witness-diff` shows them (or quoted from either text: both
+  are folded the same way before matching), how many times that pair occurs
+  in the route (`times`, default 1), and `why`: `print` (the print reads as
+  ours, so the witness's edition or copy differs) or `alignment` (the two
+  copies cut the route differently or the diff matched the wrong witness
+  text, so it is not a difference in the text). A spelling convention is not
+  kept one by one: it is folded in the diff once a standard rule covers it.
+
+The second witness is hadith-api (fawazahmed0), a separate digital copy,
+pinned in the lock. It names no edition and its provenance is unknown (it may
+share an ancestor with Shamela), so a difference with it is only a lead, never
+evidence: the print decides. Two scripts compare against it:
+
+- `npm run hadith:sahihayn-check` matches each route to the witness text that
+  shares most of its four-word runs and fails on a numbering disagreement not
+  in `data/hadith/sahihayn-check-known.json`.
+- `npm run hadith:witness-diff [out.json]` diffs each route word by word with
+  its closest witness text (the one with the hadith's own number when it is
+  among the closest) and writes every differing run, and the routes it could
+  not compare, to `.cache/hadith-witness-diff.json`. Both sides are cut to
+  letters: tashkeel dropped, أإآ folded to ا, ؤ and ئ to ء, ى to ي, ة to ه,
+  «ابن» to «بن», ﷺ and ﷽ spelled out, and bracketed references with digits
+  («[٢/البقرة/ آية ٢٨٤]», carrier text inside our routes) left out. Runs that
+  differ only in spacing are not counted. A difference with a `kept` decision
+  for the same route, witness entry and number of occurrences is left out; a
+  fix removes its own difference by changing our text. It prints how many
+  differences are undecided and how many are kept, and lists any kept decision
+  that no longer matches (a stale record only lets its difference show again). It reports and never fails, and the report
+  is not committed: until each difference has a decision it would only be a
+  frozen list.
+
+First run, 2026-12-01: Bukhari 1,533 differences in 1,240 of 7,413 routes,
+Muslim 2,735 in 1,941 of 7,125 routes; 14 and 226 routes have no witness text
+close enough to compare. The differences mix slips in our copy (Muslim 868
+«كلمات» for «كلماتك», 16 «الهداني» for «الهمداني»), spelling conventions
+(السماوات/السموات, ههنا/ها هنا), carrier or editor text inside a route (the
+basmala heading many chapters in both books), edition variants, routes the two
+copies cut differently, and routes matched to the wrong witness text by a
+shared chain. (The 141 Muslim and 13 Bukhari candidates counted in November,
+plan L4, came from a narrower filter in another thread.)
+
+The same run compares vowels (`scripts/text/vowels.ts`), the way collation
+tools do: words are aligned on their folded letters, then each matched pair
+is compared letter by letter in its own spelling (marks put in Unicode NFC
+order). A letter marked on one side only is not compared, because both copies
+leave many marks out. Each difference is labelled:
+
+- `vowel`: both sides give the letter a vowel and they share none (a letter
+  carrying two vowels agrees with either).
+- `sukun`: a vowel against a sukun. Mostly the edition's convention
+  («وَهُوَ»/«وَهْوَ»), kept apart so `vowel` stays high-signal.
+- `shadda`: both sides vowel the letter and only one doubles it («حَدَثَ» for
+  «حَدَّثَ»).
+- `hamza`: the seat differs between أ, إ and آ («أَنَّ»/«إِنَّ»), which the
+  letter diff folds away.
+
+Differences on a word's last letter are listed apart as `endings` (case
+endings and person endings: «قُلْتُ»/«قُلْتَ»), and the vowel that joins a
+word to a following hamzat al-wasl («عَنِ ابْنِ») is not counted. The run
+also lists, from our text, `bare` words: an unvowelled word between two
+vowelled ones, unless every letter but its last is an alif or comes before
+one («لا», «قال»), marked when the word also sits at a consonant difference
+with the witness, the strongest sign of a patched spot (Muslim 868
+«كلمات»); and `twoVowels`: letters carrying two vowels, the Sultaniyya's way
+of printing both readings («تَُرْجُمَانٌ»). A few repeat one vowel («مََّ») or pair a vowel with a sukun, which look like typing slips.
+
+First run, 2026-12-02 (counted per letter, so a word differing on two letters counts twice):
+
+| | vowel | sukun | shadda | hamza | endings | bare (at a difference) | two vowels |
+|---|---|---|---|---|---|---|---|
+| Bukhari | 216 | 750 | 32 | 45 | 309 | 16 (0) | 476 |
+| Muslim | 493 | 233 | 12 | 201 | 941 | 1,040 (148) | 0 |
+
+Muslim's list includes «عَنْدَ» for «عِنْدَ» (19), «عَنْقَهَا» for «عُنُقَهَا»
+and «صَاعَنْا» for «صَاعِنَا», which look like one upstream substitution of
+«عَنْ» inside longer words, unvowelled «إن» in our text against «أَنَّ» in the
+witness (135 of the 201 hamza differences, one source difference rather than
+135 slips), and «الْمُسَيِّبِ»/«الْمُسَيَّبِ» (102), a known
+difference of pronunciation. Muslim's bare words come mostly from long
+unvowelled stretches of its chains.
+
+Not built yet: the reader's mark on corrected words. One
+decision is recorded (the fix to Muslim 395); the rest wait for data work to
+resume.
+Each difference is settled from the print once data work resumes; until then
+nothing in the text changes.
+
 ## The Quran reader
 
 The 1441 Madinah mushaf pages under `shared/data/quran/mushaf/` are the only stored Quran text (AGENTS.md, "Quran text"). Trees,
@@ -371,8 +562,8 @@ the matrix, compare, quizzes, ayah search and the surrounding-ayat cards read th
 The older 1421 pages that `npm run quran:reader` fetched from Quran.com are gone.
 
 The reader at `/quran/read` draws the 1441 Madinah mushaf, the edition
-in print today, from `shared/data/quran/mushaf/`. `npm run quran:mushaf --
-<pages dir> <hafsData_v18.json>` builds those files from two downloads:
+in print today, from `shared/data/quran/mushaf/`. `npm run quran:mushaf`
+builds those files from two downloads, both pinned in `data/inputs.lock.json`:
 
 - the `pages/` folder of the npm package `quran-qcf4` (MIT data), which gives
   each printed line of the 1441 edition as ayah keys and word positions, with

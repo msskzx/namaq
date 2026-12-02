@@ -2,11 +2,13 @@ import type { Page } from '@playwright/test';
 import { branchNodes, givenAnswer } from '../../shared/quiz/branchAnswers';
 import type { Branch } from '../../shared/quran/branches';
 import { num } from '../../shared/quran/arabicNumber';
+import { surahName as S } from '../../shared/quran/surahNames';
 import { numberVerses, type Poem } from '../../shared/tajwid/poem';
 import poemData from '../../shared/tajwid/tuhfat-al-atfal.json';
 
 const chapters = numberVerses(poemData as Poem);
-import { closeSource, expect, firstBoxes, open, stored, tab, test, writeBlank } from './fixtures';
+const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
+import { closeSource, drag, expect, firstBoxes, middle, open, stored, tab, test, writeBlank } from './fixtures';
 
 type Run = { questions: { tree: Branch; asked: number[] }[]; current: number };
 
@@ -64,6 +66,30 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
   await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
   await page.getByRole('button', { name: 'نسيتها' }).click();
   await expect.poll(async () => Object.keys(await stored<Record<string, unknown>>(page, 'ayah-forgot') ?? {}).length).toBe(1);
+});
+
+test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered gives al-Nawawi\'s line as «الشاهد», the whole place in a sheet', async ({ page }) => {
+  await open(page, '/quizzes');
+  await page.getByRole('tablist', { name: 'العلوم' }).getByRole('tab', { name: 'الحديث', exact: true }).click();
+  await page.getByRole('radio', { name: 'من راوي الحديث؟', exact: true }).click();
+  // The hadith opens folded, «النص كاملًا» under it (owner, 2026-11-24: sketch question-look design أ).
+  await expect(page.getByRole('button', { name: 'النص كاملًا' })).toBeVisible();
+  const head = page.getByRole('heading', { name: 'من راوي الحديث؟', exact: true });
+  const choices = page.getByRole('button').filter({ hasText: /^(?!سؤال آخر|خمسة أسئلة منه|تحقق|تلميح|النص كاملًا|اختبار)/ });
+  const headAt = (await head.boundingBox())!.y;
+  const stop = (await page.getByRole('button', { name: 'سؤال آخر' }).boundingBox())!.y;
+  for (let i = 0; i < await choices.count(); i++) {
+    const box = await choices.nth(i).boundingBox();
+    if (box && box.y > headAt && box.y < stop) { await choices.nth(i).click(); break; }
+  }
+  await page.getByRole('button', { name: 'تحقق' }).filter({ visible: true }).first().click();
+  await expect(page.getByText('الشاهد', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^قال النووي في /).filter({ visible: true }).first()).toBeVisible();
+  // Answered, the card stays within the screen (it ran to nearly three screens with the whole view under it).
+  const screen = page.viewportSize()!.height;
+  expect((await page.getByRole('button', { name: 'سؤال آخر' }).boundingBox())!.y - (await head.boundingBox())!.y).toBeLessThan(screen);
+  await page.getByRole('button', { name: 'الجواب في مصدره' }).click();
+  await expect(page.getByRole('button', { name: 'رجوع إلى السؤال' })).toBeVisible();
 });
 
 test.describe('a question answered wrong', () => {
@@ -127,6 +153,23 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await expect(page.getByText(/أطراف$/)).toBeVisible();
   await page.getByRole('button', { name: 'العودة للنتيجة' }).click();
   await expect(page.getByRole('button', { name: 'اختبار جديد' })).toBeVisible();
+});
+
+test('a quiz left for another tab is brought back by «عُد إلى الاختبار», not opened a second time', async ({ page }) => {
+  await open(page, '/quiz/solo');
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(page).toHaveURL(/\/quiz\/play/);
+  await expect(leaves(page).first()).toBeVisible();
+  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
+  await page.getByRole('button', { name: 'افتح في متشابهات القرآن' }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/branches/);
+  await page.getByRole('button', { name: 'عُد إلى الاختبار' }).click();
+  await expect(page).toHaveURL(/\/quiz\/play/);
+  await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
+  // The same quiz, not a copy over it: back leaves the quiz for its setup.
+  await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/quiz\/solo/);
 });
 
 test('a solo quiz of which surah and recite questions: pick, reveal, then the result', async ({ page }) => {
@@ -229,11 +272,12 @@ test('a solo quiz looks an answer up in the poem, and after the answer shows the
   await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
   await choose(page, question.correctAnswer);
   await expect(page.getByRole('button', { name: 'ابحث عن الجواب' })).toHaveCount(0);
-  // Only the chapter of the verse that answers, the verse lit.
+  // «الجواب في مصدره» opens only the chapter of the verse that answers, the verse lit (owner, 2026-11-24: in a sheet).
+  await page.getByRole('button', { name: 'الجواب في مصدره' }).click();
   await expect(page.getByLabel(`${num(question.look.mark)}: `, { exact: false }).first()).toBeVisible();
   const chapter = chapters.find(part => part.verses.some(verse => verse.number === question.look.mark))!;
-  await expect(page.getByRole('heading', { name: chapter.title })).toBeVisible();
-  for (const other of chapters.filter(part => part !== chapter)) await expect(page.getByRole('heading', { name: other.title, exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: anyMarkOrder(chapter.title) })).toBeVisible();
+  for (const other of chapters.filter(part => part !== chapter)) await expect(page.getByRole('heading', { name: anyMarkOrder(other.title) })).toHaveCount(0);
 });
 
 test('a solo quiz of the year of a thing looks it up on the timeline, then names the book', async ({ page }) => {
@@ -256,33 +300,66 @@ test('a solo quiz of the year of a thing looks it up on the timeline, then names
 test.describe('«رتّب السور»', () => {
   test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
 
-  test('a dragged surah lands where the finger leaves it, and each surah in its place earns its share', async ({ page }) => {
+  test('a surah dragged onto its number lands there, a tapped one fills the lit box, and each in its place earns its share', async ({ page }) => {
     await open(page, '/quiz/solo');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
-    await expect(page.getByText('اسحب كل سورة', { exact: false })).toBeVisible();
+    await expect(page.getByText('اسحب السورة إلى رقمها', { exact: false }).filter({ visible: true })).toBeVisible();
     await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
     const run = await stored<{ questions: { choices: { value: string; labelArabic: string }[]; order: string[] }[] }>(page, 'quiz-solo-run');
     const { choices, order } = run!.questions[0];
-    // The first surah in the mushaf, held and dragged to the top row.
-    const first = choices.find(choice => choice.value === order[0])!;
-    const row = (await page.getByLabel(first.labelArabic, { exact: true }).boundingBox())!;
-    const top = (await page.getByLabel(choices[0].labelArabic, { exact: true }).boundingBox())!;
-    await page.mouse.move(row.x + 30, row.y + row.height / 2);
-    await page.mouse.down();
-    await page.waitForTimeout(400);
-    for (let step = 1; step <= 10; step++) await page.mouse.move(row.x + 30, row.y + row.height / 2 - (row.y - top.y) * step / 10);
-    await page.mouse.up();
+    const name = (value: string) => choices.find(choice => choice.value === value)!.labelArabic;
+    // The boxes carry each surah's own number (owner, 2026-11-28); the last surah is dragged onto the last box.
+    const last = order[order.length - 1];
+    await drag(page, page.getByLabel(name(last), { exact: true }), await middle(page.getByLabel(new RegExp(`^${num(Number(last))}، `))));
+    await expect(page.getByLabel(`${num(Number(last))}، ${name(last)}، اضغط لإرجاعها`)).toBeVisible();
+    // The first box is still lit: a tap puts the first surah there.
+    await page.getByLabel(name(order[0]), { exact: true }).click();
+    const firstBox = page.getByLabel(new RegExp(`^${num(Number(order[0]))}، `));
+    const lastBox = page.getByLabel(new RegExp(`^${num(Number(last))}، `));
+    // A full box dragged onto another swaps the two names.
+    await drag(page, lastBox, await middle(firstBox));
+    await expect(firstBox).toHaveAccessibleName(`${num(Number(order[0]))}، ${name(last)}، اضغط لإرجاعها`);
+    await expect(lastBox).toHaveAccessibleName(`${num(Number(last))}، ${name(order[0])}، اضغط لإرجاعها`);
+    // A box dragged to the empty part of the names' column, under the last name, empties and its name goes back.
+    const column = (await page.getByLabel(name(order[1]), { exact: true }).boundingBox())!;
+    const check = (await page.getByRole('button', { name: 'تحقق' }).boundingBox())!;
+    await drag(page, firstBox, { x: column.x + column.width / 2, y: check.y - 30 });
+    await expect(page.getByLabel(name(last), { exact: true })).toBeVisible();
+    await expect(firstBox).toHaveAccessibleName(new RegExp(`^${num(Number(order[0]))}، (المربع التالي|فارغ)`));
+    await drag(page, lastBox, await middle(firstBox));
+    await drag(page, page.getByLabel(name(last), { exact: true }), await middle(lastBox));
     await page.getByRole('button', { name: 'تحقق' }).click();
-    // The run reaches storage a moment after the answer (mobile/src/lib/soloStore.ts).
     const answer = async () => (await stored<{ typed: (string | undefined)[][] }>(page, 'quiz-solo-run'))!.typed[0][0];
     await expect.poll(answer).toBeDefined();
     const given = (await answer())!.split('\u001f');
     expect(given[0]).toBe(order[0]);
-    // The first surah is graded in its place; any other the reader left elsewhere says where he put it.
-    await expect(page.getByLabel(`${first.labelArabic}، في مكانها`)).toBeVisible();
-    for (const value of order.filter((value, at) => given[at] !== value)) {
-      const name = choices.find(choice => choice.value === value)!.labelArabic;
-      await expect(page.getByLabel(new RegExp(`^${name}، جعلتها`))).toBeVisible();
-    }
+    expect(given[order.length - 1]).toBe(last);
+    for (const value of [order[0], last]) await expect(page.getByLabel(`${num(Number(value))} ${name(value)}، في مكانها`)).toBeVisible();
+    for (const value of order.slice(1, -1)) await expect(page.getByLabel(`${num(Number(value))} ${name(value)}، لم تضعها`)).toBeVisible();
+  });
+});
+
+// Juz 30's 37 surahs (owner, 2026-11-28): the list is longer than the screen, so it gets a search by a name's first letters,
+// never by number (the boxes ask the numbers); a name held at the boxes' bottom edge scrolls them down to the last box.
+test.describe('«رتّب سور الجزء» in a long juz', () => {
+  test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER_JUZ'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
+
+  test('finds a surah by its first letters and drags it down to a box below the screen', async ({ page }) => {
+    await open(page, '/quiz/solo');
+    await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+    const juz = Array.from({ length: 114 - 78 + 1 }, (_, i) => 78 + i);
+    const listed = async () => (await page.locator('[role=button][aria-label]').evaluateAll(els => els.map(e => e.getAttribute('aria-label')!)))
+      .flatMap(label => juz.filter(surah => S(surah) === label));
+    const search = page.getByLabel('ابحث عن سورة');
+    await search.fill('ب');
+    await expect.poll(listed).toEqual(expect.arrayContaining([85, 90, 98]));
+    expect((await listed()).sort()).toEqual([85, 90, 98]);
+    await search.fill('٨٥');
+    await expect.poll(listed).toEqual([]);
+    await search.fill('الن');
+    const first = (await page.getByLabel(new RegExp(`^${num(78)}، `)).boundingBox())!;
+    const check = (await page.getByRole('button', { name: 'تحقق' }).boundingBox())!;
+    await drag(page, page.getByLabel(S(114), { exact: true }), { x: first.x + first.width / 2, y: check.y - 30 }, 4000);
+    await expect(page.getByLabel(new RegExp(`^${num(114)}، ${S(114)}، اضغط لإرجاعها`))).toBeVisible();
   });
 });

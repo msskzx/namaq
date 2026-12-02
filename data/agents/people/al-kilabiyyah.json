@@ -1,0 +1,9 @@
+{
+  "slug": "al-kilabiyyah",
+  "name": "الكلابية",
+  "nameTransliterated": "Al-Kilabiyyah",
+  "sex": {
+    "value": "FEMALE",
+    "claims": "legacy-unreviewed"
+  }
+}

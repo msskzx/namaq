@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * data/history/batches/al-kilabiyyah cites سير أعلام النبلاء (الرسالة، السيرة
@@ -14,11 +14,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const alKilabiyyah = {
   kind: 'PERSON',
   slug: 'al-kilabiyyah',
-  name: 'الكلابية',
-  nameTransliterated: 'Al-Kilabiyyah',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
   },
   titles: [
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
@@ -35,6 +32,6 @@ const alKilabiyyah = {
       ],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default alKilabiyyah;

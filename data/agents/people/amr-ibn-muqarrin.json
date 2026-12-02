@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-muqarrin",
+  "name": "عمرو بن مقرن",
+  "nameTransliterated": "Amr ibn Muqarrin",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

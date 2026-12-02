@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -12,11 +12,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuMusaAlAshari = {
   kind: 'PERSON',
   slug: 'abu-musa-al-ashari',
-  name: 'أبو موسى الأشعري',
-  nameTransliterated: 'Abu Musa al-Ashari',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'عبد الله بن قيس بن سليم بن حضار بن حرب الأشعري', claims: legacyUnreviewed },
   },
   titles: [
@@ -25,6 +22,6 @@ const abuMusaAlAshari = {
   relations: [
     { type: 'SON', inverse: 'MOTHER', to: 'zabyah-bint-wahb', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuMusaAlAshari;

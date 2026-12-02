@@ -1,0 +1,9 @@
+{
+  "slug": "uthman-ibn-mazun",
+  "name": "عثمان بن مظعون",
+  "nameTransliterated": "Uthman ibn Mazun",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

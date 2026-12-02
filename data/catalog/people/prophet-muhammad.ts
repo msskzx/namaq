@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/prophet-muhammad-sira, chapters one and
@@ -19,15 +19,12 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const prophetMuhammad = {
   kind: 'PERSON',
   slug: 'prophet-muhammad',
-  name: 'محمد ﷺ',
-  nameTransliterated: 'Muhammad',
   hasProfile: true,
 
   fields: {
     // Carried from the retired seed entry, which took it from the Siyar
     // without citing it.
     appearance: { value: 'كان متوسط القامة، عريض المنكبين، كث اللحية، مشرق الوجه، يوصف بأنه أجمل الناس.', claims: legacyUnreviewed },
-    sex: { value: 'MALE', claims: ['prophet/sex'] },
     // The naming line unpacks the names behind the bynames: عبد المطلب is
     // Shaybah, هاشم is Amr, عبد مناف is al-Mughirah, قصي is Zayd. It stops at
     // عدنان, which is where al-Dhahabi says the agreement stops; four counts of
@@ -135,6 +132,6 @@ const prophetMuhammad = {
     { type: 'PATERNAL_COUSIN', inverse: 'PATERNAL_COUSIN', to: 'ali-ibn-abi-talib', claims: legacyUnreviewed },
     { type: 'PATERNAL_COUSIN', inverse: 'PATERNAL_COUSIN', to: 'abdullah-ibn-jaafar', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default prophetMuhammad;

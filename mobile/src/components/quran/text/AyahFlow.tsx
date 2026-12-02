@@ -1,118 +1,197 @@
-import { createContext, useContext, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Children, cloneElement, createContext, Fragment, isValidElement, useContext, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
 import { View, type TextStyle, type ViewStyle } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
-import { QURAN_FONT, usePalette } from '@/lib/theme';
+import { QURAN_FONT, usePalette, type Palette } from '@/lib/theme';
 import { markTone, type WordMark } from '@/lib/marks';
-import { CARD_MARGINS, FLOW_LINE, flowFontSize, wordFontSize } from '@shared/quran/quranText/flow';
+import { CARD_MARGINS, FLOW_LINE, flowFontSize, WORD_GAP, wordFontSize } from '@shared/quran/quranText/flow';
 import { mushafText } from '@shared/quran/mushafText';
+import WordBand from '@/ui/WordBand';
+import SavedCircle from '@/ui/SavedCircle';
 import { AyahMenuPress, type AyahMenuKeys } from '@/ui/AyahMenuPress';
+import type { WordAddress } from '@/lib/hooks/useWordViews';
+import { useWordViews } from '@/lib/hooks/useWordViews';
+import QuranLines, { type Piece } from './QuranLines';
+import { flowPieces, signsOnly } from '@shared/quran/quranText/flowPieces';
+import { bandJoins, type BandJoin } from '@shared/quran/quranText/bands';
 
-/** The font size the AyahFlow around takes from its width (0 outside one). */
-const FlowSize = createContext({ size: 0, color: '' });
+const FlowSize = createContext({ size: 0, color: '', row: false });
+const InItem = createContext(false);
+const HoldWord = createContext<ReturnType<typeof useWordViews>['hold'] | null>(null);
 
-/** The Quran text size where it is drawn: write boxes and signs beside the words take it too. */
 export const useAyahSize = () => useContext(FlowSize).size;
 
-/**
- * Ayah text off the page (owner, 2026-11-19: every ayah view keeps the mushaf's line size and height): the room the words
- * flow in, sized from its own width as the reader's flowing text is (shared/quran/quranText/flow.ts). Its AyahWords (and
- * write boxes, by useAyahSize) take that size; the place sets only colour, never a size.
- *
- * A long press opens the reader's menu on the ayah (owner, 2026-11-22): `menu` is the ayah's key. Every place names it, or
- * passes false where a long press must not open it (an unanswered question, recite and write boxes, a tree, a sheet, a
- * picture); shared/quran/oneQuranText.test.ts holds the places allowed to.
- */
-export default function AyahFlow({ children, color, menu, row = false, center = false, screen: fromScreen = false, lines, style }: { children: ReactNode; color: string;
-  /** The ayah a long press opens the menu on («2:255»), the ayat in order when it shows several, or false where it opens nothing. */
+export default function AyahFlow({ children, color, menu, row = false, center = false, screen: fromScreen = false, lines, zoom = 1, style }: { children: ReactNode; color: string;
   menu: AyahMenuKeys;
-  /** Pieces side by side, wrapping (words and boxes in a matrix row); otherwise one justified paragraph. */
   row?: boolean;
-  /** Lines centred instead of justified: the matrix and compare cards, which centre each ayah under its heading. */
   center?: boolean;
-  /** Sized from the screen as the reader is, not from its own width: a narrow lane (two sides of a compare card side by side) keeps the reader's size and wraps sooner. */
   screen?: boolean;
-  /** At most this many lines, the rest cut (a note's ayah over its text, a shelf card); not with `row`. */
-  lines?: number; style?: ViewStyle }) {
-  // Until it has measured its own width, it guesses from the screen's (less a card's margins), so it is drawn at about its
-  // height from the first pass: a list that scrolls to an item by its laid-out place finds it there.
+  lines?: number;
+  zoom?: number; style?: ViewStyle }) {
   const screen = usePageWidth();
   const [measured, setMeasured] = useState(0);
-  const size = fromScreen ? flowFontSize(screen - CARD_MARGINS) : measured || flowFontSize(screen - CARD_MARGINS);
+  const width = measured || screen - CARD_MARGINS;
+  const size = flowFontSize(fromScreen ? screen - CARD_MARGINS : width) * zoom;
+  const { hold, wordAt } = useWordViews();
+  const palette = usePalette();
   return (
-    <AyahMenuPress menu={menu}>
-    <View style={style} onLayout={event => setMeasured(flowFontSize(event.nativeEvent.layout.width))}>
-      <FlowSize.Provider value={{ size, color }}>
+    <AyahMenuPress menu={menu} wordAt={wordAt}>
+    <View style={style} onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
+      <HoldWord.Provider value={hold}>
+      <InItem.Provider value={false}>
+      <FlowSize.Provider value={{ size, color, row }}>
         {row
-          ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * 0.35 }}>{children}</View>
-          : <Text numberOfLines={lines} style={{ fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, textAlign: center ? 'center' : 'justify', writingDirection: 'rtl' }}>{children}</Text>}
+          ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(palette, children)}</View>
+          : <FlowText size={size} color={color} center={center} lines={lines} guess={width}>{children}</FlowText>}
       </FlowSize.Provider>
+      </InItem.Provider>
+      </HoldWord.Provider>
     </View>
     </AyahMenuPress>
   );
 }
 
-/** What a place may set on ayah words: colour and marks, never their size or font. */
-export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationLine' | 'textDecorationColor' | 'backgroundColor'>;
+type Run = { text: string; look?: Shown; mark?: WordMark; lit: boolean; chosen?: boolean; forgot?: boolean; saved?: boolean; onPress?: () => void; place?: WordAddress };
 
-/** Page words in an AyahFlow, at its size (as a paragraph's run, or a piece of a row). */
-export function AyahWords({ children, look, mark, lit = false, onPress }: { children: string; look?: WordLook;
-  /** How the word matches the other ayat: the module gives it the match colour (lib/marks.ts markTone). */
-  mark?: WordMark;
-  /** Lit on the highlight: a tapped word and its partners in the other ayat (compare, the matrix, the surah openings), or the word read along. */
-  lit?: boolean;
-  /** A tap on the word: lights it and its partners where the place keeps which word is lit. */
-  onPress?: () => void }) {
-  const { size, color } = useContext(FlowSize);
-  const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
-  const word = lit || mark ? <ToneWord style={style} look={look} mark={mark} lit={lit}>{children}</ToneWord> : <Text style={{ ...style, ...look }}>{mushafText(children)}</Text>;
-  return onPress ? <Text onPress={onPress}>{word}</Text> : word;
+function runsOf(node: ReactNode): Run[] {
+  if (typeof node === 'string' || typeof node === 'number') return [{ text: String(node), lit: false }];
+  if (Array.isArray(node)) return node.flatMap(runsOf);
+  if (!isValidElement(node)) return [];
+  if (node.type === Fragment) return runsOf((node.props as { children?: ReactNode }).children);
+  if (node.type !== AyahWords) throw new Error('AyahFlow draws only AyahWords, text and fragments');
+  const { children, look, mark, lit = false, chosen, forgot, saved, onPress, place } = node.props as Parameters<typeof AyahWords>[0];
+  return [{ text: children, look, mark, lit, chosen, forgot, saved, onPress, place }];
 }
 
-/** A marked or lit word, reading the palette only for those (a card holds many plain words). */
-function ToneWord({ children, style, look, mark, lit }: { children: string; style: TextStyle; look?: WordLook; mark?: WordMark; lit: boolean }) {
+const BOLD = new Set<TextStyle['fontWeight']>(['700', 'bold']);
+
+const piecesOf = (runs: Run[]): Piece<Run>[] => flowPieces<Run>(runs, text => ({ text, lit: false }))
+  .map(piece => ({ text: piece.text, bold: piece.runs.some(run => BOLD.has(run.look?.fontWeight)), words: piece.runs, newLine: piece.newLine }));
+
+function FlowText({ children, size, color, center, lines, guess }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; guess: number }) {
   const palette = usePalette();
-  const tone = lit ? { color: palette.onHighlight, backgroundColor: palette.highlight } : { color: (mark && markTone(palette, mark)) || style.color };
-  return <Text style={{ ...style, ...tone, ...look }}>{mushafText(children)}</Text>;
-}
-
-/** The size of a Quran word on its own, and of a tree's words, on this screen. */
-export const useWordSize = () => wordFontSize(usePageWidth());
-
-/** Where a place may put a word on its own: its room in a row, never its size or font. */
-export type WordPlace = Pick<TextStyle, 'flex' | 'flexShrink' | 'minWidth' | 'maxWidth' | 'textAlign' | 'alignSelf'>;
-
-/**
- * A Quran word (or a few) on its own, outside an ayah (owner, 2026-11-20: one word size): a word list's row, the picked
- * word of an i'rab or a word sheet, a reading, a chip. It takes the size an ayah has in a card on a phone
- * (shared/quran/quranText/flow.ts wordFontSize); the place sets colour and its room, never a size.
- */
-export function QuranWord({ children, look, place, lines, header = false }: { children: string; look?: WordLook; place?: WordPlace;
-  /** At most this many lines, the rest cut. */
-  lines?: number;
-  /** It names what the sheet is about (a word sheet's word). */
-  header?: boolean }) {
-  const size = useWordSize();
+  const pieces = piecesOf(runsOf(children).map(run => ({ ...run, look: wordLook(palette, run) })));
+  const hold = useContext(HoldWord);
+  const pressed = pieces.some(piece => piece.words.some(run => run.onPress));
+  const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
   return (
-    <Text numberOfLines={lines} accessibilityRole={header ? 'header' : undefined}
-      style={{ fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, writingDirection: 'rtl', ...place, ...look }}>{mushafText(children)}</Text>
+    <QuranLines pieces={pieces} size={size} color={color} guess={guess} center={center} lines={lines} label={pressed ? undefined : mushafText(pieces.map(piece => piece.text).join(' '))}
+      band={bandOf}
+      draw={(piece, at) => {
+        const place = piece.words.find(run => run.place)?.place;
+        const words = (part: string, runs: Run[], ref?: ReturnType<NonNullable<typeof hold>>) => (
+          <Text key={part} style={style} ref={ref}>
+            {runs.map((run, k) => <AyahWords key={k} look={unbanded(run, piece)} onPress={run.onPress}>{run.text}</AyahWords>)}
+          </Text>
+        );
+        const ref = place && hold ? hold(place.key, place.word) : undefined;
+        const saved = piece.words.findIndex(run => run.saved);
+        if (saved < 0) return words(String(at), piece.words, ref);
+        return (
+          <View key={at} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {saved > 0 && words('before', piece.words.slice(0, saved), ref)}
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              <SavedCircle size={size} palette={palette} />
+              {words('saved', [piece.words[saved]], saved > 0 ? undefined : ref)}
+            </View>
+            {saved < piece.words.length - 1 && words('after', piece.words.slice(saved + 1))}
+          </View>
+        );
+      }} />
   );
 }
 
-/**
- * A tree box's words (owner, 2026-11-20: trees take the reader's size too, as they zoom): the word size, the flowing line
- * height. The tree hands its ref on so the video finds the words where the app put them; the place sets colour only.
- */
-export function TreeText({ ref, children, look, center = false }: { ref?: Ref<ComponentRef<typeof Text>>; children: ReactNode; look?: WordLook; center?: boolean }) {
-  const size = useWordSize();
-  return <Text ref={ref} style={{ fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, writingDirection: 'rtl', textAlign: center ? 'center' : undefined, ...look }}>{children}</Text>;
+const runBand = (run: Run) => run.look?.backgroundColor as string | undefined;
+const bandOf = (piece: Piece<Run>) => {
+  const runs = piece.words.filter(run => !signsOnly(run.text));
+  const tone = runs.length ? runBand(runs[0]) : undefined;
+  return tone && runs.every(run => runBand(run) === tone) ? tone : undefined;
+};
+const unbanded = (run: Run, piece: Piece<Run>) => (bandOf(piece) ? { ...run.look, backgroundColor: undefined } : run.look);
+
+export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationLine' | 'textDecorationColor'>;
+export type SwatchLook = WordLook & { backgroundColor?: string };
+type Shown = SwatchLook;
+
+export function AyahWords({ children, look, mark, lit = false, chosen = false, forgot = false, saved = false, join, box, onPress }: { children: string; look?: WordLook;
+  mark?: WordMark;
+  lit?: boolean;
+  chosen?: boolean;
+  forgot?: boolean;
+  saved?: boolean;
+  join?: BandJoin;
+  box?: (word: ReactElement) => ReactElement;
+  onPress?: () => void;
+  place?: WordAddress }) {
+  const { size, color, row } = useContext(FlowSize);
+  if (useContext(InItem)) throw new Error('A word in a row of AyahFlow is its own child of the row, never inside a RowItem, so its band joins its neighbours');
+  const palette = usePalette();
+  const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
+  const shown = wordLook(palette, { look, mark, lit, chosen, forgot });
+  const { backgroundColor, ...rest } = shown;
+  const text = <Text style={{ ...style, ...(row ? rest : shown) }}>{mushafText(children)}</Text>;
+  const pressable = onPress ? <Text onPress={onPress} accessibilityRole="link">{text}</Text> : text;
+  if (!row) return pressable;
+  const word = saved ? <View style={{ alignItems: 'center', justifyContent: 'center' }}><SavedCircle size={size} palette={palette} />{pressable}</View> : pressable;
+  const band = <WordBand tone={backgroundColor} join={join} gap={size * WORD_GAP}>{word}</WordBand>;
+  return box ? box(band) : band;
 }
 
-/**
- * Quran words in a settings tile's small picture (the look, the default view, the word colours): the module's font at a
- * share of a word on its own, so a picture keeps its words in proportion to the real ones. The place sets colour only.
- */
-export function MiniQuran({ share, children, look, lines, center = true }: { share: number; children: ReactNode; look?: WordLook; lines?: number; center?: boolean }) {
+export function RowItem({ children }: { children: ReactNode }) {
+  return <InItem.Provider value>{children}</InItem.Provider>;
+}
+
+type Marked = { look?: Shown; mark?: WordMark; lit?: boolean; chosen?: boolean; forgot?: boolean };
+
+const wordLook = (palette: Palette, { look, mark, lit = false, chosen = false, forgot = false }: Marked): Shown =>
+  inked(palette, { ...toneOf(palette, { mark, lit, chosen, forgot }), ...look });
+
+const wordBand = (palette: Palette, word: Marked) => wordLook(palette, word).backgroundColor;
+
+export const flat = (children: ReactNode, under = ''): ReactElement[] => Children.toArray(children).filter(isValidElement).flatMap(child => (child.type === Fragment
+  ? flat((child.props as { children?: ReactNode }).children, `${under}${child.key}/`)
+  : [cloneElement(child, { key: `${under}${child.key}` })]));
+
+function joined(palette: Palette, children: ReactNode) {
+  const items = flat(children);
+  items.forEach(child => {
+    if (child.type !== AyahWords && child.type !== RowItem) throw new Error('A row of AyahFlow holds only AyahWords and RowItem (blanks, badges, signs), so every word reaches the band join');
+  });
+  const tones = items.map(child => (child.type === AyahWords ? wordBand(palette, child.props as Parameters<typeof AyahWords>[0]) : undefined));
+  const joins = bandJoins(tones);
+  return items.map((child, at) => (child.type === AyahWords ? cloneElement(child as ReactElement<Parameters<typeof AyahWords>[0]>, { join: joins[at] }) : child));
+}
+
+const inked = (palette: Palette, look: Shown): Shown => (look.backgroundColor && look.color !== 'transparent' ? { ...look, color: palette.ink } : look);
+
+const toneOf = (palette: Palette, { mark, lit, chosen, forgot }: { mark?: WordMark; lit: boolean; chosen: boolean; forgot: boolean }): Shown => {
+  const band = chosen ? palette.bands.word : lit ? palette.bands.mark : forgot ? palette.bands.forgot : mark && markTone(palette, mark);
+  return band ? { backgroundColor: band } : {};
+};
+
+export const useWordSize = () => wordFontSize(usePageWidth());
+
+export type WordPlace = Pick<TextStyle, 'flex' | 'flexShrink' | 'minWidth' | 'maxWidth' | 'textAlign' | 'alignSelf'>;
+
+export function QuranWord({ children, look, place, lines, header = false }: { children: string; look?: SwatchLook; place?: WordPlace;
+  lines?: number;
+  header?: boolean }) {
+  const size = useWordSize();
+  const { ink } = usePalette();
+  return (
+    <Text numberOfLines={lines} accessibilityRole={header ? 'header' : undefined}
+      style={{ color: ink, fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, writingDirection: 'rtl', ...place, ...look }}>{mushafText(children)}</Text>
+  );
+}
+
+export function TreeText({ ref, children, look, center = false }: { ref?: Ref<ComponentRef<typeof Text>>; children: ReactNode; look?: SwatchLook; center?: boolean }) {
+  const size = useWordSize();
+  const { ink } = usePalette();
+  return <Text ref={ref} style={{ color: ink, fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, writingDirection: 'rtl', textAlign: center ? 'center' : undefined, ...look }}>{children}</Text>;
+}
+
+export function MiniQuran({ share, children, look, lines, center = true }: { share: number; children: ReactNode; look?: SwatchLook; lines?: number; center?: boolean }) {
   const size = useWordSize() * share;
-  return <Text numberOfLines={lines} style={{ fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, textAlign: center ? 'center' : undefined, ...look }}>{children}</Text>;
+  const { ink } = usePalette();
+  return <Text numberOfLines={lines} style={{ color: ink, fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, textAlign: center ? 'center' : undefined, ...look }}>{children}</Text>;
 }

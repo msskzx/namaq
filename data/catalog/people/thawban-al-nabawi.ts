@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData14.ts entry. Freed
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const thawbanAlNabawi = {
   kind: 'PERSON',
   slug: 'thawban-al-nabawi',
-  name: 'ثوبان',
-  nameTransliterated: 'Thawban al-Nabawi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'ثوبان بن جحدر',
       claims: legacyUnreviewed,
@@ -22,6 +19,6 @@ const thawbanAlNabawi = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default thawbanAlNabawi;

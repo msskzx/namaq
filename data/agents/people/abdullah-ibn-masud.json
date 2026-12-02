@@ -1,0 +1,9 @@
+{
+  "slug": "abdullah-ibn-masud",
+  "name": "عبد الله بن مسعود",
+  "nameTransliterated": "Abdullah ibn Masud",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

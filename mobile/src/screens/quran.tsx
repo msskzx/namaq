@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { LayoutGrid, type LucideProps } from 'lucide-react-native';
 import { normalizeWord } from '@shared/quran/normalize';
-import type { SearchKind } from '@shared/quran/searchAll';
+import type { AppKind as SearchKind } from '@/lib/searchAll';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -14,41 +14,33 @@ import IconTile from '@/ui/IconTile';
 import Empty from '@/ui/Empty';
 import { SearchResults, useAppSearch } from '@/components/SearchResults';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
-/** The Quran button's tools; each opens inside the tab, with a back arrow to this grid. */
 export const QURAN_TILES: { route: string; label: string; Icon: (props: LucideProps) => React.ReactNode }[] = [
   { route: '/read', label: 'المصحف', Icon: FEATURE_ICON.mushaf },
+  { route: '/ayat', label: 'الآيات', Icon: FEATURE_ICON.ayat },
+  { route: '/order', label: 'ترتيب السور', Icon: FEATURE_ICON.order },
+  { route: '/openings', label: 'فواتح السور', Icon: FEATURE_ICON.openings },
   { route: '/branches', label: 'متشابهات القرآن', Icon: FEATURE_ICON.trees },
   { route: '/compare', label: 'مقارنة السور', Icon: FEATURE_ICON.compare },
-  { route: '/prophets', label: 'قصص الأنبياء', Icon: FEATURE_ICON.prophets },
-  { route: '/tuhfa', label: 'تحفة الأطفال', Icon: FEATURE_ICON.tuhfa },
   { route: '/words', label: 'ألفاظ القرآن', Icon: FEATURE_ICON.words },
-  { route: '/oaths', label: 'الأقسام', Icon: FEATURE_ICON.oaths },
-  { route: '/lataif', label: 'مشاهد', Icon: FEATURE_ICON.scenes },
   { route: '/terms', label: 'مصطلحات البلاغة', Icon: FEATURE_ICON.balagha },
   { route: '/qiraat', label: 'القراءات', Icon: FEATURE_ICON.qiraat },
-  { route: '/openings', label: 'فواتح السور', Icon: FEATURE_ICON.openings },
-  { route: '/order', label: 'ترتيب السور', Icon: FEATURE_ICON.order },
+  { route: '/prophets', label: 'قصص الأنبياء', Icon: FEATURE_ICON.prophets },
+  { route: '/oaths', label: 'الأقسام', Icon: FEATURE_ICON.oaths },
+  { route: '/tuhfa', label: 'تحفة الأطفال', Icon: FEATURE_ICON.tuhfa },
 ];
 
-/** A tool's tile; it opens the tool inside the tab. */
 const ToolTile = ({ tile: { route, label, Icon }, palette }: { tile: (typeof QURAN_TILES)[number]; palette: Palette }) => (
   <IconTile label={label} Icon={Icon} palette={palette} onPress={() => toTab(route as Parameters<typeof toTab>[0])} />
 );
 
 const loose = (text: string) => normalizeWord(text).replace(/\s+/g, ' ').trim();
 
-/** The tools whose name holds what is typed, hamza, alif and ta marbuta forms forgiven («بلاغه» finds «مصطلحات البلاغة»). */
 export const toolsNamed = (query: string) => { const typed = loose(query); return typed ? QURAN_TILES.filter(tile => loose(tile.label).includes(typed)) : []; };
 
-/** The adhkar are not of the Quran: the home search finds them. */
-const quranKind = (kind: SearchKind) => kind !== 'adhkar';
+const quranKind = (kind: SearchKind) => !['adhkar', 'person', 'battle', 'hadith'].includes(kind);
 
-/**
- * The Quran tab (owner, 2026-11-13): a grid of the Quran tools, two to a row, the mushaf first (owner, 2026-11-18: it lost its own button).
- * Search in the top bar, as on the Hadith and Tarajim tabs (owner, 2026-11-23): typing shows the tools named so, then the one search's
- * Quran groups (surah names first, owner's rule for every search), in place of the grid.
- */
 export default function QuranHub() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -57,14 +49,14 @@ export default function QuranHub() {
   useTabRetap('quran', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<SearchKind | null>(null);
-  useEffect(() => { setOpen(null); }, [query]);
+  useAdjustOn([query], () => setOpen(null));
   const { found, waiting } = useAppSearch(query, quranKind);
   const tools = useMemo(() => toolsNamed(found.query), [found.query]);
   const surahs = found.groups.filter(group => group.kind === 'surah');
   const rest = found.groups.filter(group => group.kind !== 'surah');
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar hideOnScroll search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث عن علم أو سورة أو آية', label: 'ابحث في علوم القرآن' }} />
+      <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث عن علم أو سورة أو آية', label: 'ابحث في علوم القرآن' }} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
         {query.trim() ? <>

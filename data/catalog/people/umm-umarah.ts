@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -17,11 +17,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ummUmarah = {
   kind: 'PERSON',
   slug: 'umm-umarah',
-  name: 'أم عمارة',
-  nameTransliterated: 'Umm Umarah (Nusaybah bint Kaab)',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     fullName: {
       value: 'نسيبة بنت كعب بن عمرو بن عوف بن مبذول الأنصارية الخزرجية النجارية المازنية',
       claims: legacyUnreviewed,
@@ -33,6 +30,6 @@ const ummUmarah = {
   relations: [
     { type: 'DAUGHTER', inverse: 'FATHER', to: 'kaab-ibn-amr-ibn-awf', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ummUmarah;

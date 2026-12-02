@@ -9,10 +9,10 @@ export interface CatalogLike {
       { value: string }
     >
   >;
-  virtues?: { value: string }[];
-  titles?: { title: string }[];
-  ayat?: { surah: number; ayah: number }[];
-  relations?: { type: string; inverse?: string; to: string }[];
+  virtues?: readonly { value: string }[];
+  titles?: readonly { title: string }[];
+  ayat?: readonly { surah: number; ayah: number }[];
+  relations?: readonly { type: string; inverse?: string; to: string }[];
 }
 
 export interface DiffLine {
@@ -121,7 +121,7 @@ export function diffAgainstCatalog(entries: ProfileEntry[], catalog: CatalogLike
   line(
     'ayat',
     (catalog.ayat ?? []).map((a) => `${a.surah}:${a.ayah}`),
-    take('ABOUT_AYAH').map((e) => e.classified ?? e.text),
+    [...take('ABOUT_AYAH'), ...take('REVEALED_ABOUT')].map((e) => e.classified ?? e.text),
   );
   const others = relations.filter(
     (r) => !isParent(r) && !isSpouse(r) && !['PATERNAL_COUSIN', 'COMPANION_OF'].includes(r.type),

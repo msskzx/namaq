@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // Authored from data/history/batches/abdullah-ibn-mazun-al-jumahi, entry 11,
 // the sibling entry immediately after qudamah-ibn-mazun. A Badr, Uhud and
@@ -7,11 +7,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdullahIbnMazun = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-mazun-al-jumahi',
-  name: 'عبد الله بن مظعون الجمحي',
-  nameTransliterated: 'Abdullah ibn Mazun al-Jumahi',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     kunya: { value: 'أَبُو مُحَمَّدٍ', claims: ['abdullah-mazun-siyar11/kunya'] },
     deathYearHijri: { value: '30', claims: ['abdullah-mazun-siyar11/death-year'] },
   },
@@ -26,6 +23,6 @@ const abdullahIbnMazun = {
     // already declares the BROTHER edges to him, so none are repeated here.
     { type: 'SON', inverse: 'FATHER', to: 'mazun-ibn-habib', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnMazun;

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Authored from data/history/batches/abdur-rahman-ibn-awf. Arabic is verbatim
@@ -8,12 +8,9 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdurRahmanIbnAwf = {
   kind: 'PERSON',
   slug: 'abdur-rahman-ibn-awf',
-  name: 'عبد الرحمن بن عوف',
-  nameTransliterated: 'Abdur Rahman ibn Awf',
   hasProfile: true,
 
   fields: {
-    sex: { value: 'MALE', claims: ['awf/sex'] },
     // The heading breaks the lineage in two, carrying the entry number and the
     // collection marks, and the nisbas arrive a paragraph later. The number and
     // the marks are dropped and the rest joined back into one line.
@@ -81,6 +78,6 @@ const abdurRahmanIbnAwf = {
     { type: 'PACT_BROTHER', inverse: 'PACT_BROTHER', to: 'saad-ibn-al-rabi', claims: ['awf/muakhat-saad'] },
     { type: 'PACT_BROTHER', inverse: 'PACT_BROTHER', to: 'uthman-ibn-affan', claims: ['awf/muakhat-uthman'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdurRahmanIbnAwf;

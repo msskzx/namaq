@@ -1,0 +1,9 @@
+{
+  "slug": "adi-ibn-amr",
+  "name": "عدي بن عمرو",
+  "nameTransliterated": "Adi ibn Amr",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

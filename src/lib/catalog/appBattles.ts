@@ -3,11 +3,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { AppBattle, AppCite, AppCited, AppMomentBattle, AppPersonLink, AppReading } from '@shared/battles/battle';
 import { KIND_NAMES } from '@shared/battles/battle';
-import { BATTLE_PLACE, PLACES } from '@shared/battles/places';
+import { appPlaces } from './appPlaces';
 import type { Catalog, Cited } from './types';
 import { legacyUnreviewed } from './types';
 
-type Citation = { volume?: string; pageReference?: string; excerptArabic?: string; extractionUrl?: string; sourceSlug?: string };
+type Citation = { volume?: string; pageReference?: string; excerptArabic?: string; extractionUrl?: string; sourceSlug?: string; passageAnchor?: string;
+  /** The edition's volume, from the account the batch read (batchClaims): see citationVolume. */
+  editionVolume?: number };
+type Account = { sourceSlug?: string; volumeNumber?: number; pages: { printedPage?: string; volumeNumber?: number }[] };
 export type Claim = { key: string; assertion?: string; disputed?: boolean; citations?: Citation[] };
 
 const BOOKS: Record<string, string> = { 'siyar-alam-al-nubala-risalah': 'سير أعلام النبلاء' };
@@ -16,17 +19,45 @@ const SIRA_VOLUME = /^السيرة (\d)$/;
 export const RIVAL = (key: string) => new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(alt|other)(-|$)`);
 const digits = (text: string) => text.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 
-/** «سير أعلام النبلاء، السيرة ١، ص ٣٢٥» */
+/**
+ * The edition's own volume a Siyar quote is on (1-2 the Sira, 3 the caliphs, 4 on the Siyar's parts), as batchClaims
+ * worked it out from the account the batch read; a citation read without its batch falls back to an «السيرة N» label.
+ */
+export function citationVolume(citation: Citation): number | undefined {
+  const sira = SIRA_VOLUME.exec(citation.volume ?? '');
+  return citation.editionVolume ?? (sira ? Number(sira[1]) : undefined);
+}
+
+/**
+ * The edition's volume for a quote, from the account the batch read. The `volume` a batch wrote is sometimes Shamela's
+ * part label, which skips the first three volumes («1» for volume 4: AGENTS.md, Content sources), sometimes the
+ * edition's («5»), and once «السيرة 2» for Sawdah's vol-5 pages; so the account decides. Only inside the Sira account,
+ * which runs over both Sira volumes and whose page lookup by printed number cannot tell them apart, does «السيرة N»
+ * name which of the two.
+ */
+function editionVolume(citation: Citation, accounts: Account[]): number | undefined {
+  const account = accounts.find(each => each.sourceSlug === citation.sourceSlug);
+  const first = /\d+/.exec(citation.pageReference ?? '')?.[0];
+  const fromAccount = account?.pages.find(page => page.printedPage === first)?.volumeNumber ?? account?.volumeNumber;
+  const sira = SIRA_VOLUME.exec(citation.volume ?? '');
+  return sira && (fromAccount === undefined || fromAccount <= 2) ? Number(sira[1]) : fromAccount;
+}
+
+/** «سير أعلام النبلاء، السيرة ١، ص ٣٢٥», «سير أعلام النبلاء، ج ٢، ص ٨٢» (volume 5 of the edition, the Siyar's second part) */
 export function citeOf(citation: Citation): string {
   const book = BOOKS[citation.sourceSlug ?? ''] ?? citation.sourceSlug ?? '';
-  const volume = citation.volume ? (SIRA_VOLUME.test(citation.volume) ? citation.volume : `ج ${citation.volume}`) : '';
+  const edition = citation.sourceSlug === 'siyar-alam-al-nubala-risalah' ? citationVolume(citation) : undefined;
+  const volume = edition !== undefined
+    ? (edition <= 2 ? `السيرة ${edition}` : edition === 3 ? 'سيرة الخلفاء الراشدين' : `ج ${edition - 3}`)
+    : citation.volume ? (SIRA_VOLUME.test(citation.volume) ? citation.volume : `ج ${citation.volume}`) : '';
   return digits([book, volume, citation.pageReference ? `ص ${citation.pageReference}` : ''].filter(Boolean).join('، '));
 }
 
 export function batchClaims(root = 'data/history/batches'): Map<string, Claim> {
-  return new Map(
-    readdirSync(root).flatMap(dir => (JSON.parse(readFileSync(`${root}/${dir}/batch.json`, 'utf8')) as { claims: Claim[] }).claims).map(claim => [claim.key, claim]),
-  );
+  return new Map(readdirSync(root).flatMap(dir => {
+    const { accounts = [], claims } = JSON.parse(readFileSync(`${root}/${dir}/batch.json`, 'utf8')) as { accounts?: Account[]; claims: Claim[] };
+    return claims.map(claim => [claim.key, { ...claim, ...(claim.citations && { citations: claim.citations.map(cite => ({ ...cite, editionVolume: editionVolume(cite, accounts) })) }) }] as const);
+  }));
 }
 
 /**
@@ -58,10 +89,11 @@ export function appBattles(catalog: Catalog, claims = batchClaims()): AppBattle[
   const people = new Map(catalog.people.map(person => [person.slug, person.name]));
   const link = (slug: string): AppPersonLink => ({ slug, name: people.get(slug) ?? slug });
   const { cited, refs } = citing(claims);
+  const places = appPlaces(catalog);
   return catalog.battles
     .map(battle => {
       const fields = battle.fields ?? {};
-      const place = BATTLE_PLACE[battle.slug];
+      const place = battle.place ? places[battle.place] : undefined;
       const muslims = battle.participants.filter(p => p.isMuslim && (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN');
       return {
         slug: battle.slug,
@@ -71,7 +103,7 @@ export function appBattles(catalog: Catalog, claims = batchClaims()): AppBattle[
         kind: fields.engagement && { value: KIND_NAMES[fields.engagement.value], refs: refs(fields.engagement.claims) },
         year: cited(fields.hijriYear),
         location: cited(fields.location),
-        place: place ? { name: PLACES[place].name, at: PLACES[place].at, refs: PLACES[place].refs } : undefined,
+        place,
         counts: {
           muslims: cited(fields.muslimForceCount),
           others: cited(fields.nonMuslimForceCount),

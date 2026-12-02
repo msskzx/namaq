@@ -1,0 +1,260 @@
+{
+  "hadith-api-ara-bukhari": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-bukhari.json",
+    "sha256": "e34a3402889ca378871da3c5984b7875c680920e93f1c8738ac7afe502179562",
+    "what": "second witness for Sahih al-Bukhari, fawazahmed0/hadith-api"
+  },
+  "hadith-api-ara-muslim": {
+    "url": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-muslim.json",
+    "sha256": "194073b24090c5368e4d14a3f55c9e0ef144c7437bd7e5aa83aa4d2bc54a8ea0",
+    "what": "second witness for Sahih Muslim, fawazahmed0/hadith-api"
+  },
+  "kfgqpc-hafs-data-v18": {
+    "url": "https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/hafs/data/hafsData_v18.json",
+    "sha256": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
+    "what": "King Fahd Complex Hafs text, version 18 (hafsData_v18.json)"
+  },
+  "natural-earth-land-50m": {
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_land.geojson",
+    "sha256": "e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b",
+    "what": "Natural Earth 1:50m land polygons"
+  },
+  "quran-api-ara-quranbazzi": {
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranbazzi.min.json",
+    "sha256": "f2947d4c84f24b993ef1dab1f98cfd8099db552915f2beee19df67718980d595",
+    "what": "KFGQPC bazzi text, fawazahmed0/quran-api"
+  },
+  "quran-api-ara-qurandoori": {
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-qurandoori.min.json",
+    "sha256": "ec9ce972e3d6d7320bd1ecc2dfb398fa74687af8e44dd5fb8a0a5891fd2a17f4",
+    "what": "KFGQPC doori text, fawazahmed0/quran-api"
+  },
+  "quran-api-ara-quranqaloon": {
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranqaloon.min.json",
+    "sha256": "538519e539f37946b1dcb33ac8353fbf4ad75979e01a9d3738d2371ad3b9f398",
+    "what": "KFGQPC qaloon text, fawazahmed0/quran-api"
+  },
+  "quran-api-ara-quranqumbul": {
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranqumbul.min.json",
+    "sha256": "837c59c7fa5d8ace393fbbc6bb97e4016be285b05e4430035f1878583c4f5b06",
+    "what": "KFGQPC qumbul text, fawazahmed0/quran-api"
+  },
+  "quran-api-ara-quranshouba": {
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranshouba.min.json",
+    "sha256": "412ab91e95eba4a6d76786b44e369de2b2542463df82fc4e818f2415988a94ce",
+    "what": "KFGQPC shouba text, fawazahmed0/quran-api"
+  },
+  "quran-api-ara-quransoosi": {
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quransoosi.min.json",
+    "sha256": "38a2da3d73e4865f1c8e0fce963bee0fb96d0e8ddb5f0f582f8edacfc2d651be",
+    "what": "KFGQPC soosi text, fawazahmed0/quran-api"
+  },
+  "quran-api-ara-quranwarsh": {
+    "url": "https://raw.githubusercontent.com/fawazahmed0/quran-api/93e6f64925ae76273520d636fcaaf061129f2316/editions/ara-quranwarsh.min.json",
+    "sha256": "bce3bd2ec734e17699ae0ee72e96510103fc5bf640da6f746006719e30b0cf65",
+    "what": "KFGQPC warsh text, fawazahmed0/quran-api"
+  },
+  "quran-qcf4-1.1.0": {
+    "url": "https://registry.npmjs.org/quran-qcf4/-/quran-qcf4-1.1.0.tgz",
+    "sha256": "59ebe0b551f4948d4143970d88abd1dc05339a766ce76ea669455196efdd1207",
+    "tarball": true,
+    "what": "quran-qcf4 1.1.0 (npm, MIT data): the 1441 Madinah mushaf's line layout, package/pages/001.json to 604.json"
+  },
+  "quranpedia-e3rab-book-309": {
+    "url": "https://quranpedia.net/dumps/e3rab-book-309.json.gz",
+    "sha256": "d1a6f7750c011e7903b59066a901850dcd9a2d183aba3b87089c69bb778546b6",
+    "gzip": true,
+    "what": "I'rab al-Quran (book 309), quranpedia dump"
+  },
+  "quranpedia-morphology": {
+    "url": "https://quranpedia.net/dumps/morphology.json.gz",
+    "sha256": "6f49a0410e31136089e561e9412b5753d156a393890868ea5d533f45fe9139ce",
+    "gzip": true,
+    "what": "morphology, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; this 2026-11-28 copy prints more untranslated labels (morphology.tags.V ...) than the old one, which already had 14, so scripts/quran/buildIrab.ts refuses it until it is reviewed"
+  },
+  "quranpedia-qiraat": {
+    "url": "https://quranpedia.net/dumps/qiraat.json.gz",
+    "sha256": "52e7f74b4166f3aed7659e92796fbafe300a88c85eccc0447c765244d1d9a891",
+    "gzip": true,
+    "what": "qiraat, quranpedia dump"
+  },
+  "quranpedia-surahs": {
+    "url": "https://quranpedia.net/dumps/surahs.json.gz",
+    "sha256": "7e006e55e9956d9c3b1afb32ea34ba3765af56e22d79ff67f55b0e82f5c57229",
+    "gzip": true,
+    "what": "surah data, quranpedia dump"
+  },
+  "quranpedia-syntax": {
+    "url": "https://quranpedia.net/dumps/syntax.json.gz",
+    "sha256": "85172934ea363eb56da0d35f7cb8a1e66b92b9cdf778ba87640687be1ccffd59",
+    "gzip": true,
+    "what": "syntax, quranpedia dump. The host replaced the 2026-11-14 copy our irab.js was built from; this 2026-11-28 copy carries the same two untranslated labels (root, NonRel) the old one had. scripts/quran/buildIrab.ts refuses it together with morphology until both are reviewed"
+  },
+  "quranpedia-tafsir-book-3": {
+    "url": "https://quranpedia.net/dumps/tafsir-book-3.json.gz",
+    "sha256": "2d76f729e3b0671aa9c11c25fb3880942941c4af70ab331dac16766591428c34",
+    "gzip": true,
+    "what": "Tafsir al-Sa'di, quranpedia dump"
+  },
+  "quranpedia-tafsir-book-346": {
+    "url": "https://quranpedia.net/dumps/tafsir-book-346.json.gz",
+    "sha256": "d349a8bd871399e83affe58cbb36157741ce639c0a625633b357164bc81f5199",
+    "gzip": true,
+    "what": "al-Kashshaf, quranpedia dump"
+  },
+  "turath-10906": {
+    "url": "https://files.turath.io/books-v3/10906.json",
+    "sha256": "1c4a17f93245afa883e345d65e63318c9f8363834721aa8b289dfaff682a447e",
+    "what": "Siyar A'lam al-Nubala, al-Risalah print, turath.io export of Shamela 10906; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
+  "turath-11151": {
+    "url": "https://files.turath.io/books-v3/11151.json",
+    "sha256": "80f9cd10c22d479048ababaf4c29e7e080e8ee3e39a692c8142839b66f2013a2",
+    "what": "Talkhis al-Miftah"
+  },
+  "turath-11728": {
+    "url": "https://files.turath.io/books-v3/11728.json",
+    "sha256": "56e52b86c23a0d363a6e51d8fee677eec4f582ceb580e14d2beb8c851400d9f9",
+    "what": "al-Itqan, al-Suyuti"
+  },
+  "turath-1198": {
+    "url": "https://files.turath.io/books-v3/1198.json",
+    "sha256": "331ddfdee4d24036809d44df943fdce98d048ef99232fd2b8bbd2add954df88c",
+    "what": "Sunan Ibn Majah, turath digital copy"
+  },
+  "turath-12836": {
+    "url": "https://files.turath.io/books-v3/12836.json",
+    "sha256": "c81be373cd88782dc3010e8ec1dfb57e1e75ec26ac8c11c3b9112c9a84ebde6a",
+    "what": "al-Arba'in al-Nawawiyya, turath digital copy"
+  },
+  "turath-13170": {
+    "url": "https://files.turath.io/books-v3/13170.json",
+    "sha256": "bfaa81f2af5fe287ab040a3b80b100e2515c9efb5e2e1e047811ee87b1a18914",
+    "what": "al-Muntakhab, Abd ibn Humayd, turath digital copy"
+  },
+  "turath-1340": {
+    "url": "https://files.turath.io/books-v3/1340.json",
+    "sha256": "fa4e85be5a16f073b1131e6ed3ae7d6b3fca0b60483e2cddf829f5194c727628",
+    "what": "Durrat al-Tanzil, al-Iskafi"
+  },
+  "turath-1404": {
+    "url": "https://files.turath.io/books-v3/1404.json",
+    "sha256": "f0e71dc927ddcc9acdea8c48feac32b04547cdf3b38ba01b6e6c96b5b8c078f9",
+    "what": "Masa'id al-Nazar, al-Biqa'i"
+  },
+  "turath-1419": {
+    "url": "https://files.turath.io/books-v3/1419.json",
+    "sha256": "da6eac6d6c79ac3e19ff3005e2fe9564e2ffacba6edcf775cb81797a620e11ce",
+    "what": "Milak al-Ta'wil, Ibn al-Zubayr"
+  },
+  "turath-1435": {
+    "url": "https://files.turath.io/books-v3/1435.json",
+    "sha256": "eb9ff364153549ef0ac9c6e37a1551736653937514eec295c98aac38c3306fcb",
+    "what": "Sunan al-Tirmidhi (Shakir), turath digital copy"
+  },
+  "turath-1673": {
+    "url": "https://files.turath.io/books-v3/1673.json",
+    "sha256": "f5b70882b4c4fdcfd392c46a048f3c2139c8e7b990c286f151cc7c9ec790c216",
+    "what": "Fath al-Bari, Salafiyya print, turath.io export of Shamela 1673; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
+  "turath-1681": {
+    "url": "https://files.turath.io/books-v3/1681.json",
+    "sha256": "4c996e02ce331188a332b4716ba9196ffb9646eb582d0873da4a8c57ab95665e",
+    "what": "Sahih al-Bukhari (Sultaniyya), turath digital copy"
+  },
+  "turath-1699": {
+    "url": "https://files.turath.io/books-v3/1699.json",
+    "sha256": "3a9e16d3fde34cacb16e27a0d6c25e98b8b1760469c332e205f50bbc0e5e398c",
+    "what": "al-Muwatta' (Yahya al-Laythi), turath digital copy"
+  },
+  "turath-1726": {
+    "url": "https://files.turath.io/books-v3/1726.json",
+    "sha256": "3c65afc1ecf5f893b17ca1429c8160ddba893bfdf68dcda4278dd7f0c60ff3c8",
+    "what": "Sunan Abi Dawud, turath digital copy"
+  },
+  "turath-1727": {
+    "url": "https://files.turath.io/books-v3/1727.json",
+    "sha256": "04f4159a0426704a83c3f966507c2421e0f12e9553965b485294ea2870803075",
+    "what": "Sahih Muslim (Abd al-Baqi), turath digital copy"
+  },
+  "turath-18268": {
+    "url": "https://files.turath.io/books-v3/18268.json",
+    "sha256": "2ff2d03346fdfb79e75a796bca4dcebbd1c1c99de5c8bb0b6120e6dca74fae7a",
+    "what": "al-Kawkab al-Wahhaj, the committee-reviewed print (Hashim Muhammad Ali Mahdi), turath.io export of Shamela 18268; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
+  "turath-1956": {
+    "url": "https://files.turath.io/books-v3/1956.json",
+    "sha256": "81620232dd6f74000f10e2bcf53a80a7921eb9d9ff5db02dd106599f7fb467ba",
+    "what": "al-Adhkar, al-Nawawi, turath digital copy"
+  },
+  "turath-21713": {
+    "url": "https://files.turath.io/books-v3/21713.json",
+    "sha256": "f83393d2635f36e62486d271f29291ef727ea2d221bfb07a9f764c7625e792d5",
+    "what": "Zad al-Ma'ad, al-Risalah print, turath.io export of Shamela 21713; scripts/history/sweepStorePages.ts compares the page store against it"
+  },
+  "turath-21795": {
+    "url": "https://files.turath.io/books-v3/21795.json",
+    "sha256": "5db1211c5a8c8c72ada3f89e9adfd7f610e5fc725bbbe557477c99cbf973b66d",
+    "what": "Musnad al-Darimi, turath digital copy"
+  },
+  "turath-23636": {
+    "url": "https://files.turath.io/books-v3/23636.json",
+    "sha256": "35d8257c65e9e5fcaf975f7bbdbebf36a3ff2227f5e5d4e9610fe0e0121dc296",
+    "what": "al-Mufradat, al-Raghib, turath digital copy"
+  },
+  "turath-25794": {
+    "url": "https://files.turath.io/books-v3/25794.json",
+    "sha256": "bfa9db97099d0a046385e9c81ce8d7f6a2492469566510f1c2c3b0bcfc279815",
+    "what": "Musnad Ahmad (al-Risala), turath digital copy"
+  },
+  "turath-30108": {
+    "url": "https://files.turath.io/books-v3/30108.json",
+    "sha256": "e3a06af4d81cfdf174f857db78a1b04ade20dd6d8f530fc3e07994ac298738ad",
+    "what": "Nata'ij al-Afkar, Ibn Hajar, turath digital copy"
+  },
+  "turath-3259": {
+    "url": "https://files.turath.io/books-v3/3259.json",
+    "sha256": "80470a2c1cc8a81fd6d30379ef6901635c3c3c5b399c0b0ebb87675f1159c749",
+    "what": "Gharib al-Quran, turath digital copy"
+  },
+  "turath-3580": {
+    "url": "https://files.turath.io/books-v3/3580.json",
+    "sha256": "7283591e943c74a82f6ffba22691bcb8229b7fde8a3c41d989b2c4554a89fe9a",
+    "what": "al-Burhan fi Mutashabih al-Quran, al-Kirmani"
+  },
+  "turath-42": {
+    "url": "https://files.turath.io/books-v3/42.json",
+    "sha256": "c63a752640a91b2d597d0e6173a2ecf8f2fb0142406bdd11def584df2b3c302b",
+    "what": "Tafsir al-Sa'di, Shamela copy used to fill gaps"
+  },
+  "turath-4268": {
+    "url": "https://files.turath.io/books-v3/4268.json",
+    "sha256": "f3a323b6aa1eae9cba9a147c9aa46478696b909be6f6619434a9e1a23654b95c",
+    "what": "Jami' al-Ulum wa-l-Hikam, Ibn Rajab, turath digital copy"
+  },
+  "turath-7861": {
+    "url": "https://files.turath.io/books-v3/7861.json",
+    "sha256": "8386e5082d8e613843ef4b73c62a51e5dbfd594e3ba52ca0cb1f24b117b6931d",
+    "what": "al-Sunan al-Kubra, al-Bayhaqi, turath digital copy"
+  },
+  "turath-829": {
+    "url": "https://files.turath.io/books-v3/829.json",
+    "sha256": "1d32298c6a52a7043338ccfa0e27f61449ee4f1458f2712d99091a6e8fbd7af6",
+    "what": "Sunan al-Nasa'i, turath digital copy"
+  },
+  "turath-9098": {
+    "url": "https://files.turath.io/books-v3/9098.json",
+    "sha256": "a875ece57673b31f4c1f3716c9361c6927edc9c9478049247a00919b90bcfa11",
+    "what": "Nazm al-Durar, al-Biqa'i"
+  },
+  "turath-9771": {
+    "url": "https://files.turath.io/books-v3/9771.json",
+    "sha256": "0522974f94b6b6c87f9fba8a2998feacb922208fa905aaf451004f4597598451",
+    "what": "Sunan al-Daraqutni, turath digital copy"
+  },
+  "turath-9992": {
+    "url": "https://files.turath.io/books-v3/9992.json",
+    "sha256": "c94d59466b5734f347814c582a4a5c9973fa7a1a224af6c041f9a8c1c219786d",
+    "what": "Tanasuq al-Durar, al-Suyuti"
+  }
+}

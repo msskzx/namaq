@@ -1,0 +1,9 @@
+{
+  "slug": "abu-usayd-al-saidi",
+  "name": "أبو أسيد الساعدي",
+  "nameTransliterated": "Abu Usayd al-Saidi",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

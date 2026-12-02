@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData12.ts entry. No batch has
@@ -8,11 +8,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const awfIbnMalikAlAshjai = {
   kind: 'PERSON',
   slug: 'awf-ibn-malik-al-ashjai',
-  name: 'عوف بن مالك الأشجعي',
-  nameTransliterated: 'Awf ibn Malik al-Ashjai',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عوف بن مالك الأشجعي الغطفاني',
       claims: legacyUnreviewed,
@@ -22,6 +19,6 @@ const awfIbnMalikAlAshjai = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default awfIbnMalikAlAshjai;

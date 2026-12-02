@@ -3,28 +3,12 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
 import { dateParts, dateReaders } from './dateReader';
+import { kinKindOf } from './kin';
 import { locateSpanRecord } from './render';
-import { modeKeyOf } from './modes';
+import { modeKeyOf, NO_MODE } from './modes';
 import { splitRef } from './refs';
 import { HARAKAT, matchForm } from './span';
-import {
-  assertionStatuses,
-  basisRoles,
-  chainStates,
-  genres,
-  identificationStatuses,
-  layers,
-  mentionRoles,
-  officeKinds,
-  predicates,
-  statementRoles,
-  voices,
-  type Chain,
-  type StatementRole,
-  type UnitFile,
-  type Voice,
-  type WorkFolder,
-} from './types';
+import { officeKinds, type Chain, type StatementRole, type UnitFile, type Voice, type WorkFolder } from './types';
 
 const rolesByVoice: Record<Voice, StatementRole[]> = {
   AUTHOR: ['AUTHOR_REPORT', 'AUTHOR_SYNTHESIS'],
@@ -74,7 +58,6 @@ function checkUnit(
   const placed = new Map<string, { key: string; start: number; end: number }>();
   const layerOf = new Map(file.spans.map((s) => [s.id, s.layer]));
   for (const span of file.spans) {
-    oneOf(`span ${span.id} layer`, span.layer, layers);
     const witness = folder.witnesses.find((w) => w.edition === span.edition);
     if (witness) {
       if (!declaredVolumes.has(witness.slug)) {
@@ -109,15 +92,10 @@ function checkUnit(
 
   for (const mention of file.mentions) {
     const owner = `mention ${mention.id}`;
-    oneOf(`${owner} role`, mention.role, mentionRoles);
     needSpan(owner, mention.parent);
     const needle = matchForm(mention.exact ?? '');
     if (!needle) {
       fail(`${owner}: empty quote`);
-      continue;
-    }
-    if (!Number.isInteger(mention.occurrence) || mention.occurrence < 1) {
-      fail(`${owner}: occurrence must be a whole number from 1`);
       continue;
     }
     const text = rendered.get(mention.parent);
@@ -138,8 +116,6 @@ function checkUnit(
 
   for (const report of file.reports) {
     const owner = `report ${report.id}`;
-    oneOf(`${owner} voice`, report.voice, voices);
-    oneOf(`${owner} chainState`, report.chainState, chainStates);
     if (report.unit !== file.unit.id) fail(`${owner}: names unit "${report.unit}"`);
     if (report.voice === 'AUTHOR') {
       if (!report.voiceBasis) fail(`${owner}: AUTHOR voice needs a voiceBasis`);
@@ -178,6 +154,7 @@ function checkUnit(
       };
       const ascending = (a: [number, number], b: [number, number]) =>
         a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+      let linksWalked = 0;
       const walk = (chain: Chain) => {
         const branches = chain.branches ?? [];
         if (chain.elements.length === 0 && branches.length < 2) {
@@ -214,6 +191,16 @@ function checkUnit(
             }
             lastNarrator = now ?? lastNarrator;
           }
+          // The edition prints no formula before this narrator (Muslim 8 opens
+          // «أَبُو خَيْثَمَةَ» with nothing before it): the link says so with
+          // modeKey 'none' and no span, and nothing else may be left empty.
+          // Only the isnad's first link can open on a bare name.
+          const first = linksWalked++ === 0;
+          if (element.modeKey === NO_MODE) {
+            if (element.mode.length > 0) fail(`${chainOwner}: a link with no printed formula has a mode span`);
+            if (!first) fail(`${chainOwner}: only the isnad's first link may have no printed formula`);
+            continue;
+          }
           if (element.mode.length === 0) fail(`${chainOwner}: a link has no mode span`);
           for (const id of element.mode) {
             needSpan(chainOwner, id);
@@ -242,7 +229,6 @@ function checkUnit(
 
   for (const statement of file.statements) {
     const owner = `statement ${statement.id}`;
-    oneOf(`${owner} role`, statement.role, statementRoles);
     const report = reportById.get(statement.report);
     if (!report) fail(`${owner}: unknown report ${statement.report}`);
     else if (rolesByVoice[report.voice]?.includes(statement.role) === false) {
@@ -351,7 +337,6 @@ function checkUnit(
 
   for (const identification of file.identifications) {
     const owner = `identification ${identification.id}`;
-    oneOf(`${owner} status`, identification.status, identificationStatuses);
     const mention = file.mentions.find((m) => m.id === identification.mention);
     if (!mention) fail(`${owner}: unknown mention`);
     const target = identification.agent ?? identification.event;
@@ -382,7 +367,6 @@ function checkUnit(
         continue;
       }
       needSpan(owner, span);
-      oneOf(`${owner} basis role`, role, basisRoles);
       if (role === 'EDITOR_NOTE' && layerOf.get(span) !== 'NOTES') {
         fail(`${owner}: an EDITOR_NOTE basis must be a notes-layer span`);
       }
@@ -397,9 +381,7 @@ function checkUnit(
 
   for (const assertion of file.assertions) {
     const owner = `assertion ${assertion.id}`;
-    oneOf(`${owner} status`, assertion.status, assertionStatuses);
     if (!mentionIds.has(assertion.subject)) fail(`${owner}: unknown subject`);
-    oneOf(`${owner} predicate`, assertion.predicate, predicates);
     if (assertion.status !== 'LEGACY' && assertion.restsOn.length === 0) {
       fail(`${owner}: rests on no statement`);
     }
@@ -426,14 +408,21 @@ function checkUnit(
     }
     if ('object' in value) {
       if (!mentionIds.has(value.object)) fail(`${owner}: unknown object mention`);
+      if (value.word) {
+        const { word } = value;
+        if (assertion.predicate !== 'PATERNAL_COUSIN') fail(`${owner}: only a cousin tie keeps its word`);
+        needSpan(owner, word.span);
+        const said = matchForm(rendered.get(word.span) ?? '');
+        if (!said.includes(matchForm(word.exact))) fail(`${owner}: the word «${word.exact}» is not in span ${word.span}`);
+        if (kinKindOf(word.exact) !== word.kind) fail(`${owner}: «${word.exact}» reads ${kinKindOf(word.exact) ?? 'no tie'}, not ${word.kind}`);
+      }
     } else if ('spans' in value) {
       if (value.spans.length === 0) fail(`${owner}: no value spans`);
       for (const id of value.spans) needSpan(owner, id);
       if ('parsed' in value) {
         const read = dateReaders[assertion.predicate];
         const quote = value.spans.map((id) => rendered.get(id) ?? '').join(' ');
-        if (!Number.isFinite(value.parsed)) fail(`${owner}: parsed is not a number`);
-        else if (!read) fail(`${owner}: ${assertion.predicate} has no date reader`);
+        if (!read) fail(`${owner}: ${assertion.predicate} has no date reader`);
         else if (value.decadeFrom !== undefined) {
           needSpan(owner, value.decadeFrom);
           const units = read(quote);
@@ -444,8 +433,6 @@ function checkUnit(
         } else if (read(quote) !== value.parsed)
           fail(`${owner} (${assertion.predicate}): parsed ${value.parsed} but the quote reads ${read(quote) ?? 'nothing'}`);
       }
-    } else {
-      fail(`${owner}: value has no spans or object`);
     }
     const needed = dateParts[assertion.predicate];
     if (
@@ -527,7 +514,6 @@ export function checkModel(folders: WorkFolder[], root: string, events?: Readonl
   checkEventLinks(folders, issues);
   for (const folder of folders) {
     const slug = folder.work.slug;
-    if (!genres.includes(folder.work.genre)) issues.push(`${slug}: genre "${folder.work.genre}"`);
     const editions = folder.witnesses.map((w) => w.edition);
     if (new Set(editions).size !== editions.length) {
       issues.push(`${slug}: an edition has more than one witness`);

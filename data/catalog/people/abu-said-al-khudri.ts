@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -11,11 +11,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuSaidAlKhudri = {
   kind: 'PERSON',
   slug: 'abu-said-al-khudri',
-  name: 'أبو سعيد الخدري',
-  nameTransliterated: 'Abu Said al-Khudri',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'سعد بن مالك بن سنان بن ثعلبة بن عبيد بن الأبجر بن عوف بن الحارث بن الخزرج الأنصاري الخزرجي',
       claims: legacyUnreviewed,
@@ -27,6 +24,6 @@ const abuSaidAlKhudri = {
   relations: [
     { type: 'BROTHER', inverse: 'BROTHER', to: 'qatadah-ibn-al-numan', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuSaidAlKhudri;

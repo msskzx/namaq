@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData12.ts entry. No batch has
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const buraidahIbnAlHusayb = {
   kind: 'PERSON',
   slug: 'buraidah-ibn-al-husayb',
-  name: 'بريدة بن الحصيب',
-  nameTransliterated: 'Buraidah ibn al-Husayb',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'بريدة بن الحصيب بن عبد الله بن الحارث بن الأعرج بن سعد الأسلمي',
       claims: legacyUnreviewed,
@@ -23,6 +20,6 @@ const buraidahIbnAlHusayb = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default buraidahIbnAlHusayb;

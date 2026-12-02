@@ -1,14 +1,86 @@
 import { expect, open, test } from './fixtures';
+import { bookUrl } from '../../shared/books';
+import { surahName as S } from '../../shared/quran/surahNames';
+import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
+import ukbari from '../../shared/data/quran/irabUkbari';
+import { ukbariAt, ukbariCredit } from '../../shared/quran/irab';
 
-// The ayah page's «كلماتها» (owner, 2026-11-23, sketch quran-design/ayah-page design أ): each word Ibn Qutaybah explains
-// is a chip with his short meaning, and the picked chip's whole entry shows under them, his name first.
-test('a word chip on the ayah page shows Ibn Qutaybah\'s whole entry on that word', async ({ page }) => {
-  await open(page, '/ayah?key=2:255');
-  const chips = page.getByRole('tab', { name: /عند ابن قتيبة$/ });
-  await expect(chips.first()).toHaveAttribute('aria-selected', 'true');
-  const second = chips.filter({ hasText: 'لا يُثقله' });
-  await second.scrollIntoViewIfNeeded();
-  await second.click();
-  await expect(second).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText(/آدَهُ الشيءُ/)).toBeVisible();
+// The ayah page's «كلماتها» (owner, 2026-11-30, sketch ayah-sections/words-a2-calm): the ayah is the key. Each word a book
+// explains is in calm gold; tapping one lights it and shows what both books say on it, his name first; the sheet draws the same.
+test('tapping a word of the ayah in «كلماتها» shows what each book says on that word', async ({ page }) => {
+  await open(page, '/ayah?key=43:79');
+  const words = page.getByRole('link', { name: 'أَبۡرَمُوٓاْ', exact: true });
+  await words.scrollIntoViewIfNeeded();
+  await words.click();
+  await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
+  await page.getByRole('link', { name: 'مُبۡرِمُونَ', exact: true }).click();
+  await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
+  await page.getByRole('button', { name: 'معاني كلمات الآية' }).click();
+  await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toHaveCount(2);
+  await expect(page.getByText(/مغلول اليد/).last()).toBeVisible();
+});
+
+// One kind of section (owner, 2026-11-30): the feature's view in a card capped at 2/3 of the screen with a fade; «افتح» only
+// when the view is cut there, or when the feature holds more than the ayah's part of it.
+test('a section cut by the cap offers its whole view; one that fits does not', async ({ page }) => {
+  await open(page, '/ayah?key=2:282');
+  const whole = page.getByRole('button', { name: 'التفسير كاملًا' });
+  await whole.scrollIntoViewIfNeeded();
+  await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(0);
+  await whole.click();
+  await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(1);
+  await open(page, '/ayah?key=10:86');
+  await expect(page.getByText('قال السعدي:', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'التفسير كاملًا' })).toHaveCount(0);
+});
+
+// An entry of Ibn Qutaybah tied to no word of the ayah is not dropped: it shows under «كلماتها» on the ayah as a whole.
+test('«كلماتها» keeps Ibn Qutaybah\'s entry that names no word of the ayah', async ({ page }) => {
+  await open(page, '/ayah?key=2:19');
+  const whole = page.getByText('غريب القرآن لابن قتيبة · على الآية', { exact: true });
+  await whole.scrollIntoViewIfNeeded();
+  await expect(whole).toBeVisible();
+});
+
+// A section reads every book of its kind (owner, 2026-11-30): al-Baqarah 1 has no short i'rab, only al-'Ukbari's words on it.
+test.describe('with al-\'Ukbari downloaded', () => {
+  test.use({ seed: { 'books-saved': ['ukbari'] } });
+
+  test('the i\'rab section shows al-\'Ukbari on an ayah only he speaks on, with his page', async ({ page }) => {
+    const entries = ukbari.entries.filter(([surah, ayah]) => surah === 2 && ayah === 1);
+    await page.route(bookUrl('ukbari'), route => route.fulfill({ json: { ...ukbari, entries } }));
+    await open(page, '/ayah?key=2:1');
+    const credit = page.getByText(ukbariCredit(ukbariAt(ukbari, '2:1')[0]), { exact: false });
+    await credit.scrollIntoViewIfNeeded();
+    await expect(credit).toBeVisible();
+    await expect(page.getByText('التبيان للعكبري', { exact: true })).toBeVisible();
+  });
+});
+
+// I'rab and balagha draw their sheets' own views on the page (owner, 2026-11-30): the word chips work in place, and
+// al-Suyuti's paragraph shows with the ayah it lights.
+test('the i\'rab section switches words in place, and the balagha section shows al-Suyuti\'s paragraph', async ({ page }) => {
+  await open(page, '/ayah?key=1:2');
+  const chips = page.getByRole('tablist', { name: 'كلمات الآية' });
+  await chips.scrollIntoViewIfNeeded();
+  await expect(page.getByText('مضاف إليه', { exact: true })).toHaveCount(0);
+  await chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true }).click();
+  await expect(chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('مضاف إليه', { exact: true })).toBeVisible();
+  const itqanParagraph = page.getByText(drawn('«الصِّفَةُ»'), { exact: false }).first();
+  await itqanParagraph.scrollIntoViewIfNeeded();
+  await expect(itqanParagraph).toBeAttached();
+  await expect(page.getByRole('button', { name: /^تعريف / })).toHaveCount(0);
+});
+
+// Sections that open another page draw that feature's own card view (owner, 2026-11-30): the oath's ayat, the story's map.
+test('the oath and prophet-story sections draw their feed views', async ({ page }) => {
+  await open(page, '/ayah?key=91:1&at=oath');
+  await expect(page.getByText(/^المُقسَم به/)).toHaveCount(0);
+  await expect.poll(() => page.locator('body').ariaSnapshot()).toContain('وَٱلۡقَمَرِ إِذَا تَلَىٰهَا ٢');
+  await open(page, '/ayah?key=12:4&at=prophet');
+  await page.getByText('كيد إخوته', { exact: true }).click();
+  await expect(page).toHaveURL(/\/prophets\//);
 });

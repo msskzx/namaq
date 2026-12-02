@@ -1,0 +1,11 @@
+{
+  "slug": "asad-ibn-zurarah",
+  "name": "أسعد بن زرارة",
+  "nameTransliterated": "Asad ibn Zurarah",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "asad/sex"
+    ]
+  }
+}

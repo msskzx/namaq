@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData11.ts entry. Kunya used as
@@ -10,11 +10,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abuAlDarda = {
   kind: 'PERSON',
   slug: 'abu-al-darda',
-  name: 'أبو الدرداء',
-  nameTransliterated: 'Abu al-Darda',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عويمر بن قيس بن زيد بن قيس بن أمية بن عامر بن عدي بن كعب الأنصاري الخزرجي',
       claims: legacyUnreviewed,
@@ -24,6 +21,6 @@ const abuAlDarda = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abuAlDarda;

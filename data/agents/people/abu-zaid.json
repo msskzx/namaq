@@ -1,0 +1,9 @@
+{
+  "slug": "abu-zaid",
+  "name": "أبو زيد",
+  "nameTransliterated": "Abu Zaid",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "az-zubayr-ibn-al-awwam",
+  "name": "الزبير بن العوام",
+  "nameTransliterated": "Al-Zubayr ibn al-Awwam",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "zubayr/sex"
+    ]
+  }
+}

@@ -26,6 +26,9 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 
 ## 1. Content and sources
 
+- [ ] Two layers (owner 12-02): a book's text is shown in its printed words with nothing of ours inside it; our splitting, heads, chips, dots and buttons sit visibly outside it. No speaker name over or inside a bubble: colour marks the speaker, the chips at the top name him.
+- [ ] Look at every screenshot for anything of ours between pieces of a book's text (chips, names, labels between the isnad and the matn or inside bubbles), not only at the words. (owner 12-02)
+- [ ] A chain is never cut (owner 12-02): no last-narrator line anywhere; the whole printed isnad, open and muted, before the matn, on pages and small cards. No isnad drawing in release 1.
 - [ ] Only correct, established information. If the book's author or editor calls something weak or unknown, reports it only "for wonder", or gives it by a broken chain with no grade, it does not ship. (owner 11-18, 11-19)
 - [ ] A disputed point is shown attributed, as one answer holding every opinion with its reference («قيل فيه كذا، عند فلان»). It is not dropped and not stated as settled. A two-year date reads «السنة ٥ أو ٦». (owner 11-18)
 - [ ] If you cannot tell whether a point is disputed, word it attributed and add it to `/mnt/project-files/data-review/review-list.md`. (owner 11-18)
@@ -43,7 +46,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Prophets carry «عليه السلام» and the Prophet ﷺ. ﷺ is the only honorific kept as a sign; the others are spelled out.
 - [ ] Tarajim: one speaker per virtue, and the Prophet's words inside a report are credited to him. A mention is tied to a catalog person only when the page makes it certain. Al-Waqidi is used only for maghazi facts.
 - [ ] An ayah-to-person link carries its kind and the source's wording. Tafsir and asbab sources are graded through a named scholar. (owner 11-18)
-- [ ] Sira stories: the whole report, split into moments word for word, with the isnad in the reference line and other reports full but folded. Plain paragraphs, people chips once under the title, enough background to follow. Fitna battles show only name, year, place and people. (owner 11-18, 11-19)
+- [ ] Sira stories: the whole report, split into moments word for word, with the whole isnad open before it (owner 12-02) and other reports full but folded. Plain paragraphs, people chips once under the title, enough background to follow. Fitna battles show only name, year, place and people. (owner 11-18, 11-19)
 - [ ] Doctrinally loaded tafsir (al-Kashshaf's Mu'tazili readings) is not shown by default without asking the owner. Al-Sa'di stays the default.
 - [ ] Qira'at: Shatibiyya and Durra routes only. Route doubts are settled from the route books. Pronunciation-only details stay off the cards. (R0033)
 - [ ] Wording is plain for a lay reader («ما صلة محمد من علي»), and a relation's direction is stated in words. (owner 11-19)
@@ -56,7 +59,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] The copied level drops only the page position. It keeps the tashkeel, the number medallion and every waqf, sajda and hizb sign, in tree and matrix boxes too. (owner 11-17)
 - [ ] KFGQPC Hafs for every Quran word (ayat, tree nodes, quiz choices and leaves, typed answers, Quran words in prompts), set only by the Quran module. Amiri for everything else, surah and prophet names included. No third font. (owner 11-11)
 - [ ] Ayat are justified like the mushaf, with one number mark per ayah, the number never written as a word, and the sajda sign on the right word.
-- [ ] Reader highlights are continuous bands, not boxes per word. Only hidden recite words get boxes. A saved ayah shows a purple number, a forgotten ayah an accent band, and a plain number is muted. (owner 11-10)
+- [ ] Reader highlights are continuous bands, not boxes per word. Only hidden recite words get boxes. A saved ayah's number sits in a filled circle, a forgotten ayah has the rose band, a number on a band is ink, and a plain number is muted. (owner 11-10, 12-01)
 - [ ] Nothing of ours is drawn in the reader's text area, in the app or on the website. The reader background matches its surroundings. (owner 11-17)
 - [ ] Recite: the last word and the ayah number are separate boxes, and the number box looks different, so an empty page still shows where each ayah ends. (owner 11-09, 11-10)
 - [ ] Page size stays the same from page to page: a hizb chip does not change it, and the header has a fixed height. (owner 11-10)
@@ -77,7 +80,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Kinds mix as chips inside solo and party, never as separate quizzes. Quizzes show trees in the matrix view only. (owner 11-13, 11-17)
 - [ ] Every typed Quran answer (recite, write, tree leaves, compare blanks) uses the recite-mode write boxes, in the same colour. No quiz builds its own writing field. (owner 11-17, 11-19)
 - [ ] A tree question's prompt is not bigger than the tree. Corrections sit inside each asked node.
-- [ ] Look-up: tapping «تلميح» (once «ابحث عن الجواب») counts as the attempt. Party scores 10 a question and 5 after a look; solo has no penalty; nothing extra for speed. After the reveal, everyone sees the feature's full view under the answer. Memory kinds (which-surah, compare, recite) have no look-up. (owner 11-19)
+- [ ] Look-up: tapping «تلميح» (once «ابحث عن الجواب») counts as the attempt. Party scores 10 a question and 5 after a look; solo has no penalty; nothing extra for speed. After the reveal, everyone sees the feature's full view under the answer. (owner 11-19.) Every question has «تلميح» (owner 11-28): `ChoiceQuestion.look` is required, and the hint opens the view the app already has for that topic, never a new one, even when that view shows the answer (owner 11-29): the mushaf page of the ayah, the surah-order cards of its juz, the person page's first card, the adhkar list of that time. `look: { view: 'own' }` only where the question's own view draws its hint (compare blanks, the surah-order tray); `shared/quiz/look.test.ts` holds it.
 - [ ] Answer buttons sit on the right. Players move between questions by swiping. The result never says "passed" or "failed". (owner 11-17)
 
 ## 4. Feed cards
@@ -106,8 +109,8 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Long-press and card menus use `FloatingMenu` with `ActButtons` (icon, label under). An "on" action shows in the mark colour, with no square behind.
 - [ ] Where a parent clips (`overflow: hidden`, or Android bounds), the box itself is 44 pt. Neighbouring hit slops do not overlap. (AGENTS, owner 11-19)
 - [ ] Chips, pills and buttons in one row share one size. No card inside a card. Keep the 12 pt margin, padding and card borders.
-- [ ] A new card is built from the shared `Card` (one 14 px radius, the card colour) and the compare page's mark styles. No new card style and no background highlight for matches. (owner 11-13, 11-14)
-- [ ] Colours mark kinds of sameness by the mutashabih books' categories, with al-Zarkashi's terms in the legend. Colouring goes word by word. Matrix: words every row shares in full colour, words some rows share faded, a tapped word lit in every row. (owner 11-11, 11-13, 11-14)
+- [ ] A new card is built from the shared `Card` (one 14 px radius, the card colour) and the compare page's mark styles. No new card style. (owner 11-13, 11-14)
+- [ ] Colours mark kinds of sameness by the mutashabih books' categories, with al-Zarkashi's terms in the legend. A marked word is ink on a band, never coloured text: blue the same word, olive another spelling, purple the root, whether all rows or some share it; a tapped word lit in every row. See docs/quality/contrast.md. (owner 11-11, 11-13, 11-14, 12-01)
 - [ ] Toggles run left to right everywhere: on means the knob is on the right. (owner 11-09)
 - [ ] Numbers on the phone are picked with `NumberPicker` or chips, never typed, and there are no +/- steppers. The party join code is the one exception. (owner 11-10)
 - [ ] The keyboard never covers a filter, sheet or submit button. Search does not auto-focus, and tapping empty space dismisses the keyboard. (owner 11-10, 11-11)

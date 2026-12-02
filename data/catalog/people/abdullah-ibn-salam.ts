@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // The seed entry is retired, so this module is the author; what it held and
 // no batch cites is carried below with its evidence owed. His own words,
@@ -7,14 +7,11 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const abdullahIbnSalam = {
   kind: 'PERSON',
   slug: 'abdullah-ibn-salam',
-  name: 'عبد الله بن سلام',
-  nameTransliterated: 'Abdullah ibn Salam',
   hasProfile: true,
   fields: {
     // Carried from the retired seed entry, which took it from the Siyar
     // without citing it.
     fullName: { value: 'عبد الله بن سلام بن الحارث الإسرائيلي', claims: legacyUnreviewed },
-    sex: { value: 'MALE', claims: ['ibn-salam/sex'] },
   },
   virtues: [
     {
@@ -29,6 +26,6 @@ const abdullahIbnSalam = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default abdullahIbnSalam;

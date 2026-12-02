@@ -1,0 +1,9 @@
+{
+  "slug": "khalid-ibn-al-walid",
+  "name": "خالد بن الوليد",
+  "nameTransliterated": "Khalid ibn al-Walid",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

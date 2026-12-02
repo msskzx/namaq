@@ -1,13 +1,10 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 const muawwidhIbnAmrIbnAlJumuh = {
   kind: 'PERSON',
   slug: 'muawwidh-ibn-amr-ibn-al-jumuh',
-  name: 'معوذ بن عمرو',
-  nameTransliterated: 'Muawwidh ibn Amr ibn al-Jumuh',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: ['muawwidh-ibn-amr-ibn-al-jumuh-siyar42/sex'] },
     fullName: {
       value: 'مُعَوَّذُ بنُ عَمْرِو بنِ الجَمُوْحِ الأَنْصَارِيُّ السَّلَمِي',
       claims: ['muawwidh-ibn-amr-ibn-al-jumuh-siyar42/full-name'],
@@ -48,6 +45,6 @@ const muawwidhIbnAmrIbnAlJumuh = {
       claims: ['muawwidh-ibn-amr-ibn-al-jumuh-siyar42/brother-khallad'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default muawwidhIbnAmrIbnAlJumuh;

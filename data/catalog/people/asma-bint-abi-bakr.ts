@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 // ذات النطاقين is earned in this chapter, not merely reported: she cut her
 // waistband to tie the provisions for the hijra. The seed entry is retired, so
@@ -7,8 +7,6 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const asmaBintAbiBakr = {
   kind: 'PERSON',
   slug: 'asma-bint-abi-bakr',
-  name: 'أسماء بنت أبي بكر',
-  nameTransliterated: 'Asma bint Abi Bakr',
   hasProfile: true,
   fields: {
     // Carried from the retired seed entry, which took it from the Siyar
@@ -17,7 +15,6 @@ const asmaBintAbiBakr = {
       value: 'أسماء بنت أبي بكر عبد الله بن أبي قحافة عثمان بن عامر القرشية التيمية',
       claims: legacyUnreviewed,
     },
-    sex: { value: 'FEMALE', claims: ['asma/sex'] },
   },
   titles: [
     { title: 'dhat-an-nitaqayn', name: 'ذات النطاقين', nameTransliterated: 'Dhat an-Nitaqayn', claims: ['asma/dhat-an-nitaqayn'] },
@@ -31,6 +28,6 @@ const asmaBintAbiBakr = {
     // here or not at all.
     { type: 'DAUGHTER', inverse: 'FATHER', to: 'abu-bakr-as-siddiq', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default asmaBintAbiBakr;

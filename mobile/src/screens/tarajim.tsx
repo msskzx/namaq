@@ -14,16 +14,10 @@ import PersonRows from '@/components/tarajim/PersonRows';
 import IconTile from '@/ui/IconTile';
 import { FEATURE_ICON } from '@/components/featureIcons';
 
-/** A hub section's heading: short and muted, as on the hadith hub. */
 export function HubHeading({ text, palette }: { text: string; palette: Palette }) {
   return <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16, textAlign: 'right', marginTop: 8 }}>{text}</Text>;
 }
 
-/**
- * The tarajim tab (owner, 2026-11-19; sketch tarajim-hub/sketch-dark.png): a hub, not a list. Search in the top bar and no page title, as on every tab (owner, 2026-11-22); typing shows the
- * people found as rows in one card in place of the sections. Then the whole list (the scholars' groups are its chips, owner 2026-11-23), the sira and its battles,
- * the ties between people and the nasab search (nothing capped, nothing dumped here).
- */
 export default function TarajimScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -34,7 +28,7 @@ export default function TarajimScreen() {
   const found = useMemo(() => (query.trim() ? searchPeople(query) : []), [query]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar hideOnScroll search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث باسم أو كنية أو لقب', label: 'ابحث في التراجم' }} />
+      <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث باسم أو كنية أو لقب', label: 'ابحث في التراجم' }} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 10 }}>
         {query.trim() ? (

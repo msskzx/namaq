@@ -1,4 +1,4 @@
-import { type CatalogPerson } from '@/lib/catalog/types';
+import { type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Named only inside al-Ash'ath ibn Qais's entry: Abu Bakr married her to him
@@ -9,11 +9,8 @@ import { type CatalogPerson } from '@/lib/catalog/types';
 const farwahBintAbiQuhafah = {
   kind: 'PERSON',
   slug: 'farwah-bint-abi-quhafah',
-  name: 'فروة بنت أبي قحافة',
-  nameTransliterated: 'Farwah bint Abi Quhafah',
   hasProfile: false,
   fields: {
-    sex: { value: 'FEMALE', claims: ['al-ashath-ibn-qais-siyar8/wife-farwah'] },
   },
   titles: [],
   relations: [
@@ -24,6 +21,6 @@ const farwahBintAbiQuhafah = {
       claims: ['al-ashath-ibn-qais-siyar8/wife-farwah'],
     },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default farwahBintAbiQuhafah;

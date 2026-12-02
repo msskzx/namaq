@@ -1,13 +1,10 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 const aqilIbnAbiTalib = {
   kind: 'PERSON',
   slug: 'aqil-ibn-abi-talib',
-  name: 'عقيل بن أبي طالب',
-  nameTransliterated: 'Aqil ibn Abi Talib',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عقيل بن أبي طالب عبد مناف بن عبد المطلب بن هاشم بن عبد مناف بن قصي القرشي الهاشمي',
       claims: legacyUnreviewed,
@@ -35,6 +32,6 @@ const aqilIbnAbiTalib = {
     { type: 'BROTHER', inverse: 'BROTHER', to: 'jaafar-ibn-abi-talib', claims: legacyUnreviewed },
     { type: 'COMPANION_OF', to: 'prophet-muhammad', claims: ['aqil-ibn-abi-talib-siyar35/companion-of-prophet'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default aqilIbnAbiTalib;

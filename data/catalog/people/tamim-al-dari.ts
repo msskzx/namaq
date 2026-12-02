@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData12.ts entry. No batch has
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const tamimAlDari = {
   kind: 'PERSON',
   slug: 'tamim-al-dari',
-  name: 'تميم الداري',
-  nameTransliterated: 'Tamim al-Dari',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'تميم بن أوس بن خارجة بن سود بن جذيمة اللخمي',
       claims: legacyUnreviewed,
@@ -23,6 +20,6 @@ const tamimAlDari = {
     { title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: legacyUnreviewed },
   ],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default tamimAlDari;

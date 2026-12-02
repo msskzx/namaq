@@ -757,7 +757,8 @@
       "subject": "m_mw_c",
       "predicate": "PATERNAL_COUSIN",
       "value": {
-        "object": "m_mw_uthman"
+        "object": "m_mw_uthman",
+        "word": { "span": "sp_mw_uthman", "exact": "ابْنِ عَمِّهِ", "of": "object", "kind": "IBN_AMM" }
       },
       "restsOn": [
         "st_mw_uthman"

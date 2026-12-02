@@ -1,0 +1,11 @@
+{
+  "slug": "al-rabi-ibn-amr",
+  "name": "الربيع بن عمرو",
+  "nameTransliterated": "Al Rabi ibn Amr",
+  "sex": {
+    "value": "MALE",
+    "claims": [
+      "saad-ibn-al-rabi-siyar63/rabi-sex"
+    ]
+  }
+}

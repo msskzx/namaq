@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/personSeedData.ts entry, uncited. His
@@ -7,17 +7,14 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const ibrahimIbnMuhammad = {
   kind: 'PERSON',
   slug: 'ibrahim-ibn-muhammad',
-  name: 'إبراهيم بن محمد',
-  nameTransliterated: 'Ibrahim ibn Muhammad',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: { value: 'إبراهيم بن محمد بن عبد الله الهاشمي القرشي', claims: legacyUnreviewed },
   },
   virtues: [{ value: 'ابن النبي من مارية القبطية، توفي صغيراً.', claims: legacyUnreviewed }],
 
   titles: [],
   relations: [],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default ibrahimIbnMuhammad;

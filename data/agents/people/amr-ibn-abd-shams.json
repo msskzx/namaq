@@ -1,0 +1,9 @@
+{
+  "slug": "amr-ibn-abd-shams",
+  "name": "عمرو بن عبد شمس",
+  "nameTransliterated": "Amr ibn Abd Shams",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

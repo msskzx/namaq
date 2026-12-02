@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Carried from neo4j/graphSeedData*.ts, whose node declaration is retired
@@ -9,11 +9,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const uwaymIbnSaidah = {
   kind: 'PERSON',
   slug: 'uwaym-ibn-saidah',
-  name: 'عويم بن ساعدة',
-  nameTransliterated: 'Uwaym ibn Saidah',
   hasProfile: true,
   fields: {
-    sex: { value: 'MALE', claims: legacyUnreviewed },
     fullName: {
       value: 'عويم بن ساعدة بن عائش بن قيس بن النعمان بن زيد بن أمية الأنصاري الأوسي من بني عمرو بن عوف',
       claims: legacyUnreviewed,
@@ -25,6 +22,6 @@ const uwaymIbnSaidah = {
   relations: [
     { type: 'SON', inverse: 'FATHER', to: 'saidah-ibn-aish', claims: legacyUnreviewed },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default uwaymIbnSaidah;

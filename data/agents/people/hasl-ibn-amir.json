@@ -1,0 +1,9 @@
+{
+  "slug": "hasl-ibn-amir",
+  "name": "حسل بن عامر",
+  "nameTransliterated": "Hasl ibn Amir",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

@@ -1,4 +1,4 @@
-import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Chapter six is her obituary, and it is where four of the values this module
@@ -14,11 +14,8 @@ import { legacyUnreviewed, type CatalogPerson } from '@/lib/catalog/types';
 const zaynabBintKhuzaymah = {
   kind: 'PERSON',
   slug: 'zaynab-bint-khuzaymah',
-  name: 'زينب بنت خزيمة',
-  nameTransliterated: 'Zaynab bint Khuzaymah',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: legacyUnreviewed },
     // The obituary's nasab runs further than the retired seed's did, so the
     // carried value is replaced rather than merely cited.
     fullName: {
@@ -43,6 +40,6 @@ const zaynabBintKhuzaymah = {
     // subject in the app, so only the tie the model can hold is recorded.
     { type: 'WIFE', inverse: 'HUSBAND', to: 'ubaydah-ibn-al-harith', claims: ['zaynab-khuzaymah/wife-ubaydah'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default zaynabBintKhuzaymah;

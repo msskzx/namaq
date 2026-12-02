@@ -1,0 +1,9 @@
+{
+  "slug": "abu-al-ghadiyah",
+  "name": "أبو الغادية الصحابي",
+  "nameTransliterated": "Abu al-Ghadiyah",
+  "sex": {
+    "value": "MALE",
+    "claims": "legacy-unreviewed"
+  }
+}

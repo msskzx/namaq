@@ -1,4 +1,4 @@
-import type { CatalogPerson } from '@/lib/catalog/types';
+import type { CatalogPersonFile } from '@/lib/catalog/types';
 
 /**
  * Read against data/history/batches/safiyyah-bint-abd-al-muttalib-siyar15,
@@ -12,11 +12,8 @@ import type { CatalogPerson } from '@/lib/catalog/types';
 const safiyyahBintAbdAlMuttalib = {
   kind: 'PERSON',
   slug: 'safiyyah-bint-abd-al-muttalib',
-  name: 'صَفِيَّةُ بِنْتُ عَبْدِ المُطَّلِبِ',
-  nameTransliterated: 'Safiyyah bint Abd al-Muttalib',
   hasProfile: true,
   fields: {
-    sex: { value: 'FEMALE', claims: ['safiyyah-siyar15/sex'] },
     fullName: {
       value: 'صَفِيَّةُ بِنْتُ عَبْدِ المُطَّلِبِ الهَاشِمِيَّةُ',
       claims: ['safiyyah-siyar15/full-name'],
@@ -45,6 +42,6 @@ const safiyyahBintAbdAlMuttalib = {
     { type: 'SISTER', inverse: 'BROTHER', to: 'hamzah-ibn-abd-al-muttalib', claims: ['safiyyah-siyar15/sibling-hamzah'] },
     { type: 'WIFE', inverse: 'HUSBAND', to: 'al-awwam-ibn-khuwaylid', claims: ['safiyyah-siyar15/husband-al-awwam'] },
   ],
-} satisfies CatalogPerson;
+} satisfies CatalogPersonFile;
 
 export default safiyyahBintAbdAlMuttalib;
