@@ -88,15 +88,15 @@ export const WitnessSchema = z.strictObject({
 
 export const EditionsFileSchema = z.strictObject({ editions: z.array(EditionSchema), witnesses: z.array(WitnessSchema) });
 
-export const SpanRecordSchema = z.strictObject({
+// docs/adr/0021-a-span-selects-text-by-quote.md
+export const SpanSchema = z.strictObject({ exact: z.string(), prefix: z.string().optional(), suffix: z.string().optional() });
+
+export const SpanRecordSchema = SpanSchema.extend({
   id: z.string(),
   edition: z.string(),
   volume: z.number().int(),
   page: z.string(),
   layer: z.enum(layers),
-  exact: z.string(),
-  prefix: z.string().optional(),
-  suffix: z.string().optional(),
 });
 
 export const UnitSchema = z.strictObject({
@@ -125,12 +125,7 @@ export const SceneSchema = z.strictObject({
 export const LinkSchema = z.strictObject({ narrator: z.string(), mode: z.array(z.string()), modeKey: z.string() });
 export const GapSchema = z.strictObject({ kind: z.literal('GAP'), marker: z.array(z.string()).optional() });
 
-export interface Chain {
-  elements: (Link | Gap)[];
-  branches?: Chain[];
-  tahwil?: string[];
-}
-export const ChainSchema: z.ZodType<Chain, Chain> = z.strictObject({
+export const ChainSchema = z.strictObject({
   elements: z.array(z.union([LinkSchema, GapSchema])),
   get branches() {
     return z.array(ChainSchema).optional();
@@ -179,16 +174,21 @@ export const KinWordSchema = z.strictObject({
   kind: z.enum(KIN_KINDS),
 });
 
-export const AssertionValueSchema = z.union([
-  z.strictObject({ spans: ids }),
-  z.strictObject({ object: z.string(), word: KinWordSchema.optional() }),
-  /**
-   * A number read from its quote. `decadeFrom` is for a year printed without its decade («ثم سنة ثمان» after «سنة سبع
-   * وستين»): the units come from the quote, the decade from that other span, and the print stays as it is.
-   */
-  z.strictObject({ parsed: z.number(), spans: ids, decadeFrom: z.string().optional() }),
-  z.strictObject({ classified: z.string(), spans: ids }),
-]);
+const valueShapes = z.union(
+  [
+    z.strictObject({ spans: ids }),
+    z.strictObject({ object: z.string(), word: KinWordSchema.optional() }),
+    /**
+     * A number read from its quote. `decadeFrom` is for a year printed without its decade («ثم سنة ثمان» after «سنة سبع
+     * وستين»): the units come from the quote, the decade from that other span, and the print stays as it is.
+     */
+    z.strictObject({ parsed: z.number(), spans: ids, decadeFrom: z.string().optional() }),
+    z.strictObject({ classified: z.string(), spans: ids }),
+  ],
+);
+export const AssertionValueSchema = z.custom<z.infer<typeof valueShapes>>((value) => valueShapes.safeParse(value).success, {
+  error: 'a value is one of { spans }, { object, word? }, { parsed, spans, decadeFrom? } or { classified, spans }',
+});
 
 export const AssertionSchema = z.strictObject({
   id: z.string(),
@@ -217,12 +217,14 @@ export const UnitFileSchema = z.strictObject({
 export type Work = z.infer<typeof WorkSchema>;
 export type Edition = z.infer<typeof EditionSchema>;
 export type Witness = z.infer<typeof WitnessSchema>;
+export type Span = z.infer<typeof SpanSchema>;
 export type SpanRecord = z.infer<typeof SpanRecordSchema>;
 export type Unit = z.infer<typeof UnitSchema>;
 export type Turn = z.infer<typeof TurnSchema>;
 export type Scene = z.infer<typeof SceneSchema>;
 export type Link = z.infer<typeof LinkSchema>;
 export type Gap = z.infer<typeof GapSchema>;
+export type Chain = z.infer<typeof ChainSchema>;
 export type Report = z.infer<typeof ReportSchema>;
 export type Statement = z.infer<typeof StatementSchema>;
 export type Mention = z.infer<typeof MentionSchema>;

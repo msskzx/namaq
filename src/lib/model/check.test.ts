@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { checkModel } from './check';
-import { loadModel, readModel } from './load';
+import { loadModel, ModelShapeError } from './load';
 import type { UnitFile } from './types';
 
 const NAME = 'الزُّبَيْرُ بنُ العَوَّامِ بنِ خُوَيْلِدِ بنِ أَسَدِ بنِ عَبْدِ العُزَّى';
@@ -100,8 +100,12 @@ function issuesFor(change: (file: UnitFile) => void) {
   const file = unit();
   change(file);
   write(file);
-  const { folders, problems } = readModel(root);
-  return [...problems, ...checkModel(folders, root)];
+  try {
+    return checkModel(loadModel(root), root);
+  } catch (error) {
+    if (error instanceof ModelShapeError) return error.problems;
+    throw error;
+  }
 }
 
 beforeEach(() => {
@@ -154,20 +158,20 @@ describe('checkModel', () => {
   it('fails a predicate outside the closed list and a duplicate id', () => {
     expect(
       issuesFor((f) => ((f.assertions[0] as { predicate: string }).predicate = 'invented')).join(),
-    ).toMatch(/expected one of[^]*at assertions\[0\]\.predicate/);
+    ).toMatch(/assertions a1\.predicate: "invented" is not one of/);
     expect(issuesFor((f) => (f.statements[0].id = 'sp1')).join()).toMatch(/duplicate id sp1/);
   });
 
   it('reports, not throws, on values outside the closed lists', () => {
     expect(issuesFor((f) => ((f.reports[0] as { voice: string }).voice = 'BOGUS')).join()).toMatch(
-      /at reports\[0\]\.voice/,
+      /reports r1\.voice: .*expected one of/,
     );
     expect(issuesFor((f) => ((f.mentions[0] as { role: string }).role = 'X')).join()).toMatch(
-      /at mentions\[0\]\.role/,
+      /mentions m1\.role: .*expected one of/,
     );
     expect(
       issuesFor((f) => ((f.identifications[0] as { status: string }).status = 'REVIEWED')).join(),
-    ).toMatch(/at identifications\[0\]\.status/);
+    ).toMatch(/identifications \w+\.status: .*expected one of/);
   });
 
   it('treats a missing array as empty', () => {
@@ -176,7 +180,7 @@ describe('checkModel', () => {
 
   it('fails an empty or non-integer mention quote', () => {
     expect(issuesFor((f) => (f.mentions[0].exact = '')).join()).toMatch(/empty quote/);
-    expect(issuesFor((f) => (f.mentions[0].occurrence = 1.5)).join()).toMatch(/expected int[^]*at mentions\[0\]\.occurrence/);
+    expect(issuesFor((f) => (f.mentions[0].occurrence = 1.5)).join()).toMatch(/mentions m1\.occurrence: .*expected int/);
   });
 
   it("fails a basis whose text equals the mention's own span, and an EDITOR_NOTE basis on the main layer", () => {
@@ -198,11 +202,11 @@ describe('checkModel', () => {
       /repeats a span/,
     );
     expect(issuesFor((f) => (f.assertions[0].value = {} as never)).join()).toMatch(
-      /at assertions\[0\]\.value/,
+      /assertions a1\.value: a value is one of/,
     );
     expect(
       issuesFor((f) => (f.assertions[0].value = { parsed: NaN, spans: ['sp1'] })).join(),
-    ).toMatch(/at assertions\[0\]\.value/);
+    ).toMatch(/assertions a1\.value: a value is one of/);
   });
 
   it('fails a frame or isnad span the unit does not define', () => {
