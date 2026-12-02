@@ -7,7 +7,7 @@ import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
 import TopBar from '@/ui/TopBar';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { openIntent, toTab } from '@/lib/ways';
 import { markAyah, mostForgotten, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
@@ -115,7 +115,7 @@ export default function LibraryScreen() {
   useOnChange([rows], retry.cancel);
   const toJuz = (juz: number) => {
     const index = juzRow(rows, juz);
-    if (index >= 0) list.current?.scrollToIndex({ index, viewPosition: 0 });
+    if (index >= 0) appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0 }), true);
   };
 
   const entryCard = (entry: JournalEntry) => {

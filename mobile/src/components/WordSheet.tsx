@@ -13,7 +13,7 @@ import { readAyah } from '@/lib/openReader';
 import { bookState, useBooks } from '@/lib/books';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { TOP, nextCompactBy, type ScrollPoint } from '@/lib/scrollShrink';
-import { byFinger } from '@/lib/chrome';
+import { appScroll, byReader } from '@/lib/chrome';
 import { corpusText, words } from '@/lib/words';
 import { washOf, type Palette } from '@/lib/theme';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
@@ -60,7 +60,7 @@ export function useHideOnScroll(): [boolean, (event: NativeSyntheticEvent<Native
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
     const now = { y: contentOffset.y, maxY: Math.max(0, contentSize.height - layoutMeasurement.height) };
-    setHidden(was => nextCompactBy(was, last.current ?? { y: 0, maxY: now.maxY }, now, byFinger()));
+    setHidden(was => nextCompactBy(was, last.current ?? { y: 0, maxY: now.maxY }, now, byReader()));
     last.current = now;
   }, []);
   return [hidden, onScroll, useCallback(() => setHidden(false), [])];
@@ -106,7 +106,7 @@ export function WordView({ lemmas, onOpen, toTop, hidden, onScroll, reveal, bott
     const { contentSize, layoutMeasurement } = event.nativeEvent;
     if (contentSize.height - layoutMeasurement.height + (away ? top : 0) > top + TOP) onScroll(event);
   };
-  const jump = (y: number) => { scroll.current?.scrollTo({ y, animated: false }); settled(); };
+  const jump = (y: number) => { appScroll(() => scroll.current?.scrollTo({ y, animated: false }), false); settled(); };
   const onSlide = (now: boolean) => { setSliding(now); if (!now) settled(); };
   const [name, count, root] = words.lemmas[id];
   const open = (key: string) => { onOpen?.(); readAyah(key); };
