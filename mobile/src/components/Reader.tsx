@@ -274,8 +274,6 @@ export default function Reader() {
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const writingNow = useRef(false);
   writingNow.current = !!writeKey;
-  const modeNow = useRef(mode);
-  modeNow.current = mode;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
     setMark(current => (key && !(gesture === 'tap' && current?.key === key) ? { key, page: pageOfAyah(key) ?? shown.current, ...(gesture === 'long' && word !== undefined ? { words: { from: word, to: word } } : {}) } : null));
   const touches = usePageTouch((gesture, key, x, y, word) => {
@@ -292,12 +290,11 @@ export default function Reader() {
     if (touched && touched !== shown.current && spreadNow.current) setPage(touched);
     if (mode === 'read' && gesture !== 'tap') markFor(gesture, key, word);
     latest.current(readGestures()[mode][gesture], key, x, y, word, gesture);
-  }, () => readGestures()[mode].double !== 'none');
+  }, () => readGestures()[mode].double !== 'none', (key, word) => { if (mode === 'read' && !actionsOpen.current) markFor('tap', key, word); });
   const onTouch = useCallback((touch: Touch, key: string | null, x: number, y: number, word?: number) => {
     if (Date.now() - moved.current < 350) return;
     if (writingNow.current) { boxes.focus(); return; }
-    if (actionsOpen.current && !(touch !== 'long' && inSelection(actionsNow.current?.words, key, word) && readGestures()[modeNow.current].double !== 'none')) { setActions(null); return; }
-    if (touch === 'tap' && modeNow.current === 'read' && !actionsOpen.current && !touches.waiting()) markFor('tap', key, word);
+    if (actionsOpen.current && !(touch !== 'long' && inSelection(actionsNow.current?.words, key, word) && readGestures()[mode].double !== 'none')) { setActions(null); return; }
     touches.touch(touch, key, x, y, word);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
