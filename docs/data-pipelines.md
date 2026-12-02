@@ -404,23 +404,27 @@ from the turath.io exports of Shamela 1681 and 1727, pinned in
 printed edition, carried digitally. It is never edited in place.
 
 Every decision on the text is a record in
-`data/hadith/sahih-text-decisions.json`, read only through
-`scripts/hadith/decisions.ts`, whose zod schema refuses a record that does not
-name the printed volume and page that shows it. A record has one of two
-decisions:
+`data/hadith/sahih-text-decisions.json`. Its zod schema and only
+reader are `scripts/hadith/decisions.ts` (not `shared/`, which imports no
+packages so the phone's bundler can read it): it refuses a record whose `witness` does not name a printed edition
+followed by its volume/page, and two records for the same thing. A record has
+one of two decisions:
 
 - `fix`: our digital copy is wrong and the print shows it. The record holds
   the hadith, the route, the wrong text and the right text. The build applies
   it after cutting the text, and refuses one whose wrong text does not occur
   exactly once in its route (or across the hadith's routes when the record
   names none), since it could not say which occurrence it corrects.
-- `kept`: the print reads as our copy does, so the difference with the second
-  witness is the witness's edition or spelling, and our text stays. The
-  record holds our run (`ours`, quoted from our text) and the witness's run
-  (`theirs`), as `hadith:witness-diff` shows them.
-
-`shared/sahihTextDecisions.test.ts` checks each fix holds in the built text
-and each kept record still quotes our text.
+  `shared/sahihTextDecisions.test.ts` checks each fix holds in the built text.
+- `kept`: our text stays. The record holds the route, the witness entry it was
+  compared with (`against`, hadith-api's number), our run and the witness's
+  run as `hadith:witness-diff` shows them (or quoted from either text: both
+  are folded the same way before matching), how many times that pair occurs
+  in the route (`times`, default 1), and `why`: `print` (the print reads as
+  ours, so the witness's edition or copy differs) or `alignment` (the two
+  copies cut the route differently or the diff matched the wrong witness
+  text, so it is not a difference in the text). A spelling convention is not
+  kept one by one: it is folded in the diff once a standard rule covers it.
 
 The second witness is hadith-api (fawazahmed0), a separate digital copy,
 pinned in the lock. It names no edition and its provenance is unknown (it may
@@ -438,9 +442,10 @@ evidence: the print decides. Two scripts compare against it:
   «ابن» to «بن», ﷺ and ﷽ spelled out, and bracketed references with digits
   («[٢/البقرة/ آية ٢٨٤]», carrier text inside our routes) left out. Runs that
   differ only in spacing are not counted. A difference with a `kept` decision
-  is left out; a fix removes its own difference by changing our text. It
-  prints how many differences are undecided and lists any kept decision that
-  no longer matches a difference. It reports and never fails, and the report
+  for the same route, witness entry and number of occurrences is left out; a
+  fix removes its own difference by changing our text. It prints how many
+  differences are undecided and how many are kept, and lists any kept decision
+  that no longer matches (a stale record only lets its difference show again). It reports and never fails, and the report
   is not committed: until each difference has a decision it would only be a
   frozen list.
 
