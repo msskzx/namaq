@@ -45,6 +45,7 @@ import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { asksOnLeave, keepParty, stopAskingOnLeave } from '@/lib/quizAway';
 import Sheet from '@/ui/Sheet';
+import { nowQuiz } from '@/lib/later';
 type QuestionChoice = { value: string; labelArabic: string };
 
 type SendAction = (action: PlayerAction) => void;
@@ -160,7 +161,7 @@ function PartyFilters({ settings, change, palette }: { settings: PartySettings; 
   return <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} savedOnly={false} trees={settings.topics.includes('BRANCHES')} />;
 }
 
-const PARTY_KINDS: { id: QuizTopic; name: string }[] = [{ id: 'BRANCHES', name: 'متشابهات القرآن' }, ...CHOICE_KINDS.filter(kind => kind.party)];
+const PARTY_KINDS: { id: QuizTopic; name: string }[] = [{ id: 'BRANCHES', name: 'متشابهات القرآن' }, ...CHOICE_KINDS.filter(kind => kind.party && nowQuiz(kind.id))];
 
 const isAyahChoice = (question: Question): question is Question & ChoiceQuestion => Array.isArray((question as { quran?: unknown }).quran) || !!(question as { page?: unknown }).page
   || typeof (question as { passage?: unknown }).passage === 'string'

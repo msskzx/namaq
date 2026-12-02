@@ -3,10 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import bukhariIndex from './data/hadith/bukhari.json';
 import muslimIndex from './data/hadith/muslim.json';
-import { findHadith, kitabsHolding, leadIn, placeOf, plainText, searchSahih, splitRoute, type SahihIndex, type SahihText } from './sahih';
-import { bareHadith, type AppForty } from './hadith';
-import { chainLinks } from './isnadMetro';
-import forty from './data/hadith/forty.json';
+import { findHadith, kitabsHolding, placeOf, plainText, searchSahih, type SahihIndex, type SahihText } from './sahih';
 import { sahihKitabQuestions } from './quiz/sahih';
 import { seededRandom } from './quiz/feedQuiz';
 
@@ -126,49 +123,5 @@ describe('«في أيّ كتاب؟»', () => {
       const subject = right.split(' ').map(word => word.replace(/^(?:و?ال)/, '').replace(/ة$/, '')).filter(word => word.length >= 3 && !['كتاب', 'باب', 'ابواب', 'وغيرها', 'رضي', 'الله', 'تعالى', 'عنهم'].includes(word));
       for (const word of subject) expect(heading.includes(word), `${heading} / ${right}`).toBe(false);
     }
-  });
-});
-
-describe('the words between the chain and the saying', () => {
-  const alqama = { name: 'عَلْقَمَةَ بْنَ وَقَّاصٍ اللَّيْثِيَّ', mode: 'أَنَّهُ سَمِعَ' };
-  const umar = { name: 'عُمَرَ بْنَ الْخَطَّابِ', mode: 'يَقُولُ: سَمِعْتُ' };
-  it("keeps what the narrator tells in the text, and the Prophet ﷺ named before his words apart", () => {
-    const chain = 'أَنَّهُ سَمِعَ عَلْقَمَةَ بْنَ وَقَّاصٍ اللَّيْثِيَّ، يَقُولُ: سَمِعْتُ عُمَرَ بْنَ الْخَطَّابِ  رضي الله عنه عَلَى الْمِنْبَرِ، قَالَ: سَمِعْتُ رَسُولَ اللهِ ﷺ، يَقُولُ: ';
-    expect(leadIn(chain, [alqama, umar])).toEqual({ lead: 'رضي الله عنه عَلَى الْمِنْبَرِ، قَالَ:', prophet: 'سَمِعْتُ رَسُولَ اللهِ ﷺ، يَقُولُ:' });
-  });
-  it('names him after the narrator with no clause between', () => {
-    expect(leadIn('عَنْ عُمَرَ: أَنَّ رَسُولَ اللهِ ﷺ قَالَ: ', [{ name: 'عُمَرَ', mode: 'عَنْ' }])).toEqual({ lead: '', prophet: 'أَنَّ رَسُولَ اللهِ ﷺ قَالَ:' });
-  });
-  it('keeps «رضي الله عنه» and the narrator\'s own «قَالَ» under the line', () => {
-    expect(leadIn('عَنْ أَبِي هُرَيْرَةَ  رضي الله عنه عَنِ النَّبِيِّ ﷺ قَالَ: ', [{ name: 'أَبِي هُرَيْرَةَ', mode: 'عَنْ' }])).toEqual({ lead: 'رضي الله عنه', prophet: 'عَنِ النَّبِيِّ ﷺ قَالَ:' });
-    expect(leadIn('عَنْ أَنَسٍ رضي الله عنه قَالَ: ', [{ name: 'أَنَسٍ', mode: 'عَنْ' }])).toEqual({ lead: 'رضي الله عنه قَالَ:' });
-  });
-  it('never gives a narrator\'s own words to the Prophet ﷺ', () => {
-    expect(leadIn('عَنْ عَائِشَةَ زَوْجِ النَّبِيِّ ﷺ قَالَتْ: ', [{ name: 'عَائِشَةَ', mode: 'عَنْ' }])?.prophet).toBeUndefined();
-    expect(leadIn('عَنْ أَبِي بَكْرَةَ: ذُكِرَ النَّبِيُّ ﷺ قَالَ: ', [{ name: 'أَبِي بَكْرَةَ', mode: 'عَنْ' }])?.prophet).toBeUndefined();
-  });
-  it('draws no chain whose links leave out a word of the text', () => {
-    const chain = 'حَدَّثَنَا عَبْدُ اللهِ بْنُ مُحَمَّدٍ، قَالَ: حَدَّثَنَا أَبُو عَامِرٍ الْعَقَدِيُّ، قَالَ: ';
-    expect(leadIn(chain, [{ name: 'عَبْدُ اللهِ بْنُ مُحَمَّدٍ', mode: 'حَدَّثَنَا' }, { name: 'أَبُو عَامِرٍ الْعَقَدِيُّ', mode: 'حَدَّثَنَا' }])).toBeUndefined();
-    expect(leadIn(chain, [{ name: 'عَبْدُ اللهِ بْنُ مُحَمَّدٍ', mode: 'حَدَّثَنَا' }, { name: 'أَبُو عَامِرٍ الْعَقَدِيُّ', mode: 'قَالَ: حَدَّثَنَا' }])).toEqual({ lead: 'قَالَ:' });
-  });
-});
-
-describe('every drawn chain in the app', () => {
-  const words = (text: string) => bareHadith(text).replace(/[^\p{L}ﷺ]+/gu, ' ').trim().split(' ').filter(Boolean);
-  const shownWhole = (chainText: string, links: { name: string; mode: string }[]) => {
-    const said = leadIn(chainText, links);
-    return !!said && words([...links.flatMap(link => [link.mode, link.name]), said.lead, said.prophet ?? ''].join(' ')).join(' ') === words(chainText).join(' ');
-  };
-  it("shows every word of the Sahihayn's chains, the line and the words under it together", () => {
-    const routes = (['bukhari', 'muslim'] as const).flatMap(slug => (JSON.parse(readFileSync(join(__dirname, `../data/hadith/sahih/${slug}.json`), 'utf8')) as SahihText)
-      .kitabs.flatMap(file => file.hadith.flatMap(hadith => hadith.routes.filter(route => route.chain && route.isnadEnd).map(route => ({ n: hadith.n, route })))));
-    expect(routes.length).toBeGreaterThan(0);
-    for (const { n, route } of routes) expect(shownWhole(splitRoute(route).chain, route.chain!), `${n}: ${splitRoute(route).chain}`).toBe(true);
-  });
-  it("shows every word of the Forty's drawn chains", () => {
-    const records = (forty as unknown as AppForty).entries.flatMap(entry => entry.records.filter(record => record.isnad && record.isnadEnd));
-    expect(records.length).toBeGreaterThan(0);
-    for (const record of records) expect(shownWhole(record.text.slice(0, record.isnadEnd), chainLinks(record.isnad!)), `${record.book} ${record.number}`).toBe(true);
   });
 });

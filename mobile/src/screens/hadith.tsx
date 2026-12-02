@@ -34,7 +34,7 @@ function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
     <CardWithRow palette={palette} gap={6} lead={<OpenButton label={`افتح ${name}`} onPress={() => openSahih(read.slug, read.n)} />}
       source={[{ line: `${name}${kitab ? `، ${kitab.title}` : ''}`, quotes: [{ text: `${book.title}، ${book.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${book.shamela}` }] }]}>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تابع من حيث وقفت</Text>
-      <QuoteBar by={read.from ? `${read.from}:` : undefined} pieces={[{ text: read.words.trim() }]} lines={3} palette={palette} />
+      <QuoteBar pieces={[{ text: read.words.trim() }]} lines={3} palette={palette} />
     </CardWithRow>
   );
 }

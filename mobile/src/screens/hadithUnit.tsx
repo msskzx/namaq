@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Send } from 'lucide-react-native';
-import { DRAW_MODES, sceneSlots, type DrawMode, type ReaderPage } from '@shared/hadith';
+import { DRAW_MODES, printedIsnad, sceneSlots, type DrawMode, type ReaderPage } from '@shared/hadith';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import Tabs from '@/ui/Tabs';
-import HadithScene, { sceneBlocks } from '@/components/HadithScene';
+import HadithScene, { SceneKey, sceneBlocks } from '@/components/HadithScene';
 import { PictureRefs, ShareHead } from '@/ui/CardShare';
 import { shareCard } from '@/lib/shareImage';
 import { Section } from '@/components/QuizForm';
@@ -19,7 +19,6 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { toTab } from '@/lib/ways';
 import { hadithUnit } from '@/lib/hadith';
-import Isnad from '@/components/Isnad';
 
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' as const });
@@ -49,7 +48,7 @@ export default function HadithUnitScreen() {
   const view = hadithUnit(id);
   const [mode, setMode] = useState<DrawMode>('drawing');
   const hadith = useMemo(() => view?.reports.filter(report => report.voice !== 'AUTHOR') ?? [], [view]);
-  const slots = useMemo(() => new Map(hadith.map(report => [report.id, sceneSlots(report.scenes, palette.slots.length)])), [hadith, palette.slots.length]);
+  const slots = useMemo(() => new Map(hadith.map(report => [report.id, sceneSlots([{ ordinal: 0, lines: report.scenes.flatMap(scene => scene.lines) }], palette.slots.length)[0]])), [hadith, palette.slots.length]);
   const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
   if (!view) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
   const isSharh = view.explains.length > 0;
@@ -60,8 +59,11 @@ export default function HadithUnitScreen() {
   const head = <ShareHead title={view.book} sub={[view.kitab, view.bab].filter(Boolean).join('، ') || undefined} palette={palette} />;
   const share = { head };
   const sharePaged = (report: (typeof hadith)[number]) => <IconButton Icon={Send} label="شارك الحديث" onPress={() => shareCard({ content: () => null, paged: () => ({
-    head: <ShareHead title={view.book} palette={palette} />,
-    blocks: report.scenes.flatMap((scene, i) => sceneBlocks(scene.lines, slots.get(report.id)![i], palette).map(block => block.node)),
+    head: <View style={{ gap: 10 }}><ShareHead title={view.book} palette={palette} /><SceneKey lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} /></View>,
+    blocks: [
+      ...(printedIsnad(report) ? [<Text key="isnad" style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{printedIsnad(report)}</Text>] : []),
+      ...report.scenes.flatMap(scene => sceneBlocks(scene.lines, slots.get(report.id)!, palette).map(block => block.node)),
+    ],
     foot: <PictureRefs sources={source} palette={palette} />,
   }) })} />;
   return (
@@ -70,23 +72,19 @@ export default function HadithUnitScreen() {
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{view.book}</Text>
         {view.kitab ? <Text style={{ color: palette.muted, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{view.kitab}، {view.bab}</Text> : null}
-        {!isSharh && hadith.length > 0 && (
+        {!isSharh && hadith.some(report => report.scenes.length > 0) && (
           <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} />
         )}
         {!isSharh && hadith.map(report => (
           <Section key={report.id} title="الحديث" palette={palette} source={source}
             {...(mode === 'drawing' && report.scenes.length > 0 ? { row: sharePaged(report) } : { share })}>
-            {mode === 'text' ? <>
+            {mode === 'drawing' && report.scenes.length > 0 ? <>
+              <SceneKey lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} />
+              {printedIsnad(report) ? <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{printedIsnad(report)}</Text> : null}
+              <HadithScene lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} />
+            </> : <>
               {report.frame ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{report.frame}</Text> : null}
               {(report.fullText ? [report.fullText] : report.statements).map((text, i) => <Text key={i} style={body(palette)}>{text}</Text>)}
-            </> : <>
-              {view.isnad[report.id] && <Isnad isnad={view.isnad[report.id]} palette={palette} />}
-              {report.scenes.length === 0 && report.statements.map((text, i) => <Text key={i} style={body(palette)}>{text}</Text>)}
-              {report.scenes.length > 0 && (
-                <View style={{ gap: 28 }}>
-                  {report.scenes.map((scene, i) => <HadithScene key={scene.ordinal} lines={scene.lines} slots={slots.get(report.id)![i]} palette={palette} />)}
-                </View>
-              )}
             </>}
           </Section>
         ))}
