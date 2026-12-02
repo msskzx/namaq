@@ -1,5 +1,5 @@
 {"steps": [
-  ["open","/lataif"],
+  ["open","/scenes"],
   ["tap","افتح مشهد الرحمن"],
   ["wait","شارك هذه الصفحات"],
   ["swipe","up"]

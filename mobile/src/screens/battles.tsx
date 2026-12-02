@@ -6,7 +6,7 @@ import { searchBattles } from '@shared/battles/battle';
 import TopBar from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import { usePalette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
@@ -35,7 +35,8 @@ export default function BattlesScreen() {
     const y = groupAt.current.get(year);
     if (y === undefined || lineAt.current === undefined) { pending.current = year; return; }
     pending.current = undefined;
-    scroll.current?.scrollTo({ y: lineAt.current + y, animated: true });
+    const to = lineAt.current + y;
+    appScroll(() => scroll.current?.scrollTo({ y: to, animated: true }), true);
   };
   useOnChange([opened], () => {
     const year = opened ? Number(opened) : undefined;

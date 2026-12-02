@@ -7,6 +7,7 @@ import { markTone, type WordMark } from '@/lib/marks';
 import { CARD_MARGINS, FLOW_LINE, flowFontSize, WORD_GAP, wordFontSize } from '@shared/quran/quranText/flow';
 import { mushafText } from '@shared/quran/mushafText';
 import WordBand from '@/ui/WordBand';
+import SavedCircle from '@/ui/SavedCircle';
 import { AyahMenuPress, type AyahMenuKeys } from '@/ui/AyahMenuPress';
 import type { WordAddress } from '@/lib/hooks/useWordViews';
 import { useWordViews } from '@/lib/hooks/useWordViews';
@@ -50,7 +51,7 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   );
 }
 
-type Run = { text: string; look?: Shown; mark?: WordMark; lit: boolean; chosen?: boolean; onPress?: () => void; place?: WordAddress };
+type Run = { text: string; look?: Shown; mark?: WordMark; lit: boolean; chosen?: boolean; forgot?: boolean; saved?: boolean; onPress?: () => void; place?: WordAddress };
 
 function runsOf(node: ReactNode): Run[] {
   if (typeof node === 'string' || typeof node === 'number') return [{ text: String(node), lit: false }];
@@ -58,8 +59,8 @@ function runsOf(node: ReactNode): Run[] {
   if (!isValidElement(node)) return [];
   if (node.type === Fragment) return runsOf((node.props as { children?: ReactNode }).children);
   if (node.type !== AyahWords) throw new Error('AyahFlow draws only AyahWords, text and fragments');
-  const { children, look, mark, lit = false, chosen, onPress, place } = node.props as Parameters<typeof AyahWords>[0];
-  return [{ text: children, look, mark, lit, chosen, onPress, place }];
+  const { children, look, mark, lit = false, chosen, forgot, saved, onPress, place } = node.props as Parameters<typeof AyahWords>[0];
+  return [{ text: children, look, mark, lit, chosen, forgot, saved, onPress, place }];
 }
 
 const BOLD = new Set<TextStyle['fontWeight']>(['700', 'bold']);
@@ -78,10 +79,23 @@ function FlowText({ children, size, color, center, lines, guess }: { children: R
       band={bandOf}
       draw={(piece, at) => {
         const place = piece.words.find(run => run.place)?.place;
+        const words = (part: string, runs: Run[], ref?: ReturnType<NonNullable<typeof hold>>) => (
+          <Text key={part} style={style} ref={ref}>
+            {runs.map((run, k) => <AyahWords key={k} look={unbanded(run, piece)} onPress={run.onPress}>{run.text}</AyahWords>)}
+          </Text>
+        );
+        const ref = place && hold ? hold(place.key, place.word) : undefined;
+        const saved = piece.words.findIndex(run => run.saved);
+        if (saved < 0) return words(String(at), piece.words, ref);
         return (
-        <Text key={at} style={style} ref={place && hold ? hold(place.key, place.word) : undefined}>
-          {piece.words.map((run, k) => <AyahWords key={k} look={unbanded(run, piece)} onPress={run.onPress}>{run.text}</AyahWords>)}
-        </Text>
+          <View key={at} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {saved > 0 && words('before', piece.words.slice(0, saved), ref)}
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              <SavedCircle size={size} palette={palette} />
+              {words('saved', [piece.words[saved]], saved > 0 ? undefined : ref)}
+            </View>
+            {saved < piece.words.length - 1 && words('after', piece.words.slice(saved + 1))}
+          </View>
         );
       }} />
   );
@@ -99,10 +113,12 @@ export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationL
 export type SwatchLook = WordLook & { backgroundColor?: string };
 type Shown = SwatchLook;
 
-export function AyahWords({ children, look, mark, lit = false, chosen = false, join, box, onPress }: { children: string; look?: WordLook;
+export function AyahWords({ children, look, mark, lit = false, chosen = false, forgot = false, saved = false, join, box, onPress }: { children: string; look?: WordLook;
   mark?: WordMark;
   lit?: boolean;
   chosen?: boolean;
+  forgot?: boolean;
+  saved?: boolean;
   join?: BandJoin;
   box?: (word: ReactElement) => ReactElement;
   onPress?: () => void;
@@ -111,11 +127,12 @@ export function AyahWords({ children, look, mark, lit = false, chosen = false, j
   if (useContext(InItem)) throw new Error('A word in a row of AyahFlow is its own child of the row, never inside a RowItem, so its band joins its neighbours');
   const palette = usePalette();
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
-  const shown = wordLook(palette, { look, mark, lit, chosen });
+  const shown = wordLook(palette, { look, mark, lit, chosen, forgot });
   const { backgroundColor, ...rest } = shown;
   const text = <Text style={{ ...style, ...(row ? rest : shown) }}>{mushafText(children)}</Text>;
-  const word = onPress ? <Text onPress={onPress} accessibilityRole="link">{text}</Text> : text;
-  if (!row) return word;
+  const pressable = onPress ? <Text onPress={onPress} accessibilityRole="link">{text}</Text> : text;
+  if (!row) return pressable;
+  const word = saved ? <View style={{ alignItems: 'center', justifyContent: 'center' }}><SavedCircle size={size} palette={palette} />{pressable}</View> : pressable;
   const band = <WordBand tone={backgroundColor} join={join} gap={size * WORD_GAP}>{word}</WordBand>;
   return box ? box(band) : band;
 }
@@ -124,10 +141,10 @@ export function RowItem({ children }: { children: ReactNode }) {
   return <InItem.Provider value>{children}</InItem.Provider>;
 }
 
-type Marked = { look?: Shown; mark?: WordMark; lit?: boolean; chosen?: boolean };
+type Marked = { look?: Shown; mark?: WordMark; lit?: boolean; chosen?: boolean; forgot?: boolean };
 
-const wordLook = (palette: Palette, { look, mark, lit = false, chosen = false }: Marked): Shown =>
-  inked(palette, { ...toneOf(palette, { mark, lit, chosen }), ...look });
+const wordLook = (palette: Palette, { look, mark, lit = false, chosen = false, forgot = false }: Marked): Shown =>
+  inked(palette, { ...toneOf(palette, { mark, lit, chosen, forgot }), ...look });
 
 const wordBand = (palette: Palette, word: Marked) => wordLook(palette, word).backgroundColor;
 
@@ -147,8 +164,8 @@ function joined(palette: Palette, children: ReactNode) {
 
 const inked = (palette: Palette, look: Shown): Shown => (look.backgroundColor && look.color !== 'transparent' ? { ...look, color: palette.ink } : look);
 
-const toneOf = (palette: Palette, { mark, lit, chosen }: { mark?: WordMark; lit: boolean; chosen: boolean }): Shown => {
-  const band = chosen ? palette.bands.word : lit ? palette.bands.mark : mark && markTone(palette, mark);
+const toneOf = (palette: Palette, { mark, lit, chosen, forgot }: { mark?: WordMark; lit: boolean; chosen: boolean; forgot: boolean }): Shown => {
+  const band = chosen ? palette.bands.word : lit ? palette.bands.mark : forgot ? palette.bands.forgot : mark && markTone(palette, mark);
   return band ? { backgroundColor: band } : {};
 };
 

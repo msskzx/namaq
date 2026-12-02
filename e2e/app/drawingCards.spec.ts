@@ -40,7 +40,7 @@ test.describe('a fitna battle', () => {
 
 test.describe('a hadith\'s scene', () => {
   test.use({ seed: saved('hadith-scene', 'muslim-jibril-2') });
-  test('draws the scene as a chat and opens the hadith', async ({ page }) => {
+  test('draws the whole report as a chat and opens the hadith', async ({ page }) => {
     await open(page, '/library');
     await expect(page.getByText('رَجُلٌ', { exact: true }).first()).toBeVisible();
     await page.getByRole('button', { name: 'افتح الحديث في صحيح مسلم' }).click();

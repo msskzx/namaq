@@ -1,6 +1,6 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { nextCompact, type ScrollPoint } from './scrollShrink';
+import { nextCompactBy, type ScrollPoint } from './scrollShrink';
 
 function flag() {
   let value = false;
@@ -26,12 +26,19 @@ const compact = flag();
 export const setCompact = compact.set;
 export const useCompact = compact.use;
 
+let appUntil = 0;
+export function appScroll(scroll: () => void, animated: boolean) {
+  appUntil = Date.now() + (animated ? 900 : 500);
+  scroll();
+}
+export const byReader = () => Date.now() > appUntil;
+
 export function useShrinkOnScroll() {
   const last = useRef<ScrollPoint | null>(null);
   return useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
     const now = { y: contentOffset.y, maxY: Math.max(0, contentSize.height - layoutMeasurement.height) };
-    compact.set(nextCompact(compact.get(), last.current ?? { y: 0, maxY: now.maxY }, now));
+    compact.set(nextCompactBy(compact.get(), last.current ?? { y: 0, maxY: now.maxY }, now, byReader()));
     last.current = now;
   }, []);
 }

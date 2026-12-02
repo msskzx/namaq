@@ -13,7 +13,7 @@ import TopBar from '@/ui/TopBar';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import { ICON_BUTTON } from '@/ui/IconButton';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -54,7 +54,7 @@ export default function TuhfaScreen() {
     const y = number === undefined ? undefined : verseY.current[number];
     if (top === undefined || y === undefined) return;
     pending.current = undefined;
-    scroll.current?.scrollTo({ y: Math.max(0, top + y - 60), animated: false });
+    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, top + y - 60), animated: false }), false);
   };
   useOnChange([verse], () => {
     const number = Number(verse);
@@ -77,7 +77,7 @@ export default function TuhfaScreen() {
   const jump = (i: number) => {
     setPicking(false);
     setChapter(i);
-    scroll.current?.scrollTo({ y: i === 0 ? 0 : tops.current[i] ?? 0, animated: false });
+    appScroll(() => scroll.current?.scrollTo({ y: i === 0 ? 0 : tops.current[i] ?? 0, animated: false }), false);
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>

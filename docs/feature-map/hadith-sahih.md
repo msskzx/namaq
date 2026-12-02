@@ -24,7 +24,7 @@ flowchart RL
 - [الترجمة](person.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [مشاهد](lataif.md)
+- [مشاهد](scenes.md)
 - [المشهد](scene.md)
 - [صفحة الآية](ayah.md)
 - [الحديث](hadith.md)
@@ -36,7 +36,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:113](../../mobile/src/components/battles/BattleParts.tsx#L113) |
-| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:131](../../mobile/src/components/stories/StoryParts.tsx#L131) |
+| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:107](../../mobile/src/components/stories/StoryParts.tsx#L107) |
 | `SahihPage` | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithSahih.tsx:43](../../mobile/src/screens/hadithSahih.tsx#L43) |
 |  | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithSahih.tsx:43](../../mobile/src/screens/hadithSahih.tsx#L43) |
 |  | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:54](../../mobile/src/screens/hadithSahih.tsx#L54) |

@@ -53,13 +53,11 @@ import { yearTitle } from '@shared/battles/timeline';
 import TapRow from '@/ui/TapRow';
 import { STORIES } from '@/lib/stories';
 import { FORTY, fortyEntry, HADITH } from '@/lib/hadith';
-import { compilerOf, drawnBukhari, fromSahihayn, rajabFeedPassages, recordedIn, type RajabChapter } from '@shared/hadith';
-import Isnad from '@/components/Isnad';
-import { chainLinks } from '@shared/isnadMetro';
+import { compilerOf, fromSahihayn, rajabFeedPassages, recordedIn, type RajabChapter } from '@shared/hadith';
 import HadithBooks from '@/components/HadithBooks';
 import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import IbnRajab from '@/components/IbnRajab';
-import { ChainAfter, ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
+import { IsnadLine, ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
 import TitleCells from '@/ui/TitleCells';
 import type { FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
@@ -81,8 +79,9 @@ import type { Tie } from '@shared/tarajimGraph';
 import BattleMap from './battles/BattleMap';
 import { atlasPins, layerBox, layerOf } from '@shared/battles/atlas';
 import { BATTLES, battleOf } from '@/lib/battles';
-import HadithScene from './HadithScene';
-import { sceneSlots } from '@shared/hadith';
+import HadithScene, { SceneKey } from './HadithScene';
+import { forPhone, nowQuiz } from '@/lib/later';
+import { printedIsnad, sceneSlots } from '@shared/hadith';
 import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
 import { oathPlace } from '@shared/quran/oaths';
@@ -113,7 +112,7 @@ import { around as aroundSetting, penRule, prayerPlace, prayerSettings } from '@
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
 import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
-import { ChainSaying, SahihHadithView } from '@/components/Sahih';
+import { SahihHadithView } from '@/components/Sahih';
 import { findHadith, placeOf, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
 import { BookCard, Shelf, TUHFA } from '@/screens/books';
@@ -786,17 +785,26 @@ function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
+const wholeReport = (item: string) => sceneItems(HADITH.units).find(other => sceneOf(HADITH.units, other)?.report === sceneOf(HADITH.units, item)?.report) ?? item;
+const savedItem = (kind: string, item: string) => (kind === 'hadith-scene' ? wholeReport(item) : item);
+
 function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
   const found = sceneOf(HADITH.units, id);
   if (!found) return null;
-  const { unit, report, scene, at } = found;
-  const slots = sceneSlots(report.scenes, palette.slots.length)[at];
+  const { unit, report } = found;
+  const lines = report.scenes.flatMap(each => each.lines);
+  const slots = sceneSlots([{ ordinal: 0, lines }], palette.slots.length)[0];
+  const isnad = printedIsnad(report);
   const open = () => toTab({ pathname: '/hadith-unit', params: { unit: unit.id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} title={`من ${unit.book}`} sub={unit.kitab} open={topic('/hadith', 'افتح الحديث')} palette={palette} />}
       open={<OpenButton label={`افتح الحديث في ${unit.book}`} onPress={open} palette={palette} />}
       source={sourcesOf(sceneSources(unit))}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><HadithScene lines={scene.lines} slots={slots} palette={palette} /></View>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 10 }}>
+        <SceneKey lines={lines} slots={slots} palette={palette} />
+        {isnad ? <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text> : null}
+        <HadithScene lines={lines} slots={slots} palette={palette} />
+      </View>
     </Post>
   );
 }
@@ -1079,14 +1087,14 @@ function BooksPost({ day, palette }: { day: number; palette: Palette }) {
 const ScenePost = memo(function ScenePost({ id, palette }: { id: string; palette: Palette }) {
   const width = usePageWidth();
   if (id === RAHMAN_KEY) return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub="الرحمن" palette={palette} open={{ onPress: () => toTab('/lataif'), label: 'افتح المشاهد' }} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub="الرحمن" palette={palette} open={{ onPress: () => toTab('/scenes'), label: 'افتح المشاهد' }} />}
       open={<RahmanActions only="open" />} share={<RahmanActions only="share" />} source={rahmanSourceList()}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}><RahmanCard palette={palette} width={Math.round((width - 64) * 0.8)} onPress={openRahman} /></View>
     </Post>
   );
   if (id !== DARK_SEA_KEY) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub={darkSeaName()} palette={palette} open={{ onPress: () => toTab('/lataif'), label: 'افتح المشاهد' }} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.scenes} title="من المشاهد" sub={darkSeaName()} palette={palette} open={{ onPress: () => toTab('/scenes'), label: 'افتح المشاهد' }} />}
       open={<DarkSeaActions palette={palette} only="open" feed />} share={<DarkSeaActions palette={palette} only="share" />}
       source={darkSeaSourceList()}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}><DarkSeaCard palette={palette} onPress={openDarkSea} /></View>
@@ -1118,7 +1126,7 @@ export function SiraBody({ story, palette, inset = 16 }: { story: AppStory; pale
     <>
       <TitleCells title={story.name} cells={[...yearCell((story.when?.pages ?? []).map(storyYear)), ...placeCell(story.place?.value)]} palette={palette} />
       <View style={{ paddingHorizontal: inset, paddingVertical: 12, gap: 12 }}>
-        {drawn ? <ReportScene report={report} palette={palette} chainAfter /> : <Report report={report} palette={palette} plain chainAfter />}
+        {drawn ? <ReportScene report={report} palette={palette} /> : <Report report={report} palette={palette} plain />}
         {story.ayat.map(ayat => <StoryAyat key={ayat.from} ayat={ayat} palette={palette} folded />)}
       </View>
     </>
@@ -1194,25 +1202,6 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
         <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{entry.text}</Text>
         <HadithBooks top={entry.heading} boxes={recordedIn(entry)} namer={compilerOf(entry).name} palette={palette} />
-      </View>
-    </Post>
-  );
-}
-
-const FEED_CHAINS = FEED_FORTY.filter(entry => drawnBukhari(entry));
-
-function IsnadPost({ id, palette }: { id: string; palette: Palette }) {
-  const entry = FEED_CHAINS.find(each => String(each.n) === id);
-  const record = entry && drawnBukhari(entry);
-  if (!entry || !record) return null;
-  const open = () => toTab({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
-  return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.chain} title="من الإسناد" sub={entry.heading} open={fortyTopic()} palette={palette} />}
-      open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
-      source={sourcesOf([recordSource(record)])}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-        <Isnad isnad={record.isnad!} palette={palette} />
-        <ChainSaying chain={record.text.slice(0, record.isnadEnd)} links={chainLinks(record.isnad!)} words={record.text.slice(record.isnadEnd)} lines={3} palette={palette} />
       </View>
     </Post>
   );
@@ -1318,12 +1307,12 @@ function MomentWords({ moment, palette }: { moment: AppMomentBattle['moments'][n
   const split = prophetSaying(moment.quote);
   const body = { color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' as const };
   return <>
+    {moment.isnad ? <IsnadLine isnad={moment.isnad} palette={palette} /> : null}
     {split ? <>
       {split.lead ? <Text style={body}>{split.lead}</Text> : null}
       <QuoteBar pieces={[{ text: `«${split.saying}»` }]} tone={palette.amber} palette={palette} />
       {split.rest ? <Text style={body}>{split.rest}</Text> : null}
     </> : <Text style={body}>{moment.quote}</Text>}
-    {moment.isnad ? <ChainAfter isnad={moment.isnad} palette={palette} /> : null}
     <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{moment.grading}</Text>
     {moment.people.length ? <People people={moment.people} palette={palette} /> : null}
   </>;
@@ -1408,7 +1397,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   muslim: () => sahihNumbers('muslim'),
   rajab: () => RAJAB_PASSAGES.map(rajabId),
   recorded: () => FEED_FORTY.map(entry => String(entry.n)),
-  isnad: () => FEED_CHAINS.map(entry => String(entry.n)),
+  isnad: () => [],
   prophets: () => STORY_GROUPS.map(group => storyItem(group.slug, group.phase)),
   sira: () => STORIES.filter(story => story.reports[0]).map(story => story.slug),
   moment: () => MOMENTS.map(momentId),
@@ -1422,7 +1411,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   battle: () => battleItems(BATTLES),
   'battle-year': () => battleYearItems(BATTLES),
   'battle-armies': () => armiesItems(BATTLES),
-  'hadith-scene': () => sceneItems(HADITH.units),
+  'hadith-scene': () => [...new Set(sceneItems(HADITH.units).map(wholeReport))],
   opening: () => openingItems(openingList()),
   oath: () => oathItems(oathList()),
   event: () => eventItems(STORY_EVENTS),
@@ -1444,12 +1433,12 @@ function warmFeed(day: number, memorized: Memorized | null) {
   warmed = true;
   const steps: (() => unknown)[] = [
     ...LIST_KINDS.map(kind => () => itemsOf(kind)),
-    ...FEED_QUIZ_KINDS.filter(kind => kind !== OPENINGS).map(kind => () => {
+    ...FEED_QUIZ_KINDS.filter(kind => kind !== OPENINGS && nowQuiz(kind)).map(kind => () => {
       const book = QUIZ_BOOKS[kind];
       if (!book || bookState(book) === 'on') feedRun(kind, feedQuizSeed(day, 0), memorized);
     }),
     () => orderSurahList(),
-    ...activeInterests(pickedInterests.read()).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
+    ...activeInterests(pickedInterests.read()).map(forPhone).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
       for (const slot of feedRound([interest], round, day)) {
         const book = QUIZ_BOOKS[slot.kind as FeedQuizKind];
         if (slot.quiz && slot.kind !== OPENINGS && (!book || bookState(book) === 'on')) feedRun(slot.kind as QuizTopic, feedQuizSeed(day, round), memorized);
@@ -1480,7 +1469,6 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'rajab': return <RajabPost id={item} palette={palette} />;
     case 'bukhari': case 'muslim': return <SahihPost slug={kind} id={item} palette={palette} />;
     case 'recorded': return <RecordedPost id={item} palette={palette} />;
-    case 'isnad': return <IsnadPost id={item} palette={palette} />;
     case 'prophets': { const at = item.lastIndexOf('-'); return <StoryPost slug={item.slice(0, at)} phase={Number(item.slice(at + 1))} palette={palette} />; }
     case 'sira': return <SiraPost id={item} palette={palette} />;
     case 'moment': return <MomentPost id={item} palette={palette} />;
@@ -1513,10 +1501,10 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
 export function SavedFeedCard({ id, palette }: { id: string; palette: Palette }) {
   const card = cardOfBookmark(id);
   const { day } = useToday();
-  if (!card || !(LIST_KINDS as readonly string[]).includes(card.kind) || !itemsOf(card.kind as ListKind).includes(card.item)) return null;
+  if (!card || !(LIST_KINDS as readonly string[]).includes(card.kind) || !itemsOf(card.kind as ListKind).includes(savedItem(card.kind, card.item))) return null;
   const kind = card.kind as ListKind;
   const menu: CardMenu = { kind, item: card.item, interest: interestOf(kind)?.id ?? '', savedOnly: true };
-  return <CardMenuContext.Provider value={menu}><ContentPost kind={kind} item={card.item} day={day} palette={palette} /></CardMenuContext.Provider>;
+  return <CardMenuContext.Provider value={menu}><ContentPost kind={kind} item={savedItem(kind, card.item)} day={day} palette={palette} /></CardMenuContext.Provider>;
 }
 
 function SurpriseLine({ interest, added, palette }: { interest: string; added: boolean; palette: Palette }) {
@@ -1592,9 +1580,9 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   useOnChange([], () => warmFeed(day, memorized && questions ? memorized : null));
   const frozen = useMemo(() => ({ picked, surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const { active, others } = useMemo(() => {
-    if (only) return { active: INTERESTS.filter(interest => interest.id === only), others: [] };
+    if (only) return { active: INTERESTS.filter(interest => interest.id === only).map(forPhone), others: [] };
     const chosen = activeInterests(frozen.picked);
-    return { active: chosen, others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosen.includes(interest)) : [] };
+    return { active: chosen.map(forPhone), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosen.includes(interest)).map(forPhone) : [] };
   }, [frozen, only]);
   const step = Math.max(1, Math.ceil(STEP_CARDS / (active.length + (others.length ? 1 : 0))));
   const batches = more.view === view && more.batches ? more.batches : step;
