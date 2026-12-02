@@ -1,6 +1,6 @@
 # مشاهد
 
-`mobile/src/app/(tabs)/(quran)/lataif.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(quran)/scenes.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -24,8 +24,8 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:119](../../mobile/src/components/scenes/RahmanPage.tsx#L119) |
-| `LataifScreen` | (onPress) | [المشهد](scene.md) | [screens/lataif.tsx:27](../../mobile/src/screens/lataif.tsx#L27) |
-|  | (onPress) | [المشهد](scene.md) | [screens/lataif.tsx:30](../../mobile/src/screens/lataif.tsx#L30) |
+| `ScenesScreen` | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:27](../../mobile/src/screens/scenes.tsx#L27) |
+|  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:30](../../mobile/src/screens/scenes.tsx#L30) |
 
 ## Sheets
 

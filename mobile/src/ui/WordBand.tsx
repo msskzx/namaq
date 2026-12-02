@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { PixelRatio, View } from 'react-native';
 import type { BandJoin } from '@shared/quran/quranText/bands';
 
 const ROUND = 4;
+export const SEAM = 1 / PixelRatio.get();
 
 const side = (joined: boolean | undefined, gap: number) => {
-  const reach = joined ? gap / 2 : gap / 4;
+  const reach = joined ? gap / 2 + SEAM : gap / 4;
   return { margin: -reach, padding: reach, round: joined ? 0 : ROUND };
 };
 

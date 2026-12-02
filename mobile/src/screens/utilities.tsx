@@ -6,7 +6,7 @@ import TopBar from '@/ui/TopBar';
 import { PlaceSheet, UTILITY_VIEWS, UtilityPage, UtilityPicker } from '@/components/Utilities';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
-import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { utilityView, type UtilityView } from '@/lib/settings';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
@@ -27,7 +27,7 @@ function Page({ view, width, height, palette, on, current, bottom, onPlace, scro
     <ScrollView ref={node => { if (node) scrollers.set(view, node); else scrollers.delete(view); }} onScroll={scrolled} scrollEventThrottle={16}
       importantForAccessibility={current ? 'auto' : 'no-hide-descendants'} accessibilityElementsHidden={!current}
       style={{ width, height, direction: 'rtl' }} contentContainerStyle={{ padding: 16, paddingBottom: bottom }}>
-      <UtilityPage view={view} palette={palette} on={on} onPlace={onPlace} reach={reach} query={query} scrollTo={y => scrollers.get(view)?.scrollTo({ y, animated: view === 'tools' })} />
+      <UtilityPage view={view} palette={palette} on={on} onPlace={onPlace} reach={reach} query={query} scrollTo={y => appScroll(() => scrollers.get(view)?.scrollTo({ y, animated: view === 'tools' }), view === 'tools')} />
     </ScrollView>
   );
 }

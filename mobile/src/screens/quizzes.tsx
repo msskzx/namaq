@@ -10,7 +10,7 @@ import Tabs from '@/ui/Tabs';
 import RowScroll from '@/ui/RowScroll';
 import Empty from '@/ui/Empty';
 import { usePalette, type Palette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { useBooks } from '@/lib/books';
@@ -68,7 +68,7 @@ export default function QuizzesScreen() {
     setSection(id);
     setAsked(now => ({ ...now, [id]: next }));
     setQuery('');
-    scroll.current?.scrollTo({ y: Math.max(0, cardAt.current - 8), animated: true });
+    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, cardAt.current - 8), animated: true }), true);
   };
   const list = useList();
   const five = (kind: FeedQuizKind) => {

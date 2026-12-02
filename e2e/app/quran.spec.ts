@@ -35,6 +35,8 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
   await expect(page.getByRole('heading', { name: `${S(1)}` })).toBeVisible();
   await page.getByRole('button', { name: '١', exact: true }).click();
   await expect(page.getByRole('heading', { name: `${S(2)}` })).toBeVisible();
+  // The ayah above a surah's name is the last of the surah before it, so its small head names that surah (owner, 2026-12-02).
+  await expect(page.getByText('آية ٧', { exact: true })).toBeVisible();
   await page.evaluate(() => { window.open = url => { (window as unknown as { externalUrl: string }).externalUrl = String(url); return null; }; });
   // Its books are on the source line under it; a tap opens each with its page (owner, 2026-11-20).
   await openSource(page, 'السيوطي، تناسق الدرر');
@@ -54,7 +56,7 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
 
 // The list (owner, 2026-11-24): a tall cover from the scene itself, and under it the ayah's opening and one scholar's line with its book.
 test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it opens full screen and walks an-Nur 40, each saying with who says it, never «قيل»', async ({ page }) => {
-  await open(page, '/lataif');
+  await open(page, '/scenes');
   await expect(page.getByText(/وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ.*جامع البيان ١٧\/٣٢٩/)).toBeVisible();
   await page.getByRole('link', { name: /^افتح مشهد (?!الرحمن)/ }).click();
   await expect(page).toHaveURL(/\/scene/);
@@ -84,7 +86,7 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
 // share button shares the very pages shown.
 test('«الرحمن» opens from «مشاهد» on its name and counts, turns its pages, and shares them', async ({ page }) => {
   test.setTimeout(90_000);
-  await open(page, '/lataif');
+  await open(page, '/scenes');
   await page.getByRole('link', { name: 'افتح مشهد الرحمن' }).click();
   await expect(page).toHaveURL(/\/scene/);
   await expect(page.getByText(/^١ من /)).toBeVisible({ timeout: 20_000 });

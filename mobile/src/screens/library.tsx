@@ -7,7 +7,7 @@ import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
 import TopBar from '@/ui/TopBar';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { openIntent, toTab } from '@/lib/ways';
 import { markAyah, mostForgotten, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
@@ -115,7 +115,7 @@ export default function LibraryScreen() {
   useOnChange([rows], retry.cancel);
   const toJuz = (juz: number) => {
     const index = juzRow(rows, juz);
-    if (index >= 0) list.current?.scrollToIndex({ index, viewPosition: 0 });
+    if (index >= 0) appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0 }), true);
   };
 
   const entryCard = (entry: JournalEntry) => {
@@ -138,8 +138,8 @@ export default function LibraryScreen() {
         keyExtractor={row => (row.row === 'entry' ? row.entry.id : row.row === 'surah' ? `surah:${row.surah}` : 'others')}
         contentContainerStyle={{ padding: 16, paddingBottom: bottom + 16, gap: 12 }}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
-          list.current?.scrollToOffset({ offset: index * averageItemLength });
-          retry.after(300, () => list.current?.scrollToIndex({ index, viewPosition: 0 }));
+          appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength }), true);
+          retry.after(300, () => appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0 }), true));
         }}
         ListHeaderComponent={<View style={{ gap: 14, marginBottom: 4 }}>
           <Tabs options={TABS} value={tab} onChange={setTab} label="ما يُعرض" palette={palette} fill />
