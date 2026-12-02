@@ -482,9 +482,9 @@ vowelled ones, unless every letter but its last is an alif or comes before
 one («لا», «قال»), marked when the word also sits at a consonant difference
 with the witness, the strongest sign of a patched spot (Muslim 868
 «كلمات»); and `twoVowels`: letters carrying two vowels, the Sultaniyya's way
-of printing both readings («تَُرْجُمَانٌ»), not an error.
+of printing both readings («تَُرْجُمَانٌ»). A few repeat one vowel («مََّ») or pair a vowel with a sukun, which look like typing slips.
 
-First run, 2026-12-02:
+First run, 2026-12-02 (counted per letter, so a word differing on two letters counts twice):
 
 | | vowel | sukun | shadda | hamza | endings | bare (at a difference) | two vowels |
 |---|---|---|---|---|---|---|---|
@@ -493,7 +493,9 @@ First run, 2026-12-02:
 
 Muslim's list includes «عَنْدَ» for «عِنْدَ» (19), «عَنْقَهَا» for «عُنُقَهَا»
 and «صَاعَنْا» for «صَاعِنَا», which look like one upstream substitution of
-«عَنْ» inside longer words, and «الْمُسَيِّبِ»/«الْمُسَيَّبِ» (102), a known
+«عَنْ» inside longer words, unvowelled «إن» in our text against «أَنَّ» in the
+witness (135 of the 201 hamza differences, one source difference rather than
+135 slips), and «الْمُسَيِّبِ»/«الْمُسَيَّبِ» (102), a known
 difference of pronunciation. Muslim's bare words come mostly from long
 unvowelled stretches of its chains.
 
