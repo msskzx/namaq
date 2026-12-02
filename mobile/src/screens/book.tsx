@@ -26,7 +26,7 @@ import { setIntent } from '@/lib/intent';
 import { toTab } from '@/lib/ways';
 import { buzz } from '@/lib/haptics';
 import { usePalette, washOf, type Palette } from '@/lib/theme';
-import IconButton from '@/ui/IconButton';
+import IconButton, { StandardButton } from '@/ui/IconButton';
 import Tabs from '@/ui/Tabs';
 import { SearchField } from '@/ui/Field';
 import Empty from '@/ui/Empty';
@@ -165,10 +165,10 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
       </ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
         <TopBar pinned shelf middle={<BookName id={id} />}>
-          <IconButton Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="accent"
+          <IconButton name="الفاصلة" Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="accent"
             render={icon => <FasilaIcon size={icon.size} color={icon.color} filled={onFasila} />} />
-          <IconButton Icon={Search} label="ابحث في الكتاب" onPress={() => setSheet('search')} />
-          <IconButton Icon={List} label="فهرس الكتاب ومحفوظاته" onPress={() => setSheet('contents')} />
+          <StandardButton kind="search" label="ابحث في الكتاب" onPress={() => setSheet('search')} />
+          <IconButton name="الفهرس" Icon={List} label="فهرس الكتاب ومحفوظاته" onPress={() => setSheet('contents')} />
         </TopBar>
       </View>
       {fasila && fasilaPage !== page && !actions && (
@@ -251,7 +251,7 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
 const TABS = [
   { tab: 'contents', label: 'الفهرس', Icon: List },
   { tab: 'saved', label: 'المحفوظات', Icon: Bookmark },
-  { tab: 'search', label: 'البحث في الكتاب', Icon: Search },
+  { tab: 'search', label: 'البحث', Icon: Search },
 ] as const;
 
 function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, saved, onGo }: {
@@ -275,7 +275,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
   return (
     <Sheet open={!!open} onClose={onClose} palette={palette} tall>
       <View style={{ paddingBottom: 10 }}>
-        <Tabs options={TABS.map(({ tab, label, Icon }) => ({ key: tab, label, Icon }))} value={kept} onChange={onTab} palette={palette} iconOnly />
+        <Tabs options={TABS.map(({ tab, label, Icon }) => ({ key: tab, label, Icon }))} value={kept} onChange={onTab} palette={palette} fill />
       </View>
       {kept === 'contents' && (
         <FlatList data={surahs} keyExtractor={([surah]) => String(surah)} style={{ flex: 1 }} initialNumToRender={40}

@@ -271,13 +271,13 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `SettingsSheet` | المصادر والتراخيص | [المصادر والتراخيص](feature-map/attributions.md) | [components/SettingsSheet.tsx:28](../mobile/src/components/SettingsSheet.tsx#L28) |
 | `SettingsSheet` | سياسة الخصوصية | [سياسة الخصوصية](feature-map/privacy.md) | [components/SettingsSheet.tsx:29](../mobile/src/components/SettingsSheet.tsx#L29) |
 | `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:208](../mobile/src/components/TreePager.tsx#L208) |
-| `WordView` | (open) | [المصحف](feature-map/read.md) | [components/WordSheet.tsx:112](../mobile/src/components/WordSheet.tsx#L112) |
-| `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:11](../mobile/src/ui/OpenInBook.tsx#L11) |
+| `WordView` | (open) | [المصحف](feature-map/read.md) | [components/WordSheet.tsx:113](../mobile/src/components/WordSheet.tsx#L113) |
+| `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:10](../mobile/src/ui/OpenInBook.tsx#L10) |
 | `TabBar` | (press) | [القرآن](feature-map/quran.md) | [ui/TabBar.tsx:67](../mobile/src/ui/TabBar.tsx#L67) |
 | `TabBar` | (press) | [الرئيسية](feature-map/home.md) | [ui/TabBar.tsx:67](../mobile/src/ui/TabBar.tsx#L67) |
-| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:48](../mobile/src/ui/TopBar.tsx#L48) |
-| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:51](../mobile/src/ui/TopBar.tsx#L51) |
-| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:67](../mobile/src/ui/TopBar.tsx#L67) |
+| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:49](../mobile/src/ui/TopBar.tsx#L49) |
+| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:50](../mobile/src/ui/TopBar.tsx#L50) |
+| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:64](../mobile/src/ui/TopBar.tsx#L64) |
 | `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:49](../mobile/src/components/AppShell.tsx#L49) |
 | `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:56](../mobile/src/components/AyahMenuHost.tsx#L56) |
 | `AyahMenuHost` |  | sheet `AyahPreviewSheet` | [components/AyahMenuHost.tsx:79](../mobile/src/components/AyahMenuHost.tsx#L79) |
@@ -293,7 +293,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:374](../mobile/src/components/TreePager.tsx#L374) |
 | `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:60](../mobile/src/ui/Card.tsx#L60) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
-| `TopBar` |  | sheet `SettingsSheet` | [ui/TopBar.tsx:72](../mobile/src/ui/TopBar.tsx#L72) |
+| `TopBar` |  | sheet `SettingsSheet` | [ui/TopBar.tsx:69](../mobile/src/ui/TopBar.tsx#L69) |
 
 ## Rules
 

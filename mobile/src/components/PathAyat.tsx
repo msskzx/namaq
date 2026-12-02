@@ -68,7 +68,7 @@ export default function PathAyat({ ayahKeys, presentation, palette, width, onLay
           const place = `${surahNames[surah] ?? num(surah)} ${num(number)}`;
           const targets = compareTargetsOfAyah(key);
           return <Cell key={key} cell={cell} at="ayah" palette={palette} width={width - 24} current shown={shown} around={around} read={reading ? { row: found?.r ?? -1, now: reading } : undefined}
-            tools={linked && targets.length > 0 && <IconButton Icon={ArrowLeftRight} label={`قارن ${place}`} onPress={() => (targets.length === 1 ? openCompare(targets[0]) : setChoosing(targets))} size="small" />} />;
+            tools={linked && targets.length > 0 && <IconButton name="قارن" Icon={ArrowLeftRight} label={`قارن ${place}`} onPress={() => (targets.length === 1 ? openCompare(targets[0]) : setChoosing(targets))} size="small" />} />;
         })}
       </ScrollView>
       <CompareTargetsSheet targets={choosing} onPick={target => { setChoosing(null); openCompare(target); }} onClose={() => setChoosing(null)} palette={palette} />

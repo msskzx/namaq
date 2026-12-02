@@ -1,4 +1,5 @@
 // see docs/audits/2026-11-18-hadith-sources.md, docs/audits/2026-11-19-sahihayn-full.md
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pinnedJson } from '../inputs/pinned';
 
@@ -31,11 +32,14 @@ function place(book: string, starts: Map<number, number>, entry: TocEntry, kitab
   const want = key(entry.title).split(' ').slice(0, 3).join(' ');
   for (const m of page.matchAll(/⟪باب⟫([^\n]*)|(?:^|\n)\s*((?:بَابٌ?ُ?|كِتَابُ?ٌ?|أَبْوَابُ)[^\n]*)/g)) {
     const printed = (m[1] ?? m[2]).trim();
-    if (kitab && !/^(?:كتاب|ابواب)/.test(bareText(printed))) continue;
+    if (kitab && !/^(?:[٠-٩]+ ?- ?)?\(?(?:كتاب|ابواب)/.test(bareText(printed))) continue;
     if (!want || key(printed).includes(want) || want.includes(key(printed))) return { at: from + m.index!, printed };
   }
   return undefined;
 }
+
+const spelled = [...'بسم الله الرحمن الرحيم'].map(letter => (letter === ' ' ? '\\s+' : `${letter}[\\u064B-\\u0652\\u0670]*`)).join('');
+const BASMALA = new RegExp(`(?<=^|\\n|⟧|⦘)\\s*(?:-\\s*)?(?:﷽|${spelled}\\.?)(?=\\s)`, 'g');
 
 function headings(book: string, entries: TocEntry[], kitabs: (entry: TocEntry) => boolean): Heading[] {
   const starts = pageStarts(book);
@@ -48,7 +52,9 @@ function headings(book: string, entries: TocEntry[], kitabs: (entry: TocEntry) =
   });
   return placed.map(({ entry, kitab, found, page }, i) => {
     const next = placed[i + 1];
-    const at = found?.at ?? (kitab && next ? (next.found?.at ?? next.page) - 0.5 : page);
+    const before = next ? (next.found?.at ?? next.page) : book.length;
+    const opened = kitab && !found ? [...book.slice(page, before).matchAll(BASMALA)].pop() : undefined;
+    const at = found?.at ?? (opened ? page + opened.index + opened[0].length : kitab && next ? before - 0.5 : page);
     const title = (found?.printed ?? entry.title).replace(/⦗[٠-٩]+⦘/g, '').replace(/[ \t]+/g, ' ').trim();
     return { at, title, level: kitab ? 1 : 2 } as Heading;
   });
@@ -139,38 +145,75 @@ function muslimMarks(book: string, start: number, last: number, { fixes, absent 
 const clean = (text: string) => text.replace(/⁅\d+⁆([^⁆]*)⁆/g, '$1').replace(/\[\d+\]/g, '').replace(/⟦[\d:]*⟧?/g, ' ').replace(/⦗[٠-٩]+⦘/g, ' ').replace(/⟪باب⟫/g, '').replace(/\s+/g, ' ').replace(/\s+([،.:؛])/g, '$1').trim();
 
 interface Cut { start: number; end: number; n: number; route?: string; also?: number[] }
-interface Built { index: SahihIndex; files: SahihKitabFile[] }
+interface Built { index: Omit<SahihIndex, 'text'>; files: SahihKitabFile[] }
+
+function openings(book: string, sorted: Heading[], cuts: Cut[]): (Heading & { from: number })[] {
+  const opened = sorted.map(head => ({ ...head, from: head.at }));
+  for (const m of book.matchAll(BASMALA)) {
+    const at = m.index + m[0].search(/\S/);
+    const head = opened.find(each => each.at > at);
+    const cut = cuts.find(each => each.start > at);
+    const hadith = cuts.findLast(each => each.start < at);
+    const heading = opened.findLast(each => each.at < at);
+    const headed = heading && (!hadith || heading.at > hadith.start);
+    const bare = (from: number, to: number) => book.slice(from, to).replace(/⟦[\d:]*⟧|⦗[٠-٩]+⦘|⟪باب⟫/g, '').split('\n').filter(line => line.trim());
+    const adjacent = head && !bare(m.index + m[0].length, Math.ceil(head.at)).length;
+    if (!head || (!hadith && !heading && !adjacent) || (cut && cut.start < head.at) || head.from < head.at) continue;
+    if (headed && bare(Math.ceil(heading.at), at).length < 2 && bare(m.index + m[0].length, Math.ceil(head.at)).length) continue;
+    head.from = at;
+  }
+  return opened;
+}
+
 
 function assemble(book: string, heads: Heading[], cuts: Cut[], meta: SahihBook, muslim: boolean, unmark: (text: string, n: number) => string): Built {
   const kitabs: SahihKitab[] = [];
   const files: SahihKitabFile[] = [];
   const byNumber = new Map<number, SahihHadith>();
-  const sorted = [...heads].sort((a, b) => a.at - b.at);
+  const sorted = openings(book, [...heads].sort((a, b) => a.at - b.at), cuts);
   let h = 0;
+  let kitabHead: Heading | undefined;
+  const lead = (upTo: number) => {
+    if (!kitabHead || kitabs[kitabs.length - 1].babs.length) return '';
+    const text = clean(book.slice(Math.ceil(kitabHead.at), upTo)).replace(/^\(?[٠-٩]+\)? ?- ?/, '').replace(new RegExp(`^\\(?${kitabHead.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)?`), '').trim();
+    return /\p{L}/u.test(text) ? text : '';
+  };
   for (const c of cuts) {
     while (h < sorted.length && sorted[h].at <= c.start) {
       const head = sorted[h++];
+      const opening = head.from < head.at ? clean(book.slice(head.from, Math.ceil(head.at))).replace(/^- /, '').replace(/(?<=﷽) [٠-٩]+ -$/, '') : '';
       if (head.level === 1) {
-        if (kitabs.length && !kitabs[kitabs.length - 1].from) { kitabs[kitabs.length - 1].title = head.title; continue; }
-        kitabs.push({ n: kitabs.length + 1, title: head.title, from: 0, to: 0, babs: [] });
+        kitabHead = head;
+        if (kitabs.length && !kitabs[kitabs.length - 1].from) {
+          const kept = kitabs[kitabs.length - 1];
+          kept.title = head.title;
+          if (opening) kept.opening = kept.opening ? `${kept.opening} ${opening}` : opening;
+          continue;
+        }
+        kitabs.push({ n: kitabs.length + 1, title: head.title, ...(opening ? { opening } : {}), from: 0, to: 0, babs: [] });
         files.push({ n: kitabs.length, said: [], hadith: [] });
       }
       else {
         if (!kitabs.length) continue;
-        const nextAt = Math.min(sorted[h]?.at ?? book.length, c.start);
+        const before = lead(head.from);
+        if (before && !kitabs[kitabs.length - 1].babs.length) {
+          kitabs[kitabs.length - 1].babs.push({ title: '', from: 0, to: 0 });
+          files[files.length - 1].said.push(before);
+        }
+        const nextAt = Math.min(sorted[h]?.from ?? book.length, c.start);
         const said = clean(book.slice(Math.ceil(head.at), nextAt)).replace(head.title, '').replace(/^\([٠-٩]+\)\s*\.?\s*/, '').trim();
-        kitabs[kitabs.length - 1].babs.push({ title: head.title, from: 0, to: 0 });
+        kitabs[kitabs.length - 1].babs.push({ title: head.title, ...(opening ? { opening } : {}), from: 0, to: 0 });
         files[files.length - 1].said.push(said);
       }
     }
     const kitab = kitabs[kitabs.length - 1];
     const file = files[files.length - 1];
     if (!kitab) throw new Error(`hadith ${c.n} before the first kitab`);
-    if (!kitab.babs.length) { kitab.babs.push({ title: '', from: 0, to: 0 }); file.said.push(''); }
+    if (!kitab.babs.length) { file.said.push(lead(c.start)); kitab.babs.push({ title: '', from: 0, to: 0 }); }
     const bab = kitab.babs[kitab.babs.length - 1];
     const titled = book.indexOf('⟪باب⟫', c.start);
-    const end = Math.min(c.end, sorted[h]?.at ?? book.length, titled < 0 ? book.length : titled);
-    const piece = cut(book, c.start, Math.ceil(end));
+    const end = Math.min(c.end, sorted[h]?.from ?? book.length, titled < 0 ? book.length : titled);
+    const piece = cut(book, c.start, c.start + book.slice(c.start, Math.ceil(end)).replace(/(?:\s|⟦[\d:]*⟧|⦗[٠-٩]+⦘)+$/, '').length);
     const text = unmark(piece.text.replace(/\s+بَ?ا?بٌ?ُ?:?$/, '').replace(/([».،:؟])\s*[٠-٩]+(?:\s*-\s*[٠-٩]+)*\s*-?$/, '$1').replace(/^[٠-٩]+(?: \(م\))?(?:(?: ?- ?| )[٠-٩]+)* ?-?(?: ?[٠-٩]+ ?-?)*\s*/, '').replace(/^(?:[٠-٩]+ ?)?(?:- )?(?:٠ )?(?:م(?: [٠-٩]+)? ?)?(?:- )?\([٠-٩]+(?:\/ ?[٠-٩]+)?\)(?: -)?\s*/, '').replace(/^\(م\)\s*/, ''), c.n);
     const route: SahihRoute = { ...(c.route ? { route: c.route } : {}), ...(piece.chain ? { chain: piece.chain } : {}), text, volume: piece.volume, pages: piece.pages, shamela: piece.shamela };
     const earlier = muslim ? byNumber.get(c.n) : undefined;
@@ -192,7 +235,6 @@ function assemble(book: string, heads: Heading[], cuts: Cut[], meta: SahihBook, 
 
 const bukhariUnmarked = (text: string) => text
   .replace(/(?:^|\s+)(?:[٠-٩]{1,4}(?: \(م\)(?: -)?| م \([٠-٩]+\) -| م [٠-٩]+| - \(م [٠-٩]+\))|[٠-٩]{3,4}(?: - [٠-٩]{3,4})* -)(?=\s|$)/g, '')
-  .replace(/(?<=﷽)\s+[٠-٩]+ -$/, '')
   .trim();
 
 function muslimUnmarked(misprinted: Record<string, string[]>) {
@@ -229,9 +271,10 @@ function fixText(built: Built) {
 function write(built: Built) {
   fixText(built);
   const slug = built.index.slug;
-  writeFileSync(`shared/data/hadith/${slug}.json`, `${JSON.stringify(built.index)}\n`);
+  const stamp = createHash('sha256').update(JSON.stringify(built.files.map(file => ({ n: file.n, said: file.said.length, hadith: file.hadith.map(hadith => [hadith.n, hadith.bab]) })))).digest('hex').slice(0, 16);
+  writeFileSync(`shared/data/hadith/${slug}.json`, `${JSON.stringify({ ...built.index, text: stamp } satisfies SahihIndex)}\n`);
   mkdirSync('data/hadith/sahih', { recursive: true });
-  writeFileSync(`data/hadith/sahih/${slug}.json`, `${JSON.stringify({ kitabs: built.files } satisfies SahihText)}\n`);
+  writeFileSync(`data/hadith/sahih/${slug}.json`, `${JSON.stringify({ stamp, kitabs: built.files } satisfies SahihText)}\n`);
 }
 
 export function buildBukhari() {
@@ -250,7 +293,7 @@ export function buildMuslim() {
   const entries = toc(BOOKS.muslim.id);
   const startAt = entries.findIndex(e => /مقدمة المصنف/.test(e.title));
   const isKitab = (e: TocEntry) => e.level === 1;
-  const heads = headings(book, entries.slice(startAt), isKitab).map(head => ({ ...head, title: head.level === 1 ? head.title.replace(/^[٠-٩]+ ?- ?/, '').replace(/^مقدمة المصنف$/, 'المقدمة') : head.title.replace(/^\([٠-٩]+\) ?/, '').replace(/^[٠-٩]+ ?- ?/, '') }));
+  const heads = headings(book, entries.slice(startAt), isKitab).map(head => ({ ...head, title: head.level === 1 ? head.title.replace(/^[٠-٩]+ ?- ?/, '').replace(/^\((.*)\)$/, '$1').replace(/^مقدمة المصنف$/, 'المقدمة') : head.title.replace(/^\([٠-٩]+\) ?/, '').replace(/^[٠-٩]+ ?- ?/, '') }));
   const numbers = JSON.parse(readFileSync('data/hadith/muslim-numbers.json', 'utf8'));
   const routes = muslimMarks(book, heads[0].at, 3033, numbers);
   const cuts = routes.map((r, i) => ({ start: r.at, end: routes[i + 1]?.at ?? book.length, n: r.n, route: r.label, also: r.also }));

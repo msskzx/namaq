@@ -8,7 +8,7 @@ export const tabBarBottom = (bottomInset: number) => (bottomInset > 40 ? bottomI
 
 export const tabBarTop = (bottomInset: number) => tabBarBottom(bottomInset) + TAB_BAR.height;
 
-export const LISTEN_BAR = 58;
+export const LISTEN_BAR = 64;
 
 export function useTabBarSpace() {
   const listening = useListening();

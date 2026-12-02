@@ -217,7 +217,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
       )}
       {answered && !!question.sources?.length && <View style={{ paddingHorizontal: 16 }}><QuizSources sources={question.sources} palette={palette} /></View>}
       {answered && lookable(question.look) && <View style={{ paddingHorizontal: 16 }}><PlaceButton look={question.look} palette={palette} /></View>}
-      {answered && question.ayahKey && onOpen && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button Icon={FEATURE_ICON.mushaf} accessibilityLabel="في المصحف" onPress={() => onOpen(question.ayahKey!)} /></View>}
+      {answered && question.ayahKey && onOpen && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button Icon={FEATURE_ICON.mushaf} label="في المصحف" onPress={() => onOpen(question.ayahKey!)} /></View>}
     </Box>
   );
 }

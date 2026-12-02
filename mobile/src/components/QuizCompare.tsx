@@ -39,9 +39,9 @@ function Line({ line, palette, children, after }: { line: CompareLine; palette: 
   );
 }
 
-function Bar({ label, onPress, Icon }: { label: string; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; palette: Palette }) {
+function Bar({ name, label, onPress, Icon }: { name: string; label: string; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; palette: Palette }) {
   return (
-    <IconButton Icon={Icon} label={label} onPress={onPress} tone="ink" />
+    <IconButton Icon={Icon} name={name} label={label} onPress={onPress} tone="ink" />
   );
 }
 
@@ -76,7 +76,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
         </View>
       </ScrollView>
       {!typing && <Buttons>
-        <Bar label="تلميح: حرف آخر من كل فراغ" onPress={() => (onHints ?? setOwn)(addCompareHint(ask, typed, hints))} Icon={BookSearch} palette={palette} />
+        <Bar name="تلميح" label="تلميح: حرف آخر من كل فراغ" onPress={() => (onHints ?? setOwn)(addCompareHint(ask, typed, hints))} Icon={BookSearch} palette={palette} />
       </Buttons>}
     </View>
   );
@@ -142,7 +142,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
         </View>
       </ScrollView>
       <Buttons>
-        <Bar label="افتح في مقارنة السور" onPress={open} Icon={SquareArrowOutUpLeft} palette={palette} />
+        <Bar name="افتح" label="افتح في مقارنة السور" onPress={open} Icon={SquareArrowOutUpLeft} palette={palette} />
       </Buttons>
     </View>
   );

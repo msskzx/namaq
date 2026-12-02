@@ -14,8 +14,9 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage }: {
   const resized = useRef(0);
   useOnChange([index, width], () => {
     if (!width || shown.current === index) return;
+    const near = Math.abs(index - shown.current) === 1;
     shown.current = index;
-    list.current?.scrollToIndex({ index, animated: true });
+    list.current?.scrollToIndex({ index, animated: near });
   });
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;

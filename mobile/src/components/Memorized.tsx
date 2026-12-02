@@ -1,6 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
-import { BookOpenCheck, Check, X } from 'lucide-react-native';
+import { BookOpenCheck, Check } from 'lucide-react-native';
 import { memorizedPrefer, memorizedQuestions, readMemorized, readMemorizedAsked, setMemorizedAsked, subscribeMemorized, subscribeMemorizedAsked, writeMemorized, type Memorized } from '@shared/memorized';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
@@ -8,7 +8,7 @@ import Toggle from '@/ui/Toggle';
 import Sheet from '@/ui/Sheet';
 import { surahNames } from '@/lib/branches';
 import { type Palette } from '@/lib/theme';
-import IconButton from '@/ui/IconButton';
+import { StandardButton } from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
 import Card from '@/ui/Card';
 import SettingRow from '@/ui/SettingRow';
@@ -129,7 +129,7 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <BookOpenCheck size={20} color={palette.accent} />
           <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>ما الذي تحفظه؟</Text>
-          <IconButton Icon={X} label="إغلاق" onPress={setMemorizedAsked} size="small" />
+          <StandardButton kind="close" label="إغلاق" onPress={setMemorizedAsked} size="small" />
         </View>
         <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 23, textAlign: 'right' }}>اختر ما تحفظه، لتأتيك الأسئلة منه، ويتقدّم في التأمل. تجده في الإعدادات أيضًا.</Text>
         <Tap onPress={() => setPicking(true)} accessibilityRole="button" accessibilityLabel="اختر ما تحفظه"

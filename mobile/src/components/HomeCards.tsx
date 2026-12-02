@@ -50,8 +50,8 @@ export function ShelfCard({ card, palette, items, open, note = false, Icon = KIN
       <PostHead Icon={Icon} title={places || label} sub={places && card.kind !== 'ayah' ? label : undefined} palette={palette} />
       <CardWithRow palette={palette} gap={8} faded={!card.open && !open} accessibilityLabel={`${label}: ${card.text}`} onPress={open?.onPress}
         lead={open ? <OpenButton label={open.label} onPress={open.onPress} /> : undefined}
-        row={items.map(({ id, Icon: ItemIcon, label: name, on, color, onPress }) => (
-          <IconButton key={id} Icon={ItemIcon} label={name} on={on} tone={color ? 'green' : undefined} onPress={onPress} />
+        row={items.map(({ id, Icon: ItemIcon, name, label, on, color, onPress }) => (
+          <IconButton key={id} Icon={ItemIcon} name={name} label={label} on={on} tone={color ? 'green' : undefined} onPress={onPress} />
         ))}>
         {note
           ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{card.text}</Text>
@@ -87,13 +87,13 @@ export function useHomeCards(palette: Palette) {
     return [
       ...wayItems(ways),
       { id: 'saved', Icon: Bookmark, name: 'احفظ', label: 'أزلها من المحفوظات', on: true, onPress: () => toggleBookmark(item) },
-      ...(card.kind === 'ayah' ? [{ id: 'share', Icon: Send, name: 'مشاركة', label: 'مشاركة', onPress: () => shareAyah(ayahOfCard(card), palette) }] : []),
+      ...(card.kind === 'ayah' ? [{ id: 'share', Icon: Send, name: 'شارك', label: 'مشاركة', onPress: () => shareAyah(ayahOfCard(card), palette) }] : []),
     ];
   };
   const noteItems = (card: SavedCard): MenuItem[] => [
     { id: 'edit', Icon: NotebookPen, name: 'عدّل', label: 'عدّل التأمل', onPress: () => setNoting(card.id) },
     { id: 'delete', Icon: Trash2, name: 'احذف', label: 'احذف التأمل', onPress: () => writeAyahNote(card.id, '') },
-    { id: 'share', Icon: Send, name: 'مشاركة', label: 'مشاركة', onPress: () => shareAyah(card.id, palette, card.text, true) },
+    { id: 'share', Icon: Send, name: 'شارك', label: 'مشاركة', onPress: () => shareAyah(card.id, palette, card.text, true) },
   ];
   const openOf = (card: SavedCard): { onPress: () => void; label: string } | undefined => {
     if (card.kind === 'ayah') return { onPress: () => openAyahPage(ayahOfCard(card)), label: 'افتح صفحة الآية' };

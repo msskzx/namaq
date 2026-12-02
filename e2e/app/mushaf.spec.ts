@@ -236,6 +236,32 @@ test.describe('the write quiz', () => {
   });
 });
 
+test.describe('the write quiz on a long word', () => {
+  test.use({ seed: { 'reader-write': true, 'reader-place': { page: 483, position: { start: '42:5', shown: null, words: 0 } } } });
+
+  test('a typed word shows whole inside its box, even letters wider than the word', async ({ page }) => {
+    await open(page, '/read');
+    await expect(page.getByRole('button', { name: 'اكتب هذه الكلمة' }).first()).toBeVisible();
+    await page.getByLabel('اكتب الكلمة').focus();
+    await page.keyboard.type(['تكاد', 'السماوات', 'يتفطرن', 'من', 'فوقهن', 'والملائكة', 'يسبحون', 'بحمد', 'ربهم', 'ويستغفرون', 'لمن', 'في', 'سمسمس'].join(''), { delay: 10 });
+    const written = page.getByRole('button', { name: /^كلمة مكتوبة:/ });
+    await expect(written.last()).toHaveAccessibleName('كلمة مكتوبة: سمسمس');
+    if (process.env.E2E_SHOTS) for (const scheme of ['dark', 'light'] as const) { await page.emulateMedia({ colorScheme: scheme }); await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.E2E_SHOTS}/typed-words-${scheme}.png` }); }
+    for (const box of await written.all()) {
+      const typed = (await box.getAttribute('aria-label'))!.replace('كلمة مكتوبة: ', '');
+      const frame = (await box.boundingBox())!;
+      const drawn = await box.getByText(typed, { exact: true }).last().evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return { ...(range.getBoundingClientRect().toJSON() as DOMRect), cut: el.scrollWidth > el.clientWidth };
+      });
+      expect(drawn.cut, typed).toBe(false);
+      expect(drawn.left, typed).toBeGreaterThanOrEqual(frame.x);
+      expect(drawn.right, typed).toBeLessThanOrEqual(frame.x + frame.width);
+    }
+  });
+});
+
 test.describe('listening', () => {
   // The range plays round without end, so the bar stays while the test works with it.
   test.use({ seed: { 'listen-plan': { eachAyah: 1, rangeTimes: 0, pause: 'none', speed: 1 } } });

@@ -92,7 +92,7 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ flex: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>الاستماع</Text>
               {range && (
-                <IconButton Icon={Play} label="استمع إلى المقطع" onPress={() => { listen(range.from, range.to); close(); }} round />
+                <IconButton name="استمع" Icon={Play} label="استمع إلى المقطع" onPress={() => { listen(range.from, range.to); close(); }} round />
               )}
             </View>
             {range && (

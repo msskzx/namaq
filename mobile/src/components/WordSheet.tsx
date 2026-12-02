@@ -27,6 +27,7 @@ import Card from '@/ui/Card';
 import { NoShare, SharedCard, ShareHead } from '@/ui/CardShare';
 import Chip from '@/ui/Chip';
 import Tabs from '@/ui/Tabs';
+import { BUTTON_HEIGHT } from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import PostHead from '@/ui/PostHead';
@@ -206,8 +207,8 @@ function GharibCard({ entry, onOpen, head, palette }: { entry: GharibPlaced; onO
   const ayah = useMemo(() => ayahMushafWords(entry.key), [entry.key]);
   return (
     <SharedCard palette={palette} pad={[10, 14]} source={gharibSource(entry)} shareHead={head} shareLabel={`شارك كلام ابن قتيبة في ${place}`}
-      lead={<IconButton Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => onOpen(entry.key)} />}
-      row={<Text style={{ color: palette.muted, fontSize: 14 }}>{place}</Text>}>
+      lead={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => onOpen(entry.key)} />}
+      row={<Text style={{ color: palette.muted, fontSize: 14, lineHeight: BUTTON_HEIGHT }}>{place}</Text>}>
       <LitAyat ayat={[{ words: ayah, lit: entry.words }]} menu={false} palette={palette} />
       <View style={{ height: 1, backgroundColor: washOf(palette, 'rule'), marginVertical: 6 }} />
       <BookRuns text={entry.text} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />

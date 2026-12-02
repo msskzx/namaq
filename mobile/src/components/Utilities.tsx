@@ -61,8 +61,11 @@ export function UtilityPicker({ palette, progress }: { palette: Palette; progres
         return (
           <Pressable key={id} onPress={() => setView(id)} accessibilityRole="radio" aria-checked={view === id} accessibilityLabel={label} hitSlop={4}
             onLayout={event => { const { x, width } = event.nativeEvent.layout; setSpots(all => { const next = [...all]; next[i] = { x, width }; return next; }); }}
-            style={{ paddingHorizontal: 18, paddingVertical: 7, borderRadius: 10, backgroundColor: on && !(measured && progress) ? palette.accent : 'transparent' }}>
-            <Icon size={20} color={on ? palette.onAccent : palette.ink} />
+            style={{ minWidth: 124, alignItems: 'center', paddingHorizontal: 18, paddingVertical: 7, borderRadius: 10, backgroundColor: on && !(measured && progress) ? palette.accent : 'transparent' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Icon size={20} color={on ? palette.onAccent : palette.ink} />
+              <Text style={{ fontSize: 15, color: on ? palette.onAccent : palette.ink }}>{label}</Text>
+            </View>
           </Pressable>
         );
       })}
@@ -370,7 +373,7 @@ function Month({ palette }: { palette: Palette }) {
     <Card palette={palette} pad={[12, 14]} gap={10}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18 }}>{month.title}</Text>
-        <IconButton Icon={CalendarDays} label="التقويم الهجري" onPress={() => setOpen(true)} tone="ink" />
+        <IconButton name="التقويم" Icon={CalendarDays} label="التقويم الهجري" onPress={() => setOpen(true)} tone="ink" />
       </View>
       <MonthMoons days={month.days.length} today={today} palette={palette} />
       {juz && <View style={{ alignItems: 'center' }}><Button Icon={FEATURE_ICON.mushaf} label={`اقرأ جزء اليوم: ${juzLabel(juz)}`} onPress={() => openJuz(juz[0])} /></View>}
@@ -390,18 +393,18 @@ function Calendar({ palette }: { palette: Palette }) {
   const juz = useMemo(() => todaysJuz(now), [dayKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!month) return <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 40 }}>لا يدعم هذا الجهاز التقويم الهجري.</Text>;
   const cells: (typeof month.days[number] | null)[] = [...Array(month.lead).fill(null), ...month.days];
-  const arrow = (Icon: (props: LucideProps) => React.ReactNode, step: number, label: string) => (
-    <IconButton Icon={Icon} label={label} onPress={() => setOffset(offset + step)} tone="ink" />
+  const arrow = (Icon: (props: LucideProps) => React.ReactNode, step: number, name: string, label: string) => (
+    <IconButton Icon={Icon} name={name} label={label} onPress={() => setOffset(offset + step)} tone="ink" />
   );
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {arrow(ChevronRight, -1, 'الشهر السابق')}
+        {arrow(ChevronRight, -1, 'السابق', 'الشهر السابق')}
         <Pressable onPress={() => setOffset(0)} disabled={!offset} accessibilityRole="button" accessibilityLabel={offset ? 'عودة إلى الشهر الحالي' : month.title} style={{ alignItems: 'center' }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, fontWeight: '700' }}>{month.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 14 }}>{month.gregorian}</Text>
         </Pressable>
-        {arrow(ChevronLeft, 1, 'الشهر التالي')}
+        {arrow(ChevronLeft, 1, 'التالي', 'الشهر التالي')}
       </View>
       {juz && <View style={{ alignItems: 'center' }}><Button Icon={FEATURE_ICON.mushaf} label={`اقرأ جزء اليوم: ${juzLabel(juz)}`} onPress={() => openJuz(juz[0])} /></View>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>

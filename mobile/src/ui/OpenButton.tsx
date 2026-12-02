@@ -1,9 +1,9 @@
 import { ArrowLeft } from 'lucide-react-native';
-import Button from '@/ui/Button';
+import IconButton from '@/ui/IconButton';
 import { useLinked } from '@/lib/linksOff';
 
 export default function OpenButton({ label, what, onPress }: { label: string; what?: string; onPress: () => void; palette?: unknown }) {
   const linked = useLinked();
   if (!linked) return null;
-  return <Button pill label={what ? `افتح ${what}` : 'افتح'} Icon={ArrowLeft} accessibilityLabel={label} onPress={onPress} />;
+  return <IconButton framed tone="ink" Icon={ArrowLeft} name={what ? `افتح ${what}` : 'افتح'} label={label} onPress={onPress} />;
 }
