@@ -8,7 +8,7 @@ import VideoFrame, { type FrameHandle } from './VideoFrame';
 import { readRecorderMessage, recorderPage, type VideoInput } from '@/lib/scene';
 import { fontFace, shareVideo } from '@/lib/shareVideo';
 import type { Palette } from '@/lib/theme';
-import IconButton from '@/ui/IconButton';
+import IconButton, { roundCentre } from '@/ui/IconButton';
 import { reportError } from '@shared/errors';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -59,8 +59,8 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 64 }}>
           {failed ? <Text style={{ color: palette.accent }}>لا يمكن تسجيل الفيديو على هذا الجهاز.</Text>
             : video ? <>
-              <IconButton label="إعادة" onPress={again} Icon={RotateCcw} tone="ink" />
-              <IconButton Icon={Send} label="مشاركة الفيديو" onPress={() => { if (!sharing) share(video); }} round big />
+              <IconButton centre={roundCentre(true)} name="أعِد" label="إعادة" onPress={again} Icon={RotateCcw} tone="ink" />
+              <IconButton name="شارك" Icon={Send} label="مشاركة الفيديو" onPress={() => { if (!sharing) share(video); }} round big />
               {onNext && <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel="الجزء التالي"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 48, paddingHorizontal: 12, borderRadius: 24, borderWidth: 1, borderColor: palette.rule }}>
                 <Text style={{ color: palette.ink, fontSize: 15 }}>الجزء التالي</Text>
@@ -68,7 +68,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
               </Pressable>}
               {shareFailed && <Text style={{ color: palette.accent }}>تعذّرت المشاركة.</Text>}
             </> : <>
-              {font !== null && <IconButton label={paused ? 'متابعة' : 'إيقاف مؤقت'} onPress={toggle} Icon={paused ? Play : Pause} tone="ink" />}
+              {font !== null && <IconButton name={paused ? 'تابع' : 'أوقف'} label={paused ? 'متابعة' : 'إيقاف مؤقت'} onPress={toggle} Icon={paused ? Play : Pause} tone="ink" />}
               <LoadingDots label="جارٍ تجهيز الفيديو" />
             </>}
         </View>

@@ -1,7 +1,7 @@
 import { View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { TextInput } from '@/ui/Text';
-import { Search, X } from 'lucide-react-native';
-import IconButton from '@/ui/IconButton';
+import { Search } from 'lucide-react-native';
+import { StandardButton } from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
 import type { Palette } from '@/lib/theme';
 
@@ -33,7 +33,7 @@ export function SearchField({ palette, label, value, onChangeText, style, ...inp
       <Search size={18} color={palette.muted} />
       <TextInput returnKeyType="search" {...input} value={value} onChangeText={onChangeText} accessibilityLabel={label} placeholderTextColor={palette.muted}
         style={{ flex: 1, width: 0, height: '100%', paddingHorizontal: 8, color: palette.ink, fontSize: 16, textAlign: 'right', writingDirection: 'rtl' }} />
-      {value !== '' && <IconButton Icon={X} label="مسح" onPress={() => onChangeText('')} size="small" />}
+      {value !== '' && <StandardButton kind="close" label="مسح" onPress={() => onChangeText('')} size="small" />}
     </View>
   );
 }

@@ -55,10 +55,10 @@ export default function HadithUnitScreen() {
   const remarks = view.reports.filter(report => report.voice === 'AUTHOR');
   const open = (unit: string) => router.push({ pathname: '/hadith-unit', params: { unit } });
   const source = sourcesOf([unitSource(view)]);
-  const read = (unit: string, label: string) => <IconButton Icon={BookOpen} label={label} onPress={() => open(unit)} />;
+  const read = (unit: string, label: string) => <IconButton Icon={BookOpen} name="اقرأ" label={label} onPress={() => open(unit)} />;
   const head = <ShareHead title={view.book} sub={[view.kitab, view.bab].filter(Boolean).join('، ') || undefined} palette={palette} />;
   const share = { head };
-  const sharePaged = (report: (typeof hadith)[number]) => <IconButton Icon={Send} label="شارك الحديث" onPress={() => shareCard({ content: () => null, paged: () => ({
+  const sharePaged = (report: (typeof hadith)[number]) => <IconButton name="شارك" Icon={Send} label="شارك الحديث" onPress={() => shareCard({ content: () => null, paged: () => ({
     head: <View style={{ gap: 10 }}><ShareHead title={view.book} palette={palette} /><SceneKey lines={report.scenes.flatMap(scene => scene.lines)} slots={slots.get(report.id)!} palette={palette} /></View>,
     blocks: [
       ...(printedIsnad(report) ? [<Text key="isnad" style={{ color: palette.muted, fontSize: 16, lineHeight: 29, textAlign: 'right' }}>{printedIsnad(report)}</Text>] : []),

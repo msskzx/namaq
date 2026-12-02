@@ -97,7 +97,7 @@ function storyPictures(story: AppStory, report: AppReport, palette: Palette): Sh
 }
 
 export function StoryShare({ story, report, palette }: { story: AppStory; report: AppReport; palette: Palette }) {
-  return <IconButton Icon={Send} label={`شارك ${story.name}`} onPress={() => shareCard({ content: () => null, paged: () => storyPictures(story, report, palette) })} />;
+  return <IconButton name="شارك" Icon={Send} label={`شارك ${story.name}`} onPress={() => shareCard({ content: () => null, paged: () => storyPictures(story, report, palette) })} />;
 }
 
 export function StoryLinkRow({ story, palette, first = false }: { story: AppStory; palette: Palette;

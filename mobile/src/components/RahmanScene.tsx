@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, Send } from 'lucide-react-native';
+import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { sharePages } from '@shared/sharePages';
 import { RAHMAN_KEY, rahmanSections, sadiOpening, SADI_OPENING, type RahmanBlock, type RahmanSection } from '@shared/quran/scenes/rahman';
@@ -13,7 +13,7 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card from '@/ui/Card';
-import IconButton from '@/ui/IconButton';
+import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
 import LoadingDots from '@/ui/LoadingDots';
 import { toTab } from '@/lib/ways';
@@ -118,9 +118,9 @@ export default function RahmanScene() {
         )}
         <ForcePalette value={dark}>
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <IconButton Icon={ChevronRight} label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : toTab('/scenes'))} />
+          <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : toTab('/scenes'))} />
           <View style={{ flex: 1 }} />
-          <IconButton Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
+          <IconButton name="شارك" Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
         </View>
         </ForcePalette>
         {pages ? (
@@ -180,6 +180,6 @@ export const shareRahman = () => shareCard({ content: () => null, paged: () => (
 export function RahmanActions({ only }: { only?: 'open' | 'share' }) {
   return <>
     {only !== 'share' && <OpenButton label={`افتح مشهد ${RAHMAN_NAME}`} onPress={openRahman} />}
-    {only !== 'open' && <IconButton Icon={Send} label={`شارك مشهد ${RAHMAN_NAME}`} onPress={shareRahman} />}
+    {only !== 'open' && <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${RAHMAN_NAME}`} onPress={shareRahman} />}
   </>;
 }

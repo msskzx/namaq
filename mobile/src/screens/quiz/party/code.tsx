@@ -273,7 +273,7 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
             {player.id === view.hostId ? <Crown size={18} color={palette.accent} /> : player.ready ? <CircleCheck size={18} color={palette.green} /> : <Circle size={18} color={palette.rule} />}
             <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{player.name}{player.id === view.you ? ' (أنت)' : ''}</Text>
             <Text style={{ color: palette.muted, fontSize: 14 }}>{player.id === view.hostId ? 'المضيف' : !player.connected ? 'غائب' : player.ready ? 'مستعد' : 'ينتظر'}</Text>
-            {isHost && player.id !== view.hostId && <Button variant="plain" Icon={X} accessibilityLabel={`أخرج ${player.name}`} onPress={() => send({ type: 'remove', target: player.id })} />}
+            {isHost && player.id !== view.hostId && <Button variant="plain" Icon={X} label="أخرج" accessibilityLabel={`أخرج ${player.name}`} onPress={() => send({ type: 'remove', target: player.id })} />}
           </View>
         ))}
       </Section>
@@ -516,7 +516,7 @@ export default function PartyRoom() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <TopBar pinned back={() => router.back()} middle={progress && <Text style={{ color: palette.muted, fontSize: 15 }}>{progress}</Text>}>
         {(status === 'connecting' || status === 'closed' || status === 'offline') && view ? <Text style={{ color: palette.muted, fontSize: 14 }}>يعيد الاتصال…</Text> : null}
-        {joined && <Button variant="plain" Icon={LogOut} accessibilityLabel="غادر" onPress={leave} />}
+        {joined && <Button variant="plain" Icon={LogOut} label="غادر" onPress={leave} />}
       </TopBar>
       {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
       {!progress && <View style={{ paddingHorizontal: 16 }}><PageTitle text="اختبار جماعي" /></View>}

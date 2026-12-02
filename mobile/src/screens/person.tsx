@@ -245,7 +245,7 @@ function PersonHero({ person, palette, linked = true }: { person: AppPerson; pal
   const head = <ShareHead title={personName(person)} palette={palette} />;
   return (
     <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${personName(person)}`} shareHead={head}
-      row={linked && person.fullName && <IconButton Icon={FEATURE_ICON.nasab} label={f ? 'قارن نسبها بغيرها' : 'قارن نسبه بغيره'} onPress={tree} />}>
+      row={linked && person.fullName && <IconButton name="قارن" Icon={FEATURE_ICON.nasab} label={f ? 'قارن نسبها بغيرها' : 'قارن نسبه بغيره'} onPress={tree} />}>
       <View style={{ padding: 16, paddingBottom: 14, gap: 10 }}>
         <View style={{ gap: 2 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, lineHeight: 40, textAlign: 'right' }}>{personName(person)}</Text>
@@ -314,7 +314,7 @@ export function PersonPage({ person, palette, linked = true, marked, onPerson }:
 
     {(life.length > 0 || lifeItems.length > 0) && (
       <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)}
-        row={linked && lifeItems.length > 0 && <IconButton Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => toTab({ pathname: '/life', params: { slugs: person.slug } })} />}>
+        row={linked && lifeItems.length > 0 && <IconButton name="قارن" Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => toTab({ pathname: '/life', params: { slugs: person.slug } })} />}>
         {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard foldable={!marked?.life} linked={linked} marked={marked?.life} />}
         {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
         {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
@@ -336,8 +336,8 @@ export function PersonPage({ person, palette, linked = true, marked, onPerson }:
       <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette}
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
-          <IconButton Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => toTab({ pathname: '/ties', params: { slug: person.slug } })} />
-          <IconButton Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => toTab({ pathname: '/between', params: { slugs: person.slug } })} />
+          <IconButton name="تنقّل" Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => toTab({ pathname: '/ties', params: { slug: person.slug } })} />
+          <IconButton name="الصلة" Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => toTab({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'
           ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={onPerson ?? (() => undefined)} onShow={setTie} marked={marked?.tie} />
@@ -391,7 +391,7 @@ export default function PersonScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back}>
-        <IconButton Icon={Network} label="شجرة النسب" onPress={tree} />
+        <IconButton name="الشجرة" Icon={Network} label="شجرة النسب" onPress={tree} />
       </TopBar>
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
         <PersonPage person={person} palette={palette} onPerson={open => router.push({ pathname: '/person', params: { slug: open } })} />

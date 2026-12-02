@@ -37,7 +37,7 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
           <Pressable onPress={nextSpeed} accessibilityRole="button" accessibilityLabel={`السرعة ${speed}×`} style={{ minWidth: 44, padding: 8, alignItems: 'center' }}>
             <Text style={{ color: palette.muted, fontSize: 15 }}>{speed}×</Text>
           </Pressable>
-          <IconButton label={all ? 'إلغاء تحديد الكل' : 'تحديد الكل'} onPress={() => setOff(all ? cards.map(card => card.id) : [])} Icon={CheckCheck} on={all} tone="ink" />
+          <IconButton name="الكل" label={all ? 'إلغاء تحديد الكل' : 'تحديد الكل'} onPress={() => setOff(all ? cards.map(card => card.id) : [])} Icon={CheckCheck} on={all} tone="ink" />
         </View>
         <FlatList data={plans} keyExtractor={({ card }) => card.id} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 4 }}
           renderItem={({ item: { card }, index }) => {
@@ -56,7 +56,7 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
           }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8 }}>
           <Text style={{ flex: 1, color: palette.muted, fontSize: 14 }}>{summary}</Text>
-          <IconButton Icon={Send} label="مشاركة كفيديو" onPress={record} round big disabled={!picked.length} />
+          <IconButton name="شارك" Icon={Send} label="مشاركة كفيديو" onPress={record} round big disabled={!picked.length} />
         </View>
       </Sheet>
       <VideoSheet page={pages?.[part] ?? null} onClose={() => setPages(null)} palette={palette}

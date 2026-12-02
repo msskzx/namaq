@@ -175,7 +175,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 95,
+  "line": 96,
   "owner": "SideHead",
   "key": "onPress",
   "label": null,
@@ -189,7 +189,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 96,
+  "line": 97,
   "owner": "SideHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -203,7 +203,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 107,
+  "line": 108,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "اقرأ ‹› في المصحف",
@@ -217,7 +217,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 108,
+  "line": 109,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -231,10 +231,10 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 339,
+  "line": 340,
   "owner": "CompareCard",
   "key": "onPress",
-  "label": null,
+  "label": "اقرأ",
   "how": "navigate",
   "route": "/read",
   "opens": "المصحف",
@@ -245,7 +245,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 349,
+  "line": 350,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في المتشابهات",
@@ -2428,7 +2428,7 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 183,
+  "line": 179,
   "owner": "TreeActions",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -2471,7 +2471,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 473,
+  "line": 471,
   "owner": "Reader",
   "key": "page",
   "label": null,
@@ -2946,7 +2946,7 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 376,
+  "line": 379,
   "owner": "Month",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",
@@ -2959,7 +2959,7 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 406,
+  "line": 409,
   "owner": "Calendar",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",
@@ -2972,7 +2972,7 @@
  },
  {
   "file": "mobile/src/components/WordSheet.tsx",
-  "line": 112,
+  "line": 113,
   "owner": "WordView",
   "key": "open",
   "label": null,
@@ -3299,7 +3299,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 44,
+  "line": 43,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -3312,7 +3312,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 53,
+  "line": 52,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,
@@ -3325,7 +3325,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 62,
+  "line": 61,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -3339,7 +3339,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 63,
+  "line": 62,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -4719,9 +4719,9 @@
  },
  {
   "file": "mobile/src/ui/OpenInBook.tsx",
-  "line": 11,
+  "line": 10,
   "owner": "OpenInBook",
-  "key": "onPress",
+  "key": "open",
   "label": "اقرأ في الكتاب",
   "how": "tab",
   "route": "/book",
@@ -4730,9 +4730,9 @@
  },
  {
   "file": "mobile/src/ui/OpenInBook.tsx",
-  "line": 11,
+  "line": 10,
   "owner": "OpenInBook",
-  "key": "onPress",
+  "key": "open",
   "label": "اقرأ في الكتاب",
   "how": "tab",
   "route": "/book",
@@ -4763,7 +4763,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 48,
+  "line": 49,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -4827,7 +4827,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 51,
+  "line": 50,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",
@@ -4891,7 +4891,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 67,
+  "line": 64,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",
