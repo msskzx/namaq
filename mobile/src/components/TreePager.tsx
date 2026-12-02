@@ -130,7 +130,7 @@ function ScrollingTree({ view, studio, children }: { view: Size; studio: boolean
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useOnChange([added], () => { if (!added) scroller.current?.scrollTo({ y: 0, animated: false }); });
   return (
-    <ScrollView ref={scroller} scrollEnabled={added > 0} showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
+    <ScrollView ref={scroller} scrollEnabled={added > 0} showsVerticalScrollIndicator={false} style={{ height: view.height, flexGrow: 0 }}>
       {children({ width: view.width, height: view.height + added }, studio ? undefined : ayatRoom, added > 0)}
     </ScrollView>
   );
@@ -138,6 +138,7 @@ function ScrollingTree({ view, studio, children }: { view: Size; studio: boolean
 
 type Props = { pieces: BranchPiece[]; list: ListState; palette: Palette; around: boolean;
   start?: number; onIndex?: (index: number) => void;
+  bottom?: number;
   startMode?: BranchView;
   onPull?: () => void;
   onOpen?: (piece: BranchPiece) => void;
@@ -153,7 +154,7 @@ type Props = { pieces: BranchPiece[]; list: ListState; palette: Palette; around:
 
 const DEFAULT_MODE: BranchView = 'matrix';
 
-export default function TreePager({ pieces, list, palette, around: defaultAround, start, startMode, onIndex, onPull, onOpen, embedded }: Props) {
+export default function TreePager({ pieces, list, palette, around: defaultAround, start, startMode, onIndex, onPull, onOpen, embedded, bottom = 0 }: Props) {
   const [rotatedId, setRotatedId] = useState<string | null>(null);
   const [own, setOwn] = useState<Record<string, { mode?: BranchView; around?: boolean }>>(() => {
     const opened = start === undefined ? undefined : pieces[start];
@@ -341,7 +342,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
             return (
             <View key={pieces[at].id} style={{ position: 'absolute', top: 0, left: -at * view.width, width: view.width, height: view.height, backgroundColor: palette.paper }}>
               {atMode === 'matrix'
-                ? <MatrixCard key={String(atAround)} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom}
+                ? <MatrixCard key={String(atAround)} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom}
                   onFit={at === index ? embedded?.onFit : undefined}
                   connections={linked ? { group: linked, tags: current && growth.studio && growth.kind === 'matrix' ? studioTags : tagsOf(pieces[at], linked) } : undefined}
                   growth={current && growth.studio && growth.kind !== 'tree' ? { hidden: growth.hidden, now: growth.now, ask: growth.ask } : undefined}
@@ -353,7 +354,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                   ? <TreeCard piece={pieces[at]} list={list} palette={palette} view={view} lane={at === index ? lane : undefined} around={atAround}
                     rotated={rotatedId === pieces[at].id} shareRef={at === index ? shareRef : undefined}
                     onTap={tap} onMove={move} footer={footer} footHeight={FOOT} actions={actions} chips inScroll={embedded.inScroll !== false} fixed={!!embedded.ayatRoom} lit={embedded.lit ? [embedded.lit] : undefined} ayatRoom={embedded.ayatRoom} framed={!!embedded.ayatRoom} />
-                  : <ScrollingTree view={view} studio={at === index && !!treeGrowth}>{(page, ayatRoom, inScroll) => (
+                  : <ScrollingTree view={{ width: view.width, height: view.height - bottom }} studio={at === index && !!treeGrowth}>{(page, ayatRoom, inScroll) => (
                     <TreeCard piece={pieces[at]} list={list} palette={palette} view={page} lane={at === index ? lane : undefined} around={atAround}
                       rotated={rotatedId === pieces[at].id} growth={at === index ? treeGrowth : undefined} sceneRef={at === index ? sceneRef : undefined} shareRef={at === index ? shareRef : undefined}
                       initialCamera={at === index ? restore.current : undefined}

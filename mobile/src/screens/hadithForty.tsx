@@ -159,7 +159,7 @@ export default function HadithFortyScreen() {
   const unit = (id: string) => router.push({ pathname: '/hadith-unit', params: { unit: id } });
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} title={entry.heading} hideOnScroll />
+      <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
         <FortyHadith entry={entry} palette={palette} jibril={entry.n === 2 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

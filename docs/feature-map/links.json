@@ -2364,7 +2364,7 @@
  },
  {
   "file": "mobile/src/components/MatrixCard.tsx",
-  "line": 148,
+  "line": 149,
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",
@@ -2985,7 +2985,7 @@
  },
  {
   "file": "mobile/src/components/TreePager.tsx",
-  "line": 203,
+  "line": 204,
   "owner": "TreePager",
   "key": "openCompare",
   "label": null,
@@ -3323,7 +3323,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 34,
+  "line": 37,
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,
@@ -3403,7 +3403,7 @@
  },
  {
   "file": "mobile/src/screens/dhikr.tsx",
-  "line": 59,
+  "line": 62,
   "owner": "DhikrScreen",
   "key": "back",
   "label": null,
@@ -3819,7 +3819,7 @@
  },
  {
   "file": "mobile/src/screens/info.tsx",
-  "line": 32,
+  "line": 33,
   "owner": "About",
   "key": "onPress",
   "label": null,
@@ -3834,7 +3834,7 @@
  },
  {
   "file": "mobile/src/screens/info.tsx",
-  "line": 106,
+  "line": 107,
   "owner": "InfoScreen",
   "key": "back",
   "label": null,
@@ -3849,7 +3849,7 @@
  },
  {
   "file": "mobile/src/screens/lataif.tsx",
-  "line": 25,
+  "line": 27,
   "owner": "LataifScreen",
   "key": "onPress",
   "label": null,
@@ -3862,7 +3862,7 @@
  },
  {
   "file": "mobile/src/screens/lataif.tsx",
-  "line": 28,
+  "line": 30,
   "owner": "LataifScreen",
   "key": "onPress",
   "label": null,
@@ -3875,7 +3875,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 79,
+  "line": 81,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -3888,7 +3888,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 79,
+  "line": 81,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -3901,7 +3901,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 79,
+  "line": 81,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -3914,7 +3914,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 79,
+  "line": 81,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -3927,7 +3927,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 122,
+  "line": 124,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -3940,7 +3940,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 134,
+  "line": 136,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -3953,7 +3953,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 33,
+  "line": 36,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -3966,7 +3966,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 31,
+  "line": 33,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -3984,7 +3984,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 163,
+  "line": 166,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,
@@ -4232,7 +4232,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 363,
+  "line": 364,
   "owner": "QuestionStage",
   "key": "onOpen",
   "label": null,
@@ -4245,7 +4245,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 403,
+  "line": 404,
   "owner": "QuestionStage",
   "key": "onOpen",
   "label": null,
@@ -4258,7 +4258,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 437,
+  "line": 438,
   "owner": "FinalResults",
   "key": "onOpen",
   "label": null,
@@ -4271,7 +4271,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 32,
+  "line": 33,
   "owner": "PartyStart",
   "key": "start",
   "label": "ابدأ",
@@ -4284,7 +4284,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 41,
+  "line": 42,
   "owner": "PartyStart",
   "key": "join",
   "label": "انضم",
@@ -4323,7 +4323,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "SoloSetup",
   "key": "start",
   "label": "ابدأ الاختبار",
@@ -4336,7 +4336,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 84,
+  "line": 86,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",
@@ -4678,7 +4678,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 31,
+  "line": 34,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -4691,7 +4691,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 50,
+  "line": 54,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -4704,7 +4704,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 51,
+  "line": 55,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -4717,7 +4717,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 52,
+  "line": 56,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -4730,7 +4730,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 60,
+  "line": 64,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
@@ -4743,7 +4743,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 69,
+  "line": 73,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
@@ -4791,7 +4791,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 50,
+  "line": 48,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -4855,7 +4855,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 53,
+  "line": 51,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",
@@ -4919,7 +4919,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 70,
+  "line": 67,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",

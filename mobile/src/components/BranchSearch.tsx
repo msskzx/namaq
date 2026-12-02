@@ -34,7 +34,7 @@ export default function BranchSearch({ state, bookmarks, palette, onClose, onApp
     <KeyboardAvoidingView behavior="padding"
       style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: palette.paper, zIndex: 10 }}>
       <Pressable accessible={false} onPress={Keyboard.dismiss}>
-        <TopBar back={onClose} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث', label: 'ابحث عن عبارة مشتركة بين آيتين أو أكثر',
+        <TopBar pinned back={onClose} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث', label: 'ابحث عن عبارة مشتركة بين آيتين أو أكثر',
           onSubmitEditing: () => apply({}, { query: query.trim() }) }} />
       </Pressable>
       {!suggesting && <>

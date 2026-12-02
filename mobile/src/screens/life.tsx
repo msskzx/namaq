@@ -7,6 +7,8 @@ import { Text } from '@/ui/Text';
 import { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
 import TopBar from '@/ui/TopBar';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import PageTitle from '@/ui/PageTitle';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import Sheet from '@/ui/Sheet';
@@ -23,6 +25,7 @@ import LifeColumns from '@/components/LifeColumns';
 export default function LifeScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const onScroll = useShrinkOnScroll();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useTabRetap('life', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
@@ -34,8 +37,9 @@ export default function LifeScreen() {
   const name = (slug: string) => personName(findPerson(slug)!);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} title={picked.length === 2 ? 'حياتهما' : picked.length > 2 ? 'حياتهم' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} />
-      <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+      <TopBar back={back} />
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+        <PageTitle text={picked.length === 2 ? 'حياتهما' : picked.length > 2 ? 'حياتهم' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => setPicked(picked.filter(p => p !== s)) : undefined} />)}
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />

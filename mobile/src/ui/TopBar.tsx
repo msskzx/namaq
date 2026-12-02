@@ -8,7 +8,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight, LayoutGrid, LibraryBig, Settings, CircleHelp } from 'lucide-react-native';
 import { SearchField, SearchOpener } from '@/ui/Field';
 import IconButton from '@/ui/IconButton';
-import { Text } from '@/ui/Text';
 import Logo from '@/components/Logo';
 import SettingsSheet from '@/components/SettingsSheet';
 import { usePalette } from '@/lib/theme';
@@ -20,11 +19,10 @@ export const TOP_BAR = HEIGHT;
 export const TOP_BAR_SEARCH_MAX = 480;
 const SIDE = 54;
 
-export default function TopBar({ children, title, middle, away: putAway = false, settings: withSettings = false, hideOnScroll = false, center = false, help, back, hub = false, shelf = false, search }: { children?: React.ReactNode;
+export default function TopBar({ children, middle, away: putAway = false, settings: withSettings = false, pinned = false, center = false, help, back, hub = false, shelf = false, search }: { children?: React.ReactNode;
   away?: boolean;
-  title?: string;
   middle?: React.ReactNode;
-  settings?: boolean; hideOnScroll?: boolean; center?: boolean;
+  settings?: boolean; pinned?: boolean; center?: boolean;
   hub?: boolean;
   shelf?: boolean;
   search?: (() => void) | Omit<React.ComponentProps<typeof SearchField>, 'palette' | 'style'>;
@@ -35,7 +33,7 @@ export default function TopBar({ children, title, middle, away: putAway = false,
   const side = Math.max(SIDE, 12 + ((back || hub || shelf) ? 42 : 0) + [withSettings].filter(Boolean).length * 44);
   const insets = useSafeAreaInsets();
   const [settings, setSettings] = useState(false);
-  const folded = useCompact() && hideOnScroll;
+  const folded = useCompact() && !pinned;
   const row = useSlideAway(folded, 'top', HEIGHT);
   const bar = useSlideAway(putAway, 'top', insets.top + HEIGHT);
   return (
@@ -53,8 +51,7 @@ export default function TopBar({ children, title, middle, away: putAway = false,
         {!back && shelf && <Tap onPress={toShelf} accessibilityRole="button" accessibilityLabel="المكتبة" hitSlop={8} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
           <LibraryBig size={24} color={palette.ink} />
         </Tap>}
-        {middle ? <View style={{ flex: 1, minWidth: 0 }}>{middle}</View>
-          : title ? <Text accessibilityRole="header" numberOfLines={1} style={{ flexShrink: 1, color: palette.ink, fontSize: 17, fontWeight: '600' }}>{title}</Text> : null}
+        {middle && <View style={{ flex: 1, minWidth: 0 }}>{middle}</View>}
         {center && <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, left: side, right: side, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>{children}</View>}
         <View pointerEvents="box-none" style={[{ flexGrow: middle ? 0 : 1, flexShrink: 0, minWidth: 0, flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: 4 },
           search ? { flexGrow: 1, flexShrink: 1, flexBasis: 0 } : null]}>

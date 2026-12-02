@@ -58,7 +58,7 @@ export default function HomeScreen() {
   const lead = useMemo(() => <ContinueReading palette={palette} />, [palette]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar settings search={() => toTab('/search')} hideOnScroll />
+      <TopBar settings search={() => toTab('/search')} />
       <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { seenTo.current.height = event.nativeEvent.layout.height; }}
         onContentSizeChange={(_w, h) => check(h)} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}

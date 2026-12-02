@@ -28,7 +28,7 @@ export default function BalaghaTermScreen() {
   const head = <ShareHead title={plainName(term.name)} sub={`${chapterTitle(itqan, term.kind)} · الإتقان للسيوطي`} palette={palette} />;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll />
+      <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
         <View style={{ gap: 2 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{plainName(term.name)}</Text>

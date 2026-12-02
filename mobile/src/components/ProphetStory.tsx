@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
-import { Text } from '@/ui/Text';
+import PageTitle from '@/ui/PageTitle';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabRetap } from '@/lib/tabRetap';
@@ -48,7 +48,7 @@ export default function ProphetStory({ slug, header, inTab = false, startEvent, 
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       {header(() => setHelp(true))}
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingVertical: 20, paddingBottom: inTab ? tabBarSpace : insets.bottom + 32, gap: 20 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, fontWeight: '700', lineHeight: 36, paddingHorizontal: 16 }}>{title}</Text>
+        <View style={{ paddingHorizontal: 16 }}><PageTitle text={title} /></View>
         <StoryMap map={map} events={events} phases={story.phases} picked={open} palette={palette}
           onPick={(event, surah) => read(event, surah)} onTitle={event => read(event)} />
         <View onLayout={e => { detailY.current = e.nativeEvent.layout.y; if (toDetail.current) { toDetail.current = false; scrollTo(detailY.current); } }}>

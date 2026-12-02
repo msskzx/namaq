@@ -163,7 +163,7 @@ export default function StoriesScreen() {
   const scrolled = useWebScrollEnd(settle);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في قصص السيرة', label: 'ابحث في قصص السيرة' }}>
+      <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في قصص السيرة', label: 'ابحث في قصص السيرة' }}>
         <IconButton Icon={List} label="الفهرس" onPress={() => { setStartAt(undefined); setContents(true); }} size="bar" />
       </TopBar>
       {typed ? (

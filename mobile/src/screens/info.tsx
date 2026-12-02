@@ -4,6 +4,7 @@ import { Text } from '@/ui/Text';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar from '@/ui/TopBar';
+import PageTitle from '@/ui/PageTitle';
 import Card from '@/ui/Card';
 import ExternalLink from '@/ui/ExternalLink';
 import Button from '@/ui/Button';
@@ -103,8 +104,9 @@ export default function InfoScreen({ page }: { page: InfoPage }) {
   const Body = page === 'about' ? About : page === 'privacy' ? Privacy : Attributions;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} title={INFO_TITLES[page]} hideOnScroll />
+      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+        <PageTitle text={INFO_TITLES[page]} />
         <Body palette={palette} />
       </ScrollView>
     </View>

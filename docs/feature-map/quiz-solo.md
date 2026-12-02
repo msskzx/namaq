@@ -18,8 +18,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SoloSetup` | ابدأ الاختبار | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:69](../../mobile/src/screens/quiz/solo.tsx#L69) |
-|  | أكمله | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:84](../../mobile/src/screens/quiz/solo.tsx#L84) |
+| `SoloSetup` | ابدأ الاختبار | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:70](../../mobile/src/screens/quiz/solo.tsx#L70) |
+|  | أكمله | [الاختبار](quiz-play.md) | [screens/quiz/solo.tsx:86](../../mobile/src/screens/quiz/solo.tsx#L86) |
 
 ## Sheets
 

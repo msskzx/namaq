@@ -5,6 +5,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import type { Tie } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
+import { useShrinkOnScroll } from '@/lib/chrome';
+import PageTitle from '@/ui/PageTitle';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
@@ -21,6 +23,7 @@ import { Credit } from '@/components/Credit';
 export default function TiesScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const onScroll = useShrinkOnScroll();
   const width = usePageWidth();
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const [trail, setTrail] = useState<string[]>(() => (findPerson(slug) ? [slug] : []));
@@ -30,15 +33,16 @@ export default function TiesScreen() {
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);
   const back = () => (trail.length > 1 ? setTrail(trail.slice(0, -1)) : router.canGoBack() ? router.back() : toTab('/tarajim'));
   const go = (to: string) => setTrail([...trail, to]);
-  if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} title="الصلات" /></View>;
+  if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /><View style={{ padding: 16 }}><PageTitle text="الصلات" /></View></View>;
 
   const drawW = Math.min(width - 32 - 30, 480);
   const battles = [...new Map(person.battles.map(b => [b.slug, b])).values()];
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} title="الصلات" />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+      <TopBar back={back} />
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+        <PageTitle text="الصلات" />
         {trail.length > 1 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4 }}>
             {trail.map((s, i) => (i < trail.length - 1

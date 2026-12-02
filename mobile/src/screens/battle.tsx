@@ -183,7 +183,7 @@ export default function BattleScreen() {
   const { parts, stuck } = battleParts(battle, palette, nav);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} hideOnScroll />
+      <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} onScrollBeginDrag={() => measure()} onContentSizeChange={() => measure()} scrollEventThrottle={16} stickyHeaderIndices={stuck === undefined ? undefined : [stuck]}
         contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
         {parts}

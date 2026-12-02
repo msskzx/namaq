@@ -28,8 +28,9 @@ test('a section cut by the cap offers its whole view; one that fits does not', a
   await open(page, '/ayah?key=2:282');
   const whole = page.getByRole('button', { name: 'التفسير كاملًا' });
   await whole.scrollIntoViewIfNeeded();
+  await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(0);
   await whole.click();
-  await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(1);
   await open(page, '/ayah?key=10:86');
   await expect(page.getByText('قال السعدي:', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'التفسير كاملًا' })).toHaveCount(0);

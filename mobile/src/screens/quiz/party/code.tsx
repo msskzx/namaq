@@ -17,6 +17,7 @@ import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
 import { LookButton, LookedNote, LookView } from '@/components/QuizLook';
 import { readAyah } from '@/lib/openReader';
 import TopBar from '@/ui/TopBar';
+import PageTitle from '@/ui/PageTitle';
 import Toggle from '@/ui/Toggle';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
@@ -509,14 +510,15 @@ export default function PartyRoom() {
   else if (view.phase === 'loading') body = <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}><LoadingDots /><Label palette={palette} muted>تُجهَّز الأسئلة…</Label></View>;
   else if (view.phase === 'final') body = <FinalResults view={view} send={send} palette={palette} />;
   else body = <QuestionStage key={`${view.index}:${view.question?.key}`} view={view} send={send} offset={offset} palette={palette} />;
-  const title = view && (view.phase === 'question' || view.phase === 'reveal') ? `السؤال ${num(view.index + 1)} من ${num(view.total)}` : 'اختبار جماعي';
+  const progress = view && (view.phase === 'question' || view.phase === 'reveal') ? `السؤال ${num(view.index + 1)} من ${num(view.total)}` : undefined;
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <TopBar back={() => router.back()} title={title}>
+      <TopBar pinned back={() => router.back()} middle={progress && <Text style={{ color: palette.muted, fontSize: 15 }}>{progress}</Text>}>
         {(status === 'connecting' || status === 'closed' || status === 'offline') && view ? <Text style={{ color: palette.muted, fontSize: 14 }}>يعيد الاتصال…</Text> : null}
         {joined && <Button variant="plain" Icon={LogOut} accessibilityLabel="غادر" onPress={leave} />}
       </TopBar>
       {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
+      {!progress && <View style={{ paddingHorizontal: 16 }}><PageTitle text="اختبار جماعي" /></View>}
       {body}
       <LeaveSheet open={!!asking} online={status === 'open'} onStay={() => setAsking(null)} onLeave={goAway} palette={palette} />
     </KeyboardAvoidingView>

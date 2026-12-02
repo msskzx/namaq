@@ -1,4 +1,4 @@
-import { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 export const HIDE = { duration: 200, easing: Easing.in(Easing.cubic) };
@@ -12,11 +12,12 @@ export function useHidden(hidden: boolean): SharedValue<number> {
 
 export function useSlideAway(hidden: boolean, edge: 'top' | 'bottom', size: number) {
   const away = useHidden(hidden);
+  const reduced = useReducedMotion();
   const content = useAnimatedStyle(() => ({
-    transform: [{ translateY: interpolate(away.value, [0, 1], [0, edge === 'top' ? -size : size]) }],
+    transform: [{ translateY: reduced ? 0 : interpolate(away.value, [0, 1], [0, edge === 'top' ? -size : size]) }],
     opacity: interpolate(away.value, [0, 0.7], [1, 0], 'clamp'),
   }));
-  const frame = useAnimatedStyle(() => ({ height: interpolate(away.value, [0, 1], [size, 0]) }));
+  const frame = useAnimatedStyle(() => ({ height: reduced ? (away.value < 1 ? size : 0) : interpolate(away.value, [0, 1], [size, 0]) }));
   return { content, frame };
 }
 
