@@ -19,12 +19,15 @@ describe('searchForty', () => {
 });
 
 describe('recordedIn («من أخرجه»)', () => {
-  it('lists exactly the books al-Nawawi names, each with its number where we hold the record', () => {
+  it('lists exactly the books al-Nawawi names, in his order, each with its number where we hold the record', () => {
     for (const entry of ENTRIES) {
       const boxes = recordedIn(entry);
-      expect([...new Set(boxes.map(box => box.name))].sort(), `${entry.n}`).toEqual([...entry.named].sort());
-      for (const record of entry.records.filter(each => entry.named.includes(COLLECTOR[each.book]))) {
+      expect([...new Set(boxes.map(box => box.name))], `${entry.n}`).toEqual(entry.named);
+      for (const record of entry.records.filter(each => entry.named.includes(COLLECTOR[each.book]) && !each.from)) {
         expect(boxes.filter(box => box.number === undefined && box.name === COLLECTOR[record.book]), `${entry.n}: ${record.book}`).toEqual([]);
+      }
+      for (const record of entry.records.filter(each => each.from)) {
+        expect(boxes.some(box => box.key === `${record.book}:${record.number}`), `${entry.n}: ${record.book} ${record.number} is another narrator's report`).toBe(false);
       }
     }
   });

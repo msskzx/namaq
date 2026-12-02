@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { MessagesSquare } from 'lucide-react-native';
-import { RECORD_BOOKS, compilerOf, fromCompanion, recordName, recordedIn, type FortyEntry, type FortyGrade, type FortyRecord, type RajabChapter } from '@shared/hadith';
+import { COLLECTOR, RECORD_BOOKS, compilerOf, fromCompanion, recordName, recordedIn, type BookBox, type FortyEntry, type FortyGrade, type FortyRecord, type RajabChapter } from '@shared/hadith';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
@@ -107,8 +107,8 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
   );
 }
 
-export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; palette: Palette; jibril?: React.ReactNode }) {
-  const books = RECORD_BOOKS.map(book => ({ book, records: entry.records.filter(record => record.book === book) })).filter(({ records }) => records.length > 0);
+export function FortyHadith({ entry, palette, jibril, linked = true }: { entry: FortyEntry; palette: Palette; jibril?: React.ReactNode; linked?: boolean }) {
+  const books = RECORD_BOOKS.filter(book => entry.named.includes(COLLECTOR[book])).map(book => ({ book, records: entry.records.filter(record => record.book === book) })).filter(({ records }) => records.length > 0);
   const chapter = RAJAB.find(item => item.n === entry.n);
   const head = <ShareHead title={entry.heading} sub={fromCompanion(entry.companion)} palette={palette} />;
   return <>
@@ -117,7 +117,7 @@ export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; pal
     <Compiled entry={entry} head={head} palette={palette} />
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>من أخرجه</Text>
     <Card palette={palette} pad={[4, 14]}>
-      <HadithBooks boxes={recordedIn(entry)} namer={compilerOf(entry).name} onOpen={box => { const to = recordRoute(box); if (to) toTab(to); }} palette={palette} />
+      <HadithBooks boxes={recordedIn(entry)} namer={compilerOf(entry).name} {...(linked ? { onOpen: (box: BookBox) => { const to = recordRoute(box); if (to) toTab(to); } } : {})} palette={palette} />
     </Card>
     {jibril}
     {entry.grades && <Grades grades={entry.grades} head={head} palette={palette} />}

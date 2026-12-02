@@ -231,19 +231,16 @@ export interface BookBox {
   key: string;
   name: string;
   number?: number;
+  named: true;
+  notes: never[];
 }
 
 export function recordedIn(entry: Pick<FortyEntry, 'named' | 'records'>): BookBox[] {
-  const boxes = new Map<string, BookBox>();
-  for (const book of RECORD_BOOKS.filter(each => entry.named.includes(COLLECTOR[each]))) {
-    for (const record of entry.records.filter(each => each.book === book).sort((a, b) => a.number - b.number)) {
-      const key = `${book}:${record.number}`;
-      if (!boxes.has(key)) boxes.set(key, { key, name: COLLECTOR[book], number: record.number });
-    }
-  }
-  const held = new Set([...boxes.values()].map(box => box.name));
-  for (const name of entry.named.filter(each => !held.has(each))) boxes.set(name, { key: name, name });
-  return [...boxes.values()];
+  return entry.named.flatMap(name => {
+    const numbers = [...new Set(entry.records.filter(record => COLLECTOR[record.book] === name && !record.from).map(record => record.number))].sort((a, b) => a - b);
+    const book = RECORD_BOOKS.find(each => COLLECTOR[each] === name);
+    return numbers.length && book ? numbers.map(number => ({ key: `${book}:${number}`, name, number, named: true as const, notes: [] })) : [{ key: name, name, named: true as const, notes: [] }];
+  });
 }
 
 const GRADED_SAHIH = new Set([11, 18, 28, 29]);
@@ -253,7 +250,9 @@ export const fromSahihayn = (entry: Pick<FortyEntry, 'partial' | 'records'>) =>
 export const drawnBukhari = (entry: Pick<FortyEntry, 'records'>) => entry.records.find(record => record.book === 'bukhari' && record.isnad && !record.partial && record.isnadEnd);
 
 export const compilerOf = (entry: Pick<FortyEntry, 'source'>) =>
-  entry.source === 'ibnrajab' ? { book: 'ibnrajab' as const, name: 'ابن رجب' } : { book: 'nawawi' as const, name: 'النووي' };
+  entry.source === 'ibnrajab'
+    ? { book: 'ibnrajab' as const, name: 'ابن رجب', title: 'جامع العلوم والحكم' }
+    : { book: 'nawawi' as const, name: 'النووي', title: 'الأربعين النووية' };
 
 export const authentic = (entry: Pick<FortyEntry, 'n' | 'records'>) => GRADED_SAHIH.has(entry.n)
   || (entry.records.length > 0 && entry.records.every(record => record.book === 'bukhari' || record.book === 'muslim'));

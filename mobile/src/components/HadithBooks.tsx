@@ -23,7 +23,7 @@ export default function HadithBooks({ boxes, namer, citedIn, here, onOpen, palet
   const opens = (box: BookBox) => !!onOpen && box.key !== here && isSahihSlug(box.key.split(':')[0]);
   return (
     <View style={{ gap: 6 }}>
-      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{citedIn ? `كما ذكر ${namer} في ${citedIn}` : `كما ذكر ${namer}`}</Text>
+      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`الكتب التي ذكرها ${namer}${citedIn ? ` في ${citedIn}` : ''}، ومواضع الحديث فيها`}</Text>
       <View accessible={!onOpen} accessibilityLabel={onOpen ? undefined : boxes.map(said).join('؛ ')}>
         {boxes.map((box, i) => {
           const line = (
@@ -39,7 +39,7 @@ export default function HadithBooks({ boxes, namer, citedIn, here, onOpen, palet
               <ChevronLeft size={18} color={palette.muted} />
             </TapRow>
           ) : (
-            <View key={box.key} style={{ flexDirection: 'row', minHeight: MIN_TAP, ...style }}>{line}</View>
+            <View key={box.key} accessible={!!onOpen} accessibilityLabel={onOpen ? said(box) : undefined} style={{ flexDirection: 'row', minHeight: MIN_TAP, ...style }}>{line}</View>
           );
         })}
       </View>

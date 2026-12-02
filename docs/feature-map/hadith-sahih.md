@@ -9,7 +9,7 @@ flowchart RL
   me -- "…" --> out0["الترجمة"]
   me -- "…" --> out1["القصة"]
   me -- "…" --> out2["أبواب الكتاب"]
-  me -- "افتح الأربعين النووية ‹›" --> out3["حديث الأربعين"]
+  me -- "افتح ‹› ‹›" --> out3["حديث الأربعين"]
   me -- "…" --> out4["صفحة الآية"]
   me -- "…" --> out5["الحديث"]
 ```
@@ -39,7 +39,7 @@ flowchart RL
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:90](../../mobile/src/components/stories/StoryParts.tsx#L90) |
 | `SahihPage` | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithSahih.tsx:39](../../mobile/src/screens/hadithSahih.tsx#L39) |
 |  | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithSahih.tsx:39](../../mobile/src/screens/hadithSahih.tsx#L39) |
-|  | افتح الأربعين النووية ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:56](../../mobile/src/screens/hadithSahih.tsx#L56) |
+|  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:56](../../mobile/src/screens/hadithSahih.tsx#L56) |
 | `InHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:79](../../mobile/src/screens/hadithSahih.tsx#L79) |
 | `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:110](../../mobile/src/screens/hadithSahih.tsx#L110) |
 

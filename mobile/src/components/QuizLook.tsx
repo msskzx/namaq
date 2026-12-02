@@ -77,7 +77,7 @@ function HadithLook({ mark, palette }: { mark?: number; palette: Palette }) {
   if (entry) return (
     <View style={{ gap: 14 }}>
       <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى الأحاديث" onPress={() => setOpen(undefined)} /></View>
-      <FortyHadith entry={entry} palette={palette} />
+      <FortyHadith entry={entry} linked={false} palette={palette} />
     </View>
   );
   const found = searchForty(FORTY.entries, query);

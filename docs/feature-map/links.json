@@ -3694,7 +3694,7 @@
   "line": 56,
   "owner": "SahihPage",
   "key": "onPress",
-  "label": "افتح الأربعين النووية ‹›",
+  "label": "افتح ‹› ‹›",
   "how": "push",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
