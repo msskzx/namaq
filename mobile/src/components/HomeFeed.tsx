@@ -57,7 +57,7 @@ import { compilerOf, fromSahihayn, rajabFeedPassages, recordedIn, type RajabChap
 import HadithBooks from '@/components/HadithBooks';
 import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import IbnRajab from '@/components/IbnRajab';
-import { IsnadLine, ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
+import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
 import TitleCells from '@/ui/TitleCells';
 import type { FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
@@ -79,9 +79,9 @@ import type { Tie } from '@shared/tarajimGraph';
 import BattleMap from './battles/BattleMap';
 import { atlasPins, layerBox, layerOf } from '@shared/battles/atlas';
 import { BATTLES, battleOf } from '@/lib/battles';
-import HadithScene, { SceneKey } from './HadithScene';
+import { DrawnReport } from './HadithScene';
+import IsnadText from '@/ui/IsnadText';
 import { forPhone, nowQuiz } from '@/lib/later';
-import { printedIsnad, sceneSlots } from '@shared/hadith';
 import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
 import { oathPlace } from '@shared/quran/oaths';
@@ -792,18 +792,13 @@ function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
   const found = sceneOf(HADITH.units, id);
   if (!found) return null;
   const { unit, report } = found;
-  const lines = report.scenes.flatMap(each => each.lines);
-  const slots = sceneSlots([{ ordinal: 0, lines }], palette.slots.length)[0];
-  const isnad = printedIsnad(report);
   const open = () => toTab({ pathname: '/hadith-unit', params: { unit: unit.id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} title={`من ${unit.book}`} sub={unit.kitab} open={topic('/hadith', 'افتح الحديث')} palette={palette} />}
       open={<OpenButton label={`افتح الحديث في ${unit.book}`} onPress={open} palette={palette} />}
       source={sourcesOf(sceneSources(unit))}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 10 }}>
-        <SceneKey lines={lines} slots={slots} palette={palette} />
-        {isnad ? <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text> : null}
-        <HadithScene lines={lines} slots={slots} palette={palette} />
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
+        <DrawnReport report={report} palette={palette} />
       </View>
     </Post>
   );
@@ -1307,7 +1302,7 @@ function MomentWords({ moment, palette }: { moment: AppMomentBattle['moments'][n
   const split = prophetSaying(moment.quote);
   const body = { color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' as const };
   return <>
-    {moment.isnad ? <IsnadLine isnad={moment.isnad} palette={palette} /> : null}
+    {moment.isnad ? <IsnadText isnad={moment.isnad} palette={palette} /> : null}
     {split ? <>
       {split.lead ? <Text style={body}>{split.lead}</Text> : null}
       <QuoteBar pieces={[{ text: `«${split.saying}»` }]} tone={palette.amber} palette={palette} />
