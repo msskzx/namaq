@@ -1,18 +1,19 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { bubbleSides, sceneSpeakers, splitLead, PROPHET_AGENT, PROPHET_LABEL, type SceneLine } from '@shared/hadith';
+import { bubbleSides, printedIsnad, sceneSpeakers, splitLead, PROPHET_AGENT, PROPHET_LABEL, type ReportView, type SceneLine } from '@shared/hadith';
 import { Text } from '@/ui/Text';
 import Bubble from '@/ui/Bubble';
 import Chip from '@/ui/Chip';
+import IsnadText from '@/ui/IsnadText';
 import type { Palette } from '@/lib/theme';
 import type { SharePaged } from '@/lib/shareImage';
-import { reportSlots } from '@shared/stories/story';
+import { reportLines, reportSlots, type AppReport } from '@shared/stories/story';
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' as const });
 
 const named = (speaker: string, agent?: string) => (agent === PROPHET_AGENT ? PROPHET_LABEL : speaker);
 
-function sceneBlocks(lines: SceneLine[], slots: Map<string, number>, palette: Palette): { line: number; node: React.ReactNode }[] {
+function sceneBlocks(lines: SceneLine[], slots: Map<string, number>, palette: Palette): { line: number; node: ReactNode }[] {
   const sides = bubbleSides(lines);
   const colourOf = (speaker?: string) => palette.slots[slots.get(speaker ?? '') ?? 0];
   return lines.flatMap((line, i) => {
@@ -49,29 +50,27 @@ function SceneKey({ lines, slots, palette }: { lines: SceneLine[]; slots: Map<st
   ) : null;
 }
 
-type Drawn = { isnad: string | undefined; lines: SceneLine[]; slots?: Map<string, number>; palette: Palette };
+type Drawn = { report: ReportView | AppReport; slots?: Map<string, number>; palette: Palette };
 
-function IsnadText({ isnad, palette }: { isnad: string; palette: Palette }) {
-  return <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text>;
-}
+const whole = (report: ReportView | AppReport) => ('moments' in report
+  ? { isnad: report.isnad, lines: reportLines(report), tailLine: reportLines(report).length - (report.moments.at(-1)?.turns?.length ?? 0) }
+  : { isnad: printedIsnad(report), lines: report.scenes.flatMap(scene => scene.lines), tailLine: undefined });
 
-const slotsOf = ({ lines, slots, palette }: Drawn) => slots ?? reportSlots(lines, palette.slots.length);
-
-export function DrawnReport({ chips = true, ...drawn }: Drawn & { chips?: boolean }) {
-  const { isnad, lines, palette } = drawn;
-  const slots = slotsOf(drawn);
+export function DrawnReport({ report, slots, palette, chips = true }: Drawn & { chips?: boolean }) {
+  const { isnad, lines } = whole(report);
+  const shown = slots ?? reportSlots(lines, palette.slots.length);
   return (
     <View style={{ gap: 10 }}>
-      {chips ? <SceneKey lines={lines} slots={slots} palette={palette} /> : null}
+      {chips ? <SceneKey lines={lines} slots={shown} palette={palette} /> : null}
       {isnad ? <IsnadText isnad={isnad} palette={palette} /> : null}
-      {sceneBlocks(lines, slots, palette).map(block => block.node)}
+      {sceneBlocks(lines, shown, palette).map(block => block.node)}
     </View>
   );
 }
 
-export function scenePictures({ head, foot, tailLine, ...drawn }: Drawn & { head: ReactNode; foot?: ReactNode; tailLine?: number }): SharePaged {
-  const { isnad, lines, palette } = drawn;
-  const slots = slotsOf(drawn);
+export function scenePictures({ report, palette, head, foot }: Omit<Drawn, 'slots'> & { head: ReactNode; foot?: ReactNode }): SharePaged {
+  const { isnad, lines, tailLine } = whole(report);
+  const slots = reportSlots(lines, palette.slots.length);
   const blocks = sceneBlocks(lines, slots, palette);
   const tail = tailLine === undefined ? -1 : blocks.findIndex(block => block.line >= tailLine);
   return {

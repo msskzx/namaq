@@ -1,6 +1,7 @@
 import { View } from 'react-native';
-import { rangeName, reportLines, whenName, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
+import { rangeName, whenName, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { DrawnReport, scenePictures } from '@/components/HadithScene';
+import IsnadText from '@/ui/IsnadText';
 import { BookMarked, ChevronLeft, Send } from 'lucide-react-native';
 import { toTab } from '@/lib/ways';
 import TapRow from '@/ui/TapRow';
@@ -24,7 +25,7 @@ export function Report({ report, palette, plain }: { report: AppReport; palette:
   plain?: boolean }) {
   return (
     <View style={{ gap: 12 }}>
-      {report.isnad ? <IsnadLine isnad={report.isnad} palette={palette} /> : null}
+      {report.isnad ? <IsnadText isnad={report.isnad} palette={palette} /> : null}
       {report.moments.map(moment => (
         <View key={moment.title} style={{ gap: 2 }}>
           <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{moment.text}</Text>
@@ -49,10 +50,6 @@ export function StoryAyat({ ayat, palette, folded = false }: { ayat: AppStoryAya
   );
 }
 
-export function IsnadLine({ isnad, palette }: { isnad: string; palette: Palette }) {
-  return <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text>;
-}
-
 export const reportSource = (report: AppReport, drawing = false) =>
   sourcesOf(uniqueSources([
     citeSource({ text: '', cite: report.cite, url: report.url }),
@@ -62,19 +59,16 @@ export const reportSource = (report: AppReport, drawing = false) =>
 export function ReportScene({ report, slots, palette }: { report: AppReport; slots?: Map<string, number>; palette: Palette }) {
   return (
     <View style={{ gap: 10 }}>
-      <DrawnReport isnad={report.isnad} lines={reportLines(report)} {...(slots ? { slots } : {})} chips={!slots} palette={palette} />
+      <DrawnReport report={report} {...(slots ? { slots } : {})} chips={!slots} palette={palette} />
       {report.grading ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 22, textAlign: 'right' }}>{report.grading}</Text> : null}
     </View>
   );
 }
 
 function storyPictures(story: AppStory, report: AppReport, palette: Palette): SharePaged {
-  const lines = reportLines(report);
   return scenePictures({
-    isnad: report.isnad,
-    lines,
+    report,
     palette,
-    tailLine: lines.length - (report.moments.at(-1)?.turns?.length ?? 0),
     head: <Text style={{ color: palette.ink, fontSize: 22, fontFamily: UI_FONT_BOLD, lineHeight: 36, textAlign: 'right' }}>{story.name}</Text>,
     foot: (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

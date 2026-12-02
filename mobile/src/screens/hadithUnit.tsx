@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Send } from 'lucide-react-native';
-import { DRAW_MODES, printedIsnad, type DrawMode, type ReaderPage } from '@shared/hadith';
+import { DRAW_MODES, type DrawMode, type ReaderPage } from '@shared/hadith';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import Tabs from '@/ui/Tabs';
@@ -58,8 +58,7 @@ export default function HadithUnitScreen() {
   const head = <ShareHead title={view.book} sub={[view.kitab, view.bab].filter(Boolean).join('، ') || undefined} palette={palette} />;
   const share = { head };
   const sharePaged = (report: (typeof hadith)[number]) => <IconButton name="شارك" Icon={Send} label="شارك الحديث" onPress={() => shareCard({ content: () => null, paged: () => scenePictures({
-    isnad: printedIsnad(report),
-    lines: report.scenes.flatMap(scene => scene.lines),
+    report,
     palette,
     head: <ShareHead title={view.book} palette={palette} />,
     foot: <PictureRefs sources={source} palette={palette} />,
@@ -77,7 +76,7 @@ export default function HadithUnitScreen() {
           <Section key={report.id} title="الحديث" palette={palette} source={source}
             {...(mode === 'drawing' && report.scenes.length > 0 ? { row: sharePaged(report) } : { share })}>
             {mode === 'drawing' && report.scenes.length > 0 ? (
-              <DrawnReport isnad={printedIsnad(report)} lines={report.scenes.flatMap(scene => scene.lines)} palette={palette} />
+              <DrawnReport report={report} palette={palette} />
             ) : <>
               {report.frame ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{report.frame}</Text> : null}
               {(report.fullText ? [report.fullText] : report.statements).map((text, i) => <Text key={i} style={body(palette)}>{text}</Text>)}
