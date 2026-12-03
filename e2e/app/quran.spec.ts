@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, onScreen, open, openSource, readerPage, tab, test, openCards } from './fixtures';
+import { closeSource, expect, mushafAt, onScreen, open, openSource, tab, test, openCards } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 
@@ -407,7 +407,7 @@ test('a prophet story dot shows its ayat, which open in the mushaf', async ({ pa
   const read = page.getByRole('button', { name: new RegExp(`^افتح ${S(2)}`) }).first();
   await expect(read).toBeVisible();
   await read.click();
-  await expect.poll(() => readerPage(page)).toBe(8);
+  await mushafAt(page, '2');
 });
 
 test('the words page finds a word and lists its places', async ({ page }) => {
@@ -488,5 +488,5 @@ test('the balagha terms list finds a term, opens its definition and examples, an
   await expect(page.getByText('تعريفه', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^أمثلته في الإتقان/ })).toBeVisible();
   await page.getByRole('button', { name: `افتح ${S(75)} ٢٩ في المصحف` }).first().click();
-  await expect(page).toHaveURL(/\/read/);
+  await mushafAt(page, '75:29');
 });

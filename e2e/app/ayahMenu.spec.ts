@@ -1,4 +1,4 @@
-import { expect, longPress, open, readerPage, stored, test } from './fixtures';
+import { expect, longPress, open, mushafAt, readerPage, stored, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 
 // The reader's long-press menu on every ayah view (owner, 2026-11-22; /mnt/project-files/ayah-page/agreed.md part 4):
@@ -44,7 +44,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await open(page, '/ayah?key=93:3');
     await longPress(page, page.getByText('مَا', { exact: true }).first());
     await page.getByRole('button', { name: 'في المصحف', exact: true }).last().click();
-    await expect.poll(() => readerPage(page)).toBe(596);
+    await mushafAt(page, '93:3');
   });
 
   test('on a view of several ayat (an oath), asks which ayah, and acts on the one picked', async ({ page }) => {

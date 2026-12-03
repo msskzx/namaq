@@ -22,8 +22,7 @@ import { BookList } from '@/components/Books';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { surahNames } from '@/lib/branches';
 import { useReaderBook, type ReaderBook } from '@/lib/readerBook';
-import { setIntent } from '@/lib/intent';
-import { toTab } from '@/lib/ways';
+import { openMushaf } from '@/lib/ways';
 import { buzz } from '@/lib/haptics';
 import { usePalette, washOf, type Palette } from '@/lib/theme';
 import IconButton, { StandardButton } from '@/ui/IconButton';
@@ -119,8 +118,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
     setSheet(null);
   };
   const openAyah = useCallback((surah: number, ayah: number) => {
-    setIntent({ tab: 'read', at: `${surah}:${ayah}` });
-    toTab('/read');
+    openMushaf(`${surah}:${ayah}`);
   }, []);
   const onLong = useCallback((spot: Spot, y: number) => {
     if (Date.now() - moved.current < 350) return;

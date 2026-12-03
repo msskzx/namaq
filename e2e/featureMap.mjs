@@ -6,6 +6,7 @@ export const IN_EVERY_TAB = '(tabs)/(home,quran,hadith,tarajim,library,read,quiz
 export const SCREENS = [
   { file: '(tabs)/(quran)/quran', name: 'القرآن', section: 'القرآن', tabBar: 'القرآن' },
   { file: '(tabs)/(read)/read', name: 'المصحف', section: 'القرآن', from: [['القرآن', 'المصحف']] },
+  { file: `${IN_EVERY_TAB}/mushaf`, name: 'المصحف عند آية', section: 'القرآن', from: [['صفحة الآية', 'في المصحف'], ['صفحة الآية', '‹موضوع من مسار السورة›']], sample: '?at=2:255' },
   { file: '(tabs)/(quran)/ayat', name: 'الآيات', section: 'القرآن', from: [['القرآن', 'الآيات']] },
   { file: '(tabs)/(quran)/ayat-surah', name: 'آيات السورة', section: 'القرآن', from: [['الآيات', '‹اسم السورة›']], sample: '?surah=2' },
   { file: `${IN_EVERY_TAB}/ayah`, name: 'صفحة الآية', section: 'القرآن', from: [['آيات السورة', '‹الآية›'], ['المصحف', '‹اضغط مطولًا على آية›', 'صفحة الآية'], ['الرئيسية', 'افتح صفحة الآية']], sample: '?key=1:1' },

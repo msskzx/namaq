@@ -78,7 +78,7 @@ describe('every tab page fits the tab bar', () => {
       .filter((file): file is string => !!file && file.startsWith('mobile/src/components/'));
     return { page: name, text: [...drawn, ...own].map(file => withoutComments(readFileSync(join(ROOT, file), 'utf8'))).join('\n') };
   });
-  const MUSHAF = 'read';
+  const MUSHAF = new Set(['read', 'mushaf']);
 
   it('finds the tab pages', () => {
     expect(pages.map(page => page.page)).toContain('index');
@@ -86,7 +86,7 @@ describe('every tab page fits the tab bar', () => {
   });
 
   it('every page leaves room for the floating bar', () => {
-    expect(pages.filter(page => page.page !== MUSHAF && !HIDES_BAR.has(page.page) && !/\buseTabBarSpace\(/.test(page.text)).map(page => page.page)).toEqual([]);
+    expect(pages.filter(page => !MUSHAF.has(page.page) && !HIDES_BAR.has(page.page) && !/\buseTabBarSpace\(/.test(page.text)).map(page => page.page)).toEqual([]);
   });
 
   it('every tab\'s first page listens for a tap on its open button, and no other page does', () => {

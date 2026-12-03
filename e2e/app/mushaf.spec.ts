@@ -1,4 +1,4 @@
-import { closeSource, expect, longPress, open, openSource, readerPage, reciteBarsHidden, stored, test } from './fixtures';
+import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
@@ -186,7 +186,7 @@ test('a place al-Suyuti\'s quote fits opens in the mushaf', async ({ page }) => 
   await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
   await page.getByRole('button', { name: 'مواضع الشاهد في القرآن: ٦، ولم يعيّن السيوطي أحدها' }).click();
   await page.getByRole('button', { name: `افتح ${S(6)} ٤٥ في المصحف` }).click();
-  await expect.poll(() => readerPage(page)).toBe(133);
+  await mushafAt(page, '6:45');
 });
 
 test.describe('a removed default tafsir', () => {

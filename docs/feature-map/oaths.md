@@ -10,7 +10,7 @@ flowchart RL
   in1(["مدونتي"]) --> me
   in2(["صفحة الآية"]) --> me
   in3(["القرآن"]) --> me
-  me -- "افتح ‹› في المصحف" --> out0["المصحف"]
+  me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
 ```
 
 ## Ways in
@@ -24,7 +24,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `OathCard` | افتح ‹› في المصحف | [المصحف](read.md) | [screens/oaths.tsx:59](../../mobile/src/screens/oaths.tsx#L59) |
+| `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [screens/oaths.tsx:59](../../mobile/src/screens/oaths.tsx#L59) |
 
 ## Sheets
 

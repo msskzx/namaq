@@ -9,7 +9,7 @@ import { isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Select
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
 import { ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
-import { openAyahPage, openIntent } from '@/lib/ways';
+import { openAyahPage, openIntent, openMushaf } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import FloatingMenu, { type MenuAt } from '@/ui/FloatingMenu';
 import { ayahMenuGroups, ForgotChoice, useAyahMenuFacts } from './AyahMenu';
@@ -85,7 +85,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
             ayat: menu.keys.length > 1 ? { keys: menu.keys, picked: key, onPick: picked => setMenu({ ...menu, key: picked, anchor: undefined, words: undefined }) } : undefined,
             listen: then(at => listen(at)),
             page: onItsPage ? undefined : then(openAyahPage),
-            mushaf: then(at => openIntent({ tab: 'read', at })),
+            mushaf: then(at => openMushaf(at)),
             recite: then(at => openIntent({ tab: 'read', at, recite: true })),
             forgot: lit
               ? { on: ayahForgot || litForgot, label: 'نسيت: الآية أو ما أضاءته', expanded: !!menu.bubble, onPressAt: box => setMenu({ ...menu, bubble: menu.bubble ? undefined : box }) }
@@ -111,10 +111,10 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
         <ForgotChoice box={menu.bubble} ayahOn={ayahForgot} partOn={litForgot} part={litText} onAyah={() => toggleForgotten(key)} onPart={() => toggleForgotten(litKeys)}
           onClose={() => setMenu({ ...menu, bubble: undefined })} overlay palette={palette} />
       )}
-      <IndexSheet open={phrase !== null} query={phrase} onClose={() => setPhrase(null)} onJump={to => openIntent({ tab: 'read', at: to.key })} palette={palette} page={pageOfAyah(key) ?? 1} />
+      <IndexSheet open={phrase !== null} query={phrase} onClose={() => setPhrase(null)} onJump={to => openMushaf(to.key)} palette={palette} page={pageOfAyah(key) ?? 1} />
       <AyahSheet open={sheet} onClose={() => setSheet(null)} palette={palette} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
-      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openIntent({ tab: 'read', at: `${s}:${a}` })} palette={palette} />
+      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openMushaf(`${s}:${a}`)} palette={palette} />
     </AyahMenuContext.Provider>
   );
 }

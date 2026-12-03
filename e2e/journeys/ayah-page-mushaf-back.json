@@ -1,0 +1,22 @@
+{"steps": [
+  ["open","/"],
+  ["open","/ayah?key=2:255"],
+  ["tap","افتح البَقَرَةْ ٢٥٥ في المصحف"],
+  ["tap","رجوع"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["swipe","up"],
+  ["tap","حفظ الأموال عن الحرام والإضاعة ٢٧٥–٢٨٣"],
+  ["tap","رجوع"]
+]}

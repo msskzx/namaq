@@ -148,6 +148,10 @@ export const stored = <T = unknown>(page: Page, key: string) =>
 /** The mushaf page the reader is on (mobile/src/components/Reader.tsx keeps it in `reader-place`). */
 export const readerPage = async (page: Page) => (await stored<{ page: number }>(page, 'reader-place'))?.page ?? null;
 
+/** A link that shows an ayah pushes the mushaf at it in the tab you are in (docs/plans/links-stay-in-tab.md); `key` is «surah:ayah», or a surah alone. */
+export const mushafAt = (page: Page, key: string) =>
+  expect(page).toHaveURL(new RegExp(`/mushaf\\?at=${key.replace(':', '(%3A|:)')}${key.includes(':') ? '(&|$)' : '(%3A|:)'}`));
+
 /** The first box of every quiz blank whose name matches (a regex source): recite mode's boxes (owner, 2026-11-19). */
 export const firstBoxes = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}، الكلمة ١(:|$)`) });
 

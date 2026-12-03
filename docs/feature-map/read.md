@@ -6,6 +6,12 @@
 flowchart RL
   me["المصحف"]
   style me stroke-width:3px
+  in0(["مدونتي"]) --> me
+  in1(["الرئيسية"]) --> me
+  in2(["الاختبارات"]) --> me
+  in3(["الأدوات والأذكار"]) --> me
+  in4(["صفحة الآية"]) --> me
+  in5(["القرآن"]) --> me
   me -- "…" --> out0["صفحة الآية"]
   me -.-> sheet0{{"AyahSheet"}}
   me -.-> sheet1{{"FloatingMenu"}}
@@ -17,26 +23,18 @@ flowchart RL
 
 ## Ways in
 
-- [المصطلح](term.md)
-- [الرئيسية](home.md)
-- [مقارنة السور](compare.md)
 - [مدونتي](library.md)
-- [قصة النبي](prophets-slug.md)
-- [قصص الأنبياء](prophets.md)
+- [الرئيسية](home.md)
 - [الاختبارات](quizzes.md)
-- [صفحة الآية](ayah.md)
-- [فواتح السور](openings.md)
-- [البحث](search.md)
-- [القرآن](quran.md)
 - [الأدوات والأذكار](utilities.md)
-- [الكتاب](book.md)
-- [الأقسام](oaths.md)
+- [صفحة الآية](ayah.md)
+- [القرآن](quran.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:464](../../mobile/src/components/Reader.tsx#L464) |
+| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:466](../../mobile/src/components/Reader.tsx#L466) |
 
 ## Sheets
 
