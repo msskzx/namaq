@@ -21,7 +21,6 @@ import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookm
 import { ayahBookmarkId, ayahHref, forgotWord, readDueMarks, subscribeDueMarks, toggleForgotten } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
-import { ayahPlaces } from '@shared/quran/ayahPlaces';
 import { surahTopicsCredit, surahTopicsOf } from '@shared/quran/surahTopics';
 import { juzOf } from '@shared/quran/juz';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
@@ -31,6 +30,8 @@ import { eventSources, oathSources, openingSources } from '@shared/drawingCards'
 import type { AyahSection } from '@/lib/ayahPage';
 import { useAyahSections } from '@/lib/ayahFeatures';
 import { treePiecesOfAyah } from '@/lib/ayahPreview';
+import { BOTH_KINDS_LIST } from '@/lib/branchList';
+import TreePost from '@/components/TreePost';
 import { prophetStory } from '@/lib/prophets';
 import { findPerson, personName } from '@/lib/tarajim';
 import { People } from '@/components/battles/BattleParts';
@@ -131,6 +132,18 @@ function Part({ Icon, title, sub, open, label, more = true, uncut = false, sourc
   );
 }
 
+function TreesPart({ ayah, count, palette, onAt }: { ayah: string; count: number; palette: Palette; onAt?: (y: number) => void }) {
+  const pieces = useMemo(() => treePiecesOfAyah(ayah), [ayah]);
+  const open = useMemo(() => ({ label: 'افتح متشابهات الآية', onPress: () => openTreesOf(ayah) }), [ayah]);
+  if (!pieces.length) return null;
+  return (
+    <View onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
+      <TreePost pieces={pieces} list={BOTH_KINDS_LIST} open={open} palette={palette}
+        head={<PostHead Icon={FEATURE_ICON.trees} title="المتشابهات" sub={count > 1 ? `في ${num(count)} أشجار` : 'في شجرة'} palette={palette} />} />
+    </View>
+  );
+}
+
 const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, palette, onTopic, onAt }: {
   section: AyahSection; ayah: string; word: number; tapped?: number; palette: Palette; onTopic: (open: TopicOpen) => void; onAt?: (y: number) => void;
 }) {
@@ -166,17 +179,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
           <QiraatPlace ayah={ayah} palette={palette} />
         </Part>
       );
-    case 'trees': {
-      const others = [...new Set(treePiecesOfAyah(ayah).flatMap(piece => piece.keys))].filter(each => each !== ayah);
-      return (
-        <Part {...common} Icon={FEATURE_ICON.trees} title="المتشابهات" sub={section.count > 1 ? `في ${num(section.count)} أشجار` : 'في شجرة'} label="متشابهات الآية"
-          open={() => openTreesOf(ayah)}>
-          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>
-            {others.length ? `تشبه: ${ayahPlaces(others, PLACE_NAMES)}` : 'تتشابه مواضع في الآية نفسها'}
-          </Text>
-        </Part>
-      );
-    }
+    case 'trees':
+      return <TreesPart ayah={ayah} count={section.count} palette={palette} onAt={onAt} />;
     case 'compare':
       return (
         <Part {...common} Icon={FEATURE_ICON.compare} title="المقارنة" sub={section.count > 1 ? `في ${num(section.count)} مقارنات` : 'في مقارنة واحدة'} label={`كل مقارنات ${surahName(surah)}`} open={() => openIntent({ tab: 'compare', lead: surah })}>
@@ -299,4 +303,3 @@ function WordsPart({ ayah, tapped, palette, onAt }: { ayah: string; tapped?: num
   );
 }
 
-const PLACE_NAMES: Record<number, string> = Object.fromEntries(Array.from({ length: 114 }, (_, i) => [i + 1, surahName(i + 1)]));
