@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import type { AdhkarOccasion } from '@shared/adhkar';
 import { countsOnDay, localDay, sayOnce, type SaidToday } from '@shared/adhkarCount';
 import { adhkarSaid, utilityView } from './settings';
-import { toTab } from './ways';
+import { goTo } from './ways';
 
 let place: AdhkarOccasion | null = null;
 const listeners = new Set<() => void>();
@@ -20,11 +20,11 @@ export const useAdhkarPlace = () => useSyncExternalStore(subscribe, get, get);
 export function openAdhkar(occasion: AdhkarOccasion) {
   showAdhkar(occasion);
   utilityView.set('adhkar');
-  toTab('/utilities');
+  goTo('/utilities');
 }
 
 export function openDhikr(occasion: AdhkarOccasion, id: string) {
-  toTab({ pathname: '/dhikr', params: { occasion, id } });
+  goTo({ pathname: '/dhikr', params: { occasion, id } });
 }
 
 function useToday() {

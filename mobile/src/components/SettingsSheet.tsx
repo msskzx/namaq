@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
 import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Play, ShieldCheck } from 'lucide-react-native';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import Sheet from '@/ui/Sheet';
 import Logo from './Logo';
 import ThemeTiles, { LookPreview, MarkTiles } from './ThemeTiles';
@@ -75,7 +75,7 @@ export default function SettingsSheet({ open, onClose, palette }: { open: boolea
             <Text style={{ flex: 1, color: palette.ink, fontSize: 16 }}>الجولة التعريفية</Text>
           </Pressable>
           {links.map((link, i) => (
-            <Pressable key={link.href} onPress={() => { onClose(); toTab(link.href); }} accessibilityRole="link" accessibilityLabel={link.label}
+            <Pressable key={link.href} onPress={() => { onClose(); goTo(link.href); }} accessibilityRole="link" accessibilityLabel={link.label}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: i < links.length - 1 ? 1 : 0, borderColor: `${palette.rule}55`, opacity: pressed ? 0.6 : 1 })}>
               {link.icon}
               <Text style={{ flex: 1, color: palette.ink, fontSize: 16 }}>{link.label}</Text>

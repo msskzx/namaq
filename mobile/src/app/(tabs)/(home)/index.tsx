@@ -10,7 +10,7 @@ import { ContinueReading, Feed } from '@/components/HomeFeed';
 import HomeButtons from '@/components/HomeButtons';
 import { MemorizedPrompt } from '@/components/Memorized';
 import { InterestChips, InterestsWelcome, onlyOf, usePicked } from '@/components/Interests';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { tourSeen } from '@/lib/settings';
 import { useTabRetap } from '@/lib/tabRetap';
@@ -58,7 +58,7 @@ export default function HomeScreen() {
   const lead = useMemo(() => <ContinueReading palette={palette} />, [palette]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar settings search={() => toTab('/search')} />
+      <TopBar settings search={() => goTo('/search')} />
       <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { seenTo.current.height = event.nativeEvent.layout.height; }}
         onContentSizeChange={(_w, h) => check(h)} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}

@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Animated, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, G, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
@@ -84,7 +85,9 @@ function Tools({ palette, on, onPlace, scrollTo, reach }: { palette: Palette; on
   const [place] = prayerPlace.use();
   const [qiblaY, setQiblaY] = useState(0);
   const asks = useSyncExternalStore(subscribeQiblaAsks, readQiblaAsks);
-  useOnChange([asks, place, qiblaY, scrollTo], () => {
+  const focused = useIsFocused();
+  useOnChange([asks, place, qiblaY, scrollTo, focused], () => {
+    if (!focused) return;
     if (!place) takeQiblaAsk();
     else if (qiblaY && takeQiblaAsk()) scrollTo?.(qiblaY - 8);
   });

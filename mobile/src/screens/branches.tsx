@@ -17,7 +17,7 @@ import BranchSearch from '@/components/BranchSearch';
 import { surahNames } from '@/lib/branches';
 import { aliasesOf, BOTH_KINDS_LIST, branchList, EMPTY_LIST, isFiltered, listShowing, openingIndex, tabOf, type ListState } from '@/lib/branchList';
 import { PAGE_KINDS } from '@shared/quran/branchSearch';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useIsFocused } from 'expo-router';
 import { useIntent } from '@/lib/intent';
 import { loadPrefs, closeStudio, type Prefs } from '@/lib/growPlayer';
 import { around as aroundSetting, listState } from '@/lib/settings';
@@ -74,7 +74,8 @@ export default function BranchesScreen() {
   const startMode = start?.view && start.id && pieces?.[startIndex ?? -1] && [pieces[startIndex!].id, ...aliasesOf(pieces[startIndex!])].includes(start.id) ? start.view : undefined;
   const [jumps, setJumps] = useState(0);
   const openPart = useCallback((piece: BranchPiece) => change({ ...list, query: piece.text }, { id: piece.id, query: piece.text }), [change, list]);
-  useIntent('branches', true, intent => {
+  const focused = useIsFocused();
+  useIntent('branches', focused, intent => {
     setJumps(value => value + 1);
     const found = intent.open && !intent.saved && !intent.query ? listShowing({ ...EMPTY_LIST, saved: true }, intent.open, bookmarks) : null;
     const view = intent.view;

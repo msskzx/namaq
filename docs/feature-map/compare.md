@@ -1,6 +1,6 @@
 # مقارنة السور
 
-`mobile/src/app/(tabs)/(quran)/compare.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/compare.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -15,8 +15,8 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
-- [قصة النبي](prophets-slug.md)
 - [قصص الأنبياء](prophets.md)
+- [قصة النبي](prophets-slug.md)
 - [الاختبارات](quizzes.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)

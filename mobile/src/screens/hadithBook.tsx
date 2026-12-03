@@ -8,7 +8,7 @@ import TopBar from '@/ui/TopBar';
 import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { toTab, openBab, openKitab } from '@/lib/ways';
+import { goTo, openBab, openKitab } from '@/lib/ways';
 import { FORTY } from '@/lib/hadith';
 import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
 import { SahihDownload, SahihKitabList, SahihShape } from '@/components/Sahih';
@@ -24,7 +24,7 @@ export default function HadithBookScreen() {
   const { book: slug = '' } = useLocalSearchParams<{ book?: string }>();
   const sahih = isSahihSlug(slug) ? SAHIH[slug] : undefined;
   const { state } = useSahihText(sahih?.slug);
-  const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const [query, setQuery] = useState('');
   const [, setSeen] = useState(0);
   useFocusEffect(useCallback(() => { setSeen(was => was + 1); }, []));
@@ -32,7 +32,7 @@ export default function HadithBookScreen() {
   const found = useMemo(() => (sahih && typed ? kitabsHolding(sahih, typed) : undefined), [sahih, typed]);
   const forty = useMemo(() => (sahih || !typed ? FORTY.entries : /[ء-ي]/.test(typed) ? searchForty(FORTY.entries, typed) : []), [sahih, typed]);
   const title = sahih?.title ?? FORTY.books.nawawi.title;
-  const card = (entry: FortyEntry) => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => router.push({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />;
+  const card = (entry: FortyEntry) => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       {sahih

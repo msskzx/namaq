@@ -1,6 +1,6 @@
 # أبواب الكتاب
 
-`mobile/src/app/(tabs)/(hadith)/hadith-kitab.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-kitab.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { atlasPins, battlesAt, layerBattles, layerOf, LAYERS, lifeYears, screenBox, type AtlasLayer } from '@shared/battles/atlas';
 import { battleTimeline, UNDATED_TITLE } from '@shared/battles/timeline';
 import { placeRefs, searchBattles, type AppBattle } from '@shared/battles/battle';
@@ -22,7 +22,7 @@ import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { back } from '@/lib/ways';
+import { back, goTo } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
 import BattleMap from '@/components/battles/BattleMap';
 import { BattleYears } from '@/components/battles/BattleTimeline';
@@ -30,7 +30,7 @@ import { battleLine, Refs } from '@/components/battles/BattleParts';
 
 const PIN_ROOM = 12;
 
-const openBattle = (slug: string) => router.push({ pathname: '/battle', params: { slug } });
+const openBattle = (slug: string) => goTo({ pathname: '/battle', params: { slug } });
 
 function BattleRow({ battle, onPress, palette }: { battle: AppBattle; onPress?: () => void; palette: Palette }) {
   return (

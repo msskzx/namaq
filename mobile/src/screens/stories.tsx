@@ -18,7 +18,7 @@ import Reference from '@/ui/Reference';
 import { usePalette, type Palette } from '@/lib/theme';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { back, toTab } from '@/lib/ways';
+import { back, goTo } from '@/lib/ways';
 import { STORIES, STORY_CHAPTERS, STORY_PAGES, STORY_TAGS } from '@/lib/stories';
 import { storyPages } from '@shared/stories/pages';
 import Chip from '@/ui/Chip';
@@ -29,7 +29,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type Scroller = ComponentRef<typeof ScrollView>;
 
-const openStory = (slug: string) => router.push({ pathname: '/story', params: { slug } });
+const openStory = (slug: string) => goTo({ pathname: '/story', params: { slug } });
 
 function StoryRow({ name, slug, palette, onLeave }: { name: string; slug: string; palette: Palette; onLeave?: () => void }) {
   return (
@@ -54,7 +54,7 @@ function ChapterCard({ chapter, palette, startOpen = false, onLeave }: { chapter
         <>
           {chapter.stories.map(story => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} onLeave={onLeave} />)}
           {battle ? (
-            <TapRow onPress={() => { onLeave?.(); toTab({ pathname: '/battle', params: { slug: battle } }); }} role="link" style={{ alignItems: 'center', gap: 6, borderTopWidth: 1, borderColor: `${palette.rule}70` }}>
+            <TapRow onPress={() => { onLeave?.(); goTo({ pathname: '/battle', params: { slug: battle } }); }} role="link" style={{ alignItems: 'center', gap: 6, borderTopWidth: 1, borderColor: `${palette.rule}70` }}>
               <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>صفحة الغزوة</Text>
               <ChevronLeft size={16} color={palette.accent} />
             </TapRow>

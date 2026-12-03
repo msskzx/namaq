@@ -6,14 +6,14 @@ import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { warmSearch } from '@/lib/searchAll';
 import { AyahListRow, SurahListRow } from '@/components/AyahListRow';
 
 type Row = { kind: 'surah'; surah: SurahRow } | { kind: 'ayah'; key: string };
 
-const openSurah = (surah: number) => toTab({ pathname: '/ayat-surah', params: { surah: String(surah) } });
+const openSurah = (surah: number) => goTo({ pathname: '/ayat-surah', params: { surah: String(surah) } });
 
 export default function AyatScreen() {
   const palette = usePalette();

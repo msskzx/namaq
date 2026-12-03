@@ -12,7 +12,7 @@ import SourceLine from '@/ui/SourceLine';
 import { sourceById } from '@shared/sources';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION } from '@shared/quran/gharib';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 
 export const WORDS_SHOWN = 40;
 
@@ -44,7 +44,7 @@ export default function WordsScreen() {
         {found.map(id => {
           const [name, count, root] = words.lemmas[id];
           return (
-            <Pressable key={id} onPress={() => toTab({ pathname: '/word', params: { ids: String(id) } })} accessibilityRole="button" accessibilityLabel={`${name}، ${num(count)} مرة`}
+            <Pressable key={id} onPress={() => goTo({ pathname: '/word', params: { ids: String(id) } })} accessibilityRole="button" accessibilityLabel={`${name}، ${num(count)} مرة`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 6, borderBottomWidth: 1, borderColor: `${palette.rule}60`, backgroundColor: pressed ? palette.paperDeep : 'transparent' })}>
               <QuranWord look={{ color: palette.ink }}>{name}</QuranWord>
               <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{root}</Text>

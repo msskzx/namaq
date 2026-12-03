@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { router } from 'expo-router';
+import { goTo } from '@/lib/ways';
 import { courseLine, type AppBattle } from '@shared/battles/battle';
 import { dotKind, MADINAH_YEARS, type TimelineGroup } from '@shared/battles/timeline';
 import { num } from '@shared/quran/arabicNumber';
@@ -27,7 +27,7 @@ function Station({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const size = big ? BIG_DOT : DOT;
   const { muslims, others } = battle.counts;
   return (
-    <TapRow role="link" label={battle.name} onPress={() => router.push({ pathname: '/battle', params: { slug: battle.slug } })} style={{ gap: 10, paddingVertical: 5 }}>
+    <TapRow role="link" label={battle.name} onPress={() => goTo({ pathname: '/battle', params: { slug: battle.slug } })} style={{ gap: 10, paddingVertical: 5 }}>
       <View style={{ width: RAIL, alignItems: 'center', paddingTop: big ? 6 : 10 }}>
         <Svg width={size + 8} height={size + 8}>
           <Circle cx={size / 2 + 4} cy={size / 2 + 4} r={size / 2 + 4} fill={palette.paper} />

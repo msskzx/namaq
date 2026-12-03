@@ -24,7 +24,7 @@ import { cardVideoPage } from '@/lib/compareVideo';
 import { WEBSITE } from '@/lib/website';
 import { surahPairHref } from '@shared/quran/curatedComparisons';
 import { compareAnchor } from '@shared/compareBookmarks';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { readAyah } from '@/lib/openReader';
 import { compareMatrixOnly } from '@shared/quran/compareViews';
 import IconButton, { StandardButton } from '@/ui/IconButton';
@@ -94,7 +94,7 @@ function SideHead({ label, at, palette, group, bare = false }: { label: string; 
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       {!bare && <View onLayout={event => setSide(event.nativeEvent.layout.width)} style={{ position: 'absolute', right: 0, flexDirection: 'row-reverse', alignItems: 'center', zIndex: 1 }}>
         <IconButton name="اقرأ" Icon={FEATURE_ICON.mushaf} label={read} onPress={() => readAyah(at)} size="small" />
-        {group && <IconButton name="المتشابهات" Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => toTab({ pathname: '/branches', params: { tree: group } })} size="small" />}
+        {group && <IconButton name="المتشابهات" Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: group } })} size="small" />}
       </View>}
       <Text style={{ flex: 1, color: palette.muted, fontSize: COMPARE_CARD.labelSize, textAlign: 'center', paddingHorizontal: bare ? 0 : side + 4, minHeight: 30, lineHeight: 30 }}>{label}</Text>
     </View>
@@ -106,7 +106,7 @@ function LaneHead({ label, at, palette, group, bare = false }: { label: string; 
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 30 }}>
       <Text style={{ color: palette.muted, fontSize: COMPARE_CARD.labelSize, textAlign: 'center', flexShrink: 1 }}>{label}</Text>
       {!bare && <IconButton name="اقرأ" Icon={FEATURE_ICON.mushaf} label={`اقرأ ${label} في المصحف`} onPress={() => readAyah(at)} size="small" />}
-      {!bare && group && <IconButton name="المتشابهات" Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => toTab({ pathname: '/branches', params: { tree: group } })} size="small" />}
+      {!bare && group && <IconButton name="المتشابهات" Icon={TreeIcon} label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: group } })} size="small" />}
     </View>
   );
 }
@@ -347,7 +347,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside }: { card: Pair
             const switchView: Choice | null = matrixOnly ? null : { key: 'view', name: view === 'tree' ? 'المصفوفة' : 'الشجرة', label: view === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة', Icon: view === 'tree' ? GalleryHorizontal : TreeIcon,
               onPress: () => setView(view === 'tree' ? 'matrix' : 'tree') };
             const openTree: Choice | null = !(tree || onOpen) || !card.group ? null : { key: 'branches', name: 'المتشابهات', label: 'افتح في المتشابهات', accessibilityLabel: 'افتح في متشابهات القرآن', Icon: FEATURE_ICON.trees,
-              onPress: () => toTab({ pathname: '/branches', params: { tree: card.group } }) };
+              onPress: () => goTo({ pathname: '/branches', params: { tree: card.group } }) };
             const both = [switchView, openTree].filter((choice): choice is Choice => choice !== null);
             if (both.length === 2 && view !== 'tree') return <ChoiceSheet Icon={FEATURE_ICON.trees} name="المتشابهات" title="المتشابهات" choices={both} />;
             return both.map(({ key, name, label, accessibilityLabel, Icon, onPress }) => <IconButton key={key} Icon={Icon} name={name} label={accessibilityLabel ?? label} onPress={onPress} />);

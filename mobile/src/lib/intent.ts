@@ -20,5 +20,5 @@ export function useIntent<T extends Intent['tab']>(tab: T, on: boolean, take: (i
     if (!on || !intent || intent.tab !== tab) return;
     pending = null;
     take(intent as Extract<Intent, { tab: T }>);
-  }, [intent]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [intent, on]); // eslint-disable-line react-hooks/exhaustive-deps
 }

@@ -3,7 +3,7 @@ import { BlurView } from 'expo-blur';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { hiddenProps, useHidden, useSlideAway } from '@/ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router, useSegments } from 'expo-router';
+import { useSegments } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BookOpenText, Feather, House, Milestone, ScrollText, type LucideProps } from 'lucide-react-native';
 import { TAB_BAR, tabBarBottom } from '@/ui/tabBarSpace';
@@ -11,7 +11,7 @@ import { usePalette, SHADE } from '@/lib/theme';
 import { retapTab } from '@/lib/tabRetap';
 import { setCompact, useCompact, useImmersive } from '@/lib/chrome';
 import { HIDES_BAR, openPage, tapOnOpen, TAB_HOME, type BarTab } from '@/lib/tabGroups';
-import { toTab } from '@/lib/ways';
+import { goTo, toTabRoot } from '@/lib/ways';
 import { Tap } from '@/ui/Tap';
 import { useColumnSide } from '@/ui/column';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -61,10 +61,10 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           const press = () => {
             if (active) {
               if (tapOnOpen(key, page) === 'top') retapTab(page);
-              else router.dismissTo(TAB_HOME[key]);
+              else toTabRoot(TAB_HOME[key]);
               return;
             }
-            if (lit) { toTab(TAB_HOME[key]); return; }
+            if (lit) { goTo(TAB_HOME[key]); return; }
             const route = state.routes.find(item => item.name === key);
             if (route) navigateToTab(route.key);
           };

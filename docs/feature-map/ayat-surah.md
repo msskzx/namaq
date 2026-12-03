@@ -1,6 +1,6 @@
 # آيات السورة
 
-`mobile/src/app/(tabs)/(quran)/ayat-surah.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayat-surah.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

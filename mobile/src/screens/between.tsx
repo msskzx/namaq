@@ -17,7 +17,7 @@ import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { SearchField } from '@/ui/Field';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { findPerson, GRAPH, personName, searchPeople } from '@/lib/tarajim';
 import TiesChain from '@/components/TiesChain';
 import { Credit } from '@/components/Credit';
@@ -34,7 +34,7 @@ export default function BetweenScreen() {
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const { nodes, steps, apart } = useMemo(() => joining(GRAPH, picked), [picked]);
   const drawW = Math.min(width - 32 - 30, 480);
-  const back = () => (router.canGoBack() ? router.back() : toTab('/tarajim'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const name = (slug: string) => personName(GRAPH.nodes.get(slug)!);
   const sentence = steps.length ? chainSentence(GRAPH, steps, node => personName(node)) : '';
   return (

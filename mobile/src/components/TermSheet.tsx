@@ -7,7 +7,7 @@ import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
 import terms from '@shared/data/quran/balaghaTerms';
 import { plainName, termNamed } from '@shared/quran/balaghaTerms';
-import { isOverTabs, toTab } from '@/lib/ways';
+import { isOverTabs, goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { TermQuotes } from './BalaghaTerm';
 import { NoShare } from '@/ui/CardShare';
@@ -31,7 +31,7 @@ export default function TermChips({ names, palette }: { names: string[]; palette
             <NoShare.Provider value><TermQuotes term={term} palette={palette} /></NoShare.Provider>
             {!isOverTabs() && (
               <View style={{ alignItems: 'flex-start' }}>
-                <Button Icon={Gem} label="أمثلته في مصطلحات البلاغة" onPress={() => { setOpen(null); toTab({ pathname: '/term', params: { name: term.name } }); }} />
+                <Button Icon={Gem} label="أمثلته في مصطلحات البلاغة" onPress={() => { setOpen(null); goTo({ pathname: '/term', params: { name: term.name } }); }} />
               </View>
             )}
           </ScrollView>

@@ -24,13 +24,29 @@ export const isOverTabs = () => overTabs;
 let openTab = '(home)';
 export const noteTab = (name: string) => { openTab = name; };
 
-function openInTab(pathname: '/ayah' | '/prophets/[slug]' | '/mushaf', params: Record<string, string>) {
+const HUBS = new Set(['/', '/quran', '/hadith', '/tarajim', '/quizzes', '/books', '/read']);
+const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('/quiz/');
+
+function openInTab(pathname: string, params: Record<string, string> = {}) {
   if (overTabs && router.canDismiss()) router.dismissAll();
-  router.push({ pathname: `/(tabs)/${openTab}${pathname}`, params });
+  router.push({ pathname: `/(tabs)/${openTab}${pathname}`, params } as Href);
 }
 export const useRootPage = () => useSyncExternalStore(subscribeRoot, () => rootPage);
 
-export function toTab(href: Href) {
+export const replaceInTab = (href: { pathname: string; params: Record<string, string> }) =>
+  router.replace({ pathname: `/(tabs)/${openTab}${href.pathname}`, params: href.params } as Href);
+
+const paramsOf = (query: string) => Object.fromEntries(new URLSearchParams(query));
+
+// see docs/plans/links-stay-in-tab.md
+export function goTo(href: Href) {
+  const [path, query = ''] = typeof href === 'string' ? href.split('#')[0].split('?') : [href.pathname, ''];
+  if (switchesTab(path)) { toTab(href); return; }
+  const params = typeof href === 'string' ? paramsOf(query) : (href.params ?? {}) as Record<string, string>;
+  openInTab(path, params);
+}
+
+function toTab(href: Href) {
   const fromOver = overTabs;
   if (fromOver && router.canDismiss()) router.dismissAll();
   router.navigate(href, { withAnchor: true });
@@ -42,18 +58,20 @@ export const back = () => router.back();
 
 export const toHub = () => router.dismissTo('/quran');
 
+export const toTabRoot = (root: Href) => router.dismissTo(root);
+
 export const toShelf = () => router.dismissTo('/books');
 
-export const openIntent = (intent: Intent) => { setIntent(intent); toTab(TAB_OF[intent.tab]); };
+export const openIntent = (intent: Intent) => { setIntent(intent); goTo(TAB_OF[intent.tab]); };
 
 export function openCompare(target: CompareTarget) {
   setIntent({ tab: 'compare', lead: target.lead, other: target.other, ayat: [`${target.lead}:${target.ayat[0]}`, `${target.other}:${target.ayat[1]}`] });
-  toTab('/compare');
+  goTo('/compare');
 }
 
 export function openTreesOf(ayah: string) {
   setIntent({ tab: 'branches', ayah });
-  toTab('/branches');
+  goTo('/branches');
 }
 
 export function followWay(way: CardWay, target?: CompareTarget) {
@@ -61,12 +79,12 @@ export function followWay(way: CardWay, target?: CompareTarget) {
   if (way.to === 'trees') { openTreesOf(way.ayah); return; }
   if (way.to === 'compare') { const picked = target ?? way.targets[0]; if (picked) openCompare(picked); return; }
   const view = way.to === 'tree' ? 'tree' as const : undefined;
-  if (way.tree) toTab({ pathname: '/branches', params: { tree: way.tree, ...(view ? { view } : {}) } });
-  else if (way.open) { setIntent(way.open.tab === 'branches' && view ? { ...way.open, view } : way.open); toTab('/branches'); }
+  if (way.tree) goTo({ pathname: '/branches', params: { tree: way.tree, ...(view ? { view } : {}) } });
+  else if (way.open) { setIntent(way.open.tab === 'branches' && view ? { ...way.open, view } : way.open); goTo('/branches'); }
 }
 
-export const openBookAt = (id: string, ayah: string) => toTab({ pathname: '/book', params: { id, ayah } });
-export const openBookPage = (id: string, printed: string) => toTab({ pathname: '/book', params: { id, printed } });
+export const openBookAt = (id: string, ayah: string) => goTo({ pathname: '/book', params: { id, ayah } });
+export const openBookPage = (id: string, printed: string) => goTo({ pathname: '/book', params: { id, printed } });
 
 let qiblaAsks = 0;
 let qiblaWaiting = false;
@@ -78,7 +96,7 @@ export const readQiblaAsks = () => qiblaAsks;
 export const openUtility = (view: UtilityView, spot?: 'qibla') => {
   utilityView.set(view);
   if (spot) { qiblaAsks++; qiblaWaiting = true; qiblaListeners.forEach(listener => listener()); }
-  toTab('/utilities');
+  goTo('/utilities');
 };
 
 export const openAyahPage = (key: string, at?: string, word?: number) =>
@@ -90,7 +108,7 @@ export const openMushaf = (at: string, word?: number) =>
 export const openProphetStory = (slug: string, event?: number) =>
   openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });
 
-export const openBook = (book: SahihSlug | 'forty') => router.push({ pathname: '/hadith-book', params: { book } });
-export const openKitab = (book: SahihSlug, kitab: number) => router.push({ pathname: '/hadith-kitab', params: { book, kitab: String(kitab) } });
-export const openBab = (book: SahihSlug, kitab: number, bab: number) => router.push({ pathname: '/hadith-kitab', params: { book, kitab: String(kitab), bab: String(bab) } });
-export const openSahih = (book: SahihSlug, n: number) => toTab({ pathname: '/hadith-sahih', params: { book, n: String(n) } });
+export const openBook = (book: SahihSlug | 'forty') => openInTab('/hadith-book', { book });
+export const openKitab = (book: SahihSlug, kitab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab) });
+export const openBab = (book: SahihSlug, kitab: number, bab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab), bab: String(bab) });
+export const openSahih = (book: SahihSlug, n: number) => goTo({ pathname: '/hadith-sahih', params: { book, n: String(n) } });

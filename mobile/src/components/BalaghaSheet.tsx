@@ -23,7 +23,7 @@ import Tabs from '@/ui/Tabs';
 import Folded from '@/ui/Folded';
 import Pickable from '@/ui/Pickable';
 import Chip from '@/ui/Chip';
-import { openMushaf, toTab } from '@/lib/ways';
+import { openMushaf, goTo } from '@/lib/ways';
 import { plainName, termOfParagraph } from '@shared/quran/balaghaTerms';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLoaded } from '@/lib/hooks/useLoaded';
@@ -112,7 +112,7 @@ function TermLink({ paragraph, palette, onClose }: { paragraph: ItqanParagraph; 
   // see R0055
   return (
     <Chip small label={label} on={false} palette={palette} accessibilityLabel={`${label} في مصطلحات البلاغة`}
-      onPress={() => { onClose(); toTab({ pathname: '/term', params: { name: term } }); }} />
+      onPress={() => { onClose(); goTo({ pathname: '/term', params: { name: term } }); }} />
   );
 }
 

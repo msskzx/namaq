@@ -8,7 +8,7 @@ import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import IconTile from '@/ui/IconTile';
 import Empty from '@/ui/Empty';
@@ -32,7 +32,7 @@ export const QURAN_TILES: { route: string; label: string; Icon: (props: LucidePr
 ];
 
 const ToolTile = ({ tile: { route, label, Icon }, palette }: { tile: (typeof QURAN_TILES)[number]; palette: Palette }) => (
-  <IconTile label={label} Icon={Icon} palette={palette} onPress={() => toTab(route as Parameters<typeof toTab>[0])} />
+  <IconTile label={label} Icon={Icon} palette={palette} onPress={() => goTo(route as Parameters<typeof goTo>[0])} />
 );
 
 const loose = (text: string) => normalizeWord(text).replace(/\s+/g, ' ').trim();

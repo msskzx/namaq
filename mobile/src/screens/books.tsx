@@ -15,7 +15,7 @@ import { size } from '@/components/Books';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { addBook, bookState, removeBook, useBooks, type BookState } from '@/lib/books';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import Card from '@/ui/Card';
 import IconButton, { NAMED_HEIGHT } from '@/ui/IconButton';
@@ -38,7 +38,7 @@ export default function LibraryScreen() {
   const tuhfa = held(TUHFA);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في المكتبة', label: 'ابحث في المكتبة' }}>
+      <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في المكتبة', label: 'ابحث في المكتبة' }}>
         <IconButton name={editing ? 'تم' : 'عدّل'} Icon={editing ? Check : Pencil} label={editing ? 'تم' : 'تعديل الكتب'} onPress={() => setEditing(!editing)} on={editing} />
       </TopBar>
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingBottom: bottom, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -47,7 +47,7 @@ export default function LibraryScreen() {
           return <BookCard key={book.id} book={book} palette={palette} editing={editing} fasila={fasila && isReaderBook(book.id) ? pageName(book.id, fasila.part, fasila.page) : null} />;
         })}
         {!shown.length && !tuhfa && <View style={{ flexBasis: '100%' }}><Empty text="لا كتاب بهذا الاسم" palette={palette} /></View>}
-        {tuhfa && <Shelf palette={palette} label={TUHFA.title} onPress={editing ? undefined : () => toTab('/tuhfa')} kind={TUHFA.kind} title={TUHFA.title} by={TUHFA.by} />}
+        {tuhfa && <Shelf palette={palette} label={TUHFA.title} onPress={editing ? undefined : () => goTo('/tuhfa')} kind={TUHFA.kind} title={TUHFA.title} by={TUHFA.by} />}
       </ScrollView>
     </View>
   );
@@ -56,8 +56,8 @@ export default function LibraryScreen() {
 export function BookCard({ book, palette, editing, fasila, width }: { book: Book; palette: Palette; editing: boolean; fasila: string | null; width?: number }) {
   const state = bookState(book.id);
   const reads = isReaderBook(book.id);
-  const open = book.kind === 'hadith' ? () => toTab({ pathname: '/hadith-book', params: { book: book.id } })
-    : reads && state === 'on' ? () => toTab({ pathname: '/book', params: { id: book.id } }) : undefined;
+  const open = book.kind === 'hadith' ? () => goTo({ pathname: '/hadith-book', params: { book: book.id } })
+    : reads && state === 'on' ? () => goTo({ pathname: '/book', params: { id: book.id } }) : undefined;
   const foot = state === 'failed' ? { text: 'تعذّر التنزيل', accent: true }
     : fasila && state === 'on' && !editing ? { text: `فاصلتك: ${fasila}`, accent: true, fasila: true }
     : book.kind === 'hadith' && state === 'on' && !editing ? { text: 'يُقرأ من تبويب الحديث', accent: false }

@@ -19,7 +19,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { DhikrCard } from '@/components/Adhkar';
 import { useSaidToday } from '@/lib/adhkar';
 import { buzz } from '@/lib/haptics';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
 
@@ -59,7 +59,7 @@ export default function DhikrScreen() {
     say(id, target);
     if (saidCount(count, id) + 1 >= target && at + 1 < items.length) next.after(600, () => { setCompact(false); setIndex(at + 1); });
   };
-  const back = () => (router.canGoBack() ? router.back() : toTab('/utilities'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/utilities'));
   const said = items.filter(item => saidDone(count, saidKey(occasion, item.id))).length;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>

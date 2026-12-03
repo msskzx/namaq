@@ -1,6 +1,6 @@
 # المصادر والتراخيص
 
-`mobile/src/app/(tabs)/(home)/attributions.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/attributions.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

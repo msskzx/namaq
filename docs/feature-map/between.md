@@ -1,6 +1,6 @@
 # بين عدة أشخاص
 
-`mobile/src/app/(tabs)/(tarajim)/between.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -8,10 +8,10 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["غرفة الاختبار الجماعي"]) --> me
-  in3(["الاختبار"]) --> me
-  in4(["الاختبارات"]) --> me
-  in5(["الترجمة"]) --> me
+  in2(["الترجمة"]) --> me
+  in3(["غرفة الاختبار الجماعي"]) --> me
+  in4(["الاختبار"]) --> me
+  in5(["الاختبارات"]) --> me
   in6(["التراجم"]) --> me
   in7(["الصلات"]) --> me
   me -- "…" --> out0["الصلات"]
@@ -23,10 +23,10 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [الاختبارات](quizzes.md)
-- [الترجمة](person.md)
 - [التراجم](tarajim.md)
 - [الصلات](ties.md)
 

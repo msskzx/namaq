@@ -5,7 +5,7 @@ import { pieceSources } from '@shared/quran/pieceSources';
 import { EMPTY_LIST, type ListState } from '@/lib/branchList';
 import { around as aroundSetting } from '@/lib/settings';
 import { useFitHeight } from '@/lib/useFit';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import OpenButton from '@/ui/OpenButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
@@ -23,7 +23,7 @@ export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave,
   const [height, onFit] = useFitHeight(Math.max(TREE_HEIGHT, Math.round(screen * TREE_SHARE)));
   const shown = pieces[at] ?? pieces[0];
   const embedded = useMemo(() => {
-    const open = (piece: BranchPiece) => toTab({ pathname: '/branches', params: { tree: piece.id } });
+    const open = (piece: BranchPiece) => goTo({ pathname: '/branches', params: { tree: piece.id } });
     const lead = <OpenButton label={leave?.label ?? 'افتح الشجرة في متشابهات القرآن'} onPress={leave?.onPress ?? (() => open(shown))} palette={palette} />;
     return { open, ayatRoom: { height: room, set: setRoom }, onFit, extra: { lead, aside } };
   }, [room, onFit, shown, aside, leave, palette]);

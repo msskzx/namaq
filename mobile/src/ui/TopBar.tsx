@@ -12,7 +12,8 @@ import Logo from '@/components/Logo';
 import SettingsSheet from '@/components/SettingsSheet';
 import { usePalette } from '@/lib/theme';
 import { useCompact } from '@/lib/chrome';
-import { toHub, toShelf, toTab } from '@/lib/ways';
+import { useSegments } from 'expo-router';
+import { back as goBack, toHub, toShelf, goTo } from '@/lib/ways';
 
 const HEIGHT = 52;
 export const TOP_BAR = HEIGHT;
@@ -20,7 +21,7 @@ export const TOP_BAR_SEARCH_MAX = 480;
 const SIDE = 54;
 const NAMED_SIDE = 64;
 
-export default function TopBar({ children, middle, away: putAway = false, settings: withSettings = false, pinned = false, center = false, help, back, hub = false, shelf = false, search }: { children?: React.ReactNode;
+export default function TopBar({ children, middle, away: putAway = false, settings: withSettings = false, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search }: { children?: React.ReactNode;
   away?: boolean;
   middle?: React.ReactNode;
   settings?: boolean; pinned?: boolean; center?: boolean;
@@ -31,6 +32,9 @@ export default function TopBar({ children, middle, away: putAway = false, settin
   help?: () => void;
 }) {
   const palette = usePalette();
+  const segments: readonly string[] = useSegments();
+  const [tab] = useState(() => segments[1]);
+  const back = backTo ?? ((hub && tab !== '(quran)') || (shelf && tab !== '(library)') ? goBack : undefined);
   const side = Math.max(SIDE, 12 + (back ? 42 : (hub || shelf) ? NAMED_SIDE : 0) + (withSettings ? NAMED_SIDE + 8 : 0));
   const insets = useSafeAreaInsets();
   const [settings, setSettings] = useState(false);
@@ -61,7 +65,7 @@ export default function TopBar({ children, middle, away: putAway = false, settin
           {center ? null : children}
         </View>
         {help && <IconButton name="مساعدة" Icon={CircleHelp} label="مساعدة" onPress={help} />}
-        {withSettings && <Tap onPress={() => toTab('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
+        {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
           <Logo size={34} />
         </Tap>}
       </Animated.View>

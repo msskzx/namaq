@@ -16,7 +16,7 @@ import LoadingDots from '@/ui/LoadingDots';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { toTab, openBab, openSahih } from '@/lib/ways';
+import { goTo, openBab, openSahih, replaceInTab } from '@/lib/ways';
 import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
 import { SahihDownload, SahihHadithCard } from '@/components/Sahih';
 
@@ -55,7 +55,7 @@ function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
     const words = plainText(typed).split(' ').filter(Boolean);
     return kitab.babs.map((_, at) => at).filter(at => words.every(word => plainText(kitab.babs[at].title).includes(word)));
   }, [kitab, typed]);
-  const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const headed = kitab.babs.filter(bab => bab.title).length;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
@@ -90,8 +90,8 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
   const said = file?.said[at] ?? '';
   const hadith = file?.hadith.filter(each => each.bab === at) ?? [];
   const headed = kitab.babs.filter(each => each.title).length;
-  const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
-  const go = (to: number) => router.replace({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n), bab: String(to) } });
+  const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
+  const go = (to: number) => replaceInTab({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n), bab: String(to) } });
   const neighbour = (to: number) => kitab.babs[to] && (kitab.babs[to].title || to === 0) ? to : undefined;
   const before = neighbour(at - 1);
   const after = neighbour(at + 1);
@@ -101,7 +101,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
         <View style={{ flexDirection: 'row' }}>
-          <Button variant="plain" label={`${kitab.title}${bab.title ? ` · الباب ${num(babNumber(kitab, at))} من ${num(headed)}` : ''}`} onPress={() => router.replace({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n) } })} />
+          <Button variant="plain" label={`${kitab.title}${bab.title ? ` · الباب ${num(babNumber(kitab, at))} من ${num(headed)}` : ''}`} onPress={() => replaceInTab({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n) } })} />
         </View>
         {bab.opening && <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 40, textAlign: 'right' }}>{bab.opening}</Text>}
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, lineHeight: 44, textAlign: 'right' }}>{bab.title || 'في أول الكتاب، قبل أول باب'}</Text>
@@ -131,7 +131,7 @@ export default function HadithKitabScreen() {
   const { book: slug = '', kitab: n = '', bab: at } = useLocalSearchParams<{ book?: string; kitab?: string; bab?: string }>();
   const book = isSahihSlug(slug) ? SAHIH[slug] : undefined;
   const kitab = book?.kitabs.find(each => each.n === Number(n));
-  const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   if (!book || !kitab) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
   if (at !== undefined && kitab.babs[Number(at)]) return <BabPage key={at} book={book} kitab={kitab} at={Number(at)} />;
   return <KitabIndex book={book} kitab={kitab} />;

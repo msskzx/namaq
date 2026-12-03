@@ -40,20 +40,17 @@ test.describe('going back', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test('a tool opened straight away still has the hub under it', async ({ page }) => {
-    await open(page, '/order');
-    await page.getByRole('button', { name: 'أدوات القرآن' }).last().click();
-    await expect(page).toHaveURL(/\/quran$/);
-  });
-
-  test('the grid on a compare opened from a tree goes straight to the hub', async ({ page }) => {
+  // Links open in the tab you are in (owner, 2026-12-03, docs/plans/links-stay-in-tab.md): a tool opened outside the Quran tab
+  // shows a back arrow instead of the tools grid, and back returns to the page it was opened from.
+  test('a compare opened from a tree goes back to the tree, not to the Quran hub', async ({ page }) => {
     await openCards(page);
     await page.getByRole('button', { name: 'في المقارنة' }).first().click();
     const pick = page.getByRole('dialog');
     if (await pick.isVisible().catch(() => false)) await pick.getByRole('button').first().click();
     await expect(page).toHaveURL(/\/compare/);
-    await page.getByRole('button', { name: 'أدوات القرآن' }).last().click();
-    await expect(page).toHaveURL(/\/quran$/);
+    await expect(page.getByRole('button', { name: 'أدوات القرآن' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'رجوع' }).last().click();
+    await expect(page).toHaveURL(/\/branches/);
   });
 
   test('the search goes back home, by its arrow or the home button', async ({ page }) => {
@@ -71,14 +68,14 @@ test.describe('going back', () => {
   test.describe('with the mutashabih picked', () => {
     test.use({ seed: { interests: '["mutashabih"]', 'interests-surprise': '0' } });
 
-    test('a tool opened from home before the Quran button was ever tapped still has the hub under it', async ({ page }) => {
+    test('a tree opened from home goes back home', async ({ page }) => {
       await open(page, '/');
       const button = page.getByRole('button', { name: 'افتح الشجرة في متشابهات القرآن' }).first();
       await button.scrollIntoViewIfNeeded();
       await button.click();
       await expect(page).toHaveURL(/\/branches/);
-      await page.getByRole('button', { name: 'أدوات القرآن' }).last().click();
-      await expect(page).toHaveURL(/\/quran$/);
+      await page.getByRole('button', { name: 'رجوع' }).last().click();
+      await expect(page).toHaveURL(/\/$/);
     });
   });
 
@@ -102,13 +99,28 @@ test.describe('going back', () => {
     await expect(page).toHaveURL(/\/branches/);
     // One trees page, brought to the front: going back leaves the trees, it does not land on another copy of them.
     await expect(page.getByRole('button', { name: 'في المقارنة' }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'أدوات القرآن' }).last().click();
+    await page.getByRole('button', { name: 'رجوع' }).last().click();
     await expect(page).not.toHaveURL(/\/branches/);
   });
 
-  test('the saved list opened straight away goes home by its arrow', async ({ page }) => {
-    await open(page, '/library');
+  test('the saved list opened from home goes home by its arrow', async ({ page }) => {
+    await open(page, '/');
+    await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
+    await expect(page).toHaveURL(/\/library/);
     await page.getByRole('button', { name: 'رجوع' }).last().click();
     await expect(page).toHaveURL(/\/$/);
   });
+});
+
+// Owner, 2026-12-03 (docs/plans/links-stay-in-tab.md): a person opens in the tab you are in, so the home tab stays lit and back
+// returns to the search, where before it switched to the Tarajim tab and back went to its hub.
+test('a person found from home opens in the home tab, and back returns to the search', async ({ page }) => {
+  await open(page, '/');
+  await page.getByRole('button', { name: 'البحث' }).click();
+  await page.getByLabel('ابحث في كل شيء').fill('أبو بكر الصديق');
+  await page.getByRole('link', { name: /^أبو بكر الصديق/ }).first().click();
+  await expect(page).toHaveURL(/\/person\?slug=/);
+  await expect(page.getByRole('tab', { name: 'الرئيسية' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('button', { name: 'رجوع' }).last().click();
+  await expect(page).toHaveURL(/\/search/);
 });

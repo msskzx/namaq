@@ -1,6 +1,6 @@
 # تحفة الأطفال
 
-`mobile/src/app/(tabs)/(quran)/tuhfa.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tuhfa.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

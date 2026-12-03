@@ -1,6 +1,6 @@
 # المصطلح
 
-`mobile/src/app/(tabs)/(quran)/term.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/term.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

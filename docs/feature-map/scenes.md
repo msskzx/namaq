@@ -1,6 +1,6 @@
 # مشاهد
 
-`mobile/src/app/(tabs)/(quran)/scenes.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/scenes.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
