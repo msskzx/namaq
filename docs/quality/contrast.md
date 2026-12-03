@@ -52,7 +52,7 @@ black ink, which the owner rejected.
 
 The row where the reader is in a list (owner, 2026-12-02: a soft accent band, app-wide) is the one place 1.4.11 is
 checked. A pale band can't reach 3:1 from the page, so `hereRow` (`mobile/src/ui/hereRow.ts`) adds an accent edge on
-the row's right side, and `palette.test.ts` checks that edge at 3:1 from every surface and the row's ink, muted and
+the row's right side, and `palette.test.ts` checks that edge at 3:1 from every opaque surface (paper, deep paper, card, the tints) and the row's ink, muted and
 accent text at 4.5:1 on the band (`hereTones` in `mobile/src/lib/marks.ts`).
 
 ## The lint rule
