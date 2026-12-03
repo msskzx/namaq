@@ -6,7 +6,6 @@ import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { num } from '@shared/quran/arabicNumber';
 import TabHint from '@/components/TabHint';
 import TopBar from '@/ui/TopBar';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import HelpSheet from '@/components/HelpSheet';
 import TreePager from '@/components/TreePager';
@@ -88,20 +87,7 @@ export default function BranchesScreen() {
   });
   const at = useRef(0);
   const onIndex = useCallback((index: number) => { at.current = index; }, []);
-  useTabRetap('branches', () => {
-    if (searching) return;
-    if (!browsing) toIndex();
-    else if (isFiltered(list)) change({ ...EMPTY_LIST, filters: tabOf(list) ? { categories: list.filters.categories } : {} });
-  });
   const openSearch = useCallback(() => setSearching(true), []);
-  const toIndex = () => {
-    if (browsing) return;
-    const open = pieces?.[at.current];
-    const surahs = open ? (open.group?.places ?? open.phrase.occurrences).map(place => Number(place.key.split(':')[0])) : [];
-    const surah = list.surah ?? (indexSurah && surahs.includes(indexSurah) ? indexSurah : surahs[0]);
-    if (surah) setIndexSurah(surah);
-    change({ ...EMPTY_LIST, filters: list.filters });
-  };
   const openCard = (piece: BranchPiece, surah: number) => { setIndexSurah(surah); change(list, { id: piece.id }); };
   const indexList = useMemo(() => ({ ...EMPTY_LIST, filters: list.filters }), [list.filters]);
   const openPicker = () => {

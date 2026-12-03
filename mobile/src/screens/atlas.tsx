@@ -22,7 +22,6 @@ import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useTabRetap } from '@/lib/tabRetap';
 import { back } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
 import BattleMap from '@/components/battles/BattleMap';
@@ -94,8 +93,6 @@ export default function AtlasScreen() {
   const bottom = useTabBarSpace();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [barsEnd, setBarsEnd] = useState(0);
-  const [lower, setLower] = useState(0);
-  useTabRetap('atlas', () => setLower(n => n + 1));
   const params = useLocalSearchParams<{ layer?: string; year?: string; place?: string; at?: string }>();
   const years = useMemo(() => lifeYears(BATTLES), []);
   const [layer, setLayer] = useState<AtlasLayer>('life');
@@ -153,7 +150,7 @@ export default function AtlasScreen() {
         </View>
       </View>
       {size.height > 0 && barsEnd > 0 && (
-        <DrawerSheet low={low} high={barsEnd} bottom={bottom} lower={lower} raised={query.trim() !== ''} palette={palette}>
+        <DrawerSheet low={low} high={barsEnd} bottom={bottom} raised={query.trim() !== ''} palette={palette}>
           {query.trim() ? (
             found.length || foundPlaces.length || foundYear
               ? <View style={{ gap: 6 }}>

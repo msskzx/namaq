@@ -16,7 +16,6 @@ import { LeadLink } from '@/ui/ExternalLink';
 import { Section } from '@/components/QuizForm';
 import { usePalette, type Palette } from '@/lib/theme';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
@@ -144,7 +143,6 @@ export default function BattleScreen() {
   const contentsHeight = useRef(0);
   const [current, setCurrent] = useState(0);
   const [past, setPast] = useState(false);
-  useTabRetap('battle', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const battle = battleOf(slug);
   if (!battle) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
