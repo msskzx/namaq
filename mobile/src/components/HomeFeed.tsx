@@ -1,5 +1,5 @@
 import { createContext, isValidElement, memo, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
+import { AppState, Dimensions, View } from 'react-native';
 import { COLUMN_GAP, PageWidthProvider, usePageWidth } from '@/ui/column';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { CalendarDays, MapPin, ChartNoAxesColumn, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, Users, type LucideProps } from 'lucide-react-native';
@@ -89,8 +89,8 @@ import EventPlaces from './EventPlaces';
 import { placesOf as eventPlaces, storyMap } from '@shared/quran/prophets/story';
 import { STORIES as STORY_EVENTS } from '@shared/quran/prophets/stories';
 import CompareCard from './CompareCard';
-import TreePager from './TreePager';
-import { aliasesOf, EMPTY_LIST } from '@/lib/branchList';
+import TreePost from './TreePost';
+import { aliasesOf } from '@/lib/branchList';
 import { shownBookmarks } from '@/lib/home';
 import { REVIEW_LABEL, reviewForgotten } from './HomeCards';
 import { forgottenOrder, reviewPosition, type RecitePosition } from '@shared/quran/recite';
@@ -108,7 +108,7 @@ import { openIntent, openTreesOf, openUtility, toTab, openAyahPage, openProphetS
 import OpenButton from '@/ui/OpenButton';
 import { FEATURE_ICON, QUIZ_ICON } from './featureIcons';
 import { juzLabel, openJuz } from '@/lib/juz';
-import { around as aroundSetting, penRule, prayerPlace, prayerSettings } from '@/lib/settings';
+import { penRule, prayerPlace, prayerSettings } from '@/lib/settings';
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
 import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
@@ -900,30 +900,10 @@ export function FeedQuiz({ kind, seed, palette, sub, home = true }: { kind: Feed
 
 export const quizBookOn = (kind: FeedQuizKind) => { const book = QUIZ_BOOKS[kind]; return !book || bookState(book) === 'on'; };
 
-const TREE_HEIGHT = 470;
-const TREE_SHARE = 0.68;
-
-const TreePost = memo(function TreePost({ piece, palette }: { piece: BranchPiece; palette: Palette }) {
-  const [around] = aroundSetting.use();
+const TreeFeedPost = memo(function TreeFeedPost({ piece, palette }: { piece: BranchPiece; palette: Palette }) {
   const pieces = useMemo(() => [piece], [piece]);
-  const [room, setRoom] = useState(0);
-  const { height: screen } = useWindowDimensions();
-  const [height, onFit] = useFitHeight(Math.max(TREE_HEIGHT, Math.round(screen * TREE_SHARE)));
-  const embedded = useMemo(() => {
-    const open = (at: BranchPiece) => toTab({ pathname: '/branches', params: { tree: at.id } });
-    const lead = <OpenButton label="افتح الشجرة في متشابهات القرآن" onPress={() => open(piece)} palette={palette} />;
-    return { open, ayatRoom: { height: room, set: setRoom }, onFit, extra: { lead, aside: <NotMineMenu /> } };
-  }, [room, onFit, piece, palette]);
-  const sources = useMemo(() => sourcesOf(pieceSources(piece.keys, piece.group)), [piece]);
-  return (
-    <View style={{ gap: 4 }}>
-      <PostHead Icon={FEATURE_ICON.trees} title="من متشابهات القرآن" sub={placesOf(piece.keys)} open={topic('/branches', 'افتح متشابهات القرآن')} palette={palette} />
-      <View style={{ height: height + room }}>
-        <TreePager pieces={pieces} list={EMPTY_LIST} palette={palette} around={around} start={0} embedded={embedded} />
-      </View>
-      <SourceLine named={sources} sources={sources} palette={palette} />
-    </View>
-  );
+  return <TreePost pieces={pieces} aside={<NotMineMenu />} palette={palette}
+    head={<PostHead Icon={FEATURE_ICON.trees} title="من متشابهات القرآن" sub={placesOf(piece.keys)} open={topic('/branches', 'افتح متشابهات القرآن')} palette={palette} />} />;
 });
 
 function SavedAyahPost({ ayah, palette }: { ayah: string; palette: Palette }) {
@@ -949,7 +929,7 @@ function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
   }, [item]);
   if ('card' in found) return found.card ? <SavedFeedCard id={found.card} palette={palette} /> : null;
   if ('ayah' in found) return found.ayah && /^\d+:\d+$/.test(found.ayah) && shortNames[Number(found.ayah.split(':')[0])] ? <SavedAyahPost ayah={found.ayah} palette={palette} /> : null;
-  if ('piece' in found) return found.piece ? <TreePost piece={found.piece} palette={palette} /> : null;
+  if ('piece' in found) return found.piece ? <TreeFeedPost piece={found.piece} palette={palette} /> : null;
   return found.pair ? <PairPost pair={found.pair} palette={palette} /> : null;
 }
 
@@ -1644,7 +1624,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
         const piece = trees[at];
         key = `t${piece?.id ?? at}`;
         item = piece?.id;
-        post = piece ? <TreePost piece={piece} palette={palette} /> : null;
+        post = piece ? <TreeFeedPost piece={piece} palette={palette} /> : null;
       } else {
         item = items[slot.kind as ListKind]?.[at];
         key = `${slot.kind}:${item ?? at}`;

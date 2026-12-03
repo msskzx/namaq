@@ -28,24 +28,25 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `OpeningRows` | ‹›:1 | [المصحف](read.md) | [components/OpeningRows.tsx:58](../../mobile/src/components/OpeningRows.tsx#L58) |
+| `TreePost` | (open) | [متشابهات القرآن](branches.md) | [components/TreePost.tsx:26](../../mobile/src/components/TreePost.tsx#L26) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:115](../../mobile/src/components/battles/BattleParts.tsx#L115) |
-| `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:89](../../mobile/src/screens/ayah.tsx#L89) |
-|  | افتح ‹› في المصحف | [المصحف](read.md) | [screens/ayah.tsx:92](../../mobile/src/screens/ayah.tsx#L92) |
-|  | سمّع من هذه الآية | [المصحف](read.md) | [screens/ayah.tsx:94](../../mobile/src/screens/ayah.tsx#L94) |
-|  | (onJump) | [المصحف](read.md) | [screens/ayah.tsx:118](../../mobile/src/screens/ayah.tsx#L118) |
-| `SectionPart` | التفسير في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:145](../../mobile/src/screens/ayah.tsx#L145) |
-|  | الكشاف في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:158](../../mobile/src/screens/ayah.tsx#L158) |
-|  | القراءات في صفحتها | [القراءات](qiraat.md) | [screens/ayah.tsx:165](../../mobile/src/screens/ayah.tsx#L165) |
-|  | متشابهات الآية | [متشابهات القرآن](branches.md) | [screens/ayah.tsx:173](../../mobile/src/screens/ayah.tsx#L173) |
-|  | كل مقارنات ‹› | [مقارنة السور](compare.md) | [screens/ayah.tsx:182](../../mobile/src/screens/ayah.tsx#L182) |
-|  | افتح «‹›» في فواتح السور | [فواتح السور](openings.md) | [screens/ayah.tsx:190](../../mobile/src/screens/ayah.tsx#L190) |
-|  | افتح ‹› في الأقسام | [الأقسام](oaths.md) | [screens/ayah.tsx:200](../../mobile/src/screens/ayah.tsx#L200) |
-|  | افتح ‹› | [القصة](story.md) | [screens/ayah.tsx:210](../../mobile/src/screens/ayah.tsx#L210) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:219](../../mobile/src/screens/ayah.tsx#L219) |
-|  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:237](../../mobile/src/screens/ayah.tsx#L237) |
-| `ProphetPart` | (go) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:266](../../mobile/src/screens/ayah.tsx#L266) |
-| `IrabPart` | العكبري في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:284](../../mobile/src/screens/ayah.tsx#L284) |
-| `WordsPart` | الكلمة في القرآن | [الكلمة](word.md) | [screens/ayah.tsx:296](../../mobile/src/screens/ayah.tsx#L296) |
+| `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:90](../../mobile/src/screens/ayah.tsx#L90) |
+|  | افتح ‹› في المصحف | [المصحف](read.md) | [screens/ayah.tsx:93](../../mobile/src/screens/ayah.tsx#L93) |
+|  | سمّع من هذه الآية | [المصحف](read.md) | [screens/ayah.tsx:95](../../mobile/src/screens/ayah.tsx#L95) |
+|  | (onJump) | [المصحف](read.md) | [screens/ayah.tsx:119](../../mobile/src/screens/ayah.tsx#L119) |
+| `TreesPart` | افتح متشابهات الآية | [متشابهات القرآن](branches.md) | [screens/ayah.tsx:137](../../mobile/src/screens/ayah.tsx#L137) |
+| `SectionPart` | التفسير في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:158](../../mobile/src/screens/ayah.tsx#L158) |
+|  | الكشاف في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:171](../../mobile/src/screens/ayah.tsx#L171) |
+|  | القراءات في صفحتها | [القراءات](qiraat.md) | [screens/ayah.tsx:178](../../mobile/src/screens/ayah.tsx#L178) |
+|  | كل مقارنات ‹› | [مقارنة السور](compare.md) | [screens/ayah.tsx:186](../../mobile/src/screens/ayah.tsx#L186) |
+|  | افتح «‹›» في فواتح السور | [فواتح السور](openings.md) | [screens/ayah.tsx:194](../../mobile/src/screens/ayah.tsx#L194) |
+|  | افتح ‹› في الأقسام | [الأقسام](oaths.md) | [screens/ayah.tsx:204](../../mobile/src/screens/ayah.tsx#L204) |
+|  | افتح ‹› | [القصة](story.md) | [screens/ayah.tsx:214](../../mobile/src/screens/ayah.tsx#L214) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:223](../../mobile/src/screens/ayah.tsx#L223) |
+|  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:241](../../mobile/src/screens/ayah.tsx#L241) |
+| `ProphetPart` | (go) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:270](../../mobile/src/screens/ayah.tsx#L270) |
+| `IrabPart` | العكبري في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:288](../../mobile/src/screens/ayah.tsx#L288) |
+| `WordsPart` | الكلمة في القرآن | [الكلمة](word.md) | [screens/ayah.tsx:300](../../mobile/src/screens/ayah.tsx#L300) |
 
 ## Sheets
 
