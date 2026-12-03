@@ -61,6 +61,30 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(item => item.id)).toContain('ayah:37:3');
   });
 
+  test('on a view of several ayat (an oath), a held word is found in its own ayah, as in the mushaf', async ({ page }) => {
+    await open(page, '/oaths');
+    await longPress(page, page.getByText('ذِكۡرًا', { exact: true }).first());
+    await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'الآية ٣' })).toBeChecked();
+  });
+
+  test('on a view of several ayat (an oath), a drag selects words, as in the mushaf', async ({ page }) => {
+    await open(page, '/oaths');
+    const from = (await page.getByText('ذِكۡرًا', { exact: true }).first().boundingBox())!;
+    const to = await page.evaluate(() => [...document.querySelectorAll('div,span')].find(node => !node.children.length && node.textContent?.trim().endsWith('لِيَٰتِ'))!.getBoundingClientRect().toJSON() as DOMRect);
+    const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+    const end = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(start.x + ((end.x - start.x) * step) / 10, start.y + ((end.y - start.y) * step) / 10);
+      await page.waitForTimeout(20);
+    }
+    await page.mouse.up();
+    await expect(page.getByRole('button', { name: /^مواضع «[^»]+ [^»]+»/ })).toBeVisible();
+  });
+
   test('the pressed ayah and word turn yellow while the menu is open, as in the mushaf (owner, 2026-12-03)', async ({ page }) => {
     await open(page, '/ayah?key=93:3');
     const cardEnd = async () => (await page.getByRole('button', { name: /^المصدر: المصحف/ }).first().boundingBox())!.y;

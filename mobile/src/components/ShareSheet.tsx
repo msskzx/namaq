@@ -5,7 +5,7 @@ import { captureRef } from 'react-native-view-shot';
 import { Clapperboard, ImageDown, Link, ListVideo, Send } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import LoadingDots from '@/ui/LoadingDots';
-import Sheet, { CLOSE_MS } from '@/ui/Sheet';
+import { CLOSE_MS, FullScreen } from '@/ui/Sheet';
 import { MODAL_GAP, closeShare, useShareRequest } from '@/lib/shareImage';
 import { CAPTURE_RESULT, saveImageFiles, shareImageFile } from '@/lib/shareFile';
 import SharePages, { ShareBrand, type Shot } from './SharePages';
@@ -85,7 +85,7 @@ export default function ShareSheet() {
     void saveImageFiles(shots.map(each => each.uri)).then(ok => setSaved(ok ? 'saved' : 'denied'), () => setSaved('failed'));
   };
   return (
-    <Sheet open={!!request} onClose={closeShare} onDismiss={dismissed} full title="مشاركة" palette={palette}>
+    <FullScreen open={!!request} onClose={closeShare} onDismiss={dismissed} title="مشاركة" end="إلغاء" palette={palette}>
       <View style={{ flex: 1 }}>
         {pictures && !shots && !failed && (
           <SharePages paged={pictures} width={frameWidth} palette={palette} onShots={gotShots} onFail={failedShots} />
@@ -131,6 +131,6 @@ export default function ShareSheet() {
           {request?.link && <IconButton centre={roundCentre(true)} name="الرابط" label="مشاركة الرابط" onPress={link} Icon={Link} tone="ink" />}
         </View>
       </View>
-    </Sheet>
+    </FullScreen>
   );
 }
