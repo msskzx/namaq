@@ -44,7 +44,9 @@ export function ayahText(key: string): string {
   return '';
 }
 
-export const ayahMushafWords = (key: string): string[] => ayahMushafTokens(key).filter(word => word !== '۞');
+export const HIZB_MARK = '۞';
+
+export const ayahMushafWords = (key: string): string[] => ayahMushafTokens(key).filter(word => word !== HIZB_MARK);
 
 export function ayahMushafTokens(key: string): string[] {
   const start = pageOfAyah(key);
