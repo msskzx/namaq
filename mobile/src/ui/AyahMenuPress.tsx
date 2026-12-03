@@ -1,24 +1,70 @@
-import { useContext, useMemo, type ReactElement } from 'react';
+import { useContext, useMemo, useState, type ReactElement } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { AyahMenuContext } from './ayahMenuContext';
-import type { WordAddress } from '@/lib/hooks/useWordViews';
+import type { WordAddress, WordBox } from '@/lib/hooks/useWordViews';
+import { wordAtPoint } from '@shared/quran/selection';
 import { buzz } from '@/lib/haptics';
 
 export type AyahMenuKeys = string | readonly string[] | false;
 
 const menuKeys = (menu: AyahMenuKeys): string[] => (menu === false ? [] : typeof menu === 'string' ? [menu] : [...menu]);
 
-export function AyahMenuPress({ menu, from, wordAt, children }: { menu: AyahMenuKeys; from?: string;
-  wordAt?: (x: number, y: number, keys: readonly string[]) => Promise<WordAddress | undefined>; children: ReactElement }) {
-  const open = useContext(AyahMenuContext);
+const HOLD_MS = 500;
+const PAN_REACH = 40;
+
+type Dragging = { key: string; anchor: number; now: number; boxes: (WordBox | null)[] };
+type Pressing = { down: boolean; panning: boolean; session: Dragging | null };
+
+function pressState() {
+  let state: Pressing = { down: false, panning: false, session: null };
+  return { get: () => state, set: (next: Partial<Pressing>) => { state = { ...state, ...next }; } };
+}
+
+export function AyahMenuPress({ menu, from, wordAt, boxesOf, children }: { menu: AyahMenuKeys; from?: string;
+  wordAt?: (x: number, y: number, keys: readonly string[]) => Promise<WordAddress | undefined>;
+  boxesOf?: (key: string, into: (WordBox | null)[]) => void; children: ReactElement }) {
+  const menuOf = useContext(AyahMenuContext);
   const keys = useMemo(() => menuKeys(menu), [menu]);
-  const press = useMemo(() => (keys.length && open
-    ? Gesture.LongPress().runOnJS(true).onStart(event => {
-      buzz();
-      const at = { x: event.absoluteX, y: event.absoluteY };
-      if (!wordAt) { open(keys, at, undefined, from); return; }
-      void wordAt(at.x, at.y, keys).then(word => open(keys, at, word, from));
-    })
-    : null), [keys, open, wordAt, from]);
+  const [pressing] = useState(pressState);
+  const press = useMemo(() => {
+    if (!keys.length || !menuOf) return null;
+    const { open, drag, release } = menuOf;
+    const lift = (event: { absoluteX: number; absoluteY: number }) => {
+      const { down, session } = pressing.get();
+      if (!down) return;
+      pressing.set({ down: false, panning: false, session: null });
+      if (session && session.now !== session.anchor) drag(from, session.now, { x: event.absoluteX, y: event.absoluteY }, true);
+      else release(from);
+    };
+    const hold = Gesture.LongPress().minDuration(HOLD_MS).maxDistance(PAN_REACH).runOnJS(true)
+      .onStart(event => {
+        buzz();
+        pressing.set({ down: true, panning: false, session: null });
+        const at = { x: event.absoluteX, y: event.absoluteY };
+        if (!wordAt) { open(keys, at, undefined, from, pressing.get().down); return; }
+        void wordAt(at.x, at.y, keys).then(word => {
+          const { down } = pressing.get();
+          open(keys, at, word, from, down);
+          if (word && boxesOf && down) pressing.set({ session: { key: word.key, anchor: word.word, now: word.word, boxes: [] } });
+        });
+      })
+      .onFinalize(event => { if (!pressing.get().panning) lift(event); });
+    const across = Gesture.Pan().activateAfterLongPress(HOLD_MS).runOnJS(true)
+      .onStart(() => {
+        pressing.set({ panning: true });
+        const { session } = pressing.get();
+        if (session && boxesOf) boxesOf(session.key, session.boxes);
+      })
+      .onUpdate(event => {
+        const { session } = pressing.get();
+        if (!session) return;
+        const now = wordAtPoint(session.boxes, event.absoluteX, event.absoluteY);
+        if (now === null || now === session.now) return;
+        session.now = now;
+        drag(from, now, { x: event.absoluteX, y: event.absoluteY }, false);
+      })
+      .onFinalize(lift);
+    return Gesture.Simultaneous(hold, across);
+  }, [keys, menuOf, wordAt, boxesOf, from, pressing]);
   return press ? <GestureDetector gesture={press}>{children}</GestureDetector> : children;
 }

@@ -5,7 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { ArrowLeft, EyeOff, Lightbulb, LightbulbOff, History, List, Pointer } from 'lucide-react-native';
+import { ArrowLeft, EyeOff, LightbulbOff, History, List, Pointer } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
 import { ayahBookmarkId, ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
@@ -31,7 +31,7 @@ import BalaghaSheet from './BalaghaSheet';
 import GharibSheet, { type GharibTarget } from './GharibSheet';
 import ActButton, { type ButtonBox } from '@/ui/ActButton';
 import FloatingMenu from '@/ui/FloatingMenu';
-import { ayahMenuGroups, useAyahMenuFacts } from './AyahMenu';
+import { ayahMenuGroups, ForgotChoice, useAyahMenuFacts } from './AyahMenu';
 import FasilaIcon from './FasilaIcon';
 import { shareAyah } from './AyahShare';
 import ListenFloat from './ListenFloat';
@@ -491,11 +491,8 @@ export default function Reader() {
           }, palette)} />
       )}
       {actions?.bubble && lit && !actions.dragging && (
-        <FloatingMenu bubble at={{ x: actions.bubble.x + actions.bubble.width / 2, y: actions.bubble.y }} span={actions.bubble.height}
-          label="ما نسيت" onClose={() => setActions(was => was && { ...was, bubble: undefined })} top={pageInsets.top} palette={palette}>
-          <ActButton wide Icon={ayahForgot ? LightbulbOff : Lightbulb} label={ayahForgot ? 'تذكّرت الآية' : 'نسيت الآية'} name="الآية" palette={palette} on={ayahForgot} onPress={() => toggleForgot([actions.key])} />
-          <ActButton wide Icon={litForgot ? LightbulbOff : Lightbulb} label={`${litForgot ? 'تذكّرت' : 'نسيت'} «${litText}»`} quran name={litText} palette={palette} on={litForgot} onPress={() => toggleForgot(litKeys)} />
-        </FloatingMenu>
+        <ForgotChoice box={actions.bubble} ayahOn={ayahForgot} partOn={litForgot} part={litText} onAyah={() => toggleForgot([actions.key])} onPart={() => toggleForgot(litKeys)}
+          onClose={() => setActions(was => was && { ...was, bubble: undefined })} top={pageInsets.top} palette={palette} />
       )}
       <AyahPreviewSheet preview={preview} onClose={() => setPreview(null)} palette={palette} />
       <BulbPop pop={pop} palette={palette} />

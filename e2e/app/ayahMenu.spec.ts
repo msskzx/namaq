@@ -77,6 +77,26 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect.poll(() => banded(held.ayah)).toBe(0);
   });
 
+  test('holding a word and dragging selects words, as in the mushaf: they turn yellow and the menu acts on them (owner, 2026-12-03)', async ({ page }) => {
+    await open(page, '/ayah?key=93:3');
+    const first = page.getByText('مَا', { exact: true }).first();
+    const box = (await expect.poll(() => first.boundingBox()).not.toBeNull().then(() => first.boundingBox()))!;
+    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(start.x - (box.width * 5 * step) / 10, start.y);
+      await page.waitForTimeout(20);
+    }
+    await page.mouse.up();
+    const places = page.getByRole('button', { name: /^مواضع «[^»]+ [^»]+»/ });
+    await expect(places).toBeVisible();
+    await page.getByRole('button', { name: 'نسيت: الآية أو ما أضاءته' }).click();
+    await page.getByRole('button', { name: /^نسيت «/ }).click();
+    await expect.poll(async () => Object.keys((await stored<Record<string, unknown>>(page, 'ayah-forgot')) ?? {}).filter(key => key.startsWith('93:3:')).length).toBeGreaterThan(1);
+  });
+
   test('«استمع» plays the ayah where you are, with the same listening bar as the mushaf', async ({ page }) => {
     const silence = await import('node:fs').then(fs => fs.readFileSync('mobile/assets/silence.mp3'));
     await page.route(/\.mp3($|\?)/, route => route.fulfill({ body: silence, contentType: 'audio/mpeg' }));
