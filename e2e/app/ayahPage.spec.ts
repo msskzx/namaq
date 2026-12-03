@@ -17,23 +17,18 @@ test('tapping a word of the ayah in «كلماتها» shows what each book says
   await page.getByRole('link', { name: 'مُبۡرِمُونَ', exact: true }).click();
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
-  await page.getByRole('button', { name: 'معاني كلمات الآية' }).click();
-  await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toHaveCount(2);
-  await expect(page.getByText(/مغلول اليد/).last()).toBeVisible();
 });
 
-// One kind of section (owner, 2026-11-30): the feature's view in a card capped at 2/3 of the screen with a fade; «افتح» only
-// when the view is cut there, or when the feature holds more than the ayah's part of it.
-test('a section cut by the cap offers its whole view; one that fits does not', async ({ page }) => {
+// One kind of section (owner, 2026-11-30): the feature's view in a card capped at 2/3 of the screen with a fade. Its one
+// «افتح» goes to the feature's own page, never a sheet (owner, 2026-12-03: a sheet is for coming back, a page for going).
+test('a section\'s «افتح» goes to the feature\'s page, not a sheet', async ({ page }) => {
   await open(page, '/ayah?key=2:282');
-  const whole = page.getByRole('button', { name: 'التفسير كاملًا' });
-  await whole.scrollIntoViewIfNeeded();
+  const book = page.getByRole('button', { name: 'التفسير في الكتاب' });
+  await book.scrollIntoViewIfNeeded();
+  await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toHaveCount(0);
+  await book.click();
+  await expect(page).toHaveURL(/\/book\?.*id=sadi/);
   await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(0);
-  await whole.click();
-  await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(1);
-  await open(page, '/ayah?key=10:86');
-  await expect(page.getByText('قال السعدي:', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'التفسير كاملًا' })).toHaveCount(0);
 });
 
 // An entry of Ibn Qutaybah tied to no word of the ayah is not dropped: it shows under «كلماتها» on the ayah as a whole.
