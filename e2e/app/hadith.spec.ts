@@ -1,5 +1,6 @@
 import forty from '../../shared/data/hadith/forty.json';
 import units from '../../shared/data/hadith/units.json';
+import { bookUrl } from '../../shared/books';
 import { expect, open, tab, test } from './fixtures';
 
 const CHAIN_START = 30;
@@ -19,8 +20,10 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
   await page.getByRole('link', { name: 'الحديث الخامس عشر، عن أبي هريرة' }).click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
   await expect(page.getByRole('heading', { name: 'في صحيح البخاري' })).toBeVisible();
-  // «من أخرجه» (owner, 2026-11-19): each book with its number, al-Nawawi's own marked.
-  await expect(page.getByLabel('البخاري ٦٠١٨، سمّاه النووي؛ مسلم ٤٧، سمّاه النووي')).toBeVisible();
+  // «من أخرجه» (owner, 2026-12-02): a list of the books al-Nawawi names, each «book number», no note of ours; a Sahih row
+  // opens that hadith.
+  await expect(page.getByRole('link', { name: 'البخاري ٦٠١٨', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'مسلم ٤٧', exact: true })).toBeVisible();
   // Owner, 2026-12-02: the chain is never cut and not drawn in release 1; the printed isnad stands whole before the words,
   // with no «الرسم» tab.
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(0);
@@ -137,13 +140,33 @@ test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens 
   await expect(page).toHaveURL(/\/quran$/);
 });
 
+// Owner, 2026-12-02: on a Sahih hadith «من أخرجه» is a list; the hadith itself is marked and does not open itself, the
+// other books open theirs, and the Forty is named like every book, «الأربعين النووية ١». No line over the list (owner, 2026-12-03) and nothing of ours, such as «بعضه».
+test.describe('with al-Bukhari downloaded', () => {
+  test.use({ seed: { 'books-saved': ['bukhari'] } });
+
+  test('a Sahih hadith lists the books al-Nawawi names, its own row marked', async ({ page }) => {
+    await page.route(bookUrl('bukhari'), route => route.fulfill({ path: 'data/hadith/sahih/bukhari.json' }));
+    await open(page, '/hadith-sahih?book=bukhari&n=1');
+    await expect(page.getByText('هذا الحديث', { exact: true })).toBeVisible();
+    await expect(page.getByText(/ذكرها النووي|كما ذكر/)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^البخاري ١(،|$)/ })).toHaveCount(0);
+    await expect(page.getByText('بعضه')).toHaveCount(0);
+    await page.getByRole('link', { name: 'البخاري ٥٤', exact: true }).click();
+    await expect(page).toHaveURL(/hadith-sahih\?book=bukhari&n=54/);
+    await page.goBack();
+    await page.getByRole('button', { name: 'افتح الأربعين النووية ١' }).click();
+    await expect(page).toHaveURL(/hadith-forty\?n=1/);
+  });
+});
+
 test.describe('the «من أخرجه» card', () => {
   test.use({ seed: { bookmarks: [{ id: 'card:recorded:15', text: '', href: '', savedAt: Date.now() }] } });
 
   // Owner, 2026-11-19: the card draws the page's own view, and its head opens the hadith's page.
   test('a saved card draws the books and opens its hadith', async ({ page }) => {
     await open(page, '/library');
-    await expect(page.getByLabel('البخاري ٦٠١٨، سمّاه النووي؛ مسلم ٤٧، سمّاه النووي')).toBeVisible();
+    await expect(page.getByLabel('البخاري ٦٠١٨؛ مسلم ٤٧')).toBeVisible();
     await page.getByRole('button', { name: 'افتح الحديث الخامس عشر' }).first().click();
     await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
   });

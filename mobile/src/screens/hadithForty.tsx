@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { MessagesSquare } from 'lucide-react-native';
-import { RECORD_BOOKS, compilerOf, fromCompanion, recordName, recordedIn, type FortyEntry, type FortyGrade, type FortyRecord, type RajabChapter } from '@shared/hadith';
+import { COLLECTOR, RECORD_BOOKS, compilerOf, fromCompanion, recordName, recordedIn, type BookBox, type FortyEntry, type FortyGrade, type FortyRecord, type RajabChapter } from '@shared/hadith';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
@@ -16,9 +16,11 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { toTab } from '@/lib/ways';
 import { FORTY, JIBRIL, fortyEntry, shamelaPage } from '@/lib/hadith';
 import IbnRajab from '@/components/IbnRajab';
-import HadithBooks from '@/components/HadithBooks';
+import HadithBooks, { recordRoute } from '@/components/HadithBooks';
+import Card from '@/ui/Card';
 import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import { dataOf } from '@shared/appData';
+import { useLinked } from '@/lib/linksOff';
 
 const rajab = dataOf(rajabFile);
 
@@ -38,7 +40,6 @@ function Record({ record, palette }: { record: FortyRecord; palette: Palette }) 
   return (
     <View style={{ gap: 10 }}>
       <Text style={body(palette)}><Text style={{ color: palette.muted }}>{chain}</Text>{saying}</Text>
-      {record.from && <Text style={{ color: palette.ink, fontSize: 14, textAlign: 'right' }}>{record.mursal ? `مرسلًا، عن ${record.from}` : `من حديث ${record.from}`}</Text>}
       <Cite book={record.book} place={`${recordName(record, num, FORTY.books)}، ج ${num(record.volume)}، ${pagesName(record.pages)}`}
         url={shamelaPage(record.book, record.shamela)} palette={palette} />
     </View>
@@ -46,18 +47,15 @@ function Record({ record, palette }: { record: FortyRecord; palette: Palette }) 
 }
 
 function BookRecords({ title, records, head, palette }: { title: string; records: FortyRecord[]; head: React.ReactNode; palette: Palette }) {
-  const firstWhole = records.find(record => !record.partial) ?? records[0];
-  const rest = records.filter(record => record !== firstWhole);
+  const [first, ...rest] = [...records].sort((a, b) => a.number - b.number);
   return (
     <SharedCard palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
-      {firstWhole.partial && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>فيه بعض لفظ الحديث</Text>}
-      <Record record={firstWhole} palette={palette} />
+      <Record record={first} palette={palette} />
       {rest.length > 0 && (
-        <Folded credit={firstWhole.book === 'muslim' ? `طرق أخرى عند مسلم (${num(rest.length)})` : `مواضع أخرى في ${FORTY.books[firstWhole.book].title} (${num(rest.length)})`} palette={palette}>
+        <Folded credit={first.book === 'muslim' ? `طرق أخرى عند مسلم (${num(rest.length)})` : `مواضع أخرى في ${FORTY.books[first.book].title} (${num(rest.length)})`} palette={palette}>
           {rest.map((record, i) => (
             <View key={`${record.number}-${i}`} style={{ gap: 6, marginTop: 6 }}>
-              {record.partial && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>فيه بعض لفظ الحديث</Text>}
               <Record record={record} palette={palette} />
             </View>
           ))}
@@ -111,7 +109,8 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
 }
 
 export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; palette: Palette; jibril?: React.ReactNode }) {
-  const books = RECORD_BOOKS.map(book => ({ book, records: entry.records.filter(record => record.book === book) })).filter(({ records }) => records.length > 0);
+  const linked = useLinked();
+  const books = RECORD_BOOKS.filter(book => entry.named.includes(COLLECTOR[book])).map(book => ({ book, records: entry.records.filter(record => record.book === book) })).filter(({ records }) => records.length > 0);
   const chapter = RAJAB.find(item => item.n === entry.n);
   const head = <ShareHead title={entry.heading} sub={fromCompanion(entry.companion)} palette={palette} />;
   return <>
@@ -119,9 +118,10 @@ export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; pal
     <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: -8 }}>{fromCompanion(entry.companion)}</Text>
     <Compiled entry={entry} head={head} palette={palette} />
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>من أخرجه</Text>
-    <HadithBooks top={entry.heading} boxes={recordedIn(entry)} namer={compilerOf(entry).name} palette={palette} />
+    <Card palette={palette} pad={[4, 14]}>
+      <HadithBooks boxes={recordedIn(entry)} {...(linked ? { onOpen: (box: BookBox) => { const to = recordRoute(box); if (to) toTab(to); } } : {})} palette={palette} />
+    </Card>
     {jibril}
-    {entry.partial && entry.records.length > 0 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>في الصحيحين بعض لفظ الحديث</Text>}
     {entry.grades && <Grades grades={entry.grades} head={head} palette={palette} />}
     {books.map(({ book, records }) => <BookRecords key={book} title={`في ${FORTY.books[book].title}`} records={records} head={head} palette={palette} />)}
     {chapter && (
