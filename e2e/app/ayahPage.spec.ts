@@ -29,6 +29,10 @@ test('a section\'s «افتح» goes to the feature\'s page, not a sheet', async
   await book.click();
   await expect(page).toHaveURL(/\/book\?.*id=sadi/);
   await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(0);
+  await open(page, '/ayah?key=10:86');
+  // Owner, 2026-12-03: no «قال السعدي:» of ours over his words; the source line under the card names him.
+  await expect(page.getByText('قال السعدي:', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^المصدر: .*(السعدي|تيسير الكريم الرحمن)/ }).first()).toBeVisible();
 });
 
 // An entry of Ibn Qutaybah tied to no word of the ayah is not dropped: it shows under «كلماتها» on the ayah as a whole.

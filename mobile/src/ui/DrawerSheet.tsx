@@ -4,10 +4,9 @@ import { Tap } from '@/ui/Tap';
 import { CARD, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-export default function DrawerSheet({ low, high, bottom = 0, lower = 0, raised = false, palette, children }: {
+export default function DrawerSheet({ low, high, bottom = 0, raised = false, palette, children }: {
   low: number; high: number;
   raised?: boolean;
-  lower?: number;
   bottom?: number; palette: Palette; children: React.ReactNode;
 }) {
   const travel = Math.max(0, low - high);
@@ -20,7 +19,6 @@ export default function DrawerSheet({ low, high, bottom = 0, lower = 0, raised =
     setUp(raised);
     Animated.timing(y, { toValue: at.current, duration: 260, useNativeDriver: false }).start();
   };
-  useOnChange([lower], () => { if (lower) settle(false); });
   useOnChange([raised], () => { if (raised) settle(true); else if (up) settle(false); });
   const pan = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_, move) => Math.abs(move.dy) > 6,

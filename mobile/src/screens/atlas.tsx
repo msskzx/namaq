@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { atlasPins, battlesAt, layerBattles, layerOf, LAYERS, lifeYears, screenBox, type AtlasLayer } from '@shared/battles/atlas';
 import { battleTimeline, UNDATED_TITLE } from '@shared/battles/timeline';
 import { placeRefs, searchBattles, type AppBattle } from '@shared/battles/battle';
-import { placeSayer } from '@shared/battles/places';
+import { quotedPlace } from '@shared/battles/places';
 import { atlasSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
@@ -22,7 +22,6 @@ import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useTabRetap } from '@/lib/tabRetap';
 import { back } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
 import BattleMap from '@/components/battles/BattleMap';
@@ -47,12 +46,12 @@ function BattleRow({ battle, onPress, palette }: { battle: AppBattle; onPress?: 
 }
 
 function AtlasBattle({ battle, palette }: { battle: AppBattle; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && placeSayer(ref.cite));
+  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
   return (
     <EdgeBar tone={battle.place ? palette.accent : palette.rule} width={2} gap={4}>
       {battle.kind ? <Text style={{ color: palette.accent, fontSize: 13, textAlign: 'right' }}>{battle.kind.value}</Text> : null}
       <Text style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{battle.name}</Text>
-      {said ? <QuoteBar by={placeSayer(said.cite)} pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
+      {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
       {!battle.place && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضعها، فلا دبوس لها</Text>}
       {placeRefs(battle).map(refs => <Refs key={refs[0]?.cite} refs={refs} palette={palette} />)}
       <View style={{ alignItems: 'flex-start' }}>
@@ -94,8 +93,6 @@ export default function AtlasScreen() {
   const bottom = useTabBarSpace();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [barsEnd, setBarsEnd] = useState(0);
-  const [lower, setLower] = useState(0);
-  useTabRetap('atlas', () => setLower(n => n + 1));
   const params = useLocalSearchParams<{ layer?: string; year?: string; place?: string; at?: string }>();
   const years = useMemo(() => lifeYears(BATTLES), []);
   const [layer, setLayer] = useState<AtlasLayer>('life');
@@ -153,7 +150,7 @@ export default function AtlasScreen() {
         </View>
       </View>
       {size.height > 0 && barsEnd > 0 && (
-        <DrawerSheet low={low} high={barsEnd} bottom={bottom} lower={lower} raised={query.trim() !== ''} palette={palette}>
+        <DrawerSheet low={low} high={barsEnd} bottom={bottom} raised={query.trim() !== ''} palette={palette}>
           {query.trim() ? (
             found.length || foundPlaces.length || foundYear
               ? <View style={{ gap: 6 }}>

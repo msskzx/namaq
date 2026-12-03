@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { openPage, tapOnOpen } from './tabGroups';
+import { openPage, TAB_HOME, tapOnOpen } from './tabGroups';
 
 describe('tab groups', () => {
   it('names the open tab and the page on top of it', () => {
@@ -21,19 +21,11 @@ describe('tab groups', () => {
     expect(openPage(['(tabs)'])).toEqual({ tab: '(home)', page: 'index' });
   });
 
-  it('takes home from the search or the utilities, and the library from a book, or the ayah page or a prophet story from any tab, as a way back, not a re-tap', () => {
-    expect(tapOnOpen('search')).toBe('back');
-    expect(tapOnOpen('utilities')).toBe('back');
-    expect(tapOnOpen('library')).toBe('back');
-    expect(tapOnOpen('book')).toBe('back');
-    expect(tapOnOpen('hadith-unit')).toBe('back');
-    expect(tapOnOpen('hadith-forty')).toBe('back');
-    expect(tapOnOpen('ayah')).toBe('back');
-    expect(tapOnOpen('prophets/[slug]')).toBe('back');
-    expect(tapOnOpen('quiz/solo')).toBe('back');
-    expect(tapOnOpen('hadith')).toBe('retap');
-    expect(tapOnOpen('prophets')).toBe('retap');
-    expect(tapOnOpen('index')).toBe('retap');
-    expect(tapOnOpen('branches')).toBe('retap');
+  it('scrolls a tab\'s first page to the top on a tap of its open button, and takes any page above it back to that first page (owner, 2026-12-03, as iOS does)', () => {
+    for (const tab of Object.keys(TAB_HOME)) expect(tapOnOpen(tab, openPage(['(tabs)', tab]).page)).toBe('top');
+    expect(tapOnOpen('(quran)', 'branches')).toBe('root');
+    expect(tapOnOpen('(home)', 'search')).toBe('root');
+    expect(tapOnOpen('(hadith)', 'prophets/[slug]')).toBe('root');
+    expect(tapOnOpen('(quizzes)', 'quiz/solo')).toBe('root');
   });
 });

@@ -45,7 +45,7 @@ flowchart RL
 | `QuestionStage` | (onOpen) | [المصحف](read.md) | [screens/quiz/party/code.tsx:365](../../mobile/src/screens/quiz/party/code.tsx#L365) |
 |  | (onOpen) | [المصحف](read.md) | [screens/quiz/party/code.tsx:405](../../mobile/src/screens/quiz/party/code.tsx#L405) |
 | `FinalResults` | (onOpen) | [المصحف](read.md) | [screens/quiz/party/code.tsx:439](../../mobile/src/screens/quiz/party/code.tsx#L439) |
-| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:67](../../mobile/src/screens/story.tsx#L67) |
+| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:66](../../mobile/src/screens/story.tsx#L66) |
 
 ## Sheets
 

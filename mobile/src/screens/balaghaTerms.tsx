@@ -7,7 +7,6 @@ import Card from '@/ui/Card';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { back, toTab } from '@/lib/ways';
 import terms from '@shared/data/quran/balaghaTerms';
@@ -21,7 +20,6 @@ export default function BalaghaTermsScreen() {
   const bottom = useTabBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [query, setQuery] = useState('');
-  useTabRetap('terms', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const chapters = useMemo(() => {
     const found = new Set(searchTerms(terms, query));
     return termsByChapter(terms).map(([kind, list]) => [kind, list.filter(term => found.has(term))] as const).filter(([, list]) => list.length);

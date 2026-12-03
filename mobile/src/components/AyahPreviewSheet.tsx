@@ -88,7 +88,7 @@ export function TafsirPassage({ ayah, passage, palette, onClose }: { ayah: strin
   return (
     <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
       source={sourcesOf([{ ...sadiSource(passage), edition: tafsirSadiCredit(passage) }])}>
-      <QuoteBar by="قال السعدي:" palette={palette}><SadiText text={passage.text} palette={palette} /></QuoteBar>
+      <QuoteBar palette={palette}><SadiText text={passage.text} palette={palette} /></QuoteBar>
     </CardWithRow>
   );
 }

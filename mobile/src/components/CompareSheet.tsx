@@ -16,6 +16,7 @@ import IconButton from '@/ui/IconButton';
 import { SearchField } from '@/ui/Field';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
+import { hereRow } from '@/ui/hereRow';
 
 const SORT_KEY = 'compare-pairs-sort';
 
@@ -104,9 +105,10 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
     const from = item.kind === 'pair' ? item.lead : pair.a;
     const current = isCurrent(pair, from);
     const label = item.kind === 'story' ? item.name : pair.a === pair.b ? (item.nested ? 'مع نفسها' : `${surahName(pair.a)} مع نفسها`) : item.nested ? surahName(otherOf(pair, from)) : `${surahName(pair.a)} · ${surahName(pair.b)}`;
+    const mark = hereRow(palette, current, { padding: 12, label: item.kind === 'story' ? `${label}، ${surahName(pair.a)} · ${surahName(pair.b)}، ${num(pair.count)}` : `${label}، ${num(pair.count)}` });
     return (
-      <Pressable onPress={() => onPick(from, otherOf(pair, from))} accessibilityRole="button" accessibilityState={{ selected: current }}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, marginRight: item.kind === 'pair' && item.nested ? 22 : 0, borderRightWidth: 2, borderColor: current ? palette.accent : item.kind === 'pair' && item.nested ? palette.rule : 'transparent', backgroundColor: current ? palette.paperDeep : 'transparent', borderRadius: 6 }}>
+      <Pressable onPress={() => onPick(from, otherOf(pair, from))} accessibilityRole="button" accessibilityState={{ selected: current }} accessibilityLabel={mark.accessibilityLabel}
+        style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, marginRight: item.kind === 'pair' && item.nested ? 22 : 0 }, mark.style, !current && item.kind === 'pair' && item.nested ? { borderRightColor: palette.rule } : null]}>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 16, color: palette.ink, textAlign: 'right' }}>{label}</Text>
           {item.kind === 'story' && <Text style={{ fontSize: 12, color: palette.muted, textAlign: 'right' }}>{surahName(pair.a)} · {surahName(pair.b)}</Text>}

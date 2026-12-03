@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import PageTitle from '@/ui/PageTitle';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { storyMap } from '@shared/quran/prophets/story';
 import EventPlaces from '@/components/EventPlaces';
@@ -30,7 +29,6 @@ export default function ProphetStory({ slug, header, inTab = false, startEvent, 
   const pending = useRef<number | undefined>(open?.surah);
   const onScroll = useShrinkOnScroll();
   const later = useLater();
-  useTabRetap('prophets', () => { if (inTab) later.nextFrame(() => scroll.current?.scrollTo({ y: 0, animated: true })); });
 
   if (!prophet || !map) return <View style={{ flex: 1, backgroundColor: palette.paper }}>{header(() => setHelp(true))}</View>;
 

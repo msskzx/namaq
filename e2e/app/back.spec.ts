@@ -17,6 +17,29 @@ test.describe('going back', () => {
     await expect(page).toHaveURL(/\/quran$/);
   });
 
+  // Owner, 2026-12-03, as iOS does: the open tab's button takes a page above the tab's first page back to it, and on that first page
+  // scrolls it to the top.
+  test('the open tab\'s button takes a tool back to the hub, and the home button scrolls home to the top', async ({ page }) => {
+    await open(page, '/');
+    const quran = page.getByRole('tab', { name: 'القرآن' });
+    await quran.click();
+    await page.getByRole('link', { name: 'الأقسام' }).click();
+    await expect(page).toHaveURL(/\/oaths/);
+    await quran.click();
+    await expect(page).toHaveURL(/\/quran$/);
+    const home = page.getByRole('tab', { name: 'الرئيسية' });
+    await home.click();
+    const search = page.getByRole('button', { name: 'البحث' });
+    await page.mouse.move(220, 500);
+    await expect(async () => {
+      await page.mouse.wheel(0, 2000);
+      await expect(search).not.toBeInViewport({ timeout: 500 });
+    }).toPass({ timeout: 10_000 });
+    await home.click();
+    await expect(search).toBeInViewport();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   test('a tool opened straight away still has the hub under it', async ({ page }) => {
     await open(page, '/order');
     await page.getByRole('button', { name: 'أدوات القرآن' }).last().click();

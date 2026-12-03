@@ -9,7 +9,6 @@ import { ChevronUp } from 'lucide-react-native';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { back } from '@/lib/ways';
 import { READERS, RIWAYAT, type ReaderId } from '@shared/quran/qiraat';
@@ -29,7 +28,6 @@ export default function QiraatScreen() {
   const { ayah, at } = useLocalSearchParams<{ ayah?: string; at?: string }>();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<QiraatFilter>({});
-  useTabRetap('qiraat', () => list.current?.scrollToOffset({ offset: 0, animated: true }));
   const rows = useMemo(() => qiraatPlaces(filter, query).flatMap((surah): Row[] => [
     { kind: 'surah', surah: surah.surah }, ...surah.places.map(place => ({ kind: 'place' as const, ...place })),
   ]), [filter, query]);

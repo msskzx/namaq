@@ -10,7 +10,8 @@ export function openPage(segments: readonly string[]): { tab: string; page: stri
 
 export const HIDES_BAR = new Set(['quiz/play', 'quiz/party/[code]']);
 
-const WAYS_BACK = new Set(['search', 'utilities', 'dhikr', 'library', 'book', 'person', 'nasab', 'ties', 'between', 'people',
-  'ayah', 'prophets/[slug]', 'about', 'privacy', 'attributions', 'quiz/solo', 'quiz/party']);
+export const TAB_HOME = { '(home)': '/', '(quran)': '/quran', '(hadith)': '/hadith', '(tarajim)': '/tarajim', '(quizzes)': '/quizzes' } as const;
+export type BarTab = keyof typeof TAB_HOME;
+export const TAB_ROOTS = (Object.keys(TAB_HOME) as BarTab[]).map(tab => ROOT_OF[tab]);
 
-export const tapOnOpen = (page: string): 'back' | 'retap' => (WAYS_BACK.has(page) || page.startsWith('hadith-') ? 'back' : 'retap');
+export const tapOnOpen = (tab: string, page: string): 'top' | 'root' => (page === ROOT_OF[tab] ? 'top' : 'root');

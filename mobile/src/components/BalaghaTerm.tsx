@@ -22,7 +22,7 @@ export function BookWords({ text, palette, lines, size = 18 }: { text: string; p
   );
 }
 
-const BY: Record<TermQuote['book'], string> = { itqan: 'قال السيوطي في الإتقان:', talkhis: 'قال القزويني في تلخيص المفتاح:' };
+const BY: Record<TermQuote['book'], string> = { itqan: 'السيوطي، الإتقان', talkhis: 'القزويني، تلخيص المفتاح' };
 
 export const quotesTitle = (term: Pick<BalaghaTerm, 'defines'>) => (term.defines ? 'تعريفه' : 'من كلام السيوطي عليه');
 
@@ -34,8 +34,8 @@ export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{quotesTitle(term)}</Text>
       {term.quotes.map((quote, i) => (
         <View key={`${quote.book}${quote.id}/${i}`}>
-          {mixed && quote.book !== term.quotes[i - 1]?.book && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', marginTop: i ? 8 : 0 }}>{BY[quote.book]}</Text>}
           <BookWords text={quote.text} palette={palette} />
+          {mixed && quote.book !== term.quotes[i + 1]?.book && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginBottom: 8 }}>{BY[quote.book]}</Text>}
         </View>
       ))}
     </SharedCard>

@@ -52,7 +52,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 60,
+  "line": 94,
   "owner": "AyahMenuHost",
   "key": "page",
   "label": null,
@@ -63,7 +63,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 61,
+  "line": 95,
   "owner": "AyahMenuHost",
   "key": "mushaf",
   "label": null,
@@ -74,7 +74,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 62,
+  "line": 96,
   "owner": "AyahMenuHost",
   "key": "recite",
   "label": null,
@@ -85,7 +85,18 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 85,
+  "line": 121,
+  "owner": "AyahMenuHost",
+  "key": "onJump",
+  "label": null,
+  "how": "tab",
+  "route": "/read",
+  "opens": "المصحف",
+  "on": "every screen"
+ },
+ {
+  "file": "mobile/src/components/AyahMenuHost.tsx",
+  "line": 128,
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": null,
@@ -3065,7 +3076,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 38,
+  "line": 37,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3078,7 +3089,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 59,
+  "line": 58,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3091,7 +3102,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 82,
+  "line": 81,
   "owner": "PlaceSheet",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3104,7 +3115,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 138,
+  "line": 135,
   "owner": "AtlasScreen",
   "key": "pickFound",
   "label": null,
@@ -3247,7 +3258,7 @@
  },
  {
   "file": "mobile/src/screens/ayat.tsx",
-  "line": 42,
+  "line": 40,
   "owner": "AyatScreen",
   "key": "onOpen",
   "label": null,
@@ -3260,7 +3271,7 @@
  },
  {
   "file": "mobile/src/screens/balaghaTerms.tsx",
-  "line": 42,
+  "line": 40,
   "owner": "BalaghaTermsScreen",
   "key": "onPress",
   "label": null,
@@ -3286,7 +3297,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 122,
+  "line": 123,
   "owner": "BookReader",
   "key": "openAyah",
   "label": null,
@@ -3299,7 +3310,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 43,
+  "line": 41,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -3312,7 +3323,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 52,
+  "line": 50,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,
@@ -3325,7 +3336,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 61,
+  "line": 59,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -3339,7 +3350,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 62,
+  "line": 60,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -3864,7 +3875,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 36,
+  "line": 34,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -3908,7 +3919,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 60,
+  "line": 59,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -4438,7 +4449,7 @@
  },
  {
   "file": "mobile/src/screens/scenes.tsx",
-  "line": 27,
+  "line": 25,
   "owner": "ScenesScreen",
   "key": "onPress",
   "label": null,
@@ -4451,7 +4462,7 @@
  },
  {
   "file": "mobile/src/screens/scenes.tsx",
-  "line": 30,
+  "line": 28,
   "owner": "ScenesScreen",
   "key": "onPress",
   "label": null,
@@ -4464,7 +4475,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 37,
+  "line": 36,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -4477,7 +4488,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 58,
+  "line": 57,
   "owner": "ChapterCard",
   "key": "onPress",
   "label": null,
@@ -4490,7 +4501,7 @@
  },
  {
   "file": "mobile/src/screens/story.tsx",
-  "line": 67,
+  "line": 66,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -4676,7 +4687,7 @@
  },
  {
   "file": "mobile/src/screens/words.tsx",
-  "line": 49,
+  "line": 47,
   "owner": "WordsScreen",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
@@ -4707,28 +4718,6 @@
   "how": "tab",
   "route": "/book",
   "opens": "الكتاب",
-  "on": "every screen"
- },
- {
-  "file": "mobile/src/ui/TabBar.tsx",
-  "line": 67,
-  "owner": "TabBar",
-  "key": "press",
-  "label": null,
-  "how": "tab",
-  "route": "/quran",
-  "opens": "القرآن",
-  "on": "every screen"
- },
- {
-  "file": "mobile/src/ui/TabBar.tsx",
-  "line": 67,
-  "owner": "TabBar",
-  "key": "press",
-  "label": null,
-  "how": "tab",
-  "route": "/",
-  "opens": "الرئيسية",
   "on": "every screen"
  },
  {

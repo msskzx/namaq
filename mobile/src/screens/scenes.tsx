@@ -5,7 +5,6 @@ import TopBar from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { usePalette } from '@/lib/theme';
-import { useTabRetap } from '@/lib/tabRetap';
 import SourceLine from '@/ui/SourceLine';
 import { DarkSeaCard, darkSeaSourceList, openDarkSea } from '@/components/DarkSea';
 import { RahmanCard, openRahman } from '@/components/RahmanScene';
@@ -17,7 +16,6 @@ export default function ScenesScreen() {
   const onScroll = useShrinkOnScroll();
   const width = usePageWidth();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useTabRetap('scenes', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub />
