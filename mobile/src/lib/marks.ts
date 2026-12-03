@@ -12,6 +12,8 @@ export type Band = keyof Palette['bands'];
 
 export const bandTone = (palette: Palette, band: Band) => palette.bands[band];
 
+export const hereTones = (palette: Palette) => ({ band: palette.bands.here, edge: palette.accent });
+
 export const modeTones = (palette: Palette, mode: MarkMode) =>
   markTones(mode, (palette.scheme === 'dark' ? dark : light).marks as Record<Likeness, string | undefined>);
 

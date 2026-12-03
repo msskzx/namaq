@@ -36,6 +36,26 @@ test('a tap on an ayah shows the bars, the index finds a surah', async ({ page }
   await expect.poll(() => readerPage(page)).toBe(440);
 });
 
+// Owner, 2026-12-02: the current item in a list is marked one way app-wide, a soft rose band.
+test('the index marks the surah the reader is in, and only that one', async ({ page }) => {
+  await open(page, '/read');
+  await page.getByText(HAMD, { exact: true }).first().click();
+  await page.getByRole('button', { name: 'فهرس السور والبحث' }).click();
+  await page.getByLabel('ابحث عن سورة أو آية').fill('يس');
+  await page.getByRole('link').filter({ hasText: `${S(36)}` }).first().click();
+  await expect.poll(() => readerPage(page)).toBe(440);
+  const index = page.getByRole('button', { name: 'فهرس السور والبحث' });
+  await expect(async () => {
+    if (!(await index.isVisible()) || !(await index.evaluate(el => el.getBoundingClientRect().top >= 0))) await page.mouse.click(220, 500);
+    await expect(index).toBeInViewport({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await index.click();
+  await page.getByLabel('ابحث عن سورة أو آية').fill('');
+  const here = page.locator('[role="link"][aria-selected="true"]');
+  await expect(here).toHaveCount(1);
+  await expect(here).toContainText(S(36));
+});
+
 test('the index lists every ayah a search finds', async ({ page }) => {
   await open(page, '/read');
   await page.getByText(HAMD, { exact: true }).first().click();

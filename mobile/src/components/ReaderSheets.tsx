@@ -16,6 +16,7 @@ import Tabs from '@/ui/Tabs';
 import Chip from '@/ui/Chip';
 import { SearchField } from '@/ui/Field';
 import Empty from '@/ui/Empty';
+import { hereRow } from '@/ui/hereRow';
 import { useDebounced } from '@/lib/hooks/useDebounced';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
@@ -106,8 +107,8 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
             </Pressable>
           );
           if (row.kind === 'surah') return (
-            <Pressable onPress={() => go({ page: row.page, key: `${row.number}:${row.from}`, mark: false })} accessibilityRole="link"
-              style={[{ height: SURAH_ROW, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }, index === here && !query.trim() ? { backgroundColor: palette.paperDeep } : null]}>
+            <Pressable onPress={() => go({ page: row.page, key: `${row.number}:${row.from}`, mark: false })} accessibilityRole="link" aria-selected={index === here && !query.trim()}
+              style={[{ height: SURAH_ROW, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }, hereRow(palette, index === here && !query.trim(), 16)]}>
               <Text style={{ width: 30, color: palette.accent, fontSize: 13 }}>{num(row.number)}</Text>
               <Text style={{ color: palette.ink, fontSize: 17 }}>{surahName(row.number)}</Text>
               {row.from > 1 && <Text style={{ color: palette.muted, fontSize: 13 }}>من الآية {num(row.from)}</Text>}

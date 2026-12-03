@@ -33,6 +33,7 @@ import Empty from '@/ui/Empty';
 import { useDebounced } from '@/lib/hooks/useDebounced';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { hereRow } from '@/ui/hereRow';
 
 // see docs/plans/book-reader.md
 export default function BookScreen() {
@@ -282,8 +283,8 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
           renderItem={({ item: [surah, spot] }) => {
             const at = pages[pageOfSpot(pages, spot)];
             return (
-              <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={`${nameOf(surah)}، ${pageName(id, at.part, at.page)}`}
-                style={[{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }, surah === hereSurah ? { backgroundColor: palette.paperDeep } : null]}>
+              <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={`${nameOf(surah)}، ${pageName(id, at.part, at.page)}`} aria-selected={surah === hereSurah}
+                style={[{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }, hereRow(palette, surah === hereSurah, 16)]}>
                 <Text style={{ width: 30, color: palette.accent, fontSize: 13 }}>{surah ? num(surah) : ''}</Text>
                 <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{nameOf(surah)}</Text>
                 <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
