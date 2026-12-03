@@ -16,7 +16,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.some(item => item.id === 'ayah:93:3')).toBe(true);
     await longPress(page, ayah);
     await page.getByRole('button', { name: 'تفسير السعدي' }).click();
-    await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toHaveCount(2);
+    await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toHaveCount(1);
   });
 
   test('finds the pressed word the mushaf\'s way, and offers its i\'rab, meaning and places', async ({ page }) => {

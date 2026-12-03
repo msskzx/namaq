@@ -24,7 +24,8 @@ import { noteBody } from '@shared/quran/ayahNoteBody';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
 import { surahTopicsCredit, surahTopicsOf } from '@shared/quran/surahTopics';
 import { juzOf } from '@shared/quran/juz';
-import { mushafWords } from '@shared/quran/words';
+import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
+import { words } from '@/lib/words';
 import { citeSource, mushafSource } from '@shared/quiz/sources';
 import { eventSources, oathSources, openingSources } from '@shared/drawingCards';
 import type { AyahSection } from '@/lib/ayahPage';
@@ -37,7 +38,7 @@ import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
 import { factSources, pageSources, saidBy } from '@shared/tarajim';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
-import { openIntent, openProphetStory, toTab, openSahih } from '@/lib/ways';
+import { openBookAt, openIntent, openProphetStory, openSahih, openTreesOf, toTab } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
@@ -47,10 +48,10 @@ import { SiraBody } from '@/components/HomeFeed';
 import { reportSource } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
 import { storyMap } from '@shared/quran/prophets/story';
-import AyahPreviewSheet, { CompareBody, TafsirPassage, type Preview } from '@/components/AyahPreviewSheet';
-import BalaghaSheet, { BalaghaBody } from '@/components/BalaghaSheet';
-import GharibSheet, { WordMeanings, useWordMeanings, type GharibTarget } from '@/components/GharibSheet';
-import IrabSheet, { IrabBody, type IrabTarget } from '@/components/IrabSheet';
+import { CompareBody, TafsirPassage } from '@/components/AyahPreviewSheet';
+import { BalaghaBody } from '@/components/BalaghaSheet';
+import { WordMeanings, useWordMeanings } from '@/components/GharibSheet';
+import { IrabBody } from '@/components/IrabSheet';
 import NoteSheet from '@/components/NoteSheet';
 import TopicSheet, { type TopicOpen } from '@/components/TopicSheet';
 import QiraatPlace from '@/components/QiraatPlace';
@@ -74,13 +75,8 @@ export default function AyahScreen() {
   const saved = bookmarks.some(item => item.id === ayahBookmarkId(key));
   const forgot = !!due[key];
   const note = notes[key]?.text;
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [balagha, setBalagha] = useState<string | null>(null);
-  const [gharib, setGharib] = useState<GharibTarget | null>(null);
-  const [irab, setIrab] = useState<IrabTarget | null>(null);
   const [noting, setNoting] = useState<string | null>(null);
   const [topic, setTopic] = useState<TopicOpen | null>(null);
-  const open = useMemo<Openers>(() => ({ preview: setPreview, balagha: setBalagha, gharib: setGharib, irab: setIrab, topic: setTopic }), []);
   const word = params.word === undefined ? 0 : Number(params.word);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const moved = useRef(false);
@@ -115,37 +111,28 @@ export default function AyahScreen() {
           </Part>
         ) : null}
         {sections.map((section, i) => (
-          <SectionPart key={`${key}/${section.id}/${sections.slice(0, i).filter(each => each.id === section.id).length}`} section={section} ayah={key} word={word} tapped={params.word === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} open={open} />
+          <SectionPart key={`${key}/${section.id}/${sections.slice(0, i).filter(each => each.id === section.id).length}`} section={section} ayah={key} word={word} tapped={params.word === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} onTopic={setTopic} />
         ))}
       </ScrollView>
-      <AyahPreviewSheet preview={preview} onClose={() => setPreview(null)} palette={palette} />
-      <BalaghaSheet ayah={balagha} onClose={() => setBalagha(null)} palette={palette} />
-      <GharibSheet target={gharib} onClose={() => setGharib(null)} palette={palette} />
-      <IrabSheet target={irab} onClose={() => setIrab(null)} palette={palette} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
       <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openIntent({ tab: 'read', at: `${s}:${a}` })} palette={palette} />
     </View>
   );
 }
 
-function Part({ Icon, title, sub, open, label, more = true, source, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open: () => void; label: string;
-  more?: boolean; source?: Source[]; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
-  const button = <OpenButton label={label} onPress={open} />;
+function Part({ Icon, title, sub, open, label, more = true, uncut = false, source, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
+  more?: boolean; uncut?: boolean; source?: Source[]; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
+  const button = open && <OpenButton label={label} onPress={open} />;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap lead={more ? button : undefined} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open && !uncut} lead={more ? button : undefined} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }
 
-type Openers = {
-  preview: (preview: Preview) => void; balagha: (key: string) => void; gharib: (target: GharibTarget) => void; irab: (target: IrabTarget) => void;
-  topic: (open: TopicOpen) => void;
-};
-
-const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, palette, open, onAt }: {
-  section: AyahSection; ayah: string; word: number; tapped?: number; palette: Palette; open: Openers; onAt?: (y: number) => void;
+const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, palette, onTopic, onAt }: {
+  section: AyahSection; ayah: string; word: number; tapped?: number; palette: Palette; onTopic: (open: TopicOpen) => void; onAt?: (y: number) => void;
 }) {
   const [surah] = ayah.split(':').map(Number);
   const common = { palette, onAt };
@@ -154,28 +141,28 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const { passage } = section;
       const run = passage.from === passage.to ? num(passage.from) : `${num(passage.from)}–${num(passage.to)}`;
       return (
-        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير كاملًا" more={false}
-          open={() => open.preview({ kind: 'tafsir', key: ayah })}>
-          <TafsirPassage ayah={ayah} passage={passage} palette={palette} onClose={stay} />
+        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير في الكتاب"
+          open={() => openBookAt('sadi', ayah)}>
+          <TafsirPassage ayah={ayah} passage={passage} palette={palette} />
         </Part>
       );
     }
     case 'gharib':
-      return <WordsPart {...common} ayah={ayah} tapped={tapped} open={open} />;
+      return <WordsPart {...common} ayah={ayah} tapped={tapped} />;
     case 'irab':
-      return <IrabPart {...common} section={section} ayah={ayah} word={word} open={open} />;
+      return <IrabPart {...common} section={section} ayah={ayah} word={word} />;
     case 'balagha': {
       const books = [section.itqan.length > 0 && bookState('itqan') === 'on' && 'الإتقان للسيوطي', !!section.kashshaf && bookState('kashshaf') === 'on' && 'الكشاف للزمخشري'];
       const both = books.every(Boolean);
       return (
-        <Part {...common} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="البلاغة في الآية" open={() => open.balagha(ayah)}>
+        <Part {...common} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="الكشاف في الكتاب" uncut open={books[1] ? () => openBookAt('kashshaf', ayah) : undefined}>
           <BalaghaBody inline both={both} ayah={ayah} palette={palette} onClose={stay} />
         </Part>
       );
     }
     case 'qiraat':
       return (
-        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات كاملة" more={false} open={() => open.preview({ kind: 'readings', key: ayah })}>
+        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" more={false} open={() => toTab({ pathname: '/qiraat', params: { ayah } })}>
           <QiraatPlace ayah={ayah} palette={palette} />
         </Part>
       );
@@ -183,7 +170,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const others = [...new Set(treePiecesOfAyah(ayah).flatMap(piece => piece.keys))].filter(each => each !== ayah);
       return (
         <Part {...common} Icon={FEATURE_ICON.trees} title="المتشابهات" sub={section.count > 1 ? `في ${num(section.count)} أشجار` : 'في شجرة'} label="متشابهات الآية"
-          open={() => open.preview({ kind: 'trees', key: ayah })}>
+          open={() => openTreesOf(ayah)}>
           <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>
             {others.length ? `تشبه: ${ayahPlaces(others, PLACE_NAMES)}` : 'تتشابه مواضع في الآية نفسها'}
           </Text>
@@ -192,7 +179,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     }
     case 'compare':
       return (
-        <Part {...common} Icon={FEATURE_ICON.compare} title="المقارنة" sub={section.count > 1 ? `في ${num(section.count)} مقارنات` : 'في مقارنة واحدة'} label="الآية في المقارنة" open={() => open.preview({ kind: 'compare', key: ayah })}>
+        <Part {...common} Icon={FEATURE_ICON.compare} title="المقارنة" sub={section.count > 1 ? `في ${num(section.count)} مقارنات` : 'في مقارنة واحدة'} label={`كل مقارنات ${surahName(surah)}`} open={() => openIntent({ tab: 'compare', lead: surah })}>
           <CompareBody ayah={ayah} palette={palette} onClose={stay} />
         </Part>
       );
@@ -261,7 +248,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const run = section.from === undefined ? '' : section.from === section.to ? num(section.from) : `${num(section.from)}–${num(section.to!)}`;
       return (
         <Part {...common} Icon={TableOfContents} title="مسار السورة" sub={`${surahName(surah)} ${run}`.trim()} label={`موضوعات سورة ${surahName(surah)}`}
-          open={() => open.topic({ surah, section: section.section })}
+          open={() => onTopic({ surah, section: section.section })}
           source={topics ? [{ line: 'التفسير الموضوعي لسور القرآن الكريم', quotes: [{ text: '', cite: surahTopicsCredit(topics) }] }] : undefined}>
           <SurahRoute surah={surah} ayah={Number(ayah.split(':')[1])} count={ayahCounts.get(surah) ?? 0} palette={palette} />
         </Part>
@@ -285,7 +272,7 @@ function ProphetPart({ section, surah, palette, onAt }: { section: Extract<AyahS
   );
 }
 
-function IrabPart({ section, ayah, word, palette, open, onAt }: { section: Extract<AyahSection, { id: 'irab' }>; ayah: string; word: number; palette: Palette; open: Openers; onAt?: (y: number) => void }) {
+function IrabPart({ section, ayah, word, palette, onAt }: { section: Extract<AyahSection, { id: 'irab' }>; ayah: string; word: number; palette: Palette; onAt?: (y: number) => void }) {
   const short = section.short && bookState('irab-words') === 'on';
   const body = short ? noteBody('irab', ayah, word, ayahMushafWords(ayah)) : null;
   const said = bookState('ukbari') === 'on' ? section.ukbari.find(each => each.from >= 0) : undefined;
@@ -293,19 +280,20 @@ function IrabPart({ section, ayah, word, palette, open, onAt }: { section: Extra
   const [picked, setPicked] = useState(start);
   const books = [short && 'إعراب الكلمات', section.ukbari.length > 0 && bookState('ukbari') === 'on' && 'التبيان للعكبري'];
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.irab} title="الإعراب" sub={books.filter(Boolean).join(' · ')} label="إعراب الآية" more={false}
-      open={() => open.irab({ key: ayah, word: picked })} source={body ? sourcesOf(body.sources) : undefined}>
-      <IrabBody inline target={{ key: ayah, word: picked }} onPick={setPicked} palette={palette} onClose={stay} />
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.irab} title="الإعراب" sub={books.filter(Boolean).join(' · ')} label="العكبري في الكتاب"
+      open={books[1] ? () => openBookAt('ukbari', ayah) : undefined} source={body ? sourcesOf(body.sources) : undefined}>
+      <IrabBody inline target={{ key: ayah, word: picked }} onPick={setPicked} palette={palette} />
     </Part>
   );
 }
 
-function WordsPart({ ayah, tapped, palette, open, onAt }: { ayah: string; tapped?: number; palette: Palette; open: Openers; onAt?: (y: number) => void }) {
+function WordsPart({ ayah, tapped, palette, onAt }: { ayah: string; tapped?: number; palette: Palette; onAt?: (y: number) => void }) {
   const meanings = useWordMeanings(ayah, tapped);
   if (!meanings.any) return null;
+  const lemmas = meanings.word === undefined ? [] : lemmasAtMushafWord(words, ayah, meanings.word);
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="معاني كلمات الآية" more={false}
-      open={() => open.gharib(meanings.target)} source={meanings.source.length ? meanings.source : undefined}>
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="الكلمة في القرآن" uncut
+      open={lemmas.length ? () => toTab({ pathname: '/word', params: { ids: lemmas.join(',') } }) : undefined} source={meanings.source.length ? meanings.source : undefined}>
       <WordMeanings meanings={meanings} palette={palette} />
     </Part>
   );
