@@ -102,7 +102,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
             readings: part('readings'),
             trees: part('trees'),
             compare: part('compare'),
-            topics: surahTopicsOf(surah) ? then(() => setTopic({ surah, section: Math.max(0, sectionAt(surah, ayah)) })) : undefined,
+            topics: surahTopicsOf(surah) ? then(() => setTopic({ surah, section: Math.max(0, sectionAt(surah, ayah)), ayah })) : undefined,
             copy: then(at => void Clipboard.setStringAsync(`«${ayahText(at)}»\n${surahName(surah)} ${num(ayah)}`)),
             share: then(at => shareAyah(at, palette, notes[at]?.text)),
           }, palette)} />

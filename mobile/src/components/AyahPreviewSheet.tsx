@@ -92,11 +92,11 @@ export function TafsirPassage({ ayah, passage, palette, onClose }: { ayah: strin
 
 export function CompareBody({ ayah, palette, onClose }: { ayah: string; palette: Palette; onClose?: () => void }) {
   const pairs = useMemo(() => compareOfAyah(ayah), [ayah]);
-  return pairs.map(({ target, partner, words }) => {
+  return pairs.map(({ target, partner, words }, n) => {
     const [other, at] = partner.split(':').map(Number);
     const label = target.lead === target.other ? `${surahName(target.lead)} مع نفسها` : `${surahName(target.lead)} مع ${surahName(target.other)}`;
     return (
-      <Card key={`${target.lead}:${target.other}`} palette={palette} pad={[10, 14]} gap={4} onPress={() => { onClose?.(); openCompare(target); }} accessibilityLabel={`${label}، ${surahName(other)} ${num(at)}`}>
+      <Card key={`${target.lead}:${target.other}`} first={n === 0} palette={palette} pad={[10, 14]} gap={4} onPress={() => { onClose?.(); openCompare(target); }} accessibilityLabel={`${label}، ${surahName(other)} ${num(at)}`}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{label}</Text>
           <Text style={{ color: palette.muted, fontSize: 14 }}>{`${surahName(other)} ${num(at)}`}</Text>
