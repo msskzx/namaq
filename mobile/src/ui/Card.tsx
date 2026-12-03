@@ -104,7 +104,7 @@ function keyed<T>(now: [string, T][], id: string, value: T | null): [string, T][
 
 export const CARD_PAD = 14;
 
-export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, first = false, style, children, testID,
+export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, style, children, testID,
   onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityState }: {
   palette: Palette;
   pad?: number | [number, number];
@@ -116,7 +116,6 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   faded?: boolean;
   clip?: boolean;
   node?: boolean;
-  first?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
   testID?: string;
@@ -130,7 +129,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
 }) {
   const inside = useContext(InsideCard);
   const look: ViewStyle = inside && !node ? {
-    borderTopWidth: first ? 0 : 1, borderColor: palette.rule, gap,
+    borderTopWidth: 1, borderColor: palette.rule, gap,
     ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
     ...(clip ? { overflow: 'hidden' } : null),
   } : {

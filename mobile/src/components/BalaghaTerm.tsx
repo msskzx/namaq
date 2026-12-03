@@ -24,14 +24,14 @@ export function BookWords({ text, palette, lines, size = 18 }: { text: string; p
 
 const BY: Record<TermQuote['book'], string> = { itqan: 'السيوطي، الإتقان', talkhis: 'القزويني، تلخيص المفتاح' };
 
-export const quotesTitle = (term: Pick<BalaghaTerm, 'defines'>) => (term.defines ? 'تعريفه' : 'من كلام السيوطي عليه');
+
 
 export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
   head?: React.ReactNode; palette: Palette }) {
   const mixed = new Set(term.quotes.map(quote => quote.book)).size > 1;
   return (
-    <SharedCard palette={palette} pad={[10, 14]} gap={4} source={sourcesOf(term.quotes.map(termSource))} shareHead={head} shareLabel={`شارك ${quotesTitle(term)}`}>
-      <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{quotesTitle(term)}</Text>
+    <SharedCard palette={palette} pad={[10, 14]} gap={4} source={sourcesOf(term.quotes.map(termSource))} shareHead={head} shareLabel={`شارك ${term.defines ? 'تعريفه' : 'كلام الكتاب فيه'}`}>
+      {term.defines && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تعريفه</Text>}
       {term.quotes.map((quote, i) => (
         <View key={`${quote.book}${quote.id}/${i}`}>
           <BookWords text={quote.text} palette={palette} />

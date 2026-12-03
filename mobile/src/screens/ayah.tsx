@@ -176,9 +176,10 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return <TreesPart ayah={ayah} count={section.count} palette={palette} onAt={onAt} />;
     case 'compare':
       return (
-        <Part {...common} Icon={FEATURE_ICON.compare} title="المقارنة" sub={section.count > 1 ? `في ${num(section.count)} مقارنات` : 'في مقارنة واحدة'} label={`كل مقارنات ${surahName(surah)}`} open={() => openIntent({ tab: 'compare', lead: surah })}>
-          <CompareBody ayah={ayah} palette={palette} onClose={stay} />
-        </Part>
+        <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
+          <PostHead Icon={FEATURE_ICON.compare} title="المقارنة" sub={section.count > 1 ? `في ${num(section.count)} مقارنات` : 'في مقارنة واحدة'} palette={palette} />
+          <CompareBody ayah={ayah} palette={palette} />
+        </View>
       );
     case 'opening': {
       const card = openingList().find(each => each.id === section.card);

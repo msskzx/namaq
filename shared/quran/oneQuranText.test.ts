@@ -82,7 +82,6 @@ const MENU_OFF: Record<string, string> = {
   'mobile/src/components/MatrixCard.tsx': 'the matrix, a tree view',
   'mobile/src/components/HomeFeed.tsx': 'the recall card in recite mode, and its share picture',
   'mobile/src/components/AyahShare.tsx': 'a share picture',
-  'mobile/src/components/AyahPreviewSheet.tsx': 'a sheet',
   'mobile/src/components/BalaghaSheet.tsx': 'a sheet',
   'mobile/src/components/GharibSheet.tsx': 'a sheet',
   'mobile/src/components/NoteSheet.tsx': 'a sheet',

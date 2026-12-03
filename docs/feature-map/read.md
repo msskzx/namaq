@@ -19,7 +19,6 @@ flowchart RL
 
 - [المصطلح](term.md)
 - [الرئيسية](home.md)
-- [مقارنة السور](compare.md)
 - [مدونتي](library.md)
 - [قصة النبي](prophets-slug.md)
 - [قصص الأنبياء](prophets.md)

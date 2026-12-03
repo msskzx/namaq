@@ -102,8 +102,9 @@ test('the compare preview sheet opens the compare card', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, IHDINA);
   await page.getByRole('button', { name: /المقارن/ }).first().click();
-  await expect(page.getByRole('button', { name: new RegExp(`^${S(1)} مع `) }).first()).toBeVisible();
-  await page.getByRole('button', { name: new RegExp(`^${S(1)} مع `) }).first().click();
+  // The sheet draws the compare page's own card (owner, 2026-12-03), opened by its «افتح».
+  await expect(page.getByRole('button', { name: 'افتحها في المقارنة', exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'افتحها في المقارنة', exact: true }).first().click();
   await expect(page).toHaveURL(/\/compare/);
 });
 

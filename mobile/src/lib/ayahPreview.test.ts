@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hasTrees } from './branchList';
-import { compareOfAyah, PREVIEW_MAX, treePiecesOfAyah } from './ayahPreview';
+import { pairsOfAyah, PREVIEW_MAX, treePiecesOfAyah } from './ayahPreview';
 
 describe('the reader\'s ayah previews', () => {
   it('lists the trees that hold the ayah, at most a few', () => {
@@ -15,12 +15,16 @@ describe('the reader\'s ayah previews', () => {
     expect(treePiecesOfAyah('80:32').map(tree => tree.keys)).toContainEqual(expect.arrayContaining(['79:33', '80:32']));
   });
 
-  it('shows the other ayah of each compare card, with the words it shares marked', () => {
-    const pairs = compareOfAyah('37:182');
-    const anam = pairs.find(pair => pair.partner === '6:45')!;
-    expect(anam.target).toMatchObject({ lead: 37, other: 6, ayat: [182, 45] });
-    expect(anam.words.filter(word => word.shared)).toHaveLength(4);
-    expect(anam.words[0].shared).toBe(false);
+  it('gives each comparison holding the ayah as the compare page draws it, both ayat side by side', () => {
+    const pairs = pairsOfAyah('37:182');
+    const anam = pairs.find(pair => pair.sides.some(side => side.surah === 6))!;
+    expect(anam.sides.map(side => side.ayat.map(ayah => `${side.surah}:${ayah.number}`)).flat()).toEqual(expect.arrayContaining(['37:182', '6:45']));
+  });
+
+  it('finds the one comparison of المعارج ٢٩, with المؤمنون ٥', () => {
+    const keys = pairsOfAyah('70:29').map(pair => pair.sides.flatMap(side => side.ayat.map(ayah => `${side.surah}:${ayah.number}`)));
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).toEqual(expect.arrayContaining(['70:29', '23:5']));
   });
 
   it('has nothing for an ayah it does not know', () => {

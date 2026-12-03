@@ -105,12 +105,15 @@ test('the oath and prophet-story sections draw their feed views', async ({ page 
   await expect(page).toHaveURL(/\/prophets\//);
 });
 
-// A flat card's rule parts it from what sits above it in the card; the first pair under «المقارنة» has nothing above it (owner, 2026-12-03).
-test('the first pair in the ayah page\'s «المقارنة» draws no rule above it', async ({ page }) => {
+// «المقارنة» on the ayah page is the compare page's own card, the two passages one over the other (owner, 2026-12-03: no card of our making).
+test('the ayah page\'s «المقارنة» draws the compare page\'s card with both ayat, opening in the compare tab', async ({ page }) => {
   await open(page, '/ayah?key=70:29');
-  const pair = page.getByRole('button', { name: `${S(70)} مع ${S(23)}، ${S(23)} ٥`, exact: true });
-  await pair.scrollIntoViewIfNeeded();
-  await expect(pair).toHaveCSS('border-top-width', '0px');
+  const go = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true });
+  await go.scrollIntoViewIfNeeded();
+  await expect(page.getByText(new RegExp(`^${S(23)} ٥–٩$`)).first()).toBeVisible();
+  await expect(page.getByText(new RegExp(`^${S(70)} ٢٩–٣٤$`)).first()).toBeAttached();
+  await go.click();
+  await expect(page).toHaveURL(/\/compare/);
 });
 
 // Each ayah-page section draws the feature's own view (owner, 2026-11-30): «المتشابهات» is the tree card itself, as on the home feed, not a list of places.
