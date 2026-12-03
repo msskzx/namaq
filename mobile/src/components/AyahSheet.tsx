@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { scheduleOnRN } from 'react-native-worklets';
 import { ScanSearch } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { lemmasAtMushafWord } from '@shared/quran/words';
@@ -22,6 +20,7 @@ import { GharibBody } from './GharibSheet';
 import { IrabBody, WordChips, irabHeadWord } from './IrabSheet';
 import { SheetWord } from './WordSheet';
 import { FEATURE_ICON } from './featureIcons';
+import QuestionSwipe from './QuestionSwipe';
 
 export type AyahPart = 'tafsir' | 'irab' | 'meaning' | 'balagha' | 'readings' | 'trees' | 'compare' | 'places';
 export type AyahSheetOpen = { key: string; part: AyahPart; word?: number };
@@ -66,15 +65,9 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
   const sadi = bookState('sadi') === 'on';
   const run = useMemo(() => (part === 'tafsir' && sadi ? tafsirSadiOf(key) : null), [part, sadi, key]);
   const step = (by: number) => { const next = parts[at + by]; if (next) setPart(next.part); };
-  const swipe = Gesture.Pan()
-    .enabled(part !== 'trees')
-    .activeOffsetX([-30, 30])
-    .failOffsetY([-12, 12])
-    .onEnd(event => {
-      if (Math.abs(event.translationX) > 60) scheduleOnRN(step, event.translationX > 0 ? 1 : -1);
-    });
+  const body = <PartBody part={part} ayahKey={key} word={word} onWord={setWord} onClose={onClose} palette={palette} />;
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, overflow: 'hidden' }}>
       <StripTabs labels={parts.map(each => each.name)} icons={parts.map(each => each.Icon)} at={at} onPick={i => setPart(parts[i].part)} palette={palette} />
       <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16, paddingHorizontal: 18, paddingTop: 8, paddingBottom: 6, textAlign: 'right' }}>
         {`${surahNames[surah] ?? num(surah)} ${run && run.from !== run.to ? `${num(run.from)}–${num(run.to)}` : num(ayah)}`}
@@ -84,11 +77,9 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
           <WordChips words={words} picked={word} onPick={setWord} dashed={part === 'irab' ? irabHeadWord(key, word) : undefined} palette={palette} />
         </View>
       )}
-      <GestureDetector gesture={swipe}>
-        <View style={{ flex: 1 }}>
-          <PartBody part={part} ayahKey={key} word={word} onWord={setWord} onClose={onClose} palette={palette} />
-        </View>
-      </GestureDetector>
+      {part === 'trees'
+        ? <View style={{ flex: 1 }}>{body}</View>
+        : <QuestionSwipe onNext={parts[at + 1] && (() => step(1))} onPrevious={parts[at - 1] && (() => step(-1))}>{body}</QuestionSwipe>}
     </View>
   );
 }
