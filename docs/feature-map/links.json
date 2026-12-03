@@ -2407,7 +2407,7 @@
  },
  {
   "file": "mobile/src/components/QuizCompare.tsx",
-  "line": 120,
+  "line": 122,
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",
@@ -2439,7 +2439,7 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 179,
+  "line": 181,
   "owner": "TreeActions",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -2749,9 +2749,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -2813,9 +2811,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -2877,9 +2873,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -3128,7 +3122,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 93,
+  "line": 89,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -3141,7 +3135,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 96,
+  "line": 92,
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -3154,7 +3148,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 98,
+  "line": 94,
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
@@ -3167,7 +3161,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 126,
+  "line": 118,
   "owner": "AyahScreen",
   "key": "onJump",
   "label": null,
@@ -3180,7 +3174,72 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 203,
+  "line": 145,
+  "owner": "SectionPart",
+  "key": "open",
+  "label": "التفسير في الكتاب",
+  "how": "tab",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 158,
+  "owner": "SectionPart",
+  "key": "open",
+  "label": "الكشاف في الكتاب",
+  "how": "tab",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 165,
+  "owner": "SectionPart",
+  "key": "open",
+  "label": "القراءات في صفحتها",
+  "how": "tab",
+  "route": "/qiraat",
+  "opens": "القراءات",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 173,
+  "owner": "SectionPart",
+  "key": "open",
+  "label": "متشابهات الآية",
+  "how": "tab",
+  "route": "/branches",
+  "opens": "متشابهات القرآن",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 182,
+  "owner": "SectionPart",
+  "key": "open",
+  "label": "كل مقارنات ‹›",
+  "how": "tab",
+  "route": "/compare",
+  "opens": "مقارنة السور",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 190,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -3193,7 +3252,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 213,
+  "line": 200,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -3206,7 +3265,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 223,
+  "line": 210,
   "owner": "SectionPart",
   "key": "openStory",
   "label": "افتح ‹›",
@@ -3219,7 +3278,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 232,
+  "line": 219,
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
@@ -3232,7 +3291,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 250,
+  "line": 237,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",
@@ -3245,13 +3304,39 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 279,
+  "line": 266,
   "owner": "ProphetPart",
   "key": "go",
   "label": null,
   "how": "push",
   "route": "/prophets/[slug]",
   "opens": "قصة النبي",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 284,
+  "owner": "IrabPart",
+  "key": "open",
+  "label": "العكبري في الكتاب",
+  "how": "tab",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
+  "line": 296,
+  "owner": "WordsPart",
+  "key": "open",
+  "label": "الكلمة في القرآن",
+  "how": "tab",
+  "route": "/word",
+  "opens": "الكلمة",
   "on": [
    "صفحة الآية"
   ]
@@ -4136,45 +4221,6 @@
   ]
  },
  {
-  "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 365,
-  "owner": "QuestionStage",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "غرفة الاختبار الجماعي"
-  ]
- },
- {
-  "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 405,
-  "owner": "QuestionStage",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "غرفة الاختبار الجماعي"
-  ]
- },
- {
-  "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 439,
-  "owner": "FinalResults",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "غرفة الاختبار الجماعي"
-  ]
- },
- {
   "file": "mobile/src/screens/quiz/party/index.tsx",
   "line": 33,
   "owner": "PartyStart",
@@ -4198,32 +4244,6 @@
   "opens": "غرفة الاختبار الجماعي",
   "on": [
    "اختبار جماعي"
-  ]
- },
- {
-  "file": "mobile/src/screens/quiz/play.tsx",
-  "line": 49,
-  "owner": "Results",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "الاختبار"
-  ]
- },
- {
-  "file": "mobile/src/screens/quiz/play.tsx",
-  "line": 109,
-  "owner": "QuizPlay",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "الاختبار"
   ]
  },
  {
@@ -4748,9 +4768,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -4812,9 +4830,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -4876,9 +4892,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",

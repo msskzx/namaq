@@ -21,6 +21,10 @@ vi.mock('./books', () => ({ bookState: () => 'on' }));
 const has = (key: string, test: (section: AyahSection) => boolean) => ayahSections(key).some(test);
 
 describe("an ayah's page (owner, 2026-11-22)", () => {
+  it('has a mutashabih section wherever the long-press menu offers «المتشابهات», pondering trees too (عبس ٣٢)', () => {
+    expect(has('80:32', section => section.id === 'trees')).toBe(true);
+  });
+
   it('keeps the agreed order of sections on every ayah of a surah', () => {
     for (let ayah = 1; ayah <= 286; ayah++) {
       const at = ayahSections(`2:${ayah}`).map(section => ORDER.indexOf(section.id));

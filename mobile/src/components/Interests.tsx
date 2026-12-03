@@ -7,7 +7,7 @@ import { INTERESTS, interestsAsked, pickedInterests, SECTIONS, surpriseMe, toggl
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
 import Toggle from '@/ui/Toggle';
-import Sheet from '@/ui/Sheet';
+import Sheet, { FullScreen } from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import SettingRow from '@/ui/SettingRow';
 import type { Palette } from '@/lib/theme';
@@ -83,13 +83,13 @@ export function InterestsWelcome({ palette }: { palette: Palette }) {
   if (asked && !open) return null;
   const done = () => { interestsAsked.write(); setOpen(false); newVisit(); };
   return (
-    <Sheet full open={open} onClose={done} title="ماذا تحب أن تتعلّم؟" palette={palette}>
+    <FullScreen open={open} onClose={done} title="ماذا تحب أن تتعلّم؟" end="إنهاء" palette={palette}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 26, textAlign: 'right' }}>اختر ما شئت، وتأتيك بطاقاته في الصفحة الرئيسية. تغيّرها متى شئت من الإعدادات.</Text>
         <InterestPicker palette={palette} />
         <Button big variant="primary" Icon={Check} label={picked.length ? 'ابدأ' : 'ابدأ بالكل'} onPress={done} />
       </ScrollView>
-    </Sheet>
+    </FullScreen>
   );
 }
 

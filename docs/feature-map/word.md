@@ -8,13 +8,15 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["ألفاظ القرآن"]) --> me
+  in2(["صفحة الآية"]) --> me
+  in3(["ألفاظ القرآن"]) --> me
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [صفحة الآية](ayah.md)
 - [ألفاظ القرآن](words.md)
 
 ## What it opens

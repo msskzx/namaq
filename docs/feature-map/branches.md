@@ -6,14 +6,6 @@
 flowchart RL
   me["متشابهات القرآن"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["مقارنة السور"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["الاختبارات"]) --> me
-  in4(["غرفة الاختبار الجماعي"]) --> me
-  in5(["الاختبار"]) --> me
-  in6(["البحث"]) --> me
-  in7(["القرآن"]) --> me
   me -.-> sheet0{{"HelpSheet"}}
   me -.-> sheet1{{"SurahPickSheet"}}
 ```
@@ -28,6 +20,7 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [صفحة الآية](ayah.md)
 
 ## What it opens
 
