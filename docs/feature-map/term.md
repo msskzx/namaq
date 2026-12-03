@@ -28,7 +28,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TermExampleCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/BalaghaTerm.tsx:59](../../mobile/src/components/BalaghaTerm.tsx#L59) |
+| `TermExampleCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/BalaghaTerm.tsx:56](../../mobile/src/components/BalaghaTerm.tsx#L56) |
 
 ## Sheets
 

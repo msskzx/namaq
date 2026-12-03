@@ -9,20 +9,20 @@ import { tafsirRuns, tafsirSadiCredit } from '@shared/quran/tafsirSadi';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { bookState, useBooks } from '@/lib/books';
 import { BookList } from './Books';
-import { compareOfAyah, treePiecesOfAyah } from '@/lib/ayahPreview';
+import { pairsOfAyah, treePiecesOfAyah } from '@/lib/ayahPreview';
+import PairPost from './PairPost';
 import { BOTH_KINDS_LIST } from '@/lib/branchList';
 import { around as aroundSetting } from '@/lib/settings';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { surahNames } from '@/lib/branches';
 import { surahName } from '@/lib/compare';
-import { openCompare, openIntent, openTreesOf } from '@/lib/ways';
+import { openIntent, openTreesOf } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
-import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import QuranWords from './quran/text/QuranWords';
 import TreeIcon from './TreeIcon';
 import TreePager, { PieceSources } from './TreePager';
 import OpenInBook from '@/ui/OpenInBook';
-import Card, { CardWithRow } from '@/ui/Card';
+import { CardWithRow } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
 import QiraatPlace from './QiraatPlace';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -91,23 +91,8 @@ export function TafsirPassage({ ayah, passage, palette, onClose }: { ayah: strin
 }
 
 export function CompareBody({ ayah, palette, onClose }: { ayah: string; palette: Palette; onClose?: () => void }) {
-  const pairs = useMemo(() => compareOfAyah(ayah), [ayah]);
-  return pairs.map(({ target, partner, words }, n) => {
-    const [other, at] = partner.split(':').map(Number);
-    const label = target.lead === target.other ? `${surahName(target.lead)} مع نفسها` : `${surahName(target.lead)} مع ${surahName(target.other)}`;
-    return (
-      <Card key={`${target.lead}:${target.other}`} first={n === 0} palette={palette} pad={[10, 14]} gap={4} onPress={() => { onClose?.(); openCompare(target); }} accessibilityLabel={`${label}، ${surahName(other)} ${num(at)}`}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{label}</Text>
-          <Text style={{ color: palette.muted, fontSize: 14 }}>{`${surahName(other)} ${num(at)}`}</Text>
-          <ChevronLeft size={16} color={palette.muted} />
-        </View>
-        <AyahFlow color={palette.ink} menu={false}>
-          {words.map((word, i) => <AyahWords key={i} look={word.shared ? { color: palette.accent } : undefined}>{`${i ? ' ' : ''}${word.text}`}</AyahWords>)}
-        </AyahFlow>
-      </Card>
-    );
-  });
+  const pairs = useMemo(() => pairsOfAyah(ayah), [ayah]);
+  return <View style={{ gap: 14 }}>{pairs.map(pair => <PairPost key={pair.id} pair={pair} onLeave={onClose} palette={palette} />)}</View>;
 }
 
 function SadiText({ text, palette }: { text: string; palette: Palette }) {
