@@ -5,7 +5,6 @@ import TopBar from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { back } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import { SearchResults, useAppSearch } from '@/components/SearchResults';
@@ -20,7 +19,6 @@ export default function SearchScreen() {
   const top = useRef(0);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<SearchKind | null>(null);
-  useTabRetap('search', () => { if (top.current > 4) scroll.current?.scrollTo({ y: 0, animated: true }); else setQuery(''); });
   useAdjustOn([query], () => setOpen(null));
   const { found, waiting } = useAppSearch(query);
   return (

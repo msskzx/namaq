@@ -7,7 +7,6 @@ import TopBar from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import { usePalette } from '@/lib/theme';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
@@ -30,7 +29,6 @@ export default function BattlesScreen() {
   const groups = searched.trim()
     ? timeline.groups.map(group => ({ ...group, battles: searchBattles(group.battles, searched) })).filter(group => group.battles.length)
     : timeline.groups;
-  useTabRetap('battles', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const toYear = (year: number) => {
     const y = groupAt.current.get(year);
     if (y === undefined || lineAt.current === undefined) { pending.current = year; return; }

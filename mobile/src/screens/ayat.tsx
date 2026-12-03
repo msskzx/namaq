@@ -5,7 +5,6 @@ import TopBar from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { toTab } from '@/lib/ways';
 import { useAfter } from '@/lib/hooks/useAfter';
@@ -25,7 +24,6 @@ export default function AyatScreen() {
   useAfter(400, warmSearch);
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
-  useTabRetap('ayat', () => { if (top.current > 4) list.current?.scrollToOffset({ offset: 0, animated: true }); else setQuery(''); });
   const rows = useMemo<Row[]>(() => {
     if (!typed) return SURAHS.map(surah => ({ kind: 'surah', surah }));
     const found = ayatFound(typed);

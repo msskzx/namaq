@@ -10,7 +10,6 @@ import { num } from '@shared/quran/arabicNumber';
 import TabHint from '@/components/TabHint';
 import BarPicker from '@/ui/BarPicker';
 import TopBar from '@/ui/TopBar';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import HelpSheet from '@/components/HelpSheet';
 import PageProgress from '@/components/PageProgress';
@@ -50,7 +49,6 @@ export default function CompareScreen() {
     const next = visits[at];
     if (next) writeJson(PLACE, { lead: next.lead, other: next.other });
   }, [visits]);
-  const go = (at: number) => { if (at >= 0 && at < visits.length) { pager.current?.goTo(at); arrive(at); } };
 
   const changeFilter = (next: PairFilter) => {
     const list = visitsOf(filteredPairs(next));
@@ -59,10 +57,6 @@ export default function CompareScreen() {
     setFilter(next);
     setIndex(at);
   };
-  useTabRetap('compare', () => {
-    if (index > 0) go(0);
-    else if (filter.scope || filter.savedOnly) { writeJson(FILTER, {}); setFilter({}); setIndex(0); setJumps(value => value + 1); }
-  });
   const pick = (lead: number, other: number) => {
     const at = visits.findIndex(item => item.lead === lead && item.other === other);
     setSheet(false);

@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { View } from 'react-native';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useLocalSearchParams } from 'expo-router';
 import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -16,7 +15,6 @@ export default function WordScreen() {
   const hidden = useCompact();
   const bottom = useTabBarSpace();
   const toTop = useRef(() => {});
-  useTabRetap('word', () => toTop.current());
   const { ids = '' } = useLocalSearchParams<{ ids?: string }>();
   const lemmas = ids.split(',').map(Number).filter(id => Number.isInteger(id) && id >= 0 && id < words.lemmas.length);
   return (

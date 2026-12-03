@@ -10,14 +10,14 @@ import { TAB_BAR, tabBarBottom } from '@/ui/tabBarSpace';
 import { usePalette, SHADE } from '@/lib/theme';
 import { retapTab } from '@/lib/tabRetap';
 import { setCompact, useCompact, useImmersive } from '@/lib/chrome';
-import { HIDES_BAR, openPage, tapOnOpen } from '@/lib/tabGroups';
+import { HIDES_BAR, openPage, tapOnOpen, TAB_HOME, type BarTab } from '@/lib/tabGroups';
 import { toTab } from '@/lib/ways';
 import { Tap } from '@/ui/Tap';
 import { useColumnSide } from '@/ui/column';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { Text, UI_SCALE } from '@/ui/Text';
 
-const BUTTONS: { key: string; label: string; Icon: (props: LucideProps) => React.ReactNode }[] = [
+const BUTTONS: { key: BarTab; label: string; Icon: (props: LucideProps) => React.ReactNode }[] = [
   { key: '(quran)', label: 'القرآن', Icon: BookOpenText },
   { key: '(hadith)', label: 'الحديث', Icon: ScrollText },
   { key: '(home)', label: 'الرئيسية', Icon: House },
@@ -60,11 +60,11 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           const lit = active || LIT_BY[open] === key;
           const press = () => {
             if (active) {
-              if (tapOnOpen(page) === 'retap') retapTab(page);
-              else router.back();
+              if (tapOnOpen(key, page) === 'top') retapTab(page);
+              else router.dismissTo(TAB_HOME[key]);
               return;
             }
-            if (lit) { toTab(key === '(quran)' ? '/quran' : '/'); return; }
+            if (lit) { toTab(TAB_HOME[key]); return; }
             const route = state.routes.find(item => item.name === key);
             if (route) navigateToTab(route.key);
           };

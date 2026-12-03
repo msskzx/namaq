@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HIDES_BAR, tapOnOpen } from '../mobile/src/lib/tabGroups';
+import { HIDES_BAR, TAB_ROOTS } from '../mobile/src/lib/tabGroups';
 
 const ROOT = join(__dirname, '..');
 const FIRST_FRAME = ['mobile/src/app/_layout.tsx', 'mobile/src/lib/theme.ts', 'mobile/src/lib/settings.ts'];
@@ -89,9 +89,8 @@ describe('every tab page fits the tab bar', () => {
     expect(pages.filter(page => page.page !== MUSHAF && !HIDES_BAR.has(page.page) && !/\buseTabBarSpace\(/.test(page.text)).map(page => page.page)).toEqual([]);
   });
 
-  it('every page a tap on its open button scrolls to the top listens for that tap', () => {
-    const deaf = pages.filter(page => page.page !== MUSHAF && !HIDES_BAR.has(page.page) && tapOnOpen(page.page) === 'retap'
-      && !new RegExp(`useTabRetap\\(\\s*['"]${page.page}['"]`).test(page.text));
-    expect(deaf.map(page => page.page)).toEqual([]);
+  it('every tab\'s first page listens for a tap on its open button, and no other page does', () => {
+    const listening = pages.filter(page => new RegExp(`useTabRetap\\(\\s*['"]${page.page}['"]`).test(page.text)).map(page => page.page);
+    expect(listening.sort()).toEqual([...TAB_ROOTS].sort());
   });
 });

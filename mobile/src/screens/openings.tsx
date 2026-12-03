@@ -11,7 +11,6 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { ayahOf, surahNames } from '@/lib/branches';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { shareCard } from '@/lib/shareImage';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import Card, { CardWithRow } from '@/ui/Card';
@@ -46,7 +45,6 @@ export default function OpeningsScreen() {
   const bottom = useTabBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [kind, setKind] = useState<OpeningKindId | null>(null);
-  useTabRetap('openings', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const cards = useMemo(() => openingCards(ayahOf), []);
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());

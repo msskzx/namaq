@@ -3,7 +3,6 @@ import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
@@ -20,7 +19,6 @@ export default function BalaghaTermScreen() {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useTabRetap('term', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const { name = '' } = useLocalSearchParams<{ name?: string }>();
   const term = termNamed(terms, name);
   const examples = useMemo(() => (term ? examplesOf(itqan, term) : []), [term]);

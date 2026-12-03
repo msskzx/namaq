@@ -28,9 +28,9 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
   // with no «الرسم» tab.
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(0);
   await expect(page.getByText(fortyChain(15, 6018), { exact: false })).toBeVisible();
-  // The hadith button tapped on a hadith goes back to the list it was opened from.
+  // The hadith button tapped on a hadith goes back to the hadith tab's first page (owner, 2026-12-03, as iOS does).
   await tab(page, 'الحديث').click();
-  await expect(page).toHaveURL(/\/hadith-book\?book=forty$/);
+  await expect(page).toHaveURL(/\/hadith$/);
 });
 
 // Ibn Rajab's eight (Jami' al-'Ulum wal-Hikam, chapters 43–50) are out of the app for now (owner, 2026-11-24: a later

@@ -32,7 +32,9 @@ test('a section cut by the cap offers its whole view; one that fits does not', a
   await whole.click();
   await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(1);
   await open(page, '/ayah?key=10:86');
-  await expect(page.getByText('قال السعدي:', { exact: true })).toBeVisible();
+  // Owner, 2026-12-03: no «قال السعدي:» of ours over his words; the source line under the card names him.
+  await expect(page.getByText('قال السعدي:', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^المصدر: .*(السعدي|تيسير الكريم الرحمن)/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'التفسير كاملًا' })).toHaveCount(0);
 });
 

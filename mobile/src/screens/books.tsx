@@ -15,7 +15,6 @@ import { size } from '@/components/Books';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { addBook, bookState, removeBook, useBooks, type BookState } from '@/lib/books';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { toTab } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import Card from '@/ui/Card';
@@ -32,7 +31,6 @@ export default function LibraryScreen() {
   const [editing, setEditing] = useState(false);
   useBooks();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useTabRetap('books', () => { setEditing(false); setQuery(''); scroll.current?.scrollTo({ y: 0, animated: true }); });
   const fasilas = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas);
   const [query, setQuery] = useState('');
   const held = (book: { title: string; by: string; kind: string }) => !query.trim() || holdsTerms(`${book.title} ${book.by} ${book.kind}`, query);

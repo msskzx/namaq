@@ -55,7 +55,7 @@ export type ChoiceQuestion = {
   map?: { layer: 'life' | 'after' };
   compare?: CompareAsk;
   look: QuizLook;
-  witness?: { by: string; text: string; lit?: string };
+  witness?: { source: string; text: string; lit?: string };
   sources: QuizSource[];
   evidence: { claimKeys: string[] };
 };
