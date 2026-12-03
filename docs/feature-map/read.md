@@ -35,8 +35,6 @@ flowchart RL
 - [الأدوات والأذكار](utilities.md)
 - [الكتاب](book.md)
 - [الأقسام](oaths.md)
-- [غرفة الاختبار الجماعي](quiz-party-code.md)
-- [الاختبار](quiz-play.md)
 
 ## What it opens
 

@@ -38,7 +38,7 @@
  },
  {
   "file": "mobile/src/components/AyahListRow.tsx",
-  "line": 32,
+  "line": 33,
   "owner": "AyahListRow",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -2356,7 +2356,7 @@
  },
  {
   "file": "mobile/src/components/OpeningRows.tsx",
-  "line": 58,
+  "line": 68,
   "owner": "OpeningRows",
   "key": "onPress",
   "label": "‹›:1",
@@ -2394,7 +2394,7 @@
  },
  {
   "file": "mobile/src/components/QuizCompare.tsx",
-  "line": 120,
+  "line": 122,
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",
@@ -2426,7 +2426,7 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 179,
+  "line": 181,
   "owner": "TreeActions",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -2736,9 +2736,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -2800,9 +2798,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -2864,9 +2860,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -4228,45 +4222,6 @@
   ]
  },
  {
-  "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 365,
-  "owner": "QuestionStage",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "غرفة الاختبار الجماعي"
-  ]
- },
- {
-  "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 405,
-  "owner": "QuestionStage",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "غرفة الاختبار الجماعي"
-  ]
- },
- {
-  "file": "mobile/src/screens/quiz/party/code.tsx",
-  "line": 439,
-  "owner": "FinalResults",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "غرفة الاختبار الجماعي"
-  ]
- },
- {
   "file": "mobile/src/screens/quiz/party/index.tsx",
   "line": 33,
   "owner": "PartyStart",
@@ -4290,32 +4245,6 @@
   "opens": "غرفة الاختبار الجماعي",
   "on": [
    "اختبار جماعي"
-  ]
- },
- {
-  "file": "mobile/src/screens/quiz/play.tsx",
-  "line": 49,
-  "owner": "Results",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "الاختبار"
-  ]
- },
- {
-  "file": "mobile/src/screens/quiz/play.tsx",
-  "line": 109,
-  "owner": "QuizPlay",
-  "key": "onOpen",
-  "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
-  "on": [
-   "الاختبار"
   ]
  },
  {
@@ -4840,9 +4769,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -4904,9 +4831,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",
@@ -4968,9 +4893,7 @@
    "قصة النبي",
    "الكتاب",
    "المكتبة",
-   "غرفة الاختبار الجماعي",
    "اختبار جماعي",
-   "الاختبار",
    "اختبار مخصص",
    "الاختبارات",
    "آيات السورة",

@@ -1,8 +1,5 @@
 import { useSyncExternalStore } from 'react';
 import type { SoloRun } from './quiz';
-import { isBoolean, readJson, writeJson } from './storage';
-
-const ASK = 'quiz-party-ask-on-leave';
 
 let party: string | null = null;
 const listeners = new Set<() => void>();
@@ -15,9 +12,6 @@ export function keepParty(code: string | null) {
 }
 
 export const useOpenParty = () => useSyncExternalStore(subscribe, () => party);
-
-export const asksOnLeave = () => readJson(ASK, isBoolean) ?? true;
-export const stopAskingOnLeave = () => writeJson(ASK, false);
 
 const SOLO_PAGES = ['/quiz/play', '/quiz/solo'];
 

@@ -9,7 +9,7 @@ import corpus from '@shared/quran/quranText/corpus';
 import { isAsked } from '@shared/quiz/score';
 import { DEFAULT_SETTINGS } from '@shared/party/rules';
 import { QUIZ_LENGTHS } from '@shared/quiz/settings';
-import { availability, DEFAULT_SOLO, partyQuiz, check, cleanSolo, DEFAULT_LIST, goTo, hasTyped, isTree, pick, questionState, reveal, setHints, soloScore, startSolo, submit, typeAnswer, type SoloRun } from './quiz';
+import { availability, DEFAULT_SOLO, partyQuiz, check, cleanSolo, DEFAULT_LIST, goTo, hasAnswers, hasTyped, isTree, pick, questionState, reveal, setHints, soloScore, startSolo, submit, typeAnswer, type SoloRun } from './quiz';
 import type { AskedBranchQuestion } from '@shared/quiz/branchQuestions';
 
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -57,6 +57,14 @@ describe('solo quiz on the phone', () => {
     expect(run.questions.map((_, i) => questionState(run, i))).toEqual(run.questions.map(() => 'correct'));
     const { score, total } = soloScore(submit(run));
     expect(score).toBe(total);
+  });
+
+  it('counts a run as holding answers once one is typed, until it is sent', () => {
+    const fresh = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
+    expect(hasAnswers(fresh)).toBe(false);
+    const typed = typeRight(goTo(fresh, 3));
+    expect(hasAnswers(goTo(typed, 0))).toBe(true);
+    expect(hasAnswers(submit(typed))).toBe(false);
   });
 
   it('gives a point for each right leaf, so one right and one wrong is partly solved', () => {

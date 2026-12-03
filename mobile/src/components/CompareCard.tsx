@@ -44,7 +44,7 @@ function cardLink(card: PairCard) {
   return `${mushafText(a.ayat[0]?.words.slice(0, 6).join(' ') ?? '')} …\n${WEBSITE}${href}`;
 }
 
-function ayahTextWords({ ayah, palette, light, plain = false }: { ayah: CardAyah; palette: Palette; light?: Light; plain?: boolean }) {
+function ayahTextWords({ ayah, surah, palette, light, plain = false }: { ayah: CardAyah; surah: number; palette: Palette; light?: Light; plain?: boolean }) {
   return [
     ...ayah.words.map((word, i) => {
       const mark = plain ? undefined : ayah.marks?.[i];
@@ -53,7 +53,7 @@ function ayahTextWords({ ayah, palette, light, plain = false }: { ayah: CardAyah
       const written = !!mark?.link && !!light?.written?.has(mark.link);
       const link = mark?.link;
       return (
-        <AyahWords key={i} lit={lit} mark={mark?.kind && { kind: written && mark.kind === 'exact' ? 'written' : mark.kind }} onPress={link && light?.onWord ? () => light.onWord!(link) : undefined}
+        <AyahWords key={i} place={{ key: `${surah}:${ayah.number}`, word: i }} lit={lit} mark={mark?.kind && { kind: written && mark.kind === 'exact' ? 'written' : mark.kind }} onPress={link && light?.onWord ? () => light.onWord!(link) : undefined}
           look={{ ...(reading ? { textDecorationLine: 'underline', textDecorationColor: palette.accent, ...(lit ? null : { backgroundColor: palette.paperDeep }) } : null) }}>
           {`${i > 0 ? ' ' : ''}${word}`}
         </AyahWords>
@@ -64,12 +64,12 @@ function ayahTextWords({ ayah, palette, light, plain = false }: { ayah: CardAyah
 }
 
 function AyahText({ ayah, surah, palette, light, plain = false }: { ayah: CardAyah; surah: number; palette: Palette; light?: Light; plain?: boolean }) {
-  return <AyahFlow center menu={`${surah}:${ayah.number}`} color={plain ? palette.muted : palette.ink}>{ayahTextWords({ ayah, palette, light, plain })}</AyahFlow>;
+  return <AyahFlow center menu={`${surah}:${ayah.number}`} color={plain ? palette.muted : palette.ink}>{ayahTextWords({ ayah, surah, palette, light, plain })}</AyahFlow>;
 }
 
 function neighbourWords(ayah: AroundAyah, palette: Palette) {
   return [
-    ...ayah.words.map((word, i) => <AyahWords key={i} look={{ color: palette.muted }}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>),
+    ...ayah.words.map((word, i) => <AyahWords key={i} place={{ key: ayah.key, word: i }} look={{ color: palette.muted }}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>),
     <AyahWords key="n" look={{ color: palette.muted }}>{`\u00A0${num(ayah.number)}`}</AyahWords>,
   ];
 }
@@ -78,7 +78,7 @@ function RunningAyat({ ayat, surah, before, after, palette, light, lane = false 
   return (
     <AyahFlow center screen={lane} menu={[...(before ? [before.key] : []), ...ayat.map(ayah => `${surah}:${ayah.number}`), ...(after ? [after.key] : [])]} color={palette.ink}>
       {before && [...neighbourWords(before, palette), ' ']}
-      {ayat.map((ayah, i) => [i > 0 ? ' ' : '', ...ayahTextWords({ ayah, palette, light: light(ayah) })])}
+      {ayat.map((ayah, i) => [i > 0 ? ' ' : '', ...ayahTextWords({ ayah, surah, palette, light: light(ayah) })])}
       {after && [' ', ...neighbourWords(after, palette)]}
     </AyahFlow>
   );
