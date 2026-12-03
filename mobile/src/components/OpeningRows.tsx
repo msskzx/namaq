@@ -15,13 +15,23 @@ const words = (key: string) => ayahOf(key)?.words ?? [];
 
 type Light = { lit: string | null; onWord: (link: string) => void };
 
-function Ayah({ words: list, menu, palette, light }: { words: OpeningWord[]; menu: string | string[]; palette: Palette; light?: Light }) {
+const placesOf = (surah: number, list: OpeningWord[]) => {
+  let start = 0;
+  return list.map((word, i) => {
+    if ('end' in word) { start = i + 1; return undefined; }
+    const end = list.slice(i).find(next => 'end' in next);
+    return end && 'end' in end ? { key: `${surah}:${end.end}`, word: i - start } : undefined;
+  });
+};
+
+function Ayah({ surah, words: list, menu, palette, light }: { surah: number; words: OpeningWord[]; menu: string | string[]; palette: Palette; light?: Light }) {
+  const places = placesOf(surah, list);
   return (
     <AyahFlow color={palette.ink} menu={menu}>
       {list.map((word, i) => {
         const mark = 'text' in word ? word.mark : undefined;
         const lit = !!mark && mark.link === light?.lit;
-        return <AyahWords key={i} lit={lit} mark={mark && { kind: mark.kind, some: mark.some }} onPress={mark && light ? () => light.onWord(mark.link) : undefined}>
+        return <AyahWords key={i} place={places[i]} lit={lit} mark={mark && { kind: mark.kind, some: mark.some }} onPress={mark && light ? () => light.onWord(mark.link) : undefined}>
           {`${i > 0 ? ' ' : ''}${'end' in word ? num(word.end) : word.text}`}
         </AyahWords>;
       })}
@@ -36,7 +46,7 @@ function Conditions({ surah, after, palette }: { surah: number; after: number; p
       {conditionLines(surah).filter(line => Number(line.key.split(':')[1]) > after).map(line => (
         <View key={line.key} style={{ borderRightWidth: 2, borderColor: line.role === 'answer' ? palette.green : palette.rule, paddingRight: 8 }}>
           {line.role === 'answer' && <Text style={{ color: palette.muted, fontSize: 12, textAlign: 'right' }}>الجواب</Text>}
-          <Ayah palette={palette} menu={line.key} words={[...words(line.key).map(text => ({ text })), { end: Number(line.key.split(':')[1]) }]} />
+          <Ayah surah={Number(line.key.split(':')[0])} palette={palette} menu={line.key} words={[...words(line.key).map(text => ({ text })), { end: Number(line.key.split(':')[1]) }]} />
         </View>
       ))}
       <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 21, textAlign: 'right', paddingTop: 4 }}>{note.text}</Text>
@@ -58,7 +68,7 @@ export function OpeningRows({ card, palette, still, conditions }: { card: Openin
           <Tap disabled={still} onPress={() => readAyah(`${row.surah}:1`)} accessibilityRole="link" accessibilityLabel={`افتح ${surahNames[row.surah]} في المصحف`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Text style={{ color: palette.muted, fontSize: 14 }}>{surahNames[row.surah]}</Text>
           </Tap>
-          <Ayah words={row.words} menu={ends.map(end => `${row.surah}:${end}`)} palette={palette} light={light} />
+          <Ayah surah={row.surah} words={row.words} menu={ends.map(end => `${row.surah}:${end}`)} palette={palette} light={light} />
           {conditions && CONDITION_SPANS[row.surah] && <Folded credit="الشرط وجوابه" bare palette={palette}><Conditions surah={row.surah} after={Math.max(...ends)} palette={palette} /></Folded>}
         </View>
       );

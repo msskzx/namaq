@@ -41,7 +41,7 @@ function PairAyah({ ayah, palette }: { ayah: OrderAyah; palette: Palette }) {
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
       <Text style={{ color: palette.muted, fontSize: 13, minWidth: 64 }}>{ayah.place}</Text>
       <AyahFlow color={palette.ink} screen menu={ayah.key} style={{ flex: 1 }}>
-        {ayah.words.map((w, i) => <AyahWords key={i} look={w.shared ? { color: palette.accent } : undefined}>{`${w.text} `}</AyahWords>)}
+        {ayah.words.map((w, i) => <AyahWords key={i} place={{ key: ayah.key, word: i }} look={w.shared ? { color: palette.accent } : undefined}>{`${w.text} `}</AyahWords>)}
       </AyahFlow>
     </View>
   );
@@ -80,7 +80,7 @@ function FlowAyat({ keys, palette, color = palette.ink }: { keys: string[]; pale
   return (
     <AyahFlow color={color} screen menu={keys}>
       {keys.map(key => [
-        <AyahWords key={key}>{`${ayahMushafWords(key).join(' ')} `}</AyahWords>,
+        ...ayahMushafWords(key).map((word, i) => <AyahWords key={`${key}/${i}`} place={{ key, word: i }}>{`${word} `}</AyahWords>),
         <AyahWords key={`${key}-n`} look={{ color: palette.amber }}>{`${num(Number(key.split(':')[1]))} `}</AyahWords>,
       ])}
     </AyahFlow>
