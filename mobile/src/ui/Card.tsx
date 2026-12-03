@@ -1,11 +1,9 @@
 import { useContext, useMemo, useState } from 'react';
-import { ScrollView, View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { CARD_CAP_SHARE } from '@shared/homeFeed';
 import { CARD, type Palette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
-import OpenButton from '@/ui/OpenButton';
-import Sheet from '@/ui/Sheet';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
 import SourceLine from '@/ui/SourceLine';
@@ -27,8 +25,6 @@ function useLifted() {
   return [lifted, slot] as const;
 }
 
-const NO_SOURCES = { set: () => {} };
-
 const FADE = 72;
 
 export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, bar, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
@@ -41,7 +37,6 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   sourceLine?: (named: Source[], all: Source[]) => React.ReactNode;
   bar?: React.ReactNode; children: React.ReactNode }) {
   const [lifted, slot] = useLifted();
-  const [liftedWhole, slotWhole] = useLifted();
   const [handed, setHanded] = useState<[string, Source[]][]>([]);
   const sourceSlot = useMemo(() => ({ set: (id: string, given: Source[] | null) => setHanded(now => keyed(now, id, given)) }), []);
   const inner = handed.flatMap(([, given]) => given);
@@ -49,8 +44,7 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   const { height: screen } = useWindowDimensions();
   const most = Math.round(screen * CARD_CAP_SHARE);
   const [tall, setTall] = useState(0);
-  const capped = cap && tall > most;
-  const [whole, setWhole] = useState(false);
+  const capped = cap && (!!lead || !!cut) && tall > most;
   const { palette } = card;
   const inside = useContext(InsideCard);
   const buttonRow = (handedUp: [string, React.ReactNode][], more?: MoreItem[], first: React.ReactNode = lead) => (bar || first || row || handedUp.length > 0 || !!more?.length) && (<>
@@ -80,17 +74,8 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
           </Card>
         </RowSlot.Provider>
       </SourceSlotContext.Provider>
-      {buttonRow(lifted, menu, capped && !lead ? cut ?? <OpenButton label="اقرأ البطاقة كاملة" onPress={() => setWhole(true)} /> : lead)}
+      {buttonRow(lifted, menu, capped && !lead ? cut : lead)}
       {sources}
-      {(capped || whole) && !cut && <Sheet open={whole} onClose={() => setWhole(false)} palette={palette}>
-        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 12, gap: 4 }}>
-          <SourceSlotContext.Provider value={NO_SOURCES}>
-            <RowSlot.Provider value={slotWhole}><Card palette={palette} pad={card.pad} gap={card.gap} clip={card.clip}>{children}</Card></RowSlot.Provider>
-          </SourceSlotContext.Provider>
-          {buttonRow(liftedWhole)}
-          {sources}
-        </ScrollView>
-      </Sheet>}
     </View>
   );
 }
