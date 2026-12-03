@@ -120,13 +120,13 @@ export default function AyahScreen() {
   );
 }
 
-function Part({ Icon, title, sub, open, label, more = true, source, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
-  more?: boolean; source?: Source[]; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
+function Part({ Icon, title, sub, open, label, more = true, uncut = false, source, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
+  more?: boolean; uncut?: boolean; source?: Source[]; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
   const button = open && <OpenButton label={label} onPress={open} />;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open} lead={more ? button : undefined} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open && !uncut} lead={more ? button : undefined} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }
@@ -155,7 +155,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const books = [section.itqan.length > 0 && bookState('itqan') === 'on' && 'الإتقان للسيوطي', !!section.kashshaf && bookState('kashshaf') === 'on' && 'الكشاف للزمخشري'];
       const both = books.every(Boolean);
       return (
-        <Part {...common} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="الكشاف في الكتاب" open={books[1] ? () => openBookAt('kashshaf', ayah) : undefined}>
+        <Part {...common} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="الكشاف في الكتاب" uncut open={books[1] ? () => openBookAt('kashshaf', ayah) : undefined}>
           <BalaghaBody inline both={both} ayah={ayah} palette={palette} onClose={stay} />
         </Part>
       );
@@ -292,7 +292,7 @@ function WordsPart({ ayah, tapped, palette, onAt }: { ayah: string; tapped?: num
   if (!meanings.any) return null;
   const lemmas = meanings.word === undefined ? [] : lemmasAtMushafWord(words, ayah, meanings.word);
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="الكلمة في القرآن" more={false}
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="الكلمة في القرآن" uncut
       open={lemmas.length ? () => toTab({ pathname: '/word', params: { ids: lemmas.join(',') } }) : undefined} source={meanings.source.length ? meanings.source : undefined}>
       <WordMeanings meanings={meanings} palette={palette} />
     </Part>
