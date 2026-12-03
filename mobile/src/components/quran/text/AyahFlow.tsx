@@ -1,4 +1,4 @@
-import { Children, cloneElement, createContext, Fragment, isValidElement, useContext, useId, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Children, cloneElement, createContext, Fragment, isValidElement, useContext, useId, useState, useSyncExternalStore, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
 import { View, type TextStyle, type ViewStyle } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
@@ -36,8 +36,9 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   const { hold, wordAt } = useWordViews();
   const palette = usePalette();
   const from = useId();
-  const held = useContext(HeldAyahContext);
-  const holds = held?.from === from ? heldIn(held.key, held.word, menu) : undefined;
+  const store = useContext(HeldAyahContext);
+  const mine = useSyncExternalStore(store?.subscribe ?? unheld, () => { const now = store?.read(); return now?.from === from ? now : null; });
+  const holds = mine ? heldIn(mine.key, mine.word, menu) : undefined;
   return (
     <AyahMenuPress menu={menu} from={from} wordAt={wordAt}>
     <View style={style} onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
@@ -54,6 +55,8 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
     </AyahMenuPress>
   );
 }
+
+const unheld = () => () => {};
 
 type Holds = (place: WordAddress | undefined) => { lit: boolean; chosen: boolean };
 
