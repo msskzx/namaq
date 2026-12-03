@@ -6,7 +6,6 @@ import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { words } from '@/lib/words';
 import { usePalette } from '@/lib/theme';
 import SourceLine from '@/ui/SourceLine';
@@ -28,7 +27,6 @@ export default function WordsScreen() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [query, setQuery] = useState('');
   const top = useRef(0);
-  useTabRetap('words', () => { if (top.current > 4) scroll.current?.scrollTo({ y: 0, animated: true }); else setQuery(''); });
   const found = useMemo(() => (query.trim() ? searchWords(words, query, WORDS_SHOWN) : words.lemmas.slice(0, WORDS_SHOWN).map((_, id) => id)), [query]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>

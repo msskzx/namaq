@@ -189,7 +189,8 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
       {answered && question.witness && (
         <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderColor: `${palette.rule}66`, paddingTop: 10, gap: 6 }}>
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>الشاهد</Text>
-          <QuoteBar by={question.witness.by} pieces={witnessPieces(question.witness.text, question.witness.lit)} size={16} palette={palette} />
+          <QuoteBar pieces={witnessPieces(question.witness.text, question.witness.lit)} size={16} palette={palette}
+            foot={<Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.witness.source}</Text>} />
         </View>
       )}
       {(several || single) && !answered && onPick && (inRow

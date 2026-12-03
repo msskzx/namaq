@@ -84,7 +84,8 @@ test('«من راوي الحديث؟» folds the hadith, asks by chips, and once
   }
   await page.getByRole('button', { name: 'تحقق' }).filter({ visible: true }).first().click();
   await expect(page.getByText('الشاهد', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^قال النووي في /).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/^النووي، /).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/^قال النووي/)).toHaveCount(0);
   // Answered, the card stays within the screen (it ran to nearly three screens with the whole view under it).
   const screen = page.viewportSize()!.height;
   expect((await page.getByRole('button', { name: 'سؤال آخر' }).boundingBox())!.y - (await head.boundingBox())!.y).toBeLessThan(screen);

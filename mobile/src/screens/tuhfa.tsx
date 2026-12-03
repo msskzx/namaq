@@ -13,7 +13,6 @@ import CardShare, { ShareHead } from '@/ui/CardShare';
 import { ICON_BUTTON } from '@/ui/IconButton';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
@@ -64,7 +63,6 @@ export default function TuhfaScreen() {
     router.setParams({ verse: undefined });
     toVerse();
   });
-  useTabRetap('tuhfa', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     shrink(event);
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;

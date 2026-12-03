@@ -168,8 +168,8 @@ test('the mutashabih tab opens on its index by surah; a row opens its card, whic
   const box = page.getByLabel('ابحث عن عبارة مشتركة بين آيتين أو أكثر');
   await box.fill('رب اجعل هذا');
   await box.press('Enter');
-  const said = page.getByText(/^قال (الإسكافي|الكرماني|ابن الزبير):$/).filter({ visible: true });
-  await expect(said).toHaveText(['قال الإسكافي:', 'قال الكرماني:', 'قال ابن الزبير:']);
+  const said = page.getByText(/^(الإسكافي|الكرماني|ابن الزبير)، /).filter({ visible: true });
+  await expect(said).toHaveText([/^الإسكافي، /, /^الكرماني، /, /^ابن الزبير، /]);
   await expect(page.getByText(/^والجواب عن ذلك من وجهين/).filter({ visible: true })).toBeVisible();
 });
 
@@ -437,13 +437,13 @@ test("a word's page opens with al-Raghib's words on its root and Ibn Qutaybah's 
   await open(page, '/words');
   await page.getByLabel('ابحث عن كلمة في القرآن').fill('فتنة');
   await page.getByRole('button', { name: /^فِتۡنَة، / }).click();
-  await expect(page.getByText('قال الراغب:', { exact: true })).toBeVisible();
   await expect(page.getByText(/^أصل الفَتْنِ: إدخال الذّهب النار/)).toBeVisible();
   // Each place (owner, 2026-11-28): its whole ayah with his words lit, then the place and his meaning; the first is open.
   const branches = page.getByRole('button', { name: /^.+ [٠-٩]+: .+$/ });
   await expect(branches.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/والفتنة تتصرف على وجوه/)).toHaveCount(0);
   await page.getByRole('button', { name: `${S(3)} ٧: الكفر`, exact: true }).click();
-  await expect(page.getByText(`قال ابن قتيبة في ${S(3)} ٧:`)).toBeVisible();
+  await expect(page.getByText(/والفتنة تتصرف على وجوه/).filter({ visible: true })).toBeVisible();
   // «كاملًا» brings al-Raghib's whole article in the page's own section.
   await page.getByRole('button', { name: 'كلام الراغب فيها كاملًا' }).click();
   await expect(page.getByRole('tab', { name: 'المفردات للراغب' })).toHaveAttribute('aria-selected', 'true');

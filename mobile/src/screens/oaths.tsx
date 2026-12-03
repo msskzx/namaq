@@ -17,7 +17,6 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import { WEBSITE } from '@/lib/website';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { readAyah } from '@/lib/openReader';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
 import OathWords from '@/components/OathWords';
 import IconButton from '@/ui/IconButton';
@@ -86,7 +85,6 @@ export default function OathsScreen() {
     reached.current = at;
     later.nextFrame(() => appScroll(() => list.current?.scrollToIndex({ index: atRow, animated: false, viewOffset: 8 }), false));
   });
-  useTabRetap('oaths', () => { if (top.current > 4) list.current?.scrollToOffset({ offset: 0, animated: true }); else setBy(null); });
   const pick = (next: OathKind) => { setKind(next); setBy(null); list.current?.scrollToOffset({ offset: 0, animated: false }); };
   const chip = (label: string, value: OathBy | null) => <Chip key={label} label={label} on={by === value} onPress={() => setBy(value)} palette={palette} />;
   return (

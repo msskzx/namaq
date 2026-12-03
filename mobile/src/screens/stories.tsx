@@ -10,7 +10,6 @@ import Empty from '@/ui/Empty';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import StripTabs from '@/ui/StripTabs';
-import { useTabRetap } from '@/lib/tabRetap';
 import TopBar from '@/ui/TopBar';
 import Card from '@/ui/Card';
 import Sheet from '@/ui/Sheet';
@@ -145,7 +144,6 @@ export default function StoriesScreen() {
   const list = useRef<FlatList<StoriesPage>>(null);
   const shown = useRef(0);
   const scrollers = useRef(new Map<PageKey, Scroller>()).current;
-  useTabRetap('stories', () => scrollers.get(pages[shown.current]?.key)?.scrollTo({ y: 0, animated: true }));
   const go = useCallback((index: number) => {
     shown.current = index;
     setAt(index);

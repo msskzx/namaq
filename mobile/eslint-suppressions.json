@@ -126,21 +126,6 @@
       "count": 1
     }
   },
-  "src/screens/books.tsx": {
-    "react-hooks/immutability": {
-      "count": 1
-    }
-  },
-  "src/screens/branches.tsx": {
-    "react-hooks/immutability": {
-      "count": 1
-    }
-  },
-  "src/screens/compare.tsx": {
-    "react-hooks/immutability": {
-      "count": 1
-    }
-  },
   "src/screens/library.tsx": {
     "react-hooks/refs": {
       "count": 8
