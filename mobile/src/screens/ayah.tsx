@@ -29,7 +29,7 @@ import { citeSource, mushafSource } from '@shared/quiz/sources';
 import { eventSources, oathSources, openingSources } from '@shared/drawingCards';
 import type { AyahSection } from '@/lib/ayahPage';
 import { useAyahSections } from '@/lib/ayahFeatures';
-import { treePiecesOfAyah } from '@/lib/ayahPreview';
+import { PREVIEW_MAX, treePiecesOfAyah } from '@/lib/ayahPreview';
 import { BOTH_KINDS_LIST } from '@/lib/branchList';
 import TreePost from '@/components/TreePost';
 import { prophetStory } from '@/lib/prophets';
@@ -179,6 +179,9 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
           <PostHead Icon={FEATURE_ICON.compare} title="المقارنة" sub={section.count > 1 ? `في ${num(section.count)} مقارنات` : 'في مقارنة واحدة'} palette={palette} />
           <CompareBody ayah={ayah} palette={palette} />
+          {section.count > PREVIEW_MAX && <View style={{ alignItems: 'flex-start', marginTop: 10 }}>
+            <OpenButton label={`كل مقارنات ${surahName(surah)}، ${num(section.count)}`} onPress={() => openIntent({ tab: 'compare', lead: surah })} />
+          </View>}
         </View>
       );
     case 'opening': {

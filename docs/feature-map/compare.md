@@ -22,6 +22,7 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [صفحة الآية](ayah.md)
 
 ## What it opens
 
