@@ -1,23 +1,22 @@
-import { useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { Text } from '@/ui/Text';
-import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, Circle, CircleCheck, Crown, Hourglass, LogOut, Play, RotateCcw, Search, Send, X } from 'lucide-react-native';
+import { Check, Circle, CircleCheck, Crown, Hourglass, Play, RotateCcw, Search, Send, X } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { PEN_NAMES } from '@/components/recite/PenSetting';
 import { WRITTEN_TOPICS } from '@shared/quiz/settings';
 import type { PenRule } from '@shared/quran/writeAyah';
-import { leaderboard, lookCounts, NAME_MAX, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
-import { emptyBranchAnswers, LOOKED_POINTS, POINTS, type QuestionAnswer } from '@shared/quiz/score';
+import { leaderboard, NAME_MAX, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
+import { emptyBranchAnswers, type QuestionAnswer } from '@shared/quiz/score';
 import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
 import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
-import { LookButton, LookedNote, LookView } from '@/components/QuizLook';
-import { readAyah } from '@/lib/openReader';
-import TopBar from '@/ui/TopBar';
-import PageTitle from '@/ui/PageTitle';
+import { LookButton, LookedNote, LookView, PageSheet, usePageSheet } from '@/components/QuizLook';
+import ModalBar, { useLeave } from '@/ui/ModalBar';
+import { LinksOff } from '@/lib/linksOff';
 import Toggle from '@/ui/Toggle';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
@@ -36,20 +35,25 @@ import { WEBSITE } from '@/lib/website';
 import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { partyUrl, playerId, saveName, savedName, usePartySocket, type PartyStatus } from '@/lib/party';
 import { partyQuiz, type QuestionState } from '@/lib/quiz';
-import { useNoBackButton } from '@/lib/hooks/useNoBackButton';
+import { useBackButton } from '@/lib/hooks/useBackButton';
 import { usePalette, type Palette } from '@/lib/theme';
 import Field from '@/ui/Field';
 import { reportError } from '@shared/errors';
 import { useNow } from '@/lib/hooks/useNow';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { asksOnLeave, keepParty, stopAskingOnLeave } from '@/lib/quizAway';
-import Sheet from '@/ui/Sheet';
+import { keepParty } from '@/lib/quizAway';
 import { nowQuiz } from '@/lib/later';
 type QuestionChoice = { value: string; labelArabic: string };
 
 type SendAction = (action: PlayerAction) => void;
 const SKIPPED = '';
+
+const OpenAyah = createContext<(key: string) => void>(() => {});
+
+function RoomChoice(props: Omit<React.ComponentProps<typeof QuizChoice>, 'onOpen'>) {
+  return <QuizChoice {...props} onOpen={useContext(OpenAyah)} />;
+}
 
 type Question = PartyQuestion & { promptArabic?: string; choices?: QuestionChoice[]; look?: QuizLook };
 
@@ -362,7 +366,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
         ? <View style={{ height: 420 }}><CompareFeedback key={question.key} question={question} typed={Array.isArray(view.answer) ? view.answer : []} palette={palette} /></View>
         : isTree(question)
         ? <View style={{ height: 420 }}><QuizFeedback key={question.key} question={question} typed={Array.isArray(view.answer) ? view.answer : emptyBranchAnswers(question)} palette={palette} names={view.surahNames} /></View>
-        : isAyahChoice(question) ? <QuizChoice question={question} picked={typeof view.answer === 'string' ? view.answer : ''} shown palette={palette} onOpen={readAyah} scroll={false} written={Array.isArray(view.answer) ? view.answer : null} />
+        : isAyahChoice(question) ? <RoomChoice question={question} picked={typeof view.answer === 'string' ? view.answer : ''} shown palette={palette} scroll={false} written={Array.isArray(view.answer) ? view.answer : null} />
         : <>
           <Choices question={question} answer={view.answer} revealed onPick={() => {}} palette={palette} />
           {question.look && <View style={{ paddingHorizontal: 16 }}><LookView look={question.look} shown palette={palette} /></View>}
@@ -402,7 +406,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
           </View>}
         </>
       ) : isAyahChoice(question)
-        ? <View style={{ flex: 1 }}><QuizChoice question={question} shown palette={palette} onOpen={readAyah} onPick={value => send({ type: 'submit', answer: value })}
+        ? <View style={{ flex: 1 }}><RoomChoice question={question} shown palette={palette} onPick={value => send({ type: 'submit', answer: value })}
           pen={view.settings.pen} onWrite={write} onLook={look} costs={!view.looked} lookTop={clock} onTicks={answer => send({ type: 'draft', answer })}
           header={view.looked ? <View style={{ paddingHorizontal: 16 }}><LookedNote palette={palette} /></View> : undefined} />
           {!question.write && skip}</View>
@@ -436,7 +440,7 @@ function FinalResults({ view, send, palette }: { view: PartyView; send: SendActi
         ? <View style={{ height: 420 }}><CompareFeedback key={question.key} question={question} typed={Array.isArray(entry.answer) ? entry.answer : []} palette={palette} /></View>
         : isTree(question)
         ? <View style={{ height: 420 }}><QuizFeedback key={question.key} question={question} typed={Array.isArray(entry.answer) ? entry.answer : emptyBranchAnswers(question)} palette={palette} names={view.surahNames} /></View>
-        : isAyahChoice(question) ? <QuizChoice question={question} picked={typeof entry.answer === 'string' ? entry.answer : ''} shown palette={palette} onOpen={readAyah} scroll={false} written={Array.isArray(entry.answer) ? entry.answer : null} />
+        : isAyahChoice(question) ? <RoomChoice question={question} picked={typeof entry.answer === 'string' ? entry.answer : ''} shown palette={palette} scroll={false} written={Array.isArray(entry.answer) ? entry.answer : null} />
         : <>
           <Choices question={question} answer={entry.answer} revealed onPick={() => {}} palette={palette} />
           {question.look && <LookView look={question.look} shown palette={palette} />}
@@ -459,27 +463,8 @@ function Notice({ status, palette }: { status: PartyStatus | 'started'; palette:
   );
 }
 
-function LeaveSheet({ open, online, onStay, onLeave, palette }: { open: boolean; online: boolean; onStay: () => void; onLeave: (stopAsking: boolean) => void; palette: Palette }) {
-  const [stopAsking, setStopAsking] = useState(false);
-  return (
-    <Sheet open={open} onClose={onStay} palette={palette}>
-      <View style={{ padding: 16, gap: 14 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>الخروج يُحسب بحثًا عن الجواب</Text>
-        <Label palette={palette}>{`إن أصبت في هذا السؤال أخذت ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}، والوقت يستمر وأنت خارج الاختبار. تعود إليه من «عُد إلى الاختبار».`}</Label>
-        {!online && <Label palette={palette} muted>انقطع الاتصال بالاختبار، فلا يُحسب خروجك الآن. انتظر حتى يعود.</Label>}
-        <Toggle on={stopAsking} onChange={setStopAsking} label="لا تُظهر هذه الرسالة مجددًا" palette={palette} />
-        <Row>
-          <Button variant="primary" Icon={LogOut} label="اخرج" disabled={!online} onPress={() => onLeave(stopAsking)} />
-          <Button label="ابقَ في الاختبار" onPress={onStay} />
-        </Row>
-      </View>
-    </Sheet>
-  );
-}
-
 export default function PartyRoom() {
   const palette = usePalette();
-  useNoBackButton();
   const { code = '' } = useLocalSearchParams<{ code: string }>();
   const id = useMemo(() => playerId(), []);
   const [name, setName] = useState<string | null>(() => savedName() || null);
@@ -488,20 +473,11 @@ export default function PartyRoom() {
   const nameError = !joined && error && (error === 'name-taken' || error === 'name-empty') ? ERRORS[error] : null;
   const inRoom = joined && !!view && view.phase !== 'final' && status !== 'missing' && status !== 'removed';
   useOnChange([inRoom, code], () => keepParty(inRoom ? code : null));
-  const costs = joined && !!view && lookCounts(view);
-  const [asking, setAsking] = useState<(() => void) | null>(null);
-  const allow = usePreventRemove(costs, ({ repeat }) => {
-    if (asksOnLeave() || status !== 'open') setAsking(() => repeat);
-    else { send({ type: 'look' }); repeat(); }
-  });
-  const goAway = (stopAsking: boolean) => {
-    const repeat = asking;
-    setAsking(null);
-    if (stopAsking) stopAskingOnLeave();
-    send({ type: 'look' });
-    repeat?.();
-  };
-  const leave = () => { allow(); keepParty(null); if (joined) send({ type: 'leave' }); router.back(); };
+  const leave = () => { keepParty(null); if (joined) send({ type: 'leave' }); router.back(); };
+  const playing = inRoom && view?.phase !== 'lobby';
+  const leaving = useLeave(leave, playing ? 'تخرج من الاختبار الجماعي وتذهب نقاطك فيه.' : null);
+  const mushaf = usePageSheet();
+  useBackButton(leaving.ask);
   let body: React.ReactNode;
   if (status === 'missing' || status === 'removed' || (status === 'offline' && !view)) body = <Notice status={status} palette={palette} />;
   else if (!joined && error === 'started') body = <Notice status="started" palette={palette} />;
@@ -511,18 +487,21 @@ export default function PartyRoom() {
   else if (view.phase === 'loading') body = <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}><LoadingDots /><Label palette={palette} muted>تُجهَّز الأسئلة…</Label></View>;
   else if (view.phase === 'final') body = <FinalResults view={view} send={send} palette={palette} />;
   else body = <QuestionStage key={`${view.index}:${view.question?.key}`} view={view} send={send} offset={offset} palette={palette} />;
+  const reconnecting = (status === 'connecting' || status === 'closed' || status === 'offline') && !!view;
   const progress = view && (view.phase === 'question' || view.phase === 'reveal') ? `السؤال ${num(view.index + 1)} من ${num(view.total)}` : undefined;
   return (
+    <LinksOff.Provider value>
+    <OpenAyah.Provider value={mushaf.show}>
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <TopBar pinned back={() => router.back()} middle={progress && <Text style={{ color: palette.muted, fontSize: 15 }}>{progress}</Text>}>
-        {(status === 'connecting' || status === 'closed' || status === 'offline') && view ? <Text style={{ color: palette.muted, fontSize: 14 }}>يعيد الاتصال…</Text> : null}
-        {joined && <Button variant="plain" Icon={LogOut} label="غادر" onPress={leave} />}
-      </TopBar>
+      <ModalBar title={progress ? undefined : 'اختبار جماعي'} end={joined ? 'إنهاء' : 'إلغاء'} onEnd={leaving.ask}
+        middle={progress || reconnecting ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{reconnecting ? 'يعيد الاتصال…' : progress}</Text> : undefined} />
       {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
-      {!progress && <View style={{ paddingHorizontal: 16 }}><PageTitle text="اختبار جماعي" /></View>}
       {body}
-      <LeaveSheet open={!!asking} online={status === 'open'} onStay={() => setAsking(null)} onLeave={goAway} palette={palette} />
+      <PageSheet sheet={mushaf} palette={palette} />
+      {leaving.prompt}
     </KeyboardAvoidingView>
+    </OpenAyah.Provider>
+    </LinksOff.Provider>
   );
 }
 
