@@ -3691,7 +3691,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 56,
+  "line": 55,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "افتح ‹› ‹›",
@@ -3704,7 +3704,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 79,
+  "line": 78,
   "owner": "InHadith",
   "key": "onPress",
   "label": "‹› · ‹›",
@@ -3717,7 +3717,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 110,
+  "line": 109,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,

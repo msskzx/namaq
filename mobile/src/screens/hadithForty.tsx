@@ -117,7 +117,7 @@ export function FortyHadith({ entry, palette, jibril, linked = true }: { entry: 
     <Compiled entry={entry} head={head} palette={palette} />
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>من أخرجه</Text>
     <Card palette={palette} pad={[4, 14]}>
-      <HadithBooks boxes={recordedIn(entry)} namer={compilerOf(entry).name} {...(linked ? { onOpen: (box: BookBox) => { const to = recordRoute(box); if (to) toTab(to); } } : {})} palette={palette} />
+      <HadithBooks boxes={recordedIn(entry)} {...(linked ? { onOpen: (box: BookBox) => { const to = recordRoute(box); if (to) toTab(to); } } : {})} palette={palette} />
     </Card>
     {jibril}
     {entry.grades && <Grades grades={entry.grades} head={head} palette={palette} />}

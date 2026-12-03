@@ -22,7 +22,6 @@ test('the hadith tab lists the Forty, and one opens with its whole printed chain
   await expect(page.getByRole('heading', { name: 'في صحيح البخاري' })).toBeVisible();
   // «من أخرجه» (owner, 2026-12-02): a list of the books al-Nawawi names, each «book number», no note of ours; a Sahih row
   // opens that hadith.
-  await expect(page.getByText('الكتب التي ذكرها النووي، ومواضع الحديث فيها', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'البخاري ٦٠١٨', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'مسلم ٤٧', exact: true })).toBeVisible();
   // Owner, 2026-12-02: the chain is never cut and not drawn in release 1; the printed isnad stands whole before the words,
@@ -142,15 +141,15 @@ test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens 
 });
 
 // Owner, 2026-12-02: on a Sahih hadith «من أخرجه» is a list; the hadith itself is marked and does not open itself, the
-// other books open theirs, and the Forty is named like every book, «الأربعين النووية ١». The line says the numbers are the places of the hadith; nothing of ours, such as «بعضه».
+// other books open theirs, and the Forty is named like every book, «الأربعين النووية ١». No line over the list (owner, 2026-12-03) and nothing of ours, such as «بعضه».
 test.describe('with al-Bukhari downloaded', () => {
   test.use({ seed: { 'books-saved': ['bukhari'] } });
 
   test('a Sahih hadith lists the books al-Nawawi names, its own row marked', async ({ page }) => {
     await page.route(bookUrl('bukhari'), route => route.fulfill({ path: 'data/hadith/sahih/bukhari.json' }));
     await open(page, '/hadith-sahih?book=bukhari&n=1');
-    await expect(page.getByText('الكتب التي ذكرها النووي في الأربعين النووية ١، ومواضع الحديث فيها', { exact: true })).toBeVisible();
     await expect(page.getByText('هذا الحديث', { exact: true })).toBeVisible();
+    await expect(page.getByText(/ذكرها النووي|كما ذكر/)).toHaveCount(0);
     await expect(page.getByRole('link', { name: /^البخاري ١(،|$)/ })).toHaveCount(0);
     await expect(page.getByText('بعضه')).toHaveCount(0);
     await page.getByRole('link', { name: 'البخاري ٥٤', exact: true }).click();
