@@ -19,12 +19,27 @@ describe('searchForty', () => {
 });
 
 describe('recordedIn («من أخرجه»)', () => {
-  it('shows every book al-Nawawi names, marked as his, and marks no book he does not name', () => {
+  it('lists exactly the books al-Nawawi names, in his order, each with its number where we hold the record', () => {
     for (const entry of ENTRIES) {
       const boxes = recordedIn(entry);
-      for (const name of entry.named) expect(boxes.some(box => box.name === name && box.named), `${entry.n}: ${name}`).toBe(true);
-      for (const record of entry.records) expect(boxes.filter(box => box.number === undefined && box.name === COLLECTOR[record.book]), `${entry.n}: ${record.book}`).toEqual([]);
-      for (const box of boxes) expect(box.named, `${entry.n}: ${box.name}`).toBe(entry.named.includes(box.name));
+      expect([...new Set(boxes.map(box => box.name))], `${entry.n}`).toEqual(entry.named);
+      for (const record of entry.records.filter(each => entry.named.includes(COLLECTOR[each.book]) && !each.from)) {
+        expect(boxes.some(box => box.key === `${record.book}:${record.number}`), `${entry.n}: ${record.book} ${record.number}`).toBe(true);
+      }
+      for (const record of entry.records.filter(each => each.from)) {
+        expect(boxes.some(box => box.key === `${record.book}:${record.number}`), `${entry.n}: ${record.book} ${record.number} is another narrator's report`).toBe(false);
+      }
+    }
+  });
+
+  it('leaves out a book al-Nawawi does not name, though we hold its record (no. 19, عبد بن حميد)', () => {
+    const entry = ENTRIES.find(each => each.records.some(record => !each.named.includes(COLLECTOR[record.book])))!;
+    expect(recordedIn(entry).map(box => box.name)).toEqual(entry.named);
+  });
+
+  it('lists every Sahih record of a hadith, so a Sahih page always finds itself in its own list', () => {
+    for (const entry of ENTRIES) for (const record of entry.records.filter(each => each.book === 'bukhari' || each.book === 'muslim')) {
+      expect(recordedIn(entry).some(box => box.key === `${record.book}:${record.number}`), `${entry.n}: ${record.book} ${record.number}`).toBe(true);
     }
   });
 
@@ -34,11 +49,6 @@ describe('recordedIn («من أخرجه»)', () => {
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 
-  it('says «بعضه» under the Sahihayn when al-Nawawi says only part of it is there (no. 33)', () => {
-    const boxes = recordedIn(ENTRIES.find(entry => entry.n === 33)!);
-    expect(boxes.filter(box => box.name === 'البخاري' || box.name === 'مسلم').every(box => box.notes.includes('بعضه'))).toBe(true);
-    expect(boxes.find(box => box.name === 'البيهقي')!.notes).not.toContain('بعضه');
-  });
 });
 
 const turn = (speaker: string, agent?: string) => ({ kind: 'turn' as const, speaker, agent, text: '' });

@@ -24,7 +24,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BookReader` | (openAyah) | [المصحف](read.md) | [screens/book.tsx:122](../../mobile/src/screens/book.tsx#L122) |
+| `BookReader` | (openAyah) | [المصحف](read.md) | [screens/book.tsx:123](../../mobile/src/screens/book.tsx#L123) |
 
 ## Sheets
 

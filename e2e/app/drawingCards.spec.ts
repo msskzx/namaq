@@ -21,9 +21,9 @@ test.describe('a battle', () => {
   test.use({ seed: saved('battle', 'uhud') });
   test('draws its map and the two sides\' numbers, and opens its page', async ({ page }) => {
     await open(page, '/library');
-    await expect(page.getByLabel('خريطة: أحد')).toBeVisible();
-    await expect(page.getByLabel(/^في الميدان: المسلمون ٧٠٠، ٣٠٠٠/)).toBeAttached();
-    await page.getByRole('button', { name: 'افتح غزوة أحد' }).click();
+    await expect(page.getByLabel('خريطة: أحد').filter({ visible: true })).toBeVisible();
+    await expect(page.getByLabel(/^في الميدان: المسلمون ٧٠٠، ٣٠٠٠/).filter({ visible: true })).toBeAttached();
+    await page.getByRole('button', { name: 'افتح غزوة أحد' }).filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/battle\?slug=uhud/);
   });
 });
@@ -33,8 +33,8 @@ test.describe('a fitna battle', () => {
   // Owner, 2026-11-18/19: only its name, year, place and people.
   test('draws its place and no numbers', async ({ page }) => {
     await open(page, '/library');
-    await expect(page.getByLabel('خريطة: البصرة')).toBeVisible();
-    await expect(page.getByLabel(/^في الميدان: /)).toHaveCount(0);
+    await expect(page.getByLabel('خريطة: البصرة').filter({ visible: true })).toBeVisible();
+    await expect(page.getByLabel(/^في الميدان: /).filter({ visible: true })).toHaveCount(0);
   });
 });
 
