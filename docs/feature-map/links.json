@@ -3665,7 +3665,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 43,
+  "line": 39,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3678,7 +3678,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 43,
+  "line": 39,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3691,23 +3691,10 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 54,
-  "owner": "SahihPage",
-  "key": "onOpen",
-  "label": null,
-  "how": "push",
-  "route": "/hadith-sahih",
-  "opens": "حديث الصحيح",
-  "on": [
-   "حديث الصحيح"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 56,
+  "line": 55,
   "owner": "SahihPage",
   "key": "onPress",
-  "label": null,
+  "label": "افتح ‹› ‹›",
   "how": "push",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
@@ -3717,7 +3704,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 77,
+  "line": 78,
   "owner": "InHadith",
   "key": "onPress",
   "label": "‹› · ‹›",
@@ -3730,7 +3717,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 108,
+  "line": 109,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,
