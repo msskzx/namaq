@@ -33,14 +33,14 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   const [measured, setMeasured] = useState(0);
   const width = measured || screen - CARD_MARGINS;
   const size = flowFontSize(fromScreen ? screen - CARD_MARGINS : width) * zoom;
-  const { hold, wordAt } = useWordViews();
+  const { hold, wordAt, boxesOf } = useWordViews();
   const palette = usePalette();
   const from = useId();
   const store = useContext(HeldAyahContext);
   const mine = useSyncExternalStore(store?.subscribe ?? unheld, () => { const now = store?.read(); return now?.from === from ? now : null; });
-  const holds = mine ? heldIn(mine.key, mine.word, menu) : undefined;
+  const holds = mine ? heldIn(mine.key, mine.words, menu) : undefined;
   return (
-    <AyahMenuPress menu={menu} from={from} wordAt={wordAt}>
+    <AyahMenuPress menu={menu} from={from} wordAt={wordAt} boxesOf={boxesOf}>
     <View style={style} onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
       <HoldWord.Provider value={hold}>
       <InItem.Provider value={false}>
@@ -60,11 +60,11 @@ const unheld = () => () => {};
 
 type Holds = (place: WordAddress | undefined) => { lit: boolean; chosen: boolean };
 
-const heldIn = (key: string, word: number | undefined, menu: AyahMenuKeys): Holds => {
+const heldIn = (key: string, words: { from: number; to: number } | undefined, menu: AyahMenuKeys): Holds => {
   const only = menu === key || (Array.isArray(menu) && menu.length === 1 && menu[0] === key);
   return place => {
     const inAyah = place ? place.key === key : only;
-    return { lit: inAyah, chosen: inAyah && word !== undefined && place?.word === word };
+    return { lit: inAyah, chosen: inAyah && !!words && place !== undefined && place.word >= words.from && place.word <= words.to };
   };
 };
 
