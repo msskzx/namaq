@@ -24,7 +24,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `OathCard` | افتح ‹› في المصحف | [المصحف](read.md) | [screens/oaths.tsx:60](../../mobile/src/screens/oaths.tsx#L60) |
+| `OathCard` | افتح ‹› في المصحف | [المصحف](read.md) | [screens/oaths.tsx:59](../../mobile/src/screens/oaths.tsx#L59) |
 
 ## Sheets
 
