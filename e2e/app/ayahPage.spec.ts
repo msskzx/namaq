@@ -1,5 +1,6 @@
 import { expect, open, test } from './fixtures';
 import { bookUrl } from '../../shared/books';
+import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import ukbari from '../../shared/data/quran/irabUkbari';
 import { ukbariAt, ukbariCredit } from '../../shared/quran/irab';
@@ -82,4 +83,23 @@ test('the oath and prophet-story sections draw their feed views', async ({ page 
   await open(page, '/ayah?key=12:4&at=prophet');
   await page.getByText('كيد إخوته', { exact: true }).click();
   await expect(page).toHaveURL(/\/prophets\//);
+});
+
+// A flat card's rule parts it from what sits above it in the card; the first pair under «المقارنة» has nothing above it (owner, 2026-12-03).
+test('the first pair in the ayah page\'s «المقارنة» draws no rule above it', async ({ page }) => {
+  await open(page, '/ayah?key=70:29');
+  const pair = page.getByRole('button', { name: `${S(70)} مع ${S(23)}، ${S(23)} ٥`, exact: true });
+  await pair.scrollIntoViewIfNeeded();
+  await expect(pair).toHaveCSS('border-top-width', '0px');
+});
+
+// Each ayah-page section draws the feature's own view (owner, 2026-11-30): «المتشابهات» is the tree card itself, as on the home feed, not a list of places.
+test('the ayah page\'s «المتشابهات» draws the ayah\'s tree, and «افتح» opens its trees in the mutashabih tab', async ({ page }) => {
+  await open(page, '/ayah?key=70:29');
+  await expect(page.getByRole('button', { name: new RegExp(`^قراءة ${S(23)} `) }).first()).toBeAttached();
+  await expect(page.getByText(/^تشبه: /)).toHaveCount(0);
+  const go = page.getByRole('button', { name: 'افتح متشابهات الآية', exact: true }).first();
+  await go.scrollIntoViewIfNeeded();
+  await go.click();
+  await expect(page).toHaveURL(/\/branches/);
 });
