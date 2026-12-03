@@ -176,7 +176,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   // One sheet for the ayah's sections (owner, 2026-12-03): a strip of the menu's sections switches in place, and the word
   // picked in the i'rab stays picked in the meanings.
-  test('the sheet switches between sections in place, keeping the picked word', async ({ page }) => {
+  test('the sheet switches between sections in place, keeping the picked word, by tab or by a sideways drag', async ({ page }) => {
     await open(page, '/ayah?key=43:79');
     await longPress(page, page.getByText('مُبۡرِمُونَ', { exact: true }).first());
     await page.getByRole('button', { name: 'إعراب الكلمة' }).click();
@@ -187,5 +187,13 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await strip.getByRole('tab', { name: 'المعنى', exact: true }).click();
     await expect(chips.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByText(/^المفردات للراغب · \[برم\]$/).last()).toBeVisible();
+    // A sideways drag on the sheet (finger to the right, the next section in RTL) moves on as a tap on the strip does.
+    const box = (await page.getByText(/^المفردات للراغب · \[برم\]$/).last().boundingBox())!;
+    await page.mouse.move(box.x + 40, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 120, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.move(box.x + 200, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(strip.getByRole('tab', { name: 'البلاغة', exact: true })).toHaveAttribute('aria-selected', 'true');
   });
 });
