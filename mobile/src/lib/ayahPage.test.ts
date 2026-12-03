@@ -82,13 +82,13 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
     for (const { slug, key } of tied) expect(named(key, slug) && own(key, slug), `${slug} ${key} twice`).toBe(false);
   });
 
-  it('names the part of a divided section, not the whole section', () => {
+  it('counts the first ayah of every part in the section the part belongs to', () => {
     for (let surah = 1; surah <= 114; surah++) {
       for (const [index, top] of (surahTopicsOf(surah)?.sections ?? []).entries()) {
         for (const part of top.parts ?? []) {
           if (part.from === undefined) continue;
           const topic = ayahSections(`${surah}:${part.from}`).find(section => section.id === 'topic');
-          expect(topic, `${surah}:${part.from}`).toMatchObject({ section: index, title: part.title });
+          expect(topic, `${surah}:${part.from}`).toMatchObject({ section: index });
         }
       }
     }

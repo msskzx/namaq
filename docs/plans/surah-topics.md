@@ -19,15 +19,14 @@ Owner decisions, 2026-11-13 and 2026-11-14: each surah's topics come from named 
 
 - **Page header:** a chip between the juz and the surah name names the section the page opens in (its number in the accent colour).
 - **Section tabs:** a small numbered tab sits over the first word of each section's first ayah, in the gap above the line. It is drawn on top of the page, so the words keep their places.
-- **Topic sheet:** a tap on either opens the surah's topics:
-  - al-Biqa'i's aim with its book, volume and page (a link to Shamela);
-  - then the numbered sections with their ranges, the tapped one in the accent colour and smaller sections indented;
-  - then one line crediting the Sharjah book with volume and page.
-
-  A row opens its first ayah.
+- **One view, two places** (owner, 2026-12-03, from three sketches and a merge of two): `SurahTopics` draws the ayah page's «مسار السورة» and the topic sheet.
+  - A strip on top: one piece per section, as long as its ayat, laid on the surah's ayat in order. Its number is the section's number in the list. Sections the book gives the same ayat share one piece («٥–٨»); a section that starts inside the one before it begins where that one ends; ayat no section names (al-Fatiha's basmala, al-An'am 21) stay empty. A line marks the ayah.
+  - Under it, the numbered sections on a thin thread, each with its range. The current section is in the soft accent band (the app's current-item marker) and shows «الآية N» in place of its range; its parts open under it, the one holding the ayah marked the same way.
+  - The website keeps the older sheet (its code is frozen until the site returns).
+  - The sheet adds al-Biqa'i's aim above, with its book, volume and page (a link to Shamela), and one line crediting the Sharjah book with volume and page below. A row there opens its first ayah. The ayah page shows the strip and the list in its capped card, and «افتح» opens the sheet.
 - **Recite mode:** both the header chip and the tabs hide, so they give nothing away.
 
-Code: `shared/quran/surahTopics.ts`, `shared/quran/surahAims.ts`; app `MushafPageView.tsx` (the `onTopic` prop) and `TopicSheet.tsx`; website `MushafPage.tsx`, `TopicSheet.tsx`, `Mushaf.module.css`.
+Code: `shared/quran/surahTopics.ts`, `shared/quran/surahAims.ts`; `shared/quran/surahRoute.ts` (the strip); app `MushafPageView.tsx` (the `onTopic` prop), `TopicSheet.tsx` and `SurahTopics.tsx`; website `MushafPage.tsx`, `TopicSheet.tsx`, `Mushaf.module.css`.
 
 ## Later
 

@@ -54,7 +54,7 @@ import IrabSheet, { IrabBody, type IrabTarget } from '@/components/IrabSheet';
 import NoteSheet from '@/components/NoteSheet';
 import TopicSheet, { type TopicOpen } from '@/components/TopicSheet';
 import QiraatPlace from '@/components/QiraatPlace';
-import SurahRoute from '@/components/SurahRoute';
+import SurahTopics from '@/components/SurahTopics';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { shareAyah } from '@/components/AyahShare';
 
@@ -258,12 +258,13 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     }
     case 'topic': {
       const topics = surahTopicsOf(surah);
-      const run = section.from === undefined ? '' : section.from === section.to ? num(section.from) : `${num(section.from)}–${num(section.to!)}`;
+      const at = Number(ayah.split(':')[1]);
+      const count = topics?.sections.length ?? 0;
       return (
-        <Part {...common} Icon={TableOfContents} title="مسار السورة" sub={`${surahName(surah)} ${run}`.trim()} label={`موضوعات سورة ${surahName(surah)}`}
-          open={() => open.topic({ surah, section: section.section })}
+        <Part {...common} Icon={TableOfContents} title="مسار السورة" sub={`${surahName(surah)} · ${sectionsWord(count)}`} label={`موضوعات سورة ${surahName(surah)}`}
+          open={() => open.topic({ surah, section: section.section, ayah: at })}
           source={topics ? [{ line: 'التفسير الموضوعي لسور القرآن الكريم', quotes: [{ text: '', cite: surahTopicsCredit(topics) }] }] : undefined}>
-          <SurahRoute surah={surah} ayah={Number(ayah.split(':')[1])} count={ayahCounts.get(surah) ?? 0} palette={palette} />
+          <SurahTopics surah={surah} section={section.section} ayah={at} surface={palette.card} palette={palette} />
         </Part>
       );
     }
@@ -271,6 +272,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
 });
 
 const stay = () => {};
+
+const sectionsWord = (n: number) => (n === 1 ? 'قسم واحد' : n === 2 ? 'قسمان' : n <= 10 ? `${num(n)} أقسام` : `${num(n)} قسمًا`);
 
 function ProphetPart({ section, surah, palette, onAt }: { section: Extract<AyahSection, { id: 'prophet' }>; surah: number; palette: Palette; onAt?: (y: number) => void }) {
   const story = prophetStory(section.slug);

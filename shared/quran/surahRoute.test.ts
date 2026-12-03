@@ -1,29 +1,55 @@
 import { describe, expect, it } from 'vitest';
 import surahRows from './../data/quran/surahs.json';
-import { surahRoute } from './surahRoute';
-import { surahTopicsOf } from './surahTopics';
+import { partAt, surahStrip } from './surahRoute';
+import { sectionStart, surahTopicsOf } from './surahTopics';
 
 const divided = surahRows.filter(row => surahTopicsOf(row.number));
-const routes = divided.flatMap(({ number, numberOfAyat }) =>
-  Array.from({ length: numberOfAyat }, (_, i) => ({ key: `${number}:${i + 1}`, ayah: i + 1, route: surahRoute(number, i + 1, numberOfAyat) })));
 
-describe("an ayah's place on its surah's route («مسار السورة»)", () => {
-  it('names a stretch inside the section it is counted in, and that stretch holds the ayah', () => {
-    const named = routes.filter(each => each.route?.here);
-    expect(named.length).toBeGreaterThan(0);
-    for (const { key, ayah, route } of named) {
-      const section = route!.stops[route!.section]!;
-      expect(section, key).toBeTruthy();
-      expect(route!.here!.from, key).toBeGreaterThanOrEqual(section.from);
-      expect(route!.here!.to, key).toBeLessThanOrEqual(section.to);
-      expect(ayah, key).toBeGreaterThanOrEqual(route!.here!.from);
-      expect(ayah, key).toBeLessThanOrEqual(route!.here!.to);
+describe("the strip over a surah's topics («مسار السورة»)", () => {
+  it('lays its pieces in order inside the surah, never on top of each other', () => {
+    for (const { number, numberOfAyat } of divided) {
+      const pieces = surahStrip(number);
+      pieces.forEach((piece, i) => {
+        expect(piece.from, `${number}`).toBeGreaterThanOrEqual(1);
+        expect(piece.to, `${number}`).toBeLessThanOrEqual(numberOfAyat);
+        expect(piece.from, `${number}`).toBeLessThanOrEqual(piece.to);
+        if (i) expect(piece.from, `${number}`).toBeGreaterThan(pieces[i - 1].to);
+      });
     }
   });
 
-  it('names no stretch for an ayah the book leaves between two sections (al-An\'am 21), yet keeps its place', () => {
-    const route = routes.find(each => each.key === '6:21')!.route!;
-    expect(route.here).toBeNull();
-    expect(route.section).toBeGreaterThanOrEqual(0);
+  it('gives every printed section with ayat a piece, once, in the book order', () => {
+    for (const { number } of divided) {
+      const held = surahStrip(number).flatMap(piece => piece.sections);
+      const printed = surahTopicsOf(number)!.sections.flatMap((section, i) => (sectionStart(section) === undefined ? [] : [i]));
+      expect(held, `${number}`).toEqual(printed);
+    }
+  });
+
+  it('starts each piece at its first section, unless an earlier section already holds those ayat', () => {
+    for (const { number } of divided) {
+      const sections = surahTopicsOf(number)!.sections;
+      surahStrip(number).forEach((piece, i, pieces) => {
+        const from = sectionStart(sections[piece.sections[0]])!;
+        expect(piece.from, `${number}`).toBe(i && from <= pieces[i - 1].to ? pieces[i - 1].to + 1 : from);
+      });
+    }
+  });
+
+  it('puts sections the book gives the same ayat into one piece (al-Ra\'d 14–29, four sections)', () => {
+    expect(surahStrip(13).find(piece => piece.from === 14)).toEqual({ sections: [4, 5, 6, 7], from: 14, to: 29 });
+  });
+
+  it('leaves the ayat no section names out of every piece (al-Fatiha\'s basmala, al-An\'am 21)', () => {
+    expect(surahStrip(1)[0].from).toBe(2);
+    expect(surahStrip(6).some(piece => piece.from <= 21 && piece.to >= 21)).toBe(false);
+  });
+});
+
+describe('the part of a section that holds an ayah', () => {
+  it('finds al-Baqara 255 in «قِصص الإحياء والإماتة», and no part without an ayah', () => {
+    const section = surahTopicsOf(2)!.sections[2];
+    expect(section.parts![partAt(section, 255)].title).toBe('قِصص الإحياء والإماتة');
+    expect(partAt(section, undefined)).toBe(-1);
   });
 });

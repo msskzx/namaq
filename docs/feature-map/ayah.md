@@ -50,7 +50,7 @@ flowchart RL
 |  | افتح ‹› | [القصة](story.md) | [screens/ayah.tsx:223](../../mobile/src/screens/ayah.tsx#L223) |
 |  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:232](../../mobile/src/screens/ayah.tsx#L232) |
 |  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:250](../../mobile/src/screens/ayah.tsx#L250) |
-| `ProphetPart` | (go) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:279](../../mobile/src/screens/ayah.tsx#L279) |
+| `ProphetPart` | (go) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:282](../../mobile/src/screens/ayah.tsx#L282) |
 
 ## Sheets
 
