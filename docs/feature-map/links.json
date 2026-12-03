@@ -52,7 +52,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 64,
+  "line": 94,
   "owner": "AyahMenuHost",
   "key": "page",
   "label": null,
@@ -63,7 +63,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 65,
+  "line": 95,
   "owner": "AyahMenuHost",
   "key": "mushaf",
   "label": null,
@@ -74,7 +74,7 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 66,
+  "line": 96,
   "owner": "AyahMenuHost",
   "key": "recite",
   "label": null,
@@ -85,7 +85,18 @@
  },
  {
   "file": "mobile/src/components/AyahMenuHost.tsx",
-  "line": 89,
+  "line": 121,
+  "owner": "AyahMenuHost",
+  "key": "onJump",
+  "label": null,
+  "how": "tab",
+  "route": "/read",
+  "opens": "المصحف",
+  "on": "every screen"
+ },
+ {
+  "file": "mobile/src/components/AyahMenuHost.tsx",
+  "line": 128,
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": null,
