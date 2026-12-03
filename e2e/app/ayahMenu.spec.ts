@@ -63,14 +63,17 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   test('the pressed ayah and word turn yellow while the menu is open, as in the mushaf (owner, 2026-12-03)', async ({ page }) => {
     await open(page, '/ayah?key=93:3');
-    const banded = (tone: string) => page.locator('div').evaluateAll((nodes, rgb) => nodes.filter(node => getComputedStyle(node).backgroundColor === rgb && node.getBoundingClientRect().top < innerHeight / 4).length, tone);
+    const cardEnd = async () => (await page.getByRole('button', { name: /^المصدر: المصحف/ }).first().boundingBox())!.y;
+    const banded = async (tone: string) => page.locator('div').evaluateAll((nodes, [rgb, end]) => nodes.filter(node => getComputedStyle(node).backgroundColor === rgb
+      && node.getBoundingClientRect().bottom <= end).length, [tone, await cardEnd()] as const);
     const held = { ayah: 'rgb(246, 220, 154)', word: 'rgb(230, 177, 62)' };
     expect(await banded(held.ayah)).toBe(0);
+    expect(await banded(held.word)).toBe(0);
     await longPress(page, page.getByText('مَا', { exact: true }).first());
     await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
     await expect.poll(() => banded(held.ayah)).toBeGreaterThan(0);
     await expect.poll(() => banded(held.word)).toBeGreaterThan(0);
-    await page.getByRole('button', { name: 'أغلق' }).click({ position: { x: 20, y: 900 } });
+    await page.keyboard.press('Escape');
     await expect.poll(() => banded(held.ayah)).toBe(0);
   });
 
