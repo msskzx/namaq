@@ -196,57 +196,57 @@ flowchart TB
 | [القرآن](feature-map/quran.md) | `/quran` | shown | شريط التبويب: القرآن | `mobile/src/app/(tabs)/(quran)/quran.tsx` |
 | [المصحف](feature-map/read.md) | `/read` | shown | القرآن ← المصحف | `mobile/src/app/(tabs)/(read)/read.tsx` |
 | [المصحف عند آية](feature-map/mushaf.md) | `/mushaf?at=2:255` | shown | صفحة الآية ← في المصحف<br>صفحة الآية ← ‹موضوع من مسار السورة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/mushaf.tsx` |
-| [الآيات](feature-map/ayat.md) | `/ayat` | shown | القرآن ← الآيات | `mobile/src/app/(tabs)/(quran)/ayat.tsx` |
-| [آيات السورة](feature-map/ayat-surah.md) | `/ayat-surah?surah=2` | shown | الآيات ← ‹اسم السورة› | `mobile/src/app/(tabs)/(quran)/ayat-surah.tsx` |
+| [الآيات](feature-map/ayat.md) | `/ayat` | shown | القرآن ← الآيات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayat.tsx` |
+| [آيات السورة](feature-map/ayat-surah.md) | `/ayat-surah?surah=2` | shown | الآيات ← ‹اسم السورة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayat-surah.tsx` |
 | [صفحة الآية](feature-map/ayah.md) | `/ayah?key=1:1` | shown | آيات السورة ← ‹الآية›<br>المصحف ← ‹اضغط مطولًا على آية› ← صفحة الآية<br>الرئيسية ← افتح صفحة الآية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayah.tsx` |
-| [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← متشابهات الآية ← افتح في المتشابهات | `mobile/src/app/(tabs)/(quran)/branches.tsx` |
-| [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← افتح الآيات المتشابهة | `mobile/src/app/(tabs)/(quran)/compare.tsx` |
-| [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(quran)/prophets.tsx` |
+| [متشابهات القرآن](feature-map/branches.md) | `/branches` | shown | القرآن ← متشابهات القرآن<br>صفحة الآية ← متشابهات الآية ← افتح في المتشابهات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/branches.tsx` |
+| [مقارنة السور](feature-map/compare.md) | `/compare` | shown | القرآن ← مقارنة السور<br>الرئيسية ← افتح الآيات المتشابهة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/compare.tsx` |
+| [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets.tsx` |
 | [قصة النبي](feature-map/prophets-slug.md) | `/prophets/musa` | shown | البحث ← ‹اكتب اسم النبي› ← ‹اسم النبي›<br>الرئيسية ← ‹بطاقة قصة نبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx` |
-| [تحفة الأطفال](feature-map/tuhfa.md) | `/tuhfa` | shown | القرآن ← تحفة الأطفال | `mobile/src/app/(tabs)/(quran)/tuhfa.tsx` |
-| [ألفاظ القرآن](feature-map/words.md) | `/words` | shown | القرآن ← ألفاظ القرآن | `mobile/src/app/(tabs)/(quran)/words.tsx` |
-| [الكلمة](feature-map/word.md) | `/word?ids=814` | shown | ألفاظ القرآن ← ‹الكلمة› | `mobile/src/app/(tabs)/(quran)/word.tsx` |
-| [الأقسام](feature-map/oaths.md) | `/oaths` | shown | القرآن ← الأقسام | `mobile/src/app/(tabs)/(quran)/oaths.tsx` |
-| [مشاهد](feature-map/scenes.md) | `/scenes` | shown | الرئيسية ← مشاهد | `mobile/src/app/(tabs)/(quran)/scenes.tsx` |
+| [تحفة الأطفال](feature-map/tuhfa.md) | `/tuhfa` | shown | القرآن ← تحفة الأطفال | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tuhfa.tsx` |
+| [ألفاظ القرآن](feature-map/words.md) | `/words` | shown | القرآن ← ألفاظ القرآن | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/words.tsx` |
+| [الكلمة](feature-map/word.md) | `/word?ids=814` | shown | ألفاظ القرآن ← ‹الكلمة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/word.tsx` |
+| [الأقسام](feature-map/oaths.md) | `/oaths` | shown | القرآن ← الأقسام | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/oaths.tsx` |
+| [مشاهد](feature-map/scenes.md) | `/scenes` | shown | الرئيسية ← مشاهد | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/scenes.tsx` |
 | [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | مشاهد ← ‹غلاف المشهد› | `mobile/src/app/scene.tsx` |
-| [مصطلحات البلاغة](feature-map/terms.md) | `/terms` | shown | القرآن ← مصطلحات البلاغة | `mobile/src/app/(tabs)/(quran)/terms.tsx` |
-| [المصطلح](feature-map/term.md) | `/term?name=الجناس` | shown | مصطلحات البلاغة ← ‹اسم المصطلح› | `mobile/src/app/(tabs)/(quran)/term.tsx` |
-| [القراءات](feature-map/qiraat.md) | `/qiraat` | shown | القرآن ← القراءات | `mobile/src/app/(tabs)/(quran)/qiraat.tsx` |
-| [فواتح السور](feature-map/openings.md) | `/openings` | shown | القرآن ← فواتح السور | `mobile/src/app/(tabs)/(quran)/openings.tsx` |
-| [ترتيب السور](feature-map/order.md) | `/order` | shown | القرآن ← ترتيب السور | `mobile/src/app/(tabs)/(quran)/order.tsx` |
+| [مصطلحات البلاغة](feature-map/terms.md) | `/terms` | shown | القرآن ← مصطلحات البلاغة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/terms.tsx` |
+| [المصطلح](feature-map/term.md) | `/term?name=الجناس` | shown | مصطلحات البلاغة ← ‹اسم المصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/term.tsx` |
+| [القراءات](feature-map/qiraat.md) | `/qiraat` | shown | القرآن ← القراءات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/qiraat.tsx` |
+| [فواتح السور](feature-map/openings.md) | `/openings` | shown | القرآن ← فواتح السور | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/openings.tsx` |
+| [ترتيب السور](feature-map/order.md) | `/order` | shown | القرآن ← ترتيب السور | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/order.tsx` |
 | [الحديث](feature-map/hadith.md) | `/hadith` | shown | شريط التبويب: الحديث | `mobile/src/app/(tabs)/(hadith)/hadith.tsx` |
-| [كتاب الحديث](feature-map/hadith-book.md) | `/hadith-book?book=bukhari` | shown | الحديث ← ‹اسم الكتاب› | `mobile/src/app/(tabs)/(hadith)/hadith-book.tsx` |
-| [أبواب الكتاب](feature-map/hadith-kitab.md) | `/hadith-kitab?book=bukhari&kitab=2` | shown | الحديث ← ‹كتاب من الصحيح›<br>كتاب الحديث ← ‹كتاب من الصحيح› | `mobile/src/app/(tabs)/(hadith)/hadith-kitab.tsx` |
-| [حديث الصحيح](feature-map/hadith-sahih.md) | `/hadith-sahih?book=bukhari&n=1` | shown | أبواب الكتاب ← ‹الحديث›<br>البحث ← ‹اكتب من نص الحديث› ← ‹الحديث› | `mobile/src/app/(tabs)/(hadith)/hadith-sahih.tsx` |
-| [حديث الأربعين](feature-map/hadith-forty.md) | `/hadith-forty?n=1` | shown | الحديث ← ‹رقم الحديث› | `mobile/src/app/(tabs)/(hadith)/hadith-forty.tsx` |
-| [رواية الصحيح](feature-map/hadith-unit.md) | `/hadith-unit?unit=muslim-jibril` | shown | حديث الأربعين ← المشاهد في صحيح مسلم | `mobile/src/app/(tabs)/(hadith)/hadith-unit.tsx` |
+| [كتاب الحديث](feature-map/hadith-book.md) | `/hadith-book?book=bukhari` | shown | الحديث ← ‹اسم الكتاب› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-book.tsx` |
+| [أبواب الكتاب](feature-map/hadith-kitab.md) | `/hadith-kitab?book=bukhari&kitab=2` | shown | الحديث ← ‹كتاب من الصحيح›<br>كتاب الحديث ← ‹كتاب من الصحيح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-kitab.tsx` |
+| [حديث الصحيح](feature-map/hadith-sahih.md) | `/hadith-sahih?book=bukhari&n=1` | shown | أبواب الكتاب ← ‹الحديث›<br>البحث ← ‹اكتب من نص الحديث› ← ‹الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-sahih.tsx` |
+| [حديث الأربعين](feature-map/hadith-forty.md) | `/hadith-forty?n=1` | shown | الحديث ← ‹رقم الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-forty.tsx` |
+| [رواية الصحيح](feature-map/hadith-unit.md) | `/hadith-unit?unit=muslim-jibril` | shown | حديث الأربعين ← المشاهد في صحيح مسلم | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-unit.tsx` |
 | [الرئيسية](feature-map/home.md) | `/` | shown | شريط التبويب: الرئيسية | `mobile/src/app/(tabs)/(home)/index.tsx` |
-| [البحث](feature-map/search.md) | `/search` | shown | الرئيسية ← البحث | `mobile/src/app/(tabs)/(home)/search.tsx` |
-| [الأدوات والأذكار](feature-map/utilities.md) | `/utilities` | shown | الرئيسية ← القبلة<br>الرئيسية ← الأذكار | `mobile/src/app/(tabs)/(home)/utilities.tsx` |
-| [الذكر](feature-map/dhikr.md) | `/dhikr?occasion=waking&id=waking-life` | shown | الأدوات والأذكار ← ‹الذكر›<br>الرئيسية ← افتح الذكر في الأذكار | `mobile/src/app/(tabs)/(home)/dhikr.tsx` |
-| [مدونتي](feature-map/library.md) | `/library` | shown | الرئيسية ← مدونتي | `mobile/src/app/(tabs)/(home)/library.tsx` |
+| [البحث](feature-map/search.md) | `/search` | shown | الرئيسية ← البحث | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/search.tsx` |
+| [الأدوات والأذكار](feature-map/utilities.md) | `/utilities` | shown | الرئيسية ← القبلة<br>الرئيسية ← الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/utilities.tsx` |
+| [الذكر](feature-map/dhikr.md) | `/dhikr?occasion=waking&id=waking-life` | shown | الأدوات والأذكار ← ‹الذكر›<br>الرئيسية ← افتح الذكر في الأذكار | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/dhikr.tsx` |
+| [مدونتي](feature-map/library.md) | `/library` | shown | الرئيسية ← مدونتي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/library.tsx` |
 | [المكتبة](feature-map/books.md) | `/books` | shown | الرئيسية ← المكتبة | `mobile/src/app/(tabs)/(library)/books.tsx` |
-| [الكتاب](feature-map/book.md) | `/book?id=sadi` | shown | المكتبة ← ‹اسم الكتاب›<br>الرئيسية ← افتح تفسير السعدي | `mobile/src/app/(tabs)/(library)/book.tsx` |
+| [الكتاب](feature-map/book.md) | `/book?id=sadi` | shown | المكتبة ← ‹اسم الكتاب›<br>الرئيسية ← افتح تفسير السعدي | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/book.tsx` |
 | [التراجم](feature-map/tarajim.md) | `/tarajim` | shown | شريط التبويب: التراجم | `mobile/src/app/(tabs)/(tarajim)/tarajim.tsx` |
-| [كل التراجم](feature-map/people.md) | `/people` | shown | التراجم ← كل التراجم | `mobile/src/app/(tabs)/(tarajim)/people.tsx` |
-| [الترجمة](feature-map/person.md) | `/person?slug=abu-bakr-as-siddiq` | shown | كل التراجم ← ‹اسم الشخص›<br>التراجم ← ‹اكتب الاسم في البحث› ← ‹اسم الشخص› | `mobile/src/app/(tabs)/(tarajim)/person.tsx` |
-| [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← تنقّل في صلاته | `mobile/src/app/(tabs)/(tarajim)/ties.tsx` |
-| [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(tarajim)/stories.tsx` |
-| [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(tarajim)/story.tsx` |
-| [الغزوات والمعارك](feature-map/battles.md) | `/battles` | shown | التراجم ← الغزوات والمعارك | `mobile/src/app/(tabs)/(tarajim)/battles.tsx` |
-| [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة›<br>الأطلس ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(tarajim)/battle.tsx` |
-| [الأطلس](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الأطلس | `mobile/src/app/(tabs)/(tarajim)/atlas.tsx` |
-| [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(tarajim)/nasab.tsx` |
-| [بين عدة أشخاص](feature-map/between.md) | `/between` | shown | التراجم ← بين عدة أشخاص | `mobile/src/app/(tabs)/(tarajim)/between.tsx` |
-| [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم جنبًا إلى جنب | `mobile/src/app/(tabs)/(tarajim)/life.tsx` |
+| [كل التراجم](feature-map/people.md) | `/people` | shown | التراجم ← كل التراجم | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/people.tsx` |
+| [الترجمة](feature-map/person.md) | `/person?slug=abu-bakr-as-siddiq` | shown | كل التراجم ← ‹اسم الشخص›<br>التراجم ← ‹اكتب الاسم في البحث› ← ‹اسم الشخص› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person.tsx` |
+| [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← تنقّل في صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx` |
+| [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/stories.tsx` |
+| [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx` |
+| [الغزوات والمعارك](feature-map/battles.md) | `/battles` | shown | التراجم ← الغزوات والمعارك | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battles.tsx` |
+| [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة›<br>الأطلس ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx` |
+| [الأطلس](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الأطلس | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` |
+| [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/nasab.tsx` |
+| [بين عدة أشخاص](feature-map/between.md) | `/between` | shown | التراجم ← بين عدة أشخاص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` |
+| [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم جنبًا إلى جنب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx` |
 | [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | شريط التبويب: الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
 | [اختبار مخصص](feature-map/quiz-solo.md) | `/quiz/solo` | shown | الاختبارات ← اختبار مخصص | `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` |
 | [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار مخصص ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
 | [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | shown | الاختبارات ← اختبار جماعي | `mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` |
 | [غرفة الاختبار الجماعي](feature-map/quiz-party-code.md) | `/quiz/party/000000` | covered: a group room in progress is left only on purpose | اختبار جماعي ← ابدأ<br>اختبار جماعي ← انضم | `mobile/src/app/(tabs)/(quizzes)/quiz/party/[code].tsx` |
-| [عن نمق](feature-map/about.md) | `/about` | shown | الرئيسية ← الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home)/about.tsx` |
-| [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | shown | الرئيسية ← الإعدادات ← سياسة الخصوصية | `mobile/src/app/(tabs)/(home)/privacy.tsx` |
-| [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | shown | الرئيسية ← الإعدادات ← المصادر والتراخيص | `mobile/src/app/(tabs)/(home)/attributions.tsx` |
+| [عن نمق](feature-map/about.md) | `/about` | shown | الرئيسية ← الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx` |
+| [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | shown | الرئيسية ← الإعدادات ← سياسة الخصوصية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/privacy.tsx` |
+| [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | shown | الرئيسية ← الإعدادات ← المصادر والتراخيص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/attributions.tsx` |
 | [مقاسات الأشجار](feature-map/tree-sizes.md) | `/tree-sizes` | covered: a tool for measuring the trees, not a page of the app | لا يُفتح من التطبيق (npm run tree-sizes opens it to measure every tree) | `mobile/src/app/tree-sizes.tsx` |
 
 ## On almost every screen
@@ -278,9 +278,9 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:208](../mobile/src/components/TreePager.tsx#L208) |
 | `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:113](../mobile/src/components/WordSheet.tsx#L113) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:12](../mobile/src/ui/OpenInBook.tsx#L12) |
-| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:49](../mobile/src/ui/TopBar.tsx#L49) |
-| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:50](../mobile/src/ui/TopBar.tsx#L50) |
-| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:64](../mobile/src/ui/TopBar.tsx#L64) |
+| `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:51](../mobile/src/ui/TopBar.tsx#L51) |
+| `TopBar` | المكتبة | [المكتبة](feature-map/books.md) | [ui/TopBar.tsx:52](../mobile/src/ui/TopBar.tsx#L52) |
+| `TopBar` | الصفحة الرئيسية | [الرئيسية](feature-map/home.md) | [ui/TopBar.tsx:66](../mobile/src/ui/TopBar.tsx#L66) |
 | `AppShell` |  | sheet `ShareSheet` | [components/AppShell.tsx:49](../mobile/src/components/AppShell.tsx#L49) |
 | `ForgotChoice` | ما نسيت | sheet `FloatingMenu` | [components/AyahMenu.tsx:27](../mobile/src/components/AyahMenu.tsx#L27) |
 | `AyahMenuHost` | الآية ‹› من السورة ‹› | sheet `FloatingMenu` | [components/AyahMenuHost.tsx:83](../mobile/src/components/AyahMenuHost.tsx#L83) |
@@ -294,7 +294,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:374](../mobile/src/components/TreePager.tsx#L374) |
 | `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:54](../mobile/src/ui/Card.tsx#L54) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
-| `TopBar` |  | sheet `SettingsSheet` | [ui/TopBar.tsx:69](../mobile/src/ui/TopBar.tsx#L69) |
+| `TopBar` |  | sheet `SettingsSheet` | [ui/TopBar.tsx:71](../mobile/src/ui/TopBar.tsx#L71) |
 
 ## Rules
 
@@ -320,19 +320,23 @@ Holds everywhere today.
 
 Holds everywhere today.
 
-### A screen in another tab opens through toTab, so the tab's first page sits under it
+### A screen in another tab opens through goTo, so the tab's first page sits under it
+
+Holds everywhere today.
+
+### A page in every tab opens in the tab you are in (goTo or openInTab, never a bare router call)
 
 Holds everywhere today.
 
 ## How the links are found
 
 `e2e/featureLinks.mjs` reads every file in `mobile/src` and finds each place that opens a screen: a router call,
-`toTab`, or a function that ends in one (`openSahih`, `openAyahPage`, …), and each sheet a screen draws (a component
+`goTo`, `openInTab`, or a function that ends in one (`openSahih`, `openAyahPage`, …), and each sheet a screen draws (a component
 whose name ends in `Sheet`). It gives each the label on the button around it, when the label is written there. Then it
 follows what each route file uses, function by function, to tell which screens show it. A link drawn by a piece that
 20 screens or more use goes under "On almost every screen". A route that depends on what the card holds
-(`openIntent`) is listed once for each route it can take, and each route keeps how its own call opens it: `tab`
-(`toTab`), `push`, `navigate`, `replace` or `dismissTo`. A screen whose ayat open the ayah menu on a long press
+(`openIntent`) is listed once for each route it can take, and each route keeps how its own call opens it: `goTo`
+(pushed in the open tab, or a switch to a hub), `inTab` (`openInTab`), `push`, `navigate`, `replace` or `dismissTo`. A screen whose ayat open the ayah menu on a long press
 (`AyahMenuPress`) counts as opening «صفحة الآية». `docs/feature-map/links.json` holds every link for agents to
 search.
 

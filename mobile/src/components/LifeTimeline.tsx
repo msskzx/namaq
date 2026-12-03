@@ -14,7 +14,7 @@ import Sheet from '@/ui/Sheet';
 import Button, { Row } from '@/ui/Button';
 import ExternalLink from '@/ui/ExternalLink';
 import type { Palette } from '@/lib/theme';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
 export const lifeColor = (palette: Palette, kind: LifeKind) =>
@@ -23,8 +23,8 @@ export const lifeColor = (palette: Palette, kind: LifeKind) =>
 export const placeLabel = (place: { year?: number; before?: boolean }) => (place.before ? 'قبل الهجرة' : place.year !== undefined ? num(place.year) : 'بلا سنة');
 
 export function openItem(item: LifeItem, show: (item: LifeItem) => void) {
-  if (item.open?.to === 'battle') toTab({ pathname: '/battle', params: { slug: item.open.slug } });
-  else if (item.open?.to === 'story') toTab({ pathname: '/story', params: { slug: item.open.slug } });
+  if (item.open?.to === 'battle') goTo({ pathname: '/battle', params: { slug: item.open.slug } });
+  else if (item.open?.to === 'story') goTo({ pathname: '/story', params: { slug: item.open.slug } });
   else show(item);
 }
 

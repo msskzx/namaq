@@ -17,7 +17,7 @@ import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { findPerson, PEOPLE, personName, PROPHET, searchPeople } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
@@ -31,7 +31,7 @@ function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palet
   const name = node.name + (slug === PROPHET ? ' ﷺ' : '');
   return (
     <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug ? name : undefined}
-      onPress={slug && linked ? () => toTab({ pathname: '/person', params: { slug } }) : undefined}>
+      onPress={slug && linked ? () => goTo({ pathname: '/person', params: { slug } }) : undefined}>
       <Text numberOfLines={1} style={{ color: slug ? palette.accent : palette.ink, fontSize: 16 * scale, textAlign: 'center' }}>{name}</Text>
     </Card>
   );
@@ -165,7 +165,7 @@ export default function NasabScreen() {
   const [picked, setPicked] = useState(() => slug.split(',').filter(s => findPerson(s)));
   const [adding, setAdding] = useState(!!pick || !picked.length);
   const [query, setQuery] = useState('');
-  const back = () => (router.canGoBack() ? router.back() : toTab('/tarajim'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />

@@ -3,5 +3,6 @@
  "A page's search stays on the page (only home opens the search page)": [],
  "A button named after a screen opens that screen": [],
  "Pages of single things link both ways": [],
- "A screen in another tab opens through toTab, so the tab's first page sits under it": []
+ "A screen in another tab opens through goTo, so the tab's first page sits under it": [],
+ "A page in every tab opens in the tab you are in (goTo or openInTab, never a bare router call)": []
 }

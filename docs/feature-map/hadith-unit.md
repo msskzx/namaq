@@ -1,6 +1,6 @@
 # رواية الصحيح
 
-`mobile/src/app/(tabs)/(hadith)/hadith-unit.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-unit.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

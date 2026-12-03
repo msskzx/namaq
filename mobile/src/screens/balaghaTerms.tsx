@@ -8,7 +8,7 @@ import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
-import { back, toTab } from '@/lib/ways';
+import { back, goTo } from '@/lib/ways';
 import terms from '@shared/data/quran/balaghaTerms';
 import itqan from '@shared/data/quran/itqanBalagha';
 import { counted } from '@shared/quran/arabicNumber';
@@ -37,7 +37,7 @@ export default function BalaghaTermsScreen() {
               const name = plainName(term.name);
               return (
                 <Card key={term.name} palette={palette} pad={[10, 14]} accessibilityRole="link" accessibilityLabel={name}
-                  onPress={() => toTab({ pathname: '/term', params: { name: term.name } })}
+                  onPress={() => goTo({ pathname: '/term', params: { name: term.name } })}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: palette.ink, fontSize: 19, textAlign: 'right' }}>{name}</Text>

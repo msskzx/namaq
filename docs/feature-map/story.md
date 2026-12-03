@@ -1,6 +1,6 @@
 # القصة
 
-`mobile/src/app/(tabs)/(tarajim)/story.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -16,9 +16,9 @@ flowchart RL
 - [الاختبارات](quizzes.md)
 - [مدونتي](library.md)
 - [حياتهم جنبًا إلى جنب](life.md)
+- [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [الترجمة](person.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [حديث الصحيح](hadith-sahih.md)

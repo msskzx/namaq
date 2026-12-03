@@ -1,6 +1,6 @@
 # فواتح السور
 
-`mobile/src/app/(tabs)/(quran)/openings.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/openings.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

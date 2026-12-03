@@ -19,7 +19,7 @@ import LoadingDots from '@/ui/LoadingDots';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { openAyahPage, toTab, openBab, openKitab } from '@/lib/ways';
+import { openAyahPage, goTo, openBab, openKitab } from '@/lib/ways';
 import { SAHIH, fortyOf, isSahihSlug, rememberOpened, useSahihText } from '@/lib/sahih';
 import { SahihDownload, SahihHadithView, opening } from '@/components/Sahih';
 import HadithBooks, { recordRoute } from '@/components/HadithBooks';
@@ -50,9 +50,9 @@ function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith:
           {forty.map(entry => (
             <View key={entry.n} style={{ gap: 10 }}>
               <Card palette={palette} pad={[4, 14]}>
-                <HadithBooks boxes={recordedIn(entry)} here={[hadith.n, ...(hadith.also ?? [])].map(each => `${book.slug}:${each}`)} onOpen={box => { const to = recordRoute(box); if (to) router.push(to); }} palette={palette} />
+                <HadithBooks boxes={recordedIn(entry)} here={[hadith.n, ...(hadith.also ?? [])].map(each => `${book.slug}:${each}`)} onOpen={box => { const to = recordRoute(box); if (to) goTo(to); }} palette={palette} />
               </Card>
-              <OpenButton what={`${compilerOf(entry).title} ${num(entry.n)}`} label={`افتح ${compilerOf(entry).title} ${num(entry.n)}`} onPress={() => router.push({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} palette={palette} />
+              <OpenButton what={`${compilerOf(entry).title} ${num(entry.n)}`} label={`افتح ${compilerOf(entry).title} ${num(entry.n)}`} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} palette={palette} />
             </View>
           ))}
         </View>
@@ -106,7 +106,7 @@ export default function HadithSahihScreen() {
   }, [width, all.length]);
   const scrolled = useWebScrollEnd(settle);
   const layout = useCallback((_: unknown, i: number) => ({ length: width, offset: width * i, index: i }), [width]);
-  const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />

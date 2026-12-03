@@ -39,7 +39,7 @@ import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
 import { factSources, pageSources, saidBy } from '@shared/tarajim';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
-import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, toTab } from '@/lib/ways';
+import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
@@ -87,7 +87,7 @@ export default function AyahScreen() {
   const title = `${surahName(surah)} ${num(number)}`;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} />
+      <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} />
       <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
         <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
           lead={<IconButton framed tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
@@ -168,7 +168,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return <BalaghaPart {...common} section={section} ayah={ayah} />;
     case 'qiraat':
       return (
-        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" more={false} open={() => toTab({ pathname: '/qiraat', params: { ayah } })}>
+        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" more={false} open={() => goTo({ pathname: '/qiraat', params: { ayah } })}>
           <QiraatPlace ayah={ayah} palette={palette} />
         </Part>
       );
@@ -184,7 +184,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const card = openingList().find(each => each.id === section.card);
       return (
         <Part {...common} Icon={FEATURE_ICON.openings} title="فاتحة السورة" sub={section.title} label={`افتح «${section.title}» في فواتح السور`}
-          open={() => toTab({ pathname: '/openings', params: { at: section.card } })} source={card ? sourcesOf(openingSources(card)) : undefined}>
+          open={() => goTo({ pathname: '/openings', params: { at: section.card } })} source={card ? sourcesOf(openingSources(card)) : undefined}>
           {card ? <OpeningRows card={card} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{section.title}</Text>}
         </Part>
       );
@@ -194,7 +194,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const oath = oathList().find(each => each.id === section.oath);
       return (
         <Part {...common} Icon={FEATURE_ICON.oaths} title="القسم" sub={[place, oath?.who].filter(Boolean).join(' · ')} label={`افتح ${place} في الأقسام`}
-          open={() => toTab({ pathname: '/oaths', params: { at: section.oath } })} source={sourcesOf(oathSources(section.oath))}>
+          open={() => goTo({ pathname: '/oaths', params: { at: section.oath } })} source={sourcesOf(oathSources(section.oath))}>
           {oath ? <OathWords oath={oath} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>}
         </Part>
       );
@@ -204,7 +204,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     case 'sira': {
       const told = section.ayat;
       const story = section.story.reports[0];
-      const openStory = () => toTab({ pathname: '/story', params: { slug: section.story.slug } });
+      const openStory = () => goTo({ pathname: '/story', params: { slug: section.story.slug } });
       const entry = told.about && findPerson(told.about.slug)?.ayat.filter(fact => fact.value === ayah);
       const source = sourcesOf([...told.refs.map(citeSource), ...(entry?.length ? factSources(entry, true) : [])]);
       if (revealedIn(told)) {
@@ -231,7 +231,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       if (!person || !facts.length) return null;
       return (
         <Part {...common} Icon={FEATURE_ICON.person} title={section.kind === 'REVEALED_ABOUT' ? 'فيمن نزلت' : 'في التراجم'} sub={personName(person)}
-          label={`افتح ${personName(person)}`} open={() => toTab({ pathname: '/person', params: { slug: person.slug } })} source={sourcesOf(factSources(facts, true))}>
+          label={`افتح ${personName(person)}`} open={() => goTo({ pathname: '/person', params: { slug: person.slug } })} source={sourcesOf(factSources(facts, true))}>
           {facts.map(fact => (
             <QuoteBar key={fact.text} by={saidBy(fact) ?? `قال ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}:`} palette={palette}>
               <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{fact.text}</Text>
@@ -306,7 +306,7 @@ function WordsPart({ ayah, tapped, palette, onAt }: { ayah: string; tapped?: num
   const lemmas = meanings.word === undefined ? [] : lemmasAtMushafWord(words, ayah, meanings.word);
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="الكلمة في القرآن" uncut
-      open={lemmas.length ? () => toTab({ pathname: '/word', params: { ids: lemmas.join(',') } }) : undefined} source={meanings.source.length ? meanings.source : undefined}>
+      open={lemmas.length ? () => goTo({ pathname: '/word', params: { ids: lemmas.join(',') } }) : undefined} source={meanings.source.length ? meanings.source : undefined}>
       <WordMeanings meanings={meanings} palette={palette} />
     </Part>
   );

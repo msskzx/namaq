@@ -1,6 +1,6 @@
 # النسب
 
-`mobile/src/app/(tabs)/(tarajim)/nasab.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/nasab.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -9,9 +9,9 @@ flowchart RL
   in0(["الرئيسية"]) --> me
   in1(["الاختبارات"]) --> me
   in2(["مدونتي"]) --> me
-  in3(["غرفة الاختبار الجماعي"]) --> me
-  in4(["الاختبار"]) --> me
-  in5(["الترجمة"]) --> me
+  in3(["الترجمة"]) --> me
+  in4(["غرفة الاختبار الجماعي"]) --> me
+  in5(["الاختبار"]) --> me
   in6(["التراجم"]) --> me
   in7(["الصلات"]) --> me
   me -- "…" --> out0["الترجمة"]
@@ -23,9 +23,9 @@ flowchart RL
 - [الرئيسية](home.md)
 - [الاختبارات](quizzes.md)
 - [مدونتي](library.md)
+- [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [الترجمة](person.md)
 - [التراجم](tarajim.md)
 - [الصلات](ties.md)
 

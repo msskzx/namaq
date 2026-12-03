@@ -1,5 +1,5 @@
 // See docs/feature-map.md, "Rules".
-import { SCREENS } from './featureMap.mjs';
+import { IN_EVERY_TAB, SCREENS } from './featureMap.mjs';
 
 const named = name => SCREENS.find(screen => screen.name === name);
 const stackOf = screen => screen.file.match(/^\(tabs\)\/(\([a-z]+\))\//)?.[1] ?? null;
@@ -34,11 +34,16 @@ export function brokenRules({ links, sheets, shared, uses }) {
     && item.how.split('+').some(kind => kind === 'push' || kind === 'navigate'))
     .flatMap(item => item.in.filter(screen => stackOf(screen) !== stackOf(item.target)).map(screen => `${screen.name} → ${item.target.name}: ${where(item)}`));
 
+  const outOfTab = links.filter(item => item.target?.file.startsWith(`${IN_EVERY_TAB}/`)
+    && item.how.split('+').some(kind => kind === 'push' || kind === 'navigate' || kind === 'replace' || kind === 'dismissTo'))
+    .map(item => `${item.target.name}: ${where(item)}`);
+
   return {
     'The ayah menu offers «صفحة الآية» wherever it shows': ayahMenu,
     'A page\'s search stays on the page (only home opens the search page)': searchStays,
     'A button named after a screen opens that screen': namedButton,
     'Pages of single things link both ways': bothWays,
-    'A screen in another tab opens through toTab, so the tab\'s first page sits under it': intoOtherTab,
+    'A screen in another tab opens through goTo, so the tab\'s first page sits under it': intoOtherTab,
+    'A page in every tab opens in the tab you are in (goTo or openInTab, never a bare router call)': outOfTab,
   };
 }

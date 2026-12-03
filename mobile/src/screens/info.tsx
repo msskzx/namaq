@@ -8,7 +8,7 @@ import PageTitle from '@/ui/PageTitle';
 import Card from '@/ui/Card';
 import ExternalLink from '@/ui/ExternalLink';
 import Button from '@/ui/Button';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import { ABOUT_CONTENTS, ABOUT_INTRO, ABOUT_REFERENCES, APP_PRIVACY, ATTRIBUTIONS_INTRO, NAMAQ_FORMS, NAMAQ_NAME, SOURCE_EXTRAS } from '@shared/infoPages';
 import { GROUPS, SOURCES, type Source } from '@shared/sources';
@@ -30,7 +30,7 @@ function About({ palette }: { palette: Palette }) {
       ))}
       <Text accessibilityRole="header" style={heading(palette)}>منهجه ومراجعه</Text>
       {ABOUT_REFERENCES.map(text => <Text key={text.ar} style={paragraph(palette)}>{text.ar}</Text>)}
-      <View style={{ alignSelf: 'flex-start' }}><Button label={INFO_TITLES.attributions} onPress={() => router.push('/attributions')} /></View>
+      <View style={{ alignSelf: 'flex-start' }}><Button label={INFO_TITLES.attributions} onPress={() => goTo('/attributions')} /></View>
       <Text accessibilityRole="header" style={heading(palette)}>اسم نمق</Text>
       {[name.verb, name.noun].map(entry => (
         <Card key={entry.title} palette={palette} gap={4}>
@@ -104,7 +104,7 @@ export default function InfoScreen({ page }: { page: InfoPage }) {
   const Body = page === 'about' ? About : page === 'privacy' ? Privacy : Attributions;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} />
+      <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
         <PageTitle text={INFO_TITLES[page]} />
         <Body palette={palette} />

@@ -39,7 +39,7 @@ import { treeVideo } from '@/lib/treeVideo';
 import type { BranchView } from '@/lib/settings';
 import { isNumberIn, isRecord, isString, readJson, writeJson } from '@/lib/storage';
 import { toneColor, type Palette } from '@/lib/theme';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import IconButton from '@/ui/IconButton';
 import DifferenceWords from '@/components/quran/text/DifferenceWords';
@@ -205,7 +205,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
     setPicked({ id: at.id, tags: current.includes(tag) ? current.filter(value => value !== tag) : [...current, tag] });
   };
   const [choosing, setChoosing] = useState<CompareTarget[] | null>(null);
-  const openCompare = (target: CompareTarget) => { embedded?.onLeave?.(); setIntent({ tab: 'compare', lead: target.lead, other: target.other }); toTab('/compare'); };
+  const openCompare = (target: CompareTarget) => { embedded?.onLeave?.(); setIntent({ tab: 'compare', lead: target.lead, other: target.other }); goTo('/compare'); };
   const compare = (targets: CompareTarget[]) => (targets.length === 1 ? openCompare(targets[0]) : setChoosing(targets));
 
   useOnChange([width], () => { if (width) offset.value = index * width; });

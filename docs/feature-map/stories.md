@@ -1,6 +1,6 @@
 # قصص السيرة
 
-`mobile/src/app/(tabs)/(tarajim)/stories.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/stories.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

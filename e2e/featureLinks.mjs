@@ -6,7 +6,7 @@ import ts from 'typescript';
 
 const APP_SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '../mobile/src');
 const ROUTER_METHODS = new Set(['push', 'navigate', 'replace', 'dismissTo']);
-const PASS_THROUGH = new Set(['toTab']);
+const PASS_THROUGH = new Map([['goTo', 'goTo'], ['openInTab', 'inTab'], ['replaceInTab', 'inTab']]);
 const LABEL_PROPS = ['accessibilityLabel', 'label', 'aria-label', 'title', 'name'];
 const OWN_LABEL_PROPS = ['accessibilityLabel', 'label', 'aria-label'];
 
@@ -213,7 +213,7 @@ export function extractLinks(src = APP_SRC) {
     ? call.expression.name.text : null;
   const isPassThrough = (p, call) => ts.isIdentifier(call.expression) && PASS_THROUGH.has(refOf(p, call.expression.text)?.name);
   const isNavPrimitive = (p, call) => !!routerMethod(call) || isPassThrough(p, call);
-  const primitiveKind = (p, call) => (isPassThrough(p, call) ? 'tab' : routerMethod(call));
+  const primitiveKind = (p, call) => (isPassThrough(p, call) ? PASS_THROUGH.get(refOf(p, call.expression.text).name) : routerMethod(call));
 
   const memo = new Map();
   const passMemo = new Map();

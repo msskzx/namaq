@@ -17,7 +17,7 @@ import { unitSource } from '@shared/quiz/hadith';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { hadithUnit } from '@/lib/hadith';
 
 
@@ -48,11 +48,11 @@ export default function HadithUnitScreen() {
   const view = hadithUnit(id);
   const [mode, setMode] = useState<DrawMode>('drawing');
   const hadith = useMemo(() => view?.reports.filter(report => report.voice !== 'AUTHOR') ?? [], [view]);
-  const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   if (!view) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
   const isSharh = view.explains.length > 0;
   const remarks = view.reports.filter(report => report.voice === 'AUTHOR');
-  const open = (unit: string) => router.push({ pathname: '/hadith-unit', params: { unit } });
+  const open = (unit: string) => goTo({ pathname: '/hadith-unit', params: { unit } });
   const source = sourcesOf([unitSource(view)]);
   const read = (unit: string, label: string) => <IconButton Icon={BookOpen} name="اقرأ" label={label} onPress={() => open(unit)} />;
   const head = <ShareHead title={view.book} sub={[view.kitab, view.bab].filter(Boolean).join('، ') || undefined} palette={palette} />;

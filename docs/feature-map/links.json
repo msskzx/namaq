@@ -5,7 +5,7 @@
   "owner": "HomeScreen",
   "key": "search",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/search",
   "opens": "البحث",
   "on": [
@@ -18,7 +18,7 @@
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/dhikr",
   "opens": "الذكر",
   "on": [
@@ -31,7 +31,7 @@
   "owner": "AppShell",
   "key": null,
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/utilities",
   "opens": "الأدوات والأذكار",
   "on": "every screen"
@@ -42,7 +42,7 @@
   "owner": "AyahListRow",
   "key": "onPress",
   "label": "‹›: ‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -56,7 +56,7 @@
   "owner": "AyahMenuHost",
   "key": "page",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": "every screen"
@@ -67,7 +67,7 @@
   "owner": "AyahMenuHost",
   "key": "mushaf",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": "every screen"
@@ -78,7 +78,7 @@
   "owner": "AyahMenuHost",
   "key": "recite",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": "every screen"
@@ -89,7 +89,7 @@
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": "every screen"
@@ -100,7 +100,7 @@
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": "‹›:‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": "every screen"
@@ -111,7 +111,7 @@
   "owner": "PreviewBody",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": "every screen"
@@ -122,7 +122,7 @@
   "owner": "PreviewBody",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": "every screen"
@@ -133,7 +133,7 @@
   "owner": "PreviewBody",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": "every screen"
@@ -144,7 +144,7 @@
   "owner": "CompareBody",
   "key": "onPress",
   "label": "‹›، ‹› ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": "every screen"
@@ -155,7 +155,7 @@
   "owner": "Itqan",
   "key": "onPress",
   "label": "افتح ‹› ‹› في المصحف",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": "every screen"
@@ -166,7 +166,7 @@
   "owner": "TermLink",
   "key": "onPress",
   "label": "‹› في مصطلحات البلاغة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/term",
   "opens": "المصطلح",
   "on": "every screen"
@@ -177,7 +177,7 @@
   "owner": "TermExampleCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -190,7 +190,7 @@
   "owner": "SideHead",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -204,7 +204,7 @@
   "owner": "SideHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -218,7 +218,7 @@
   "owner": "LaneHead",
   "key": "onPress",
   "label": "اقرأ ‹› في المصحف",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -232,7 +232,7 @@
   "owner": "LaneHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -246,7 +246,7 @@
   "owner": "CompareCard",
   "key": "onPress",
   "label": "اقرأ",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -260,7 +260,7 @@
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في المتشابهات",
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -285,7 +285,7 @@
   "owner": "DarkSea",
   "key": "onPress",
   "label": "رجوع",
-  "how": "tab",
+  "how": "goTo",
   "route": "/scenes",
   "opens": "مشاهد",
   "on": [
@@ -312,7 +312,7 @@
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -326,14 +326,14 @@
   "owner": "EventPlaces",
   "key": "onPress",
   "label": "‹›:‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
    "مدونتي",
-   "قصة النبي",
-   "قصص الأنبياء"
+   "قصص الأنبياء",
+   "قصة النبي"
   ]
  },
  {
@@ -342,14 +342,14 @@
   "owner": "EventPlaces",
   "key": "onPick",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
    "الرئيسية",
    "مدونتي",
-   "قصة النبي",
-   "قصص الأنبياء"
+   "قصص الأنبياء",
+   "قصة النبي"
   ]
  },
  {
@@ -358,14 +358,27 @@
   "owner": "CompareButton",
   "key": "onPress",
   "label": "قارن ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
    "الرئيسية",
    "مدونتي",
-   "قصة النبي",
-   "قصص الأنبياء"
+   "قصص الأنبياء",
+   "قصة النبي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeButtons.tsx",
+  "line": 9,
+  "owner": "BUTTONS",
+  "key": "open",
+  "label": "القبلة",
+  "how": "goTo",
+  "route": "/utilities",
+  "opens": "الأدوات والأذكار",
+  "on": [
+   "الرئيسية"
   ]
  },
  {
@@ -373,8 +386,8 @@
   "line": 10,
   "owner": "BUTTONS",
   "key": "open",
-  "label": "القبلة",
-  "how": "tab",
+  "label": "الأذكار",
+  "how": "goTo",
   "route": "/utilities",
   "opens": "الأدوات والأذكار",
   "on": [
@@ -386,10 +399,10 @@
   "line": 11,
   "owner": "BUTTONS",
   "key": "open",
-  "label": "الأذكار",
-  "how": "tab",
-  "route": "/utilities",
-  "opens": "الأدوات والأذكار",
+  "label": "المكتبة",
+  "how": "goTo",
+  "route": "/books",
+  "opens": "المكتبة",
   "on": [
    "الرئيسية"
   ]
@@ -399,10 +412,10 @@
   "line": 12,
   "owner": "BUTTONS",
   "key": "open",
-  "label": "المكتبة",
-  "how": "tab",
-  "route": "/books",
-  "opens": "المكتبة",
+  "label": "مشاهد",
+  "how": "goTo",
+  "route": "/scenes",
+  "opens": "مشاهد",
   "on": [
    "الرئيسية"
   ]
@@ -412,21 +425,8 @@
   "line": 13,
   "owner": "BUTTONS",
   "key": "open",
-  "label": "مشاهد",
-  "how": "tab",
-  "route": "/scenes",
-  "opens": "مشاهد",
-  "on": [
-   "الرئيسية"
-  ]
- },
- {
-  "file": "mobile/src/components/HomeButtons.tsx",
-  "line": 14,
-  "owner": "BUTTONS",
-  "key": "open",
   "label": "مدونتي",
-  "how": "push",
+  "how": "goTo",
   "route": "/library",
   "opens": "مدونتي",
   "on": [
@@ -439,7 +439,7 @@
   "owner": "useHomeCards",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -452,7 +452,7 @@
   "owner": "useHomeCards",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -465,7 +465,7 @@
   "owner": "useHomeCards",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -478,7 +478,7 @@
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح صفحة الآية",
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -491,7 +491,7 @@
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح المقارنة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -504,7 +504,7 @@
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح المقارنة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -517,7 +517,7 @@
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح المقارنة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -530,7 +530,7 @@
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح صفحة الآية",
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -543,7 +543,7 @@
   "owner": "useHomeCards",
   "key": "onPick",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -556,7 +556,7 @@
   "owner": "useHomeCards",
   "key": "onPick",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -569,7 +569,7 @@
   "owner": "useHomeCards",
   "key": "onPick",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -582,7 +582,7 @@
   "owner": "ContinueReading",
   "key": "read",
   "label": "افتح المصحف ‹›، سورة ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -595,7 +595,7 @@
   "owner": "ContinueReading",
   "key": "open",
   "label": "افتح القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/quran",
   "opens": "القرآن",
   "on": [
@@ -608,7 +608,7 @@
   "owner": "PairPost",
   "key": "compare",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -621,7 +621,7 @@
   "owner": "PairPost",
   "key": "open",
   "label": "افتح الآيات المتشابهة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -634,7 +634,7 @@
   "owner": "ForgottenPost",
   "key": "onPress",
   "label": "افتح صفحة الآية",
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -649,7 +649,7 @@
   "owner": "ForgottenPost",
   "key": "onPress",
   "label": "افتح ما نسيته",
-  "how": "tab",
+  "how": "goTo",
   "route": "/library",
   "opens": "مدونتي",
   "on": [
@@ -664,7 +664,7 @@
   "owner": "ForgottenPost",
   "key": "head",
   "label": "افتح الاختبارات",
-  "how": "tab",
+  "how": "goTo",
   "route": "/quizzes",
   "opens": "الاختبارات",
   "on": [
@@ -679,7 +679,7 @@
   "owner": "ReciteAction",
   "key": "onPress",
   "label": "تسميع",
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -693,7 +693,7 @@
   "owner": "QuizPost",
   "key": "open",
   "label": "افتح الاختبارات",
-  "how": "tab",
+  "how": "goTo",
   "route": "/quizzes",
   "opens": "الاختبارات",
   "on": [
@@ -707,7 +707,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -721,7 +721,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -735,7 +735,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -749,7 +749,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/atlas",
   "opens": "الأطلس",
   "on": [
@@ -763,7 +763,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "push",
+  "how": "inTab",
   "route": "/prophets/[slug]",
   "opens": "قصة النبي",
   "on": [
@@ -777,7 +777,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/nasab",
   "opens": "النسب",
   "on": [
@@ -791,7 +791,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/term",
   "opens": "المصطلح",
   "on": [
@@ -805,7 +805,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
   "on": [
@@ -819,7 +819,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
   "on": [
@@ -833,7 +833,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -847,7 +847,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith",
   "opens": "الحديث",
   "on": [
@@ -861,7 +861,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/story",
   "opens": "القصة",
   "on": [
@@ -875,7 +875,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -889,7 +889,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -903,7 +903,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tuhfa",
   "opens": "تحفة الأطفال",
   "on": [
@@ -917,7 +917,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/dhikr",
   "opens": "الذكر",
   "on": [
@@ -931,7 +931,7 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/order",
   "opens": "ترتيب السور",
   "on": [
@@ -945,7 +945,7 @@
   "owner": "TarajimPost",
   "key": "open",
   "label": "افتح ترجمة ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -959,7 +959,7 @@
   "owner": "TarajimPost",
   "key": "open",
   "label": "افتح التراجم",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -973,7 +973,7 @@
   "owner": "TiePost",
   "key": "open",
   "label": "ارسم الصلة بين ‹› و‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/between",
   "opens": "بين عدة أشخاص",
   "on": [
@@ -987,7 +987,7 @@
   "owner": "TiePost",
   "key": "open",
   "label": "افتح التراجم",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -1001,7 +1001,7 @@
   "owner": "NamePost",
   "key": "open",
   "label": "افتح ترجمة ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -1015,7 +1015,7 @@
   "owner": "NamePost",
   "key": "open",
   "label": "افتح التراجم",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -1029,7 +1029,7 @@
   "owner": "LifePost",
   "key": "open",
   "label": "افتح ترجمة ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -1043,7 +1043,7 @@
   "owner": "LifePost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -1057,7 +1057,7 @@
   "owner": "NasabPost",
   "key": "open",
   "label": "افتح نسب ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/nasab",
   "opens": "النسب",
   "on": [
@@ -1071,7 +1071,7 @@
   "owner": "NasabPost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -1085,7 +1085,7 @@
   "owner": "TiesPost",
   "key": "open",
   "label": "افتح ‹›: ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/ties",
   "opens": "الصلات",
   "on": [
@@ -1099,7 +1099,7 @@
   "owner": "TiesPost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -1113,7 +1113,7 @@
   "owner": "TiesPost",
   "key": "onPick",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -1127,7 +1127,7 @@
   "owner": "GroupPost",
   "key": "open",
   "label": "ارسم الصلة بينهم",
-  "how": "tab",
+  "how": "goTo",
   "route": "/between",
   "opens": "بين عدة أشخاص",
   "on": [
@@ -1141,7 +1141,7 @@
   "owner": "GroupPost",
   "key": "open",
   "label": "افتح التراجم",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -1155,7 +1155,7 @@
   "owner": "LivesPost",
   "key": "open",
   "label": "قارن حياة ‹› و‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/life",
   "opens": "حياتهم جنبًا إلى جنب",
   "on": [
@@ -1169,7 +1169,7 @@
   "owner": "LivesPost",
   "key": "open",
   "label": "افتح التراجم",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -1183,7 +1183,7 @@
   "owner": "MeetPost",
   "key": "open",
   "label": "افتح النسب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/nasab",
   "opens": "النسب",
   "on": [
@@ -1197,7 +1197,7 @@
   "owner": "MeetPost",
   "key": "open",
   "label": "افتح التراجم",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -1211,7 +1211,7 @@
   "owner": "RingPost",
   "key": "go",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -1225,7 +1225,7 @@
   "owner": "RingPost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -1239,7 +1239,7 @@
   "owner": "RingPost",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
   "on": [
@@ -1253,7 +1253,7 @@
   "owner": "RingPost",
   "key": "open",
   "label": "افتح التراجم",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -1267,7 +1267,7 @@
   "owner": "RingPost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/ties",
   "opens": "الصلات",
   "on": [
@@ -1281,7 +1281,7 @@
   "owner": "RingPost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/people",
   "opens": "كل التراجم",
   "on": [
@@ -1295,7 +1295,7 @@
   "owner": "RingPost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
@@ -1309,7 +1309,7 @@
   "owner": "BattlePost",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -1323,7 +1323,7 @@
   "owner": "BattlePost",
   "key": "open",
   "label": "افتح الغزوات والمعارك",
-  "how": "tab",
+  "how": "goTo",
   "route": "/battles",
   "opens": "الغزوات والمعارك",
   "on": [
@@ -1337,7 +1337,7 @@
   "owner": "BattleYearPost",
   "key": "toYear",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/atlas",
   "opens": "الأطلس",
   "on": [
@@ -1351,7 +1351,7 @@
   "owner": "BattleYearPost",
   "key": "open",
   "label": "افتح الأطلس",
-  "how": "tab",
+  "how": "goTo",
   "route": "/atlas",
   "opens": "الأطلس",
   "on": [
@@ -1365,7 +1365,7 @@
   "owner": "BattleYearPost",
   "key": "onPress",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -1379,7 +1379,7 @@
   "owner": "ArmiesPost",
   "key": "open",
   "label": "افتح الغزوات والمعارك",
-  "how": "tab",
+  "how": "goTo",
   "route": "/battles",
   "opens": "الغزوات والمعارك",
   "on": [
@@ -1393,7 +1393,7 @@
   "owner": "ArmiesPost",
   "key": "onPress",
   "label": "افتح الغزوات والمعارك",
-  "how": "tab",
+  "how": "goTo",
   "route": "/battles",
   "opens": "الغزوات والمعارك",
   "on": [
@@ -1407,7 +1407,7 @@
   "owner": "ArmiesPost",
   "key": "onPress",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -1421,7 +1421,7 @@
   "owner": "HadithScenePost",
   "key": "open",
   "label": "افتح الحديث في ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-unit",
   "opens": "رواية الصحيح",
   "on": [
@@ -1435,7 +1435,7 @@
   "owner": "HadithScenePost",
   "key": "open",
   "label": "افتح الحديث",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith",
   "opens": "الحديث",
   "on": [
@@ -1449,7 +1449,7 @@
   "owner": "OpeningCardPost",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/openings",
   "opens": "فواتح السور",
   "on": [
@@ -1463,7 +1463,7 @@
   "owner": "OpeningCardPost",
   "key": "open",
   "label": "افتح فواتح السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/openings",
   "opens": "فواتح السور",
   "on": [
@@ -1477,7 +1477,7 @@
   "owner": "OathPost",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
-  "how": "tab",
+  "how": "goTo",
   "route": "/oaths",
   "opens": "الأقسام",
   "on": [
@@ -1491,7 +1491,7 @@
   "owner": "OathPost",
   "key": "open",
   "label": "افتح الأقسام",
-  "how": "tab",
+  "how": "goTo",
   "route": "/oaths",
   "opens": "الأقسام",
   "on": [
@@ -1505,7 +1505,7 @@
   "owner": "OathPost",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -1519,7 +1519,7 @@
   "owner": "SurahAimPost",
   "key": "open",
   "label": "افتح ترتيب السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/order",
   "opens": "ترتيب السور",
   "on": [
@@ -1533,7 +1533,7 @@
   "owner": "SurahAimPost",
   "key": "onPress",
   "label": "افتح سورة ‹› في ترتيب السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/order",
   "opens": "ترتيب السور",
   "on": [
@@ -1547,7 +1547,7 @@
   "owner": "SurahLinkPost",
   "key": "open",
   "label": "افتح ترتيب السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/order",
   "opens": "ترتيب السور",
   "on": [
@@ -1561,7 +1561,7 @@
   "owner": "SurahLinkPost",
   "key": "onPress",
   "label": "افتح ‹› و‹› في ترتيب السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/order",
   "opens": "ترتيب السور",
   "on": [
@@ -1575,7 +1575,7 @@
   "owner": "EventPost",
   "key": "open",
   "label": "افتح ‹› في القصة",
-  "how": "push",
+  "how": "inTab",
   "route": "/prophets/[slug]",
   "opens": "قصة النبي",
   "on": [
@@ -1589,7 +1589,7 @@
   "owner": "EventPost",
   "key": "open",
   "label": "افتح قصص الأنبياء",
-  "how": "tab",
+  "how": "goTo",
   "route": "/prophets",
   "opens": "قصص الأنبياء",
   "on": [
@@ -1603,7 +1603,7 @@
   "owner": "TreeFeedPost",
   "key": "open",
   "label": "افتح متشابهات القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -1616,7 +1616,7 @@
   "owner": "SavedAyahPost",
   "key": "onPress",
   "label": "افتح المحفوظات",
-  "how": "push",
+  "how": "goTo",
   "route": "/library",
   "opens": "مدونتي",
   "on": [
@@ -1629,7 +1629,7 @@
   "owner": "SavedAyahPost",
   "key": "onPress",
   "label": "افتح صفحة الآية",
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -1642,7 +1642,7 @@
   "owner": "StoryPost",
   "key": "open",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/prophets/[slug]",
   "opens": "قصة النبي",
   "on": [
@@ -1656,7 +1656,7 @@
   "owner": "StoryPost",
   "key": "open",
   "label": "افتح قصص الأنبياء",
-  "how": "tab",
+  "how": "goTo",
   "route": "/prophets",
   "opens": "قصص الأنبياء",
   "on": [
@@ -1670,7 +1670,7 @@
   "owner": "JuzPost",
   "key": "open",
   "label": "اقرأ ‹›، جزء اليوم",
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -1683,7 +1683,7 @@
   "owner": "JuzPost",
   "key": "open",
   "label": "افتح القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/quran",
   "opens": "القرآن",
   "on": [
@@ -1696,7 +1696,7 @@
   "owner": "KahfPost",
   "key": "read",
   "label": "اقرأ سورة الكهف",
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -1709,7 +1709,7 @@
   "owner": "KahfPost",
   "key": "open",
   "label": "افتح القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/quran",
   "opens": "القرآن",
   "on": [
@@ -1722,7 +1722,7 @@
   "owner": "PrayerPost",
   "key": "open",
   "label": "افتح مواقيت الصلاة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/utilities",
   "opens": "الأدوات والأذكار",
   "on": [
@@ -1735,7 +1735,7 @@
   "owner": "PrayerPost",
   "key": "onPress",
   "label": "مواقيت الصلاة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/utilities",
   "opens": "الأدوات والأذكار",
   "on": [
@@ -1748,7 +1748,7 @@
   "owner": "PrayerPost",
   "key": "onPress",
   "label": "القبلة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/utilities",
   "opens": "الأدوات والأذكار",
   "on": [
@@ -1761,7 +1761,7 @@
   "owner": "BooksPost",
   "key": "onPress",
   "label": "افتح المكتبة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/books",
   "opens": "المكتبة",
   "on": [
@@ -1774,7 +1774,7 @@
   "owner": "BooksPost",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/tuhfa",
   "opens": "تحفة الأطفال",
   "on": [
@@ -1787,7 +1787,7 @@
   "owner": "ScenePost",
   "key": "onPress",
   "label": "افتح المشاهد",
-  "how": "tab",
+  "how": "goTo",
   "route": "/scenes",
   "opens": "مشاهد",
   "on": [
@@ -1815,7 +1815,7 @@
   "owner": "ScenePost",
   "key": "onPress",
   "label": "افتح المشاهد",
-  "how": "tab",
+  "how": "goTo",
   "route": "/scenes",
   "opens": "مشاهد",
   "on": [
@@ -1843,7 +1843,7 @@
   "owner": "SiraPost",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/story",
   "opens": "القصة",
   "on": [
@@ -1857,7 +1857,7 @@
   "owner": "SiraPost",
   "key": "open",
   "label": "افتح قصص السيرة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/stories",
   "opens": "قصص السيرة",
   "on": [
@@ -1871,7 +1871,7 @@
   "owner": "RajabPost",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
   "on": [
@@ -1885,7 +1885,7 @@
   "owner": "RajabPost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
   "on": [
@@ -1899,7 +1899,7 @@
   "owner": "HadithPost",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
   "on": [
@@ -1913,7 +1913,7 @@
   "owner": "HadithPost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
   "on": [
@@ -1927,7 +1927,7 @@
   "owner": "SahihPost",
   "key": "open",
   "label": "افتح ‹› ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
@@ -1941,7 +1941,7 @@
   "owner": "SahihPost",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
   "on": [
@@ -1955,7 +1955,7 @@
   "owner": "RecordedPost",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
   "on": [
@@ -1969,7 +1969,7 @@
   "owner": "RecordedPost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
   "on": [
@@ -1983,7 +1983,7 @@
   "owner": "TermPost",
   "key": "open",
   "label": "‹›: تعريفه وأمثلته",
-  "how": "tab",
+  "how": "goTo",
   "route": "/term",
   "opens": "المصطلح",
   "on": [
@@ -1997,7 +1997,7 @@
   "owner": "TermPost",
   "key": "open",
   "label": "افتح مصطلحات البلاغة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/terms",
   "opens": "مصطلحات البلاغة",
   "on": [
@@ -2011,7 +2011,7 @@
   "owner": "TermPost",
   "key": "onPress",
   "label": "مصطلحات البلاغة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/terms",
   "opens": "مصطلحات البلاغة",
   "on": [
@@ -2025,7 +2025,7 @@
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح صفحة الآية",
-  "how": "tab",
+  "how": "goTo",
   "route": "/word",
   "opens": "الكلمة",
   "on": [
@@ -2039,7 +2039,7 @@
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح صفحة الآية",
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -2053,7 +2053,7 @@
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح ألفاظ القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/words",
   "opens": "ألفاظ القرآن",
   "on": [
@@ -2067,7 +2067,7 @@
   "owner": "TuhfaPost",
   "key": "open",
   "label": "افتح تحفة الأطفال",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tuhfa",
   "opens": "تحفة الأطفال",
   "on": [
@@ -2081,7 +2081,7 @@
   "owner": "TuhfaPost",
   "key": "onPress",
   "label": "افتح المنظومة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tuhfa",
   "opens": "تحفة الأطفال",
   "on": [
@@ -2095,7 +2095,7 @@
   "owner": "MomentPost",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -2109,7 +2109,7 @@
   "owner": "MomentPost",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -2123,7 +2123,7 @@
   "owner": "NOTE_TOPICS",
   "key": "tafsir",
   "label": "افتح تفسير السعدي",
-  "how": "tab",
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": [
@@ -2137,7 +2137,7 @@
   "owner": "NOTE_TOPICS",
   "key": "balagha",
   "label": "افتح مصطلحات البلاغة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/terms",
   "opens": "مصطلحات البلاغة",
   "on": [
@@ -2151,7 +2151,7 @@
   "owner": "NOTE_TOPICS",
   "key": "irab",
   "label": "افتح المكتبة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/books",
   "opens": "المكتبة",
   "on": [
@@ -2165,7 +2165,7 @@
   "owner": "NOTE_TOPICS",
   "key": "qiraat",
   "label": "افتح القراءات",
-  "how": "tab",
+  "how": "goTo",
   "route": "/qiraat",
   "opens": "القراءات",
   "on": [
@@ -2179,7 +2179,7 @@
   "owner": "AyahNotePost",
   "key": "show",
   "label": "افتح صفحة الآية، ‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -2193,7 +2193,7 @@
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الأذكار",
-  "how": "tab",
+  "how": "goTo",
   "route": "/utilities",
   "opens": "الأدوات والأذكار",
   "on": [
@@ -2207,7 +2207,7 @@
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الذكر في الأذكار",
-  "how": "tab",
+  "how": "goTo",
   "route": "/dhikr",
   "opens": "الذكر",
   "on": [
@@ -2221,7 +2221,7 @@
   "owner": "Feed",
   "key": "review",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -2234,7 +2234,7 @@
   "owner": "Cell",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -2249,7 +2249,7 @@
   "owner": "Cell",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/story",
   "opens": "القصة",
   "on": [
@@ -2264,16 +2264,16 @@
   "owner": "Item",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
    "الرئيسية",
    "مدونتي",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -2282,16 +2282,16 @@
   "owner": "Item",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/story",
   "opens": "القصة",
   "on": [
    "الرئيسية",
    "مدونتي",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -2300,17 +2300,17 @@
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
    "الرئيسية",
    "مدونتي",
+   "حياتهم جنبًا إلى جنب",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "حياتهم جنبًا إلى جنب",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -2319,17 +2319,17 @@
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/story",
   "opens": "القصة",
   "on": [
    "الرئيسية",
    "مدونتي",
+   "حياتهم جنبًا إلى جنب",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "حياتهم جنبًا إلى جنب",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -2338,7 +2338,7 @@
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": "every screen"
@@ -2349,7 +2349,7 @@
   "owner": "BookAnswers",
   "key": "onPress",
   "label": "اقرأ كلام ‹› كاملًا في ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": "every screen"
@@ -2360,13 +2360,13 @@
   "owner": "OpeningRows",
   "key": "onPress",
   "label": "‹›:1",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
-   "مدونتي",
    "صفحة الآية",
+   "مدونتي",
    "فواتح السور"
   ]
  },
@@ -2376,7 +2376,7 @@
   "owner": "PathAyat",
   "key": "onPress",
   "label": "قارن ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": "every screen"
@@ -2387,7 +2387,7 @@
   "owner": "PathAyat",
   "key": "onPick",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": "every screen"
@@ -2398,7 +2398,7 @@
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -2414,7 +2414,7 @@
   "owner": "LookViewOf",
   "key": "onPerson",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -2430,7 +2430,7 @@
   "owner": "TreeActions",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -2446,7 +2446,7 @@
   "owner": "RahmanScene",
   "key": "onPress",
   "label": "رجوع",
-  "how": "tab",
+  "how": "goTo",
   "route": "/scenes",
   "opens": "مشاهد",
   "on": [
@@ -2473,7 +2473,7 @@
   "owner": "Reader",
   "key": "page",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -2487,16 +2487,16 @@
   "owner": "SahihSaying",
   "key": "onPress",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
    "الرئيسية",
    "مدونتي",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -2505,7 +2505,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›:1",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -2519,7 +2519,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -2533,7 +2533,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -2547,7 +2547,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -2561,7 +2561,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/prophets/[slug]",
   "opens": "قصة النبي",
   "on": [
@@ -2575,7 +2575,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/story",
   "opens": "القصة",
   "on": [
@@ -2589,7 +2589,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/stories",
   "opens": "قصص السيرة",
   "on": [
@@ -2603,7 +2603,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -2617,7 +2617,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -2631,7 +2631,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
   "on": [
@@ -2645,7 +2645,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
@@ -2659,7 +2659,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -2673,7 +2673,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/tuhfa",
   "opens": "تحفة الأطفال",
   "on": [
@@ -2687,7 +2687,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/dhikr",
   "opens": "الذكر",
   "on": [
@@ -2701,7 +2701,7 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -2715,61 +2715,61 @@
   "owner": "SettingsSheet",
   "key": null,
   "label": "عن نمق",
-  "how": "tab",
+  "how": "goTo",
   "route": "/about",
   "opens": "عن نمق",
   "on": [
+   "الحديث",
+   "الرئيسية",
+   "عن نمق",
+   "الأطلس",
+   "المصادر والتراخيص",
+   "صفحة الآية",
+   "آيات السورة",
+   "الآيات",
+   "الغزوة",
+   "الغزوات والمعارك",
+   "بين عدة أشخاص",
+   "الكتاب",
+   "متشابهات القرآن",
+   "مقارنة السور",
+   "الذكر",
    "كتاب الحديث",
    "حديث الأربعين",
    "أبواب الكتاب",
    "حديث الصحيح",
    "رواية الصحيح",
-   "الحديث",
-   "عن نمق",
-   "المصادر والتراخيص",
-   "الذكر",
-   "الرئيسية",
    "مدونتي",
-   "سياسة الخصوصية",
-   "البحث",
-   "الأدوات والأذكار",
-   "صفحة الآية",
+   "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
+   "النسب",
+   "الأقسام",
+   "فواتح السور",
+   "ترتيب السور",
+   "كل التراجم",
+   "الترجمة",
+   "سياسة الخصوصية",
+   "قصص الأنبياء",
    "قصة النبي",
-   "الكتاب",
+   "القراءات",
+   "مشاهد",
+   "البحث",
+   "قصص السيرة",
+   "القصة",
+   "المصطلح",
+   "مصطلحات البلاغة",
+   "الصلات",
+   "تحفة الأطفال",
+   "الأدوات والأذكار",
+   "الكلمة",
+   "ألفاظ القرآن",
    "المكتبة",
    "اختبار جماعي",
    "اختبار مخصص",
    "الاختبارات",
-   "آيات السورة",
-   "الآيات",
-   "متشابهات القرآن",
-   "مقارنة السور",
-   "الأقسام",
-   "فواتح السور",
-   "ترتيب السور",
-   "قصص الأنبياء",
-   "القراءات",
    "القرآن",
-   "مشاهد",
-   "المصطلح",
-   "مصطلحات البلاغة",
-   "تحفة الأطفال",
-   "الكلمة",
-   "ألفاظ القرآن",
    "المصحف",
-   "الأطلس",
-   "الغزوة",
-   "الغزوات والمعارك",
-   "بين عدة أشخاص",
-   "حياتهم جنبًا إلى جنب",
-   "النسب",
-   "كل التراجم",
-   "الترجمة",
-   "قصص السيرة",
-   "القصة",
-   "التراجم",
-   "الصلات"
+   "التراجم"
   ]
  },
  {
@@ -2778,61 +2778,61 @@
   "owner": "SettingsSheet",
   "key": null,
   "label": "المصادر والتراخيص",
-  "how": "tab",
+  "how": "goTo",
   "route": "/attributions",
   "opens": "المصادر والتراخيص",
   "on": [
+   "الحديث",
+   "الرئيسية",
+   "عن نمق",
+   "الأطلس",
+   "المصادر والتراخيص",
+   "صفحة الآية",
+   "آيات السورة",
+   "الآيات",
+   "الغزوة",
+   "الغزوات والمعارك",
+   "بين عدة أشخاص",
+   "الكتاب",
+   "متشابهات القرآن",
+   "مقارنة السور",
+   "الذكر",
    "كتاب الحديث",
    "حديث الأربعين",
    "أبواب الكتاب",
    "حديث الصحيح",
    "رواية الصحيح",
-   "الحديث",
-   "عن نمق",
-   "المصادر والتراخيص",
-   "الذكر",
-   "الرئيسية",
    "مدونتي",
-   "سياسة الخصوصية",
-   "البحث",
-   "الأدوات والأذكار",
-   "صفحة الآية",
+   "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
+   "النسب",
+   "الأقسام",
+   "فواتح السور",
+   "ترتيب السور",
+   "كل التراجم",
+   "الترجمة",
+   "سياسة الخصوصية",
+   "قصص الأنبياء",
    "قصة النبي",
-   "الكتاب",
+   "القراءات",
+   "مشاهد",
+   "البحث",
+   "قصص السيرة",
+   "القصة",
+   "المصطلح",
+   "مصطلحات البلاغة",
+   "الصلات",
+   "تحفة الأطفال",
+   "الأدوات والأذكار",
+   "الكلمة",
+   "ألفاظ القرآن",
    "المكتبة",
    "اختبار جماعي",
    "اختبار مخصص",
    "الاختبارات",
-   "آيات السورة",
-   "الآيات",
-   "متشابهات القرآن",
-   "مقارنة السور",
-   "الأقسام",
-   "فواتح السور",
-   "ترتيب السور",
-   "قصص الأنبياء",
-   "القراءات",
    "القرآن",
-   "مشاهد",
-   "المصطلح",
-   "مصطلحات البلاغة",
-   "تحفة الأطفال",
-   "الكلمة",
-   "ألفاظ القرآن",
    "المصحف",
-   "الأطلس",
-   "الغزوة",
-   "الغزوات والمعارك",
-   "بين عدة أشخاص",
-   "حياتهم جنبًا إلى جنب",
-   "النسب",
-   "كل التراجم",
-   "الترجمة",
-   "قصص السيرة",
-   "القصة",
-   "التراجم",
-   "الصلات"
+   "التراجم"
   ]
  },
  {
@@ -2841,61 +2841,61 @@
   "owner": "SettingsSheet",
   "key": null,
   "label": "سياسة الخصوصية",
-  "how": "tab",
+  "how": "goTo",
   "route": "/privacy",
   "opens": "سياسة الخصوصية",
   "on": [
+   "الحديث",
+   "الرئيسية",
+   "عن نمق",
+   "الأطلس",
+   "المصادر والتراخيص",
+   "صفحة الآية",
+   "آيات السورة",
+   "الآيات",
+   "الغزوة",
+   "الغزوات والمعارك",
+   "بين عدة أشخاص",
+   "الكتاب",
+   "متشابهات القرآن",
+   "مقارنة السور",
+   "الذكر",
    "كتاب الحديث",
    "حديث الأربعين",
    "أبواب الكتاب",
    "حديث الصحيح",
    "رواية الصحيح",
-   "الحديث",
-   "عن نمق",
-   "المصادر والتراخيص",
-   "الذكر",
-   "الرئيسية",
    "مدونتي",
-   "سياسة الخصوصية",
-   "البحث",
-   "الأدوات والأذكار",
-   "صفحة الآية",
+   "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
+   "النسب",
+   "الأقسام",
+   "فواتح السور",
+   "ترتيب السور",
+   "كل التراجم",
+   "الترجمة",
+   "سياسة الخصوصية",
+   "قصص الأنبياء",
    "قصة النبي",
-   "الكتاب",
+   "القراءات",
+   "مشاهد",
+   "البحث",
+   "قصص السيرة",
+   "القصة",
+   "المصطلح",
+   "مصطلحات البلاغة",
+   "الصلات",
+   "تحفة الأطفال",
+   "الأدوات والأذكار",
+   "الكلمة",
+   "ألفاظ القرآن",
    "المكتبة",
    "اختبار جماعي",
    "اختبار مخصص",
    "الاختبارات",
-   "آيات السورة",
-   "الآيات",
-   "متشابهات القرآن",
-   "مقارنة السور",
-   "الأقسام",
-   "فواتح السور",
-   "ترتيب السور",
-   "قصص الأنبياء",
-   "القراءات",
    "القرآن",
-   "مشاهد",
-   "المصطلح",
-   "مصطلحات البلاغة",
-   "تحفة الأطفال",
-   "الكلمة",
-   "ألفاظ القرآن",
    "المصحف",
-   "الأطلس",
-   "الغزوة",
-   "الغزوات والمعارك",
-   "بين عدة أشخاص",
-   "حياتهم جنبًا إلى جنب",
-   "النسب",
-   "كل التراجم",
-   "الترجمة",
-   "قصص السيرة",
-   "القصة",
-   "التراجم",
-   "الصلات"
+   "التراجم"
   ]
  },
  {
@@ -2904,7 +2904,7 @@
   "owner": "TermChips",
   "key": "onPress",
   "label": "أمثلته في مصطلحات البلاغة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/term",
   "opens": "المصطلح",
   "on": [
@@ -2920,13 +2920,13 @@
   "owner": "TiesChain",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/ties",
   "opens": "الصلات",
   "on": [
    "الرئيسية",
-   "مدونتي",
-   "بين عدة أشخاص"
+   "بين عدة أشخاص",
+   "مدونتي"
   ]
  },
  {
@@ -2935,7 +2935,7 @@
   "owner": "TreePager",
   "key": "openCompare",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": "every screen"
@@ -2946,7 +2946,7 @@
   "owner": "TreePost",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -2956,11 +2956,11 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 379,
+  "line": 382,
   "owner": "Month",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -2969,11 +2969,11 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 409,
+  "line": 412,
   "owner": "Calendar",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -2986,7 +2986,7 @@
   "owner": "WordView",
   "key": "open",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": "every screen"
@@ -2997,7 +2997,7 @@
   "owner": "Station",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -3010,19 +3010,19 @@
   "owner": "People",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
-   "حديث الصحيح",
    "الرئيسية",
-   "مدونتي",
    "صفحة الآية",
+   "الغزوة",
+   "حديث الصحيح",
+   "مدونتي",
+   "القصة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الغزوة",
-   "القصة"
+   "الاختبارات"
   ]
  },
  {
@@ -3031,7 +3031,7 @@
   "owner": "Hadith",
   "key": "onPress",
   "label": "افتح الحديث كاملًا: ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
@@ -3047,16 +3047,16 @@
   "owner": "StoryLinkRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/story",
   "opens": "القصة",
   "on": [
-   "حديث الصحيح",
    "الرئيسية",
+   "حديث الصحيح",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -3065,7 +3065,7 @@
   "owner": "PersonRows",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -3079,7 +3079,7 @@
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
-  "how": "push",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -3092,7 +3092,7 @@
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": "افتح ‹›",
-  "how": "push",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -3105,7 +3105,7 @@
   "owner": "PlaceSheet",
   "key": "onPress",
   "label": "افتح ‹›",
-  "how": "push",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -3118,7 +3118,7 @@
   "owner": "AtlasScreen",
   "key": "pickFound",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -3131,7 +3131,7 @@
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/",
   "opens": "الرئيسية",
   "on": [
@@ -3144,7 +3144,7 @@
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -3157,7 +3157,7 @@
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -3170,7 +3170,7 @@
   "owner": "AyahScreen",
   "key": "onJump",
   "label": "‹›:‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -3183,7 +3183,7 @@
   "owner": "TreesPart",
   "key": "onPress",
   "label": "افتح متشابهات الآية",
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -3196,7 +3196,7 @@
   "owner": "SectionPart",
   "key": "open",
   "label": "التفسير في الكتاب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": [
@@ -3209,7 +3209,7 @@
   "owner": "SectionPart",
   "key": "open",
   "label": "القراءات في صفحتها",
-  "how": "tab",
+  "how": "goTo",
   "route": "/qiraat",
   "opens": "القراءات",
   "on": [
@@ -3222,7 +3222,7 @@
   "owner": "SectionPart",
   "key": "open",
   "label": "كل مقارنات ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -3235,7 +3235,7 @@
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/openings",
   "opens": "فواتح السور",
   "on": [
@@ -3248,7 +3248,7 @@
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
-  "how": "tab",
+  "how": "goTo",
   "route": "/oaths",
   "opens": "الأقسام",
   "on": [
@@ -3261,7 +3261,7 @@
   "owner": "SectionPart",
   "key": "openStory",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/story",
   "opens": "القصة",
   "on": [
@@ -3274,7 +3274,7 @@
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
@@ -3287,7 +3287,7 @@
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -3300,7 +3300,7 @@
   "owner": "SectionPart",
   "key": "onJump",
   "label": "‹›:‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -3313,7 +3313,7 @@
   "owner": "ProphetPart",
   "key": "go",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/prophets/[slug]",
   "opens": "قصة النبي",
   "on": [
@@ -3326,7 +3326,7 @@
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": [
@@ -3339,7 +3339,7 @@
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": [
@@ -3352,7 +3352,7 @@
   "owner": "WordsPart",
   "key": "open",
   "label": "الكلمة في القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/word",
   "opens": "الكلمة",
   "on": [
@@ -3365,7 +3365,7 @@
   "owner": "AyatScreen",
   "key": "onOpen",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/ayat-surah",
   "opens": "آيات السورة",
   "on": [
@@ -3378,7 +3378,7 @@
   "owner": "BalaghaTermsScreen",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/term",
   "opens": "المصطلح",
   "on": [
@@ -3391,7 +3391,7 @@
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -3404,7 +3404,7 @@
   "owner": "BookReader",
   "key": "openAyah",
   "label": "‹›:‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -3417,7 +3417,7 @@
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/",
   "opens": "الرئيسية",
   "on": [
@@ -3430,7 +3430,7 @@
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/tuhfa",
   "opens": "تحفة الأطفال",
   "on": [
@@ -3443,7 +3443,7 @@
   "owner": "BookCard",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
   "on": [
@@ -3457,7 +3457,7 @@
   "owner": "BookCard",
   "key": "open",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": [
@@ -3471,7 +3471,7 @@
   "owner": "DhikrScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/utilities",
   "opens": "الأدوات والأذكار",
   "on": [
@@ -3484,7 +3484,7 @@
   "owner": "ContinueCard",
   "key": "onPress",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
@@ -3497,7 +3497,7 @@
   "owner": "FortyShape",
   "key": "onOpen",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
   "on": [
@@ -3510,7 +3510,7 @@
   "owner": "Hit",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
@@ -3523,7 +3523,7 @@
   "owner": "Hit",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3536,7 +3536,7 @@
   "owner": "Hit",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3549,7 +3549,7 @@
   "owner": "HadithScreen",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
   "on": [
@@ -3562,7 +3562,7 @@
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
   "on": [
@@ -3575,7 +3575,7 @@
   "owner": "HadithScreen",
   "key": "onOpenKitab",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3588,7 +3588,7 @@
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
   "on": [
@@ -3601,7 +3601,7 @@
   "owner": "HadithBookScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith",
   "opens": "الحديث",
   "on": [
@@ -3614,7 +3614,7 @@
   "owner": "HadithBookScreen",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
   "on": [
@@ -3627,7 +3627,7 @@
   "owner": "HadithBookScreen",
   "key": "onOpenKitab",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3640,7 +3640,7 @@
   "owner": "HadithBookScreen",
   "key": "onOpen",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3653,7 +3653,7 @@
   "owner": "HadithBookScreen",
   "key": "onOpenBab",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3666,7 +3666,7 @@
   "owner": "HadithFortyScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith",
   "opens": "الحديث",
   "on": [
@@ -3679,7 +3679,7 @@
   "owner": "HadithFortyScreen",
   "key": "unit",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/hadith-unit",
   "opens": "رواية الصحيح",
   "on": [
@@ -3692,7 +3692,7 @@
   "owner": "BabRow",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3705,7 +3705,7 @@
   "owner": "KitabIndex",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith",
   "opens": "الحديث",
   "on": [
@@ -3718,7 +3718,7 @@
   "owner": "BabPage",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith",
   "opens": "الحديث",
   "on": [
@@ -3731,7 +3731,7 @@
   "owner": "BabPage",
   "key": "go",
   "label": null,
-  "how": "replace",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3744,7 +3744,7 @@
   "owner": "BabPage",
   "key": "onPress",
   "label": "‹›‹›",
-  "how": "replace",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3757,7 +3757,7 @@
   "owner": "BabPage",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
@@ -3770,7 +3770,7 @@
   "owner": "HadithKitabScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith",
   "opens": "الحديث",
   "on": [
@@ -3783,7 +3783,7 @@
   "owner": "SahihPage",
   "key": "onPress",
   "label": "‹›‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3796,7 +3796,7 @@
   "owner": "SahihPage",
   "key": "onPress",
   "label": "‹›‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/hadith-kitab",
   "opens": "أبواب الكتاب",
   "on": [
@@ -3809,7 +3809,7 @@
   "owner": "SahihPage",
   "key": "onPress",
   "label": "افتح ‹› ‹›",
-  "how": "push",
+  "how": "goTo",
   "route": "/hadith-forty",
   "opens": "حديث الأربعين",
   "on": [
@@ -3822,7 +3822,7 @@
   "owner": "InHadith",
   "key": "onPress",
   "label": "‹› · ‹›",
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -3835,7 +3835,7 @@
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith",
   "opens": "الحديث",
   "on": [
@@ -3848,7 +3848,7 @@
   "owner": "HadithUnitScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith",
   "opens": "الحديث",
   "on": [
@@ -3861,7 +3861,7 @@
   "owner": "HadithUnitScreen",
   "key": "open",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/hadith-unit",
   "opens": "رواية الصحيح",
   "on": [
@@ -3874,7 +3874,7 @@
   "owner": "About",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/attributions",
   "opens": "المصادر والتراخيص",
   "on": [
@@ -3889,7 +3889,7 @@
   "owner": "InfoScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/",
   "opens": "الرئيسية",
   "on": [
@@ -3904,7 +3904,7 @@
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -3917,7 +3917,7 @@
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -3930,7 +3930,7 @@
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -3943,7 +3943,7 @@
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
@@ -3956,7 +3956,7 @@
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -3969,7 +3969,7 @@
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -3982,7 +3982,7 @@
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/",
   "opens": "الرئيسية",
   "on": [
@@ -3995,7 +3995,7 @@
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -4008,16 +4008,16 @@
   "owner": "Box",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
    "الرئيسية",
    "مدونتي",
+   "النسب",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "النسب"
+   "الاختبارات"
   ]
  },
  {
@@ -4026,7 +4026,7 @@
   "owner": "NasabScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -4039,7 +4039,7 @@
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "push",
+  "how": "inTab",
   "route": "/mushaf",
   "opens": "المصحف عند آية",
   "on": [
@@ -4052,15 +4052,15 @@
   "owner": "PersonHero",
   "key": "tree",
   "label": "قارن نسبه بغيره",
-  "how": "tab",
+  "how": "goTo",
   "route": "/nasab",
   "opens": "النسب",
   "on": [
    "الرئيسية",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -4069,15 +4069,15 @@
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/people",
   "opens": "كل التراجم",
   "on": [
    "الرئيسية",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -4086,15 +4086,15 @@
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
    "الرئيسية",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -4103,15 +4103,15 @@
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
-  "how": "tab",
+  "how": "goTo",
   "route": "/life",
   "opens": "حياتهم جنبًا إلى جنب",
   "on": [
    "الرئيسية",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -4120,15 +4120,15 @@
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
    "الرئيسية",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -4137,15 +4137,15 @@
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
    "الرئيسية",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -4154,15 +4154,15 @@
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
-  "how": "tab",
+  "how": "goTo",
   "route": "/ties",
   "opens": "الصلات",
   "on": [
    "الرئيسية",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -4171,15 +4171,15 @@
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
-  "how": "tab",
+  "how": "goTo",
   "route": "/between",
   "opens": "بين عدة أشخاص",
   "on": [
    "الرئيسية",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -4188,7 +4188,7 @@
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -4201,7 +4201,7 @@
   "owner": "PersonScreen",
   "key": "tree",
   "label": "شجرة النسب",
-  "how": "push",
+  "how": "goTo",
   "route": "/nasab",
   "opens": "النسب",
   "on": [
@@ -4214,7 +4214,7 @@
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -4227,15 +4227,15 @@
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "inTab",
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
    "الرئيسية",
+   "الترجمة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "الترجمة"
+   "الاختبارات"
   ]
  },
  {
@@ -4244,7 +4244,7 @@
   "owner": "ProphetScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/prophets",
   "opens": "قصص الأنبياء",
   "on": [
@@ -4348,7 +4348,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "المصحف",
-  "how": "tab",
+  "how": "goTo",
   "route": "/read",
   "opens": "المصحف",
   "on": [
@@ -4361,7 +4361,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "الآيات",
-  "how": "tab",
+  "how": "goTo",
   "route": "/ayat",
   "opens": "الآيات",
   "on": [
@@ -4374,7 +4374,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "ترتيب السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/order",
   "opens": "ترتيب السور",
   "on": [
@@ -4387,7 +4387,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "فواتح السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/openings",
   "opens": "فواتح السور",
   "on": [
@@ -4400,7 +4400,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "متشابهات القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/branches",
   "opens": "متشابهات القرآن",
   "on": [
@@ -4413,7 +4413,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "مقارنة السور",
-  "how": "tab",
+  "how": "goTo",
   "route": "/compare",
   "opens": "مقارنة السور",
   "on": [
@@ -4426,7 +4426,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "ألفاظ القرآن",
-  "how": "tab",
+  "how": "goTo",
   "route": "/words",
   "opens": "ألفاظ القرآن",
   "on": [
@@ -4439,7 +4439,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "مصطلحات البلاغة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/terms",
   "opens": "مصطلحات البلاغة",
   "on": [
@@ -4452,7 +4452,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "القراءات",
-  "how": "tab",
+  "how": "goTo",
   "route": "/qiraat",
   "opens": "القراءات",
   "on": [
@@ -4465,7 +4465,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "قصص الأنبياء",
-  "how": "tab",
+  "how": "goTo",
   "route": "/prophets",
   "opens": "قصص الأنبياء",
   "on": [
@@ -4478,7 +4478,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "الأقسام",
-  "how": "tab",
+  "how": "goTo",
   "route": "/oaths",
   "opens": "الأقسام",
   "on": [
@@ -4491,7 +4491,7 @@
   "owner": "QURAN_TILES",
   "key": null,
   "label": "تحفة الأطفال",
-  "how": "tab",
+  "how": "goTo",
   "route": "/tuhfa",
   "opens": "تحفة الأطفال",
   "on": [
@@ -4530,7 +4530,7 @@
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
-  "how": "push",
+  "how": "goTo",
   "route": "/story",
   "opens": "القصة",
   "on": [
@@ -4543,7 +4543,7 @@
   "owner": "ChapterCard",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -4556,15 +4556,15 @@
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",
-  "how": "tab",
+  "how": "goTo",
   "route": "/hadith-sahih",
   "opens": "حديث الصحيح",
   "on": [
    "الرئيسية",
+   "القصة",
    "غرفة الاختبار الجماعي",
    "الاختبار",
-   "الاختبارات",
-   "القصة"
+   "الاختبارات"
   ]
  },
  {
@@ -4573,7 +4573,7 @@
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "كل التراجم",
-  "how": "push",
+  "how": "goTo",
   "route": "/people",
   "opens": "كل التراجم",
   "on": [
@@ -4586,7 +4586,7 @@
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "قصص السيرة",
-  "how": "push",
+  "how": "goTo",
   "route": "/stories",
   "opens": "قصص السيرة",
   "on": [
@@ -4599,7 +4599,7 @@
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "الغزوات والمعارك",
-  "how": "push",
+  "how": "goTo",
   "route": "/battles",
   "opens": "الغزوات والمعارك",
   "on": [
@@ -4612,7 +4612,7 @@
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "الأطلس",
-  "how": "push",
+  "how": "goTo",
   "route": "/atlas",
   "opens": "الأطلس",
   "on": [
@@ -4625,7 +4625,7 @@
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "النسب",
-  "how": "push",
+  "how": "goTo",
   "route": "/nasab",
   "opens": "النسب",
   "on": [
@@ -4638,7 +4638,7 @@
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "بين عدة أشخاص",
-  "how": "push",
+  "how": "goTo",
   "route": "/between",
   "opens": "بين عدة أشخاص",
   "on": [
@@ -4651,7 +4651,7 @@
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "حياتهم جنبًا إلى جنب",
-  "how": "push",
+  "how": "goTo",
   "route": "/life",
   "opens": "حياتهم جنبًا إلى جنب",
   "on": [
@@ -4664,7 +4664,7 @@
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
@@ -4677,7 +4677,7 @@
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
-  "how": "push",
+  "how": "goTo",
   "route": "/person",
   "opens": "الترجمة",
   "on": [
@@ -4690,7 +4690,7 @@
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
-  "how": "push",
+  "how": "goTo",
   "route": "/nasab",
   "opens": "النسب",
   "on": [
@@ -4703,7 +4703,7 @@
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "بينه وبين…",
-  "how": "push",
+  "how": "goTo",
   "route": "/between",
   "opens": "بين عدة أشخاص",
   "on": [
@@ -4716,7 +4716,7 @@
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
-  "how": "tab",
+  "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
@@ -4729,7 +4729,7 @@
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
-  "how": "navigate",
+  "how": "goTo",
   "route": "/people",
   "opens": "كل التراجم",
   "on": [
@@ -4742,7 +4742,7 @@
   "owner": "WordsScreen",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
-  "how": "tab",
+  "how": "goTo",
   "route": "/word",
   "opens": "الكلمة",
   "on": [
@@ -4755,7 +4755,7 @@
   "owner": "OpenInBook",
   "key": "open",
   "label": "اقرأ في الكتاب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": "every screen"
@@ -4766,14 +4766,14 @@
   "owner": "OpenInBook",
   "key": "open",
   "label": "اقرأ في الكتاب",
-  "how": "tab",
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": "every screen"
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 49,
+  "line": 51,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -4781,62 +4781,62 @@
   "route": "/quran",
   "opens": "القرآن",
   "on": [
+   "الحديث",
+   "الرئيسية",
+   "عن نمق",
+   "الأطلس",
+   "المصادر والتراخيص",
+   "صفحة الآية",
+   "آيات السورة",
+   "الآيات",
+   "الغزوة",
+   "الغزوات والمعارك",
+   "بين عدة أشخاص",
+   "الكتاب",
+   "متشابهات القرآن",
+   "مقارنة السور",
+   "الذكر",
    "كتاب الحديث",
    "حديث الأربعين",
    "أبواب الكتاب",
    "حديث الصحيح",
    "رواية الصحيح",
-   "الحديث",
-   "عن نمق",
-   "المصادر والتراخيص",
-   "الذكر",
-   "الرئيسية",
    "مدونتي",
-   "سياسة الخصوصية",
-   "البحث",
-   "الأدوات والأذكار",
-   "صفحة الآية",
+   "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
+   "النسب",
+   "الأقسام",
+   "فواتح السور",
+   "ترتيب السور",
+   "كل التراجم",
+   "الترجمة",
+   "سياسة الخصوصية",
+   "قصص الأنبياء",
    "قصة النبي",
-   "الكتاب",
+   "القراءات",
+   "مشاهد",
+   "البحث",
+   "قصص السيرة",
+   "القصة",
+   "المصطلح",
+   "مصطلحات البلاغة",
+   "الصلات",
+   "تحفة الأطفال",
+   "الأدوات والأذكار",
+   "الكلمة",
+   "ألفاظ القرآن",
    "المكتبة",
    "اختبار جماعي",
    "اختبار مخصص",
    "الاختبارات",
-   "آيات السورة",
-   "الآيات",
-   "متشابهات القرآن",
-   "مقارنة السور",
-   "الأقسام",
-   "فواتح السور",
-   "ترتيب السور",
-   "قصص الأنبياء",
-   "القراءات",
    "القرآن",
-   "مشاهد",
-   "المصطلح",
-   "مصطلحات البلاغة",
-   "تحفة الأطفال",
-   "الكلمة",
-   "ألفاظ القرآن",
    "المصحف",
-   "الأطلس",
-   "الغزوة",
-   "الغزوات والمعارك",
-   "بين عدة أشخاص",
-   "حياتهم جنبًا إلى جنب",
-   "النسب",
-   "كل التراجم",
-   "الترجمة",
-   "قصص السيرة",
-   "القصة",
-   "التراجم",
-   "الصلات"
+   "التراجم"
   ]
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 50,
+  "line": 52,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",
@@ -4844,120 +4844,120 @@
   "route": "/books",
   "opens": "المكتبة",
   "on": [
+   "الحديث",
+   "الرئيسية",
+   "عن نمق",
+   "الأطلس",
+   "المصادر والتراخيص",
+   "صفحة الآية",
+   "آيات السورة",
+   "الآيات",
+   "الغزوة",
+   "الغزوات والمعارك",
+   "بين عدة أشخاص",
+   "الكتاب",
+   "متشابهات القرآن",
+   "مقارنة السور",
+   "الذكر",
    "كتاب الحديث",
    "حديث الأربعين",
    "أبواب الكتاب",
    "حديث الصحيح",
    "رواية الصحيح",
-   "الحديث",
-   "عن نمق",
-   "المصادر والتراخيص",
-   "الذكر",
-   "الرئيسية",
    "مدونتي",
-   "سياسة الخصوصية",
-   "البحث",
-   "الأدوات والأذكار",
-   "صفحة الآية",
+   "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
+   "النسب",
+   "الأقسام",
+   "فواتح السور",
+   "ترتيب السور",
+   "كل التراجم",
+   "الترجمة",
+   "سياسة الخصوصية",
+   "قصص الأنبياء",
    "قصة النبي",
-   "الكتاب",
+   "القراءات",
+   "مشاهد",
+   "البحث",
+   "قصص السيرة",
+   "القصة",
+   "المصطلح",
+   "مصطلحات البلاغة",
+   "الصلات",
+   "تحفة الأطفال",
+   "الأدوات والأذكار",
+   "الكلمة",
+   "ألفاظ القرآن",
    "المكتبة",
    "اختبار جماعي",
    "اختبار مخصص",
    "الاختبارات",
-   "آيات السورة",
-   "الآيات",
-   "متشابهات القرآن",
-   "مقارنة السور",
-   "الأقسام",
-   "فواتح السور",
-   "ترتيب السور",
-   "قصص الأنبياء",
-   "القراءات",
    "القرآن",
-   "مشاهد",
-   "المصطلح",
-   "مصطلحات البلاغة",
-   "تحفة الأطفال",
-   "الكلمة",
-   "ألفاظ القرآن",
    "المصحف",
-   "الأطلس",
-   "الغزوة",
-   "الغزوات والمعارك",
-   "بين عدة أشخاص",
-   "حياتهم جنبًا إلى جنب",
-   "النسب",
-   "كل التراجم",
-   "الترجمة",
-   "قصص السيرة",
-   "القصة",
-   "التراجم",
-   "الصلات"
+   "التراجم"
   ]
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 64,
+  "line": 66,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",
-  "how": "tab",
+  "how": "goTo",
   "route": "/",
   "opens": "الرئيسية",
   "on": [
+   "الحديث",
+   "الرئيسية",
+   "عن نمق",
+   "الأطلس",
+   "المصادر والتراخيص",
+   "صفحة الآية",
+   "آيات السورة",
+   "الآيات",
+   "الغزوة",
+   "الغزوات والمعارك",
+   "بين عدة أشخاص",
+   "الكتاب",
+   "متشابهات القرآن",
+   "مقارنة السور",
+   "الذكر",
    "كتاب الحديث",
    "حديث الأربعين",
    "أبواب الكتاب",
    "حديث الصحيح",
    "رواية الصحيح",
-   "الحديث",
-   "عن نمق",
-   "المصادر والتراخيص",
-   "الذكر",
-   "الرئيسية",
    "مدونتي",
-   "سياسة الخصوصية",
-   "البحث",
-   "الأدوات والأذكار",
-   "صفحة الآية",
+   "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
+   "النسب",
+   "الأقسام",
+   "فواتح السور",
+   "ترتيب السور",
+   "كل التراجم",
+   "الترجمة",
+   "سياسة الخصوصية",
+   "قصص الأنبياء",
    "قصة النبي",
-   "الكتاب",
+   "القراءات",
+   "مشاهد",
+   "البحث",
+   "قصص السيرة",
+   "القصة",
+   "المصطلح",
+   "مصطلحات البلاغة",
+   "الصلات",
+   "تحفة الأطفال",
+   "الأدوات والأذكار",
+   "الكلمة",
+   "ألفاظ القرآن",
    "المكتبة",
    "اختبار جماعي",
    "اختبار مخصص",
    "الاختبارات",
-   "آيات السورة",
-   "الآيات",
-   "متشابهات القرآن",
-   "مقارنة السور",
-   "الأقسام",
-   "فواتح السور",
-   "ترتيب السور",
-   "قصص الأنبياء",
-   "القراءات",
    "القرآن",
-   "مشاهد",
-   "المصطلح",
-   "مصطلحات البلاغة",
-   "تحفة الأطفال",
-   "الكلمة",
-   "ألفاظ القرآن",
    "المصحف",
-   "الأطلس",
-   "الغزوة",
-   "الغزوات والمعارك",
-   "بين عدة أشخاص",
-   "حياتهم جنبًا إلى جنب",
-   "النسب",
-   "كل التراجم",
-   "الترجمة",
-   "قصص السيرة",
-   "القصة",
-   "التراجم",
-   "الصلات"
+   "التراجم"
   ]
  }
 ]

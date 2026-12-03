@@ -1,6 +1,6 @@
 # الأدوات والأذكار
 
-`mobile/src/app/(tabs)/(home)/utilities.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/utilities.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -25,8 +25,8 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `DhikrRow` | ‹›‹› | [الذكر](dhikr.md) | [components/Adhkar.tsx:107](../../mobile/src/components/Adhkar.tsx#L107) |
-| `Month` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:379](../../mobile/src/components/Utilities.tsx#L379) |
-| `Calendar` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:409](../../mobile/src/components/Utilities.tsx#L409) |
+| `Month` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:382](../../mobile/src/components/Utilities.tsx#L382) |
+| `Calendar` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:412](../../mobile/src/components/Utilities.tsx#L412) |
 
 ## Sheets
 

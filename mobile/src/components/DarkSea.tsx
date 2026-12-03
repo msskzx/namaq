@@ -21,7 +21,7 @@ import OpenButton from '@/ui/OpenButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { readAyah } from '@/lib/openReader';
-import { toTab } from '@/lib/ways';
+import { goTo as openPage } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { dark, ForcePalette, SEA_ART, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
@@ -135,7 +135,7 @@ export default function DarkSea() {
         onAccessibilityAction={({ nativeEvent }) => { stop(); goTo(page + (nativeEvent.actionName === 'increment' ? 1 : -1), page); }}>
         <SeaArt look={look} width={width} height={height} />
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 2 }}>
-          <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : toTab('/scenes'))} />
+          <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : openPage('/scenes'))} />
           <View style={{ flex: 1 }} />
           <IconButton name="شارك" Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />
           <Button pill label={playing ? 'أوقف' : 'شغّل'} Icon={playing ? Pause : Play} onPress={play} />

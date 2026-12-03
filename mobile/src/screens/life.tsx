@@ -15,7 +15,7 @@ import Sheet from '@/ui/Sheet';
 import { SearchField } from '@/ui/Field';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { findPerson, personName, searchPeople } from '@/lib/tarajim';
 import { lifeOf, personLife } from '@/lib/life';
 import { LifeSheet } from '@/components/LifeTimeline';
@@ -31,7 +31,7 @@ export default function LifeScreen() {
   const [adding, setAdding] = useState(picked.length < 2);
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState<LifeItem | undefined>();
-  const back = () => (router.canGoBack() ? router.back() : toTab('/tarajim'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const name = (slug: string) => personName(findPerson(slug)!);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>

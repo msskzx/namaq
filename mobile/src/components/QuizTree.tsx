@@ -21,7 +21,7 @@ import { around as aroundSetting } from '@/lib/settings';
 import { useKeyboardShown } from '@/lib/keyboard';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 import Card, { UnderCard } from '@/ui/Card';
 import { BlankBoxes } from './quran/text/WriteBoxes';
@@ -178,7 +178,7 @@ function TreeActions({ phrase, text, palette, onShare }: { phrase: string; text:
   return <>
     <Bar name={saved ? 'محفوظة' : 'احفظ'} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} Icon={Bookmark} palette={palette} fill={saved} />
     <Bar name="شارك" label="مشاركة" onPress={share} Icon={Send} palette={palette} />
-    {piece && linked && <Bar name="المتشابهات" label="افتح في متشابهات القرآن" onPress={() => toTab({ pathname: '/branches', params: { tree: piece.id } })} Icon={SquareArrowOutUpLeft} palette={palette} />}
+    {piece && linked && <Bar name="المتشابهات" label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: piece.id } })} Icon={SquareArrowOutUpLeft} palette={palette} />}
   </>;
 }
 

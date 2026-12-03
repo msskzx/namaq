@@ -1,6 +1,6 @@
 # سياسة الخصوصية
 
-`mobile/src/app/(tabs)/(home)/privacy.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/privacy.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

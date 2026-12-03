@@ -14,7 +14,7 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
 import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
 import { openDhikr } from '@/lib/adhkar';
-import { openIntent as go, openMushaf, openProphetStory, toTab } from '@/lib/ways';
+import { openIntent as go, openMushaf, openProphetStory, goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useDebounced } from '@/lib/hooks/useDebounced';
@@ -80,21 +80,21 @@ function HitRow({ hit, palette, onWord }: { hit: SearchHit; palette: Palette; on
       return (
         <Pressable accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]} onPress={() => (hit.kind === 'event'
           ? openProphetStory(hit.slug, hit.event)
-          : toTab(hit.slug ? { pathname: '/story', params: { slug: hit.slug } } : { pathname: '/stories', params: { chapter: hit.chapter! } }))}>
+          : goTo(hit.slug ? { pathname: '/story', params: { slug: hit.slug } } : { pathname: '/stories', params: { chapter: hit.chapter! } }))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 13 }}>{hit.kind === 'event' ? hit.prophet : hit.chapter ? 'باب' : ''}</Text>
         </Pressable>
       );
     case 'person': case 'battle':
       return (
-        <TapRow role="link" label={hit.name} style={row} onPress={() => toTab({ pathname: hit.kind === 'person' ? '/person' : '/battle', params: { slug: hit.slug } })}>
+        <TapRow role="link" label={hit.name} style={row} onPress={() => goTo({ pathname: hit.kind === 'person' ? '/person' : '/battle', params: { slug: hit.slug } })}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{hit.name}</Text>
           {hit.line ? <Text numberOfLines={1} style={{ flexShrink: 1, maxWidth: '50%', color: palette.muted, fontSize: 13, textAlign: 'left' }}>{hit.line}</Text> : null}
         </TapRow>
       );
     case 'hadith':
       return (
-        <TapRow role="link" label={hit.title} style={row} onPress={() => toTab(hit.book === 'forty'
+        <TapRow role="link" label={hit.title} style={row} onPress={() => goTo(hit.book === 'forty'
           ? { pathname: '/hadith-forty', params: { n: String(hit.n) } }
           : hit.n ? { pathname: '/hadith-sahih', params: { book: hit.book, n: String(hit.n) } } : { pathname: '/hadith-kitab', params: { book: hit.book, kitab: String(hit.kitab) } })}>
           <View style={{ flex: 1, gap: 2 }}>
@@ -105,7 +105,7 @@ function HitRow({ hit, palette, onWord }: { hit: SearchHit; palette: Palette; on
       );
     case 'tuhfa':
       return (
-        <Pressable onPress={() => toTab({ pathname: '/tuhfa', params: { verse: String(hit.verse) } })} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
+        <Pressable onPress={() => goTo({ pathname: '/tuhfa', params: { verse: String(hit.verse) } })} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
           <Text style={{ width: 22, color: palette.muted, fontSize: 13, textAlign: 'right' }}>{num(hit.verse)}</Text>
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{hit.first}</Text>

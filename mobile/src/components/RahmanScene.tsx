@@ -16,7 +16,7 @@ import Card from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
 import LoadingDots from '@/ui/LoadingDots';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { dark, ForcePalette, RAHMAN_ART, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, HADITH_SIZES, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RAHMAN_NAME, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
@@ -118,7 +118,7 @@ export default function RahmanScene() {
         )}
         <ForcePalette value={dark}>
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : toTab('/scenes'))} />
+          <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
           <View style={{ flex: 1 }} />
           <IconButton name="شارك" Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
         </View>

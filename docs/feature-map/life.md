@@ -1,6 +1,6 @@
 # حياتهم جنبًا إلى جنب
 
-`mobile/src/app/(tabs)/(tarajim)/life.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -8,10 +8,10 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["غرفة الاختبار الجماعي"]) --> me
-  in3(["الاختبار"]) --> me
-  in4(["الاختبارات"]) --> me
-  in5(["الترجمة"]) --> me
+  in2(["الترجمة"]) --> me
+  in3(["غرفة الاختبار الجماعي"]) --> me
+  in4(["الاختبار"]) --> me
+  in5(["الاختبارات"]) --> me
   in6(["التراجم"]) --> me
   me -- "…" --> out0["الغزوة"]
   me -- "…" --> out1["القصة"]
@@ -23,10 +23,10 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [الاختبارات](quizzes.md)
-- [الترجمة](person.md)
 - [التراجم](tarajim.md)
 
 ## What it opens

@@ -13,7 +13,7 @@ import Reference from '@/ui/Reference';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { FORTY, JIBRIL, fortyEntry, shamelaPage } from '@/lib/hadith';
 import IbnRajab from '@/components/IbnRajab';
 import HadithBooks, { recordRoute } from '@/components/HadithBooks';
@@ -119,7 +119,7 @@ export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; pal
     <Compiled entry={entry} head={head} palette={palette} />
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>من أخرجه</Text>
     <Card palette={palette} pad={[4, 14]}>
-      <HadithBooks boxes={recordedIn(entry)} {...(linked ? { onOpen: (box: BookBox) => { const to = recordRoute(box); if (to) toTab(to); } } : {})} palette={palette} />
+      <HadithBooks boxes={recordedIn(entry)} {...(linked ? { onOpen: (box: BookBox) => { const to = recordRoute(box); if (to) goTo(to); } } : {})} palette={palette} />
     </Card>
     {jibril}
     {entry.grades && <Grades grades={entry.grades} head={head} palette={palette} />}
@@ -139,9 +139,9 @@ export default function HadithFortyScreen() {
   const bottom = useTabBarSpace();
   const { n = '' } = useLocalSearchParams<{ n?: string }>();
   const entry = fortyEntry(Number(n));
-  const back = () => (router.canGoBack() ? router.back() : toTab('/hadith'));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   if (!entry) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
-  const unit = (id: string) => router.push({ pathname: '/hadith-unit', params: { unit: id } });
+  const unit = (id: string) => goTo({ pathname: '/hadith-unit', params: { unit: id } });
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />

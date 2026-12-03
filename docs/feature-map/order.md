@@ -1,6 +1,6 @@
 # ترتيب السور
 
-`mobile/src/app/(tabs)/(quran)/order.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/order.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

@@ -1,7 +1,7 @@
 import { useCallback, useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
-import { openBab, openBook, openKitab, openSahih } from '@/lib/ways';
+import { useFocusEffect } from 'expo-router';
+import { openBab, openBook, openKitab, openSahih, goTo } from '@/lib/ways';
 import { searchForty } from '@shared/hadith';
 import { placeOf, searchSahih, type SahihHit } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
@@ -49,7 +49,7 @@ function FortyShape({ title, by, numbers, onOpenBook, tone, palette }: { title: 
         </View>
       </TapRow>
       <NumberGrid numbers={numbers} tone={tone} label={n => FORTY.entries.find(entry => entry.n === n)?.heading ?? num(n)} palette={palette}
-        onOpen={n => router.push({ pathname: '/hadith-forty', params: { n: String(n) } })} />
+        onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} />
     </Card>
   );
 }
@@ -112,7 +112,7 @@ export default function HadithScreen() {
             const kitab = SAHIH[hit.book].kitabs.find(each => each.n === hit.kitab);
             return <Hit key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} line={kitab?.babs[hit.bab ?? 0]?.title ?? ''} palette={palette} />;
           })}
-          {list === 'forty' && forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => router.push({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
+          {list === 'forty' && forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
           {list === 'hadith' && <>
             {found.hadith.slice(0, count).map(hit => {
               const hadith = texts[hit.book] && findHadith(texts[hit.book]!, hit.n)?.hadith;

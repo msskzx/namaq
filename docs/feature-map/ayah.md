@@ -20,9 +20,9 @@ flowchart RL
 - [المصحف عند آية](mushaf.md)
 - [المصحف](read.md)
 - [حديث الصحيح](hadith-sahih.md)
+- [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [الترجمة](person.md)
 
 ## What it opens
 

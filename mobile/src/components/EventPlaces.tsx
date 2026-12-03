@@ -15,7 +15,7 @@ import CompareTargetsSheet from './CompareTargetsSheet';
 import PlaceText from './PlaceText';
 import { groupColor } from './StoryMap';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import IconButton from '@/ui/IconButton';
 import Card, { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
@@ -27,7 +27,7 @@ const FLICK = 600;
 
 const openCompare = (target: CompareTarget) => {
   setIntent({ tab: 'compare', lead: target.lead, other: target.other, ayat: [`${target.lead}:${target.ayat[0]}`, `${target.other}:${target.ayat[1]}`] });
-  toTab('/compare');
+  goTo('/compare');
 };
 
 export default function EventPlaces({ event, places, phase, focus, onStep, hasPrev, hasNext, onLayoutPlace, palette, readable = true }: {

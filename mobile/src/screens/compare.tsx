@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
@@ -64,7 +65,8 @@ export default function CompareScreen() {
   };
   const [jumps, setJumps] = useState(0);
   const [focus, setFocus] = useState<Focus | undefined>(undefined);
-  useIntent('compare', true, ({ lead, other, ayat }) => {
+  const focused = useIsFocused();
+  useIntent('compare', focused, ({ lead, other, ayat }) => {
     const find = (list: typeof visits) => list.findIndex(item => (item.lead === lead && (!other || item.other === other)) || (!!other && item.lead === other && item.other === lead));
     let list = visits;
     let at = find(list);

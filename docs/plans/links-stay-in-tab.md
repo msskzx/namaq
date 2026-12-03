@@ -29,10 +29,10 @@ The owner chose «every link pushes in your tab». A link opens its page on top 
    - Quran tools: `QURAN_TOOLS`;
    - utilities, dhikr, search.
 
-   `toTab({ pathname: … })` for those becomes `openInTab`. `toTab` stays only for hubs. Quiz pages stay in `(quizzes)`.
+   Every link goes through `goTo` (`lib/ways.ts`): a hub switches tabs, and any other page is pushed with `openInTab`. Quiz pages stay in `(quizzes)`. A tool's «الأدوات» button and the book's «المكتبة» button show only in their own tab (quran, library); in another tab the page shows a back button instead.
 
    The about 30 bare `router.push` calls to those pages (BattleLine, PersonRows, ties, person, atlas, the hadith pages, tarajim, `openBook`, `openKitab`, `openBab`) also go through `openInTab`, whose path type widens to cover them.
-3. **Intents become params.** `compare` and `branches` read a global `Intent` store that one screen consumes. With a copy of the screen in every tab, the store would go to whichever instance reads it first. So their intent moves into route params, as the mushaf's does in step 1. The same goes for the utilities page's `utilityView` and its qibla request.
+3. **Intents are taken only on screen.** `compare` and `branches` read a global `Intent` store that one screen consumes. With a copy of the screen in every tab, the store would go to whichever copy reads it first. So a screen takes the intent only while it is focused (`useIntent`'s `on`), and the qibla request on the utilities page likewise. This keeps the intent shapes as they are; moving them into route params stays open if a second consumer appears.
 4. **Singular screens.** `dangerouslySingular` now works per stack: in the array group each tab has its own copy. Tools that are singular today (`one(name)`), the book, and utilities stay singular inside each tab's stack. The `dangerouslySingular` list is written once and shared by all seven tab layouts.
 5. **Guards and tests.**
    - `e2e/featureMap.mjs` and its test, which check that tab folders match the array group, get updated.
@@ -41,7 +41,7 @@ The owner chose «every link pushes in your tab». A link opens its page on top 
      - from the ayah page, open the mushaf and go back to the ayah page;
      - from the mushaf, open a tool, then go back to the same mushaf page;
      - a person link from the hadith tab keeps the hadith tab.
-   - A static guard fails on a `toTab` or `router.push` to a page in the array group, and the deep links the app answers are pinned in a test.
+   - A feature-map rule (`e2e/featureRules.mjs`, «A page in every tab opens in the tab you are in») fails on a bare router call to a page in the array group.
 
 ## Risks
 

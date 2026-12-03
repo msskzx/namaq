@@ -1,6 +1,6 @@
 # القراءات
 
-`mobile/src/app/(tabs)/(quran)/qiraat.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/qiraat.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL

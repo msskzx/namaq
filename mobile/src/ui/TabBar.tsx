@@ -11,7 +11,7 @@ import { usePalette, SHADE } from '@/lib/theme';
 import { retapTab } from '@/lib/tabRetap';
 import { setCompact, useCompact, useImmersive } from '@/lib/chrome';
 import { HIDES_BAR, openPage, tapOnOpen, TAB_HOME, type BarTab } from '@/lib/tabGroups';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { Tap } from '@/ui/Tap';
 import { useColumnSide } from '@/ui/column';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -64,7 +64,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
               else router.dismissTo(TAB_HOME[key]);
               return;
             }
-            if (lit) { toTab(TAB_HOME[key]); return; }
+            if (lit) { goTo(TAB_HOME[key]); return; }
             const route = state.routes.find(item => item.name === key);
             if (route) navigateToTab(route.key);
           };
