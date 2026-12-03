@@ -8,7 +8,7 @@ const where = item => `${item.file}#${item.owner}`;
 
 export const ITEM_PAGES = ['الترجمة', 'الغزوة', 'القصة', 'حديث الصحيح', 'صفحة الآية', 'قصة النبي'];
 
-export function brokenRules({ links, sheets, shared, uses }) {
+export function brokenRules({ links, sheets, shared, uses, unresolved = [] }) {
   const own = screen => item => !shared(item) && item.in.includes(screen);
   const ayahPage = named('صفحة الآية');
   const longPressMenu = screen => uses(screen.file, 'ui/AyahMenuPress.tsx', 'AyahMenuPress');
@@ -36,7 +36,8 @@ export function brokenRules({ links, sheets, shared, uses }) {
 
   const outOfTab = links.filter(item => item.target?.file.startsWith(`${IN_EVERY_TAB}/`)
     && item.how.split('+').some(kind => kind === 'push' || kind === 'navigate' || kind === 'replace' || kind === 'dismissTo'))
-    .map(item => `${item.target.name}: ${where(item)}`);
+    .map(item => `${item.target.name}: ${where(item)}`)
+    .concat(unresolved.map(at => `a router call whose route the map cannot read: ${at}`));
 
   return {
     'The ayah menu offers «صفحة الآية» wherever it shows': ayahMenu,

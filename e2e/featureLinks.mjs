@@ -310,6 +310,7 @@ export function extractLinks(src = APP_SRC) {
 
   const links = [];
   const sheets = [];
+  const unresolved = [];
   const lineOf = (p, n) => p.source.getLineAndCharacterOfPosition(n.getStart()).line + 1;
   for (const p of parsed.values()) {
     const visit = n => {
@@ -320,6 +321,9 @@ export function extractLinks(src = APP_SRC) {
       else if (ts.isIdentifier(n) && (ts.isJsxExpression(n.parent) || ts.isPropertyAssignment(n.parent) || (ts.isCallExpression(n.parent) && n.parent.arguments.includes(n)))) {
         const ref = refOf(p, n.text);
         if (ref && !PASS_THROUGH.has(ref.name) && isHelperName(ref.name)) routes = helperRoutes(ref);
+      }
+      if (!routes.size && ts.isCallExpression(n) && routerMethod(n) && !rel(p.file).startsWith('lib/ways.') && !isText(n.arguments[0])) {
+        unresolved.push(`${rel(p.file)}:${lineOf(p, n)}`);
       }
       if (!routes.size && !inHelper && ts.isCallExpression(n) && isNavPrimitive(p, n)) {
         for (const literal of routeProperties(p.source)) {
@@ -379,5 +383,5 @@ export function extractLinks(src = APP_SRC) {
     item.screens = [...screens].filter(([, seen]) => seen.has(symbol(item))).map(([screen]) => screen);
   }
   const uses = (screen, file, name) => screens.get(screen)?.has(`${path.join(src, file)}#${name}`) ?? false;
-  return { links, sheets, uses };
+  return { links, sheets, uses, unresolved };
 }

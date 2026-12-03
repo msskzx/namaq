@@ -24,8 +24,6 @@ export const isOverTabs = () => overTabs;
 let openTab = '(home)';
 export const noteTab = (name: string) => { openTab = name; };
 
-export const currentTab = () => openTab;
-
 const HUBS = new Set(['/', '/quran', '/hadith', '/tarajim', '/quizzes', '/books', '/read']);
 const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('/quiz/');
 
@@ -42,7 +40,7 @@ const paramsOf = (query: string) => Object.fromEntries(new URLSearchParams(query
 
 // see docs/plans/links-stay-in-tab.md
 export function goTo(href: Href) {
-  const [path, query = ''] = typeof href === 'string' ? href.split('?') : [href.pathname, ''];
+  const [path, query = ''] = typeof href === 'string' ? href.split('#')[0].split('?') : [href.pathname, ''];
   if (switchesTab(path)) { toTab(href); return; }
   const params = typeof href === 'string' ? paramsOf(query) : (href.params ?? {}) as Record<string, string>;
   openInTab(path, params);
@@ -59,6 +57,8 @@ function toTab(href: Href) {
 export const back = () => router.back();
 
 export const toHub = () => router.dismissTo('/quran');
+
+export const toTabRoot = (root: Href) => router.dismissTo(root);
 
 export const toShelf = () => router.dismissTo('/books');
 

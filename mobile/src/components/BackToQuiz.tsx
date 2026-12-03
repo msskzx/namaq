@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { router, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import Button from '@/ui/Button';
@@ -7,7 +7,7 @@ import GlassBar from '@/ui/GlassBar';
 import { tabBarTop } from '@/ui/tabBarSpace';
 import { useRun } from '@/lib/soloStore';
 import { quizToReturn, useOpenParty } from '@/lib/quizAway';
-import { useRootPage } from '@/lib/ways';
+import { goTo, useRootPage } from '@/lib/ways';
 
 const LABEL = 'عُد إلى الاختبار';
 const ABOVE_PAGE_PILLS = 64;
@@ -24,7 +24,7 @@ export default function BackToQuiz() {
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', bottom, left: 0, right: 0, alignItems: 'center' }}>
       <GlassBar label={LABEL} plain style={{ paddingHorizontal: 8 }}>
-        <Button variant="plain" pill label={LABEL} Icon={ArrowLeft} onPress={() => router.push(quiz)} />
+        <Button variant="plain" pill label={LABEL} Icon={ArrowLeft} onPress={() => goTo(quiz)} />
       </GlassBar>
     </View>
   );

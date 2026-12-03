@@ -12,7 +12,8 @@ import Logo from '@/components/Logo';
 import SettingsSheet from '@/components/SettingsSheet';
 import { usePalette } from '@/lib/theme';
 import { useCompact } from '@/lib/chrome';
-import { back as goBack, currentTab, toHub, toShelf, goTo } from '@/lib/ways';
+import { useSegments } from 'expo-router';
+import { back as goBack, toHub, toShelf, goTo } from '@/lib/ways';
 
 const HEIGHT = 52;
 export const TOP_BAR = HEIGHT;
@@ -31,7 +32,8 @@ export default function TopBar({ children, middle, away: putAway = false, settin
   help?: () => void;
 }) {
   const palette = usePalette();
-  const [tab] = useState(currentTab);
+  const segments: readonly string[] = useSegments();
+  const [tab] = useState(() => segments[1]);
   const back = backTo ?? ((hub && tab !== '(quran)') || (shelf && tab !== '(library)') ? goBack : undefined);
   const side = Math.max(SIDE, 12 + (back ? 42 : (hub || shelf) ? NAMED_SIDE : 0) + (withSettings ? NAMED_SIDE + 8 : 0));
   const insets = useSafeAreaInsets();
