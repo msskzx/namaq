@@ -12,7 +12,7 @@ import { openAyahPage, openIntent } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import FloatingMenu, { type MenuAt } from '@/ui/FloatingMenu';
 import { ayahMenuGroups, useAyahMenuFacts } from './AyahMenu';
-import { AyahMenuContext, type OpenAyahMenu } from '@/ui/ayahMenuContext';
+import { AyahMenuContext, HeldAyahContext, heldAyahStore, type OpenAyahMenu } from '@/ui/ayahMenuContext';
 import AyahPreviewSheet, { type Preview } from './AyahPreviewSheet';
 import BalaghaSheet from './BalaghaSheet';
 import NoteSheet from './NoteSheet';
@@ -25,9 +25,13 @@ import { listen } from '@/lib/listen';
 import { lemmasAtMushafWord } from '@shared/quran/words';
 import { words } from '@/lib/words';
 
+type Menu = { keys: readonly string[]; key: string; at: MenuAt; word?: number; from?: string };
+
 export default function AyahMenuHost({ children }: { children: ReactNode }) {
   const palette = usePalette();
-  const [menu, setMenu] = useState<{ keys: readonly string[]; key: string; at: MenuAt; word?: number } | null>(null);
+  const [menu, setShown] = useState<Menu | null>(null);
+  const [held] = useState(heldAyahStore);
+  const setMenu = useMemo(() => (next: Menu | null) => { setShown(next); held.set(next && { from: next.from, key: next.key, word: next.word }); }, [held]);
   const [irab, setIrab] = useState<IrabTarget | null>(null);
   const [gharib, setGharib] = useState<GharibTarget | null>(null);
   const [lemmas, setLemmas] = useState<number[] | null>(null);
@@ -39,7 +43,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
   const due = useSyncExternalStore(subscribeDueMarks, readDueMarks);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const facts = useAyahMenuFacts(menu?.key);
-  const open = useMemo<OpenAyahMenu>(() => (keys, at, word) => setMenu({ keys, key: word?.key ?? keys[0], at, word: word?.word }), []);
+  const open = useMemo<OpenAyahMenu>(() => (keys, at, word, from) => setMenu({ keys, key: word?.key ?? keys[0], at, word: word?.word, from }), [setMenu]);
   const key = menu?.key ?? '';
   const [surah, ayah] = key.split(':').map(Number);
   const close = () => setMenu(null);
@@ -51,7 +55,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
   const wordLemmas = word === undefined ? [] : lemmasAtMushafWord(words, key, word);
   return (
     <AyahMenuContext.Provider value={open}>
-      {children}
+      <HeldAyahContext.Provider value={held}>{children}</HeldAyahContext.Provider>
       {menu && (
         <FloatingMenu overlay at={menu.at} label={`الآية ${num(ayah)} من السورة ${num(surah)}`} onClose={close} palette={palette}
           groups={ayahMenuGroups(facts, {
