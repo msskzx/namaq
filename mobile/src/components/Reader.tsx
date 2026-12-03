@@ -485,7 +485,7 @@ export default function Reader() {
             places: lit && isPhrase(lit)
               ? { label: `مواضع «${litText}» في القرآن`, onPress: () => { setActions(null); setPhrase(litText); setSheet('index'); } }
               : actions.lemmas.length > 0 ? { label: `مواضع «${words.lemmas[actions.lemmas[0]][0]}» في القرآن`, onPress: () => { const lemmas = actions.lemmas; setActions(null); setWordLemmas(lemmas); } } : undefined,
-            topics: topics ? () => { setActions(null); setTopic({ surah: actionSurah, section: Math.max(0, sectionAt(actionSurah, actionAyah)) }); } : undefined,
+            topics: topics ? () => { setActions(null); setTopic({ surah: actionSurah, section: Math.max(0, sectionAt(actionSurah, actionAyah)), ayah: actionAyah }); } : undefined,
             copy: () => copyAyah(actions.key),
             share: () => { const key = actions.key; setActions(null); shareAyah(key, palette, notes[key]?.text); },
           }, palette)} />

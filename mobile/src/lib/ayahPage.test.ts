@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import { OATHS } from '@shared/quran/oaths';
 import { OPENING_CARDS } from '@shared/quran/openingKinds';
-import { surahTopicsOf } from '@shared/quran/surahTopics';
 import { ayahSections, ORDER, sectionNames, type AyahSection } from './ayahPage';
 import { STORIES as SIRA_STORIES } from './stories';
 import { PEOPLE } from './tarajim';
@@ -84,18 +83,6 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
     const own = (key: string, slug: string) => has(key, section => section.id === 'person' && section.slug === slug);
     for (const { slug, key } of tied) expect([named(key, slug), own(key, slug)], `${slug} ${key}`).toContainEqual(true);
     for (const { slug, key } of tied) expect(named(key, slug) && own(key, slug), `${slug} ${key} twice`).toBe(false);
-  });
-
-  it('names the part of a divided section, not the whole section', () => {
-    for (let surah = 1; surah <= 114; surah++) {
-      for (const [index, top] of (surahTopicsOf(surah)?.sections ?? []).entries()) {
-        for (const part of top.parts ?? []) {
-          if (part.from === undefined) continue;
-          const topic = ayahSections(`${surah}:${part.from}`).find(section => section.id === 'topic');
-          expect(topic, `${surah}:${part.from}`).toMatchObject({ section: index, title: part.title });
-        }
-      }
-    }
   });
 
   it("shows the words' meanings from both books the word sheet reads, al-Raghib's too (owner, al-Zukhruf 79)", () => {

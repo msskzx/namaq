@@ -10,7 +10,7 @@ import { irabWordsAt } from '@shared/quran/irabData';
 import { ukbariAt, type BookPassage, type UkbariData } from '@shared/quran/irab';
 import { OATHS, type OathKind } from '@shared/quran/oaths';
 import { openingKeys, openingLike, OPENING_CARDS } from '@shared/quran/openingKinds';
-import { sectionAt, surahTopicsOf, type TopicSection } from '@shared/quran/surahTopics';
+import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import type { StoryEvent } from '@shared/quran/prophets/story';
 import { revealedIn, type AppStory, type AppStoryAyat } from '@shared/stories/story';
@@ -35,7 +35,7 @@ export type AyahSection =
   | { id: 'prophet'; slug: string; at: number; event: StoryEvent }
   | { id: 'sira'; story: AppStory; ayat: AppStoryAyat }
   | { id: 'person'; slug: string; kind: string }
-  | { id: 'topic'; section: number; title: string; from?: number; to?: number };
+  | { id: 'topic'; section: number };
 
 export type AyahSectionId = AyahSection['id'];
 
@@ -45,10 +45,7 @@ function topicOf(surah: number, ayah: number): Extract<AyahSection, { id: 'topic
   const topics = surahTopicsOf(surah);
   const section = sectionAt(surah, ayah);
   if (!topics || section < 0) return null;
-  const top = topics.sections[section];
-  const part = top.parts?.find((each: TopicSection) => each.from !== undefined && each.to !== undefined && ayah >= each.from && ayah <= each.to);
-  const shown = part ?? top;
-  return { id: 'topic', section, title: shown.title, from: shown.from, to: shown.to };
+  return { id: 'topic', section };
 }
 
 let byAyah: Map<string, { slug: string; kind: string }[]> | undefined;

@@ -3305,7 +3305,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 270,
+  "line": 273,
   "owner": "ProphetPart",
   "key": "go",
   "label": null,
@@ -3318,7 +3318,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 288,
+  "line": 291,
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
@@ -3331,7 +3331,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 300,
+  "line": 303,
   "owner": "WordsPart",
   "key": "open",
   "label": "الكلمة في القرآن",
