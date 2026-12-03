@@ -150,7 +150,7 @@ test('a party question looked up: the look opens the graph, a right answer after
   await guestContext.close();
 });
 
-test('a party player who leaves mid-question is told it counts as a look, and comes back to the same question', async ({ page, browser, errors }) => {
+test('a party player who ends mid-question is asked first, and «اخرج» leaves the party', async ({ page, browser, errors }) => {
   test.setTimeout(90_000);
   const server = new PartyServer('ties');
   await server.attach(page.context());
@@ -173,25 +173,19 @@ test('a party player who leaves mid-question is told it counts as a look, and co
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page.getByRole('button', { name: 'ابحث عن الجواب' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'رجوع' }).first().click();
-  const sheet = page.getByRole('heading', { name: 'الخروج يُحسب بحثًا عن الجواب' });
-  await expect(sheet).toBeVisible();
+  await expect(page.getByRole('button', { name: 'رجوع', exact: true }).filter({ visible: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'إنهاء', exact: true }).click();
+  const asked = page.getByRole('heading', { name: 'هل تريد الخروج؟' });
+  await expect(asked).toBeVisible();
   if (process.env.E2E_SHOTS) { await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.E2E_SHOTS}/party-leave.png` }); }
-  await page.getByRole('button', { name: 'ابقَ في الاختبار' }).click();
-  await expect(sheet).toBeHidden();
-  expect(server.state?.looked ?? {}).toEqual({});
+  await page.getByRole('button', { name: 'ابقَ', exact: true }).first().click();
+  await expect(asked).toBeHidden();
+  expect(server.state?.players).toHaveLength(2);
 
-  await page.getByRole('button', { name: 'رجوع' }).first().click();
+  await page.getByRole('button', { name: 'إنهاء', exact: true }).click();
   await page.getByRole('button', { name: 'اخرج', exact: true }).click();
-  await expect.poll(() => server.state?.looked).toEqual({ [server.state!.hostId]: true });
-  const back = page.getByRole('button', { name: 'عُد إلى الاختبار' });
-  await expect(back).toBeVisible();
-  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/party-away.png` });
-  await back.click();
-  await expect(page).toHaveURL(new RegExp(`/quiz/party/${server.code}`));
-  await expect(page.getByText(/^بحثتَ عنه/)).toBeVisible();
-  await page.getByRole('button', { name: 'رجوع' }).first().click();
-  await expect(back).toBeVisible();
+  await expect.poll(() => server.state?.players.length).toBe(1);
+  await expect(page).toHaveURL(/\/quiz\/party$/);
   await guestContext.close();
 });
 

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Sheet from '@/ui/Sheet';
+import { FullScreen } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
 import { ChevronLeft, Pause, Play, RotateCcw, Send } from 'lucide-react-native';
 import LoadingDots from '@/ui/LoadingDots';
@@ -51,7 +51,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
   };
   const toggle = () => { frame.current?.send({ type: paused ? 'resume' : 'pause' }); setPaused(!paused); };
   return (
-    <Sheet open={open} onClose={onClose} full title={part ? `مشاركة كفيديو · ${part}` : 'مشاركة كفيديو'} palette={palette}>
+    <FullScreen open={open} onClose={onClose} end="إلغاء" title={part ? `مشاركة كفيديو · ${part}` : 'مشاركة كفيديو'} palette={palette}>
       <View style={{ flex: 1 }}>
         <View style={{ flex: 1, marginHorizontal: 12, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule }}>
           {open && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
@@ -73,6 +73,6 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
             </>}
         </View>
       </View>
-    </Sheet>
+    </FullScreen>
   );
 }

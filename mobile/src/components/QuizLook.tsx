@@ -44,7 +44,7 @@ import poemData from '@shared/tajwid/tuhfat-al-atfal.json';
 import { TuhfaVerse } from '@/screens/tuhfa';
 import { TermQuotes } from './BalaghaTerm';
 import LitAyat from './quran/text/LitAyat';
-import { ayahMushafWords } from '@/lib/mushaf';
+import { ayahMushafWords, pageOfAyah } from '@/lib/mushaf';
 import { FortyCard } from '@/components/FortyCard';
 import { OrderList, orderSurahList } from './OrderSurah';
 import { orderInJuz } from '@shared/quran/surahOrder';
@@ -230,5 +230,22 @@ export function LookedNote({ palette }: { palette: Palette }) {
       <BookSearch size={15} color={palette.amber} />
       <Text style={{ color: palette.amber, fontSize: 15 }}>{`بحثتَ عنه · للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط`}</Text>
     </View>
+  );
+}
+
+export function usePageSheet() {
+  const [state, setState] = useState<{ at: string | null; open: boolean }>({ at: null, open: false });
+  return { ...state, show: (at: string) => setState({ at, open: true }), close: () => setState(now => ({ ...now, open: false })) };
+}
+
+export function PageSheet({ sheet, palette }: { sheet: ReturnType<typeof usePageSheet>; palette: Palette }) {
+  const page = sheet.at ? pageOfAyah(sheet.at) : undefined;
+  return (
+    <Sheet open={sheet.open} onClose={sheet.close} palette={palette} tall>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+        {page && sheet.at && <LookView look={{ view: 'page', page, mark: sheet.at }} shown palette={palette} />}
+        <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={sheet.close} /></View>
+      </ScrollView>
+    </Sheet>
   );
 }

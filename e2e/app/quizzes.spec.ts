@@ -155,21 +155,40 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await expect(page.getByRole('button', { name: 'اختبار جديد' })).toBeVisible();
 });
 
-test('a quiz left for another tab is brought back by «عُد إلى الاختبار», not opened a second time', async ({ page }) => {
+test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and «إنهاء» asks once an answer is typed', async ({ page }) => {
   await open(page, '/quiz/solo');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect(leaves(page).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'رجوع', exact: true }).filter({ visible: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'تحقق', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
-  await page.getByRole('button', { name: 'افتح في متشابهات القرآن' }).filter({ visible: true }).first().click();
-  await expect(page).toHaveURL(/\/branches/);
+  await expect(page.getByRole('button', { name: 'افتح في متشابهات القرآن' }).filter({ visible: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await writeBlank(page, leaf(0), 'شيء');
+  await page.getByRole('button', { name: 'إنهاء', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'هل تريد الخروج؟' })).toBeVisible();
+  await page.getByRole('button', { name: 'ابقَ', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'هل تريد الخروج؟' })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/quiz\/play/);
+  await page.getByRole('button', { name: 'إنهاء', exact: true }).click();
+  await page.getByRole('button', { name: 'اخرج', exact: true }).click();
+  await expect(page).toHaveURL(/\/quiz\/solo/);
+  await expect.poll(() => stored(page, 'quiz-solo-run')).toBeNull();
+});
+
+test('a quiz the app was pulled away from (reopened on home, an alert, a link) is brought back by «عُد إلى الاختبار», not opened a second time', async ({ page }) => {
+  await open(page, '/quiz/solo');
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(page).toHaveURL(/\/quiz\/play/);
+  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
+  await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
+  await open(page, '/');
   await page.getByRole('button', { name: 'عُد إلى الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
-  // The same quiz, not a copy over it: back leaves the quiz for its setup.
-  await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).first().click();
-  await expect(page).toHaveURL(/\/quiz\/solo/);
+  await expect(page.getByRole('button', { name: 'عُد إلى الاختبار' })).toHaveCount(0);
 });
 
 test('a solo quiz of which surah and recite questions: pick, reveal, then the result', async ({ page }) => {
@@ -297,7 +316,7 @@ test('a solo quiz of the year of a thing looks it up on the timeline, then names
   await expect(page.getByText('سير أعلام النبلاء').first()).toBeVisible();
 });
 
-test('a hint shows the person without links, and a link in «الجواب في مصدره» closes the sheet on its way to the page', async ({ page }) => {
+test('a hint shows the person without links, and so does «الجواب في مصدره» after the answer', async ({ page }) => {
   await open(page, '/quiz/solo');
   await page.getByRole('button', { name: 'صاحب المنقبة' }).click();
   await page.getByRole('button', { name: 'متشابهات القرآن', exact: true }).click();
@@ -313,11 +332,11 @@ test('a hint shows the person without links, and a link in «الجواب في �
   await expect(page.getByRole('link')).toHaveCount(0);
   await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
   await choose(page, question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic);
-  // Answered, the source is a page to go to and stay: its link opens the page and the sheet does not stay over it.
+  // Answered, the source still opens over the quiz, which nothing leaves until «إنهاء» (owner, 2026-12-03).
   await page.getByRole('button', { name: 'الجواب في مصدره' }).click();
-  await compareNasab.click();
-  await expect(page).toHaveURL(/\/nasab/);
-  await expect(page.getByRole('button', { name: 'رجوع إلى السؤال' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'رجوع إلى السؤال' })).toBeVisible();
+  await expect(compareNasab).toHaveCount(0);
+  await expect(page.getByRole('link')).toHaveCount(0);
 });
 
 test.describe('«رتّب السور»', () => {

@@ -125,6 +125,8 @@ export const setHints = (run: SoloRun, hints: Hints): SoloRun =>
 export const clearAnswers = (run: SoloRun): SoloRun =>
   run.checked[run.current] ? run : { ...run, typed: at(run.typed, run.current, emptyOf(run.questions[run.current])) };
 
+export const hasAnswers = (run: SoloRun) => !run.submitted && run.questions.some((_, i) => hasTyped(run, i));
+
 export const hasTyped = (run: SoloRun, index = run.current) =>
   isTree(run.questions[index]) ? run.typed[index].some((text, node) => isAsked(run.questions[index] as AskedBranchQuestion, node) && text.trim() !== '')
     : isCompare(run.questions[index]) ? run.typed[index].some(text => text.trim() !== '') : run.typed[index].length > 0;
