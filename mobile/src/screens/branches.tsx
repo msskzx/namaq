@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 import { List, Search, type LucideProps } from 'lucide-react-native';
 import type { BranchPiece } from '@shared/quran/branchInventory';
@@ -85,8 +85,6 @@ export default function BranchesScreen() {
     else if (intent.surah) change({ ...BOTH_KINDS_LIST, surah: intent.surah });
     else if (intent.juz) change({ ...BOTH_KINDS_LIST, range: { from: intent.juz, to: intent.juz } });
   });
-  const at = useRef(0);
-  const onIndex = useCallback((index: number) => { at.current = index; }, []);
   const openSearch = useCallback(() => setSearching(true), []);
   const openCard = (piece: BranchPiece, surah: number) => { setIndexSurah(surah); change(list, { id: piece.id }); };
   const indexList = useMemo(() => ({ ...EMPTY_LIST, filters: list.filters }), [list.filters]);
@@ -128,7 +126,7 @@ export default function BranchesScreen() {
           onPress={() => { if (tabOf(list) !== kind.id) change({ ...list, filters: { ...list.filters, categories: kind.id } }); }} />)}
       </View>
       {pieces?.length && browsing ? <MutashabihIndex key={tabOf(list)} pieces={pieces} surah={indexSurah ?? 0} onSurah={showSurah} onOpen={openCard} palette={palette} bottom={bottom} />
-        : pieces?.length ? <TreePager key={listKey} pieces={pieces} list={list} palette={palette} around={around} start={startIndex} startMode={startMode} onIndex={onIndex} onPull={openSearch} onOpen={openPart} bottom={bottom} />
+        : pieces?.length ? <TreePager key={listKey} pieces={pieces} list={list} palette={palette} around={around} start={startIndex} startMode={startMode} onPull={openSearch} onOpen={openPart} bottom={bottom} />
         : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingBottom: bottom }}>
           {pieces ? <Empty palette={palette} text={list.query ? `لا شجرة تطابق «${list.query}».` : list.saved && !isFiltered({ ...list, saved: false }) ? 'لا شجرة محفوظة بعد. احفظ شجرة بزر الحفظ تحتها أولًا.' : isFiltered(list) ? 'لا مواضع متشابهة تطابق التصفية.' : 'لا شجرة في هذا النطاق.'} /> : <LoadingDots />}
         </View>}

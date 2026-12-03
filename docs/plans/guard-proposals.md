@@ -162,8 +162,8 @@ Rules a test already enforces are listed at the end.
 21. **The first frame stays light.** Vote: yes. Walk the imports from
     `mobile/src/app/_layout.tsx`, theme and settings: no data module or JSON
     is reachable, type imports included. Plus a line that every tab route
-    under `mobile/src/app/(tabs)/` registers `useTabBarSpace` and
-    `useTabRetap`. (R0038)
+    under `mobile/src/app/(tabs)/` registers `useTabBarSpace`, and that only the five tabs'
+    first pages register `useTabRetap` (owner 12-03). (R0038)
 
 ### Website parity
 

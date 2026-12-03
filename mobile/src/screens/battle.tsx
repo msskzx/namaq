@@ -20,7 +20,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
 import { battleLine, courseTitle, placeRefs, prophetSaying, type AppBattle, type AppMoment } from '@shared/battles/battle';
-import { placeSayer } from '@shared/battles/places';
+import { quotedPlace } from '@shared/battles/places';
 import { num } from '@shared/quran/arabicNumber';
 import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
 import { Counts, People, Readings, Refs } from '@/components/battles/BattleParts';
@@ -30,13 +30,13 @@ type CourseNav = { current: number; past: boolean; go: (i: number) => void;
   sized: (height: number) => void };
 
 function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && placeSayer(ref.cite));
+  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.amber, fontSize: 15, textAlign: 'right' }}>{battleLine(battle)}</Text>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 44, lineHeight: 60, textAlign: 'right' }}>{battle.name}</Text>
       {battle.location ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{battle.location.value}</Text> : null}
-      {said ? <QuoteBar by={placeSayer(said.cite)} pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={17} palette={palette} /> : null}
+      {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={17} palette={palette} /> : null}
       <Refs refs={[battle.kind, battle.year, battle.location].flatMap(value => value?.refs ?? [])} palette={palette} />
       {placeRefs(battle).map(refs => <Refs key={refs[0]?.cite} refs={refs} palette={palette} />)}
       <Readings values={[battle.kind, battle.year, battle.location]} palette={palette} />

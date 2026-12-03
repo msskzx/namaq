@@ -441,8 +441,9 @@ test("a word's page opens with al-Raghib's words on its root and Ibn Qutaybah's 
   // Each place (owner, 2026-11-28): its whole ayah with his words lit, then the place and his meaning; the first is open.
   const branches = page.getByRole('button', { name: /^.+ [٠-٩]+: .+$/ });
   await expect(branches.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/والفتنة تتصرف على وجوه/)).toHaveCount(0);
   await page.getByRole('button', { name: `${S(3)} ٧: الكفر`, exact: true }).click();
-  await expect(page.getByRole('button', { name: `${S(3)} ٧: الكفر`, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/والفتنة تتصرف على وجوه/).filter({ visible: true })).toBeVisible();
   // «كاملًا» brings al-Raghib's whole article in the page's own section.
   await page.getByRole('button', { name: 'كلام الراغب فيها كاملًا' }).click();
   await expect(page.getByRole('tab', { name: 'المفردات للراغب' })).toHaveAttribute('aria-selected', 'true');

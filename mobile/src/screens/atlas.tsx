@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { atlasPins, battlesAt, layerBattles, layerOf, LAYERS, lifeYears, screenBox, type AtlasLayer } from '@shared/battles/atlas';
 import { battleTimeline, UNDATED_TITLE } from '@shared/battles/timeline';
 import { placeRefs, searchBattles, type AppBattle } from '@shared/battles/battle';
-import { placeSayer } from '@shared/battles/places';
+import { quotedPlace } from '@shared/battles/places';
 import { atlasSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
@@ -46,12 +46,12 @@ function BattleRow({ battle, onPress, palette }: { battle: AppBattle; onPress?: 
 }
 
 function AtlasBattle({ battle, palette }: { battle: AppBattle; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && placeSayer(ref.cite));
+  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
   return (
     <EdgeBar tone={battle.place ? palette.accent : palette.rule} width={2} gap={4}>
       {battle.kind ? <Text style={{ color: palette.accent, fontSize: 13, textAlign: 'right' }}>{battle.kind.value}</Text> : null}
       <Text style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{battle.name}</Text>
-      {said ? <QuoteBar by={placeSayer(said.cite)} pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
+      {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
       {!battle.place && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضعها، فلا دبوس لها</Text>}
       {placeRefs(battle).map(refs => <Refs key={refs[0]?.cite} refs={refs} palette={palette} />)}
       <View style={{ alignItems: 'flex-start' }}>

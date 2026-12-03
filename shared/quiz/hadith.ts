@@ -74,7 +74,7 @@ export function narratorWitness(entry: FortyEntry): ChoiceQuestion['witness'] {
   const lead = entry.text.replace(/^«/, '').match(/^.*?رضي الله (?:تعالى )?(?:عنهما|عنها|عنه)/)?.[0];
   if (!lead) return undefined;
   const { name, book } = compilerOf(entry);
-  return { by: `قال ${name} في ${FORTY.books[book].title}:`, text: lead, lit: entry.companion };
+  return { source: `${name}، ${FORTY.books[book].title}`, text: lead, lit: entry.companion };
 }
 
 function ending(record: FortyRecord) {
