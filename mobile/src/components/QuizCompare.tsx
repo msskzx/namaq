@@ -9,6 +9,7 @@ import { neededCut, verdict, type Correction } from '@shared/quiz/feedback';
 import type { Hints } from '@shared/quiz/hints';
 import { useKeyboardShown } from '@/lib/keyboard';
 import { openCompare } from '@/lib/ways';
+import { useLinked } from '@/lib/linksOff';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import IconButton from '@/ui/IconButton';
@@ -113,6 +114,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
+  const linked = useLinked();
   const ask = question.compare;
   const rows = useMemo(() => compareCorrections(ask, typed), [ask, typed]);
   const pieces = useMemo(() => comparePieces(ask), [ask]);
@@ -141,9 +143,9 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
           <QuizSources sources={question.sources} palette={palette} />
         </View>
       </ScrollView>
-      <Buttons>
+      {linked && <Buttons>
         <Bar name="افتح" label="افتح في مقارنة السور" onPress={open} Icon={SquareArrowOutUpLeft} palette={palette} />
-      </Buttons>
+      </Buttons>}
     </View>
   );
 }

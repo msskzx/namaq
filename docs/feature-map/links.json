@@ -2407,7 +2407,7 @@
  },
  {
   "file": "mobile/src/components/QuizCompare.tsx",
-  "line": 120,
+  "line": 122,
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",

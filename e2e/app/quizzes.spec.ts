@@ -229,7 +229,7 @@ test('a compare quiz: the matrix only, a right and a wrong blank, then the resul
   for (const [i, [from, to]] of first.blanks.entries()) await writeBlank(page, `الفراغ ${num(i + 1)}`, first.asked.words.slice(from, to).join(' '));
   await page.getByRole('button', { name: 'تحقق', exact: true }).click();
   await expect(page.getByLabel('السؤال ١ - صحيح')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'افتح في مقارنة السور' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'افتح في مقارنة السور' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'التالي' }).click();
   await writeBlank(page, 'الفراغ ١', 'كلام خطأ');
