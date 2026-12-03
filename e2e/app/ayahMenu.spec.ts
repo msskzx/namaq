@@ -75,6 +75,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect.poll(() => banded(held.word)).toBeGreaterThan(0);
     await page.keyboard.press('Escape');
     await expect.poll(() => banded(held.ayah)).toBe(0);
+    await expect.poll(() => banded(held.word)).toBe(0);
   });
 
   test('holding a word and dragging selects words, as in the mushaf: they turn yellow and the menu acts on them (owner, 2026-12-03)', async ({ page }) => {
