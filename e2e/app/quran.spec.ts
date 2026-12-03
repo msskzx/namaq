@@ -407,7 +407,7 @@ test('a prophet story dot shows its ayat, which open in the mushaf', async ({ pa
   const read = page.getByRole('button', { name: new RegExp(`^افتح ${S(2)}`) }).first();
   await expect(read).toBeVisible();
   await read.click();
-  await mushafAt(page, '2');
+  await mushafAt(page, '2', 8);
 });
 
 test('the words page finds a word and lists its places', async ({ page }) => {
@@ -488,5 +488,5 @@ test('the balagha terms list finds a term, opens its definition and examples, an
   await expect(page.getByText('تعريفه', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^أمثلته في الإتقان/ })).toBeVisible();
   await page.getByRole('button', { name: `افتح ${S(75)} ٢٩ في المصحف` }).first().click();
-  await mushafAt(page, '75:29');
+  await mushafAt(page, '75:29', 578);
 });

@@ -186,7 +186,7 @@ test('a place al-Suyuti\'s quote fits opens in the mushaf', async ({ page }) => 
   await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
   await page.getByRole('button', { name: 'مواضع الشاهد في القرآن: ٦، ولم يعيّن السيوطي أحدها' }).click();
   await page.getByRole('button', { name: `افتح ${S(6)} ٤٥ في المصحف` }).click();
-  await mushafAt(page, '6:45');
+  await mushafAt(page, '6:45', 133);
 });
 
 test.describe('a removed default tafsir', () => {

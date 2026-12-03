@@ -44,7 +44,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await open(page, '/ayah?key=93:3');
     await longPress(page, page.getByText('مَا', { exact: true }).first());
     await page.getByRole('button', { name: 'في المصحف', exact: true }).last().click();
-    await mushafAt(page, '93:3');
+    await mushafAt(page, '93:3', 596);
   });
 
   test('on a view of several ayat (an oath), asks which ayah, and acts on the one picked', async ({ page }) => {

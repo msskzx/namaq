@@ -430,7 +430,7 @@ test.describe('a new user', () => {
     await page.getByRole('button', { name: 'البحث' }).click();
     await page.getByLabel('ابحث في كل شيء').fill('الكهف');
     await page.getByRole('link', { name: `١٨ ${S(18)}` }).click();
-    await mushafAt(page, '18:1');
+    await mushafAt(page, '18:1', 293);
   });
 
   test('the settings sheet opens from home', async ({ page }) => {
@@ -461,7 +461,7 @@ test.describe('a returning user', () => {
     await expect(page.getByLabel(/^آية: ٱللَّهُ لَآ إِلَٰهَ/)).toBeVisible();
     await page.getByRole('tab', { name: 'المحفوظات', exact: true }).click();
     await page.getByRole('button', { name: 'في المصحف' }).click();
-    await mushafAt(page, '2:255');
+    await mushafAt(page, '2:255', 42);
   });
 
   // «مدونتي» in the mushaf's order (owner, 2026-11-24): each surah's name over what was kept in it, a line of what and when
@@ -489,7 +489,7 @@ test.describe('a returning user', () => {
     await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().click();
     await expect(page.getByRole('heading', { name: 'التفسير', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'في المصحف' }).filter({ visible: true }).click();
-    await mushafAt(page, '2:255');
+    await mushafAt(page, '2:255', 42);
   });
 
   test('a saved ayah comes up in the feed as its mushaf lines', async ({ page }) => {

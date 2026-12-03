@@ -103,7 +103,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [reviewFrom, setReviewFrom] = useState(place?.reviewFrom ?? null);
   useOnChange([reviewing], () => { if (!reviewing) setReviewFrom(null); });
   const [reciteMenu, setReciteMenu] = useState<{ x: number; y: number } | null>(null);
-  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number } } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1 } : null));
+  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number } } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}) } : null));
   const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
   const [tools, setTools] = useState(!own);
   const [sheet, setSheet] = useState<'index' | null>(null);
@@ -128,7 +128,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [following, setFollowing] = useState(() => !readListening());
   const [startedHere, setStartedHere] = useState(false);
   const listenPage = listening ? pageOfAyah(listening.key) ?? null : null;
-  useOnChange([listenPage, following, position], () => { if (listenPage && following && !position) setPage(listenPage); });
+  useOnChange([listenPage, following, position, focused], () => { if (focused && listenPage && following && !position) setPage(listenPage); });
   useOnChange([listening?.range], () => { if (listening) setFollowing(startedHere); setStartedHere(false); });
   useOnChange([listening], () => { if (!listening) setFollowing(true); });
   const saved = useMemo(() => new Set(bookmarks.filter(item => item.id.startsWith('ayah:')).map(item => item.id.slice(5))), [bookmarks]);
