@@ -59,6 +59,26 @@ test.describe('with al-\'Ukbari downloaded', () => {
   });
 });
 
+// The balagha section's «افتح» follows the book shown: al-Kashshaf has a book page, al-Suyuti's paragraphs do not.
+test.describe('with al-Kashshaf downloaded', () => {
+  test.use({ seed: { 'books-saved': ['kashshaf'] } });
+
+  test('the balagha section offers al-Kashshaf\'s book only while his tab is open', async ({ page }) => {
+    const text = 'قوله ﴿الْحَمْدُ لِلَّهِ﴾ كلام.';
+    await page.route(bookUrl('kashshaf'), route => route.fulfill({
+      json: { source: { version: '2026-08-10', book: 346, from: '' }, entries: [[1, 1, 7, 1, 8, 9, text, []]] },
+    }));
+    await open(page, '/ayah?key=1:2');
+    const kashshaf = page.getByRole('tab', { name: 'الكشاف للزمخشري' });
+    await kashshaf.scrollIntoViewIfNeeded();
+    await expect(page.getByRole('tab', { name: 'الإتقان للسيوطي' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('button', { name: 'الكشاف في الكتاب' })).toHaveCount(0);
+    await kashshaf.click();
+    await page.getByRole('button', { name: 'الكشاف في الكتاب' }).click();
+    await expect(page).toHaveURL(/\/book\?.*id=kashshaf/);
+  });
+});
+
 // I'rab and balagha draw their sheets' own views on the page (owner, 2026-11-30): the word chips work in place, and
 // al-Suyuti's paragraph shows with the ayah it lights.
 test('the i\'rab section switches words in place, and the balagha section shows al-Suyuti\'s paragraph', async ({ page }) => {

@@ -16,7 +16,6 @@ import { washOf, type Palette } from '@/lib/theme';
 import QuranWords from './quran/text/QuranWords';
 import { BookList } from './Books';
 import LoadingDots from '@/ui/LoadingDots';
-import Sheet from '@/ui/Sheet';
 import OpenInBook from '@/ui/OpenInBook';
 import LitAyat from './quran/text/LitAyat';
 import Card, { CardWithRow } from '@/ui/Card';
@@ -36,20 +35,11 @@ const deepBand = (palette: Palette) => bandTone(palette, 'mark');
 const sentences = <Run extends { lit: number | null }>(runs: Run[]) =>
   bandRuns(runs.map(run => (run.lit === null ? undefined : String(run.lit)))).map(({ from, to }) => ({ from, runs: runs.slice(from, to), said: runs[from].lit }));
 
-type Book = 'itqan' | 'kashshaf';
+export type BalaghaBook = 'itqan' | 'kashshaf';
+type Book = BalaghaBook;
 const BOOK_NAMES: Record<Book, string> = { itqan: 'الإتقان للسيوطي', kashshaf: 'الكشاف للزمخشري' };
 
-export default function BalaghaSheet({ ayah, onClose, palette }: { ayah: string | null; onClose: () => void; palette: Palette }) {
-  const [kept, setKept] = useState(ayah);
-  if (ayah && ayah !== kept) setKept(ayah);
-  return (
-    <Sheet open={!!ayah} onClose={onClose} palette={palette}>
-      {kept && <BalaghaBody key={kept} ayah={kept} palette={palette} onClose={onClose} />}
-    </Sheet>
-  );
-}
-
-export function BalaghaBody({ ayah, palette, onClose, inline = false, both = true }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; both?: boolean }) {
+export function BalaghaBody({ ayah, palette, onClose, inline = false, both = true, head = true, onShown }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; both?: boolean; head?: boolean; onShown?: (book: Book) => void }) {
   useBooks();
   const itqanOn = bookState('itqan') === 'on';
   const kashshafOn = bookState('kashshaf') === 'on';
@@ -65,7 +55,7 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
       <Card palette={palette} pad={[10, 14]}>
         <LitAyat ayat={[{ words, lit: span }]} menu={false} palette={palette} />
       </Card>
-      {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); }} palette={palette} />}
+      {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); onShown?.(book); }} palette={palette} />}
       {book === 'itqan'
         ? <Itqan paragraphs={paragraphs} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />
         : <Kashshaf ayah={ayah} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />}
@@ -74,10 +64,10 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
   if (inline) return <View style={{ gap: 10 }}>{body}</View>;
   return (
     <View style={{ flexShrink: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
+      {head && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
         <Sparkles size={20} color={palette.muted} />
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(number)}`}</Text>
-      </View>
+      </View>}
       <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>{body}</ScrollView>
     </View>
   );

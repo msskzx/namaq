@@ -7,16 +7,12 @@ flowchart RL
   me["المصحف"]
   style me stroke-width:3px
   me -- "…" --> out0["صفحة الآية"]
-  me -.-> sheet0{{"AyahPreviewSheet"}}
-  me -.-> sheet1{{"BalaghaSheet"}}
-  me -.-> sheet2{{"FloatingMenu"}}
-  me -.-> sheet3{{"GharibSheet"}}
-  me -.-> sheet4{{"IndexSheet"}}
-  me -.-> sheet5{{"IrabSheet"}}
-  me -.-> sheet6{{"ListenSheet"}}
-  me -.-> sheet7{{"NoteSheet"}}
-  me -.-> sheet8{{"TopicSheet"}}
-  me -.-> sheet9{{"WordSheet"}}
+  me -.-> sheet0{{"AyahSheet"}}
+  me -.-> sheet1{{"FloatingMenu"}}
+  me -.-> sheet2{{"IndexSheet"}}
+  me -.-> sheet3{{"ListenSheet"}}
+  me -.-> sheet4{{"NoteSheet"}}
+  me -.-> sheet5{{"TopicSheet"}}
 ```
 
 ## Ways in
@@ -40,17 +36,13 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:471](../../mobile/src/components/Reader.tsx#L471) |
+| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:464](../../mobile/src/components/Reader.tsx#L464) |
 
 ## Sheets
 
-- `AyahPreviewSheet`
-- `BalaghaSheet`
+- `AyahSheet`
 - `FloatingMenu`
-- `GharibSheet`
 - `IndexSheet`
-- `IrabSheet`
 - `ListenSheet`
 - `NoteSheet`
 - `TopicSheet`
-- `WordSheet`

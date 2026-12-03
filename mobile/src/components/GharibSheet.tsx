@@ -11,9 +11,8 @@ import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import { BookList } from './Books';
-import Sheet from '@/ui/Sheet';
 import { CardWithRow } from '@/ui/Card';
-import { NoShare, SharedCard } from '@/ui/CardShare';
+import { SharedCard } from '@/ui/CardShare';
 import EdgeBar from '@/ui/EdgeBar';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import BookRuns from './quran/text/BookRuns';
@@ -23,30 +22,18 @@ export type GharibTarget = { key: string; word: number };
 export const BOOK_NAMES = { gharib: 'غريب القرآن لابن قتيبة', mufradat: 'المفردات للراغب' } as const;
 
 // see docs/plans/alfaz-al-quran.md
-export default function GharibSheet({ target, onClose, palette }: { target: GharibTarget | null; onClose: () => void; palette: Palette }) {
-  const [kept, setKept] = useState(target);
-  if (target && target !== kept) setKept(target);
-  return (
-    <Sheet open={!!target} onClose={onClose} palette={palette}>
-      <NoShare.Provider value>
-      {kept && <GharibBody key={`${kept.key}/${kept.word}`} target={kept} palette={palette} />}
-      </NoShare.Provider>
-    </Sheet>
-  );
-}
-
-export function GharibBody({ target, palette }: { target: GharibTarget; palette: Palette }) {
+export function GharibBody({ target, palette, head = true }: { target: GharibTarget; palette: Palette; head?: boolean }) {
   const meanings = useWordMeanings(target.key, target.word);
   const [surah, ayah] = target.key.split(':').map(Number);
   return (
     <View style={{ flexShrink: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
+      {head && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
         <FEATURE_ICON.words size={20} color={palette.muted} />
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(ayah)}`}</Text>
-      </View>
+      </View>}
       <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
         <CardWithRow palette={palette} pad={[10, 14]} source={meanings.source.length ? meanings.source : undefined}>
-          <WordMeanings meanings={meanings} palette={palette} />
+          <WordMeanings meanings={meanings} flow={head} palette={palette} />
         </CardWithRow>
         {meanings.booksOff && <BookList kind="gharib" palette={palette} />}
       </ScrollView>
@@ -70,7 +57,7 @@ export function useWordMeanings(key: string, start?: number) {
 
 export type WordMeaningsState = ReturnType<typeof useWordMeanings>;
 
-export function WordMeanings({ meanings, palette }: { meanings: WordMeaningsState; palette: Palette }) {
+export function WordMeanings({ meanings, flow = true, palette }: { meanings: WordMeaningsState; flow?: boolean; palette: Palette }) {
   const words = useMemo(() => ayahMushafWords(meanings.key), [meanings.key]);
   const explained = new Set(meanings.explained);
   const { gharib: entries, mufradat: article } = meanings.meaning;
@@ -78,11 +65,11 @@ export function WordMeanings({ meanings, palette }: { meanings: WordMeaningsStat
   const named = meanings.word === undefined ? [] : chosenWords(words, entries, meanings.word);
   return (
     <View style={{ gap: 10 }}>
-      <AyahFlow color={palette.ink} menu={false}>
+      {flow && <AyahFlow color={palette.ink} menu={false}>
           {words.map((text, i) => (
           <AyahWords key={i} chosen={chosen(i)} lit={!chosen(i) && explained.has(i)} onPress={explained.has(i) ? () => meanings.pick(i) : undefined}>{`${i ? ' ' : ''}${text}`}</AyahWords>
           ))}
-      </AyahFlow>
+      </AyahFlow>}
       {named.length > 0 && (entries.length > 0 || article) ? (
         <AyahFlow color={palette.ink} menu={false}>{[...named.map(([at, text], i) => <AyahWords key={at}>{`${i ? ' ' : ''}${text}`}</AyahWords>), ':']}</AyahFlow>
       ) : null}

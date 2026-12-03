@@ -50,7 +50,7 @@ import { reportSource } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
 import { storyMap } from '@shared/quran/prophets/story';
 import { CompareBody, TafsirPassage } from '@/components/AyahPreviewSheet';
-import { BalaghaBody } from '@/components/BalaghaSheet';
+import { BalaghaBody, type BalaghaBook } from '@/components/BalaghaSheet';
 import { WordMeanings, useWordMeanings } from '@/components/GharibSheet';
 import { IrabBody } from '@/components/IrabSheet';
 import NoteSheet from '@/components/NoteSheet';
@@ -164,15 +164,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return <WordsPart {...common} ayah={ayah} tapped={tapped} />;
     case 'irab':
       return <IrabPart {...common} section={section} ayah={ayah} word={word} />;
-    case 'balagha': {
-      const books = [section.itqan.length > 0 && bookState('itqan') === 'on' && 'الإتقان للسيوطي', !!section.kashshaf && bookState('kashshaf') === 'on' && 'الكشاف للزمخشري'];
-      const both = books.every(Boolean);
-      return (
-        <Part {...common} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="الكشاف في الكتاب" uncut open={books[1] ? () => openBookAt('kashshaf', ayah) : undefined}>
-          <BalaghaBody inline both={both} ayah={ayah} palette={palette} onClose={stay} />
-        </Part>
-      );
-    }
+    case 'balagha':
+      return <BalaghaPart {...common} section={section} ayah={ayah} />;
     case 'qiraat':
       return (
         <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" more={false} open={() => toTab({ pathname: '/qiraat', params: { ayah } })}>
@@ -275,6 +268,19 @@ function ProphetPart({ section, surah, palette, onAt }: { section: Extract<AyahS
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.prophets} title={story.title} sub={story.story.phases[section.event.phase]} label={`افتح ${section.event.title} في القصة`}
       open={() => go(section.at)} source={sourcesOf(eventSources(section.event))}>
       <StoryMap map={map} events={story.events} phases={story.story.phases} at={section.event.phase} picked={{ event: section.at, surah }} palette={palette} onPick={go} onTitle={go} />
+    </Part>
+  );
+}
+
+function BalaghaPart({ section, ayah, palette, onAt }: { section: Extract<AyahSection, { id: 'balagha' }>; ayah: string; palette: Palette; onAt?: (y: number) => void }) {
+  const itqanOn = section.itqan.length > 0 && bookState('itqan') === 'on';
+  const kashshafOn = !!section.kashshaf && bookState('kashshaf') === 'on';
+  const [shown, setShown] = useState<BalaghaBook>(itqanOn ? 'itqan' : 'kashshaf');
+  const books = [itqanOn && 'الإتقان للسيوطي', kashshafOn && 'الكشاف للزمخشري'];
+  return (
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="الكشاف في الكتاب" uncut
+      open={kashshafOn && shown === 'kashshaf' ? () => openBookAt('kashshaf', ayah) : undefined}>
+      <BalaghaBody inline both={itqanOn && kashshafOn} ayah={ayah} palette={palette} onClose={stay} onShown={setShown} />
     </Part>
   );
 }
