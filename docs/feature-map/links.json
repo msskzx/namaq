@@ -67,9 +67,9 @@
   "owner": "AyahMenuHost",
   "key": "mushaf",
   "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": "every screen"
  },
  {
@@ -89,9 +89,9 @@
   "owner": "AyahMenuHost",
   "key": "onJump",
   "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": "every screen"
  },
  {
@@ -99,10 +99,10 @@
   "line": 117,
   "owner": "AyahMenuHost",
   "key": "onJump",
-  "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "label": "‹›:‹›",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": "every screen"
  },
  {
@@ -155,9 +155,9 @@
   "owner": "Itqan",
   "key": "onPress",
   "label": "افتح ‹› ‹› في المصحف",
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": "every screen"
  },
  {
@@ -177,9 +177,9 @@
   "owner": "TermExampleCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "المصطلح"
   ]
@@ -190,9 +190,9 @@
   "owner": "SideHead",
   "key": "onPress",
   "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
    "مقارنة السور"
@@ -218,9 +218,9 @@
   "owner": "LaneHead",
   "key": "onPress",
   "label": "اقرأ ‹› في المصحف",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
    "مقارنة السور"
@@ -246,9 +246,9 @@
   "owner": "CompareCard",
   "key": "onPress",
   "label": "اقرأ",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
    "مقارنة السور"
@@ -312,9 +312,9 @@
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -326,9 +326,9 @@
   "owner": "EventPlaces",
   "key": "onPress",
   "label": "‹›:‹›",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
    "مدونتي",
@@ -439,9 +439,9 @@
   "owner": "useHomeCards",
   "key": "onPress",
   "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "مدونتي"
   ]
@@ -543,9 +543,9 @@
   "owner": "useHomeCards",
   "key": "onPick",
   "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "مدونتي"
   ]
@@ -889,9 +889,9 @@
   "owner": "QuizPost",
   "key": "onPress",
   "label": "افتح ما يشرح الجواب",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
    "الاختبارات"
@@ -1505,9 +1505,9 @@
   "owner": "OathPost",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -2338,9 +2338,9 @@
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": "every screen"
  },
  {
@@ -2360,9 +2360,9 @@
   "owner": "OpeningRows",
   "key": "onPress",
   "label": "‹›:1",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الرئيسية",
    "مدونتي",
@@ -2469,7 +2469,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 464,
+  "line": 466,
   "owner": "Reader",
   "key": "page",
   "label": null,
@@ -2477,6 +2477,7 @@
   "route": "/ayah",
   "opens": "صفحة الآية",
   "on": [
+   "المصحف عند آية",
    "المصحف"
   ]
  },
@@ -2503,10 +2504,10 @@
   "line": 48,
   "owner": "HitRow",
   "key": "onPress",
-  "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "label": "‹›:1",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "البحث",
    "القرآن"
@@ -2518,9 +2519,9 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "البحث",
    "القرآن"
@@ -2700,9 +2701,9 @@
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "البحث",
    "القرآن"
@@ -2733,6 +2734,7 @@
    "البحث",
    "الأدوات والأذكار",
    "صفحة الآية",
+   "المصحف عند آية",
    "قصة النبي",
    "الكتاب",
    "المكتبة",
@@ -2795,6 +2797,7 @@
    "البحث",
    "الأدوات والأذكار",
    "صفحة الآية",
+   "المصحف عند آية",
    "قصة النبي",
    "الكتاب",
    "المكتبة",
@@ -2857,6 +2860,7 @@
    "البحث",
    "الأدوات والأذكار",
    "صفحة الآية",
+   "المصحف عند آية",
    "قصة النبي",
    "الكتاب",
    "المكتبة",
@@ -2982,9 +2986,9 @@
   "owner": "WordView",
   "key": "open",
   "label": null,
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": "every screen"
  },
  {
@@ -3140,9 +3144,9 @@
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "صفحة الآية"
   ]
@@ -3165,10 +3169,10 @@
   "line": 119,
   "owner": "AyahScreen",
   "key": "onJump",
-  "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "label": "‹›:‹›",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "صفحة الآية"
   ]
@@ -3292,6 +3296,19 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
+  "line": 251,
+  "owner": "SectionPart",
+  "key": "onJump",
+  "label": "‹›:‹›",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
+  "on": [
+   "صفحة الآية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/ayah.tsx",
   "line": 266,
   "owner": "ProphetPart",
   "key": "go",
@@ -3383,13 +3400,13 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 123,
+  "line": 121,
   "owner": "BookReader",
   "key": "openAyah",
-  "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "label": "‹›:‹›",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الكتاب"
   ]
@@ -3887,9 +3904,9 @@
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "مدونتي"
   ]
@@ -3935,13 +3952,26 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
+  "line": 81,
+  "owner": "LibraryScreen",
+  "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
+  "label": null,
+  "how": "tab",
+  "route": "/read",
+  "opens": "المصحف",
+  "on": [
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/library.tsx",
   "line": 124,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
-  "how": "tab",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "مدونتي"
   ]
@@ -4009,9 +4039,9 @@
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
-  "how": "navigate",
-  "route": "/read",
-  "opens": "المصحف",
+  "how": "push",
+  "route": "/mushaf",
+  "opens": "المصحف عند آية",
   "on": [
    "الأقسام"
   ]
@@ -4766,6 +4796,7 @@
    "البحث",
    "الأدوات والأذكار",
    "صفحة الآية",
+   "المصحف عند آية",
    "قصة النبي",
    "الكتاب",
    "المكتبة",
@@ -4828,6 +4859,7 @@
    "البحث",
    "الأدوات والأذكار",
    "صفحة الآية",
+   "المصحف عند آية",
    "قصة النبي",
    "الكتاب",
    "المكتبة",
@@ -4890,6 +4922,7 @@
    "البحث",
    "الأدوات والأذكار",
    "صفحة الآية",
+   "المصحف عند آية",
    "قصة النبي",
    "الكتاب",
    "المكتبة",

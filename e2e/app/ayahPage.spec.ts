@@ -123,3 +123,21 @@ test('the ayah page\'s «المتشابهات» draws the ayah\'s tree, and «ا
   await go.click();
   await expect(page).toHaveURL(/\/branches/);
 });
+
+// Links open in the tab you are in (owner, 2026-12-03, docs/plans/links-stay-in-tab.md): «في المصحف» and a topic row push a
+// mushaf page over the ayah page, back returns to the ayah, and the reader's own saved place does not move.
+test('the mushaf opens over the ayah page, back returns to it, and the saved place stays', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
+  await open(page, '/ayah?key=2:255');
+  await page.getByRole('button', { name: `افتح ${S(2)} ٢٥٥ في المصحف` }).click();
+  await expect(page).toHaveURL(/\/mushaf\?at=2(%3A|:)255/);
+  await page.getByRole('button', { name: 'رجوع', exact: true }).click();
+  await expect(page).toHaveURL(/\/ayah\?key=2(%3A|:)255/);
+  const row = page.getByRole('button', { name: /^٣\. .+ ١٦٣–٢٨٣/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page).toHaveURL(/\/mushaf\?at=2(%3A|:)163/);
+  await page.getByRole('button', { name: 'رجوع', exact: true }).click();
+  await expect(page).toHaveURL(/\/ayah\?key=2(%3A|:)255/);
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('reader-place') ?? '{}')).page).toBe(300);
+});

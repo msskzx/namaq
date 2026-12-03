@@ -47,7 +47,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const row = useAnimatedStyle(() => ({ height: interpolate(shrink.value, [0, 1], [FULL, SMALL]) }));
   const icon = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(shrink.value, [0, 1], [1, ICON_SMALL]) }] }));
   const name = useAnimatedStyle(() => ({ height: interpolate(shrink.value, [0, 1], [LABEL_BOX, 0]), opacity: interpolate(shrink.value, [0, 0.5], [1, 0], 'clamp') }));
-  const away = (page === 'read' && immersive) || HIDES_BAR.has(page);
+  const away = ((page === 'read' || page === 'mushaf') && immersive) || HIDES_BAR.has(page);
   const slide = useSlideAway(away, 'bottom', FULL + tabBarBottom(insets.bottom) + 24);
   return (
     <Animated.View {...hiddenProps(away, 'box-none')} style={[{ position: 'absolute', left: TAB_BAR.side + side, right: TAB_BAR.side + side, bottom: tabBarBottom(insets.bottom),

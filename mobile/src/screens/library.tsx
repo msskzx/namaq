@@ -8,7 +8,7 @@ import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
 import TopBar from '@/ui/TopBar';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
-import { openIntent, toTab } from '@/lib/ways';
+import { openMushaf, toTab } from '@/lib/ways';
 import { markAyah, mostForgotten, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
@@ -121,7 +121,7 @@ export default function LibraryScreen() {
   const entryCard = (entry: JournalEntry) => {
     const id = entry.id.slice(entry.id.indexOf(':') + 1);
     const card = byId.get(entry.id)?.card;
-    if (entry.kind === 'forgotten') return <ForgottenPost ayah={id} due palette={palette} head={{ onPress: () => openIntent({ tab: 'read', at: markAyah(id) }), label: 'افتح الآية في المصحف' }} />;
+    if (entry.kind === 'forgotten') return <ForgottenPost ayah={id} due palette={palette} head={{ onPress: () => openMushaf(markAyah(id)), label: 'افتح الآية في المصحف' }} />;
     if (!card) return null;
     if (entry.kind === 'note') return <ShelfCard note card={card} palette={palette} Icon={NotebookPen} label={NOTE_LABEL} items={noteItems(card)} open={openAyah(card)} />;
     if (card.kind === 'card') return <SavedFeedCard id={card.id} palette={palette} />;

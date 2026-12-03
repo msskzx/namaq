@@ -148,6 +148,22 @@ export const stored = <T = unknown>(page: Page, key: string) =>
 /** The mushaf page the reader is on (mobile/src/components/Reader.tsx keeps it in `reader-place`). */
 export const readerPage = async (page: Page) => (await stored<{ page: number }>(page, 'reader-place'))?.page ?? null;
 
+/**
+ * A link that shows an ayah pushes the mushaf at it in the tab you are in (docs/plans/links-stay-in-tab.md): the address names
+ * the ayah, and the pushed reader's index marks «أنت هنا» on the last row that starts on or before `onPage`.
+ */
+export const mushafAt = async (page: Page, key: string, onPage: number) => {
+  const [surah, ayah] = key.split(':');
+  await expect(page).toHaveURL(new RegExp(`/mushaf\\?at=${surah}(%3A|:)${ayah ?? '\\d+'}(&|$)`));
+  await page.getByRole('button', { name: 'فهرس السور والبحث' }).filter({ visible: true }).click();
+  await expect(page.getByRole('link', { name: /، أنت هنا$/ })).toHaveCount(1);
+  const rows = await page.getByRole('link', { name: /، ص [٠-٩]+/ }).evaluateAll(links => links.map(link => link.getAttribute('aria-label') ?? ''));
+  const pageOf = (name: string) => Number(name.match(/، ص ([٠-٩]+)/)![1].replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
+  const here = rows.findIndex(name => name.endsWith('، أنت هنا'));
+  expect(pageOf(rows[here])).toBeLessThanOrEqual(onPage);
+  if (here + 1 < rows.length) expect(pageOf(rows[here + 1])).toBeGreaterThan(onPage);
+};
+
 /** The first box of every quiz blank whose name matches (a regex source): recite mode's boxes (owner, 2026-11-19). */
 export const firstBoxes = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}، الكلمة ١(:|$)`) });
 

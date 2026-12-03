@@ -44,9 +44,9 @@ import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { lemmasAtMushafWord } from '@shared/quran/words';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
 import { words } from '@/lib/words';
-import { openAyahPage } from '@/lib/ways';
+import { back, openAyahPage } from '@/lib/ways';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
-import { setImmersive } from '@/lib/chrome';
+import { holdImmersive } from '@/lib/chrome';
 import { buzz } from '@/lib/haptics';
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { usePageTouch } from '@/lib/usePageTouch';
@@ -87,21 +87,25 @@ const countSize = (at: number, total: number) => {
   return digits <= 4 ? 12 : digits <= 6 ? 10 : 9;
 };
 
-export default function Reader() {
+export type ReaderStart = { at: string; word?: number };
+
+// see docs/plans/links-stay-in-tab.md
+export default function Reader({ start }: { start?: ReaderStart } = {}) {
+  const own = !start;
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   useOwnListenBar(focused);
-  const place = useMemo(() => readJson(PLACE, isPlace), []);
+  const place = useMemo(() => (own ? readJson(PLACE, isPlace) : start && { page: pageOfAyah(start.at) ?? 1, position: null }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [page, setPage] = useState(() => Math.min(PAGES, Math.max(1, place?.page ?? 1)));
   const [position, setPosition] = useState<RecitePosition | null>(place?.position ?? null);
   const [reviewing, setReviewing] = useState(!!place?.reviewing && !!place?.position);
   const [reviewFrom, setReviewFrom] = useState(place?.reviewFrom ?? null);
   useOnChange([reviewing], () => { if (!reviewing) setReviewFrom(null); });
   const [reciteMenu, setReciteMenu] = useState<{ x: number; y: number } | null>(null);
-  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number } } | null>(null);
+  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number } } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}) } : null));
   const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
-  const [tools, setTools] = useState(false);
+  const [tools, setTools] = useState(!own);
   const [sheet, setSheet] = useState<'index' | null>(null);
   const [actions, setActions] = useState<{ key: string; x: number; y: number; lemmas: number[]; words?: Selection; holding?: boolean; dragging?: boolean;
     bubble?: ButtonBox } | null>(null);
@@ -124,12 +128,12 @@ export default function Reader() {
   const [following, setFollowing] = useState(() => !readListening());
   const [startedHere, setStartedHere] = useState(false);
   const listenPage = listening ? pageOfAyah(listening.key) ?? null : null;
-  useOnChange([listenPage, following, position], () => { if (listenPage && following && !position) setPage(listenPage); });
+  useOnChange([listenPage, following, position, focused], () => { if (focused && listenPage && following && !position) setPage(listenPage); });
   useOnChange([listening?.range], () => { if (listening) setFollowing(startedHere); setStartedHere(false); });
   useOnChange([listening], () => { if (!listening) setFollowing(true); });
   const saved = useMemo(() => new Set(bookmarks.filter(item => item.id.startsWith('ayah:')).map(item => item.id.slice(5))), [bookmarks]);
   const forgotten = useMemo(() => forgottenAyat(Object.keys(forgot)), [forgot]);
-  const last = useMemo(() => (focused ? readJson(LAST_RECITE, isPlace) : undefined), [focused, position]); // eslint-disable-line react-hooks/exhaustive-deps
+  const last = useMemo(() => (focused && own ? readJson(LAST_RECITE, isPlace) : undefined), [focused, position]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reciting = !!position;
   const mode = reciting ? 'recite' : 'read';
@@ -149,18 +153,16 @@ export default function Reader() {
   const write: Write | null = recite.write ? { ...recite.write, onActive: (y, h) => follow.current(y, h) } : null;
   const follow = useRef((_y: number, _h: number) => {});
 
-  useWhileOpen(() => {
-    setImmersive(focused && !tools);
-    return () => setImmersive(false);
-  }, [focused, tools]);
+  useWhileOpen(() => (focused && !tools ? holdImmersive() : undefined), [focused, tools]);
 
   useOnChange([reciting], () => {
     if (reciting) { setTools(false); setActions(null); }
   });
 
   const scrollY = useRef(place?.y ?? 0);
-  const keep = () => writeJson(PLACE, { page, position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), y: flowing ? Math.round(scrollY.current) : 0 } satisfies Place);
+  const keep = () => own && writeJson(PLACE, { page, position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), y: flowing ? Math.round(scrollY.current) : 0 } satisfies Place);
   useOnChange([page, position, reviewing, reviewFrom], () => {
+    if (!own) return;
     keep();
     if (position && !reviewing) writeJson(LAST_RECITE, { page, position } satisfies Place);
   });
@@ -185,7 +187,7 @@ export default function Reader() {
     }
   }, [position]);
 
-  useIntent('read', intent => {
+  useIntent('read', own, intent => {
     setFollowing(false);
     const to = (intent.at && pageOfAyah(intent.at)) || intent.page || page;
     setPage(to);
@@ -434,7 +436,7 @@ export default function Reader() {
       </ScrollView>
       </GestureDetector>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-          <TopBar pinned away={!tools}>
+          <TopBar pinned away={!tools} back={own ? undefined : back}>
             <IconButton name="الفهرس" Icon={List} label="فهرس السور والبحث" tone="ink" onPress={() => setSheet('index')} />
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="accent"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
@@ -526,8 +528,8 @@ export default function Reader() {
       )}
       <ListenSheet open={listenOpen} start={listenFrom} onClose={() => setListenOpen(false)} palette={palette} />
       {boxes.field}
-      <TabHint id="read" palette={palette} hidden={!!undo || reciting || !!actions || !!listening} />
-      <TabHint id="fasila" palette={palette} hidden={!fasilaHint || !hints.includes('read') || !!undo || reciting || !!actions || !!listening} />
+      <TabHint id="read" palette={palette} hidden={!own || !!undo || reciting || !!actions || !!listening} />
+      <TabHint id="fasila" palette={palette} hidden={!own || !fasilaHint || !hints.includes('read') || !!undo || reciting || !!actions || !!listening} />
       <IndexSheet open={sheet === 'index'} query={phrase} onClose={() => { setSheet(null); setPhrase(null); }} onJump={jump} palette={palette} page={page} recite={reciting} />
     </View>
   );
