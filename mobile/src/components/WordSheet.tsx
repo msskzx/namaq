@@ -50,7 +50,7 @@ export default function WordSheet({ lemmas, onClose, palette }: { lemmas: number
   );
 }
 
-function SheetWord({ lemmas, onOpen, palette }: { lemmas: number[]; onOpen: () => void; palette: Palette }) {
+export function SheetWord({ lemmas, onOpen, palette }: { lemmas: number[]; onOpen: () => void; palette: Palette }) {
   const [hidden, onScroll, reveal] = useHideOnScroll();
   return <WordView lemmas={lemmas} onOpen={onOpen} hidden={hidden} onScroll={onScroll} reveal={reveal} palette={palette} />;
 }

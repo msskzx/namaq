@@ -15,7 +15,6 @@ import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import QuranWords from './quran/text/QuranWords';
 import { BookList } from './Books';
-import Sheet from '@/ui/Sheet';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
@@ -24,17 +23,8 @@ import { useLoaded } from '@/lib/hooks/useLoaded';
 export type IrabTarget = { key: string; word: number };
 
 // see docs/plans/irab.md
-export default function IrabSheet({ target, onClose, palette }: { target: IrabTarget | null; onClose: () => void; palette: Palette }) {
-  const [kept, setKept] = useState(target);
-  if (target && target !== kept) setKept(target);
-  return (
-    <Sheet open={!!target} onClose={onClose} palette={palette}>
-      {kept && <IrabBody key={`${kept.key}/${kept.word}`} target={kept} palette={palette} onClose={onClose} />}
-    </Sheet>
-  );
-}
-
-export function IrabBody({ target, palette, onClose, inline = false, onPick }: { target: IrabTarget; palette: Palette; onClose?: () => void; inline?: boolean; onPick?: (word: number) => void }) {
+export function IrabBody({ target, palette, onClose, inline = false, onPick, chips = true, head = true }: { target: IrabTarget; palette: Palette; onClose?: () => void; inline?: boolean;
+  onPick?: (word: number) => void; chips?: boolean; head?: boolean }) {
   useBooks();
   const { key } = target;
   const [surah, ayah] = key.split(':').map(Number);
@@ -48,8 +38,7 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick }: {
   const ukbariOn = bookState('ukbari') === 'on';
   const ukbari = useLoaded(ukbariOn ? 'ukbari' : null, () => readBook<UkbariData>('ukbari').then(data => data ?? false));
   const passages = ukbari ? ukbariOf(ukbari, key, corpus) : [];
-  const heads = new Set(corpus.map(i => lines[i]?.head).filter((head): head is number => head !== null && head !== undefined));
-  const headChip = words.findIndex((_, i) => corpusWords(key, i).some(c => heads.has(c)));
+  const headChip = irabHeadWord(key, picked);
   const none = !shortOn && !ukbariOn;
   const sources = shortOn && (
     <View style={{ marginHorizontal: 16, marginTop: 6, marginBottom: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -58,17 +47,7 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick }: {
   );
   const body = (
     <>
-      {!none && (
-        <View accessibilityRole="tablist" accessibilityLabel="كلمات الآية" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {words.map((word, i) => {
-            const on = i === picked;
-            const head = i === headChip && !on;
-            return (
-              <Chip key={i} role="tab" lit quran dashed={head} label={word} on={on} onPress={() => setPicked(i)} palette={palette} />
-            );
-          })}
-        </View>
-      )}
+      {!none && chips && <WordChips words={words} picked={picked} onPick={setPicked} dashed={headChip} palette={palette} />}
       {shortOn && (
         <Card palette={palette} pad={[10, 14]} gap={4}>
           <QuranWord look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{words[picked]}</QuranWord>
@@ -92,12 +71,28 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick }: {
   if (inline) return <View style={{ gap: 10 }}>{body}</View>;
   return (
     <View style={{ flexShrink: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
+      {head && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
         <ListTree size={20} color={palette.muted} />
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(ayah)}`}</Text>
-      </View>
+      </View>}
       <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>{body}</ScrollView>
       {sources}
+    </View>
+  );
+}
+
+export function irabHeadWord(key: string, picked: number) {
+  const lines = irabWordsAt(key);
+  const heads = new Set(corpusWords(key, picked).map(i => lines[i]?.head).filter((head): head is number => head !== null && head !== undefined));
+  return ayahMushafWords(key).findIndex((_, i) => corpusWords(key, i).some(c => heads.has(c)));
+}
+
+export function WordChips({ words, picked, onPick, dashed, palette }: { words: string[]; picked: number; onPick: (word: number) => void; dashed?: number; palette: Palette }) {
+  return (
+    <View accessibilityRole="tablist" accessibilityLabel="كلمات الآية" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {words.map((word, i) => (
+        <Chip key={i} role="tab" lit quran dashed={i === dashed && i !== picked} label={word} on={i === picked} onPress={() => onPick(i)} palette={palette} />
+      ))}
     </View>
   );
 }

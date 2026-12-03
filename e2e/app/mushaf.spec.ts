@@ -95,7 +95,7 @@ test('the trees sheet holds the branches cards, opening as the matrix with their
   await expect(page).toHaveURL(/\/branches/);
   // The ayah's tree (الفاتحة ٢ with الصافات ١٨٢) opens in the full list, not in the saved trees, as the matrix.
   await expect(page.getByRole('button', { name: new RegExp(`^قراءة ${S(37)} `) }).first()).toBeVisible();
-  expect((await stored<{ saved: boolean }>(page, 'branches-list'))?.saved).toBe(false);
+  await expect.poll(async () => (await stored<{ saved: boolean }>(page, 'branches-list'))?.saved).toBe(false);
 });
 
 test('the compare preview sheet opens the compare card', async ({ page }) => {
@@ -136,7 +136,7 @@ test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is do
   await expect(page.getByText('لم يتكلم العكبري على هذه الكلمة ولا على آيتها.')).toBeVisible();
 });
 
-test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah on another word tapped in the ayah', async ({ page }) => {
+test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah on another word picked in the ayah', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
   await page.getByRole('button', { name: 'معنى الكلمة' }).click();
@@ -147,7 +147,7 @@ test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah
   await openSource(page);
   await expect(page.getByText('المفردات للراغب، ص ٢٥٦')).toBeVisible();
   await closeSource(page);
-  await page.getByRole('link', { name: /عَٰلَمِينَ/ }).last().click();
+  await page.getByRole('tablist', { name: 'كلمات الآية' }).getByRole('tab', { name: /عَٰلَمِينَ/ }).click();
   await expect(page.getByText(/أصناف الخلق/).first()).toBeVisible();
   await openSource(page);
   await expect(page.getByText('غريب القرآن لابن قتيبة، ص ٣٨')).toBeVisible();

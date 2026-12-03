@@ -19,7 +19,6 @@ import { openCompare, openIntent, openTreesOf } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import QuranWords from './quran/text/QuranWords';
-import Sheet from '@/ui/Sheet';
 import TreeIcon from './TreeIcon';
 import TreePager, { PieceSources } from './TreePager';
 import OpenInBook from '@/ui/OpenInBook';
@@ -30,8 +29,8 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 
 export type Preview = { kind: 'trees' | 'compare' | 'readings' | 'tafsir'; key: string };
 
-export default function AyahPreviewSheet({ preview, onClose, palette }: { preview: Preview | null; onClose: () => void; palette: Palette }) {
-  const trees = useMemo(() => (preview?.kind === 'trees' ? treePiecesOfAyah(preview.key) : []), [preview]);
+export function PreviewBody({ preview, onClose, head = true, palette }: { preview: Preview; onClose: () => void; head?: boolean; palette: Palette }) {
+  const trees = useMemo(() => (preview.kind === 'trees' ? treePiecesOfAyah(preview.key) : []), [preview]);
   const [around] = aroundSetting.use();
   const [treeAt, setTreeAt] = useState(0);
   const [counted, setCounted] = useState(preview);
@@ -39,25 +38,24 @@ export default function AyahPreviewSheet({ preview, onClose, palette }: { previe
   const embedded = useMemo(() => ({
     open: (piece: BranchPiece) => { onClose(); openIntent({ tab: 'branches', open: piece.id }); },
     inScroll: false,
-    lit: preview?.key,
+    lit: preview.key,
     onLeave: onClose,
   }), [preview, onClose]);
   useBooks();
   const sadi = bookState('sadi') === 'on';
-  const tafsir = useMemo(() => (preview?.kind === 'tafsir' && sadi ? tafsirSadiOf(preview.key) : null), [preview, sadi]);
+  const tafsir = useMemo(() => (preview.kind === 'tafsir' && sadi ? tafsirSadiOf(preview.key) : null), [preview, sadi]);
   const go = (open: () => void) => { onClose(); open(); };
-  const [surah, number] = (preview?.key ?? '0:0').split(':').map(Number);
+  const [surah, number] = preview.key.split(':').map(Number);
   return (
-    <Sheet open={!!preview} onClose={onClose} palette={palette} tall={preview?.kind === 'trees'}>
-      {preview && <View style={preview.kind === 'trees' ? { flex: 1 } : { flexShrink: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
-          {preview.kind === 'trees' ? <TreeIcon size={20} color={palette.muted} /> : preview.kind === 'readings' ? <Layers size={20} color={palette.muted} />
-            : preview.kind === 'tafsir' ? <FEATURE_ICON.tafsir size={20} color={palette.muted} /> : <ArrowLeftRight size={20} color={palette.muted} />}
-          <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>
+      <View style={{ flex: 1 }}>
+        {(head || trees.length > 1) && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
+          {head && (preview.kind === 'trees' ? <TreeIcon size={20} color={palette.muted} /> : preview.kind === 'readings' ? <Layers size={20} color={palette.muted} />
+            : preview.kind === 'tafsir' ? <FEATURE_ICON.tafsir size={20} color={palette.muted} /> : <ArrowLeftRight size={20} color={palette.muted} />)}
+          {head && <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>
             {`${surahNames[surah] ?? num(surah)} ${tafsir && tafsir.from !== tafsir.to ? `${num(tafsir.from)}–${num(tafsir.to)}` : num(number)}`}
-          </Text>
+          </Text>}
           {trees.length > 1 && <Text style={{ marginStart: 'auto', color: palette.muted, fontSize: 14 }}>{`${num(treeAt + 1)} / ${num(trees.length)}`}</Text>}
-        </View>
+        </View>}
         {preview.kind === 'trees' && trees.length > 0 && (
           <View style={{ flex: 1 }}>
             <TreePager key={preview.key} pieces={trees} list={BOTH_KINDS_LIST} palette={palette} around={around} start={0} onIndex={setTreeAt} embedded={embedded} />
@@ -79,8 +77,7 @@ export default function AyahPreviewSheet({ preview, onClose, palette }: { previe
           <Text style={{ color: palette.ink, fontSize: 17 }}>{preview.kind === 'trees' ? 'افتح في المتشابهات' : `كل مقارنات ${surahName(surah)}`}</Text>
           <ChevronLeft size={18} color={palette.muted} />
         </Pressable> : null}
-      </View>}
-    </Sheet>
+      </View>
   );
 }
 

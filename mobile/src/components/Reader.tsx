@@ -22,13 +22,9 @@ import MushafPageView, { type Touch, type Write } from './MushafPageView';
 import { IndexSheet, type Jump } from './ReaderSheets';
 import BulbPop, { type Pop } from '@/ui/BulbPop';
 import GlassPill from '@/ui/GlassPill';
-import AyahPreviewSheet, { type Preview } from './AyahPreviewSheet';
+import AyahSheet, { type AyahPart, type AyahSheetOpen } from './AyahSheet';
 import TopicSheet, { type TopicOpen } from './TopicSheet';
 import NoteSheet from './NoteSheet';
-import WordSheet from './WordSheet';
-import IrabSheet, { type IrabTarget } from './IrabSheet';
-import BalaghaSheet from './BalaghaSheet';
-import GharibSheet, { type GharibTarget } from './GharibSheet';
 import ActButton, { type ButtonBox } from '@/ui/ActButton';
 import FloatingMenu from '@/ui/FloatingMenu';
 import { ayahMenuGroups, ForgotChoice, useAyahMenuFacts } from './AyahMenu';
@@ -104,10 +100,7 @@ export default function Reader() {
   useOnChange([reviewing], () => { if (!reviewing) setReviewFrom(null); });
   const [reciteMenu, setReciteMenu] = useState<{ x: number; y: number } | null>(null);
   const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number } } | null>(null);
-  const [wordLemmas, setWordLemmas] = useState<number[] | null>(null);
-  const [irab, setIrab] = useState<IrabTarget | null>(null);
-  const [balagha, setBalagha] = useState<string | null>(null);
-  const [gharib, setGharib] = useState<GharibTarget | null>(null);
+  const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
   const [tools, setTools] = useState(false);
   const [sheet, setSheet] = useState<'index' | null>(null);
   const [actions, setActions] = useState<{ key: string; x: number; y: number; lemmas: number[]; words?: Selection; holding?: boolean; dragging?: boolean;
@@ -422,7 +415,7 @@ export default function Reader() {
   const copyAyah = (key: string) => { setActions(null); void Clipboard.setStringAsync(`«${ayahText(key)}»\n${plainSurah(key)}`); };
   const openBubble = (box: ButtonBox) => setActions(was => was && { ...was, bubble: was.bubble ? undefined : box });
   const facts = useAyahMenuFacts(actionKey);
-  const [preview, setPreview] = useState<Preview | null>(null);
+  const part = (to: AyahPart) => () => { const key = actions!.key; setActions(null); setAyahSheet({ key, part: to, word: lit?.from }); };
   const [actionSurah, actionAyah] = (actionKey ?? '0:0').split(':').map(Number);
   const topics = !!actionKey && !position && !!surahTopicsOf(actionSurah);
   const actionsAt = actions && !actions.dragging ? { x: actions.x, y: actions.y } : null;
@@ -475,16 +468,16 @@ export default function Reader() {
               : { on: ayahForgot, onPress: () => toggleForgot([actions.key]) },
             save: { on: saved.has(actions.key), onPress: () => { toggleSaved(actions.key); setActions(null); } },
             note: { on: !!notes[actions.key], onPress: () => { setNoting(actions.key); setActions(null); } },
-            tafsir: () => { const key = actions.key; setActions(null); setPreview({ kind: 'tafsir', key }); },
-            irab: lit ? () => { const key = actions.key; setActions(null); setIrab({ key, word: lit.from }); } : undefined,
-            meaning: lit ? () => { const key = actions.key; setActions(null); setGharib({ key, word: lit.from }); } : undefined,
-            balagha: () => { const key = actions.key; setActions(null); setBalagha(key); },
-            readings: () => { const key = actions.key; setActions(null); setPreview({ kind: 'readings', key }); },
-            trees: () => { const key = actions.key; setActions(null); setPreview({ kind: 'trees', key }); },
-            compare: () => { const key = actions.key; setActions(null); setPreview({ kind: 'compare', key }); },
+            tafsir: part('tafsir'),
+            irab: lit ? part('irab') : undefined,
+            meaning: lit ? part('meaning') : undefined,
+            balagha: part('balagha'),
+            readings: part('readings'),
+            trees: part('trees'),
+            compare: part('compare'),
             places: lit && isPhrase(lit)
               ? { label: `مواضع «${litText}» في القرآن`, onPress: () => { setActions(null); setPhrase(litText); setSheet('index'); } }
-              : actions.lemmas.length > 0 ? { label: `مواضع «${words.lemmas[actions.lemmas[0]][0]}» في القرآن`, onPress: () => { const lemmas = actions.lemmas; setActions(null); setWordLemmas(lemmas); } } : undefined,
+              : actions.lemmas.length > 0 ? { label: `مواضع «${words.lemmas[actions.lemmas[0]][0]}» في القرآن`, onPress: part('places') } : undefined,
             topics: topics ? () => { setActions(null); setTopic({ surah: actionSurah, section: Math.max(0, sectionAt(actionSurah, actionAyah)) }); } : undefined,
             copy: () => copyAyah(actions.key),
             share: () => { const key = actions.key; setActions(null); shareAyah(key, palette, notes[key]?.text); },
@@ -494,14 +487,10 @@ export default function Reader() {
         <ForgotChoice box={actions.bubble} ayahOn={ayahForgot} partOn={litForgot} part={litText} onAyah={() => toggleForgot([actions.key])} onPart={() => toggleForgot(litKeys)}
           onClose={() => setActions(was => was && { ...was, bubble: undefined })} top={pageInsets.top} palette={palette} />
       )}
-      <AyahPreviewSheet preview={preview} onClose={() => setPreview(null)} palette={palette} />
+      <AyahSheet open={ayahSheet} onClose={() => setAyahSheet(null)} palette={palette} />
       <BulbPop pop={pop} palette={palette} />
       <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={jumpToAyah} palette={palette} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
-      <WordSheet lemmas={wordLemmas} onClose={() => setWordLemmas(null)} palette={palette} />
-      <IrabSheet target={irab} onClose={() => setIrab(null)} palette={palette} />
-      <BalaghaSheet ayah={balagha} onClose={() => setBalagha(null)} palette={palette} />
-      <GharibSheet target={gharib} onClose={() => setGharib(null)} palette={palette} />
       {position && size && (
         <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} screen={size} clear={barClear} palette={palette}
           start={{ x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 }}>

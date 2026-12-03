@@ -149,4 +149,19 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect.poll(() => readerPage(page)).toBe(300);
     await expect(page.getByRole('toolbar', { name: 'الاستماع' })).toHaveCount(1);
   });
+
+  // One sheet for the ayah's sections (owner, 2026-12-03): a strip of the menu's sections switches in place, and the word
+  // picked in the i'rab stays picked in the meanings.
+  test('the sheet switches between sections in place, keeping the picked word', async ({ page }) => {
+    await open(page, '/ayah?key=43:79');
+    await longPress(page, page.getByText('مُبۡرِمُونَ', { exact: true }).first());
+    await page.getByRole('button', { name: 'إعراب الكلمة' }).click();
+    const strip = page.getByRole('tablist').filter({ has: page.getByRole('tab', { name: 'المعنى', exact: true }) });
+    await expect(strip.getByRole('tab', { name: 'الإعراب', exact: true })).toHaveAttribute('aria-selected', 'true');
+    const chips = page.getByRole('tablist', { name: 'كلمات الآية' }).last();
+    await expect(chips.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await strip.getByRole('tab', { name: 'المعنى', exact: true }).click();
+    await expect(chips.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByText(/^المفردات للراغب · \[برم\]$/).last()).toBeVisible();
+  });
 });
