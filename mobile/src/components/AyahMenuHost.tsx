@@ -66,7 +66,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
     },
     release: from => {
       const was = current.get();
-      if (was?.holding && was.from === from) setMenu({ ...was, holding: false });
+      if (was?.holding && was.from === from) setMenu({ ...was, holding: false, dragging: false });
     },
   }), [setMenu, current]);
   const key = menu?.key ?? '';

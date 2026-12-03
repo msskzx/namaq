@@ -12,7 +12,7 @@ const menuKeys = (menu: AyahMenuKeys): string[] => (menu === false ? [] : typeof
 const HOLD_MS = 500;
 const PAN_REACH = 40;
 
-type Dragging = { key: string; anchor: number; now: number; boxes: (WordBox | null)[] };
+type Dragging = { key: string; anchor: number; now: number; boxes: (WordBox | null)[]; measured: boolean };
 type Pressing = { down: boolean; panning: boolean; session: Dragging | null };
 
 function pressState() {
@@ -39,25 +39,22 @@ export function AyahMenuPress({ menu, from, wordAt, boxesOf, children }: { menu:
     const hold = Gesture.LongPress().minDuration(HOLD_MS).maxDistance(PAN_REACH).runOnJS(true)
       .onStart(event => {
         buzz();
-        pressing.set({ down: true, panning: false, session: null });
+        pressing.set({ down: true, session: null });
         const at = { x: event.absoluteX, y: event.absoluteY };
         if (!wordAt) { open(keys, at, undefined, from, pressing.get().down); return; }
         void wordAt(at.x, at.y, keys).then(word => {
           const { down } = pressing.get();
           open(keys, at, word, from, down);
-          if (word && boxesOf && down) pressing.set({ session: { key: word.key, anchor: word.word, now: word.word, boxes: [] } });
+          if (word && boxesOf && down) pressing.set({ session: { key: word.key, anchor: word.word, now: word.word, boxes: [], measured: false } });
         });
       })
       .onFinalize(event => { if (!pressing.get().panning) lift(event); });
     const across = Gesture.Pan().activateAfterLongPress(HOLD_MS).runOnJS(true)
-      .onStart(() => {
-        pressing.set({ panning: true });
-        const { session } = pressing.get();
-        if (session && boxesOf) boxesOf(session.key, session.boxes);
-      })
+      .onStart(() => pressing.set({ panning: true }))
       .onUpdate(event => {
         const { session } = pressing.get();
         if (!session) return;
+        if (!session.measured && boxesOf) { session.measured = true; boxesOf(session.key, session.boxes); }
         const now = wordAtPoint(session.boxes, event.absoluteX, event.absoluteY);
         if (now === null || now === session.now) return;
         session.now = now;
