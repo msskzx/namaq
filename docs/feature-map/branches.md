@@ -6,15 +6,22 @@
 flowchart RL
   me["متشابهات القرآن"]
   style me stroke-width:3px
+  in0(["مدونتي"]) --> me
+  in1(["الرئيسية"]) --> me
+  in2(["الاختبارات"]) --> me
+  in3(["غرفة الاختبار الجماعي"]) --> me
+  in4(["الاختبار"]) --> me
+  in5(["البحث"]) --> me
+  in6(["القرآن"]) --> me
+  in7(["صفحة الآية"]) --> me
   me -.-> sheet0{{"HelpSheet"}}
   me -.-> sheet1{{"SurahPickSheet"}}
 ```
 
 ## Ways in
 
-- [الرئيسية](home.md)
-- [مقارنة السور](compare.md)
 - [مدونتي](library.md)
+- [الرئيسية](home.md)
 - [الاختبارات](quizzes.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)

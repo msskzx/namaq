@@ -16,7 +16,7 @@ import MatrixCard, { MatrixShare } from './MatrixCard';
 import { shareCard } from '@/lib/shareImage';
 import VideoSheet from './VideoSheet';
 import PageProgress from './PageProgress';
-import SurahChips, { TUCK } from './SurahChips';
+import { TUCK } from './SurahChips';
 import { StudioButton, StudioControls, StudioProgress } from './Studio';
 import { aroundOf, cardOf, evidenceOf, growthParts, isSaved, matrixReading, toggleSaved, withPathReading } from '@/lib/branches';
 import { WEBSITE } from '@/lib/website';
@@ -339,7 +339,6 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                     onAround={{ on: atAround, toggle: () => switchCard(pieces[at], { around: !atAround }) }}
                     choice={current && atMode === 'matrix' && lines > 0 ? { connections: connecting, toggle: () => setPlay(connecting ? 'read' : 'connections') } : undefined} />
                 </View>
-                {atMode === 'matrix' && <SurahChips tuck={!(current && growth.studio)} ayahKeys={cardOf(pieces[at], list).presentation.ayat.map(ayah => ayah.key)} palette={palette} />}
                 {linked && <ConnectionChips group={linked} selected={tagsOf(pieces[at], linked)} onToggle={tag => toggleTag(pieces[at], linked, tag)} palette={palette} />}
                 {!embedded && <PieceSources piece={pieces[at]} palette={palette} />}
               </View>

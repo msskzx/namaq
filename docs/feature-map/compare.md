@@ -6,12 +6,9 @@
 flowchart RL
   me["مقارنة السور"]
   style me stroke-width:3px
-  me -- "اقرأ ‹› في المصحف" --> out0["المصحف عند آية"]
-  me -- "افتح في متشابهات القرآن" --> out1["متشابهات القرآن"]
-  me -.-> sheet0{{"ChoiceSheet"}}
-  me -.-> sheet1{{"CompareSheet"}}
-  me -.-> sheet2{{"HelpSheet"}}
-  me -.-> sheet3{{"VideoSheet"}}
+  me -.-> sheet0{{"CompareSheet"}}
+  me -.-> sheet1{{"HelpSheet"}}
+  me -.-> sheet2{{"VideoSheet"}}
 ```
 
 ## Ways in
@@ -29,18 +26,10 @@ flowchart RL
 
 ## What it opens
 
-| Part of the screen | Label | Opens | Code |
-| --- | --- | --- | --- |
-| `SideHead` | (onPress) | [المصحف عند آية](mushaf.md) | [components/CompareCard.tsx:96](../../mobile/src/components/CompareCard.tsx#L96) |
-|  | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/CompareCard.tsx:97](../../mobile/src/components/CompareCard.tsx#L97) |
-| `LaneHead` | اقرأ ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/CompareCard.tsx:108](../../mobile/src/components/CompareCard.tsx#L108) |
-|  | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/CompareCard.tsx:109](../../mobile/src/components/CompareCard.tsx#L109) |
-| `CompareCard` | اقرأ | [المصحف عند آية](mushaf.md) | [components/CompareCard.tsx:340](../../mobile/src/components/CompareCard.tsx#L340) |
-|  | افتح في المتشابهات | [متشابهات القرآن](branches.md) | [components/CompareCard.tsx:350](../../mobile/src/components/CompareCard.tsx#L350) |
+Nothing of its own: only the bars every screen has.
 
 ## Sheets
 
-- `ChoiceSheet`
 - `CompareSheet`
 - `HelpSheet`
 - `VideoSheet`

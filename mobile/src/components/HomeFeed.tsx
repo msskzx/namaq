@@ -32,7 +32,7 @@ import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
 import balaghaTerms from '@shared/data/quran/balaghaTerms';
 import { plainName, examplesOf, termSource } from '@shared/quran/balaghaTerms';
-import { BookWords, ExampleAyat, ayatName, quotesTitle } from './BalaghaTerm';
+import { BookWords, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS } from '@shared/books';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -88,7 +88,7 @@ import { oathPlace } from '@shared/quran/oaths';
 import EventPlaces from './EventPlaces';
 import { placesOf as eventPlaces, storyMap } from '@shared/quran/prophets/story';
 import { STORIES as STORY_EVENTS } from '@shared/quran/prophets/stories';
-import CompareCard from './CompareCard';
+import PairPost from './PairPost';
 import TreePost from './TreePost';
 import { aliasesOf } from '@/lib/branchList';
 import { shownBookmarks } from '@/lib/home';
@@ -161,8 +161,7 @@ import CardShare from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
 import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, type QuizSource } from '@shared/quiz/sources';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
-import { pieceSources, storySource } from '@shared/quran/pieceSources';
-import { tanasubLink, tanasubSource } from '@shared/quran/tanasubCards';
+import { storySource } from '@shared/quran/pieceSources';
 import { SURAH_NAMES } from '@shared/quran/surahNames';
 import { METHODS } from '@shared/prayer';
 import Button from '@/ui/Button';
@@ -283,20 +282,10 @@ export function ContinueReading({ palette }: { palette: Palette }) {
   );
 }
 
-const PairPost = memo(function PairPost({ pair, palette }: { pair: PairCard; palette: Palette }) {
+const FeedPairPost = memo(function FeedPairPost({ pair, palette }: { pair: PairCard; palette: Palette }) {
   const [a, b] = pair.sides;
-  const compare = useCallback(() => openIntent({ tab: 'compare', lead: a.surah, other: b.surah, ayat: [...sideKeys(a), ...sideKeys(b)] }), [a, b]);
-  const sources = useMemo(() => {
-    const link = pair.book ? tanasubLink(pair.book) : undefined;
-    return sourcesOf([...pieceSources([...sideKeys(a), ...sideKeys(b)], pair.group ? treeList().find(piece => piece.id === pair.group || aliasesOf(piece).includes(pair.group!))?.group : undefined), ...(link ? [tanasubSource(link)] : [])]);
-  }, [a, b, pair.group, pair.book]);
-  return (
-    <View>
-      <PostHead Icon={FEATURE_ICON.compare} title="آيتان متشابهتان" sub={`${sideLabel(a)} · ${sideLabel(b)}`} open={topic('/compare', 'افتح الآيات المتشابهة')} palette={palette} />
-      <CompareCard card={pair} palette={palette} onOpen={compare} aside={<NotMineMenu />} />
-      <SourceLine named={sources} sources={sources} palette={palette} />
-    </View>
-  );
+  return <PairPost pair={pair} aside={<NotMineMenu />} palette={palette}
+    head={<PostHead Icon={FEATURE_ICON.compare} title="آيتان متشابهتان" sub={`${sideLabel(a)} · ${sideLabel(b)}`} open={topic('/compare', 'افتح الآيات المتشابهة')} palette={palette} />} />;
 });
 
 type Recalled = { did: 'remembered' | 'forgot'; before: Record<string, AyahMark | undefined>; visit: number };
@@ -930,7 +919,7 @@ function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
   if ('card' in found) return found.card ? <SavedFeedCard id={found.card} palette={palette} /> : null;
   if ('ayah' in found) return found.ayah && /^\d+:\d+$/.test(found.ayah) && shortNames[Number(found.ayah.split(':')[0])] ? <SavedAyahPost ayah={found.ayah} palette={palette} /> : null;
   if ('piece' in found) return found.piece ? <TreeFeedPost piece={found.piece} palette={palette} /> : null;
-  return found.pair ? <PairPost pair={found.pair} palette={palette} /> : null;
+  return found.pair ? <FeedPairPost pair={found.pair} palette={palette} /> : null;
 }
 
 const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: string; phase: number; palette: Palette }) {
@@ -1199,7 +1188,6 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
       source={sourcesOf([termSource(quote)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>
-        {!term.defines && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{quotesTitle(term)}</Text>}
         <BookWords text={quote.text} palette={palette} lines={TERM_LINES} size={18} />
         {example && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
@@ -1619,7 +1607,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
         const pair = pairs[at];
         key = `p${pair?.id ?? at}`;
         item = pair?.id;
-        post = pair ? <PairPost pair={pair} palette={palette} /> : null;
+        post = pair ? <FeedPairPost pair={pair} palette={palette} /> : null;
       } else if (slot.kind === 'tree') {
         const piece = trees[at];
         key = `t${piece?.id ?? at}`;

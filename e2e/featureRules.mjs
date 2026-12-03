@@ -8,7 +8,7 @@ const where = item => `${item.file}#${item.owner}`;
 
 export const ITEM_PAGES = ['الترجمة', 'الغزوة', 'القصة', 'حديث الصحيح', 'صفحة الآية', 'قصة النبي'];
 
-export function brokenRules({ links, sheets, shared, uses, unresolved = [] }) {
+export function brokenRules({ links, sheets, shared, uses, unresolved }) {
   const own = screen => item => !shared(item) && item.in.includes(screen);
   const ayahPage = named('صفحة الآية');
   const longPressMenu = screen => uses(screen.file, 'ui/AyahMenuPress.tsx', 'AyahMenuPress');
