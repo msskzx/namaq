@@ -7,6 +7,7 @@ import { hasTrees } from '@/lib/branchList';
 import { compareTargetsOfAyah } from '@/lib/compare';
 import type { Palette } from '@/lib/theme';
 import ActButton, { type ButtonBox } from '@/ui/ActButton';
+import FloatingMenu from '@/ui/FloatingMenu';
 import Chip from '@/ui/Chip';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
@@ -19,6 +20,16 @@ export function useAyahMenuFacts(key: string | null | undefined) {
 }
 
 type Act = () => void;
+
+export function ForgotChoice({ box, ayahOn, partOn, part, onAyah, onPart, onClose, top, overlay = false, palette }: { box: ButtonBox; ayahOn: boolean; partOn: boolean; part: string;
+  onAyah: Act; onPart: Act; onClose: Act; top?: number; overlay?: boolean; palette: Palette }) {
+  return (
+    <FloatingMenu bubble overlay={overlay} at={{ x: box.x + box.width / 2, y: box.y }} span={box.height} label="ما نسيت" onClose={onClose} top={top} palette={palette}>
+      <ActButton wide Icon={ayahOn ? LightbulbOff : Lightbulb} label={ayahOn ? 'تذكّرت الآية' : 'نسيت الآية'} name="الآية" palette={palette} on={ayahOn} onPress={onAyah} />
+      <ActButton wide Icon={partOn ? LightbulbOff : Lightbulb} label={`${partOn ? 'تذكّرت' : 'نسيت'} «${part}»`} quran name={part} palette={palette} on={partOn} onPress={onPart} />
+    </FloatingMenu>
+  );
+}
 
 export type AyahMenuActions = {
   ayat?: { keys: readonly string[]; picked: string; onPick: (key: string) => void };

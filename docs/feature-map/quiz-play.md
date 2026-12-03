@@ -45,7 +45,7 @@ flowchart RL
 | `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:409](../../mobile/src/screens/person.tsx#L409) |
 | `Results` | (onOpen) | [المصحف](read.md) | [screens/quiz/play.tsx:49](../../mobile/src/screens/quiz/play.tsx#L49) |
 | `QuizPlay` | (onOpen) | [المصحف](read.md) | [screens/quiz/play.tsx:109](../../mobile/src/screens/quiz/play.tsx#L109) |
-| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:67](../../mobile/src/screens/story.tsx#L67) |
+| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:66](../../mobile/src/screens/story.tsx#L66) |
 
 ## Sheets
 

@@ -42,7 +42,7 @@
     "mobile/src/components/AyahPreviewSheet.tsx": 1,
     "mobile/src/components/Books.tsx": 1,
     "mobile/src/components/CompareCard.tsx": 2,
-    "mobile/src/components/CompareSheet.tsx": 5,
+    "mobile/src/components/CompareSheet.tsx": 4,
     "mobile/src/components/CompareTargetsSheet.tsx": 1,
     "mobile/src/components/CrashScreen.tsx": 1,
     "mobile/src/components/ListenBar.tsx": 1,
@@ -66,9 +66,8 @@
     "mobile/src/components/WordSheet.tsx": 1,
     "mobile/src/lib/theme.ts": 1,
     "mobile/src/screens/book.tsx": 3,
-    "mobile/src/screens/prophets.tsx": 1,
     "mobile/src/screens/quiz/party/code.tsx": 5,
-    "mobile/src/screens/tuhfa.tsx": 2
+    "mobile/src/screens/tuhfa.tsx": 1
   },
   "webControls": {
     "src/app/quizzes/PersonPicker.tsx": 1,

@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
+import { hereTones } from './marks';
 import { paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
+const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
+const HERE_ROW_TEXT = ['ink', 'muted', 'accent'] as const;
 
 type Tone = { name: string; colour: string };
 type Named = { name: string; label: string; palette: Palette };
@@ -69,6 +72,25 @@ describe('text colours against what they sit on (WCAG 1.4.3)', () => {
 
   it(`keeps every text colour at ${WCAG_1_4_3_TEXT_MINIMUM}:1 or more on every surface, and the ink on every band`, () => {
     expect([...new Set(PALETTES.flatMap(failing))]).toEqual([]);
+  });
+});
+
+// see docs/quality/contrast.md
+describe('the row where the reader is (WCAG 1.4.11 and 1.4.3)', () => {
+  const rows = PALETTES.map(named => ({ named, tones: hereTones(named.palette) }));
+
+  it('draws its edge at 3:1 or more from every page and card it sits on', () => {
+    const faint = rows.flatMap(({ named, tones }) => surfacesOf(named.palette).filter(surface => surface.name !== 'glass')
+      .filter(surface => contrastRatio(tones.edge, surface.colour) < WCAG_1_4_11_NON_TEXT_MINIMUM)
+      .map(surface => `${named.name}: edge ${tones.edge} on ${surface.name}`));
+    expect(faint).toEqual([]);
+  });
+
+  it(`keeps the row's ink, muted and accent text at ${WCAG_1_4_3_TEXT_MINIMUM}:1 on its band`, () => {
+    const faint = rows.flatMap(({ named, tones }) => HERE_ROW_TEXT
+      .filter(token => contrastRatio(named.palette[token], tones.band) < WCAG_1_4_3_TEXT_MINIMUM)
+      .map(token => `${named.name}: ${token} on ${tones.band}`));
+    expect(faint).toEqual([]);
   });
 });
 

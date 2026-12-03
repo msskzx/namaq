@@ -14,7 +14,6 @@ import Button from '@/ui/Button';
 import Sheet from '@/ui/Sheet';
 import { SearchField } from '@/ui/Field';
 import { usePalette } from '@/lib/theme';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { toTab } from '@/lib/ways';
 import { findPerson, personName, searchPeople } from '@/lib/tarajim';
@@ -27,7 +26,6 @@ export default function LifeScreen() {
   const bottom = useTabBarSpace();
   const onScroll = useShrinkOnScroll();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useTabRetap('life', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
   const [picked, setPicked] = useState(() => slugs.split(',').filter(s => findPerson(s)));
   const [adding, setAdding] = useState(picked.length < 2);

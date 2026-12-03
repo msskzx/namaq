@@ -10,7 +10,7 @@ import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { bookState, useBooks } from '@/lib/books';
 import { BookList } from './Books';
 import { compareOfAyah, treePiecesOfAyah } from '@/lib/ayahPreview';
-import { EMPTY_LIST } from '@/lib/branchList';
+import { BOTH_KINDS_LIST } from '@/lib/branchList';
 import { around as aroundSetting } from '@/lib/settings';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { surahNames } from '@/lib/branches';
@@ -60,7 +60,7 @@ export default function AyahPreviewSheet({ preview, onClose, palette }: { previe
         </View>
         {preview.kind === 'trees' && trees.length > 0 && (
           <View style={{ flex: 1 }}>
-            <TreePager key={preview.key} pieces={trees} list={EMPTY_LIST} palette={palette} around={around} start={0} onIndex={setTreeAt} embedded={embedded} />
+            <TreePager key={preview.key} pieces={trees} list={BOTH_KINDS_LIST} palette={palette} around={around} start={0} onIndex={setTreeAt} embedded={embedded} />
           </View>
         )}
         {preview.kind === 'trees' && trees[treeAt] && <PieceSources piece={trees[treeAt]} palette={palette} />}
@@ -88,7 +88,7 @@ export function TafsirPassage({ ayah, passage, palette, onClose }: { ayah: strin
   return (
     <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
       source={sourcesOf([{ ...sadiSource(passage), edition: tafsirSadiCredit(passage) }])}>
-      <QuoteBar by="قال السعدي:" palette={palette}><SadiText text={passage.text} palette={palette} /></QuoteBar>
+      <QuoteBar palette={palette}><SadiText text={passage.text} palette={palette} /></QuoteBar>
     </CardWithRow>
   );
 }

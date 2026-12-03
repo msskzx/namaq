@@ -116,28 +116,8 @@
       "count": 1
     }
   },
-  "src/screens/ayah.tsx": {
-    "react-hooks/preserve-manual-memoization": {
-      "count": 5
-    }
-  },
   "src/screens/battle.tsx": {
     "react-hooks/refs": {
-      "count": 1
-    }
-  },
-  "src/screens/books.tsx": {
-    "react-hooks/immutability": {
-      "count": 1
-    }
-  },
-  "src/screens/branches.tsx": {
-    "react-hooks/immutability": {
-      "count": 1
-    }
-  },
-  "src/screens/compare.tsx": {
-    "react-hooks/immutability": {
       "count": 1
     }
   },

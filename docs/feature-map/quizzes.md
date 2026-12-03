@@ -69,7 +69,7 @@ flowchart RL
 | `QuizzesScreen` | (five) | [الاختبار](quiz-play.md) | [screens/quizzes.tsx:77](../../mobile/src/screens/quizzes.tsx#L77) |
 |  | اختبار مخصص | [اختبار مخصص](quiz-solo.md) | [screens/quizzes.tsx:93](../../mobile/src/screens/quizzes.tsx#L93) |
 |  | اختبار جماعي | [اختبار جماعي](quiz-party.md) | [screens/quizzes.tsx:94](../../mobile/src/screens/quizzes.tsx#L94) |
-| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:67](../../mobile/src/screens/story.tsx#L67) |
+| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:66](../../mobile/src/screens/story.tsx#L66) |
 
 ## Sheets
 

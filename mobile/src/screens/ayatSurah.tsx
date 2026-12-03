@@ -8,7 +8,6 @@ import TopBar from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { back } from '@/lib/ways';
 import { surahName } from '@shared/quran/surahNames';
@@ -39,7 +38,6 @@ function SurahAyat({ surah }: { surah: SurahRow }) {
   const top = useRef(0);
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
-  useTabRetap('ayat-surah', () => { if (top.current > 4) list.current?.scrollToOffset({ offset: 0, animated: true }); else setQuery(''); });
   const keys = useMemo(() => (typed ? surahAyatFound(surah.number, typed) : surahAyat(surah.number).map(ayah => ayah.key)), [surah.number, typed]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>

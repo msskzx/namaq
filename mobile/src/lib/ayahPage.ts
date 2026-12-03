@@ -16,7 +16,7 @@ import type { StoryEvent } from '@shared/quran/prophets/story';
 import { revealedIn, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { ayahOf } from './branches';
 import { compareTargetsOfAyah } from './compare';
-import { branchList, EMPTY_LIST } from './branchList';
+import { BOTH_KINDS_LIST, branchList } from './branchList';
 import { storyOf } from './stories';
 import { idKey, inAyat, linksOf } from './links';
 import { PEOPLE } from './tarajim';
@@ -78,7 +78,7 @@ function scan(key: string): AyahSection[] {
   const paragraphs = itqanAt(itqan, key);
   if (paragraphs.length) sections.push({ id: 'balagha', itqan: paragraphs, kashshaf: null });
   if (hasQiraat(key)) sections.push({ id: 'qiraat' });
-  const trees = branchList({ ...EMPTY_LIST, ayah: key }).length;
+  const trees = branchList({ ...BOTH_KINDS_LIST, ayah: key }).length;
   if (trees) sections.push({ id: 'trees', count: trees });
   const pairs = compareTargetsOfAyah(key).length;
   if (pairs) sections.push({ id: 'compare', count: pairs });

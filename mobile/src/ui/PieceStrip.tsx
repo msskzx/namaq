@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { washOf, type Palette } from '@/lib/palette';
+import { hereTones } from '@/lib/marks';
 
 export type Piece = { from: number; to: number; label: string; on: boolean };
 
@@ -13,6 +14,7 @@ const DIGIT = 9;
 export default function PieceStrip({ pieces, count, at, palette }: { pieces: Piece[]; count: number; at?: number; palette: Palette }) {
   const [width, setWidth] = useState(0);
   if (!count || !pieces.length) return null;
+  const here = hereTones(palette);
   const slot = width / count;
   const right = (n: number) => (n - 1) * slot;
   return (
@@ -22,7 +24,7 @@ export default function PieceStrip({ pieces, count, at, palette }: { pieces: Pie
         return (
           <View key={piece.from} style={{
             position: 'absolute', top: 0, bottom: 0, right: right(piece.from) + GAP / 2, width: Math.max(2, wide), borderRadius: 7,
-            backgroundColor: washOf(palette, piece.on ? 'accent' : 'ink'), borderWidth: piece.on ? 1.5 : 0, borderColor: palette.accent,
+            backgroundColor: piece.on ? here.band : washOf(palette, 'ink'), borderWidth: piece.on ? 1.5 : 0, borderColor: here.edge,
             alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
           }}>
             {wide >= piece.label.length * DIGIT + 6 && <Text style={{ fontSize: LABEL, color: piece.on ? palette.accent : palette.ink }}>{piece.label}</Text>}

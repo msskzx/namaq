@@ -8,7 +8,6 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openSahih } from '@/lib/ways';
 import { storyOf } from '@/lib/stories';
@@ -72,7 +71,6 @@ export default function StoryScreen() {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useTabRetap('story', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const story = storyOf(slug);
   if (!story) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;

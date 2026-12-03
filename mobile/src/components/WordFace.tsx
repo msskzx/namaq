@@ -58,7 +58,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
           <PostHead Icon={FEATURE_ICON.words} title="أصلها" sub={`جذرها «${article[0]}» عند الراغب`} palette={palette} />
           <CardWithRow palette={palette} pad={[10, 14]} gap={6} lead={!opening || opening.cut ? <OpenButton label="كلام الراغب فيها كاملًا" onPress={onWhole} /> : undefined}
             source={[{ line: MUFRADAT_BOOK, quotes: [{ text: '', cite: mufradatCredit(article), url: mufradatPage(article) }], editions: [MUFRADAT_EDITION] }]}>
-            {opening ? <QuoteBar by="قال الراغب:" palette={palette}><BookRuns text={opening.text} quran={palette.accent} style={{ ...bookStyle, color: palette.ink }} /></QuoteBar>
+            {opening ? <QuoteBar palette={palette}><BookRuns text={opening.text} quran={palette.accent} style={{ ...bookStyle, color: palette.ink }} /></QuoteBar>
               : <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{`كلام الراغب في مادة «${article[0]}» في «المفردات».`}</Text>}
           </CardWithRow>
         </View>
@@ -76,7 +76,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
                 </View>
               </Pickable>
             ))}
-            <QuoteBar by={`قال ابن قتيبة في ${placeOf(branch.key)}:`} palette={palette}>
+            <QuoteBar palette={palette}>
               <BookRuns text={branch.text.replace(/^[٠-٩]+-\s*/, '')} quran={palette.accent} style={{ ...bookStyle, color: palette.ink }} />
             </QuoteBar>
           </CardWithRow>
