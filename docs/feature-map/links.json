@@ -38,7 +38,7 @@
  },
  {
   "file": "mobile/src/components/AyahListRow.tsx",
-  "line": 32,
+  "line": 33,
   "owner": "AyahListRow",
   "key": "onPress",
   "label": "‹›: ‹›",
@@ -2369,7 +2369,7 @@
  },
  {
   "file": "mobile/src/components/OpeningRows.tsx",
-  "line": 58,
+  "line": 68,
   "owner": "OpeningRows",
   "key": "onPress",
   "label": "‹›:1",
