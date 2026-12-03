@@ -363,7 +363,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                     <TreeCard piece={pieces[at]} list={list} palette={palette} view={page} lane={at === index ? lane : undefined} around={atAround}
                       rotated={rotatedId === pieces[at].id} growth={at === index ? treeGrowth : undefined} sceneRef={at === index ? sceneRef : undefined} shareRef={at === index ? shareRef : undefined}
                       initialCamera={at === index ? restore.current : undefined}
-                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT + SOURCE_ROW + TUCK} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
+                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT + SOURCE_ROW + (at === index && treeGrowth ? 0 : TUCK)} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
                   )}</ScrollingTree>}
             </View>
             );

@@ -16,6 +16,7 @@ import { washOf, type Palette } from '@/lib/theme';
 import DifferenceWords from './quran/text/DifferenceWords';
 import BookRuns from './quran/text/BookRuns';
 import { FEATURE_ICON } from './featureIcons';
+import { useLinked } from '@/lib/linksOff';
 
 const booksCount = (count: number) => (count === 1 ? 'كتاب واحد' : counted(count, ['كتاب', 'كتابان', 'كتب', 'كتابًا']));
 const pageName = (answer: CardAnswer) => { const [part, page] = answer.page.split(':').map(Number); return answer.book === 'K' ? `ص ${num(page)}` : `ج ${num(part)} ص ${num(page)}`; };
@@ -36,6 +37,7 @@ export function MutashabihCells({ group, palette }: { group: Group; palette: Pal
 }
 
 export function BookAnswers({ group, palette }: { group: Group; palette: Palette }) {
+  const linked = useLinked();
   const shown = useMemo(() => cardAnswers(group.citations, answers), [group]);
   if (!shown.length) return null;
   const source: Source[] = shown.map(answer => ({ line: answer.title, quotes: [{ text: '', cite: pageName(answer) }] }));
@@ -49,7 +51,7 @@ export function BookAnswers({ group, palette }: { group: Group; palette: Palette
             <QuoteBar by={`قال ${answer.name}:`} palette={palette} foot={
               <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${answer.title}، ${pageName(answer)}`}</Text>
-                {answer.cut && <Button variant="plain" label="اقرأ الباقي" accessibilityLabel={`اقرأ كلام ${answer.name} كاملًا في ${answer.title}`} onPress={() => openBookPage(answer.reader, answer.page)} />}
+                {answer.cut && linked && <Button variant="plain" label="اقرأ الباقي" accessibilityLabel={`اقرأ كلام ${answer.name} كاملًا في ${answer.title}`} onPress={() => openBookPage(answer.reader, answer.page)} />}
               </View>}>
               <BookRuns text={answer.text} quran={palette.accent} style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right', writingDirection: 'rtl' }} />
             </QuoteBar>

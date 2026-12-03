@@ -9,6 +9,7 @@ import Chip from '@/ui/Chip';
 import TieSheet from './TieSheet';
 import type { Palette } from '@/lib/theme';
 import { GRAPH, personName } from '@/lib/tarajim';
+import { useLinked } from '@/lib/linksOff';
 
 export const kindColor = (palette: Palette, kind: TieKind) =>
   ({ parent: palette.amber, spouse: palette.accent, child: palette.root, sibling: palette.ink, cousin: palette.path, companion: palette.green, accompanied: palette.green })[kind];
@@ -77,6 +78,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   nodes: readonly string[]; steps: readonly Step[]; first: string; picked: readonly string[]; width: number; palette: Palette;
   inCard?: boolean;
 }) {
+  const linked = useLinked();
   const [tall, setTall] = useState<Record<string, number>>({});
   const [shown, setShown] = useState<Tie | undefined>();
   const sentenceOf = (slug: string): Tie | undefined => {
@@ -132,14 +134,14 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
       {nodes.map(slug => {
         const node = GRAPH.nodes.get(slug)!;
         const at = place.get(slug)!;
-        const open = node.inApp ? () => toTab({ pathname: '/ties', params: { slug } }) : () => setShown(sentenceOf(slug));
+        const open = node.inApp && linked ? () => toTab({ pathname: '/ties', params: { slug } }) : () => setShown(sentenceOf(slug));
         return (
           <View key={slug} onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); if (h !== at.h && (h > NODE_H || tall[slug])) setTall(t => ({ ...t, [slug]: h })); }}
             style={{ position: 'absolute', left: at.x - at.w / 2, top: at.y - at.h / 2, width: at.w, minHeight: NODE_H, justifyContent: 'center', alignItems: inCard ? 'center' : 'stretch' }}>
             {inCard
               ? <Chip label={personName(node)} on={picked.includes(slug)} lit tint={palette.accent} role="button" onPress={open} palette={palette} />
               : (
-                <Card palette={palette} pad={[6, 8]} picked={picked.includes(slug)} accessibilityRole={node.inApp ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}>
+                <Card palette={palette} pad={[6, 8]} picked={picked.includes(slug)} accessibilityRole={node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}>
                   <Text numberOfLines={2} style={{ color: picked.includes(slug) ? palette.accent : palette.ink, fontSize: 14, textAlign: 'center' }}>{personName(node)}</Text>
                 </Card>
               )}

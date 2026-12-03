@@ -20,6 +20,7 @@ import HadithBooks, { recordRoute } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
 import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import { dataOf } from '@shared/appData';
+import { useLinked } from '@/lib/linksOff';
 
 const rajab = dataOf(rajabFile);
 
@@ -107,7 +108,8 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
   );
 }
 
-export function FortyHadith({ entry, palette, jibril, linked = true }: { entry: FortyEntry; palette: Palette; jibril?: React.ReactNode; linked?: boolean }) {
+export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; palette: Palette; jibril?: React.ReactNode }) {
+  const linked = useLinked();
   const books = RECORD_BOOKS.filter(book => entry.named.includes(COLLECTOR[book])).map(book => ({ book, records: entry.records.filter(record => record.book === book) })).filter(({ records }) => records.length > 0);
   const chapter = RAJAB.find(item => item.n === entry.n);
   const head = <ShareHead title={entry.heading} sub={fromCompanion(entry.companion)} palette={palette} />;

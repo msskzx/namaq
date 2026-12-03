@@ -123,9 +123,10 @@ export function RoundRing({ middle, nodes, width, palette }: { middle: string; n
 
 export const ringName = (slug: string, middle?: string) => nodeName(GRAPH.nodes.get(slug)!, middle);
 
-export function personNode(slug: string, colour: string, go: (slug: string) => void, show?: () => void, middle?: string): RoundNode {
+export function personNode(slug: string, colour: string, go: ((slug: string) => void) | undefined, show?: () => void, middle?: string): RoundNode {
   const node = GRAPH.nodes.get(slug)!;
-  return { key: slug, label: nodeName(node, middle), colour, inApp: node.inApp, onPress: node.inApp ? () => go(slug) : () => show?.(), onLongPress: show };
+  const inApp = node.inApp && !!go;
+  return { key: slug, label: nodeName(node, middle), colour, inApp, onPress: inApp ? () => go!(slug) : () => show?.(), onLongPress: show };
 }
 
 export function tiesOf(slug: string): TieGroup[] {
@@ -138,7 +139,7 @@ export function tiesOf(slug: string): TieGroup[] {
 export default function TiesRing({ slug, width, palette, onPick, onShow, marked }: {
   slug: string; width: number; palette: Palette;
   marked?: string;
-  onPick: (slug: string) => void;
+  onPick?: (slug: string) => void;
   onShow?: (tie: Tie) => void;
 }) {
   const [opened, setOpen] = useState<{ slug: string; kind: TieKind } | undefined>();
@@ -239,8 +240,8 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
             const label = `${tieWord(spot.kind, node.sex, person.sex, spot.tie.kin)}: ${personName(node)}`;
             return (
               <View key={spot.key} style={style}>
-                <Card palette={palette} node pad={[6, 8]} outline={node.slug === marked ? palette.green : undefined} accessibilityRole={node.inApp ? 'link' : 'button'} accessibilityLabel={label}
-                  onPress={node.inApp ? () => go(node.slug) : () => setShown(spot.tie)} onLongPress={() => setShown(spot.tie)}>
+                <Card palette={palette} node pad={[6, 8]} outline={node.slug === marked ? palette.green : undefined} accessibilityRole={go && node.inApp ? 'link' : 'button'} accessibilityLabel={label}
+                  onPress={go && node.inApp ? () => go(node.slug) : () => setShown(spot.tie)} onLongPress={() => setShown(spot.tie)}>
                   <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{nodeName(node, slug)}</Text>
                 </Card>
               </View>
@@ -262,7 +263,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
           <Card palette={palette} pad={[4, 14]}>
             {listed.map(tie => {
               const node = GRAPH.nodes.get(tie.to)!;
-              return <Button key={tie.to} variant="plain" label={personName(node)} Icon={tie.to === marked ? Check : undefined} onPress={node.inApp ? () => go(node.slug) : () => setShown(tie)} />;
+              return <Button key={tie.to} variant="plain" label={personName(node)} Icon={tie.to === marked ? Check : undefined} onPress={go && node.inApp ? () => go(node.slug) : () => setShown(tie)} />;
             })}
           </Card>
         )}

@@ -53,6 +53,7 @@ import { ADHKAR_TABS } from '@shared/adhkarCite';
 import { ADHKAR } from '@shared/adhkar';
 import { PageTop } from './AyahLines';
 import { AyahMenuContext } from '@/ui/ayahMenuContext';
+import { LinksOff } from '@/lib/linksOff';
 
 
 function TermsLook({ names, mark, palette }: { names: string[]; mark?: string; palette: Palette }) {
@@ -77,7 +78,7 @@ function HadithLook({ mark, palette }: { mark?: number; palette: Palette }) {
   if (entry) return (
     <View style={{ gap: 14 }}>
       <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى الأحاديث" onPress={() => setOpen(undefined)} /></View>
-      <FortyHadith entry={entry} linked={false} palette={palette} />
+      <FortyHadith entry={entry} palette={palette} />
     </View>
   );
   const found = searchForty(FORTY.entries, query);
@@ -197,7 +198,7 @@ export function LookButton({ look, onLook, costs = false, palette, top }: { look
       <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall>
         {top && <View style={{ paddingTop: 8 }}>{top}</View>}
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
-          <LookView look={look} shown={false} palette={palette} />
+          <LinksOff.Provider value><LookView look={look} shown={false} palette={palette} /></LinksOff.Provider>
           <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={() => setOpen(false)} /></View>
         </ScrollView>
       </Sheet>
