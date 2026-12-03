@@ -1,7 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { Check } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { numberVerses, type NumberedVerse, type Poem } from '@shared/tajwid/poem';
 import poemData from '@shared/tajwid/tuhfat-al-atfal.json';
@@ -17,6 +16,7 @@ import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { hereRow } from '@/ui/hereRow';
 
 const poem = poemData as Poem;
 const chapters = numberVerses(poem);
@@ -107,13 +107,16 @@ export default function TuhfaScreen() {
       </ScrollView>
       <Sheet open={picking} onClose={() => setPicking(false)} palette={palette}>
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 16 }}>
-          {chapters.map((part, i) => (
-            <Pressable key={part.title} onPress={() => jump(i)} accessibilityRole="button" accessibilityState={{ selected: i === chapter }}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, height: 48, borderRadius: 10, backgroundColor: i === chapter ? palette.paperDeep : 'transparent' }}>
-              <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 17 }}>{part.title}</Text>
-              {i === chapter ? <Check size={18} color={palette.accent} /> : <Text style={{ color: palette.muted, fontSize: 14 }}>{num(part.verses[0].number)}</Text>}
-            </Pressable>
-          ))}
+          {chapters.map((part, i) => {
+            const mark = hereRow(palette, i === chapter, { padding: 12, label: `${part.title}، ${num(part.verses[0].number)}` });
+            return (
+              <Pressable key={part.title} onPress={() => jump(i)} accessibilityRole="button" accessibilityState={{ selected: i === chapter }} accessibilityLabel={mark.accessibilityLabel}
+                style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48 }, mark.style]}>
+                <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 17 }}>{part.title}</Text>
+                <Text style={{ color: palette.muted, fontSize: 14 }}>{num(part.verses[0].number)}</Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
       </Sheet>
     </View>

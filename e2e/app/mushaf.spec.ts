@@ -36,6 +36,23 @@ test('a tap on an ayah shows the bars, the index finds a surah', async ({ page }
   await expect.poll(() => readerPage(page)).toBe(440);
 });
 
+// Owner, 2026-12-02: the current item in a list is marked one way app-wide, a soft rose band with an accent edge.
+test.describe('reading Yasin', () => {
+  test.use({ seed: { 'reader-place': { page: 440, position: null } } });
+
+  test('the index opens on the surah the reader is in, marked with the band and said as «أنت هنا»', async ({ page }) => {
+    await open(page, '/read');
+    const index = page.getByRole('button', { name: 'فهرس السور والبحث' });
+    await page.getByText('إِنَّكَ', { exact: true }).first().click();
+    await index.click();
+    const here = page.getByRole('link', { name: /، أنت هنا$/ });
+    await expect(here).toHaveCount(1);
+    await expect(here).toHaveAccessibleName(new RegExp(`^${S(36)}، ص ٤٤٠`));
+    await expect(here).toBeInViewport();
+    expect(await here.evaluate(el => getComputedStyle(el).borderRightColor)).not.toBe('rgba(0, 0, 0, 0)');
+  });
+});
+
 test('the index lists every ayah a search finds', async ({ page }) => {
   await open(page, '/read');
   await page.getByText(HAMD, { exact: true }).first().click();
