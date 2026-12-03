@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { sectionStart, surahTopicsOf, type TopicSection } from '@shared/quran/surahTopics';
-import { partAt, sectionEnd, surahStrip, type StripPiece } from '@shared/quran/surahRoute';
+import { partAt, sectionEnd, sectionsHolding, surahStrip, type StripPiece } from '@shared/quran/surahRoute';
 import { ayahCounts } from '@/lib/mushaf';
 import type { Palette } from '@/lib/palette';
 import PieceStrip from '@/ui/PieceStrip';
@@ -28,22 +28,30 @@ export default function SurahTopics({ surah, section, ayah, surface, palette, on
     const start = sectionStart(each);
     return onJump && start !== undefined ? () => onJump(start) : undefined;
   };
-  const top = topics.sections[section];
-  const part = top ? partAt(top, ayah) : -1;
+  const lit = ayah === undefined ? [section] : sectionsHolding(surah, ayah);
+  const count = ayahCounts.get(surah) ?? 0;
   const end = (each: TopicSection, here: boolean) => (here && ayah !== undefined ? `الآية ${num(ayah)}` : range(each));
-  const pieces = surahStrip(surah).map(piece => ({ from: piece.from, to: piece.to, label: pieceLabel(piece), on: piece.sections.includes(section) }));
+  const pieces = surahStrip(surah).map(piece => ({
+    from: piece.from, to: piece.to, label: pieceLabel(piece),
+    on: ayah === undefined ? piece.sections.includes(section) : ayah >= piece.from && ayah <= piece.to,
+  }));
+  const said = ayah === undefined ? '' : `الآية ${num(ayah)} من ${num(count)}، ${lit.length ? lit.map(i => `في القسم ${num(i + 1)} من ${num(topics.sections.length)}: ${topics.sections[i].title}`).join('، و') : 'بين قسمين'}`;
   return (
-    <View style={{ gap: 6 }}>
-      <PieceStrip pieces={pieces} count={ayahCounts.get(surah) ?? 0} at={ayah} palette={palette} />
+    <View style={{ gap: 6 }} accessible={!onJump} accessibilityLabel={onJump ? undefined : said}>
+      <PieceStrip pieces={pieces} count={count} at={ayah} palette={palette} />
       <ThreadList palette={palette}>
-        {topics.sections.map((each, i) => (
-          <View key={i}>
-            <ThreadRow number={i + 1} title={each.title} end={end(each, i === section && part < 0)} on={i === section} surface={surface} palette={palette} onPress={jump(each)} />
-            {i === section && (each.parts ?? []).map((sub, k) => (
-              <ThreadRow key={k} title={sub.title} end={end(sub, k === part)} on={k === part} surface={surface} palette={palette} onPress={jump(sub)} />
-            ))}
-          </View>
-        ))}
+        {topics.sections.map((each, i) => {
+          const on = lit.includes(i);
+          const part = on ? partAt(each, ayah) : -1;
+          return (
+            <View key={i}>
+              <ThreadRow number={i + 1} title={each.title} end={end(each, on && part < 0)} on={on} surface={surface} palette={palette} onPress={jump(each)} />
+              {on && (each.parts ?? []).map((sub, k) => (
+                <ThreadRow key={k} title={sub.title} end={end(sub, k === part)} on={k === part} surface={surface} palette={palette} onPress={jump(sub)} />
+              ))}
+            </View>
+          );
+        })}
       </ThreadList>
     </View>
   );

@@ -19,5 +19,14 @@ export function surahStrip(surah: number): StripPiece[] {
   return pieces;
 }
 
+const holds = (section: TopicSection, ayah: number) => {
+  const from = sectionStart(section);
+  const to = sectionEnd(section);
+  return from !== undefined && to !== undefined && ayah >= from && ayah <= to;
+};
+
+export const sectionsHolding = (surah: number, ayah: number): number[] =>
+  (surahTopicsOf(surah)?.sections ?? []).flatMap((section, i) => (holds(section, ayah) ? [i] : []));
+
 export const partAt = (section: TopicSection, ayah: number | undefined): number =>
-  ayah === undefined ? -1 : (section.parts ?? []).findIndex(part => { const from = sectionStart(part); const to = sectionEnd(part); return from !== undefined && to !== undefined && ayah >= from && ayah <= to; });
+  ayah === undefined ? -1 : (section.parts ?? []).findIndex(part => holds(part, ayah));

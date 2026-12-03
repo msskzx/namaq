@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import surahRows from './../data/quran/surahs.json';
-import { partAt, surahStrip } from './surahRoute';
+import { partAt, sectionsHolding, surahStrip } from './surahRoute';
 import { sectionStart, surahTopicsOf } from './surahTopics';
 
 const divided = surahRows.filter(row => surahTopicsOf(row.number));
@@ -26,13 +26,15 @@ describe("the strip over a surah's topics («مسار السورة»)", () => {
     }
   });
 
-  it('starts each piece at its first section, unless an earlier section already holds those ayat', () => {
-    for (const { number } of divided) {
-      const sections = surahTopicsOf(number)!.sections;
-      surahStrip(number).forEach((piece, i, pieces) => {
-        const from = sectionStart(sections[piece.sections[0]])!;
-        expect(piece.from, `${number}`).toBe(i && from <= pieces[i - 1].to ? pieces[i - 1].to + 1 : from);
-      });
+  it('lays the ayah inside a piece exactly when a section holds it, and that piece holds one of those sections', () => {
+    for (const { number, numberOfAyat } of divided) {
+      const pieces = surahStrip(number);
+      for (let ayah = 1; ayah <= numberOfAyat; ayah++) {
+        const held = sectionsHolding(number, ayah);
+        const piece = pieces.find(each => ayah >= each.from && ayah <= each.to);
+        expect(!!piece, `${number}:${ayah}`).toBe(held.length > 0);
+        if (piece) expect(piece.sections.some(i => held.includes(i)), `${number}:${ayah}`).toBe(true);
+      }
     }
   });
 
@@ -46,7 +48,17 @@ describe("the strip over a surah's topics («مسار السورة»)", () => {
   });
 });
 
-describe('the part of a section that holds an ayah', () => {
+describe('the sections and part that hold an ayah', () => {
+  it('names no section for an ayah the book leaves between two (al-An\'am 21, al-Fatiha\'s basmala)', () => {
+    expect(sectionsHolding(6, 21)).toEqual([]);
+    expect(sectionsHolding(1, 1)).toEqual([]);
+  });
+
+  it('names both sections where the book counts an ayah in two (Muhammad 29, al-Fatiha 5)', () => {
+    expect(sectionsHolding(47, 29)).toEqual([2, 3]);
+    expect(sectionsHolding(1, 5)).toEqual([2, 3]);
+  });
+
   it('finds al-Baqara 255 in «قِصص الإحياء والإماتة», and no part without an ayah', () => {
     const section = surahTopicsOf(2)!.sections[2];
     expect(section.parts![partAt(section, 255)].title).toBe('قِصص الإحياء والإماتة');

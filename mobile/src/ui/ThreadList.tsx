@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
+import { MIN_TAP } from '@/ui/tapSize';
 import { num } from '@shared/quran/arabicNumber';
 import { washOf, type Palette } from '@/lib/palette';
 
@@ -22,9 +23,10 @@ export function ThreadRow({ number, title, end, on, surface, palette, onPress }:
 }) {
   const small = number === undefined;
   const ring = on ? palette.accent : palette.rule;
-  return (
-    <TapRow onPress={onPress ?? (() => {})} disabled={!onPress} selected={on} label={`${title} ${end}`}
-      style={{ alignItems: 'center', gap: 10, paddingVertical: 4, paddingRight: small ? SIDE + DOT + 10 : SIDE, paddingLeft: 6, borderRadius: 10, backgroundColor: on ? washOf(palette, 'accent') : undefined }}>
+  const look = { flexDirection: 'row' as const, alignItems: 'center' as const, minHeight: MIN_TAP, gap: 10, paddingVertical: 4, paddingRight: small ? SIDE + DOT + 10 : SIDE, paddingLeft: 6, borderRadius: 10,
+    backgroundColor: on ? washOf(palette, 'accent') : undefined };
+  const content = (
+    <>
       {small
         ? <View style={{ position: 'absolute', right: SIDE + DOT / 2 - KNOT / 2, width: KNOT, height: KNOT, borderRadius: KNOT / 2, borderWidth: 1.5, borderColor: ring, backgroundColor: on ? palette.accent : surface }} />
         : (
@@ -34,6 +36,9 @@ export function ThreadRow({ number, title, end, on, surface, palette, onPress }:
         )}
       <Text style={{ flex: 1, textAlign: 'right', fontSize: small ? 15 : 17, lineHeight: small ? 24 : 28, color: on ? palette.accent : small ? palette.muted : palette.ink }}>{title}</Text>
       <Text style={{ fontSize: 14, lineHeight: 24, color: on ? palette.accent : palette.muted }}>{end}</Text>
-    </TapRow>
+    </>
   );
+  return onPress
+    ? <TapRow onPress={onPress} selected={on} label={`${number === undefined ? '' : `${num(number)}. `}${title} ${end}`} style={look}>{content}</TapRow>
+    : <View style={look}>{content}</View>;
 }
