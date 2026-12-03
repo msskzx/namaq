@@ -49,7 +49,7 @@ test.describe('reading Yasin', () => {
     await expect(here).toHaveCount(1);
     await expect(here).toHaveAccessibleName(new RegExp(`^${S(36)}، ص ٤٤٠`));
     await expect(here).toBeInViewport();
-    expect(await here.evaluate(el => getComputedStyle(el).borderRightWidth)).not.toBe('0px');
+    expect(await here.evaluate(el => getComputedStyle(el).borderRightColor)).not.toBe('rgba(0, 0, 0, 0)');
   });
 });
 
