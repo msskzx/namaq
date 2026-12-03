@@ -322,6 +322,8 @@ export function extractLinks(src = APP_SRC) {
         const ref = refOf(p, n.text);
         if (ref && !PASS_THROUGH.has(ref.name) && isHelperName(ref.name)) routes = helperRoutes(ref);
       }
+      // lib/ways.* is where routes are built from a caller's arguments (goTo, openInTab, openMushaf): its router calls carry no
+      // literal route by design, and the map reads each link at its caller instead. See docs/plans/links-stay-in-tab.md (step 2).
       if (!routes.size && ts.isCallExpression(n) && routerMethod(n) && !rel(p.file).startsWith('lib/ways.') && !isText(n.arguments[0])) {
         unresolved.push(`${rel(p.file)}:${lineOf(p, n)}`);
       }

@@ -1,4 +1,4 @@
-import { expect, open, test, openCards } from './fixtures';
+import { expect, longPress, open, test, openCards } from './fixtures';
 
 // The home and Quran buttons hold page stacks, so the back arrow (and the swipe from the right edge on a phone) goes one page back.
 // A Quran tool's grid goes straight to the Quran hub (owner, 2026-11-15).
@@ -123,4 +123,30 @@ test('a person found from home opens in the home tab, and back returns to the se
   await expect(page.getByRole('tab', { name: 'الرئيسية' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('button', { name: 'رجوع' }).last().click();
   await expect(page).toHaveURL(/\/search/);
+});
+
+// The mushaf and the library have no bar button of their own: the bar lights the Quran or home button over them. Leaving
+// them through that button and coming back by a link lands on their first page, with nothing left over from before
+// (docs/plans/links-stay-in-tab.md).
+test('the library and the mushaf keep no page from before when left through the lit bar button', async ({ page }) => {
+  await open(page, '/books');
+  await page.getByRole('link', { name: 'تيسير الكريم الرحمن' }).click();
+  await expect(page).toHaveURL(/\/book\?/);
+  await page.getByRole('tab', { name: 'الرئيسية' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('button', { name: 'المكتبة' }).first().click();
+  await expect(page).toHaveURL(/\/books$/);
+  await page.getByRole('button', { name: 'رجوع' }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await open(page, '/read');
+  const word = page.getByText('ٱلۡحَمۡدُ', { exact: true }).first();
+  await expect(async () => { await longPress(page, word); await expect(page.getByRole('toolbar')).toBeVisible({ timeout: 1500 }); }).toPass({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'صفحة الآية', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/ayah\?/);
+  await page.getByRole('tab', { name: 'القرآن' }).click();
+  await page.getByRole('tab', { name: 'الرئيسية' }).click();
+  await page.getByRole('button', { name: /^افتح المصحف (حيث توقفت|عند فاصلتك)/ }).first().click();
+  await expect(page).toHaveURL(/\/read$/);
+  await expect(page.getByText('مسار السورة')).toHaveCount(0);
 });

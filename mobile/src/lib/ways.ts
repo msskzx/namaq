@@ -25,6 +25,7 @@ let openTab = '(home)';
 export const noteTab = (name: string) => { openTab = name; };
 
 const HUBS = new Set(['/', '/quran', '/hadith', '/tarajim', '/quizzes', '/books', '/read']);
+const RESETS = new Set(['/', '/read', '/books']);
 const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('/quiz/');
 
 function openInTab(pathname: string, params: Record<string, string> = {}) {
@@ -51,7 +52,7 @@ function toTab(href: Href) {
   if (fromOver && router.canDismiss()) router.dismissAll();
   router.navigate(href, { withAnchor: true });
   const path = typeof href === 'string' ? href : href.pathname;
-  if (path === '/' && !fromOver) router.dismissAll();
+  if (RESETS.has(path) && !fromOver) router.dismissAll();
 }
 
 export const back = () => router.back();
