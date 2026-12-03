@@ -64,7 +64,7 @@ export default function CompareScreen() {
   };
   const [jumps, setJumps] = useState(0);
   const [focus, setFocus] = useState<Focus | undefined>(undefined);
-  useIntent('compare', ({ lead, other, ayat }) => {
+  useIntent('compare', true, ({ lead, other, ayat }) => {
     const find = (list: typeof visits) => list.findIndex(item => (item.lead === lead && (!other || item.other === other)) || (!!other && item.lead === other && item.other === lead));
     let list = visits;
     let at = find(list);

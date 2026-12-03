@@ -39,7 +39,7 @@ import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
 import { factSources, pageSources, saidBy } from '@shared/tarajim';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
-import { openBookAt, openIntent, openProphetStory, openSahih, openTreesOf, toTab } from '@/lib/ways';
+import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, toTab } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
@@ -90,7 +90,7 @@ export default function AyahScreen() {
       <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} />
       <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
         <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
-          lead={<IconButton framed tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openIntent({ tab: 'read', at: key })} />}
+          lead={<IconButton framed tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
           row={<>
             <IconButton name="سمّع" Icon={EyeOff} label="سمّع من هذه الآية" onPress={() => openIntent({ tab: 'read', at: key, recite: true })} />
             <IconButton name="نسيتها" Icon={forgot ? LightbulbOff : Lightbulb} label={forgot ? 'تذكّرتها' : 'نسيت الآية'} on={forgot} onPress={() => toggleForgotten(key)} />
@@ -116,7 +116,7 @@ export default function AyahScreen() {
         ))}
       </ScrollView>
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
-      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openIntent({ tab: 'read', at: `${s}:${a}` })} palette={palette} />
+      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openMushaf(`${s}:${a}`)} palette={palette} />
     </View>
   );
 }
@@ -252,7 +252,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         <Part {...common} Icon={TableOfContents} title="مسار السورة" sub={`${surahName(surah)} · ${sectionsWord(count)}`} label={`موضوعات سورة ${surahName(surah)}`}
           open={() => onTopic({ surah, section: section.section, ayah: at })}
           source={topics ? [{ line: 'التفسير الموضوعي لسور القرآن الكريم', quotes: [{ text: '', cite: surahTopicsCredit(topics) }] }] : undefined}>
-          <SurahTopics surah={surah} section={section.section} ayah={at} surface={palette.card} palette={palette} />
+          <SurahTopics surah={surah} section={section.section} ayah={at} surface={palette.card} palette={palette} onJump={to => openMushaf(`${surah}:${to}`)} />
         </Part>
       );
     }

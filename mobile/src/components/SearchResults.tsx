@@ -14,7 +14,7 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
 import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
 import { openDhikr } from '@/lib/adhkar';
-import { openIntent as go, openProphetStory, toTab } from '@/lib/ways';
+import { openIntent as go, openMushaf, openProphetStory, toTab } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useDebounced } from '@/lib/hooks/useDebounced';
@@ -45,14 +45,14 @@ function HitRow({ hit, palette, onWord }: { hit: SearchHit; palette: Palette; on
   switch (hit.kind) {
     case 'surah':
       return (
-        <Pressable onPress={() => go({ tab: 'read', at: `${hit.number}:1` })} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
+        <Pressable onPress={() => openMushaf(`${hit.number}:1`)} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
           <Text style={{ width: 30, color: palette.muted, fontSize: 13, textAlign: 'center' }}>{num(hit.number)}</Text>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{hit.name}</Text>
         </Pressable>
       );
     case 'ayah':
       return (
-        <Card palette={palette} pad={[8, 12]} onPress={() => go({ tab: 'read', at: hit.key })} accessibilityRole="link" accessibilityLabel={ayahLabel(hit.key)} style={{ marginBottom: 8 }}>
+        <Card palette={palette} pad={[8, 12]} onPress={() => openMushaf(hit.key)} accessibilityRole="link" accessibilityLabel={ayahLabel(hit.key)} style={{ marginBottom: 8 }}>
           <LitAyat ayat={[{ key: hit.key, words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayahLabel(hit.key)}</Text>
         </Card>
@@ -121,7 +121,7 @@ function HitRow({ hit, palette, onWord }: { hit: SearchHit; palette: Palette; on
       );
     case 'note':
       return (
-        <Pressable onPress={() => go({ tab: 'read', at: hit.key })} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
+        <Pressable onPress={() => openMushaf(hit.key)} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.text}</Text>
             <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayahLabel(hit.key)}</Text>

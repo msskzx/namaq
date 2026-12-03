@@ -74,7 +74,7 @@ export default function BranchesScreen() {
   const startMode = start?.view && start.id && pieces?.[startIndex ?? -1] && [pieces[startIndex!].id, ...aliasesOf(pieces[startIndex!])].includes(start.id) ? start.view : undefined;
   const [jumps, setJumps] = useState(0);
   const openPart = useCallback((piece: BranchPiece) => change({ ...list, query: piece.text }, { id: piece.id, query: piece.text }), [change, list]);
-  useIntent('branches', intent => {
+  useIntent('branches', true, intent => {
     setJumps(value => value + 1);
     const found = intent.open && !intent.saved && !intent.query ? listShowing({ ...EMPTY_LIST, saved: true }, intent.open, bookmarks) : null;
     const view = intent.view;

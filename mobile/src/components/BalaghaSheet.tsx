@@ -23,7 +23,7 @@ import Tabs from '@/ui/Tabs';
 import Folded from '@/ui/Folded';
 import Pickable from '@/ui/Pickable';
 import Chip from '@/ui/Chip';
-import { openIntent, toTab } from '@/lib/ways';
+import { openMushaf, toTab } from '@/lib/ways';
 import { plainName, termOfParagraph } from '@shared/quran/balaghaTerms';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLoaded } from '@/lib/hooks/useLoaded';
@@ -96,7 +96,7 @@ function Itqan({ paragraphs, palette, onSpan, onClose, inline }: { paragraphs: I
               const [surah, number] = key.split(':').map(Number);
               return <Chip key={key} small role={onClose ? 'button' : 'text'} label={`${surahNames[surah] ?? num(surah)} ${num(number)}`} on={false} palette={palette}
                 accessibilityLabel={onClose ? `افتح ${surahNames[surah] ?? num(surah)} ${num(number)} في المصحف` : undefined}
-                onPress={onClose && (() => { onClose(); openIntent({ tab: 'read', at: key }); })} />;
+                onPress={onClose && (() => { onClose(); openMushaf(key); })} />;
             })}
           </View>
         </Folded>

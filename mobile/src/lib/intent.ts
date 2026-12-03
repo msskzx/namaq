@@ -14,10 +14,10 @@ export function setIntent(intent: Intent) {
   listeners.forEach(listener => listener());
 }
 
-export function useIntent<T extends Intent['tab']>(tab: T, take: (intent: Extract<Intent, { tab: T }>) => void) {
+export function useIntent<T extends Intent['tab']>(tab: T, on: boolean, take: (intent: Extract<Intent, { tab: T }>) => void) {
   const intent = useSyncExternalStore(subscribe, () => pending);
   useEffect(() => {
-    if (!intent || intent.tab !== tab) return;
+    if (!on || !intent || intent.tab !== tab) return;
     pending = null;
     take(intent as Extract<Intent, { tab: T }>);
   }, [intent]); // eslint-disable-line react-hooks/exhaustive-deps

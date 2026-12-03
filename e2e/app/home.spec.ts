@@ -1,4 +1,4 @@
-import { expect, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test } from './fixtures';
+import { expect, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import * as adhan from 'adhan';
@@ -69,7 +69,7 @@ test.describe('a new user', () => {
       const sides = page.getByRole('button', { name: /^اقرأ .+ في المصحف$/ });
       await expect(sides).toHaveCount(2);
       await sides.first().click();
-      await expect(page).toHaveURL(/\/read/);
+      await expect(page).toHaveURL(/\/mushaf\?at=/);
     });
 
     // Owner, 2026-11-28: in the matrix, the switch to the tree and the way to the mutashabihat share one tree button.
@@ -382,7 +382,7 @@ test.describe('a new user', () => {
       // Answered, «افتح» opens the ayah in the reader, never the quizzes page (owner, 2026-11-22).
       await expect(openAnswer).toHaveCount(1);
       await openAnswer.click();
-      await expect(page).toHaveURL(/\/read/);
+      await expect(page).toHaveURL(/\/mushaf\?at=/);
     });
   });
 
@@ -430,7 +430,7 @@ test.describe('a new user', () => {
     await page.getByRole('button', { name: 'البحث' }).click();
     await page.getByLabel('ابحث في كل شيء').fill('الكهف');
     await page.getByRole('link', { name: `١٨ ${S(18)}` }).click();
-    await expect.poll(() => readerPage(page)).toBe(293);
+    await mushafAt(page, '18:1', 293);
   });
 
   test('the settings sheet opens from home', async ({ page }) => {
@@ -461,7 +461,7 @@ test.describe('a returning user', () => {
     await expect(page.getByLabel(/^آية: ٱللَّهُ لَآ إِلَٰهَ/)).toBeVisible();
     await page.getByRole('tab', { name: 'المحفوظات', exact: true }).click();
     await page.getByRole('button', { name: 'في المصحف' }).click();
-    await expect.poll(() => readerPage(page)).toBe(42);
+    await mushafAt(page, '2:255', 42);
   });
 
   // «مدونتي» in the mushaf's order (owner, 2026-11-24): each surah's name over what was kept in it, a line of what and when
@@ -489,7 +489,7 @@ test.describe('a returning user', () => {
     await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().click();
     await expect(page.getByRole('heading', { name: 'التفسير', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'في المصحف' }).filter({ visible: true }).click();
-    await expect.poll(() => readerPage(page)).toBe(42);
+    await mushafAt(page, '2:255', 42);
   });
 
   test('a saved ayah comes up in the feed as its mushaf lines', async ({ page }) => {

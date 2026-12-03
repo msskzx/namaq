@@ -12,7 +12,7 @@ flowchart RL
   in3(["غرفة الاختبار الجماعي"]) --> me
   in4(["الاختبار"]) --> me
   in5(["مصطلحات البلاغة"]) --> me
-  me -- "افتح ‹› في المصحف" --> out0["المصحف"]
+  me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
 ```
 
 ## Ways in
@@ -28,7 +28,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TermExampleCard` | افتح ‹› في المصحف | [المصحف](read.md) | [components/BalaghaTerm.tsx:56](../../mobile/src/components/BalaghaTerm.tsx#L56) |
+| `TermExampleCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/BalaghaTerm.tsx:56](../../mobile/src/components/BalaghaTerm.tsx#L56) |
 
 ## Sheets
 

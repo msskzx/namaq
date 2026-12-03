@@ -24,7 +24,7 @@ export const isOverTabs = () => overTabs;
 let openTab = '(home)';
 export const noteTab = (name: string) => { openTab = name; };
 
-function openInTab(pathname: '/ayah' | '/prophets/[slug]', params: Record<string, string>) {
+function openInTab(pathname: '/ayah' | '/prophets/[slug]' | '/mushaf', params: Record<string, string>) {
   if (overTabs && router.canDismiss()) router.dismissAll();
   router.push({ pathname: `/(tabs)/${openTab}${pathname}`, params });
 }
@@ -57,7 +57,7 @@ export function openTreesOf(ayah: string) {
 }
 
 export function followWay(way: CardWay, target?: CompareTarget) {
-  if (way.to === 'mushaf') { setIntent({ tab: 'read', at: way.at }); toTab('/read'); return; }
+  if (way.to === 'mushaf') { openMushaf(way.at); return; }
   if (way.to === 'trees') { openTreesOf(way.ayah); return; }
   if (way.to === 'compare') { const picked = target ?? way.targets[0]; if (picked) openCompare(picked); return; }
   const view = way.to === 'tree' ? 'tree' as const : undefined;
@@ -83,6 +83,9 @@ export const openUtility = (view: UtilityView, spot?: 'qibla') => {
 
 export const openAyahPage = (key: string, at?: string, word?: number) =>
   openInTab('/ayah', { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}) });
+
+export const openMushaf = (at: string, word?: number) =>
+  openInTab('/mushaf', { at, ...(word !== undefined ? { word: String(word) } : {}) });
 
 export const openProphetStory = (slug: string, event?: number) =>
   openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });

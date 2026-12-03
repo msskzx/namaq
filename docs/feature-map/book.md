@@ -10,7 +10,7 @@ flowchart RL
   in1(["مدونتي"]) --> me
   in2(["صفحة الآية"]) --> me
   in3(["المكتبة"]) --> me
-  me -- "…" --> out0["المصحف"]
+  me -- "…" --> out0["المصحف عند آية"]
   me -.-> sheet0{{"BookSheet"}}
   me -.-> sheet1{{"FloatingMenu"}}
 ```
@@ -26,7 +26,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BookReader` | (openAyah) | [المصحف](read.md) | [screens/book.tsx:123](../../mobile/src/screens/book.tsx#L123) |
+| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:121](../../mobile/src/screens/book.tsx#L121) |
 
 ## Sheets
 

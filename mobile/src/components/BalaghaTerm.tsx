@@ -9,7 +9,7 @@ import { exampleSource, exampleWords, termSource, type BalaghaTerm, type TermExa
 import { surahNames } from '@/lib/branches';
 import { placesLabel } from '@shared/quran/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { openIntent } from '@/lib/ways';
+import { openMushaf } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import BookRuns from './quran/text/BookRuns';
 import LitAyat from './quran/text/LitAyat';
@@ -53,7 +53,7 @@ export function TermExampleCard({ example, head, palette }: { example: TermExamp
         {example.ayat.map(key => {
           const [surah, number] = key.split(':').map(Number);
           const name = `${surahNames[surah] ?? num(surah)} ${num(number)}`;
-          return <Chip key={key} small label={name} on={false} palette={palette} accessibilityLabel={linked ? `افتح ${name} في المصحف` : undefined} role={linked ? 'button' : 'text'} onPress={linked ? () => openIntent({ tab: 'read', at: key }) : undefined} />;
+          return <Chip key={key} small label={name} on={false} palette={palette} accessibilityLabel={linked ? `افتح ${name} في المصحف` : undefined} role={linked ? 'button' : 'text'} onPress={linked ? () => openMushaf(key) : undefined} />;
         })}
       </View>}>
       <ExampleAyat example={example} palette={palette} />
