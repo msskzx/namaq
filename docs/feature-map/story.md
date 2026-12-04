@@ -30,8 +30,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SahihHead` | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:53](../../mobile/src/components/Sahih.tsx#L53) |
-|  | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:53](../../mobile/src/components/Sahih.tsx#L53) |
+| `SahihHead` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:57](../../mobile/src/components/Sahih.tsx#L57) |
+|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:57](../../mobile/src/components/Sahih.tsx#L57) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:116](../../mobile/src/components/battles/BattleParts.tsx#L116) |
 | `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:75](../../mobile/src/screens/story.tsx#L75) |
 

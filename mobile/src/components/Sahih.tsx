@@ -22,6 +22,7 @@ import type { Palette } from '@/lib/theme';
 import { addBook } from '@/lib/books';
 import { lastOpened, type SahihState } from '@/lib/sahih';
 import { openBab, openKitab } from '@/lib/ways';
+import { useLinked } from '@/lib/linksOff';
 
 
 const body = (palette: Palette, big = false) => ({ color: palette.ink, fontSize: big ? 21 : 19, lineHeight: big ? 40 : 36, textAlign: 'right' as const });
@@ -49,8 +50,12 @@ export function SahihWords({ chain, words, palette, big }: { chain: string; word
 export function SahihHead({ book, n, also = [], palette }: { book: SahihIndex; n: number; also?: number[]; palette: Palette }) {
   const place = placeOf(book, n);
   const bab = place?.bab?.title ? place.bab : undefined;
+  const linked = useLinked();
+  const where = place && `${place.kitab.title}${bab ? ` › ${bab.title}` : ''}`;
   return <>
-    {place && <Button variant="plain" label={`${place.kitab.title}${bab ? ` › ${bab.title}` : ''}`} onPress={() => (bab ? openBab(book.slug, place.kitab.n, place.kitab.babs.indexOf(bab)) : openKitab(book.slug, place.kitab.n))} />}
+    {place && (linked
+      ? <Button variant="plain" label={where!} onPress={() => (bab ? openBab(book.slug, place.kitab.n, place.kitab.babs.indexOf(bab)) : openKitab(book.slug, place.kitab.n))} />
+      : <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{where}</Text>)}
     {book.headingsBy === 'nawawi' && bab && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginTop: -10 }}>تبويب النووي</Text>}
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{`${book.title} ${[n, ...also].map(each => num(each)).join(' - ')}`}</Text>
   </>;
