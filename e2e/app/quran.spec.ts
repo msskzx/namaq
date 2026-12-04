@@ -331,6 +331,19 @@ test.describe('branches', () => {
     // The surah's name comes first, then the ayat, in one label on the right (the matrix's head).
     await expect(page.getByText(`${S(15)} ٤٥–٤٦`, { exact: true }).first()).toBeVisible();
   });
+
+  test('leaves under one branch share one width, and the surah chips head the tree, clear of its buttons', async ({ page }) => {
+    await search(page, 'إن المتقين في');
+    await page.getByRole('button', { name: /اضغط لإخفاء التلميح/ }).click();
+    await page.evaluate(() => document.fonts.ready);
+    const tur = (await page.getByRole('button', { name: new RegExp(`^${S(52)} ١٧ `) }).first().boundingBox())!;
+    const qamar = (await page.getByRole('button', { name: new RegExp(`^${S(54)} ٥٤ `) }).first().boundingBox())!;
+    expect(Math.abs(tur.width - qamar.width)).toBeLessThan(1);
+    const chip = (await page.getByRole('button', { name: `سورة ${S(52)}` }).boundingBox())!;
+    const save = (await page.getByRole('button', { name: 'حفظ الشجرة' }).filter({ visible: true }).first().boundingBox())!;
+    expect(chip.y + chip.height).toBeLessThanOrEqual(tur.y);
+    expect(chip.y + chip.height).toBeLessThanOrEqual(save.y);
+  });
 });
 
 test('compare shows a pair and its card actions', async ({ page }) => {

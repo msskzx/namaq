@@ -4,6 +4,8 @@ export type Size = { width: number; height: number };
 export const MAX_SCALE = 3;
 const MAX_FIT = 1.4;
 
+export const fittedHeight = (content: Size, width: number) => Math.ceil(content.height * Math.min(MAX_FIT, width / content.width));
+
 export function fitCamera(content: Size, view: Size): Camera {
   'worklet';
   const s = Math.min(MAX_FIT, view.width / content.width, view.height / content.height);

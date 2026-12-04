@@ -1,6 +1,6 @@
 import { markTone } from '@/lib/marks';
 import { bandJoins, type BandJoin } from '@shared/quran/quranText/bands';
-import { createContext, Fragment, memo, useContext, useId, useRef, useState, type ComponentRef } from 'react';
+import { createContext, Fragment, memo, useCallback, useContext, useId, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Text, UI_SCALE } from '@/ui/Text';
@@ -24,6 +24,7 @@ import type { SceneBox, SceneEdge, ScenePart, SceneText, TreeScene } from '@/lib
 import { TreeText, useWordSize } from './quran/text/AyahFlow';
 import { FLOW_LINE } from '@shared/quran/quranText/flow';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import IconButton from '@/ui/IconButton';
 
 type Tap = (ayahKeys: string[], lightPath?: () => void) => void;
@@ -41,6 +42,7 @@ const isLit = (shared: Shared, growth: TreeGrowth, ayahKeys: string[]) => growth
   : !!shared.paths && ayahKeys.some(key => shared.paths!.lit.has(key));
 const tapped = (shared: Shared, ayahKeys: string[]) => !shared.paths ? [] : ayahKeys.filter(key => [...shared.paths!.pinned].some(([id, lit]) => id !== 'search' && lit.includes(key)));
 const Growth = createContext<TreeGrowth>(NO_GROWTH);
+const SiblingLeaves = createContext<{ width?: number; report: (id: string, width: number) => void } | null>(null);
 type Host = ComponentRef<typeof View>;
 type Registry = Map<string, { view: Host | null; text: SceneText }>;
 const Boxes = createContext<Registry | null>(null);
@@ -252,12 +254,15 @@ function Box({ id, ayahKeys, leaf, shared, muted, text, tools, width, children }
   const onPath = isLit(shared, growth, ayahKeys);
   const selected = !!paths?.pinned.has(pathToggleKey(id, ayahKeys));
   const [pressed, setPressed] = useState(false);
+  const siblings = useContext(SiblingLeaves);
+  const level = leaf && !down ? siblings : null;
   const tap = () => shared.onTap(ayahKeys, paths ? () => paths.pin(id, ayahKeys) : undefined);
   return (
     <Fade id={id}>
-      <View ref={register}
+      <View ref={register} onLayout={level ? event => level.report(id, Math.ceil(event.nativeEvent.layout.width)) : undefined}
         style={{
           maxWidth: width ?? (down ? (leaf ? 176 : 384) : leaf ? 208 : 192),
+          minWidth: level?.width,
           borderWidth: 1,
           borderStyle: muted ? 'dashed' : 'solid',
           borderColor: asked ? palette.accent : growth.now.has(id) || onPath || selected ? palette.path : pressed ? palette.accent : muted ? palette.muted : palette.rule,
@@ -342,7 +347,13 @@ function Fan({ entries, shared, join, bare, onSpans }: { entries: Entry[]; share
   const spine = litShown.some(Boolean) ? litSpine(spans, litShown, whole) : null;
   const drawn = growing && shown.some(Boolean) ? litSpine(spans, shown, whole) : null;
   useOnChange([spans], () => { if (onSpans && spans.length === entries.length && spans.every(Boolean)) onSpans(spans); });
+  const [leafWidths, setLeafWidths] = useState<Record<string, number>>({});
+  useAdjustOn([entries.map(entry => entry.id).join(' '), shared.size], () => setLeafWidths({}));
+  const report = useCallback((id: string, width: number) => setLeafWidths(old => (old[id] === width ? old : { ...old, [id]: width })), []);
+  const widest = Math.max(0, ...entries.map(entry => leafWidths[entry.id] ?? 0)) || undefined;
+  const siblings = useMemo(() => ({ width: widest, report }), [widest, report]);
   return (
+    <SiblingLeaves.Provider value={siblings}>
     <View style={{ flexDirection: down ? 'row' : 'column', alignItems: join ? 'stretch' : 'flex-start' }} onLayout={event => setWhole(down ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)}>
       {entries.map((entry, i) => (
         <View key={entry.id} style={{ flexDirection: down ? 'column' : 'row', alignItems: 'center' }}
@@ -357,6 +368,7 @@ function Fan({ entries, shared, join, bare, onSpans }: { entries: Entry[]; share
       {!bare && drawn && <Spine key={down ? 'drawn-down' : 'drawn-side'} range={drawn} color={palette.rule} down={down} from={whole / 2} />}
       {!bare && spine && <Spine key={down ? 'lit-down' : 'lit-side'} range={spine} color={palette.path} down={down} from={whole / 2} grow={growing} />}
     </View>
+    </SiblingLeaves.Provider>
   );
 }
 
