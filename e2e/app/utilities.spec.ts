@@ -1,4 +1,5 @@
 import { dhikrById } from '../../shared/adhkar';
+import type { Locator, Page } from '@playwright/test';
 import { expect, open, test } from './fixtures';
 
 // The utilities open from home's buttons (owner, 2026-11-18): «القبلة» on the qibla, «الأذكار» on the adhkar. Two pages
@@ -56,6 +57,15 @@ test('a sideways swipe moves to the adhkar and its icon', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'التقويم الهجري' }).filter({ visible: true })).toBeInViewport();
 });
 
+const onScreen = async (page: Page, found: Locator) => {
+  const width = page.viewportSize()?.width ?? 0;
+  for (const one of await found.all()) {
+    const box = await one.boundingBox();
+    if (box && box.x >= 0 && box.x + box.width <= width) return one;
+  }
+  throw new Error(`nothing on screen matches ${found}`);
+};
+
 // The adhkar (owner, 2026-11-24): the times as a list, a time's adhkar as rows, a dhikr open full screen that swipes
 // through the rest; what was said is kept until the day ends.
 test('the adhkar: a time, its list, a dhikr open with its count kept for the day, its whole report and its source', async ({ page }) => {
@@ -82,8 +92,8 @@ test('the adhkar: a time, its list, a dhikr open with its count kept for the day
   await page.getByRole('button', { name: 'من جديد' }).filter({ visible: true }).first().click();
   await expect(page.getByRole('button', { name: /^عُدَّ مرة/ }).filter({ visible: true }).first()).toHaveAccessibleName('عُدَّ مرة، ٠ من ٣');
   // The whole report, al-Nawawi's own words, folded under the dhikr (owner, 2026-11-24: a sample on one or two first).
-  await page.getByRole('button', { name: 'الحديث كاملًا كما رواه النووي' }).filter({ visible: true }).first().click();
-  await expect(page.getByText(/هذا لفظ الترمذي/).filter({ visible: true }).first()).toBeVisible();
+  await (await onScreen(page, page.getByRole('button', { name: 'الحديث كاملًا كما رواه النووي' }))).click();
+  await expect(await onScreen(page, page.getByText(/هذا لفظ الترمذي/))).toBeVisible();
   // A card's source line opens on al-Nawawi's words and the scholar's grade (owner, 2026-11-20).
   await page.getByRole('button', { name: /^المصدر: الأذكار ٧٨ ح٢١٣/ }).filter({ visible: true }).first().click();
   await expect(page.getByText('«قال الترمذي: هذا حديث حسن صحيح»', { exact: false }).filter({ visible: true }).first()).toBeVisible();

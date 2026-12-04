@@ -22,9 +22,9 @@ export function adhkarQuotes(item: Dhikr): { text: string; cite: string; url: st
     ...(item.repeat ? [{ text: item.repeat.quote, ...at }] : []),
     ...(item.instructionQuote ? [{ text: item.instructionQuote, ...at }] : []),
     ...(item.noteQuote ? [{ text: item.noteQuote, ...at }] : []),
-    ...[...(item.fixes ?? []), ...(item.reportFixes ?? [])].map(fix => ({
+    ...[...(item.fixes ?? []).map(fix => ({ fix, copy: 'في المطبوع' })), ...(item.reportFixes ?? []).map(fix => ({ fix, copy: 'في نسختنا' }))].map(({ fix, copy }) => ({
       text: fix.quote,
-      cite: `في المطبوع «${fix.printed}»، والصواب «${fix.reads}» كما هنا: ${adhkarCite(fix.citation)}`,
+      cite: `${copy} «${fix.printed}»، والصواب «${fix.reads}» كما هنا: ${adhkarCite(fix.citation)}`,
       url: fix.citation.url,
     })),
     ...item.grades.map(grade => ({
