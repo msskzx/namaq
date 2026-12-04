@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import land from '@shared/data/battles/land.json';
-import { frameOf, LABEL_HALO, landPath, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
+import { frameOf, LABEL_HALO, landPath, MAP_MARK, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
 import { LANDMARKS, PLACES } from '@shared/battles/places';
 import type { Palette } from '@/lib/theme';
 import TapRow from '@/ui/TapRow';
@@ -15,7 +15,7 @@ const ASPECT = MAP_ASPECT;
 const NEAR = 7;
 
 export type PinLook = 'lit' | 'quiet' | 'choice' | 'selected' | 'right' | 'wrong';
-const HALO: Record<PinLook, number> = { lit: 16, right: 16, selected: 15, wrong: 15, choice: 8, quiet: 6 };
+const HALO: Record<PinLook, number> = { lit: MAP_MARK.litGlow, right: MAP_MARK.litGlow, selected: 15, wrong: 15, choice: 8, quiet: 6 };
 export type MapPlace = { name: string; at: LonLat; look?: PinLook };
 
 const KNOWN = LANDMARKS.map(key => PLACES[key].name);
@@ -43,8 +43,8 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
     const shown = cities.map(city => { const [x, y] = at(city.at); return { name: city.name, x, y }; });
     const named = (look: PinLook) => look === 'lit' || look === 'right' || look === 'wrong';
     const labels = placeLabels([
-      ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), KNOWN) : '', size: 16, r: HALO[pin.look] })),
-      ...shown.map(city => ({ x: city.x, y: city.y, text: city.name, size: 14, r: 4 })),
+      ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), KNOWN) : '', size: MAP_MARK.pinName, r: HALO[pin.look] })),
+      ...shown.map(city => ({ x: city.x, y: city.y, text: city.name, size: MAP_MARK.cityName, r: MAP_MARK.city / 2 })),
     ], width, height, room);
     return {
       height, d: landPath(land as unknown as LonLat[][], box, width),
@@ -78,7 +78,7 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
         <Circle cx={x} cy={y} r={7.5} fill={palette.accent} stroke={palette.paper} strokeWidth={2} />
       </G>;
       default: return <G>
-        <Circle cx={x} cy={y} r={16} fill={palette.accent} fillOpacity={0.2} />
+        <Circle cx={x} cy={y} r={MAP_MARK.litGlow} fill={palette.accent} fillOpacity={0.2} />
         <Circle cx={x} cy={y} r={7.5} fill={palette.accent} stroke={palette.paper} strokeWidth={2} />
       </G>;
     }
@@ -92,14 +92,14 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
           <Path d={drawing.d} fill={palette.paperDeep} stroke={palette.rule} strokeOpacity={0.9} strokeWidth={0.8} fillRule="evenodd" />
           {drawing.cities.map(({ name, x, y, label: at }) => (
             <G key={name}>
-              <Rect x={x - 3.5} y={y - 3.5} width={7} height={7} fill={palette.ink} />
-              {at && label(at, name, 14)}
+              <Rect x={x - MAP_MARK.city / 2} y={y - MAP_MARK.city / 2} width={MAP_MARK.city} height={MAP_MARK.city} fill={palette.ink} />
+              {at && label(at, name, MAP_MARK.cityName)}
             </G>
           ))}
           {[...drawing.pins].reverse().map(({ name, text, x, y, look, label: at }) => (
             <G key={`${look}:${name}`}>
               {dot(look, x, y)}
-              {at && label(at, text, 16)}
+              {at && label(at, text, MAP_MARK.pinName)}
             </G>
           ))}
         </Svg>

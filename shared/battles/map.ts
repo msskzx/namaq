@@ -76,6 +76,8 @@ export type PlacedLabel = { x: number; y: number; anchor: 'start' | 'middle' | '
 
 export const LABEL_HALO = 2;
 
+export const MAP_MARK = { pinName: 16, cityName: 14, city: 7, litGlow: 16 };
+
 const AMIRI_INK = { advance: 0.52, up: 1.02, down: 0.56 };
 
 const overlaps = (a: readonly number[], b: readonly number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];

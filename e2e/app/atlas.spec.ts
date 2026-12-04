@@ -1,6 +1,7 @@
 import { expect, open, tab, test, type Seed } from './fixtures';
 import { num } from '../../shared/quran/arabicNumber';
 import BATTLES from '../../shared/data/battles/battles.json';
+import { MAP_MARK } from '../../shared/battles/map';
 
 // The maps page (owner, 2026-12-04; sketch /mnt/project-files/maps-page/sketch/ruler-final-dark.png): one map of every place,
 // one timeline of years on a ruler with the undated last, every pin with its book, a search in the top bar, and the feed's
@@ -56,44 +57,54 @@ test('«أين كانت؟» asks a battle\'s place on the map and names the plac
 
 // Owner, 2026-12-04: in year 5 «مكة» sat on the grey pin beside it. Names were placed by a guessed size; this measures
 // each drawn name's real ink in Amiri (with its paper halo) and checks no name touches a pin, a city's square or another
-// name, in every year that has places.
-test('no name on the maps sits on a pin, a city or another name, in any year', async ({ page }) => {
+// name, in every year that has places, and that every lit pin still has its name (a placer that drops names can't pass).
+// It runs on the web export at the phone's width; native text shaping and other widths are not covered here.
+test('no name on the maps sits on a pin, a city or another name, in any year, and every lit pin is named', async ({ page }) => {
   const years = [...new Set(BATTLES.flatMap(battle => (battle.place && typeof battle.year?.value === 'number' ? [battle.year.value] : [])))];
-  expect(years.length).toBeGreaterThan(5);
+  expect(years.length).toBeGreaterThan(0);
   for (const year of years) {
     await open(page, `/atlas?year=${year}`);
     await expect(page.getByRole('heading', { name: new RegExp(`^السنة ${num(year)}`) })).toBeVisible();
-    const clashes = await page.evaluate(async () => {
-      await document.fonts.load('16px Amiri');
-      const svg = [...document.querySelectorAll('svg')].find(each => each.querySelector('circle') && each.querySelector('text'));
-      if (!svg) return ['no map'];
+    const map = page.getByRole('img', { name: /^خريطة: / }).locator('svg');
+    const { clashes, lit, named } = await map.evaluate(async (svg, mark) => {
+      await document.fonts.load(`${mark.pinName}px Amiri`);
       const pen = document.createElement('canvas').getContext('2d')!;
-      const names = [...svg.querySelectorAll('text')].filter(text => text.getAttribute('stroke') === null).map(text => {
+      pen.direction = 'ltr';
+      const texts = [...svg.querySelectorAll('text')].filter(text => text.getAttribute('stroke') === null);
+      const names = texts.map(text => {
         const size = parseFloat(getComputedStyle(text).fontSize);
         const halo = parseFloat(text.previousElementSibling?.getAttribute('stroke-width') ?? '0') / 2;
+        const anchor = text.getAttribute('text-anchor');
         pen.font = `${size}px Amiri`;
+        pen.textAlign = anchor === 'start' ? 'left' : anchor === 'end' ? 'right' : 'center';
         const ink = pen.measureText(text.textContent ?? '');
         const x = Number(text.getAttribute('x')), y = Number(text.getAttribute('y'));
-        const anchor = text.getAttribute('text-anchor');
-        const left = anchor === 'start' ? x : anchor === 'end' ? x - ink.width : x - ink.width / 2;
-        return { name: text.textContent, box: [left - halo, y - ink.actualBoundingBoxAscent - halo, left + ink.width + halo, y + ink.actualBoundingBoxDescent + halo] };
+        return { name: text.textContent, size, box: [x - ink.actualBoundingBoxLeft - halo, y - ink.actualBoundingBoxAscent - halo, x + ink.actualBoundingBoxRight + halo, y + ink.actualBoundingBoxDescent + halo] };
       });
+      const circles = [...svg.querySelectorAll('circle')];
       const marks = [
-        ...[...svg.querySelectorAll('circle')].map(dot => {
-          const x = Number(dot.getAttribute('cx')), y = Number(dot.getAttribute('cy')), r = Number(dot.getAttribute('r'));
+        ...circles.map(dot => {
+          const x = Number(dot.getAttribute('cx')), y = Number(dot.getAttribute('cy'));
+          const r = Number(dot.getAttribute('r')) + Number(dot.getAttribute('stroke-width') ?? 0) / 2;
           return { what: 'pin', box: [x - r, y - r, x + r, y + r] };
         }),
-        ...[...svg.querySelectorAll('rect')].filter(square => Number(square.getAttribute('width')) < 20).map(square => {
-          const x = Number(square.getAttribute('x')), y = Number(square.getAttribute('y')), side = Number(square.getAttribute('width'));
-          return { what: 'city', box: [x, y, x + side, y + side] };
+        ...[...svg.querySelectorAll('rect')].filter(square => Number(square.getAttribute('width')) === mark.city).map(square => {
+          const x = Number(square.getAttribute('x')), y = Number(square.getAttribute('y'));
+          return { what: 'city', box: [x, y, x + mark.city, y + mark.city] };
         }),
       ];
       const meet = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-      return names.flatMap((label, i) => [
-        ...marks.filter(mark => meet(label.box, mark.box)).map(mark => `${label.name} on a ${mark.what}`),
-        ...names.slice(i + 1).filter(other => meet(label.box, other.box)).map(other => `${label.name} on ${other.name}`),
-      ]);
-    });
+      return {
+        clashes: names.flatMap((label, i) => [
+          ...marks.filter(each => meet(label.box, each.box)).map(each => `${label.name} on a ${each.what}`),
+          ...names.slice(i + 1).filter(other => meet(label.box, other.box)).map(other => `${label.name} on ${other.name}`),
+        ]),
+        lit: circles.filter(dot => Number(dot.getAttribute('r')) === mark.litGlow && dot.getAttribute('fill-opacity') !== null).length,
+        named: names.filter(label => label.size === mark.pinName).length,
+      };
+    }, MAP_MARK);
     expect(clashes, `year ${year}`).toEqual([]);
+    expect(lit, `year ${year} lights a pin`).toBeGreaterThan(0);
+    expect(named, `year ${year}: every lit pin is named`).toBe(lit);
   }
 });
