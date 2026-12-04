@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from 'react';
+import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { CARD_CAP_SHARE } from '@shared/homeFeed';
@@ -8,7 +8,8 @@ import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
-import { InsideCard, RowSlot, type Slot } from '@/ui/cardContext';
+import { InsideCard, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
 
 export { OutsideCard, useCardRow, useInsideCard } from '@/ui/cardContext';
@@ -113,8 +114,25 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   accessibilityState?: { selected?: boolean; disabled?: boolean; expanded?: boolean };
 }) {
   const inside = useContext(InsideCard);
-  const look: ViewStyle = inside && !node ? {
-    borderTopWidth: 1, borderColor: palette.rule, gap,
+  const outer = useContext(OuterCardContext);
+  const own = useRef<ComponentRef<typeof View>>(null);
+  const [laidOut, setLaidOut] = useState(0);
+  const [atTop, setAtTop] = useState(false);
+  const nested = inside && !node;
+  const measure = () => {
+    if (!nested || !outer?.node.current || !own.current) return;
+    own.current.measureLayout(outer.node.current, (_x, y) => setAtTop(y <= outer.contentTop + 0.5), () => {});
+  };
+  useOnChange([outer?.laidOut], measure);
+  const padTop = typeof pad === 'number' ? pad : pad[0];
+  const context = useMemo<OuterCard | null>(() => (nested ? outer : { node: own, contentTop: 1 + padTop, laidOut }), [nested, outer, padTop, laidOut]);
+  const laid = (event: LayoutChangeEvent) => {
+    if (nested) measure();
+    else setLaidOut(count => count + 1);
+    onLayout?.(event);
+  };
+  const look: ViewStyle = nested ? {
+    borderTopWidth: atTop ? 0 : 1, borderColor: palette.rule, gap,
     ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
     ...(clip ? { overflow: 'hidden' } : null),
   } : {
@@ -122,11 +140,16 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
     ...(spine ? { borderStartWidth: 5 } : null), ...(dashed ? { borderStyle: 'dashed' } : null), ...(clip ? { overflow: 'hidden' } : null),
   };
-  const a11y = { accessibilityRole, accessibilityLabel, accessibilityState, onLayout, testID };
-  const inner = <InsideCard.Provider value>{children}</InsideCard.Provider>;
-  if (!onPress && !onLongPress) return <View ref={ref} {...a11y} style={[look, style, { opacity: faded ? 0.55 : 1 }]}>{inner}</View>;
+  const a11y = { accessibilityRole, accessibilityLabel, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card') };
+  const both = (view: ComponentRef<typeof View> | null) => {
+    own.current = view;
+    if (typeof ref === 'function') ref(view);
+    else if (ref) ref.current = view;
+  };
+  const inner = <InsideCard.Provider value><OuterCardContext.Provider value={context}>{children}</OuterCardContext.Provider></InsideCard.Provider>;
+  if (!onPress && !onLongPress) return <View ref={both} {...a11y} style={[look, style, { opacity: faded ? 0.55 : 1 }]}>{inner}</View>;
   return (
-    <Tap ref={ref} {...a11y} accessibilityRole={accessibilityRole ?? 'button'} onPress={onPress} onLongPress={onLongPress}
+    <Tap ref={both} {...a11y} accessibilityRole={accessibilityRole ?? 'button'} onPress={onPress} onLongPress={onLongPress}
       style={({ pressed }) => [look, style, { opacity: (faded ? 0.55 : 1) * (pressed ? 0.75 : 1) }]}>
       {inner}
     </Tap>
