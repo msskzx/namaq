@@ -245,6 +245,29 @@ test.describe('a new user', () => {
     });
   });
 
+  test.describe('with hadith picked', () => {
+    test.use({ seed: { interests: '["hadith"]', 'interests-surprise': '0' } });
+
+    // A card that is there to read opens what its «افتح» opens from anywhere on it (owner, 2026-12-04, Apple HIG).
+    test('a tap anywhere on a Forty card opens the hadith', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByRole('heading', { name: 'من الحديث', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+      await card.scrollIntoViewIfNeeded();
+      await expect(card).toHaveRole('button');
+      // Its words are its name, so VoiceOver reads the hadith (WCAG 1.3.1); a label would hide them.
+      const words = (await card.innerText()).trim().split(/\s+/).slice(0, 4).join(' ');
+      await expect(card).toHaveAccessibleName(new RegExp(`^${words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+      await card.click();
+      await expect(page).toHaveURL(/\/hadith-forty/);
+    });
+  });
+
   test.describe('with the ayah books picked', () => {
     test.use({ seed: { interests: '["tafsir","qiraat","irab","balagha"]', 'interests-surprise': '0' } });
 
