@@ -15,4 +15,4 @@ topics: ["mobile","ui-state"]
 buildsOn: ["namaq/R0058-a-pinch-inside-react-natives-scroll-view-loses-to-the-scroll"]
 ---
 
-The ayah sheet still uses `QuestionSwipe` and has the same flaw; moving it is a follow-up.
+The ayah sheet moved onto `Pager` next, and `QuestionSwipe` was deleted. Its المتشابهات section keeps the pager still (`locked`), as its tree pager swipes between trees itself.

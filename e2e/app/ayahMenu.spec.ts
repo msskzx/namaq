@@ -1,4 +1,4 @@
-import { expect, longPress, open, mushafAt, readerPage, stored, tapOutside, test } from './fixtures';
+import { expect, longPress, open, mushafAt, readerPage, stored, swipePager, tapOutside, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 
 // The reader's long-press menu on every ayah view (owner, 2026-11-22; /mnt/project-files/ayah-page/agreed.md part 4):
@@ -189,13 +189,11 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await strip.getByRole('tab', { name: 'المعنى', exact: true }).click();
     await expect(chips.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByText(/^المفردات للراغب · \[برم\]$/).last()).toBeVisible();
-    // A sideways drag on the sheet (finger to the right, the next section in RTL) moves on as a tap on the strip does.
-    const box = (await page.getByText(/^المفردات للراغب · \[برم\]$/).last().boundingBox())!;
-    await page.mouse.move(box.x + 40, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 120, box.y + box.height / 2, { steps: 8 });
-    await page.mouse.move(box.x + 200, box.y + box.height / 2, { steps: 8 });
-    await page.mouse.up();
+    // A sideways swipe on the sheet (the next section in RTL) moves on as a tap on the strip does, and comes back.
+    await expect(page.getByText(/^المفردات للراغب · \[برم\]$/).last()).toBeInViewport({ ratio: 1 });
+    await swipePager(page, 0.6);
     await expect(strip.getByRole('tab', { name: 'البلاغة', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await swipePager(page, -2);
+    await expect(strip.getByRole('tab', { name: 'الإعراب', exact: true })).toHaveAttribute('aria-selected', 'true');
   });
 });

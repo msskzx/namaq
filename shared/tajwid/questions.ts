@@ -35,12 +35,12 @@ export const LAM_RULES = [
 type Rules = readonly { rule: string; letters: string; verse: number }[];
 
 export const rhyme = (text: string) => {
-  const bare = text.replace(/[ً-ْٰ]/g, '').trim();
+  const bare = text.replace(/[ً-ْٰ«»]/g, '').trim();
   return (bare.length > 1 ? bare.replace(/[اىوي]$/, '') : bare).slice(-1);
 };
 
-function halfChoices(right: string, near: number, half: 'first' | 'second', shown: number, random: Random) {
-  const pool = verses.filter(item => item[half] !== right && item.number !== shown);
+export function halfChoices(poem: readonly NumberedVerse[], right: string, near: number, half: 'first' | 'second', shown: number, random: Random) {
+  const pool = poem.filter(item => item[half] !== right && item.number !== shown);
   const rhyming = shuffle(pool.filter(item => rhyme(item[half]) === rhyme(right)), random);
   const nearest = shuffle([...pool].sort((a, b) => Math.abs(a.number - near) - Math.abs(b.number - near)).slice(0, 6), random);
   const wrong = [...new Set([...rhyming, ...nearest].map(item => item[half]))].slice(0, 3);
@@ -52,7 +52,7 @@ export function completeQuestions(random: Random): ChoiceQuestion[] {
     key: `tuhfa:complete:${number}`,
     family: TUHFA_COMPLETE,
     promptArabic: `أَكْمِلِ الْبَيْتَ: ${first} …`,
-    choices: halfChoices(second, number, 'second', number, random),
+    choices: halfChoices(verses, second, number, 'second', number, random),
     correctAnswer: second,
     note: noteOf(number),
     sources: sourcesOf(number),
@@ -66,7 +66,7 @@ export function nextQuestions(random: Random): ChoiceQuestion[] {
     key: `tuhfa:next:${number}`,
     family: TUHFA_NEXT,
     promptArabic: `مَا الْبَيْتُ الَّذِي بَعْدَ: ${whole(number)}؟`,
-    choices: halfChoices(verse(number + 1).first, number + 1, 'first', number, random),
+    choices: halfChoices(verses, verse(number + 1).first, number + 1, 'first', number, random),
     correctAnswer: verse(number + 1).first,
     note: noteOf(number + 1),
     sources: sourcesOf(number + 1),

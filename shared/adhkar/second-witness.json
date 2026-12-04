@@ -1,6 +1,14 @@
 {
   "edition": "مستو",
   "what": "Every word-level difference (letters only, vowels and punctuation set aside; ة and ه kept apart) between the al-Adhkar reports as the app shows them (fixes applied) (al-Arna'ut edition, turath 1956) and the second edition (Mistu, Dar Ibn Kathir 1410, turath 13566). npm run adhkar:check fails on any difference not listed here, and on any listed difference the texts no longer have.",
+  "at": {
+    "42": 49,
+    "192": 124,
+    "205": 129,
+    "215": 133,
+    "255": 149,
+    "261": 152
+  },
   "differences": [
     {
       "report": 38,
@@ -8,6 +16,20 @@
       "theirs": "السنني",
       "decision": "ours-kept",
       "why": "the second edition's slip in the name Ibn al-Sunni"
+    },
+    {
+      "report": 42,
+      "ours": "ايضا",
+      "theirs": "ايضضا",
+      "decision": "ours-kept",
+      "why": "the second edition's slip"
+    },
+    {
+      "report": 42,
+      "ours": "",
+      "theirs": "وبحمدك",
+      "decision": "ours-kept",
+      "why": "edition variant inside the dhikr: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 16) reads «سبحانك اللهم أستغفرك لذنبي» without it, as ours does, and so does Ibn Hajar's own chain in Nata'ij al-Afkar 1/118"
     },
     {
       "report": 183,
