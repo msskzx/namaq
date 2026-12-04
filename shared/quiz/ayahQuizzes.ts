@@ -169,7 +169,7 @@ export const qiraatWhoQuiz = bankKind(QIRAAT_WHO_QUIZ, () => data.qiraat.filter(
   return {
     key: `${QIRAAT_WHO_QUIZ}:${key}:${at}`,
     family: QIRAAT_WHO_QUIZ,
-    promptArabic: `مَن يقرأ ﴿${difference.readings[reading].text.trim()}﴾؟`,
+    promptArabic: `تُقرأ ${difference.readings.map(way => `﴿${way.text.trim()}﴾`).join(' و')}. مَن يقرأ ﴿${difference.readings[reading].text.trim()}﴾؟`,
     quran: wordsOf(key),
     number: Number(key.split(':')[1]),
     marked: span(difference.at[1] - difference.at[0] + 1, difference.at[0]),
