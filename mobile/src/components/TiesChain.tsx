@@ -10,6 +10,7 @@ import TieSheet from './TieSheet';
 import type { Palette } from '@/lib/theme';
 import { GRAPH, personName } from '@/lib/tarajim';
 import { useLinked } from '@/lib/linksOff';
+import { arrange } from '@/lib/tiesLayout';
 
 export const kindColor = (palette: Palette, kind: TieKind) =>
   ({ parent: palette.amber, spouse: palette.accent, child: palette.root, sibling: palette.ink, cousin: palette.path, companion: palette.green, accompanied: palette.green })[kind];
@@ -31,6 +32,9 @@ const LABEL_H = 28;
 const ROW_FAN = 124;
 const ARROW = 9;
 const ARROW_HALF = 5;
+const READABLE_W = 120;
+const LOOSE_W = 132;
+const LINK = 150;
 export function arrowHead(tip: { x: number; y: number }, u: { x: number; y: number }) {
   const back = { x: tip.x - u.x * ARROW, y: tip.y - u.y * ARROW };
   const head = [tip, { x: back.x - u.y * ARROW_HALF, y: back.y + u.x * ARROW_HALF }, { x: back.x + u.y * ARROW_HALF, y: back.y - u.x * ARROW_HALF }];
@@ -71,6 +75,13 @@ function layout(nodes: readonly string[], steps: readonly Step[], first: string,
   for (let row = 1; row <= lastRow; row++) top.set(row, top.get(row - 1)! + half(row - 1) + half(row) + (crowded.has(row - 1) ? ROW_FAN : ROW) - NODE_H);
   const place = new Map<string, Place>();
   for (const node of nodes) place.set(node, { ...xs.get(node)!, y: top.get(depth.get(node)!)!, h: Math.max(NODE_H, tall(node)) });
+  const fits = [...xs.values()].every(at => at.w >= READABLE_W);
+  const pairs = steps.map(step => ({ a: step.from, b: step.to }));
+  const { at, relaxed } = arrange(nodes, pairs, place, fits, { w: LOOSE_W, h: NODE_H, width, link: LINK });
+  if (relaxed) {
+    const loose = new Map<string, Place>(nodes.map(node => [node, { ...at.get(node)!, w: LOOSE_W, h: Math.max(NODE_H, tall(node)) }]));
+    return { place: loose, height: Math.max(...[...loose.values()].map(p => p.y + p.h / 2)) + 8, fanned: () => false };
+  }
   return { place, height: top.get(lastRow)! + half(lastRow) + 8, fanned: (step: Step) => depth.get(step.from) !== depth.get(step.to) && crowded.has(Math.min(depth.get(step.from)!, depth.get(step.to)!)) };
 }
 
@@ -96,7 +107,12 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
     const long = Math.hypot(tip.x - a.x, tip.y - a.y) || 1;
     const u = { x: (tip.x - a.x) / long, y: (tip.y - a.y) / long };
     return { step, word, p, q, a, tip, u, color: kindColor(palette, step.kind) };
-  });
+  }).reduce<{ step: Step; word: string; p: Place; q: Place; a: { x: number; y: number }; tip: { x: number; y: number }; u: { x: number; y: number }; color: string }[]>((kept, line) => {
+    const same = kept.find(other => [other.step.from, other.step.to].sort().join('|') === [line.step.from, line.step.to].sort().join('|'));
+    if (same) same.word = `${same.word} · ${line.word}`;
+    else kept.push(line);
+    return kept;
+  }, []);
   return (
     <View style={{ width, height, alignSelf: 'center' }}>
       <Svg width={width} height={height} style={{ position: 'absolute' }}>
@@ -109,7 +125,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
         })}
       </Svg>
       {lines.map(({ step, word, p, q, a, tip, color }, i) => {
-        const said = stepClause(GRAPH, step, firstName);
+        const said = steps.filter(other => [other.from, other.to].sort().join('|') === [step.from, step.to].sort().join('|')).map(other => stepClause(GRAPH, other, firstName)).join('، و');
         const style = { position: 'absolute' as const, height: LABEL_H, textAlign: 'center' as const, color, fontSize: 13, lineHeight: LABEL_H, backgroundColor: ground };
         if (fanned(step)) {
           const lower = p.y > q.y ? p : q;

@@ -2882,7 +2882,7 @@
  },
  {
   "file": "mobile/src/components/TiesChain.tsx",
-  "line": 137,
+  "line": 153,
   "owner": "TiesChain",
   "key": "open",
   "label": null,
@@ -3314,7 +3314,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 47,
+  "line": 50,
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,

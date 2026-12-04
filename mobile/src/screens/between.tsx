@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
-import { chainSentence, joining } from '@shared/tarajimGraph';
+import { FAMILY_KINDS, joinAll, stepClause, TIE_KINDS } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -23,7 +23,7 @@ import TiesChain from '@/components/TiesChain';
 import { Credit } from '@/components/Credit';
 
 const ABU_BAKR = 'abu-bakr-as-siddiq';
-const OPENING = [PROPHET, ABU_BAKR, 'umar-ibn-al-khattab'];
+const OPENING = [PROPHET, 'aisha-bint-abi-bakr', 'hafsa-bint-umar', ABU_BAKR, 'umar-ibn-al-khattab'];
 function openingPeople(slugs: string) {
   const given = slugs.split(',').filter(s => findPerson(s));
   if (given.length === 0) return OPENING;
@@ -42,11 +42,14 @@ export default function BetweenScreen() {
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState<DrawingOrText>('drawing');
-  const { nodes, steps, apart } = useMemo(() => joining(GRAPH, picked), [picked]);
+  const [companions, setCompanions] = useState(false);
+  const { nodes, steps, apart } = useMemo(() => joinAll(GRAPH, picked, { kinds: companions ? TIE_KINDS : FAMILY_KINDS, hop: true }), [picked, companions]);
+  const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(GRAPH, picked, { kinds: TIE_KINDS, hop: true }).apart.length < apart.length, [picked, companions, apart]);
+  const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length)[0];
   const drawW = Math.min(width - 32 - 30, 480);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const name = (slug: string) => personName(GRAPH.nodes.get(slug)!);
-  const sentence = steps.length ? chainSentence(GRAPH, steps, node => personName(node)) : '';
+  const clauses = steps.map(step => stepClause(GRAPH, step, node => personName(node)));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
@@ -62,16 +65,17 @@ export default function BetweenScreen() {
         {picked.length > 1 && <>
           {apart.length > 0 && (
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
-              لا صلة معروفة بعد بين {name(picked[0])} و{apart.map(name).join(' و')} في التراجم المضافة.
+              {apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(name).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة لـ${apart.map(name).join(' ولـ')}.`}
             </Text>
           )}
-          {sentence ? <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} /> : null}
-          <CardWithRow palette={palette}>
-            {shown === 'text' && sentence
-              ? <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{sentence}.</Text>
-              : <TiesChain nodes={nodes} steps={steps} first={picked[0]} picked={picked} width={drawW} palette={palette} inCard />}
+          {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => setCompanions(true)} />}
+          {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
+          {clauses.length > 0 && <CardWithRow palette={palette}>
+            {shown === 'text' && clauses.length
+              ? clauses.map(clause => <Text key={clause} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)
+              : <TiesChain nodes={nodes.filter(node => !apart.includes(node))} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard />}
             <Credit facts={steps.map(step => step.link)} palette={palette} quotes />
-          </CardWithRow>
+          </CardWithRow>}
         </>}
       </ScrollView>
       <Sheet open={adding} onClose={() => setAdding(false)} palette={palette} tall>
