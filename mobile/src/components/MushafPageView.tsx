@@ -69,8 +69,8 @@ export type Checked = { key: string; right: number[]; wrong: number[]; typed: Re
 
 const HOLD = { top: 4000, bottom: 4000, left: 4000, right: 4000 };
 
-function Word({ press, onLayout, hold, children }: { press?: object; onLayout?: (event: LayoutChangeEvent) => void; hold?: (view: ComponentRef<typeof View> | null) => void; children: React.ReactNode }) {
-  return <Pressable ref={hold} {...press} disabled={!press} accessible={!!press} focusable={!!press} onLayout={onLayout}>{children}</Pressable>;
+function Word({ press, onLayout, hold, over, children }: { press?: object; onLayout?: (event: LayoutChangeEvent) => void; hold?: (view: ComponentRef<typeof View> | null) => void; over?: React.ReactNode; children: React.ReactNode }) {
+  return <View onLayout={onLayout}>{press ? <Pressable ref={hold} {...press}>{children}</Pressable> : children}{over}</View>;
 }
 
 const veilLook = (look: string, text: string, size: number, palette: Palette) => (look.startsWith('box:')
@@ -373,7 +373,8 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                       const veilNext = next === key && !(group.ayah === 1 && group.surah !== undefined && firstHidden(group.surah));
                       const look = boxed ? `box:${write.typed[rel] ?? ''}` : writing ? 'faint' : veilNext ? 'next' : 'plain';
                       return (
-                        <Word key={group.word ? `${key}:${rel}` : `${row.id}:${at}`} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}>
+                        <Word key={group.word ? `${key}:${rel}` : `${row.id}:${at}`} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}
+                          over={recite && group.word ? <RevealVeil hidden={wordHidden} start={recite.start} look={look} under={palette.card} draw={was => veilLook(was, group.word!, size, palette)} /> : null}>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         {boxed
                           ? <WriteBox text={group.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
@@ -397,7 +398,6 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                             </View>
                           </View>
                         ))}
-                        {recite && group.word ? <RevealVeil hidden={wordHidden} start={recite.start} look={look} under={palette.card} draw={was => veilLook(was, group.word!, size, palette)} /> : null}
                         </View>
                         </Word>
                       );
