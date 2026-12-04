@@ -8,23 +8,25 @@ import type { WorkFolder } from './types';
 export type Sex = 'MALE' | 'FEMALE';
 
 const strip = (text: string) => text.replace(HARAKAT, '').replace(/ـ/gu, '');
-const bare = (word: string) => word.replace(/^[وف](?=..)/u, '').replace(/^[بل](?=(?:ابن|بنت|أخت|أخ|زوج|أم|أب))/u, '');
+// «بابنته» is «ابنته»; «لأمه» stays, since «أخوه لأمه زياد» says which side, not who «زياد» is.
+const bare = (word: string) => word.replace(/^[وف](?=..)/u, '').replace(/^ب(?=(?:ابن|بنت|أخت|أخ|زوج|أم|أب))/u, '');
 const words = (text: string) => text.split(/[\s،؛:,.()«»\-]+/u).filter(Boolean);
 
 const BEFORE: Record<Sex, ReadonlySet<string>> = {
   FEMALE: new Set(['أمه', 'أمها', 'ابنته', 'ابنتها', 'بنته', 'بنتها', 'أخته', 'أختها', 'زوجته', 'والدته', 'امرأته']),
-  // A name after «بن» or «بنت» is the father's.
-  MALE: new Set(['أبوه', 'أبوها', 'ابنه', 'ابنها', 'أخوه', 'أخوها', 'والده', 'بن', 'بنت', 'ابنة']),
+  // A name after «بن» or «بنت» is the father's. Known gap: Siyar also writes a mother so («معاذ بن عفراء», «شرحبيل بن
+  // حسنة»); such a mother is caught only when another mention of hers disagrees, which stops the build.
+  MALE: new Set(['أبوه', 'أبوها', 'أبيه', 'ابنه', 'ابنها', 'أخوه', 'أخوها', 'زوجها', 'والده', 'بن', 'بنت', 'ابنة']),
 };
 const AFTER: Record<Sex, ReadonlySet<string>> = {
   FEMALE: new Set(['بنت', 'ابنة', 'أخت', 'والدة', 'زوجة', 'امرأة']),
   MALE: new Set(['بن', 'ابن', 'أخو']),
 };
-// A list after its head word: «بنوه؛ المنذر، وحمزة»; «واسم أبيه: جحدر». A dual («ابناه», «أخواها») is left out, since it
-// may hold a sister or a daughter: «ابناه؛ مصعب بن شيبة، وصفية بنت شيبة».
+// A list after its plural head word: «بنوه؛ المنذر، وحمزة». A dual («ابناه», «أخواها») is left out, since it may hold a
+// sister or a daughter: «ابناه؛ مصعب بن شيبة، وصفية بنت شيبة»; so is a singular («وأمه: سمية، وزياد»).
 const LIST_HEAD = new Map<string, Sex>([
-  ...['بنوه', 'بنوها', 'بنيه', 'أبناؤه', 'أبيه'].map((word) => [word, 'MALE'] as const),
-  ...['بناته', 'أخواته', 'أمه'].map((word) => [word, 'FEMALE'] as const),
+  ...['بنوه', 'بنوها', 'بنيه', 'أبناؤه'].map((word) => [word, 'MALE'] as const),
+  ...['بناته', 'أخواته'].map((word) => [word, 'FEMALE'] as const),
 ]);
 // A list the book closes with what they are: «قتل محمد، ويحيى، وعبد الله، بنو ثابت».
 const LIST_TAIL = /[،؛]\s*(بنو|بني|بنات)\s/u;
@@ -101,6 +103,11 @@ export function sexesInText(folders: WorkFolder[], root: string): Map<string, Se
       said.set(identification.agent, sexes);
     }
   }
+  return settled(said);
+}
+
+/** One sex for each person; words that disagree stop the build. */
+export function settled(said: ReadonlyMap<string, ReadonlySet<Sex>>): Map<string, Sex> {
   const read = new Map<string, Sex>();
   for (const [agent, sexes] of said) {
     if (sexes.size > 1) throw new Error(`${agent}: the book's words around its mentions say both man and woman`);

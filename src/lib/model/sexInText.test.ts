@@ -4,7 +4,7 @@ import type { AppPerson } from '@shared/tarajim';
 import { identityRoot, loadIdentities } from '../catalog/identity';
 import { loadModel } from './load';
 import { renderSpanRecord } from './render';
-import { sexAtMention } from './sexInText';
+import { settled, sexAtMention } from './sexInText';
 
 const at = (text: string, name: string) => sexAtMention(text, name, text.indexOf(name));
 
@@ -30,6 +30,18 @@ describe('a person\'s sex from the book\'s words', () => {
     // After «ابن» may stand a mother: «معوذ ابن عفراء».
     expect(at('مُعَوِّذُ ابْنُ عَفْرَاءَ', 'عَفْرَاءَ')).toEqual([]);
     expect(at('أُمُّهُ: هِيَ هِنْدُ بِنْتُ سَهْلٍ', 'أُمُّهُ')).toEqual([]);
+  });
+
+  it('reads no side-word as the tie, and no singular as the head of a list', () => {
+    expect(at('فَهُوَ أَخُوْهُ لأُمِّهِ زِيَادٌ', 'زِيَادٌ')).toEqual([]);
+    expect(at('وَأُمُّهُ: سُمَيَّةُ، وَزِيَادٌ', 'وَزِيَادٌ')).toEqual([]);
+    expect(at('رَوَى عَنْ أَبِيْهِ: سَعْدٍ، وَعَائِشَةَ', 'وَعَائِشَةَ')).toEqual([]);
+    expect(at('وَاسْمُ أَبِيْهِ: جَحْدَرٌ', 'جَحْدَرٌ')).toEqual(['MALE']);
+  });
+
+  it('stops the build when the words at two mentions of one person disagree', () => {
+    expect(() => settled(new Map([['afra-bint-ubayd', new Set(['MALE', 'FEMALE'] as const)]]))).toThrow(/afra-bint-ubayd/);
+    expect(settled(new Map([['qaribah-bint-abi-quhafah', new Set(['FEMALE'] as const)]])).get('qaribah-bint-abi-quhafah')).toBe('FEMALE');
   });
 
   it('agrees with every identity record that gives a sex, at every mention of that person', () => {
