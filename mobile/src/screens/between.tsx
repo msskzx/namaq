@@ -51,7 +51,7 @@ export default function BetweenScreen() {
   const drawn = useMemo(() => nodes.filter(node => !apart.includes(node)), [nodes, apart]);
   const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(GRAPH, picked, { kinds: TIE_KINDS, hop: true }).apart.length < apart.length, [picked, companions, apart]);
   const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (GRAPH.ties.get(b)?.length ?? 0) - (GRAPH.ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
-  const focus = lit.every(slug => drawn.includes(slug)) ? lit : [];
+  const focus = (lit.length === 1 ? drawn.includes(lit[0]) : steps.some(step => lit.includes(step.from) && lit.includes(step.to))) ? lit : [];
   const one = focus.length === 1 && GRAPH.nodes.get(focus[0])!.inApp ? focus[0] : undefined;
   const drawW = Math.min(width - 32 - 30, 480);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
@@ -64,7 +64,7 @@ export default function BetweenScreen() {
         <PageTitle text="بين عدة أشخاص" />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {picked.map(s => (
-            <Chip key={s} label={name(s)} on palette={palette} onClear={() => setPicked(picked.filter(p => p !== s))} />
+            <Chip key={s} label={name(s)} on palette={palette} onClear={() => { setPicked(picked.filter(p => p !== s)); setLit([]); }} />
           ))}
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
         </View>
@@ -75,9 +75,9 @@ export default function BetweenScreen() {
               {apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(slug => genitive(name(slug))).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة ${apart.map(slug => forName(genitive(name(slug)))).join(' و')}.`}
             </Text>
           )}
-          {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => setCompanions(true)} />}
+          {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setCompanions(true); setLit([]); }} />}
           {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
-          {clauses.length > 0 && <CardWithRow palette={palette} row={one && shown === 'drawing' ? <IconButton name="ترجمته" Icon={Milestone} label={`افتح ترجمة ${name(one)}`} onPress={() => goTo({ pathname: '/person', params: { slug: one } })} /> : undefined}>
+          {clauses.length > 0 && <CardWithRow palette={palette} row={one && shown === 'drawing' ? <IconButton name={GRAPH.nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${name(one)}`} onPress={() => goTo({ pathname: '/person', params: { slug: one } })} /> : undefined}>
             {shown === 'text' && clauses.length
               ? clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)
               : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard focus={focus} onFocus={setLit} />}

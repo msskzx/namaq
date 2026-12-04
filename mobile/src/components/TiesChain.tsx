@@ -138,8 +138,8 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
         const label = (box: { left: number; top: number; width: number }) => (onFocus
           ? (
             <Tap key={`l${step.from}>${step.to}`} accessibilityRole="button" accessibilityLabel={said} accessibilityState={{ selected: focus.length === 2 && lit(step) }}
-              onPress={() => toggle([step.from, step.to])} style={{ position: 'absolute', ...box, height: LABEL_H }}>
-              <Text numberOfLines={1} style={{ ...style, position: 'relative' }}>{word}</Text>
+              onPress={() => toggle([step.from, step.to])} style={{ position: 'absolute', ...box, height: LABEL_H, backgroundColor: ground }}>
+              <Text numberOfLines={1} style={{ ...style, position: 'relative', backgroundColor: undefined }}>{word}</Text>
             </Tap>
           )
           : <Text key={`l${step.from}>${step.to}`} numberOfLines={1} accessibilityLabel={said} style={{ ...style, ...box }}>{word}</Text>);

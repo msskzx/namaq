@@ -106,11 +106,6 @@ export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: 
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const starts = [rows, ...Array.from({ length: nodes.length <= SMALL ? TRIES : 0 }, () => new Map(nodes.map(id => [id, { x: random() * size.width, y: random() * size.link * nodes.length / 2 }])))];
   const tall = (at: ReadonlyMap<string, Point>) => Math.max(...[...at.values()].map(p => p.y));
-  let best = relax(nodes, pairs, starts[0], size);
-  for (const start of starts.slice(1)) {
-    if (mess(best) === 0) break;
-    const next = relax(nodes, pairs, start, size);
-    if (mess(next) < mess(best) || (mess(next) === mess(best) && tall(next) < tall(best))) best = next;
-  }
+  const best = starts.map(start => relax(nodes, pairs, start, size)).reduce((a, b) => (mess(b) < mess(a) || (mess(b) === mess(a) && tall(b) < tall(a)) ? b : a));
   return !fits || mess(best) < mess(rows) ? { at: best, relaxed: true } : { at: rows, relaxed: false };
 }
