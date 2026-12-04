@@ -118,6 +118,18 @@ describe('joinAll', () => {
     expect(joinAll(graph, ['abu-bakr-as-siddiq', 'saad-ibn-abi-waqqas'], { kinds: TIE_KINDS, hop: true }).apart).toEqual([]);
   });
 
+  it('draws the wife\'s father as «خَتَن» of her husband when she is not added, from the two sourced facts (owner, 2026-12-04, Lisan al-Arab)', () => {
+    const withKhatan = { kinds: [...FAMILY_KINDS, 'inlaw' as const], hop: true };
+    const pair = joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq'], withKhatan);
+    expect(pair.steps.map((s) => s.kind)).toEqual(['inlaw']);
+    expect(pair.nodes).not.toContain('aisha-bint-abi-bakr');
+    const fact = (from: string, to: string, kind: string) => graph.ties.get(from)!.find((t) => t.to === to && t.kind === kind)!.link;
+    expect([pair.steps[0].link, pair.steps[0].via]).toEqual([fact('prophet-muhammad', 'aisha-bint-abi-bakr', 'spouse'), fact('aisha-bint-abi-bakr', 'abu-bakr-as-siddiq', 'parent')]);
+    const daughterToo = joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq', 'aisha-bint-abi-bakr'], withKhatan);
+    expect(daughterToo.steps.some((s) => s.kind === 'inlaw')).toBe(false);
+    expect(joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq'], family).steps.some((s) => s.kind === 'inlaw')).toBe(false);
+  });
+
   it('draws each tie once, read from either side', () => {
     const { steps } = joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq'], { kinds: TIE_KINDS, hop: true });
     expect(steps.filter((s) => s.kind === 'companion' || s.kind === 'accompanied')).toHaveLength(1);

@@ -14,7 +14,7 @@ import { useLinked } from '@/lib/linksOff';
 import { arrange } from '@/lib/tiesLayout';
 
 export const kindColor = (palette: Palette, kind: TieKind) =>
-  ({ parent: palette.ties.lineage, child: palette.ties.lineage, spouse: palette.ties.spouse, sibling: palette.ties.sibling, cousin: palette.ties.cousin, companion: palette.muted, accompanied: palette.muted })[kind];
+  ({ parent: palette.ties.lineage, child: palette.ties.lineage, spouse: palette.ties.spouse, sibling: palette.ties.sibling, cousin: palette.ties.cousin, inlaw: palette.ties.inlaw, companion: palette.muted, accompanied: palette.muted })[kind];
 
 export function edge(a: { x: number; y: number }, b: { x: number; y: number }, hw: number, hh: number) {
   const dx = b.x - a.x;

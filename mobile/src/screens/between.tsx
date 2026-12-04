@@ -37,11 +37,12 @@ function openingPeople(slugs: string) {
 const SHOWN: { label: string; kinds: TieKind[] }[] = [
   { label: 'الآباء والأبناء', kinds: ['parent', 'child'] },
   { label: 'الأزواج', kinds: ['spouse'] },
+  { label: 'الأختان', kinds: ['inlaw'] },
   { label: 'الإخوة', kinds: ['sibling'] },
   { label: 'أبناء العم والخال', kinds: ['cousin'] },
   { label: 'الصحبة', kinds: ['companion', 'accompanied'] },
 ];
-const FAMILY = SHOWN.slice(0, 4).map(group => group.label);
+const FAMILY = SHOWN.filter(group => !group.kinds.includes('companion')).map(group => group.label);
 
 const forName = (named: string) => (named.startsWith('ال') ? `لل${named.slice(2)}` : `لـ${named}`);
 
@@ -104,7 +105,7 @@ export default function BetweenScreen() {
               ? clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)
               : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard focus={focus} onFocus={setLit} />}
             {shown === 'drawing' && steps.some(step => step.link.disputed) && <DoubtKey palette={palette} />}
-            <Credit facts={steps.map(step => step.link)} palette={palette} quotes />
+            <Credit facts={steps.flatMap(step => (step.via ? [step.link, step.via] : [step.link]))} palette={palette} quotes />
           </CardWithRow>}
         </>}
       </ScrollView>
