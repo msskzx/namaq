@@ -21,6 +21,7 @@ const SHOWN: Record<string, string> = {
   quran: 'the Quran words shown under the prompt',
   number: 'the ayah number shown after its words',
   page: 'how the mushaf page is drawn; it names no surah',
+  ways: 'the readings of the asked word under the ayah; the readers\' names stay off the screen until the reveal sends the right answer',
   reveal: 'a recited snippet\'s rest, which the reader opens and grades himself',
   map: 'which of the atlas\'s layers the pins are drawn on; it names no place',
   marked: 'the word the question asks about, marked on screen',

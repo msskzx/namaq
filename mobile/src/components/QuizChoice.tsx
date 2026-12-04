@@ -143,7 +143,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
             {question.number !== undefined && <AyahWords look={{ color: palette.accent }}>{` ${num(question.number)}`}</AyahWords>}
             {question.reveal && (revealed ? [' ', ...ayahWords(question.reveal, palette, question.reveal.map((_, at) => at))] : ' …')}
           </AyahFlow>
-          {question.ways && <QuizWays ways={question.ways} named={answered} palette={palette} />}
+          {question.ways && <QuizWays ways={question.ways} named={answered && !!question.correctAnswer} palette={palette} />}
         </Card>
       )}
       {!revealed && !onPage && onReveal && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button variant="primary" Icon={Eye} label="أظهر الآية" onPress={onReveal} /></View>}
