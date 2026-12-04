@@ -3,7 +3,7 @@ import { inAppOrder, type AppPerson } from './tarajim';
 import peopleJson from './data/tarajim/people.json';
 import tiePairsJson from './tarajimTiePairs.json';
 import { tieItem } from './feedItems';
-import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, tieGroups, type JoinStep, type Step } from './tarajimGraph';
+import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, tieGroups, type JoinStep } from './tarajimGraph';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
