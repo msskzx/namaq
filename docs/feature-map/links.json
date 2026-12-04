@@ -2882,7 +2882,7 @@
  },
  {
   "file": "mobile/src/components/TiesChain.tsx",
-  "line": 156,
+  "line": 161,
   "owner": "TiesChain",
   "key": "open",
   "label": null,
@@ -3314,13 +3314,26 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 53,
+  "line": 57,
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,
   "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
+  "on": [
+   "بين عدة أشخاص"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/between.tsx",
+  "line": 80,
+  "owner": "BetweenScreen",
+  "key": "onPress",
+  "label": "افتح ترجمة ‹›",
+  "how": "goTo",
+  "route": "/person",
+  "opens": "الترجمة",
   "on": [
    "بين عدة أشخاص"
   ]

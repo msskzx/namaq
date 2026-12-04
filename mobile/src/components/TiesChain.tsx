@@ -4,6 +4,7 @@ import Svg, { Line, Polygon } from 'react-native-svg';
 import { goTo } from '@/lib/ways';
 import { stepClause, tieName, turned, type GraphNode, type Step, type Tie, type TieKind } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
+import { Tap } from '@/ui/Tap';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import TieSheet from './TieSheet';
@@ -35,6 +36,7 @@ const ARROW_HALF = 5;
 const READABLE_W = 120;
 const LOOSE_W = 132;
 const LINK = 150;
+const DIM = 0.25;
 export function arrowHead(tip: { x: number; y: number }, u: { x: number; y: number }) {
   const back = { x: tip.x - u.x * ARROW, y: tip.y - u.y * ARROW };
   const head = [tip, { x: back.x - u.y * ARROW_HALF, y: back.y + u.x * ARROW_HALF }, { x: back.x + u.y * ARROW_HALF, y: back.y - u.x * ARROW_HALF }];
@@ -88,10 +90,12 @@ function layout(nodes: readonly string[], steps: readonly Step[], first: string,
   return { place, height: top.get(lastRow)! + half(lastRow) + 8, fanned: (step: Step) => depth.get(step.from) !== depth.get(step.to) && crowded.has(Math.min(depth.get(step.from)!, depth.get(step.to)!)) };
 }
 
-export default function TiesChain({ nodes, steps, first, picked, width, palette, inCard = false }: {
+export default function TiesChain({ nodes, steps, first, picked, width, palette, inCard = false, focus = [], onFocus }: {
   nodes: readonly string[]; steps: readonly Step[]; first: string; picked: readonly string[]; width: number; palette: Palette;
-  inCard?: boolean;
+  inCard?: boolean; focus?: readonly string[]; onFocus?: (focus: string[]) => void;
 }) {
+  const lit = (step: Step) => !focus.length || (focus.length === 2 ? focus.includes(step.from) && focus.includes(step.to) : focus.includes(step.from) || focus.includes(step.to));
+  const toggle = (next: string[]) => onFocus?.([...focus].sort().join('|') === [...next].sort().join('|') ? [] : next);
   const linked = useLinked();
   const [tall, setTall] = useState<Record<string, number>>({});
   const [shown, setShown] = useState<Tie | undefined>();
@@ -118,47 +122,48 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   }, []);
   return (
     <View style={{ width, height, alignSelf: 'center' }}>
-      <Svg width={width} height={height} style={{ position: 'absolute' }}>
+      {onFocus && focus.length > 0 && <Tap accessibilityRole="button" accessibilityLabel="أظهر الصلات كلها" onPress={() => onFocus([])} style={{ position: 'absolute', left: 0, top: 0, width, height }} />}
+      <Svg width={width} height={height} style={{ position: 'absolute' }} pointerEvents="none">
         {lines.map(({ step, a, tip, u, color }) => {
           const { back, head } = arrowHead(tip, u);
           return [
-            <Line key={`${step.from}>${step.to}`} x1={a.x} y1={a.y} x2={back.x} y2={back.y} stroke={color} strokeWidth={2} />,
-            <Polygon key={`${step.from}>${step.to}^`} points={head} fill={color} />,
+            <Line key={`${step.from}>${step.to}`} x1={a.x} y1={a.y} x2={back.x} y2={back.y} stroke={color} strokeWidth={2} strokeOpacity={lit(step) ? 1 : DIM} />,
+            <Polygon key={`${step.from}>${step.to}^`} points={head} fill={color} fillOpacity={lit(step) ? 1 : DIM} />,
           ];
         })}
       </Svg>
       {lines.map(({ step, word, p, q, a, tip, color }, i) => {
         const said = steps.filter(other => [other.from, other.to].sort().join('|') === [step.from, step.to].sort().join('|')).map(other => stepClause(GRAPH, other, firstName)).join('، و');
-        const style = { position: 'absolute' as const, height: LABEL_H, textAlign: 'center' as const, color, fontSize: 13, lineHeight: LABEL_H, backgroundColor: ground };
+        const style = { position: 'absolute' as const, height: LABEL_H, textAlign: 'center' as const, color, fontSize: 13, lineHeight: LABEL_H, backgroundColor: ground, opacity: lit(step) ? 1 : DIM };
+        const label = (box: { left: number; top: number; width: number }) => (onFocus
+          ? (
+            <Tap key={`l${step.from}>${step.to}`} accessibilityRole="button" accessibilityLabel={said} accessibilityState={{ selected: focus.length === 2 && lit(step) }}
+              onPress={() => toggle([step.from, step.to])} style={{ position: 'absolute', ...box, height: LABEL_H }}>
+              <Text numberOfLines={1} style={{ ...style, position: 'relative' }}>{word}</Text>
+            </Tap>
+          )
+          : <Text key={`l${step.from}>${step.to}`} numberOfLines={1} accessibilityLabel={said} style={{ ...style, ...box }}>{word}</Text>);
         if (fanned(step)) {
           const lower = p.y > q.y ? p : q;
           const clear = lower === q ? ARROW + 2 : 2;
-          return (
-            <Text key={`l${step.from}>${step.to}`} numberOfLines={1} accessibilityLabel={said} style={{ ...style, left: lower.x - lower.w / 2, top: lower.y - lower.h / 2 - clear - LABEL_H, width: lower.w }}>
-              {word}
-            </Text>
-          );
+          return label({ left: lower.x - lower.w / 2, top: lower.y - lower.h / 2 - clear - LABEL_H, width: lower.w });
         }
         const mid = { x: (a.x + tip.x) / 2, y: (a.y + tip.y) / 2 };
         const room = Math.min(LABEL_W, ...lines.filter((_, j) => j !== i).map(other => {
           const m = { x: (other.a.x + other.tip.x) / 2, y: (other.a.y + other.tip.y) / 2 };
           return Math.abs(m.y - mid.y) < LABEL_H ? Math.abs(m.x - mid.x) - 6 : Infinity;
         }));
-        return (
-          <Text key={`l${step.from}>${step.to}`} numberOfLines={1} accessibilityLabel={said} style={{ ...style, left: Math.max(0, Math.min(width - room, mid.x - room / 2)), top: mid.y - LABEL_H / 2, width: room }}>
-            {word}
-          </Text>
-        );
+        return label({ left: Math.max(0, Math.min(width - room, mid.x - room / 2)), top: mid.y - LABEL_H / 2, width: room });
       })}
       {nodes.map(slug => {
         const node = GRAPH.nodes.get(slug)!;
         const at = place.get(slug)!;
-        const open = node.inApp && linked ? () => goTo({ pathname: '/ties', params: { slug } }) : () => setShown(sentenceOf(slug));
+        const open = onFocus ? () => toggle([slug]) : node.inApp && linked ? () => goTo({ pathname: '/ties', params: { slug } }) : () => setShown(sentenceOf(slug));
         return (
           <View key={slug} onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); if (h !== at.h && (h > NODE_H || tall[slug])) setTall(t => ({ ...t, [slug]: h })); }}
             style={{ position: 'absolute', left: at.x - at.w / 2, top: at.y - at.h / 2, width: at.w, minHeight: NODE_H, justifyContent: 'center', alignItems: inCard ? 'center' : 'stretch' }}>
             {inCard
-              ? <Chip label={personName(node)} on={picked.includes(slug)} lit tint={palette.accent} role="button" onPress={open} palette={palette} />
+              ? <Chip label={personName(node)} on={onFocus && focus.length ? focus.includes(slug) : picked.includes(slug)} lit tint={palette.accent} role="button" onPress={open} palette={palette} />
               : (
                 <Card palette={palette} pad={[6, 8]} picked={picked.includes(slug)} accessibilityRole={node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}>
                   <Text numberOfLines={2} style={{ color: picked.includes(slug) ? palette.accent : palette.ink, fontSize: 14, textAlign: 'center' }}>{personName(node)}</Text>

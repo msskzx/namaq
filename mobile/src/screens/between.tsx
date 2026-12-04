@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Milestone, Plus } from 'lucide-react-native';
 import { FAMILY_KINDS, genitive, joinAll, stepClause, TIE_KINDS } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -11,6 +11,7 @@ import PageTitle from '@/ui/PageTitle';
 import { CardWithRow } from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
+import IconButton from '@/ui/IconButton';
 import Sheet from '@/ui/Sheet';
 import Tabs from '@/ui/Tabs';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -45,10 +46,13 @@ export default function BetweenScreen() {
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const [companions, setCompanions] = useState(false);
+  const [lit, setLit] = useState<string[]>([]);
   const { nodes, steps, apart } = useMemo(() => joinAll(GRAPH, picked, { kinds: companions ? TIE_KINDS : FAMILY_KINDS, hop: true }), [picked, companions]);
   const drawn = useMemo(() => nodes.filter(node => !apart.includes(node)), [nodes, apart]);
   const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(GRAPH, picked, { kinds: TIE_KINDS, hop: true }).apart.length < apart.length, [picked, companions, apart]);
   const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (GRAPH.ties.get(b)?.length ?? 0) - (GRAPH.ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
+  const focus = lit.every(slug => drawn.includes(slug)) ? lit : [];
+  const one = focus.length === 1 && GRAPH.nodes.get(focus[0])!.inApp ? focus[0] : undefined;
   const drawW = Math.min(width - 32 - 30, 480);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const name = (slug: string) => personName(GRAPH.nodes.get(slug)!);
@@ -73,10 +77,10 @@ export default function BetweenScreen() {
           )}
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => setCompanions(true)} />}
           {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
-          {clauses.length > 0 && <CardWithRow palette={palette}>
+          {clauses.length > 0 && <CardWithRow palette={palette} row={one && shown === 'drawing' ? <IconButton name="ترجمته" Icon={Milestone} label={`افتح ترجمة ${name(one)}`} onPress={() => goTo({ pathname: '/person', params: { slug: one } })} /> : undefined}>
             {shown === 'text' && clauses.length
               ? clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)
-              : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard />}
+              : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard focus={focus} onFocus={setLit} />}
             <Credit facts={steps.map(step => step.link)} palette={palette} quotes />
           </CardWithRow>}
         </>}

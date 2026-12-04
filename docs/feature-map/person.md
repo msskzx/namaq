@@ -35,6 +35,7 @@ flowchart RL
 - [القصة](story.md)
 - [كل التراجم](people.md)
 - [التراجم](tarajim.md)
+- [بين عدة أشخاص](between.md)
 - [النسب](nasab.md)
 - [الصلات](ties.md)
 
