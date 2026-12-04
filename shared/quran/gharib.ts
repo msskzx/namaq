@@ -1,4 +1,5 @@
 import { num } from './arabicNumber';
+import { passage, type Passage } from '../bookText';
 
 // see docs/plans/alfaz-al-quran.md
 
@@ -10,7 +11,11 @@ export type MeaningQuestion = [asked: number, a: number, b: number, c: number];
 export type GharibData = { source: { book: number; sha: string }; entries: GharibEntry[]; questions: MeaningQuestion[]; meanings: Record<string, string> };
 export type MufradatData = { source: { book: number; sha: string }; entries: MufradatEntry[]; words: Record<string, number[]> };
 
-export type GharibAt = { at: number; page: number; id: number; text: string; words: [number, number][] };
+export type GharibAt = { at: number; page: number; id: number; text: string; passage: Passage; words: [number, number][] };
+
+export const AYAH_NUMBER = /^[٠-٩]+\s*-\s*/;
+
+export const gharibPassage = (data: GharibData, at: number): Passage => passage('gharib', at, data.entries[at][3].replace(AYAH_NUMBER, ''));
 
 const indexes = new WeakMap<GharibData, Map<string, number[]>>();
 
@@ -43,7 +48,7 @@ export function gharibAt(data: GharibData, key: string): GharibAt[] {
   const ayah = Number(key.split(':')[1]);
   return (indexOf(data).get(key) ?? []).map(at => {
     const [, page, id, text] = data.entries[at];
-    return { at, page, id, text, words: wordsOf(data.entries[at], ayah) };
+    return { at, page, id, text, passage: gharibPassage(data, at), words: wordsOf(data.entries[at], ayah) };
   });
 }
 
@@ -121,6 +126,8 @@ export function mufradatOfPlaces(data: MufradatData, places: { key: string; word
   const best = [...votes.values()].sort((a, b) => b.count - a.count)[0];
   return best ? [best.article] : [];
 }
+
+export const mufradatPassage = (article: MufradatEntry & { at: number }): Passage => passage('mufradat', article.at, article[4]);
 
 export const GHARIB_BOOK = 'تفسير غريب القرآن';
 export const GHARIB_EDITION = 'ابن قتيبة الدينوري (ت ٢٧٦هـ)، تحقيق السيد أحمد صقر، دار الكتب العلمية، ١٣٩٨هـ/١٩٧٨م';

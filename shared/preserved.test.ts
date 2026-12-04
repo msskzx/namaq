@@ -1,0 +1,55 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import gharib from './data/quran/gharib';
+import mufradat from './data/quran/mufradat';
+import { bookText } from './bookText';
+import { AYAH_NUMBER, gharibPassage, mufradatPassage } from './quran/gharib';
+import { raghibOpeningPassage } from './quran/wordFace';
+import { tafsirRuns } from './quran/tafsirSadi';
+
+const ROOT = join(__dirname, '..');
+const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+  entry.isDirectory() ? (entry.name === 'node_modules' || entry.name === 'data' ? [] : files(join(dir, entry.name)))
+    : /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [join(dir, entry.name)] : []);
+const code = ['mobile/src', 'shared', 'src'].flatMap(dir => files(join(ROOT, dir))).map(path => ({ path: relative(ROOT, path), text: readFileSync(path, 'utf8') }));
+const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/bookText.ts' && pattern.test(file.text)).map(file => file.path).sort();
+
+// see docs/release-plan.md
+const READERS = ['shared/quran/gharib.ts', 'shared/quran/wordFace.ts'];
+const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
+const STILL_STRINGS = ['mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/HomeFeed.tsx', 'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizChoice.tsx'];
+const STILL_IMPORT_BOOKS = [
+  'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
+  'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
+  'mobile/src/components/WordSheet.tsx', 'mobile/src/components/scenes/RahmanPage.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
+  'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx', 'mobile/src/screens/hadithForty.tsx',
+];
+const BOOK_DATA = /from '@shared\/data\/(quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|rahmanHadith)|hadith\/)/;
+
+describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
+  it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
+    expect(using(/import\s*\{[^}]*\bpassage\b[^}]*\}\s*from\s*'[./@a-z]*bookText'/)).toEqual(READERS);
+    expect(using(/\bbookText\(/)).toEqual(DRAWERS);
+    expect(using(/\bas\s+(?:unknown\s+as\s+)?(?:BookText|Passage)\b|<(?:BookText|Passage)>/)).toEqual([]);
+  });
+
+  it('keeps the screens still drawing a book from a string, and still reading its data file, to a list that only shrinks', () => {
+    expect(using(/<BookRuns\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_STRINGS);
+    expect(using(BOOK_DATA).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_IMPORT_BOOKS);
+  });
+
+  it("draws every passage of Ibn Qutaybah and al-Raghib with every word: the runs join back to the stored text, and only the ayah number before an entry is cut", () => {
+    const passages = [...gharib.entries.map((_, at) => gharibPassage(gharib, at)), ...mufradat.entries.map((entry, at) => mufradatPassage(Object.assign([...entry] as typeof entry, { at })))];
+    expect(passages.length).toBeGreaterThan(0);
+    for (const one of passages) expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `${one.book} ${one.at}`).toBe(bookText(one.text));
+    gharib.entries.forEach(([, , , stored], at) => {
+      const shown = bookText(gharibPassage(gharib, at).text);
+      expect(`${stored.match(AYAH_NUMBER)?.[0] ?? ''}${shown}`, `gharib ${at}`).toBe(stored);
+    });
+    mufradat.entries.forEach((entry, at) => {
+      const opening = raghibOpeningPassage(Object.assign([...entry] as typeof entry, { at }));
+      if (opening) expect(entry[4].trim().startsWith(bookText(opening.text)), `mufradat ${at}`).toBe(true);
+    });
+  });
+});

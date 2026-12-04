@@ -21,7 +21,7 @@ import { useTopBarSpace } from '@/ui/TopBar';
 import { StickyUnderBar, useStuckLine } from '@/ui/UnderBar';
 import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
 import LitAyat from './quran/text/LitAyat';
-import BookRuns from './quran/text/BookRuns';
+import Preserved from '@/ui/Preserved';
 import { BOOK_NAMES, Mufradat, gharibSource } from './GharibSheet';
 import Sheet from '@/ui/Sheet';
 import SurahStrip from './SurahStrip';
@@ -217,7 +217,7 @@ function GharibCard({ entry, onOpen, head, palette }: { entry: GharibPlaced; onO
       row={<Text style={{ color: palette.muted, fontSize: 14, lineHeight: BUTTON_HEIGHT }}>{place}</Text>}>
       <LitAyat ayat={[{ words: ayah, lit: entry.words }]} menu={false} palette={palette} />
       <View style={{ height: 1, backgroundColor: washOf(palette, 'rule'), marginVertical: 6 }} />
-      <BookRuns text={entry.text} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+      <Preserved passage={entry.passage} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </SharedCard>
   );
 }
