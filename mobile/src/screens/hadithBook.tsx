@@ -4,7 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { searchForty, type FortyEntry } from '@shared/hadith';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -21,6 +21,7 @@ export default function HadithBookScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const { book: slug = '' } = useLocalSearchParams<{ book?: string }>();
   const sahih = isSahihSlug(slug) ? SAHIH[slug] : undefined;
   const { state } = useSahihText(sahih?.slug);
@@ -38,7 +39,7 @@ export default function HadithBookScreen() {
       {sahih
         ? <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: `ابحث في كتب ${sahih.title} وأبوابه`, label: `ابحث في ${sahih.title}` }} />
         : <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأربعين النووية', label: 'ابحث في الأربعين النووية' }} />}
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
         {!sahih && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{title}</Text>}
         {sahih ? <>
           {!found && <>

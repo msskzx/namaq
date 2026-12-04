@@ -36,7 +36,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HomeScreen` | (search) | [البحث](search.md) | [app/(tabs)/(home)/index.tsx:61](../../mobile/src/app/(tabs)/(home)/index.tsx#L61) |
+| `HomeScreen` | (search) | [البحث](search.md) | [app/(tabs)/(home)/index.tsx:62](../../mobile/src/app/(tabs)/(home)/index.tsx#L62) |
 | `DarkSeaActions` | افتح مشهد ‹› | [المشهد](scene.md) | [components/DarkSea.tsx:229](../../mobile/src/components/DarkSea.tsx#L229) |
 |  | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/DarkSea.tsx:230](../../mobile/src/components/DarkSea.tsx#L230) |
 | `EventPlaces` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/EventPlaces.tsx:92](../../mobile/src/components/EventPlaces.tsx#L92) |
@@ -183,8 +183,8 @@ flowchart RL
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:114](../../mobile/src/components/battles/BattleParts.tsx#L114) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:119](../../mobile/src/components/scenes/RahmanPage.tsx#L119) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:98](../../mobile/src/components/stories/StoryParts.tsx#L98) |
-| `BookCard` | (open) | [كتاب الحديث](hadith-book.md) | [screens/books.tsx:59](../../mobile/src/screens/books.tsx#L59) |
-|  | (open) | [الكتاب](book.md) | [screens/books.tsx:60](../../mobile/src/screens/books.tsx#L60) |
+| `BookCard` | (open) | [كتاب الحديث](hadith-book.md) | [screens/books.tsx:60](../../mobile/src/screens/books.tsx#L60) |
+|  | (open) | [الكتاب](book.md) | [screens/books.tsx:61](../../mobile/src/screens/books.tsx#L61) |
 | `Box` | (onPress) | [الترجمة](person.md) | [screens/nasab.tsx:35](../../mobile/src/screens/nasab.tsx#L35) |
 | `PersonHero` | قارن نسبه بغيره | [النسب](nasab.md) | [screens/person.tsx:244](../../mobile/src/screens/person.tsx#L244) |
 |  | (onPress) | [كل التراجم](people.md) | [screens/person.tsx:269](../../mobile/src/screens/person.tsx#L269) |
@@ -194,7 +194,7 @@ flowchart RL
 |  | (onPress) | [الغزوة](battle.md) | [screens/person.tsx:334](../../mobile/src/screens/person.tsx#L334) |
 |  | تنقّل في صلاته | [الصلات](ties.md) | [screens/person.tsx:343](../../mobile/src/screens/person.tsx#L343) |
 |  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/person.tsx:344](../../mobile/src/screens/person.tsx#L344) |
-| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:409](../../mobile/src/screens/person.tsx#L409) |
+| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:410](../../mobile/src/screens/person.tsx#L410) |
 | `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:66](../../mobile/src/screens/story.tsx#L66) |
 
 ## Sheets

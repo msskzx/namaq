@@ -43,7 +43,7 @@ flowchart RL
 |  | (onPress) | [الغزوة](battle.md) | [screens/person.tsx:334](../../mobile/src/screens/person.tsx#L334) |
 |  | تنقّل في صلاته | [الصلات](ties.md) | [screens/person.tsx:343](../../mobile/src/screens/person.tsx#L343) |
 |  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/person.tsx:344](../../mobile/src/screens/person.tsx#L344) |
-| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:409](../../mobile/src/screens/person.tsx#L409) |
+| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:410](../../mobile/src/screens/person.tsx#L410) |
 | `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:66](../../mobile/src/screens/story.tsx#L66) |
 
 ## Sheets

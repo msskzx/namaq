@@ -158,7 +158,7 @@ export default function AtlasScreen() {
         <Legend palette={palette} />
       </View>}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: palette.paper }} onLayout={event => setBarsEnd(Math.round(event.nativeEvent.layout.height))}>
-        <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
+        <TopBar pinned back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
       </View>
       {size.height > 0 && barsEnd > 0 && (
         <DrawerSheet low={low} high={barsEnd} floor={floor} bottom={bottom} raised={query.trim() !== ''} keep={spot} onRest={setRest} palette={palette}>

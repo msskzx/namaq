@@ -135,13 +135,13 @@ flowchart RL
 | `TiesChain` | (open) | [الصلات](ties.md) | [components/TiesChain.tsx:137](../../mobile/src/components/TiesChain.tsx#L137) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:114](../../mobile/src/components/battles/BattleParts.tsx#L114) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:119](../../mobile/src/components/scenes/RahmanPage.tsx#L119) |
-| `LibraryScreen` | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [المصحف عند آية](mushaf.md) | [screens/library.tsx:81](../../mobile/src/screens/library.tsx#L81) |
-|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [متشابهات القرآن](branches.md) | [screens/library.tsx:81](../../mobile/src/screens/library.tsx#L81) |
-|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [مقارنة السور](compare.md) | [screens/library.tsx:81](../../mobile/src/screens/library.tsx#L81) |
-|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [صفحة الآية](ayah.md) | [screens/library.tsx:81](../../mobile/src/screens/library.tsx#L81) |
-|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [المصحف](read.md) | [screens/library.tsx:81](../../mobile/src/screens/library.tsx#L81) |
-|  | افتح الآية في المصحف | [المصحف عند آية](mushaf.md) | [screens/library.tsx:124](../../mobile/src/screens/library.tsx#L124) |
-|  | (back) | [الرئيسية](home.md) | [screens/library.tsx:136](../../mobile/src/screens/library.tsx#L136) |
+| `LibraryScreen` | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [المصحف عند آية](mushaf.md) | [screens/library.tsx:82](../../mobile/src/screens/library.tsx#L82) |
+|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [متشابهات القرآن](branches.md) | [screens/library.tsx:82](../../mobile/src/screens/library.tsx#L82) |
+|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [مقارنة السور](compare.md) | [screens/library.tsx:82](../../mobile/src/screens/library.tsx#L82) |
+|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [صفحة الآية](ayah.md) | [screens/library.tsx:82](../../mobile/src/screens/library.tsx#L82) |
+|  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [المصحف](read.md) | [screens/library.tsx:82](../../mobile/src/screens/library.tsx#L82) |
+|  | افتح الآية في المصحف | [المصحف عند آية](mushaf.md) | [screens/library.tsx:125](../../mobile/src/screens/library.tsx#L125) |
+|  | (back) | [الرئيسية](home.md) | [screens/library.tsx:137](../../mobile/src/screens/library.tsx#L137) |
 | `Box` | (onPress) | [الترجمة](person.md) | [screens/nasab.tsx:35](../../mobile/src/screens/nasab.tsx#L35) |
 
 ## Sheets

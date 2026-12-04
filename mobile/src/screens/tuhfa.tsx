@@ -8,7 +8,7 @@ import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import SourceLine from '@/ui/SourceLine';
 import BarPicker from '@/ui/BarPicker';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import { ICON_BUTTON } from '@/ui/IconButton';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -38,6 +38,7 @@ export default function TuhfaScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const tops = useRef<number[]>([]);
   const [chapter, setChapter] = useState(0);
@@ -53,7 +54,7 @@ export default function TuhfaScreen() {
     const y = number === undefined ? undefined : verseY.current[number];
     if (top === undefined || y === undefined) return;
     pending.current = undefined;
-    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, top + y - 60), animated: false }), false);
+    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, top + y - topSpace - 60), animated: false }), false);
   };
   useOnChange([verse], () => {
     const number = Number(verse);
@@ -75,14 +76,14 @@ export default function TuhfaScreen() {
   const jump = (i: number) => {
     setPicking(false);
     setChapter(i);
-    appScroll(() => scroll.current?.scrollTo({ y: i === 0 ? 0 : tops.current[i] ?? 0, animated: false }), false);
+    appScroll(() => scroll.current?.scrollTo({ y: i === 0 ? 0 : Math.max(0, (tops.current[i] ?? 0) - topSpace), animated: false }), false);
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub center>
         <BarPicker text={chapters[chapter].title} label={`اختر بابًا: ${chapters[chapter].title}`} onPress={() => setPicking(true)} />
       </TopBar>
-      <ScrollView ref={scroll} onScroll={onScroll} onContentSizeChange={toVerse} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: bottom }}>
+      <ScrollView ref={scroll} onScroll={onScroll} onContentSizeChange={toVerse} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 8, paddingBottom: bottom }}>
         <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>{poem.title}</Text>
         <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center', marginTop: 4 }}>{`${poem.author}، ${num(poem.composed)}هـ، ${num(count)} بيتًا`}</Text>
         <SourceLine palette={palette} sources={[{ line: poem.title, quotes: [{ text: '', cite: `الضبط: ${poem.edition.name}`, url: poem.edition.url }, { text: '', cite: 'قوبل به كل بيت من نسخة رقمية', url: poem.transcription }] }]} />

@@ -20,7 +20,7 @@ export default function WordScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      {lemmas.length > 0 && <View style={{ flex: 1, paddingTop: 8 }}><WordView key={ids} full lemmas={lemmas} toTop={toTop} hidden={hidden} onScroll={onScroll} reveal={() => setCompact(false)} bottom={bottom} palette={palette} /></View>}
+      {lemmas.length > 0 && <View style={{ flex: 1 }}><WordView key={ids} full lemmas={lemmas} toTop={toTop} hidden={hidden} onScroll={onScroll} reveal={() => setCompact(false)} bottom={bottom} palette={palette} /></View>}
     </View>
   );
 }

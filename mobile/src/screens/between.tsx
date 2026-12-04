@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { chainSentence, joining } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import { CardWithRow } from '@/ui/Card';
@@ -18,18 +18,28 @@ import { SearchField } from '@/ui/Field';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, GRAPH, personName, searchPeople } from '@/lib/tarajim';
+import { findPerson, GRAPH, personName, PROPHET, searchPeople } from '@/lib/tarajim';
 import TiesChain from '@/components/TiesChain';
 import { Credit } from '@/components/Credit';
+
+const ABU_BAKR = 'abu-bakr-as-siddiq';
+const OPENING = [PROPHET, ABU_BAKR, 'umar-ibn-al-khattab'];
+function openingPeople(slugs: string) {
+  const given = slugs.split(',').filter(s => findPerson(s));
+  if (given.length === 0) return OPENING;
+  if (given.length === 1) return given[0] === PROPHET ? [PROPHET, ABU_BAKR] : [given[0], PROPHET];
+  return given;
+}
 
 export default function BetweenScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const onScroll = useShrinkOnScroll();
   const width = usePageWidth();
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
-  const [picked, setPicked] = useState(() => slugs.split(',').filter(s => findPerson(s)));
-  const [adding, setAdding] = useState(picked.length < 2);
+  const [picked, setPicked] = useState(() => openingPeople(slugs));
+  const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const { nodes, steps, apart } = useMemo(() => joining(GRAPH, picked), [picked]);
@@ -40,7 +50,7 @@ export default function BetweenScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
         <PageTitle text="بين عدة أشخاص" />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {picked.map(s => (

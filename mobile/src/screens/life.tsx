@@ -6,7 +6,7 @@ import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import { Text } from '@/ui/Text';
 import { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import Chip from '@/ui/Chip';
@@ -24,6 +24,7 @@ import LifeColumns from '@/components/LifeColumns';
 export default function LifeScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const onScroll = useShrinkOnScroll();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
@@ -36,7 +37,7 @@ export default function LifeScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
         <PageTitle text={picked.length === 2 ? 'حياتهما' : picked.length > 2 ? 'حياتهم' : findPerson(picked[0] ?? '')?.sex === 'FEMALE' ? 'حياتها' : 'حياته'} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {picked.map(s => <Chip key={s} label={name(s)} on palette={palette} onClear={picked.length > 1 ? () => setPicked(picked.filter(p => p !== s)) : undefined} />)}

@@ -1,7 +1,7 @@
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import QuoteBar from '@/ui/QuoteBar';
 import PullQuote from '@/ui/PullQuote';
 import { PassageShare, ShareHead } from '@/ui/CardShare';
@@ -100,12 +100,13 @@ export default function BattleScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const battle = battleOf(slug);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      {battle ? <ScrollView onScroll={shrink} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
+      {battle ? <ScrollView onScroll={shrink} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
         <BattleView battle={battle} palette={palette} page />
       </ScrollView> : null}
     </View>

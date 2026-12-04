@@ -10,10 +10,10 @@ import { savedAs } from '@shared/compareBookmarks';
 import { num } from '@shared/quran/arabicNumber';
 import TabHint from '@/components/TabHint';
 import BarPicker from '@/ui/BarPicker';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import HelpSheet from '@/components/HelpSheet';
-import PageProgress from '@/components/PageProgress';
+import PageProgress, { PAGE_PROGRESS } from '@/components/PageProgress';
 import ComparePager, { type Focus, type PagerHandle } from '@/components/ComparePager';
 import CompareSheet from '@/components/CompareSheet';
 import { cardsFor, filteredPairs, landingIndex, pairTitle, visitKey, visitsOf, type PairFilter } from '@/lib/compare';
@@ -40,6 +40,7 @@ export default function CompareScreen() {
   const [filter, setFilter] = useState<PairFilter>(() => readJson(FILTER, isFilter) ?? {});
   const pairs = useMemo(() => filteredPairs(filter), [filter]);
   const visits = useMemo(() => visitsOf(pairs), [pairs]);
+  const topSpace = useTopBarSpace() + (visits.length > 1 ? PAGE_PROGRESS : 0);
   const [index, setIndex] = useState(() => landingIndex(visits, readJson(PLACE, isPlace)));
   const visit = visits[index];
   const pager = useRef<PagerHandle>(null);
@@ -93,8 +94,8 @@ export default function CompareScreen() {
           label={`اختر سورتين: ${visit ? pairTitle(visit.lead, visit.other) : ''}`} onPress={() => setSheet(true)} />
       </TopBar>
       <PageProgress at={index + 1} count={visits.length} label="الصفحة" palette={palette} />
-      {visits.length ? <ComparePager key={`${listKey}:${jumps}`} ref={pager} visits={visits} index={index} onIndex={arrive} palette={palette} savedOnly={!!filter.savedOnly} savedIds={savedIds} focus={focus} onLanded={() => setFocus(undefined)} />
-        : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingBottom: bottom }}><Text style={{ color: palette.muted, fontSize: 16, textAlign: 'center' }}>{filter.savedOnly && !filter.scope ? 'لا بطاقة محفوظة بعد. احفظ بطاقة بزر الحفظ تحتها أولًا.' : 'لا صفحات بهذه التصفية.'}</Text></View>}
+      {visits.length ? <ComparePager key={`${listKey}:${jumps}`} ref={pager} visits={visits} index={index} onIndex={arrive} top={topSpace} palette={palette} savedOnly={!!filter.savedOnly} savedIds={savedIds} focus={focus} onLanded={() => setFocus(undefined)} />
+        : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingTop: topSpace + 24, paddingBottom: bottom }}><Text style={{ color: palette.muted, fontSize: 16, textAlign: 'center' }}>{filter.savedOnly && !filter.scope ? 'لا بطاقة محفوظة بعد. احفظ بطاقة بزر الحفظ تحتها أولًا.' : 'لا صفحات بهذه التصفية.'}</Text></View>}
       <CompareSheet open={sheet} onClose={() => setSheet(false)} pairs={pairs} filter={filter} onFilter={changeFilter}
         lead={visit?.lead ?? 0} other={visit?.other ?? 0} onPick={pick} palette={palette} />
       <HelpSheet topic={help ? 'compare' : null} onClose={() => setHelp(false)} palette={palette} />
