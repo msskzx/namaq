@@ -9,7 +9,7 @@ import Empty from '@/ui/Empty';
 import { isReaderBook, pageName } from '@shared/readerBooks';
 import { readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import FasilaIcon from '@/components/FasilaIcon';
 import { size } from '@/components/Books';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -28,6 +28,7 @@ export default function LibraryScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const [editing, setEditing] = useState(false);
   useBooks();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -41,7 +42,7 @@ export default function LibraryScreen() {
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في المكتبة', label: 'ابحث في المكتبة' }}>
         <IconButton name={editing ? 'تم' : 'عدّل'} Icon={editing ? Check : Pencil} label={editing ? 'تم' : 'تعديل الكتب'} onPress={() => setEditing(!editing)} on={editing} />
       </TopBar>
-      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingBottom: bottom, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {shown.map(book => {
           const fasila = isReaderBook(book.id) ? fasilas[book.id] : undefined;
           return <BookCard key={book.id} book={book} palette={palette} editing={editing} fasila={fasila && isReaderBook(book.id) ? pageName(book.id, fasila.part, fasila.page) : null} />;

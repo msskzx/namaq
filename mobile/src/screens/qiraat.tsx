@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import { ChevronUp } from 'lucide-react-native';
@@ -24,6 +24,7 @@ export default function QiraatScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const list = useRef<FlatList<Row>>(null);
   const { ayah, at } = useLocalSearchParams<{ ayah?: string; at?: string }>();
   const [query, setQuery] = useState('');
@@ -66,7 +67,7 @@ export default function QiraatScreen() {
       <TopBar back={back} search={{ value: query, onChangeText: text => { setFrom(undefined); setQuery(text); }, placeholder: 'ابحث في القراءات', label: 'ابحث عن كلمة أو سورة' }} />
       <FlatList ref={list} data={shown} onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
         keyExtractor={row => (row.kind === 'surah' ? `s${row.surah}` : row.key)}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 10 }}
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 10 }}
         ListHeaderComponent={head}
         ListEmptyComponent={<Empty text="لا موضع بهذه الكلمة. جرّب كلمة أقصر." palette={palette} />}
         renderItem={({ item }) => (item.kind === 'surah'

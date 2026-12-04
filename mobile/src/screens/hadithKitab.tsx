@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { plainText, type SahihBab, type SahihIndex, type SahihKitab } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Chip from '@/ui/Chip';
 import Ring from '@/ui/Ring';
 import TapRow from '@/ui/TapRow';
@@ -49,6 +49,7 @@ function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
   const shown = useMemo(() => {
@@ -62,7 +63,7 @@ function KitabIndex({ book, kitab }: { book: SahihIndex; kitab: SahihKitab }) {
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: `ابحث في أبواب ${kitab.title}`, label: `ابحث في أبواب ${kitab.title}` }} />
       <FlatList data={shown} onScroll={onScroll} scrollEventThrottle={16} initialNumToRender={16} windowSize={9}
         keyExtractor={at => String(at)}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottom }}
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom }}
         ListHeaderComponent={<View style={{ gap: 6, marginBottom: 6 }}>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`${book.title} · الكتاب ${num(kitab.n)}`}</Text>
           {kitab.opening && <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 40, textAlign: 'right' }}>{kitab.opening}</Text>}
@@ -83,6 +84,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const { state, text } = useSahihText(book.slug);
   const [whole, setWhole] = useState(false);
   const bab = kitab.babs[at];
@@ -99,7 +101,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
         <View style={{ flexDirection: 'row' }}>
           <Button variant="plain" label={`${kitab.title}${bab.title ? ` · الباب ${num(babNumber(kitab, at))} من ${num(headed)}` : ''}`} onPress={() => replaceInTab({ pathname: '/hadith-kitab', params: { book: book.slug, kitab: String(kitab.n) } })} />
         </View>

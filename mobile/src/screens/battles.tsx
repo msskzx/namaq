@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { battleTimeline, legendKinds } from '@shared/battles/timeline';
 import { searchBattles } from '@shared/battles/battle';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import { usePalette } from '@/lib/theme';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
@@ -18,6 +18,7 @@ export default function BattlesScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const groupAt = useRef(new Map<number, number>());
   const lineAt = useRef<number | undefined>(undefined);
@@ -34,7 +35,7 @@ export default function BattlesScreen() {
     if (y === undefined || lineAt.current === undefined) { pending.current = year; return; }
     pending.current = undefined;
     const to = lineAt.current + y;
-    appScroll(() => scroll.current?.scrollTo({ y: to, animated: true }), true);
+    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, to - topSpace), animated: true }), true);
   };
   useOnChange([opened], () => {
     const year = opened ? Number(opened) : undefined;
@@ -45,7 +46,7 @@ export default function BattlesScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back}
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
-      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 10 }}>
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 10 }}>
         <Legend kinds={legendKinds([...timeline.madinah, ...timeline.after])} palette={palette} />
         {!groups.length && <Empty text="لا غزوة ولا معركة بهذا الاسم" palette={palette} />}
         <View onLayout={event => { lineAt.current = event.nativeEvent.layout.y; if (pending.current !== undefined) toYear(pending.current); }}>

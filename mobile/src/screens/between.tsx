@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { chainSentence, joining } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import { CardWithRow } from '@/ui/Card';
@@ -25,6 +25,7 @@ import { Credit } from '@/components/Credit';
 export default function BetweenScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const onScroll = useShrinkOnScroll();
   const width = usePageWidth();
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
@@ -40,7 +41,7 @@ export default function BetweenScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
         <PageTitle text="بين عدة أشخاص" />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {picked.map(s => (

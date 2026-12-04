@@ -3,7 +3,8 @@ import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } f
 import { useLocalSearchParams } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import { StickyUnderBar, useStuckLine } from '@/ui/UnderBar';
 import Button from '@/ui/Button';
 import StripTabs from '@/ui/StripTabs';
 import QuoteBar from '@/ui/QuoteBar';
@@ -136,6 +137,8 @@ export default function BattleScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
+  const line = useStuckLine();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const scenes = useRef(new Map<number, ComponentRef<typeof View>>());
   const sceneAt = useRef(new Map<number, number>());
@@ -163,7 +166,7 @@ export default function BattleScreen() {
     current, past,
     go: i => measure(() => {
       const y = sceneAt.current.get(i);
-      if (y !== undefined) appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, y - contentsHeight.current - UNDER_GAP), animated: true }), true);
+      if (y !== undefined) appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, y - line - contentsHeight.current - UNDER_GAP), animated: true }), true);
     }),
     sized: height => { contentsHeight.current = height; },
     held: (i, view) => { if (view) scenes.current.set(i, view); else scenes.current.delete(i); },
@@ -171,7 +174,7 @@ export default function BattleScreen() {
   };
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     shrink(event);
-    const y = event.nativeEvent.contentOffset.y + contentsHeight.current + UNDER_GAP + 1;
+    const y = event.nativeEvent.contentOffset.y + line + contentsHeight.current + UNDER_GAP + 1;
     let reading = 0;
     for (const [i, top] of sceneAt.current) if (top <= y && i > reading) reading = i;
     if (reading !== current) setCurrent(reading);
@@ -183,7 +186,7 @@ export default function BattleScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} onScrollBeginDrag={() => measure()} onContentSizeChange={() => measure()} scrollEventThrottle={16} stickyHeaderIndices={stuck === undefined ? undefined : [stuck]}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
+        StickyHeaderComponent={StickyUnderBar} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
         {parts}
       </ScrollView>
     </View>

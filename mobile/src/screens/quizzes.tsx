@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowLeft, Shuffle, SlidersHorizontal, Users } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Button, { Row } from '@/ui/Button';
 import Card from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
@@ -50,6 +50,7 @@ export default function QuizzesScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const cardAt = useRef(0);
   useTabRetap('quizzes', () => scroll.current?.scrollTo({ y: 0, animated: true }));
@@ -69,7 +70,7 @@ export default function QuizzesScreen() {
     setSection(id);
     setAsked(now => ({ ...now, [id]: next }));
     setQuery('');
-    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, cardAt.current - 8), animated: true }), true);
+    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, cardAt.current - topSpace - 8), animated: true }), true);
   };
   const list = useList();
   const five = (kind: FeedQuizKind) => {
@@ -88,7 +89,7 @@ export default function QuizzesScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الاختبارات', label: 'ابحث في أنواع الأسئلة' }} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
         <Row>
           <Button pill Icon={SlidersHorizontal} label="اختبار مخصص" onPress={() => router.push('/quiz/solo')} />
           <Button pill Icon={Users} label="اختبار جماعي" onPress={() => router.push('/quiz/party')} />

@@ -6,7 +6,7 @@ import { NotebookPen } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { openMushaf, goTo } from '@/lib/ways';
 import { markAyah, mostForgotten, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
@@ -74,6 +74,7 @@ const SurahHead = ({ surah, palette }: { surah: number; palette: Palette }) => (
 export default function LibraryScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const onScroll = useShrinkOnScroll();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(TABS.some(item => item.key === params.tab) ? params.tab as Tab : 'all');
@@ -115,7 +116,7 @@ export default function LibraryScreen() {
   useOnChange([rows], retry.cancel);
   const toJuz = (juz: number) => {
     const index = juzRow(rows, juz);
-    if (index >= 0) appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0 }), true);
+    if (index >= 0) appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0, viewOffset: topSpace }), true);
   };
 
   const entryCard = (entry: JournalEntry) => {
@@ -136,10 +137,10 @@ export default function LibraryScreen() {
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
       <FlatList ref={list} data={rows} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={row => (row.row === 'entry' ? row.entry.id : row.row === 'surah' ? `surah:${row.surah}` : 'others')}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottom + 16, gap: 12 }}
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom + 16, gap: 12 }}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
           appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength }), true);
-          retry.after(300, () => appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0 }), true));
+          retry.after(300, () => appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0, viewOffset: topSpace }), true));
         }}
         ListHeaderComponent={<View style={{ gap: 14, marginBottom: 4 }}>
           <Tabs options={TABS} value={tab} onChange={setTab} label="ما يُعرض" palette={palette} fill />

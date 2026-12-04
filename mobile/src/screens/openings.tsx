@@ -6,7 +6,7 @@ import { ITQAN_KIND_NOTES, ITQAN_QUOTES, OPENING_KINDS, inKind, openingFound, so
 import { Text } from '@/ui/Text';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { ayahOf, surahNames } from '@/lib/branches';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
@@ -43,6 +43,7 @@ export default function OpeningsScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [kind, setKind] = useState<OpeningKindId | null>(null);
   const cards = useMemo(() => openingCards(ayahOf), []);
@@ -59,12 +60,12 @@ export default function OpeningsScreen() {
     const { kind: top, card, done } = place.current;
     if (done || top === undefined || card === undefined) return;
     place.current.done = true;
-    later.nextFrame(() => appScroll(() => scroll.current?.scrollTo({ y: top + card, animated: false }), false));
+    later.nextFrame(() => appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, top + card - topSpace), animated: false }), false));
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'اسم سورة أو كلمة من فاتحتها', label: 'ابحث في فواتح السور' }} />
-      <ScrollView ref={scroll} onScroll={shrink} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: bottom }}>
+      <ScrollView ref={scroll} onScroll={shrink} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 4, paddingBottom: bottom }}>
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4, paddingBottom: 8 }}>
           {OPENING_KINDS.map(k => {
             const on = kind === k.id;

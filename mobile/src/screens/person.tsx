@@ -8,7 +8,7 @@ import { surahName } from '@shared/quran/surahNames';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
@@ -387,6 +387,7 @@ export default function PersonScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
   const person = findPerson(slug);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
@@ -397,7 +398,7 @@ export default function PersonScreen() {
       <TopBar back={back}>
         <IconButton name="الشجرة" Icon={Network} label="شجرة النسب" onPress={tree} />
       </TopBar>
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 18 }}>
         <PersonPage person={person} palette={palette} onPerson={open => goTo({ pathname: '/person', params: { slug: open } })} />
       </ScrollView>
     </View>

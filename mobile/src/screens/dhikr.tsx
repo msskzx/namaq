@@ -7,6 +7,7 @@ import { ADHKAR_TITLES } from '@shared/adhkarCite';
 import { saidCount, saidDone, saidKey } from '@shared/adhkarCount';
 import { num } from '@shared/quran/arabicNumber';
 import TopBar from '@/ui/TopBar';
+import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import Pager from '@/ui/Pager';
@@ -23,12 +24,12 @@ import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
 
-function DhikrPage({ item, occasion, count, onTap, onReset, height, palette, onScroll }: { item: Dhikr; occasion: AdhkarOccasion; count: number; onTap: () => void; onReset: () => void; height: number; onScroll: ReturnType<typeof useShrinkOnScroll>; palette: Palette }
+function DhikrPage({ item, occasion, count, onTap, onReset, height, top, palette, onScroll }: { item: Dhikr; occasion: AdhkarOccasion; count: number; onTap: () => void; onReset: () => void; height: number; top: number; onScroll: ReturnType<typeof useShrinkOnScroll>; palette: Palette }
 ) {
   const target = item.repeat?.count ?? 1;
   const done = count >= target;
   return (
-    <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, gap: 18, alignItems: 'stretch' }}>
+    <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: top + 16, gap: 18, alignItems: 'stretch' }}>
       <DhikrCard item={item} occasion={occasion} done={done} palette={palette} />
       <View style={{ alignItems: 'center', gap: 6 }}>
         <CountRing count={count} target={target} shown={num(count)} done={done} palette={palette} onPress={onTap}
@@ -43,6 +44,7 @@ function DhikrPage({ item, occasion, count, onTap, onReset, height, palette, onS
 export default function DhikrScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const [topSpace, setUnder] = useUnderBarSpace();
   const onScroll = useShrinkOnScroll();
   const params = useLocalSearchParams<{ occasion?: string; id?: string }>();
   const occasion: AdhkarOccasion = (ADHKAR_OCCASIONS as readonly string[]).includes(params.occasion ?? '') ? params.occasion as AdhkarOccasion : 'morning';
@@ -64,17 +66,19 @@ export default function DhikrScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <View style={{ paddingHorizontal: 16 }}><PageTitle text={`أذكار ${ADHKAR_TITLES[occasion]}`} /></View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 6 }}>
-        <StepDots names={items.map(item => item.id)} at={index} done={items.map(item => saidDone(count, saidKey(occasion, item.id)))} palette={palette}
-          label={`الذكر ${num(index + 1)} من ${num(items.length)}، قلت ${num(said)}`} />
-        <Text style={{ color: palette.muted, fontSize: 13 }}>{num(index + 1)} من {num(items.length)}</Text>
-      </View>
+      <UnderBar onHeight={setUnder}>
+        <View style={{ paddingHorizontal: 16 }}><PageTitle text={`أذكار ${ADHKAR_TITLES[occasion]}`} /></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 6 }}>
+          <StepDots names={items.map(item => item.id)} at={index} done={items.map(item => saidDone(count, saidKey(occasion, item.id)))} palette={palette}
+            label={`الذكر ${num(index + 1)} من ${num(items.length)}، قلت ${num(said)}`} />
+          <Text style={{ color: palette.muted, fontSize: 13 }}>{num(index + 1)} من {num(items.length)}</Text>
+        </View>
+      </UnderBar>
       <Pager data={items} index={index} onIndex={go} keyOf={item => item.id}
         renderPage={(item, size) => {
           const at = items.indexOf(item);
           const id = saidKey(occasion, item.id);
-          return <DhikrPage item={item} occasion={occasion} count={saidCount(count, id)} height={size.height} palette={palette} onScroll={onScroll}
+          return <DhikrPage item={item} occasion={occasion} count={saidCount(count, id)} height={size.height} top={topSpace} palette={palette} onScroll={onScroll}
             onTap={() => tap(item, at)} onReset={() => say(id, null)} />;
         }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 6, paddingBottom: bottom }}>
