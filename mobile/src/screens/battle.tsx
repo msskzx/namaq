@@ -84,7 +84,7 @@ function SceneBody({ moment, n, palette }: { moment: AppMoment; n: number; palet
   const body = { color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' as const };
   return (
     <View style={{ gap: 8 }}>
-      <Step n={n} palette={palette}>
+      <Step n={n} palette={palette} heading={sceneName(n)}>
         {moment.isnad ? <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{moment.isnad}</Text> : null}
       </Step>
       {split ? <>
