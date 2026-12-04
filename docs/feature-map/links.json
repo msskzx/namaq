@@ -3044,7 +3044,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 42,
+  "line": 45,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3057,36 +3057,10 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 61,
+  "line": 66,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": "افتح ‹›",
-  "how": "goTo",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "الخرائط"
-  ]
- },
- {
-  "file": "mobile/src/screens/atlas.tsx",
-  "line": 85,
-  "owner": "PlaceSheet",
-  "key": "onPress",
-  "label": "افتح ‹›",
-  "how": "goTo",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "الخرائط"
-  ]
- },
- {
-  "file": "mobile/src/screens/atlas.tsx",
-  "line": 154,
-  "owner": "AtlasScreen",
-  "key": "pickFound",
-  "label": null,
   "how": "goTo",
   "route": "/battle",
   "opens": "الغزوة",

@@ -12,7 +12,6 @@ flowchart RL
   in3(["التراجم"]) --> me
   me -- "افتح ‹›" --> out0["الغزوة"]
   me -.-> sheet0{{"DrawerSheet"}}
-  me -.-> sheet1{{"PlaceSheet"}}
 ```
 
 ## Ways in
@@ -26,12 +25,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:42](../../mobile/src/screens/atlas.tsx#L42) |
-| `AtlasBattle` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:61](../../mobile/src/screens/atlas.tsx#L61) |
-| `PlaceSheet` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:85](../../mobile/src/screens/atlas.tsx#L85) |
-| `AtlasScreen` | (pickFound) | [الغزوة](battle.md) | [screens/atlas.tsx:154](../../mobile/src/screens/atlas.tsx#L154) |
+| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:45](../../mobile/src/screens/atlas.tsx#L45) |
+| `AtlasBattle` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:66](../../mobile/src/screens/atlas.tsx#L66) |
 
 ## Sheets
 
 - `DrawerSheet`
-- `PlaceSheet`
