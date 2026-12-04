@@ -3,7 +3,7 @@ import { inAppOrder, type AppPerson } from './tarajim';
 import peopleJson from './data/tarajim/people.json';
 import tiePairsJson from './tarajimTiePairs.json';
 import { tieItem } from './feedItems';
-import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, tieGroups, type JoinStep } from './tarajimGraph';
+import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, tieGroups, tieName, tieOf, tieWord, type JoinStep } from './tarajimGraph';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -133,5 +133,22 @@ describe('joinAll', () => {
   it('draws each tie once, read from either side', () => {
     const { steps } = joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq'], { kinds: TIE_KINDS, hop: true });
     expect(steps.filter((s) => s.kind === 'companion' || s.kind === 'accompanied')).toHaveLength(1);
+  });
+});
+
+describe('a tie to someone the book does not say is a man or a woman', () => {
+  it('is named by a word for either, never as a son or a brother', () => {
+    const kaysah = graph.nodes.get('kaysah-bint-abi-bakrah')!;
+    expect(kaysah.sex).toBeUndefined();
+    expect(tieWord('child', kaysah.sex, 'MALE')).toBe('ولده');
+    expect(tieWord('sibling', undefined, 'FEMALE')).toBe('من إخوتها');
+    expect(tieOf('child', kaysah.sex)).toBe('ولدُ');
+    const step = joinAll(graph, ['abu-bakrah-al-thaqafi', kaysah.slug], { kinds: FAMILY_KINDS, hop: false }).steps[0];
+    expect(tieName(graph, step).word).toBe('ولد');
+  });
+
+  it('is a brother or a sister once the book says so («قريبة أخت الصديق»)', () => {
+    const qaribah = graph.nodes.get('qaribah-bint-abi-quhafah')!;
+    expect(tieWord('sibling', qaribah.sex, 'MALE')).toBe('أخته');
   });
 });

@@ -141,9 +141,9 @@ export function tieWord(kind: StepKind, toSex: GraphNode['sex'], fromSex: GraphN
   const s = fromSex === 'FEMALE' ? 'ها' : 'ه';
   switch (kind) {
     case 'parent': return f ? `أم${s}` : `أبو${s}`;
-    case 'child': return f ? `بنت${s}` : `ابن${s}`;
+    case 'child': return toSex ? (f ? `بنت${s}` : `ابن${s}`) : `ولد${s}`;
     case 'spouse': return f ? `زوجت${s}` : `زوج${s}`;
-    case 'sibling': return f ? `أخت${s}` : `أخو${s}`;
+    case 'sibling': return toSex ? (f ? `أخت${s}` : `أخو${s}`) : `من إخوت${s}`;
     case 'cousin': return `${f ? 'بنت' : 'ابن'} ${UNCLE[kin ?? 'amm']}${s}`;
     case 'companion': return f ? `صاحبت${s}` : `صاحب${s}`;
     case 'accompanied': return fromSex === 'FEMALE' ? `صَحِبَت${f ? 'ها' : 'ه'}` : `صَحِب${f ? 'ها' : 'ه'}`;
@@ -176,9 +176,9 @@ export function tieOf(kind: StepKind, toSex: GraphNode['sex'], kin?: CousinSide)
   const f = toSex === 'FEMALE';
   switch (kind) {
     case 'parent': return f ? 'أمُّ' : 'أبو';
-    case 'child': return f ? 'بنتُ' : 'ابنُ';
+    case 'child': return toSex ? (f ? 'بنتُ' : 'ابنُ') : 'ولدُ';
     case 'spouse': return f ? 'زوجةُ' : 'زوجُ';
-    case 'sibling': return f ? 'أختُ' : 'أخو';
+    case 'sibling': return toSex ? (f ? 'أختُ' : 'أخو') : 'من إخوةِ';
     case 'cousin': return `${f ? 'بنتُ' : 'ابنُ'} ${UNCLE_OF[kin ?? 'amm']}`;
     case 'companion': return f ? 'صاحبةُ' : 'صاحبُ';
     case 'accompanied': return 'صاحبُ';
@@ -192,7 +192,7 @@ export function tieName(graph: PeopleGraph, step: JoinStep) {
   const [who, of] = step.kind === 'accompanied' ? [from, to] : [to, from];
   const f = who.sex === 'FEMALE';
   const kind = step.kind === 'accompanied' ? 'companion' : step.kind;
-  const word = ({ parent: f ? 'أم' : 'أب', child: f ? 'بنت' : 'ابن', spouse: f ? 'زوجة' : 'زوج', sibling: f ? 'أخت' : 'أخ',
+  const word = ({ parent: f ? 'أم' : 'أب', child: who.sex ? (f ? 'بنت' : 'ابن') : 'ولد', spouse: f ? 'زوجة' : 'زوج', sibling: who.sex ? (f ? 'أخت' : 'أخ') : 'من الإخوة',
     cousin: `${f ? 'بنت' : 'ابن'} ${UNCLE_NAME[step.kin ?? 'amm']}`, companion: f ? 'صحابية' : 'صحابي', inlaw: 'خَتَن' } as const)[kind];
   const doubt = step.link.disputed ? 'على خلاف' : step.link.anonymous ? 'فيما قيل' : '';
   return { word, doubt, who: who.slug, of: of.slug };
