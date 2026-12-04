@@ -53,6 +53,7 @@
     "quran:branches": "tsx scripts/quran/buildBranches.ts",
     "quran:similar": "tsx scripts/quran/buildSimilar.ts",
     "hadith:forty": "tsx scripts/hadith/buildForty.ts",
+    "hadith:bayquniyya": "tsx scripts/hadith/buildBayquniyya.ts",
     "hadith:sahihayn": "tsx scripts/hadith/buildSahihayn.ts",
     "hadith:sahihayn-check": "tsx scripts/hadith/checkSahihayn.ts",
     "hadith:witness-diff": "tsx scripts/hadith/witnessDiff.ts",

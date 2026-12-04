@@ -25,6 +25,8 @@ import QuoteBar from '@/ui/QuoteBar';
 import TapRow from '@/ui/TapRow';
 import NumberGrid from '@/ui/NumberGrid';
 import { FortyCard } from '@/components/FortyCard';
+import Button from '@/ui/Button';
+import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
 
 function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
   const book = SAHIH[read.slug];
@@ -50,6 +52,23 @@ function FortyShape({ title, by, numbers, onOpenBook, tone, palette }: { title: 
       </TapRow>
       <NumberGrid numbers={numbers} tone={tone} label={n => FORTY.entries.find(entry => entry.n === n)?.heading ?? num(n)} palette={palette}
         onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} />
+    </Card>
+  );
+}
+
+function BayquniyyaShape({ palette }: { palette: Palette }) {
+  return (
+    <Card palette={palette} gap={12}>
+      <TapRow role="link" label={BAYQUNIYYA.title} onPress={() => goTo('/bayquniyya')}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{BAYQUNIYYA.title}</Text>
+          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${BAYQUNIYYA.author}، ${num(BAYQUNIYYA.verses.length)} بيتًا`}</Text>
+        </View>
+      </TapRow>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button grow pill label="المنظومة كاملة" onPress={() => goTo('/bayquniyya')} />
+        <Button grow pill label="المصطلحات" onPress={() => goTo('/hadith-terms')} />
+      </View>
     </Card>
   );
 }
@@ -132,6 +151,7 @@ export default function HadithScreen() {
           ))}
           <FortyShape title={FORTY.books.nawawi.title} by={`يحيى بن شرف النووي (ت ${num(676)}هـ)، ${num(FORTY_COUNT)} حديثًا`}
             numbers={FORTY.entries.map(entry => entry.n)} onOpenBook={() => openBook('forty')} palette={palette} />
+          <BayquniyyaShape palette={palette} />
         </>}
       </ScrollView>
     </View>
