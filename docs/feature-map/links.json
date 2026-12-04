@@ -3991,7 +3991,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 170,
+  "line": 172,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,

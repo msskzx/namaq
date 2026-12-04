@@ -156,6 +156,8 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   </>;
 }
 
+const FIRST_SHOWN = [PROPHET, 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'];
+
 export default function NasabScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
@@ -163,7 +165,7 @@ export default function NasabScreen() {
   const { slug = '', pick } = useLocalSearchParams<{ slug?: string; pick?: string }>();
   const [picked, setPicked] = useState(() => {
     const given = slug.split(',').filter(s => findPerson(s));
-    return given.length ? given : [PROPHET];
+    return given.length ? given : FIRST_SHOWN;
   });
   const [adding, setAdding] = useState(!!pick);
   const [query, setQuery] = useState('');
