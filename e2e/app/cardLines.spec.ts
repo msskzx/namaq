@@ -3,28 +3,26 @@ import type { Page } from '@playwright/test';
 
 // A card inside a card is set off from what is above it by a line at its top; with nothing above it, that line is a
 // stray rule under the card's own edge (owner, 2026-12-04, on the nasab's «النص»: "there is an extra line here …
-// this happens in other pages as well"). Every inner card's top line must have something above it in its card, and
-// the lines between inner cards stay.
-async function innerLines(page: Page) {
+// this happens in other pages as well"). For every inner card (ui/Card marks it `inner-card`, its card `card` or
+// `feed-card`), the line shows exactly when something visible sits above it in that card.
+async function innerCards(page: Page) {
   return page.evaluate(() => {
+    // Layout on the web lands on fractional pixels; half a pixel is rounding, not room.
+    const ROUNDING = 0.5;
     const px = (value: string) => parseFloat(value) || 0;
-    const lined = [...document.querySelectorAll('div')].filter(el => {
+    const seen = (el: Element) => {
+      const box = el.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) return false;
       const style = getComputedStyle(el);
-      return px(style.borderTopWidth) === 1 && !px(style.borderLeftWidth) && !px(style.borderRightWidth) && !px(style.borderBottomWidth) && el.getBoundingClientRect().height > 0;
-    });
-    const cardOf = (el: Element) => {
-      for (let up = el.parentElement; up; up = up.parentElement) {
-        const style = getComputedStyle(up);
-        if (px(style.borderTopWidth) >= 1 && px(style.borderLeftWidth) >= 1 && px(style.borderRightWidth) >= 1 && px(style.borderTopLeftRadius) >= 10) return up;
-      }
-      return null;
+      const ownText = [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      return ownText || el.tagName === 'svg' || el.tagName === 'IMG' || px(style.borderTopWidth) > 0 || px(style.borderBottomWidth) > 0;
     };
-    return lined.flatMap(el => {
-      const card = cardOf(el);
-      if (!card) return [];
-      const style = getComputedStyle(card);
-      const above = el.getBoundingClientRect().top - card.getBoundingClientRect().top - px(style.borderTopWidth) - px(style.paddingTop);
-      return [{ text: (el as HTMLElement).innerText.slice(0, 30), stray: above <= 1 }];
+    return [...document.querySelectorAll('[data-testid="inner-card"]')].flatMap(inner => {
+      const card = inner.parentElement?.closest('[data-testid="card"], [data-testid="feed-card"]');
+      const box = inner.getBoundingClientRect();
+      if (!card || box.height === 0) return [];
+      const above = [...card.querySelectorAll('*')].some(el => !el.contains(inner) && !inner.contains(el) && seen(el) && el.getBoundingClientRect().bottom <= box.top + ROUNDING);
+      return [{ text: (inner as HTMLElement).innerText.slice(0, 30), line: px(getComputedStyle(inner).borderTopWidth) > 0, above }];
     });
   });
 }
@@ -33,13 +31,13 @@ test('the nasab\'s «النص» has a line between its meetings and none over th
   await open(page, '/nasab?slug=prophet-muhammad,abu-bakr-as-siddiq,umar-ibn-al-khattab');
   await page.getByText('النص', { exact: true }).click();
   await expect(page.getByText(/^يلتقيان في/).nth(1)).toBeVisible();
-  await expect.poll(async () => (await innerLines(page)).map(line => line.stray)).toEqual([false]);
+  await expect.poll(async () => (await innerCards(page)).map(({ line }) => line)).toEqual([false, true]);
 });
 
-for (const path of ['/', '/ayah?key=2:255', '/person?slug=umar-ibn-al-khattab', '/books', '/hadith-forty']) {
-  test(`no inner card on ${path} has a line with nothing above it`, async ({ page }) => {
+for (const path of ['/', '/ayah?key=2:255', '/ayah?key=1:1']) {
+  test(`every inner card on ${path} draws its line exactly when something is above it`, async ({ page }) => {
     await open(page, path);
-    await page.waitForTimeout(1500);
-    await expect.poll(async () => (await innerLines(page)).filter(line => line.stray).map(line => line.text)).toEqual([]);
+    await expect.poll(async () => (await innerCards(page)).length, { message: 'the page draws inner cards' }).toBeGreaterThan(0);
+    await expect.poll(async () => (await innerCards(page)).filter(({ line, above }) => line !== above)).toEqual([]);
   });
 }

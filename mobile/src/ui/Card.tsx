@@ -140,7 +140,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
     ...(spine ? { borderStartWidth: 5 } : null), ...(dashed ? { borderStyle: 'dashed' } : null), ...(clip ? { overflow: 'hidden' } : null),
   };
-  const a11y = { accessibilityRole, accessibilityLabel, accessibilityState, onLayout: laid, testID };
+  const a11y = { accessibilityRole, accessibilityLabel, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card') };
   const both = (view: ComponentRef<typeof View> | null) => {
     own.current = view;
     if (typeof ref === 'function') ref(view);
