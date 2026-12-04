@@ -42,6 +42,9 @@ export function arrowHead(tip: { x: number; y: number }, u: { x: number; y: numb
   const head = [tip, { x: back.x - u.y * ARROW_HALF, y: back.y + u.x * ARROW_HALF }, { x: back.x + u.y * ARROW_HALF, y: back.y - u.x * ARROW_HALF }];
   return { back, head: head.map(pt => `${pt.x},${pt.y}`).join(' ') };
 }
+export const DOUBT = 'على خلاف';
+export const Doubt = ({ palette }: { palette: Palette }) => <Text style={{ color: palette.muted }}>{` ${DOUBT}`}</Text>;
+
 const firstName = (node: GraphNode) => personName(node).split(/\s+بنت?\s+/u)[0];
 
 type Place = { x: number; y: number; w: number; h: number };
@@ -106,15 +109,15 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   const { place, height, fanned } = useMemo(() => layout(nodes, steps, first, width, slug => tall[slug] ?? NODE_H), [nodes, steps, first, width, tall]);
   const ground = inCard ? palette.card : palette.paper;
   const lines = steps.map(step => {
-    const { word, who, of } = tieName(GRAPH, step);
+    const { word, doubt, who, of } = tieName(GRAPH, step);
     const p = place.get(who)!;
     const q = place.get(of)!;
     const a = edge(p, q, p.w / 2, p.h / 2);
     const tip = edge(q, p, q.w / 2, q.h / 2);
     const long = Math.hypot(tip.x - a.x, tip.y - a.y) || 1;
     const u = { x: (tip.x - a.x) / long, y: (tip.y - a.y) / long };
-    return { step, word, who, p, q, a, tip, u, color: kindColor(palette, step.kind) };
-  }).reduce<{ step: Step; word: string; who: string; p: Place; q: Place; a: { x: number; y: number }; tip: { x: number; y: number }; u: { x: number; y: number }; color: string }[]>((kept, line) => {
+    return { step, word, doubt, who, p, q, a, tip, u, color: kindColor(palette, step.kind) };
+  }).reduce<{ step: Step; word: string; doubt: string; who: string; p: Place; q: Place; a: { x: number; y: number }; tip: { x: number; y: number }; u: { x: number; y: number }; color: string }[]>((kept, line) => {
     const same = kept.find(other => [other.step.from, other.step.to].sort().join('|') === [line.step.from, line.step.to].sort().join('|'));
     if (same) same.word = `${same.word} · ${line.who === same.who ? line.word : tieName(GRAPH, turned(GRAPH, line.step)).word}`;
     else kept.push(line);
@@ -136,29 +139,35 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
           ];
         })}
       </Svg>
-      {lines.map(({ step, word, p, q, a, tip, color }, i) => {
+      {lines.map(({ step, word, doubt, p, q, a, tip, color }, i) => {
         const said = steps.filter(other => [other.from, other.to].sort().join('|') === [step.from, step.to].sort().join('|')).map(other => stepClause(GRAPH, other, firstName)).join('، و');
-        const style = { position: 'absolute' as const, height: LABEL_H, textAlign: 'center' as const, color, fontSize: 13, lineHeight: LABEL_H, backgroundColor: ground, opacity: lit(step) ? 1 : DIM };
-        const label = (box: { left: number; top: number; width: number }) => (onFocus
-          ? (
-            <View key={`l${step.from}>${step.to}`} style={{ position: 'absolute', ...box, height: LABEL_H, backgroundColor: ground }}>
-              <Pickable picked={focus.length === 2 && lit(step)} onPick={() => toggle([step.from, step.to])} label={said}>
-                <Text numberOfLines={1} style={{ ...style, position: 'relative', backgroundColor: undefined, width: box.width }}>{word}</Text>
-              </Pickable>
-            </View>
-          )
-          : <Text key={`l${step.from}>${step.to}`} numberOfLines={1} accessibilityLabel={said} style={{ ...style, ...box }}>{word}</Text>);
+        const high = doubt ? 2 * LABEL_H : LABEL_H;
+        const text = { textAlign: 'center' as const, color, fontSize: 13, lineHeight: LABEL_H };
+        const words = (
+          <>
+            <Text numberOfLines={1} style={text}>{word}</Text>
+            {doubt !== '' && <Text numberOfLines={1} style={{ ...text, color: palette.muted }}>{doubt}</Text>}
+          </>
+        );
+        const label = (box: { left: number; top: number; width: number }) => (
+          <View key={`l${step.from}>${step.to}`} accessible={!onFocus} accessibilityLabel={onFocus ? undefined : said}
+            style={{ position: 'absolute', ...box, height: high, backgroundColor: ground, opacity: lit(step) ? 1 : DIM }}>
+            {onFocus
+              ? <Pickable picked={focus.length === 2 && lit(step)} onPick={() => toggle([step.from, step.to])} label={said}><View style={{ width: box.width }}>{words}</View></Pickable>
+              : words}
+          </View>
+        );
         if (fanned(step)) {
           const lower = p.y > q.y ? p : q;
           const clear = lower === q ? ARROW + 2 : 2;
-          return label({ left: lower.x - lower.w / 2, top: lower.y - lower.h / 2 - clear - LABEL_H, width: lower.w });
+          return label({ left: lower.x - lower.w / 2, top: lower.y - lower.h / 2 - clear - high, width: lower.w });
         }
         const mid = { x: (a.x + tip.x) / 2, y: (a.y + tip.y) / 2 };
         const room = Math.min(LABEL_W, ...lines.filter((_, j) => j !== i).map(other => {
           const m = { x: (other.a.x + other.tip.x) / 2, y: (other.a.y + other.tip.y) / 2 };
           return Math.abs(m.y - mid.y) < LABEL_H ? Math.abs(m.x - mid.x) - 6 : Infinity;
         }));
-        return label({ left: Math.max(0, Math.min(width - room, mid.x - room / 2)), top: mid.y - LABEL_H / 2, width: room });
+        return label({ left: Math.max(0, Math.min(width - room, mid.x - room / 2)), top: mid.y - high / 2, width: room });
       })}
       {nodes.map(slug => {
         const node = GRAPH.nodes.get(slug)!;

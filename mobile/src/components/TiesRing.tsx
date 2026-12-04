@@ -11,7 +11,7 @@ import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
 import { findPerson, GRAPH, personName } from '@/lib/tarajim';
-import { arrowHead, edge, kindColor } from './TiesChain';
+import { arrowHead, DOUBT, Doubt, edge, kindColor } from './TiesChain';
 
 const NODE_H = 62;
 const GROW = 26;
@@ -88,10 +88,12 @@ export function roundLayout(labels: readonly string[], width: number) {
   return null;
 }
 
-export type RoundNode = { key: string; label: string; colour: string; inApp: boolean; onPress: () => void; onLongPress?: () => void };
+export type RoundNode = { key: string; label: string; colour: string; inApp: boolean; onPress: () => void; onLongPress?: () => void; doubted?: boolean };
+
+export const roundText = (node: Pick<RoundNode, 'label' | 'doubted'>) => (node.doubted ? `${node.label} ${DOUBT}` : node.label);
 
 export function RoundRing({ middle, nodes, width, palette }: { middle: string; nodes: readonly RoundNode[]; width: number; palette: Palette }) {
-  const layout = roundLayout(nodes.map(node => node.label), width);
+  const layout = roundLayout(nodes.map(roundText), width);
   if (!layout) return null;
   const { places, ws, h, middle: centre, middleW, height } = layout;
   return (
@@ -110,9 +112,9 @@ export function RoundRing({ middle, nodes, width, palette }: { middle: string; n
       </View>
       {nodes.map((node, i) => (
         <View key={node.key} style={{ position: 'absolute', left: places[i].x - ws[i] / 2, top: places[i].y - h / 2, width: ws[i], height: h, justifyContent: 'center' }}>
-          <Card palette={palette} node pad={[4, 6]} accessibilityRole={node.inApp ? 'link' : 'button'} accessibilityLabel={node.label}
+          <Card palette={palette} node pad={[4, 6]} accessibilityRole={node.inApp ? 'link' : 'button'} accessibilityLabel={roundText(node)}
             onPress={node.onPress} onLongPress={node.onLongPress} style={{ minHeight: h, justifyContent: 'center' }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{node.label}</Text>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{node.label}{node.doubted && <Doubt palette={palette} />}</Text>
           </Card>
         </View>
       ))}
@@ -165,8 +167,8 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
   const placed: Spot[] = spots.map((spot, i) => ({ ...spot, ...places[i], key: 'tie' in spot ? `${spot.kind}:${spot.tie.to}` : `g:${spot.group}` }));
   const openGroup = open ? groups.find(g => g.kind === open) : undefined;
   const big = openGroup && openGroup.ties.length > room ? openGroup : undefined;
-  const oval = big && roundLayout(big.ties.map(tie => ringName(tie.to, slug)), drawW)
-    ? big.ties.map(tie => personNode(tie.to, kindColor(palette, tie.kind), go, () => setShown(tie), slug)) : undefined;
+  const oval = big && roundLayout(big.ties.map(tie => roundText({ label: ringName(tie.to, slug), doubted: tie.link.disputed })), drawW)
+    ? big.ties.map(tie => ({ ...personNode(tie.to, kindColor(palette, tie.kind), go, () => setShown(tie), slug), doubted: tie.link.disputed })) : undefined;
   const listed = big && !oval ? big.ties : [];
 
   return (
@@ -236,12 +238,13 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
               );
             }
             const node = GRAPH.nodes.get(spot.tie.to)!;
-            const label = `${tieWord(spot.kind, node.sex, person.sex, spot.tie.kin)}: ${personName(node)}`;
+            const label = `${tieWord(spot.kind, node.sex, person.sex, spot.tie.kin)}: ${personName(node)}${spot.tie.link.disputed ? ` ${DOUBT}` : ''}`;
             return (
               <View key={spot.key} style={style}>
                 <Card palette={palette} node pad={[6, 8]} outline={node.slug === marked ? palette.green : undefined} accessibilityRole={go && node.inApp ? 'link' : 'button'} accessibilityLabel={label}
                   onPress={go && node.inApp ? () => go(node.slug) : () => setShown(spot.tie)} onLongPress={() => setShown(spot.tie)}>
                   <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{nodeName(node, slug)}</Text>
+                  {spot.tie.link.disputed && <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{DOUBT}</Text>}
                 </Card>
               </View>
             );
