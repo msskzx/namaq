@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Milestone, Plus, SlidersHorizontal } from 'lucide-react-native';
-import { genitive, joinAll, stepClause, type TieKind } from '@shared/tarajimGraph';
+import { genitive, joinAll, stepClause, type StepKind } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -34,7 +34,7 @@ function openingPeople(slugs: string) {
   return given;
 }
 
-const SHOWN: { label: string; kinds: TieKind[] }[] = [
+const SHOWN: { label: string; kinds: StepKind[] }[] = [
   { label: 'الآباء والأبناء', kinds: ['parent', 'child'] },
   { label: 'الأزواج', kinds: ['spouse'] },
   { label: 'الأختان', kinds: ['inlaw'] },

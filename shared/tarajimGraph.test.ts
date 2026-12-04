@@ -3,7 +3,7 @@ import { inAppOrder, type AppPerson } from './tarajim';
 import peopleJson from './data/tarajim/people.json';
 import tiePairsJson from './tarajimTiePairs.json';
 import { tieItem } from './feedItems';
-import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, tieGroups, type Step } from './tarajimGraph';
+import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, tieGroups, type JoinStep, type Step } from './tarajimGraph';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -82,7 +82,7 @@ describe('genitive', () => {
 
 describe('joinAll', () => {
   const family = { kinds: FAMILY_KINDS, hop: true };
-  const tiedPair = (steps: Step[], a: string, b: string) => steps.some((s) => (s.from === a && s.to === b) || (s.from === b && s.to === a));
+  const tiedPair = (steps: JoinStep[], a: string, b: string) => steps.some((s) => (s.from === a && s.to === b) || (s.from === b && s.to === a));
 
   it('draws the ties between any two people added, not only those to the first (owner, 2026-12-04)', () => {
     const { steps, apart } = joinAll(graph, ['asma-bint-al-numan-al-kindiyyah', 'aisha-bint-abi-bakr', 'asma-bint-abi-bakr'], family);

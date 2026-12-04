@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
 import { goTo } from '@/lib/ways';
-import { stepClause, tieName, turned, type GraphNode, type Step, type Tie, type TieKind } from '@shared/tarajimGraph';
+import { stepClause, tieName, turned, type GraphNode, type JoinStep as Step, type StepKind, type Tie } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import Pickable from '@/ui/Pickable';
 import Card from '@/ui/Card';
@@ -13,7 +13,7 @@ import { GRAPH, personName } from '@/lib/tarajim';
 import { useLinked } from '@/lib/linksOff';
 import { arrange } from '@/lib/tiesLayout';
 
-export const kindColor = (palette: Palette, kind: TieKind) =>
+export const kindColor = (palette: Palette, kind: StepKind) =>
   ({ parent: palette.ties.lineage, child: palette.ties.lineage, spouse: palette.ties.spouse, sibling: palette.ties.sibling, cousin: palette.ties.cousin, inlaw: palette.ties.inlaw, companion: palette.muted, accompanied: palette.muted })[kind];
 
 export function edge(a: { x: number; y: number }, b: { x: number; y: number }, hw: number, hh: number) {
@@ -109,8 +109,8 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   const [tall, setTall] = useState<Record<string, number>>({});
   const [shown, setShown] = useState<Tie | undefined>();
   const sentenceOf = (slug: string): Tie | undefined => {
-    const step = steps.find(s => s.from === slug || s.to === slug);
-    return step && { to: slug, kind: step.kind, link: step.link };
+    const step = steps.find(s => (s.from === slug || s.to === slug) && s.kind !== 'inlaw');
+    return step && step.kind !== 'inlaw' ? { to: slug, kind: step.kind, link: step.link } : undefined;
   };
   const { place, height, fanned } = useMemo(() => layout(nodes, steps, first, width, slug => tall[slug] ?? NODE_H), [nodes, steps, first, width, tall]);
   const ground = inCard ? palette.card : palette.paper;
