@@ -186,8 +186,8 @@ export function tieName(graph: PeopleGraph, step: Step) {
   const kind = step.kind === 'accompanied' ? 'companion' : step.kind;
   const word = ({ parent: f ? 'أم' : 'أب', child: f ? 'بنت' : 'ابن', spouse: f ? 'زوجة' : 'زوج', sibling: f ? 'أخت' : 'أخ',
     cousin: `${f ? 'بنت' : 'ابن'} ${UNCLE_NAME[step.kin ?? 'amm']}`, companion: f ? 'صحابية' : 'صحابي' } as const)[kind];
-  const doubt = step.link.disputed ? ' على خلاف' : step.link.anonymous ? ' فيما قيل' : '';
-  return { word: word + doubt, who: who.slug, of: of.slug };
+  const doubt = step.link.disputed ? 'على خلاف' : step.link.anonymous ? 'فيما قيل' : '';
+  return { word, doubt, who: who.slug, of: of.slug };
 }
 
 export const genitive = (name: string) => name.replace(/^أب[وا](?= )/u, 'أبي').replace(/^ذو(?= )/u, 'ذي');
