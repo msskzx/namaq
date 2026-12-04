@@ -1,7 +1,7 @@
 import { BOOK_SOURCE, GITHUB_FILES, WEBSITE, type BookSource } from './downloadSources';
 
-export type BookKind = 'tafsir' | 'irab' | 'balagha' | 'gharib' | 'mutashabih' | 'hadith';
-export type BookId = 'sadi' | 'irab-words' | 'ukbari' | 'itqan' | 'kashshaf' | 'gharib' | 'mufradat' | 'bukhari' | 'muslim' | 'kirmani' | 'iskafi' | 'zubayr';
+export type BookKind = 'tafsir' | 'irab' | 'balagha' | 'gharib' | 'lexicon' | 'mutashabih' | 'hadith';
+export type BookId = 'sadi' | 'irab-words' | 'ukbari' | 'itqan' | 'kashshaf' | 'gharib' | 'mufradat' | 'mukhtar' | 'bukhari' | 'muslim' | 'kirmani' | 'iskafi' | 'zubayr';
 export type Book = { id: BookId; kind: BookKind; title: string; by: string; builtIn: boolean; megabytes: number };
 
 export const BOOKS: Book[] = [
@@ -19,17 +19,23 @@ export const BOOKS: Book[] = [
   { id: 'muslim', kind: 'hadith', title: 'صحيح مسلم', by: 'مسلم (ت ٢٦١هـ)', builtIn: false, megabytes: 7 },
 ];
 
+export const APP_BOOKS: Book[] = [
+  ...BOOKS,
+  { id: 'mukhtar', kind: 'lexicon', title: 'مختار الصحاح', by: 'زين الدين الرازي (ت ٦٦٦هـ)', builtIn: true, megabytes: 2.8 },
+];
+
 export const BOOK_KINDS: { kind: BookKind; title: string }[] = [
   { kind: 'tafsir', title: 'التفسير' },
   { kind: 'irab', title: 'الإعراب' },
   { kind: 'balagha', title: 'البلاغة' },
   { kind: 'gharib', title: 'معاني الكلمات' },
+  { kind: 'lexicon', title: 'المعاجم' },
   { kind: 'mutashabih', title: 'المتشابه اللفظي' },
   { kind: 'hadith', title: 'الحديث' },
 ];
 
-export const bookOf = (id: BookId) => BOOKS.find(book => book.id === id)!;
-export const isBookId = (value: unknown): value is BookId => BOOKS.some(book => book.id === value);
+export const bookOf = (id: BookId) => APP_BOOKS.find(book => book.id === id)!;
+export const isBookId = (value: unknown): value is BookId => APP_BOOKS.some(book => book.id === value);
 
 export const bookFile = (id: BookId) => (bookOf(id).kind === 'hadith' ? `data/hadith/sahih/${id}.json` : `data/books/${id}.json`);
 export const BOOK_SOURCES: Record<BookSource, (id: BookId) => string> = {

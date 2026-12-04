@@ -34,6 +34,7 @@
     "quran:mutashabih-answers": "tsx scripts/quran/buildMutashabihAnswers.ts",
     "quran:itqan-balagha": "tsx scripts/quran/buildItqanBalagha.ts",
     "quran:balagha-terms": "tsx scripts/quran/buildBalaghaTerms.ts",
+    "lexicon:mukhtar": "tsx scripts/lexicon/buildMukhtar.ts",
     "quran:gharib": "tsx scripts/quran/buildGharib.ts",
     "quran:gharib-words": "tsx scripts/quran/gharibWords.ts",
     "quran:ayah-quizzes": "tsx scripts/quran/buildAyahQuizzes.ts",

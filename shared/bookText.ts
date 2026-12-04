@@ -2,7 +2,7 @@
 const BOOK = Symbol('bookText');
 
 export type BookText = { readonly [BOOK]: string };
-export type BookId = 'gharib' | 'mufradat';
+export type BookId = 'gharib' | 'mufradat' | 'mukhtar';
 export type Passage = { readonly book: BookId; readonly at: number; readonly text: BookText; readonly cut?: boolean };
 
 export const passage = (book: BookId, at: number, text: string, cut = false): Passage => ({ book, at, text: { [BOOK]: text }, ...(cut ? { cut } : {}) });

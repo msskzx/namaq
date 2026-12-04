@@ -446,7 +446,16 @@ test("a word's page opens with al-Raghib's words on its root and Ibn Qutaybah's 
   await expect(page.getByText(/والفتنة تتصرف على وجوه/).filter({ visible: true })).toBeVisible();
   // «كاملًا» brings al-Raghib's whole article in the page's own section.
   await page.getByRole('button', { name: 'كلام الراغب فيها كاملًا' }).click();
-  await expect(page.getByRole('tab', { name: 'المفردات للراغب' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'الراغب' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test("a word's page shows the Mukhtar al-Sihah entry of its root whole, with its page under it (owner, 2026-12-04)", async ({ page }) => {
+  await open(page, '/words');
+  await page.getByLabel('ابحث عن كلمة في القرآن').fill('برم');
+  await page.getByRole('button', { name: /^مُبۡرِمُون، / }).click();
+  await page.getByRole('tab', { name: 'مختار الصحاح' }).click();
+  await expect(page.getByText(/^ب ر م: \(بَرِمَ\) بِهِ مِنْ بَابِ طَرِبَ .+ وَهِيَ الْقِدْرُ\.$/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'المصدر: مختار الصحاح' })).toBeVisible();
 });
 
 test("a word's page holds Ibn Qutaybah's note on a phrase that explains it, and a phrase explained whole under «في عبارة»", async ({ page }) => {
@@ -457,12 +466,12 @@ test("a word's page holds Ibn Qutaybah's note on a phrase that explains it, and 
   const note = page.getByText(drawn('لا شكَّ فيه'), { exact: false });
   await expect(note.first()).toBeVisible();
   const before = await note.count();
-  await page.getByRole('tab', { name: 'غريب القرآن لابن قتيبة' }).click();
+  await page.getByRole('tab', { name: 'ابن قتيبة' }).click();
   await expect(note).toHaveCount(before + 1);
   await open(page, '/words');
   await page.getByLabel('ابحث عن كلمة في القرآن').fill('نخل');
   await page.getByRole('button', { name: /^نَخۡل، / }).click();
-  await page.getByRole('tab', { name: 'غريب القرآن لابن قتيبة' }).click();
+  await page.getByRole('tab', { name: 'ابن قتيبة' }).click();
   await expect(page.getByText('في عبارة', { exact: true })).toBeVisible();
   await expect(page.getByText('أي طوالا', { exact: false })).toHaveCount(0);
 });

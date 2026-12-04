@@ -25,5 +25,18 @@
    "shared/data/hadith/forty.json": "81dffbacac52e60b25a8e4cbcd7151dd0ed69ec920a1e8993e9ba46cf31cb144",
    "shared/data/hadith/ibnRajab.json": "7e7d6ad2f3675d9a7a5f17dc06887596edd7088aff317b2a25804122b515de37"
   }
+ },
+ "lexicon:mukhtar": {
+  "command": "npm run lexicon:mukhtar",
+  "pinned": {
+   "turath-23193": "1fc4160c70a7c6c7561bc80da5161458fafbf18eb10eff4100d4bd265f501f0f"
+  },
+  "files": {
+   "scripts/lexicon/aliases.json": "ee8ed2be548b70b8078ea405cb5fcaed898b89c788abb84b9779cccfec668969"
+  },
+  "outputs": {
+   "shared/data/lexicon/mukhtar.d.ts": "d4f5c7ca4d3520e54b2b7f8e928a3bd079e9b0ed7e80a33a782832a3a50e860e",
+   "shared/data/lexicon/mukhtar.js": "69321ff793fe3ceb0e1eb4bcb20675f3864400acf445a1b019f56c9f77345542"
+  }
  }
 }
