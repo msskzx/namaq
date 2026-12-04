@@ -28,17 +28,17 @@ function DhikrPage({ item, occasion, count, onTap, onReset, height, top, palette
 ) {
   const target = dhikrTarget(item);
   const done = count >= target;
-  const step = stepAt(item, count);
-  const of = step?.step.count ?? target;
-  const at = step && !done ? step.said : count;
+  const now = done ? undefined : stepAt(item, count);
+  const of = now?.step.count ?? target;
+  const at = now?.said ?? count;
   return (
     <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: top + 16, gap: 18, alignItems: 'stretch' }}>
       <DhikrCard item={item} occasion={occasion} done={done} palette={palette} />
       <View style={{ alignItems: 'center', gap: 6 }}>
         <CountRing count={count} target={target} parts={item.steps?.map(part => part.count)} shown={num(at)} done={done} palette={palette} onPress={onTap}
-          label={target > 1 ? `عُدَّ مرة، ${num(at)} من ${num(of)}${step ? `، ${step.step.quote}` : ''}` : done ? 'قلته اليوم' : 'قلته'}
+          label={target > 1 ? `عُدَّ مرة، ${num(at)} من ${num(of)}${now ? `، ${now.step.quote}` : ''}` : done ? 'قلته اليوم' : 'قلته'}
           hint={done ? 'قلته اليوم' : target > 1 ? `من ${num(of)} · اضغط` : 'اضغط إذا قلته'} />
-        {step && !done && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'center' }}>«{step.step.quote}»</Text>}
+        {now && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'center' }}>«{now.step.quote}»</Text>}
         {count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={onReset} />}
       </View>
     </ScrollView>
