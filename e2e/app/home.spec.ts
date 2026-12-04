@@ -4,6 +4,7 @@ import { surahName as S } from '../../shared/quran/surahNames';
 import * as adhan from 'adhan';
 import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/prayer';
 import { ABOUT_INTRO, ATTRIBUTIONS_INTRO } from '../../shared/infoPages';
+import { HADITH_TERMS } from '../../shared/hadith/bayquniyya';
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
@@ -409,6 +410,26 @@ test.describe('a new user', () => {
       await post.getByRole('button', { name: 'شارك البطاقة' }).first().click();
       await expect(page.getByLabel('الصورة', { exact: true })).toBeVisible({ timeout: 20_000 });
       await expect(page.getByRole('button', { name: 'مشاركة كصورة' })).toBeEnabled();
+    });
+  });
+
+  test.describe('with مصطلح الحديث picked', () => {
+    test.use({ seed: { interests: '["mustalah"]', 'interests-surprise': '0' } });
+
+    test('the hadith term card opens the terms page at its term', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByText('من مصطلح الحديث', { exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 3000);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 20_000 });
+      const names = HADITH_TERMS.map(each => `افتح ${each.name}`);
+      const opener = page.getByRole('button').filter({ visible: true }).and(page.locator(names.map(name => `[aria-label="${name}"]`).join(','))).first();
+      const term = (await opener.getAttribute('aria-label'))!.replace(/^افتح /, '');
+      await opener.click();
+      await expect(page).toHaveURL(/\/hadith-terms/);
+      await expect(page.getByRole('heading', { name: term, exact: true })).toBeInViewport();
     });
   });
 
