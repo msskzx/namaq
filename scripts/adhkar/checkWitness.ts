@@ -3,7 +3,7 @@ import { bookText } from '../../shared/bookText';
 import witness from '../../shared/adhkar/author-excerpts.json';
 import decisions from '../../shared/adhkar/second-witness.json';
 import { pinnedJson } from '../inputs/pinned';
-import { compare, letters, mistuBody } from './secondWitness';
+import { compare, gramIndex, letters, mistuBody } from './secondWitness';
 
 type Book = { pages: { text: string; vol: string; page: number }[] };
 const BOOKS = { 'adhkar-nawawi': 1956, 'nataij-afkar': 30108, 'adhkar-nawawi-mustu': 13566 } as const;
@@ -26,15 +26,21 @@ function reportSpans(book: Book, problems: string[]) {
 }
 
 function secondWitness(book: Book, problems: string[], show: boolean) {
-  const words = letters(book.pages.map(page => mistuBody(page.text)).join('\n'));
+  const pages = book.pages.map(page => letters(mistuBody(page.text)));
+  const words = pages.flat();
+  const pageStart = [0];
+  for (const page of pages) pageStart.push(pageStart[pageStart.length - 1] + page.length);
+  const pinned = decisions.at as Record<string, number>;
   const shown = new Map(ADHKAR.map(item => [String(item.citation.report), bookText(dhikrReport(item).text)]));
-  const joined = ` ${words.join(' ')} `;
+  const grams = gramIndex(words);
   const recorded = new Set(decisions.differences.map(entry => `${entry.report}|${entry.ours}|${entry.theirs}`));
   const seen = new Set<string>();
   for (const number of Object.keys(witness.reports)) {
-    const found = compare(shown.get(number) ?? reportText(Number(number)).replace(/^[٠-٩]+ - /, ''), words, joined);
-    if (!found) { problems.push(`report ${number}: not found in the second edition`); continue; }
-    for (const difference of found) {
+    const page = pinned[number];
+    const found = compare(shown.get(number) ?? reportText(Number(number)).replace(/^[٠-٩]+ - /, ''), words, grams, page ? [pageStart[page - 2], pageStart[page + 1]] : undefined);
+    if ('missing' in found) { problems.push(`report ${number}: not found in the second edition`); continue; }
+    if ('twice' in found) { problems.push(`report ${number}: printed in more than one place in the second edition (pages ${found.twice.map(word => pageStart.findLastIndex(start => start <= word) + 1).join(', ')}); pin its page under "at" in shared/adhkar/second-witness.json`); continue; }
+    for (const difference of found.differences) {
       const key = `${number}|${difference.ours}|${difference.theirs}`;
       seen.add(key);
       if (show) console.log(JSON.stringify({ report: Number(number), ...difference }));

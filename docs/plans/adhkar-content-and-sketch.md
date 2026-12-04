@@ -204,8 +204,9 @@ Every report of «باب ما يقولُ إذا استيقظَ مِن مَنام
 | `waking-night-forgive` | 42 | Ibn Hajar, 1:118, hasan |
 
 Ibn Hajar's graded route (1:118) reads «إني أستغفرك» and «وأسألك أن ترحمني»; the card shows al-Nawawi's words as
-printed, as with report 189. Mistu's edition reads «بإسناد لم يضعفه عن عائشة ﵂» where ours reads «أيضًا عن عائشة
-أيضًا»; ours is kept and the difference is recorded in `shared/adhkar/second-witness.json`.
+printed, as with report 189. Mistu's edition prints this hadith twice (p. 67, and again with the sleep adhkar, p. 178),
+so the check is pinned to p. 67, where it reads «وبحمدك» after «سبحانك اللهم»; ours is kept and the difference is
+recorded in `shared/adhkar/second-witness.json`.
 
 Left out: 39 (Ibn Hajar, 1:115: «هذا حديث ضعيف جدًا»), 40 (1:118: «هذا حديث غريب», with a disputed narrator and one he
 could not trace). 36 names no words to say. Waiting for a sequence counter: 41 (ten each of takbir, tahmid, «سبحان الله
