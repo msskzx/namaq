@@ -212,10 +212,9 @@ test.describe('branches', () => {
     await page.getByRole('button', { name: 'حفظ الشجرة' }).first().click();
     await tab(page, 'الرئيسية').click();
     await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
-    await expect(page.getByLabel(/^شجرة: /).first()).toBeVisible();
-    // The mushaf stays one button away, and «افتح» is the tree itself, not the mushaf.
-    await expect(page.getByRole('button', { name: 'في المصحف' }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'افتح الشجرة' }).first().click();
+    // Saved, the tree shows in full as the feed draws it (owner, 2026-12-04), and its «افتح» is the tree itself.
+    await expect(page.getByRole('button', { name: /^قراءة / }).first()).toBeVisible();
+    await page.getByRole('button', { name: /^افتح الشجرة/ }).first().click();
     // The saved tree opens, its save button lit.
     await expect(page.getByRole('button', { name: 'إزالة من المحفوظات' }).filter({ visible: true }).first()).toBeVisible();
   });
@@ -358,15 +357,16 @@ test.describe('a saved compare card', () => {
   // Adam's story in al-A'raf and Taha, a compare card that belongs to a tree.
   test.use({ seed: { bookmarks: [{ id: 'compare:7:11-19|20:115-119', text: 'وَلَقَدۡ خَلَقۡنَٰكُمۡ …', href: '/quran/compare?a=7&b=20', savedAt: Date.now() }] } });
 
-  test('its «الشجرة» opens that card as its tree, while the branches tab otherwise opens as the matrix', async ({ page }) => {
-    // No setting picks the tree since 2026-11-23 (owner): the way out names the view, and only that card takes it.
+  test('it shows in full with the compare card\'s own way to its tree, while the branches tab opens on its index', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'مدونتي', exact: true }).click();
-    await page.getByRole('button', { name: 'الشجرة', exact: true }).first().click();
+    // Saved, it shows as the compare card itself (owner, 2026-12-04: saved cards in full), with the buttons it has in the feed.
+    await expect(page.getByRole('button', { name: 'افتحها في المقارنة' }).filter({ visible: true })).toHaveCount(1);
+    await page.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true }).filter({ visible: true }).first().click();
     await expect(page).toHaveURL(/\/branches/);
-    await expect(page.getByRole('button', { name: 'عرض المصفوفة' }).filter({ visible: true }).first()).toBeVisible();
-    // The tab opens on its index again; its first card opens as the matrix.
-    await page.reload();
+    await expect(page.getByRole('button', { name: `قراءة ${S(7)} ١١` }).first()).toBeVisible();
+    // The branches tab opens on its index; its first card opens as the matrix.
+    await open(page, '/branches');
     await page.getByRole('link', { name: /^الفَاتِحَةْ ١: / }).first().click();
     await expect(page.getByRole('button', { name: /^قراءة / }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'عرض المصفوفة' })).toHaveCount(0);

@@ -14,7 +14,7 @@ import { BookList } from './Books';
 import { CardWithRow } from '@/ui/Card';
 import { SharedCard } from '@/ui/CardShare';
 import EdgeBar from '@/ui/EdgeBar';
-import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
+import WordChips from '@/ui/WordChips';
 import BookRuns from './quran/text/BookRuns';
 
 export type GharibTarget = { key: string; word: number };
@@ -61,21 +61,13 @@ export function WordMeanings({ meanings, flow = true, palette }: { meanings: Wor
   const words = useMemo(() => ayahMushafWords(meanings.key), [meanings.key]);
   const explained = new Set(meanings.explained);
   const { gharib: entries, mufradat: article } = meanings.meaning;
-  const chosen = (word: number) => word === meanings.word || entries.some(entry => entry.words.some(([from, to]) => word >= from && word <= to));
-  const named = meanings.word === undefined ? [] : chosenWords(words, entries, meanings.word);
+  const named = meanings.word === undefined ? [] : spanOf(entries, meanings.word);
   return (
     <View style={{ gap: 10 }}>
-      {flow && <AyahFlow color={palette.ink} menu={false}>
-          {words.map((text, i) => (
-          <AyahWords key={i} chosen={chosen(i)} lit={!chosen(i) && explained.has(i)} onPress={explained.has(i) ? () => meanings.pick(i) : undefined}>{`${i ? ' ' : ''}${text}`}</AyahWords>
-          ))}
-      </AyahFlow>}
-      {named.length > 0 && (entries.length > 0 || article) ? (
-        <AyahFlow color={palette.ink} menu={false}>{[...named.map(([at, text], i) => <AyahWords key={at}>{`${i ? ' ' : ''}${text}`}</AyahWords>), ':']}</AyahFlow>
-      ) : null}
+      {flow && <WordChips words={words} picked={meanings.word} with={named} onPick={meanings.pick} palette={palette} />}
       {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} text={unnumbered(entry.text)} palette={palette} />)}
-      {article && <BookSays name={`${BOOK_NAMES.mufradat} · [${article[0]}]`} text={article[4]} palette={palette} />}
-      {meanings.whole.map(entry => <BookSays key={entry.at} name={`${BOOK_NAMES.gharib} · على الآية`} text={unnumbered(entry.text)} palette={palette} />)}
+      {article && <BookSays name={BOOK_NAMES.mufradat} root={article[0]} text={article[4]} palette={palette} />}
+      {meanings.whole.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} whole text={unnumbered(entry.text)} palette={palette} />)}
       {!entries.length && !article && !meanings.whole.length && meanings.bothOn && (
         <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 8 }}>{explained.size ? 'لا كلام في الكتابين على هذه الكلمة.' : 'لا كلام في الكتابين على كلمات هذه الآية.'}</Text>
       )}
@@ -83,19 +75,19 @@ export function WordMeanings({ meanings, flow = true, palette }: { meanings: Wor
   );
 }
 
-const chosenWords = (words: string[], entries: { words: [number, number][] }[], word: number) => {
+const spanOf = (entries: { words: [number, number][] }[], word: number) => {
   const spans = entries.flatMap(entry => entry.words).filter(([from, to]) => word >= from && word <= to);
-  const from = Math.max(0, Math.min(word, ...spans.map(span => span[0])));
+  const from = Math.min(word, ...spans.map(span => span[0]));
   const to = Math.max(word, ...spans.map(span => span[1]));
-  return words.slice(from, to + 1).map((text, i) => [from + i, text] as const);
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
 };
 
 const unnumbered = (text: string) => text.replace(/^[٠-٩]+\s*-\s*/, '');
 
-function BookSays({ name, text, palette }: { name: string; text: string; palette: Palette }) {
+function BookSays({ name, root, whole, text, palette }: { name: (typeof BOOK_NAMES)[keyof typeof BOOK_NAMES]; root?: string; whole?: boolean; text: string; palette: Palette }) {
   return (
     <View style={{ gap: 2 }}>
-      <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{name}</Text>
+      <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{[name, root && `[${root}]`, whole && 'على الآية'].filter(Boolean).join(' · ')}</Text>
       <EdgeBar tone={palette.rule}>
         <BookRuns text={text} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </EdgeBar>

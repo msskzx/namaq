@@ -18,8 +18,8 @@ import { JUZ_STARTS } from '@shared/quran/juz';
 import { surahName } from '@shared/quran/surahNames';
 import { dayDigits } from '@shared/prayer';
 import { ayahText } from '@/lib/mushaf';
-import { NOTE_LABEL, ShelfCard, useHomeCards } from '@/components/HomeCards';
-import { ForgottenPost, SavedFeedCard } from '@/components/HomeFeed';
+import { NOTE_LABEL, ShelfCard, ShelfHead, useHomeCards } from '@/components/HomeCards';
+import { ForgottenPost, SavedFeedCard, SavedPairPost, SavedTreePost } from '@/components/HomeFeed';
 import type { SavedCard } from '@/lib/home';
 import { usePalette, type Palette } from '@/lib/theme';
 import Empty from '@/ui/Empty';
@@ -126,7 +126,13 @@ export default function LibraryScreen() {
     if (!card) return null;
     if (entry.kind === 'note') return <ShelfCard note card={card} palette={palette} Icon={NotebookPen} label={NOTE_LABEL} items={noteItems(card)} open={openAyah(card)} />;
     if (card.kind === 'card') return <SavedFeedCard id={card.id} palette={palette} />;
-    return <ShelfCard card={card} palette={palette} items={savedItems(card)} open={openOf(card)} />;
+    const shelf = <ShelfCard card={card} palette={palette} items={savedItems(card)} open={openOf(card)} />;
+    if (card.kind === 'tree') return <SavedTreePost id={card.id} head={<ShelfHead card={card} palette={palette} />} fallback={shelf} palette={palette} />;
+    if (card.kind === 'compare' && card.open?.tab === 'compare' && card.open.lead !== undefined) {
+      const { lead, other = lead } = card.open;
+      return <SavedPairPost id={card.id} lead={lead} other={other} head={<ShelfHead card={card} palette={palette} />} fallback={shelf} palette={palette} />;
+    }
+    return shelf;
   };
 
   const empty = query ? 'لا شيء في مدونتك بهذا.' : tab === 'forgotten' ? 'لا آيات منسية.' : tab === 'notes' ? 'لا تأملات بعد. اضغط مطولًا على آية في المصحف لتكتب تأملك.'

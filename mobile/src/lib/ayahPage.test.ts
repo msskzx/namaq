@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import { OATHS } from '@shared/quran/oaths';
 import { OPENING_CARDS } from '@shared/quran/openingKinds';
-import { ayahSections, ORDER, sectionNames, type AyahSection } from './ayahPage';
+import { ayahSections, ORDER, type AyahSection } from './ayahPage';
 import { STORIES as SIRA_STORIES } from './stories';
 import { PEOPLE } from './tarajim';
 import { inAyat } from './links';
@@ -95,15 +95,6 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
       expect(shown?.articles.map(article => article.at).sort() ?? [], key).toEqual([...new Set(sheet)].sort());
       expect(shown?.entries.map(entry => entry.at) ?? [], key).toEqual(gharibAt(gharib, key).map(entry => entry.at));
     }
-  });
-
-  it("names each kind of section once on a saved ayah's line, in page order", () => {
-    const key = Object.values(PROPHET_STORIES).flatMap(story => story.events).flatMap(event => event.segments)
-      .map(segment => `${segment.surah}:${segment.range[0]}`).find(each => ayahSections(each).filter(section => section.id === 'prophet').length > 1);
-    expect(key).toBeDefined();
-    const names = sectionNames(ayahSections(key!));
-    expect(names).toEqual([...new Set(names)]);
-    expect(names.filter(name => name === 'قصة')).toHaveLength(1);
   });
 });
 

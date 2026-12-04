@@ -91,8 +91,8 @@ export function BattleView({ battle, palette, page = false }: { battle: AppBattl
       {battle.moments.map((moment, i) => <Scene key={`scene-${moment.title}`} moment={moment} n={i + 1} palette={palette} head={head} />)}
     </> : null}
     {Object.values(battle.counts).some(Boolean) ? <Section title="العدد" palette={palette} share={{ head }}><Counts battle={battle} palette={palette} /></Section> : null}
-    {battle.martyrs.length ? <Section title="من استشهد يومئذ" palette={palette} share={{ head }}><People people={battle.martyrs} palette={palette} /></Section> : null}
-    {battle.present.length ? <Section title="ممن شهدها" palette={palette} share={{ head }}><People people={battle.present} palette={palette} /></Section> : null}
+    {battle.martyrs.length ? <Section title="من استشهد يومئذ" palette={palette} share={{ head }}><People people={battle.martyrs} roster palette={palette} /></Section> : null}
+    {battle.present.length ? <Section title="ممن شهدها" palette={palette} share={{ head }}><People people={battle.present} roster palette={palette} /></Section> : null}
   </>;
 }
 

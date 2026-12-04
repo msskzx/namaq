@@ -31,6 +31,7 @@ import SeaCover from './scenes/SeaCover';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { awaitingOwner } from '@shared/tarajim';
 
 const PAGES = DARK_SEA_STEPS;
 const LAST = PAGES.length - 1;
@@ -54,7 +55,7 @@ function restOf(page: number) {
 
 function Quote({ saying, parts }: { saying: SceneSaying; parts?: React.ReactNode }) {
   return (
-    <Saying by={`قال ${saying.by}:`} palette={dark} size={15} center>
+    <Saying by={awaitingOwner(`قال ${saying.by}:`)} palette={dark} size={15} center>
       {parts ?? <Text style={{ color: SEA_ART.ink, fontSize: 20, lineHeight: 34, textAlign: 'center' }}>«{saying.text}»</Text>}
       <Text style={{ color: SEA_ART.source, fontSize: 13, textAlign: 'center' }}>{saying.source.book}</Text>
     </Saying>

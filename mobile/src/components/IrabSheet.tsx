@@ -16,7 +16,7 @@ import type { Palette } from '@/lib/theme';
 import QuranWords from './quran/text/QuranWords';
 import { BookList } from './Books';
 import Card from '@/ui/Card';
-import Chip from '@/ui/Chip';
+import WordChips from '@/ui/WordChips';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 import { useLoaded } from '@/lib/hooks/useLoaded';
 
@@ -85,16 +85,6 @@ export function irabHeadWord(key: string, picked: number) {
   const lines = irabWordsAt(key);
   const heads = new Set(corpusWords(key, picked).map(i => lines[i]?.head).filter((head): head is number => head !== null && head !== undefined));
   return ayahMushafWords(key).findIndex((_, i) => corpusWords(key, i).some(c => heads.has(c)));
-}
-
-export function WordChips({ words, picked, onPick, dashed, palette }: { words: string[]; picked: number; onPick: (word: number) => void; dashed?: number; palette: Palette }) {
-  return (
-    <View accessibilityRole="tablist" accessibilityLabel="كلمات الآية" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-      {words.map((word, i) => (
-        <Chip key={i} role="tab" lit quran dashed={i === dashed && i !== picked} label={word} on={i === picked} onPress={() => onPick(i)} palette={palette} />
-      ))}
-    </View>
-  );
 }
 
 function Passage({ passage, onWord, palette, onClose }: { passage: BookPassage; onWord: boolean; palette: Palette; onClose?: () => void }) {
