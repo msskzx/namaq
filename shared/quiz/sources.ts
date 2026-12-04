@@ -62,13 +62,15 @@ export type ReferenceLine = { text: string; cite?: string; url?: string; read?: 
 
 export const MUSHAF_LINE = 'المصحف';
 
-export function referenceGroups(sources: QuizSource[]): { title: string; lines: ReferenceLine[]; places: string[]; editions: string[] }[] {
+export function referenceGroups(sources: QuizSource[]): { title: string; lines: ReferenceLine[]; places: string[]; editions: string[]; fit?: string[] }[] {
   const groups = new Map<string, ReferenceLine[]>();
   const placesOf = new Map<string, string[]>();
+  const fits = new Map<string, string[]>();
   const mushaf = sources.filter(source => source.book === MUSHAF_BOOK);
   if (mushaf.length) {
-    const places = [...new Set(mushaf.flatMap(source => (source.at ? [source.at.split('، ص ')[0]] : [])))].join('، ');
-    const title = places ? `${MUSHAF_LINE} · ${places}` : MUSHAF_LINE;
+    const each = [...new Set(mushaf.flatMap(source => (source.at ? [source.at.split('، ص ')[0]] : [])))];
+    const title = each.length ? `${MUSHAF_LINE} · ${each.join('، ')}` : MUSHAF_LINE;
+    if (each.length > 1) fits.set(title, each.map((place, i) => (i ? place : `${MUSHAF_LINE} · ${place}`)));
     groups.set(title, [{ text: MUSHAF_BOOK }, ...mushaf.flatMap(source => (source.at ? [{ text: source.at }] : []))]);
     const pages = [...new Set(mushaf.flatMap(source => (source.at?.includes('، ص ') ? [`ص ${source.at.split('، ص ')[1]}`] : [])))];
     placesOf.set(title, [MUSHAF_BOOK, ...pages]);
@@ -90,13 +92,14 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
     if (source.edition && !printed.includes(source.edition)) editions.set(title, [...printed, source.edition]);
   }
   return [...groups].map(([title, lines]) => ({
-    title, places: placesOf.get(title) ?? [], editions: editions.get(title) ?? [],
+    title, places: placesOf.get(title) ?? [], editions: editions.get(title) ?? [], ...(fits.has(title) && { fit: fits.get(title) }),
     lines: [...lines, ...(editions.get(title) ?? []).map((text): ReferenceLine => ({ text }))].filter(line => line.text || line.url),
   }));
 }
 
 export type SourceEntry = { line: string; quotes: ReferenceLine[]; links?: { label: string; url: string }[];
   places?: string[];
+  fit?: string[];
   editions?: string[] };
 
 export function mergeSources<T extends SourceEntry>(sources: T[]): SourceEntry[] {
@@ -121,4 +124,5 @@ export function mergeSources<T extends SourceEntry>(sources: T[]): SourceEntry[]
 export const sourceEntries = (sources: QuizSource[]): SourceEntry[] => referenceGroups(sources).map(group => ({
   line: group.title, quotes: group.lines,
   ...(group.places.length && { places: group.places }), ...(group.editions.length && { editions: group.editions }),
+  ...(group.fit && { fit: group.fit }),
 }));

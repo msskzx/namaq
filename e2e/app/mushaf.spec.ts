@@ -218,6 +218,14 @@ test.describe('surah topics', () => {
     await page.getByRole('button', { name: /^٤\. جزاء المتقين/ }).click();
     await expect.poll(() => readerPage(page)).toBe(583);
   });
+
+  test('a piece of the strip over the sections jumps to its section, as its row does (owner, 2026-12-04: it looks like a button)', async ({ page }) => {
+    await open(page, '/read');
+    await pressWord(page, 'عَنِ');
+    await page.getByRole('button', { name: 'موضوع الآية في السورة' }).click();
+    await page.getByTestId('piece-strip').getByText('٤', { exact: true }).click();
+    await expect.poll(() => readerPage(page)).toBe(583);
+  });
 });
 
 test('a word long press shows where else it comes', async ({ page }) => {
