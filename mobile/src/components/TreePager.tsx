@@ -1,10 +1,9 @@
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { Text } from '@/ui/Text';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { ArrowLeftRight, Bookmark, GalleryHorizontal, RotateCwSquare, Send, Tags, UnfoldHorizontal } from 'lucide-react-native';
+import { ArrowLeftRight, Bookmark, GalleryHorizontal, RotateCwSquare, Send, UnfoldHorizontal } from 'lucide-react-native';
 import TreeIcon from './TreeIcon';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
@@ -17,7 +16,6 @@ import { shareCard } from '@/lib/shareImage';
 import VideoSheet from './VideoSheet';
 import PageProgress, { PAGE_PROGRESS } from './PageProgress';
 import { useTopBarSpace } from '@/ui/TopBar';
-import { TUCK } from './SurahChips';
 import { StudioButton, StudioControls, StudioProgress } from './Studio';
 import { aroundOf, cardOf, evidenceOf, growthParts, isSaved, matrixReading, toggleSaved, withPathReading } from '@/lib/branches';
 import { WEBSITE } from '@/lib/website';
@@ -26,10 +24,10 @@ import { setIntent } from '@/lib/intent';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { pieceSources } from '@shared/quran/pieceSources';
 import { TanasubQuote } from './TanasubQuote';
-import { BookAnswers, MutashabihCells } from './MutashabihFace';
+import { BookAnswers, MutashabihCells, MutashabihKinds } from './MutashabihFace';
 import CompareTargetsSheet from './CompareTargetsSheet';
-import { TAGS, type Group, type Tag } from '@shared/quran/mutashabih/types';
-import { connectionTone, wordConnections } from '@shared/quran/mutashabih/connections';
+import type { Group, Tag } from '@shared/quran/mutashabih/types';
+import { wordConnections } from '@shared/quran/mutashabih/connections';
 import { connectors } from '@/lib/settings';
 import type { ListState } from '@/lib/branchList';
 import type { Camera, Size } from '@/lib/camera';
@@ -39,11 +37,10 @@ import type { TreeScene, VideoInput } from '@/lib/scene';
 import { treeVideo } from '@/lib/treeVideo';
 import type { BranchView } from '@/lib/settings';
 import { isNumberIn, isRecord, isString, readJson, writeJson } from '@/lib/storage';
-import { toneColor, type Palette } from '@/lib/theme';
+import type { Palette } from '@/lib/theme';
 import { goTo } from '@/lib/ways';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
-import IconButton from '@/ui/IconButton';
-import DifferenceWords from '@/components/quran/text/DifferenceWords';
+import IconButton, { NAMED_HEIGHT } from '@/ui/IconButton';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { useLater } from '@/lib/hooks/useLater';
@@ -58,6 +55,7 @@ const DOUBLE_TAP = 280;
 const SWIPE = 0.2;
 const FLICK = 500;
 const FOOT = 78;
+const EMBEDDED_FOOT = NAMED_HEIGHT + 16;
 const SOURCE_ROW = 44;
 
 function useSaved(piece: BranchPiece) {
@@ -104,28 +102,6 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
 export function PieceSources({ piece, palette }: { piece: BranchPiece; palette: Palette }) {
   const sources = useMemo(() => sourcesOf(pieceSources(piece.keys, piece.group)), [piece]);
   return <SourceLine named={sources} sources={sources} palette={palette} />;
-}
-
-function ConnectionChips({ group, selected, onToggle, palette }: { group: Group; selected: Tag[]; onToggle: (tag: Tag) => void; palette: Palette }) {
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 12 }}>
-      {group.tags.map(tag => {
-        const on = selected.includes(tag);
-        const tone = toneColor(palette, connectionTone(tag));
-        const example = group.examples?.[tag] ?? (group.tags.length === 1 ? group.detail : undefined);
-        return (
-          <View key={tag} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-            <Pressable onPress={() => onToggle(tag)} hitSlop={4} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={TAGS[tag].ar}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: tone, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: on ? tone : 'transparent' }}>
-              <Tags size={13} color={on ? palette.onAccent : tone} />
-              <Text style={{ color: on ? palette.onAccent : tone, fontSize: 13 }}>{TAGS[tag].ar}</Text>
-            </Pressable>
-            {example ? <Text style={{ color: palette.ink, fontSize: 14 }}>{example}</Text> : group.words?.[tag] ? <DifferenceWords words={group.words[tag]!} color={palette.ink} fontSize={14} /> : null}
-          </View>
-        );
-      })}
-    </View>
-  );
 }
 
 function ScrollingTree({ view, studio, children }: { view: Size; studio: boolean;
@@ -177,8 +153,6 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   const place = useMemo(() => (embedded ? undefined : readJson(PLACE, isPlace)), []); // eslint-disable-line react-hooks/exhaustive-deps
   const first = start ?? Math.max(0, pieces.findIndex(piece => piece.id === place?.id));
   const [index, setIndex] = useState(first);
-  const currentMode = pieces[index] ? modeOf(pieces[index]) : DEFAULT_MODE;
-  useOnChange([currentMode], () => { if (currentMode === 'tree') embedded?.onFit?.(null); });
   const [view, setView] = useState<Size | null>(null);
   const [pop, setPop] = useState(0);
   const offset = useSharedValue(0);
@@ -332,9 +306,10 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
             const atAround = surroundOf(pieces[at]);
             const group = atMode === 'matrix' ? evidenceOf(pieces[at]) : null;
             const linked = group?.tags.length ? group : null;
+            const kinds = linked ? { selected: tagsOf(pieces[at], linked), onToggle: (tag: Tag) => toggleTag(pieces[at], linked, tag) } : undefined;
             const footer = (
               <View style={{ direction: 'rtl' }} onStartShouldSetResponder={() => true}>
-                <View style={{ height: FOOT }}>
+                <View style={embedded ? { height: EMBEDDED_FOOT, justifyContent: 'center' } : { height: FOOT }}>
                   {current && !embedded && <StudioProgress palette={palette} />}
                   <Actions piece={pieces[at]} palette={palette} pop={pop} current={current}
                     embedded={!!embedded} extra={embedded?.extra} onVideo={atMode === 'tree' && current ? () => void openVideo() : undefined} onShare={() => share(pieces[at])} onCompare={compare}
@@ -343,7 +318,6 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                     onAround={{ on: atAround, toggle: () => switchCard(pieces[at], { around: !atAround }) }}
                     choice={current && atMode === 'matrix' && lines > 0 ? { connections: connecting, toggle: () => setPlay(connecting ? 'read' : 'connections') } : undefined} />
                 </View>
-                {linked && <ConnectionChips group={linked} selected={tagsOf(pieces[at], linked)} onToggle={tag => toggleTag(pieces[at], linked, tag)} palette={palette} />}
                 {!embedded && <PieceSources piece={pieces[at]} palette={palette} />}
               </View>
             );
@@ -355,18 +329,20 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                   connections={linked ? { group: linked, tags: current && growth.studio && growth.kind === 'matrix' ? studioTags : tagsOf(pieces[at], linked) } : undefined}
                   growth={current && growth.studio && growth.kind !== 'tree' ? { hidden: growth.hidden, now: growth.now, ask: growth.ask } : undefined}
                   reading={current && growth.studio && growth.kind === 'read'} onScroll={current && !embedded ? shrink : undefined}
-                  below={embedded ? undefined : group?.citations.length ? <MutashabihCells group={group} palette={palette} />
-                    : pieces[at].group?.tanasub ? <TanasubQuote link={pieces[at].group!.tanasub!} palette={palette} /> : undefined}
+                  below={embedded ? (linked && kinds ? <MutashabihKinds group={linked} kinds={kinds} palette={palette} /> : undefined)
+                    : group?.citations.length ? <MutashabihCells group={group} kinds={kinds} palette={palette} />
+                    : pieces[at].group?.tanasub ? <>{linked && kinds && <MutashabihKinds group={linked} kinds={kinds} palette={palette} />}<TanasubQuote link={pieces[at].group!.tanasub!} palette={palette} /></>
+                    : linked && kinds ? <MutashabihKinds group={linked} kinds={kinds} palette={palette} /> : undefined}
                   after={!embedded && group?.citations.length ? <View style={{ direction: 'rtl', paddingHorizontal: 16, paddingBottom: 24 }}><BookAnswers group={group} palette={palette} /></View> : undefined} />
                 : embedded
                   ? <TreeCard piece={pieces[at]} list={list} palette={palette} view={view} lane={at === index ? lane : undefined} around={atAround}
                     rotated={rotatedId === pieces[at].id} shareRef={at === index ? shareRef : undefined}
-                    onTap={tap} onMove={move} footer={footer} footHeight={FOOT} actions={actions} chips inScroll={embedded.inScroll !== false} fixed={!!embedded.ayatRoom} lit={embedded.lit ? [embedded.lit] : undefined} ayatRoom={embedded.ayatRoom} framed={!!embedded.ayatRoom} />
+                    onTap={tap} onMove={move} footer={footer} footHeight={EMBEDDED_FOOT} onFit={at === index ? embedded.onFit : undefined} actions={actions} chips inScroll={embedded.inScroll !== false} fixed={!!embedded.ayatRoom} lit={embedded.lit ? [embedded.lit] : undefined} ayatRoom={embedded.ayatRoom} framed={!!embedded.ayatRoom} />
                   : <View style={{ paddingTop: room }}><ScrollingTree view={{ width: view.width, height: view.height - room - bottom }} studio={at === index && !!treeGrowth}>{(page, ayatRoom, inScroll) => (
                     <TreeCard piece={pieces[at]} list={list} palette={palette} view={page} lane={at === index ? lane : undefined} around={atAround}
                       rotated={rotatedId === pieces[at].id} growth={at === index ? treeGrowth : undefined} sceneRef={at === index ? sceneRef : undefined} shareRef={at === index ? shareRef : undefined}
                       initialCamera={at === index ? restore.current : undefined}
-                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT + SOURCE_ROW + (at === index && treeGrowth ? 0 : TUCK)} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
+                      onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT + SOURCE_ROW} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
                   )}</ScrollingTree></View>}
             </View>
             );

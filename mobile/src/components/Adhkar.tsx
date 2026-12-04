@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { Bed, Bell, BellOff, ChevronLeft, ChevronRight, Circle, CircleCheck, Moon, Mosque, Sun, Sunrise } from 'lucide-react-native';
-import { ADHKAR, adhkarFor, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
+import { ADHKAR, adhkarFor, dhikrReport, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TABS, ADHKAR_TITLES, adhkarSource, gradeLine } from '@shared/adhkarCite';
 import { surahName } from '@shared/quran/surahNames';
 import { searchPattern } from '@shared/bookReader';
@@ -10,6 +10,7 @@ import type { AdhkarTime } from '@shared/adhanAlerts';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import Folded from '@/ui/Folded';
+import Preserved from '@/ui/Preserved';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
@@ -198,11 +199,9 @@ export function DhikrCard({ item, occasion, done = false, palette }: { item: Dhi
         {item.repeat && <Chip small on={false} role="text" label={counted(item.repeat.count, ['مرة', 'مرتين', 'مرات'])} palette={palette} />}
       </View>
       <DhikrBody item={item} palette={palette} />
-      {item.fullReport && (
-        <Folded credit="الحديث كاملًا كما رواه النووي" palette={palette}>
-          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }}>{item.fullReport}</Text>
-        </Folded>
-      )}
+      <Folded credit="الحديث كاملًا كما رواه النووي" palette={palette}>
+        <Preserved passage={dhikrReport(item)} quran={palette.accent} style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }} />
+      </Folded>
       <GradeLine item={item} palette={palette} />
     </SharedCard>
   );

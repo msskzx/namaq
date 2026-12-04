@@ -87,9 +87,8 @@ function layout(nodes: readonly string[], steps: readonly Step[], first: string,
   for (let row = 1; row <= lastRow; row++) top.set(row, top.get(row - 1)! + half(row - 1) + half(row) + (crowded.has(row - 1) ? ROW_FAN : ROW) - NODE_H);
   const place = new Map<string, Place>();
   for (const node of nodes) place.set(node, { ...xs.get(node)!, y: top.get(depth.get(node)!)!, h: Math.max(NODE_H, tall(node)) });
-  const across = steps.some(step => depth.get(step.from) === depth.get(step.to)
-    && rows.get(depth.get(step.from)!)!.some(node => node !== step.from && node !== step.to && (xs.get(node)!.x - xs.get(step.from)!.x) * (xs.get(node)!.x - xs.get(step.to)!.x) < 0));
-  const fits = !apart && !across && [...xs.values()].every(at => at.w >= READABLE_W);
+  const sideways = steps.some(step => depth.get(step.from) === depth.get(step.to));
+  const fits = !apart && !sideways && [...xs.values()].every(at => at.w >= READABLE_W);
   const pairs = steps.map(step => ({ a: step.from, b: step.to }));
   const { at, relaxed } = arrange(nodes, pairs, place, fits, { w: LOOSE_W, h: NODE_H, width, link: LINK });
   if (relaxed) {

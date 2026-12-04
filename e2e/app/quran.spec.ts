@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, mushafAt, onScreen, open, openSource, tab, test, openCards } from './fixtures';
+import { closeSource, expect, mushafAt, onScreen, open, openSource, swipePager, tab, test, openCards } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 
@@ -158,10 +158,7 @@ test('the mutashabih tab opens on its index by surah; a row opens its card, whic
   await page.getByRole('button', { name: 'فهرس المتشابه بالسور' }).click();
   await page.getByRole('button', { name: /^١٨ سورة الكَهْفْ، / }).click();
   await expect(heading('الكَهْفْ')).toBeInViewport();
-  await page.evaluate(() => {
-    const pager = [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('x') && div.scrollWidth > div.clientWidth * 1.5);
-    if (pager) pager.scrollLeft += pager.clientWidth;
-  });
+  await swipePager(page, 1);
   await expect(heading('مَرْيَمْ')).toBeInViewport();
   // Al-Baqarah 126 and Ibrahim 35: three books give their reason, oldest author first, each from where his answer starts.
   await page.getByRole('button', { name: 'ابحث' }).click();
@@ -330,6 +327,19 @@ test.describe('branches', () => {
     expect(Math.abs(after.width - before!.width)).toBeLessThan(1);
     // The surah's name comes first, then the ayat, in one label on the right (the matrix's head).
     await expect(page.getByText(`${S(15)} ٤٥–٤٦`, { exact: true }).first()).toBeVisible();
+  });
+
+  test('leaves under one branch share one width, and the surah chips head the tree, clear of its buttons', async ({ page }) => {
+    await search(page, 'إن المتقين في');
+    await page.getByRole('button', { name: /اضغط لإخفاء التلميح/ }).click();
+    await page.evaluate(() => document.fonts.ready);
+    const tur = (await page.getByRole('button', { name: new RegExp(`^${S(52)} ١٧ `) }).first().boundingBox())!;
+    const qamar = (await page.getByRole('button', { name: new RegExp(`^${S(54)} ٥٤ `) }).first().boundingBox())!;
+    expect(Math.abs(tur.width - qamar.width)).toBeLessThan(1);
+    const chip = (await page.getByRole('button', { name: `سورة ${S(52)}` }).boundingBox())!;
+    const save = (await page.getByRole('button', { name: 'حفظ الشجرة' }).filter({ visible: true }).first().boundingBox())!;
+    expect(chip.y + chip.height).toBeLessThanOrEqual(tur.y);
+    expect(chip.y + chip.height).toBeLessThanOrEqual(save.y);
   });
 });
 

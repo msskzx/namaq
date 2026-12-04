@@ -10,7 +10,7 @@ test('the maps list the battles with their numbers, and Badr opens with its map,
   await expect(page.getByRole('link', { name: 'الخرائط' })).toHaveCount(0);
   await expect(page.getByLabel(/^المسلمون ٣١٣، المشركون ٩٥٠/)).toBeAttached();
   await expect(page.getByText(/^مجرى الغزوة في /).first()).toBeAttached();
-  await page.getByRole('button', { name: 'افتح غزوة بدر' }).click();
+  await page.getByRole('button', { name: /^غزوة بدر/ }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr$/);
   await expect(page.getByRole('heading', { name: 'غزوة بدر', exact: true })).toBeVisible();
   await expect(page.getByText('غزوة · السنة ٢ للهجرة').filter({ visible: true }).first()).toBeVisible();

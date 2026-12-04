@@ -10,10 +10,10 @@ import type { TreeScene } from '@/lib/scene';
 import { aroundOf, cardOf, searchLit, surahNames } from '@/lib/branches';
 import { saveSizes, sizesOf, type Sized } from '@/lib/treeSizes';
 import type { ListState } from '@/lib/branchList';
-import { clampCamera, fitCamera, isZoomed, pickDirection, settleCamera, zoomAt, type Camera, type Size } from '@/lib/camera';
+import { clampCamera, fitCamera, fittedHeight, isZoomed, pickDirection, settleCamera, zoomAt, type Camera, type Size } from '@/lib/camera';
 import { CARD, type Palette } from '@/lib/theme';
 import PathAyat from './PathAyat';
-import SurahChips, { CHIPS_HEIGHT, TUCK } from './SurahChips';
+import SurahChips, { CHIPS_HEIGHT } from './SurahChips';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -51,11 +51,13 @@ type Props = {
   ayatRoom?: { height: number; set: (height: number) => void;
     most?: number };
   framed?: boolean;
+  onFit?: (overflow: number) => boolean;
 };
 
 export const AYAH_SPACE = 184;
 const AYAH_SCREEN = 0.85;
 const AYAH_GAP = 8;
+const HEAD = CHIPS_HEIGHT + 12;
 
 const BIG = 20000;
 const PULL = 70;
@@ -63,7 +65,7 @@ const PULL_FLICK = 600;
 const SETTLE = { duration: 220 };
 const HIDDEN = { position: 'absolute', left: 0, top: 0, opacity: 0 } as const;
 
-export default function TreeCard({ piece, list, palette, view: full, lane, around, rotated = false, growth, sceneRef, shareRef, initialCamera, onCamera, onTap, onMove, onPull, footer, footHeight: rowHeight = 0, actions, chips = false, alongside, inScroll = false, fixed = false, lit, ayatRoom, framed = false }: Props) {
+export default function TreeCard({ piece, list, palette, view: full, lane, around, rotated = false, growth, sceneRef, shareRef, initialCamera, onCamera, onTap, onMove, onPull, footer, footHeight: rowHeight = 0, actions, chips = false, alongside, inScroll = false, fixed = false, lit, ayatRoom, framed = false, onFit }: Props) {
   const card = useMemo(() => cardOf(piece, list), [piece, list]);
   const [pinned, setPinned] = useState(() => {
     const found = lit?.length ? lit : searchLit(card.presentation, list.query);
@@ -79,8 +81,8 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   const growing = !!growth?.lit && (touring || fixed);
   const showChips = chips && (!growth || growing);
   const shownWords = growth && !touring ? growth.words : undefined;
-  const rise = fixed && !growth ? TUCK : 0;
-  const footHeight = rowHeight + (fixed ? (chips ? CHIPS_HEIGHT : 0) : showChips ? CHIPS_HEIGHT - TUCK : 0);
+  const head = chips ? HEAD : 0;
+  const footHeight = rowHeight;
   const [stripHeight, setStripHeight] = useState(0);
   const readKeys = growth ? (growing ? [growth.lit!] : []) : tappedKeys;
   const [ayatHeight, setAyatHeight] = useState(0);
@@ -91,7 +93,7 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   const strip = fixed ? ayatRoom?.height ?? room : readKeys.length ? stripHeight : 0;
   const askRoom = ayatRoom?.set;
   useOnChange([askRoom, readKeys.length > 0, room], () => { askRoom?.(readKeys.length ? room : 0); });
-  const view = useMemo(() => ({ width: full.width, height: Math.max(1, full.height - footHeight - strip) }), [full.width, full.height, footHeight, strip]);
+  const view = useMemo(() => ({ width: full.width, height: Math.max(1, full.height - footHeight - strip - head) }), [full.width, full.height, footHeight, strip, head]);
   const surrounding = useMemo(() => around ? aroundOf(card.presentation) : undefined, [around, card]);
   const [measuredSizes, setMeasuredSizes] = useState<Sized | undefined>(undefined);
   const sizes = useMemo(() => sizesOf(piece.id, card.presentation, around), [piece, card, around, measuredSizes]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -125,6 +127,11 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   const restored = useRef(initialCamera);
   const [zoomed, setZoomed] = useState(false);
 
+  useOnChange([content, onFit, view.width, view.height, sizes], () => {
+    const overflow = content && sizes ? fittedHeight(content, view.width) - view.height : 0;
+    if (onFit && fixed && Math.abs(overflow) > 1) onFit(overflow);
+  });
+
   useOnChange([view], () => {
     viewSize.value = view;
     if (content) camera.value = settleCamera(camera.value, content, view);
@@ -146,12 +153,12 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   const pinch = Gesture.Pinch()
     .onStart(event => {
       start.value = camera.value;
-      focal.value = { x: event.focalX, y: event.focalY };
+      focal.value = { x: event.focalX, y: event.focalY - head };
       scheduleOnRN(onMove);
     })
     .onUpdate(event => {
       const zoomed = zoomAt(start.value, event.scale, focal.value.x, focal.value.y, fitCamera(contentSize.value, viewSize.value).s);
-      camera.value = { s: zoomed.s, x: zoomed.x + event.focalX - focal.value.x, y: zoomed.y + event.focalY - focal.value.y };
+      camera.value = { s: zoomed.s, x: zoomed.x + event.focalX - focal.value.x, y: zoomed.y + event.focalY - head - focal.value.y };
     })
     .onEnd(() => {
       scheduleOnRN(onMove);
@@ -224,14 +231,14 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   else pan.minDistance(8);
   if (alongside) pan.simultaneousWithExternalGesture(alongside);
   const gesture = Gesture.Simultaneous(pinch, pan);
-  const foot = useAnimatedStyle(() => ({ transform: [{ translateY: camera.value.y + contentSize.value.height * camera.value.s }] }));
+  const foot = useAnimatedStyle(() => ({ transform: [{ translateY: head + camera.value.y + contentSize.value.height * camera.value.s }] }));
   const style = useAnimatedStyle(() => ({
     transform: [{ translateX: camera.value.x }, { translateY: camera.value.y }, { scale: camera.value.s }],
   }));
 
   const ayahCard = fixed && (
     <GestureDetector gesture={cardSwipe} touchAction="pan-y">
-    <View style={{ position: 'absolute', left: 0, right: 0, top: view.height + footHeight + AYAH_GAP - rise, direction: 'ltr', opacity: content ? 1 : 0 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, top: head + view.height + footHeight + AYAH_GAP, direction: 'ltr', opacity: content ? 1 : 0 }}>
       <PathAyat ayahKeys={readKeys} presentation={card.presentation} width={full.width} palette={palette} maxHeight={(ayatRoom?.height ?? room) - AYAH_GAP - 8} onContent={setAyatHeight} shown={shownWords} around={around} reading={touring ? growth!.now : undefined} />
     </View>
     </GestureDetector>
@@ -240,19 +247,22 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
     <View style={{ width: full.width, height: full.height }}>
     <GestureDetector gesture={gesture}>
       <View collapsable={false} style={{ width: full.width, height: full.height, overflow: 'hidden', direction: 'ltr' }} onStartShouldSetResponder={() => true} onResponderRelease={() => onTap(null)}>
-        <View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, top: 0, width: full.width, height: fixed ? view.height : full.height, overflow: 'hidden' },
+        <View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, top: 0, width: full.width, height: fixed ? head + view.height : full.height, overflow: 'hidden' },
           framed && { borderWidth: 1, borderColor: palette.rule, borderRadius: CARD.borderRadius, backgroundColor: palette.card }]}>
-        <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, top: 0, width: BIG, height: BIG, alignItems: 'flex-start', transformOrigin: 'left top', opacity: content ? 1 : 0 }, style]}>
-          <BranchTree key={direction} presentation={card.presentation} matches={card.matches} names={surahNames} palette={palette} onTap={onTap} onLayout={measured} paths={paths} actions={actions}
-            direction={direction} around={surrounding} growth={growth} sceneRef={sceneRef} />
-        </Animated.View>
+          {head > 0 && <View style={{ height: HEAD, justifyContent: 'center', borderBottomWidth: 1, borderColor: palette.rule, opacity: content ? 1 : 0 }}>
+            {showChips && (growth
+              ? <SurahChips ayahKeys={ayahKeys} palette={palette} lit={surah => growth.lit?.split(':')[0] === String(surah)} />
+              : <SurahChips ayahKeys={ayahKeys} palette={palette} lit={(surah, keys) => pinned.has(pathToggleKey(`surah:${surah}`, keys))} onToggle={(surah, keys) => paths.pin(`surah:${surah}`, keys)} />)}
+          </View>}
+          <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top: head, width: full.width, height: fixed ? view.height : full.height - head, overflow: 'hidden' }}>
+          <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, top: 0, width: BIG, height: BIG, alignItems: 'flex-start', transformOrigin: 'left top', opacity: content ? 1 : 0 }, style]}>
+            <BranchTree key={direction} presentation={card.presentation} matches={card.matches} names={surahNames} palette={palette} onTap={onTap} onLayout={measured} paths={paths} actions={actions}
+              direction={direction} around={surrounding} growth={growth} sceneRef={sceneRef} />
+          </Animated.View>
+          </View>
         </View>
-        {(footer || showChips || readKeys.length > 0) && <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, opacity: content ? 1 : 0 }, fixed ? { transform: [{ translateY: view.height }] } : foot]}>
+        {(footer || readKeys.length > 0) && <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, opacity: content ? 1 : 0 }, fixed ? { transform: [{ translateY: head + view.height }] } : foot]}>
           {footer && <View style={{ height: rowHeight }}>{footer}</View>}
-          {showChips && (growth
-            ? <SurahChips tuck={!fixed || rise > 0} ayahKeys={ayahKeys} palette={palette} lit={surah => growth.lit?.split(':')[0] === String(surah)} />
-            : <SurahChips tuck={!fixed || rise > 0} ayahKeys={ayahKeys} palette={palette} lit={(surah, keys) => pinned.has(pathToggleKey(`surah:${surah}`, keys))} onToggle={(surah, keys) => paths.pin(`surah:${surah}`, keys)} />)}
-          {fixed && chips && !showChips && <View style={{ height: CHIPS_HEIGHT }} />}
           {!fixed && <PathAyat ayahKeys={readKeys} presentation={card.presentation} width={full.width} palette={palette} onLayout={setStripHeight} shown={shownWords} around={around} reading={touring ? growth!.now : undefined} />}
         </Animated.View>}
         {!sizes && (['side', 'down'] as const).map(side => (

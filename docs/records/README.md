@@ -190,4 +190,6 @@ counts for neither.
 | [R0075](R0075-a-basmala-on-its-own-line-opens-the-next-section.md) | A basmala on its own line opens the next section | challenge | solved |
 | [R0076](R0076-a-line-that-fits-its-box-is-measured-unbounded.md) | A line that fits its box is measured unbounded | challenge | solved |
 | [R0077](R0077-a-bar-that-hides-on-scroll-floats-over-the-page.md) | A bar that hides on scroll floats over the page | challenge | solved |
+| [R0078](R0078-a-pager-keeps-its-neighbours-mounted.md) | A pager keeps its neighbours mounted | challenge | open |
+| [R0079](R0079-a-check-file-can-drop-the-words-shown-elsewhere.md) | A check file can drop the words another view draws | obstacle | solved |
 | [R0080](R0080-a-host-page-is-not-a-dictionary-entry.md) | A host page is not a dictionary entry | challenge | solved |

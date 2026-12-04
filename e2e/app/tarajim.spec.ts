@@ -186,6 +186,19 @@ test('between draws the wife\'s father as «خَتَن» of her husband', async 
   await expect(page.getByRole('button', { name: 'عائشة بنت أبي بكر', exact: true })).toHaveCount(0);
 });
 
+// A tie between two people on one row once had an 8-pixel line, its word laid over both names (owner, 2026-12-04:
+// small graphs must read well). Umar married Ali's daughter, so «خَتَن» joins them side by side.
+test('between leaves room for the word of a tie between two people side by side', async ({ page }) => {
+  await open(page, '/between?slugs=prophet-muhammad,abu-bakr-as-siddiq,umar-ibn-al-khattab,ali-ibn-abi-talib');
+  const box = async (name: string) => (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+  const [umar, ali] = [await box('عمر بن الخطاب'), await box('علي بن أبي طالب')];
+  const apart = (a: typeof umar, b: typeof umar) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+  for (const word of await page.getByText('خَتَن', { exact: true }).all()) {
+    const at = (await word.boundingBox())!;
+    expect(apart(at, umar) && apart(at, ali)).toBe(true);
+  }
+});
+
 test('between two people shows the chain that joins them, with its pages', async ({ page }) => {
   await open(page, '/between?slugs=az-zubayr-ibn-al-awwam,hamzah-ibn-abd-al-muttalib');
   // The drawing first, in the page's card (owner, 2026-11-20); the sentence that says it on «النص».
