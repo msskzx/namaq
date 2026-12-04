@@ -38,6 +38,15 @@ describe('how a reference is written', () => {
     expect(groups[0].lines.map(line => line.text)).toEqual([MUSHAF_BOOK, `${ayahPlace('112:3')}، ص ٦٠٤`]);
   });
 
+  it('offers the line one whole mushaf place at a time, so a short line drops whole places, never part of one (owner, 2026-12-04)', () => {
+    const at = (key: string) => ({ book: MUSHAF_BOOK, at: `${ayahPlace(key)}، الجزء ١، الصفحة ١` });
+    const [one] = referenceGroups([at('1:1')]);
+    expect(one.fit).toBeUndefined();
+    const [two] = referenceGroups([at('1:1'), at('112:3')]);
+    expect(two.fit).toEqual([`المصحف · ${ayahPlace('1:1')}، الجزء ١، الصفحة ١`, `${ayahPlace('112:3')}، الجزء ١، الصفحة ١`]);
+    expect(two.fit!.join('، ')).toBe(two.title);
+  });
+
   it('names who says the words before them (owner, 2026-11-20)', () => {
     const [group] = referenceGroups([{ book: 'سير أعلام النبلاء', at: '١/٤١', quote: 'إن لكل نبي حواريًا', by: 'قال النبي ﷺ:' }]);
     expect(group.lines.map(line => line.text)).toEqual(['قال النبي ﷺ:', '«إن لكل نبي حواريًا»، ١/٤١']);
