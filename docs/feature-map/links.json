@@ -4121,6 +4121,23 @@
   "line": 340,
   "owner": "PersonPage",
   "key": "onPress",
+  "label": "النسب",
+  "how": "goTo",
+  "route": "/nasab",
+  "opens": "النسب",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "الاختبارات"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/person.tsx",
+  "line": 341,
+  "owner": "PersonPage",
+  "key": "onPress",
   "label": "بينه وبين…",
   "how": "goTo",
   "route": "/between",
@@ -4135,7 +4152,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 389,
+  "line": 390,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -4148,7 +4165,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 391,
+  "line": 392,
   "owner": "PersonScreen",
   "key": "tree",
   "label": "شجرة النسب",
@@ -4161,7 +4178,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 398,
+  "line": 399,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
@@ -4174,7 +4191,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 406,
+  "line": 407,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
