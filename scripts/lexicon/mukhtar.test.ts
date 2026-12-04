@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { headingOf, headingsOf, readMukhtar } from './mukhtar';
+import { headingOf, headingsOf, pointsAt, readMukhtar } from './mukhtar';
 
 const page = (text: string, printed = 33) => ({ text, page: printed, vol: '1' });
 const HAMZA = page('<span data-type="title" id=toc-2>حَرْفُ الْهَمْزَةِ</span>\nالْأَلِفُ حَرْفُ هِجَاءٍ', 11);
@@ -60,4 +60,13 @@ describe('finding the entry for a Quran root', () => {
     expect(headingsOf('زلزل', headings)).toEqual([3]);
     expect(headingsOf('جيب', headings)).toEqual([]);
   });
+
+  it("follows a cross-reference to the heading it names, both places of «فِي X وَفِي Y», and one written with a colon", () => {
+    const headings = new Map([['ءوف', [4]], ['برء', [7]], ['برا', [8]], ['دوي', [9]]]);
+    expect(pointsAt('آفَةٌ فِي أوف.', headings)).toEqual([4]);
+    expect(pointsAt('بَرِيَّةٌ فِي ب ر أوَفِي ب ر ا.', headings)).toEqual([7, 8]);
+    expect(pointsAt('دَوَاءٌ: فِي د وي.', headings)).toEqual([9]);
+    expect(pointsAt('د و ي: (الدَّوَاءُ) مَا يُتَدَاوَى بِهِ', headings)).toEqual([]);
+  });
 });
+

@@ -473,7 +473,7 @@ test("«المعجم» finds a root typed with spaces, shows its whole entry and
   const search = page.getByLabel('ابحث عن كلمة أو جذر في مختار الصحاح');
   await search.fill('ك ت ب');
   await page.getByRole('link', { name: 'ك ت ب' }).click();
-  await expect(page.getByText(/^ك ت ب: \(كَتَبَ\) مِنْ بَابِ نَصَرَ.+عَتَقَ\.$/s)).toBeVisible();
+  await expect(page.getByText(/^ك ت ب: \(كَتَبَ\) مِنْ بَابِ نَصَرَ[^]+عَتَقَ\.$/)).toBeVisible();
   await page.getByRole('button', { name: /^كِتَٰب، / }).click();
   await expect(page).toHaveURL(/\/word\?ids=/);
   await open(page, '/lexicon');

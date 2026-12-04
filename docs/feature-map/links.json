@@ -3972,7 +3972,7 @@
  },
  {
   "file": "mobile/src/screens/lexicon.tsx",
-  "line": 19,
+  "line": 20,
   "owner": "EntryRow",
   "key": "onPress",
   "label": null,
@@ -3985,7 +3985,7 @@
  },
  {
   "file": "mobile/src/screens/lexiconEntry.tsx",
-  "line": 40,
+  "line": 45,
   "owner": "LexiconEntryScreen",
   "key": "onPress",
   "label": "‹›، ‹› مرة",

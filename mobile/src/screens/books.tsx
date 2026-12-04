@@ -63,7 +63,7 @@ export function BookCard({ book, palette, editing, fasila, width }: { book: Book
   const foot = state === 'failed' ? { text: 'تعذّر التنزيل', accent: true }
     : fasila && state === 'on' && !editing ? { text: `فاصلتك: ${fasila}`, accent: true, fasila: true }
     : book.kind === 'hadith' && state === 'on' && !editing ? { text: 'يُقرأ من تبويب الحديث', accent: false }
-    : !reads && state === 'on' && !editing ? { text: 'يُقرأ من أزرار الآية', accent: false }
+    : !reads && book.kind !== 'lexicon' && state === 'on' && !editing ? { text: 'يُقرأ من أزرار الآية', accent: false }
     : state === 'off' && !book.builtIn ? { text: size(book), accent: false }
     : editing ? { text: book.builtIn ? (state === 'off' ? 'مخفي' : 'مع التطبيق') : 'على هاتفك', accent: false }
     : null;

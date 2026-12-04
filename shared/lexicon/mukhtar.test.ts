@@ -36,8 +36,10 @@ describe('Mukhtar al-Sihah reader', () => {
   it('finds a root typed with or without spaces first, then the entries that hold the word, with hamza and vowels folded', () => {
     const kataba = mukhtarOfRoot('كتب')!.at;
     expect(mukhtarSearch('ك ت ب')).toEqual([kataba]);
-    expect(mukhtarSearch('كتب')[0]).toBe(kataba);
-    expect(mukhtarSearch('كتب').length).toBeGreaterThan(1);
+    const [first, ...others] = mukhtarSearch('كتب');
+    expect(first).toBe(kataba);
+    expect(others.length).toBeGreaterThan(0);
+    for (const at of others) expect(mukhtarEntry(at).entry[4].replace(/[ً-ْ]/g, '')).toContain('كتب');
     expect(mukhtarSearch('آفة')[0]).toBe(findAt('آفَةٌ فِي أوف.'));
     expect(mukhtarSearch('الامت')).toContain(mukhtarOfRoot('امت')!.at);
   });
