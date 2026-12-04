@@ -18,7 +18,7 @@ import { QuranLine } from './quran/text/QuranLines';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import SavedCircle from '@/ui/SavedCircle';
 import { forgotWord } from '@shared/ayahMarks';
-import { RevealScope, RevealSwap } from '@/ui/Reveal';
+import { RevealVeil } from '@/ui/Reveal';
 
 const BASMALA = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 const BASE = 40;
@@ -70,7 +70,7 @@ export type Checked = { key: string; right: number[]; wrong: number[]; typed: Re
 const HOLD = { top: 4000, bottom: 4000, left: 4000, right: 4000 };
 
 function Word({ press, onLayout, hold, children }: { press?: object; onLayout?: (event: LayoutChangeEvent) => void; hold?: (view: ComponentRef<typeof View> | null) => void; children: React.ReactNode }) {
-  return press ? <Pressable ref={hold} {...press} onLayout={onLayout}>{children}</Pressable> : <View onLayout={onLayout}>{children}</View>;
+  return <Pressable ref={hold} {...press} disabled={!press} onLayout={onLayout}>{children}</Pressable>;
 }
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -311,7 +311,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
               </Svg>
             )}
             {oval && <View style={{ height: oval.top - oneLine * 2.6 }} />}
-            {size > 0 && <RevealScope on={!!hidden}>{rows.map(row => {
+            {size > 0 && rows.map(row => {
               if ('item' in row) {
                 const item = data.items[row.item];
                 if ('surah' in item) {
@@ -366,8 +366,8 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                       const graded = !wordHidden && checked?.key === key ? (checked.right.includes(rel) ? palette.green : checked.wrong.includes(rel) ? palette.amber : null) : null;
                       const mistyped = graded === palette.amber && group.word ? checked!.typed[rel] : '';
                       return (
-                        <Word key={at} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}>
-                        <RevealSwap hidden={wordHidden} on={!!hidden}>
+                        <Word key={group.word ? `${key}:${rel}` : `${row.id}:${at}`} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         {writing && write.targets.includes(rel)
                           ? <WriteBox text={group.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
                           : wordHidden && group.word ? <Veil text={group.word} size={size} palette={palette} faint={writing} next={next === key && !(group.ayah === 1 && group.surah !== undefined && firstHidden(group.surah))} /> : null}
@@ -390,14 +390,15 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                             </View>
                           </View>
                         ))}
-                        </RevealSwap>
+                        {hidden && group.word ? <RevealVeil hidden={wordHidden} under={palette.card}><Veil text={group.word} size={size} palette={palette} next /></RevealVeil> : null}
+                        </View>
                         </Word>
                       );
                     })}
                   </QuranLine>
                 </View>
               );
-            })}</RevealScope>}
+            })}
           </Pressable>
           {!slice && <View style={{ height: footerOf(width), justifyContent: 'center' }}>
             <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small }}>{anonymous ? ' ' : num(page)}</Text>

@@ -1,21 +1,31 @@
-import type { ReactNode } from 'react';
-import { View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, ReduceMotion } from 'react-native-reanimated';
+import { useState, type ReactNode } from 'react';
+import { I18nManager, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useBeforePaint } from '@/lib/hooks/useBeforePaint';
 
 export const REVEAL_MS = 150;
-const wordIn = FadeIn.duration(REVEAL_MS).reduceMotion(ReduceMotion.System);
-const veilOut = FadeOut.duration(REVEAL_MS).reduceMotion(ReduceMotion.System);
-const row = { flexDirection: 'row', alignItems: 'center' } as const;
 
-export function RevealScope({ on, children }: { on: boolean; children: ReactNode }) {
-  return <LayoutAnimationConfig key={on ? 'recite' : 'read'} skipEntering skipExiting>{children}</LayoutAnimationConfig>;
-}
-
-export function RevealSwap({ hidden, on, children }: { hidden: boolean; on: boolean; children: ReactNode }) {
-  if (!on) return <View style={row}>{children}</View>;
+export function RevealVeil({ hidden, under, children }: { hidden: boolean; under: string; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const [state, setState] = useState({ hidden, fading: false });
+  const shown = useSharedValue(0);
+  useBeforePaint([hidden], () => {
+    if (state.hidden === hidden) return;
+    const reveal = state.hidden && !hidden && !reduced;
+    if (reveal) {
+      shown.value = 1;
+      shown.value = withTiming(0, { duration: REVEAL_MS });
+    }
+    setState({ hidden, fading: reveal });
+  });
+  const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
+  if (hidden || !state.fading) return null;
   return (
-    <Animated.View key={hidden ? 'veil' : 'word'} entering={hidden ? undefined : wordIn} exiting={hidden ? veilOut : undefined} style={row}>
-      {children}
+    <Animated.View testID="reveal-veil" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.ghost, fade]}>
+      <View style={{ backgroundColor: under, borderRadius: 5 }}>{children}</View>
     </Animated.View>
   );
 }
+
+const swapped = I18nManager.isRTL && I18nManager.doLeftAndRightSwapInRTL;
+const styles = StyleSheet.create({ ghost: { position: 'absolute', top: 0, bottom: 0, ...(swapped ? { left: 0 } : { right: 0 }), justifyContent: 'center' } });
