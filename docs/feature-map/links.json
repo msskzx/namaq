@@ -252,7 +252,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 138,
+  "line": 139,
   "owner": "DarkSea",
   "key": "onPress",
   "label": "رجوع",
@@ -265,7 +265,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 229,
+  "line": 230,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -279,7 +279,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 230,
+  "line": 231,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -406,7 +406,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 80,
+  "line": 82,
   "owner": "useHomeCards",
   "key": "onPress",
   "label": null,
@@ -419,7 +419,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 80,
+  "line": 82,
   "owner": "useHomeCards",
   "key": "onPress",
   "label": null,
@@ -432,7 +432,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 80,
+  "line": 82,
   "owner": "useHomeCards",
   "key": "onPress",
   "label": null,
@@ -445,7 +445,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 99,
+  "line": 101,
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح صفحة الآية",
@@ -458,7 +458,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 102,
+  "line": 104,
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح المقارنة",
@@ -471,7 +471,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 102,
+  "line": 104,
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح المقارنة",
@@ -484,7 +484,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 102,
+  "line": 104,
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح المقارنة",
@@ -497,7 +497,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 106,
+  "line": 108,
   "owner": "useHomeCards",
   "key": "onPress",
   "label": "افتح صفحة الآية",
@@ -510,7 +510,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 109,
+  "line": 111,
   "owner": "useHomeCards",
   "key": "onPick",
   "label": null,
@@ -523,7 +523,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 109,
+  "line": 111,
   "owner": "useHomeCards",
   "key": "onPick",
   "label": null,
@@ -536,7 +536,7 @@
  },
  {
   "file": "mobile/src/components/HomeCards.tsx",
-  "line": 109,
+  "line": 111,
   "owner": "useHomeCards",
   "key": "onPick",
   "label": null,
@@ -2917,7 +2917,8 @@
   "opens": "متشابهات القرآن",
   "on": [
    "الرئيسية",
-   "صفحة الآية"
+   "صفحة الآية",
+   "مدونتي"
   ]
  },
  {
@@ -2959,7 +2960,7 @@
  },
  {
   "file": "mobile/src/components/battles/BattleParts.tsx",
-  "line": 114,
+  "line": 116,
   "owner": "People",
   "key": "onPress",
   "label": null,
@@ -3918,7 +3919,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 137,
+  "line": 143,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -3988,7 +3989,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 244,
+  "line": 240,
   "owner": "PersonHero",
   "key": "tree",
   "label": "قارن نسبه بغيره",
@@ -4005,7 +4006,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 269,
+  "line": 265,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -4022,7 +4023,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 288,
+  "line": 284,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -4039,7 +4040,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 321,
+  "line": 317,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -4056,7 +4057,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 332,
+  "line": 328,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -4073,7 +4074,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 334,
+  "line": 330,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -4090,7 +4091,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 343,
+  "line": 339,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -4107,7 +4108,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 344,
+  "line": 340,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -4124,7 +4125,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 393,
+  "line": 389,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -4137,7 +4138,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 395,
+  "line": 391,
   "owner": "PersonScreen",
   "key": "tree",
   "label": "شجرة النسب",
@@ -4150,7 +4151,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 402,
+  "line": 398,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
@@ -4163,7 +4164,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 410,
+  "line": 406,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
