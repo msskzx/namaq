@@ -13,6 +13,15 @@ const text = JSON.parse(readFileSync(join(__dirname, '../data/hadith/sahih/bukha
 const muslimText = JSON.parse(readFileSync(join(__dirname, '../data/hadith/sahih/muslim.json'), 'utf8')) as SahihText;
 
 describe('the Sahihayn', () => {
+  it("places every hadith in its own bab, even where a bab's number range runs over the babs after it (Muslim 1025)", () => {
+    for (const [book, printed] of [[index, text], [muslimIndex as SahihIndex, muslimText]] as const) {
+      for (const file of printed.kitabs) for (const hadith of file.hadith) {
+        const place = placeOf(book, hadith.n);
+        if (place?.bab) expect(place.kitab.babs.indexOf(place.bab), `${book.slug} ${hadith.n}`).toBe(hadith.bab);
+      }
+    }
+  });
+
   it('opens a number Abd al-Baqi gives a record printed under another to that record', () => {
     const record = text.kitabs.flatMap(file => file.hadith).find(hadith => hadith.also?.length)!;
     expect(findHadith(text, record.also![0])?.hadith).toBe(record);

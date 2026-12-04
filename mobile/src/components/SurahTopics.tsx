@@ -38,7 +38,7 @@ export default function SurahTopics({ surah, section, ayah, surface, palette, on
   const said = ayah === undefined ? '' : `الآية ${num(ayah)} من ${num(count)}، ${lit.length ? lit.map(i => `في القسم ${num(i + 1)} من ${num(topics.sections.length)}: ${topics.sections[i].title}`).join('، و') : 'بين قسمين'}`;
   return (
     <View style={{ gap: 6 }} accessible={!onJump} accessibilityLabel={onJump ? undefined : said}>
-      <PieceStrip pieces={pieces} count={count} at={ayah} palette={palette} />
+      <PieceStrip pieces={pieces} count={count} at={ayah} palette={palette} onPick={onJump && (piece => onJump(piece.from))} />
       <ThreadList palette={palette}>
         {topics.sections.map((each, i) => {
           const on = lit.includes(i);

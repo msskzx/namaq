@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { rangeName, whenName, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { DrawnReport, scenePictures } from '@/components/HadithScene';
-import IsnadText from '@/ui/IsnadText';
+import { SahihWords } from '@/components/Sahih';
 import { BookMarked, ChevronLeft, Send } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import TapRow from '@/ui/TapRow';
@@ -18,20 +18,11 @@ import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
 
-export function Tags({ story, palette }: { story: AppStory; palette: Palette }) {
-  return story.tags.length ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{story.tags.join(' · ')}</Text> : null;
-}
-
 export function Report({ report, palette, plain }: { report: AppReport; palette: Palette;
   plain?: boolean }) {
   return (
     <View style={{ gap: 12 }}>
-      {report.isnad ? <IsnadText isnad={report.isnad} palette={palette} /> : null}
-      {report.moments.map(moment => (
-        <View key={moment.title} style={{ gap: 2 }}>
-          <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{moment.text}</Text>
-        </View>
-      ))}
+      <SahihWords chain={report.isnad ? `${report.isnad} ` : ''} words={report.moments.map(moment => moment.text).join(' ')} palette={palette} big />
       {plain ? (report.grading ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 22, textAlign: 'right' }}>{report.grading}</Text> : null)
         : <LeadLink lead={report.grading ? `${report.grading} ·` : undefined} url={report.url} color={palette.muted} lineHeight={22}>{report.cite}</LeadLink>}
     </View>
