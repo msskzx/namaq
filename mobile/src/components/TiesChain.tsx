@@ -4,7 +4,7 @@ import Svg, { Line, Polygon } from 'react-native-svg';
 import { goTo } from '@/lib/ways';
 import { stepClause, tieName, turned, type GraphNode, type Step, type Tie, type TieKind } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
-import { Tap } from '@/ui/Tap';
+import Pickable from '@/ui/Pickable';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import TieSheet from './TieSheet';
@@ -122,7 +122,11 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   }, []);
   return (
     <View style={{ width, height, alignSelf: 'center' }}>
-      {onFocus && focus.length > 0 && <Tap accessibilityRole="button" accessibilityLabel="أظهر الصلات كلها" onPress={() => onFocus([])} style={{ position: 'absolute', left: 0, top: 0, width, height }} />}
+      {onFocus && focus.length > 0 && (
+        <View style={{ position: 'absolute', left: 0, top: 0 }}>
+          <Pickable picked={false} onPick={() => onFocus([])} label="أظهر الصلات كلها"><View style={{ width, height }} /></Pickable>
+        </View>
+      )}
       <Svg width={width} height={height} style={{ position: 'absolute' }} pointerEvents="none">
         {lines.map(({ step, a, tip, u, color }) => {
           const { back, head } = arrowHead(tip, u);
@@ -137,10 +141,11 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
         const style = { position: 'absolute' as const, height: LABEL_H, textAlign: 'center' as const, color, fontSize: 13, lineHeight: LABEL_H, backgroundColor: ground, opacity: lit(step) ? 1 : DIM };
         const label = (box: { left: number; top: number; width: number }) => (onFocus
           ? (
-            <Tap key={`l${step.from}>${step.to}`} accessibilityRole="button" accessibilityLabel={said} accessibilityState={{ selected: focus.length === 2 && lit(step) }}
-              onPress={() => toggle([step.from, step.to])} style={{ position: 'absolute', ...box, height: LABEL_H, backgroundColor: ground }}>
-              <Text numberOfLines={1} style={{ ...style, position: 'relative', backgroundColor: undefined }}>{word}</Text>
-            </Tap>
+            <View key={`l${step.from}>${step.to}`} style={{ position: 'absolute', ...box, height: LABEL_H, backgroundColor: ground }}>
+              <Pickable picked={focus.length === 2 && lit(step)} onPick={() => toggle([step.from, step.to])} label={said}>
+                <Text numberOfLines={1} style={{ ...style, position: 'relative', backgroundColor: undefined, width: box.width }}>{word}</Text>
+              </Pickable>
+            </View>
           )
           : <Text key={`l${step.from}>${step.to}`} numberOfLines={1} accessibilityLabel={said} style={{ ...style, ...box }}>{word}</Text>);
         if (fanned(step)) {

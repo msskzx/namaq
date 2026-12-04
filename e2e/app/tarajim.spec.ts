@@ -145,7 +145,7 @@ test('between lights the person or the tie tapped in the drawing', async ({ page
   await page.goBack();
   const sisters = page.getByRole('button', { name: /أخت/ }).first();
   await sisters.click();
-  await expect(page.getByRole('button', { name: 'أظهر الصلات كلها' })).toBeVisible();
+  await expect(sisters).toHaveAttribute('aria-pressed', 'true');
   await sisters.click();
   await expect(page.getByRole('button', { name: 'أظهر الصلات كلها' })).toHaveCount(0);
   await sisters.click();

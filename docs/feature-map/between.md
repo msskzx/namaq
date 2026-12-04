@@ -35,7 +35,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TiesChain` | (open) | [الصلات](ties.md) | [components/TiesChain.tsx:161](../../mobile/src/components/TiesChain.tsx#L161) |
+| `TiesChain` | (open) | [الصلات](ties.md) | [components/TiesChain.tsx:166](../../mobile/src/components/TiesChain.tsx#L166) |
 | `BetweenScreen` | (back) | [التراجم](tarajim.md) | [screens/between.tsx:57](../../mobile/src/screens/between.tsx#L57) |
 |  | افتح ترجمة ‹› | [الترجمة](person.md) | [screens/between.tsx:80](../../mobile/src/screens/between.tsx#L80) |
 
