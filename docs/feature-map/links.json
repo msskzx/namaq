@@ -3315,7 +3315,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 57,
+  "line": 73,
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,
@@ -3328,7 +3328,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 80,
+  "line": 101,
   "owner": "BetweenScreen",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",

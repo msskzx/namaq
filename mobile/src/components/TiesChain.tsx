@@ -14,7 +14,7 @@ import { useLinked } from '@/lib/linksOff';
 import { arrange } from '@/lib/tiesLayout';
 
 export const kindColor = (palette: Palette, kind: TieKind) =>
-  ({ parent: palette.amber, spouse: palette.accent, child: palette.root, sibling: palette.ink, cousin: palette.path, companion: palette.green, accompanied: palette.green })[kind];
+  ({ parent: palette.amber, spouse: palette.ink, child: palette.root, sibling: palette.muted, cousin: palette.path, companion: palette.green, accompanied: palette.green })[kind];
 
 export function edge(a: { x: number; y: number }, b: { x: number; y: number }, hw: number, hh: number) {
   const dx = b.x - a.x;
@@ -171,7 +171,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
               ? <Chip label={personName(node)} on={false} role="button" onPress={open} palette={palette} />
               : (
                 <Card palette={palette} pad={[6, 8]} picked={picked.includes(slug)} accessibilityRole={node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}>
-                  <Text numberOfLines={2} style={{ color: picked.includes(slug) ? palette.accent : palette.ink, fontSize: 14, textAlign: 'center' }}>{personName(node)}</Text>
+                  <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{personName(node)}</Text>
                 </Card>
               )}
           </View>

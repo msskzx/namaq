@@ -106,7 +106,7 @@ export function RoundRing({ middle, nodes, width, palette }: { middle: string; n
       </Svg>
       <View style={{ position: 'absolute', left: centre.x - middleW / 2, top: centre.y - MIDDLE_H / 2, width: middleW, height: MIDDLE_H, justifyContent: 'center' }}>
         <Card palette={palette} node pad={[8, 10]} picked accessibilityRole="header" accessibilityLabel={middle}>
-          <Text numberOfLines={3} style={{ color: palette.accent, fontSize: 15, lineHeight: 20, textAlign: 'center' }}>{middle}</Text>
+          <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 15, lineHeight: 20, textAlign: 'center' }}>{middle}</Text>
         </Card>
       </View>
       {nodes.map((node, i) => (
@@ -216,7 +216,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
           })}
           <View style={{ position: 'absolute', left: drawW / 2 - middleW / 2, top: middle - (NODE_H + GROW) / 2, height: NODE_H + GROW, width: middleW, justifyContent: 'center' }}>
             <Card palette={palette} node pad={[8, 10]} picked accessibilityRole="header" accessibilityLabel={personName(person)}>
-              <Text numberOfLines={2} style={{ color: palette.accent, fontSize: 17, textAlign: 'center' }}>{personName(person)}</Text>
+              <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{personName(person)}</Text>
             </Card>
           </View>
           {placed.map(spot => {
