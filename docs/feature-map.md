@@ -111,9 +111,9 @@ flowchart TB
   s31["مدونتي"]
   s32["المكتبة"]
   s33["الكتاب"]
-  s51["عن نمق"]
-  s52["سياسة الخصوصية"]
-  s53["المصادر والتراخيص"]
+  s50["عن نمق"]
+  s51["سياسة الخصوصية"]
+  s52["المصادر والتراخيص"]
   bars27{{"شريط التبويب: الرئيسية"}} --> s27
   s27 -- "البحث" --> s28
   s27 -- "القبلة" --> s29
@@ -124,9 +124,9 @@ flowchart TB
   s27 -- "المكتبة" --> s32
   s32 -- "‹اسم الكتاب›" --> s33
   s27 -- "افتح تفسير السعدي" --> s33
-  s27 -- "الإعدادات ← عن نمق" --> s51
-  s27 -- "الإعدادات ← سياسة الخصوصية" --> s52
-  s27 -- "الإعدادات ← المصادر والتراخيص" --> s53
+  s27 -- "الإعدادات ← عن نمق" --> s50
+  s27 -- "الإعدادات ← سياسة الخصوصية" --> s51
+  s27 -- "الإعدادات ← المصادر والتراخيص" --> s52
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -140,12 +140,11 @@ flowchart TB
   s37["الصلات"]
   s38["قصص السيرة"]
   s39["القصة"]
-  s40["الغزوات والمعارك"]
-  s41["الغزوة"]
-  s42["الخرائط"]
-  s43["النسب"]
-  s44["بين عدة أشخاص"]
-  s45["حياتهم جنبًا إلى جنب"]
+  s40["الغزوة"]
+  s41["الغزوات والمعارك"]
+  s42["النسب"]
+  s43["بين عدة أشخاص"]
+  s44["حياتهم جنبًا إلى جنب"]
   bars34{{"شريط التبويب: التراجم"}} --> s34
   s34 -- "كل التراجم" --> s35
   s35 -- "‹اسم الشخص›" --> s36
@@ -153,13 +152,11 @@ flowchart TB
   s36 -- "تنقّل في صلاته" --> s37
   s34 -- "قصص السيرة" --> s38
   s38 -- "‹اسم القصة›" --> s39
-  s34 -- "الغزوات والمعارك" --> s40
-  s40 -- "‹اسم الغزوة›" --> s41
-  s42 -- "‹اسم الغزوة›" --> s41
-  s34 -- "الخرائط" --> s42
-  s34 -- "النسب" --> s43
-  s34 -- "بين عدة أشخاص" --> s44
-  s34 -- "حياتهم جنبًا إلى جنب" --> s45
+  s41 -- "‹اسم الغزوة›" --> s40
+  s34 -- "الغزوات والمعارك" --> s41
+  s34 -- "النسب" --> s42
+  s34 -- "بين عدة أشخاص" --> s43
+  s34 -- "حياتهم جنبًا إلى جنب" --> s44
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -167,17 +164,17 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s46["الاختبارات"]
-  s47["اختبار مخصص"]
-  s48["الاختبار"]
-  s49["اختبار جماعي"]
-  s50["غرفة الاختبار الجماعي"]
-  bars46{{"شريط التبويب: الاختبارات"}} --> s46
-  s46 -- "اختبار مخصص" --> s47
-  s47 -- "ابدأ الاختبار" --> s48
-  s46 -- "اختبار جماعي" --> s49
-  s49 -- "ابدأ" --> s50
-  s49 -- "انضم" --> s50
+  s45["الاختبارات"]
+  s46["اختبار مخصص"]
+  s47["الاختبار"]
+  s48["اختبار جماعي"]
+  s49["غرفة الاختبار الجماعي"]
+  bars45{{"شريط التبويب: الاختبارات"}} --> s45
+  s45 -- "اختبار مخصص" --> s46
+  s46 -- "ابدأ الاختبار" --> s47
+  s45 -- "اختبار جماعي" --> s48
+  s48 -- "ابدأ" --> s49
+  s48 -- "انضم" --> s49
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -185,7 +182,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s54["مقاسات الأشجار"]
+  s53["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -233,9 +230,8 @@ flowchart TB
 | [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← تنقّل في صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx` |
 | [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/stories.tsx` |
 | [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx` |
-| [الغزوات والمعارك](feature-map/battles.md) | `/battles` | shown | التراجم ← الغزوات والمعارك | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battles.tsx` |
-| [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة›<br>الخرائط ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx` |
-| [الخرائط](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الخرائط | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` |
+| [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx` |
+| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/nasab.tsx` |
 | [بين عدة أشخاص](feature-map/between.md) | `/between` | shown | التراجم ← بين عدة أشخاص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` |
 | [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم جنبًا إلى جنب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx` |

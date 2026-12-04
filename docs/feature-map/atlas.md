@@ -1,10 +1,10 @@
-# الخرائط
+# الغزوات والمعارك
 
 `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["الخرائط"]
+  me["الغزوات والمعارك"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["الاختبارات"]) --> me
@@ -25,8 +25,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:45](../../mobile/src/screens/atlas.tsx#L45) |
-| `AtlasBattle` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:66](../../mobile/src/screens/atlas.tsx#L66) |
+| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:47](../../mobile/src/screens/atlas.tsx#L47) |
+| `AtlasBattle` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:73](../../mobile/src/screens/atlas.tsx#L73) |
 
 ## Sheets
 
