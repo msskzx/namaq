@@ -73,8 +73,11 @@ export default function UtilitiesTab() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       {view === 'adhkar'
-        ? <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأذكار', label: 'ابحث في الأذكار' }}><UtilityPicker palette={palette} progress={progress} /></TopBar>
-        : <TopBar center back={back}><UtilityPicker palette={palette} progress={progress} /></TopBar>}
+        ? <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأذكار', label: 'ابحث في الأذكار' }} />
+        : <TopBar back={back} />}
+      <View style={{ alignItems: 'center', paddingTop: 8 }}>
+        <UtilityPicker palette={palette} progress={progress} />
+      </View>
       <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => {
         const layout = event.nativeEvent.layout;
         if (layout.width === width && layout.height !== height) resized.current = true;
