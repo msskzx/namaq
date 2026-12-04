@@ -19,9 +19,9 @@ import LoadingDots from '@/ui/LoadingDots';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { openAyahPage, goTo, openBab, openKitab } from '@/lib/ways';
+import { openAyahPage, goTo } from '@/lib/ways';
 import { SAHIH, fortyOf, isSahihSlug, rememberOpened, useSahihText } from '@/lib/sahih';
-import { SahihDownload, SahihHadithView, opening } from '@/components/Sahih';
+import { SahihDownload, SahihHadithView, SahihHead, opening } from '@/components/Sahih';
 import HadithBooks, { recordRoute } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
 import { compilerOf, recordedIn } from '@shared/hadith';
@@ -37,9 +37,7 @@ function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith:
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
   return (
     <ScrollView style={{ width, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
-      {place && <Button variant="plain" label={`${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}`} onPress={() => (place.bab?.title ? openBab(book.slug, place.kitab.n, hadith.bab) : openKitab(book.slug, place.kitab.n))} />}
-      {book.headingsBy === 'nawawi' && place?.bab?.title && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginTop: -10 }}>تبويب النووي</Text>}
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{`${book.title} ${numbers}`}</Text>
+      <SahihHead book={book} n={hadith.n} also={hadith.also} palette={palette} />
       <SharedCard palette={palette} shareLabel={`شارك ${book.title} ${num(hadith.n)}`}
         shareHead={<ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />}>
         <SahihHadithView book={book} hadith={hadith} palette={palette} />
