@@ -21,6 +21,7 @@ export const light = {
   bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#dec4fe', here: '#ece0dd' },
   phases: ['#426578', '#86611f', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#5f6d45', '#665177', '#806239'],
+  ties: { lineage: '#994700', spouse: '#1d4ea3', sibling: '#256c54', cousin: '#2d3a09' },
   glass: '#f8f6f0b8',
   glassEdge: '#202c351f',
   scheme: 'light' as 'light' | 'dark',
@@ -47,6 +48,7 @@ export const dark: Palette = {
   bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#8166a0', here: '#45303a' },
   phases: ['#a9c4d1', '#dcb46e', '#d9a6b0', '#b1c59f', '#c3afd5'],
   slots: ['#a9c4d1', '#b1c59f', '#c3afd5', '#dcc5a0'],
+  ties: { lineage: '#dc8258', spouse: '#45a0e6', sibling: '#3ec9ad', cousin: '#84a006' },
   glass: '#242727b3',
   glassEdge: '#edeae21a',
   scheme: 'dark',
@@ -113,7 +115,7 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', accent: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text',
+  ink: 'text', muted: 'text', accent: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', ties: 'text',
   onAccent: 'onTone',
   highlight: 'fill', onHighlight: 'onFill',
   bands: 'band', marks: 'band',
