@@ -2,6 +2,7 @@ import type { AppCite, AppReading } from '../battles/battle';
 import type { AppLifeEntry } from './life';
 import { pageLabel, type AppPerson, type PersonFact } from '../tarajim';
 import { citeSource, uniqueSources, type QuizSource } from '../quiz/sources';
+import type { RulerStop } from '../battles/atlas';
 
 export type LifeKind = 'ghazwah' | 'sariyyah' | 'battle' | 'event' | 'story' | 'own';
 
@@ -11,6 +12,7 @@ export type LifeItem = {
   name: string;
   open?: { to: 'battle' | 'story'; slug: string };
   year?: number;
+  before?: boolean;
   yearRefs: AppCite[];
   others: AppReading[];
   note?: string;
@@ -42,7 +44,7 @@ export function lifeItems(entries: AppLifeEntry[], battleKind: (slug: string) =>
     const kind: LifeKind = entry.kind === 'battle' ? KIND_OF[battleKind(entry.slug) ?? ''] ?? 'battle' : entry.kind;
     const { name } = entry;
     items.set(key, {
-      key, kind, name, year: entry.year?.value, yearRefs: entry.year?.refs ?? [], others: entry.year?.others ?? [],
+      key, kind, name, year: entry.year?.value, ...(entry.before ? { before: true } : {}), yearRefs: entry.year?.refs ?? [], others: entry.year?.others ?? [],
       open: entry.kind === 'event' ? undefined : { to: entry.kind === 'story' ? 'story' : 'battle', slug: entry.slug },
       note: entry.role === 'استشهد فيها' ? entry.role : undefined, refs: entry.refs,
     });
@@ -80,18 +82,21 @@ export function stripLabels(columns: LifeYear[], columnWidth: number, labelWidth
 
 export type LifeYear = { key: string; year?: number; before?: boolean; items: LifeItem[] };
 
-const placeOf = (item: LifeItem) => (item.year === undefined ? 'undated' : item.year < 1 ? 'before' : String(item.year));
+const placeOf = (item: LifeItem) => (item.before || (item.year !== undefined && item.year < 1) ? 'before' : item.year === undefined ? 'undated' : String(item.year));
+const beforeRank = (item: LifeItem) => item.year ?? 0;
 
 export function lifeRail(items: LifeItem[]): LifeYear[] {
-  const before = items.filter(item => placeOf(item) === 'before').sort((a, b) => a.year! - b.year!);
+  const before = items.filter(item => placeOf(item) === 'before').sort((a, b) => beforeRank(a) - beforeRank(b));
   const years = [...new Set(items.filter(item => item.year !== undefined && item.year >= 1).map(item => item.year!))].sort((a, b) => a - b);
-  const undated = items.filter(item => item.year === undefined);
+  const undated = items.filter(item => placeOf(item) === 'undated');
   return [
     ...(before.length ? [{ key: 'before', before: true, items: before }] : []),
     ...years.map(year => ({ key: String(year), year, items: items.filter(item => item.year === year) })),
     ...(undated.length ? [{ key: 'undated', items: undated }] : []),
   ];
 }
+
+export const lifeStop = (place: LifeYear): RulerStop => (place.before ? 'before' : place.year ?? 'undated');
 
 export const drawsLine = (items: LifeItem[]) => lifeStrip(items).length > 1;
 

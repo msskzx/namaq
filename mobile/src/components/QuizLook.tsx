@@ -1,4 +1,6 @@
 import { NoShare } from '@/ui/CardShare';
+import { BAYQUNIYYA, termsOfVerse } from '@shared/hadith/bayquniyya';
+import { BayquniyyaLine, TermCard, TermName } from './Bayquniyya';
 import { useState } from 'react';
 import { SahihLook } from '@/components/Sahih';
 import { SAHIH } from '@/lib/sahih';
@@ -142,9 +144,15 @@ function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
   );
 }
 
+function BayquniyyaLook({ mark, palette }: { mark?: number; palette: Palette }) {
+  const term = mark === undefined ? undefined : termsOfVerse(mark)[0];
+  if (term) return <View style={{ gap: 6 }}><TermName term={term} palette={palette} /><TermCard term={term} palette={palette} /></View>;
+  return <View>{BAYQUNIYYA.verses.filter(verse => mark === undefined || verse.n === mark).map(verse => <BayquniyyaLine key={verse.n} verse={verse} palette={palette} />)}</View>;
+}
+
 const DRAWN: Record<Exclude<QuizLook['view'], 'own'>, true> = {
   nasab: true, terms: true, hadith: true, sahih: true, story: true, battle: true, word: true,
-  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, ayat: true, page: true, order: true, person: true, dhikr: true,
+  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, bayquniyya: true, ayat: true, page: true, order: true, person: true, dhikr: true,
 };
 
 export const lookable = (look: QuizLook | undefined): look is QuizLook => !!look && Object.hasOwn(DRAWN, look.view);
@@ -174,6 +182,7 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     );
     case 'tafsir': return <TafsirLook key={`${look.keys.join()}/${look.mark ?? ''}`} keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'tuhfa': return <TuhfaLook mark={shown ? look.mark : undefined} palette={palette} />;
+    case 'bayquniyya': return <BayquniyyaLook mark={shown ? look.mark : undefined} palette={palette} />;
     case 'ayat': return <AyatLook keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'page': return <PageTop page={look.page} whole mark={shown ? look.mark : undefined} palette={palette} />;
     case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} /></View>;

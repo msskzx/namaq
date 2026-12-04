@@ -7,6 +7,7 @@ import { bookText } from './bookText';
 import { AYAH_NUMBER, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
 import { tafsirRuns } from './quran/tafsirSadi';
+import { mukhtarEntry, mukhtarSize } from './lexicon/mukhtar';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -16,7 +17,7 @@ const code = ['mobile/src', 'shared', 'src'].flatMap(dir => files(join(ROOT, dir
 const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/bookText.ts' && pattern.test(file.text)).map(file => file.path).sort();
 
 // see docs/release-plan.md
-const READERS = ['shared/adhkar.ts', 'shared/quran/gharib.ts', 'shared/quran/wordFace.ts'];
+const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/gharib.ts', 'shared/quran/wordFace.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/HomeFeed.tsx', 'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizChoice.tsx'];
 const STILL_IMPORT_BOOKS = [
@@ -25,7 +26,7 @@ const STILL_IMPORT_BOOKS = [
   'mobile/src/components/WordSheet.tsx', 'mobile/src/components/scenes/RahmanPage.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
   'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx', 'mobile/src/screens/hadithForty.tsx',
 ];
-const BOOK_DATA = /from '@shared\/data\/(quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|rahmanHadith)|hadith\/)/;
+const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|rahmanHadith)|hadith\/)/;
 
 describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
   it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
@@ -37,6 +38,17 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   it('keeps the screens still drawing a book from a string, and still reading its data file, to a list that only shrinks', () => {
     expect(using(/<BookRuns\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_STRINGS);
     expect(using(BOOK_DATA).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_IMPORT_BOOKS);
+  });
+
+  it('draws every entry of Mukhtar al-Sihah whole, with nothing cut', () => {
+    expect(mukhtarSize()).toBeGreaterThan(0);
+    for (let at = 0; at < mukhtarSize(); at++) {
+      const { entry, passage: one } = mukhtarEntry(at);
+      expect(one.cut, `mukhtar ${at}`).toBeUndefined();
+      expect(entry[4], `mukhtar ${at}: the host's page mark is not the book's`).not.toMatch(/⦗/);
+      expect(bookText(one.text), `mukhtar ${at}`).toBe(entry[4]);
+      expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `mukhtar ${at}`).toBe(entry[4]);
+    }
   });
 
   it("draws every passage of Ibn Qutaybah and al-Raghib with every word: the runs join back to the stored text, and only the ayah number before an entry is cut", () => {

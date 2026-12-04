@@ -315,7 +315,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     {(life.length > 0 || lifeItems.length > 0) && (
       <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)}
         row={linked && lifeItems.length > 0 && <IconButton name="قارن" Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => goTo({ pathname: '/life', params: { slugs: person.slug } })} />}>
-        {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard foldable={!marked?.life} linked={linked} marked={marked?.life} />}
+        {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard linked={linked} marked={marked?.life} />}
         {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
         {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
         {life.length > 0 && <Credit facts={life} palette={palette} quotes />}
@@ -337,6 +337,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
           <IconButton name="تنقّل" Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
+          <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
           <IconButton name="الصلة" Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'

@@ -1,6 +1,6 @@
 export const QURAN_TOOLS = ['ayat', 'ayat-surah', 'branches', 'compare', 'prophets', 'tuhfa', 'words', 'word', 'oaths', 'scenes', 'terms', 'term', 'openings', 'order', 'qiraat'] as const;
 
-export const SINGULAR = [...QURAN_TOOLS, 'book', 'utilities', 'people'] as const;
+export const SINGULAR = [...QURAN_TOOLS, 'bayquniyya', 'hadith-terms', 'book', 'utilities', 'people'] as const;
 
 const ROOT_OF: Record<string, string> = { '(home)': 'index', '(library)': 'books', '(quran)': 'quran', '(hadith)': 'hadith', '(tarajim)': 'tarajim', '(read)': 'read', '(quizzes)': 'quizzes' };
 

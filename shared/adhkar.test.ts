@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, dhikrReport, REPORT_NUMBER, type Dhikr } from './adhkar';
+import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, dhikrReport, dhikrTarget, REPORT_NUMBER, stepAt, type Dhikr } from './adhkar';
 import { bookText } from './bookText';
 import witness from './adhkar/author-excerpts.json';
 import { SOURCES } from './sources';
@@ -146,6 +146,24 @@ describe('the al-Adhkar selection', () => {
     expect(dhikrById('prayer-peace')?.repeat).toBeUndefined();
     expect(dhikrById('sleep-side')?.repeat).toBeUndefined();
     expect(dhikrById('waking-life')?.repeat).toBeUndefined();
+  });
+
+  it('splits a counter into steps only where the hadith names each step and its count', () => {
+    const plain = (text: string) => text.replace(/[ً-ْٰ]/g, '').replace(/[أإآ]/g, 'ا');
+    const said: Record<number, string> = { 10: 'عشرا', 33: 'ثلاثا وثلاثين', 34: 'اربعا وثلاثين' };
+    const stepped = ADHKAR.filter(item => item.steps);
+    expect(stepped.length).toBeGreaterThan(0);
+    for (const item of stepped) {
+      expect(item.repeat, item.id).toBeUndefined();
+      expect(item.content.kind === 'text' && item.content.text).toBe(item.steps!.map(step => step.quote).join('، '));
+      for (const step of item.steps!) expect(plain(step.quote), `${item.id}: ${step.quote}`).toContain(said[step.count]);
+    }
+    const item = stepped[0];
+    const [first, second] = item.steps!;
+    expect(stepAt(item, first.count - 1)).toMatchObject({ index: 0, said: first.count - 1 });
+    expect(stepAt(item, first.count)).toMatchObject({ index: 1, said: 0 });
+    expect(stepAt(item, first.count + second.count)?.index).toBe(2);
+    expect(stepAt(item, dhikrTarget(item))).toMatchObject({ index: item.steps!.length - 1, said: item.steps!.at(-1)!.count });
   });
 
   it('preserves both printed variants without manufacturing an evening substitution', () => {

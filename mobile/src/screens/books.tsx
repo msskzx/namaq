@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { router } from 'expo-router';
 import { Check, Download, Eye, EyeOff, Pencil, RotateCw, Trash2 } from 'lucide-react-native';
-import { BOOK_KINDS, BOOKS, type Book } from '@shared/books';
+import { BOOK_KINDS, APP_BOOKS, type Book } from '@shared/books';
 import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -35,7 +35,7 @@ export default function LibraryScreen() {
   const fasilas = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas);
   const [query, setQuery] = useState('');
   const held = (book: { title: string; by: string; kind: string }) => !query.trim() || holdsTerms(`${book.title} ${book.by} ${book.kind}`, query);
-  const shown = BOOKS.filter(book => (editing || !(book.builtIn && bookState(book.id) === 'off')) && held({ ...book, kind: kindTitle(book) }));
+  const shown = APP_BOOKS.filter(book => (editing || !(book.builtIn && bookState(book.id) === 'off')) && held({ ...book, kind: kindTitle(book) }));
   const tuhfa = held(TUHFA);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
@@ -62,6 +62,7 @@ export function BookCard({ book, palette, editing, fasila, width }: { book: Book
   const foot = state === 'failed' ? { text: 'تعذّر التنزيل', accent: true }
     : fasila && state === 'on' && !editing ? { text: `فاصلتك: ${fasila}`, accent: true, fasila: true }
     : book.kind === 'hadith' && state === 'on' && !editing ? { text: 'يُقرأ من تبويب الحديث', accent: false }
+    : book.kind === 'lexicon' && state === 'on' && !editing ? { text: 'يُقرأ من صفحة الكلمة', accent: false }
     : !reads && state === 'on' && !editing ? { text: 'يُقرأ من أزرار الآية', accent: false }
     : state === 'off' && !book.builtIn ? { text: size(book), accent: false }
     : editing ? { text: book.builtIn ? (state === 'off' ? 'مخفي' : 'مع التطبيق') : 'على هاتفك', accent: false }

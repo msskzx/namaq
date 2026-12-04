@@ -36,6 +36,7 @@ const USE = {
   oaths: { ar: 'الأقسام في القرآن', en: 'oaths in the Quran', href: '/quran/oaths' },
   iltifat: { ar: 'مشاهد: أمثلة مختارة', en: 'scenes: chosen examples', href: '/quran/lataif' },
   darkSea: { ar: 'مشاهد: ظلمات البحر في تطبيق الهاتف', en: 'scenes: the dark sea, in the phone app' },
+  wordBooks: { ar: 'مادة الكلمة في المعجم، في تطبيق الهاتف', en: 'a word’s dictionary entry, in the phone app' },
   rahman: { ar: 'مشاهد: «الرحمن» في تطبيق الهاتف', en: 'scenes: «al-Rahman», in the phone app' },
   branches: { ar: 'شواهد المتشابه في الفروع', en: 'the cited cases in branches', href: '/quran/branches' },
   prophets: { ar: 'ترتيب الأنبياء في قصصهم', en: 'the order of the prophets’ stories', href: '/quran/prophets' },
@@ -64,6 +65,7 @@ const USE = {
   battles: { ar: 'خرائط الغزوات والمعارك في تطبيق الهاتف', en: 'the battle maps in the phone app' },
   hijri: { ar: 'التاريخ الهجري وجزء اليوم', en: 'the Hijri date and today’s juz', href: '/utilities' },
   people: { ar: 'التراجم والأنساب والمعارك', en: 'biographies, lineages and battles', href: '/people' },
+  mustalah: { ar: 'منظومة البيقوني ومصطلحات الحديث، في تطبيق الهاتف', en: 'al-Bayquniyya and the hadith terms, in the phone app' },
   forty: { ar: 'الأربعون النووية ورواياتها في كتب الحديث، في تطبيق الهاتف', en: 'al-Nawawi’s Forty and their records in the hadith books, in the phone app' },
   sahih: { ar: 'الصحيحان كاملين: الكتب والأبواب والأحاديث', en: 'the two Sahihs whole: their kitabs, babs and hadith', href: '/hadith' },
   everywhere: { ar: 'كل الصفحات', en: 'every page' },
@@ -99,6 +101,16 @@ export const SOURCES: Source[] = [
       en: "The author died in 1449, so his text is in the public domain. We quote his judgment with its context, volume, printed page and link, without modern notes or additions in the digital witness.",
     },
     uses: [USE.adhkar],
+  },
+  {
+    id: 'bayquniyya', group: 'books', files: ['shared/data/hadith/bayquniyya.json'],
+    title: { ar: 'منظومة البيقوني', en: 'al-Manzuma al-Bayquniyya' }, author: { ar: 'عمر بن محمد بن فتوح البيقوني', en: 'Umar ibn Muhammad al-Bayquni' },
+    edition: 'متون طالب العلم، المستوى الثالث، جمع وتحقيق عبد المحسن بن محمد القاسم، الطبعة الخامسة ١٤٤١هـ/٢٠١٩م؛ من نسخة turath.io، ٢٠٢٦-١٢-٠٤، قوبلت بالمطبوع', link: shamela(573),
+    licence: {
+      ar: 'المنظومة في الملك العام (كان ناظمها حيًّا قبل سنة ١٠٦٥هـ). ننقل الأبيات وحدها بضبط المحقق، دون مقدمته وفروق النسخ.',
+      en: 'The poem is in the public domain (its author was alive before 1655). We carry the verses alone, as the editor vocalised them, without his introduction or manuscript notes.',
+    },
+    uses: [USE.mustalah],
   },
   {
     id: 'arbain-nawawi', group: 'books', files: ['shared/data/hadith/forty.json'],
@@ -499,6 +511,16 @@ export const SOURCES: Source[] = [
       en: 'The author died in 1108, so his text is in the public domain. We show his whole article under his own heading, his words alone without the editor’s notes, from the Shamela copy published by Turath, with the page number and a link. A word is linked to its article by its root in the Quranic Arabic Corpus.',
     },
     uses: [USE.meaning, USE.darkSea],
+  },
+  {
+    id: 'mukhtar-razi', group: 'books', files: ['shared/data/lexicon/mukhtar.js', 'shared/data/lexicon/mukhtar.d.ts', 'scripts/lexicon/aliases.json'],
+    title: { ar: 'مختار الصحاح', en: 'Mukhtar al-Sihah' }, author: { ar: 'زين الدين الرازي', en: 'Zayn al-Din al-Razi' },
+    edition: 'تحقيق يوسف الشيخ محمد، المكتبة العصرية والدار النموذجية، الطبعة الخامسة ١٤٢٠هـ/١٩٩٩م', link: shamela(23193),
+    licence: {
+      ar: 'توفي المؤلف سنة ٦٦٦هـ، فنصه في الملك العام. نعرض مادته كما طُبعت في هذه الطبعة، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. وتوصل الكلمة بمادتها من جذرها في المدونة القرآنية العربية.',
+      en: 'The author died in 1268, so his text is in the public domain. We show his entry as this edition prints it, from the Shamela copy published by Turath, with the page number and a link. A word is linked to its entry by its root in the Quranic Arabic Corpus.',
+    },
+    uses: [USE.wordBooks],
   },
   {
     id: 'natural-earth', group: 'data', files: ['shared/data/battles/land.json'],
