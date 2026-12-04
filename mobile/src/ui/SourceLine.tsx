@@ -34,7 +34,7 @@ export default function SourceLine({ named, sources, palette, label, small = fal
         style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: small ? 0 : 12, minHeight: small ? 44 : 32 }}>
         <BookMarked size={15} color={palette.muted} />
         <View style={{ flex: 1 }} onLayout={e => setRoom(e.nativeEvent.layout.width)}>
-          <Text numberOfLines={1} style={{ ...LINE, color: palette.muted }}>{fit}</Text>
+          <Text style={{ ...LINE, color: palette.muted }}>{fit}</Text>
           <View pointerEvents="none" aria-hidden style={{ position: 'absolute', top: 0, height: 0, width: 10000, overflow: 'hidden', opacity: 0, flexDirection: 'row', alignItems: 'flex-start' }}>
             {[...names.map(name => `${name}، `), REST].map(piece => (
               <Text key={piece} style={LINE} onLayout={e => { const w = e.nativeEvent.layout.width; setWidths(was => (was[piece] === w ? was : { ...was, [piece]: w })); }}>{piece}</Text>
