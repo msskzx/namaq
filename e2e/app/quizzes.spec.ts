@@ -330,9 +330,9 @@ test('a solo quiz of the year of a thing looks it up on the timeline, then names
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   const run = await stored<{ questions: { promptArabic: string; correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] }>(page, 'quiz-solo-run');
   const question = run!.questions[0];
-  // The look-up is a timeline: its strip of years and its filter chips.
+  // The look-up is the person's «حياته» on the year ruler (owner, 2026-12-04, #1393), one year at a time.
   await page.getByRole('button', { name: 'ابحث عن الجواب' }).click();
-  await expect(page.getByLabel(/^على سنوات الهجرة/).last()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(السنة [٠-٩]+|قبل الهجرة)$/ }).first()).toBeVisible();
   await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
   await choose(page, question.choices[Number(question.correctAnswer)].labelArabic);
   await expect(page.getByText('سير أعلام النبلاء').first()).toBeVisible();
