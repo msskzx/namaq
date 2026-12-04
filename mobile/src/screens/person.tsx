@@ -337,6 +337,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
           <IconButton name="تنقّل" Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
+          <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
           <IconButton name="الصلة" Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'

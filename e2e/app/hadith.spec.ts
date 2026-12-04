@@ -1,6 +1,7 @@
 import forty from '../../shared/data/hadith/forty.json';
 import units from '../../shared/data/hadith/units.json';
 import { bookUrl } from '../../shared/books';
+import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
 import { expect, open, tab, test } from './fixtures';
 
 const CHAIN_START = 30;
@@ -170,4 +171,21 @@ test.describe('the «من أخرجه» card', () => {
     await page.getByRole('button', { name: 'افتح الحديث الخامس عشر' }).first().click();
     await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
   });
+});
+
+// منظومة البيقوني (owner, 2026-12-04): the whole poem on one page, and a card for each term under its name; a verse of the
+// poem opens the cards at its term, and the terms page finds a term by its name.
+test('a verse of the Bayquniyya opens the terms cards at its term, and the terms search finds one', async ({ page }) => {
+  await open(page, '/');
+  await tab(page, 'الحديث').click();
+  await page.getByRole('button', { name: 'المنظومة كاملة' }).click();
+  await expect(page).toHaveURL(/\/bayquniyya$/);
+  const muadal = verseOf(termNamed('المعضل')!.verses[0]);
+  await page.getByRole('link').filter({ hasText: muadal.halves[0] }).click();
+  await expect(page).toHaveURL(/\/hadith-terms/);
+  const name = page.getByRole('heading', { name: 'المعضل', exact: true });
+  await expect(name).toBeInViewport();
+  await page.getByRole('textbox', { name: 'ابحث عن مصطلح' }).filter({ visible: true }).fill('المرسل');
+  await expect(page.getByRole('heading', { name: 'المرسل', exact: true })).toBeVisible();
+  await expect(name).toHaveCount(0);
 });

@@ -14,7 +14,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'ayah', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayah.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayat.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ayat-surah.tsx'] },
   { id: 'books', app: ['(tabs)/(library)/books.tsx'], web: ['quran/books'] },
   { id: 'book', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/book.tsx'], web: ['quran/books/[id]', 'quran/books/[id]/[page]'] },
-  { id: 'hadith', app: ['(tabs)/(hadith)/hadith.tsx'], web: ['hadith'] },
+  { id: 'hadith', app: ['(tabs)/(hadith)/hadith.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/bayquniyya.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-terms.tsx'], web: ['hadith'] },
   { id: 'hadith-unit', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-unit.tsx'], web: ['hadith/[unit]'] },
   { id: 'hadith-forty', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-forty.tsx'], web: ['hadith/forty/[n]'] },
   { id: 'hadith-book', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-book.tsx'], web: ['hadith/sahih/[book]', 'hadith/forty'] },

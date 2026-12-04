@@ -170,6 +170,8 @@ import { ADHKAR, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TABS, adhkarSource } from '@shared/adhkarCite';
 import { adhkarTimes, askedDhikr } from '@shared/quiz/adhkar';
 import { openDhikr } from '@/lib/adhkar';
+import { HADITH_TERMS, termNamed, termsOfVerse } from '@shared/hadith/bayquniyya';
+import { TermVerses, bayquniyyaSource } from './Bayquniyya';
 import { DhikrBody } from './Adhkar';
 import { dataOf } from '@shared/appData';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -386,6 +388,7 @@ function openAnswer(question: SoloQuestion) {
     case 'tafsir': return readAyah(look.mark ?? look.keys[0]);
     case 'word': case 'balagha': case 'irab': case 'qiraat': return readAyah(look.key);
     case 'tuhfa': return goTo(look.mark ? { pathname: '/tuhfa', params: { verse: String(look.mark) } } : '/tuhfa');
+    case 'bayquniyya': { const term = look.mark ? termsOfVerse(look.mark)[0] : undefined; return goTo(term ? { pathname: '/hadith-terms', params: { term: term.name } } : '/bayquniyya'); }
     case 'ayat': return readAyah(look.mark ?? look.keys[0]);
   }
   const dhikr = askedDhikr(question.key);
@@ -1333,6 +1336,18 @@ const nameLists: Partial<Record<'laqab' | 'kunya', NameFact[]>> = {};
 const nameList = (kind: 'laqab' | 'kunya') => (nameLists[kind] ??= kind === 'laqab' ? laqabFacts(PEOPLE) : kunyaFacts(PEOPLE));
 const nameId = (each: NameFact) => nameItem(each.person.slug, each.name);
 
+function HadithTermPost({ id, palette }: { id: string; palette: Palette }) {
+  const term = termNamed(id);
+  if (!term) return null;
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mustalah} title="من مصطلح الحديث" sub={term.name} open={topic('/hadith-terms', 'افتح مصطلحات الحديث')} palette={palette} />}
+      open={<OpenButton label={`افتح ${term.name}`} onPress={() => goTo({ pathname: '/hadith-terms', params: { term: term.name } })} palette={palette} />}
+      source={bayquniyyaSource(term.verses)}>
+      <TermVerses term={term} palette={palette} />
+    </Post>
+  );
+}
+
 const openDhikrCard = (item: Dhikr) => openDhikr(ADHKAR_TABS.find(tab => item.occasions.includes(tab))!, item.id);
 
 function DhikrPost({ id, palette }: { id: string; palette: Palette }) {
@@ -1389,6 +1404,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   gharib: gharibItems,
   tuhfa: () => TUHFA_PASSAGES.map(passage => passage.id),
   adhkar: () => ADHKAR.map(item => item.id),
+  'hadith-term': () => HADITH_TERMS.map(term => term.name),
 };
 const itemsOf = (kind: ListKind) => (itemLists[kind] ??= LIST_OF[kind]());
 
@@ -1458,6 +1474,7 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'ring': return <RingPost id={item} palette={palette} />;
     case 'gharib': return <GharibPost id={item} palette={palette} />;
     case 'tuhfa': return <TuhfaPost id={item} palette={palette} />;
+    case 'hadith-term': return <HadithTermPost id={item} palette={palette} />;
     case 'adhkar': return <DhikrPost id={item} palette={palette} />;
     default: return null;
   }

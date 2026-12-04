@@ -20,7 +20,7 @@ export function mukhtarOutputs(): Outputs {
   const several: string[] = [];
   for (const root of [...new Set((words.lemmas as [string, number, string][]).map(lemma => lemma[2]).filter(Boolean))].sort()) {
     const alias = ALIASES[root];
-    const fits = alias ? entries.flatMap(([key, , , id, text], at) => (key && id === alias.id && text.includes(alias.word) ? [at] : [])) : headingsOf(root, headings);
+    const fits = alias ? entries.flatMap(([, , , id, text], at) => (id === alias.id && text.includes(alias.word) ? [at] : [])) : headingsOf(root, headings);
     if (alias && fits.length !== 1) throw new Error(`aliases.json ${root}: page ${alias.id} has no entry with ${alias.word}`);
     if (fits.length === 1) roots[root] = fits[0];
     else (fits.length ? several : none).push(root);

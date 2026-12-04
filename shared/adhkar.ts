@@ -123,6 +123,40 @@ export const ADHKAR: readonly Dhikr[] = [
     "occasionQuote": "إذَا اسْتَيْقَظَ أَحَدُكُمْ فَلْيَقُلْ"
   },
   {
+    "id": "waking-night-forgive",
+    "occasions": [
+      "waking"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "لا إلهَ إِلاَّ أنْتَ سُبْحانَكَ اللَّهُمَّ أسْتَغْفِرُكَ لِذَنْبِي، وأسألُكَ رَحْمَتَكَ، اللَّهُمَّ زِدْنِي عِلْمًا ولا تزغ قلبي بعد إذ هديتني، وَهَبْ لِي مِنْ لَدُنْكَ رَحْمَةً إنَّكَ أنت الوهاب"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 20,
+      "url": "https://shamela.ws/book/1956/18",
+      "report": 42
+    },
+    "collections": [
+      "سنن أبي داود"
+    ],
+    "grades": [
+      {
+        "rank": "hasan",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث حسن، أخرجه النسائي في الكبرى عن عبيد الله بن فضالة، عن المقرئ",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 1,
+          "page": 118,
+          "url": "https://shamela.ws/book/30108/128"
+        }
+      }
+    ],
+    "occasionQuote": "كان إذا استيقظ من الليل قالَ"
+  },
+  {
     "id": "prayer-peace",
     "occasions": [
       "after-prayer"

@@ -1,4 +1,16 @@
 {
+ "hadith:bayquniyya": {
+  "command": "npm run hadith:bayquniyya",
+  "pinned": {
+   "turath-573": "28d6db745e28ff2b5d86f2ca447425ca8590147be4c977cf176123ffca032c66"
+  },
+  "files": {
+   "scripts/hadith/buildBayquniyya.ts": "bb9abf04bc243edfc8b61f6e245d3d40b09c12b8cae119db545c2664771e1ab1"
+  },
+  "outputs": {
+   "shared/data/hadith/bayquniyya.json": "d047a610aca87ed41459e7f39b8a7a369e525a39c4547fe7ca472eb45e9b4725"
+  }
+ },
  "hadith:forty": {
   "command": "npm run hadith:forty",
   "pinned": {
@@ -32,11 +44,11 @@
    "turath-23193": "1fc4160c70a7c6c7561bc80da5161458fafbf18eb10eff4100d4bd265f501f0f"
   },
   "files": {
-   "scripts/lexicon/aliases.json": "ee8ed2be548b70b8078ea405cb5fcaed898b89c788abb84b9779cccfec668969"
+   "scripts/lexicon/aliases.json": "1727db555c4698bcfe7e32b605a89a36c2026b3b84020f8f0ae51598af1434d1"
   },
   "outputs": {
    "shared/data/lexicon/mukhtar.d.ts": "d4f5c7ca4d3520e54b2b7f8e928a3bd079e9b0ed7e80a33a782832a3a50e860e",
-   "shared/data/lexicon/mukhtar.js": "69321ff793fe3ceb0e1eb4bcb20675f3864400acf445a1b019f56c9f77345542"
+   "shared/data/lexicon/mukhtar.js": "77cc30c48d3a44ac7e82eb206088940946efb7e697f335219724e1f7276e7c85"
   }
  }
 }

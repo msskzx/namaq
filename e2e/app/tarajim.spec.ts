@@ -227,6 +227,10 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goBack();
+  // The ties row opens the same tree, as on the ties page's row (owner, 2026-12-04).
+  await page.getByRole('button', { name: 'النسب', exact: true }).click();
+  await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
+  await page.goBack();
   // His ties round him: his mother opens her own page.
   await expect(page.getByRole('link', { name: /^أمه: صفية/ })).toBeVisible();
   // His life, opened past its fold: a raid filter keeps Badr and drops the battle of the Camel; Badr opens its page.

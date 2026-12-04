@@ -15,17 +15,22 @@ export function letters(text: string): string[] {
 
 export type Difference = { ours: string; theirs: string };
 
-function start(ours: string[], theirs: string[], joined: string): number | undefined {
-  const votes = new Map<number, number>();
-  for (let at = 0; at + 5 <= ours.length; at++) {
-    const gram = ` ${ours.slice(at, at + 5).join(' ')} `;
-    const first = joined.indexOf(gram);
-    if (first < 0 || joined.indexOf(gram, first + 1) >= 0) continue;
-    const word = joined.slice(0, first + 1).split(' ').length - 2 - at;
-    votes.set(word, (votes.get(word) ?? 0) + 1);
+export function gramIndex(book: string[]): Map<string, number[]> {
+  const index = new Map<string, number[]>();
+  for (let word = 0; word + 5 <= book.length; word++) {
+    const gram = book.slice(word, word + 5).join(' ');
+    const places = index.get(gram);
+    if (places) places.push(word);
+    else index.set(gram, [word]);
   }
-  const best = [...votes].sort((a, b) => b[1] - a[1])[0];
-  return best && best[1] >= 3 && best[0] >= 0 && best[0] < theirs.length ? best[0] : undefined;
+  return index;
+}
+
+function starts(ours: string[], grams: Map<string, number[]>): [number, number][] {
+  const votes = new Map<number, number>();
+  for (let at = 0; at + 5 <= ours.length; at++)
+    for (const word of grams.get(ours.slice(at, at + 5).join(' ')) ?? []) votes.set(word - at, (votes.get(word - at) ?? 0) + 1);
+  return [...votes].filter(([word, count]) => word >= 0 && count >= 3).sort((a, b) => b[1] - a[1]);
 }
 
 function diff(a: string[], b: string[]): Difference[] {
@@ -44,11 +49,17 @@ function diff(a: string[], b: string[]): Difference[] {
   return out;
 }
 
-export function compare(report: string, book: string[], joined: string): Difference[] | undefined {
+export type Found = { differences: Difference[] } | { missing: true } | { twice: number[] };
+
+export function compare(report: string, book: string[], grams: Map<string, number[]>, within?: readonly [number, number]): Found {
   const ours = letters(report);
-  const at = start(ours, book, joined);
-  if (at === undefined) return undefined;
+  const places = starts(ours, grams).filter(([word]) => !within || (word >= within[0] && word < within[1]));
+  if (!places.length) return { missing: true };
+  const section = (word: number) => book.lastIndexOf(BOUNDARY, word);
+  const rivals = places.filter(([word, count]) => count * 2 >= places[0][1] && section(word) !== section(places[0][0])).map(([word]) => word);
+  if (!within && rivals.length) return { twice: [places[0][0], ...rivals] };
+  const at = places[0][0];
   const from = book.lastIndexOf(BOUNDARY, at) + 1;
   const next = book.indexOf(BOUNDARY, at + 1);
-  return diff(ours, book.slice(from, next < 0 ? undefined : next));
+  return { differences: diff(ours, book.slice(from, next < 0 ? undefined : next)) };
 }
