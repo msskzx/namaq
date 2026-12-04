@@ -634,7 +634,7 @@ test.describe('the nasab fill card', () => {
     const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
     await card.scrollIntoViewIfNeeded();
     const line = card.getByLabel(/^النسب: /);
-    await expect(line).toHaveAttribute('aria-label', /^النسب: \S+ (بن|بنت) .* فراغ/);
+    await expect(line).toHaveAttribute('aria-label', /^النسب: .+ (بن|بنت) فراغ( |$)/);
     await expect(card.getByText('…', { exact: true })).toHaveCount(0);
     await expect(card.getByRole('button', { name: 'تلميح: ابحث عن الجواب' })).toBeAttached();
     const asked = (await line.getAttribute('aria-label'))!;
