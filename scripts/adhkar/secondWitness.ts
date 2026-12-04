@@ -7,7 +7,7 @@ export const mistuBody = (page: string) => bookBody(page.split(/\n_{5,}/)[0].rep
 export function letters(text: string): string[] {
   return Object.entries(HONORIFICS).reduce((all, [mark, words]) => all.replaceAll(mark, ` ${words} `), text)
     .replace(/[ً-ْٰـ]/g, '')
-    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
     .replace(/[^ء-ي ]/g, ' ')
     .split(/\s+/).filter(Boolean)
     .map(word => word.replace(/شئ$/, 'شيء'));

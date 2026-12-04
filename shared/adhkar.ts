@@ -1745,6 +1745,18 @@ export const ADHKAR: readonly Dhikr[] = [
           "url": "https://shamela.ws/book/13566/155",
           "report": 237
         }
+      },
+      {
+        "printed": "مضجعة",
+        "reads": "مضجعه",
+        "quote": "أنه أمر رجلًا إذا أخذ مضجعه أن يقول",
+        "citation": {
+          "source": "adhkar-nawawi-mustu",
+          "volume": 1,
+          "page": 173,
+          "url": "https://shamela.ws/book/13566/155",
+          "report": 237
+        }
       }
     ],
     "occasionQuote": "أمر رجلًا إذا أخذ مضجعة",

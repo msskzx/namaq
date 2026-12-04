@@ -1,6 +1,6 @@
 {
   "edition": "مستو",
-  "what": "Every word-level difference (letters only, vowels and punctuation set aside) between the al-Adhkar reports as the app shows them (fixes applied) (al-Arna'ut edition, turath 1956) and the second edition (Mistu, Dar Ibn Kathir 1410, turath 13566). npm run adhkar:check fails on any difference not listed here, and on any listed difference the texts no longer have.",
+  "what": "Every word-level difference (letters only, vowels and punctuation set aside; ة and ه kept apart) between the al-Adhkar reports as the app shows them (fixes applied) (al-Arna'ut edition, turath 1956) and the second edition (Mistu, Dar Ibn Kathir 1410, turath 13566). npm run adhkar:check fails on any difference not listed here, and on any listed difference the texts no longer have.",
   "differences": [
     {
       "report": 38,
@@ -19,7 +19,7 @@
     {
       "report": 185,
       "ours": "علي",
-      "theirs": "عله",
+      "theirs": "علة",
       "decision": "ours-kept",
       "why": "the second edition's slip in «على كل شيء»"
     },
@@ -60,8 +60,8 @@
     },
     {
       "report": 206,
-      "ours": "مائه",
-      "theirs": "مئه",
+      "ours": "مائة",
+      "theirs": "مئة",
       "decision": "ours-kept",
       "why": "spelling of مائة"
     },
@@ -88,7 +88,7 @@
     },
     {
       "report": 212,
-      "ours": "وروينا نحوه في سنن ابي داود من روايه ابي مالك الاشعري رضي الله عنه انهم قالوا يارسول الله علمنا كلمه نقولها اذا اصبحنا واذا امسينا واضطجعنا فذكره وزاد فيه بعد قوله وشركه وان نقترف سوءا علي انفسنا او نجره الي مسلم قوله صلي الله عليه وسلم وشركه روي علي وجهين اظهرهما واشهرهما بكسر الشين مع اسكان الراء من الاشراك اي ما يدعو اليه ويوسوس به من الاشراك بالله تعالي والثاني شركه بفتح الشين والراء اي حبائله ومصايده واحدها شركه بفتح الشين والراء واخره هاء",
+      "ours": "وروينا نحوه في سنن ابي داود من رواية ابي مالك الاشعري رضي الله عنه انهم قالوا يارسول الله علمنا كلمة نقولها اذا اصبحنا واذا امسينا واضطجعنا فذكره وزاد فيه بعد قوله وشركه وان نقترف سوءا علي انفسنا او نجره الي مسلم قوله صلي الله عليه وسلم وشركه روي علي وجهين اظهرهما واشهرهما بكسر الشين مع اسكان الراء من الاشراك اي ما يدعو اليه ويوسوس به من الاشراك بالله تعالي والثاني شركه بفتح الشين والراء اي حبائله ومصايده واحدها شركة بفتح الشين والراء واخره هاء",
       "theirs": "",
       "decision": "ours-kept",
       "why": "the second edition numbers this paragraph as a report of its own, so its words are compared there"
@@ -229,7 +229,7 @@
     {
       "report": 264,
       "ours": "",
-      "theirs": "وفي مسند ابي يعلي الموصلي عن ابن عباس رضي الله عنهما عن النبي صلي الله عليه وسلم قال الا ادلكم علي كلمه تنجيكم من الاشراك بالله تقرؤون قل يا ايها الكافرون عند منامكم",
+      "theirs": "وفي مسند ابي يعلي الموصلي عن ابن عباس رضي الله عنهما عن النبي صلي الله عليه وسلم قال الا ادلكم علي كلمة تنجيكم من الاشراك بالله تقرؤون قل يا ايها الكافرون عند منامكم",
       "decision": "ours-kept",
       "why": "the second edition does not number the paragraph that follows, which our edition numbers 265"
     },
