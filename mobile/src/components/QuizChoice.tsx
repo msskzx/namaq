@@ -24,8 +24,20 @@ import { CARD, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import AtlasQuizMap from './battles/AtlasQuizMap';
+import { QiraatWord } from './QiraatPlace';
+import { qiraatOf } from '@shared/quran/qiraatData';
 
 const AYAH_NUMBER = /^[٠-٩]+$/;
+
+function QuizWays({ ways, named, palette }: { ways: NonNullable<ChoiceQuestion['ways']>; named: boolean; palette: Palette }) {
+  const word = qiraatOf(ways.key)[ways.at];
+  if (!word) return null;
+  return (
+    <View style={{ marginTop: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: palette.rule }}>
+      <QiraatWord word={word} asked={ways.asked} unnamed={!named} palette={palette} bare inset={0} />
+    </View>
+  );
+}
 
 export function QuizPrompt({ text, palette }: { text: string; palette: Palette }) {
   const cut = text.lastIndexOf('\n');
@@ -35,7 +47,7 @@ export function QuizPrompt({ text, palette }: { text: string; palette: Palette }
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 6 }}>
       {about ? <Fold long={about.length > FOLD_OVER} palette={palette}>{lines => <Text numberOfLines={lines} style={{ ...style, fontSize: 18, lineHeight: 34 }}>{about}</Text>}</Fold> : null}
-      <Text style={style}>{ask}</Text>
+      <BookRuns text={ask} quran={palette.accent} style={style} />
     </View>
   );
 }
@@ -131,6 +143,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
             {question.number !== undefined && <AyahWords look={{ color: palette.accent }}>{` ${num(question.number)}`}</AyahWords>}
             {question.reveal && (revealed ? [' ', ...ayahWords(question.reveal, palette, question.reveal.map((_, at) => at))] : ' …')}
           </AyahFlow>
+          {question.ways && <QuizWays ways={question.ways} named={answered} palette={palette} />}
         </Card>
       )}
       {!revealed && !onPage && onReveal && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button variant="primary" Icon={Eye} label="أظهر الآية" onPress={onReveal} /></View>}

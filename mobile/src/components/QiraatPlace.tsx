@@ -13,17 +13,20 @@ import LitAyat from './quran/text/LitAyat';
 import AyahLines from './AyahLines';
 import { QuranWord } from './quran/text/AyahFlow';
 import { whoReads, type WordDifference } from '@shared/quran/qiraat';
+import { BOX_ASKED } from '@shared/quiz/choiceKinds';
 
-export function QiraatWord({ word, palette, bare = false, inset = 14, mark }: { word: WordDifference; palette: Palette;
+export function QiraatWord({ word, palette, bare = false, inset = 14, mark, asked, unnamed = false }: { word: WordDifference; palette: Palette;
   bare?: boolean; inset?: number;
-  mark?: readonly number[] }) {
+  mark?: readonly number[];
+  asked?: number;
+  unnamed?: boolean }) {
   const rows = word.readings.map((reading, i) => {
-    const marked = !!mark?.length && reading.rawis.some(n => mark.includes(n));
+    const marked = i === asked || (!!mark?.length && reading.rawis.some(n => mark.includes(n)));
     return (
       <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: palette.rule,
         ...(marked ? { backgroundColor: washOf(palette, 'accent'), paddingHorizontal: 8, marginHorizontal: -8 } : null) }}>
         <QuranWord look={{ color: i ? palette.accent : palette.ink }} place={{ minWidth: 104, maxWidth: '62%', flexShrink: 1, textAlign: 'right' }}>{reading.text}</QuranWord>
-        <Text style={{ flex: 1, fontSize: 14, lineHeight: 22, textAlign: 'right', color: marked ? palette.ink : palette.muted }}>{whoReads(reading, word.readings)}</Text>
+        <Text style={{ flex: 1, fontSize: 14, lineHeight: 22, textAlign: 'right', color: marked ? palette.ink : palette.muted }}>{unnamed ? BOX_ASKED : whoReads(reading, word.readings)}</Text>
       </View>
     );
   });
