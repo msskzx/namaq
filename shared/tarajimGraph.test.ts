@@ -90,10 +90,16 @@ describe('joinAll', () => {
     expect(apart).toEqual(['asma-bint-al-numan-al-kindiyyah']);
   });
 
-  it('gives the same drawing whatever order the people were added in', () => {
-    const people = ['abu-bakr-as-siddiq', 'aisha-bint-abi-bakr', 'asma-bint-abi-bakr', 'az-zubayr-ibn-al-awwam', 'abdullah-ibn-az-zubayr'];
-    const pairs = (order: string[]) => joinAll(graph, order, family).steps.map((s) => [s.from, s.to].sort().join('|')).sort();
-    expect(pairs([...people].reverse())).toEqual(pairs(people));
+  it('gives the same drawing, arrows and words included, whatever order the people were added in', () => {
+    const drawn = (order: string[]) => joinAll(graph, order, family).steps.map((s) => `${s.from}>${s.to}:${s.kind}`).sort();
+    const sets = [
+      ['abu-bakr-as-siddiq', 'aisha-bint-abi-bakr', 'asma-bint-abi-bakr', 'az-zubayr-ibn-al-awwam', 'abdullah-ibn-az-zubayr'],
+      ['qutaylah-bint-qais-al-kindiyyah', 'rabiah-ibn-al-harith', 'thawban-al-nabawi', 'abd-al-muttalib-ibn-rabiah', 'asma-bint-umays', 'fatimah-bint-asad', 'sahl-ibn-saad'],
+    ];
+    for (const people of sets) {
+      const turns = people.map((_, i) => [...people.slice(i), ...people.slice(0, i)]);
+      for (const order of [...turns, ...turns.map((t) => [...t].reverse())]) expect(drawn(order)).toEqual(drawn(people));
+    }
   });
 
   it('shows a tie through one other person for two people not tied directly, and none for a pair already tied', () => {

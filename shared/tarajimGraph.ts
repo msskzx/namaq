@@ -227,6 +227,10 @@ export interface JoinOptions {
 }
 
 const stepOf = (from: string, tie: Tie): Step => ({ from, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
+export function turned(graph: PeopleGraph, step: Step): Step {
+  const back = (graph.ties.get(step.to) ?? []).find((tie) => tie.to === step.from && tie.kind === REVERSE[step.kind] && tie.link === step.link);
+  return back ? stepOf(step.to, back) : step;
+}
 const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const tieCost = (tie: Tie) => COST[tie.kind] + (tie.link.disputed || tie.link.anonymous ? 3 : 0);
 
@@ -257,7 +261,7 @@ function bridge(graph: PeopleGraph, from: ReadonlySet<string>, to: ReadonlySet<s
 }
 
 export function joinAll(graph: PeopleGraph, people: readonly string[], options: JoinOptions): { steps: Step[]; nodes: string[]; apart: string[] } {
-  const picked = [...new Set(people)].filter((slug) => graph.nodes.has(slug));
+  const picked = [...new Set(people)].filter((slug) => graph.nodes.has(slug)).sort();
   const allowed = (tie: Tie) => options.kinds.includes(tie.kind);
   const steps: Step[] = [];
   const held = new Set<string>();

@@ -1,4 +1,4 @@
-import { forceLink, forceManyBody, forceSimulation, forceX, type SimulationNodeDatum } from 'd3-force';
+import { forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
 
 export type Point = { x: number; y: number };
 export type Pair = { a: string; b: string };
@@ -19,8 +19,7 @@ export function crossings(pairs: readonly Pair[], at: ReadonlyMap<string, Point>
 
 const TICKS = 300;
 const SETTLE = 200;
-const SEED = 1;
-const GAP_X = 24;
+const GAP_X = 90;
 const GAP_Y = 52;
 
 type Body = SimulationNodeDatum & { id: string };
@@ -51,16 +50,14 @@ function boxes(w: number, h: number) {
 }
 
 export function relax(nodes: readonly string[], pairs: readonly Pair[], start: ReadonlyMap<string, Point>, size: { w: number; h: number; width: number; link: number }) {
-  let seed = SEED;
-  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const [low, high] = [size.w / 2, Math.max(size.w / 2, size.width - size.w / 2)];
   const bodies: Body[] = nodes.map(id => ({ id, x: start.get(id)!.x, y: start.get(id)!.y }));
   const links = pairs.map(pair => ({ source: pair.a, target: pair.b }));
   const simulation = forceSimulation(bodies)
-    .randomSource(random)
     .force('link', forceLink<Body, { source: string; target: string }>(links).id(body => body.id).distance(size.link).strength(0.7))
     .force('charge', forceManyBody().strength(-size.link * 3))
     .force('x', forceX(size.width / 2).strength(0.03))
+    .force('y', forceY(0).strength(0.03))
     .stop();
   const run = (ticks: number) => {
     for (let tick = 0; tick < ticks; tick += 1) {

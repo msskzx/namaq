@@ -123,6 +123,7 @@ test('between draws the ties among everyone added, whoever came first', async ({
   await expect(page.getByText(/^لا قرابة معروفة بعد في التراجم المضافة لـأسماء بنت النعمان/)).toBeVisible();
 
   await open(page, '/between?slugs=abu-bakr-as-siddiq,saad-ibn-abi-waqqas');
+  await expect(page.getByText(/^لا قرابة معروفة بعد بين أبي بكر الصديق وسعد/)).toBeVisible();
   await page.getByRole('button', { name: 'اعرض ما يجمعهم من الصحبة' }).click();
   await expect(page.getByText(/^لا (قرابة|صلة) معروفة/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^محمد/ }).first()).toBeVisible();

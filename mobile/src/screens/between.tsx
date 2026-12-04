@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
-import { FAMILY_KINDS, joinAll, stepClause, TIE_KINDS } from '@shared/tarajimGraph';
+import { FAMILY_KINDS, genitive, joinAll, stepClause, TIE_KINDS } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -31,6 +31,8 @@ function openingPeople(slugs: string) {
   return given;
 }
 
+const forName = (named: string) => (named.startsWith('ال') ? `لل${named.slice(2)}` : `لـ${named}`);
+
 export default function BetweenScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
@@ -45,7 +47,7 @@ export default function BetweenScreen() {
   const [companions, setCompanions] = useState(false);
   const { nodes, steps, apart } = useMemo(() => joinAll(GRAPH, picked, { kinds: companions ? TIE_KINDS : FAMILY_KINDS, hop: true }), [picked, companions]);
   const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(GRAPH, picked, { kinds: TIE_KINDS, hop: true }).apart.length < apart.length, [picked, companions, apart]);
-  const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length)[0];
+  const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || a.localeCompare(b))[0];
   const drawW = Math.min(width - 32 - 30, 480);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const name = (slug: string) => personName(GRAPH.nodes.get(slug)!);
@@ -65,7 +67,7 @@ export default function BetweenScreen() {
         {picked.length > 1 && <>
           {apart.length > 0 && (
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
-              {apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(name).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة لـ${apart.map(name).join(' ولـ')}.`}
+              {apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(slug => genitive(name(slug))).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة ${apart.map(slug => forName(genitive(name(slug)))).join(' و')}.`}
             </Text>
           )}
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => setCompanions(true)} />}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
 import { goTo } from '@/lib/ways';
-import { stepClause, tieName, type GraphNode, type Step, type Tie, type TieKind } from '@shared/tarajimGraph';
+import { stepClause, tieName, turned, type GraphNode, type Step, type Tie, type TieKind } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
@@ -54,6 +54,7 @@ function layout(nodes: readonly string[], steps: readonly Step[], first: string,
       }
     }
   }
+  const apart = nodes.some(node => !depth.has(node));
   const last = Math.max(0, ...depth.values());
   for (const node of nodes) if (!depth.has(node)) depth.set(node, last + 1);
   const rows = new Map<number, string[]>();
@@ -75,7 +76,9 @@ function layout(nodes: readonly string[], steps: readonly Step[], first: string,
   for (let row = 1; row <= lastRow; row++) top.set(row, top.get(row - 1)! + half(row - 1) + half(row) + (crowded.has(row - 1) ? ROW_FAN : ROW) - NODE_H);
   const place = new Map<string, Place>();
   for (const node of nodes) place.set(node, { ...xs.get(node)!, y: top.get(depth.get(node)!)!, h: Math.max(NODE_H, tall(node)) });
-  const fits = [...xs.values()].every(at => at.w >= READABLE_W);
+  const across = steps.some(step => depth.get(step.from) === depth.get(step.to)
+    && rows.get(depth.get(step.from)!)!.some(node => node !== step.from && node !== step.to && (xs.get(node)!.x - xs.get(step.from)!.x) * (xs.get(node)!.x - xs.get(step.to)!.x) < 0));
+  const fits = !apart && !across && [...xs.values()].every(at => at.w >= READABLE_W);
   const pairs = steps.map(step => ({ a: step.from, b: step.to }));
   const { at, relaxed } = arrange(nodes, pairs, place, fits, { w: LOOSE_W, h: NODE_H, width, link: LINK });
   if (relaxed) {
@@ -106,10 +109,10 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
     const tip = edge(q, p, q.w / 2, q.h / 2);
     const long = Math.hypot(tip.x - a.x, tip.y - a.y) || 1;
     const u = { x: (tip.x - a.x) / long, y: (tip.y - a.y) / long };
-    return { step, word, p, q, a, tip, u, color: kindColor(palette, step.kind) };
-  }).reduce<{ step: Step; word: string; p: Place; q: Place; a: { x: number; y: number }; tip: { x: number; y: number }; u: { x: number; y: number }; color: string }[]>((kept, line) => {
+    return { step, word, who, p, q, a, tip, u, color: kindColor(palette, step.kind) };
+  }).reduce<{ step: Step; word: string; who: string; p: Place; q: Place; a: { x: number; y: number }; tip: { x: number; y: number }; u: { x: number; y: number }; color: string }[]>((kept, line) => {
     const same = kept.find(other => [other.step.from, other.step.to].sort().join('|') === [line.step.from, line.step.to].sort().join('|'));
-    if (same) same.word = `${same.word} · ${line.word}`;
+    if (same) same.word = `${same.word} · ${line.who === same.who ? line.word : tieName(GRAPH, turned(GRAPH, line.step)).word}`;
     else kept.push(line);
     return kept;
   }, []);
