@@ -424,14 +424,14 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByRole('toolbar', { name: 'أدوات التسميع' }).first()).toBeVisible();
       await expect(page.getByText(HAMD, { exact: true }).first()).toBeVisible();
       await capture('review');
-      // Step by step (owner, 2026-11-21): the ayah up to the forgotten word (the second), then that word, then to its end.
+      // Step by step (owner, 2026-11-21): the ayah up to the forgotten word (the second), then that word, then to its end, where the card asks (owner, 2026-12-04).
       const next = page.getByRole('toolbar', { name: 'أدوات التسميع' }).first().getByRole('button', { name: 'أظهر الآية التالية' });
       await next.click();
       await expect(next).toBeEnabled();
       await next.click();
       await expect(next).toBeEnabled();
       await next.click();
-      await expect(next).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true }).first()).toBeVisible();
     });
   });
 }

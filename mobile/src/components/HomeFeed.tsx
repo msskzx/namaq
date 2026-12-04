@@ -195,7 +195,7 @@ function SwapButton<K extends string>({ options, value, onChange, Icons }: { opt
 const DRAWING_ICONS: Record<DrawingOrText, IconType> = { drawing: Network, text: TextAlignEnd };
 const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords };
 
-function Post({ head, open, press, actions, share, picture, source, bar, palette, whole = false, children }: { head: React.ReactNode;
+function Post({ head, open, press, actions, share, picture, source, palette, whole = false, children }: { head: React.ReactNode;
   open?: React.ReactNode;
   press?: { onPress: () => void; label: string };
   actions?: React.ReactNode;
@@ -203,13 +203,13 @@ function Post({ head, open, press, actions, share, picture, source, bar, palette
   picture?: { head: React.ReactNode; body: React.ReactNode };
   source?: Source[];
   whole?: boolean;
-  bar?: React.ReactNode; palette: Palette; children: React.ReactNode }) {
+  palette: Palette; children: React.ReactNode }) {
   const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, head.props.sub].filter(Boolean).join(' · ') : '';
   const menu = useNotMine();
   return (
     <View style={{ gap: 4 }}>
       {head}
-      <CardWithRow palette={palette} pad={0} clip cap={!whole} bar={bar} onPress={press?.onPress} accessibilityLabel={press?.label}
+      <CardWithRow palette={palette} pad={0} clip cap={!whole} onPress={press?.onPress} accessibilityLabel={press?.label}
         lead={open} row={<>{actions}<SaveAction text={named} />{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} palette={palette}>{picture?.body ?? children}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)}>{children}</CardWithRow>
@@ -305,9 +305,11 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     return [own.length ? own : [asked], reviewPosition(asked, due).gaps] as const;
   }, [asked, ayah, forgotten]);
   const [done, setDone] = useState(() => recalledNow(ayah));
+  const [graded, setGraded] = useState(() => !!done);
   const [writing, setWriting] = useState(() => readJson(RECALL_WRITE, isBoolean) === true);
   const toggleWriting = () => setWriting(on => { writeJson(RECALL_WRITE, !on); return !on; });
   const mark = (did: Recalled['did']) => {
+    setGraded(true);
     if (done) Object.entries(done.before).forEach(([key, before]) => restoreMark(key, before));
     if (done?.did === did) { recalled.delete(ayah); setDone(undefined); return; }
     const stored = readAyahMarks();
@@ -324,7 +326,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
   const open = <OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />;
   const head = ownHead ?? (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
-  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} title={title} Icon={Icon} head={head} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={!!done} palette={palette} />;
+  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} title={title} Icon={Icon} head={head} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} palette={palette} />;
 }
 
 function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, grades, actions, revealed, palette }: { ayah: string; gaps?: readonly number[]; title: string; Icon: IconType; head: { onPress: () => void; label: string }; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
