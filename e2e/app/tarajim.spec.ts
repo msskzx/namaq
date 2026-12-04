@@ -1,4 +1,4 @@
-import { expect, open, tab, test } from './fixtures';
+import { expect, open, tab, tapOutside, test } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 
 // The tarajim tab (owner, 2026-11-18; a hub since 2026-11-19, the full list on its own page): only the people whose Siyar
@@ -65,7 +65,7 @@ test('a relative with no page opens the sentence that names him', async ({ page 
   await open(page, '/person?slug=jabr-ibn-atik');
   await page.getByRole('button', { name: 'ابنه: عتيك', exact: true }).click();
   await expect(page.getByRole('dialog').getByText(/وَلَهُ أَوْلاَدٌ/)).toBeVisible();
-  await page.keyboard.press('Escape');
+  await tapOutside(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
   await page.getByRole('tab', { name: 'النص' }).last().click();
@@ -180,7 +180,7 @@ test('his virtues put the Prophet\'s ﷺ words first with their pages, his looks
   await expect(page.getByText('قال النبي ﷺ:').first()).toBeVisible();
   await page.getByRole('button', { name: 'المصدر: سيرة الخلفاء الراشدين ١٢' }).first().click();
   await expect(page.getByText(/^«ويأب. الله والمؤمنون إلا أبا بكر»$/)).toBeVisible();
-  await page.keyboard.press('Escape');
+  await tapOutside(page);
   // Al-Zuhri names «مسترق الوركين»; «نحيف» is the unnamed sentence's only.
   await expect(page.getByLabel('مسترق الوركين، عند الزهري', { exact: true })).toBeVisible();
   await expect(page.getByLabel('نحيف', { exact: true })).toBeVisible();

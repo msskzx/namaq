@@ -1,4 +1,4 @@
-import { expect, longPress, open, mushafAt, readerPage, stored, test } from './fixtures';
+import { expect, longPress, open, mushafAt, readerPage, stored, tapOutside, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 
 // The reader's long-press menu on every ayah view (owner, 2026-11-22; /mnt/project-files/ayah-page/agreed.md part 4):
@@ -99,7 +99,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
     await expect.poll(() => banded(held.ayah)).toBeGreaterThan(0);
     await expect.poll(() => banded(held.word)).toBeGreaterThan(0);
-    await page.keyboard.press('Escape');
+    await tapOutside(page);
     await expect.poll(() => banded(held.ayah)).toBe(0);
     await expect.poll(() => banded(held.word)).toBe(0);
   });
@@ -152,7 +152,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect(page).toHaveURL(/\/ayah\?key=93(%3A|:)3/);
     await bar.getByRole('button', { name: 'التكرار والقارئ' }).click();
     await expect(page.getByRole('button', { name: 'القارئ والتنزيل' })).toBeVisible();
-    await page.keyboard.press('Escape');
+    await tapOutside(page);
     await page.getByRole('button', { name: 'أوقف الاستماع' }).click();
     await expect(bar).toBeHidden();
   });

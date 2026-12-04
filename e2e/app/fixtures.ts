@@ -189,9 +189,21 @@ export async function openSource(page: Page, book?: string) {
   await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toBeVisible();
 }
 
+/**
+ * A tap on the shade above the open sheet or menu closes it, as a finger does on the phone.
+ * Not Escape: react-native-web hears Escape only once the modal is the active one, which it becomes an effect after it
+ * shows, so a press right after the sheet appears is lost and the sheet stays open.
+ */
+export async function tapOutside(page: Page) {
+  const modals = page.locator('[aria-modal]');
+  const open = await modals.count();
+  // Above every sheet and menu: the screen's top bar, under the shade.
+  await modals.last().getByLabel(/^(إغلاق|أغلق)$/).first().click({ position: { x: page.viewportSize()!.width / 2, y: 40 } });
+  await expect(modals).toHaveCount(open - 1);
+}
+
 /** A tap above the source sheet closes it, back to what was under it. */
 export async function closeSource(page: Page) {
-  // Above every sheet: the screen's top bar.
-  await page.mouse.click(page.viewportSize()!.width / 2, 40);
+  await tapOutside(page);
   await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toHaveCount(0);
 }
