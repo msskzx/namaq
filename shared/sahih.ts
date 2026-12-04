@@ -49,7 +49,8 @@ export const kitabOf = (index: SahihIndex, n: number) => index.kitabs.find(kitab
 export function placeOf(index: SahihIndex, n: number): { kitab: SahihKitab; bab?: SahihBab } | undefined {
   const kitab = kitabOf(index, n);
   if (!kitab) return undefined;
-  return { kitab, bab: kitab.babs.find(bab => bab.from && n >= bab.from && n <= bab.to) };
+  const holding = kitab.babs.filter(bab => bab.from && n >= bab.from && n <= bab.to);
+  return { kitab, bab: holding.reduce<SahihBab | undefined>((best, bab) => (!best || bab.to - bab.from < best.to - best.from ? bab : best), undefined) };
 }
 
 export function findHadith(text: SahihText, n: number): { file: SahihKitabFile; hadith: SahihHadith } | undefined {
