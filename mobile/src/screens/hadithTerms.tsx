@@ -30,10 +30,12 @@ export default function HadithTermsScreen() {
   };
   useOnChange([term], () => {
     if (!term || !termNamed(term)) return;
-    setQuery('');
     pending.current = term;
     router.setParams({ term: undefined });
-    toTerm();
+    if (query) {
+      tops.current = {};
+      setQuery('');
+    } else toTerm();
   });
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>

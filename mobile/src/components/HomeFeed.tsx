@@ -171,7 +171,7 @@ import { ADHKAR_TABS, adhkarSource } from '@shared/adhkarCite';
 import { adhkarTimes, askedDhikr } from '@shared/quiz/adhkar';
 import { openDhikr } from '@/lib/adhkar';
 import { HADITH_TERMS, termNamed, termsOfVerse } from '@shared/hadith/bayquniyya';
-import { TermCard } from './Bayquniyya';
+import { TermVerses, bayquniyyaSource } from './Bayquniyya';
 import { DhikrBody } from './Adhkar';
 import { dataOf } from '@shared/appData';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -1339,10 +1339,11 @@ function HadithTermPost({ id, palette }: { id: string; palette: Palette }) {
   const term = termNamed(id);
   if (!term) return null;
   return (
-    <View style={{ gap: 4 }}>
-      <PostHead Icon={FEATURE_ICON.mustalah} title="من مصطلح الحديث" sub={term.name} open={topic('/hadith-terms', 'افتح مصطلحات الحديث')} palette={palette} />
-      <TermCard term={term} palette={palette} lead={<OpenButton label={`افتح ${term.name}`} onPress={() => goTo({ pathname: '/hadith-terms', params: { term: term.name } })} palette={palette} />} />
-    </View>
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mustalah} title="من مصطلح الحديث" sub={term.name} open={topic('/hadith-terms', 'افتح مصطلحات الحديث')} palette={palette} />}
+      open={<OpenButton label={`افتح ${term.name}`} onPress={() => goTo({ pathname: '/hadith-terms', params: { term: term.name } })} palette={palette} />}
+      source={bayquniyyaSource(term.verses)}>
+      <TermVerses term={term} palette={palette} />
+    </Post>
   );
 }
 

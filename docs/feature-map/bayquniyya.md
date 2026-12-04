@@ -9,7 +9,7 @@ flowchart RL
   in0(["الرئيسية"]) --> me
   in1(["الاختبارات"]) --> me
   in2(["الحديث"]) --> me
-  me -- "افتح ‹› في المصطلحات" --> out0["مصطلحات الحديث"]
+  me -- "…" --> out0["مصطلحات الحديث"]
 ```
 
 ## Ways in
@@ -22,7 +22,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BayquniyyaScreen` | افتح ‹› في المصطلحات | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:37](../../mobile/src/screens/bayquniyya.tsx#L37) |
+| `BayquniyyaScreen` | (onPress) | [مصطلحات الحديث](hadith-terms.md) | [screens/bayquniyya.tsx:37](../../mobile/src/screens/bayquniyya.tsx#L37) |
 
 ## Sheets
 

@@ -4,7 +4,7 @@ import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import SourceLine from '@/ui/SourceLine';
-import { Tap } from '@/ui/Tap';
+import TapRow from '@/ui/TapRow';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
@@ -34,8 +34,8 @@ export default function BayquniyyaScreen() {
             const term = termsOfVerse(verse.n)[0];
             const line = <BayquniyyaLine verse={verse} palette={palette} />;
             return term
-              ? <Tap key={verse.n} accessibilityRole="link" accessibilityLabel={`افتح ${term.name} في المصطلحات`} onPress={() => goTo({ pathname: '/hadith-terms', params: { term: term.name } })}
-                style={{ borderBottomWidth: 1, borderColor: `${palette.rule}40` }}>{line}</Tap>
+              ? <TapRow key={verse.n} role="link" onPress={() => goTo({ pathname: '/hadith-terms', params: { term: term.name } })}
+                style={{ flexDirection: 'column', borderBottomWidth: 1, borderColor: `${palette.rule}40` }}>{line}</TapRow>
               : <View key={verse.n} style={{ borderBottomWidth: 1, borderColor: `${palette.rule}40` }}>{line}</View>;
           })}
         </View>

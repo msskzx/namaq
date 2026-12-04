@@ -26,6 +26,7 @@ import TapRow from '@/ui/TapRow';
 import NumberGrid from '@/ui/NumberGrid';
 import { FortyCard } from '@/components/FortyCard';
 import Button from '@/ui/Button';
+import { Library, ScrollText } from 'lucide-react-native';
 import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
 
 function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
@@ -66,8 +67,8 @@ function BayquniyyaShape({ palette }: { palette: Palette }) {
         </View>
       </TapRow>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Button grow pill label="المنظومة كاملة" onPress={() => goTo('/bayquniyya')} />
-        <Button grow pill label="المصطلحات" onPress={() => goTo('/hadith-terms')} />
+        <Button grow pill Icon={ScrollText} label="المنظومة كاملة" onPress={() => goTo('/bayquniyya')} />
+        <Button grow pill Icon={Library} label="المصطلحات" onPress={() => goTo('/hadith-terms')} />
       </View>
     </Card>
   );

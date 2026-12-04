@@ -22,7 +22,7 @@ export function BayquniyyaLine({ verse, palette }: { verse: BayquniyyaVerse; pal
   const [first, second] = halfPassages(verse);
   const style = { color: palette.ink, fontSize: SIZE, lineHeight: SIZE * 1.8 };
   return (
-    <View accessible accessibilityLabel={`${num(verse.n)}: ${verse.halves[0]}، ${verse.halves[1]}`} style={{ flexDirection: 'row', gap: 8, paddingVertical: 4 }}>
+    <View accessible style={{ flexDirection: 'row', gap: 8, paddingVertical: 4 }}>
       <Text style={{ width: 24, color: palette.muted, fontSize: 13, paddingTop: 8, textAlign: 'right' }}>{num(verse.n)}</Text>
       <View style={{ flex: 1 }}>
         <Preserved passage={first} quran={palette.accent} style={{ ...style, textAlign: 'right' }} />
@@ -36,11 +36,19 @@ export function TermName({ term, palette }: { term: HadithTerm; palette: Palette
   return <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 19, textAlign: 'right', paddingHorizontal: 4 }}>{term.name}</Text>;
 }
 
-export function TermCard({ term, palette, lead }: { term: HadithTerm; palette: Palette; lead?: React.ReactNode }) {
+export function TermVerses({ term, palette }: { term: HadithTerm; palette: Palette }) {
   return (
-    <SharedCard palette={palette} lead={lead} pad={[8, 14]} gap={2} source={bayquniyyaSource(term.verses)} shareLabel={`شارك ${term.name}`}
-      shareHead={<ShareHead title={term.name} sub={BAYQUNIYYA.title} palette={palette} />}>
+    <View style={{ paddingHorizontal: 14, paddingVertical: 8, gap: 2 }}>
       {term.verses.map(n => <BayquniyyaLine key={n} verse={verseOf(n)} palette={palette} />)}
+    </View>
+  );
+}
+
+export function TermCard({ term, palette }: { term: HadithTerm; palette: Palette }) {
+  return (
+    <SharedCard palette={palette} pad={0} source={bayquniyyaSource(term.verses)} shareLabel={`شارك ${term.name}`}
+      shareHead={<ShareHead title={term.name} sub={BAYQUNIYYA.title} palette={palette} />}>
+      <TermVerses term={term} palette={palette} />
     </SharedCard>
   );
 }

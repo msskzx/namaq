@@ -32,7 +32,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/hadith-sahih`, name: 'حديث الصحيح', section: 'الحديث', from: [['أبواب الكتاب', '‹الحديث›'], ['البحث', '‹اكتب من نص الحديث›', '‹الحديث›']], sample: '?book=bukhari&n=1' },
   { file: `${IN_EVERY_TAB}/hadith-forty`, name: 'حديث الأربعين', section: 'الحديث', from: [['الحديث', '‹رقم الحديث›']], sample: '?n=1' },
   { file: `${IN_EVERY_TAB}/bayquniyya`, name: 'منظومة البيقوني', section: 'الحديث', from: [['الحديث', 'المنظومة كاملة']] },
-  { file: `${IN_EVERY_TAB}/hadith-terms`, name: 'مصطلحات الحديث', section: 'الحديث', from: [['الحديث', 'المصطلحات'], ['منظومة البيقوني', '‹بيت›'], ['الرئيسية', 'افتح ‹المصطلح›']] },
+  { file: `${IN_EVERY_TAB}/hadith-terms`, name: 'مصطلحات الحديث', section: 'الحديث', from: [['الحديث', 'المصطلحات'], ['منظومة البيقوني', '‹بيت›'], ['الرئيسية', '‹بطاقة مصطلح›']] },
   { file: `${IN_EVERY_TAB}/hadith-unit`, name: 'رواية الصحيح', section: 'الحديث', from: [['حديث الأربعين', 'المشاهد في صحيح مسلم']], sample: '?unit=muslim-jibril' },
 
   { file: '(tabs)/(home)/index', name: 'الرئيسية', section: 'الرئيسية', tabBar: 'الرئيسية' },

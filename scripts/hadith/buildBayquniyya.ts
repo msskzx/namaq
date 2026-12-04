@@ -1,4 +1,4 @@
-import { writeBuild } from '../build/manifest';
+import { type Outputs, writeBuild } from '../build/manifest';
 import { pinnedJson } from '../inputs/pinned';
 import type { BayquniyyaData } from '../../shared/hadith/bayquniyya';
 
@@ -24,7 +24,7 @@ function wasla(half: string, word: string, at: string): string {
   return words.join(' ');
 }
 
-writeBuild('hadith:bayquniyya', ['scripts/hadith/buildBayquniyya.ts'], () => {
+export function bayquniyyaOutputs(): Outputs {
   const book = pinnedJson<{ pages: { text: string; page?: number }[] }>('turath-573');
   const verses: BayquniyyaData['verses'] = [];
   for (const page of book.pages.filter(each => PAGES.includes(each.page ?? 0))) {
@@ -43,4 +43,6 @@ writeBuild('hadith:bayquniyya', ['scripts/hadith/buildBayquniyya.ts'], () => {
     verses,
   };
   return { [OUT]: `${JSON.stringify(data, null, 1)}\n` };
-});
+}
+
+if (process.argv[1]?.endsWith('buildBayquniyya.ts')) writeBuild('hadith:bayquniyya', ['scripts/hadith/buildBayquniyya.ts'], bayquniyyaOutputs);

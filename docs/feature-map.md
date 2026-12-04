@@ -103,7 +103,7 @@ flowchart TB
   s26 -- "‹بيت›" --> s27
   s29(["الرئيسية"])
   class s29 elsewhere
-  s29 -- "افتح ‹المصطلح›" --> s27
+  s29 -- "‹بطاقة مصطلح›" --> s27
   s25 -- "المشاهد في صحيح مسلم" --> s28
   classDef elsewhere stroke-dasharray: 4 3
 ```
@@ -225,7 +225,7 @@ flowchart TB
 | [حديث الصحيح](feature-map/hadith-sahih.md) | `/hadith-sahih?book=bukhari&n=1` | shown | أبواب الكتاب ← ‹الحديث›<br>البحث ← ‹اكتب من نص الحديث› ← ‹الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-sahih.tsx` |
 | [حديث الأربعين](feature-map/hadith-forty.md) | `/hadith-forty?n=1` | shown | الحديث ← ‹رقم الحديث› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-forty.tsx` |
 | [منظومة البيقوني](feature-map/bayquniyya.md) | `/bayquniyya` | shown | الحديث ← المنظومة كاملة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/bayquniyya.tsx` |
-| [مصطلحات الحديث](feature-map/hadith-terms.md) | `/hadith-terms` | shown | الحديث ← المصطلحات<br>منظومة البيقوني ← ‹بيت›<br>الرئيسية ← افتح ‹المصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-terms.tsx` |
+| [مصطلحات الحديث](feature-map/hadith-terms.md) | `/hadith-terms` | shown | الحديث ← المصطلحات<br>منظومة البيقوني ← ‹بيت›<br>الرئيسية ← ‹بطاقة مصطلح› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-terms.tsx` |
 | [رواية الصحيح](feature-map/hadith-unit.md) | `/hadith-unit?unit=muslim-jibril` | shown | حديث الأربعين ← المشاهد في صحيح مسلم | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-unit.tsx` |
 | [الرئيسية](feature-map/home.md) | `/` | shown | شريط التبويب: الرئيسية | `mobile/src/app/(tabs)/(home)/index.tsx` |
 | [البحث](feature-map/search.md) | `/search` | shown | الرئيسية ← البحث | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/search.tsx` |

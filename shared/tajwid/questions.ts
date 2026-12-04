@@ -35,7 +35,7 @@ export const LAM_RULES = [
 type Rules = readonly { rule: string; letters: string; verse: number }[];
 
 export const rhyme = (text: string) => {
-  const bare = text.replace(/[ً-ْٰ]/g, '').trim();
+  const bare = text.replace(/[ً-ْٰ«»]/g, '').trim();
   return (bare.length > 1 ? bare.replace(/[اىوي]$/, '') : bare).slice(-1);
 };
 
