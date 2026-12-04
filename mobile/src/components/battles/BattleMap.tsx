@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import land from '@shared/data/battles/land.json';
-import { frameOf, landPath, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
+import { frameOf, LABEL_HALO, landPath, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
 import { LANDMARKS, PLACES } from '@shared/battles/places';
 import type { Palette } from '@/lib/theme';
 import TapRow from '@/ui/TapRow';
@@ -56,7 +56,7 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
     const where = { x: at.x, y: at.y, fontSize: size, textAnchor: at.anchor, fontFamily: 'Amiri' };
     return (
       <G>
-        <SvgText {...where} fill={palette.paper} stroke={palette.paper} strokeWidth={4}>{mushafMarkOrder(text)}</SvgText>
+        <SvgText {...where} fill={palette.paper} stroke={palette.paper} strokeWidth={LABEL_HALO * 2}>{mushafMarkOrder(text)}</SvgText>
         <SvgText {...where} fill={palette.ink}>{mushafMarkOrder(text)}</SvgText>
       </G>
     );

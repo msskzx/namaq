@@ -74,7 +74,7 @@ describe('the names on a map', () => {
   });
 
   it('lets a pin with no name (a quiz\'s choice) take only its own room, so a name beside it still shows', () => {
-    const [, named] = placeLabels([{ x: 215, y: 112, text: '', size: 16, r: 2 }, { x: 200, y: 100, text: 'دمشق', size: 16 }], 400, 300);
+    const [, named] = placeLabels([{ x: 215, y: 118, text: '', size: 16, r: 2 }, { x: 200, y: 100, text: 'دمشق', size: 16 }], 400, 300);
     expect(named?.anchor).toBe('start');
   });
 
