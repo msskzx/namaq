@@ -40,7 +40,7 @@ describe('«أكمل النسب»', () => {
       expect(boxes.filter(box => box === BOX_ASKED), question.key).toHaveLength(1);
       const { before, after } = question.nasabLine!;
       const whole = [before, afterBin(question.correctAnswer), after].join(' ').trim();
-      const said = boxes.map((box, i) => (box === BOX_ASKED ? question.correctAnswer : box)).map((name, i) => (i === 0 ? name : afterBin(name)));
+      const said = boxes.map(box => (box === BOX_ASKED ? question.correctAnswer : box)).map((name, i) => (i === 0 ? name : afterBin(name)));
       expect(whole.split(/\s+(?:بن|بنت)\s+/u), question.key).toEqual(said);
     }
     const daughter = questions.find(q => personOf(q.key).sex === 'FEMALE');
