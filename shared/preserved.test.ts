@@ -29,7 +29,7 @@ const BOOK_DATA = /from '@shared\/data\/(quran\/(gharib|mufradat|tafsirSadi|kash
 
 describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
   it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
-    expect(using(/import\s*\{[^}]*\bpassage\b[^}]*\}\s*from\s*'[./@a-z]*bookText'/)).toEqual(READERS);
+    expect(using(/import\s*(?:\{[^}]*\bpassage\b[^}]*\}|\*\s*as\s+\w+)\s*from\s*'[./@a-z]*bookText'/)).toEqual(READERS);
     expect(using(/\bbookText\(/)).toEqual(DRAWERS);
     expect(using(/\bas\s+(?:unknown\s+as\s+)?(?:BookText|Passage)\b|<(?:BookText|Passage)>/)).toEqual([]);
   });
@@ -46,6 +46,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     gharib.entries.forEach(([, , , stored], at) => {
       const shown = bookText(gharibPassage(gharib, at).text);
       expect(`${stored.match(AYAH_NUMBER)?.[0] ?? ''}${shown}`, `gharib ${at}`).toBe(stored);
+      expect(shown, `gharib ${at}`).not.toMatch(/^[\s٠-٩-]/);
     });
     mufradat.entries.forEach((entry, at) => {
       const opening = raghibOpeningPassage(Object.assign([...entry] as typeof entry, { at }));

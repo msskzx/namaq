@@ -13,7 +13,7 @@ export type MufradatData = { source: { book: number; sha: string }; entries: Muf
 
 export type GharibAt = { at: number; page: number; id: number; text: string; passage: Passage; words: [number, number][] };
 
-export const AYAH_NUMBER = /^[٠-٩]+\s*-\s*/;
+export const AYAH_NUMBER = /^[٠-٩]+(?:\s*-\s*[٠-٩]+)*(?:\s*-)?\s*/;
 
 export const gharibPassage = (data: GharibData, at: number): Passage => passage('gharib', at, data.entries[at][3].replace(AYAH_NUMBER, ''));
 
