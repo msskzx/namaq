@@ -16,7 +16,7 @@ import TapRow from '@/ui/TapRow';
 import QuoteBar from '@/ui/QuoteBar';
 import EdgeBar from '@/ui/EdgeBar';
 import DrawerSheet, { type DrawerRest, type DrawerSpot } from '@/ui/DrawerSheet';
-import { hereRow } from '@/ui/hereRow';
+import { HERE_SAID, hereRow } from '@/ui/hereRow';
 import Reference from '@/ui/Reference';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { sourcesOf } from '@/ui/SourceLine';
@@ -60,7 +60,7 @@ function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; her
   return (
     <View style={[mark.style, { marginHorizontal: -DRAWER_PAD, paddingVertical: here ? 8 : 0 }]} onLayout={event => onSpot(event.nativeEvent.layout.y)}>
     <EdgeBar tone={battle.place ? palette.accent : palette.rule} width={2} gap={4}>
-      <TapRow label={`افتح ${mark.accessibilityLabel}`} onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
+      <TapRow hint={here ? `${HERE_SAID}، يفتح المعركة` : 'يفتح المعركة'} onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <KindDot battle={battle} palette={palette} />
           <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>

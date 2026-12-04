@@ -10,8 +10,10 @@ that leads somewhere opens from anywhere on it):
 
 1. A row in a list opens its page from anywhere on it (`TapRow`), with no «افتح» of its own.
 2. A card that is there to read (words, a quote, numbers, a picture) and holds no button opens what its «افتح» opens from
-   anywhere on it (`Card`'s `onPress`; a home card passes `reads`), and «افتح» stays in the row under it, seen and read
-   out. A button never sits inside a pressable (R0055: the web disables it and VoiceOver hides it), so where a part of a
+   anywhere on it (`Card`'s `onPress`; a home card passes `press`), and «افتح» stays in the row under it, seen and read
+   out. Such a card or row gives no `accessibilityLabel`, so VoiceOver reads its words (a label would hide them, WCAG
+   1.3.1); where it goes is said in `accessibilityHint` («يفتح الحديث»), with «أنت هنا» first when it is the current item.
+   A button never sits inside a pressable (R0055: the web disables it and VoiceOver hides it), so where a part of a
    card has buttons (name chips, «النص كاملًا»), only the parts without them open.
 3. A card whose content has its own taps keeps them: an ayah's words (selection), quiz choices, recite boxes, word chips,
    name chips, trees, maps and drawings. Only its «افتح» and its heading open the page, so a tap that just misses a word never
@@ -68,7 +70,7 @@ that leads somewhere opens from anywhere on it):
 | `Fold` | Long text cut to its first lines, with «النص كاملًا» under it to open it in place and «اطوِ» to close it | a quiz's passage; a scholar's saying on the surah order page |
 | `Folded` | A fold of more content under a rule at its card's foot (not a credit: a book goes on the card's line) | other routes and reports of a hadith or story; the ayat a balagha quote fits when al-Suyuti names none |
 | `SettingRow` | A settings row that folds: icon, name, what is chosen; a tap opens the picker under it | settings' «ما أحفظه» and «اهتماماتي» |
-| `TapRow` | A frameless row of a drawing: a tap opens what it names, a long press shows its source; 44 tall | the rows of the «حياته» timeline; a year's column on the battles timeline (`style` turns it into a column) |
+| `TapRow` | A frameless row of a drawing: a tap opens what it names, a long press shows its source; 44 tall; `hint` says where it goes when it has no `label` | the rows of the «حياته» timeline; a year's column on the battles timeline (`style` turns it into a column) |
 | `Pickable` | A block of a card that picks it on a tap, `aria-pressed`; `label` names it to a screen reader in place of its text | a book's paragraph that lights the ayah words it quotes |
 | `Saying` | Someone's words with who says them on a muted line before them («قال فلان:»); `by` left out draws the words alone; `center` centres both | every quote from a book with its sayer (a person's virtues, a laqab's words, a tie's sentence) |
 | `Points` | Separate sayings or facts one under another, each with an accent point at its first line | a sayer's several sayings under one «قال فلان:» (a person's virtues) |
