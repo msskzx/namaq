@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, tapOutside, test } from './fixtures';
+import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, swipePager, tapOutside, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
@@ -118,6 +118,22 @@ test('the tafsir sheet shows al-Sa\'di\'s passage for the ayah\'s run, with its 
   await openSource(page);
   await expect(page.getByText('تيسير الكريم الرحمن للسعدي، ص ٣٩', { exact: false })).toBeVisible();
   await expect(page.getByRole('link', { name: 'ص ٣٩', exact: true })).toBeVisible();
+});
+
+test('a sideways swipe on the ayah sheet turns to the next section and back, the strip following (owner, 2026-12-04: pages like iOS)', async ({ page }) => {
+  await open(page, '/read');
+  await pressWord(page, HAMD);
+  await page.getByRole('button', { name: 'إعراب الكلمة' }).click();
+  const tab = (name: string) => page.getByRole('tab', { name, exact: true });
+  await expect(tab('الإعراب')).toHaveAttribute('aria-selected', 'true');
+  // Pager puts back a scroll that comes while the sheet still settles its size (a finger's touch clears that on the phone,
+  // and the web swipe has no touch), so each swipe is tried again until the section has turned.
+  const swipeTo = async (by: number, name: string) => expect(async () => {
+    if (await tab(name).getAttribute('aria-selected') !== 'true') await swipePager(page, by);
+    await expect(tab(name)).toHaveAttribute('aria-selected', 'true', { timeout: 1000 });
+  }).toPass();
+  await swipeTo(0.6, 'المعنى');
+  await swipeTo(-1, 'الإعراب');
 });
 
 test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is downloaded', async ({ page }) => {
