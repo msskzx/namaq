@@ -178,6 +178,14 @@ test('between filters the kinds of tie it draws', async ({ page }) => {
   await expect(sheet.getByRole('button', { name: 'الإخوة' })).toBeVisible();
 });
 
+// «خَتَن» (Lisan al-Arab: «أبو بكر وعمر ختنا رسول الله»): the wife's father and her husband, drawn as one line
+// from the two sourced facts when she is not added herself (owner, 2026-12-04).
+test('between draws the wife\'s father as «خَتَن» of her husband', async ({ page }) => {
+  await open(page, '/between?slugs=prophet-muhammad,abu-bakr-as-siddiq');
+  await expect(page.getByText('خَتَن', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'عائشة بنت أبي بكر', exact: true })).toHaveCount(0);
+});
+
 test('between two people shows the chain that joins them, with its pages', async ({ page }) => {
   await open(page, '/between?slugs=az-zubayr-ibn-al-awwam,hamzah-ibn-abd-al-muttalib');
   // The drawing first, in the page's card (owner, 2026-11-20); the sentence that says it on «النص».
