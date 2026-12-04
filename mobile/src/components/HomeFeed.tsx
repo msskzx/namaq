@@ -18,7 +18,7 @@ import { PROPHET_NAMES, nasabQuestions } from '@shared/quiz/tarajim';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growingPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit } from '@shared/feedSeen';
 import { allVirtues, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
-import { pageSources, sahihSources, saidBy } from '@shared/tarajim';
+import { awaitingOwner, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief } from '@/screens/person';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Saying from '@/ui/Saying';
@@ -688,7 +688,7 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
       actions={doubted.length > 0 && <Button pill label="على خلاف" Icon={Scale} onPress={() => setDoubtedOpen(true)} />}
       source={sourcesOf(source)}>
       <View style={{ padding: 14, gap: 10 }}>
-        {ring.by === 'hadith' && <Saying by="قال رسول الله ﷺ" palette={palette}><Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>«{ring.quote}»</Text></Saying>}
+        {ring.by === 'hadith' && <Saying by={awaitingOwner('قال رسول الله ﷺ')} palette={palette}><Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>«{ring.quote}»</Text></Saying>}
         <RoundRing middle={middle} nodes={drawn} width={drawW} palette={palette} />
       </View>
       <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
@@ -1698,3 +1698,13 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     </FeedMemorized.Provider>
   );
 });
+
+export function SavedTreePost({ id, head, fallback, palette }: { id: string; head: React.ReactNode; fallback: React.ReactNode; palette: Palette }) {
+  const pieces = useMemo(() => treeList().filter(piece => piece.id === id || aliasesOf(piece).includes(id)).slice(0, 1), [id]);
+  return pieces.length ? <TreePost pieces={pieces} palette={palette} head={head} /> : fallback;
+}
+
+export function SavedPairPost({ id, lead, other, head, fallback, palette }: { id: string; lead: number; other: number; head: React.ReactNode; fallback: React.ReactNode; palette: Palette }) {
+  const pair = useMemo(() => cardsFor(lead, other).find(card => savedAs(card.id, [{ id }]).length > 0), [id, lead, other]);
+  return pair ? <PairPost pair={pair} palette={palette} head={head} /> : fallback;
+}

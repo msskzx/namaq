@@ -14,6 +14,7 @@ import Card from '@/ui/Card';
 import Ring from '@/ui/Ring';
 import QuoteBar from '@/ui/QuoteBar';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
+import { awaitingOwner } from '@shared/tarajim';
 
 let surahs: OrderSurah[] | null = null;
 export const orderSurahList = () => (surahs ??= orderSurahs(ayahMushafWords, num));
@@ -140,7 +141,7 @@ const runChars = (runs: QuoteRun[]) => runs.reduce((sum, run) => sum + ('quran' 
 
 function Saying({ cite, runs, about, palette, children }: { cite: Cite; runs: QuoteRun[]; about: string; palette: Palette; children?: React.ReactNode }) {
   return (
-    <QuoteBar palette={palette} tone={palette.rule} by={about} foot={<Source cite={cite} palette={palette} />}>
+    <QuoteBar palette={palette} tone={palette.rule} by={awaitingOwner(about)} foot={<Source cite={cite} palette={palette} />}>
       <Fold long={runChars(runs) > FOLD_OVER} palette={palette}>{lines => <BookWords runs={runs} palette={palette} lines={lines} />}</Fold>
       {children}
     </QuoteBar>

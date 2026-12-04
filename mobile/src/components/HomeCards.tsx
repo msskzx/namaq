@@ -20,8 +20,6 @@ import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { CardWithRow } from '@/ui/Card';
 import OpenButton from '@/ui/OpenButton';
 import PostHead from '@/ui/PostHead';
-import { sectionNames } from '@/lib/ayahPage';
-import { useAyahSections } from '@/lib/ayahFeatures';
 import { followWay, openAyahPage, openIntent } from '@/lib/ways';
 import { FEATURE_ICON } from '@/components/featureIcons';
 
@@ -38,16 +36,21 @@ const WAYS: Record<CardWay['to'], { label: string; name: string; Icon: (props: L
 
 export const NOTE_LABEL = 'تأمل';
 
+const placesOf = (card: SavedCard) => card.references.map(reference => `${surahName(reference.surah)} ${reference.ayat.map(num).join(reference.range ? '–' : '، ')}`).join(' · ');
+
+export function ShelfHead({ card, palette, Icon = KIND_ICONS[card.kind], label = BOOKMARK_KIND_LABEL[card.kind].ar }: { card: SavedCard; palette: Palette;
+  Icon?: (props: LucideProps) => React.ReactNode; label?: string }) {
+  const places = placesOf(card);
+  return <PostHead Icon={Icon} title={places || label} sub={places && card.kind !== 'ayah' ? label : undefined} palette={palette} />;
+}
+
 export function ShelfCard({ card, palette, items, open, note = false, Icon = KIND_ICONS[card.kind], label = BOOKMARK_KIND_LABEL[card.kind].ar }: {
   card: SavedCard; palette: Palette; items: MenuItem[]; open?: { onPress: () => void; label: string }; note?: boolean; Icon?: (props: LucideProps) => React.ReactNode; label?: string;
 }) {
-  const places = card.references.map(reference => `${surahName(reference.surah)} ${reference.ayat.map(num).join(reference.range ? '–' : '، ')}`).join(' · ');
   const ayah = card.kind === 'ayah' || note ? ayahOfCard(card) : null;
-  const saved = card.kind === 'ayah' && !note;
-  const holds = sectionNames(useAyahSections(saved ? ayah : null));
   return (
     <View style={{ gap: 4 }}>
-      <PostHead Icon={Icon} title={places || label} sub={places && card.kind !== 'ayah' ? label : undefined} palette={palette} />
+      <ShelfHead card={card} Icon={Icon} label={label} palette={palette} />
       <CardWithRow palette={palette} gap={8} faded={!card.open && !open} accessibilityLabel={`${label}: ${card.text}`} onPress={open?.onPress}
         lead={open ? <OpenButton label={open.label} onPress={open.onPress} /> : undefined}
         row={items.map(({ id, Icon: ItemIcon, name, label, on, color, onPress }) => (
@@ -56,7 +59,6 @@ export function ShelfCard({ card, palette, items, open, note = false, Icon = KIN
         {note
           ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{card.text}</Text>
           : <AyahFlow color={palette.ink} menu={ayah ?? card.references.flatMap(reference => referenceKeys(reference))}><AyahWords>{shelfText(card)}</AyahWords></AyahFlow>}
-        {holds.length > 0 && <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{holds.join(' · ')}</Text>}
       </CardWithRow>
     </View>
   );

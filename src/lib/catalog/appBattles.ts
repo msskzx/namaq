@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { AppBattle, AppCite, AppCited, AppMomentBattle, AppPersonLink, AppReading } from '@shared/battles/battle';
 import { KIND_NAMES } from '@shared/battles/battle';
+import { bukhariPlaces, type RosterPlace } from '@shared/battles/roster';
 import { appPlaces } from './appPlaces';
 import type { Catalog, Cited } from './types';
 import { legacyUnreviewed } from './types';
@@ -85,9 +86,23 @@ export function citing(claims: Map<string, Claim>) {
   return { refs, cited };
 }
 
-export function appBattles(catalog: Catalog, claims = batchClaims()): AppBattle[] {
+/**
+ * Where al-Bukhari names each person in «تسمية من سُمّي من أهل بدر», read from our edition: the battle rosters keep his
+ * order inside each letter (owner, 2026-12-04; docs/release-plan.md).
+ */
+export function badrPlaces(others: readonly { slug: string; name: string }[] = [], edition = 'data/hadith/sahih/bukhari.json', people = 'shared/data/tarajim/people.json'): Record<string, RosterPlace> {
+  const { kitabs } = JSON.parse(readFileSync(edition, 'utf8')) as { kitabs: { said?: string[] }[] };
+  const chapter = kitabs.flatMap(kitab => kitab.said ?? []).find(text => text.includes('حُرُوفِ الْمُعْجَمِ') && text.includes('بِلَالُ بْنُ رَبَاحٍ'));
+  if (!chapter) throw new Error(`al-Bukhari's names of the people of Badr are not in ${edition}`);
+  const entries = JSON.parse(readFileSync(people, 'utf8')) as { slug: string; name: string; nasab?: string[] }[];
+  const known = new Set(entries.map(entry => entry.slug));
+  return bukhariPlaces(chapter, [...entries, ...others.filter(other => !known.has(other.slug))]);
+}
+
+export function appBattles(catalog: Catalog, claims = batchClaims(), badr = badrPlaces(catalog.people)): AppBattle[] {
   const people = new Map(catalog.people.map(person => [person.slug, person.name]));
   const link = (slug: string): AppPersonLink => ({ slug, name: people.get(slug) ?? slug });
+  const named = (slug: string): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}) });
   const { cited, refs } = citing(claims);
   const places = appPlaces(catalog);
   return catalog.battles
@@ -119,8 +134,8 @@ export function appBattles(catalog: Catalog, claims = batchClaims()): AppBattle[
           url: moment.source.url,
           people: moment.people.map(link),
         })),
-        martyrs: muslims.filter(p => p.status?.includes('MARTYRED')).map(p => link(p.person)),
-        present: muslims.filter(p => !p.status?.includes('MARTYRED')).map(p => link(p.person)),
+        martyrs: muslims.filter(p => p.status?.includes('MARTYRED')).map(p => named(p.person)),
+        present: muslims.filter(p => !p.status?.includes('MARTYRED')).map(p => named(p.person)),
       };
     })
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'ar'))

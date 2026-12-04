@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import battles from '../data/battles/battles.json';
+import people from '../data/tarajim/people.json';
+import type { AppBattle } from './battle';
+import { bukhariOrder, rosterKey } from './roster';
+
+const PROPHET = 'prophet-muhammad';
+const person = (slug: string, name: string) => ({ slug, name });
+const nasab = new Map((people as { slug: string; nasab?: string[] }[]).map(each => [each.slug, each.nasab?.[0]]));
+const badr = (battles as AppBattle[]).find(battle => battle.slug === 'badr')!;
+const roster = bukhariOrder([...badr.present, ...badr.martyrs], slug => nasab.get(slug), PROPHET);
+
+describe("the names of those who were there: al-Bukhari's letters and his order inside each (owner, 2026-12-04)", () => {
+  it('puts the Prophet ﷺ first, wherever the list holds him', () => {
+    const list = [person('a', 'عمر بن الخطاب'), person(PROPHET, 'محمد'), person('b', 'أبي بن كعب')];
+    expect(bukhariOrder(list, () => undefined, PROPHET)[0].slug).toBe(PROPHET);
+    expect(roster[0].slug).toBe(PROPHET);
+  });
+
+  it('keeps the order al-Bukhari names them in inside a letter, as our edition reads: حمزة، حاطب، أبو حذيفة; أبو بكر before ابن مسعود', () => {
+    const at = (slug: string) => roster.findIndex(each => each.slug === slug);
+    expect(at('hamzah-ibn-abd-al-muttalib')).toBeLessThan(at('hatib-ibn-abi-baltaah'));
+    expect(at('hatib-ibn-abi-baltaah')).toBeLessThan(at('abu-hudhayfah'));
+    expect(at('abu-bakr-as-siddiq')).toBeLessThan(at('abdullah-ibn-masud'));
+    const named = roster.filter(each => each.bukhari);
+    for (let i = 1; i < named.length; i++) {
+      if (named[i].bukhari!.letter === named[i - 1].bukhari!.letter) expect(named[i].bukhari!.at, named[i].name).toBeGreaterThan(named[i - 1].bukhari!.at);
+    }
+  });
+
+  it('files everyone he does not name under his letter, after the names he gives', () => {
+    const letter = (each: (typeof roster)[number]) => each.bukhari?.letter ?? rosterKey(nasab.get(each.slug) ?? each.name)[0];
+    expect(roster.some(each => !each.bukhari && each.slug !== PROPHET)).toBe(true);
+    roster.slice(1).forEach((each, i, rest) => {
+      const next = rest[i + 1];
+      if (next && letter(next) === letter(each)) expect(!each.bukhari && !!next.bukhari, `${each.name} before ${next.name}`).toBe(false);
+    });
+  });
+
+  it('files a man he does not name by his ism, a kunya and «ال» not counted', () => {
+    expect(rosterKey('أَبُو حُذَيْفَةَ')[0]).toBe('ح');
+    expect(rosterKey('الزُّبَيْرُ')[0]).toBe('ز');
+    const isms: Record<string, string> = { 'abu-bakr': 'عبد الله', bilal: 'بلال' };
+    expect(bukhariOrder([person('abu-bakr', 'أبو بكر الصديق'), person('bilal', 'بلال بن رباح')], slug => isms[slug], PROPHET).map(each => each.slug)).toEqual(['bilal', 'abu-bakr']);
+  });
+});

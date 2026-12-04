@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CalendarDays, ChevronLeft, Link2, MapPin, Network, Waypoints } from 'lucide-react-native';
-import { factSources, kunyaName, namePieces, pageLabel, pageSources, sayerAt, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
+import { factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, SAID_UNNAMED, sayerAt, saidBy, speakers, UNNAMED, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink, type Sayer } from '@shared/tarajim';
 import { surahName } from '@shared/quran/surahNames';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
@@ -71,7 +71,7 @@ function Part({ n, title, palette, children, above, row, source, head, pad, gap 
   );
 }
 
-const sayerOf = (fact: PersonFact, many = false) => (fact.anonymous ? 'قيل:' : many ? sayerAt(fact) : saidBy(fact));
+const sayerOf = (fact: PersonFact, many = false) => (fact.anonymous ? SAID_UNNAMED : many ? sayerAt(fact) : saidBy(fact));
 
 function Quote({ fact, palette, marked = false, many = false, children }: { fact: PersonFact; palette: Palette; marked?: boolean; many?: boolean;
   children?: React.ReactNode }) {
@@ -96,7 +96,6 @@ function VirtueList({ person, palette, marked }: { person: AppPerson; palette: P
   const sahih = virtueGroups(person.virtues).flatMap(group => group.items.filter(({ fact }) => fact.sahih).map(item => ({ ...item, prophet: group.by === PROPHET_SAYS })))
     .sort((a, b) => Number(b.prophet) - Number(a.prophet) || a.at - b.at);
   const prophet = groups.find(group => group.by === PROPHET_SAYS);
-  const author = (fact: PersonFact) => `قال ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}:`;
   return <>
     {prophet && (
       <SayingBand by={PROPHET_SAYS} tone={palette.amber} palette={palette}>
@@ -112,14 +111,13 @@ function VirtueList({ person, palette, marked }: { person: AppPerson; palette: P
           <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={his ? palette.amber : undefined} marked={at === marked} />
         ))}
         {groups.filter(group => group !== prophet).flatMap(group => group.items.map(({ fact, at }) => (
-          <QuoteBar key={at} by={group.by ?? (fact.anonymous ? 'قيل:' : author(fact))} pieces={namePieces(fact.text, names)} palette={palette}
+          <QuoteBar key={at} by={group.by ?? (fact.anonymous ? SAID_UNNAMED : undefined)} pieces={namePieces(fact.text, names)} palette={palette}
             marked={at === marked} foot={<PageOf fact={fact} palette={palette} />} />
         )))}
       </View>
     )}
   </>;
 }
-const PROPHET_SAYS = 'قال النبي ﷺ:';
 
 export function Virtues({ person, palette, marked }: { person: AppPerson; palette: Palette; marked?: number }) {
   return <>
@@ -130,14 +128,12 @@ export function Virtues({ person, palette, marked }: { person: AppPerson; palett
 
 function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
   const names = namesOf(person);
-  const author = (fact: PersonFact) => pageSources(fact.refs)[0]?.author ?? 'الذهبي';
-  const named = (fact: PersonFact) => (fact.anonymous ? undefined : fact.by.length ? saidBy(fact)?.replace(/^قالت? /u, '').replace(/:$/u, '') : author(fact));
-  const traits = traitChips(person.appearance, named);
+  const traits = traitChips(person.appearance, speakers);
   return <>
     {traits.length > 0 && <View style={{ padding: 16 }}><TraitChips traits={traits} palette={palette} /></View>}
     <View style={{ padding: 16, paddingTop: traits.length ? 0 : 16, gap: 14 }}>
       {person.appearance.map((fact, i) => (
-        <QuoteBar key={i} by={saidBy(fact) ?? `قال ${author(fact)}:`} pieces={lookPieces(fact.text, names)} palette={palette} size={17} />
+        <QuoteBar key={i} by={saidBy(fact)} pieces={lookPieces(fact.text, names)} palette={palette} size={17} />
       ))}
     </View>
     <Credit facts={person.appearance} palette={palette} />
@@ -157,7 +153,7 @@ function lookPieces(text: string, names: string[]): QuotePiece[] {
 }
 
 const readingOf = (fact: PersonFact, value: string): Reading => ({ value,
-  by: fact.anonymous ? 'قيل' : fact.by.length ? sayerAt(fact) : `عند ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}` });
+  by: fact.anonymous ? UNNAMED : sayerAt(fact) });
 
 function personCells(person: AppPerson, islam = false): FactCell[] {
   const f = person.sex === 'FEMALE';
@@ -175,7 +171,7 @@ function personCells(person: AppPerson, islam = false): FactCell[] {
 export function PersonBrief({ person, palette }: { person: AppPerson; palette: Palette }) {
   const cells = personCells(person);
   const names = namesOf(person);
-  const sayer = (fact: PersonFact, by?: string) => by ?? (fact.anonymous ? 'قيل:' : `قال ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}:`);
+  const sayer = (fact: PersonFact, by?: Sayer) => by ?? (fact.anonymous ? SAID_UNNAMED : undefined);
   return (
     <View>
       <TitleCells title={personName(person)} line={person.fullName?.text} cells={cells} palette={palette} />
@@ -366,7 +362,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
             <AyahPageLink keys={keys} label={`${ayatName(keys)}${facts.some(fact => fact.kind === 'REVEALED_ABOUT') && !allRevealed ? (f ? ' · نزلت فيها' : ' · نزلت فيه') : ''}`} linked={linked} palette={palette} />
             {facts.map(fact => (fact.sahih
               ? <SahihSaying key={fact.text} fact={fact} names={namesOf(person)} palette={palette} />
-              : <QuoteBar key={fact.text} by={saidBy(fact) ?? `قال ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}:`} pieces={namePieces(fact.text, namesOf(person))} palette={palette} size={17} />))}
+              : <QuoteBar key={fact.text} by={saidBy(fact)} pieces={namePieces(fact.text, namesOf(person))} palette={palette} size={17} />))}
           </View>
         ))}
         {told.map(({ story, ayat: set, keys }) => (

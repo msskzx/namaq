@@ -11,13 +11,14 @@ describe('sayer lines', () => {
     expect(sayerAt(fact(['أبو عبيد', 'شباب']))).toBe('عند أبي عبيد، شباب');
   });
 
-  it('says «قالت» for a woman, «قيل» for an unnamed view, and nothing for the author\'s own words', () => {
+  it('says «قالت» for a woman, «قيل» for an unnamed view, and nothing for the author\'s own words: no «قال الذهبي» or «عند الذهبي» of ours (owner, 2026-12-04)', () => {
     expect(saidBy(fact(['عائشة']))).toBe('قالت عائشة:');
     expect(saidBy(fact(['أم سلمة']))).toBe('قالت أم سلمة:');
     expect(saidBy(fact(['أم خالد بنت خالد بن سعيد']))).toBe('قالت أم خالد بنت خالد بن سعيد:');
     expect(saidBy(fact(['أنس']))).toBe('قال أنس:');
     expect(saidBy(fact([], { anonymous: true }))).toBe('قيل:');
     expect(saidBy(fact([]))).toBeUndefined();
+    expect(sayerAt(fact([]))).toBeUndefined();
   });
 });
 

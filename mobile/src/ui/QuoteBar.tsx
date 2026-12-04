@@ -3,11 +3,12 @@ import { View } from 'react-native';
 import EdgeBar from '@/ui/EdgeBar';
 import { Text } from '@/ui/Text';
 import { washOf, type Palette } from '@/lib/theme';
+import type { Sayer } from '@shared/tarajim';
 
 export type QuotePiece = { text: string; name?: boolean; mark?: boolean };
 
 export default function QuoteBar({ pieces = [], by, tone, palette, size = 18, marked = false, quoted = false, foot, lines, children }: {
-  pieces?: QuotePiece[]; by?: string; tone?: string; palette: Palette; size?: number;
+  pieces?: QuotePiece[]; by?: Sayer; tone?: string; palette: Palette; size?: number;
   marked?: boolean; quoted?: boolean; foot?: ReactNode;
   lines?: number;
   children?: ReactNode }) {

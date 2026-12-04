@@ -4,6 +4,7 @@ import { goTo } from '@/lib/ways';
 import { findPerson } from '@/lib/tarajim';
 import { UNIT_WORDS, unitFor, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '@shared/battles/battle';
 import { num } from '@shared/quran/arabicNumber';
+import { bukhariOrder } from '@shared/battles/roster';
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
 import Reference from '@/ui/Reference';
@@ -101,16 +102,17 @@ export function Counts({ battle, palette }: { battle: AppBattle; palette: Palett
   );
 }
 
-export function People({ people, palette, tints, more = [] }: { people: AppPersonLink[]; palette: Palette;
+export function People({ people, palette, tints, more = [], roster = false }: { people: AppPersonLink[]; palette: Palette; roster?: boolean;
   tints?: Map<string, string>;
   more?: { name: string; tint: string }[] }) {
   const linked = useLinked();
+  const shown = roster ? bukhariOrder(people, slug => findPerson(slug)?.nasab?.[0], PROPHET_AGENT) : people;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-      {people.map(person => {
+      {shown.map(person => {
         const tint = tints?.get(person.slug);
         const page = linked && !!findPerson(person.slug);
-        return <Chip key={person.slug} label={person.slug === PROPHET_AGENT ? PROPHET_LABEL : person.name} on={!!tint} lit={!!tint} tint={tint} small palette={palette}
+        return <Chip key={person.slug} label={person.slug === PROPHET_AGENT ? PROPHET_LABEL : person.name} on={!!tint} lit={!!tint} tint={tint} small grow={roster} palette={palette}
           role={page ? 'button' : 'text'} onPress={page ? () => goTo({ pathname: '/person', params: { slug: person.slug } }) : undefined} />;
       })}
       {more.map(one => <Chip key={one.name} label={one.name} on lit tint={one.tint} role="text" small palette={palette} />)}

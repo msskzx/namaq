@@ -168,7 +168,7 @@ function Kirmani({ ayahKey }: { ayahKey: string }) {
   const citation = kirmaniOn(ayahKey);
   return (
     <View style={{ gap: 2 }}>
-      <NamedText text={`قال الكرماني: «${citation.quote.replace(/\n/g, ' ')}»`} size={15} />
+      <NamedText text={`«${citation.quote.replace(/\n/g, ' ')}»`} size={15} />
       <Ref>{`الكرماني، أسرار التكرار في القرآن، ${citation.locator.replace(/^§ [^،]+، /, '').replace(/\d+/g, d => num(Number(d)))}`}</Ref>
     </View>
   );
@@ -213,7 +213,7 @@ function Sadi() {
   const ref = `السعدي، تيسير الكريم الرحمن، ص ${num(passage.pages[0])}`;
   return (
     <View style={{ gap: 2 }}>
-      <NamedText text={`قال السعدي: «${sadiOpening(passage.text)}»`} size={17} />
+      <NamedText text={`«${sadiOpening(passage.text)}»`} size={17} />
       <Ref>{ref}</Ref>
     </View>
   );

@@ -36,7 +36,7 @@ import { prophetStory } from '@/lib/prophets';
 import { findPerson, personName } from '@/lib/tarajim';
 import { People } from '@/components/battles/BattleParts';
 import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
-import { factSources, pageSources, saidBy } from '@shared/tarajim';
+import { factSources, saidBy } from '@shared/tarajim';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
 import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, goTo } from '@/lib/ways';
@@ -102,7 +102,7 @@ export default function AyahScreen() {
           <View style={{ padding: 12 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></View>
           <FactCells palette={palette} cells={[
             { key: 'surah', label: 'السورة', readings: [{ value: surahName(surah) }] },
-            { key: 'ayah', label: 'الآية', readings: [{ value: num(number), by: `من ${num(ayahCounts.get(surah) ?? number)}` }] },
+            { key: 'ayah', label: 'الآية', readings: [{ value: num(number), note: `من ${num(ayahCounts.get(surah) ?? number)}` }] },
             { key: 'juz', label: 'الجزء', readings: [{ value: num(juzOf(key)) }] },
             { key: 'page', label: 'الصفحة', readings: [{ value: num(pageOfAyah(key) ?? 0) }] },
           ]} />
@@ -238,7 +238,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         <Part {...common} Icon={FEATURE_ICON.person} title={section.kind === 'REVEALED_ABOUT' ? 'فيمن نزلت' : 'في التراجم'} sub={personName(person)}
           label={`افتح ${personName(person)}`} open={() => goTo({ pathname: '/person', params: { slug: person.slug } })} source={sourcesOf(factSources(facts, true))}>
           {facts.map(fact => (
-            <QuoteBar key={fact.text} by={saidBy(fact) ?? `قال ${pageSources(fact.refs)[0]?.author ?? 'الذهبي'}:`} palette={palette}>
+            <QuoteBar key={fact.text} by={saidBy(fact)} palette={palette}>
               <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{fact.text}</Text>
             </QuoteBar>
           ))}

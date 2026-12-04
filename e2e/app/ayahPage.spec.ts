@@ -5,20 +5,38 @@ import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder
 import ukbari from '../../shared/data/quran/irabUkbari';
 import { ukbariAt, ukbariCredit } from '../../shared/quran/irab';
 
-// The ayah page's «كلماتها» (owner, 2026-11-30, sketch ayah-sections/words-a2-calm): the ayah is the key. Each word a book
-// explains is in calm gold; tapping one lights it and shows what both books say on it, his name first; the sheet draws the same.
-test('tapping a word of the ayah in «كلماتها» shows what each book says on that word', async ({ page }) => {
+// The ayah page's «كلماتها» (owner, 2026-11-30; chips 2026-12-04, as in the i'rab): the ayah's words are chips, and picking
+// one shows what both books say on it, his name first; the sheet draws the same.
+test('picking a word of the ayah in «كلماتها» shows what each book says on that word', async ({ page }) => {
   await open(page, '/ayah?key=43:79');
-  const words = page.getByRole('link', { name: 'أَبۡرَمُوٓاْ', exact: true });
+  const words = page.getByRole('tab', { name: 'أَبۡرَمُوٓاْ', exact: true }).first();
   await words.scrollIntoViewIfNeeded();
   await words.click();
+  await expect(words).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
-  await page.getByRole('link', { name: 'مُبۡرِمُونَ', exact: true }).click();
+  await expect(page.getByText(/أَبۡرَمُوٓاْ\s*:/)).toHaveCount(0);
+  // Only the words a book explains can be picked; the others stay muted, so the reader sees where the books speak.
+  await expect(page.getByRole('tablist', { name: 'كلمات الآية' }).first().getByRole('tab', { disabled: true }).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true }).first().click();
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
   await page.getByRole('button', { name: 'الكلمة في القرآن' }).click();
   await expect(page).toHaveURL(/\/word\?ids=/);
+});
+
+// No words of ours over a book's (owner, 2026-12-04): when Ibn Qutaybah explains a phrase, its words light up as chips; no
+// heading of the phrase with a colon is written above his words.
+test('a phrase a book explains lights its words, with no heading of ours above the book', async ({ page }) => {
+  await open(page, '/ayah?key=2:2');
+  const words = page.getByRole('tablist', { name: 'كلمات الآية' }).first().getByRole('tab');
+  await words.nth(3).scrollIntoViewIfNeeded();
+  await words.nth(3).click();
+  await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
+  for (const at of [2, 3, 4]) await expect(words.nth(at)).toHaveAttribute('aria-selected', 'true');
+  await expect(words.nth(1)).toHaveAttribute('aria-selected', 'false');
+  const phrase = (await Promise.all([2, 3, 4].map(at => words.nth(at).innerText()))).join(' ');
+  await expect(page.getByText(`${phrase}:`)).toHaveCount(0);
 });
 
 // One kind of section (owner, 2026-11-30): the feature's view in a card capped at 2/3 of the screen with a fade. Its one
@@ -31,8 +49,7 @@ test('a section\'s «افتح» goes to the feature\'s page, not a sheet', async
   await book.click();
   await expect(page).toHaveURL(/\/book\?.*id=sadi/);
   await open(page, '/ayah?key=10:86');
-  // Owner, 2026-12-03: no «قال السعدي:» of ours over his words; the source line under the card names him.
-  await expect(page.getByText('قال السعدي:', { exact: true })).toHaveCount(0);
+  // Owner, 2026-12-03: the source line under the card names him (the `Sayer` type keeps a label of ours off it).
   await expect(page.getByRole('button', { name: /^المصدر: .*(السعدي|تيسير الكريم الرحمن)/ }).first()).toBeVisible();
 });
 
@@ -83,7 +100,8 @@ test.describe('with al-Kashshaf downloaded', () => {
 // al-Suyuti's paragraph shows with the ayah it lights.
 test('the i\'rab section switches words in place, and the balagha section shows al-Suyuti\'s paragraph', async ({ page }) => {
   await open(page, '/ayah?key=1:2');
-  const chips = page.getByRole('tablist', { name: 'كلمات الآية' });
+  // «كلماتها» comes before the i'rab on the page (ORDER in mobile/src/lib/ayahPage.ts), and both pick the ayah's words.
+  const chips = page.getByRole('tablist', { name: 'كلمات الآية' }).last();
   await chips.scrollIntoViewIfNeeded();
   await expect(page.getByText('مضاف إليه', { exact: true })).toHaveCount(0);
   await chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true }).click();
