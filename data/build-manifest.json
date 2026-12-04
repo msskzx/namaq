@@ -44,11 +44,11 @@
    "turath-23193": "1fc4160c70a7c6c7561bc80da5161458fafbf18eb10eff4100d4bd265f501f0f"
   },
   "files": {
-   "scripts/lexicon/aliases.json": "1727db555c4698bcfe7e32b605a89a36c2026b3b84020f8f0ae51598af1434d1"
+   "scripts/lexicon/aliases.json": "1e38efa6dece7d41bbc1e36d2f1d2641df993871aa0bbb6e8c78eef13ba52ab9"
   },
   "outputs": {
    "shared/data/lexicon/mukhtar.d.ts": "d4f5c7ca4d3520e54b2b7f8e928a3bd079e9b0ed7e80a33a782832a3a50e860e",
-   "shared/data/lexicon/mukhtar.js": "3a4b5c9c960fdadcdd55d8bf44d5b2bb77bf89a268cbe485d8a649c7a8492752"
+   "shared/data/lexicon/mukhtar.js": "881963eb189b015006c166f2fcb553185da556d7f30179d4d57c48ec6b272ec9"
   }
  }
 }

@@ -18,4 +18,4 @@ R0040 already noted the ⦗page⦘ marks in turath exports; the Mukhtar build mi
 
 The host dropped one heading outright: «أ م ت» on printed page 21 (host page 174) starts with «- (الْأَمْتُ)», so the entry has no key. An alias can point at an entry with no key, and أمت (Taha 107) reaches it that way.
 
-Seventeen Quran roots still have no entry, among them حطب and نكح. The host pages around them run without a gap (810 to 816 and 3397 to 3406), so the host lost no page there; whether the print has them is a check against the scans in the data pass.
+Sixteen Quran roots still have no entry, among them حطب and نكح. مرا reaches «م ر ا» on page 3085 by alias: al-Razi spells two headings «م ر ا», and only the first holds «(الْمَرْءُ)». The host pages around them run without a gap (810 to 816 and 3397 to 3406), so the host lost no page there; whether the print has them is a check against the scans in the data pass.
