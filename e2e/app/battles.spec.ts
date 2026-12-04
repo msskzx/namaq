@@ -21,8 +21,8 @@ test('the maps list the battles with their numbers, and Badr opens with its map,
   await expect(page.getByRole('heading', { name: 'من استشهد يومئذ' })).toBeVisible();
   // Every page shares (release 1): the head as one picture, and each scene of the course.
   await expect(page.getByRole('button', { name: 'شارك غزوة بدر' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'شارك عدة أهل بدر' })).toBeVisible();
-  // A section's reference opens to the quote it stands on.
-  await page.getByRole('button', { name: 'سير أعلام النبلاء، السيرة ١، ص ٣٢٥' }).click();
+  await expect(page.getByRole('button', { name: 'شارك المشهد ١' })).toBeVisible();
+  // A section's one source line opens to the quote it stands on; the numbers come last.
+  await page.getByRole('button', { name: 'المصدر: سير أعلام النبلاء', exact: true }).last().click();
   await expect(page.getByText(/ثلاثمائة وثلاثة عشر رجلا/)).toBeVisible();
 });
