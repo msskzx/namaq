@@ -43,7 +43,13 @@ export function arrowHead(tip: { x: number; y: number }, u: { x: number; y: numb
   return { back, head: head.map(pt => `${pt.x},${pt.y}`).join(' ') };
 }
 export const DOUBT = 'على خلاف';
-export const Doubt = ({ palette }: { palette: Palette }) => <Text style={{ color: palette.muted }}>{` ${DOUBT}`}</Text>;
+export const DOUBT_DASH = '6 5';
+export const DoubtKey = ({ palette }: { palette: Palette }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+    <Svg width={22} height={4}><Line x1={0} y1={2} x2={22} y2={2} stroke={palette.muted} strokeWidth={2} strokeDasharray={DOUBT_DASH} /></Svg>
+    <Text style={{ color: palette.muted, fontSize: 13 }}>{DOUBT}</Text>
+  </View>
+);
 
 const firstName = (node: GraphNode) => personName(node).split(/\s+بنت?\s+/u)[0];
 
@@ -110,13 +116,14 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
   const ground = inCard ? palette.card : palette.paper;
   const lines = steps.map(step => {
     const { word, doubt, who, of } = tieName(GRAPH, step);
+    const note = step.link.disputed ? '' : doubt;
     const p = place.get(who)!;
     const q = place.get(of)!;
     const a = edge(p, q, p.w / 2, p.h / 2);
     const tip = edge(q, p, q.w / 2, q.h / 2);
     const long = Math.hypot(tip.x - a.x, tip.y - a.y) || 1;
     const u = { x: (tip.x - a.x) / long, y: (tip.y - a.y) / long };
-    return { step, word, doubt, who, p, q, a, tip, u, color: kindColor(palette, step.kind) };
+    return { step, word, doubt: note, who, p, q, a, tip, u, color: kindColor(palette, step.kind) };
   }).reduce<{ step: Step; word: string; doubt: string; who: string; p: Place; q: Place; a: { x: number; y: number }; tip: { x: number; y: number }; u: { x: number; y: number }; color: string }[]>((kept, line) => {
     const same = kept.find(other => [other.step.from, other.step.to].sort().join('|') === [line.step.from, line.step.to].sort().join('|'));
     if (same) same.word = `${same.word} · ${line.who === same.who ? line.word : tieName(GRAPH, turned(GRAPH, line.step)).word}`;
@@ -134,7 +141,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
         {lines.map(({ step, a, tip, u, color }) => {
           const { back, head } = arrowHead(tip, u);
           return [
-            <Line key={`${step.from}>${step.to}`} x1={a.x} y1={a.y} x2={back.x} y2={back.y} stroke={color} strokeWidth={2} strokeOpacity={lit(step) ? 1 : DIM} />,
+            <Line key={`${step.from}>${step.to}`} x1={a.x} y1={a.y} x2={back.x} y2={back.y} stroke={color} strokeWidth={2} strokeOpacity={lit(step) ? 1 : DIM} strokeDasharray={step.link.disputed ? DOUBT_DASH : undefined} />,
             <Polygon key={`${step.from}>${step.to}^`} points={head} fill={color} fillOpacity={lit(step) ? 1 : DIM} />,
           ];
         })}
