@@ -116,11 +116,6 @@
       "count": 1
     }
   },
-  "src/screens/battle.tsx": {
-    "react-hooks/refs": {
-      "count": 1
-    }
-  },
   "src/screens/library.tsx": {
     "react-hooks/refs": {
       "count": 8
