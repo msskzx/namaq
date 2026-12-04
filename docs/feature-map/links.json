@@ -4503,7 +4503,7 @@
  },
  {
   "file": "mobile/src/screens/story.tsx",
-  "line": 75,
+  "line": 76,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",
