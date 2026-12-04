@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
@@ -344,6 +345,40 @@ test('dragging after a long press selects several words, and «نسيت» marks 
   }).toPass({ timeout: 15_000 });
   await bubble(page, 'نسيت: الآية أو ما أضاءته', `نسيت «${phrase}»`);
   await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {}).sort()).toEqual(['1:2:0', '1:2:1', '1:2:2']);
+});
+
+test.describe('revealing words in recite mode', () => {
+  test.use({ seed: { 'reader-place': { page: 1, position: { start: '1:2', shown: null, words: 0 } } } });
+  const watchVeils = (page: Page) => page.evaluate(() => {
+    const seen = window as unknown as { veils: number };
+    seen.veils = 0;
+    new MutationObserver(() => { seen.veils = Math.max(seen.veils, document.querySelectorAll('[data-testid="reveal-veil"]').length); })
+      .observe(document.body, { childList: true, subtree: true });
+  });
+  const veilsSeen = (page: Page) => page.evaluate(() => (window as unknown as { veils: number }).veils);
+  const shownAyah = async (page: Page) => (await stored<{ position: { shown: string | null } }>(page, 'reader-place'))?.position.shown;
+
+  // Owner, 2026-12-04: a revealed word emerges from its veil; words already shown never fade.
+  test('only words revealed by a step fade in, and the fade ends', async ({ page }) => {
+    await open(page, '/read');
+    await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
+    await expect(page.getByTestId('reveal-veil')).toHaveCount(0);
+    await watchVeils(page);
+    await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
+    await expect.poll(() => shownAyah(page)).toBe('1:2');
+    await expect.poll(() => veilsSeen(page)).toBeGreaterThan(0);
+    await expect(page.getByTestId('reveal-veil')).toHaveCount(0);
+  });
+
+  test('with Reduce Motion the words appear at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/read');
+    await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
+    await watchVeils(page);
+    await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
+    await expect.poll(() => shownAyah(page)).toBe('1:2');
+    expect(await veilsSeen(page)).toBe(0);
+  });
 });
 
 test.describe('word review', () => {

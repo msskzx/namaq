@@ -18,6 +18,7 @@ import { QuranLine } from './quran/text/QuranLines';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import SavedCircle from '@/ui/SavedCircle';
 import { forgotWord } from '@shared/ayahMarks';
+import { RevealVeil } from '@/ui/Reveal';
 
 const BASMALA = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 const BASE = 40;
@@ -68,9 +69,13 @@ export type Checked = { key: string; right: number[]; wrong: number[]; typed: Re
 
 const HOLD = { top: 4000, bottom: 4000, left: 4000, right: 4000 };
 
-function Word({ press, onLayout, hold, children }: { press?: object; onLayout?: (event: LayoutChangeEvent) => void; hold?: (view: ComponentRef<typeof View> | null) => void; children: React.ReactNode }) {
-  return press ? <Pressable ref={hold} {...press} onLayout={onLayout}>{children}</Pressable> : <View onLayout={onLayout}>{children}</View>;
+function Word({ press, onLayout, hold, over, children }: { press?: object; onLayout?: (event: LayoutChangeEvent) => void; hold?: (view: ComponentRef<typeof View> | null) => void; over?: React.ReactNode; children: React.ReactNode }) {
+  return <View onLayout={onLayout}>{press ? <Pressable ref={hold} {...press}>{children}</Pressable> : children}{over}</View>;
 }
+
+const veilLook = (look: string, text: string, size: number, palette: Palette) => (look.startsWith('box:')
+  ? <WriteBox text={text} size={size} palette={palette} typed={look.slice(4)} active={false} onPress={() => {}} />
+  : <Veil text={text} size={size} palette={palette} faint={look === 'faint'} next={look === 'next'} />);
 
 type Box = { x: number; y: number; w: number; h: number };
 type Body = { width: number; height: number; of?: string };
@@ -364,12 +369,16 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                       const writing = !!group.word && wordHidden && write?.key === key;
                       const graded = !wordHidden && checked?.key === key ? (checked.right.includes(rel) ? palette.green : checked.wrong.includes(rel) ? palette.amber : null) : null;
                       const mistyped = graded === palette.amber && group.word ? checked!.typed[rel] : '';
+                      const boxed = writing && write.targets.includes(rel);
+                      const veilNext = next === key && !(group.ayah === 1 && group.surah !== undefined && firstHidden(group.surah));
+                      const look = boxed ? `box:${write.typed[rel] ?? ''}` : writing ? 'faint' : veilNext ? 'next' : 'plain';
                       return (
-                        <Word key={at} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}>
+                        <Word key={group.word ? `${key}:${rel}` : `${row.id}:${at}`} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}
+                          over={recite && group.word ? <RevealVeil hidden={wordHidden} start={recite.start} look={look} under={palette.card} draw={was => veilLook(was, group.word!, size, palette)} /> : null}>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        {writing && write.targets.includes(rel)
+                        {boxed
                           ? <WriteBox text={group.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
-                          : wordHidden && group.word ? <Veil text={group.word} size={size} palette={palette} faint={writing} next={next === key && !(group.ayah === 1 && group.surah !== undefined && firstHidden(group.surah))} /> : null}
+                          : wordHidden && group.word ? <Veil text={group.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
                         <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? palette.ink }}>
                           {wordHidden ? '' : group.word}
