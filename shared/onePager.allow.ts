@@ -1,0 +1,38 @@
+export type Patterns = Partial<Record<'pagingEnabled' | 'snapToInterval' | 'snapToOffsets' | 'Gesture.Pan(' | 'Gesture.Fling(' | 'PanResponder.create', number>>;
+export type Allowed = { counts: Patterns; reason: string };
+
+export const PAGER = 'mobile/src/ui/Pager.tsx';
+
+export const TO_MOVE: Record<string, Allowed> = {
+  'mobile/src/components/EventPlaces.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'turns a story\'s places by a hand-made pan' },
+  'mobile/src/components/Tour.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'turns the first-run tour\'s steps by a hand-made pan' },
+  'mobile/src/components/ComparePager.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for compare visits' },
+  'mobile/src/screens/hadithSahih.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for the Sahih\'s hadiths' },
+  'mobile/src/screens/stories.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for the year pages' },
+  'mobile/src/screens/utilities.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for the tools' },
+  'mobile/src/components/ShareSheet.tsx': { counts: { pagingEnabled: 1 }, reason: 'a paging ScrollView for the pictures to share' },
+};
+
+export const STAYS: Record<string, Allowed> = {
+  [PAGER]: { counts: { pagingEnabled: 1 }, reason: 'the one entry for a page-to-page swipe' },
+  'mobile/src/components/RahmanScene.tsx': { counts: { pagingEnabled: 1 }, reason: 'vertical scene steps, not a sideways page turn; Pager is horizontal' },
+  'mobile/src/components/ReaderPager.tsx': { counts: { 'Gesture.Pan(': 3 }, reason: 'the mushaf: page turn with pinch, zoom and the pull for the index in one gesture set (R0058)' },
+  'mobile/src/components/TreeCard.tsx': { counts: { 'Gesture.Pan(': 2 }, reason: 'pans a zoomed tree; its lane swipe serves TreePager only (see LANE)' },
+  'mobile/src/components/MatrixCard.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'slides a matrix\'s columns; its lane swipe serves TreePager only (see LANE)' },
+  'mobile/src/components/DarkSea.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a vertical drag steps the an-Nur sea scene down through its layers of darkness, not a sideways page turn' },
+  'mobile/src/ui/Sheet.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a swipe down closes the sheet' },
+  'mobile/src/ui/FloatingBar.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a floating bar to where the reader wants it' },
+  'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'lifts a surah and drops it on its number' },
+  'mobile/src/ui/AyahMenuPress.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a long press then a drag selects ayat or words' },
+  'mobile/src/ui/DrawerSheet.tsx': { counts: { 'PanResponder.create': 1 }, reason: 'drags the drawer sheet up and down' },
+};
+
+export const HAND_PAGERS: Record<string, { importers: string[] }> = {
+  'components/EventPlaces': { importers: ['mobile/src/components/HomeFeed.tsx', 'mobile/src/components/ProphetStory.tsx', 'mobile/src/components/Tour.tsx'] },
+  'components/Tour': { importers: ['mobile/src/app/(tabs)/(home)/index.tsx'] },
+  'components/ComparePager': { importers: ['mobile/src/screens/compare.tsx'] },
+  'components/TreePager': { importers: ['mobile/src/components/AyahPreviewSheet.tsx', 'mobile/src/components/TreePost.tsx', 'mobile/src/screens/branches.tsx'] },
+  'components/ReaderPager': { importers: ['mobile/src/components/Reader.tsx', 'mobile/src/screens/book.tsx'] },
+};
+
+export const LANE_USERS = ['mobile/src/components/MatrixCard.tsx', 'mobile/src/components/TreePager.tsx'];
