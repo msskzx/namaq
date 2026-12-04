@@ -1,7 +1,7 @@
 [
  {
   "file": "mobile/src/app/(tabs)/(home)/index.tsx",
-  "line": 61,
+  "line": 62,
   "owner": "HomeScreen",
   "key": "search",
   "label": null,
@@ -2292,7 +2292,7 @@
  },
  {
   "file": "mobile/src/components/MatrixCard.tsx",
-  "line": 149,
+  "line": 150,
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",
@@ -2897,7 +2897,7 @@
  },
  {
   "file": "mobile/src/components/TreePager.tsx",
-  "line": 208,
+  "line": 210,
   "owner": "TreePager",
   "key": "openCompare",
   "label": null,
@@ -2948,7 +2948,7 @@
  },
  {
   "file": "mobile/src/components/WordSheet.tsx",
-  "line": 113,
+  "line": 118,
   "owner": "WordView",
   "key": "open",
   "label": null,
@@ -3054,7 +3054,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 90,
+  "line": 91,
   "owner": "AyahScreen",
   "key": "back",
   "label": null,
@@ -3067,7 +3067,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 93,
+  "line": 94,
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -3080,7 +3080,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 95,
+  "line": 96,
   "owner": "AyahScreen",
   "key": "onPress",
   "label": "سمّع من هذه الآية",
@@ -3093,7 +3093,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 119,
+  "line": 120,
   "owner": "AyahScreen",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -3106,7 +3106,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 137,
+  "line": 138,
   "owner": "TreesPart",
   "key": "onPress",
   "label": "افتح متشابهات الآية",
@@ -3119,7 +3119,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 158,
+  "line": 159,
   "owner": "SectionPart",
   "key": "open",
   "label": "التفسير في الكتاب",
@@ -3132,7 +3132,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 171,
+  "line": 172,
   "owner": "SectionPart",
   "key": "open",
   "label": "القراءات في صفحتها",
@@ -3145,7 +3145,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 183,
+  "line": 184,
   "owner": "SectionPart",
   "key": "onPress",
   "label": "كل مقارنات ‹›، ‹›",
@@ -3158,7 +3158,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 191,
+  "line": 192,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -3171,7 +3171,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 201,
+  "line": 202,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -3184,7 +3184,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 211,
+  "line": 212,
   "owner": "SectionPart",
   "key": "openStory",
   "label": "افتح ‹›",
@@ -3197,7 +3197,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 220,
+  "line": 221,
   "owner": "SectionPart",
   "key": "onPress",
   "label": null,
@@ -3210,7 +3210,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 238,
+  "line": 239,
   "owner": "SectionPart",
   "key": "open",
   "label": "افتح ‹›",
@@ -3223,7 +3223,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 255,
+  "line": 256,
   "owner": "SectionPart",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -3236,7 +3236,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 270,
+  "line": 271,
   "owner": "ProphetPart",
   "key": "go",
   "label": null,
@@ -3249,7 +3249,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 286,
+  "line": 287,
   "owner": "BalaghaPart",
   "key": "open",
   "label": "الكشاف في الكتاب",
@@ -3262,7 +3262,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 301,
+  "line": 302,
   "owner": "IrabPart",
   "key": "open",
   "label": "العكبري في الكتاب",
@@ -3275,7 +3275,7 @@
  },
  {
   "file": "mobile/src/screens/ayah.tsx",
-  "line": 313,
+  "line": 314,
   "owner": "WordsPart",
   "key": "open",
   "label": "الكلمة في القرآن",
@@ -3288,7 +3288,7 @@
  },
  {
   "file": "mobile/src/screens/ayat.tsx",
-  "line": 40,
+  "line": 41,
   "owner": "AyatScreen",
   "key": "onOpen",
   "label": null,
@@ -3301,7 +3301,7 @@
  },
  {
   "file": "mobile/src/screens/balaghaTerms.tsx",
-  "line": 40,
+  "line": 41,
   "owner": "BalaghaTermsScreen",
   "key": "onPress",
   "label": null,
@@ -3314,7 +3314,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 46,
+  "line": 47,
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,
@@ -3340,7 +3340,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 41,
+  "line": 42,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -3353,7 +3353,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 50,
+  "line": 51,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": null,
@@ -3366,7 +3366,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 59,
+  "line": 60,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -3380,7 +3380,7 @@
  },
  {
   "file": "mobile/src/screens/books.tsx",
-  "line": 60,
+  "line": 61,
   "owner": "BookCard",
   "key": "open",
   "label": null,
@@ -3394,7 +3394,7 @@
  },
  {
   "file": "mobile/src/screens/dhikr.tsx",
-  "line": 62,
+  "line": 64,
   "owner": "DhikrScreen",
   "key": "back",
   "label": null,
@@ -3472,7 +3472,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 115,
+  "line": 116,
   "owner": "HadithScreen",
   "key": "onPress",
   "label": null,
@@ -3485,7 +3485,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 129,
+  "line": 130,
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,
@@ -3498,7 +3498,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 129,
+  "line": 130,
   "owner": "HadithScreen",
   "key": "onOpenKitab",
   "label": null,
@@ -3511,7 +3511,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 133,
+  "line": 134,
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,
@@ -3524,7 +3524,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 27,
+  "line": 28,
   "owner": "HadithBookScreen",
   "key": "back",
   "label": null,
@@ -3537,7 +3537,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 35,
+  "line": 36,
   "owner": "HadithBookScreen",
   "key": "onPress",
   "label": null,
@@ -3550,7 +3550,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 45,
+  "line": 46,
   "owner": "HadithBookScreen",
   "key": "onOpenKitab",
   "label": null,
@@ -3563,7 +3563,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 50,
+  "line": 51,
   "owner": "HadithBookScreen",
   "key": "onOpen",
   "label": null,
@@ -3576,7 +3576,7 @@
  },
  {
   "file": "mobile/src/screens/hadithBook.tsx",
-  "line": 50,
+  "line": 51,
   "owner": "HadithBookScreen",
   "key": "onOpenBab",
   "label": null,
@@ -3589,7 +3589,7 @@
  },
  {
   "file": "mobile/src/screens/hadithForty.tsx",
-  "line": 142,
+  "line": 143,
   "owner": "HadithFortyScreen",
   "key": "back",
   "label": null,
@@ -3602,7 +3602,7 @@
  },
  {
   "file": "mobile/src/screens/hadithForty.tsx",
-  "line": 144,
+  "line": 145,
   "owner": "HadithFortyScreen",
   "key": "unit",
   "label": null,
@@ -3628,7 +3628,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 58,
+  "line": 59,
   "owner": "KitabIndex",
   "key": "back",
   "label": null,
@@ -3641,7 +3641,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 93,
+  "line": 95,
   "owner": "BabPage",
   "key": "back",
   "label": null,
@@ -3654,7 +3654,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 94,
+  "line": 96,
   "owner": "BabPage",
   "key": "go",
   "label": null,
@@ -3667,7 +3667,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 104,
+  "line": 106,
   "owner": "BabPage",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3680,7 +3680,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 118,
+  "line": 120,
   "owner": "BabPage",
   "key": "onPress",
   "label": null,
@@ -3693,7 +3693,7 @@
  },
  {
   "file": "mobile/src/screens/hadithKitab.tsx",
-  "line": 134,
+  "line": 136,
   "owner": "HadithKitabScreen",
   "key": "back",
   "label": null,
@@ -3706,7 +3706,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 39,
+  "line": 40,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3719,7 +3719,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 39,
+  "line": 40,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3732,7 +3732,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 55,
+  "line": 56,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "افتح ‹› ‹›",
@@ -3745,7 +3745,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 78,
+  "line": 79,
   "owner": "InHadith",
   "key": "onPress",
   "label": "‹› · ‹›",
@@ -3758,7 +3758,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 109,
+  "line": 110,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,
@@ -3771,7 +3771,7 @@
  },
  {
   "file": "mobile/src/screens/hadithUnit.tsx",
-  "line": 51,
+  "line": 52,
   "owner": "HadithUnitScreen",
   "key": "back",
   "label": null,
@@ -3784,7 +3784,7 @@
  },
  {
   "file": "mobile/src/screens/hadithUnit.tsx",
-  "line": 55,
+  "line": 56,
   "owner": "HadithUnitScreen",
   "key": "open",
   "label": null,
@@ -3812,7 +3812,7 @@
  },
  {
   "file": "mobile/src/screens/info.tsx",
-  "line": 107,
+  "line": 108,
   "owner": "InfoScreen",
   "key": "back",
   "label": null,
@@ -3827,7 +3827,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -3840,7 +3840,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -3853,7 +3853,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -3866,7 +3866,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -3879,7 +3879,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -3892,7 +3892,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 124,
+  "line": 125,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -3905,7 +3905,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 136,
+  "line": 137,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -3918,7 +3918,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 34,
+  "line": 35,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -3949,7 +3949,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 175,
+  "line": 176,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,
@@ -3962,7 +3962,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 59,
+  "line": 60,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -4111,7 +4111,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 392,
+  "line": 393,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -4124,7 +4124,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 394,
+  "line": 395,
   "owner": "PersonScreen",
   "key": "tree",
   "label": "شجرة النسب",
@@ -4137,7 +4137,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 401,
+  "line": 402,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
@@ -4150,7 +4150,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 409,
+  "line": 410,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -4180,7 +4180,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 33,
+  "line": 34,
   "owner": "PartyStart",
   "key": "start",
   "label": "ابدأ",
@@ -4193,7 +4193,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/party/index.tsx",
-  "line": 42,
+  "line": 43,
   "owner": "PartyStart",
   "key": "join",
   "label": "انضم",
@@ -4206,7 +4206,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 70,
+  "line": 71,
   "owner": "SoloSetup",
   "key": "start",
   "label": "ابدأ الاختبار",
@@ -4219,7 +4219,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 86,
+  "line": 87,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",
@@ -4232,7 +4232,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 77,
+  "line": 78,
   "owner": "QuizzesScreen",
   "key": "five",
   "label": null,
@@ -4245,7 +4245,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 93,
+  "line": 94,
   "owner": "QuizzesScreen",
   "key": "onPress",
   "label": "اختبار مخصص",
@@ -4258,7 +4258,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 94,
+  "line": 95,
   "owner": "QuizzesScreen",
   "key": "onPress",
   "label": "اختبار جماعي",
@@ -4427,7 +4427,7 @@
  },
  {
   "file": "mobile/src/screens/scenes.tsx",
-  "line": 25,
+  "line": 26,
   "owner": "ScenesScreen",
   "key": "onPress",
   "label": null,
@@ -4440,7 +4440,7 @@
  },
  {
   "file": "mobile/src/screens/scenes.tsx",
-  "line": 28,
+  "line": 29,
   "owner": "ScenesScreen",
   "key": "onPress",
   "label": null,
@@ -4453,7 +4453,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 36,
+  "line": 37,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -4466,7 +4466,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 57,
+  "line": 58,
   "owner": "ChapterCard",
   "key": "onPress",
   "label": null,
@@ -4496,7 +4496,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 43,
+  "line": 44,
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "كل التراجم",
@@ -4509,7 +4509,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 46,
+  "line": 47,
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "قصص السيرة",
@@ -4522,7 +4522,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 47,
+  "line": 48,
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "الغزوات والمعارك",
@@ -4535,7 +4535,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 51,
+  "line": 52,
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "النسب",
@@ -4548,7 +4548,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 52,
+  "line": 53,
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "بين عدة أشخاص",
@@ -4561,7 +4561,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 53,
+  "line": 54,
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "حياتهم جنبًا إلى جنب",
@@ -4574,7 +4574,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 34,
+  "line": 35,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -4587,7 +4587,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 54,
+  "line": 55,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -4600,7 +4600,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 55,
+  "line": 56,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -4613,7 +4613,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 56,
+  "line": 57,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -4626,7 +4626,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 64,
+  "line": 65,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
@@ -4639,7 +4639,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 73,
+  "line": 74,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
@@ -4652,7 +4652,7 @@
  },
  {
   "file": "mobile/src/screens/words.tsx",
-  "line": 47,
+  "line": 49,
   "owner": "WordsScreen",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
@@ -4687,7 +4687,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 53,
+  "line": 61,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -4749,7 +4749,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 54,
+  "line": 62,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",
@@ -4811,7 +4811,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 68,
+  "line": 76,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",

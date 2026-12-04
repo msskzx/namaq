@@ -56,10 +56,10 @@ flowchart RL
 |  | (onPress) | [الغزوة](battle.md) | [screens/person.tsx:334](../../mobile/src/screens/person.tsx#L334) |
 |  | تنقّل في صلاته | [الصلات](ties.md) | [screens/person.tsx:343](../../mobile/src/screens/person.tsx#L343) |
 |  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/person.tsx:344](../../mobile/src/screens/person.tsx#L344) |
-| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:392](../../mobile/src/screens/person.tsx#L392) |
-|  | شجرة النسب | [النسب](nasab.md) | [screens/person.tsx:394](../../mobile/src/screens/person.tsx#L394) |
-|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:401](../../mobile/src/screens/person.tsx#L401) |
-| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:409](../../mobile/src/screens/person.tsx#L409) |
+| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:393](../../mobile/src/screens/person.tsx#L393) |
+|  | شجرة النسب | [النسب](nasab.md) | [screens/person.tsx:395](../../mobile/src/screens/person.tsx#L395) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:402](../../mobile/src/screens/person.tsx#L402) |
+| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:410](../../mobile/src/screens/person.tsx#L410) |
 
 ## Sheets
 
