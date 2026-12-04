@@ -74,7 +74,11 @@ export function pinsOf<P extends { name: string }>(places: readonly (P & { x: nu
 
 export type PlacedLabel = { x: number; y: number; anchor: 'start' | 'middle' | 'end'; box: [number, number, number, number] };
 
-const LETTER = 0.5;
+export const LABEL_HALO = 2;
+
+export const MAP_MARK = { pinName: 16, cityName: 14, city: 7, litGlow: 16 };
+
+const AMIRI_INK = { advance: 0.52, up: 1.02, down: 0.56 };
 
 const overlaps = (a: readonly number[], b: readonly number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
@@ -90,13 +94,20 @@ export function placeLabels(pins: readonly { x: number; y: number; text: string;
   const taken: number[][] = pins.map(({ x, y, r = 8 }) => [x - r, y - r, x + r, y + r]);
   return pins.map(({ x, y, text, size, r = 8 }, own) => {
     if (!text) return null;
-    const wide = text.length * size * LETTER;
-    const spots: PlacedLabel[] = [r + 4, r + 4 + size].flatMap((gap): PlacedLabel[] => [
-      { x: x + gap, y: y + size / 3, anchor: 'start', box: [x + gap, y - size / 2, x + gap + wide, y + size / 2] },
-      { x: x - gap, y: y + size / 3, anchor: 'end', box: [x - gap - wide, y - size / 2, x - gap, y + size / 2] },
-      { x, y: y - gap - size / 6, anchor: 'middle', box: [x - wide / 2, y - gap - size, x + wide / 2, y - gap] },
-      { x, y: y + gap + size * 0.8, anchor: 'middle', box: [x - wide / 2, y + gap, x + wide / 2, y + gap + size] },
-    ]);
+    const wide = text.length * size * AMIRI_INK.advance;
+    const up = AMIRI_INK.up * size + LABEL_HALO;
+    const down = AMIRI_INK.down * size + LABEL_HALO;
+    const middle = y + (up - down) / 2;
+    const spots: PlacedLabel[] = [r + 4, r + 4 + size].flatMap((gap): PlacedLabel[] => {
+      const above = y - gap - down;
+      const below = y + gap + up;
+      const beside = (line: number): PlacedLabel[] => [
+        { x: x + gap, y: line, anchor: 'start', box: [x + gap - LABEL_HALO, line - up, x + gap + wide + LABEL_HALO, line + down] },
+        { x: x - gap, y: line, anchor: 'end', box: [x - gap - wide - LABEL_HALO, line - up, x - gap + LABEL_HALO, line + down] },
+      ];
+      const over = (line: number): PlacedLabel => ({ x, y: line, anchor: 'middle', box: [x - wide / 2 - LABEL_HALO, line - up, x + wide / 2 + LABEL_HALO, line + down] });
+      return [...beside(middle), over(above), over(below), ...beside(above), ...beside(below)];
+    });
     const spot = spots.find(({ box }) => box[0] >= 0 && box[2] <= width && box[1] >= room.top && box[3] <= room.bottom
       && taken.every((other, i) => i === own || !overlaps(box, other)));
     if (spot) taken.push(spot.box);
