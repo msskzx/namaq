@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, test } from './fixtures';
+import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, tapOutside, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
@@ -300,7 +300,7 @@ test('listening starts from a long press, and its sheet keeps the repeats and th
   await page.getByRole('button', { name: 'القارئ والتنزيل' }).click();
   await page.getByRole('radio', { name: /الحصري \(المعلّم\)/ }).click();
   await expect.poll(() => stored<number>(page, 'reciter')).toBe(12);
-  await page.keyboard.press('Escape');
+  await tapOutside(page);
   await page.getByRole('button', { name: 'أوقف الاستماع' }).click();
   await expect(bar).toBeHidden();
 });
