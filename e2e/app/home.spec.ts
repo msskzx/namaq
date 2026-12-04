@@ -75,10 +75,18 @@ test.describe('a new user', () => {
     // Owner, 2026-11-28: in the matrix, the switch to the tree and the way to the mutashabihat share one tree button.
     test('the pair card\'s one tree button switches to the tree or opens the mutashabihat', async ({ page }) => {
       await open(page, '/');
-      const post = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true }).first()
-        .locator('xpath=ancestor::div[.//*[@aria-label="المتشابهات" or @aria-label="عرض المصفوفة"]][1]');
+      // The feed's pairs change by the day, and a pair outside any tree has no tree button: take the first
+      // pair's button row that has one (before the switch «المتشابهات», after it «عرض المصفوفة»).
+      const post = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true })
+        .locator('xpath=ancestor::div[.//*[@aria-label="مشاركة"]][1]')
+        .filter({ has: page.getByRole('button', { name: /^(المتشابهات|عرض المصفوفة)$/ }) }).first();
       const tree = post.getByRole('button', { name: 'المتشابهات', exact: true });
       const sheet = page.getByRole('heading', { name: 'المتشابهات', exact: true }).locator('xpath=..');
+      await page.mouse.move(195, 500);
+      await expect(async () => {
+        if (!await tree.count()) await page.mouse.wheel(0, 3000);
+        expect(await tree.count(), 'no pair in the feed has a tree button').toBeGreaterThan(0);
+      }).toPass({ timeout: 20_000 });
       await tree.scrollIntoViewIfNeeded();
       await tree.click();
       await sheet.getByRole('button', { name: 'عرض الشجرة', exact: true }).click();
