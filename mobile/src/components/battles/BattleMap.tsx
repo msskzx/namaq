@@ -8,14 +8,16 @@ import { LANDMARKS, PLACES } from '@shared/battles/places';
 import type { Palette } from '@/lib/theme';
 import TapRow from '@/ui/TapRow';
 import { MIN_TAP } from '@/ui/tapSize';
+import { HERE_SAID } from '@/ui/hereRow';
 import { num } from '@shared/quran/arabicNumber';
 
 export const MAP_ASPECT = 0.85;
 const ASPECT = MAP_ASPECT;
 const NEAR = 7;
+const FOUND_RING = 19;
 
-export type PinLook = 'lit' | 'quiet' | 'choice' | 'selected' | 'right' | 'wrong';
-const HALO: Record<PinLook, number> = { lit: MAP_MARK.litGlow, right: MAP_MARK.litGlow, selected: 15, wrong: 15, choice: 8, quiet: 6 };
+export type PinLook = 'found' | 'lit' | 'quiet' | 'choice' | 'selected' | 'right' | 'wrong';
+const HALO: Record<PinLook, number> = { found: FOUND_RING + 1, lit: MAP_MARK.litGlow, right: MAP_MARK.litGlow, selected: 15, wrong: 15, choice: 8, quiet: 6 };
 export type MapPlace = { name: string; at: LonLat; look?: PinLook };
 
 const KNOWN = LANDMARKS.map(key => PLACES[key].name);
@@ -36,12 +38,12 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
     if (!width) return null;
     const box = fixed ?? frameOf([...places.map(place => place.at), ...cities.map(city => city.at)], ASPECT);
     const { height, at } = projector(box, width);
-    const order: PinLook[] = ['right', 'wrong', 'lit', 'selected', 'choice', 'quiet'];
+    const order: PinLook[] = ['found', 'right', 'wrong', 'lit', 'selected', 'choice', 'quiet'];
     const pins = order.flatMap(look => pinsOf(places.filter(place => (place.look ?? 'lit') === look)
       .map(place => { const [x, y] = at(place.at); return { name: place.name, x, y }; }), PIN_JOIN).map(pin => ({ ...pin, look })))
       .filter((pin, _, all) => pin.look !== 'quiet' || all.every(other => other.look === 'quiet' || Math.hypot(other.x - pin.x, other.y - pin.y) >= PIN_JOIN));
     const shown = cities.map(city => { const [x, y] = at(city.at); return { name: city.name, x, y }; });
-    const named = (look: PinLook) => look === 'lit' || look === 'right' || look === 'wrong';
+    const named = (look: PinLook) => look === 'found' || look === 'lit' || look === 'right' || look === 'wrong';
     const labels = placeLabels([
       ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), KNOWN) : '', size: MAP_MARK.pinName, r: HALO[pin.look] })),
       ...shown.map(city => ({ x: city.x, y: city.y, text: city.name, size: MAP_MARK.cityName, r: MAP_MARK.city / 2 })),
@@ -77,6 +79,11 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
         <Circle cx={x} cy={y} r={15} fill="none" stroke={palette.accent} strokeWidth={1.5} strokeDasharray="4 4" />
         <Circle cx={x} cy={y} r={7.5} fill={palette.accent} stroke={palette.paper} strokeWidth={2} />
       </G>;
+      case 'found': return <G>
+        <Circle cx={x} cy={y} r={MAP_MARK.litGlow} fill={palette.accent} fillOpacity={0.2} />
+        <Circle cx={x} cy={y} r={FOUND_RING} fill="none" stroke={palette.accent} strokeWidth={2.5} />
+        <Circle cx={x} cy={y} r={7.5} fill={palette.accent} stroke={palette.paper} strokeWidth={2} />
+      </G>;
       default: return <G>
         <Circle cx={x} cy={y} r={MAP_MARK.litGlow} fill={palette.accent} fillOpacity={0.2} />
         <Circle cx={x} cy={y} r={7.5} fill={palette.accent} stroke={palette.paper} strokeWidth={2} />
@@ -106,7 +113,7 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
       )}
       {drawing && onPin && drawing.pins.map(({ name, x, y, look }) => (
         <TapRow key={`${look}:${name}`} onPress={() => onPin(name.split('، '))}
-          label={look === 'choice' || look === 'selected' ? `موضع ${num(places.findIndex(place => place.name === name.split('، ')[0]) + 1)}` : name} selected={look === 'choice' || look === 'selected' ? look === 'selected' : undefined}
+          label={look === 'choice' || look === 'selected' ? `موضع ${num(places.findIndex(place => place.name === name.split('، ')[0]) + 1)}` : look === 'found' ? `${name}، ${HERE_SAID}` : name} selected={look === 'choice' || look === 'selected' ? look === 'selected' : undefined}
           style={{ position: 'absolute', left: x - MIN_TAP / 2, top: y - MIN_TAP / 2, width: MIN_TAP, height: MIN_TAP }} />
       ))}
     </View>

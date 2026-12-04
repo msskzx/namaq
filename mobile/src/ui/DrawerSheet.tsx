@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, PanResponder, Platform, ScrollView, View } from 'react-native';
 import { Tap } from '@/ui/Tap';
 import { CARD, type Palette } from '@/lib/theme';
@@ -9,10 +9,14 @@ export type DrawerRest = 'up' | 'half' | 'down';
 const REST_NAMES: Record<DrawerRest, string> = { up: 'مرفوع', half: 'في الوسط', down: 'منزَل، الصورة كلها ظاهرة' };
 const FLICK = 0.3;
 const FLICK_REACH = 160;
+const KEEP_ABOVE = 12;
 
-export default function DrawerSheet({ low, high, floor, bottom = 0, raised = false, onRest, palette, children }: {
+export type DrawerSpot = { y: number };
+
+export default function DrawerSheet({ low, high, floor, bottom = 0, raised = false, keep, onRest, palette, children }: {
   low: number; high: number;
   floor?: number;
+  keep?: DrawerSpot;
   raised?: boolean;
   onRest?: (rest: DrawerRest) => void;
   bottom?: number; palette: Palette; children: React.ReactNode;
@@ -32,6 +36,12 @@ export default function DrawerSheet({ low, high, floor, bottom = 0, raised = fal
     Animated.timing(y, { toValue: at.current, duration: 260, useNativeDriver: false }).start();
   };
   useOnChange([raised], () => { if (raised) settle('up'); else if (rest === 'up') settle('half'); });
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useOnChange([keep], () => {
+    if (!keep) return;
+    if (rest === 'down') settle('half');
+    scroll.current?.scrollTo({ y: Math.max(0, keep.y - KEEP_ABOVE), animated: true });
+  });
   const nearest = (to: number) => (['up', 'half', 'down'] as const).reduce((best, each) => (Math.abs(stops[each] - to) < Math.abs(stops[best] - to) ? each : best));
   const pan = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_, move) => Math.abs(move.dy) > 6,
@@ -52,7 +62,7 @@ export default function DrawerSheet({ low, high, floor, bottom = 0, raised = fal
           <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: palette.rule }} />
         </Tap>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" scrollEnabled={rest !== 'down'} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom + stops[rest], gap: 12 }}>
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" scrollEnabled={rest !== 'down'} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom + stops[rest], gap: 12 }}>
         {children}
       </ScrollView>
     </Animated.View>

@@ -4,9 +4,9 @@ import BATTLES from '../../shared/data/battles/battles.json';
 import { MAP_MARK } from '../../shared/battles/map';
 
 // The maps page (owner, 2026-12-04; sketch /mnt/project-files/maps-page/sketch/ruler-final-dark.png): one map of every place,
-// one timeline of years on a ruler with the undated last, every pin with its book, a search in the top bar, and the feed's
-// year card opening it at its year.
-test('the tarajim tab opens the maps; a year on the ruler lights its places and a search opens a place with its book', async ({ page }) => {
+// one timeline of years on a ruler with the undated last, every pin with its book, a search in the top bar that finds a
+// battle in place, and the feed's year card opening it at its year.
+test('the tarajim tab opens the maps; a year on the ruler lights its places and a search finds a battle in place with its book', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: 'الخرائط' }).click();
@@ -23,10 +23,11 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: 'أنزل اللوح' })).toBeVisible();
   await page.getByRole('button', { name: 'معركة اليرموك' }).click();
   await expect(page.getByRole('button', { name: 'ارفع اللوح' })).toBeVisible();
-  // The pin's sheet puts each battle under its place, and one line names the books that place it.
-  const sheet = page.getByRole('dialog');
-  await expect(sheet.getByRole('button', { name: 'افتح معركة اليرموك' })).toBeVisible();
-  await expect(sheet.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
+  // A pick finds its battle in place (owner, 2026-12-04): no second sheet; its year stays, its card is marked and its pin ringed.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByLabel('معركة اليرموك، أنت هنا')).toBeVisible();
+  await expect(page.getByRole('button', { name: /اليرموك، أنت هنا$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
 });
 
