@@ -620,6 +620,31 @@ test.describe('the forgotten list', () => {
   });
 });
 
+test.describe('the nasab fill card', () => {
+  test.use({ seed: { interests: '["tarajim"]', 'interests-surprise': '0' } });
+
+  // Owner, 2026-12-04 (option ب): the nasab is one line as the books write it, every father shown but the one asked.
+  test('reads the nasab as one line with a single blank, and the blank takes the answer once checked', async ({ page }) => {
+    await open(page, '/');
+    const head = page.getByRole('heading', { name: 'أكمل النسب', exact: true }).first();
+    await expect(async () => {
+      await page.mouse.wheel(0, 2000);
+      await expect(head).toBeAttached({ timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
+    const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
+    await card.scrollIntoViewIfNeeded();
+    const line = card.getByLabel(/^النسب: /);
+    await expect(line).toHaveAttribute('aria-label', /^النسب: .+ (بن|بنت) فراغ( |$)/);
+    await expect(card.getByText('…', { exact: true })).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'تلميح: ابحث عن الجواب' })).toBeAttached();
+    const asked = (await line.getAttribute('aria-label'))!;
+    await card.getByRole('button').filter({ hasText: /\S/, hasNot: page.getByRole('heading') }).first().click();
+    await card.getByRole('button', { name: 'تحقق', exact: true }).click();
+    await expect(page.getByLabel(asked, { exact: true })).toHaveCount(0);
+    await expect(page.getByLabel(asked.split(' فراغ')[0])).toHaveCount(1);
+  });
+});
+
 test.describe('balagha terms in the feed', () => {
   test.use({ seed: { interests: '["balagha"]', 'interests-surprise': '0' } });
 

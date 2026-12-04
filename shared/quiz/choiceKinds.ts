@@ -27,7 +27,6 @@ export const recited = (question: { reveal?: unknown; page?: { recite?: unknown 
 
 
 export const BOX_ASKED = '؟';
-export const BOX_BLANK = '…';
 
 export type ChoiceQuestion = {
   key: string;
@@ -47,6 +46,7 @@ export type ChoiceQuestion = {
   explains?: Record<string, { quote: string; where: string }>;
   alike?: Record<string, { key: string; words: string[] }>;
   boxes?: string[];
+  nasabLine?: { before: string; after: string };
   passage?: string;
   quranChoices?: boolean;
   whereOf?: Record<string, string>;
