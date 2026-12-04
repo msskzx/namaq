@@ -145,6 +145,15 @@ describe('useWebScrollEnd', () => {
     expect(settle).not.toHaveBeenCalled();
   });
 
+  it('does not settle on a scroll the browser sends after unmount, as when a removed pager drops to offset 0', () => {
+    const settle = vi.fn();
+    const view = mount(() => useWebScrollEnd(settle), {});
+    view.unmount();
+    view.seen.current(scroll(0));
+    wait(SCROLL_QUIET_MS);
+    expect(settle).not.toHaveBeenCalled();
+  });
+
   it('leaves native scrolling to onMomentumScrollEnd', () => {
     platform.OS = 'ios';
     const settle = vi.fn();

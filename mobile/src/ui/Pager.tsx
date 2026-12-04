@@ -1,7 +1,11 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { FlatList, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+
+const Hold = createContext<(held: boolean) => void>(() => {});
+
+export const useHoldPager = () => useContext(Hold);
 
 export default function Pager<T>({ data, index, onIndex, keyOf, renderPage }: {
   data: readonly T[]; index: number; onIndex: (index: number) => void; keyOf: (item: T) => string;
@@ -9,6 +13,7 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage }: {
 }) {
   const list = useRef<FlatList<T>>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [held, setHeld] = useState(false);
   const { width } = size;
   const shown = useRef(index);
   const resized = useRef(0);
@@ -39,11 +44,12 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage }: {
       if (width && (next.width !== width || next.height !== size.height)) resized.current = Date.now();
       setSize({ width: next.width, height: next.height });
     }}>
-      {width > 0 && <FlatList ref={list} data={data} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false}
+      {width > 0 && <Hold.Provider value={setHeld}><FlatList ref={list} data={data} horizontal inverted pagingEnabled scrollEnabled={!held} showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={keyOf} getItemLayout={layout} initialScrollIndex={Math.min(index, data.length - 1)}
         initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3} extraData={size}
         onMomentumScrollEnd={settle} onScroll={scrolled} scrollEventThrottle={32} onTouchMove={() => { resized.current = 0; }} onScrollToIndexFailed={() => {}}
-        renderItem={({ item }) => <View style={{ width: size.width, height: size.height, direction: 'rtl' }}>{renderPage(item, size)}</View>} />}
+        renderItem={({ item, index: at }) => <View aria-hidden={at !== index} style={{ width: size.width, height: size.height, direction: 'rtl' }}>{renderPage(item, size)}</View>} /></Hold.Provider>}
     </View>
   );
 }
