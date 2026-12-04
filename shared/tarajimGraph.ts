@@ -218,3 +218,105 @@ export function linkedPairs(graph: PeopleGraph): { a: string; b: string; steps: 
   const through = pairs.filter((pair) => pair.steps.length > 1);
   return family.length ? family : through.length ? through : pairs;
 }
+
+export const FAMILY_KINDS: readonly TieKind[] = ['parent', 'child', 'spouse', 'sibling', 'cousin'];
+
+export interface JoinOptions {
+  kinds: readonly TieKind[];
+  hop: boolean;
+}
+
+const stepOf = (from: string, tie: Tie): Step => ({ from, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
+export function turned(graph: PeopleGraph, step: Step): Step {
+  const back = (graph.ties.get(step.to) ?? []).find((tie) => tie.to === step.from && tie.kind === REVERSE[step.kind] && tie.link === step.link);
+  return back ? stepOf(step.to, back) : step;
+}
+const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+const tieCost = (tie: Tie) => COST[tie.kind] + (tie.link.disputed || tie.link.anonymous ? 3 : 0);
+
+function bridge(graph: PeopleGraph, from: ReadonlySet<string>, to: ReadonlySet<string>, allowed: (tie: Tie) => boolean): Step[] | undefined {
+  const best = new Map<string, number>();
+  const back = new Map<string, Step>();
+  const queue: string[][] = [];
+  for (const start of [...from].sort()) { best.set(start, 0); (queue[0] ??= []).push(start); }
+  for (let cost = 0; cost < queue.length; cost += 1) {
+    for (const at of queue[cost] ?? []) {
+      if (best.get(at)! < cost) continue;
+      if (to.has(at)) {
+        const steps: Step[] = [];
+        for (let node = at; !from.has(node); node = back.get(node)!.from) steps.unshift(back.get(node)!);
+        return steps;
+      }
+      for (const tie of graph.ties.get(at) ?? []) {
+        if (!allowed(tie)) continue;
+        const next = cost + tieCost(tie);
+        if (next >= (best.get(tie.to) ?? Infinity)) continue;
+        best.set(tie.to, next);
+        back.set(tie.to, stepOf(at, tie));
+        (queue[next] ??= []).push(tie.to);
+      }
+    }
+  }
+  return undefined;
+}
+
+export function joinAll(graph: PeopleGraph, people: readonly string[], options: JoinOptions): { steps: Step[]; nodes: string[]; apart: string[] } {
+  const picked = [...new Set(people)].filter((slug) => graph.nodes.has(slug)).sort();
+  const allowed = (tie: Tie) => options.kinds.includes(tie.kind);
+  const steps: Step[] = [];
+  const held = new Set<string>();
+  const add = (step: Step) => {
+    const key = `${pairKey(step.from, step.to)}|${step.kind === 'accompanied' ? 'companion' : step.kind}`;
+    const back = `${pairKey(step.from, step.to)}|${REVERSE[step.kind] === 'accompanied' ? 'companion' : REVERSE[step.kind]}`;
+    if (held.has(key) || held.has(back)) return;
+    held.add(key);
+    steps.push(step);
+  };
+  const tied = new Set<string>();
+  picked.forEach((a, i) => {
+    for (const tie of graph.ties.get(a) ?? []) {
+      if (!allowed(tie) || !picked.slice(i + 1).includes(tie.to)) continue;
+      add(stepOf(a, tie));
+      tied.add(pairKey(a, tie.to));
+    }
+  });
+  if (options.hop) {
+    const family = (tie: Tie) => allowed(tie) && FAMILY_KINDS.includes(tie.kind);
+    picked.forEach((a, i) => {
+      for (const b of picked.slice(i + 1)) {
+        if (tied.has(pairKey(a, b))) continue;
+        const middles = (graph.ties.get(a) ?? []).filter((tie) => family(tie) && !picked.includes(tie.to)).flatMap((first) => {
+          const second = (graph.ties.get(first.to) ?? []).find((tie) => family(tie) && tie.to === b);
+          return second ? [{ first, second, cost: tieCost(first) + tieCost(second) }] : [];
+        }).sort((x, y) => x.cost - y.cost || x.first.to.localeCompare(y.first.to));
+        if (!middles.length) continue;
+        add(stepOf(a, middles[0].first));
+        add(stepOf(middles[0].first.to, middles[0].second));
+      }
+    });
+  }
+  const groupOf = () => {
+    const root = new Map<string, string>();
+    const find = (x: string): string => { while (root.has(x) && root.get(x) !== x) x = root.get(x)!; return x; };
+    for (const step of steps) { const a = find(step.from); const b = find(step.to); if (a !== b) root.set(a, b); }
+    return find;
+  };
+  const stuck = new Set<string>();
+  for (;;) {
+    const find = groupOf();
+    const groups = new Map<string, string[]>();
+    for (const slug of picked) groups.set(find(slug), [...(groups.get(find(slug)) ?? []), slug]);
+    if (groups.size < 2) break;
+    const open = [...groups.entries()].filter(([root]) => !stuck.has(root)).sort(([, a], [, b]) => b.length - a.length || a[0].localeCompare(b[0]));
+    if (!open.length) break;
+    const [root] = open[0];
+    const inside = new Set([...steps.flatMap((step) => [step.from, step.to]), ...picked].filter((slug) => find(slug) === root));
+    const others = new Set(picked.filter((slug) => find(slug) !== root));
+    const path = bridge(graph, inside, others, allowed);
+    if (path) path.forEach(add);
+    else stuck.add(root);
+  }
+  const nodes = [...new Set([...picked, ...steps.flatMap((step) => [step.from, step.to])])];
+  const drawn = new Set(steps.flatMap((step) => [step.from, step.to]));
+  return { steps, nodes, apart: picked.length > 1 ? picked.filter((slug) => !drawn.has(slug)) : [] };
+}

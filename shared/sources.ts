@@ -594,6 +594,12 @@ export const SOURCES: Source[] = [
     licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.darkSea],
   },
   {
+    id: 'd3-force', group: 'code',
+    title: { ar: 'd3-force', en: 'd3-force' }, author: { ar: 'Mike Bostock', en: 'Mike Bostock' },
+    link: { url: 'https://github.com/d3/d3-force', label: 'd3/d3-force' },
+    licence: { ar: 'ISC', en: 'ISC' }, uses: [{ ar: 'رسم الصلات في «بين عدة أشخاص»', en: 'the drawing of ties in «بين عدة أشخاص»' }],
+  },
+  {
     id: 'font-awesome', group: 'code', websiteOnly: true,
     title: { ar: 'أيقونات Font Awesome المجانية', en: 'Font Awesome Free icons' },
     link: { url: 'https://fontawesome.com/license/free', label: 'fontawesome.com' },
