@@ -108,7 +108,7 @@ describe('hiding the quotes', () => {
       const readings = qiraatOf(question.ayahKey!)[Number(question.key.split(':').at(-1))].readings;
       const shown = question.ways!.asked;
       expect(question.ways!.key).toBe(question.ayahKey);
-      expect(question.promptArabic).toBe(`تُقرأ ${readings.map(way => `﴿${way.text.trim()}﴾`).join(' و')}. مَن يقرأ ﴿${readings[shown].text.trim()}﴾؟`);
+      expect(question.promptArabic).toMatch(new RegExp(`^تُقرأ (بوجهين|ب\\S+ أوجه)\\. مَن يقرأ ﴿${readings[shown].text.trim()}﴾؟$`));
       const whole = wholeReaders(readings);
       for (const choice of question.choices) {
         const reads = whole.find(w => w.reader === Number(choice.value))?.reading;
