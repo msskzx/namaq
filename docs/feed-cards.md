@@ -204,4 +204,5 @@ timeline), رتّب, من شهدها؟ / من أمير السرية؟, فيمَ 
 - «مشاهد» has no quiz kind yet: what the darknesses stand for differs between the scholars (each shown by name), so a question
   would ask a disputed point. An order question on the layers is a candidate once more scenes exist. «الرحمن» is still pages
   of ayat and hadith that the Quran and hadith quizzes already ask about.
+- «المعجم» (Mukhtar al-Sihah, 2026-12-04): no card or quiz kind yet. Both wait for the owner's sketch, which the agreed sketch did not show.
 - Tarajim: the battles have the moment card and the sira stories the story card; the people have «من التراجم», «صلة», «من حياته», «لقب وصاحبه», «كنية وصاحبها», «نسبه», «صلاته», «صلة بينهم», «حياتهما», «أين يلتقي نسبهما؟» and the rings.
