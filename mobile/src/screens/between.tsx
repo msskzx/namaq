@@ -18,9 +18,18 @@ import { SearchField } from '@/ui/Field';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, GRAPH, personName, searchPeople } from '@/lib/tarajim';
+import { findPerson, GRAPH, personName, PROPHET, searchPeople } from '@/lib/tarajim';
 import TiesChain from '@/components/TiesChain';
 import { Credit } from '@/components/Credit';
+
+const ABU_BAKR = 'abu-bakr-as-siddiq';
+const OPENING = [PROPHET, ABU_BAKR, 'umar-ibn-al-khattab'];
+function openingPeople(slugs: string) {
+  const given = slugs.split(',').filter(s => findPerson(s));
+  if (given.length === 0) return OPENING;
+  if (given.length === 1) return given[0] === PROPHET ? [PROPHET, ABU_BAKR] : [given[0], PROPHET];
+  return given;
+}
 
 export default function BetweenScreen() {
   const palette = usePalette();
@@ -28,8 +37,8 @@ export default function BetweenScreen() {
   const onScroll = useShrinkOnScroll();
   const width = usePageWidth();
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
-  const [picked, setPicked] = useState(() => slugs.split(',').filter(s => findPerson(s)));
-  const [adding, setAdding] = useState(picked.length < 2);
+  const [picked, setPicked] = useState(() => openingPeople(slugs));
+  const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const { nodes, steps, apart } = useMemo(() => joining(GRAPH, picked), [picked]);

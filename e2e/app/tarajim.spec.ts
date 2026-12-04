@@ -91,6 +91,24 @@ test('the ring names a child without the father in the middle', async ({ page })
   await expect(page.getByText('صحابي', { exact: true }).first()).toBeVisible();
 });
 
+// The page opens on people, never on its search (owner, 2026-12-04): from the hub on the Prophet ﷺ, Abu Bakr and Umar,
+// joined through Aisha and Hafsa; from a person's page on that person and the Prophet ﷺ. The search waits for «أضف».
+test('between opens on people, not on its search', async ({ page }) => {
+  await open(page, '/');
+  await tab(page, 'التراجم').click();
+  await page.getByRole('link', { name: 'بين عدة أشخاص' }).click();
+  await expect(page.getByRole('button', { name: /^عائشة/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^حفصة/ }).first()).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'ابحث في التراجم' })).toHaveCount(0);
+
+  await open(page, '/between?slugs=az-zubayr-ibn-al-awwam');
+  await expect(page.getByRole('button', { name: /^محمد/ }).first()).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'أضف' }).click();
+  await expect(page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' })).toBeVisible();
+});
+
 test('between two people shows the chain that joins them, with its pages', async ({ page }) => {
   await open(page, '/between?slugs=az-zubayr-ibn-al-awwam,hamzah-ibn-abd-al-muttalib');
   // The drawing first, in the page's card (owner, 2026-11-20); the sentence that says it on «النص».
