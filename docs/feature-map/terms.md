@@ -22,7 +22,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BalaghaTermsScreen` | (onPress) | [المصطلح](term.md) | [screens/balaghaTerms.tsx:40](../../mobile/src/screens/balaghaTerms.tsx#L40) |
+| `BalaghaTermsScreen` | (onPress) | [المصطلح](term.md) | [screens/balaghaTerms.tsx:41](../../mobile/src/screens/balaghaTerms.tsx#L41) |
 
 ## Sheets
 

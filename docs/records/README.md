@@ -189,3 +189,4 @@ counts for neither.
 | [R0074](R0074-a-row-that-grows-inside-a-spread-line-needs-its-own-basis.md) | A row that grows inside a spread line needs its own basis | challenge | solved |
 | [R0075](R0075-a-basmala-on-its-own-line-opens-the-next-section.md) | A basmala on its own line opens the next section | challenge | solved |
 | [R0076](R0076-a-line-that-fits-its-box-is-measured-unbounded.md) | A line that fits its box is measured unbounded | challenge | solved |
+| [R0077](R0077-a-bar-that-hides-on-scroll-floats-over-the-page.md) | A bar that hides on scroll floats over the page | challenge | solved |

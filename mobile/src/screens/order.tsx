@@ -6,7 +6,7 @@ import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { ORDER_JUZ, orderInJuz, toggledJuz } from '@shared/quran/surahOrder';
 import HelpSheet from '@/components/HelpSheet';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
@@ -23,6 +23,7 @@ export default function OrderScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const top = useRef(0);
   const asked = Number(useLocalSearchParams<{ juz?: string }>().juz);
@@ -53,7 +54,7 @@ export default function OrderScreen() {
       <TopBar hub help={() => setHelp(true)}
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }} />
       <ScrollView ref={scroll} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingBottom: bottom, gap: SURAH_GAP }}>
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingTop: topSpace, paddingBottom: bottom, gap: SURAH_GAP }}>
         {juzChips}
         {!shown.length && <Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
         <OrderList shown={shown} palette={palette} />

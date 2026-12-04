@@ -6,7 +6,7 @@ import { ArrowLeft, Play } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import PageTitle from '@/ui/PageTitle';
 import Button, { Row } from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
@@ -33,6 +33,7 @@ export default function SoloSetup() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const [settings, setSettings] = useState<SoloSettings>(() => {
     const saved = readSettings();
     const memorized = readMemorized();
@@ -75,7 +76,7 @@ export default function SoloSetup() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => router.back()} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, gap: 14, paddingBottom: bottom }} keyboardShouldPersistTaps="handled">
         <PageTitle text="اختبار فردي" />
         {resumable && (
           <Card palette={palette} outline={palette.accent} gap={10}>

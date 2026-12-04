@@ -5,7 +5,7 @@ import { Bookmark, EyeOff, Lightbulb, LightbulbOff, NotebookPen, ScrollText, Sen
 import { Text } from '@/ui/Text';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
@@ -66,6 +66,7 @@ export default function AyahScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const params = useLocalSearchParams<{ key?: string; at?: string; word?: string }>();
   const key = params.key ?? '1:1';
   const [surah, number] = key.split(':').map(Number);
@@ -82,13 +83,13 @@ export default function AyahScreen() {
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const moved = useRef(false);
   const reachAt = (id: string) => (id === params.at
-    ? (y: number) => { if (!moved.current) scroller.current?.scrollTo({ y: Math.max(0, y - 8), animated: false }); }
+    ? (y: number) => { if (!moved.current) scroller.current?.scrollTo({ y: Math.max(0, y - topSpace - 8), animated: false }); }
     : undefined);
   const title = `${surahName(surah)} ${num(number)}`;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} />
-      <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 18 }}>
+      <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 18 }}>
         <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
           lead={<IconButton framed tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
           row={<>

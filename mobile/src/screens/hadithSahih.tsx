@@ -12,7 +12,7 @@ import { rangeName, reportHadith } from '@shared/stories/story';
 import { findHadith, placeOf, type SahihHadith, type SahihIndex } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import LoadingDots from '@/ui/LoadingDots';
@@ -31,11 +31,12 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith: SahihHadith; width: number; palette: Palette }) {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const place = placeOf(book, hadith.n);
   const forty = fortyOf(book.slug, hadith.n);
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
   return (
-    <ScrollView style={{ width, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
+    <ScrollView style={{ width, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
       {place && <Button variant="plain" label={`${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}`} onPress={() => (place.bab?.title ? openBab(book.slug, place.kitab.n, hadith.bab) : openKitab(book.slug, place.kitab.n))} />}
       {book.headingsBy === 'nawawi' && place?.bab?.title && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginTop: -10 }}>تبويب النووي</Text>}
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{`${book.title} ${numbers}`}</Text>
@@ -107,13 +108,14 @@ export default function HadithSahihScreen() {
   const scrolled = useWebScrollEnd(settle);
   const layout = useCallback((_: unknown, i: number) => ({ length: width, offset: width * i, index: i }), [width]);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
+  const topSpace = useTopBarSpace();
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
       {!book ? null
-        : state !== 'on' ? <View style={{ padding: 16 }}><SahihDownload slug={book.slug} state={state} palette={palette} /></View>
+        : state !== 'on' ? <View style={{ padding: 16, paddingTop: topSpace + 16 }}><SahihDownload slug={book.slug} state={state} palette={palette} /></View>
         : !text ? <LoadingDots fill />
-        : start < 0 ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'center', padding: 16 }}>{`ليس في ${book.title} المطبوع حديث بهذا الرقم.`}</Text>
+        : start < 0 ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'center', padding: 16, paddingTop: topSpace + 16 }}>{`ليس في ${book.title} المطبوع حديث بهذا الرقم.`}</Text>
         : <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
           {width > 0 && <FlatList ref={list} data={all} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false}
             keyExtractor={item => String(item.n)} getItemLayout={layout} initialScrollIndex={start}

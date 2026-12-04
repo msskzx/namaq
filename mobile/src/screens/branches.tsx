@@ -6,6 +6,7 @@ import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { num } from '@shared/quran/arabicNumber';
 import TabHint from '@/components/TabHint';
 import TopBar from '@/ui/TopBar';
+import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import HelpSheet from '@/components/HelpSheet';
 import TreePager from '@/components/TreePager';
@@ -40,6 +41,7 @@ const indexes = (list: ListState) => !list.query && !list.surah && !list.ayah &&
 export default function BranchesScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const [topSpace, setUnder] = useUnderBarSpace();
   const [help, setHelp] = useState(false);
   const [list, setList] = listState.use();
   const [around] = aroundSetting.use();
@@ -122,13 +124,15 @@ export default function BranchesScreen() {
           {list.ayah ? <Chip on={false} label={`${surahNames[Number(list.ayah.split(':')[0])]} ${num(Number(list.ayah.split(':')[1]))}`} onClear={() => change({ ...list, ayah: undefined })} palette={palette} /> : null}
         </View> : null}
       </TopBar>
-      <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
-        {PAGE_KINDS.map(kind => <Chip key={kind.id} role="tab" label={kind.ar} on={tabOf(list) === kind.id} palette={palette}
-          onPress={() => { if (tabOf(list) !== kind.id) change({ ...list, filters: { ...list.filters, categories: kind.id } }); }} />)}
-      </View>
-      {pieces?.length && browsing ? <MutashabihIndex key={tabOf(list)} pieces={pieces} surah={indexSurah ?? 0} onSurah={showSurah} onOpen={openCard} palette={palette} bottom={bottom} />
-        : pieces?.length ? <TreePager key={listKey} pieces={pieces} list={list} palette={palette} around={around} start={startIndex} startMode={startMode} onPull={openSearch} onOpen={openPart} bottom={bottom} />
-        : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingBottom: bottom }}>
+      <UnderBar onHeight={setUnder}>
+        <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+          {PAGE_KINDS.map(kind => <Chip key={kind.id} role="tab" label={kind.ar} on={tabOf(list) === kind.id} palette={palette}
+            onPress={() => { if (tabOf(list) !== kind.id) change({ ...list, filters: { ...list.filters, categories: kind.id } }); }} />)}
+        </View>
+      </UnderBar>
+      {pieces?.length && browsing ? <MutashabihIndex key={tabOf(list)} pieces={pieces} surah={indexSurah ?? 0} onSurah={showSurah} onOpen={openCard} palette={palette} top={topSpace} bottom={bottom} />
+        : pieces?.length ? <TreePager key={listKey} pieces={pieces} list={list} palette={palette} around={around} start={startIndex} startMode={startMode} onPull={openSearch} onOpen={openPart} top={topSpace} bottom={bottom} />
+        : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingTop: topSpace + 24, paddingBottom: bottom }}>
           {pieces ? <Empty palette={palette} text={list.query ? `لا شجرة تطابق «${list.query}».` : list.saved && !isFiltered({ ...list, saved: false }) ? 'لا شجرة محفوظة بعد. احفظ شجرة بزر الحفظ تحتها أولًا.' : isFiltered(list) ? 'لا مواضع متشابهة تطابق التصفية.' : 'لا شجرة في هذا النطاق.'} /> : <LoadingDots />}
         </View>}
       {searching && <BranchSearch state={list} bookmarks={bookmarks} palette={palette} onClose={() => setSearching(false)}

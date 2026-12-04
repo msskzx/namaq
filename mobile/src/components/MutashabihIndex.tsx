@@ -11,10 +11,10 @@ import type { BranchPiece } from '@shared/quran/branchInventory';
 import { indexRows, placesCount, surahCounts, type IndexRow } from '@shared/quran/mutashabih/surahIndex';
 import { TAGS } from '@shared/quran/mutashabih/types';
 import type { Palette } from '@/lib/theme';
-import { useCompact, useShrinkOnScroll } from '@/lib/chrome';
-import Animated from 'react-native-reanimated';
+import { useShrinkOnScroll } from '@/lib/chrome';
 import Pager from '@/ui/Pager';
-import { useSlideAway } from '@/ui/motion';
+import UnderBar from '@/ui/UnderBar';
+import { useTopBarSpace } from '@/ui/TopBar';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 
 const STRIP = 70;
@@ -46,14 +46,14 @@ function Row({ row, palette, onOpen }: { row: IndexRow; palette: Palette; onOpen
   );
 }
 
-function SurahPage({ pieces, surah, palette, bottom, onOpen }: {
-  pieces: BranchPiece[]; surah: number; palette: Palette; bottom: number; onOpen: (piece: BranchPiece, surah: number) => void;
+function SurahPage({ pieces, surah, palette, top, bottom, onOpen }: {
+  pieces: BranchPiece[]; surah: number; palette: Palette; top: number; bottom: number; onOpen: (piece: BranchPiece, surah: number) => void;
 }) {
   const rows = useMemo(() => indexRows(pieces, surah), [pieces, surah]);
   const onScroll = useShrinkOnScroll();
   return (
     <FlatList data={rows} keyExtractor={row => `${row.piece.id}:${row.place.key}:${row.place.start}`} initialNumToRender={8} windowSize={7} onScroll={onScroll} scrollEventThrottle={16}
-      contentContainerStyle={{ paddingBottom: bottom }}
+      contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}
       ListHeaderComponent={<View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 6 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20 }}>{surahName(surah)}</Text>
         <Text style={{ color: palette.muted, fontSize: 14 }}>{placesCount(rows.length)}</Text>
@@ -62,22 +62,20 @@ function SurahPage({ pieces, surah, palette, bottom, onOpen }: {
   );
 }
 
-export default function MutashabihIndex({ pieces, surah, onSurah, onOpen, palette, bottom }: {
-  pieces: BranchPiece[]; surah: number; onSurah: (surah: number) => void; onOpen: (piece: BranchPiece, surah: number) => void; palette: Palette; bottom: number;
+export default function MutashabihIndex({ pieces, surah, onSurah, onOpen, palette, top, bottom }: {
+  pieces: BranchPiece[]; surah: number; onSurah: (surah: number) => void; onOpen: (piece: BranchPiece, surah: number) => void; palette: Palette; top: number; bottom: number;
 }) {
   const counts = useMemo(() => surahCounts(pieces), [pieces]);
   const surahs = useMemo(() => counts.flatMap((count, at) => (count ? [at + 1] : [])), [counts]);
   const page = Math.max(0, surahs.indexOf(surah));
-  const strip = useSlideAway(useCompact(), 'top', STRIP);
+  const under = top - useTopBarSpace();
   return (
     <View style={{ flex: 1 }}>
-      <Animated.View style={[{ overflow: 'hidden' }, strip.frame]}>
-        <Animated.View style={[{ paddingHorizontal: 16, paddingBottom: 6 }, strip.content]}>
-          <BarStrip counts={counts} picked={surahs[page] - 1} onPick={at => onSurah(at + 1)} name={at => surahName(at + 1)} pill={false} height={STRIP - 6} label="مواضع المتشابه في كل سورة" palette={palette} />
-        </Animated.View>
-      </Animated.View>
+      <UnderBar leaves at={under} style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
+        <BarStrip counts={counts} picked={surahs[page] - 1} onPick={at => onSurah(at + 1)} name={at => surahName(at + 1)} pill={false} height={STRIP - 6} label="مواضع المتشابه في كل سورة" palette={palette} />
+      </UnderBar>
       <Pager data={surahs} index={page} onIndex={at => onSurah(surahs[at])} keyOf={String}
-        renderPage={each => <SurahPage pieces={pieces} surah={each} palette={palette} bottom={bottom} onOpen={onOpen} />} />
+        renderPage={each => <SurahPage pieces={pieces} surah={each} palette={palette} top={top + STRIP} bottom={bottom} onOpen={onOpen} />} />
     </View>
   );
 }

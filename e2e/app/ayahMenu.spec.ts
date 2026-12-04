@@ -31,7 +31,9 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   test('a press beside the words, not on one, offers no word', async ({ page }) => {
     await open(page, '/ayah?key=43:79');
-    const piece = (await page.getByText('مُبۡرِمُونَ', { exact: true }).first().locator('xpath=..').boundingBox())!;
+    const word = page.getByText('مُبۡرِمُونَ', { exact: true }).first().locator('xpath=..');
+    await expect.poll(() => word.boundingBox()).not.toBeNull();
+    const piece = (await word.boundingBox())!;
     await page.mouse.move(piece.x - 24, piece.y + piece.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(900);
