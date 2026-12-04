@@ -49,7 +49,7 @@ export default function TarajimScreen() {
             </View>
             <HubHeading text="الصلات بينهم" palette={palette} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-              <IconTile label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} onPress={() => goTo({ pathname: '/nasab', params: { pick: '1' } })} />
+              <IconTile label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} onPress={() => goTo('/nasab')} />
               <IconTile label="بين عدة أشخاص" Icon={FEATURE_ICON.ties} palette={palette} onPress={() => goTo('/between')} />
               <IconTile wide label="حياتهم جنبًا إلى جنب" line="قارن حياة اثنين أو أكثر عامًا بعام" Icon={FEATURE_ICON.life} palette={palette} onPress={() => goTo('/life')} />
             </View>

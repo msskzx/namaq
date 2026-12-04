@@ -13,7 +13,6 @@ import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import Sheet from '@/ui/Sheet';
 import Tabs from '@/ui/Tabs';
-import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -162,8 +161,11 @@ export default function NasabScreen() {
   const bottom = useTabBarSpace();
   const onScroll = useShrinkOnScroll();
   const { slug = '', pick } = useLocalSearchParams<{ slug?: string; pick?: string }>();
-  const [picked, setPicked] = useState(() => slug.split(',').filter(s => findPerson(s)));
-  const [adding, setAdding] = useState(!!pick || !picked.length);
+  const [picked, setPicked] = useState(() => {
+    const given = slug.split(',').filter(s => findPerson(s));
+    return given.length ? given : [PROPHET];
+  });
+  const [adding, setAdding] = useState(!!pick);
   const [query, setQuery] = useState('');
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (
@@ -178,8 +180,7 @@ export default function NasabScreen() {
           ))}
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
         </View>
-        {picked.length === 0 ? <Empty text="اختر شخصًا لترى نسبه، ثم أضف غيره لترى أين يلتقيان" palette={palette} />
-          : <NasabTree slugs={picked} palette={palette} />}
+        <NasabTree slugs={picked} palette={palette} />
       </ScrollView>
       <Sheet open={adding} onClose={() => setAdding(false)} palette={palette} tall>
         <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
