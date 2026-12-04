@@ -16,6 +16,7 @@ flowchart RL
   in7(["الصلات"]) --> me
   me -- "…" --> out0["الصلات"]
   me -- "…" --> out1["التراجم"]
+  me -- "افتح ترجمة ‹›" --> out2["الترجمة"]
   me -.-> sheet0{{"TieSheet"}}
 ```
 
@@ -34,8 +35,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TiesChain` | (open) | [الصلات](ties.md) | [components/TiesChain.tsx:156](../../mobile/src/components/TiesChain.tsx#L156) |
-| `BetweenScreen` | (back) | [التراجم](tarajim.md) | [screens/between.tsx:53](../../mobile/src/screens/between.tsx#L53) |
+| `TiesChain` | (open) | [الصلات](ties.md) | [components/TiesChain.tsx:166](../../mobile/src/components/TiesChain.tsx#L166) |
+| `BetweenScreen` | (back) | [التراجم](tarajim.md) | [screens/between.tsx:57](../../mobile/src/screens/between.tsx#L57) |
+|  | افتح ترجمة ‹› | [الترجمة](person.md) | [screens/between.tsx:80](../../mobile/src/screens/between.tsx#L80) |
 
 ## Sheets
 

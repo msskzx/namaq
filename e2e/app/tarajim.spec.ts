@@ -129,6 +129,31 @@ test('between draws the ties among everyone added, whoever came first', async ({
   await expect(page.getByRole('button', { name: /^محمد/ }).first()).toBeVisible();
 });
 
+// A tap on someone in the drawing keeps his ties lit and dims the rest, with his page under the card; a tap on a tie lights
+// its two people; a second tap, or one on the empty drawing, brings everything back (owner, 2026-12-04, sketch
+// relations-page/tap-person-tie-dark.png).
+test('between lights the person or the tie tapped in the drawing', async ({ page }) => {
+  await open(page, '/between?slugs=abu-bakr-as-siddiq,aisha-bint-abi-bakr,asma-bint-abi-bakr,az-zubayr-ibn-al-awwam,abdullah-ibn-az-zubayr');
+  const asma = page.getByRole('button', { name: 'أسماء بنت أبي بكر', exact: true });
+  await asma.click();
+  await asma.click();
+  await expect(page.getByRole('button', { name: /^افتح ترجمة/ })).toHaveCount(0);
+  await asma.click();
+  await expect(page.getByText('ترجمتها', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'افتح ترجمة أسماء بنت أبي بكر' }).click();
+  await expect(page).toHaveURL(/\/person\?slug=asma-bint-abi-bakr/);
+  await page.goBack();
+  const sisters = page.getByRole('button', { name: /أخت/ }).first();
+  await sisters.click();
+  await expect(sisters).toHaveAttribute('aria-pressed', 'true');
+  await sisters.click();
+  await expect(page.getByRole('button', { name: 'أظهر الصلات كلها' })).toHaveCount(0);
+  await sisters.click();
+  await expect(page.getByRole('button', { name: /^افتح ترجمة/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'أظهر الصلات كلها' }).click();
+  await expect(page.getByRole('button', { name: 'أظهر الصلات كلها' })).toHaveCount(0);
+});
+
 test('between two people shows the chain that joins them, with its pages', async ({ page }) => {
   await open(page, '/between?slugs=az-zubayr-ibn-al-awwam,hamzah-ibn-abd-al-muttalib');
   // The drawing first, in the page's card (owner, 2026-11-20); the sentence that says it on «النص».
