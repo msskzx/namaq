@@ -1,6 +1,7 @@
 import { expect, open, tab, test } from './fixtures';
 import stories from '../../shared/data/events/stories.json';
 import type { AppStory } from '../../shared/stories/story';
+import { storyOrder, storyPages } from '../../shared/stories/pages';
 
 // The sira stories (owner, 2026-11-18): from the tarajim tab, «قصص السيرة» by tag, and a story whole as the source tells
 // it, in moments, with the ayat recited in full in the mushaf's lines and the source's other reports folded
@@ -59,4 +60,15 @@ test('a drawn story is shared as several pictures', async ({ page }) => {
   await pictures.nth(1).click();
   await expect(pictures.nth(1)).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('button', { name: 'احفظ الصور في الجهاز' })).toBeEnabled();
+});
+
+test('a story swipes to the next one in the list, and the address follows it (owner, 2026-12-04)', async ({ page }) => {
+  const order = storyOrder(storyPages(stories as AppStory[]));
+  const [first, next] = order;
+  await open(page, `/story?slug=${first.slug}`);
+  await expect(page.getByRole('heading', { name: first.name })).toBeVisible();
+  await page.mouse.move(220, 500);
+  await page.mouse.wheel(-440, 0);
+  await expect(page).toHaveURL(new RegExp(`/story\\?slug=${next.slug}$`));
+  await expect(page.getByRole('heading', { name: next.name })).toBeInViewport();
 });
