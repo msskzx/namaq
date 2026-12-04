@@ -57,6 +57,7 @@ export function reciteView(model: PageModel, position: RecitePosition) {
   const found = (reviewing && marked.find(gap => gap.stop === position.words)) || null;
   const gap = found && { place: found.place, at: found.at };
   return {
+    start: position.start,
     titled,
     upcoming,
     gap,

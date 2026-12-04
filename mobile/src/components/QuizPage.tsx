@@ -68,7 +68,7 @@ function QuizPage({ ayah, ask, shown, onWritten, onShown, party, palette }: { ay
     const at = order.indexOf(ayah);
     const base = recite.view;
     return {
-      ...(base ?? { upcoming: ayah, gap: null, nextAyah: () => null, nextWord: () => null }),
+      ...(base ?? { start: ayah, upcoming: ayah, gap: null, nextAyah: () => null, nextWord: () => null }),
       upcoming: open ? null : base?.upcoming ?? ayah,
       titled,
       hidden: (key, word) => {
