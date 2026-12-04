@@ -60,6 +60,7 @@ export default function BetweenScreen() {
   const [hop, setHop] = useState(true);
   const [filtering, setFiltering] = useState(false);
   const companions = on.includes('الصحبة');
+  const filtered = !hop || FAMILY.some(label => !on.includes(label));
   const kinds = useMemo(() => SHOWN.filter(group => on.includes(group.label)).flatMap(group => group.kinds), [on]);
   const [lit, setLit] = useState<string[]>([]);
   const { nodes, steps, apart } = useMemo(() => joinAll(GRAPH, picked, { kinds, hop }), [picked, kinds, hop]);
@@ -87,10 +88,13 @@ export default function BetweenScreen() {
         {picked.length > 1 && <>
           {apart.length > 0 && (
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
-              {apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(slug => genitive(name(slug))).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة ${apart.map(slug => forName(genitive(name(slug)))).join(' و')}.`}
+              {filtered
+                ? (apart.length === picked.length ? `لا صلة بين ${apart.map(slug => genitive(name(slug))).join(' و')} فيما اخترت من الصلات.` : `لا صلة ${apart.map(slug => forName(genitive(name(slug)))).join(' و')} فيما اخترت من الصلات.`)
+                : apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(slug => genitive(name(slug))).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة ${apart.map(slug => forName(genitive(name(slug)))).join(' و')}.`}
             </Text>
           )}
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}
+          {clauses.length === 0 && <Button variant="plain" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />}
           {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
           {clauses.length > 0 && <CardWithRow palette={palette} row={<>
             <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
@@ -111,7 +115,7 @@ export default function BetweenScreen() {
                 onPress={() => { setOn(on.includes(group.label) ? on.filter(label => label !== group.label) : [...on, group.label]); setLit([]); }} />
             ))}
           </Group>
-          <Toggle on={hop} onChange={next => { setHop(next); setLit([]); }} label="صلة عبر شخص واحد من خارجهم" palette={palette} />
+          <Toggle on={hop} onChange={next => { setHop(next); setLit([]); }} label="أظهر كل صلة عبر شخص واحد" palette={palette} />
         </View>
       </Sheet>
       <Sheet open={adding} onClose={() => setAdding(false)} palette={palette} tall>

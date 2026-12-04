@@ -160,12 +160,22 @@ test('between filters the kinds of tie it draws', async ({ page }) => {
   await open(page, '/between?slugs=abu-bakr-as-siddiq,aisha-bint-abi-bakr,asma-bint-abi-bakr,az-zubayr-ibn-al-awwam,abdullah-ibn-az-zubayr');
   const prophet = page.getByRole('button', { name: 'محمد ﷺ', exact: true });
   await expect(prophet).toHaveCount(1);
+  const married = page.getByRole('button', { name: /زوج/ });
+  await expect(married.first()).toBeVisible();
   await page.getByRole('button', { name: 'اختر الصلات التي تظهر' }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('button', { name: 'الأزواج' }).click();
   await sheet.getByRole('button', { name: /إغلاق|أغلق/ }).first().click();
   await expect(prophet).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'الزبير بن العوام', exact: true })).toBeVisible();
+  await expect(married).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'اختر الصلات التي تظهر' }).click();
+  for (const kind of ['الآباء والأبناء', 'الإخوة', 'أبناء العم والخال']) await sheet.getByRole('button', { name: kind }).click();
+  await sheet.getByRole('button', { name: /إغلاق|أغلق/ }).first().click();
+  await expect(page.getByText(/فيما اخترت من الصلات\.$/)).toBeVisible();
+  await page.getByRole('button', { name: 'اختر الصلات التي تظهر' }).click();
+  await expect(sheet.getByRole('button', { name: 'الإخوة' })).toBeVisible();
 });
 
 test('between two people shows the chain that joins them, with its pages', async ({ page }) => {
