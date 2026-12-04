@@ -37,7 +37,10 @@ export type Dhikr = {
   noteQuote?: string;
   fixes?: readonly DhikrFix[];
   reportFixes?: readonly DhikrFix[];
+  steps?: readonly DhikrStep[];
 };
+
+export type DhikrStep = { count: number; quote: string };
 
 export type DhikrFix = { printed: string; reads: string; quote: string; citation: AdhkarCitation };
 
@@ -121,6 +124,70 @@ export const ADHKAR: readonly Dhikr[] = [
       }
     ],
     "occasionQuote": "إذَا اسْتَيْقَظَ أَحَدُكُمْ فَلْيَقُلْ"
+  },
+  {
+    "id": "waking-night-tens",
+    "occasions": [
+      "waking"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "كَبَّرَ عَشْرًا، وحَمِدَ عَشْرًا، وقَالَ: سُبْحان الله وبِحَمْدِهِ عَشْرًا، وقَالَ: سبحان القُدُوس عَشْرًا، وَاسْتَغْفَرَ عَشْرًا، وَهَلَّل عَشْرًا، ثُمَّ قالَ: اللَّهُمَّ إِني أعُوذُ بِكَ مِنْ ضِيقِ الدنيا وضِيقِ يَوْمِ القِيامَة عَشْرًا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 20,
+      "url": "https://shamela.ws/book/1956/18",
+      "report": 41
+    },
+    "collections": [
+      "سنن أبي داود"
+    ],
+    "grades": [
+      {
+        "rank": "hasan",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث حسن، أخرجه أبو داود هكذا",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 1,
+          "page": 120,
+          "url": "https://shamela.ws/book/30108/131"
+        }
+      }
+    ],
+    "occasionQuote": "إذا هَبَّ منَ اللَّيْلِ",
+    "steps": [
+      {
+        "count": 10,
+        "quote": "كَبَّرَ عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وحَمِدَ عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وقَالَ: سُبْحان الله وبِحَمْدِهِ عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وقَالَ: سبحان القُدُوس عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وَاسْتَغْفَرَ عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وَهَلَّل عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "ثُمَّ قالَ: اللَّهُمَّ إِني أعُوذُ بِكَ مِنْ ضِيقِ الدنيا وضِيقِ يَوْمِ القِيامَة عَشْرًا"
+      }
+    ]
   },
   {
     "id": "waking-night-forgive",
@@ -305,6 +372,55 @@ export const ADHKAR: readonly Dhikr[] = [
     ],
     "occasionQuote": "دُبُرَ كُلّ صَلاةٍ حين يسلم",
     "noteQuote": "قال ابن الزبير: وكان رسول الله ﷺ يهلّل بهنّ دُبُرَ كُلِّ صَلاةٍ"
+  },
+  {
+    "id": "prayer-after-prayers",
+    "occasions": [
+      "after-prayer"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "ثَلاثًا وَثَلاثِينَ تَسْبِيحَةً، وَثَلاثًا وَثَلاثِينَ تَحْمِيدَةً، وأرْبعًا وَثَلاثِينَ تَكْبِيرةً"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 72,
+      "url": "https://shamela.ws/book/1956/70",
+      "report": 187
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "sahih",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث صحيح، أخرجه مسلم عن نصر بن علي",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 2,
+          "page": 268,
+          "url": "https://shamela.ws/book/30108/846"
+        }
+      }
+    ],
+    "occasionQuote": "دُبُرَ كُلّ صَلاةٍ مَكْتُوبَةٍ",
+    "steps": [
+      {
+        "count": 33,
+        "quote": "ثَلاثًا وَثَلاثِينَ تَسْبِيحَةً"
+      },
+      {
+        "count": 33,
+        "quote": "وَثَلاثًا وَثَلاثِينَ تَحْمِيدَةً"
+      },
+      {
+        "count": 34,
+        "quote": "وأرْبعًا وَثَلاثِينَ تَكْبِيرةً"
+      }
+    ],
+    "virtueQuote": "لاَ يَخِيبُ قائِلُهُنَّ أوْ فاعِلُهُنَّ"
   },
   {
     "id": "prayer-cowardice",
@@ -1303,6 +1419,54 @@ export const ADHKAR: readonly Dhikr[] = [
     "occasionQuote": "إذا أوى إلى فراشه"
   },
   {
+    "id": "sleep-thirty-three",
+    "occasions": [
+      "sleep"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "فَكَبِّرَا ثَلاثًا وَثَلاثِينَ، وَسَبِّحا ثَلاثًا وثَلاثِينَ، وَاحْمَدَا ثَلاَثًا وَثَلاثِينَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 89,
+      "url": "https://shamela.ws/book/1956/87",
+      "report": 252
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "sahih",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث صحيح، أخرجه البخاري هكذا في الدعوات",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 3,
+          "page": 30,
+          "url": "https://shamela.ws/book/30108/1076"
+        }
+      }
+    ],
+    "occasionQuote": "إذَا أوَيْتُما إلى فِرَاشِكُما، أوْ إذَا أخَذْتُما مَضَاجِعَكُما",
+    "steps": [
+      {
+        "count": 33,
+        "quote": "فَكَبِّرَا ثَلاثًا وَثَلاثِينَ"
+      },
+      {
+        "count": 33,
+        "quote": "وَسَبِّحا ثَلاثًا وثَلاثِينَ"
+      },
+      {
+        "count": 33,
+        "quote": "وَاحْمَدَا ثَلاَثًا وَثَلاثِينَ"
+      }
+    ]
+  },
+  {
     "id": "sleep-side",
     "occasions": [
       "sleep"
@@ -1832,6 +1996,17 @@ export const ADHKAR: readonly Dhikr[] = [
 
 export function adhkarFor(occasion: AdhkarOccasion): readonly Dhikr[] {
   return ADHKAR.filter(item => item.occasions.includes(occasion));
+}
+
+export const dhikrTarget = (item: Dhikr) => item.steps?.reduce((sum, step) => sum + step.count, 0) ?? item.repeat?.count ?? 1;
+
+export function stepAt(item: Dhikr, said: number): { step: DhikrStep; index: number; said: number } | undefined {
+  let before = 0;
+  for (const [index, step] of (item.steps ?? []).entries()) {
+    if (said < before + step.count || index === item.steps!.length - 1) return { step, index, said: Math.min(step.count, said - before) };
+    before += step.count;
+  }
+  return undefined;
 }
 
 export function dhikrById(id: string): Dhikr | undefined {
