@@ -6,8 +6,8 @@ import { expect, open, tab, test } from './fixtures';
 test('the maps list the battles with their numbers, and Badr opens with its map, numbers, moments and people', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'الخرائط' }).click();
-  await expect(page.getByRole('link', { name: 'الغزوات والمعارك' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
+  await expect(page.getByRole('link', { name: 'الخرائط' })).toHaveCount(0);
   await expect(page.getByLabel(/^المسلمون ٣١٣، المشركون ٩٥٠/)).toBeAttached();
   await expect(page.getByText(/^مجرى الغزوة في /).first()).toBeAttached();
   await page.getByRole('button', { name: 'افتح غزوة بدر' }).click();

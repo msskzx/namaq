@@ -141,7 +141,7 @@ flowchart TB
   s38["قصص السيرة"]
   s39["القصة"]
   s40["الغزوة"]
-  s41["الخرائط"]
+  s41["الغزوات والمعارك"]
   s42["النسب"]
   s43["بين عدة أشخاص"]
   s44["حياتهم جنبًا إلى جنب"]
@@ -153,7 +153,7 @@ flowchart TB
   s34 -- "قصص السيرة" --> s38
   s38 -- "‹اسم القصة›" --> s39
   s41 -- "‹اسم الغزوة›" --> s40
-  s34 -- "الخرائط" --> s41
+  s34 -- "الغزوات والمعارك" --> s41
   s34 -- "النسب" --> s42
   s34 -- "بين عدة أشخاص" --> s43
   s34 -- "حياتهم جنبًا إلى جنب" --> s44
@@ -230,8 +230,8 @@ flowchart TB
 | [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← تنقّل في صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx` |
 | [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/stories.tsx` |
 | [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx` |
-| [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الخرائط ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx` |
-| [الخرائط](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الخرائط | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` |
+| [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx` |
+| [الغزوات والمعارك](feature-map/atlas.md) | `/atlas` | shown | التراجم ← الغزوات والمعارك | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` |
 | [النسب](feature-map/nasab.md) | `/nasab` | shown | التراجم ← النسب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/nasab.tsx` |
 | [بين عدة أشخاص](feature-map/between.md) | `/between` | shown | التراجم ← بين عدة أشخاص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` |
 | [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم جنبًا إلى جنب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx` |

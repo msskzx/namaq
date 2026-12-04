@@ -44,7 +44,7 @@ export default function TarajimScreen() {
             <HubHeading text="السيرة والأحداث" palette={palette} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
               <IconTile label="قصص السيرة" Icon={FEATURE_ICON.stories} palette={palette} onPress={() => goTo('/stories')} />
-              <IconTile label="الخرائط" Icon={FEATURE_ICON.atlas} palette={palette} onPress={() => goTo('/atlas')} />
+              <IconTile label="الغزوات والمعارك" Icon={FEATURE_ICON.battles} palette={palette} onPress={() => goTo('/atlas')} />
             </View>
             <HubHeading text="الصلات بينهم" palette={palette} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>

@@ -1,10 +1,10 @@
-# الخرائط
+# الغزوات والمعارك
 
 `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["الخرائط"]
+  me["الغزوات والمعارك"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["الاختبارات"]) --> me
