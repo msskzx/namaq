@@ -245,6 +245,25 @@ test.describe('a new user', () => {
     });
   });
 
+  test.describe('with hadith picked', () => {
+    test.use({ seed: { interests: '["hadith"]', 'interests-surprise': '0' } });
+
+    // A card that is there to read opens what its «افتح» opens from anywhere on it (owner, 2026-12-04, Apple HIG).
+    test('a tap anywhere on a Forty card opens the hadith', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const card = page.getByTestId('feed-card').and(page.getByRole('button', { name: /^افتح الحديث / })).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(card).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      await card.scrollIntoViewIfNeeded();
+      await expect(card).not.toHaveText(/^\s*افتح\s*$/);
+      await card.click();
+      await expect(page).toHaveURL(/\/hadith-forty/);
+    });
+  });
+
   test.describe('with the ayah books picked', () => {
     test.use({ seed: { interests: '["tafsir","qiraat","irab","balagha"]', 'interests-surprise': '0' } });
 

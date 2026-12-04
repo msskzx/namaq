@@ -5,6 +5,18 @@ Screens arrange these; they never draw their own controls or boxes
 new? Add an option to the piece here, or build a new piece here and list it
 below. Never copy one into a screen.
 
+A tap on a card or a row (owner 2026-12-04, from Apple's Human Interface Guidelines: a list row is one target, and a card
+that leads somewhere opens from anywhere on it):
+
+1. A row in a list opens its page from anywhere on it (`TapRow`), with no «افتح» of its own.
+2. A card that is there to read (words, a quote, numbers, a picture) and holds no button opens what its «افتح» opens from
+   anywhere on it (`Card`'s `onPress`; a home card passes `reads`), and «افتح» stays in the row under it, seen and read
+   out. A button never sits inside a pressable (R0055: the web disables it and VoiceOver hides it), so where a part of a
+   card has buttons (name chips, «النص كاملًا»), only the parts without them open.
+3. A card whose content has its own taps keeps them: an ayah's words (selection), quiz choices, recite boxes, word chips,
+   name chips, trees, maps and drawings. Only its «افتح» and its heading open the page, so a tap that just misses a word never
+   leaves the page.
+
 | Piece | What it is | Use it for |
 | --- | --- | --- |
 | `Button` (+ `Row`) | Filled, outlined or plain button with an icon; `pill` for round ends; `Row` wraps a row of them | every tap that reads as a button, icon-only included (`variant="plain"`) |

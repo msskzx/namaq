@@ -195,9 +195,10 @@ function SwapButton<K extends string>({ options, value, onChange, Icons }: { opt
 const DRAWING_ICONS: Record<DrawingOrText, IconType> = { drawing: Network, text: TextAlignEnd };
 const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords };
 
-function Post({ head, open, press, actions, share, picture, source, palette, whole = false, children }: { head: React.ReactNode;
+function Post({ head, open, press: given, reads = false, actions, share, picture, source, palette, whole = false, children }: { head: React.ReactNode;
   open?: React.ReactNode;
   press?: { onPress: () => void; label: string };
+  reads?: boolean;
   actions?: React.ReactNode;
   share?: React.ReactNode | false;
   picture?: { head: React.ReactNode; body: React.ReactNode };
@@ -206,6 +207,7 @@ function Post({ head, open, press, actions, share, picture, source, palette, who
   palette: Palette; children: React.ReactNode }) {
   const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, head.props.sub].filter(Boolean).join(' · ') : '';
   const menu = useNotMine();
+  const press = given ?? (reads && isValidElement<{ label: string; onPress: () => void }>(open) ? { onPress: open.props.onPress, label: open.props.label } : undefined);
   return (
     <View style={{ gap: 4 }}>
       {head}
@@ -1125,7 +1127,7 @@ function HadithPost({ id, palette }: { id: string; palette: Palette }) {
   if (!entry) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} title="من الحديث" sub={entry.heading} open={fortyTopic()} palette={palette} />}
+    <Post reads palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} title="من الحديث" sub={entry.heading} open={fortyTopic()} palette={palette} />}
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
       source={sourcesOf([compiledSource(entry)])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
@@ -1235,7 +1237,7 @@ function TuhfaPost({ id, palette }: { id: string; palette: Palette }) {
   if (!passage) return null;
   const first = passage.verses[0].number;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.tuhfa} title="من تحفة الأطفال" sub={passage.chapter} open={topic('/tuhfa', 'افتح تحفة الأطفال')} palette={palette} />}
+    <Post reads palette={palette} head={<PostHead Icon={FEATURE_ICON.tuhfa} title="من تحفة الأطفال" sub={passage.chapter} open={topic('/tuhfa', 'افتح تحفة الأطفال')} palette={palette} />}
       open={<OpenButton label="افتح المنظومة" onPress={() => goTo({ pathname: '/tuhfa', params: { verse: String(first) } })} palette={palette} />}
       source={sourcesOf([{ book: TUHFA.title, author: TUHFA.by, at: passage.verses.length > 1 ? `الأبيات ${num(first)}–${num(passage.verses.at(-1)!.number)}` : `البيت ${num(first)}` }])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}>

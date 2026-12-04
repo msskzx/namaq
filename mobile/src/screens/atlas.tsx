@@ -66,10 +66,10 @@ function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; her
           <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
         </View>
         {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
-        <ArmyNumbers battle={battle} palette={palette} />
         {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
         {!battle.place && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضعها، فلا دبوس لها</Text>}
       </TapRow>
+      <ArmyNumbers battle={battle} palette={palette} />
       <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
     </EdgeBar>
     </View>
