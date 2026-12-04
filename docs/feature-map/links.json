@@ -2274,7 +2274,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 107,
+  "line": 86,
   "owner": "Item",
   "key": "onPress",
   "label": null,
@@ -2292,7 +2292,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 107,
+  "line": 86,
   "owner": "Item",
   "key": "onPress",
   "label": null,
@@ -2310,7 +2310,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 146,
+  "line": 125,
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,
@@ -2329,7 +2329,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 146,
+  "line": 125,
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,
@@ -3127,7 +3127,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 46,
+  "line": 45,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3140,7 +3140,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 63,
+  "line": 62,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,

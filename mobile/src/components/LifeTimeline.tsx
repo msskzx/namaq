@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { Plus } from 'lucide-react-native';
-import Folded from '@/ui/Folded';
 import { num } from '@shared/quran/arabicNumber';
-import { lifeFilters, lifeRail, lifeStrip, openLabel, stripLabels, type LifeItem, type LifeKind } from '@shared/events/lifeTimeline';
+import { lifeFilters, lifeRail, lifeStop, lifeStrip, openLabel, stripLabels, type LifeItem, type LifeKind } from '@shared/events/lifeTimeline';
+import { rulerMarks, type RulerStop } from '@shared/battles/atlas';
+import YearRuler, { stopTitle } from './battles/YearRuler';
 import { Text } from '@/ui/Text';
 import Svg, { Circle } from 'react-native-svg';
 import TapRow from '@/ui/TapRow';
@@ -29,28 +29,6 @@ export function openItem(item: LifeItem, show: (item: LifeItem) => void) {
 }
 
 const DOT = 9;
-const FOLDED_ROWS = 6;
-
-function railRest(rail: ReturnType<typeof lifeRail>, rows: number) {
-  const rest: ReturnType<typeof lifeRail> = [];
-  let seen = 0;
-  for (const place of rail) {
-    const skip = Math.max(0, Math.min(place.items.length, rows - seen));
-    seen += place.items.length;
-    if (skip < place.items.length) rest.push({ ...place, items: place.items.slice(skip) });
-  }
-  return rest;
-}
-
-function railStart(rail: ReturnType<typeof lifeRail>, rows: number) {
-  const start: ReturnType<typeof lifeRail> = [];
-  for (const place of rail) {
-    const left = rows - start.reduce((sum, had) => sum + had.items.length, 0);
-    if (left <= 0) break;
-    start.push({ ...place, items: place.items.slice(0, left) });
-  }
-  return start;
-}
 const LABEL_W = 22;
 
 function Dot({ color, hollow = false }: { color: string; hollow?: boolean }) {
@@ -98,6 +76,7 @@ function Item({ item, palette, show, last, linked, marked }: { item: LifeItem; p
       <View style={{ flex: 1, justifyContent: 'center', paddingStart: 8 }}>
         <Text style={{ color: marked ? palette.green : item.kind === 'own' ? palette.muted : palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>
           {item.name}
+          {item.year !== undefined && item.year < 1 ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`  ${num(-item.year)} قبل الهجرة`}</Text> : null}
           {item.note ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`  ${item.note}`}</Text> : null}
           {item.others.length ? <Text style={{ color: palette.muted, fontSize: 13 }}>{'  وقيل غير ذلك'}</Text> : null}
         </Text>
@@ -150,56 +129,59 @@ export function LifeSheet({ item, onClose, palette }: { item?: LifeItem; onClose
   );
 }
 
-export default function LifeTimeline({ items, palette, onCompare, inCard = false, compact = false, linked: asked, marked, foldable = false }: {
-  items: LifeItem[]; palette: Palette; onCompare?: () => void;
+function LifeYears({ items, palette, linked, marked }: { items: LifeItem[]; palette: Palette; linked: boolean; marked?: string }) {
+  const rail = useMemo(() => lifeRail(items), [items]);
+  const marks = useMemo(() => rulerMarks(rail.map(lifeStop)), [rail]);
+  const holding = rail.find(place => place.items.some(item => item.key === marked)) ?? rail[0];
+  const [pick, setPick] = useState<{ stop: RulerStop; rail: typeof rail; marked?: string } | undefined>();
+  const [shown, setShown] = useState<LifeItem | undefined>();
+  const picked = pick && pick.rail === rail && pick.marked === marked ? pick.stop : lifeStop(holding);
+  const place = rail.find(each => lifeStop(each) === picked) ?? holding;
+  return (
+    <View style={{ gap: 8 }}>
+      <YearRuler marks={marks} picked={lifeStop(place)} onPick={stop => setPick({ stop, rail, marked })} palette={palette} />
+      <Text style={{ color: palette.accent, fontSize: 18, textAlign: 'right', paddingTop: 4 }}>{stopTitle(lifeStop(place))}</Text>
+      <View>
+        {place.items.map((item, i) => <Item key={item.key} item={item} palette={palette} show={setShown} linked={linked} marked={item.key === marked}
+          last={i === place.items.length - 1} />)}
+      </View>
+      <LifeSheet item={shown} onClose={() => setShown(undefined)} palette={palette} />
+    </View>
+  );
+}
+
+export default function LifeTimeline({ items, palette, inCard = false, compact = false, linked: asked, marked }: {
+  items: LifeItem[]; palette: Palette;
   inCard?: boolean;
   compact?: boolean;
   linked?: boolean;
   marked?: string;
-  foldable?: boolean;
 }) {
   const linked = useLinked(asked);
   const [filter, setFilter] = useState<number | undefined>();
-  const [shown, setShown] = useState<LifeItem | undefined>();
   const filters = useMemo(() => lifeFilters(items), [items]);
+  if (items.length === 0) return null;
+  if (!compact) return <LifeYears items={items} palette={palette} linked={linked} marked={marked} />;
   const picked = filter === undefined ? undefined : filters[filter];
   const on = (item: LifeItem) => !picked || picked.kinds.includes(item.kind) || item.kind === 'own';
-  const whole = lifeRail(items.filter(on));
-  const total = whole.reduce((sum, place) => sum + place.items.length, 0);
-  const folds = foldable && total > FOLDED_ROWS + 2;
-  if (items.length === 0) return null;
-  const railRows = (rail: ReturnType<typeof lifeRail>, ends: boolean) => (
-    <View>
-      {rail.map((place, p) => (
-        <View key={place.key} style={{ flexDirection: 'row' }}>
-          <Text style={{ width: 52, color: place.year === undefined ? palette.muted : palette.accent, fontSize: 15, lineHeight: 20, paddingTop: 12, textAlign: 'center' }}>{placeLabel(place)}</Text>
-          <View style={{ flex: 1 }}>
-            {compact
-              ? <Line items={place.items} palette={palette} last={ends && p === rail.length - 1} />
-              : place.items.map((item, i) => <Item key={item.key} item={item} palette={palette} show={setShown} linked={linked} marked={item.key === marked}
-                last={ends && p === rail.length - 1 && i === place.items.length - 1} />)}
-          </View>
-        </View>
-      ))}
-    </View>
-  );
+  const rail = lifeRail(items.filter(on));
   return (
     <View style={{ gap: 12 }}>
       <Strip items={items} on={on} palette={palette} inCard={inCard} />
-      {(filters.length > 0 || onCompare) && (
+      {filters.length > 0 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {filters.length > 0 && <Chip label="الكل" on={filter === undefined} palette={palette} onPress={() => setFilter(undefined)} />}
+          <Chip label="الكل" on={filter === undefined} palette={palette} onPress={() => setFilter(undefined)} />
           {filters.map((f, i) => <Chip key={f.label} label={f.label} on={filter === i} palette={palette} onPress={() => setFilter(filter === i ? undefined : i)} />)}
-          {onCompare && <Chip Icon={Plus} label="قارن" on={false} palette={palette} onPress={onCompare} />}
         </View>
       )}
-      {railRows(folds ? railStart(whole, FOLDED_ROWS) : whole, !folds)}
-      {folds && (
-        <Folded credit={`أظهر البقية (${num(total - FOLDED_ROWS)})`} openCredit="اطوِ" palette={palette}>
-          {railRows(railRest(whole, FOLDED_ROWS), true)}
-        </Folded>
-      )}
-      <LifeSheet item={shown} onClose={() => setShown(undefined)} palette={palette} />
+      <View>
+        {rail.map((place, p) => (
+          <View key={place.key} style={{ flexDirection: 'row' }}>
+            <Text style={{ width: 52, color: place.year === undefined ? palette.muted : palette.accent, fontSize: 15, lineHeight: 20, paddingTop: 12, textAlign: 'center' }}>{placeLabel(place)}</Text>
+            <View style={{ flex: 1 }}><Line items={place.items} palette={palette} last={p === rail.length - 1} /></View>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }

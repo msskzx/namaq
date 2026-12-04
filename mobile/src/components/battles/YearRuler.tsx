@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { num } from '@shared/quran/arabicNumber';
 import { UNDATED_TITLE, yearTitle } from '@shared/battles/timeline';
-import type { AtlasStop, RulerMark } from '@shared/battles/atlas';
+import type { RulerMark, RulerStop } from '@shared/battles/atlas';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import RowScroll from '@/ui/RowScroll';
@@ -15,8 +15,13 @@ const AXIS = 30;
 const YEAR = MIN_TAP;
 const FOLD = 30;
 const UNDATED = 164;
+const BEFORE = 96;
+const BEFORE_TITLE = 'قبل الهجرة';
 
-const widthOf = (mark: RulerMark) => ('fold' in mark ? FOLD : 'stop' in mark && mark.stop === 'undated' ? UNDATED : YEAR);
+const widthOf = (mark: RulerMark<RulerStop>) => ('fold' in mark ? FOLD : !('stop' in mark) ? YEAR : mark.stop === 'undated' ? UNDATED : mark.stop === 'before' ? BEFORE : YEAR);
+
+export const stopTitle = (stop: RulerStop) => (stop === 'undated' ? UNDATED_TITLE : stop === 'before' ? BEFORE_TITLE : yearTitle(stop));
+const stopLabel = (stop: RulerStop) => (stop === 'undated' ? UNDATED_TITLE : stop === 'before' ? BEFORE_TITLE : num(stop));
 
 function Year({ width, picked, months, palette }: { width: number; picked: boolean; months: boolean; palette: Palette }) {
   const step = width / MONTHS;
@@ -43,7 +48,7 @@ const label = (text: string, picked: boolean, palette: Palette) => (
   <Text numberOfLines={1} style={{ color: picked ? palette.accent : palette.muted, fontSize: picked ? 16 : 13, fontWeight: picked ? '700' : '400', textAlign: 'center' }}>{text}</Text>
 );
 
-export default function YearRuler({ marks, picked, onPick, palette }: { marks: RulerMark[]; picked: AtlasStop; onPick: (stop: AtlasStop) => void; palette: Palette }) {
+export default function YearRuler<S extends RulerStop>({ marks, picked, onPick, palette }: { marks: RulerMark<S>[]; picked: S; onPick: (stop: S) => void; palette: Palette }) {
   const at = marks.findIndex(mark => 'stop' in mark && mark.stop === picked);
   const keep = at < 0 ? undefined : { from: marks.slice(0, at).reduce((sum, mark) => sum + widthOf(mark), 0), width: widthOf(marks[at]) };
   return (
@@ -67,11 +72,11 @@ export default function YearRuler({ marks, picked, onPick, palette }: { marks: R
         }
         const on = mark.stop === picked;
         const width = widthOf(mark);
-        const name = mark.stop === 'undated' ? UNDATED_TITLE : yearTitle(mark.stop);
+        const name = stopTitle(mark.stop);
         return (
           <TapRow key={String(mark.stop)} label={name} selected={on} onPress={() => onPick(mark.stop)} style={{ flexDirection: 'column', alignItems: 'center', width }}>
-            <Year width={width} picked={on} months={mark.stop !== 'undated'} palette={palette} />
-            {label(mark.stop === 'undated' ? UNDATED_TITLE : num(mark.stop), on, palette)}
+            <Year width={width} picked={on} months={typeof mark.stop === 'number'} palette={palette} />
+            {label(stopLabel(mark.stop), on, palette)}
           </TapRow>
         );
       })}
