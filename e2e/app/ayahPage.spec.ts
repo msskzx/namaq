@@ -172,11 +172,11 @@ test('the mushaf opens over the ayah page, back returns to it, and the saved pla
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('reader-place') ?? '{}')).page).toBe(300);
 });
 
-test('a source line naming many ayat wraps and cuts none of them (owner, 2026-12-04: no hidden caps)', async ({ page }) => {
+test('a source line naming many ayat keeps to one line: whole places, then «وغيرها», none cut (owner, 2026-12-04)', async ({ page }) => {
   await open(page, '/ayah?key=15:45');
   const line = page.getByRole('button', { name: new RegExp(`^المصدر: المصحف · .*${S(77)} ٤١$`) }).first();
   await line.scrollIntoViewIfNeeded();
-  const text = line.getByText(new RegExp(`${S(77)} ٤١$`));
+  const text = line.getByText(/^المصحف · .*، وغيرها$/).first();
   await expect(text).toBeVisible();
-  expect(await text.evaluate(node => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)).toBe(true);
+  expect(await text.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
