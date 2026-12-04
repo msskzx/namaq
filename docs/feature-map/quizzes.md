@@ -23,34 +23,36 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `ForgottenPost` | افتح صفحة الآية | [صفحة الآية](ayah.md) | [components/HomeFeed.tsx:327](../../mobile/src/components/HomeFeed.tsx#L327) |
-|  | افتح ما نسيته | [مدونتي](library.md) | [components/HomeFeed.tsx:328](../../mobile/src/components/HomeFeed.tsx#L328) |
-|  | افتح الاختبارات | [الاختبارات](quizzes.md) | [components/HomeFeed.tsx:328](../../mobile/src/components/HomeFeed.tsx#L328) |
-| `ReciteAction` | تسميع | [المصحف](read.md) | [components/HomeFeed.tsx:365](../../mobile/src/components/HomeFeed.tsx#L365) |
-| `QuizPost` | افتح الاختبارات | [الاختبارات](quizzes.md) | [components/HomeFeed.tsx:446](../../mobile/src/components/HomeFeed.tsx#L446) |
-|  | افتح ما يشرح الجواب | [الترجمة](person.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [متشابهات القرآن](branches.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [مقارنة السور](compare.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [الغزوات والمعارك](atlas.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [قصة النبي](prophets-slug.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [النسب](nasab.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [المصطلح](term.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [حديث الأربعين](hadith-forty.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [كتاب الحديث](hadith-book.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [أبواب الكتاب](hadith-kitab.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [الحديث](hadith.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [القصة](story.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [الغزوة](battle.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [المصحف عند آية](mushaf.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [تحفة الأطفال](tuhfa.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [الذكر](dhikr.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
-|  | افتح ما يشرح الجواب | [ترتيب السور](order.md) | [components/HomeFeed.tsx:447](../../mobile/src/components/HomeFeed.tsx#L447) |
+| `ForgottenPost` | افتح صفحة الآية | [صفحة الآية](ayah.md) | [components/HomeFeed.tsx:329](../../mobile/src/components/HomeFeed.tsx#L329) |
+|  | افتح ما نسيته | [مدونتي](library.md) | [components/HomeFeed.tsx:330](../../mobile/src/components/HomeFeed.tsx#L330) |
+|  | افتح الاختبارات | [الاختبارات](quizzes.md) | [components/HomeFeed.tsx:330](../../mobile/src/components/HomeFeed.tsx#L330) |
+| `ReciteAction` | تسميع | [المصحف](read.md) | [components/HomeFeed.tsx:367](../../mobile/src/components/HomeFeed.tsx#L367) |
+| `QuizPost` | افتح الاختبارات | [الاختبارات](quizzes.md) | [components/HomeFeed.tsx:449](../../mobile/src/components/HomeFeed.tsx#L449) |
+|  | افتح ما يشرح الجواب | [الترجمة](person.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [متشابهات القرآن](branches.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [مقارنة السور](compare.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [الغزوات والمعارك](atlas.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [قصة النبي](prophets-slug.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [النسب](nasab.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [المصطلح](term.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [حديث الأربعين](hadith-forty.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [كتاب الحديث](hadith-book.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [أبواب الكتاب](hadith-kitab.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [الحديث](hadith.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [القصة](story.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [الغزوة](battle.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [المصحف عند آية](mushaf.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [تحفة الأطفال](tuhfa.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [مصطلحات الحديث](hadith-terms.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [منظومة البيقوني](bayquniyya.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [الذكر](dhikr.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
+|  | افتح ما يشرح الجواب | [ترتيب السور](order.md) | [components/HomeFeed.tsx:450](../../mobile/src/components/HomeFeed.tsx#L450) |
 | `Item` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:107](../../mobile/src/components/LifeTimeline.tsx#L107) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:107](../../mobile/src/components/LifeTimeline.tsx#L107) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:146](../../mobile/src/components/LifeTimeline.tsx#L146) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:146](../../mobile/src/components/LifeTimeline.tsx#L146) |
 | `CompareFeedback` | افتح في مقارنة السور | [مقارنة السور](compare.md) | [components/QuizCompare.tsx:122](../../mobile/src/components/QuizCompare.tsx#L122) |
-| `LookViewOf` | (onPerson) | [الترجمة](person.md) | [components/QuizLook.tsx:180](../../mobile/src/components/QuizLook.tsx#L180) |
+| `LookViewOf` | (onPerson) | [الترجمة](person.md) | [components/QuizLook.tsx:189](../../mobile/src/components/QuizLook.tsx#L189) |
 | `TreeActions` | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/QuizTree.tsx:181](../../mobile/src/components/QuizTree.tsx#L181) |
 | `SahihHead` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:57](../../mobile/src/components/Sahih.tsx#L57) |
 |  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:57](../../mobile/src/components/Sahih.tsx#L57) |

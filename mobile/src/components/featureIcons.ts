@@ -1,4 +1,4 @@
-import { AlignRight, ArrowDownWideNarrow, ArrowLeftRight, BookOpenText, BookMarked, DoorOpen, Gem, GitCommitVertical, Layers, Link2, ListTree, MessagesSquare, Milestone, Network,
+import { AlignRight, Library, ArrowDownWideNarrow, ArrowLeftRight, BookOpenText, BookMarked, DoorOpen, Gem, GitCommitVertical, Layers, Link2, ListTree, MessagesSquare, Milestone, Network,
   Map as MapIcon, NotebookText, Presentation, ScrollText, SunMoon, Swords, TextSearch, type LucideProps } from 'lucide-react-native';
 import type { FeedKind } from '@shared/quiz/feedQuiz';
 import TreeIcon from './TreeIcon';
@@ -10,7 +10,7 @@ export const FEATURE_ICON = {
   mushaf: BookOpenText, ayat: AlignRight, tafsir: NotebookText, trees: TreeIcon, compare: ArrowLeftRight, openings: DoorOpen, order: ArrowDownWideNarrow,
   oaths: SunMoon, words: TextSearch, balagha: Gem, qiraat: Layers, irab: ListTree, tuhfa: BookMarked, prophets: ScrollText,
   scenes: Presentation, person: Milestone, life: LifeIcon, nasab: Network, ties: Link2, battles: Swords, hadith: MessagesSquare,
-  chain: GitCommitVertical, stories: ScrollText, adhkar: SunMoon, atlas: MapIcon,
+  chain: GitCommitVertical, stories: ScrollText, adhkar: SunMoon, atlas: MapIcon, mustalah: Library,
 } satisfies Record<string, Icon>;
 
 export const QUIZ_ICON = {
@@ -22,5 +22,5 @@ export const QUIZ_ICON = {
   TARAJIM_TIE: FEATURE_ICON.ties, TARAJIM_LIFE: FEATURE_ICON.life, TARAJIM_LAQAB: FEATURE_ICON.person, TARAJIM_KUNYA: FEATURE_ICON.person,
   PROPHET_NAMES: FEATURE_ICON.person, PROPHET_STORY: FEATURE_ICON.prophets, SIRA: FEATURE_ICON.battles, HADITH_NARRATOR: FEATURE_ICON.hadith, HADITH_COMPLETE: FEATURE_ICON.hadith,
   HADITH_BOOK: FEATURE_ICON.chain, HADITH_CHAIN: FEATURE_ICON.chain, SAHIH_KITAB: FEATURE_ICON.hadith,
-  ADHKAR_COMPLETE: FEATURE_ICON.adhkar, ATLAS_WHERE: FEATURE_ICON.atlas,
+  ADHKAR_COMPLETE: FEATURE_ICON.adhkar, ATLAS_WHERE: FEATURE_ICON.atlas, BAYQUNIYYA_COMPLETE: FEATURE_ICON.mustalah,
 } satisfies Record<FeedKind, Icon>;

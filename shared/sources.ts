@@ -64,6 +64,7 @@ const USE = {
   battles: { ar: 'خرائط الغزوات والمعارك في تطبيق الهاتف', en: 'the battle maps in the phone app' },
   hijri: { ar: 'التاريخ الهجري وجزء اليوم', en: 'the Hijri date and today’s juz', href: '/utilities' },
   people: { ar: 'التراجم والأنساب والمعارك', en: 'biographies, lineages and battles', href: '/people' },
+  mustalah: { ar: 'منظومة البيقوني ومصطلحات الحديث، في تطبيق الهاتف', en: 'al-Bayquniyya and the hadith terms, in the phone app' },
   forty: { ar: 'الأربعون النووية ورواياتها في كتب الحديث، في تطبيق الهاتف', en: 'al-Nawawi’s Forty and their records in the hadith books, in the phone app' },
   sahih: { ar: 'الصحيحان كاملين: الكتب والأبواب والأحاديث', en: 'the two Sahihs whole: their kitabs, babs and hadith', href: '/hadith' },
   everywhere: { ar: 'كل الصفحات', en: 'every page' },
@@ -99,6 +100,16 @@ export const SOURCES: Source[] = [
       en: "The author died in 1449, so his text is in the public domain. We quote his judgment with its context, volume, printed page and link, without modern notes or additions in the digital witness.",
     },
     uses: [USE.adhkar],
+  },
+  {
+    id: 'bayquniyya', group: 'books', files: ['shared/data/hadith/bayquniyya.json'],
+    title: { ar: 'منظومة البيقوني', en: 'al-Manzuma al-Bayquniyya' }, author: { ar: 'عمر بن محمد بن فتوح البيقوني', en: 'Umar ibn Muhammad al-Bayquni' },
+    edition: 'متون طالب العلم، المستوى الثالث، جمع وتحقيق عبد المحسن بن محمد القاسم، الطبعة الخامسة ١٤٤١هـ/٢٠١٩م؛ من نسخة turath.io، ٢٠٢٦-١٢-٠٤، قوبلت بالمطبوع', link: shamela(573),
+    licence: {
+      ar: 'المنظومة في الملك العام (كان ناظمها حيًّا قبل سنة ١٠٦٥هـ). ننقل الأبيات وحدها بضبط المحقق، دون مقدمته وفروق النسخ.',
+      en: 'The poem is in the public domain (its author was alive before 1655). We carry the verses alone, as the editor vocalised them, without his introduction or manuscript notes.',
+    },
+    uses: [USE.mustalah],
   },
   {
     id: 'arbain-nawawi', group: 'books', files: ['shared/data/hadith/forty.json'],
