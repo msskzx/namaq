@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, type Dhikr } from './adhkar';
+import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, dhikrReport, REPORT_NUMBER, type Dhikr } from './adhkar';
+import { bookText } from './bookText';
 import witness from './adhkar/author-excerpts.json';
 import { SOURCES } from './sources';
 
@@ -45,13 +46,36 @@ describe('the al-Adhkar selection', () => {
       for (const part of printed(item)) expect(report).toContain(part);
       expect(report).toContain(item.occasionQuote);
       if (item.noteQuote) expect(report).toContain(item.noteQuote);
-      if (item.fullReport) expect(report).toBe(`${report.split(' - ')[0]} - ${item.fullReport}`);
       if (item.virtueQuote) expect(report).toContain(item.virtueQuote);
       if (item.instructionQuote) expect(report).toContain(item.instructionQuote);
       for (const collection of item.collections) expect(report).toContain(collection);
       expect(item.citation.volume).toBe(1);
       expect(item.citation.url).toBe(`https://shamela.ws/book/1956/${item.citation.page - 2}`);
       expect(SOURCES.find(source => source.id === item.citation.source)?.edition).toContain('١٤١٤');
+    }
+  });
+
+  it("shows each report whole as al-Nawawi wrote it: only the edition's report number is cut, and only a cited fix changes a word", () => {
+    for (const item of ADHKAR) {
+      const report = authorReport(item.citation.report);
+      let shown = bookText(dhikrReport(item).text);
+      for (const fix of [...(item.fixes ?? []), ...(item.reportFixes ?? [])].reverse()) {
+        expect(shown.split(fix.reads), `${item.id}: «${fix.reads}» once in the report`).toHaveLength(2);
+        shown = shown.replace(fix.reads, fix.printed);
+      }
+      expect(`${report.match(REPORT_NUMBER)?.[0]}${shown}`, item.id).toBe(report);
+    }
+  });
+
+  it('takes a report fix only from the second edition, for words outside the dhikr itself', () => {
+    for (const item of ADHKAR) {
+      for (const fix of item.reportFixes ?? []) {
+        expect(fix.citation.source).toBe('adhkar-nawawi-mustu');
+        expect(authorReport(item.citation.report).split(fix.printed), `${item.id}: «${fix.printed}» once`).toHaveLength(2);
+        if (item.content.kind === 'text') expect(item.content.text).not.toContain(fix.reads);
+        const plain = (text: string) => text.replace(/[\u064B-\u0652\u0670]/g, '');
+        expect(plain(fix.quote), `${item.id}: the second edition reads «${fix.reads}»`).toContain(plain(fix.reads));
+      }
     }
   });
 

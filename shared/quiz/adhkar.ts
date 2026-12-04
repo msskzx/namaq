@@ -21,6 +21,7 @@ const at = (citation: AdhkarCitation) => `${citation.volume > 1 ? `ج ${num(cita
 const BOOKS: Record<AdhkarCitation['source'], { book: string; author: string }> = {
   'adhkar-nawawi': { book: 'الأذكار', author: 'النووي' },
   'nataij-afkar': { book: 'نتائج الأفكار', author: 'ابن حجر العسقلاني' },
+  'adhkar-nawawi-mustu': { book: 'الأذكار، تحقيق مستو', author: 'النووي' },
 };
 export function dhikrSources(item: Dhikr): QuizSource[] {
   return uniqueSources([

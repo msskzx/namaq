@@ -7,6 +7,7 @@ import { bookText } from './bookText';
 import { AYAH_NUMBER, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
 import { tafsirRuns } from './quran/tafsirSadi';
+import { ADHKAR, dhikrReport } from './adhkar';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -16,7 +17,7 @@ const code = ['mobile/src', 'shared', 'src'].flatMap(dir => files(join(ROOT, dir
 const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/bookText.ts' && pattern.test(file.text)).map(file => file.path).sort();
 
 // see docs/release-plan.md
-const READERS = ['shared/quran/gharib.ts', 'shared/quran/wordFace.ts'];
+const READERS = ['shared/adhkar.ts', 'shared/quran/gharib.ts', 'shared/quran/wordFace.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/HomeFeed.tsx', 'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizChoice.tsx'];
 const STILL_IMPORT_BOOKS = [
@@ -52,5 +53,12 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       const opening = raghibOpeningPassage(Object.assign([...entry] as typeof entry, { at }));
       if (opening) expect(entry[4].trim().startsWith(bookText(opening.text)), `mufradat ${at}`).toBe(true);
     });
+  });
+
+  it('draws every al-Adhkar report with every word: the runs join back to the report', () => {
+    for (const item of ADHKAR) {
+      const text = bookText(dhikrReport(item).text);
+      expect(tafsirRuns(text).map(run => run.text).join(''), item.id).toBe(text);
+    }
   });
 });

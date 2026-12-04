@@ -1,8 +1,11 @@
 export const ADHKAR_OCCASIONS = ['morning', 'evening', 'waking', 'sleep', 'after-prayer'] as const;
 export type AdhkarOccasion = typeof ADHKAR_OCCASIONS[number];
 
+import { passage, type Passage } from './bookText';
+import witness from './adhkar/author-excerpts.json';
+
 export type AdhkarCitation = {
-  source: 'adhkar-nawawi' | 'nataij-afkar';
+  source: 'adhkar-nawawi' | 'nataij-afkar' | 'adhkar-nawawi-mustu';
   volume: number;
   page: number;
   report?: number;
@@ -31,10 +34,12 @@ export type Dhikr = {
   repeat?: { count: number; quote: string; scope: 'whole-selection' };
   instructionQuote?: string;
   virtueQuote?: string;
-  fullReport?: string;
   noteQuote?: string;
-  fixes?: readonly { printed: string; reads: string; quote: string; citation: AdhkarCitation }[];
+  fixes?: readonly DhikrFix[];
+  reportFixes?: readonly DhikrFix[];
 };
+
+export type DhikrFix = { printed: string; reads: string; quote: string; citation: AdhkarCitation };
 
 export const ADHKAR: readonly Dhikr[] = [
   {
@@ -119,7 +124,6 @@ export const ADHKAR: readonly Dhikr[] = [
   },
   {
     "id": "prayer-peace",
-    "fullReport": "وروينا في \" صحيح مسلم \"، عن ثوبان ﵁ قال: كان رسول الله ﷺ إذا انصرف من صلاته استغفر ثلاثًا وقال: \" اللَّهُمَّ أنْتَ السَّلامُ وَمِنْكَ السَّلامُ، تَبارَكْتَ يا ذَا الجَلالِ وَالإِكْرامِ \". قيل للأوزاعي وهو أحد رواة الحديث: كيف الاستغفار؟ قال: تقول: اسْتَغْفِرُ اللَّهَ، أسْتَغْفِرُ اللَّهَ.",
     "occasions": [
       "after-prayer"
     ],
@@ -641,7 +645,6 @@ export const ADHKAR: readonly Dhikr[] = [
   },
   {
     "id": "morning-evening-name",
-    "fullReport": "وروينا في \" سنن أبي داود \" و\" الترمذي \" عن عثمان بن عفان ﵁ قال: قال رسول الله ﷺ: \" مَا مِنْ عَبْدٍ يَقُولُ في صَباحِ كُلّ يَوْمٍ وَمَساءِ كل ليلة: بِسْمِ اللَّهِ الَّذي لاَ يَضُرُّ مَعَ اسْمِهِ شئ فِي الأرْضِ وَلا في السَّماءِ وَهُوَ السَّمِيعُ العَلِيم، ثَلاثَ مَرَّاتٍ لَمْ يَضُرَّه شئ \" قال الترمذي: هذا حديث حسن صحيح، هذا لفظ الترمذي. وفي رواية أبي داود: \" لَم تُصِبْهُ فجأة بلاء \".",
     "occasions": [
       "morning",
       "evening"
@@ -1730,6 +1733,20 @@ export const ADHKAR: readonly Dhikr[] = [
         }
       }
     ],
+    "reportFixes": [
+      {
+        "printed": "مضجعة أن يقو",
+        "reads": "مضجعه أن يقول",
+        "quote": "أنه أمر رجلًا إذا أخذ مضجعه أن يقول",
+        "citation": {
+          "source": "adhkar-nawawi-mustu",
+          "volume": 1,
+          "page": 173,
+          "url": "https://shamela.ws/book/13566/155",
+          "report": 237
+        }
+      }
+    ],
     "occasionQuote": "أمر رجلًا إذا أخذ مضجعة",
     "noteQuote": "قال ابن عمر: سمعتها من رسول الله ﷺ"
   },
@@ -1773,4 +1790,19 @@ export function adhkarFor(occasion: AdhkarOccasion): readonly Dhikr[] {
 
 export function dhikrById(id: string): Dhikr | undefined {
   return ADHKAR.find(item => item.id === id);
+}
+
+export const REPORT_NUMBER = /^[٠-٩]+ - /;
+
+export function reportText(report: number): string {
+  const paragraphs = (witness.reports as Record<string, string[]>)[String(report)];
+  if (!paragraphs) throw new Error(`al-Adhkar report ${report} is not in shared/adhkar/author-excerpts.json`);
+  return paragraphs.join(' ');
+}
+
+export function dhikrReport(item: Dhikr): Passage {
+  const report = item.citation.report;
+  if (report === undefined) throw new Error(`${item.id} names no al-Adhkar report`);
+  const text = [...(item.fixes ?? []), ...(item.reportFixes ?? [])].reduce((words, fix) => words.replace(fix.printed, fix.reads), reportText(report).replace(REPORT_NUMBER, ''));
+  return passage('adhkar', report, text);
 }
