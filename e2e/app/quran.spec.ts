@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, mushafAt, onScreen, open, openSource, tab, test, openCards } from './fixtures';
+import { closeSource, expect, mushafAt, onScreen, open, openSource, swipePager, tab, test, openCards } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 
@@ -158,10 +158,7 @@ test('the mutashabih tab opens on its index by surah; a row opens its card, whic
   await page.getByRole('button', { name: 'فهرس المتشابه بالسور' }).click();
   await page.getByRole('button', { name: /^١٨ سورة الكَهْفْ، / }).click();
   await expect(heading('الكَهْفْ')).toBeInViewport();
-  await page.evaluate(() => {
-    const pager = [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('x') && div.scrollWidth > div.clientWidth * 1.5);
-    if (pager) pager.scrollLeft += pager.clientWidth;
-  });
+  await swipePager(page, 1);
   await expect(heading('مَرْيَمْ')).toBeInViewport();
   // Al-Baqarah 126 and Ibrahim 35: three books give their reason, oldest author first, each from where his answer starts.
   await page.getByRole('button', { name: 'ابحث' }).click();

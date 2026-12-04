@@ -74,6 +74,7 @@ test('the adhkar: a time, its list, a dhikr open with its count kept for the day
   // Said three times, it is kept for today, and the next dhikr comes in; «السابق» goes back to it, done.
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('adhkar-said') ?? 'null')?.counts)).toEqual({ 'morning:morning-evening-name': { n: 3, of: 3 } });
   await expect(page.getByLabel(/^الذكر .*، قلت ١$/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'عُدَّ مرة، ٣ من ٣' })).toHaveCount(0);
   await page.getByRole('button', { name: 'السابق' }).click();
   const done = page.getByRole('button', { name: 'عُدَّ مرة، ٣ من ٣' }).filter({ visible: true }).first();
   await expect(done).toBeDisabled();
