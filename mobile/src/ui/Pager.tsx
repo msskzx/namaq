@@ -41,7 +41,7 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, lock
   return (
     <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => {
       const next = event.nativeEvent.layout;
-      if (width && (next.width !== width || next.height !== size.height)) resized.current = Date.now();
+      if (width && next.width !== width) resized.current = Date.now();
       setSize({ width: next.width, height: next.height });
     }}>
       {width > 0 && <Hold.Provider value={setHeld}><FlatList ref={list} data={data} horizontal inverted pagingEnabled scrollEnabled={!held && !locked} showsHorizontalScrollIndicator={false}

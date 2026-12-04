@@ -126,14 +126,15 @@ test('a sideways swipe on the ayah sheet turns to the next section and back, the
   await page.getByRole('button', { name: 'إعراب الكلمة' }).click();
   const tab = (name: string) => page.getByRole('tab', { name, exact: true });
   await expect(tab('الإعراب')).toHaveAttribute('aria-selected', 'true');
-  // Pager puts back a scroll that comes while the sheet still settles its size (a finger's touch clears that on the phone,
-  // and the web swipe has no touch), so each swipe is tried again until the section has turned.
-  const swipeTo = async (by: number, name: string) => expect(async () => {
-    if (await tab(name).getAttribute('aria-selected') !== 'true') await swipePager(page, by);
-    await expect(tab(name)).toHaveAttribute('aria-selected', 'true', { timeout: 1000 });
-  }).toPass();
-  await swipeTo(0.6, 'المعنى');
-  await swipeTo(-1, 'الإعراب');
+  // The web list reaches its first page a moment after it opens.
+  await expect(page.getByText('الإعراب القصير لكل كلمة').first()).toBeInViewport();
+  // From a word section to a non-word one, so the chips row above the pages goes and the pages change height.
+  await swipePager(page, 0.6);
+  await expect(tab('المعنى')).toHaveAttribute('aria-selected', 'true');
+  await swipePager(page, 1);
+  await expect(tab('البلاغة')).toHaveAttribute('aria-selected', 'true');
+  await swipePager(page, -2);
+  await expect(tab('الإعراب')).toHaveAttribute('aria-selected', 'true');
 });
 
 test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is downloaded', async ({ page }) => {
