@@ -48,7 +48,7 @@ export type ChoiceQuestion = {
   boxes?: string[];
   nasabLine?: { before: string; after: string };
   passage?: string;
-  ways?: { key: string; at: number; asked: number };
+  ways?: { texts: string[]; asked: number; key?: string; at?: number };
   quranChoices?: boolean;
   whereOf?: Record<string, string>;
   terms?: Record<string, string>;

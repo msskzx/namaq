@@ -30,11 +30,10 @@ import { qiraatOf } from '@shared/quran/qiraatData';
 const AYAH_NUMBER = /^[٠-٩]+$/;
 
 function QuizWays({ ways, named, palette }: { ways: NonNullable<ChoiceQuestion['ways']>; named: boolean; palette: Palette }) {
-  const word = qiraatOf(ways.key)[ways.at];
-  if (!word) return null;
+  const word = ways.key !== undefined && ways.at !== undefined ? qiraatOf(ways.key)[ways.at] : { at: [0, 0] as [number, number], readings: ways.texts.map(text => ({ text, rawis: [] })) };
   return (
     <View style={{ marginTop: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: palette.rule }}>
-      <QiraatWord word={word} asked={ways.asked} unnamed={!named} palette={palette} bare inset={0} />
+      <QiraatWord word={word} asked={ways.asked} unnamed={!named || !word.readings.some(way => way.rawis.length)} palette={palette} bare inset={0} />
     </View>
   );
 }

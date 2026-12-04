@@ -161,9 +161,10 @@ const otherReaders = ([key, at, reader]: [string, number, number]) => {
   return whole.filter(w => w.reading !== asked && w.reader !== ASIM).map(w => w.reader);
 };
 
-const WAYS: Record<number, string> = { 2: 'بوجهين', 3: 'بثلاثة أوجه', 4: 'بأربعة أوجه' };
+const COUNTED = ['', '', '', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
+const ways = (count: number) => (count === 2 ? 'بوجهين' : `ب${COUNTED[count]} أوجه`);
 
-export const qiraatWhoQuiz = bankKind(QIRAAT_WHO_QUIZ, () => data.qiraat.filter(row => notAsim(row) && otherReaders(row).length && WAYS[qiraatOf(row[0])[row[1]].readings.length]), (row, random): ChoiceQuestion => {
+export const qiraatWhoQuiz = bankKind(QIRAAT_WHO_QUIZ, () => data.qiraat.filter(row => notAsim(row) && otherReaders(row).length), (row, random): ChoiceQuestion => {
   const [key, at, reader] = row;
   const difference = qiraatOf(key)[at];
   const reading = difference.readings.findIndex(r => r.rawis.some(n => RIWAYAT[n - 1].reader === READERS[reader].id));
@@ -171,11 +172,11 @@ export const qiraatWhoQuiz = bankKind(QIRAAT_WHO_QUIZ, () => data.qiraat.filter(
   return {
     key: `${QIRAAT_WHO_QUIZ}:${key}:${at}`,
     family: QIRAAT_WHO_QUIZ,
-    promptArabic: `تُقرأ ${WAYS[difference.readings.length]}. مَن يقرأ ﴿${difference.readings[reading].text.trim()}﴾؟`,
+    promptArabic: `تُقرأ ${ways(difference.readings.length)}. مَن يقرأ ﴿${difference.readings[reading].text.trim()}﴾؟`,
     quran: wordsOf(key),
     number: Number(key.split(':')[1]),
     marked: span(difference.at[1] - difference.at[0] + 1, difference.at[0]),
-    ways: { key, at, asked: reading },
+    ways: { texts: difference.readings.map(way => way.text.trim()), asked: reading, key, at },
     choices: shuffle([reader, ...wrong], random).map(r => ({ value: String(r), labelArabic: READERS[r].name })),
     correctAnswer: String(reader),
     ayahKey: key,
