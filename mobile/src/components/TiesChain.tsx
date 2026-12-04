@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
 import { goTo } from '@/lib/ways';
@@ -99,7 +99,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
     const step = steps.find(s => s.from === slug || s.to === slug);
     return step && { to: slug, kind: step.kind, link: step.link };
   };
-  const { place, height, fanned } = layout(nodes, steps, first, width, slug => tall[slug] ?? NODE_H);
+  const { place, height, fanned } = useMemo(() => layout(nodes, steps, first, width, slug => tall[slug] ?? NODE_H), [nodes, steps, first, width, tall]);
   const ground = inCard ? palette.card : palette.paper;
   const lines = steps.map(step => {
     const { word, who, of } = tieName(GRAPH, step);

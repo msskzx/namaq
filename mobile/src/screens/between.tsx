@@ -46,6 +46,7 @@ export default function BetweenScreen() {
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const [companions, setCompanions] = useState(false);
   const { nodes, steps, apart } = useMemo(() => joinAll(GRAPH, picked, { kinds: companions ? TIE_KINDS : FAMILY_KINDS, hop: true }), [picked, companions]);
+  const drawn = useMemo(() => nodes.filter(node => !apart.includes(node)), [nodes, apart]);
   const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(GRAPH, picked, { kinds: TIE_KINDS, hop: true }).apart.length < apart.length, [picked, companions, apart]);
   const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || a.localeCompare(b))[0];
   const drawW = Math.min(width - 32 - 30, 480);
@@ -74,8 +75,8 @@ export default function BetweenScreen() {
           {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
           {clauses.length > 0 && <CardWithRow palette={palette}>
             {shown === 'text' && clauses.length
-              ? clauses.map(clause => <Text key={clause} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)
-              : <TiesChain nodes={nodes.filter(node => !apart.includes(node))} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard />}
+              ? clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)
+              : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard />}
             <Credit facts={steps.map(step => step.link)} palette={palette} quotes />
           </CardWithRow>}
         </>}
