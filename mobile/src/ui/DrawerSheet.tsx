@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, ScrollView, View } from 'react-native';
+import { Animated, PanResponder, Platform, ScrollView, View } from 'react-native';
 import { Tap } from '@/ui/Tap';
 import { CARD, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 export type DrawerRest = 'up' | 'half' | 'down';
 
+const REST_NAMES: Record<DrawerRest, string> = { up: 'مرفوع', half: 'في الوسط', down: 'منزَل، الصورة كلها ظاهرة' };
 const FLICK = 0.3;
 const FLICK_REACH = 160;
 
@@ -42,8 +43,9 @@ export default function DrawerSheet({ low, high, floor, bottom = 0, raised = fal
     <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: high, bottom: 0, transform: [{ translateY: y }],
       backgroundColor: palette.card, borderTopLeftRadius: CARD.borderRadius * 1.6, borderTopRightRadius: CARD.borderRadius * 1.6, borderTopWidth: 1, borderColor: palette.rule }}>
       <View {...pan.panHandlers}>
-        <Tap onPress={() => settle(next)} accessibilityRole="button" accessibilityLabel={next === 'up' ? 'ارفع اللوح' : rest === 'up' ? 'أنزل اللوح' : 'افتح اللوح'}
+        <Tap onPress={() => settle(next)} accessibilityRole={Platform.OS === 'ios' && floor !== undefined ? 'adjustable' : 'button'} accessibilityLabel={next === 'up' ? 'ارفع اللوح' : rest === 'up' ? 'أنزل اللوح' : 'افتح اللوح'}
           accessibilityState={{ expanded: rest === 'up' }}
+          accessibilityValue={{ text: REST_NAMES[rest] }}
           accessibilityActions={[{ name: 'increment', label: 'ارفع اللوح' }, { name: 'decrement', label: 'أنزل اللوح' }]}
           onAccessibilityAction={({ nativeEvent }) => settle(nativeEvent.actionName === 'increment' ? (rest === 'down' ? 'half' : 'up') : rest === 'up' ? 'half' : 'down')}
           style={{ height: 32, alignItems: 'center', justifyContent: 'center' }}>

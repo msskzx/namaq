@@ -18,14 +18,15 @@ export default function RowScroll({ children, gap = 8, bleed = 16, contentStyle,
     const left = content - bleed - keep.from - keep.width;
     row.current?.scrollTo({ x: Math.max(0, Math.min(content - view, left + keep.width / 2 - view / 2)), animated });
   };
-  useOnChange([keep?.from, keep?.width], () => show(true));
+  useOnChange([keep?.from, keep?.width], () => { moved.current = false; show(true); });
   return (
-    <View style={{ direction: 'ltr', marginHorizontal: -bleed }} onLayout={e => { sizes.current.view = e.nativeEvent.layout.width; show(false); }}>
+    <View style={{ direction: 'ltr', marginHorizontal: -bleed }} onLayout={e => { sizes.current.view = e.nativeEvent.layout.width; if (!moved.current) show(false); }}>
       <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} onScrollBeginDrag={() => { moved.current = true; }}
         onContentSizeChange={width => {
           sizes.current.content = width;
+          if (moved.current) return;
           if (keep) show(false);
-          else if (!moved.current) row.current?.scrollToEnd({ animated: false });
+          else row.current?.scrollToEnd({ animated: false });
         }}
         contentContainerStyle={[{ flexDirection: 'row-reverse', flexGrow: 1, justifyContent: 'flex-start', gap, paddingHorizontal: bleed }, contentStyle]}>
         {children}

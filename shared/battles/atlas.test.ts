@@ -94,6 +94,8 @@ describe('the atlas', () => {
   });
 });
 
+const VISIBLE_BELOW_PINS = 40;
+
 describe('screenBox', () => {
   const pinned = BATTLES.filter(battle => battle.place);
   const screens = [{ width: 440, height: 956, top: 60, bottom: 480 }, { width: 440, height: 956, top: 60, bottom: 760 }, { width: 375, height: 667, top: 60, bottom: 330 }];
@@ -120,7 +122,7 @@ describe('screenBox', () => {
       const box = screenBox(BATTLES, screen);
       const { height } = projector(box, screen.width);
       const latAt = (y: number) => box[3] - ((box[3] - box[1]) * y) / height;
-      expect(box[0] >= west && box[2] <= east && latAt(screen.top) <= north && latAt(screen.bottom) >= south, JSON.stringify(screen)).toBe(true);
+      expect(box[0] >= west && box[2] <= east && latAt(screen.top) <= north && latAt(screen.bottom + VISIBLE_BELOW_PINS) >= south, JSON.stringify(screen)).toBe(true);
     }
   });
 });

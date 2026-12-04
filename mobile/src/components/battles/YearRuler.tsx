@@ -14,7 +14,7 @@ const HIGH = 46;
 const AXIS = 30;
 const YEAR = MIN_TAP;
 const FOLD = 30;
-const UNDATED = 128;
+const UNDATED = 164;
 
 const widthOf = (mark: RulerMark) => ('fold' in mark ? FOLD : 'stop' in mark && mark.stop === 'undated' ? UNDATED : YEAR);
 

@@ -6,7 +6,7 @@ import { atlasStops, atStop, battlesAt, rulerMarks, screenBox, stopPins, type At
 import { UNDATED_TITLE, yearTitle } from '@shared/battles/timeline';
 import { searchBattles, type AppBattle } from '@shared/battles/battle';
 import { quotedPlace } from '@shared/battles/places';
-import { battleCardSources, placeSources } from '@shared/drawingCards';
+import { placeSources, yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
 import { Text } from '@/ui/Text';
@@ -60,7 +60,7 @@ function AtlasBattle({ battle, palette }: { battle: AppBattle; palette: Palette 
       <View style={{ alignItems: 'flex-start' }}>
         <OpenButton label={`افتح ${battle.name}`} onPress={() => openBattle(battle.slug)} palette={palette} />
       </View>
-      <Reference sources={sourcesOf(battleCardSources(battle))} palette={palette} />
+      <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
     </EdgeBar>
   );
 }
@@ -85,7 +85,7 @@ function PlaceSheet({ battles, onClose, palette }: { battles: AppBattle[]; onClo
                     <OpenButton label={`افتح ${battle.name}`} onPress={() => { onClose(); openBattle(battle.slug); }} palette={palette} />
                   </View>
                 ))}
-                <Reference sources={sourcesOf(placeSources(here.slice(0, 1)))} palette={palette} />
+                <Reference sources={sourcesOf(placeSources(here))} palette={palette} />
               </View>
             );
           })}
@@ -147,7 +147,7 @@ export default function AtlasScreen() {
     return query.trim() && stops.includes(typed) ? typed : undefined;
   }, [query, stops]);
   const battles = BATTLES.filter(battle => atStop(battle, stop));
-  const unplaced = battles.every(battle => !battle.place);
+  const unplaced = stop !== 'undated' && battles.every(battle => !battle.place);
   const showPlace = (names: string[]) => setSheet(battlesAt(BATTLES, names, stop));
   const pickFound = (battle: AppBattle) => {
     setQuery('');
@@ -161,8 +161,7 @@ export default function AtlasScreen() {
       {box && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
         <BattleMap places={pins} box={box} room={{ top: barsEnd, bottom: mapEnd }} palette={palette} onPin={showPlace} />
       </View>}
-      {barsEnd > 0 && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: mapEnd, gap: 8 }}>
-        {unplaced && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', paddingHorizontal: 16 }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text>}
+      {barsEnd > 0 && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: mapEnd }}>
         <Legend palette={palette} />
       </View>}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: palette.paper }} onLayout={event => setBarsEnd(Math.round(event.nativeEvent.layout.height))}>
@@ -191,6 +190,7 @@ export default function AtlasScreen() {
               {stopTitle(stop)}{stop !== 'undated' && <Text style={{ color: palette.muted, fontSize: 15 }}> للهجرة</Text>}
             </Text>
             <YearRuler marks={marks} picked={stop} onPick={setStop} palette={palette} />
+            {unplaced && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text>}
             {battles.map(battle => <AtlasBattle key={battle.slug} battle={battle} palette={palette} />)}
           </>}
         </DrawerSheet>

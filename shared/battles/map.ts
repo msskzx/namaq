@@ -1,6 +1,5 @@
 import { num } from '../quran/arabicNumber';
 
-
 export const PIN_JOIN = 24;
 
 export type LonLat = readonly [number, number];
