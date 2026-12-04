@@ -5,7 +5,7 @@ import type { Palette } from '@/lib/theme';
 import type { Sayer } from '@shared/tarajim';
 
 export type Reading = { value: string; by?: Sayer; note?: string };
-export type FactCell = { key: string; Icon?: LucideIcon; label: string; readings: Reading[] };
+export type FactCell = { key: string; Icon?: LucideIcon; label: string; readings: Reading[]; content?: React.ReactNode };
 
 export default function FactCells({ cells, palette, open = false }: { cells: FactCell[]; palette: Palette; open?: boolean }) {
   if (!cells.length) return null;
@@ -18,7 +18,7 @@ export default function FactCells({ cells, palette, open = false }: { cells: Fac
             {cell.Icon && <cell.Icon size={13} color={palette.muted} />}
             <Text style={{ color: palette.muted, fontSize: 13 }}>{cell.label}</Text>
           </View>
-          {cell.readings.map((reading, r) => (
+          {cell.content ?? cell.readings.map((reading, r) => (
             <View key={r} style={{ alignItems: 'center' }}>
               <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'center' }}>{reading.value}</Text>
               {reading.by ?? reading.note ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{reading.by ?? reading.note}</Text> : null}
