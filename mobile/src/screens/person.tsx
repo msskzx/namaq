@@ -216,7 +216,7 @@ const suffixOf = (person: AppPerson) => (person.sex === 'FEMALE' ? 'ها' : 'ه'
 function ties(person: AppPerson) {
   const s = suffixOf(person);
   const spouses = person.spouses;
-  const fathers = person.parents.filter(p => p.sex !== 'FEMALE');
+  const fathers = person.parents.filter(p => p.sex === 'MALE');
   const mothers = person.parents.filter(p => p.sex === 'FEMALE');
   return [
     { label: `أبو${s}`, links: fathers },

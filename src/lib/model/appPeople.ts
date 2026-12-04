@@ -11,6 +11,7 @@ import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile'
 import { renderSpanRecord } from './render';
 import type { WorkFolder } from './types';
 import { quoteOf, sahihOfFact } from './sahihNotes';
+import { sexesInText, type Sex } from './sexInText';
 
 const IBN = /^(?:ابن|بن|بنت|ابنة)$/u;
 // A nisba after the last name («الهاشمية», «القرشي») is not a father.
@@ -159,12 +160,15 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     return name ? [[slug, name.unit] as const] : [];
   }));
   const inApp = new Set(ownUnit.keys());
-  // A linked person's sex, for «أبوه» or «أمه»: the converted entry's own, else the identity record's.
-  const sexOf = (other: string): { sex?: 'MALE' | 'FEMALE' } => {
+  const inText = sexesInText(folders, root);
+  // A linked person's sex, for «أبوه» or «أمه»: the converted entry's own, else the identity record's, else what the book's
+  // words around their mentions say. With none, the tie is named by a word for either.
+  const sexOf = (other: string): { sex?: Sex } => {
     const stated = profiles.get(other)?.find((entry) => entry.predicate === 'sex')?.classified ?? identities.get(other)?.sex?.value;
     if (stated === 'MALE' || stated === 'FEMALE') return { sex: stated };
-    // Else the name says it: «نتيلة بنت جناب», «أم رومان».
-    const name = strip(identities.get(other)?.name ?? mentioned.get(other) ?? '');
+    const read = inText.get(other);
+    if (read) return { sex: read };
+    const name = strip(identities.get(other)?.name ?? '');
     return /(^|\s)بنت\s|^أم\s/u.test(name) ? { sex: 'FEMALE' } : {};
   };
   // A name for someone the catalog does not hold yet: how an entry names them.
@@ -295,6 +299,15 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       titles[seen] = { ...kept, text: `${kept.text}؛ ${title.text}`, refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
     }
     const fullName = facts('name.full')[0];
+    // A parent no word round their mentions sexes is the father when the child's printed name runs on to him («عدي بن
+    // حاتم»), or when the tie's own sentence names him so («واسم أبيه: جحدر» «وقيل: بجدد»).
+    const parentSex = (parent: PersonLink, nasab: string[]): { sex?: Sex } => {
+      if (nasab.length > 1 && strip(parent.name).split(/\s+/u)[0] === strip(nasab[1])) return { sex: 'MALE' };
+      const said = strip(parent.text);
+      const father = /(?:^|\s)و?(?:أبيه|أبوه|أبيها|أبوها)(?=[\s:،؛]|$)/u.test(said);
+      const mother = /(?:^|\s)و?(?:أمه|أمها)(?=[\s:،؛]|$)/u.test(said);
+      return father === mother ? {} : { sex: father ? 'MALE' : 'FEMALE' };
+    };
     const sex = of('sex')[0]?.classified;
     const pages = file.spans.filter((span) => span.layer === 'MAIN');
     const sorted = [...pages].sort((a, b) => a.volume - b.volume || Number(a.page) - Number(b.page));
@@ -318,10 +331,12 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       virtues: facts('virtue'),
       islamAge: facts('islam.age'),
       died: { year: facts('died.year'), month: facts('died.month'), age: facts('died.age'), place: facts('died.place') },
-      parents: merge(links('CHILD_OF')),
+      parents: merge(links('CHILD_OF')).map((parent) => (parent.sex ? parent : { ...parent, ...parentSex(parent, fullName ? nasabOf(fullName.text) : []) })),
       children: merge(back('CHILD_OF')),
       siblings: merge([...links('SIBLING_OF'), ...back('SIBLING_OF')]),
-      spouses: merge([...links('MARRIED'), ...back('MARRIED')]).filter(shownSpouse(slug)),
+      // A marriage is a man's and a woman's: a spouse no word sexes is the other of this person.
+      spouses: merge([...links('MARRIED'), ...back('MARRIED')]).filter(shownSpouse(slug))
+        .map((spouse) => (spouse.sex || (sex !== 'MALE' && sex !== 'FEMALE') ? spouse : { ...spouse, sex: sex === 'MALE' ? 'FEMALE' as const : 'MALE' as const })),
       cousins: merge([...links('PATERNAL_COUSIN'), ...back('PATERNAL_COUSIN')]).map((link) => {
         if (!link.kin) throw new Error(`${slug} and ${link.slug}: a cousin tie keeps no word (docs/person-ties.md)`);
         return link;
@@ -338,8 +353,25 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
   // A title is shared when the catalog or the converted entries give it to more than one person.
   const converted = new Map<string, number>();
   for (const person of all) for (const key of new Set(person.titles.map((title) => title.title))) converted.set(key, (converted.get(key) ?? 0) + 1);
+  // A person is one sex on every page: what one tie or their own entry says holds on the others.
+  const known = new Map<string, Sex>();
+  const learn = (slug: string, sex?: Sex) => {
+    if (!sex) return;
+    if (known.has(slug) && known.get(slug) !== sex) throw new Error(`${slug}: one page reads a man and another a woman`);
+    known.set(slug, sex);
+  };
+  for (const person of all) {
+    learn(person.slug, person.sex);
+    for (const link of [...person.parents, ...person.children, ...person.siblings, ...person.spouses, ...person.cousins, ...person.companionOf]) learn(link.slug, link.sex);
+  }
+  const sexed = (link: PersonLink): PersonLink => (link.sex || !known.has(link.slug) ? link : { ...link, sex: known.get(link.slug) });
   return all.map((person) => ({
     ...person,
+    parents: person.parents.map(sexed),
+    children: person.children.map(sexed),
+    siblings: person.siblings.map(sexed),
+    spouses: person.spouses.map(sexed),
+    cousins: person.cousins.map(sexed),
     titles: person.titles.map((title) => (Math.max(holders.get(title.title) ?? 0, converted.get(title.title) ?? 0) > 1 ? { ...title, shared: true as const } : title)),
   }));
 }

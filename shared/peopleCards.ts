@@ -34,7 +34,7 @@ export function groupJoin(graph: PeopleGraph, slugs: readonly string[]): { steps
 export function inLaws(graph: PeopleGraph, slug: string): { steps: Step[]; nodes: string[] } | null {
   if (graph.nodes.get(slug)?.sex === 'FEMALE') return null;
   const steps = kinOf(graph, slug, 'spouse').sure.flatMap(wife => {
-    const father = (graph.ties.get(wife.to) ?? []).find(tie => tie.kind === 'parent' && !tie.link.disputed && graph.nodes.get(tie.to)?.sex !== 'FEMALE' && graph.nodes.get(tie.to)?.inApp);
+    const father = (graph.ties.get(wife.to) ?? []).find(tie => tie.kind === 'parent' && !tie.link.disputed && graph.nodes.get(tie.to)?.sex === 'MALE' && graph.nodes.get(tie.to)?.inApp);
     return father ? [{ from: slug, to: wife.to, kind: wife.kind, link: wife.link }, { from: wife.to, to: father.to, kind: father.kind, link: father.link }] : [];
   });
   return new Set(steps.filter(step => step.kind === 'parent').map(step => step.to)).size >= 2 ? { steps, nodes: [...new Set([slug, ...steps.map(step => step.to)])] } : null;
