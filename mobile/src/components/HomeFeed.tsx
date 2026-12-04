@@ -96,6 +96,7 @@ import { REVIEW_LABEL, reviewForgotten } from './HomeCards';
 import { forgottenOrder, reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import { pageModel } from '@shared/quran/recitePage';
 import RecitePill from './recite/RecitePill';
+import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { useRecite } from './recite/useRecite';
 import { usePageTouch } from '@/lib/usePageTouch';
 import AyahLines, { pageWords, PageTop } from './AyahLines';
@@ -316,19 +317,17 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     recalled.set(ayah, now);
     setDone(now);
   };
-  const marks = <>
-    <View style={{ flexDirection: 'row', gap: 8 }}>
-      <Button pill label="تذكّرتها" Icon={done?.did === 'remembered' ? CircleCheck : Check} tone="green" active={done?.did === 'remembered'} onPress={() => mark('remembered')} />
-      {!forgotten && <Button pill label="نسيتها" Icon={LightbulbOff} active={done?.did === 'forgot'} onPress={() => mark('forgot')} />}
-    </View>
-    {review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />}
-  </>;
+  const grades = <CardStrip>
+    <StripHalf Icon={done?.did === 'remembered' ? CircleCheck : Check} name="تذكّرتها" label="تذكّرتها" color={palette.green} on={done?.did === 'remembered'} onPress={() => mark('remembered')} />
+    {!forgotten && <StripHalf rule Icon={LightbulbOff} name="نسيتها" label="نسيتها" color={palette.muted} on={done?.did === 'forgot'} onColor={palette.accent} onPress={() => mark('forgot')} />}
+  </CardStrip>;
+  const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
   const open = <OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />;
   const head = ownHead ?? (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
-  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} title={title} Icon={Icon} head={head} writing={writing} onWriting={toggleWriting} open={open} marks={marks} revealed={!!done} palette={palette} />;
+  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} title={title} Icon={Icon} head={head} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={!!done} palette={palette} />;
 }
 
-function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, marks, revealed, palette }: { ayah: string; gaps?: readonly number[]; title: string; Icon: IconType; head: { onPress: () => void; label: string }; writing: boolean; onWriting: () => void; open: React.ReactNode; marks: React.ReactNode;
+function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, grades, actions, revealed, palette }: { ayah: string; gaps?: readonly number[]; title: string; Icon: IconType; head: { onPress: () => void; label: string }; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
   revealed?: boolean; palette: Palette }) {
   const model = useMemo(() => { const page = pageOfAyah(ayah); return page ? pageModel(pageData(page), surahBefore(page)) : null; }, [ayah]);
   const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: 0 });
@@ -348,14 +347,14 @@ function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, marks
   const [surah, number] = ayah.split(':').map(Number);
   return (
     <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={head} palette={palette} />} whole
-      bar={<RecitePill recite={recite} writing={writing} onWriting={onWriting} palette={palette} />}
-      open={open} actions={marks} source={mushafOf(ayah)}
+      open={open} actions={actions} source={mushafOf(ayah)}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={num(number)} palette={palette} />,
         body: <View style={{ padding: 12 }}><AyahLines ayah={ayah} menu={false} palette={palette} write={null} checked={null} shown whole /></View> }}>
       <View style={{ padding: 12 }}>
         <AyahLines ayah={ayah} menu={false} gaps={gaps ? [...gaps] : undefined} palette={palette} shown={shown} words={position.words} checked={recite.checked} onTouch={onTouch} write={recite.write} />
         {recite.write && recite.boxes.field}
       </View>
+      {shown ? grades : <RecitePill recite={recite} writing={writing} onWriting={onWriting} palette={palette} strip />}
     </Post>
   );
 }

@@ -516,24 +516,33 @@ test.describe('a returning user', () => {
     // The recall card, by its title: an openings card further down has the same buttons.
     const recall = page.getByRole('heading', { name: 'هل تذكرها؟', exact: true });
     await expect(recall).toHaveCount(1);
+    await page.getByRole('button', { name: 'أظهر الآية التالية' }).first().click();
     await page.getByRole('button', { name: 'تذكّرتها' }).first().click();
     // A card never vanishes on a tap (owner, 2026-11-22): it stays until the next visit.
     await expect(recall).toHaveCount(1);
     await expect.poll(async () => (await stored<Record<string, { due?: number }>>(page, 'ayah-forgot'))?.['18:10']?.due).toBeGreaterThan(Date.now());
   });
 
-  test('the recall card has recite mode\'s bar on a line of its own, its buttons on the line under it', async ({ page }) => {
-    // Owner, 2026-11-23: the bar at its size in the mushaf, alone, so the rows look even on the narrowest phone we draw for.
+  test('the recall card keeps its recite buttons inside it, and once the ayah shows they turn into «تذكّرتها» and «نسيتها»', async ({ page }) => {
+    // Owner, 2026-12-04 (option ج): under the card only the row every card has, «افتح» first and «شارك» last; the card's own buttons sit at its foot.
     await page.setViewportSize({ width: 360, height: 800 });
     await open(page, '/');
-    const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' }).first();
-    const remembered = page.getByRole('button', { name: 'تذكّرتها' }).first();
-    await expect(bar).toBeVisible();
-    const [barBox, buttonBox] = [await bar.boundingBox(), await remembered.boundingBox()];
-    expect(buttonBox!.y).toBeGreaterThanOrEqual(barBox!.y + barBox!.height);
-    const open_ = await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().boundingBox();
-    expect(Math.abs((open_!.y + open_!.height / 2) - (buttonBox!.y + buttonBox!.height / 2))).toBeLessThan(buttonBox!.height / 2);
-    expect(open_!.x).toBeGreaterThanOrEqual(0);
+    const card = page.getByTestId('feed-card').filter({ has: page.getByRole('toolbar', { name: 'أدوات التسميع' }) }).first();
+    await expect(card).toBeVisible();
+    await expect(page.getByRole('button', { name: 'تذكّرتها' })).toHaveCount(0);
+    const open_ = (await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().boundingBox())!;
+    const cardBox = (await card.boundingBox())!;
+    expect(open_.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
+    await card.getByRole('button', { name: 'أظهر الآية التالية' }).click();
+    const graded = page.getByTestId('feed-card').filter({ has: page.getByRole('button', { name: 'تذكّرتها', exact: true }) }).first();
+    await expect(graded.getByRole('toolbar', { name: 'أدوات التسميع' })).toHaveCount(0);
+    const grades = await graded.getByRole('button', { name: /^(تذكّرتها|نسيتها)$/ }).all();
+    expect(grades.length).toBeGreaterThan(0);
+    for (const grade of grades) {
+      const half = (await grade.boundingBox())!;
+      expect(half.height).toBeGreaterThanOrEqual(44);
+      expect(half.width).toBeGreaterThanOrEqual(cardBox.width / 2 - 2);
+    }
   });
 
   test('the recall card reveals a word at a time, and with the pen takes what the pen setting asks in write boxes and grades it', async ({ page }) => {
@@ -550,30 +559,24 @@ test.describe('a returning user', () => {
     await expect.poll(async () => (await stored<Record<string, { forgot: number }>>(page, 'ayah-forgot'))?.['18:10']?.forgot).toBe(2);
   });
 
-  test('a tap on the recall card does what a tap does in recite mode, and undo hides the ayah again', async ({ page }) => {
+  test('a tap on the recall card does what a tap does in recite mode', async ({ page }) => {
     await open(page, '/');
     const head = page.getByRole('heading', { name: 'هل تذكرها؟', exact: true });
     const whole = page.getByRole('button', { name: 'أظهر الآية التالية' }).first();
     const undo = page.getByRole('button', { name: 'ارجع خطوة' }).first();
     await expect(undo).toBeDisabled();
     await whole.scrollIntoViewIfNeeded();
-    const lines = async () => {
-      const top = (await head.boundingBox())!;
-      const bottom = (await whole.boundingBox())!;
-      return { x: 195, y: (top.y + top.height + bottom.y) / 2 };
-    };
-    // Recite mode's tap shows the whole ayah (its default), and undo hides it again.
-    const at = await lines();
-    await page.mouse.click(at.x, at.y);
-    await expect(whole).toBeDisabled();
-    await expect(undo).toBeEnabled();
-    await undo.click();
-    await expect(whole).toBeEnabled();
-    await expect(undo).toBeDisabled();
+    const top = (await head.boundingBox())!;
+    const bottom = (await whole.boundingBox())!;
+    const at = { x: 195, y: (top.y + top.height + bottom.y) / 2 };
     // Recite mode's double tap shows the next word (its default), so the ayah is not whole yet.
     await page.mouse.dblclick(at.x, at.y);
     await expect(undo).toBeEnabled();
     await expect(whole).toBeEnabled();
+    // Its tap shows the whole ayah (its default), and the card asks whether it was remembered.
+    await page.waitForTimeout(400);
+    await page.mouse.click(at.x, at.y);
+    await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true }).first()).toBeVisible();
   });
 
   test('the forgotten review opens the mushaf in recite mode', async ({ page }) => {
@@ -602,6 +605,11 @@ test.describe('the forgotten list', () => {
     await open(page, '/library?tab=forgotten');
     await expect(page.getByRole('button', { name: 'افتح الآية في المصحف' })).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'أظهر الكلمة التالية' })).toHaveCount(2);
+    const whole = page.getByRole('button', { name: 'أظهر الآية التالية' });
+    await expect(async () => {
+      if (await whole.count()) await whole.first().click();
+      expect(await whole.count()).toBe(0);
+    }).toPass({ timeout: 15_000 });
     const tick = page.getByRole('button', { name: 'تذكّرتها', exact: true }).first();
     await tick.click();
     await expect.poll(async () => Object.entries((await stored<Record<string, { due?: number }>>(page, 'ayah-forgot')) ?? {}).filter(([, mark]) => mark.due).map(([key]) => key).sort()).toEqual(['2:255:3', '2:255:9']);
