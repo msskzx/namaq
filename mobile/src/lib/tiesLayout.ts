@@ -79,9 +79,33 @@ export function relax(nodes: readonly string[], pairs: readonly Pair[], start: R
   return new Map(bodies.map(body => [body.id, { x: body.x!, y: size.h / 2 + body.y! - top }]));
 }
 
+function through(p: Point, q: Point, box: Point, w: number, h: number) {
+  let [t0, t1] = [0, 1];
+  const [dx, dy] = [q.x - p.x, q.y - p.y];
+  for (const [d, e] of [[-dx, p.x - (box.x - w / 2)], [dx, box.x + w / 2 - p.x], [-dy, p.y - (box.y - h / 2)], [dy, box.y + h / 2 - p.y]]) {
+    if (d === 0) { if (e < 0) return false; continue; }
+    const t = e / d;
+    if (d < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+
+export function untidy(nodes: readonly string[], pairs: readonly Pair[], at: ReadonlyMap<string, Point>, size: { w: number; h: number }) {
+  const cut = pairs.reduce((sum, pair) => sum + nodes.filter(id => id !== pair.a && id !== pair.b && through(at.get(pair.a)!, at.get(pair.b)!, at.get(id)!, size.w, size.h)).length, 0);
+  return crossings(pairs, at) + cut;
+}
+
+const SMALL = 8;
+const TRIES = 24;
+
 export function arrange(nodes: readonly string[], pairs: readonly Pair[], rows: ReadonlyMap<string, Point>, fits: boolean, size: { w: number; h: number; width: number; link: number }) {
-  const tangled = crossings(pairs, rows);
-  if (fits && tangled === 0) return { at: rows, relaxed: false };
-  const at = relax(nodes, pairs, rows, size);
-  return !fits || crossings(pairs, at) < tangled ? { at, relaxed: true } : { at: rows, relaxed: false };
+  const mess = (at: ReadonlyMap<string, Point>) => untidy(nodes, pairs, at, size);
+  if (fits && mess(rows) === 0) return { at: rows, relaxed: false };
+  let seed = 1;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const starts = [rows, ...Array.from({ length: nodes.length <= SMALL ? TRIES : 0 }, () => new Map(nodes.map(id => [id, { x: random() * size.width, y: random() * size.link * nodes.length / 2 }])))];
+  const tall = (at: ReadonlyMap<string, Point>) => Math.max(...[...at.values()].map(p => p.y));
+  const best = starts.map(start => relax(nodes, pairs, start, size)).reduce((a, b) => (mess(b) < mess(a) || (mess(b) === mess(a) && tall(b) < tall(a)) ? b : a));
+  return !fits || mess(best) < mess(rows) ? { at: best, relaxed: true } : { at: rows, relaxed: false };
 }

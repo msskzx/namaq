@@ -48,7 +48,7 @@ export default function BetweenScreen() {
   const { nodes, steps, apart } = useMemo(() => joinAll(GRAPH, picked, { kinds: companions ? TIE_KINDS : FAMILY_KINDS, hop: true }), [picked, companions]);
   const drawn = useMemo(() => nodes.filter(node => !apart.includes(node)), [nodes, apart]);
   const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(GRAPH, picked, { kinds: TIE_KINDS, hop: true }).apart.length < apart.length, [picked, companions, apart]);
-  const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || a.localeCompare(b))[0];
+  const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (GRAPH.ties.get(b)?.length ?? 0) - (GRAPH.ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
   const drawW = Math.min(width - 32 - 30, 480);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const name = (slug: string) => personName(GRAPH.nodes.get(slug)!);
