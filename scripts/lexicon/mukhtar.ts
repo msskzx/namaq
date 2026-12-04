@@ -23,6 +23,7 @@ const arabicNumber = (digits: string) => Number([...digits].map(c => '٠١٢٣٤
 const runsOn = (before: string, page: string) => /[[(][^\])\n]*$/.test(before) || /^[ً-ْ]/.test(page);
 
 const OPENING = /^[-\s]*[[(][^\])]*$/;
+const POINTS_ON = /(?:^| |وَ)فِي$/;
 
 type Line = { text: string; id: number; page: number; opens: boolean };
 
@@ -37,6 +38,7 @@ export function readMukhtar(pages: TurathPage[]): MukhtarEntry[] {
     const own = text.split('\n').map((line, j) => ({ text: line, id: start + i + 1, page: page.page, opens: j === 0 }));
     if (last && OPENING.test(last.text)) own[0].text = lines.pop()!.text + own[0].text;
     else if (last && runsOn(last.text, text)) last.text += own.shift()!.text;
+    else if (last && POINTS_ON.test(last.text)) last.text += ` ${own.shift()!.text}`;
     lines.push(...own);
   });
   const entries: MukhtarEntry[] = [];

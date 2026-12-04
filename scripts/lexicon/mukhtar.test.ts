@@ -37,6 +37,8 @@ describe("reading Mukhtar al-Sihah's entries", () => {
       .toEqual(['أَمَانٍ فِي م ن ا.', '- (الْأَمْتُ) الْمَكَانُ الْمُرْتَفِعُ.']);
     expect(read(page('ع ن د ل: مَوْضِعُهُ فِي [', 219), page('ع ن د ل ب] وَقَدْ ذَكَرَهُ فِيهِ.', 219)).map(entry => entry.text))
       .toEqual(['ع ن د ل: مَوْضِعُهُ فِي [ع ن د ل ب] وَقَدْ ذَكَرَهُ فِيهِ.']);
+    expect(read(page('أث م: (الْإِثْمُ) الذَّنْبُ.\nأُجَاجٌ فِي', 13), page('أج ج.\nأج ج: (الْأَجِيجُ) تَلَهُّبُ النَّارِ', 13)).map(entry => [entry.key, entry.text]))
+      .toEqual([['ءثم', 'أث م: (الْإِثْمُ) الذَّنْبُ.\nأُجَاجٌ فِي أج ج.'], ['ءجج', 'أج ج: (الْأَجِيجُ) تَلَهُّبُ النَّارِ']]);
   });
 
   it('reads a vowelled word before a colon, or a pointer line, as text, but a spaced heading with a stray vowel as a heading', () => {
