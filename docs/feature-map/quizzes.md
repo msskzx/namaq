@@ -52,10 +52,12 @@ flowchart RL
 | `CompareFeedback` | افتح في مقارنة السور | [مقارنة السور](compare.md) | [components/QuizCompare.tsx:122](../../mobile/src/components/QuizCompare.tsx#L122) |
 | `LookViewOf` | (onPerson) | [الترجمة](person.md) | [components/QuizLook.tsx:179](../../mobile/src/components/QuizLook.tsx#L179) |
 | `TreeActions` | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/QuizTree.tsx:181](../../mobile/src/components/QuizTree.tsx#L181) |
+| `SahihHead` | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:53](../../mobile/src/components/Sahih.tsx#L53) |
+|  | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:53](../../mobile/src/components/Sahih.tsx#L53) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:39](../../mobile/src/components/SahihSaying.tsx#L39) |
 | `TermChips` | أمثلته في مصطلحات البلاغة | [المصطلح](term.md) | [components/TermSheet.tsx:34](../../mobile/src/components/TermSheet.tsx#L34) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:116](../../mobile/src/components/battles/BattleParts.tsx#L116) |
-| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:98](../../mobile/src/components/stories/StoryParts.tsx#L98) |
+| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:89](../../mobile/src/components/stories/StoryParts.tsx#L89) |
 | `Box` | (onPress) | [الترجمة](person.md) | [screens/nasab.tsx:35](../../mobile/src/screens/nasab.tsx#L35) |
 | `PersonHero` | قارن نسبه بغيره | [النسب](nasab.md) | [screens/person.tsx:240](../../mobile/src/screens/person.tsx#L240) |
 |  | (onPress) | [كل التراجم](people.md) | [screens/person.tsx:265](../../mobile/src/screens/person.tsx#L265) |
@@ -69,7 +71,7 @@ flowchart RL
 | `QuizzesScreen` | (five) | [الاختبار](quiz-play.md) | [screens/quizzes.tsx:78](../../mobile/src/screens/quizzes.tsx#L78) |
 |  | اختبار مخصص | [اختبار مخصص](quiz-solo.md) | [screens/quizzes.tsx:94](../../mobile/src/screens/quizzes.tsx#L94) |
 |  | اختبار جماعي | [اختبار جماعي](quiz-party.md) | [screens/quizzes.tsx:95](../../mobile/src/screens/quizzes.tsx#L95) |
-| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:66](../../mobile/src/screens/story.tsx#L66) |
+| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:75](../../mobile/src/screens/story.tsx#L75) |
 
 ## Sheets
 

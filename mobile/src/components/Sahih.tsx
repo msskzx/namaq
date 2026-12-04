@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Check, Download } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
-import { sahihName, searchSahih, splitRoute, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
+import { placeOf, sahihName, searchSahih, splitRoute, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Card, { CardWithRow } from '@/ui/Card';
@@ -21,6 +21,7 @@ import LoadingDots from '@/ui/LoadingDots';
 import type { Palette } from '@/lib/theme';
 import { addBook } from '@/lib/books';
 import { lastOpened, type SahihState } from '@/lib/sahih';
+import { openBab, openKitab } from '@/lib/ways';
 
 
 const body = (palette: Palette, big = false) => ({ color: palette.ink, fontSize: big ? 21 : 19, lineHeight: big ? 40 : 36, textAlign: 'right' as const });
@@ -35,10 +36,24 @@ export function SahihRouteView({ book, n, route, palette, big }: { book: SahihIn
   const place = `${sahihName(book, n, num, route.route)}، ج ${num(route.volume)}، ${pagesName(route.pages)}`;
   return (
     <View style={{ gap: 10 }}>
-      <Text style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>
+      <SahihWords chain={chain} words={words} palette={palette} big={big} />
       <Reference sources={[{ line: book.title, places: [place], editions: [book.edition], quotes: [{ text: '', cite: place, url: sahihPage(book, route.shamela) }] }]} palette={palette} />
     </View>
   );
+}
+
+export function SahihWords({ chain, words, palette, big }: { chain: string; words: string; palette: Palette; big?: boolean }) {
+  return <Text style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>;
+}
+
+export function SahihHead({ book, n, also = [], palette }: { book: SahihIndex; n: number; also?: number[]; palette: Palette }) {
+  const place = placeOf(book, n);
+  const bab = place?.bab?.title ? place.bab : undefined;
+  return <>
+    {place && <Button variant="plain" label={`${place.kitab.title}${bab ? ` › ${bab.title}` : ''}`} onPress={() => (bab ? openBab(book.slug, place.kitab.n, place.kitab.babs.indexOf(bab)) : openKitab(book.slug, place.kitab.n))} />}
+    {book.headingsBy === 'nawawi' && bab && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginTop: -10 }}>تبويب النووي</Text>}
+    <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{`${book.title} ${[n, ...also].map(each => num(each)).join(' - ')}`}</Text>
+  </>;
 }
 
 export function SahihHadithView({ book, hadith, palette }: { book: SahihIndex; hadith: SahihHadith; palette: Palette }) {

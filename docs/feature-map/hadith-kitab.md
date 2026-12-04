@@ -6,13 +6,6 @@
 flowchart RL
   me["أبواب الكتاب"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
-  in2(["البحث"]) --> me
-  in3(["القرآن"]) --> me
-  in4(["الحديث"]) --> me
-  in5(["كتاب الحديث"]) --> me
-  in6(["حديث الصحيح"]) --> me
   me -- "…" --> out0["الحديث"]
   me -- "…" --> out1["حديث الصحيح"]
 ```
@@ -21,11 +14,14 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [الاختبارات](quizzes.md)
+- [حديث الصحيح](hadith-sahih.md)
+- [القصة](story.md)
+- [غرفة الاختبار الجماعي](quiz-party-code.md)
+- [الاختبار](quiz-play.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [الحديث](hadith.md)
 - [كتاب الحديث](hadith-book.md)
-- [حديث الصحيح](hadith-sahih.md)
 
 ## What it opens
 
