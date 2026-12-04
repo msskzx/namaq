@@ -7,7 +7,7 @@ import { bookText } from './bookText';
 import { AYAH_NUMBER, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
 import { tafsirRuns } from './quran/tafsirSadi';
-import { mukhtarEntry, mukhtarSize } from './lexicon/mukhtar';
+import { mukhtarEntry, mukhtarHead, mukhtarSize } from './lexicon/mukhtar';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -48,6 +48,15 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(entry[4], `mukhtar ${at}: the host's page mark is not the book's`).not.toMatch(/⦗/);
       expect(bookText(one.text), `mukhtar ${at}`).toBe(entry[4]);
       expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `mukhtar ${at}`).toBe(entry[4]);
+    }
+  });
+
+  it("names a Mukhtar list row's cut: the row is the entry's own opening, word for word, and says when it is cut", () => {
+    for (let at = 0; at < mukhtarSize(); at++) {
+      const head = mukhtarHead(at);
+      const whole = mukhtarEntry(at).entry[4];
+      expect(whole.startsWith(bookText(head.text)), `mukhtar ${at}`).toBe(true);
+      expect(head.cut === true, `mukhtar ${at}`).toBe(bookText(head.text) !== whole);
     }
   });
 
