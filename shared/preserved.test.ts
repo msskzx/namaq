@@ -29,7 +29,7 @@ const BOOK_DATA = /from '@shared\/data\/(quran\/(gharib|mufradat|tafsirSadi|kash
 
 describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
   it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
-    expect(using(/import\s*(?:\{[^}]*\bpassage\b[^}]*\}|\*\s*as\s+\w+)\s*from\s*'[./@a-z]*bookText'/)).toEqual(READERS);
+    expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS].sort());
     expect(using(/\bbookText\(/)).toEqual(DRAWERS);
     expect(using(/\bas\s+(?:unknown\s+as\s+)?(?:BookText|Passage)\b|<(?:BookText|Passage)>/)).toEqual([]);
   });
