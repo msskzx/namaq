@@ -2379,7 +2379,7 @@
  },
  {
   "file": "mobile/src/components/QuizLook.tsx",
-  "line": 179,
+  "line": 180,
   "owner": "LookViewOf",
   "key": "onPerson",
   "label": null,
