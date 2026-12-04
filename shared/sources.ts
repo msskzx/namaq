@@ -36,6 +36,7 @@ const USE = {
   oaths: { ar: 'الأقسام في القرآن', en: 'oaths in the Quran', href: '/quran/oaths' },
   iltifat: { ar: 'مشاهد: أمثلة مختارة', en: 'scenes: chosen examples', href: '/quran/lataif' },
   darkSea: { ar: 'مشاهد: ظلمات البحر في تطبيق الهاتف', en: 'scenes: the dark sea, in the phone app' },
+  wordBooks: { ar: 'مادة الكلمة في المعجم، في تطبيق الهاتف', en: 'a word’s dictionary entry, in the phone app' },
   rahman: { ar: 'مشاهد: «الرحمن» في تطبيق الهاتف', en: 'scenes: «al-Rahman», in the phone app' },
   branches: { ar: 'شواهد المتشابه في الفروع', en: 'the cited cases in branches', href: '/quran/branches' },
   prophets: { ar: 'ترتيب الأنبياء في قصصهم', en: 'the order of the prophets’ stories', href: '/quran/prophets' },
@@ -510,6 +511,16 @@ export const SOURCES: Source[] = [
       en: 'The author died in 1108, so his text is in the public domain. We show his whole article under his own heading, his words alone without the editor’s notes, from the Shamela copy published by Turath, with the page number and a link. A word is linked to its article by its root in the Quranic Arabic Corpus.',
     },
     uses: [USE.meaning, USE.darkSea],
+  },
+  {
+    id: 'mukhtar-razi', group: 'books', files: ['shared/data/lexicon/mukhtar.js', 'shared/data/lexicon/mukhtar.d.ts', 'scripts/lexicon/aliases.json'],
+    title: { ar: 'مختار الصحاح', en: 'Mukhtar al-Sihah' }, author: { ar: 'زين الدين الرازي', en: 'Zayn al-Din al-Razi' },
+    edition: 'تحقيق يوسف الشيخ محمد، المكتبة العصرية والدار النموذجية، الطبعة الخامسة ١٤٢٠هـ/١٩٩٩م', link: shamela(23193),
+    licence: {
+      ar: 'توفي المؤلف سنة ٦٦٦هـ، فنصه في الملك العام. نعرض مادته كما طُبعت في هذه الطبعة، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. وتوصل الكلمة بمادتها من جذرها في المدونة القرآنية العربية.',
+      en: 'The author died in 1268, so his text is in the public domain. We show his entry as this edition prints it, from the Shamela copy published by Turath, with the page number and a link. A word is linked to its entry by its root in the Quranic Arabic Corpus.',
+    },
+    uses: [USE.wordBooks],
   },
   {
     id: 'natural-earth', group: 'data', files: ['shared/data/battles/land.json'],

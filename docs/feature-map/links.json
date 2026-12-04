@@ -3047,7 +3047,7 @@
  },
  {
   "file": "mobile/src/components/WordSheet.tsx",
-  "line": 118,
+  "line": 124,
   "owner": "WordView",
   "key": "open",
   "label": null,
@@ -3519,7 +3519,7 @@
  },
  {
   "file": "mobile/src/screens/dhikr.tsx",
-  "line": 64,
+  "line": 68,
   "owner": "DhikrScreen",
   "key": "back",
   "label": null,

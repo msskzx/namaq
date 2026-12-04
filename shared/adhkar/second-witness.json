@@ -261,6 +261,20 @@
       "theirs": "سمعته",
       "decision": "ours-kept",
       "why": "edition variant"
+    },
+    {
+      "report": 41,
+      "ours": "",
+      "theirs": "الملك",
+      "decision": "ours-kept",
+      "why": "edition variant inside the dhikr: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 16) reads «سبحان القدوس», as ours does, and so does Ibn Hajar's own chain through Abu Dawud in Nata'ij al-Afkar 1/120"
+    },
+    {
+      "report": 41,
+      "ours": "الدنيا",
+      "theirs": "الدننيا",
+      "decision": "ours-kept",
+      "why": "the second edition's slip"
     }
   ]
 }

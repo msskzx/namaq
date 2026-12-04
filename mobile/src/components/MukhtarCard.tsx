@@ -1,0 +1,17 @@
+import { MUKHTAR_BOOK, MUKHTAR_EDITION, mukhtarCredit, mukhtarPage, mukhtarPlace, type MukhtarAt } from '@shared/lexicon/mukhtar';
+import type { Palette } from '@/lib/theme';
+import { SharedCard } from '@/ui/CardShare';
+import Preserved from '@/ui/Preserved';
+
+// see docs/plans/muajam.md
+export const mukhtarSource = ({ entry }: MukhtarAt) => [{ line: MUKHTAR_BOOK, quotes: [{ text: '', cite: mukhtarCredit(entry), url: mukhtarPage(entry) },
+  { text: `${MUKHTAR_BOOK}، ${MUKHTAR_EDITION}. النص كما طُبع في هذه الطبعة، من نسخة المكتبة الشاملة التي نشرها موقع تراث. ووُصلت الكلمة بمادتها من جذرها في المدونة القرآنية.` }],
+  places: [mukhtarPlace(entry)], editions: [MUKHTAR_EDITION] }];
+
+export default function MukhtarCard({ found, head, palette }: { found: MukhtarAt; head?: React.ReactNode; palette: Palette }) {
+  return (
+    <SharedCard palette={palette} pad={[10, 14]} shareHead={head} shareLabel={`شارك مادة ${MUKHTAR_BOOK}`} source={mukhtarSource(found)}>
+      <Preserved passage={found.passage} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+    </SharedCard>
+  );
+}
