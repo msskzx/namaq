@@ -194,6 +194,23 @@ al-Nawawi calls its chain weak where Ibn Hajar calls it sahih (2:311). 179 is sa
 describe the time or the reward with no words to say. Waiting for a sequence counter: 186, 187, 188 (33 each, then the
 tahlil that completes the hundred) and 190 (10 each).
 
+## Batch 4: waking (2026-12-04)
+
+Every report of «باب ما يقولُ إذا استيقظَ مِن مَنامه» (36–42, pp. 19–20) was read, with Ibn Hajar's section on each
+(Nata'ij 1:109–122). Already in: 37, 38. Added, one:
+
+| Item | Report | Named judgment |
+| --- | --- | --- |
+| `waking-night-forgive` | 42 | Ibn Hajar, 1:118, hasan |
+
+Ibn Hajar's graded route (1:118) reads «إني أستغفرك» and «وأسألك أن ترحمني»; the card shows al-Nawawi's words as
+printed, as with report 189. Mistu's edition reads «بإسناد لم يضعفه عن عائشة ﵂» where ours reads «أيضًا عن عائشة
+أيضًا»; ours is kept and the difference is recorded in `shared/adhkar/second-witness.json`.
+
+Left out: 39 (Ibn Hajar, 1:115: «هذا حديث ضعيف جدًا»), 40 (1:118: «هذا حديث غريب», with a disputed narrator and one he
+could not trace). 36 names no words to say. Waiting for a sequence counter: 41 (ten each of takbir, tahmid, «سبحان الله
+وبحمده», «سبحان القدوس», istighfar, tahlil and the refuge; Ibn Hajar, 1:120, hasan), with 252, 186–188 and 190.
+
 ## Dark-mode sketch
 
 The sketch imports the real app Card, Tabs, TopBar, Reference, Button, IconButton,

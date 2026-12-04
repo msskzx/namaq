@@ -3,7 +3,7 @@ import { bookText } from '../../shared/bookText';
 import witness from '../../shared/adhkar/author-excerpts.json';
 import decisions from '../../shared/adhkar/second-witness.json';
 import { pinnedJson } from '../inputs/pinned';
-import { bookBody, compare, letters, mistuBody } from './secondWitness';
+import { compare, letters, mistuBody } from './secondWitness';
 
 type Book = { pages: { text: string; vol: string; page: number }[] };
 const BOOKS = { 'adhkar-nawawi': 1956, 'nataij-afkar': 30108, 'adhkar-nawawi-mustu': 13566 } as const;
@@ -12,7 +12,7 @@ const ARABIC = (n: number) => String(n).replace(/\d/g, digit => '٠١٢٣٤٥٦�
 const asPrinted = (text: string) => text.replace(/ ?\([٠-٩]+\)/g, '').replace(/\s*\n\s*/g, ' ').replace(/ {2,}/g, ' ').trim();
 
 function reportSpans(book: Book, problems: string[]) {
-  const all = book.pages.map(page => bookBody(page.text)).join('\n');
+  const all = book.pages.map(page => page.text.split(/\n_{5,}/)[0]).join('\n');
   for (const [number, paragraphs] of Object.entries(witness.reports)) {
     const head = new RegExp(`(^|\\n)${ARABIC(Number(number))} - `).exec(all);
     if (!head) { problems.push(`report ${number}: not in the book`); continue; }

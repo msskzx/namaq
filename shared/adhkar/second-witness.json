@@ -239,6 +239,20 @@
       "theirs": "سمعته",
       "decision": "ours-kept",
       "why": "edition variant"
+    },
+    {
+      "report": 42,
+      "ours": "ايضا",
+      "theirs": "باسناد لم يضعفه",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 42,
+      "ours": "ايضا",
+      "theirs": "رضي الله عنها",
+      "decision": "ours-kept",
+      "why": "edition variant"
     }
   ]
 }
