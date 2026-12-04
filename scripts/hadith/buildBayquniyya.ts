@@ -2,7 +2,7 @@ import { type Outputs, writeBuild } from '../build/manifest';
 import { pinnedJson } from '../inputs/pinned';
 import type { BayquniyyaData } from '../../shared/hadith/bayquniyya';
 
-// see docs/records/R0078-bayquniyya-edition.md
+// see docs/records/R0080-bayquniyya-edition.md
 const OUT = 'shared/data/hadith/bayquniyya.json';
 const PAGES = [27, 28, 29, 30, 31, 32];
 const VERSE = /^([٠-٩]+) - (.+) … (.+)$/;

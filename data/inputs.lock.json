@@ -137,6 +137,11 @@
     "sha256": "fa4e85be5a16f073b1131e6ed3ae7d6b3fca0b60483e2cddf829f5194c727628",
     "what": "Durrat al-Tanzil, al-Iskafi"
   },
+  "turath-13566": {
+    "url": "https://files.turath.io/books-v3/13566.json",
+    "sha256": "4062e6d3c18e29182d3e9989b6b208eca69cab674bf8a5409a7f84051eca5cc2",
+    "what": "al-Adhkar, al-Nawawi, ed. Muhyi al-Din Mistu (Dar Ibn Kathir 1410/1990), turath digital copy: second witness for our al-Arna'ut text"
+  },
   "turath-1404": {
     "url": "https://files.turath.io/books-v3/1404.json",
     "sha256": "f0e71dc927ddcc9acdea8c48feac32b04547cdf3b38ba01b6e6c96b5b8c078f9",

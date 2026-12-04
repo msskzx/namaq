@@ -280,14 +280,14 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `CompareCard` | افتح في المتشابهات | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:350](../mobile/src/components/CompareCard.tsx#L350) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
 | `Cell` | قراءة ‹› ‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/MatrixCard.tsx:150](../mobile/src/components/MatrixCard.tsx#L150) |
-| `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:54](../mobile/src/components/MutashabihFace.tsx#L54) |
+| `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:85](../mobile/src/components/MutashabihFace.tsx#L85) |
 | `PairPost` | (compare) | [مقارنة السور](feature-map/compare.md) | [components/PairPost.tsx:18](../mobile/src/components/PairPost.tsx#L18) |
 | `PathAyat` | قارن ‹› | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:71](../mobile/src/components/PathAyat.tsx#L71) |
 | `PathAyat` | (onPick) | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:74](../mobile/src/components/PathAyat.tsx#L74) |
 | `SettingsSheet` | عن نمق | [عن نمق](feature-map/about.md) | [components/SettingsSheet.tsx:27](../mobile/src/components/SettingsSheet.tsx#L27) |
 | `SettingsSheet` | المصادر والتراخيص | [المصادر والتراخيص](feature-map/attributions.md) | [components/SettingsSheet.tsx:28](../mobile/src/components/SettingsSheet.tsx#L28) |
 | `SettingsSheet` | سياسة الخصوصية | [سياسة الخصوصية](feature-map/privacy.md) | [components/SettingsSheet.tsx:29](../mobile/src/components/SettingsSheet.tsx#L29) |
-| `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:210](../mobile/src/components/TreePager.tsx#L210) |
+| `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:184](../mobile/src/components/TreePager.tsx#L184) |
 | `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:118](../mobile/src/components/WordSheet.tsx#L118) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:12](../mobile/src/ui/OpenInBook.tsx#L12) |
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:61](../mobile/src/ui/TopBar.tsx#L61) |
@@ -305,8 +305,8 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:361](../mobile/src/components/CompareCard.tsx#L361) |
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:74](../mobile/src/components/PathAyat.tsx#L74) |
-| `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:376](../mobile/src/components/TreePager.tsx#L376) |
-| `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:377](../mobile/src/components/TreePager.tsx#L377) |
+| `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:352](../mobile/src/components/TreePager.tsx#L352) |
+| `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:353](../mobile/src/components/TreePager.tsx#L353) |
 | `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:54](../mobile/src/ui/Card.tsx#L54) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
 | `TopBar` |  | sheet `SettingsSheet` | [ui/TopBar.tsx:82](../mobile/src/ui/TopBar.tsx#L82) |

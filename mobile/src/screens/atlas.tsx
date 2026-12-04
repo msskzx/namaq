@@ -13,11 +13,10 @@ import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
 import TapRow from '@/ui/TapRow';
-import OpenButton from '@/ui/OpenButton';
 import QuoteBar from '@/ui/QuoteBar';
 import EdgeBar from '@/ui/EdgeBar';
 import DrawerSheet, { type DrawerRest, type DrawerSpot } from '@/ui/DrawerSheet';
-import { hereRow } from '@/ui/hereRow';
+import { HERE_SAID, hereRow } from '@/ui/hereRow';
 import Reference from '@/ui/Reference';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { sourcesOf } from '@/ui/SourceLine';
@@ -61,17 +60,16 @@ function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; her
   return (
     <View style={[mark.style, { marginHorizontal: -DRAWER_PAD, paddingVertical: here ? 8 : 0 }]} onLayout={event => onSpot(event.nativeEvent.layout.y)}>
     <EdgeBar tone={battle.place ? palette.accent : palette.rule} width={2} gap={4}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <KindDot battle={battle} palette={palette} />
-        <Text accessibilityLabel={mark.accessibilityLabel} style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
-      </View>
-      {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
+      <TapRow hint={here ? `${HERE_SAID}، يفتح المعركة` : 'يفتح المعركة'} onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <KindDot battle={battle} palette={palette} />
+          <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
+        </View>
+        {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
+        {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
+        {!battle.place && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضعها، فلا دبوس لها</Text>}
+      </TapRow>
       <ArmyNumbers battle={battle} palette={palette} />
-      {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
-      {!battle.place && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضعها، فلا دبوس لها</Text>}
-      <View style={{ alignItems: 'flex-start' }}>
-        <OpenButton label={`افتح ${battle.name}`} onPress={() => openBattle(battle.slug)} palette={palette} />
-      </View>
       <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
     </EdgeBar>
     </View>

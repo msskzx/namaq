@@ -246,6 +246,29 @@ test.describe('a new user', () => {
     });
   });
 
+  test.describe('with hadith picked', () => {
+    test.use({ seed: { interests: '["hadith"]', 'interests-surprise': '0' } });
+
+    // A card that is there to read opens what its «افتح» opens from anywhere on it (owner, 2026-12-04, Apple HIG).
+    test('a tap anywhere on a Forty card opens the hadith', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByRole('heading', { name: 'من الحديث', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+      await card.scrollIntoViewIfNeeded();
+      await expect(card).toHaveRole('button');
+      // Its words are its name, so VoiceOver reads the hadith (WCAG 1.3.1); a label would hide them.
+      const words = (await card.innerText()).trim().split(/\s+/).slice(0, 4).join(' ');
+      await expect(card).toHaveAccessibleName(new RegExp(`^${words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+      await card.click();
+      await expect(page).toHaveURL(/\/hadith-forty/);
+    });
+  });
+
   test.describe('with the ayah books picked', () => {
     test.use({ seed: { interests: '["tafsir","qiraat","irab","balagha"]', 'interests-surprise': '0' } });
 
@@ -638,6 +661,31 @@ test.describe('the forgotten list', () => {
     await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true })).toHaveCount(2);
     await tick.click();
     await expect.poll(async () => Object.values((await stored<Record<string, { due?: number }>>(page, 'ayah-forgot')) ?? {}).filter(mark => mark.due)).toEqual([]);
+  });
+});
+
+test.describe('the nasab fill card', () => {
+  test.use({ seed: { interests: '["tarajim"]', 'interests-surprise': '0' } });
+
+  // Owner, 2026-12-04 (option ب): the nasab is one line as the books write it, every father shown but the one asked.
+  test('reads the nasab as one line with a single blank, and the blank takes the answer once checked', async ({ page }) => {
+    await open(page, '/');
+    const head = page.getByRole('heading', { name: 'أكمل النسب', exact: true }).first();
+    await expect(async () => {
+      await page.mouse.wheel(0, 2000);
+      await expect(head).toBeAttached({ timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
+    const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
+    await card.scrollIntoViewIfNeeded();
+    const line = card.getByLabel(/^النسب: /);
+    await expect(line).toHaveAttribute('aria-label', /^النسب: .+ (بن|بنت) فراغ( |$)/);
+    await expect(card.getByText('…', { exact: true })).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'تلميح: ابحث عن الجواب' })).toBeAttached();
+    const asked = (await line.getAttribute('aria-label'))!;
+    await card.getByRole('button').filter({ hasText: /\S/, hasNot: page.getByRole('heading') }).first().click();
+    await card.getByRole('button', { name: 'تحقق', exact: true }).click();
+    await expect(page.getByLabel(asked, { exact: true })).toHaveCount(0);
+    await expect(page.getByLabel(asked.split(' فراغ')[0])).toHaveCount(1);
   });
 });
 

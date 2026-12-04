@@ -22,7 +22,7 @@ const occasions = [
 ] as const;
 const noop = () => {};
 const digits = (value: number) => String(value).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
-const SHORT: Record<AdhkarCitation['source'], string> = { 'adhkar-nawawi': 'الأذكار', 'nataij-afkar': 'نتائج الأفكار' };
+const SHORT: Record<AdhkarCitation['source'], string> = { 'adhkar-nawawi': 'الأذكار', 'nataij-afkar': 'نتائج الأفكار', 'adhkar-nawawi-mustu': 'الأذكار، تحقيق مستو' };
 const book = (citation: AdhkarCitation) => SHORT[citation.source];
 const cite = (citation: AdhkarCitation) =>
   `${book(citation)} ${citation.volume > 1 ? `${digits(citation.volume)}/` : ''}${digits(citation.page)}${citation.report ? ` ح${digits(citation.report)}` : ''}`;

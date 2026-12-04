@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
 import QuoteBar, { type QuotePiece } from '@/ui/QuoteBar';
 import Card, { UnderCard, useCardRow } from '@/ui/Card';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
@@ -19,6 +19,7 @@ import { lookable, LookButton, PlaceButton } from './QuizLook';
 import type { WriteAsk } from '@shared/quiz/score';
 import type { PenRule } from '@shared/quran/writeAyah';
 import { num } from '@shared/quran/arabicNumber';
+import { afterBin } from '@shared/tarajimLine';
 import { CARD, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -107,16 +108,12 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
           </Fold>
         </View>
       )}
-      {question.boxes && (
-        <View accessibilityLabel="النسب" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 16 }}>
-          {question.boxes.map((box, i) => (
-            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              {i > 0 && <Text style={{ color: palette.muted, fontSize: 15 }}>←</Text>}
-              {box === BOX_ASKED
-                ? <Chip role="text" label={answered ? name(question.correctAnswer) : box} on={answered} lit dashed={!answered} palette={palette} />
-                : <Chip role="text" label={box} on={false} palette={palette} />}
-            </View>
-          ))}
+      {question.nasabLine && (
+        <View accessible accessibilityLabel={`النسب: ${question.nasabLine.before} ${answered ? afterBin(question.correctAnswer) : 'فراغ'} ${question.nasabLine.after}`}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 4, marginHorizontal: 16, paddingTop: 10, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: palette.rule }}>
+          {question.nasabLine.before.split(' ').map((word, i) => <Text key={`b${i}`} style={{ color: palette.ink, fontSize: 20, lineHeight: 40 }}>{word}</Text>)}
+          <Chip role="text" label={answered ? afterBin(question.correctAnswer) : BOX_ASKED} on={answered} lit tint={answered ? palette.green : undefined} dashed={!answered} palette={palette} />
+          {question.nasabLine.after.split(' ').filter(Boolean).map((word, i) => <Text key={`a${i}`} style={{ color: palette.ink, fontSize: 20, lineHeight: 40 }}>{word}</Text>)}
         </View>
       )}
       {question.ayahKey && question.page ? (

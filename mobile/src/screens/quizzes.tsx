@@ -142,7 +142,7 @@ function CameBack({ onOpen, palette }: { onOpen: (asked: Asked) => void; palette
       const kind = item.kind as FeedQuizKind;
       if (!quizBookOn(kind)) return [];
       const question = feedRun(kind as QuizTopic, item.seed, memorized && only ? memorized : null)?.questions[0];
-      return question ? [{ kind, seed: item.seed, prompt: question.promptArabic ?? '' }] : [];
+      return question ? [{ kind, seed: item.seed, prompt: 'nasabLine' in question && question.nasabLine ? `${question.nasabLine.before} ؟ ${question.nasabLine.after}`.trim() : question.promptArabic ?? '' }] : [];
     }), [missed, now, memorized, only]);
   if (!due.length) return null;
   return (

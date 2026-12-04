@@ -12,6 +12,7 @@ import { LOOKED_POINTS, POINTS } from '@shared/quiz/score';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
+import IconButton from '@/ui/IconButton';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
 import Sheet from '@/ui/Sheet';
@@ -200,7 +201,7 @@ export function LookButton({ look, onLook, costs = false, palette, top }: { look
   if (!lookable(look)) return null;
   return (
     <View style={{ gap: 4, alignItems: 'flex-start' }}>
-      {inRow ? <UnderCard><Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} pill /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
+      {inRow ? <UnderCard><IconButton Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" onPress={press} /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
       {costs && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', alignSelf: 'stretch' }}>
         {`بعد البحث للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}.`}
       </Text>}
@@ -219,7 +220,9 @@ export function PlaceButton({ look, palette }: { look: QuizLook; palette: Palett
   const [open, setOpen] = useState(false);
   const inRow = useCardRow();
   if (!lookable(look)) return null;
-  const button = <Button Icon={BookOpenCheck} label="الجواب في مصدره" onPress={() => setOpen(true)} pill={inRow} />;
+  const button = inRow
+    ? <IconButton Icon={BookOpenCheck} name="مصدره" label="الجواب في مصدره" onPress={() => setOpen(true)} />
+    : <Button Icon={BookOpenCheck} label="الجواب في مصدره" onPress={() => setOpen(true)} />;
   return (
     <View style={{ alignItems: 'flex-start' }}>
       {inRow ? <UnderCard>{button}</UnderCard> : button}

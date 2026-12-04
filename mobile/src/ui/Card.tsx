@@ -90,7 +90,7 @@ function keyed<T>(now: [string, T][], id: string, value: T | null): [string, T][
 export const CARD_PAD = 14;
 
 export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, style, children, testID,
-  onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityState }: {
+  onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState }: {
   palette: Palette;
   pad?: number | [number, number];
   picked?: boolean;
@@ -110,6 +110,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   ref?: React.ComponentProps<typeof View>['ref'];
   accessibilityRole?: AccessibilityRole;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
   accessibilityState?: { selected?: boolean; disabled?: boolean; expanded?: boolean };
 }) {
   const inside = useContext(InsideCard);
@@ -139,7 +140,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
     ...(spine ? { borderStartWidth: 5 } : null), ...(dashed ? { borderStyle: 'dashed' } : null), ...(clip ? { overflow: 'hidden' } : null),
   };
-  const a11y = { accessibilityRole, accessibilityLabel, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card') };
+  const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card') };
   const both = (view: ComponentRef<typeof View> | null) => {
     own.current = view;
     if (typeof ref === 'function') ref(view);

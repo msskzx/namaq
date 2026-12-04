@@ -34,7 +34,7 @@ export default function BayquniyyaScreen() {
             const term = termsOfVerse(verse.n)[0];
             const line = <BayquniyyaLine verse={verse} palette={palette} />;
             return term
-              ? <TapRow key={verse.n} role="link" onPress={() => goTo({ pathname: '/hadith-terms', params: { term: term.name } })}
+              ? <TapRow key={verse.n} role="link" hint={`يفتح ${term.name} في المصطلحات`} onPress={() => goTo({ pathname: '/hadith-terms', params: { term: term.name } })}
                 style={{ flexDirection: 'column', borderBottomWidth: 1, borderColor: `${palette.rule}40` }}>{line}</TapRow>
               : <View key={verse.n} style={{ borderBottomWidth: 1, borderColor: `${palette.rule}40` }}>{line}</View>;
           })}

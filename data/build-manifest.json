@@ -5,7 +5,7 @@
    "turath-573": "28d6db745e28ff2b5d86f2ca447425ca8590147be4c977cf176123ffca032c66"
   },
   "files": {
-   "scripts/hadith/buildBayquniyya.ts": "edb0b9339e13cd5ae4e77597de7636f40fd741416ca273b3ba0dfb85ad5b104c"
+   "scripts/hadith/buildBayquniyya.ts": "bb9abf04bc243edfc8b61f6e245d3d40b09c12b8cae119db545c2664771e1ab1"
   },
   "outputs": {
    "shared/data/hadith/bayquniyya.json": "d047a610aca87ed41459e7f39b8a7a369e525a39c4547fe7ca472eb45e9b4725"

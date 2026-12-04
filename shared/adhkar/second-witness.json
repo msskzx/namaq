@@ -1,0 +1,244 @@
+{
+  "edition": "مستو",
+  "what": "Every word-level difference (letters only, vowels and punctuation set aside; ة and ه kept apart) between the al-Adhkar reports as the app shows them (fixes applied) (al-Arna'ut edition, turath 1956) and the second edition (Mistu, Dar Ibn Kathir 1410, turath 13566). npm run adhkar:check fails on any difference not listed here, and on any listed difference the texts no longer have.",
+  "differences": [
+    {
+      "report": 38,
+      "ours": "السني",
+      "theirs": "السنني",
+      "decision": "ours-kept",
+      "why": "the second edition's slip in the name Ibn al-Sunni"
+    },
+    {
+      "report": 183,
+      "ours": "تقول",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 185,
+      "ours": "علي",
+      "theirs": "علة",
+      "decision": "ours-kept",
+      "why": "the second edition's slip in «على كل شيء»"
+    },
+    {
+      "report": 192,
+      "ours": "ثم قال",
+      "theirs": "فقال",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 205,
+      "ours": "اعوذ بك من شر ما صنعت",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant: the second edition puts the phrase later"
+    },
+    {
+      "report": 205,
+      "ours": "",
+      "theirs": "اعوذ بك من شر ما صنعت",
+      "decision": "ours-kept",
+      "why": "edition variant: the second edition puts the phrase later"
+    },
+    {
+      "report": 205,
+      "ours": "من ليلته",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 205,
+      "ours": "ذلك",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 206,
+      "ours": "مائة",
+      "theirs": "مئة",
+      "decision": "ours-kept",
+      "why": "spelling of مائة"
+    },
+    {
+      "report": 207,
+      "ours": "مطره",
+      "theirs": "مطر",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 210,
+      "ours": "",
+      "theirs": "والهرم",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 211,
+      "ours": "يا رسول",
+      "theirs": "يارسول",
+      "decision": "ours-kept",
+      "why": "word spacing"
+    },
+    {
+      "report": 212,
+      "ours": "وروينا نحوه في سنن ابي داود من رواية ابي مالك الاشعري رضي الله عنه انهم قالوا يارسول الله علمنا كلمة نقولها اذا اصبحنا واذا امسينا واضطجعنا فذكره وزاد فيه بعد قوله وشركه وان نقترف سوءا علي انفسنا او نجره الي مسلم قوله صلي الله عليه وسلم وشركه روي علي وجهين اظهرهما واشهرهما بكسر الشين مع اسكان الراء من الاشراك اي ما يدعو اليه ويوسوس به من الاشراك بالله تعالي والثاني شركه بفتح الشين والراء اي حبائله ومصايده واحدها شركة بفتح الشين والراء واخره هاء",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "the second edition numbers this paragraph as a report of its own, so its words are compared there"
+    },
+    {
+      "report": 213,
+      "ours": "و الترمذي",
+      "theirs": "والترمذي",
+      "decision": "ours-kept",
+      "why": "word spacing around the printed quote mark"
+    },
+    {
+      "report": 213,
+      "ours": "بسم",
+      "theirs": "باسم",
+      "decision": "ours-kept",
+      "why": "spelling of بسم/باسم"
+    },
+    {
+      "report": 214,
+      "ours": "سعيد",
+      "theirs": "سعد",
+      "decision": "ours-kept",
+      "why": "ours names the narrator Sa‘id ibn al-Marzuban as the books of narrators do"
+    },
+    {
+      "report": 214,
+      "ours": "الحافظ",
+      "theirs": "الحاكم",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 215,
+      "ours": "الله الذي",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 215,
+      "ours": "",
+      "theirs": "تعالي",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 216,
+      "ours": "جيد",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 225,
+      "ours": "نبينا",
+      "theirs": "نبيا",
+      "decision": "fixed",
+      "why": "both editions print «نبِيِّا»; al-Nawawi's own remark in this report reads «ودين نبيّنا محمد», the fix in shared/adhkar.ts"
+    },
+    {
+      "report": 255,
+      "ours": "وقل",
+      "theirs": "و قل",
+      "decision": "ours-kept",
+      "why": "word spacing"
+    },
+    {
+      "report": 257,
+      "ours": "",
+      "theirs": "لي",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 257,
+      "ours": "منجا",
+      "theirs": "منجي",
+      "decision": "ours-kept",
+      "why": "spelling of منجا/منجى"
+    },
+    {
+      "report": 259,
+      "ours": "المؤمنين",
+      "theirs": "المؤمني",
+      "decision": "ours-kept",
+      "why": "the second edition's slip"
+    },
+    {
+      "report": 259,
+      "ours": "",
+      "theirs": "صحيح",
+      "decision": "ours-kept",
+      "why": "edition variant: «حسن صحيح» against «صحيح حسن»"
+    },
+    {
+      "report": 259,
+      "ours": "صحيح",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant: «حسن صحيح» against «صحيح حسن»"
+    },
+    {
+      "report": 262,
+      "ours": "حسن",
+      "theirs": "حس",
+      "decision": "ours-kept",
+      "why": "the second edition's slip"
+    },
+    {
+      "report": 263,
+      "ours": "بسم",
+      "theirs": "باسم",
+      "decision": "ours-kept",
+      "why": "spelling of بسم/باسم"
+    },
+    {
+      "report": 263,
+      "ours": "لي",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 263,
+      "ours": "واخسئ",
+      "theirs": "واخسيء",
+      "decision": "ours-kept",
+      "why": "spelling of the hamza"
+    },
+    {
+      "report": 263,
+      "ours": "حمد",
+      "theirs": "احمد",
+      "decision": "ours-kept",
+      "why": "ours names al-Khattabi Hamd ibn Muhammad, his known name"
+    },
+    {
+      "report": 264,
+      "ours": "",
+      "theirs": "وفي مسند ابي يعلي الموصلي عن ابن عباس رضي الله عنهما عن النبي صلي الله عليه وسلم قال الا ادلكم علي كلمة تنجيكم من الاشراك بالله تقرؤون قل يا ايها الكافرون عند منامكم",
+      "decision": "ours-kept",
+      "why": "the second edition does not number the paragraph that follows, which our edition numbers 265"
+    },
+    {
+      "report": 273,
+      "ours": "سمعتها",
+      "theirs": "سمعته",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    }
+  ]
+}

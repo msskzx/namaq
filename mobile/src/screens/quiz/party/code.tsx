@@ -169,6 +169,7 @@ const PARTY_KINDS: { id: QuizTopic; name: string }[] = [{ id: 'BRANCHES', name: 
 
 const isAyahChoice = (question: Question): question is Question & ChoiceQuestion => Array.isArray((question as { quran?: unknown }).quran) || !!(question as { page?: unknown }).page
   || typeof (question as { passage?: unknown }).passage === 'string'
+  || !!(question as { nasabLine?: unknown }).nasabLine
   || Array.isArray((question as { correctAnswers?: unknown }).correctAnswers)
   || Array.isArray((question as { order?: unknown }).order);
 

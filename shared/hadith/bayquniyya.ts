@@ -8,7 +8,7 @@ export type HadithTerm = { name: string; verses: number[] };
 
 export const BAYQUNIYYA = data as BayquniyyaData;
 
-// see docs/records/R0078-bayquniyya-edition.md
+// see docs/records/R0080-bayquniyya-edition.md
 export const HADITH_TERMS: readonly HadithTerm[] = [
   { name: 'الصحيح', verses: [3, 4] }, { name: 'الحسن', verses: [5] }, { name: 'الضعيف', verses: [6] },
   { name: 'المرفوع', verses: [7] }, { name: 'المقطوع', verses: [7] }, { name: 'المسند', verses: [8] },
