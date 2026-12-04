@@ -9,7 +9,7 @@ import OpenInBook from '@/ui/OpenInBook';
 import type { Palette } from '@/lib/theme';
 import type { Quote, Source } from '@/ui/sourceSlot';
 import { fitted, REST } from '@/ui/sourceFit';
-import { mergeSources, sourceEntries, type QuizSource } from '@shared/quiz/sources';
+import { MUSHAF_LINE, mergeSources, sourceEntries, type QuizSource } from '@shared/quiz/sources';
 
 export const sourcesOf = (sources: QuizSource[]): Source[] => sourceEntries(sources);
 
@@ -22,7 +22,7 @@ export default function SourceLine({ named, sources, palette, label, small = fal
   const [room, setRoom] = useState(0);
   const [widths, setWidths] = useState<Record<string, number>>({});
   if (!sources.length) return null;
-  const names = label ? [label] : [...new Set((named ?? sources).map(source => source.line))];
+  const names = label ? [label] : [...new Set((named ?? sources).map(source => source.line))].flatMap(name => (name.startsWith(`${MUSHAF_LINE} · `) ? name.split('، ') : [name]));
   const line = names.join('، ');
   const fit = fitted(names, room, widths);
   const books = mergeSources(sources);
