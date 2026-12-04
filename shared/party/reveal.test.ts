@@ -66,6 +66,8 @@ describe('a party phone gets nothing that answers the question before the reveal
         if (view.correctAnswers) expect(view.correctAnswers).toEqual([]);
         expect(view.key).not.toBe(question.key);
         expect((view.look as { mark?: unknown } | undefined)?.mark).toBeUndefined();
+        const ways = (view as { ways?: { key?: string; at?: number } }).ways;
+        if (ways) expect([ways.key, ways.at], question.key).toEqual([undefined, undefined]);
         if (view.ayahKey !== undefined) expect(view.write, question.key).toBeDefined();
         const label = (question.choices as { value: string; labelArabic: string }[] | undefined)?.find(choice => choice.value === question.correctAnswer)?.labelArabic;
         const unshown = JSON.stringify(UNSHOWN.map(field => (view as Record<string, unknown>)[field]));
