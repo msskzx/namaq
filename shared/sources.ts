@@ -81,6 +81,16 @@ export const SOURCES: Source[] = [
     uses: [USE.adhkar],
   },
   {
+    id: 'adhkar-nawawi-mustu', group: 'books',
+    title: { ar: 'الأذكار', en: 'al-Adhkar' }, author: { ar: 'يحيى بن شرف النووي', en: 'al-Nawawi' },
+    edition: 'تحقيق محيي الدين مستو، دار ابن كثير، دمشق وبيروت، الطبعة الثانية ١٤١٠هـ/١٩٩٠م، جزء واحد', link: shamela(13566),
+    licence: {
+      ar: 'توفي المؤلف سنة ٦٧٦هـ، فنصه في الملك العام. هذه طبعة ثانية نقابل بها نصنا من طبعة الأرنؤوط كلمة كلمة، ونأخذ منها الصواب حيث يسقط حرف من نسختنا، مع الجزء والصفحة والرابط.',
+      en: "The author died in 1277, so his text is in the public domain. This is a second edition we compare our al-Arna'ut text against word by word, and the named source for a correction where our copy drops a letter, with volume, printed page and link.",
+    },
+    uses: [USE.adhkar],
+  },
+  {
     id: 'nataij-afkar', group: 'books',
     title: { ar: 'نتائج الأفكار في تخريج أحاديث الأذكار', en: "Nata’ij al-Afkar fi Takhrij Ahadith al-Adhkar" }, author: { ar: 'ابن حجر العسقلاني', en: 'Ibn Hajar al-Asqalani' },
     edition: 'تحقيق حمدي عبد المجيد السلفي، دار ابن كثير، دمشق وبيروت، الطبعة الثانية ١٤٢٩هـ/٢٠٠٨م، ٥ أجزاء', link: shamela(30108),

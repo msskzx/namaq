@@ -6,7 +6,7 @@ import type { SourceEntry } from './quiz/sources';
 export const ADHKAR_LABELS: Record<AdhkarOccasion, string> = { morning: 'صباح', evening: 'مساء', waking: 'يقظة', sleep: 'نوم', 'after-prayer': 'صلاة' };
 export const ADHKAR_TABS: AdhkarOccasion[] = ['morning', 'evening', 'sleep', 'waking', 'after-prayer'];
 
-const BOOK: Record<AdhkarCitation['source'], string> = { 'adhkar-nawawi': 'الأذكار', 'nataij-afkar': 'نتائج الأفكار' };
+const BOOK: Record<AdhkarCitation['source'], string> = { 'adhkar-nawawi': 'الأذكار', 'nataij-afkar': 'نتائج الأفكار', 'adhkar-nawawi-mustu': 'الأذكار، تحقيق مستو' };
 
 export const adhkarCite = (citation: AdhkarCitation) =>
   `${BOOK[citation.source]} ${citation.volume > 1 ? `${num(citation.volume)}/` : ''}${num(citation.page)}${citation.report ? ` ح${num(citation.report)}` : ''}`;
@@ -22,9 +22,9 @@ export function adhkarQuotes(item: Dhikr): { text: string; cite: string; url: st
     ...(item.repeat ? [{ text: item.repeat.quote, ...at }] : []),
     ...(item.instructionQuote ? [{ text: item.instructionQuote, ...at }] : []),
     ...(item.noteQuote ? [{ text: item.noteQuote, ...at }] : []),
-    ...(item.fixes ?? []).map(fix => ({
+    ...[...(item.fixes ?? []).map(fix => ({ fix, copy: 'في المطبوع' })), ...(item.reportFixes ?? []).map(fix => ({ fix, copy: 'في نسختنا' }))].map(({ fix, copy }) => ({
       text: fix.quote,
-      cite: `في المطبوع «${fix.printed}»، والصواب «${fix.reads}» كما هنا: ${adhkarCite(fix.citation)}`,
+      cite: `${copy} «${fix.printed}»، والصواب «${fix.reads}» كما هنا: ${adhkarCite(fix.citation)}`,
       url: fix.citation.url,
     })),
     ...item.grades.map(grade => ({
