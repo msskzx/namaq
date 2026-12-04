@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react-native';
-import { ADHKAR_OCCASIONS, adhkarFor, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
+import { ADHKAR_OCCASIONS, adhkarFor, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TITLES } from '@shared/adhkarCite';
 import { saidCount, saidDone, saidKey } from '@shared/adhkarCount';
 import { num } from '@shared/quran/arabicNumber';
@@ -26,15 +26,19 @@ import { useLater } from '@/lib/hooks/useLater';
 
 function DhikrPage({ item, occasion, count, onTap, onReset, height, top, palette, onScroll }: { item: Dhikr; occasion: AdhkarOccasion; count: number; onTap: () => void; onReset: () => void; height: number; top: number; onScroll: ReturnType<typeof useShrinkOnScroll>; palette: Palette }
 ) {
-  const target = item.repeat?.count ?? 1;
+  const target = dhikrTarget(item);
   const done = count >= target;
+  const step = stepAt(item, count);
+  const of = step?.step.count ?? target;
+  const at = step && !done ? step.said : count;
   return (
     <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: top + 16, gap: 18, alignItems: 'stretch' }}>
       <DhikrCard item={item} occasion={occasion} done={done} palette={palette} />
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <CountRing count={count} target={target} shown={num(count)} done={done} palette={palette} onPress={onTap}
-          label={item.repeat ? `عُدَّ مرة، ${num(count)} من ${num(target)}` : done ? 'قلته اليوم' : 'قلته'}
-          hint={done ? 'قلته اليوم' : item.repeat ? `من ${num(target)} · اضغط` : 'اضغط إذا قلته'} />
+        <CountRing count={count} target={target} parts={item.steps?.map(part => part.count)} shown={num(at)} done={done} palette={palette} onPress={onTap}
+          label={target > 1 ? `عُدَّ مرة، ${num(at)} من ${num(of)}${step ? `، ${step.step.quote}` : ''}` : done ? 'قلته اليوم' : 'قلته'}
+          hint={done ? 'قلته اليوم' : target > 1 ? `من ${num(of)} · اضغط` : 'اضغط إذا قلته'} />
+        {step && !done && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'center' }}>«{step.step.quote}»</Text>}
         {count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={onReset} />}
       </View>
     </ScrollView>
@@ -57,7 +61,7 @@ export default function DhikrScreen() {
     const id = saidKey(occasion, item.id);
     if (saidDone(count, id)) return;
     buzz();
-    const target = item.repeat?.count ?? 1;
+    const target = dhikrTarget(item);
     say(id, target);
     if (saidCount(count, id) + 1 >= target && at + 1 < items.length) next.after(600, () => { setCompact(false); setIndex(at + 1); });
   };
