@@ -88,8 +88,7 @@ export function roundLayout(labels: readonly string[], width: number) {
   return null;
 }
 
-export type RoundNode = { key: string; label: string; colour: string; inApp: boolean; onPress: () => void; onLongPress?: () => void;
-  dashed?: boolean };
+export type RoundNode = { key: string; label: string; colour: string; inApp: boolean; onPress: () => void; onLongPress?: () => void };
 
 export function RoundRing({ middle, nodes, width, palette }: { middle: string; nodes: readonly RoundNode[]; width: number; palette: Palette }) {
   const layout = roundLayout(nodes.map(node => node.label), width);
@@ -101,7 +100,7 @@ export function RoundRing({ middle, nodes, width, palette }: { middle: string; n
         {nodes.map((node, i) => {
           const from = edge(centre, places[i], middleW / 2, 26);
           const to = edge(places[i], centre, ws[i] / 2, h / 2);
-          return <Line key={node.key} x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={node.colour} strokeWidth={2} strokeOpacity={0.8} strokeDasharray={node.dashed ? '6 5' : undefined} />;
+          return <Line key={node.key} x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={node.colour} strokeWidth={2} strokeOpacity={0.8} />;
         })}
       </Svg>
       <View style={{ position: 'absolute', left: centre.x - middleW / 2, top: centre.y - MIDDLE_H / 2, width: middleW, height: MIDDLE_H, justifyContent: 'center' }}>
@@ -167,7 +166,7 @@ export default function TiesRing({ slug, width, palette, onPick, onShow, marked 
   const openGroup = open ? groups.find(g => g.kind === open) : undefined;
   const big = openGroup && openGroup.ties.length > room ? openGroup : undefined;
   const oval = big && roundLayout(big.ties.map(tie => ringName(tie.to, slug)), drawW)
-    ? big.ties.map(tie => ({ ...personNode(tie.to, kindColor(palette, tie.kind), go, () => setShown(tie), slug), dashed: tie.link.disputed })) : undefined;
+    ? big.ties.map(tie => personNode(tie.to, kindColor(palette, tie.kind), go, () => setShown(tie), slug)) : undefined;
   const listed = big && !oval ? big.ties : [];
 
   return (
