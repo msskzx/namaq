@@ -166,9 +166,9 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
         const open = onFocus ? () => toggle([slug]) : node.inApp && linked ? () => goTo({ pathname: '/ties', params: { slug } }) : () => setShown(sentenceOf(slug));
         return (
           <View key={slug} onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); if (h !== at.h && (h > NODE_H || tall[slug])) setTall(t => ({ ...t, [slug]: h })); }}
-            style={{ position: 'absolute', left: at.x - at.w / 2, top: at.y - at.h / 2, width: at.w, minHeight: NODE_H, justifyContent: 'center', alignItems: inCard ? 'center' : 'stretch' }}>
+            style={{ position: 'absolute', left: at.x - at.w / 2, top: at.y - at.h / 2, width: at.w, minHeight: NODE_H, justifyContent: 'center', alignItems: inCard ? 'center' : 'stretch', opacity: focus.length && !focus.includes(slug) && !steps.some(step => lit(step) && (step.from === slug || step.to === slug)) ? DIM : 1 }}>
             {inCard
-              ? <Chip label={personName(node)} on={onFocus && focus.length ? focus.includes(slug) : picked.includes(slug)} lit tint={palette.accent} role="button" onPress={open} palette={palette} />
+              ? <Chip label={personName(node)} on={false} role="button" onPress={open} palette={palette} />
               : (
                 <Card palette={palette} pad={[6, 8]} picked={picked.includes(slug)} accessibilityRole={node.inApp && linked ? 'link' : 'button'} accessibilityLabel={personName(node)} onPress={open}>
                   <Text numberOfLines={2} style={{ color: picked.includes(slug) ? palette.accent : palette.ink, fontSize: 14, textAlign: 'center' }}>{personName(node)}</Text>
