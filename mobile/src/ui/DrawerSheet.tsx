@@ -47,7 +47,7 @@ export default function DrawerSheet({ low, high, floor, bottom = 0, raised = fal
           accessibilityState={{ expanded: rest === 'up' }}
           accessibilityValue={{ text: REST_NAMES[rest] }}
           accessibilityActions={[{ name: 'increment', label: 'ارفع اللوح' }, { name: 'decrement', label: 'أنزل اللوح' }]}
-          onAccessibilityAction={({ nativeEvent }) => settle(nativeEvent.actionName === 'increment' ? (rest === 'down' ? 'half' : 'up') : rest === 'up' ? 'half' : 'down')}
+          onAccessibilityAction={({ nativeEvent }) => settle(nativeEvent.actionName === 'increment' ? (rest === 'down' ? 'half' : 'up') : rest === 'up' || floor === undefined ? 'half' : 'down')}
           style={{ height: 32, alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: palette.rule }} />
         </Tap>

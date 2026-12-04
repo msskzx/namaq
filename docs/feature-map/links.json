@@ -3044,7 +3044,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 41,
+  "line": 42,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3057,7 +3057,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 60,
+  "line": 61,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3070,7 +3070,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 84,
+  "line": 85,
   "owner": "PlaceSheet",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3083,7 +3083,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 153,
+  "line": 154,
   "owner": "AtlasScreen",
   "key": "pickFound",
   "label": null,

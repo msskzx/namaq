@@ -26,10 +26,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:41](../../mobile/src/screens/atlas.tsx#L41) |
-| `AtlasBattle` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:60](../../mobile/src/screens/atlas.tsx#L60) |
-| `PlaceSheet` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:84](../../mobile/src/screens/atlas.tsx#L84) |
-| `AtlasScreen` | (pickFound) | [الغزوة](battle.md) | [screens/atlas.tsx:153](../../mobile/src/screens/atlas.tsx#L153) |
+| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:42](../../mobile/src/screens/atlas.tsx#L42) |
+| `AtlasBattle` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:61](../../mobile/src/screens/atlas.tsx#L61) |
+| `PlaceSheet` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:85](../../mobile/src/screens/atlas.tsx#L85) |
+| `AtlasScreen` | (pickFound) | [الغزوة](battle.md) | [screens/atlas.tsx:154](../../mobile/src/screens/atlas.tsx#L154) |
 
 ## Sheets
 
