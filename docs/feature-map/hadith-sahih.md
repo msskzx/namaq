@@ -35,7 +35,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:115](../../mobile/src/components/battles/BattleParts.tsx#L115) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:114](../../mobile/src/components/battles/BattleParts.tsx#L114) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:98](../../mobile/src/components/stories/StoryParts.tsx#L98) |
 | `SahihPage` | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithSahih.tsx:39](../../mobile/src/screens/hadithSahih.tsx#L39) |
 |  | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithSahih.tsx:39](../../mobile/src/screens/hadithSahih.tsx#L39) |

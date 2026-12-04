@@ -180,7 +180,7 @@ flowchart RL
 | `TermChips` | أمثلته في مصطلحات البلاغة | [المصطلح](term.md) | [components/TermSheet.tsx:34](../../mobile/src/components/TermSheet.tsx#L34) |
 | `TiesChain` | (open) | [الصلات](ties.md) | [components/TiesChain.tsx:137](../../mobile/src/components/TiesChain.tsx#L137) |
 | `TreePost` | (open) | [متشابهات القرآن](branches.md) | [components/TreePost.tsx:26](../../mobile/src/components/TreePost.tsx#L26) |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:115](../../mobile/src/components/battles/BattleParts.tsx#L115) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:114](../../mobile/src/components/battles/BattleParts.tsx#L114) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:119](../../mobile/src/components/scenes/RahmanPage.tsx#L119) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:98](../../mobile/src/components/stories/StoryParts.tsx#L98) |
 | `BookCard` | (open) | [كتاب الحديث](hadith-book.md) | [screens/books.tsx:59](../../mobile/src/screens/books.tsx#L59) |

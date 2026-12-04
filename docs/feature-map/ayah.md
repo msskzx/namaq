@@ -30,7 +30,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `OpeningRows` | ‹›:1 | [المصحف عند آية](mushaf.md) | [components/OpeningRows.tsx:68](../../mobile/src/components/OpeningRows.tsx#L68) |
 | `TreePost` | (open) | [متشابهات القرآن](branches.md) | [components/TreePost.tsx:26](../../mobile/src/components/TreePost.tsx#L26) |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:115](../../mobile/src/components/battles/BattleParts.tsx#L115) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:114](../../mobile/src/components/battles/BattleParts.tsx#L114) |
 | `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:90](../../mobile/src/screens/ayah.tsx#L90) |
 |  | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:93](../../mobile/src/screens/ayah.tsx#L93) |
 |  | سمّع من هذه الآية | [المصحف](read.md) | [screens/ayah.tsx:95](../../mobile/src/screens/ayah.tsx#L95) |

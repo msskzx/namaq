@@ -1,10 +1,8 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
-import Button from '@/ui/Button';
 import StripTabs from '@/ui/StripTabs';
 import QuoteBar from '@/ui/QuoteBar';
 import PullQuote from '@/ui/PullQuote';
@@ -12,14 +10,13 @@ import Step from '@/ui/Step';
 import { PassageShare, ShareHead } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
-import { LeadLink } from '@/ui/ExternalLink';
 import { Section } from '@/components/QuizForm';
 import { usePalette, type Palette } from '@/lib/theme';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
-import { battleLine, courseTitle, placeRefs, prophetSaying, type AppBattle, type AppMoment } from '@shared/battles/battle';
+import { battleLine, courseTitle, prophetSaying, type AppBattle, type AppMoment } from '@shared/battles/battle';
 import { quotedPlace } from '@shared/battles/places';
 import { num } from '@shared/quran/arabicNumber';
 import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
@@ -37,8 +34,7 @@ function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) 
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 44, lineHeight: 60, textAlign: 'right' }}>{battle.name}</Text>
       {battle.location ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{battle.location.value}</Text> : null}
       {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={17} palette={palette} /> : null}
-      <Refs refs={[battle.kind, battle.year, battle.location].flatMap(value => value?.refs ?? [])} palette={palette} />
-      {placeRefs(battle).map(refs => <Refs key={refs[0]?.cite} refs={refs} palette={palette} />)}
+      <Refs refs={[battle.kind, battle.year, battle.location, battle.place].flatMap(value => value?.refs ?? [])} palette={palette} />
       <Readings values={[battle.kind, battle.year, battle.location]} palette={palette} />
     </View>
   );
@@ -59,27 +55,26 @@ function Head({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   );
 }
 
+const sceneName = (n: number) => `المشهد ${num(n)}`;
+
 function Contents({ moments, nav, palette }: { moments: AppMoment[]; nav: CourseNav; palette: Palette }) {
   return (
     <View style={{ backgroundColor: palette.paper, paddingVertical: 8, opacity: nav.past ? 0 : 1 }} pointerEvents={nav.past ? 'none' : 'auto'}
       onLayout={event => nav.sized(event.nativeEvent.layout.height)}>
-      <StripTabs labels={moments.map((moment, i) => `${num(i + 1)} ${moment.title}`)} at={nav.current} onPick={nav.go} progress palette={palette} />
+      <StripTabs labels={moments.map((_, i) => num(i + 1))} names={moments.map((_, i) => sceneName(i + 1))} at={nav.current} onPick={nav.go} palette={palette} />
     </View>
   );
 }
 
-function Scene({ moment, n, palette, next, head }: { moment: AppMoment; n: number; palette: Palette; next?: () => void; head: React.ReactNode }) {
-  const share = <PassageShare label={`شارك ${moment.title}`} head={head} palette={palette} gap={8}
+function Scene({ moment, n, palette, head }: { moment: AppMoment; n: number; palette: Palette; head: React.ReactNode }) {
+  const share = <PassageShare label={`شارك ${sceneName(n)}`} head={head} palette={palette} gap={8}
     sources={sourcesOf(uniqueSources([citeSource({ text: '', cite: moment.cite, url: moment.url })]))}>
     <SceneBody moment={moment} n={n} palette={palette} />
   </PassageShare>;
   return (
     <View style={{ gap: 8, paddingTop: 10 }}>
       <SceneBody moment={moment} n={n} palette={palette} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {next ? <Button label="المشهد التالي" Icon={ArrowLeft} variant="plain" onPress={next} /> : <View />}
-        {share}
-      </View>
+      <View style={{ alignItems: 'flex-start' }}>{share}</View>
     </View>
   );
 }
@@ -90,15 +85,15 @@ function SceneBody({ moment, n, palette }: { moment: AppMoment; n: number; palet
   return (
     <View style={{ gap: 8 }}>
       <Step n={n} palette={palette}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, textAlign: 'right' }}>{moment.title}</Text>
+        {moment.isnad ? <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{moment.isnad}</Text> : null}
       </Step>
-      {moment.isnad ? <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{moment.isnad}</Text> : null}
       {split ? <>
         <Text style={body}>{split.lead}</Text>
         <PullQuote text={split.saying} palette={palette} />
         {split.rest ? <Text style={body}>{split.rest}</Text> : null}
       </> : <Text style={body}>{moment.quote}</Text>}
-      <LeadLink lead={`${moment.grading} ·`} url={moment.url} color={palette.muted}>{moment.cite}</LeadLink>
+      <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{moment.grading}</Text>
+      <Refs refs={[{ text: '', cite: moment.cite, url: moment.url }]} palette={palette} />
       {moment.people.length ? <People people={moment.people} palette={palette} /> : null}
     </View>
   );
@@ -116,7 +111,7 @@ export function battleParts(battle: AppBattle, palette: Palette, nav?: CourseNav
     if (nav) { stuck = parts.length; parts.push(<Contents key="contents" moments={battle.moments} nav={nav} palette={palette} />); }
     battle.moments.forEach((moment, i) => parts.push(
       <View key={`scene-${moment.title}`} ref={nav ? view => nav.held(i, view) : undefined} onLayout={nav?.laidOut}>
-        <Scene moment={moment} n={i + 1} palette={palette} head={head} next={nav && i < battle.moments.length - 1 ? () => nav.go(i + 1) : undefined} />
+        <Scene moment={moment} n={i + 1} palette={palette} head={head} />
       </View>,
     ));
   }

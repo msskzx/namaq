@@ -2,14 +2,14 @@ import { PROPHET_AGENT, PROPHET_LABEL } from '@shared/hadith';
 import { View } from 'react-native';
 import { goTo } from '@/lib/ways';
 import { findPerson } from '@/lib/tarajim';
-import { UNIT_WORDS, unitFor, type AppBattle, type AppCite, type AppCited, type AppMoment, type AppPersonLink } from '@shared/battles/battle';
+import { UNIT_WORDS, unitFor, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '@shared/battles/battle';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
-import { LeadLink } from '@/ui/ExternalLink';
 import Reference from '@/ui/Reference';
+import { sourcesOf } from '@/ui/SourceLine';
+import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import SplitBar from '@/ui/SplitBar';
-import Step from '@/ui/Step';
 import UnitDots from '@/ui/UnitDots';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
@@ -17,8 +17,7 @@ import { useLinked } from '@/lib/linksOff';
 export { battleLine } from '@shared/battles/battle';
 
 export function Refs({ refs, palette }: { refs: AppCite[]; palette: Palette }) {
-  if (!refs.length) return null;
-  return <Reference sources={[{ line: refs[0].cite, quotes: refs }]} palette={palette} />;
+  return <Reference sources={sourcesOf(uniqueSources(refs.map(citeSource)))} palette={palette} />;
 }
 
 export function Readings({ values, palette }: { values: readonly (AppCited<unknown> | undefined)[]; palette: Palette }) {
@@ -116,19 +115,5 @@ export function People({ people, palette, tints, more = [] }: { people: AppPerso
       })}
       {more.map(one => <Chip key={one.name} label={one.name} on lit tint={one.tint} role="text" small palette={palette} />)}
     </View>
-  );
-}
-
-export function Moment({ moment, n, palette, plain }: { moment: AppMoment; n: number; palette: Palette;
-  plain?: boolean }) {
-  return (
-    <Step n={n} palette={palette}>
-      <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{moment.title}</Text>
-      {moment.isnad ? <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{moment.isnad}</Text> : null}
-      <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{moment.quote}</Text>
-      {plain ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{moment.grading}</Text>
-        : <LeadLink lead={`${moment.grading} ·`} url={moment.url} color={palette.muted}>{moment.cite}</LeadLink>}
-      {moment.people.length ? <People people={moment.people} palette={palette} /> : null}
-    </Step>
   );
 }

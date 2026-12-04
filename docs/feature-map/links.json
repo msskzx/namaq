@@ -2975,7 +2975,7 @@
  },
  {
   "file": "mobile/src/components/battles/BattleParts.tsx",
-  "line": 115,
+  "line": 114,
   "owner": "People",
   "key": "onPress",
   "label": null,
