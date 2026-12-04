@@ -20,7 +20,6 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [الغزوات والمعارك](battles.md)
 - [الخرائط](atlas.md)
 - [قصص السيرة](stories.md)
 - [الصلات](ties.md)

@@ -1280,10 +1280,10 @@
   "line": 706,
   "owner": "BattlePost",
   "key": "open",
-  "label": "افتح الغزوات والمعارك",
+  "label": "افتح الخرائط",
   "how": "goTo",
-  "route": "/battles",
-  "opens": "الغزوات والمعارك",
+  "route": "/atlas",
+  "opens": "الخرائط",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1336,10 +1336,10 @@
   "line": 756,
   "owner": "ArmiesPost",
   "key": "open",
-  "label": "افتح الغزوات والمعارك",
+  "label": "افتح الخرائط",
   "how": "goTo",
-  "route": "/battles",
-  "opens": "الغزوات والمعارك",
+  "route": "/atlas",
+  "opens": "الخرائط",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -1350,10 +1350,10 @@
   "line": 757,
   "owner": "ArmiesPost",
   "key": "onPress",
-  "label": "افتح الغزوات والمعارك",
+  "label": "افتح الخرائط",
   "how": "goTo",
-  "route": "/battles",
-  "opens": "الغزوات والمعارك",
+  "route": "/atlas",
+  "opens": "الخرائط",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -2697,7 +2697,6 @@
    "آيات السورة",
    "الآيات",
    "الغزوة",
-   "الغزوات والمعارك",
    "بين عدة أشخاص",
    "الكتاب",
    "متشابهات القرآن",
@@ -2760,7 +2759,6 @@
    "آيات السورة",
    "الآيات",
    "الغزوة",
-   "الغزوات والمعارك",
    "بين عدة أشخاص",
    "الكتاب",
    "متشابهات القرآن",
@@ -2823,7 +2821,6 @@
    "آيات السورة",
    "الآيات",
    "الغزوة",
-   "الغزوات والمعارك",
    "بين عدة أشخاص",
    "الكتاب",
    "متشابهات القرآن",
@@ -2961,19 +2958,6 @@
   "on": "every screen"
  },
  {
-  "file": "mobile/src/components/battles/BattleLine.tsx",
-  "line": 30,
-  "owner": "Station",
-  "key": "onPress",
-  "label": null,
-  "how": "goTo",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "الغزوات والمعارك"
-  ]
- },
- {
   "file": "mobile/src/components/battles/BattleParts.tsx",
   "line": 115,
   "owner": "People",
@@ -3044,7 +3028,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 45,
+  "line": 47,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3057,7 +3041,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 66,
+  "line": 73,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -4541,19 +4525,6 @@
   "line": 47,
   "owner": "TarajimScreen",
   "key": "onPress",
-  "label": "الغزوات والمعارك",
-  "how": "goTo",
-  "route": "/battles",
-  "opens": "الغزوات والمعارك",
-  "on": [
-   "التراجم"
-  ]
- },
- {
-  "file": "mobile/src/screens/tarajim.tsx",
-  "line": 48,
-  "owner": "TarajimScreen",
-  "key": "onPress",
   "label": "الخرائط",
   "how": "goTo",
   "route": "/atlas",
@@ -4564,7 +4535,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 52,
+  "line": 51,
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "النسب",
@@ -4577,7 +4548,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 53,
+  "line": 52,
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "بين عدة أشخاص",
@@ -4590,7 +4561,7 @@
  },
  {
   "file": "mobile/src/screens/tarajim.tsx",
-  "line": 54,
+  "line": 53,
   "owner": "TarajimScreen",
   "key": "onPress",
   "label": "حياتهم جنبًا إلى جنب",
@@ -4733,7 +4704,6 @@
    "آيات السورة",
    "الآيات",
    "الغزوة",
-   "الغزوات والمعارك",
    "بين عدة أشخاص",
    "الكتاب",
    "متشابهات القرآن",
@@ -4796,7 +4766,6 @@
    "آيات السورة",
    "الآيات",
    "الغزوة",
-   "الغزوات والمعارك",
    "بين عدة أشخاص",
    "الكتاب",
    "متشابهات القرآن",
@@ -4859,7 +4828,6 @@
    "آيات السورة",
    "الآيات",
    "الغزوة",
-   "الغزوات والمعارك",
    "بين عدة أشخاص",
    "الكتاب",
    "متشابهات القرآن",

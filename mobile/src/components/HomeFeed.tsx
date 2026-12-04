@@ -703,7 +703,7 @@ function BattlePost({ slug, palette }: { slug: string; palette: Palette }) {
   const battle = battleOnCard(found);
   const open = () => goTo({ pathname: '/battle', params: { slug } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} title={battle.name} sub={battleLine(battle)} open={topic('/battles', 'افتح الغزوات والمعارك')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} title={battle.name} sub={battleLine(battle)} open={topic('/atlas', 'افتح الخرائط')} palette={palette} />}
       open={<OpenButton label={`افتح ${battle.name}`} onPress={open} palette={palette} />}
       source={sourcesOf(battleCardSources(battle))}>
       {battle.place ? <>
@@ -753,8 +753,8 @@ function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
   if (!battles.length) return null;
   const sides = (battle: AppBattle) => (tab === 'field' ? [battle.counts.muslims, battle.counts.others] : [battle.counts.muslimsKilled, battle.counts.othersKilled]);
   return (
-    <Post palette={palette} head={<PostHead Icon={ChartNoAxesColumn} title="الجيشان في الغزوات" sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join(' · ')} open={topic('/battles', 'افتح الغزوات والمعارك')} palette={palette} />}
-      open={<OpenButton label="افتح الغزوات والمعارك" onPress={() => goTo('/battles')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={ChartNoAxesColumn} title="الجيشان في الغزوات" sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join(' · ')} open={topic('/atlas', 'افتح الخرائط')} palette={palette} />}
+      open={<OpenButton label="افتح الخرائط" onPress={() => goTo('/atlas')} palette={palette} />}
       actions={<SwapButton options={ARMIES_TAB_NAMES} value={tab} onChange={setTab} Icons={ARMIES_ICONS} />}
       source={sourcesOf(armiesSources(BATTLES))}>
       <View style={{ padding: 14, gap: 10 }}>

@@ -3,8 +3,8 @@ import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import { atlasStops, atStop, battlesAt, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
-import { UNDATED_TITLE, yearTitle } from '@shared/battles/timeline';
-import { searchBattles, type AppBattle } from '@shared/battles/battle';
+import { dotKind, UNDATED_TITLE, yearTitle, type DotKind } from '@shared/battles/timeline';
+import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
 import { quotedPlace } from '@shared/battles/places';
 import { yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
@@ -27,11 +27,13 @@ import { back, goTo } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
 import BattleMap from '@/components/battles/BattleMap';
 import YearRuler from '@/components/battles/YearRuler';
+import { ArmyNumbers, isBigBattle, KindDot, Legend as KindLegend } from '@/components/battles/BattleTimeline';
 
 const PIN_ROOM = 12;
 const PEEK = 96;
 const LEGEND = 28;
 const DRAWER_PAD = 16;
+const KINDS = (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind) => BATTLES.some(battle => dotKind(battle.kind?.value) === kind));
 
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 
@@ -59,8 +61,13 @@ function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; her
   return (
     <View style={[mark.style, { marginHorizontal: -DRAWER_PAD, paddingVertical: here ? 8 : 0 }]} onLayout={event => onSpot(event.nativeEvent.layout.y)}>
     <EdgeBar tone={battle.place ? palette.accent : palette.rule} width={2} gap={4}>
-      <Text accessibilityLabel={mark.accessibilityLabel} style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{battle.name}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <KindDot battle={battle} palette={palette} />
+        <Text accessibilityLabel={mark.accessibilityLabel} style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
+      </View>
       {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
+      <ArmyNumbers battle={battle} palette={palette} />
+      {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
       {!battle.place && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضعها، فلا دبوس لها</Text>}
       <View style={{ alignItems: 'flex-start' }}>
         <OpenButton label={`افتح ${battle.name}`} onPress={() => openBattle(battle.slug)} palette={palette} />
@@ -176,6 +183,7 @@ export default function AtlasScreen() {
               {stopTitle(stop)}{stop !== 'undated' && <Text style={{ color: palette.muted, fontSize: 15 }}> للهجرة</Text>}
             </Text>
             <YearRuler marks={marks} picked={stop} onPick={pickStop} palette={palette} />
+            <KindLegend kinds={KINDS} palette={palette} />
             {unplaced && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text>}
             {battles.map(battle => <AtlasBattle key={battle.slug} battle={battle} here={!!shown?.slugs.includes(battle.slug)} onSpot={y => { spots.current.set(battle.slug, y); if (battle === firstFound) setSpot({ y: battle === battles[0] ? 0 : y }); }} palette={palette} />)}
           </>}
