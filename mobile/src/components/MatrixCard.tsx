@@ -32,6 +32,7 @@ type Props = {
   presentation: Presentation; palette: Palette; view: Size; lane?: Lane; around: boolean; onTap: (ayahKeys: string[] | null) => void; onMove: () => void;
   footer?: React.ReactNode;
   pinFooter?: boolean;
+  top?: number;
   bottom?: number;
   connections?: { group: Group; tags: Tag[] };
   growth?: { hidden: Set<string>; now: Set<string>; ask?: { id: string; left: number; seconds: number } };
@@ -162,7 +163,7 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
   );
 }
 
-export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, connections, growth, reading, onColumn, alongside, note, below, after, onScroll, bottom = 0 }: Props) {
+export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, connections, growth, reading, onColumn, alongside, note, below, after, onScroll, top = 0, bottom = 0 }: Props) {
   const matrix = useMemo(() => matrixOf(presentation, around), [presentation, around]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
@@ -244,7 +245,7 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
   return (
     <GestureDetector gesture={pan}>
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
-        <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD } : { flex: 1 }} contentContainerStyle={{ paddingTop: framed ? 12 : 0, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
+        <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD } : { flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           <Words.Provider value={connections ? lines.registry : null}>
           <Animated.View ref={lines.frame} onLayout={lines.measure} collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (

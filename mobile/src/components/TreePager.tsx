@@ -15,7 +15,8 @@ import type { NodeActions } from './BranchTree';
 import MatrixCard, { MatrixShare } from './MatrixCard';
 import { shareCard } from '@/lib/shareImage';
 import VideoSheet from './VideoSheet';
-import PageProgress from './PageProgress';
+import PageProgress, { PAGE_PROGRESS } from './PageProgress';
+import { useTopBarSpace } from '@/ui/TopBar';
 import { TUCK } from './SurahChips';
 import { StudioButton, StudioControls, StudioProgress } from './Studio';
 import { aroundOf, cardOf, evidenceOf, growthParts, isSaved, matrixReading, toggleSaved, withPathReading } from '@/lib/branches';
@@ -143,6 +144,7 @@ function ScrollingTree({ view, studio, children }: { view: Size; studio: boolean
 
 type Props = { pieces: BranchPiece[]; list: ListState; palette: Palette; around: boolean;
   start?: number; onIndex?: (index: number) => void;
+  top?: number;
   bottom?: number;
   startMode?: BranchView;
   onPull?: () => void;
@@ -159,7 +161,7 @@ type Props = { pieces: BranchPiece[]; list: ListState; palette: Palette; around:
 
 const DEFAULT_MODE: BranchView = 'matrix';
 
-export default function TreePager({ pieces, list, palette, around: defaultAround, start, startMode, onIndex, onPull, onOpen, embedded, bottom = 0 }: Props) {
+export default function TreePager({ pieces, list, palette, around: defaultAround, start, startMode, onIndex, onPull, onOpen, embedded, top = 0, bottom = 0 }: Props) {
   const [rotatedId, setRotatedId] = useState<string | null>(null);
   const [own, setOwn] = useState<Record<string, { mode?: BranchView; around?: boolean }>>(() => {
     const opened = start === undefined ? undefined : pieces[start];
@@ -219,6 +221,8 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   const piece = pieces[Math.min(index, pieces.length - 1)];
   const mode = piece ? modeOf(piece) : DEFAULT_MODE;
   const shrink = useShrinkOnScroll();
+  const topSpace = useTopBarSpace();
+  const room = top + (!embedded && pieces.length > 1 ? PAGE_PROGRESS : 0);
   useOnChange([index, mode], () => { if (!embedded) setCompact(false); });
   const around = piece ? surroundOf(piece) : defaultAround;
   const matrixGroup = useMemo(() => (mode === 'matrix' && piece ? evidenceOf(piece) : null), [mode, piece]);
@@ -319,7 +323,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
 
   return (
     <View style={{ flex: 1 }}>
-      {!embedded && <PageProgress at={index + 1} count={count} label="الشجرة" palette={palette} />}
+      {!embedded && <PageProgress at={index + 1} count={count} label="الشجرة" under={top - topSpace} palette={palette} />}
       <View style={{ flex: 1, overflow: 'hidden' }} onLayout={event => setView({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
         {view && <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: view.width, height: view.height, direction: 'ltr' }, track]}>
           {shown.map(at => {
@@ -346,7 +350,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
             return (
             <View key={pieces[at].id} style={{ position: 'absolute', top: 0, left: -at * view.width, width: view.width, height: view.height, backgroundColor: palette.paper }}>
               {atMode === 'matrix'
-                ? <MatrixCard key={String(atAround)} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom}
+                ? <MatrixCard key={String(atAround)} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} top={room} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom}
                   onFit={at === index ? embedded?.onFit : undefined}
                   connections={linked ? { group: linked, tags: current && growth.studio && growth.kind === 'matrix' ? studioTags : tagsOf(pieces[at], linked) } : undefined}
                   growth={current && growth.studio && growth.kind !== 'tree' ? { hidden: growth.hidden, now: growth.now, ask: growth.ask } : undefined}
@@ -358,12 +362,12 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                   ? <TreeCard piece={pieces[at]} list={list} palette={palette} view={view} lane={at === index ? lane : undefined} around={atAround}
                     rotated={rotatedId === pieces[at].id} shareRef={at === index ? shareRef : undefined}
                     onTap={tap} onMove={move} footer={footer} footHeight={FOOT} actions={actions} chips inScroll={embedded.inScroll !== false} fixed={!!embedded.ayatRoom} lit={embedded.lit ? [embedded.lit] : undefined} ayatRoom={embedded.ayatRoom} framed={!!embedded.ayatRoom} />
-                  : <ScrollingTree view={{ width: view.width, height: view.height - bottom }} studio={at === index && !!treeGrowth}>{(page, ayatRoom, inScroll) => (
+                  : <View style={{ paddingTop: room }}><ScrollingTree view={{ width: view.width, height: view.height - room - bottom }} studio={at === index && !!treeGrowth}>{(page, ayatRoom, inScroll) => (
                     <TreeCard piece={pieces[at]} list={list} palette={palette} view={page} lane={at === index ? lane : undefined} around={atAround}
                       rotated={rotatedId === pieces[at].id} growth={at === index ? treeGrowth : undefined} sceneRef={at === index ? sceneRef : undefined} shareRef={at === index ? shareRef : undefined}
                       initialCamera={at === index ? restore.current : undefined}
                       onCamera={at === index ? remember : undefined} onTap={tap} onMove={move} onPull={at === index && !growth.studio && !inScroll ? onPull : undefined} footer={footer} footHeight={FOOT + SOURCE_ROW + (at === index && treeGrowth ? 0 : TUCK)} actions={actions} chips inScroll={inScroll} fixed ayatRoom={ayatRoom} />
-                  )}</ScrollingTree>}
+                  )}</ScrollingTree></View>}
             </View>
             );
           })}

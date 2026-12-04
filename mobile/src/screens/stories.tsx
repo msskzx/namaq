@@ -10,7 +10,8 @@ import Empty from '@/ui/Empty';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import StripTabs from '@/ui/StripTabs';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import Card from '@/ui/Card';
 import Sheet from '@/ui/Sheet';
 import IconButton from '@/ui/IconButton';
@@ -69,10 +70,10 @@ function ChapterCard({ chapter, palette, startOpen = false, onLeave }: { chapter
   );
 }
 
-function YearPage({ page, width, height, bottom, palette, scrollers }: { page: StoriesPage; width: number; height: number; bottom: number; palette: Palette; scrollers: Map<PageKey, Scroller> }) {
+function YearPage({ page, width, height, top, bottom, palette, scrollers }: { page: StoriesPage; width: number; height: number; top: number; bottom: number; palette: Palette; scrollers: Map<PageKey, Scroller> }) {
   const shrink = useShrinkOnScroll();
   return (
-    <ScrollView ref={node => { if (node) scrollers.set(page.key, node); else scrollers.delete(page.key); }} onScroll={shrink} scrollEventThrottle={16} style={{ width, height, direction: 'rtl' }} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 10 }}>
+    <ScrollView ref={node => { if (node) scrollers.set(page.key, node); else scrollers.delete(page.key); }} onScroll={shrink} scrollEventThrottle={16} style={{ width, height, direction: 'rtl' }} contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom, gap: 10 }}>
       <View style={{ gap: 2 }}>
         <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 21, textAlign: 'right' }}>{page.title}</Text>
         <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
@@ -126,6 +127,8 @@ function Found({ query, palette }: { query: string; palette: Palette }) {
 export default function StoriesScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const barSpace = useTopBarSpace();
+  const [topSpace, setUnder] = useUnderBarSpace();
   const { chapter } = useLocalSearchParams<{ chapter?: string }>();
   const [contents, setContents] = useState(Boolean(chapter));
   const [startAt, setStartAt] = useState(chapter);
@@ -165,10 +168,11 @@ export default function StoriesScreen() {
         <IconButton name="الفهرس" Icon={List} label="الفهرس" onPress={() => { setStartAt(undefined); setContents(true); }} size="bar" />
       </TopBar>
       {typed ? (
-        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 10 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: barSpace + 16, paddingBottom: bottom, gap: 10 }}>
           <Found query={typed} palette={palette} />
         </ScrollView>
       ) : <>
+      <UnderBar onHeight={setUnder}>
       <View style={{ paddingHorizontal: 16, paddingTop: 4, gap: 6 }}>
         <RowScroll gap={6}>
           {STORY_TAGS.map(name => <Chip key={name} label={name} on={tag === name} small palette={palette} onPress={() => {
@@ -180,12 +184,13 @@ export default function StoriesScreen() {
         </RowScroll>
       </View>
       <StripTabs labels={pages.map(page => page.label)} names={pages.map(page => page.title)} at={at} onPick={go} palette={palette} />
+      </UnderBar>
       <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
         {width > 0 && (
           <FlatList ref={list} data={pages} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false} initialScrollIndex={Math.min(at, pages.length - 1)}
             keyExtractor={page => String(page.key)} getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-            extraData={{ palette, bottom }} onMomentumScrollEnd={settle} onScroll={scrolled} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
-            renderItem={({ item }) => <YearPage page={item} width={width} height={height} bottom={bottom} palette={palette} scrollers={scrollers} />} />
+            extraData={{ palette, topSpace, bottom }} onMomentumScrollEnd={settle} onScroll={scrolled} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
+            renderItem={({ item }) => <YearPage page={item} width={width} height={height} top={topSpace} bottom={bottom} palette={palette} scrollers={scrollers} />} />
         )}
       </View>
       </>}

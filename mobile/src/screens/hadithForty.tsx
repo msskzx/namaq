@@ -5,7 +5,7 @@ import { MessagesSquare } from 'lucide-react-native';
 import { COLLECTOR, RECORD_BOOKS, compilerOf, fromCompanion, recordName, recordedIn, type BookBox, type FortyEntry, type FortyGrade, type FortyRecord, type RajabChapter } from '@shared/hadith';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import Folded from '@/ui/Folded';
@@ -137,6 +137,7 @@ export default function HadithFortyScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const { n = '' } = useLocalSearchParams<{ n?: string }>();
   const entry = fortyEntry(Number(n));
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
@@ -145,7 +146,7 @@ export default function HadithFortyScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
         <FortyHadith entry={entry} palette={palette} jibril={entry.n === 2 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <Button Icon={MessagesSquare} label="المشاهد في صحيح مسلم" onPress={() => unit(JIBRIL.muslim)} />

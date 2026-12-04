@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Text } from '@/ui/Text';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import PageTitle from '@/ui/PageTitle';
 import Card from '@/ui/Card';
 import ExternalLink from '@/ui/ExternalLink';
@@ -101,11 +101,12 @@ export default function InfoScreen({ page }: { page: InfoPage }) {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const Body = page === 'about' ? About : page === 'privacy' ? Privacy : Attributions;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
         <PageTitle text={INFO_TITLES[page]} />
         <Body palette={palette} />
       </ScrollView>

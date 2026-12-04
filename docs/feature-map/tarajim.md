@@ -38,12 +38,12 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `PersonRows` | (onPress) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:16](../../mobile/src/components/tarajim/PersonRows.tsx#L16) |
-| `TarajimScreen` | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:43](../../mobile/src/screens/tarajim.tsx#L43) |
-|  | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:46](../../mobile/src/screens/tarajim.tsx#L46) |
-|  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:47](../../mobile/src/screens/tarajim.tsx#L47) |
-|  | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:51](../../mobile/src/screens/tarajim.tsx#L51) |
-|  | بين عدة أشخاص | [بين عدة أشخاص](between.md) | [screens/tarajim.tsx:52](../../mobile/src/screens/tarajim.tsx#L52) |
-|  | حياتهم جنبًا إلى جنب | [حياتهم جنبًا إلى جنب](life.md) | [screens/tarajim.tsx:53](../../mobile/src/screens/tarajim.tsx#L53) |
+| `TarajimScreen` | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:44](../../mobile/src/screens/tarajim.tsx#L44) |
+|  | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:47](../../mobile/src/screens/tarajim.tsx#L47) |
+|  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:48](../../mobile/src/screens/tarajim.tsx#L48) |
+|  | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:52](../../mobile/src/screens/tarajim.tsx#L52) |
+|  | بين عدة أشخاص | [بين عدة أشخاص](between.md) | [screens/tarajim.tsx:53](../../mobile/src/screens/tarajim.tsx#L53) |
+|  | حياتهم جنبًا إلى جنب | [حياتهم جنبًا إلى جنب](life.md) | [screens/tarajim.tsx:54](../../mobile/src/screens/tarajim.tsx#L54) |
 
 ## Sheets
 

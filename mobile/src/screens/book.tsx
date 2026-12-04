@@ -45,7 +45,7 @@ export default function BookScreen() {
       {book ? <BookReader key={id} id={id} book={book} palette={palette} entry={params.entry} at={params.at} ayah={params.ayah} printed={params.printed} />
         : (
           <>
-            <TopBar shelf middle={<BookName id={id} />} />
+            <TopBar pinned shelf middle={<BookName id={id} />} />
             {book === null ? <LoadingDots fill /> : (
               <View style={{ padding: 16, gap: 12 }}>
                 <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>هذا الكتاب ليس على هاتفك. نزّله ليُقرأ هنا بلا اتصال.</Text>

@@ -18,6 +18,10 @@ import { back as goBack, toHub, toShelf, goTo } from '@/lib/ways';
 const HEIGHT = 52;
 export const TOP_BAR = HEIGHT;
 export const TOP_BAR_SEARCH_MAX = 480;
+
+export function useTopBarSpace() {
+  return useSafeAreaInsets().top + HEIGHT;
+}
 const SIDE = 54;
 const NAMED_SIDE = 64;
 
@@ -41,12 +45,16 @@ export default function TopBar({ children, middle, away: putAway = false, settin
   const folded = useCompact() && !pinned;
   const row = useSlideAway(folded, 'top', HEIGHT);
   const bar = useSlideAway(putAway, 'top', insets.top + HEIGHT);
+  const glass = <>
+    <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
+  </>;
+  // see R0077
   return (
-    <Animated.View {...hiddenProps(putAway)} style={[{ paddingTop: insets.top, overflow: 'hidden' }, bar.content]}>
-      <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
-      <Animated.View {...hiddenProps(folded)} style={[{ overflow: 'hidden' }, row.frame]}>
-      <Animated.View style={[{ height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }, row.content]}>
+    <Animated.View {...hiddenProps(putAway, 'box-none')} style={[pinned ? { height: insets.top + HEIGHT } : [StyleSheet.absoluteFill, { bottom: undefined, height: insets.top + HEIGHT, zIndex: 2 }], bar.content]}>
+      <Animated.View {...hiddenProps(folded)} style={[{ position: 'absolute', top: insets.top, left: 0, right: 0, height: HEIGHT }, row.content]}>
+      {glass}
+      <View style={{ height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
         {back && <Tap onPress={back} accessibilityRole="button" accessibilityLabel="رجوع" hitSlop={10} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
           <ChevronRight size={28} color={palette.ink} />
         </Tap>}
@@ -68,8 +76,9 @@ export default function TopBar({ children, middle, away: putAway = false, settin
         {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
           <Logo size={34} />
         </Tap>}
+      </View>
       </Animated.View>
-      </Animated.View>
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top }}>{glass}</View>
       {withSettings && <SettingsSheet open={settings} onClose={() => setSettings(false)} palette={palette} />}
     </Animated.View>
   );
