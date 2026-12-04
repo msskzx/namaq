@@ -202,6 +202,11 @@
     "sha256": "5db1211c5a8c8c72ada3f89e9adfd7f610e5fc725bbbe557477c99cbf973b66d",
     "what": "Musnad al-Darimi, turath digital copy"
   },
+  "turath-23193": {
+    "url": "https://files.turath.io/books-v3/23193.json",
+    "sha256": "1fc4160c70a7c6c7561bc80da5161458fafbf18eb10eff4100d4bd265f501f0f",
+    "what": "Mukhtar al-Sihah, al-Razi, ed. Yusuf al-Shaykh Muhammad (al-Maktaba al-'Asriyya, 5th ed. 1420/1999), turath.io export of Shamela 23193; scripts/lexicon/buildMukhtar.ts"
+  },
   "turath-23636": {
     "url": "https://files.turath.io/books-v3/23636.json",
     "sha256": "35d8257c65e9e5fcaf975f7bbdbebf36a3ff2227f5e5d4e9610fe0e0121dc296",

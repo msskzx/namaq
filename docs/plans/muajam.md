@@ -1,0 +1,27 @@
+# The dictionary («المعجم»)
+
+Agreed with the owner on 2026-12-04 (sketch: `/mnt/project-files/muajam/sketch-dark.png`).
+
+## Books
+
+| Book | Edition | Host copy | In the app |
+| --- | --- | --- | --- |
+| مختار الصحاح, al-Razi (d. 666) | ed. Yusuf al-Shaykh Muhammad, al-Maktaba al-'Asriyya, 5th ed. 1420/1999 | turath 23193 (pinned as `turath-23193`) | built in |
+| معجم مقاييس اللغة, Ibn Faris (d. 395) | ed. 'Abd al-Salam Harun, Dar al-Fikr 1399/1979 | turath 21710 | a download, through the app's book downloads (`shared/books.ts`) |
+
+Left out: لسان العرب (48 MB, no per-root index on the host; a download later if wanted), القاموس المحيط (too terse for an average learner), المعجم الوسيط (a modern work under copyright).
+
+## Mukhtar al-Sihah
+
+`npm run lexicon:mukhtar` (`scripts/lexicon/buildMukhtar.ts`) writes `shared/data/lexicon/mukhtar.js`.
+
+- **Text.** Each entry is the edition's text. Only the host's marks go: its HTML tags, and its printed-page marks «⦗٦٤⦘» with the line break the host put before them (the entry then cites both pages, «ص ٦٣–٦٤»). The edition's own marks stay: the parentheses round headwords, its bracketed headings («[كيد] ك ي د:») and its ayah references such as «[الطور: ٤١]», as al-Raghib's references stay. This edition has no footnotes. Where the host split a word or a bracket across two of its pages («(ال» / «ْأَمْتُ)»), the two halves are joined again.
+- **Entries.** An entry opens at a root heading («ب ر م:»), whether or not the host marked it, or at the top of a host page. Lines before the first heading on a page (al-Razi's pointers, «آفَةٌ فِي أوف.») are an entry with no root. A heading line with nothing after it gives no root, so the entry under it owns the root alone.
+- **Quran roots.** A Quranic Arabic Corpus root reaches an entry through `headingsOf`: the exact heading first, then the weak-letter forms al-Razi files under (علو and قري under «ع ل ا» and «ق ر ا»; a weak middle letter only under alif, never swapping و and ي), then doubled roots. Only a root with exactly one entry is linked. `scripts/lexicon/aliases.json` links the rest by hand, each with the page id and a word that must be in the entry, for example كوكب under «ك ك ب», or أمت, whose heading the host dropped. Roots with no entry in our copy (نكح, طمث) stay unlinked until the data pass checks them against the print.
+- **Drawing.** `shared/lexicon/mukhtar.ts` is the reader: it makes each entry's `Passage`, whole, with no cut. `MukhtarCard` draws it with `Preserved`, its source line under it.
+
+## Order of work
+
+1. Mukhtar al-Sihah built in, as a tab on the word sheet and the word page.
+2. The «المعجم» page (top-bar search «ابحث في المعجم», by root or by word), a root page with both books and the Quran words of the root, and its feed card.
+3. Maqayis as a download.

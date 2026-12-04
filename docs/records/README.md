@@ -193,3 +193,4 @@ counts for neither.
 | [R0078](R0078-a-pager-keeps-its-neighbours-mounted.md) | A pager keeps its neighbours mounted | challenge | open |
 | [R0079](R0079-a-check-file-can-drop-the-words-shown-elsewhere.md) | A check file can drop the words another view draws | obstacle | solved |
 | [R0080](R0080-bayquniyya-edition.md) | The Bayquniyya comes from al-Qasim's critical edition | challenge | solved |
+| [R0081](R0081-a-host-page-is-not-a-dictionary-entry.md) | A host page is not a dictionary entry | challenge | solved |

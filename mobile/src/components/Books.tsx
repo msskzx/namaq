@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { Download, RotateCw, Trash2 } from 'lucide-react-native';
-import { BOOK_KINDS, BOOKS, type Book, type BookKind } from '@shared/books';
+import { BOOK_KINDS, APP_BOOKS, type Book, type BookKind } from '@shared/books';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import { addBook, bookState, removeBook, useBooks } from '@/lib/books';
@@ -38,7 +38,7 @@ export function BookList({ kind, palette }: { kind?: BookKind; palette: Palette 
   return (
     <View style={{ gap: 10 }}>
       {kinds.map(k => {
-        const books = BOOKS.filter(book => book.kind === k.kind);
+        const books = APP_BOOKS.filter(book => book.kind === k.kind);
         return (
           <View key={k.kind} style={{ gap: 6 }}>
             {!kind && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{k.title}</Text>}
