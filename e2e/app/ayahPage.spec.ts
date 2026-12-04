@@ -1,4 +1,5 @@
 import { expect, open, test } from './fixtures';
+import { dark, light } from '../../mobile/src/lib/palette';
 import { bookUrl } from '../../shared/books';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
@@ -13,6 +14,9 @@ test('picking a word of the ayah in «كلماتها» shows what each book says
   await words.scrollIntoViewIfNeeded();
   await words.click();
   await expect(words).toHaveAttribute('aria-selected', 'true');
+  // The chosen word sits on the yellow band of a held word in the mushaf (owner, 2026-12-04).
+  const hex = (rgb: string) => `#${(rgb.match(/\d+/g) ?? []).slice(0, 3).map(n => Number(n).toString(16).padStart(2, '0')).join('')}`;
+  expect([dark.bands.word, light.bands.word]).toContain(hex(await words.evaluate(node => getComputedStyle(node).backgroundColor)));
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
   await expect(page.getByText(/أَبۡرَمُوٓاْ\s*:/)).toHaveCount(0);
