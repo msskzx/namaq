@@ -13,12 +13,11 @@ import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import Sheet from '@/ui/Sheet';
 import Tabs from '@/ui/Tabs';
-import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, PEOPLE, personName, PROPHET, searchPeople } from '@/lib/tarajim';
+import { findPerson, knownAs, PEOPLE, personName, PROPHET, searchPeople } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
 
@@ -29,10 +28,13 @@ const MIN_SCALE = 0.5;
 function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palette; linked: boolean; scale: number }) {
   const slug = node.people[0];
   const name = node.name + (slug === PROPHET ? ' ﷺ' : '');
+  const known = slug ? knownAs(slug) : undefined;
+  const color = slug ? palette.accent : palette.ink;
   return (
-    <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug ? name : undefined}
+    <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug ? [name, known].filter(Boolean).join('، ') : undefined}
       onPress={slug && linked ? () => goTo({ pathname: '/person', params: { slug } }) : undefined}>
-      <Text numberOfLines={1} style={{ color: slug ? palette.accent : palette.ink, fontSize: 16 * scale, textAlign: 'center' }}>{name}</Text>
+      <Text numberOfLines={1} style={{ color, fontSize: 16 * scale, textAlign: 'center' }}>{name}</Text>
+      {known && <Text numberOfLines={1} style={{ color, fontSize: 13 * scale, textAlign: 'center' }}>({known})</Text>}
     </Card>
   );
 }
@@ -157,13 +159,18 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   </>;
 }
 
+const FIRST_SHOWN = [PROPHET, 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'];
+
 export default function NasabScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
   const onScroll = useShrinkOnScroll();
   const { slug = '', pick } = useLocalSearchParams<{ slug?: string; pick?: string }>();
-  const [picked, setPicked] = useState(() => slug.split(',').filter(s => findPerson(s)));
-  const [adding, setAdding] = useState(!!pick || !picked.length);
+  const [picked, setPicked] = useState(() => {
+    const given = slug.split(',').filter(s => findPerson(s));
+    return given.length ? given : FIRST_SHOWN;
+  });
+  const [adding, setAdding] = useState(!!pick);
   const [query, setQuery] = useState('');
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (
@@ -178,8 +185,7 @@ export default function NasabScreen() {
           ))}
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
         </View>
-        {picked.length === 0 ? <Empty text="اختر شخصًا لترى نسبه، ثم أضف غيره لترى أين يلتقيان" palette={palette} />
-          : <NasabTree slugs={picked} palette={palette} />}
+        <NasabTree slugs={picked} palette={palette} />
       </ScrollView>
       <Sheet open={adding} onClose={() => setAdding(false)} palette={palette} tall>
         <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>

@@ -44,12 +44,11 @@ export default function TarajimScreen() {
             <HubHeading text="السيرة والأحداث" palette={palette} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
               <IconTile label="قصص السيرة" Icon={FEATURE_ICON.stories} palette={palette} onPress={() => goTo('/stories')} />
-              <IconTile label="الغزوات والمعارك" Icon={FEATURE_ICON.battles} palette={palette} onPress={() => goTo('/battles')} />
-              <IconTile label="الخرائط" Icon={FEATURE_ICON.atlas} palette={palette} onPress={() => goTo('/atlas')} />
+              <IconTile label="الغزوات والمعارك" Icon={FEATURE_ICON.battles} palette={palette} onPress={() => goTo('/atlas')} />
             </View>
             <HubHeading text="الصلات بينهم" palette={palette} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-              <IconTile label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} onPress={() => goTo({ pathname: '/nasab', params: { pick: '1' } })} />
+              <IconTile label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} onPress={() => goTo('/nasab')} />
               <IconTile label="بين عدة أشخاص" Icon={FEATURE_ICON.ties} palette={palette} onPress={() => goTo('/between')} />
               <IconTile wide label="حياتهم جنبًا إلى جنب" line="قارن حياة اثنين أو أكثر عامًا بعام" Icon={FEATURE_ICON.life} palette={palette} onPress={() => goTo('/life')} />
             </View>
