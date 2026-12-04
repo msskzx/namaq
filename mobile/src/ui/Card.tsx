@@ -28,7 +28,7 @@ function useLifted() {
 
 const FADE = 72;
 
-export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, bar, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
+export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
   lead?: React.ReactNode;
   row?: React.ReactNode;
   menu?: MoreItem[];
@@ -36,7 +36,7 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   whole?: React.ReactNode;
   source?: Source[];
   sourceLine?: (named: Source[], all: Source[]) => React.ReactNode;
-  bar?: React.ReactNode; children: React.ReactNode }) {
+  children: React.ReactNode }) {
   const [lifted, slot] = useLifted();
   const [handed, setHanded] = useState<[string, Source[]][]>([]);
   const sourceSlot = useMemo(() => ({ set: (id: string, given: Source[] | null) => setHanded(now => keyed(now, id, given)) }), []);
@@ -48,8 +48,7 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   const capped = cap && (!!lead || !!cut) && tall > most;
   const { palette } = card;
   const inside = useContext(InsideCard);
-  const buttonRow = (handedUp: [string, React.ReactNode][], more?: MoreItem[], first: React.ReactNode = lead) => (bar || first || row || handedUp.length > 0 || !!more?.length) && (<>
-    {bar && <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 4 }}>{bar}</View>}
+  const buttonRow = (handedUp: [string, React.ReactNode][], more?: MoreItem[], first: React.ReactNode = lead) => (first || row || handedUp.length > 0 || !!more?.length) && (<>
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
       {first}{handedUp.map(([id, node]) => <View key={id} style={{ flexDirection: 'row', alignItems: 'center' }}>{node}</View>)}{row}
       {more?.length ? <><View style={{ flex: 1 }} /><MoreMenu items={more} /></> : null}

@@ -39,17 +39,16 @@ type Props = Look & {
   big?: boolean;
   render?: (icon: { size: number; color: string; fill: string }) => React.ReactNode;
   centre?: number;
-  framed?: boolean;
 };
 
-export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone = 'muted', on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button', centre = ICON_CENTRE, framed = false }: Props) {
+export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone = 'muted', on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button', centre = ICON_CENTRE }: Props) {
   const palette = usePalette();
   const dims = round ? ICON_BUTTON[big ? 'roundBig' : 'round'] : ICON_BUTTON[size];
   const off = tone === 'ink' ? palette.ink : tone === 'accent' ? palette.accent : tone === 'green' ? palette.green : palette.muted;
   const lit = on ? (tone === 'green' ? palette.green : palette.accent) : off;
   const color = round ? palette.onAccent : lit;
   const filled = !round && on && fill ? palette.accent : 'none';
-  const nameColor = on ? lit : framed ? palette.ink : palette.muted;
+  const nameColor = on ? lit : palette.muted;
   const glyph = render ? render({ size: dims.icon, color, fill: round ? color : filled }) : <Icon size={dims.icon} color={color} fill={round ? color : filled} strokeWidth={on ? 2.25 : 2} />;
   const small = !round && size === 'small';
   return (
@@ -57,11 +56,10 @@ export default function IconButton({ Icon, name, label = name, onPress, size = '
       accessibilityState={{ ...(on === undefined ? {} : { selected: on }), ...(expanded === undefined ? {} : { expanded }), ...(disabled ? { disabled } : {}) }}
       style={({ pressed }) => ({
         minWidth: small ? dims.box : 44, height: small ? dims.box : undefined, minHeight: small ? undefined : NAMED_HEIGHT,
-        flexDirection: small ? 'row' : 'column', alignItems: 'center', justifyContent: small ? 'center' : 'flex-start', gap: small ? 4 : 2, paddingHorizontal: framed ? 14 : 4,
-        paddingTop: small ? 0 : Math.max(0, centre - (round ? dims.box : dims.icon) / 2), paddingBottom: framed ? 6 : 0,
+        flexDirection: small ? 'row' : 'column', alignItems: 'center', justifyContent: small ? 'center' : 'flex-start', gap: small ? 4 : 2, paddingHorizontal: 4,
+        paddingTop: small ? 0 : Math.max(0, centre - (round ? dims.box : dims.icon) / 2),
         opacity: disabled && !round ? 0.4 : pressed ? 0.6 : 1,
       })}>
-      {framed && <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, borderRadius: 12, borderWidth: 1, borderColor: palette.rule }} />}
       <View style={round ? { width: dims.box, height: dims.box, borderRadius: dims.box / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: disabled ? palette.rule : palette.accent } : null}>
         {glyph}
         {dot && <View style={{ position: 'absolute', top: -2, end: -4, width: 7, height: 7, borderRadius: 4, backgroundColor: palette.accent }} />}
