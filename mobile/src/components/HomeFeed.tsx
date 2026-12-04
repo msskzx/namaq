@@ -59,7 +59,7 @@ import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
 import TitleCells from '@/ui/TitleCells';
-import type { FactCell } from '@/ui/FactCells';
+import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import { prophetSaying } from '@shared/battles/battle';
 import type { AppStory, StoryPage } from '@shared/stories/story';
@@ -1256,10 +1256,10 @@ function MomentPost({ id, palette }: { id: string; palette: Palette }) {
   const { battle, moment } = item;
   const open = () => { continueAfter('moment', id); goTo({ pathname: '/battle', params: { slug: battle.slug } }); };
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} title={`من ${battle.name}`} sub={moment.title} open={topic({ pathname: '/battle', params: { slug: battle.slug } }, `افتح ${battle.name}`)} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} title={`من ${battle.name}`} open={topic({ pathname: '/battle', params: { slug: battle.slug } }, `افتح ${battle.name}`)} palette={palette} />}
       open={<OpenButton label={`افتح ${battle.name}`} onPress={open} palette={palette} />}
       source={sourcesOf([citeSource({ text: '', cite: moment.cite, url: moment.url })])}>
-      <TitleCells title={moment.title} palette={palette}
+      <FactCells palette={palette}
         cells={[...yearCell(battle.year ? [`${num(battle.year.value)} للهجرة`] : []), ...placeCell(battleOf(battle.slug)?.place?.name)]} />
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}><MomentWords moment={moment} palette={palette} /></View>
     </Post>

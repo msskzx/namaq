@@ -4,14 +4,14 @@ import type { LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
 import { MIN_TAP } from '@/ui/tapSize';
-import { washOf, type Palette } from '@/lib/theme';
+import type { Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-export default function StripTabs({ labels, names, icons, at, onPick, progress = false, palette }: {
+export default function StripTabs({ labels, names, icons, at, onPick, palette }: {
   labels: string[];
   names?: string[];
   icons?: ((props: LucideProps) => React.ReactNode)[];
-  at: number; onPick: (index: number) => void; progress?: boolean; palette: Palette;
+  at: number; onPick: (index: number) => void; palette: Palette;
 }) {
   const row = useRef<ComponentRef<typeof ScrollView>>(null);
   const centres = useRef<number[]>([]);
@@ -37,9 +37,6 @@ export default function StripTabs({ labels, names, icons, at, onPick, progress =
           </Tap>
         ))}
       </ScrollView>
-      {progress && <View style={{ height: 3, backgroundColor: washOf(palette, 'ruleStrong') }}>
-        <View style={{ height: 3, width: `${((at + 1) / labels.length) * 100}%`, backgroundColor: palette.accent, alignSelf: 'flex-end' }} />
-      </View>}
     </View>
   );
 }
