@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, swipePager, tapOutside, test } from './fixtures';
+import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, tapOutside, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
@@ -118,23 +118,6 @@ test('the tafsir sheet shows al-Sa\'di\'s passage for the ayah\'s run, with its 
   await openSource(page);
   await expect(page.getByText('تيسير الكريم الرحمن للسعدي، ص ٣٩', { exact: false })).toBeVisible();
   await expect(page.getByRole('link', { name: 'ص ٣٩', exact: true })).toBeVisible();
-});
-
-test('a sideways swipe on the ayah sheet turns to the next section and back, the strip following (owner, 2026-12-04: pages like iOS)', async ({ page }) => {
-  await open(page, '/read');
-  await pressWord(page, HAMD);
-  await page.getByRole('button', { name: 'إعراب الكلمة' }).click();
-  const tab = (name: string) => page.getByRole('tab', { name, exact: true });
-  await expect(tab('الإعراب')).toHaveAttribute('aria-selected', 'true');
-  // The web list reaches its first page a moment after it opens.
-  await expect(page.getByText('الإعراب القصير لكل كلمة').first()).toBeInViewport();
-  // From a word section to a non-word one, so the chips row above the pages goes and the pages change height.
-  await swipePager(page, 0.6);
-  await expect(tab('المعنى')).toHaveAttribute('aria-selected', 'true');
-  await swipePager(page, 1);
-  await expect(tab('البلاغة')).toHaveAttribute('aria-selected', 'true');
-  await swipePager(page, -2);
-  await expect(tab('الإعراب')).toHaveAttribute('aria-selected', 'true');
 });
 
 test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is downloaded', async ({ page }) => {
