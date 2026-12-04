@@ -1,4 +1,5 @@
 import { expect, open, test } from './fixtures';
+import { dark, light } from '../../mobile/src/lib/palette';
 import { bookUrl } from '../../shared/books';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
@@ -13,6 +14,9 @@ test('picking a word of the ayah in «كلماتها» shows what each book says
   await words.scrollIntoViewIfNeeded();
   await words.click();
   await expect(words).toHaveAttribute('aria-selected', 'true');
+  // The chosen word sits on the yellow band of a held word in the mushaf (owner, 2026-12-04).
+  const hex = (rgb: string) => `#${(rgb.match(/\d+/g) ?? []).slice(0, 3).map(n => Number(n).toString(16).padStart(2, '0')).join('')}`;
+  expect([dark.bands.word, light.bands.word]).toContain(hex(await words.evaluate(node => getComputedStyle(node).backgroundColor)));
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
   await expect(page.getByText(/أَبۡرَمُوٓاْ\s*:/)).toHaveCount(0);
@@ -170,4 +174,13 @@ test('the mushaf opens over the ayah page, back returns to it, and the saved pla
   await page.getByRole('button', { name: 'رجوع', exact: true }).click();
   await expect(page).toHaveURL(/\/ayah\?key=2(%3A|:)255/);
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('reader-place') ?? '{}')).page).toBe(300);
+});
+
+test('a source line naming many ayat keeps to one line: whole places, then «وغيرها», none cut (owner, 2026-12-04)', async ({ page }) => {
+  await open(page, '/ayah?key=15:45');
+  const line = page.getByRole('button', { name: new RegExp(`^المصدر: المصحف · .*${S(77)} ٤١$`) }).first();
+  await line.scrollIntoViewIfNeeded();
+  const text = line.getByText(/^المصحف · .*، وغيرها$/).first();
+  await expect(text).toBeVisible();
+  expect(await text.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 });

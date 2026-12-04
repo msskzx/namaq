@@ -22,7 +22,7 @@ export default function SourceLine({ named, sources, palette, label, small = fal
   const [room, setRoom] = useState(0);
   const [widths, setWidths] = useState<Record<string, number>>({});
   if (!sources.length) return null;
-  const names = label ? [label] : [...new Set((named ?? sources).map(source => source.line))];
+  const names = label ? [label] : [...new Set((named ?? sources).flatMap(source => source.fit ?? [source.line]))];
   const line = names.join('، ');
   const fit = fitted(names, room, widths);
   const books = mergeSources(sources);
