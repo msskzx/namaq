@@ -21,7 +21,7 @@ import { IrabBody, irabHeadWord } from './IrabSheet';
 import WordChips from '@/ui/WordChips';
 import { SheetWord } from './WordSheet';
 import { FEATURE_ICON } from './featureIcons';
-import QuestionSwipe from './QuestionSwipe';
+import Pager from '@/ui/Pager';
 
 export type AyahPart = 'tafsir' | 'irab' | 'meaning' | 'balagha' | 'readings' | 'trees' | 'compare' | 'places';
 export type AyahSheetOpen = { key: string; part: AyahPart; word?: number };
@@ -65,8 +65,6 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
   useBooks();
   const sadi = bookState('sadi') === 'on';
   const run = useMemo(() => (part === 'tafsir' && sadi ? tafsirSadiOf(key) : null), [part, sadi, key]);
-  const step = (by: number) => { const next = parts[at + by]; if (next) setPart(next.part); };
-  const body = <PartBody part={part} ayahKey={key} word={word} onWord={setWord} onClose={onClose} palette={palette} />;
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>
       <StripTabs labels={parts.map(each => each.name)} icons={parts.map(each => each.Icon)} at={at} onPick={i => setPart(parts[i].part)} palette={palette} />
@@ -78,9 +76,8 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
           <WordChips words={words} picked={word} onPick={setWord} dashed={part === 'irab' ? irabHeadWord(key, word) : undefined} palette={palette} />
         </View>
       )}
-      {part === 'trees'
-        ? <View style={{ flex: 1 }}>{body}</View>
-        : <QuestionSwipe onNext={parts[at + 1] && (() => step(1))} onPrevious={parts[at - 1] && (() => step(-1))}>{body}</QuestionSwipe>}
+      <Pager data={parts} index={at} onIndex={i => setPart(parts[i].part)} keyOf={each => each.part} locked={part === 'trees'}
+        renderPage={each => <PartBody part={each.part} ayahKey={key} word={word} onWord={setWord} onClose={onClose} palette={palette} />} />
     </View>
   );
 }

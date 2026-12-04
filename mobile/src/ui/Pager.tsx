@@ -7,8 +7,8 @@ const Hold = createContext<(held: boolean) => void>(() => {});
 
 export const useHoldPager = () => useContext(Hold);
 
-export default function Pager<T>({ data, index, onIndex, keyOf, renderPage }: {
-  data: readonly T[]; index: number; onIndex: (index: number) => void; keyOf: (item: T) => string;
+export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, locked }: {
+  data: readonly T[]; index: number; onIndex: (index: number) => void; keyOf: (item: T) => string; locked?: boolean;
   renderPage: (item: T, size: { width: number; height: number }) => ReactNode;
 }) {
   const list = useRef<FlatList<T>>(null);
@@ -41,10 +41,10 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage }: {
   return (
     <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => {
       const next = event.nativeEvent.layout;
-      if (width && (next.width !== width || next.height !== size.height)) resized.current = Date.now();
+      if (width && next.width !== width) resized.current = Date.now();
       setSize({ width: next.width, height: next.height });
     }}>
-      {width > 0 && <Hold.Provider value={setHeld}><FlatList ref={list} data={data} horizontal inverted pagingEnabled scrollEnabled={!held} showsHorizontalScrollIndicator={false}
+      {width > 0 && <Hold.Provider value={setHeld}><FlatList ref={list} data={data} horizontal inverted pagingEnabled scrollEnabled={!held && !locked} showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={keyOf} getItemLayout={layout} initialScrollIndex={Math.min(index, data.length - 1)}
         initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3} extraData={size}
