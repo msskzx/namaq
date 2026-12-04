@@ -2379,7 +2379,7 @@
  },
  {
   "file": "mobile/src/components/QuizLook.tsx",
-  "line": 179,
+  "line": 180,
   "owner": "LookViewOf",
   "key": "onPerson",
   "label": null,
@@ -2918,7 +2918,7 @@
  },
  {
   "file": "mobile/src/components/TiesChain.tsx",
-  "line": 182,
+  "line": 181,
   "owner": "TiesChain",
   "key": "open",
   "label": null,
