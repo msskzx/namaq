@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../data/battles/battles.json';
 import type { AppBattle } from './battle';
-import { atlasPins, NARROWEST_MAP, battlesAt, layerBox, layerOf, lifeYears, lonePlaces, screenBox } from './atlas';
+import { atlasStops, atStop, NARROWEST_MAP, battlesAt, layerBox, layerOf, lonePlaces, rulerMarks, screenBox, stopPins } from './atlas';
 import { searchBattles } from './battle';
 import { MADINAH_YEARS } from './timeline';
 import { PIN_JOIN, projector } from './map';
@@ -20,25 +20,38 @@ describe('the atlas', () => {
 
   it('pins only places a book gives: every pin is some battle\'s sourced place', () => {
     const sourced = new Map(BATTLES.flatMap(battle => (battle.place?.refs.some(ref => ref.text) ? [[battle.place.name, battle.place.at] as const] : [])));
-    for (const layer of ['life', 'after'] as const) {
-      for (const year of lifeYears(BATTLES)) atlasPins(BATTLES, layer, year).forEach(pin => expect(sourced.get(pin.name)).toEqual(pin.at));
+    for (const stop of atlasStops(BATTLES)) stopPins(BATTLES, stop).forEach(pin => expect(sourced.get(pin.name)).toEqual(pin.at));
+  });
+
+  it('puts every battle on exactly one stop of the one timeline, the years in order and the undated last', () => {
+    const stops = atlasStops(BATTLES);
+    BATTLES.forEach(battle => expect(stops.filter(stop => atStop(battle, stop)), battle.slug).toHaveLength(1));
+    const years = stops.filter(stop => stop !== 'undated');
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+    if (stops.includes('undated')) expect(stops.at(-1)).toBe('undated');
+  });
+
+  it('lights the chosen stop\'s places and shows every other place quiet on the one map', () => {
+    const everyPlace = new Set(BATTLES.flatMap(battle => (battle.place ? [battle.place.name] : [])));
+    for (const stop of atlasStops(BATTLES)) {
+      const pins = stopPins(BATTLES, stop);
+      const lit = new Set(BATTLES.filter(battle => battle.place && atStop(battle, stop)).map(battle => battle.place!.name));
+      expect(new Set(pins.filter(pin => pin.look === 'lit').map(pin => pin.name))).toEqual(lit);
+      expect(new Set(pins.map(pin => pin.name))).toEqual(everyPlace);
     }
   });
 
-  it('lights the chosen year, quiets the years before it, and hides the years after it', () => {
-    const year = 5;
-    const pins = atlasPins(BATTLES, 'life', year);
-    const lit = new Set(BATTLES.filter(battle => battle.year?.value === year && battle.place).map(battle => battle.place!.name));
-    const before = new Set(BATTLES.filter(battle => (battle.year?.value ?? 99) < year && battle.place).map(battle => battle.place!.name));
-    expect(new Set(pins.filter(pin => pin.look === 'lit').map(pin => pin.name))).toEqual(lit);
-    expect(new Set(pins.filter(pin => pin.look === 'quiet').map(pin => pin.name))).toEqual(new Set([...before].filter(name => !lit.has(name))));
-    expect(pins.some(pin => pin.name === placeOf('tabuk').name)).toBe(false);
+  it('draws the ruler as the stops in order, one empty year kept and a longer run of empty years folded', () => {
+    expect(rulerMarks([2, 3, 5, 9, 'undated'])).toEqual([{ stop: 2 }, { stop: 3 }, { empty: 4 }, { stop: 5 }, { fold: [6, 8] }, { stop: 9 }, { stop: 'undated' }]);
+    const marks = rulerMarks(atlasStops(BATTLES));
+    expect(marks.flatMap(mark => ('stop' in mark ? [mark.stop] : []))).toEqual(atlasStops(BATTLES));
   });
 
   it('frames every pinned place of a layer on its still map', () => {
     for (const layer of ['life', 'after'] as const) {
       const [west, south, east, north] = layerBox(BATTLES, layer);
-      atlasPins(BATTLES, layer, MADINAH_YEARS + 1).forEach(({ at: [lon, lat] }) => {
+      BATTLES.filter(battle => battle.place && layerOf(battle) === layer).forEach(({ place }) => {
+        const [lon, lat] = place!.at;
         expect(lon > west && lon < east && lat > south && lat < north).toBe(true);
       });
     }
@@ -53,11 +66,11 @@ describe('the atlas', () => {
     }
   });
 
-  it('lists the battles a pin holds, the chosen year first', () => {
-    const here = battlesAt(BATTLES, 'life', [placeOf('khandaq').name], 5);
+  it('lists the battles a pin holds, the chosen stop first', () => {
+    const here = battlesAt(BATTLES, [placeOf('khandaq').name], 5);
     expect(here.length).toBeGreaterThan(1);
     expect(here[0].year?.value).toBe(5);
-    expect(battlesAt(BATTLES, 'life', [placeOf('khandaq').name], 3).every(battle => battle.year!.value <= 3)).toBe(true);
+    expect(here.every(battle => battle.place!.name === placeOf('khandaq').name)).toBe(true);
   });
 
   it('finds a battle by its name or its place, whatever the article or hamza', () => {
@@ -82,20 +95,32 @@ describe('the atlas', () => {
 });
 
 describe('screenBox', () => {
-  it('puts every pinned place of each layer inside the open band of the screen', () => {
-    const screen = { width: 440, height: 956, top: 150, bottom: 500 };
-    for (const layer of ['life', 'after'] as const) {
-      const placed = BATTLES.filter(battle => layerOf(battle) === layer && battle.place);
-      expect(placed.length).toBeGreaterThan(0);
-      const { at, height } = projector(screenBox(BATTLES, layer, screen), screen.width);
+  const pinned = BATTLES.filter(battle => battle.place);
+  const screens = [{ width: 440, height: 956, top: 60, bottom: 480 }, { width: 440, height: 956, top: 60, bottom: 760 }, { width: 375, height: 667, top: 60, bottom: 330 }];
+
+  it('puts every pinned place inside the open band of the screen, the drawer half up or down', () => {
+    expect(pinned.length).toBeGreaterThan(0);
+    for (const screen of screens) {
+      const { at, height } = projector(screenBox(BATTLES, screen), screen.width);
       expect(height).toBeGreaterThanOrEqual(screen.bottom);
-      for (const battle of placed) {
+      for (const battle of pinned) {
         const [x, y] = at(battle.place!.at);
         expect(x, battle.slug).toBeGreaterThanOrEqual(0);
         expect(x, battle.slug).toBeLessThanOrEqual(screen.width);
         expect(y, battle.slug).toBeGreaterThanOrEqual(screen.top);
         expect(y, battle.slug).toBeLessThanOrEqual(screen.bottom);
       }
+    }
+  });
+
+  it('has land under every part of the map a reader can see, so no straight edge cuts it', () => {
+    const points = (land as number[][][]).flat();
+    const [west, south, east, north] = [Math.min(...points.map(p => p[0])), Math.min(...points.map(p => p[1])), Math.max(...points.map(p => p[0])), Math.max(...points.map(p => p[1]))];
+    for (const screen of screens) {
+      const box = screenBox(BATTLES, screen);
+      const { height } = projector(box, screen.width);
+      const latAt = (y: number) => box[3] - ((box[3] - box[1]) * y) / height;
+      expect(box[0] >= west && box[2] <= east && latAt(screen.top) <= north && latAt(screen.bottom) >= south, JSON.stringify(screen)).toBe(true);
     }
   });
 });

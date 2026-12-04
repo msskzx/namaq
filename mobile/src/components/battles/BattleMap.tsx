@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import land from '@shared/data/battles/land.json';
-import { frameOf, landPath, PIN_JOIN, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
+import { frameOf, landPath, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
 import { LANDMARKS, PLACES } from '@shared/battles/places';
 import type { Palette } from '@/lib/theme';
 import TapRow from '@/ui/TapRow';
@@ -18,8 +18,10 @@ export type PinLook = 'lit' | 'quiet' | 'choice' | 'selected' | 'right' | 'wrong
 const HALO: Record<PinLook, number> = { lit: 16, right: 16, selected: 15, wrong: 15, choice: 8, quiet: 6 };
 export type MapPlace = { name: string; at: LonLat; look?: PinLook };
 
-export default function BattleMap({ places: given, palette, box: fixed, onPin }: {
-  places: readonly MapPlace[]; palette: Palette; box?: Box; onPin?: (names: string[]) => void;
+const KNOWN = LANDMARKS.map(key => PLACES[key].name);
+
+export default function BattleMap({ places: given, palette, box: fixed, room, onPin }: {
+  places: readonly MapPlace[]; palette: Palette; box?: Box; room?: { top: number; bottom: number }; onPin?: (names: string[]) => void;
 }) {
   const [width, setWidth] = useState(0);
   const key = given.map(place => `${place.name}@${place.at.join(',')}@${place.look ?? ''}`).join('|');
@@ -41,15 +43,15 @@ export default function BattleMap({ places: given, palette, box: fixed, onPin }:
     const shown = cities.map(city => { const [x, y] = at(city.at); return { name: city.name, x, y }; });
     const named = (look: PinLook) => look === 'lit' || look === 'right' || look === 'wrong';
     const labels = placeLabels([
-      ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pin.name : '', size: 16, r: HALO[pin.look] })),
+      ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), KNOWN) : '', size: 16, r: HALO[pin.look] })),
       ...shown.map(city => ({ x: city.x, y: city.y, text: city.name, size: 14, r: 4 })),
-    ], width, height);
+    ], width, height, room);
     return {
       height, d: landPath(land as unknown as LonLat[][], box, width),
-      pins: pins.map((pin, i) => ({ ...pin, label: named(pin.look) ? labels[i] : null })),
+      pins: pins.map((pin, i) => ({ ...pin, label: named(pin.look) ? labels[i] : null, text: pinLabel(pin.name.split('، '), KNOWN) })),
       cities: shown.map((city, i) => ({ ...city, label: labels[pins.length + i] })),
     };
-  }, [width, places, cities, boxKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [width, places, cities, boxKey, room?.top, room?.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
   const label = (at: { x: number; y: number; anchor: 'start' | 'middle' | 'end' }, text: string, size: number) => {
     const where = { x: at.x, y: at.y, fontSize: size, textAnchor: at.anchor, fontFamily: 'Amiri' };
     return (
@@ -87,17 +89,17 @@ export default function BattleMap({ places: given, palette, box: fixed, onPin }:
       {drawing && (
         <Svg width={width} height={drawing.height} style={{ direction: 'ltr' }}>
           <Rect width={width} height={drawing.height} fill={palette.paper} />
-          <Path d={drawing.d} fill={palette.card} stroke={palette.rule} strokeOpacity={0.6} strokeWidth={0.8} fillRule="evenodd" />
+          <Path d={drawing.d} fill={palette.paperDeep} stroke={palette.rule} strokeOpacity={0.9} strokeWidth={0.8} fillRule="evenodd" />
           {drawing.cities.map(({ name, x, y, label: at }) => (
             <G key={name}>
               <Rect x={x - 3.5} y={y - 3.5} width={7} height={7} fill={palette.ink} />
               {at && label(at, name, 14)}
             </G>
           ))}
-          {[...drawing.pins].reverse().map(({ name, x, y, look, label: at }) => (
+          {[...drawing.pins].reverse().map(({ name, text, x, y, look, label: at }) => (
             <G key={`${look}:${name}`}>
               {dot(look, x, y)}
-              {at && label(at, name, 16)}
+              {at && label(at, text, 16)}
             </G>
           ))}
         </Svg>

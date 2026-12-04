@@ -720,12 +720,12 @@ function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
   const slice = battleYearSlice(BATTLES, year);
   if (!slice) return null;
   const layer = slice.battles[0] ? layerOf(slice.battles[0]) : 'life';
-  const toYear = (at: number) => goTo({ pathname: '/atlas', params: { ...(layerOf({ year: { value: at, refs: [] } }) === 'life' ? { year: String(at) } : { layer: 'after' }), at: String(Date.now()) } });
+  const toYear = (at: number) => goTo({ pathname: '/atlas', params: { year: String(at), at: String(Date.now()) } });
   const places = layer === 'life' ? atlasPins(BATTLES, 'life', year)
     : [...new Map(slice.battles.flatMap(battle => (battle.place ? [[battle.place.name, battle.place] as const] : []))).values()];
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.atlas} title="من الأطلس" sub={yearTitle(year)} open={topic('/atlas', 'افتح الأطلس')} palette={palette} />}
-      open={<OpenButton label={`افتح ${yearTitle(year)} في الأطلس`} onPress={() => toYear(year)} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.atlas} title="من الخرائط" sub={yearTitle(year)} open={topic('/atlas', 'افتح الخرائط')} palette={palette} />}
+      open={<OpenButton label={`افتح ${yearTitle(year)} في الخرائط`} onPress={() => toYear(year)} palette={palette} />}
       source={sourcesOf(uniqueSources([...battleYearSources(BATTLES, year), ...(layer === 'life' ? atlasSources(BATTLES, 'life', year) : [])]))}>
       <View style={{ padding: 14, gap: 6 }}>
         <BattleYears columns={slice.columns} lit={year} width={Math.min(width - 60, 480)} palette={palette} onYear={toYear} />

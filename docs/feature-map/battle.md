@@ -21,7 +21,7 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [الغزوات والمعارك](battles.md)
-- [الأطلس](atlas.md)
+- [الخرائط](atlas.md)
 - [قصص السيرة](stories.md)
 - [الصلات](ties.md)
 

@@ -4,37 +4,53 @@ import { Tap } from '@/ui/Tap';
 import { CARD, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-export default function DrawerSheet({ low, high, bottom = 0, raised = false, palette, children }: {
+export type DrawerRest = 'up' | 'half' | 'down';
+
+const FLICK = 0.3;
+const FLICK_REACH = 160;
+
+export default function DrawerSheet({ low, high, floor, bottom = 0, raised = false, onRest, palette, children }: {
   low: number; high: number;
+  floor?: number;
   raised?: boolean;
+  onRest?: (rest: DrawerRest) => void;
   bottom?: number; palette: Palette; children: React.ReactNode;
 }) {
-  const travel = Math.max(0, low - high);
-  const y = useRef(new Animated.Value(travel)).current;
-  const [up, setUp] = useState(false);
-  const at = useRef(travel);
-  useOnChange([travel], () => { y.setValue(up ? 0 : travel); at.current = up ? 0 : travel; });
-  const settle = (raised: boolean) => {
-    at.current = raised ? 0 : travel;
-    setUp(raised);
+  const stops = useMemo(() => {
+    const half = Math.max(0, low - high);
+    return { up: 0, half, down: floor === undefined ? half : Math.max(half, floor - high) };
+  }, [low, high, floor]);
+  const y = useRef(new Animated.Value(stops.half)).current;
+  const [rest, setRest] = useState<DrawerRest>('half');
+  const at = useRef(stops.half);
+  useOnChange([stops.half, stops.down], () => { at.current = stops[rest]; y.setValue(at.current); });
+  const settle = (to: DrawerRest) => {
+    at.current = stops[to];
+    setRest(to);
+    onRest?.(to);
     Animated.timing(y, { toValue: at.current, duration: 260, useNativeDriver: false }).start();
   };
-  useOnChange([raised], () => { if (raised) settle(true); else if (up) settle(false); });
+  useOnChange([raised], () => { if (raised) settle('up'); else if (rest === 'up') settle('half'); });
+  const nearest = (to: number) => (['up', 'half', 'down'] as const).reduce((best, each) => (Math.abs(stops[each] - to) < Math.abs(stops[best] - to) ? each : best));
   const pan = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_, move) => Math.abs(move.dy) > 6,
-    onPanResponderMove: (_, move) => y.setValue(Math.min(travel, Math.max(0, at.current + move.dy))),
-    onPanResponderRelease: (_, move) => settle(move.vy < -0.3 || (move.vy <= 0.3 && at.current + move.dy < travel / 2)),
-  }), [travel]); // eslint-disable-line react-hooks/exhaustive-deps
+    onPanResponderMove: (_, move) => y.setValue(Math.min(stops.down, Math.max(0, at.current + move.dy))),
+    onPanResponderRelease: (_, move) => settle(nearest(at.current + move.dy + (Math.abs(move.vy) > FLICK ? Math.sign(move.vy) * FLICK_REACH : 0))),
+  }), [stops]); // eslint-disable-line react-hooks/exhaustive-deps
+  const next: DrawerRest = rest === 'half' ? 'up' : 'half';
   return (
     <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: high, bottom: 0, transform: [{ translateY: y }],
       backgroundColor: palette.card, borderTopLeftRadius: CARD.borderRadius * 1.6, borderTopRightRadius: CARD.borderRadius * 1.6, borderTopWidth: 1, borderColor: palette.rule }}>
       <View {...pan.panHandlers}>
-        <Tap onPress={() => settle(!up)} accessibilityRole="button" accessibilityLabel={up ? 'أنزل اللوح' : 'ارفع اللوح'} accessibilityState={{ expanded: up }}
+        <Tap onPress={() => settle(next)} accessibilityRole="button" accessibilityLabel={next === 'up' ? 'ارفع اللوح' : rest === 'up' ? 'أنزل اللوح' : 'افتح اللوح'}
+          accessibilityState={{ expanded: rest === 'up' }}
+          accessibilityActions={[{ name: 'increment', label: 'ارفع اللوح' }, { name: 'decrement', label: 'أنزل اللوح' }]}
+          onAccessibilityAction={({ nativeEvent }) => settle(nativeEvent.actionName === 'increment' ? (rest === 'down' ? 'half' : 'up') : rest === 'up' ? 'half' : 'down')}
           style={{ height: 32, alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: palette.rule }} />
         </Tap>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom + (up ? 0 : travel), gap: 12 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" scrollEnabled={rest !== 'down'} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom + stops[rest], gap: 12 }}>
         {children}
       </ScrollView>
     </Animated.View>
