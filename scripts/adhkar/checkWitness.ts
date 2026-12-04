@@ -1,8 +1,9 @@
-import { ADHKAR, type AdhkarCitation } from '../../shared/adhkar';
+import { ADHKAR, dhikrReport, reportText, type AdhkarCitation } from '../../shared/adhkar';
+import { bookText } from '../../shared/bookText';
 import witness from '../../shared/adhkar/author-excerpts.json';
 import decisions from '../../shared/adhkar/second-witness.json';
 import { pinnedJson } from '../inputs/pinned';
-import { bookBody, compare, letters } from './secondWitness';
+import { bookBody, compare, letters, mistuBody } from './secondWitness';
 
 type Book = { pages: { text: string; vol: string; page: number }[] };
 const BOOKS = { 'adhkar-nawawi': 1956, 'nataij-afkar': 30108, 'adhkar-nawawi-mustu': 13566 } as const;
@@ -25,12 +26,13 @@ function reportSpans(book: Book, problems: string[]) {
 }
 
 function secondWitness(book: Book, problems: string[], show: boolean) {
-  const words = letters(book.pages.map(page => bookBody(page.text)).join('\n'));
+  const words = letters(book.pages.map(page => mistuBody(page.text)).join('\n'));
+  const shown = new Map(ADHKAR.map(item => [String(item.citation.report), bookText(dhikrReport(item).text)]));
   const joined = ` ${words.join(' ')} `;
   const recorded = new Set(decisions.differences.map(entry => `${entry.report}|${entry.ours}|${entry.theirs}`));
   const seen = new Set<string>();
-  for (const [number, paragraphs] of Object.entries(witness.reports)) {
-    const found = compare(paragraphs.join(' ').replace(/^[٠-٩]+ - /, ''), words, joined);
+  for (const number of Object.keys(witness.reports)) {
+    const found = compare(shown.get(number) ?? reportText(Number(number)).replace(/^[٠-٩]+ - /, ''), words, joined);
     if (!found) { problems.push(`report ${number}: not found in the second edition`); continue; }
     for (const difference of found) {
       const key = `${number}|${difference.ours}|${difference.theirs}`;

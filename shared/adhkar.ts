@@ -1735,8 +1735,8 @@ export const ADHKAR: readonly Dhikr[] = [
     ],
     "reportFixes": [
       {
-        "printed": "مضجعة أن يقو",
-        "reads": "مضجعه أن يقول",
+        "printed": "أن يقو",
+        "reads": "أن يقول",
         "quote": "أنه أمر رجلًا إذا أخذ مضجعه أن يقول",
         "citation": {
           "source": "adhkar-nawawi-mustu",

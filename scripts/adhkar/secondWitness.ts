@@ -1,6 +1,8 @@
 const HONORIFICS: Record<string, string> = { '﵁': 'رضي الله عنه', '﵄': 'رضي الله عنهما', '﵂': 'رضي الله عنها', '﵃': 'رضي الله عنهم', 'ﷺ': 'صلى الله عليه وسلم', '﵀': 'رحمه الله' };
 
 export const bookBody = (page: string) => page.split(/\n_{5,}/)[0].replace(/<[^>]+>/g, '');
+export const BOUNDARY = 'ءءءء';
+export const mistuBody = (page: string) => bookBody(page.split(/\n_{5,}/)[0].replace(/\[[٠-٩]+\/ ?[٠-٩]+\]|<span data-type="title"/g, ` ${BOUNDARY} `));
 
 export function letters(text: string): string[] {
   return Object.entries(HONORIFICS).reduce((all, [mark, words]) => all.replaceAll(mark, ` ${words} `), text)
@@ -46,8 +48,7 @@ export function compare(report: string, book: string[], joined: string): Differe
   const ours = letters(report);
   const at = start(ours, book, joined);
   if (at === undefined) return undefined;
-  const found = diff(ours, book.slice(at, at + ours.length + 12));
-  while (found.length && !found[found.length - 1].ours) found.pop();
-  if (found.length && !found[0].ours) found.shift();
-  return found;
+  const from = book.lastIndexOf(BOUNDARY, at) + 1;
+  const next = book.indexOf(BOUNDARY, at + 1);
+  return diff(ours, book.slice(from, next < 0 ? undefined : next));
 }

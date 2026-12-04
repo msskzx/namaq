@@ -59,6 +59,7 @@ describe('the al-Adhkar selection', () => {
     for (const item of ADHKAR) {
       const report = authorReport(item.citation.report);
       let shown = bookText(dhikrReport(item).text);
+      for (const fix of [...(item.fixes ?? []), ...(item.reportFixes ?? [])]) expect(report.split(fix.printed), `${item.id}: «${fix.printed}» once in the report`).toHaveLength(2);
       for (const fix of [...(item.fixes ?? []), ...(item.reportFixes ?? [])].reverse()) {
         expect(shown.split(fix.reads), `${item.id}: «${fix.reads}» once in the report`).toHaveLength(2);
         shown = shown.replace(fix.reads, fix.printed);
@@ -71,7 +72,6 @@ describe('the al-Adhkar selection', () => {
     for (const item of ADHKAR) {
       for (const fix of item.reportFixes ?? []) {
         expect(fix.citation.source).toBe('adhkar-nawawi-mustu');
-        expect(authorReport(item.citation.report).split(fix.printed), `${item.id}: «${fix.printed}» once`).toHaveLength(2);
         if (item.content.kind === 'text') expect(item.content.text).not.toContain(fix.reads);
         const plain = (text: string) => text.replace(/[\u064B-\u0652\u0670]/g, '');
         expect(plain(fix.quote), `${item.id}: the second edition reads «${fix.reads}»`).toContain(plain(fix.reads));

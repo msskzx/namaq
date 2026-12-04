@@ -1,6 +1,6 @@
 {
   "edition": "مستو",
-  "what": "Every word-level difference (letters only, vowels and punctuation set aside) between our al-Adhkar reports (al-Arna'ut edition, turath 1956) and the second edition (Mistu, Dar Ibn Kathir 1410, turath 13566). npm run adhkar:check fails on any difference not listed here, and on any listed difference the texts no longer have.",
+  "what": "Every word-level difference (letters only, vowels and punctuation set aside) between the al-Adhkar reports as the app shows them (fixes applied) (al-Arna'ut edition, turath 1956) and the second edition (Mistu, Dar Ibn Kathir 1410, turath 13566). npm run adhkar:check fails on any difference not listed here, and on any listed difference the texts no longer have.",
   "differences": [
     {
       "report": 38,
@@ -73,6 +73,13 @@
       "why": "edition variant"
     },
     {
+      "report": 210,
+      "ours": "",
+      "theirs": "والهرم",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
       "report": 211,
       "ours": "يا رسول",
       "theirs": "يارسول",
@@ -81,17 +88,10 @@
     },
     {
       "report": 212,
-      "ours": "عنه",
-      "theirs": "عنهم",
-      "decision": "ours-kept",
-      "why": "edition variant"
-    },
-    {
-      "report": 212,
-      "ours": "اي",
+      "ours": "وروينا نحوه في سنن ابي داود من روايه ابي مالك الاشعري رضي الله عنه انهم قالوا يارسول الله علمنا كلمه نقولها اذا اصبحنا واذا امسينا واضطجعنا فذكره وزاد فيه بعد قوله وشركه وان نقترف سوءا علي انفسنا او نجره الي مسلم قوله صلي الله عليه وسلم وشركه روي علي وجهين اظهرهما واشهرهما بكسر الشين مع اسكان الراء من الاشراك اي ما يدعو اليه ويوسوس به من الاشراك بالله تعالي والثاني شركه بفتح الشين والراء اي حبائله ومصايده واحدها شركه بفتح الشين والراء واخره هاء",
       "theirs": "",
       "decision": "ours-kept",
-      "why": "edition variant"
+      "why": "the second edition numbers this paragraph as a report of its own, so its words are compared there"
     },
     {
       "report": 213,
@@ -129,6 +129,13 @@
       "why": "edition variant"
     },
     {
+      "report": 215,
+      "ours": "",
+      "theirs": "تعالي",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
       "report": 216,
       "ours": "جيد",
       "theirs": "",
@@ -136,18 +143,18 @@
       "why": "edition variant"
     },
     {
+      "report": 225,
+      "ours": "نبينا",
+      "theirs": "نبيا",
+      "decision": "fixed",
+      "why": "both editions print «نبِيِّا»; al-Nawawi's own remark in this report reads «ودين نبيّنا محمد», the fix in shared/adhkar.ts"
+    },
+    {
       "report": 255,
       "ours": "وقل",
       "theirs": "و قل",
       "decision": "ours-kept",
       "why": "word spacing"
-    },
-    {
-      "report": 257,
-      "ours": "وروينا",
-      "theirs": "",
-      "decision": "ours-kept",
-      "why": "edition variant"
     },
     {
       "report": 257,
@@ -220,11 +227,11 @@
       "why": "ours names al-Khattabi Hamd ibn Muhammad, his known name"
     },
     {
-      "report": 273,
-      "ours": "يقو",
-      "theirs": "يقول",
-      "decision": "fixed",
-      "why": "a letter dropped in our digital copy; the fix in shared/adhkar.ts (reportFixes) cites the second edition"
+      "report": 264,
+      "ours": "",
+      "theirs": "وفي مسند ابي يعلي الموصلي عن ابن عباس رضي الله عنهما عن النبي صلي الله عليه وسلم قال الا ادلكم علي كلمه تنجيكم من الاشراك بالله تقرؤون قل يا ايها الكافرون عند منامكم",
+      "decision": "ours-kept",
+      "why": "the second edition does not number the paragraph that follows, which our edition numbers 265"
     },
     {
       "report": 273,
