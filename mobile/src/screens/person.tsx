@@ -392,7 +392,7 @@ export default function PersonScreen() {
   const person = findPerson(slug);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
-  const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
+  const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back}>

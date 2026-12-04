@@ -33,8 +33,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Box` | (onPress) | [الترجمة](person.md) | [screens/nasab.tsx:34](../../mobile/src/screens/nasab.tsx#L34) |
-| `NasabScreen` | (back) | [التراجم](tarajim.md) | [screens/nasab.tsx:168](../../mobile/src/screens/nasab.tsx#L168) |
+| `Box` | (onPress) | [الترجمة](person.md) | [screens/nasab.tsx:35](../../mobile/src/screens/nasab.tsx#L35) |
+| `NasabScreen` | (back) | [التراجم](tarajim.md) | [screens/nasab.tsx:175](../../mobile/src/screens/nasab.tsx#L175) |
 
 ## Sheets
 

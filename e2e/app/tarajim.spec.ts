@@ -39,19 +39,24 @@ test('the nasab tree shows where two lines meet', async ({ page }) => {
   await expect(page.getByText('يلتقيان في: عبد المطلب')).toBeVisible();
 });
 
-// The hub's «النسب» opens the nasab page on its search of people (owner, 2026-11-20).
-test('the tarajim hub opens the nasab search, and two picks draw their tree', async ({ page }) => {
+// The hub's «النسب» opens the nasab page on the Prophet ﷺ, Abu Bakr and Umar, with no search over it (owner, 2026-12-04:
+// it opened straight onto the search); «أضف» opens the search of people, and a pick joins the tree.
+test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and «أضف» adds another', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: /^النسب/ }).click();
-  // The hub under it keeps its own top-bar search of the same name; the picker's is in the sheet.
-  await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('أبو بكر');
-  await page.getByRole('button', { name: 'أبو بكر الصديق' }).click();
-  await page.getByRole('button', { name: 'أضف' }).click();
-  await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('عمر');
-  await page.getByRole('button', { name: 'عمر بن الخطاب', exact: true }).click();
-  // A box stands alone, so it names his father in the nominative: «أبو قحافة», never «أبي قحافة».
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'ابحث في التراجم' })).toHaveCount(0);
+  // A box stands alone, so it names Abu Bakr's father in the nominative: «أبو قحافة», never «أبي قحافة».
   await expect(page.getByText(/^أبو قحافة/)).toBeVisible();
+  await expect(page.getByText(/^الخطاب/).first()).toBeVisible();
+  // Each of them carries the name he is known by under his own (owner, 2026-12-04).
+  for (const known of ['(رسول الله ﷺ)', '(أبو بكر)', '(الفاروق)']) await expect(page.getByText(known, { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'أضف' }).click();
+  // The hub under it keeps its own top-bar search of the same name; the picker's is in the sheet.
+  await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('عثمان');
+  await page.getByRole('button', { name: 'عثمان بن عفان', exact: true }).click();
+  await expect(page.getByText(/^عفان/).first()).toBeVisible();
 });
 
 // A relative the entry names who has no page looks like everyone else (owner, 2026-11-22): a tap opens the sentence
@@ -113,6 +118,11 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(1);
   await page.getByRole('button', { name: 'قارن نسبه بغيره' }).click();
   await expect(page).toHaveURL(/\/nasab\?.*pick=1/);
+  await page.goBack();
+  // The top bar's «شجرة النسب» shows his tree, with no search over it (owner, 2026-12-04).
+  await page.getByRole('button', { name: 'شجرة النسب' }).click();
+  await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goBack();
   // His ties round him: his mother opens her own page.
   await expect(page.getByRole('link', { name: /^أمه: صفية/ })).toBeVisible();

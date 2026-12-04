@@ -32,6 +32,19 @@ export function personName(person: { slug: string; name: string }) {
   return person.slug === PROPHET && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name;
 }
 
+const KNOWN_AS: Record<string, { fact: string; said: string }> = {
+  [PROPHET]: { fact: 'siyar-sira-prophet#a_t_rasul', said: 'رسول الله ﷺ' },
+  'abu-bakr-as-siddiq': { fact: 'siyar-v3-abu-bakr#a_ab_kunya', said: 'أبو بكر' },
+  'umar-ibn-al-khattab': { fact: 'siyar-v3-umar#a_u_faruq', said: 'الفاروق' },
+};
+
+export function knownAs(slug: string): string | undefined {
+  const known = KNOWN_AS[slug];
+  const person = findPerson(slug);
+  if (!known || !person) return undefined;
+  return [...person.kunya, ...person.laqab, ...person.titles].some(fact => fact.id === known.fact) ? known.said : undefined;
+}
+
 export function titleFilters(people: AppPerson[] = PEOPLE) {
   const seen = new Map<string, string>();
   for (const person of people) for (const title of person.titles) if (title.shared && !seen.has(title.title)) seen.set(title.title, title.name);

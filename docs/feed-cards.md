@@ -104,11 +104,11 @@ An item whose own data names no source is left out:
 - غزوة … (`BattlePost`, under السيرة والمغازي): the battle's map and the two sides' numbers. Jamal, Siffin and Nahrawan show only
   their name, year, place and people, whatever their data holds (`FITNA_BATTLES`); Siffin and Nahrawan have no cited
   year or place yet, so they stay out.
-- من الخرائط (`BattleYearPost`, under السيرة والمغازي, phone only; owner 2026-11-23): one year of the battles timeline with the year
+- من الغزوات والمعارك (`BattleYearPost`, under السيرة والمغازي, phone only; owner 2026-11-23): one year of the battles timeline with the year
   before and after it on its axis, the year lit, and the year on the atlas's map: in the Prophet's ﷺ years its places lit and the
   earlier years' quiet on the atlas's still frame, a later year its own places only (places too close to tell apart share a pin,
   and no name covers another). Its battles are listed under it, each opening its page; the head, a year or the open button opens
-  the maps page («الخرائط», `mobile/src/screens/atlas.tsx`) at that year. Items are the years with a cited battle; the line names the
+  the battles and maps page («الغزوات والمعارك», `mobile/src/screens/atlas.tsx`) at that year. Items are the years with a cited battle; the line names the
   pages for the years drawn and the books that place every pin.
 - الجيشان في الغزوات (`ArmiesPost`, under السيرة والمغازي, phone only): the battles whose data cites both sides in the field (now
   Badr, Uhud, al-Khandaq), a row of the battle page's numbers each, tabs «في الميدان | القتلى», a dash where no number is

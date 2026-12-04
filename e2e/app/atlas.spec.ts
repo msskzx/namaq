@@ -9,7 +9,7 @@ import { MAP_MARK } from '../../shared/battles/map';
 test('the tarajim tab opens the maps; a year on the ruler lights its places and a search finds a battle in place with its book', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'الخرائط' }).click();
+  await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
   await expect(page.getByRole('tab', { name: 'في حياته ﷺ' })).toHaveCount(0);
   await page.getByRole('button', { name: 'السنة ٩' }).click();
   await expect(page.getByRole('heading', { name: /^السنة ٩/ })).toBeVisible();
@@ -19,7 +19,7 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: 'افتح معركة القادسية' })).toBeVisible();
 
   // The sheet comes up while a search is typed, so its results stay above the keyboard, and goes back down to show the pick.
-  await page.getByLabel('ابحث في الخرائط').fill('اليرموك');
+  await page.getByLabel('ابحث في الغزوات والمعارك').fill('اليرموك');
   await expect(page.getByRole('button', { name: 'أنزل اللوح' })).toBeVisible();
   await page.getByRole('button', { name: 'معركة اليرموك' }).click();
   await expect(page.getByRole('button', { name: 'ارفع اللوح' })).toBeVisible();
@@ -36,7 +36,7 @@ test.describe('the year card', () => {
   test('shows the year on the map, its button under the card, and opens the maps at that year', async ({ page }) => {
     await open(page, '/library');
     await expect(page.getByRole('img', { name: /^خريطة: .*المدينة/ })).toBeVisible();
-    await page.getByRole('button', { name: 'افتح السنة ٥ في الخرائط' }).click();
+    await page.getByRole('button', { name: 'افتح السنة ٥ في الغزوات والمعارك' }).click();
     await expect(page).toHaveURL(/\/atlas\?year=5/);
     await expect(page.getByRole('button', { name: 'افتح غزوة الخندق' })).toBeVisible();
   });
