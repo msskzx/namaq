@@ -18,6 +18,7 @@ import { QuranLine } from './quran/text/QuranLines';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import SavedCircle from '@/ui/SavedCircle';
 import { forgotWord } from '@shared/ayahMarks';
+import { RevealScope, RevealSwap } from '@/ui/Reveal';
 
 const BASMALA = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 const BASE = 40;
@@ -310,7 +311,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
               </Svg>
             )}
             {oval && <View style={{ height: oval.top - oneLine * 2.6 }} />}
-            {size > 0 && rows.map(row => {
+            {size > 0 && <RevealScope on={!!hidden}>{rows.map(row => {
               if ('item' in row) {
                 const item = data.items[row.item];
                 if ('surah' in item) {
@@ -366,7 +367,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                       const mistyped = graded === palette.amber && group.word ? checked!.typed[rel] : '';
                       return (
                         <Word key={at} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <RevealSwap hidden={wordHidden} on={!!hidden}>
                         {writing && write.targets.includes(rel)
                           ? <WriteBox text={group.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
                           : wordHidden && group.word ? <Veil text={group.word} size={size} palette={palette} faint={writing} next={next === key && !(group.ayah === 1 && group.surah !== undefined && firstHidden(group.surah))} /> : null}
@@ -389,14 +390,14 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                             </View>
                           </View>
                         ))}
-                        </View>
+                        </RevealSwap>
                         </Word>
                       );
                     })}
                   </QuranLine>
                 </View>
               );
-            })}
+            })}</RevealScope>}
           </Pressable>
           {!slice && <View style={{ height: footerOf(width), justifyContent: 'center' }}>
             <Text style={{ textAlign: 'center', color: palette.muted, fontSize: small }}>{anonymous ? ' ' : num(page)}</Text>
