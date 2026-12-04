@@ -13,6 +13,13 @@ const PATTERNS: Record<keyof Patterns, RegExp> = {
   'Gesture.Pan(': /\bGesture\.Pan\(/g,
   'Gesture.Fling(': /\bGesture\.Fling\(/g,
   'PanResponder.create': /\bPanResponder\.create\b/g,
+  PanGestureHandler: /\bPanGestureHandler\b/g,
+  FlingGestureHandler: /\bFlingGestureHandler\b/g,
+  onMoveShouldSetResponder: /\bonMoveShouldSetResponder(Capture)?\b/g,
+  onResponderMove: /\bonResponderMove\b/g,
+  onResponderRelease: /\bonResponderRelease\b/g,
+  onTouchMove: /\bonTouchMove(Capture)?\b/g,
+  onTouchEnd: /\bonTouchEnd(Capture)?\b/g,
 };
 
 function walk(dir: string): string[] {
