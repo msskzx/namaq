@@ -142,7 +142,7 @@ flowchart RL
 |  | ({ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }) | [المصحف](read.md) | [screens/library.tsx:81](../../mobile/src/screens/library.tsx#L81) |
 |  | افتح الآية في المصحف | [المصحف عند آية](mushaf.md) | [screens/library.tsx:124](../../mobile/src/screens/library.tsx#L124) |
 |  | (back) | [الرئيسية](home.md) | [screens/library.tsx:136](../../mobile/src/screens/library.tsx#L136) |
-| `Box` | (onPress) | [الترجمة](person.md) | [screens/nasab.tsx:34](../../mobile/src/screens/nasab.tsx#L34) |
+| `Box` | (onPress) | [الترجمة](person.md) | [screens/nasab.tsx:35](../../mobile/src/screens/nasab.tsx#L35) |
 
 ## Sheets
 
