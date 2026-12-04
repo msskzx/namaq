@@ -1,16 +1,33 @@
 import { useRef, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 
-export default function RowScroll({ children, gap = 8, bleed = 16, contentStyle }: { children: ReactNode;
+export type RowSpot = { from: number; width: number };
+
+export default function RowScroll({ children, gap = 8, bleed = 16, contentStyle, keep }: { children: ReactNode;
  gap?: number;
  bleed?: number;
-  contentStyle?: StyleProp<ViewStyle> }) {
+  contentStyle?: StyleProp<ViewStyle>;
+  keep?: RowSpot }) {
   const row = useRef<ComponentRef<typeof ScrollView>>(null);
   const moved = useRef(false);
+  const sizes = useRef({ content: 0, view: 0 });
+  const show = (animated: boolean) => {
+    const { content, view } = sizes.current;
+    if (!keep || !content || !view) return;
+    const left = content - bleed - keep.from - keep.width;
+    row.current?.scrollTo({ x: Math.max(0, Math.min(content - view, left + keep.width / 2 - view / 2)), animated });
+  };
+  useOnChange([keep?.from, keep?.width], () => { moved.current = false; show(true); });
   return (
-    <View style={{ direction: 'ltr', marginHorizontal: -bleed }}>
+    <View style={{ direction: 'ltr', marginHorizontal: -bleed }} onLayout={e => { sizes.current.view = e.nativeEvent.layout.width; if (!moved.current) show(false); }}>
       <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} onScrollBeginDrag={() => { moved.current = true; }}
-        onContentSizeChange={() => { if (!moved.current) row.current?.scrollToEnd({ animated: false }); }}
+        onContentSizeChange={width => {
+          sizes.current.content = width;
+          if (moved.current) return;
+          if (keep) show(false);
+          else row.current?.scrollToEnd({ animated: false });
+        }}
         contentContainerStyle={[{ flexDirection: 'row-reverse', flexGrow: 1, justifyContent: 'flex-start', gap, paddingHorizontal: bleed }, contentStyle]}>
         {children}
       </ScrollView>

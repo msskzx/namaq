@@ -1,3 +1,4 @@
+import { num } from '../quran/arabicNumber';
 
 export const PIN_JOIN = 24;
 
@@ -77,7 +78,15 @@ const LETTER = 0.5;
 
 const overlaps = (a: readonly number[], b: readonly number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
-export function placeLabels(pins: readonly { x: number; y: number; text: string; size: number; r?: number }[], width: number, height: number): (PlacedLabel | null)[] {
+const others = (count: number) => (count === 1 ? 'وموضع آخر' : count === 2 ? 'وموضعان' : count <= 10 ? `و${num(count)} مواضع` : `و${num(count)} موضعًا`);
+
+export function pinLabel(names: readonly string[], known: readonly string[] = []): string {
+  if (names.length < 2) return names[0] ?? '';
+  return `${names.find(name => known.includes(name)) ?? names[0]} ${others(names.length - 1)}`;
+}
+
+export function placeLabels(pins: readonly { x: number; y: number; text: string; size: number; r?: number }[], width: number, height: number,
+  room: { top: number; bottom: number } = { top: 0, bottom: height }): (PlacedLabel | null)[] {
   const taken: number[][] = pins.map(({ x, y, r = 8 }) => [x - r, y - r, x + r, y + r]);
   return pins.map(({ x, y, text, size, r = 8 }, own) => {
     if (!text) return null;
@@ -88,7 +97,7 @@ export function placeLabels(pins: readonly { x: number; y: number; text: string;
       { x, y: y - gap - size / 6, anchor: 'middle', box: [x - wide / 2, y - gap - size, x + wide / 2, y - gap] },
       { x, y: y + gap + size * 0.8, anchor: 'middle', box: [x - wide / 2, y + gap, x + wide / 2, y + gap + size] },
     ]);
-    const spot = spots.find(({ box }) => box[0] >= 0 && box[2] <= width && box[1] >= 0 && box[3] <= height
+    const spot = spots.find(({ box }) => box[0] >= 0 && box[2] <= width && box[1] >= room.top && box[3] <= room.bottom
       && taken.every((other, i) => i === own || !overlaps(box, other)));
     if (spot) taken.push(spot.box);
     return spot ?? null;

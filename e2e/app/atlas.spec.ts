@@ -1,33 +1,38 @@
 import { expect, open, tab, test, type Seed } from './fixtures';
 
-// The atlas (owner, 2026-11-23; sketch /mnt/project-files/atlas/sketch2-dark.png): the battles on one map in two layers,
-// every pin with its book, a search in the top bar, and the feed's year card opening it at its year.
-test('the tarajim tab opens the atlas; a year lights its places and a search opens a place with its book', async ({ page }) => {
+// The maps page (owner, 2026-12-04; sketch /mnt/project-files/maps-page/sketch/ruler-final-dark.png): one map of every place,
+// one timeline of years on a ruler with the undated last, every pin with its book, a search in the top bar, and the feed's
+// year card opening it at its year.
+test('the tarajim tab opens the maps; a year on the ruler lights its places and a search opens a place with its book', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'الأطلس' }).click();
-  await expect(page.getByRole('tab', { name: 'في حياته ﷺ', selected: true })).toBeVisible();
-  await page.getByRole('button', { name: /^السنة ٩: / }).click();
+  await page.getByRole('link', { name: 'الخرائط' }).click();
+  await expect(page.getByRole('tab', { name: 'في حياته ﷺ' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'السنة ٩' }).click();
+  await expect(page.getByRole('heading', { name: /^السنة ٩/ })).toBeVisible();
   await expect(page.getByRole('img', { name: /^خريطة: .*تبوك/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'افتح غزوة تبوك' })).toBeVisible();
+  await page.getByRole('button', { name: 'السنة ١٥' }).click();
+  await expect(page.getByRole('button', { name: 'افتح معركة القادسية' })).toBeVisible();
 
   // The sheet comes up while a search is typed, so its results stay above the keyboard, and goes back down to show the pick.
-  await page.getByLabel('ابحث في الأطلس').fill('اليرموك');
+  await page.getByLabel('ابحث في الخرائط').fill('اليرموك');
   await expect(page.getByRole('button', { name: 'أنزل اللوح' })).toBeVisible();
   await page.getByRole('button', { name: 'معركة اليرموك' }).click();
   await expect(page.getByRole('button', { name: 'ارفع اللوح' })).toBeVisible();
-  // The pin's sheet names the book that places it and the GeoNames record of its coordinates.
-  await expect(page.getByRole('dialog').getByRole('button', { name: /^المصدر: .*معجم البلدان، / }).first()).toBeVisible();
-  await expect(page.getByRole('dialog').getByRole('button', { name: /^المصدر: .*GeoNames، رقم / }).first()).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'بعده ﷺ', selected: true })).toBeVisible();
+  // The pin's sheet puts each battle under its place, and one line names the books that place it.
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByRole('button', { name: 'افتح معركة اليرموك' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
 });
 
 test.describe('the year card', () => {
   test.use({ seed: { bookmarks: [{ id: 'card:battle-year:5', text: '', href: '', savedAt: Date.now() }] } satisfies Seed });
-  test('shows the year on the atlas, its button under the card, and opens the atlas at that year', async ({ page }) => {
+  test('shows the year on the map, its button under the card, and opens the maps at that year', async ({ page }) => {
     await open(page, '/library');
     await expect(page.getByRole('img', { name: /^خريطة: .*المدينة/ })).toBeVisible();
-    await page.getByRole('button', { name: 'افتح السنة ٥ في الأطلس' }).click();
+    await page.getByRole('button', { name: 'افتح السنة ٥ في الخرائط' }).click();
     await expect(page).toHaveURL(/\/atlas\?year=5/);
     await expect(page.getByRole('button', { name: 'افتح غزوة الخندق' })).toBeVisible();
   });

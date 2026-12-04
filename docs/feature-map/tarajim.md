@@ -17,7 +17,7 @@ flowchart RL
   me -- "كل التراجم" --> out1["كل التراجم"]
   me -- "قصص السيرة" --> out2["قصص السيرة"]
   me -- "الغزوات والمعارك" --> out3["الغزوات والمعارك"]
-  me -- "الأطلس" --> out4["الأطلس"]
+  me -- "الخرائط" --> out4["الخرائط"]
   me -- "النسب" --> out5["النسب"]
   me -- "بين عدة أشخاص" --> out6["بين عدة أشخاص"]
   me -- "حياتهم جنبًا إلى جنب" --> out7["حياتهم جنبًا إلى جنب"]
@@ -42,7 +42,7 @@ flowchart RL
 | `TarajimScreen` | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:43](../../mobile/src/screens/tarajim.tsx#L43) |
 |  | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:46](../../mobile/src/screens/tarajim.tsx#L46) |
 |  | الغزوات والمعارك | [الغزوات والمعارك](battles.md) | [screens/tarajim.tsx:47](../../mobile/src/screens/tarajim.tsx#L47) |
-|  | الأطلس | [الأطلس](atlas.md) | [screens/tarajim.tsx:48](../../mobile/src/screens/tarajim.tsx#L48) |
+|  | الخرائط | [الخرائط](atlas.md) | [screens/tarajim.tsx:48](../../mobile/src/screens/tarajim.tsx#L48) |
 |  | النسب | [النسب](nasab.md) | [screens/tarajim.tsx:52](../../mobile/src/screens/tarajim.tsx#L52) |
 |  | بين عدة أشخاص | [بين عدة أشخاص](between.md) | [screens/tarajim.tsx:53](../../mobile/src/screens/tarajim.tsx#L53) |
 |  | حياتهم جنبًا إلى جنب | [حياتهم جنبًا إلى جنب](life.md) | [screens/tarajim.tsx:54](../../mobile/src/screens/tarajim.tsx#L54) |
