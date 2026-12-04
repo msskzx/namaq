@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Milestone, Plus } from 'lucide-react-native';
-import { FAMILY_KINDS, genitive, joinAll, stepClause, TIE_KINDS } from '@shared/tarajimGraph';
+import { Milestone, Plus, SlidersHorizontal } from 'lucide-react-native';
+import { genitive, joinAll, stepClause, type TieKind } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -20,7 +20,9 @@ import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
 import { findPerson, GRAPH, personName, PROPHET, searchPeople } from '@/lib/tarajim';
-import TiesChain from '@/components/TiesChain';
+import TiesChain, { kindColor } from '@/components/TiesChain';
+import { Group } from '@/components/FilterFields';
+import Toggle from '@/ui/Toggle';
 import { Credit } from '@/components/Credit';
 
 const ABU_BAKR = 'abu-bakr-as-siddiq';
@@ -31,6 +33,15 @@ function openingPeople(slugs: string) {
   if (given.length === 1) return given[0] === PROPHET ? [PROPHET, ABU_BAKR] : [given[0], PROPHET];
   return given;
 }
+
+const SHOWN: { label: string; kinds: TieKind[] }[] = [
+  { label: 'الآباء والأبناء', kinds: ['parent', 'child'] },
+  { label: 'الأزواج', kinds: ['spouse'] },
+  { label: 'الإخوة', kinds: ['sibling'] },
+  { label: 'أبناء العم والخال', kinds: ['cousin'] },
+  { label: 'الصحبة', kinds: ['companion', 'accompanied'] },
+];
+const FAMILY = SHOWN.slice(0, 4).map(group => group.label);
 
 const forName = (named: string) => (named.startsWith('ال') ? `لل${named.slice(2)}` : `لـ${named}`);
 
@@ -45,11 +56,15 @@ export default function BetweenScreen() {
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState<DrawingOrText>('drawing');
-  const [companions, setCompanions] = useState(false);
+  const [on, setOn] = useState<string[]>(FAMILY);
+  const [hop, setHop] = useState(true);
+  const [filtering, setFiltering] = useState(false);
+  const companions = on.includes('الصحبة');
+  const kinds = useMemo(() => SHOWN.filter(group => on.includes(group.label)).flatMap(group => group.kinds), [on]);
   const [lit, setLit] = useState<string[]>([]);
-  const { nodes, steps, apart } = useMemo(() => joinAll(GRAPH, picked, { kinds: companions ? TIE_KINDS : FAMILY_KINDS, hop: true }), [picked, companions]);
+  const { nodes, steps, apart } = useMemo(() => joinAll(GRAPH, picked, { kinds, hop }), [picked, kinds, hop]);
   const drawn = useMemo(() => nodes.filter(node => !apart.includes(node)), [nodes, apart]);
-  const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(GRAPH, picked, { kinds: TIE_KINDS, hop: true }).apart.length < apart.length, [picked, companions, apart]);
+  const companionsJoin = useMemo(() => !companions && apart.length > 0 && joinAll(GRAPH, picked, { kinds: [...kinds, 'companion', 'accompanied'], hop }).apart.length < apart.length, [picked, companions, apart, kinds, hop]);
   const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (GRAPH.ties.get(b)?.length ?? 0) - (GRAPH.ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
   const focus = (lit.length === 1 ? drawn.includes(lit[0]) : steps.some(step => lit.includes(step.from) && lit.includes(step.to))) ? lit : [];
   const one = focus.length === 1 && GRAPH.nodes.get(focus[0])!.inApp ? focus[0] : undefined;
@@ -75,9 +90,12 @@ export default function BetweenScreen() {
               {apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(slug => genitive(name(slug))).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة ${apart.map(slug => forName(genitive(name(slug)))).join(' و')}.`}
             </Text>
           )}
-          {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setCompanions(true); setLit([]); }} />}
+          {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}
           {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
-          {clauses.length > 0 && <CardWithRow palette={palette} row={one && shown === 'drawing' ? <IconButton name={GRAPH.nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${name(one)}`} onPress={() => goTo({ pathname: '/person', params: { slug: one } })} /> : undefined}>
+          {clauses.length > 0 && <CardWithRow palette={palette} row={<>
+            <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
+            {one && shown === 'drawing' && <IconButton name={GRAPH.nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${name(one)}`} onPress={() => goTo({ pathname: '/person', params: { slug: one } })} />}
+          </>}>
             {shown === 'text' && clauses.length
               ? clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)
               : <TiesChain nodes={drawn} steps={steps} first={root} picked={picked} width={drawW} palette={palette} inCard focus={focus} onFocus={setLit} />}
@@ -85,6 +103,17 @@ export default function BetweenScreen() {
           </CardWithRow>}
         </>}
       </ScrollView>
+      <Sheet open={filtering} onClose={() => setFiltering(false)} palette={palette} title="الصلات التي تظهر">
+        <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 16 }}>
+          <Group title="اعرض" palette={palette}>
+            {SHOWN.map(group => (
+              <Chip check key={group.label} label={group.label} tint={kindColor(palette, group.kinds[0])} on={on.includes(group.label)} palette={palette}
+                onPress={() => { setOn(on.includes(group.label) ? on.filter(label => label !== group.label) : [...on, group.label]); setLit([]); }} />
+            ))}
+          </Group>
+          <Toggle on={hop} onChange={next => { setHop(next); setLit([]); }} label="صلة عبر شخص واحد من خارجهم" palette={palette} />
+        </View>
+      </Sheet>
       <Sheet open={adding} onClose={() => setAdding(false)} palette={palette} tall>
         <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
           <SearchField palette={palette} label="ابحث في التراجم" value={query} onChangeText={setQuery} />
