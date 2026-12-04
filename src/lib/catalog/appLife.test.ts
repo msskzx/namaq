@@ -19,8 +19,18 @@ describe("a person's «حياته»", async () => {
       for (const entry of entries) expect(entry.refs.length).toBeGreaterThan(0);
       const years = entries.flatMap(entry => (entry.year ? [entry.year.value] : []));
       expect(years).toEqual([...years].sort((a, b) => a - b));
-      const firstUndated = entries.findIndex(entry => !entry.year);
-      if (firstUndated >= 0) expect(entries.slice(firstUndated).every(entry => entry.kind === 'story' && !entry.year)).toBe(true);
+      const firstUndated = entries.findIndex(entry => !entry.year && !entry.before);
+      if (firstUndated >= 0) expect(entries.slice(firstUndated).every(entry => entry.kind === 'story' && !entry.year && !entry.before)).toBe(true);
+    }
+  });
+
+  it('dates a story by the year its «قصص السيرة» page gives it', () => {
+    const stories = new Map(appStories(catalog).map(story => [story.slug, story]));
+    for (const entry of Object.values(life).flat().filter(entry => entry.kind === 'story')) {
+      const pages = stories.get(entry.slug)?.when?.pages ?? [];
+      if (pages.length !== 1) continue;
+      if (pages[0] === 'before') expect(entry.before ?? (entry.year !== undefined && entry.year.value < 1)).toBe(true);
+      else expect(entry.year?.value).toBe(pages[0]);
     }
   });
 

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import { atlasStops, atStop, battlesAt, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
-import { dotKind, UNDATED_TITLE, yearTitle, type DotKind } from '@shared/battles/timeline';
+import { dotKind, yearTitle, type DotKind } from '@shared/battles/timeline';
 import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
 import { quotedPlace } from '@shared/battles/places';
 import { yearPlaceSources } from '@shared/drawingCards';
@@ -25,7 +25,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, goTo } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
 import BattleMap from '@/components/battles/BattleMap';
-import YearRuler from '@/components/battles/YearRuler';
+import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
 import { ArmyNumbers, isBigBattle, KindDot, Legend as KindLegend } from '@/components/battles/BattleTimeline';
 
 const PIN_ROOM = 12;
@@ -37,7 +37,6 @@ const KINDS = (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 
 const openBattle = (slug: string) => goTo({ pathname: '/battle', params: { slug } });
-const stopTitle = (stop: AtlasStop) => (stop === 'undated' ? UNDATED_TITLE : yearTitle(stop));
 const yearLine = (battle: Pick<AppBattle, 'year'>) => (battle.year ? `${yearTitle(battle.year.value)} للهجرة` : '');
 const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.year?.value === 'number' ? battle.year.value : 'undated');
 

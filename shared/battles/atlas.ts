@@ -36,7 +36,8 @@ export function lonePlaces(battles: readonly AppBattle[], layer: AtlasLayer): st
 }
 
 export type AtlasStop = number | 'undated';
-export type RulerMark = { stop: AtlasStop } | { empty: number } | { fold: readonly [number, number] };
+export type RulerStop = number | 'before' | 'undated';
+export type RulerMark<S extends RulerStop = AtlasStop> = { stop: S } | { empty: number } | { fold: readonly [number, number] };
 
 const yearOf = (battle: Pick<AppBattle, 'year'>) => (typeof battle.year?.value === 'number' ? battle.year.value : undefined);
 
@@ -47,11 +48,11 @@ export function atlasStops(battles: readonly Pick<AppBattle, 'year'>[]): AtlasSt
   return battles.some(battle => yearOf(battle) === undefined) ? [...years, 'undated'] : years;
 }
 
-export function rulerMarks(stops: readonly AtlasStop[]): RulerMark[] {
-  return stops.flatMap((stop, i): RulerMark[] => {
+export function rulerMarks<S extends RulerStop>(stops: readonly S[]): RulerMark<S>[] {
+  return stops.flatMap((stop, i): RulerMark<S>[] => {
     const before = stops[i - 1];
     if (typeof stop !== 'number' || typeof before !== 'number' || stop - before < 2) return [{ stop }];
-    const gap: RulerMark = stop - before === 2 ? { empty: before + 1 } : { fold: [before + 1, stop - 1] };
+    const gap: RulerMark<S> = stop - before === 2 ? { empty: before + 1 } : { fold: [before + 1, stop - 1] };
     return [gap, { stop }];
   });
 }
