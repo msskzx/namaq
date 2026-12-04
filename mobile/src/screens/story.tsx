@@ -39,11 +39,11 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const drawing = drawn && mode === 'drawing';
   const hadith = main ? reportHadith(main) : undefined;
   const card = main && (drawn ? (
-    <CardWithRow palette={palette} pad={16} gap={0} source={reportSource(main, drawing)} lead={<HadithOpen report={main} />} row={<StoryShare story={story} report={main} palette={palette} />}>
+    <CardWithRow palette={palette} pad={16} gap={0} source={reportSource(main, drawing)} row={<StoryShare story={story} report={main} palette={palette} />}>
       {drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} plain />}
     </CardWithRow>
   ) : (
-    <SharedCard palette={palette} pad={16} gap={0} source={reportSource(main)} lead={<HadithOpen report={main} />}
+    <SharedCard palette={palette} pad={16} gap={0} source={reportSource(main)}
       shareLabel={`شارك ${story.name}`} shareHead={<ShareHead title={story.name} sub={main.cite} palette={palette} />}>
       <Report report={main} palette={palette} plain />
     </SharedCard>
