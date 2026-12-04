@@ -39,3 +39,5 @@ export function storyPages(stories: AppStory[]): StoriesPage[] {
     };
   });
 }
+
+export const storyOrder = (pages: StoriesPage[]): AppStory[] => [...new Set(pages.flatMap(page => page.chapters.flatMap(chapter => chapter.stories)))];

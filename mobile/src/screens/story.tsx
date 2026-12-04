@@ -1,6 +1,6 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { CardWithRow } from '@/ui/Card';
@@ -8,10 +8,11 @@ import { SharedCard, ShareHead } from '@/ui/CardShare';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { usePalette, type Palette } from '@/lib/theme';
-import { useShrinkOnScroll } from '@/lib/chrome';
+import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, openSahih } from '@/lib/ways';
-import { storyOf } from '@/lib/stories';
+import { STORY_ORDER } from '@/lib/stories';
+import Pager from '@/ui/Pager';
 import type { AppReport, AppStory } from '@shared/stories/story';
 import { People } from '@/components/battles/BattleParts';
 import Folded from '@/ui/Folded';
@@ -39,11 +40,11 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const drawing = drawn && mode === 'drawing';
   const hadith = main ? reportHadith(main) : undefined;
   const card = main && (drawn ? (
-    <CardWithRow palette={palette} pad={16} gap={0} source={reportSource(main, drawing)} lead={<HadithOpen report={main} />} row={<StoryShare story={story} report={main} palette={palette} />}>
+    <CardWithRow palette={palette} pad={16} gap={0} source={reportSource(main, drawing)} row={<StoryShare story={story} report={main} palette={palette} />}>
       {drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} plain />}
     </CardWithRow>
   ) : (
-    <SharedCard palette={palette} pad={16} gap={0} source={reportSource(main)} lead={<HadithOpen report={main} />}
+    <SharedCard palette={palette} pad={16} gap={0} source={reportSource(main)}
       shareLabel={`شارك ${story.name}`} shareHead={<ShareHead title={story.name} sub={main.cite} palette={palette} />}>
       <Report report={main} palette={palette} plain />
     </SharedCard>
@@ -80,16 +81,18 @@ export default function StoryScreen() {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
-  const story = storyOf(slug);
-  if (!story) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
+  const [index, setIndex] = useState(() => STORY_ORDER.findIndex(story => story.slug === slug));
+  if (index < 0) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
-        <StoryView story={story} palette={palette} />
-      </ScrollView>
+      <Pager data={STORY_ORDER} index={index} onIndex={at => { setCompact(false); setIndex(at); router.setParams({ slug: STORY_ORDER[at].slug }); }} keyOf={story => story.slug}
+        renderPage={story => (
+          <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
+            <StoryView story={story} palette={palette} />
+          </ScrollView>
+        )} />
     </View>
   );
 }
