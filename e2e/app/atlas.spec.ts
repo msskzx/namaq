@@ -25,8 +25,9 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: 'ارفع اللوح' })).toBeVisible();
   // A pick finds its battle in place (owner, 2026-12-04): no second sheet; its year stays, its card is marked and its pin ringed.
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByLabel('معركة اليرموك، أنت هنا')).toBeVisible();
-  await expect(page.getByRole('button', { name: /اليرموك، أنت هنا$/ })).toBeVisible();
+  // The whole card is its battle's button (owner, 2026-12-04: a tap on a card opens it).
+  await expect(page.getByRole('button', { name: 'افتح معركة اليرموك، أنت هنا', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(?!افتح ).*اليرموك، أنت هنا$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
 });
