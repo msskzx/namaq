@@ -14,9 +14,9 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await page.getByRole('button', { name: 'السنة ٩' }).click();
   await expect(page.getByRole('heading', { name: /^السنة ٩/ })).toBeVisible();
   await expect(page.getByRole('img', { name: /^خريطة: .*تبوك/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'افتح غزوة تبوك' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^غزوة تبوك/ })).toBeVisible();
   await page.getByRole('button', { name: 'السنة ١٥' }).click();
-  await expect(page.getByRole('button', { name: 'افتح معركة القادسية' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^معركة القادسية/ })).toBeVisible();
 
   // The sheet comes up while a search is typed, so its results stay above the keyboard, and goes back down to show the pick.
   await page.getByLabel('ابحث في الغزوات والمعارك').fill('اليرموك');
@@ -25,8 +25,9 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: 'ارفع اللوح' })).toBeVisible();
   // A pick finds its battle in place (owner, 2026-12-04): no second sheet; its year stays, its card is marked and its pin ringed.
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByLabel('معركة اليرموك، أنت هنا')).toBeVisible();
-  await expect(page.getByRole('button', { name: /اليرموك، أنت هنا$/ })).toBeVisible();
+  // The whole card is its battle's button (owner, 2026-12-04: a tap on a card opens it), named by its own words so the quote is read out.
+  await expect(page.getByRole('button', { name: /^معركة اليرموك.+/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(?!افتح ).*اليرموك، أنت هنا$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
 });
@@ -38,7 +39,7 @@ test.describe('the year card', () => {
     await expect(page.getByRole('img', { name: /^خريطة: .*المدينة/ })).toBeVisible();
     await page.getByRole('button', { name: 'افتح السنة ٥ في الغزوات والمعارك' }).click();
     await expect(page).toHaveURL(/\/atlas\?year=5/);
-    await expect(page.getByRole('button', { name: 'افتح غزوة الخندق' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^غزوة الخندق/ })).toBeVisible();
   });
 });
 

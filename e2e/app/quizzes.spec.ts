@@ -8,7 +8,7 @@ import poemData from '../../shared/tajwid/tuhfat-al-atfal.json';
 
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
-import { closeSource, drag, expect, firstBoxes, middle, open, stored, tab, test, writeBlank } from './fixtures';
+import { closeSource, drag, expect, firstBoxes, middle, onScreen, open, stored, swipePager, tab, test, writeBlank } from './fixtures';
 
 type Run = { questions: { tree: Branch; asked: number[] }[]; current: number };
 
@@ -154,6 +154,27 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await expect(page.getByText(/أطراف$/)).toBeVisible();
   await page.getByRole('button', { name: 'العودة للنتيجة' }).click();
   await expect(page.getByRole('button', { name: 'اختبار جديد' })).toBeVisible();
+});
+
+test('a solo quiz turns between questions with a sideways swipe, and lands on the whole of the next one', async ({ page }) => {
+  // Owner, 2026-12-04: the hand-made swipe left a question parked half off the screen; the quiz now pages like iOS (ui/Pager).
+  await open(page, '/quiz/solo');
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect(leaves(page).first()).toBeVisible();
+  const current = async () => (await stored<Run>(page, 'quiz-solo-run'))?.current;
+  const whole = async () => (await leaves(page).count()) > 0 && (await onScreen(page, leaves(page))).length === await leaves(page).count();
+  await expect.poll(current).toBe(0);
+  // A finger let go past the middle turns the page; one let go before it falls back. Either way a whole question shows.
+  await swipePager(page, 0.6);
+  await expect.poll(current).toBe(1);
+  await expect(page.getByLabel('السؤال ٢ - بدون إجابة')).toHaveCSS('border-top-width', '2px');
+  await expect.poll(whole).toBe(true);
+  await swipePager(page, -0.3);
+  await expect.poll(whole).toBe(true);
+  expect(await current()).toBe(1);
+  await swipePager(page, -1);
+  await expect.poll(current).toBe(0);
+  await expect.poll(whole).toBe(true);
 });
 
 test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and «إنهاء» asks once an answer is typed', async ({ page }) => {
@@ -346,7 +367,7 @@ test.describe('«رتّب السور»', () => {
   test('a surah dragged onto its number lands there, a tapped one fills the lit box, and each in its place earns its share', async ({ page }) => {
     await open(page, '/quiz/solo');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
-    await expect(page.getByText('اسحب السورة إلى رقمها', { exact: false }).filter({ visible: true })).toBeVisible();
+    await expect(page.getByText('اسحب السورة إلى رقمها', { exact: false }).and(page.locator(':not([aria-hidden="true"] *)'))).toBeVisible();
     await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
     const run = await stored<{ questions: { choices: { value: string; labelArabic: string }[]; order: string[] }[] }>(page, 'quiz-solo-run');
     const { choices, order } = run!.questions[0];

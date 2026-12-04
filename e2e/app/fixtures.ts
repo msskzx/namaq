@@ -108,6 +108,17 @@ export async function drag(page: Page, from: Locator, to: { x: number; y: number
   await touch.detach();
 }
 
+/**
+ * A sideways swipe on the screen's pager (mobile/src/ui/Pager.tsx), let go `pages` pages on (negative for back, a fraction
+ * for a finger lifted mid-page). A finger's drag does not scroll on the web, so the swipe sets the pager's scroll where the
+ * finger would leave it; the pager is mirrored for Arabic, so the next page is the larger scrollLeft.
+ */
+export const swipePager = (page: Page, pages: number) => page.evaluate(by => {
+  const pager = [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('x') && div.scrollWidth > div.clientWidth * 1.5);
+  if (!pager) throw new Error('No pager on the screen.');
+  pager.scrollLeft += by * pager.clientWidth;
+}, pages);
+
 /** The middle of an element, to drag something onto it. */
 export const middle = async (target: Locator) => {
   const box = (await target.boundingBox())!;
@@ -176,7 +187,7 @@ export async function writeBlank(page: Page, name: string, text: string, nth = 0
   const label = (await first.getAttribute('aria-label'))!.split('،')[0];
   const boxes = await page.getByRole('button', { name: new RegExp(`^${label}، `) }).count() / await firstBoxes(page, label).count();
   await first.click();
-  const field = page.getByLabel('اكتب الكلمة', { exact: true });
+  const field = page.getByRole('textbox', { name: 'اكتب الكلمة', exact: true });
   for (const word of text.split(' ').slice(0, boxes)) await field.fill(`${word.replace(/[ً-ٰٟۖ-ۭ]/g, '').replace(/ٱ/g, 'ا')} `);
 }
 
