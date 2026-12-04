@@ -64,7 +64,7 @@ export function WordMeanings({ meanings, flow = true, palette }: { meanings: Wor
   const named = meanings.word === undefined ? [] : spanOf(entries, meanings.word);
   return (
     <View style={{ gap: 10 }}>
-      {flow && <WordChips words={words} picked={meanings.word} with={named} onPick={meanings.pick} palette={palette} />}
+      {flow && <WordChips words={words} picked={meanings.word} with={named} only={meanings.explained} onPick={meanings.pick} palette={palette} />}
       {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} text={unnumbered(entry.text)} palette={palette} />)}
       {article && <BookSays name={BOOK_NAMES.mufradat} root={article[0]} text={article[4]} palette={palette} />}
       {meanings.whole.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} whole text={unnumbered(entry.text)} palette={palette} />)}

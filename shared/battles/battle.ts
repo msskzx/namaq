@@ -1,3 +1,4 @@
+import type { RosterPlace } from './roster';
 import type { LonLat } from './map';
 import { num } from '../quran/arabicNumber';
 import { normalizeWord } from '../quran/normalize';
@@ -6,7 +7,7 @@ export type AppCite = { text: string; cite: string; url?: string };
 export type AppReading = { text: string; refs: AppCite[] };
 export type AppCited<T> = { value: T; refs: AppCite[]; others?: AppReading[] };
 
-export type AppPersonLink = { slug: string; name: string };
+export type AppPersonLink = { slug: string; name: string; bukhari?: RosterPlace };
 
 export type AppMoment = {
   title: string;

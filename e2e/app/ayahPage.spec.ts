@@ -16,6 +16,8 @@ test('picking a word of the ayah in «كلماتها» shows what each book says
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
   await expect(page.getByText(/أَبۡرَمُوٓاْ\s*:/)).toHaveCount(0);
+  // Only the words a book explains can be picked; the others stay muted, so the reader sees where the books speak.
+  await expect(page.getByRole('tablist', { name: 'كلمات الآية' }).first().getByRole('tab', { disabled: true }).first()).toBeVisible();
   await page.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true }).first().click();
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();

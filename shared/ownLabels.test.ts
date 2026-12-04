@@ -8,6 +8,8 @@ const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true 
 const code = [...files(join(ROOT, 'mobile/src')), ...files(join(ROOT, 'shared'))].map(path => ({ path: relative(ROOT, path), text: readFileSync(path, 'utf8') }));
 
 // see docs/release-plan.md
+const NAME_NOT_SENTENCE = 40;
+const SPEAKER_LABEL = new RegExp(`(?:[\`'">]|^\\s*)قالت? [^\`'"«<\\n]{1,${NAME_NOT_SENTENCE}}:`, 'mu');
 const AWAITING = ['mobile/src/components/DarkSea.tsx', 'mobile/src/components/HomeFeed.tsx', 'mobile/src/components/OrderSurah.tsx'];
 
 describe("no words of ours over a book's words (owner, 2026-12-03 and 2026-12-04)", () => {
@@ -23,7 +25,7 @@ describe("no words of ours over a book's words (owner, 2026-12-03 and 2026-12-04
   });
 
   it('writes no «قال فلان:» of its own anywhere in the app, in a prop or in plain text', () => {
-    const labels = code.filter(file => file.path.startsWith('mobile/src/') && !AWAITING.includes(file.path) && /[`'"]قالت? [^`'"«\n]{1,40}:/u.test(file.text)).map(file => file.path);
+    const labels = code.filter(file => file.path.startsWith('mobile/src/') && !AWAITING.includes(file.path) && SPEAKER_LABEL.test(file.text)).map(file => file.path);
     expect(labels).toEqual([]);
   });
 
