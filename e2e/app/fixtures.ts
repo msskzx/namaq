@@ -111,13 +111,18 @@ export async function drag(page: Page, from: Locator, to: { x: number; y: number
 /**
  * A sideways swipe on the screen's pager (mobile/src/ui/Pager.tsx), let go `pages` pages on (negative for back, a fraction
  * for a finger lifted mid-page). A finger's drag does not scroll on the web, so the swipe sets the pager's scroll where the
- * finger would leave it; the pager is mirrored for Arabic, so the next page is the larger scrollLeft.
+ * finger would leave it; the pager is mirrored for Arabic, so the next page is the larger scrollLeft. A sheet's pager comes
+ * after the page's in the document, so the last shown one is the one on top, and the finger waits for a slide in flight
+ * (a tab tap) to land.
  */
-export const swipePager = (page: Page, pages: number) => page.evaluate(by => {
-  const pager = [...document.querySelectorAll('div')].find(div => getComputedStyle(div).scrollSnapType.startsWith('x') && div.scrollWidth > div.clientWidth * 1.5);
-  if (!pager) throw new Error('No pager on the screen.');
-  pager.scrollLeft += by * pager.clientWidth;
-}, pages);
+export async function swipePager(page: Page, pages: number) {
+  const pager = await page.waitForFunction(() => {
+    const shown = [...document.querySelectorAll('div')].filter(div => getComputedStyle(div).scrollSnapType.startsWith('x')
+      && div.scrollWidth > div.clientWidth * 1.5 && div.clientWidth > 0 && !div.closest('[aria-hidden="true"]')).pop();
+    return shown && shown.scrollLeft % shown.clientWidth === 0 ? shown : null;
+  });
+  await pager.evaluate((div, by) => { (div as HTMLElement).scrollLeft += by * (div as HTMLElement).clientWidth; }, pages);
+}
 
 /** The middle of an element, to drag something onto it. */
 export const middle = async (target: Locator) => {
