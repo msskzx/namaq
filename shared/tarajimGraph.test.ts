@@ -3,7 +3,7 @@ import { inAppOrder, type AppPerson } from './tarajim';
 import peopleJson from './data/tarajim/people.json';
 import tiePairsJson from './tarajimTiePairs.json';
 import { tieItem } from './feedItems';
-import { chainBetween, chainSentence, genitive, joining, linkedPairs, peopleGraph, tieGroups } from './tarajimGraph';
+import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, tieGroups, type Step } from './tarajimGraph';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -77,5 +77,49 @@ describe('genitive', () => {
     expect(genitive('ذو اليدين')).toBe('ذي اليدين');
     expect(genitive('أبان بن سعيد')).toBe('أبان بن سعيد');
     expect(genitive('الزبير بن العوام')).toBe('الزبير بن العوام');
+  });
+});
+
+describe('joinAll', () => {
+  const family = { kinds: FAMILY_KINDS, hop: true };
+  const tiedPair = (steps: Step[], a: string, b: string) => steps.some((s) => (s.from === a && s.to === b) || (s.from === b && s.to === a));
+
+  it('draws the ties between any two people added, not only those to the first (owner, 2026-12-04)', () => {
+    const { steps, apart } = joinAll(graph, ['asma-bint-al-numan-al-kindiyyah', 'aisha-bint-abi-bakr', 'asma-bint-abi-bakr'], family);
+    expect(tiedPair(steps, 'aisha-bint-abi-bakr', 'asma-bint-abi-bakr')).toBe(true);
+    expect(apart).toEqual(['asma-bint-al-numan-al-kindiyyah']);
+  });
+
+  it('gives the same drawing, arrows and words included, whatever order the people were added in', () => {
+    const drawn = (order: string[]) => joinAll(graph, order, family).steps.map((s) => `${s.from}>${s.to}:${s.kind}`).sort();
+    const sets = [
+      ['abu-bakr-as-siddiq', 'aisha-bint-abi-bakr', 'asma-bint-abi-bakr', 'az-zubayr-ibn-al-awwam', 'abdullah-ibn-az-zubayr'],
+      ['qutaylah-bint-qais-al-kindiyyah', 'rabiah-ibn-al-harith', 'thawban-al-nabawi', 'abd-al-muttalib-ibn-rabiah', 'asma-bint-umays', 'fatimah-bint-asad', 'sahl-ibn-saad'],
+    ];
+    for (const people of sets) {
+      const turns = people.map((_, i) => [...people.slice(i), ...people.slice(0, i)]);
+      for (const order of [...turns, ...turns.map((t) => [...t].reverse())]) expect(drawn(order)).toEqual(drawn(people));
+    }
+  });
+
+  it('shows a tie through one other person for two people not tied directly, and none for a pair already tied', () => {
+    const { steps, nodes } = joinAll(graph, ['abu-bakr-as-siddiq', 'ali-ibn-abi-talib'], family);
+    expect(nodes).toContain('asma-bint-umays');
+    expect(steps.every((s) => s.kind === 'spouse')).toBe(true);
+    const opening = joinAll(graph, ['prophet-muhammad', 'aisha-bint-abi-bakr', 'hafsa-bint-umar', 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'], family);
+    expect(opening.nodes).toHaveLength(5);
+  });
+
+  it('joins groups that stay apart by the nearest chain, and leaves companionship out unless it is asked for', () => {
+    const caliphs = joinAll(graph, ['abu-bakr-as-siddiq', 'umar-ibn-al-khattab', 'uthman-ibn-affan', 'ali-ibn-abi-talib'], family);
+    expect(caliphs.apart).toEqual([]);
+    expect(caliphs.steps.every((s) => FAMILY_KINDS.includes(s.kind))).toBe(true);
+    expect(joinAll(graph, ['abu-bakr-as-siddiq', 'saad-ibn-abi-waqqas'], family).apart).toEqual(['abu-bakr-as-siddiq', 'saad-ibn-abi-waqqas']);
+    expect(joinAll(graph, ['abu-bakr-as-siddiq', 'saad-ibn-abi-waqqas'], { kinds: TIE_KINDS, hop: true }).apart).toEqual([]);
+  });
+
+  it('draws each tie once, read from either side', () => {
+    const { steps } = joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq'], { kinds: TIE_KINDS, hop: true });
+    expect(steps.filter((s) => s.kind === 'companion' || s.kind === 'accompanied')).toHaveLength(1);
   });
 });

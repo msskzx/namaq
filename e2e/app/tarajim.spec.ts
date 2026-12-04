@@ -96,8 +96,8 @@ test('the ring names a child without the father in the middle', async ({ page })
   await expect(page.getByText('صحابي', { exact: true }).first()).toBeVisible();
 });
 
-// The page opens on people, never on its search (owner, 2026-12-04): from the hub on the Prophet ﷺ, Abu Bakr and Umar,
-// joined through Aisha and Hafsa; from a person's page on that person and the Prophet ﷺ. The search waits for «أضف».
+// The page opens on people, never on its search (owner, 2026-12-04): from the hub on the Prophet ﷺ, Aisha, Hafsa, Abu Bakr
+// and Umar; from a person's page on that person and the Prophet ﷺ. The search waits for «أضف».
 test('between opens on people, not on its search', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
@@ -112,6 +112,21 @@ test('between opens on people, not on its search', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'أضف' }).click();
   await expect(page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' })).toBeVisible();
+});
+
+// Every two people added are tied when the ties say so, not only those tied to the first (owner, 2026-12-04): the first
+// one here has no tie, and the sisters are still drawn, with her named under the drawing; Abu Bakr and Sa'd share no
+// family, so the page offers their companionship, which is off until asked for.
+test('between draws the ties among everyone added, whoever came first', async ({ page }) => {
+  await open(page, '/between?slugs=asma-bint-al-numan-al-kindiyyah,aisha-bint-abi-bakr,asma-bint-abi-bakr');
+  await expect(page.getByRole('button', { name: 'أسماء بنت أبي بكر', exact: true })).toBeVisible();
+  await expect(page.getByText(/^لا قرابة معروفة بعد في التراجم المضافة لـأسماء بنت النعمان/)).toBeVisible();
+
+  await open(page, '/between?slugs=abu-bakr-as-siddiq,saad-ibn-abi-waqqas');
+  await expect(page.getByText(/^لا قرابة معروفة بعد بين أبي بكر الصديق وسعد/)).toBeVisible();
+  await page.getByRole('button', { name: 'اعرض ما يجمعهم من الصحبة' }).click();
+  await expect(page.getByText(/^لا (قرابة|صلة) معروفة/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^محمد/ }).first()).toBeVisible();
 });
 
 test('between two people shows the chain that joins them, with its pages', async ({ page }) => {
