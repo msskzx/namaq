@@ -17,7 +17,7 @@ import { SearchField } from '@/ui/Field';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, PEOPLE, personName, PROPHET, searchPeople } from '@/lib/tarajim';
+import { findPerson, knownAs, PEOPLE, personName, PROPHET, searchPeople } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
 
@@ -28,10 +28,13 @@ const MIN_SCALE = 0.5;
 function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palette; linked: boolean; scale: number }) {
   const slug = node.people[0];
   const name = node.name + (slug === PROPHET ? ' ﷺ' : '');
+  const known = slug ? knownAs(slug) : undefined;
+  const color = slug ? palette.accent : palette.ink;
   return (
-    <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug ? name : undefined}
+    <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug ? [name, known].filter(Boolean).join('، ') : undefined}
       onPress={slug && linked ? () => goTo({ pathname: '/person', params: { slug } }) : undefined}>
-      <Text numberOfLines={1} style={{ color: slug ? palette.accent : palette.ink, fontSize: 16 * scale, textAlign: 'center' }}>{name}</Text>
+      <Text numberOfLines={1} style={{ color, fontSize: 16 * scale, textAlign: 'center' }}>{name}</Text>
+      {known && <Text numberOfLines={1} style={{ color, fontSize: 13 * scale, textAlign: 'center' }}>({known})</Text>}
     </Card>
   );
 }

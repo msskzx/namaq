@@ -50,6 +50,8 @@ test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and
   // A box stands alone, so it names Abu Bakr's father in the nominative: «أبو قحافة», never «أبي قحافة».
   await expect(page.getByText(/^أبو قحافة/)).toBeVisible();
   await expect(page.getByText(/^الخطاب/).first()).toBeVisible();
+  // Each of them carries the name he is known by under his own (owner, 2026-12-04).
+  for (const known of ['(رسول الله ﷺ)', '(أبو بكر)', '(الفاروق)']) await expect(page.getByText(known, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'أضف' }).click();
   // The hub under it keeps its own top-bar search of the same name; the picker's is in the sheet.
   await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('عثمان');

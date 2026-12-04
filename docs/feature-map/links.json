@@ -3973,7 +3973,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 33,
+  "line": 35,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -3991,7 +3991,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 172,
+  "line": 175,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,
