@@ -1,10 +1,8 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { Bed, Bell, BellOff, ChevronLeft, ChevronRight, Circle, CircleCheck, Moon, Mosque, RotateCcw, Sun, Sunrise } from 'lucide-react-native';
-import { ADHKAR, adhkarFor, dhikrReport, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
-import { litRuns } from '@shared/litRuns';
+import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrTarget, dhikrVirtue, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource, gradeRanks } from '@shared/adhkarCite';
-import { surahName } from '@shared/quran/surahNames';
 import { searchPattern } from '@shared/bookReader';
 import { num } from '@shared/quran/arabicNumber';
 import type { AdhkarTime } from '@shared/adhanAlerts';
@@ -46,15 +44,16 @@ function QuranPage({ item, palette, onTap }: { item: Dhikr; palette: Palette; on
 }
 
 export function DhikrBody({ item, palette, lit, virtue = true, onTap }: { item: Dhikr; palette: Palette; lit?: string; virtue?: boolean; onTap?: () => void }) {
+  const saying = dhikrSaying(item);
+  const worth = virtue ? dhikrVirtue(item) : undefined;
   return <>
-    {item.content.kind === 'text'
-      ? <Text style={{ color: palette.ink, fontSize: 21, lineHeight: 40, textAlign: 'right' }}>
-          {litRuns(item.content.text, lit ? [lit] : []).map((run, i) => <Text key={i} style={run.lit ? { backgroundColor: bandTone(palette, 'mark') } : undefined}>{run.text}</Text>)}
-        </Text>
+    {saying.length
+      ? <Preserved passage={saying} quran={palette.quote} lit={lit ? [lit] : []} band={bandTone(palette, 'mark')} selectable={!onTap}
+          style={{ color: palette.ink, fontSize: 21, lineHeight: 40, textAlign: 'right' }} />
       : <QuranPage item={item} palette={palette} onTap={onTap} />}
-    {virtue && item.virtueQuote && (
+    {worth && (
       <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-        <Text style={{ color: palette.accent }}>{item.content.kind === 'quran' ? 'فضلها ' : 'فضله '}</Text>«{item.virtueQuote}»
+        <Text style={{ color: palette.accent }}>{item.content.kind === 'quran' ? 'فضلها ' : 'فضله '}</Text>«<Preserved passage={worth} quran={palette.quote} selectable={false} />»
       </Text>
     )}
   </>;
@@ -80,24 +79,19 @@ function useReminder(time: AdhkarTime | undefined, onPlace: () => void) {
 
 export const adhkarCount = (n: number) => (n === 1 ? 'ذكر واحد' : n === 2 ? 'ذكران' : n <= 10 ? `${num(n)} أذكار` : `${num(n)} ذكرًا`);
 
-export function dhikrLine(item: Dhikr) {
-  if (item.content.kind === 'quran') return item.content.ranges.map(range => `${surahName(range.surah)} ${num(range.from)}${range.to > range.from ? `–${num(range.to)}` : ''}`).join('، ');
-  const words = item.content.text.split(/\s+/);
-  return words.length > 6 ? `${words.slice(0, 6).join(' ')}…` : item.content.text;
-}
-
 const saidOf = (counts: SaidToday['counts'], occasion: AdhkarOccasion) => adhkarFor(occasion).filter(item => saidDone(counts, saidKey(occasion, item.id))).length;
 
 const BOOK_NOTE = 'جمعها النووي في «الأذكار»، والحكم على كل حديث باسم قائله.';
 
 function DhikrRow({ item, occasion, said, first, palette }: { item: Dhikr; occasion: AdhkarOccasion; said: boolean; first: boolean; palette: Palette }) {
   const grade = gradeRanks(item)[0];
-  const line = dhikrLine(item);
+  const saying = dhikrSaying(item);
+  const row = { flex: 1, color: said ? palette.muted : palette.ink, fontSize: 17 };
   return (
-    <TapRow onPress={() => openDhikr(occasion, item.id)} label={`${line}${said ? '، قلته اليوم' : ''}`}
+    <TapRow onPress={() => openDhikr(occasion, item.id)} label={`${dhikrLabel(item)}${said ? '، قلته اليوم' : ''}`}
       style={{ alignItems: 'center', gap: 10, paddingVertical: 10, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}66` }) }}>
       {said ? <CircleCheck size={22} color={palette.green} /> : <Circle size={22} color={palette.rule} />}
-      <Text numberOfLines={1} style={{ flex: 1, color: said ? palette.muted : palette.ink, fontSize: 17 }}>{line}</Text>
+      {saying.length ? <Preserved passage={saying} quran={palette.quote} lines={1} style={row} /> : <Text numberOfLines={1} style={row}>{dhikrPlaces(item)}</Text>}
       {item.repeat && <Chip small on={false} role="text" label={`×${num(item.repeat.count)}`} palette={palette} />}
       {grade && <Text style={{ color: palette.muted, fontSize: 13 }}>{grade}</Text>}
     </TapRow>
@@ -109,8 +103,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
   const found = useMemo(() => {
     const pattern = searchPattern(query);
     if (!pattern) return null;
-    const match = (text: string) => new RegExp(pattern.source).test(text);
-    return ADHKAR.filter(item => match([item.content.kind === 'text' ? item.content.text : dhikrLine(item), item.occasionQuote, item.virtueQuote ?? ''].join(' ')));
+    return ADHKAR.filter(item => dhikrMatches(item, pattern));
   }, [query]);
   return (
     <View style={{ gap: GAP }}>
@@ -211,21 +204,20 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
   const meter = counter && <Meter item={item} count={count} done={done} palette={palette} />;
   const quran = item.content.kind === 'quran';
   const source = adhkarSource(item);
-  const said = item.steps ? '' : `، ${item.content.kind === 'text' ? item.content.text : dhikrLine(item)}`;
   const shareWithoutCount = <PassageShare label="شارك الذكر" head={<ShareHead title={`من أذكار ${ADHKAR_TITLES[occasion]}`} palette={palette} />} sources={[source]}
     pad={18} gap={12} palette={palette}><DhikrBody item={item} virtue={false} palette={palette} /></PassageShare>;
   return (
     <View style={{ gap: 16 }}>
       <CardWithRow palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[source]}
         onPress={counting?.onTap} onLongPress={counting && quran ? holdOpensAyahMenu : undefined}
-        accessibilityRole={counting ? 'button' : undefined} accessibilityLabel={counting ? `${countLabel(item, count)}${said}` : undefined}
+        accessibilityRole={counting ? 'button' : undefined} accessibilityLabel={counting ? `${countLabel(item, count)}${item.steps ? '' : `، ${dhikrLabel(item)}`}` : undefined}
         lead={quran ? meter : undefined}
         row={<>{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}{shareWithoutCount}</>}>
         <DhikrBody item={item} lit={now?.step.quote} virtue={false} onTap={counting?.onTap} palette={palette} />
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
       <SharedCard palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
-        <Preserved passage={dhikrReport(item)} quran={palette.quote} lit={item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : []} band={bandTone(palette, 'mark')}
+        <Preserved passage={dhikrReport(item)} quran={palette.quote} lit={dhikrSayingParts(item)} band={bandTone(palette, 'mark')}
           style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }} />
       </SharedCard>
     </View>
