@@ -155,7 +155,7 @@ export function WordView({ lemmas, onOpen, toTop, hidden, onScroll, reveal, bott
         <Animated.View onLayout={event => setTop(event.nativeEvent.layout.height)} style={[{ position: top ? 'absolute' : 'relative', left: 0, right: 0, paddingHorizontal: 18, paddingBottom: 10, gap: 6 }, slide.content]}>
           {lemmas.length > 1
             ? lemmaTabs
-            : <QuranWord header look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{name}</QuranWord>}
+            : <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>}
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
             {`ترد في القرآن ${num(count)} مرة في ${num(places.length)} آية${root ? `، وجذرها «${root}»` : ''}`}
             {showing === 'places' && surah !== null && <Text style={{ color: palette.accent, fontSize: 15 }}>{`، منها ${num(counts[surah])} في ${surahNames[surah + 1]}`}</Text>}
@@ -191,7 +191,7 @@ export function WordView({ lemmas, onOpen, toTop, hidden, onScroll, reveal, bott
                 if (pending.current === key) { pending.current = null; jump(y - stuck.current - under); }
               }} accessibilityRole="button" accessibilityLabel={`افتح ${place} في المصحف`}>
               <AyahFlow color={palette.ink} menu={false}>
-                {text.map((word, i) => <AyahWords key={i} look={marked.includes(i) ? { color: palette.accent } : undefined}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}
+                {text.map((word, i) => <AyahWords key={i} lit={marked.includes(i)}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}
               </AyahFlow>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
                 <FEATURE_ICON.mushaf size={16} color={palette.muted} />

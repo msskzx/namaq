@@ -126,7 +126,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
               <Text style={{ color: palette.accent, fontSize: 13 }}>{name(surahs[surah - 1])} {num(ayah)}</Text>
               <AyahFlow color={palette.ink} menu={false}>
                 <AyahWords>{join(row.words.slice(0, row.from))}</AyahWords>
-                <AyahWords look={{ color: palette.accent }}>{join(row.words.slice(row.from, row.to + 1))}</AyahWords>
+                <AyahWords lit>{join(row.words.slice(row.from, row.to + 1))}</AyahWords>
                 <AyahWords>{join(row.words.slice(row.to + 1))}</AyahWords>
               </AyahFlow>
             </Pressable>

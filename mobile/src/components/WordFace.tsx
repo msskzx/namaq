@@ -41,7 +41,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
     <View style={{ gap: 18 }}>
       <CardWithRow palette={palette} pad={0} gap={0} clip source={[CORPUS]}>
         <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8 }}>
-          <QuranWord header look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{name}</QuranWord>
+          <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>
           {root ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`جذرها «${root}»`}</Text> : null}
         </View>
         <FactCells palette={palette} cells={[

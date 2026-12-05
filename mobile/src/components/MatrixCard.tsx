@@ -81,11 +81,11 @@ function measuredWords({ ayah, palette, light, read, shown = Infinity, registry 
     ...ayah.words.map((word, i) => (i >= shown
       ? <AyahWords key={`${ayah.key}:${i}`} look={UNSEEN} box={box(i)}>{word}</AyahWords>
       : <AyahWords key={`${ayah.key}:${i}`} lit={isLit(ayah, i, light, read)} mark={sharedMark(ayah, i)} box={box(i)} onPress={press(i)}>{word}</AyahWords>)),
-    <AyahWords key={`${ayah.key}#`} look={{ color: palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{num(number)}</AyahWords>,
+    <AyahWords key={`${ayah.key}#`} look={{ color: palette.muted, ...(ayah.words.length > shown ? UNSEEN : null) }}>{num(number)}</AyahWords>,
   ];
 }
 
-function ayahRuns({ ayah, palette, muted, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; muted: boolean; light?: Light; read?: Read; shown?: number }) {
+function ayahRuns({ ayah, palette, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; light?: Light; read?: Read; shown?: number }) {
   const [, number] = ayah.key.split(':').map(Number);
   return [
     ...ayah.words.map((word, i) => {
@@ -93,7 +93,7 @@ function ayahRuns({ ayah, palette, muted, light, read, shown = Infinity }: { aya
       if (i >= shown) return <AyahWords key={i} look={UNSEEN}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>;
       return <AyahWords key={i} lit={isLit(ayah, i, light, read)} mark={sharedMark(ayah, i)} onPress={link ? () => light.onWord(link) : undefined}>{`${i > 0 ? ' ' : ''}${word}`}</AyahWords>;
     }),
-    <AyahWords key="n" look={{ color: muted ? palette.muted : palette.accent, ...(ayah.words.length > shown ? UNSEEN : null) }}>{` ${num(number)} `}</AyahWords>,
+    <AyahWords key="n" look={{ color: palette.muted, ...(ayah.words.length > shown ? UNSEEN : null) }}>{` ${num(number)} `}</AyahWords>,
   ];
 }
 
@@ -118,7 +118,7 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
   const mutedText = { color: palette.muted };
   const aroundOf = (ayat: MatrixAyah[], side: 'before' | 'after') => ayat.flatMap(ayah => [
     side === 'after' && ayah.basmala && <AyahWords key={`${ayah.key}b`} look={mutedText}>{`${ayah.basmala.join(' ')} `}</AyahWords>,
-    ...ayahRuns({ ayah, palette, muted: false }),
+    ...ayahRuns({ ayah, palette }),
     side === 'before' && ayah.basmala && <AyahWords key={`${ayah.key}a`} look={mutedText}>{` ${ayah.basmala.join(' ')} `}</AyahWords>,
     ' ',
   ]);
@@ -135,13 +135,13 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
       {at === 'after' && basmala}
       {around ? <AyahFlow center color={palette.ink} menu={false}>
           {aroundOf(around.before, 'before')}
-          {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, muted: false, light: tapped, read, shown: shownOf(index) }), ' '])}
+          {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, light: tapped, read, shown: shownOf(index) }), ' '])}
           {aroundOf(around.after, 'after')}
         </AyahFlow>
       : registry && !muted
         ? <AyahFlow row center color={palette.ink} menu={false}>{cell.ayat.flatMap((ayah, index) => measuredWords({ ayah, palette, light: tapped, read, shown: shownOf(index), registry }))}</AyahFlow>
         : <AyahFlow center color={muted ? palette.muted : palette.ink} menu={false}>
-          {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, muted, light: tapped, read: muted ? undefined : read, shown: shownOf(index) }), ' '])}
+          {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, light: tapped, read: muted ? undefined : read, shown: shownOf(index) }), ' '])}
         </AyahFlow>}
       {at === 'before' && basmala}
       {at === 'ayah' && note?.(own.key)}

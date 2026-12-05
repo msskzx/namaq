@@ -46,7 +46,7 @@ A word is never told apart by its text colour (WCAG technique G183 asks for a se
 | `marks.exact` blue | the same word in the other ayat |
 | `marks.written` olive | the same word, spelled differently |
 | `marks.root` purple | a word from the same root, in all ayat or some |
-| `bands.mark` yellow | the selected ayah, highlighted or explained words |
+| `bands.mark` yellow | the selected ayah, highlighted or explained words, and words a page points to: the sworn word in the oaths, words two ayat share, search hits, a quiz's marked words (owner, 2026-12-05: not rose text) |
 | `bands.word` deeper yellow | the pressed word, the chosen word in «كلماتها» |
 | `bands.forgot` rose | a forgotten ayah, only that |
 | `bands.saved` green | a saved ayah: a band over its whole text in the mushaf, the circle behind its number elsewhere; lowest of the mushaf bands (playing, selected and forgotten cover it) |
