@@ -187,7 +187,8 @@ test('an ayah\'s balagha shows al-Suyuti\'s paragraphs, then al-Zamakhshari\'s p
   if (process.env.E2E_SHOTS) { await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.E2E_SHOTS}/itqan-places.png` }); await page.emulateMedia({ colorScheme: 'light' }); }
   await page.getByRole('tab', { name: 'الكشاف للزمخشري' }).click();
   await page.getByRole('button', { name: 'نزّل الكشاف عن حقائق التنزيل' }).click();
-  await expect(page.getByText('«الاستعارة»', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'الاستعارة، أضئ جملته في كلام الزمخشري' })).toBeVisible();
+  await expect(page.getByText('«الاستعارة»', { exact: false })).toHaveCount(0);
   await openSource(page);
   await expect(page.getByText('الكشاف للزمخشري ١/٨–٩')).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['kashshaf']);

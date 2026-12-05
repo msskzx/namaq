@@ -1,4 +1,5 @@
 import { num } from './arabicNumber';
+import { passage as bookPassage, type Passage } from '../bookText';
 
 // see docs/plans/balagha.md
 export const BALAGHA_DEVICES = ['الاستعارة', 'التشبيه', 'التمثيل', 'الكناية', 'المجاز', 'الالتفات', 'التقديم', 'التكرير'] as const;
@@ -12,7 +13,7 @@ export type KashshafPassage = { surah: number; from: number; to: number; part: n
 
 const indexes = new WeakMap<KashshafData, Map<string, number>>();
 
-export function kashshafAt(data: KashshafData, key: string): KashshafPassage | null {
+export function kashshafAt(data: KashshafData, key: string): (KashshafPassage & { at: number }) | null {
   let index = indexes.get(data);
   if (!index) {
     index = new Map();
@@ -22,7 +23,7 @@ export function kashshafAt(data: KashshafData, key: string): KashshafPassage | n
   const at = index.get(key);
   if (at === undefined) return null;
   const [surah, from, to, part, first, last, text, lit] = data.entries[at];
-  return { surah, from, to, part, pages: [first, last], text, lit };
+  return { at, surah, from, to, part, pages: [first, last], text, lit };
 }
 
 export type KashshafRun = { text: string; quran: boolean; lit: number | null; devices: BalaghaDevice[]; opens: boolean };
@@ -48,6 +49,18 @@ export function kashshafRuns(passage: Pick<KashshafPassage, 'text' | 'lit'>): Ka
   }
   push(passage.text.slice(at), null, []);
   return runs;
+}
+
+export type KashshafSentence = { passage: Passage; said: number | null; devices: BalaghaDevice[] };
+
+export function kashshafSentences(passage: Pick<KashshafPassage, 'text' | 'lit'> & { at: number }): KashshafSentence[] {
+  const groups: { words: string; said: number | null; devices: BalaghaDevice[] }[] = [];
+  for (const run of kashshafRuns(passage)) {
+    const last = groups.at(-1);
+    if (last && last.said === run.lit && !run.opens) last.words += run.text;
+    else groups.push({ words: run.text, said: run.lit, devices: run.devices });
+  }
+  return groups.map(({ words, said, devices }) => ({ passage: bookPassage('kashshaf', passage.at, words, words !== passage.text), said, devices }));
 }
 
 export function litWords(passage: Pick<KashshafPassage, 'lit' | 'surah'>, at: number, key: string): [number, number] | null {
