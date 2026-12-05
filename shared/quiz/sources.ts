@@ -123,6 +123,8 @@ export function mergeSources<T extends SourceEntry>(sources: T[]): SourceEntry[]
   return [...books.values()];
 }
 
+export const withNote = (entries: SourceEntry[], note: string): SourceEntry[] => entries.map((entry, at) => (at === entries.length - 1 ? { ...entry, quotes: [...entry.quotes, { text: note }] } : entry));
+
 export const sourceEntries = (sources: QuizSource[]): SourceEntry[] => referenceGroups(sources).map(group => ({
   line: group.title, quotes: group.lines,
   ...(group.places.length && { places: group.places }), ...(group.editions.length && { editions: group.editions }),

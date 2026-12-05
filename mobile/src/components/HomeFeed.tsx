@@ -165,7 +165,8 @@ import RowScroll from '@/ui/RowScroll';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import CardShare from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
-import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, type QuizSource } from '@shared/quiz/sources';
+import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type QuizSource } from '@shared/quiz/sources';
+import { NASAB_NOTE } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
 import { storySource } from '@shared/quran/pieceSources';
 import { SURAH_NAMES } from '@shared/quran/surahNames';
@@ -572,7 +573,7 @@ function NasabPost({ slug, palette }: { slug: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
       open={<OpenButton label={`افتح نسب ${personName(person)}`} onPress={open} palette={palette} />}
-      source={sourcesOf(nasabSources(person, PEOPLE))}>
+      source={withNote(sourcesOf(nasabSources(person, PEOPLE)), NASAB_NOTE)}>
       <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={[slug]} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
   );
@@ -652,7 +653,7 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={caliphs ? 'أين يلتقي نسبه ﷺ بنسب الخلفاء الأربعة؟' : 'أين يلتقي نسبهما؟'}
       sub={caliphs ? names.slice(1).join('، ') : `${names[0]} و${names[1]}`} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="افتح النسب" onPress={open} palette={palette} />}
-      source={sourcesOf(uniqueSources(meetSources(PEOPLE, slugs)))}>
+      source={withNote(sourcesOf(uniqueSources(meetSources(PEOPLE, slugs))), NASAB_NOTE)}>
       <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
   );
