@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { bandTone } from '@/lib/marks';
 import { ScrollView, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
