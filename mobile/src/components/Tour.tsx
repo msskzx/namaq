@@ -109,27 +109,27 @@ export default function Tour({ palette, onDone }: { palette: Palette; onDone: ()
   const hasNext = at < steps.length - 1;
   const hasBack = at > 1;
   const rest = at * width;
-  useOnChange([rest], () => { offset.value = rest; });
+  useOnChange([rest], () => { offset.set(rest); });
   const turnTo = (index: number) => setStep(steps[index]);
   const slide = (dir: 1 | -1) => {
     const target = at + dir;
     if (!width) return turnTo(target);
-    offset.value = withTiming(target * width, { duration: 260 }, finished => { if (finished) scheduleOnRN(turnTo, target); });
+    offset.set(withTiming(target * width, { duration: 260 }, finished => { if (finished) scheduleOnRN(turnTo, target); }));
   };
   const next = () => (last ? onDone() : step === 'opening' ? setStep(steps[1]) : slide(1));
   const swipe = Gesture.Pan().enabled(step !== 'timeline').activeOffsetX([-16, 16]).failOffsetY([-14, 14])
-    .onStart(() => { start.value = offset.value; })
+    .onStart(() => { start.set(offset.get()); })
     .onUpdate(event => {
       const x = event.translationX;
-      offset.value = start.value + ((x > 0 && !hasNext) || (x < 0 && !hasBack) ? x / 4 : x);
+      offset.set(start.get() + ((x > 0 && !hasNext) || (x < 0 && !hasBack) ? x / 4 : x));
     })
     .onEnd(event => {
       const { translationX: x, velocityX: v } = event;
       const target = hasNext && x > 0 && (x > width / 4 || v > FLICK) ? at + 1 : hasBack && x < 0 && (x < -width / 4 || v < -FLICK) ? at - 1 : at;
-      if (target === at) offset.value = withSpring(rest, { damping: 20, stiffness: 220 });
-      else offset.value = withTiming(target * width, { duration: 200 }, finished => { if (finished) scheduleOnRN(turnTo, target); });
+      if (target === at) offset.set(withSpring(rest, { damping: 20, stiffness: 220 }));
+      else offset.set(withTiming(target * width, { duration: 200 }, finished => { if (finished) scheduleOnRN(turnTo, target); }));
     });
-  const strip = useAnimatedStyle(() => ({ transform: [{ translateX: offset.value }] }));
+  const strip = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
 
   const title: Record<TourStep, string> = { opening: '', matrix: '', tree: '', timeline: 'قصص الأنبياء', recite: 'سمّع من المصحف' };
   const hint: Partial<Record<TourStep, string>> = { tree: 'اسحب الشجرة واضغط غصنًا', timeline: 'اضغط نقطة لترى آياتها', recite: 'اضغط لتظهر الآية التالية' };

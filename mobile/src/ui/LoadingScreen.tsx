@@ -13,9 +13,9 @@ export default function LoadingScreen({ words, done, onLayout, onGone }: { words
   const palette = useColorScheme() === 'dark' ? dark : light;
   const opacity = useSharedValue(1);
   useOnChange([done, opacity, onGone], () => {
-    if (done) opacity.value = withTiming(0, { duration: 500 }, finished => { if (finished) scheduleOnRN(onGone); });
+    if (done) opacity.set(withTiming(0, { duration: 500 }, finished => { if (finished) scheduleOnRN(onGone); }));
   });
-  const fade = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: palette.paper }, fade]} onLayout={onLayout} pointerEvents={done ? 'none' : 'auto'}>
       <View style={styles.centre}>

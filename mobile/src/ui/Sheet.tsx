@@ -49,21 +49,21 @@ function Presented({ open, onClose, palette, tall, task, title, onDismiss, child
   useOnChange([open], () => {
     if (open) {
       setShown(true);
-      drag.value = withTiming(0, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) });
+      drag.set(withTiming(0, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
     } else {
-      drag.value = withTiming(screen, { duration: CLOSE_MS, easing: Easing.in(Easing.quad) }, done => { if (done) scheduleOnRN(setShown, false); });
+      drag.set(withTiming(screen, { duration: CLOSE_MS, easing: Easing.in(Easing.quad) }, done => { if (done) scheduleOnRN(setShown, false); }));
     }
   });
 
   const swipe = Gesture.Pan()
     .activeOffsetY(10)
-    .onUpdate(event => { drag.value = Math.max(0, event.translationY); })
+    .onUpdate(event => { drag.set(Math.max(0, event.translationY)); })
     .onEnd(event => {
       if (event.translationY > 100 || event.velocityY > 800) scheduleOnRN(onClose);
-      else drag.value = withTiming(0, { duration: 180 });
+      else drag.set(withTiming(0, { duration: 180 }));
     });
-  const moved = useAnimatedStyle(() => ({ transform: [{ translateY: drag.value }] }));
-  const dim = useAnimatedStyle(() => ({ opacity: interpolate(drag.value, [0, screen * 0.6], [1, 0], 'clamp') }));
+  const moved = useAnimatedStyle(() => ({ transform: [{ translateY: drag.get() }] }));
+  const dim = useAnimatedStyle(() => ({ opacity: interpolate(drag.get(), [0, screen * 0.6], [1, 0], 'clamp') }));
   const handle = task ? <ModalBar title={title} end={task.end} onEnd={leaving.ask} /> : (
     <GestureDetector gesture={swipe}>
       <View>

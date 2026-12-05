@@ -17,10 +17,10 @@ export default function UnderBar({ children, leaves = false, at = 0, onHeight, s
   const away = useHidden(folded);
   const reduced = useReducedMotion();
   const slide = useAnimatedStyle(() => {
-    const moved = reduced ? (folded ? 1 : 0) : away.value;
+    const moved = reduced ? (folded ? 1 : 0) : away.get();
     return {
       transform: [{ translateY: reduced && leaves ? 0 : -moved * TOP_BAR }],
-      opacity: leaves ? interpolate(away.value, [0, 0.7], [1, 0], 'clamp') : 1,
+      opacity: leaves ? interpolate(away.get(), [0, 0.7], [1, 0], 'clamp') : 1,
     };
   });
   return (
