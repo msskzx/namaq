@@ -15,7 +15,7 @@ export type SceneText = { isnad?: Passage; lines: SceneLine[]; blocks: SceneBloc
 export type UnitReport = { unit: Pick<HadithUnitView, 'book' | 'reports'>; report: ReportView };
 export type Told = AppReport | UnitReport;
 
-const SAHIH_TITLES: Record<string, BookId> = { 'صحيح البخاري': 'bukhari', 'صحيح مسلم': 'muslim' };
+const UNIT_BOOKS: Record<string, BookId> = { 'صحيح البخاري': 'bukhari', 'صحيح مسلم': 'muslim', 'فتح الباري بشرح صحيح البخاري': 'fath' };
 const SIYAR = /^https:\/\/shamela\.ws\/book\/10906\/(\d+)$/;
 const SUNNAH = /^https:\/\/sunnah\.com\/(bukhari|muslim):(\d+)$/;
 
@@ -28,12 +28,12 @@ export function citedPlace(url: string): Place {
 }
 
 const unitPlace = ({ unit, report }: UnitReport): Place => {
-  const book = SAHIH_TITLES[unit.book];
+  const book = UNIT_BOOKS[unit.book];
   if (!book) throw new Error(`no book for ${unit.book}`);
   return { book, at: unit.reports.indexOf(report) };
 };
 
-const cut = (place: Place, text: string) => passage(place.book, place.at, text, true);
+const cut = (place: Place, text: string, part = true) => passage(place.book, place.at, text, part);
 
 function blocksOf(place: Place, lines: readonly SceneLine[]): SceneBlock[] {
   return lines.flatMap((line, i): SceneBlock[] => {
@@ -69,7 +69,7 @@ export function reportWords(report: AppReport): { isnad?: Passage; words: Passag
 export function unitWords(told: UnitReport): { frame?: Passage; words: Passage[] } {
   const place = unitPlace(told);
   const { frame, fullText, statements } = told.report;
-  return { ...(frame ? { frame: cut(place, frame) } : {}), words: (fullText ? [fullText] : statements).map(text => cut(place, text)) };
+  return { ...(frame ? { frame: cut(place, frame) } : {}), words: fullText ? [cut(place, fullText, false)] : statements.map(text => cut(place, text, statements.length > 1)) };
 }
 
 export function routeWords(book: 'bukhari' | 'muslim', n: number, route: SahihRoute): { chain: Passage; words: Passage } {
@@ -83,6 +83,6 @@ export function momentWords(moment: Pick<AppMoment, 'isnad' | 'quote' | 'url'>):
   const place = citedPlace(moment.url);
   const isnad = moment.isnad ? { isnad: cut(place, moment.isnad) } : {};
   const split = prophetSaying(moment.quote);
-  if (!split) return { ...isnad, whole: cut(place, moment.quote) };
+  if (!split) return { ...isnad, whole: cut(place, moment.quote, !!moment.isnad) };
   return { ...isnad, lead: cut(place, split.lead), saying: cut(place, split.saying), ...(split.mark ? { mark: cut(place, split.mark) } : {}), ...(split.rest ? { rest: cut(place, split.rest) } : {}) };
 }

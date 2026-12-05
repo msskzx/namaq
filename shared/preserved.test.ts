@@ -59,6 +59,7 @@ const STILL_IMPORT_BOOKS = [
   'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
 ];
 const STILL_REPORT_READS = ['mobile/src/components/SahihSaying.tsx', 'mobile/src/screens/stories.tsx'];
+const STILL_ROUTE_STRINGS = ['mobile/src/components/Sahih.tsx', 'mobile/src/screens/hadith.tsx', 'mobile/src/screens/hadithSahih.tsx'];
 const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
 const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|rahmanHadith)|hadith\/)/;
 
@@ -77,6 +78,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     }
     expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer|passage)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
     expect(using(REPORT_READ).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_REPORT_READS);
+    expect(using(/\b(?:splitRoute|opening)\(|\broute\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_ROUTE_STRINGS);
   });
 
   it("draws every balagha quote as stored: al-Suyuti's paragraphs whole, al-Qazwini's definition named as cut (lines of his text joined across pages)", () => {
@@ -233,7 +235,13 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       const scene = sceneText(one);
       for (const piece of piecesOf(scene)) expect(piece.cut, one.unit.id).toBe(true);
       expect(joinsBack(one.report.fullText!.replace(SPEECH_MARKS, ''), piecesOf(scene), /\s/), one.unit.id).toBe('');
-      expect(unitWords(one).words.map(piece => bookText(piece.text)), one.unit.id).toEqual([one.report.fullText]);
+    }
+    const every = (units as unknown as AppHadith).units.flatMap(unit => unit.reports.map(report => ({ unit, report })));
+    for (const one of every) {
+      const { frame, words } = unitWords(one);
+      expect(frame && bookText(frame.text), one.unit.id).toBe(one.report.frame);
+      expect(words.map(piece => bookText(piece.text)), one.unit.id).toEqual(one.report.fullText ? [one.report.fullText] : one.report.statements);
+      expect(words.every(piece => piece.cut === (words.length > 1 || undefined)), one.unit.id).toBe(true);
     }
   });
 
