@@ -4,8 +4,14 @@ export type AyahWords = Record<string, string[]>;
 
 export const HIZB = '۞';
 export const SAJDA = '۩';
+const END_SIGNS = /[\u06D6-\u06DC\u06E9]+$/;
 
-export const keptSign = (word: string) => (word.endsWith(SAJDA) ? { word: word.slice(0, -SAJDA.length), sign: SAJDA } : { word, sign: '' });
+export function keptSign(word: string) {
+  const sign = END_SIGNS.exec(word)?.[0] ?? '';
+  return { word: word.slice(0, word.length - sign.length), sign };
+}
+
+export const signAlone = (sign: string) => (/^[\u06D6-\u06DC]/.test(sign) ? `\u00A0${sign}` : sign);
 
 export type AyahWordsOf = (key: string) => readonly string[] | undefined;
 

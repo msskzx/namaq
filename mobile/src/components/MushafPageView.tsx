@@ -1,5 +1,5 @@
 import { bandRuns, mushafBand, type MushafBand } from '@shared/quran/quranText/bands';
-import { keptSign } from '@shared/quran/quranText/ayahWords';
+import { keptSign, signAlone } from '@shared/quran/quranText/ayahWords';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { bandTone } from '@/lib/marks';
 import Svg, { Ellipse } from 'react-native-svg';
@@ -382,7 +382,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                           : wordHidden && group.word ? <Veil text={kept.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
                         <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? palette.ink }}>
-                          {wordHidden ? kept.sign : group.word}
+                          {wordHidden ? signAlone(kept.sign) : group.word}
                           {group.marks.map(end => (
                             <Text key={end}>
                               {group.word ? ' ' : ''}
