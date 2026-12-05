@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { ADHKAR, dhikrById } from './adhkar';
-import { adhkarSource, gradeNames } from './adhkarCite';
+import { ADHKAR } from './adhkar';
+import { adhkarCite, adhkarSource } from './adhkarCite';
 
-describe('the grade at the head of a dhikr\'s source line', () => {
-  it('names each scholar when their judgments differ', () => {
-    const item = dhikrById('waking-spirit')!;
-    expect(new Set(item.grades.map(grade => grade.rank)).size).toBeGreaterThan(1);
-    expect(gradeNames(item)).toBe('إسناده صحيح عند النووي، حسن عند ابن حجر');
-    expect(gradeNames(dhikrById('morning-evening-wellbeing')!)).toBe('إسناده صحيح عند الحاكم، حسن عند ابن حجر');
+describe('a dhikr\'s source: books on the line, grades in the sheet', () => {
+  it('names only whole books on the line, so it can end with «وغيرها» rather than cut a name', () => {
+    for (const item of ADHKAR) expect(adhkarSource(item).fit).toEqual([adhkarCite(item.citation), ...item.collections]);
   });
 
-  it('gives the one judgment alone when every scholar agrees, and keeps the book as the line', () => {
+  it('gives every grade in the sheet with the scholar who made it', () => {
     for (const item of ADHKAR) {
-      const source = adhkarSource(item);
-      expect(source.fit?.[0]).toBe(`${gradeNames(item)} · ${source.line}`);
-      if (new Set(item.grades.map(grade => grade.rank)).size === 1) expect(gradeNames(item)).not.toContain(' عند ');
+      const places = adhkarSource(item).places ?? [];
+      for (const grade of item.grades) {
+        const place = places.find(one => one.includes(`«${grade.quote}»`));
+        expect(place, `${item.id}: «${grade.quote}»`).toBeDefined();
+        expect(grade.quote.startsWith('قال ') || place!.startsWith(`${grade.scholar}: `), `${item.id}: ${grade.scholar} named`).toBe(true);
+      }
     }
   });
 });

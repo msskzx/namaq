@@ -97,8 +97,8 @@ test('the adhkar: a time, its list, a dhikr open with its count kept for the day
   await expect(page.getByRole('button', { name: /^عُدَّ مرة/ }).filter({ visible: true }).first()).toHaveAccessibleName(/^عُدَّ مرة، ٠ من ٣،/);
   // The whole report, al-Nawawi's own words, in a second card with its own source (owner, 2026-12-05).
   await expect(await onScreen(page, page.getByText(/هذا لفظ الترمذي/))).toBeVisible();
-  // The dhikr's source line starts with the grade and opens on al-Nawawi's words and the scholar's grade (owner, 2026-11-20).
-  await (await onScreen(page, page.getByRole('button', { name: /^المصدر: حسن صحيح · الأذكار ٧٨ ح٢١٣/ }))).click();
+  // The dhikr's source line names the books; the grades are in its sheet, with al-Nawawi's words (owner, 2026-11-20, 2026-12-05).
+  await (await onScreen(page, page.getByRole('button', { name: /^المصدر: الأذكار ٧٨ ح٢١٣، / }))).click();
   await expect(page.getByText('«قال الترمذي: هذا حديث حسن صحيح»', { exact: false }).filter({ visible: true }).first()).toBeVisible();
 });
 
@@ -108,11 +108,11 @@ test('a search finds a dhikr, on the adhkar page and in the app\'s search, and o
   await page.getByRole('radio', { name: 'الأذكار' }).click();
   await page.getByLabel('ابحث في الأذكار').filter({ visible: true }).first().fill('بك أصبحنا');
   await page.getByRole('button', { name: rowOf('morning-by-you') }).filter({ visible: true }).first().click();
-  await expect(page.getByRole('button', { name: /^المصدر: [^·]+ · الأذكار ٧٧ ح٢٠٨/ }).filter({ visible: true }).first()).toBeInViewport();
+  await expect(page.getByRole('button', { name: /^المصدر: الأذكار ٧٧ ح٢٠٨، / }).filter({ visible: true }).first()).toBeInViewport();
 
   await open(page, '/search');
   await page.getByRole('textbox', { name: /ابحث/ }).first().fill('أنت السلام ومنك السلام');
   const peace = dhikrById('prayer-peace')!.content;
   await page.getByRole('link', { name: peace.kind === 'text' ? peace.text : '' }).first().click();
-  await expect(page.getByRole('button', { name: /^المصدر: [^·]+ · الأذكار ٧١ ح١٨٣/ }).filter({ visible: true }).first()).toBeInViewport();
+  await expect(page.getByRole('button', { name: /^المصدر: الأذكار ٧١ ح١٨٣، / }).filter({ visible: true }).first()).toBeInViewport();
 });
