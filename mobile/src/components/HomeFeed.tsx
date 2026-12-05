@@ -31,7 +31,7 @@ import LifeTimeline, { LifeSheet } from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
 import balaghaTerms from '@shared/data/quran/balaghaTerms';
-import { plainName, examplesOf, termSource } from '@shared/quran/balaghaTerms';
+import { plainName, examplesOf, termPassage, termSource } from '@shared/quran/balaghaTerms';
 import { BookWords, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS } from '@shared/books';
@@ -123,7 +123,7 @@ import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
 import { prophetStory } from '@/lib/prophets';
 import gharib from '@shared/data/quran/gharib';
-import { wordsOf as gharibWordsOf } from '@shared/quran/gharib';
+import { gharibPassage, wordsOf as gharibWordsOf } from '@shared/quran/gharib';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { mukhtarHeading, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
@@ -132,7 +132,6 @@ import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource } from './GharibSheet';
 import LitAyat from './quran/text/LitAyat';
-import BookRuns from './quran/text/BookRuns';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
 import { TuhfaVerse } from '@/components/TuhfaVerse';
 import { PROPHET_STORY } from '@shared/quiz/prophetStory';
@@ -1198,7 +1197,7 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
       source={sourcesOf([termSource(quote)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>
-        <BookWords text={quote.text} palette={palette} lines={TERM_LINES} size={18} />
+        <BookWords passage={termPassage(quote)} palette={palette} lines={TERM_LINES} size={18} />
         {example && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>من أمثلته</Text>
@@ -1221,7 +1220,7 @@ const gharibItems = () => gharib.entries.flatMap((entry, at) => {
 function GharibPost({ id, palette }: { id: string; palette: Palette }) {
   const entry = gharib.entries[Number(id)];
   if (!entry) return null;
-  const [surah, page, shamelaId, text, [[ayah, from, to]]] = entry;
+  const [surah, page, shamelaId, , [[ayah, from, to]]] = entry;
   const key = `${surah}:${ayah}`;
   const words = ayahMushafWords(key);
   const lemmas = from === to ? lemmasAtMushafWord(wordCounts, key, from) : [];
@@ -1233,7 +1232,7 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
         <LitAyat ayat={[{ key, words, lit: gharibWordsOf(entry, ayah), number: ayah }]} menu={key} palette={palette} />
         <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
-        <BookRuns text={text} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={gharibPassage(gharib, Number(id))} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </View>
     </Post>
   );

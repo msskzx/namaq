@@ -5,19 +5,20 @@ import { sourcesOf } from '@/ui/SourceLine';
 import Chip from '@/ui/Chip';
 import itqan from '@shared/data/quran/itqanBalagha';
 import { num } from '@shared/quran/arabicNumber';
-import { exampleSource, exampleWords, termSource, type BalaghaTerm, type TermExample, type TermQuote } from '@shared/quran/balaghaTerms';
+import { examplePassage, exampleSource, exampleWords, termPassage, termSource, type BalaghaTerm, type TermExample, type TermQuote } from '@shared/quran/balaghaTerms';
+import type { Passage } from '@shared/bookText';
 import { surahNames } from '@/lib/branches';
 import { placesLabel } from '@shared/quran/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { openMushaf } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
-import BookRuns from './quran/text/BookRuns';
 import LitAyat from './quran/text/LitAyat';
 import { useLinked } from '@/lib/linksOff';
+import Preserved from '@/ui/Preserved';
 
-export function BookWords({ text, palette, lines, size = 18 }: { text: string; palette: Palette; lines?: number; size?: number }) {
+export function BookWords({ passage, palette, lines, size = 18 }: { passage: Passage; palette: Palette; lines?: number; size?: number }) {
   return (
-    <BookRuns text={text} quran={palette.quote} lines={lines} style={{ color: palette.ink, fontSize: size, lineHeight: size * 1.85, textAlign: 'right', writingDirection: 'rtl' }} />
+    <Preserved passage={passage} quran={palette.quote} lines={lines} style={{ color: palette.ink, fontSize: size, lineHeight: size * 1.85, textAlign: 'right', writingDirection: 'rtl' }} />
   );
 }
 
@@ -31,7 +32,7 @@ export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
       {term.defines && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تعريفه</Text>}
       {term.quotes.map((quote, i) => (
         <View key={`${quote.book}${quote.id}/${i}`}>
-          <BookWords text={quote.text} palette={palette} />
+          <BookWords passage={termPassage(quote)} palette={palette} />
           {mixed && quote.book !== term.quotes[i + 1]?.book && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginBottom: 8 }}>{BY[quote.book]}</Text>}
         </View>
       ))}
@@ -60,7 +61,7 @@ export function TermExampleCard({ example, head, palette }: { example: TermExamp
       <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
       {example.inDefinition
         ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>ذكرها في كلامه المنقول في التعريف أعلاه.</Text>
-        : <BookWords text={example.text} palette={palette} />}
+        : <BookWords passage={examplePassage(example)} palette={palette} />}
     </SharedCard>
   );
 }

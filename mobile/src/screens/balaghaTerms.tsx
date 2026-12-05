@@ -12,7 +12,8 @@ import { back, goTo } from '@/lib/ways';
 import terms from '@shared/data/quran/balaghaTerms';
 import itqan from '@shared/data/quran/itqanBalagha';
 import { counted } from '@shared/quran/arabicNumber';
-import { chapterTitle, plainName, searchTerms, examplesOf, termsByChapter } from '@shared/quran/balaghaTerms';
+import { chapterTitle, plainName, searchTerms, examplesOf, termPassage, termsByChapter } from '@shared/quran/balaghaTerms';
+import Preserved from '@/ui/Preserved';
 
 export default function BalaghaTermsScreen() {
   const palette = usePalette();
@@ -42,7 +43,7 @@ export default function BalaghaTermsScreen() {
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: palette.ink, fontSize: 19, textAlign: 'right' }}>{name}</Text>
-                    <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{plainName(term.quotes[0].text)}</Text>
+                    <Preserved passage={termPassage(term.quotes[0])} quran={palette.muted} lines={1} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }} />
                   </View>
                   <Text style={{ color: palette.muted, fontSize: 13 }}>{counted(count, ['مثال', 'مثالان', 'أمثلة'])}</Text>
                   <ChevronLeft size={18} color={palette.muted} />
