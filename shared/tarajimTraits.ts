@@ -48,15 +48,24 @@ export function traitSpans(text: string): TraitSpan[] {
   return out;
 }
 
-export function traitChips<F extends { text: string }>(facts: F[], by: (fact: F) => string | undefined) {
-  const chips = new Map<string, string[]>();
-  for (const fact of facts) {
-    const sayer = by(fact);
-    for (const span of traitSpans(fact.text)) {
-      const names = chips.get(span.label) ?? [];
-      if (sayer && !names.includes(sayer)) names.push(sayer);
-      chips.set(span.label, names);
-    }
+// see docs/plans/muajam.md
+export const TRAIT_HEADINGS: Record<string, readonly [heading: string, sentence: string]> = {
+  'آدم': ['ءدم', 'الادم من الناس'], 'شديد الأدمة': ['ءدم', 'الادم من الناس'], 'ربعة': ['ربع', 'رجل ربعة'], 'مربوع': ['ربع', 'رجل ربعة'], 'جعد': ['جعد', 'شعر جعد'], 'الجعد الأبيض': ['جعد', 'شعر جعد'], 'مسترق الوركين': ['ورك', 'الورك ما فوق الفخذ'],
+  'نحيف': ['نحف', 'فهو نحيف'], 'خفيف العارضين': ['عرض', 'خفيف العارضين'], 'غائر العينين': ['غور', 'عينه دخلت في راسه'], 'ناتئ الجبهة': ['نتء', 'فهو ناتئ'], 'يخضب': ['خضب', 'واختضب بالحناء'], 'يخضب بالحناء والكتم': ['خضب', 'واختضب بالحناء'],
+  'يخضب بالصفرة': ['خضب', 'واختضب بالحناء'], 'يخضب بالسواد': ['خضب', 'واختضب بالحناء'], 'كث اللحية': ['كثث', 'كث الشيء'], 'جلد': ['جلد', 'الجلد بفتحتين الصلابة'], 'صيت': ['صوت', 'رجل صيت'], 'له عقيصتان': ['عقص', 'العقيصة الضفيرة'], 'أثط': ['ثطط', 'رجل اثط'],
+  'بعيد ما بين المنكبين': ['نكب', 'والمنكب كالمجلس'], 'ذا ضفيرتين': ['ضفر', 'والضفيرة العقيصة'], 'له ضفيرتان': ['ضفر', 'والضفيرة العقيصة'], 'أشعث الرأس': ['شعث', 'مصدر الاشعث'], 'مهيب': ['هيب', 'ومهيب يهابه'], 'أقلص الشفتين': ['قلص', 'شفة قالصة'],
+  'عبل الذراعين': ['عبل', 'رجل عبل الذراعين'], 'مقرون الحاجبين': ['قرن', 'المقرون الحاجبين'], 'وسيم': ['وسم', 'فلان وسيم'], 'أعسر': ['عسر', 'رجل اعسر'], 'أعرج': ['عرج', 'فهو اعرج'], 'أصلع': ['صلع', 'رجل اصلع'], 'شديد الصلع': ['صلع', 'رجل اصلع'],
+  'مليح': ['ملح', 'فهو مليح'], 'أشيب': ['شيب', 'والاشيب'], 'أزهر اللون': ['زهر', 'رجل ازهر'], 'حسن الثغر': ['ثغر', 'الثغر ما تقدم من الاسنان'], 'رحب الصدر': ['رحب', 'رحب الصدر'], 'وقور': ['وقر', 'فهو وقور'], 'ضرير': ['ضرر', 'رجل ضرير'],
+  'ساقط الثنيتين': ['ثني', 'والثنية واحدة الثنايا'],
+};
+
+export type TraitWord = { label: string; heading: string; sentence: string };
+
+export function traitWords(facts: readonly { text: string }[]): TraitWord[] {
+  const seen = new Map<string, TraitWord>();
+  for (const fact of facts) for (const { label } of traitSpans(fact.text)) {
+    const [heading, sentence] = TRAIT_HEADINGS[label] ?? [];
+    if (heading && sentence && !seen.has(heading)) seen.set(heading, { label, heading, sentence });
   }
-  return [...chips].map(([label, names]) => ({ label, names, agreed: names.length > 1 }));
+  return [...seen.values()];
 }

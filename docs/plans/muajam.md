@@ -34,3 +34,7 @@ Left out: لسان العرب (48 MB, no per-root index on the host; a download 
 1. Mukhtar al-Sihah built in, as a tab on the word sheet and the word page.
 2. The «المعجم» page and the entry page. The feed card and the quiz wait for the owner's sketch.
 3. Maqayis as a download.
+
+## A person's «صفته»
+
+The person page shows each appearance report as the book prints it, with the book's own words that bring it in («وعن الزهري، قال:», «وقيل:») when they come right before it (`lead`, from the report's frame in `src/lib/model/appPeople.ts`). There are no labels of ours over it. Under the reports, «معاني كلماته» lists the trait words that Mukhtar al-Sihah explains, and a tap opens that entry in a sheet. `TRAIT_HEADINGS` (`shared/tarajimTraits.ts`) gives each trait the heading it is filed under and the word as the entry holds it, and a test checks that the entry has that word. A trait whose word the entry lacks gets no chip: «معروق» is not under «ع ر ق», and «مرادف» is not under «ر د ف». The list covers the words an average reader may not know; common ones (طويل، أبيض) have no chip.

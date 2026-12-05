@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { traitChips, traitSpans } from './tarajimTraits';
+import { TRAIT_HEADINGS, traitSpans, traitWords } from './tarajimTraits';
+import { mukhtarOfHeading, mukhtarSentence } from './lexicon/mukhtar';
 import peopleJson from './data/tarajim/people.json';
 
 const sentences = (peopleJson as { appearance?: { text: string }[] }[]).flatMap(person => (person.appearance ?? []).map(fact => fact.text));
@@ -18,19 +19,17 @@ describe('a person\'s looks in the book\'s words', () => {
     expect(labels('حسن الوجه، إذا مشى أسرع، ولا يغير شعره')).toEqual(['حسن الوجه', 'لا يغير شعره']);
   });
 
-  it('names under a chip only the sayers the book names; an unnamed «وقيل» lights its words but is no second voice', () => {
-    const facts = [
-      { text: 'كان أبو بكر أبيض أصفر', by: 'الزهري' },
-      { text: 'كان أبيض نحيفا', by: undefined },
-    ];
-    const chips = traitChips(facts, fact => fact.by);
-    expect(chips).toEqual([
-      { label: 'أبيض', names: ['الزهري'], agreed: false },
-      { label: 'أصفر', names: ['الزهري'], agreed: false },
-      { label: 'نحيف', names: [], agreed: false },
-    ]);
-    const two = traitChips([{ text: 'كان طويلا', by: 'عروة' }, { text: 'كان رجلا طويلا', by: 'الذهبي' }], fact => fact.by);
-    expect(two).toEqual([{ label: 'طويل', names: ['عروة', 'الذهبي'], agreed: true }]);
+  it('links a trait word only to a Mukhtar al-Sihah sentence that is there', () => {
+    for (const [label, [heading, sentence]] of Object.entries(TRAIT_HEADINGS)) {
+      const found = mukhtarOfHeading(heading);
+      expect(found, label).not.toBeNull();
+      expect(mukhtarSentence(found!.at, sentence), `${label} → ${heading}: ${sentence}`).not.toBeNull();
+    }
+  });
+
+  it('gives one word per entry, in the order the reports give them', () => {
+    expect(traitWords([{ text: 'كان أبيض نحيفا خفيف العارضين، يخضب شيبه بالحناء والكتم' }, { text: 'كان نحيفا جعدا' }]).map(word => word.label))
+      .toEqual(['نحيف', 'خفيف العارضين', 'يخضب', 'جعد']);
   });
 
   it('finds at least one trait in every appearance sentence of the book that describes a body', () => {
