@@ -30,9 +30,9 @@ type Scroller = ComponentRef<typeof ScrollView>;
 
 const openStory = (slug: string) => goTo({ pathname: '/story', params: { slug } });
 
-function StoryRow({ name, slug, palette, onLeave }: { name: string; slug: string; palette: Palette; onLeave?: () => void }) {
+function StoryRow({ name, slug, palette, onLeave, top = true }: { name: string; slug: string; palette: Palette; onLeave?: () => void; top?: boolean }) {
   return (
-    <TapRow onPress={() => { onLeave?.(); openStory(slug); }} role="link" label={name} style={{ alignItems: 'center', gap: 6, borderTopWidth: 1, borderColor: `${palette.rule}70` }}>
+    <TapRow onPress={() => { onLeave?.(); openStory(slug); }} role="link" label={name} style={{ alignItems: 'center', gap: 6, borderTopWidth: top ? 1 : 0, borderColor: `${palette.rule}70` }}>
       <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{name}</Text>
       <ChevronLeft size={18} color={palette.muted} />
     </TapRow>
@@ -50,19 +50,25 @@ function BattleLink({ slug, palette, onLeave, row = false }: { slug: string; pal
   );
 }
 
-function ChapterStories({ chapter, palette, onLeave }: { chapter: StoryChapter; palette: Palette; onLeave?: () => void }) {
-  return chapter.stories.map(story => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} onLeave={onLeave} />);
+function ChapterStories({ chapter, palette, onLeave, bare = false }: { chapter: StoryChapter; palette: Palette; onLeave?: () => void; bare?: boolean }) {
+  return chapter.stories.map((story, i) => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} onLeave={onLeave} top={!(bare && i === 0)} />);
 }
 
 function ChapterCard({ chapter, palette }: { chapter: StoryChapter; palette: Palette }) {
   const battle = CHAPTER_BATTLE[chapter.name];
+  const named = !(chapter.stories.length === 1 && chapter.stories[0].name === chapter.name);
   return (
     <Card palette={palette} pad={[4, 14]} gap={0}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40 }}>
-        <Text accessibilityRole="header" style={{ flex: 1, color: palette.muted, fontSize: 15, textAlign: 'right' }}>{chapter.name}</Text>
-        {battle ? <BattleLink slug={battle} palette={palette} /> : null}
-      </View>
-      <ChapterStories chapter={chapter} palette={palette} />
+      {battle ? (
+        <TapRow onPress={() => goTo({ pathname: '/battle', params: { slug: battle } })} role="link" label={chapter.name} hint="صفحة الغزوة" style={{ alignItems: 'center', gap: 6 }}>
+          <FEATURE_ICON.battles size={18} color={palette.accent} />
+          <Text accessibilityRole="header" style={{ flex: 1, color: palette.accent, fontSize: 16, textAlign: 'right' }}>{chapter.name}</Text>
+          <ChevronLeft size={16} color={palette.accent} />
+        </TapRow>
+      ) : named ? (
+        <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingTop: 6, paddingBottom: 4 }}>{chapter.name}</Text>
+      ) : null}
+      <ChapterStories chapter={chapter} palette={palette} bare={!battle && !named} />
     </Card>
   );
 }
