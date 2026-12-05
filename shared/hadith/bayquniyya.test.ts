@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bookText } from '../bookText';
 import { BAYQUNIYYA, HADITH_TERMS, halfPassages, termsMatching, termsOfVerse, versesMatching } from './bayquniyya';
-import { ASKED, bayquniyyaQuestions } from '../quiz/bayquniyya';
+import { ASKED, bayquniyyaQuestions, rhymesOf } from '../quiz/bayquniyya';
 import { rhyme } from '../tajwid/questions';
 import { givesAway } from '../quiz/giveaway';
 
@@ -42,9 +42,14 @@ describe('«البيقونية: أكمل البيت»', () => {
     }
   });
 
-  it('offers only halves that rhyme with the right one, so the rhyme of the shown half tells nothing', () => {
-    for (const question of questions)
-      expect(question.choices.filter(choice => rhyme(choice.value) !== rhyme(question.correctAnswer)).map(choice => choice.value), question.key).toEqual([]);
+  it('asks every verse that teaches a term, its wrong halves rhyming with the right one as far as the poem has them (owner, 2026-12-05: a quiz is for learning)', () => {
+    expect(ASKED.every(verse => termsOfVerse(verse.number).length)).toBe(true);
+    expect(BAYQUNIYYA.verses.filter(verse => termsOfVerse(verse.n).length).length).toBe(ASKED.length);
+    for (const question of questions) {
+      const verse = ASKED.find(each => each.second === question.correctAnswer)!;
+      const rhyming = question.choices.filter(choice => choice.value !== question.correctAnswer && rhyme(choice.value) === rhyme(question.correctAnswer)).length;
+      expect(rhyming, question.key).toBe(Math.min(rhymesOf(verse).length, question.choices.length - 1));
+    }
   });
 
   it('never offers the half that names the poem, which the quiz\'s own name would point to', () => {
