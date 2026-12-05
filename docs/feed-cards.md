@@ -22,7 +22,7 @@ start of one al-Nawawi takes whole from the Sahihayn and the «من أخرجه»
 by `components/HadithBooks`, the page's own view), al-Bukhari's chain for one (من الإسناد, the drawing «الرسم» of his record
 for one of those hadith with the start of the saying, opening the hadith's page; `IsnadPost` drawn by `components/Isnad`), a hadith of Sahih al-Bukhari or Sahih Muslim whole
 (من صحيح البخاري / من صحيح مسلم, its kitab › bab in the head, Muslim's bab marked «تبويب النووي», drawn by `SahihHadithView`, the
-hadith page's own view, opening the hadith's page; `SahihPost`, only once the book is downloaded on the phone), a word of the Quran (من غريب القرآن, the ayah with the words
+hadith page's own view, opening the hadith's page; `SahihPost`, only once the book is downloaded on the phone), a word of the Quran in its dictionary entry (من المعجم, the ayah with the word lit, a thin rule, then the word's Mukhtar al-Sihah entry whole in a quote bar, opening the entry's page; `LexiconPost`, phone only, one word per entry and per ayah; owner picked the layout 2026-12-05), a word of the Quran (من غريب القرآن, the ayah with the words
 Ibn Qutaybah quotes lit and his entry whole, opening the word's page, or the ayah's page for a phrase; `GharibPost`, phone only),
 a rule of Tuhfat al-Atfal (من تحفة الأطفال, the rule's verses as on the poem's page and «حروفه» where the poem names the letters,
 opening the poem at the first verse; `TuhfaPost` from `shared/tajwid/passages.ts`, phone only), a dhikr of the adhkar page (من الأذكار, its times and how often in the
@@ -204,5 +204,4 @@ timeline), رتّب, من شهدها؟ / من أمير السرية؟, فيمَ 
 - «مشاهد» has no quiz kind yet: what the darknesses stand for differs between the scholars (each shown by name), so a question
   would ask a disputed point. An order question on the layers is a candidate once more scenes exist. «الرحمن» is still pages
   of ayat and hadith that the Quran and hadith quizzes already ask about.
-- «المعجم» (Mukhtar al-Sihah): the quiz «في أي مادة؟» is in (`shared/quiz/lexiconRoot.ts`, owner picked it 2026-12-05). The card waits for the owner's pick of its layout.
 - Tarajim: the battles have the moment card and the sira stories the story card; the people have «من التراجم», «صلة», «من حياته», «لقب وصاحبه», «كنية وصاحبها», «نسبه», «صلاته», «صلة بينهم», «حياتهما», «أين يلتقي نسبهما؟» and the rings.

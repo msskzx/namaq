@@ -6,12 +6,16 @@
 flowchart RL
   me["مادة المعجم"]
   style me stroke-width:3px
-  in0(["المعجم"]) --> me
+  in0(["الرئيسية"]) --> me
+  in1(["مدونتي"]) --> me
+  in2(["المعجم"]) --> me
   me -- "…" --> out0["الكلمة"]
 ```
 
 ## Ways in
 
+- [الرئيسية](home.md)
+- [مدونتي](library.md)
 - [المعجم](lexicon.md)
 
 ## What it opens

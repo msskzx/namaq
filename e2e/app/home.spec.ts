@@ -436,6 +436,26 @@ test.describe('a new user', () => {
     });
   });
 
+  test.describe('with المعجم picked', () => {
+    test.use({ seed: { interests: '["lexicon"]', 'interests-surprise': '0' } });
+
+    test("the dictionary card opens its Mukhtar entry, and «في أي مادة؟» asks in the feed with the book under it", async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByText('من المعجم', { exact: true }).first();
+      const quiz = page.getByRole('heading', { name: 'في أي مادة؟', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 3000);
+        await expect(head).toBeAttached({ timeout: 1000 });
+        await expect(quiz).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      await expect(quiz.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]').getByText('مختار الصحاح', { exact: false }).first()).toBeAttached();
+      await head.scrollIntoViewIfNeeded();
+      await page.getByRole('button', { name: 'افتح المادة' }).first().click();
+      await expect(page).toHaveURL(/lexicon-entry\?at=\d+/, { timeout: 20_000 });
+    });
+  });
+
   test.describe('with مصطلح الحديث picked', () => {
     test.use({ seed: { interests: '["mustalah"]', 'interests-surprise': '0' } });
 

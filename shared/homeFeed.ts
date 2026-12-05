@@ -120,7 +120,7 @@ export function feedRound(interests: readonly Interest[], round: number, day: nu
 export const dayStart = (count: number, day: number, salt: number) => (count ? spin(day * 7 + salt * 13, count) : 0);
 
 export const LIST_KINDS = ['note-tafsir', 'note-qiraat', 'note-irab', 'note-balagha', 'term', 'scene', 'mashahid', 'hadith', 'bukhari', 'muslim', 'rajab',
-  'recorded', 'isnad', 'prophets', 'sira', 'moment', 'tarajim', 'tie', 'laqab', 'kunya', 'life', ...DRAWING_CARD_KINDS, 'battle-year', 'battle-armies', 'group', 'lives', 'meet', 'ring', 'gharib', 'tuhfa', 'adhkar', 'hadith-term'] as const satisfies readonly FeedCardKind[];
+  'recorded', 'isnad', 'prophets', 'sira', 'moment', 'tarajim', 'tie', 'laqab', 'kunya', 'life', ...DRAWING_CARD_KINDS, 'battle-year', 'battle-armies', 'group', 'lives', 'meet', 'ring', 'gharib', 'lexicon', 'tuhfa', 'adhkar', 'hadith-term'] as const satisfies readonly FeedCardKind[];
 export type ListKind = (typeof LIST_KINDS)[number];
 
 export const listStart = (list: readonly string[], kind: ListKind, day: number, after?: string) =>

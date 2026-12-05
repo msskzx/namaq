@@ -7,14 +7,16 @@ flowchart RL
   me["المعجم"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["المكتبة"]) --> me
-  in2(["القرآن"]) --> me
+  in1(["مدونتي"]) --> me
+  in2(["المكتبة"]) --> me
+  in3(["القرآن"]) --> me
   me -- "…" --> out0["مادة المعجم"]
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
+- [مدونتي](library.md)
 - [المكتبة](books.md)
 - [القرآن](quran.md)
 
