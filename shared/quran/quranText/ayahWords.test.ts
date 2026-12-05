@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import trees from './corpus';
 import type { MushafPage } from '../readerPage';
-import { ayahWordsOf, corpusWordsAt, HIZB, pageWordsAt, SPLITS, wordsOnly } from './ayahWords';
+import { ayahWordsOf, corpusWordsAt, HIZB, keptSign, pageWordsAt, SAJDA, SPLITS, wordsOnly } from './ayahWords';
 
 const pages: MushafPage[] = Array.from({ length: 604 }, (_, at) => JSON.parse(readFileSync(join(__dirname, `../../data/quran/mushaf/${at + 1}.json`), 'utf8')));
 const words = ayahWordsOf(pages);
@@ -21,6 +21,14 @@ describe('ayah words from the Madina pages', () => {
     expect(words['2:181'][9].endsWith('\u06DA')).toBe(true);
     expect(all.filter(token => token === HIZB).length).toBe(pages.flatMap(page => page.items).flatMap(item => ('line' in item ? item.line : [])).filter(token => token === HIZB).length);
     expect(all.filter(token => token !== HIZB && !LETTER.test(token))).toEqual([]);
+  });
+
+  it('parts every sajda from its word so recite mode can keep it showing, every letter kept (owner 2026-12-05)', () => {
+    const sajdas = Object.values(words).flat().filter(token => token.includes(SAJDA));
+    expect(sajdas.map(keptSign).map(({ sign }) => sign)).toEqual(sajdas.map(() => SAJDA));
+    expect(sajdas.map(keptSign).map(({ word, sign }) => word + sign)).toEqual(sajdas);
+    expect(sajdas.map(keptSign).filter(({ word }) => word.includes(SAJDA))).toEqual([]);
+    expect(keptSign('أول')).toEqual({ word: 'أول', sign: '' });
   });
 
   it('is where the trees take their words: every ayah of trees.json holds the page\'s words, signs and all', () => {
