@@ -15,7 +15,7 @@ const BOOKMARK = 'm19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z';
 export const FASILA = 'M9 3h6v18l-3-3.2L9 21z';
 
 function Bulb({ color, drawn, glow }: { color: string; drawn: SharedValue<number>; glow: boolean }) {
-  const strike = useAnimatedProps(() => ({ strokeDashoffset: STRIKE * (1 - drawn.value) }));
+  const strike = useAnimatedProps(() => ({ strokeDashoffset: STRIKE * (1 - drawn.get()) }));
   return (
     <Svg width={SIZE} height={SIZE} viewBox="0 0 24 24" fill={glow ? `${color}33` : 'none'} stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
       <Path d={BULB} />
@@ -39,21 +39,21 @@ export default function BulbPop({ pop, palette }: { pop: Pop | null; palette: Pa
   const drawn = useSharedValue(0);
   useOnChange([pop?.id], () => {
     if (!pop || reduced) return;
-    progress.value = 0;
-    progress.value = withTiming(1, { duration: DURATION, easing: Easing.out(Easing.quad) });
-    turned.value = 0;
-    turned.value = withTiming(1, { duration: DURATION / 2 });
-    drawn.value = pop.on ? 0 : 1;
-    drawn.value = withTiming(pop.on ? 1 : 0, { duration: DURATION / 2 });
+    progress.set(0);
+    progress.set(withTiming(1, { duration: DURATION, easing: Easing.out(Easing.quad) }));
+    turned.set(0);
+    turned.set(withTiming(1, { duration: DURATION / 2 }));
+    drawn.set(pop.on ? 0 : 1);
+    drawn.set(withTiming(pop.on ? 1 : 0, { duration: DURATION / 2 }));
   });
   const box = useAnimatedStyle(() => ({
-    opacity: interpolate(progress.value, [0, 0.5, 1], [1, 1, 0]),
-    transform: [{ scale: interpolate(progress.value, [0, 0.25, 1], [0.7, 1, 1.05]) }],
+    opacity: interpolate(progress.get(), [0, 0.5, 1], [1, 1, 0]),
+    transform: [{ scale: interpolate(progress.get(), [0, 0.25, 1], [0.7, 1, 1.05]) }],
   }));
-  const lit = useAnimatedStyle(() => ({ opacity: interpolate(drawn.value, [0, 0.6, 1], [1, 1, 0]) }));
-  const struck = useAnimatedStyle(() => ({ opacity: interpolate(drawn.value, [0, 0.6, 1], [0, 0, 1]) }));
-  const before = useAnimatedStyle(() => ({ opacity: 1 - turned.value }));
-  const after = useAnimatedStyle(() => ({ opacity: turned.value }));
+  const lit = useAnimatedStyle(() => ({ opacity: interpolate(drawn.get(), [0, 0.6, 1], [1, 1, 0]) }));
+  const struck = useAnimatedStyle(() => ({ opacity: interpolate(drawn.get(), [0, 0.6, 1], [0, 0, 1]) }));
+  const before = useAnimatedStyle(() => ({ opacity: 1 - turned.get() }));
+  const after = useAnimatedStyle(() => ({ opacity: turned.get() }));
   if (!pop || reduced) return null;
   const mark = pop.kind === 'fasila' ? { path: FASILA, color: palette.accent } : { path: BOOKMARK, color: palette.root };
   return (

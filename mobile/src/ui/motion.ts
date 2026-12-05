@@ -6,7 +6,7 @@ export const SHOW = { duration: 260, easing: Easing.out(Easing.cubic) };
 
 export function useHidden(hidden: boolean): SharedValue<number> {
   const away = useSharedValue(hidden ? 1 : 0);
-  useOnChange([hidden, away], () => { away.value = withTiming(hidden ? 1 : 0, hidden ? HIDE : SHOW); });
+  useOnChange([hidden, away], () => { away.set(withTiming(hidden ? 1 : 0, hidden ? HIDE : SHOW)); });
   return away;
 }
 
@@ -14,10 +14,10 @@ export function useSlideAway(hidden: boolean, edge: 'top' | 'bottom', size: numb
   const away = useHidden(hidden);
   const reduced = useReducedMotion();
   const content = useAnimatedStyle(() => ({
-    transform: [{ translateY: reduced ? 0 : interpolate(away.value, [0, 1], [0, edge === 'top' ? -size : size]) }],
-    opacity: interpolate(away.value, [0, 0.7], [1, 0], 'clamp'),
+    transform: [{ translateY: reduced ? 0 : interpolate(away.get(), [0, 1], [0, edge === 'top' ? -size : size]) }],
+    opacity: interpolate(away.get(), [0, 0.7], [1, 0], 'clamp'),
   }));
-  const frame = useAnimatedStyle(() => ({ height: reduced ? (away.value < 1 ? size : 0) : interpolate(away.value, [0, 1], [size, 0]) }));
+  const frame = useAnimatedStyle(() => ({ height: reduced ? (away.get() < 1 ? size : 0) : interpolate(away.get(), [0, 1], [size, 0]) }));
   return { content, frame };
 }
 

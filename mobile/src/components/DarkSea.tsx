@@ -83,29 +83,29 @@ export default function DarkSea() {
   const timer = useLater();
   const words = useMemo(() => darkSeaWords(ayahMushafWords), []);
   const look = useDerivedValue(() => {
-    const i = Math.min(LAST - 1, Math.floor(pos.value)), f = clamp(pos.value - i);
+    const i = Math.min(LAST - 1, Math.floor(pos.get())), f = clamp(pos.get() - i);
     return LOOKS[i] + (LOOKS[i + 1] - LOOKS[i]) * f;
   });
-  useAnimatedReaction(() => (pos.value > DARK - 0.98 && pos.value < DARK ? DARK : Math.round(pos.value)), (now, before) => { if (now !== before) scheduleOnRN(setPage, now); });
+  useAnimatedReaction(() => (pos.get() > DARK - 0.98 && pos.get() < DARK ? DARK : Math.round(pos.get())), (now, before) => { if (now !== before) scheduleOnRN(setPage, now); });
 
   const goTo = (target: number, at?: number) => {
     'worklet';
-    const from = at ?? pos.value;
+    const from = at ?? pos.get();
     const to = Math.max(0, Math.min(LAST, target));
-    if (reduced) { pos.value = to; return; }
+    if (reduced) { pos.set(to); return; }
     if (to === DARK && from < DARK - 0.5) {
       const base = DARK - 1, step = (k: number) => withTiming(base + k / 4, { duration: 700 });
-      pos.value = withSequence(withTiming(base, { duration: Math.max(1, (base - from) * 600) }), step(1), withDelay(450, step(2)), withDelay(450, step(3)), withDelay(450, step(4)));
-    } else pos.value = withTiming(to, { duration: 700 });
+      pos.set(withSequence(withTiming(base, { duration: Math.max(1, (base - from) * 600) }), step(1), withDelay(450, step(2)), withDelay(450, step(3)), withDelay(450, step(4))));
+    } else pos.set(withTiming(to, { duration: 700 }));
   };
   const stop = () => { timer.cancel(); setPlaying(false); };
   const pan = Gesture.Pan()
     .activeOffsetY([-12, 12])
-    .onStart(() => { cancelAnimation(pos); start.value = pos.value; scheduleOnRN(stop); })
-    .onUpdate(event => { pos.value = Math.min(LAST, Math.max(0, start.value - event.translationY / (height * 0.45))); })
+    .onStart(() => { cancelAnimation(pos); start.set(pos.get()); scheduleOnRN(stop); })
+    .onUpdate(event => { pos.set(Math.min(LAST, Math.max(0, start.get() - event.translationY / (height * 0.45)))); })
     .onEnd(event => {
-      let target = Math.round(pos.value);
-      if (Math.abs(event.velocityY) > 350) target = event.velocityY < 0 ? Math.floor(start.value) + 1 : Math.ceil(start.value) - 1;
+      let target = Math.round(pos.get());
+      if (Math.abs(event.velocityY) > 350) target = event.velocityY < 0 ? Math.floor(start.get()) + 1 : Math.ceil(start.get()) - 1;
       goTo(target);
     });
 
@@ -114,13 +114,13 @@ export default function DarkSea() {
     if (page >= LAST) { timer.cancel(); setPlaying(false); return; }
     timer.after(restOf(page) + (page === DARK ? 4600 : 0), () => goTo(page + 1, page));
   });
-  const play = () => { if (playing) return stop(); if (page >= LAST) { pos.value = 0; setPage(0); } setPlaying(true); };
+  const play = () => { if (playing) return stop(); if (page >= LAST) { pos.set(0); setPage(0); } setPlaying(true); };
 
   const top = useAnimatedStyle(() => {
-    const dimming = pos.value > DARK - 1 + 0.02 && pos.value < DARK - 0.03;
-    return { opacity: withTiming(dimming || look.value > 6.3 ? 0 : 1, { duration: 600 }) };
+    const dimming = pos.get() > DARK - 1 + 0.02 && pos.get() < DARK - 0.03;
+    return { opacity: withTiming(dimming || look.get() > 6.3 ? 0 : 1, { duration: 600 }) };
   });
-  const last = useAnimatedStyle(() => ({ opacity: withTiming(look.value > 6.85 && pos.value < END + 0.4 ? 1 : 0, { duration: 1200 }) }));
+  const last = useAnimatedStyle(() => ({ opacity: withTiming(look.get() > 6.85 && pos.get() < END + 0.4 ? 1 : 0, { duration: 1200 }) }));
 
   const step = PAGES[page];
   const shown = wordsPage(page);

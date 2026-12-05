@@ -66,3 +66,12 @@ So the list can only shrink. Never re-create it with `--suppress-rule` to make r
 
 The same list holds the React Compiler rules (`react-hooks/set-state-in-effect`, `refs`, `immutability`,
 `preserve-manual-memoization`, `purity`, `use-memo`), which are errors from this step on.
+
+## Animated values
+
+Read and write a Reanimated shared value with `get()` and `set()`, never through `.value`. Reanimated documents these two
+as the API that follows the React Compiler's rules
+([useSharedValue, React Compiler support](https://docs.swmansion.com/react-native-reanimated/docs/core/useSharedValue)):
+the compiler takes `x.value = …` for a write to a value React owns, and stops optimizing the component. The same rule
+of the docs still holds: reading or writing one is a side effect, so do it in a worklet, a gesture callback, an event
+handler or a hook from the table above, not while rendering.

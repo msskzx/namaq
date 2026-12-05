@@ -54,12 +54,12 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
     .failOffsetY([-12, 12])
     .onUpdate(event => {
       const open = event.translationX > 0 ? hasNext : hasPrev;
-      x.value = open ? event.translationX : event.translationX / 4;
+      x.set(open ? event.translationX : event.translationX / 4);
     })
     .onEnd(event => {
       const forward = event.translationX > 0;
       const far = Math.abs(event.translationX) > SWIPE || Math.abs(event.velocityX) > FLICK;
-      x.value = withTiming(0, { duration: 200 });
+      x.set(withTiming(0, { duration: 200 }));
       if (far && (forward ? hasNext : hasPrev)) scheduleOnRN(step, forward);
     });
   const share = (place: Place, k: number) => shareCard({ content: width => (
@@ -73,7 +73,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
       <PlaceText place={place} shared={shared[k]} palette={palette} />
     </Card>
   ) });
-  const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
   return (
     <GestureDetector gesture={pan}>
     <Animated.View style={[{ gap: 12, paddingHorizontal: 16 }, moved]}
