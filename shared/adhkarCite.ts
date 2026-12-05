@@ -39,18 +39,23 @@ export const ADHKAR_NAMES: Record<AdhkarOccasion, string> = { morning: 'الصب
 
 const RANK: Record<DhikrGrade['rank'], string> = { sahih: 'صحيح', hasan: 'حسن', 'hasan-sahih': 'حسن صحيح', 'isnad-sahih': 'إسناده صحيح', 'in-sahih': 'في الصحيح' };
 
-export function gradeLine(item: Dhikr): { grades: { rank: string; by: string }[]; recorded: string } {
-  return {
-    grades: item.grades.map(grade => ({ rank: RANK[grade.rank], by: `${grade.scholar}${grade.reportedBy ? `، نقله ${grade.reportedBy}` : ''}` })),
-    recorded: item.collections.join('، '),
-  };
-}
+export const gradeRanks = (item: Dhikr): string[] => [...new Set(item.grades.map(grade => RANK[grade.rank]))];
 
 export function adhkarSource(item: Dhikr): SourceEntry {
   const books = [...new Set([item.citation.source, ...item.grades.map(grade => grade.citation.source)])];
   return {
-    line: adhkarTitle(item), quotes: adhkarQuotes(item),
+    line: adhkarTitle(item), fit: [adhkarCite(item.citation), ...item.collections], quotes: adhkarQuotes(item),
     places: item.grades.map(grade => `${grade.quote.startsWith('قال ') ? '' : `${grade.scholar}: `}«${grade.quote}»${grade.reportedBy ? `، نقله ${grade.reportedBy}` : ''}، ${adhkarCite(grade.citation)}`),
     editions: books.flatMap(book => { const edition = sourceById(book)?.edition; return edition ? [`${BOOK[book]}: ${edition}`] : []; }),
+  };
+}
+
+export function adhkarReportSource(item: Dhikr): SourceEntry {
+  const edition = sourceById(item.citation.source)?.edition;
+  return {
+    line: adhkarCite(item.citation),
+    quotes: [],
+    links: [{ label: adhkarCite(item.citation), url: item.citation.url }],
+    editions: edition ? [`${BOOK[item.citation.source]}: ${edition}`] : [],
   };
 }

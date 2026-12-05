@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, dhikrReport, dhikrTarget, REPORT_NUMBER, stepAt, type Dhikr } from './adhkar';
 import { bookText } from './bookText';
+import { tafsirRuns } from './quran/tafsirSadi';
 import witness from './adhkar/author-excerpts.json';
 import { SOURCES } from './sources';
 
@@ -94,6 +95,17 @@ describe('the al-Adhkar selection', () => {
       expect(item.content.text).toBe(shown);
     }
     expect(ADHKAR.flatMap(item => (item.fixes ?? []).map(fix => fix.citation.report))).toEqual([29, 214, 174, 225]);
+  });
+
+  it('bands the said words in the whole report, and each step\'s words in what is said', () => {
+    for (const item of ADHKAR) {
+      if (item.content.kind !== 'text') continue;
+      const prose = tafsirRuns(bookText(dhikrReport(item).text)).filter(run => !run.quran).map(run => run.text);
+      for (const phrase of item.content.parts ?? [item.content.text]) {
+        expect(prose.some(run => run.includes(phrase)), `${item.id}: «${phrase}» inside one stretch of the report's prose`).toBe(true);
+      }
+      for (const step of item.steps ?? []) expect(item.content.text, `${item.id}: step «${step.quote}»`).toContain(step.quote);
+    }
   });
 
   it('has only attributed sahih/hasan judgments, quoted within their source context', () => {

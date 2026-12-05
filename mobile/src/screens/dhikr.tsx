@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { RotateCcw } from 'lucide-react-native';
-import { ADHKAR_OCCASIONS, adhkarFor, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
+import { ADHKAR_OCCASIONS, adhkarFor, dhikrTarget, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TITLES } from '@shared/adhkarCite';
 import { saidCount, saidDone, saidKey } from '@shared/adhkarCount';
 import { num } from '@shared/quran/arabicNumber';
@@ -11,9 +10,7 @@ import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import Pager from '@/ui/Pager';
-import CountRing from '@/ui/CountRing';
 import StepDots from '@/ui/StepDots';
-import IconButton from '@/ui/IconButton';
 import { Text } from '@/ui/Text';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { DhikrCard } from '@/components/Adhkar';
@@ -25,21 +22,9 @@ import { useLater } from '@/lib/hooks/useLater';
 
 function DhikrPage({ item, occasion, count, onTap, onReset, height, top, bottom, palette, onScroll }: { item: Dhikr; occasion: AdhkarOccasion; count: number; onTap: () => void; onReset: () => void; height: number; top: number; bottom: number; onScroll: ReturnType<typeof useShrinkOnScroll>; palette: Palette }
 ) {
-  const target = dhikrTarget(item);
-  const done = count >= target;
-  const now = done ? undefined : stepAt(item, count);
-  const of = now?.step.count ?? target;
-  const at = now?.said ?? count;
   return (
-    <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom + 16, gap: 18, alignItems: 'stretch' }}>
-      <DhikrCard item={item} occasion={occasion} done={done} palette={palette} />
-      <View style={{ alignItems: 'center', gap: 6 }}>
-        <CountRing count={count} target={target} parts={item.steps?.map(part => part.count)} shown={num(at)} done={done} palette={palette} onPress={onTap}
-          label={target > 1 ? `عُدَّ مرة، ${num(at)} من ${num(of)}${now ? `، ${now.step.quote}` : ''}` : done ? 'قلته اليوم' : 'قلته'}
-          hint={done ? 'قلته اليوم' : target > 1 ? `من ${num(of)} · اضغط` : 'اضغط إذا قلته'} />
-        {now && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'center' }}>«{now.step.quote}»</Text>}
-        {count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={onReset} />}
-      </View>
+    <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom + 16 }}>
+      <DhikrCard item={item} occasion={occasion} counter={{ count, onTap, onReset }} palette={palette} />
     </ScrollView>
   );
 }
