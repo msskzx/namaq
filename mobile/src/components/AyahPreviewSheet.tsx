@@ -5,8 +5,9 @@ import { Text } from '@/ui/Text';
 import { sourcesOf } from '@/ui/SourceLine';
 import { sadiSource } from '@shared/quiz/bookSources';
 import { num } from '@shared/quran/arabicNumber';
-import { tafsirRuns, tafsirSadiCredit } from '@shared/quran/tafsirSadi';
-import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
+import { tafsirSadiCredit } from '@shared/quran/tafsirSadi';
+import { sadiPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
+import Preserved from '@/ui/Preserved';
 import { bookState, useBooks } from '@/lib/books';
 import { BookList } from './Books';
 import { pairsOfAyah, treePiecesOfAyah } from '@/lib/ayahPreview';
@@ -18,7 +19,6 @@ import { surahNames } from '@/lib/branches';
 import { surahName } from '@/lib/compare';
 import { openIntent, openTreesOf } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
-import QuranWords from './quran/text/QuranWords';
 import TreeIcon from './TreeIcon';
 import TreePager, { PieceSources } from './TreePager';
 import OpenInBook from '@/ui/OpenInBook';
@@ -85,7 +85,7 @@ export function TafsirPassage({ ayah, passage, palette, onClose }: { ayah: strin
   return (
     <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
       source={sourcesOf([{ ...sadiSource(passage), edition: tafsirSadiCredit(passage) }])}>
-      <QuoteBar palette={palette}><SadiText text={passage.text} palette={palette} /></QuoteBar>
+      <QuoteBar palette={palette}><SadiText ayah={ayah} palette={palette} /></QuoteBar>
     </CardWithRow>
   );
 }
@@ -95,10 +95,6 @@ export function CompareBody({ ayah, palette, onClose }: { ayah: string; palette:
   return <View style={{ gap: 14 }}>{pairs.map(pair => <PairPost key={pair.id} pair={pair} onLeave={onClose} palette={palette} />)}</View>;
 }
 
-function SadiText({ text, palette }: { text: string; palette: Palette }) {
-  return (
-    <Text selectable style={{ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 2 }}>
-      {tafsirRuns(text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: palette.quote }}>{run.text}</QuranWords> : run.text))}
-    </Text>
-  );
+function SadiText({ ayah, palette }: { ayah: string; palette: Palette }) {
+  return <Preserved passage={sadiPassages(ayah)} apart quran={palette.quote} style={{ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 2 }} />;
 }
