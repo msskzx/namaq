@@ -26,17 +26,17 @@ flowchart RL
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:125](../../mobile/src/components/LifeTimeline.tsx#L125) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:125](../../mobile/src/components/LifeTimeline.tsx#L125) |
 | `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:24](../../mobile/src/components/NasabTree.tsx#L24) |
-| `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:160](../../mobile/src/components/PersonView.tsx#L160) |
-| `PersonHero` | قارن نسبه بغيره | [النسب](nasab.md) | [components/PersonView.tsx:266](../../mobile/src/components/PersonView.tsx#L266) |
-|  | (onPress) | [كل التراجم](people.md) | [components/PersonView.tsx:285](../../mobile/src/components/PersonView.tsx#L285) |
-| `PersonPage` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:304](../../mobile/src/components/PersonView.tsx#L304) |
-|  | قارن حياته بغيره | [حياتهم جنبًا إلى جنب](life.md) | [components/PersonView.tsx:337](../../mobile/src/components/PersonView.tsx#L337) |
-|  | (onPin) | [الغزوة](battle.md) | [components/PersonView.tsx:348](../../mobile/src/components/PersonView.tsx#L348) |
-|  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:350](../../mobile/src/components/PersonView.tsx#L350) |
-|  | تنقّل في صلاته | [الصلات](ties.md) | [components/PersonView.tsx:359](../../mobile/src/components/PersonView.tsx#L359) |
-|  | النسب | [النسب](nasab.md) | [components/PersonView.tsx:360](../../mobile/src/components/PersonView.tsx#L360) |
-|  | بينه وبين… | [بين عدة أشخاص](between.md) | [components/PersonView.tsx:361](../../mobile/src/components/PersonView.tsx#L361) |
-| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [components/PersonView.tsx:405](../../mobile/src/components/PersonView.tsx#L405) |
+| `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [components/PersonView.tsx:150](../../mobile/src/components/PersonView.tsx#L150) |
+| `PersonHero` | شجرة نسبه، وقارنه بغيره | [النسب](nasab.md) | [components/PersonView.tsx:252](../../mobile/src/components/PersonView.tsx#L252) |
+|  | (onPress) | [كل التراجم](people.md) | [components/PersonView.tsx:269](../../mobile/src/components/PersonView.tsx#L269) |
+| `PersonPage` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:288](../../mobile/src/components/PersonView.tsx#L288) |
+|  | قارن حياته بغيره | [حياتهم جنبًا إلى جنب](life.md) | [components/PersonView.tsx:321](../../mobile/src/components/PersonView.tsx#L321) |
+|  | (onPin) | [الغزوة](battle.md) | [components/PersonView.tsx:332](../../mobile/src/components/PersonView.tsx#L332) |
+|  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:334](../../mobile/src/components/PersonView.tsx#L334) |
+|  | تنقّل في صلاته | [الصلات](ties.md) | [components/PersonView.tsx:343](../../mobile/src/components/PersonView.tsx#L343) |
+|  | النسب | [النسب](nasab.md) | [components/PersonView.tsx:344](../../mobile/src/components/PersonView.tsx#L344) |
+|  | بينه وبين… | [بين عدة أشخاص](between.md) | [components/PersonView.tsx:345](../../mobile/src/components/PersonView.tsx#L345) |
+| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [components/PersonView.tsx:389](../../mobile/src/components/PersonView.tsx#L389) |
 | `CompareFeedback` | افتح في مقارنة السور | [مقارنة السور](compare.md) | [components/QuizCompare.tsx:124](../../mobile/src/components/QuizCompare.tsx#L124) |
 | `LookViewOf` | (onPerson) | [الترجمة](person.md) | [components/QuizLook.tsx:189](../../mobile/src/components/QuizLook.tsx#L189) |
 | `QuizFeedback` | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/QuizTree.tsx:218](../../mobile/src/components/QuizTree.tsx#L218) |

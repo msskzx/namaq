@@ -2564,7 +2564,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 160,
+  "line": 150,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2582,10 +2582,10 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 266,
+  "line": 252,
   "owner": "PersonHero",
   "key": "tree",
-  "label": "قارن نسبه بغيره",
+  "label": "شجرة نسبه، وقارنه بغيره",
   "how": "goTo",
   "route": "/nasab",
   "opens": "النسب",
@@ -2600,7 +2600,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 285,
+  "line": 269,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2618,7 +2618,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 304,
+  "line": 288,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -2636,7 +2636,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 337,
+  "line": 321,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -2654,7 +2654,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 348,
+  "line": 332,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -2672,7 +2672,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 350,
+  "line": 334,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -2690,7 +2690,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 359,
+  "line": 343,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -2708,7 +2708,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 360,
+  "line": 344,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -2726,7 +2726,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 361,
+  "line": 345,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -2744,7 +2744,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 405,
+  "line": 389,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -4297,7 +4297,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 20,
+  "line": 18,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -4310,20 +4310,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 22,
-  "owner": "PersonScreen",
-  "key": "tree",
-  "label": "شجرة النسب",
-  "how": "goTo",
-  "route": "/nasab",
-  "opens": "النسب",
-  "on": [
-   "الترجمة"
-  ]
- },
- {
-  "file": "mobile/src/screens/person.tsx",
-  "line": 29,
+  "line": 24,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,

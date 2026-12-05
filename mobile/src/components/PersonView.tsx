@@ -249,7 +249,7 @@ export function PersonNames({ person, palette, others = true }: { person: AppPer
 
 function PersonHero({ person, palette, linked: asked }: { person: AppPerson; palette: Palette; linked?: boolean }) {
   const linked = useLinked(asked);
-  const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
+  const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
   const kunya = either(person.kunya.map(fact => kunyaName(fact.text)));
   const laqabs = [...new Map(person.laqab.map(fact => [bareName(kunyaName(fact.text)), kunyaName(fact.text)])).values()]
     .filter(laqab => !person.titles.some(title => bareName(title.name) === bareName(laqab)));
@@ -257,7 +257,7 @@ function PersonHero({ person, palette, linked: asked }: { person: AppPerson; pal
   const head = <ShareHead title={personName(person)} palette={palette} />;
   return (
     <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${personName(person)}`} shareHead={head}
-      row={linked && person.fullName && <IconButton name="قارن" Icon={FEATURE_ICON.nasab} label={f ? 'قارن نسبها بغيرها' : 'قارن نسبه بغيره'} onPress={tree} />}>
+      row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
       <View style={{ padding: 16, paddingBottom: 14, gap: 10 }}>
         <PersonNames person={person} palette={palette} />
         {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}

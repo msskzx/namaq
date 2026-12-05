@@ -357,7 +357,7 @@ test('a hint shows the person without links, and so does «الجواب في م�
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   const run = await stored<{ questions: { correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] }>(page, 'quiz-solo-run');
   const question = run!.questions[0];
-  const compareNasab = page.getByRole('button', { name: /^قارن نسب/ });
+  const compareNasab = page.getByRole('button', { name: /^شجرة نسب/ });
   // The hint is for looking and coming back (owner, 2026-12-02): nothing in it leaves the question.
   await page.getByRole('button', { name: 'ابحث عن الجواب' }).click();
   await expect(page.getByText('مناقبه', { exact: false }).or(page.getByText('مناقبها', { exact: false })).first()).toBeVisible();

@@ -225,24 +225,22 @@ test('between two people shows the chain that joins them, with its pages', async
 // (sketch timeline-events/sketch-dark.png, screens 1 and 4), «صلاته» as the ring.
 test('the person page gives his nasab, draws his life and his ties', async ({ page }) => {
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
-  // His full name as the book gives it, with no drawing of it (owner, 2026-11-23); the tree is for comparing, on the button,
-  // which opens the comparison on its list of people.
+  // His full name as the book gives it, with no drawing of it (owner, 2026-11-23).
   await expect(page.getByText(drawn('الزُّبَيْرُ بنُ العَوَّامِ'), { exact: false }).first()).toBeVisible();
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(1);
-  await page.getByRole('button', { name: 'قارن نسبه بغيره' }).click();
-  await expect(page).toHaveURL(/\/nasab\?.*pick=1/);
+  // The card's «النسب» opens his tree, and «أضف» there brings others to compare (owner, 2026-12-06: «قارن» said nothing).
+  await page.getByRole('button', { name: 'شجرة نسبه، وقارنه بغيره' }).click();
+  await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
+  await page.getByRole('button', { name: 'أضف' }).click();
   // The list comes first and the keyboard only when the field is tapped (owner, 2026-12-05).
   await expect(page.getByRole('button', { name: 'محمد ﷺ' })).toBeVisible();
   await expect(page.getByPlaceholder('ابحث باسم أو كنية أو لقب')).not.toBeFocused();
   await page.goBack();
-  // The top bar's «شجرة النسب» shows his tree, with no search over it (owner, 2026-12-04).
-  await page.getByRole('button', { name: 'شجرة النسب' }).click();
-  await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.goBack();
-  // The ties row opens the same tree, as on the ties page's row (owner, 2026-12-04).
+  // The top bar holds only «رجوع» (owner, 2026-12-06); the ties row opens his tree, with no search over it (owner, 2026-12-04).
+  await expect(page.getByRole('button', { name: 'شجرة النسب' })).toHaveCount(0);
   await page.getByRole('button', { name: 'النسب', exact: true }).click();
   await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goBack();
   // His ties round him: his mother opens her own page.
   await expect(page.getByRole('link', { name: /^أمه: صفية/ })).toBeVisible();
