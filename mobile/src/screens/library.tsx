@@ -67,7 +67,7 @@ function JuzStrip({ rows, onJuz, palette }: { rows: readonly JournalRow[]; onJuz
 
 const SurahHead = ({ surah, palette }: { surah: number; palette: Palette }) => (
   <View accessibilityRole="header" style={{ alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.rule }}>
-    <Text style={{ color: palette.accent, fontSize: 18 }}>سورة {surahName(surah)}</Text>
+    <Text style={{ color: palette.ink, fontSize: 18 }}>سورة {surahName(surah)}</Text>
   </View>
 );
 

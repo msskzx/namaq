@@ -28,7 +28,7 @@ function Tile({ name, on, onPress, palette, children }: { name: string; on: bool
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={name}
       style={({ pressed }) => ({ width: '31%', gap: 5, alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
-      <View style={{ width: '100%', aspectRatio: 3 / 2, borderRadius: 12, borderWidth: 2, borderColor: on ? palette.accentFill : 'transparent', padding: 2 }}>
+      <View style={{ width: '100%', aspectRatio: 3 / 2, borderRadius: 12, borderWidth: 2, borderColor: on ? palette.accent : 'transparent', padding: 2 }}>
         <View style={{ flex: 1, flexDirection: 'row', borderRadius: 9, borderWidth: 1, borderColor: palette.rule, overflow: 'hidden' }}>{children}</View>
         {on && <View style={{ position: 'absolute', top: 6, right: 6, width: 16, height: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.accentFill }}>
           <Check size={10} strokeWidth={3} color={palette.onAccent} />

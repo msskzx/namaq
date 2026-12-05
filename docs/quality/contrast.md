@@ -26,7 +26,7 @@ There is no exception list. A colour that falls short is changed.
 The pale rose in dark mode was doing six jobs at once, and it filled buttons with dark text. Apple's guidance is to keep
 one colour for things you can tap and not to give one colour several meanings, so:
 
-- A filled control (button, selected tab or chip, toggle, picker row) uses `accentFill`, the deep wine of light mode,
+- A filled control (button, round icon button, selected tab or chip, toggle, picker row) uses `accentFill`, the deep wine of light mode,
   with `onAccent` white text in both themes. A toggle's knob is `onAccent` too, as on iOS.
 - `accent` stays for text and thin lines that are tappable or selected (an open chip, a link, the current prayer) and for
   small icons. Deep wine text on the dark page is 2.2:1, so dark mode keeps the pale rose here.

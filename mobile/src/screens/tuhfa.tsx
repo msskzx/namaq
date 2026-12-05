@@ -91,7 +91,7 @@ export default function TuhfaScreen() {
           <View key={part.title} onLayout={event => { tops.current[i] = event.nativeEvent.layout.y; toVerse(); }} style={{ marginTop: 18 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
               <View style={{ width: ICON_BUTTON.bar.box }} />
-              <Text accessibilityRole="header" style={{ flex: 1, color: palette.accent, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{part.title}</Text>
+              <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{part.title}</Text>
               <CardShare label={`شارك ${part.title}`} palette={palette} pad={[8, 14]}
                 head={<ShareHead title={poem.title} sub={part.title} palette={palette} />}
                 sources={[{ line: `${poem.title} · ${poem.author}`, quotes: [],

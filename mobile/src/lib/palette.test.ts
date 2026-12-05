@@ -70,6 +70,11 @@ describe('text colours against what they sit on (WCAG 1.4.3)', () => {
     expect(PALETTES).toHaveLength(['light', 'dark'].reduce((sum, scheme) => sum + CARD_TINTS[scheme as 'light' | 'dark'].length * MARK_MODES.length, 1));
   });
 
+  it('pairs every fill with the text drawn on it', () => {
+    expect(Object.keys(ON_FILL).sort()).toEqual(tokensWith('fill').sort());
+    expect(Object.values(ON_FILL).sort()).toEqual(tokensWith('onFill').sort());
+  });
+
   it(`keeps every text colour at ${WCAG_1_4_3_TEXT_MINIMUM}:1 or more on every surface, and the ink on every band`, () => {
     expect([...new Set(PALETTES.flatMap(failing))]).toEqual([]);
   });

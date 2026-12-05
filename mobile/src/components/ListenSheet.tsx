@@ -59,7 +59,7 @@ function PackRow({ reciter, kind, title, detail, keys, bytes, palette }: { recit
         <Text style={{ color: palette.muted, fontSize: 12, textAlign: 'right' }}>{`${detail} · ${progress?.failed ? 'تعذّر التنزيل' : (have ? '' : 'نحو ') + sizeLabel(bytes)}`}</Text>
         {going && (
           <View style={{ height: 3, borderRadius: 2, backgroundColor: palette.rule, overflow: 'hidden', marginTop: 4 }}>
-            <View style={{ width: `${Math.round((progress.done / Math.max(1, progress.total)) * 100)}%`, height: 3, backgroundColor: palette.accentFill }} />
+            <View style={{ width: `${Math.round((progress.done / Math.max(1, progress.total)) * 100)}%`, height: 3, backgroundColor: palette.accent }} />
           </View>
         )}
       </View>
