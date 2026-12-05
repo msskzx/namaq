@@ -16,9 +16,11 @@ import LitAyat from './quran/text/LitAyat';
 import { useLinked } from '@/lib/linksOff';
 import Preserved from '@/ui/Preserved';
 
-export function BookWords({ passage, palette, lines, size = 18 }: { passage: Passage; palette: Palette; lines?: number; size?: number }) {
+export const bookLine = (size: number) => size * 1.85;
+
+export function BookWords({ passage, palette, size = 18 }: { passage: Passage; palette: Palette; size?: number }) {
   return (
-    <Preserved passage={passage} quran={palette.quote} lines={lines} style={{ color: palette.ink, fontSize: size, lineHeight: size * 1.85, textAlign: 'right', writingDirection: 'rtl' }} />
+    <Preserved passage={passage} quran={palette.quote} style={{ color: palette.ink, fontSize: size, lineHeight: bookLine(size), textAlign: 'right', writingDirection: 'rtl' }} />
   );
 }
 
