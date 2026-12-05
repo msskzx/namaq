@@ -3539,7 +3539,7 @@
  },
  {
   "file": "mobile/src/screens/dhikr.tsx",
-  "line": 68,
+  "line": 67,
   "owner": "DhikrScreen",
   "key": "back",
   "label": null,
