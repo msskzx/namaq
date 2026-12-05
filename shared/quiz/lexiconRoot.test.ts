@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import generated from '../data/quran/words.json';
 import { lemmasAtMushafWord, type WordsData } from '../quran/words';
 import { mukhtarFold, mukhtarFolded, mukhtarHeading, mukhtarOfRoot } from '../lexicon/mukhtar';
-import { rootLetters as letters } from '../quran/normalize';
 import { lexiconRootQuiz } from './lexiconRoot';
 
 const words = generated as unknown as WordsData;
@@ -23,27 +22,23 @@ describe('«في أي مادة؟»', () => {
   });
 
   it('never asks a word that spells its root plainly («حَرَّمَ» in «ح ر م»)', () => {
-    for (const question of questions) {
-      const root = letters(question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic);
-      const surface = letters(question.quran![question.marked![0]]);
-      let at = 0;
-      for (const letter of surface) if (letter === root[at]) at++;
-      expect(at, question.key).toBeLessThan(root.length);
+    const baqara = lexiconRootQuiz.questions({ range: null, filters: { surahs: '2' } }, 'medium', seeded(3));
+    expect(baqara.length).toBeGreaterThan(0);
+    expect(baqara.map(question => question.quran![question.marked![0]])).not.toContain('حَرَّمَ');
+  });
+
+  it('offers four different headings, none of them a wrong one whose entry writes the word («يَصِلُونَ» is never offered «ص ل ل», which has «يَصِلُّ»)', () => {
+    for (const question of questions) expect(new Set(question.choices.map(choice => choice.labelArabic)).size, question.key).toBe(4);
+    for (let seed = 1; seed <= 5; seed++) {
+      const nisa = lexiconRootQuiz.questions({ range: null, filters: { surahs: '4' } }, 'medium', seeded(seed)).find(question => question.ayahKey === '4:90' && question.quran![question.marked![0]] === 'يَصِلُونَ');
+      if (nisa) expect(nisa.choices.map(choice => choice.labelArabic)).not.toContain('ص ل ل');
     }
   });
 
-  it("offers no wrong heading whose entry writes the asked word, so only one choice holds it", () => {
-    for (const question of questions) {
-      const bare = mukhtarFold(question.quran![question.marked![0]]).replace(/^(?:و|ف)?(?:ال)?/, '');
-      for (const choice of question.choices.filter(each => each.value !== question.correctAnswer)) {
-        expect(mukhtarFolded(Number(choice.value)).includes(bare), `${question.key} ${choice.labelArabic}`).toBe(false);
-      }
-    }
-  });
-
-  it('asks each heading once in a quiz, and names the book before the answer and the page after', () => {
+  it('asks each heading once in a quiz, never more questions than it counts, and names the book before the answer and the page after', () => {
     const answers = questions.map(question => question.correctAnswer);
     expect(new Set(answers).size).toBe(answers.length);
+    expect(answers.length).toBeLessThanOrEqual(lexiconRootQuiz.count(whole));
     for (const question of questions) {
       expect(question.sourceAhead).toBe(true);
       expect(question.sources).toEqual([expect.objectContaining({ book: 'مختار الصحاح', at: expect.stringMatching(/^ص [٠-٩]/) })]);

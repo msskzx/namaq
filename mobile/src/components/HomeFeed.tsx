@@ -124,7 +124,7 @@ import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './Rahma
 import { prophetStory } from '@/lib/prophets';
 import gharib from '@shared/data/quran/gharib';
 import { wordsOf as gharibWordsOf } from '@shared/quran/gharib';
-import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
+import { corpusWords, lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { mukhtarOfRoot } from '@shared/lexicon/mukhtar';
 import { mukhtarSource } from './MukhtarCard';
 import Preserved from '@/ui/Preserved';
@@ -1251,6 +1251,8 @@ const lexiconItems = () => {
   }));
 };
 
+const spanOf = (at: number[]): [number, number] => [Math.min(...at), Math.max(...at)];
+
 function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
   const [surah, ayah, word] = id.split(':').map(Number);
   const key = `${surah}:${ayah}`;
@@ -1262,7 +1264,7 @@ function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.lexicon} title="من المعجم" sub={`${shortNames[surah] ?? ''} ${num(ayah)}`} open={topic('/lexicon', 'افتح المعجم')} palette={palette} />}
       open={<OpenButton label="افتح المادة" onPress={read} palette={palette} />} source={mukhtarSource(found)}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 18 }}>
-        <LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [[word, word]], number: ayah }]} menu={key} palette={palette} />
+        <LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [spanOf(mushafWords(key, corpusWords(key, word)[0]))], number: ayah }]} menu={key} palette={palette} />
       </View>
       <View style={{ height: 1, marginHorizontal: 14, backgroundColor: palette.rule, opacity: 0.6 }} />
       <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
