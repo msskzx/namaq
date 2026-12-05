@@ -16,6 +16,7 @@ flowchart RL
   in7(["الصلات"]) --> me
   me -- "…" --> out0["الترجمة"]
   me -- "…" --> out1["التراجم"]
+  me -.-> sheet0{{"PersonPickerSheet"}}
 ```
 
 ## Ways in
@@ -34,8 +35,8 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `Box` | (onPress) | [الترجمة](person.md) | [components/NasabTree.tsx:24](../../mobile/src/components/NasabTree.tsx#L24) |
-| `NasabScreen` | (back) | [التراجم](tarajim.md) | [screens/nasab.tsx:32](../../mobile/src/screens/nasab.tsx#L32) |
+| `NasabScreen` | (back) | [التراجم](tarajim.md) | [screens/nasab.tsx:29](../../mobile/src/screens/nasab.tsx#L29) |
 
 ## Sheets
 
-None of its own.
+- `PersonPickerSheet`

@@ -6,14 +6,12 @@ import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import Chip from '@/ui/Chip';
-import Button from '@/ui/Button';
-import Sheet from '@/ui/Sheet';
-import { SearchField } from '@/ui/Field';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, personName, PROPHET, searchPeople } from '@/lib/tarajim';
+import { findPerson, personName, PROPHET } from '@/lib/tarajim';
 import { NasabTree } from '@/components/NasabTree';
+import PersonPickerSheet from '@/components/PersonPickerSheet';
 
 const FIRST_SHOWN = [PROPHET, 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'];
 
@@ -28,7 +26,6 @@ export default function NasabScreen() {
     return given.length ? given : FIRST_SHOWN;
   });
   const [adding, setAdding] = useState(!!pick);
-  const [query, setQuery] = useState('');
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
@@ -44,16 +41,7 @@ export default function NasabScreen() {
         </View>
         <NasabTree slugs={picked} palette={palette} />
       </ScrollView>
-      <Sheet open={adding} onClose={() => setAdding(false)} palette={palette} tall>
-        <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-          <SearchField palette={palette} label="ابحث في التراجم" placeholder="ابحث باسم أو كنية أو لقب" value={query} onChangeText={setQuery} autoFocus />
-        </View>
-        <ScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 16 }}>
-          {searchPeople(query).filter(p => !picked.includes(p.slug)).map(p => (
-            <Button key={p.slug} variant="plain" label={personName(p)} onPress={() => { setPicked([...picked, p.slug]); setAdding(false); setQuery(''); }} />
-          ))}
-        </ScrollView>
-      </Sheet>
+      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
     </View>
   );
 }

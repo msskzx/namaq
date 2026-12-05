@@ -227,6 +227,9 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(1);
   await page.getByRole('button', { name: 'قارن نسبه بغيره' }).click();
   await expect(page).toHaveURL(/\/nasab\?.*pick=1/);
+  // The list comes first and the keyboard only when the field is tapped (owner, 2026-12-05).
+  await expect(page.getByRole('button', { name: 'محمد ﷺ' })).toBeVisible();
+  await expect(page.getByPlaceholder('ابحث باسم أو كنية أو لقب')).not.toBeFocused();
   await page.goBack();
   // The top bar's «شجرة النسب» shows his tree, with no search over it (owner, 2026-12-04).
   await page.getByRole('button', { name: 'شجرة النسب' }).click();
