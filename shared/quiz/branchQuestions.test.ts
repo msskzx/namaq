@@ -3,7 +3,7 @@ import data from '@shared/quran/quranText/corpus';
 import example from '@shared/data/quiz/example.json';
 import { type BranchAyah } from '@shared/quran/branches';
 import { type TreeGroup } from '@shared/quran/phraseTrees';
-import { branchNodes, matchTreeAnswers, spelled } from './branchAnswers';
+import { branchNodes, gradeTreeAnswers, spelled } from './branchAnswers';
 import { gradedTree } from './feedback';
 import { biggerFirst, branchQuestionPool, branchQuestions, branchQuiz } from './branchQuestions';
 import { quizTrees } from './treeScope';
@@ -59,7 +59,7 @@ describe('branchQuestions', () => {
   it('keeps answers compatible with the tree grader', () => {
     const question = branchQuestions(all, null, trees.filter(tree => tree.id === 'يقيمون الصلوه'))[0];
     const answers = branchNodes(question.tree).map(node => node.words.map(spelled).join(' '));
-    expect(matchTreeAnswers(question.tree, answers).every(answer => answer?.correct)).toBe(true);
+    expect(gradeTreeAnswers(question.tree, answers).every(Boolean)).toBe(true);
   });
 });
 
@@ -96,8 +96,8 @@ describe('branchQuiz (the phone app builds its quiz on the device)', () => {
     const nodes = branchNodes(question.tree);
     const typed = nodes.map(node => node.ayat.includes('58:3') ? 'لما قالوا فتحرير رقبه' : node.words.join(' '));
     expect(question.tree.words.at(-1)).toBe('لِمَا');
-    expect(matchTreeAnswers(question.tree, typed).every(hit => hit?.correct)).toBe(true);
-    expect(gradedTree({ ...question, asked: nodes.map((_, index) => index) }, typed).rows.every(row => row.correct)).toBe(true);
+    expect(gradeTreeAnswers(question.tree, typed).every(Boolean)).toBe(true);
+    expect(gradedTree({ ...question, asked: nodes.map((_, index) => index) }, typed).every(row => row.correct)).toBe(true);
   });
 
   it('asks the متشابهات of the branches page, not its word trees', () => {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useFitReport, type OnFit } from '@/lib/useFit';
-import { BookSearch, SquareArrowOutUpLeft, type LucideProps } from 'lucide-react-native';
+import { BookSearch, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
 import { addCompareHint, blankWords, compareCorrections, compareHintsOf, compareLabel, comparePieces, type CompareAsk, type CompareLine } from '@shared/quiz/compareAnswers';
@@ -13,7 +13,8 @@ import { useLinked } from '@/lib/linksOff';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import IconButton from '@/ui/IconButton';
-import Card, { UnderCard } from '@/ui/Card';
+import Card, { UnderCard, useCardRow } from '@/ui/Card';
+import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks } from './recite/useRecite';
 import { writeBlank } from '@shared/quiz/writeBlanks';
@@ -114,6 +115,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
+  const hosted = useCardRow();
   const linked = useLinked();
   const ask = question.compare;
   const rows = useMemo(() => compareCorrections(ask, typed), [ask, typed]);
@@ -143,8 +145,8 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
           <QuizSources sources={question.sources} palette={palette} />
         </View>
       </ScrollView>
-      {linked && <Buttons>
-        <Bar name="افتح" label="افتح في مقارنة السور" onPress={open} Icon={SquareArrowOutUpLeft} palette={palette} />
+      {linked && !hosted && <Buttons>
+        <OpenButton label="افتح في مقارنة السور" onPress={open} />
       </Buttons>}
     </View>
   );

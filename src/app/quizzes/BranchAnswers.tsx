@@ -115,16 +115,15 @@ export function BranchFeedback({ question: givenQuestion, typed: givenTyped, nam
   const feedback = React.useMemo(() => {
     const { question, typed } = JSON.parse(snapshot) as { question: Question; typed: string[] };
     if (!question.tree) return null;
-    const graded = gradedTree(question, typed);
-    return { question, rows: graded.rows, solutionTree: graded.tree };
+    return { question, rows: gradedTree(question, typed) };
   }, [snapshot]);
   if (!feedback?.question.tree) return null;
-  const { question, rows, solutionTree } = feedback;
+  const { question, rows } = feedback;
   const id = question.phrase ?? question.tree!.words.join(' ');
   return (
     <div className="flex flex-col gap-3" dir="rtl" data-share-card>
       <div data-share-image>
-        <AyahCards card={id} ayahKeys={keys(solutionTree)} names={names} note={key => {
+        <AyahCards card={id} ayahKeys={keys(question.tree!)} names={names} note={key => {
           const row = correctionOf(rows, key);
           return row && <div className="flex flex-col gap-1 border-t border-[var(--home-rule)] pt-2" data-answer={row.correct ? "correct" : "incorrect"}>
             <p className="flex items-center gap-2 text-sm font-semibold text-[var(--home-ink)]"><Badge row={row} ar={ar} />{verdict(row, ar)}{hints?.[row.index] ? <Lightbulb size={15} className="text-[var(--home-muted)]" aria-label={ar ? "بتلميح" : "With a hint"} /> : null}</p>
