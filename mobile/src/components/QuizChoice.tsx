@@ -15,6 +15,7 @@ import QuranWords from './quran/text/QuranWords';
 import BookRuns from './quran/text/BookRuns';
 import TermChips from './TermSheet';
 import QuizSources from './QuizSources';
+import { booksOnly } from '@shared/quiz/sources';
 import { lookable, LookButton, PlaceButton } from './QuizLook';
 import type { WriteAsk } from '@shared/quiz/score';
 import type { PenRule } from '@shared/quran/writeAyah';
@@ -225,7 +226,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
           <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{question.note.text}</Text>
         </View>
       )}
-      {answered && !!question.sources?.length && <View style={{ paddingHorizontal: 16 }}><QuizSources sources={question.sources} palette={palette} /></View>}
+      {(answered || question.sourceAhead) && !!question.sources?.length && <View style={{ paddingHorizontal: 16 }}><QuizSources sources={answered ? question.sources : booksOnly(question.sources)} palette={palette} /></View>}
       {answered && lookable(question.look) && <View style={{ paddingHorizontal: 16 }}><PlaceButton look={question.look} palette={palette} /></View>}
       {answered && question.ayahKey && onOpen && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button Icon={FEATURE_ICON.mushaf} label="في المصحف" onPress={() => onOpen(question.ayahKey!)} /></View>}
     </Box>

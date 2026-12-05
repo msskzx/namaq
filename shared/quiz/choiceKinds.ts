@@ -58,6 +58,7 @@ export type ChoiceQuestion = {
   look: QuizLook;
   witness?: { source: string; text: string; lit?: string };
   sources: QuizSource[];
+  sourceAhead?: true;
   evidence: { claimKeys: string[] };
 };
 

@@ -29,6 +29,14 @@ Left out: لسان العرب (48 MB, no per-root index on the host; a download 
 - **Quran roots.** They link through the same `headingsOf` as Mukhtar. Five roots match two headings and stay unlinked. 114 have no heading in our copy, among them عون, غلظ and يقظ, whose entries the export does not hold at all. Whether the print has them is a data-pass check.
 - **In the app.** The book is `maqayis` in `shared/books.ts`, not built in, and the library downloads it from `data/books/maqayis.json`. Once it is downloaded, the word page gets the tab «ابن فارس», and the dictionary entry page shows his entry on the same root under al-Razi's.
 
+## Quiz «في أي مادة؟»
+
+The owner picked it on 2026-12-05 (sketch /mnt/project-files/muajam/feed-quiz/sketch-dark-v2.png, option أ). It teaches the skill a dictionary needs: finding a word's root.
+
+- **Asked words.** A word of an ayah whose corpus lemmas carry one root, linked to a Mukhtar entry with a heading of spaced letters («س ر ا»). A word that writes its root's letters plainly in order («حَرَّمَ» under «ح ر م») is not asked: there is nothing to find. Hamza in any seat counts as one letter.
+- **Choices.** The right heading and three of the book's own headings, written as the book writes them. A wrong heading has as many letters as the right one and shares two of them with it; every other letter is in the word, or is a weak letter or hamza that the word may have dropped. A heading whose entry writes the word itself is never a wrong choice, so only one choice holds it. A quiz asks each heading once.
+- **Wording.** The question names no person and no book (owner, 2026-12-05). The source line names the book from the start, with no page, because the page would point to the root's letter. The page shows after the answer.
+
 ## Order of work
 
 1. Mukhtar al-Sihah built in, as a tab on the word sheet and the word page.

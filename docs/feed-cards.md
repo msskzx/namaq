@@ -28,7 +28,7 @@ a rule of Tuhfat al-Atfal (من تحفة الأطفال, the rule's verses as on
 opening the poem at the first verse; `TuhfaPost` from `shared/tajwid/passages.ts`, phone only), a dhikr of the adhkar page (من الأذكار, its times and how often in the
 head, drawn by `DhikrBody`, the page's own card body, opening the page at its card; `DhikrPost`, phone only, under الأذكار), a hadith term of al-Bayquniyya (من مصطلح الحديث, the term's name in the head and its card from the terms page, the verses as printed with nothing marked, opening the term on the terms page; `HadithTermPost`, phone only, under مصطلح الحديث), and the quiz cards in `FEED_QUIZ_NAMES`
 (`shared/quiz/feedQuiz.ts`): في أي سورة؟, أكمل المتشابهات, سمّع بقية الآية, قارن الموضعين,
-أوائل السور, سمّع الآية, ما معنى؟, the four ayah quizzes below, ما المصطلح؟ (`shared/quiz/balaghaTermQuiz.ts`: a term's
+أوائل السور, سمّع الآية, ما معنى؟, في أي مادة؟ (`shared/quiz/lexiconRoot.ts`: a word of an ayah, coloured, and the Mukhtar al-Sihah heading that holds its root, among three headings of the book that look like it; see docs/plans/muajam.md), the four ayah quizzes below, ما المصطلح؟ (`shared/quiz/balaghaTermQuiz.ts`: a term's
 definition with its name hidden, four terms to pick from, each choice linking to its definition once answered), the three Tuhfat al-Atfal questions, البيقونية: أكمل البيت (`shared/quiz/bayquniyya.ts`: a verse's first half, its second half among four real halves of the poem, the look-up the poem, then the verse's term card once answered), في قصة مَن هذه الآية؟ (`shared/quiz/prophetStory.ts`: an ayah of a prophet's story that names no prophet, from a passage where a near ayah names him, that ayah its source; the look-up the passage in the mushaf; «افتح» opens the story), السيرة والغزوات (shared/quiz/sira.ts), the five tarajim questions
 (أين يلتقي النسبان؟, صاحب المنقبة and ما صلته به؟, `shared/quiz/tarajim.ts`; في أي سنة كان؟, `shared/quiz/life.ts`:
 the year of an event or story of someone's «حياته», or of a person's death (battles are the sira quiz's); two years where
@@ -204,5 +204,5 @@ timeline), رتّب, من شهدها؟ / من أمير السرية؟, فيمَ 
 - «مشاهد» has no quiz kind yet: what the darknesses stand for differs between the scholars (each shown by name), so a question
   would ask a disputed point. An order question on the layers is a candidate once more scenes exist. «الرحمن» is still pages
   of ayat and hadith that the Quran and hadith quizzes already ask about.
-- «المعجم» (Mukhtar al-Sihah, 2026-12-04): no card or quiz kind yet. Both wait for the owner's sketch, which the agreed sketch did not show.
+- «المعجم» (Mukhtar al-Sihah): the quiz «في أي مادة؟» is in (`shared/quiz/lexiconRoot.ts`, owner picked it 2026-12-05). The card waits for the owner's pick of its layout.
 - Tarajim: the battles have the moment card and the sira stories the story card; the people have «من التراجم», «صلة», «من حياته», «لقب وصاحبه», «كنية وصاحبها», «نسبه», «صلاته», «صلة بينهم», «حياتهما», «أين يلتقي نسبهما؟» and the rings.

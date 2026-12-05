@@ -55,3 +55,5 @@ export function ayahWords(text: string, stripBasmala: boolean): AyahWords {
 }
 
 export const plainName = (name: string) => name.replace(/[ً-ٟـٰۖ-ۭ]/g, '').replace(/ٱ/g, 'ا');
+
+export const rootLetters = (text: string) => normalizeWord(seated(text).replace(/آ/g, 'ءا').replace(/[أإؤئ\u0654\u0655]/g, 'ء')).replace(/[^ء-ي]/g, '');

@@ -39,6 +39,11 @@ const fold = (text: string) => normalizeWord(text).replace(/[ؤئء]/g, 'ا');
 export const mukhtarPointsAt = (index: number): number[] => data.points[index] ?? [];
 
 let folded: string[] | null = null;
+export const mukhtarFold = fold;
+export const mukhtarFolded = (index: number) => (folded ??= data.entries.map(entry => fold(entry[4])))[index];
+
+const HEADING = /^[ء-ي]+(?: [ء-يـ]+){1,4}(?=:)/;
+export const mukhtarHeading = (index: number): string | null => (data.entries[index][0] ? data.entries[index][4].match(HEADING)?.[0] ?? null : null);
 
 export function mukhtarSearch(query: string): number[] {
   const typed = fold(query.trim());
