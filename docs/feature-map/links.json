@@ -217,7 +217,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 96,
+  "line": 95,
   "owner": "SideHead",
   "key": "onPress",
   "label": null,
@@ -228,7 +228,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 97,
+  "line": 96,
   "owner": "SideHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -239,7 +239,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 108,
+  "line": 107,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "اقرأ ‹› في المصحف",
@@ -250,7 +250,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 109,
+  "line": 108,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -261,7 +261,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 340,
+  "line": 339,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "اقرأ",
@@ -272,7 +272,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 350,
+  "line": 349,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في المتشابهات",
@@ -2446,7 +2446,7 @@
  },
  {
   "file": "mobile/src/components/MatrixCard.tsx",
-  "line": 150,
+  "line": 154,
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",
@@ -2734,7 +2734,7 @@
  },
  {
   "file": "mobile/src/components/QuizCompare.tsx",
-  "line": 122,
+  "line": 124,
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",
@@ -2768,8 +2768,8 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 181,
-  "owner": "TreeActions",
+  "line": 218,
+  "owner": "QuizFeedback",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
   "how": "goTo",
@@ -2785,7 +2785,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 114,
+  "line": 117,
   "owner": "RahmanScene",
   "key": "onPress",
   "label": "رجوع",
@@ -2798,7 +2798,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 175,
+  "line": 174,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3267,7 +3267,7 @@
  },
  {
   "file": "mobile/src/components/scenes/RahmanPage.tsx",
-  "line": 119,
+  "line": 116,
   "owner": "Hadith",
   "key": "onPress",
   "label": "افتح الحديث كاملًا: ‹›",
@@ -3615,7 +3615,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 74,
+  "line": 73,
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,
@@ -3628,7 +3628,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 102,
+  "line": 101,
   "owner": "BetweenScreen",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -4230,7 +4230,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 35,
+  "line": 32,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -4243,7 +4243,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 32,
+  "line": 29,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,

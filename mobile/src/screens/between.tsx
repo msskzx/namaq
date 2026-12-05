@@ -15,15 +15,15 @@ import IconButton from '@/ui/IconButton';
 import Sheet from '@/ui/Sheet';
 import Tabs from '@/ui/Tabs';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
-import { SearchField } from '@/ui/Field';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, GRAPH, personName, PROPHET, searchPeople } from '@/lib/tarajim';
+import { findPerson, GRAPH, personName, PROPHET } from '@/lib/tarajim';
 import TiesChain, { DoubtKey, kindColor } from '@/components/TiesChain';
 import { Group } from '@/components/FilterFields';
 import Toggle from '@/ui/Toggle';
 import { Credit } from '@/components/Credit';
+import PersonPickerSheet from '@/components/PersonPickerSheet';
 
 const ABU_BAKR = 'abu-bakr-as-siddiq';
 const OPENING = [PROPHET, 'aisha-bint-abi-bakr', 'hafsa-bint-umar', ABU_BAKR, 'umar-ibn-al-khattab'];
@@ -55,7 +55,6 @@ export default function BetweenScreen() {
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
   const [picked, setPicked] = useState(() => openingPeople(slugs));
   const [adding, setAdding] = useState(false);
-  const [query, setQuery] = useState('');
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const [on, setOn] = useState<string[]>(FAMILY);
   const [hop, setHop] = useState(true);
@@ -120,16 +119,7 @@ export default function BetweenScreen() {
           <Toggle on={hop} onChange={next => { setHop(next); setLit([]); }} label="أظهر كل صلة عبر شخص واحد" palette={palette} />
         </View>
       </Sheet>
-      <Sheet open={adding} onClose={() => setAdding(false)} palette={palette} tall>
-        <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-          <SearchField palette={palette} label="ابحث في التراجم" value={query} onChangeText={setQuery} />
-        </View>
-        <ScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 16 }}>
-          {searchPeople(query).filter(p => !picked.includes(p.slug)).map(p => (
-            <Button key={p.slug} variant="plain" label={personName(p)} onPress={() => { setPicked([...picked, p.slug]); setAdding(false); setQuery(''); }} />
-          ))}
-        </ScrollView>
-      </Sheet>
+      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
     </View>
   );
 }

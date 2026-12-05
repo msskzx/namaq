@@ -18,6 +18,7 @@ flowchart RL
   me -- "…" --> out1["القصة"]
   me -- "…" --> out2["التراجم"]
   me -.-> sheet0{{"LifeSheet"}}
+  me -.-> sheet1{{"PersonPickerSheet"}}
 ```
 
 ## Ways in
@@ -39,8 +40,9 @@ flowchart RL
 |  | (onPress) | [القصة](story.md) | [components/LifeColumns.tsx:17](../../mobile/src/components/LifeColumns.tsx#L17) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:125](../../mobile/src/components/LifeTimeline.tsx#L125) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:125](../../mobile/src/components/LifeTimeline.tsx#L125) |
-| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:35](../../mobile/src/screens/life.tsx#L35) |
+| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:32](../../mobile/src/screens/life.tsx#L32) |
 
 ## Sheets
 
 - `LifeSheet`
+- `PersonPickerSheet`
