@@ -5,7 +5,7 @@ import { useFocusEffect, type Href } from 'expo-router';
 import { CalendarDays, MapPin, ChartNoAxesColumn, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, Users, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
-import { ayahBookmarkId, ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, readDueMarks, rememberAyah, restoreMark, subscribeDueMarks, type AyahMark } from '@shared/ayahMarks';
+import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, readDueMarks, rememberAyah, restoreMark, subscribeDueMarks, type AyahMark } from '@shared/ayahMarks';
 import { toggleBookmark } from '@shared/bookmarks';
 import { readGestures, type GestureAction } from '@shared/readerGestures';
 import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recallOfDay, touchesMemorized, withMemorizedScope } from '@shared/memorized';
@@ -183,7 +183,7 @@ import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useNow } from '@/lib/hooks/useNow';
 import { runWhenIdle } from '@/lib/idle';
-import { ayahBookmarkOf } from '@shared/ayahBookmarks';
+import { ayahBookmarkOf, savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
 
 const rajab = dataOf(rajabFile);
 
@@ -349,7 +349,7 @@ function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, grade
     else if (action === 'back') recite.back();
     else if (key !== ayah) return;
     else if (action === 'forgot') toggleForgotten(gaps?.length ? gaps.map(word => `${ayah}:${word}`) : ayah);
-    else if (action === 'save') toggleBookmark({ id: ayahBookmarkId(ayah), text: pageWords(ayah).join(' '), href: ayahHref(ayah) });
+    else if (action === 'save') toggleAyahBookmark(ayah, pageWords(ayah).join(' '), ayahHref(ayah), savedMarks(readBookmarks()));
   };
   const touches = usePageTouch((gesture, key) => run(readGestures().recite[gesture], key), () => readGestures().recite.double !== 'none');
   const onTouch: typeof touches.touch = (...touch) => (recite.write ? recite.boxes.focus() : touches.touch(...touch));

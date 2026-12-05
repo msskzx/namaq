@@ -27,8 +27,10 @@ export function savedMarks(bookmarks: readonly Bookmark[]) {
   return { ayat, words };
 }
 
-export const isPartSaved = (selection: Selection, words: ReadonlySet<string>) =>
-  selectedWords(selection).every(word => words.has(wordMarkKey(selection.key, word)));
+export type SavedMarks = ReturnType<typeof savedMarks>;
+
+export const isPartSaved = (selection: Selection, saved: SavedMarks) =>
+  saved.ayat.has(selection.key) || selectedWords(selection).every(word => saved.words.has(wordMarkKey(selection.key, word)));
 
 const overlaps = (selection: Selection, part: AyahBookmark) =>
   part.ayah === selection.key && !!part.words && part.words.from <= selection.to && part.words.to >= selection.from;
@@ -36,10 +38,20 @@ const overlaps = (selection: Selection, part: AyahBookmark) =>
 const inside = (selection: Selection, part: AyahBookmark) =>
   part.ayah === selection.key && !!part.words && part.words.from >= selection.from && part.words.to <= selection.to;
 
-export function togglePartBookmark(selection: Selection, text: string, href: string, saved: ReadonlySet<string>) {
-  const ofThis = (pick: (part: AyahBookmark) => boolean) => (item: Bookmark) => { const part = ayahBookmarkOf(item.id); return !!part && pick(part); };
+const ofThis = (pick: (part: AyahBookmark) => boolean) => (item: Bookmark) => { const part = ayahBookmarkOf(item.id); return !!part && pick(part); };
+
+export function toggleAyahBookmark(key: string, text: string, href: string, saved: SavedMarks) {
+  if (saved.ayat.has(key)) {
+    replaceBookmarks(ofThis(part => part.ayah === key && !part.words));
+    return false;
+  }
+  replaceBookmarks(ofThis(part => part.ayah === key), { id: `ayah:${key}`, text, href });
+  return true;
+}
+
+export function togglePartBookmark(selection: Selection, text: string, href: string, saved: SavedMarks) {
   if (isPartSaved(selection, saved)) {
-    replaceBookmarks(ofThis(part => overlaps(selection, part)));
+    replaceBookmarks(ofThis(part => overlaps(selection, part) || (part.ayah === selection.key && !part.words)));
     return false;
   }
   replaceBookmarks(ofThis(part => inside(selection, part)), { id: partBookmarkId(selection), text, href });
