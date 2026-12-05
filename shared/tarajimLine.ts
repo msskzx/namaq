@@ -236,3 +236,5 @@ export function straightRun<T extends { children: T[] }>(node: T, picked: (node:
   for (let at = node; at.children.length === 1 && !picked(at) && !picked(at.children[0]); at = at.children[0]) run.push(at);
   return run;
 }
+
+export const NASAB_NOTE = 'الأسماء كما في نسب كل علَم في سير أعلام النبلاء؛ وإذا وقف نسبه عند جدٍّ أكمله نسبُ علَمٍ آخر يذكر الآباء أنفسهم.';
