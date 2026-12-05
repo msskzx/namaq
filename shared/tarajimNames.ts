@@ -38,6 +38,6 @@ export function laqabFacts(people: readonly AppPerson[]): NameFact[] {
 export const ENTRY_NUMBER = /^[٠-٩]+ - /u;
 
 export const laqabPassages = (fact: PersonFact): Passage[] =>
-  (fact.sentences ?? []).map(text => passage('siyar', Number(fact.refs[0]?.page ?? 0), text.replace(ENTRY_NUMBER, ''), true));
+  (fact.sentences ?? []).filter(text => text.includes(fact.text)).map(text => passage('siyar', Number(fact.refs[0]?.page ?? 0), text.replace(ENTRY_NUMBER, ''), true));
 
 export const laqabsOf = (person: AppPerson): NameFact[] => laqabFacts([person]);

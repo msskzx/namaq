@@ -35,9 +35,7 @@ import rajab from './data/hadith/ibnRajab.json';
 import { compiledWords, gradeWords, rajabPieces, recordWords } from './hadith/fortyText';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
-import people from './data/tarajim/people.json';
 import { ENTRY_NUMBER, laqabFacts, laqabPassages } from './tarajimNames';
-import type { AppPerson } from './tarajim';
 import { BALAGHA_DEVICES, kashshafAt, kashshafSentences, type KashshafData } from './quran/kashshaf';
 
 const ROOT = join(__dirname, '..');
@@ -90,14 +88,17 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(using(/\b(?:splitRoute|opening)\(|\broute\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_ROUTE_STRINGS);
   });
 
-  it("draws al-Dhahabi's sentences on every laqab card as stored, cut only of the entry's number, one of them holding the laqab", () => {
+  it("draws on every laqab card al-Dhahabi's sentences that hold the laqab, as stored, cut only of the entry's number", () => {
     const laqabs = laqabFacts(people as unknown as AppPerson[]);
     expect(laqabs.length).toBeGreaterThan(0);
     expect(laqabs.some(({ fact }) => fact.sentences?.some(one => ENTRY_NUMBER.test(one)))).toBe(true);
     for (const { person, fact } of laqabs) {
       const said = laqabPassages(fact).map(one => bookText(one.text));
-      said.forEach((one, at) => expect(fact.sentences![at].endsWith(one) && !ENTRY_NUMBER.test(one), person.slug).toBe(true));
-      expect(said.some(one => one.includes(fact.text)), `${person.slug}: «${fact.text}»`).toBe(true);
+      expect(said.length, person.slug).toBeGreaterThan(0);
+      for (const one of said) {
+        expect(fact.sentences!.some(stored => stored.endsWith(one)) && !ENTRY_NUMBER.test(one), `${person.slug}: «${one}»`).toBe(true);
+        expect(one, person.slug).toContain(fact.text);
+      }
     }
   });
 
