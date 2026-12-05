@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { useLatest } from './hooks/useLatest';
 
 const listeners = new Map<string, Set<() => void>>();
 
@@ -7,13 +8,12 @@ export function retapTab(tab: string) {
 }
 
 export function useTabRetap(tab: string, onRetap: () => void) {
-  const latest = useRef(onRetap);
-  latest.current = onRetap;
+  const retapRef = useLatest(onRetap);
   useEffect(() => {
-    const listener = () => latest.current();
+    const listener = () => retapRef.current();
     const set = listeners.get(tab) ?? new Set();
     set.add(listener);
     listeners.set(tab, set);
     return () => { set.delete(listener); };
-  }, [tab]);
+  }, [tab, retapRef]);
 }

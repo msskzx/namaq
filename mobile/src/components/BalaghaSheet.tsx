@@ -6,9 +6,9 @@ import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import itqan from '@shared/data/quran/itqanBalagha';
 import { num } from '@shared/quran/arabicNumber';
-import { ITQAN_BOOK, ITQAN_EDITION, itqanAt, itqanCredit, itqanPage, type ItqanParagraph } from '@shared/quran/itqanBalagha';
+import { ITQAN_BOOK, ITQAN_EDITION, itqanAt, itqanCredit, itqanPage, itqanPassage, type ItqanParagraph } from '@shared/quran/itqanBalagha';
+import Preserved from '@/ui/Preserved';
 import { KASHSHAF_BOOK, KASHSHAF_EDITION, kashshafAt, kashshafCredit, kashshafPage, kashshafRuns, litWords, type KashshafData } from '@shared/quran/kashshaf';
-import { tafsirRuns } from '@shared/quran/tafsirSadi';
 import { bookState, readBook, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
@@ -85,9 +85,7 @@ function Itqan({ paragraphs, palette, onSpan, onClose, inline }: { paragraphs: I
         { text: `${ITQAN_BOOK}، ${ITQAN_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث. الفقرة كاملة كما في الكتاب، والعنوان عنوانه.` }] }]}>
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
       <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}» · ${paragraph.kind}` : paragraph.kind}</Text>
-      <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>
-        {tafsirRuns(paragraph.text).map((run, j) => run.quran ? <QuranWords key={j} style={{ color: palette.quote }}>{run.text}</QuranWords> : <Text key={j}>{run.text}</Text>)}
-      </Text>
+      <Preserved passage={itqanPassage(paragraph)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </Pickable>
       {paragraph.matches.length > 0 && (
         <Folded credit={`مواضع الشاهد في القرآن: ${num(paragraph.matches.length)}، ولم يعيّن السيوطي أحدها`} palette={palette}>

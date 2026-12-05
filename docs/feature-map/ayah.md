@@ -17,12 +17,12 @@ flowchart RL
 - [مدونتي](library.md)
 - [الرئيسية](home.md)
 - [الاختبارات](quizzes.md)
-- [المصحف عند آية](mushaf.md)
-- [المصحف](read.md)
-- [حديث الصحيح](hadith-sahih.md)
 - [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
+- [المصحف عند آية](mushaf.md)
+- [المصحف](read.md)
+- [حديث الصحيح](hadith-sahih.md)
 
 ## What it opens
 

@@ -1,6 +1,6 @@
 import { markTone } from '@/lib/marks';
 import { bandJoins, type BandJoin } from '@shared/quran/quranText/bands';
-import { createContext, Fragment, memo, useCallback, useContext, useId, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { createContext, Fragment, memo, useCallback, useContext, useId, useImperativeHandle, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Text, UI_SCALE } from '@/ui/Text';
@@ -512,8 +512,8 @@ function BranchTree({ presentation: given, matches, names, palette, onTap, onLay
   const down = direction === 'down';
   const size = useWordSize();
   const shared: Shared = { size, spellings: spellings ?? !renderNode, palette, names, matches, offsets: presentation.offsets, onTap, down, indices: nodeIndices(presentation.tree), around, edges: [], render: renderNode, paths, actions, inTree: new Set(keys(presentation.tree)), earlier: new Set() };
-  const registry = useRef<Registry>(new Map()).current;
-  const parts = useRef<Parts>(new Map()).current;
+  const [registry] = useState<Registry>(() => new Map());
+  const [parts] = useState<Parts>(() => new Map());
   const rootView = useRef<Host>(null);
   const rootId = nodeId(-1);
   const all = keys(presentation.tree);
@@ -534,7 +534,7 @@ function BranchTree({ presentation: given, matches, names, palette, onTap, onLay
     return mixed ? required(prefix.keys, shared, around ?? aroundOf(presentation)) : befores(prefix.keys, shared);
   });
   before.forEach(entry => edge(shared, rootId, entry.id, true));
-  if (sceneRef) sceneRef.current = () => measureScene(rootView.current, registry, parts, shared.edges, down);
+  useImperativeHandle(sceneRef, () => () => measureScene(rootView.current, registry, parts, shared.edges, down));
   return (
     <Boxes.Provider value={sceneRef ? registry : null}>
     <PartsOf.Provider value={sceneRef ? parts : null}>

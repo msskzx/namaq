@@ -24,12 +24,12 @@ flowchart RL
 - [الاختبارات](quizzes.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [القصة](story.md)
 - [مشاهد](scenes.md)
 - [المشهد](scene.md)
 - [صفحة الآية](ayah.md)
 - [الحديث](hadith.md)
 - [أبواب الكتاب](hadith-kitab.md)
-- [القصة](story.md)
 
 ## What it opens
 

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -99,9 +99,10 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   const sizes = useMemo(() => sizesOf(piece.id, card.presentation, around), [piece, card, around, measuredSizes]); // eslint-disable-line react-hooks/exhaustive-deps
   const own: Direction = sizes ? pickDirection({ width: sizes[0], height: sizes[1] }, { width: sizes[2], height: sizes[3] }, view) : 'side';
   const direction: Direction = rotated ? (own === 'side' ? 'down' : 'side') : own;
-  if (shareRef) shareRef.current = () => (
+  const drawShare = () => (
     <BranchTree presentation={card.presentation} matches={card.matches} names={surahNames} palette={palette} onTap={() => {}} paths={paths} direction={direction} around={surrounding} />
   );
+  useImperativeHandle(shareRef, () => drawShare);
   const probeTag = `${around}:${card.presentation.ayat.length}`;
   const probe = useRef<{ tag?: string } & Partial<Record<Direction, Size>>>({});
   const probed = useCallback((side: Direction) => (event: LayoutChangeEvent) => {

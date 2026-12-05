@@ -18,10 +18,10 @@ import { PROPHET_NAMES } from '@shared/quiz/tarajim';
 import InTurn from '@/ui/InTurn';
 import peoplePairs from '@shared/peoplePairs.json';
 import type { QuizTopic } from '@shared/quiz/settings';
-import { backToVisit, growingPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit } from '@shared/feedSeen';
+import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { awaitingOwner, pageSources, sahihSources, saidBy } from '@shared/tarajim';
-import { briefFacts, PersonBrief } from '@/screens/person';
+import { briefFacts, PersonBrief } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Saying from '@/ui/Saying';
 import { findPerson, GRAPH, PEOPLE, personName, TIE_PAIRS, tiePair, unvowelled } from '@/lib/tarajim';
@@ -33,7 +33,7 @@ import LifeTimeline, { LifeSheet } from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
 import balaghaTerms from '@shared/data/quran/balaghaTerms';
-import { plainName, examplesOf, termSource } from '@shared/quran/balaghaTerms';
+import { plainName, examplesOf, termPassage, termSource } from '@shared/quran/balaghaTerms';
 import { BookWords, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS } from '@shared/books';
@@ -67,7 +67,7 @@ import { prophetSaying } from '@shared/battles/battle';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
-import { NasabTree } from '@/screens/nasab';
+import { NasabTree } from '@/components/NasabTree';
 import { OpeningRows } from './OpeningRows';
 import { BalaghaBody } from './BalaghaSheet';
 import { IrabBody } from './IrabSheet';
@@ -118,14 +118,14 @@ import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
 import { SahihHadithView } from '@/components/Sahih';
 import { findHadith, placeOf, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
-import { BookCard, Shelf, TUHFA } from '@/screens/books';
+import { BookCard, Shelf, TUHFA } from '@/components/BookShelf';
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
 import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
 import { prophetStory } from '@/lib/prophets';
 import gharib from '@shared/data/quran/gharib';
-import { wordsOf as gharibWordsOf } from '@shared/quran/gharib';
+import { gharibPassage, wordsOf as gharibWordsOf } from '@shared/quran/gharib';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { mukhtarHeading, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
@@ -134,9 +134,8 @@ import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource } from './GharibSheet';
 import LitAyat from './quran/text/LitAyat';
-import BookRuns from './quran/text/BookRuns';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
-import { TuhfaVerse } from '@/screens/tuhfa';
+import { TuhfaVerse } from '@/components/TuhfaVerse';
 import { PROPHET_STORY } from '@shared/quiz/prophetStory';
 import StoryMap from './StoryMap';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
@@ -180,6 +179,7 @@ import { HADITH_TERMS, termNamed, termsOfVerse } from '@shared/hadith/bayquniyya
 import { TermVerses, bayquniyyaSource } from './Bayquniyya';
 import { DhikrBody } from './Adhkar';
 import { dataOf } from '@shared/appData';
+import { useCarried } from '@/lib/hooks/useCarried';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
@@ -1199,7 +1199,7 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
       source={sourcesOf([termSource(quote)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>
-        <BookWords text={quote.text} palette={palette} lines={TERM_LINES} size={18} />
+        <BookWords passage={termPassage(quote)} palette={palette} lines={TERM_LINES} size={18} />
         {example && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>من أمثلته</Text>
@@ -1222,7 +1222,7 @@ const gharibItems = () => gharib.entries.flatMap((entry, at) => {
 function GharibPost({ id, palette }: { id: string; palette: Palette }) {
   const entry = gharib.entries[Number(id)];
   if (!entry) return null;
-  const [surah, page, shamelaId, text, [[ayah, from, to]]] = entry;
+  const [surah, page, shamelaId, , [[ayah, from, to]]] = entry;
   const key = `${surah}:${ayah}`;
   const words = ayahMushafWords(key);
   const lemmas = from === to ? lemmasAtMushafWord(wordCounts, key, from) : [];
@@ -1234,7 +1234,7 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
         <LitAyat ayat={[{ key, words, lit: gharibWordsOf(entry, ayah), number: ayah }]} menu={key} palette={palette} />
         <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
-        <BookRuns text={text} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={gharibPassage(gharib, Number(id))} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </View>
     </Post>
   );
@@ -1627,7 +1627,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const removedKeys = removed.visit === visit ? removed.keys : new Set<string>();
   const showing = new Set(activeInterests(picked).map(interest => interest.id));
   const rounds = useMemo(() => Array.from({ length: batches }, (_, round) => feedRound(active, round, day, others)), [active, others, batches, day]);
-  const missed = useMemo(() => ({ list: readMissed(), at: Date.now() }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
+  const missed = useMemo(() => ({ list: readMissed(), at: visit }), [visit]);
   useWhileOpen(() => {
     const listener = AppState.addEventListener('change', state => (state === 'active' ? backToVisit() : leftVisit()));
     return () => listener.remove();
@@ -1637,26 +1637,25 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     for (const slot of rounds.flat()) count[slot.kind] = (count[slot.kind] ?? 0) + 1;
     return count;
   }, [rounds]);
-  const shownPairs = useRef<{ reset?: unknown[]; list: NonNullable<ReturnType<typeof pairOfDayNumber>>[] }>({ list: [] }).current;
-  const shownTrees = useRef<{ reset?: unknown[]; list: NonNullable<ReturnType<typeof treeOfDay>>[] }>({ list: [] }).current;
-  const pairs = useMemo(() => growingPicks(shownPairs, [view, day, prefer, memorized], offset => pairOfDayNumber(day + offset), pair => pair.id, seen, counts.pair ?? 0,
-    { since: visit, prefer: prefer ? pair => touchesMemorized(pair.sides.flatMap(sideKeys), memorized) : undefined }), [day, counts.pair, seen, prefer, memorized, visit, view, shownPairs]);
-  const trees = useMemo(() => growingPicks(shownTrees, [view, day, prefer, memorized], offset => treeOfDay(day, offset), piece => piece.id, seen, counts.tree ?? 0,
-    { since: visit, prefer: prefer ? piece => touchesMemorized(piece.keys, memorized) : undefined }), [day, counts.tree, seen, prefer, memorized, visit, view, shownTrees]);
-  const holders = useRef<Partial<Record<ListKind, { reset?: unknown[]; list: string[] }>>>({}).current;
+  const pairs = useCarried([day, counts.pair, seen, prefer, memorized, visit, view], (previous?: Picks<NonNullable<ReturnType<typeof pairOfDayNumber>>>) =>
+    growPicks(previous, [view, day, prefer, memorized], offset => pairOfDayNumber(day + offset), pair => pair.id, seen, counts.pair ?? 0,
+      { since: visit, prefer: prefer ? pair => touchesMemorized(pair.sides.flatMap(sideKeys), memorized) : undefined })).list;
+  const trees = useCarried([day, counts.tree, seen, prefer, memorized, visit, view], (previous?: Picks<NonNullable<ReturnType<typeof treeOfDay>>>) =>
+    growPicks(previous, [view, day, prefer, memorized], offset => treeOfDay(day, offset), piece => piece.id, seen, counts.tree ?? 0,
+      { since: visit, prefer: prefer ? piece => touchesMemorized(piece.keys, memorized) : undefined })).list;
   const turn = useSyncExternalStore(subscribeContinued, readContinued);
-  const items = useMemo(() => {
-    const out: Partial<Record<ListKind, string[]>> = {};
+  const items = useCarried([counts, day, seen, view, visit, turn], (previous?: Partial<Record<ListKind, Picks<string>>>) => {
+    const out: Partial<Record<ListKind, Picks<string>>> = { ...previous };
     LIST_KINDS.forEach(kind => {
       const need = counts[kind] ?? 0;
       if (!need) return;
       const list = itemsOf(kind);
       const start = listStart(list, kind, day, continued.get(kind));
-      out[kind] = growingPicks(holders[kind] ??= { list: [] }, [view, day], offset => list[(start + offset) % list.length], item => `${kind}:${item}`, seen, need,
+      out[kind] = growPicks(previous?.[kind], [view, day], offset => list[(start + offset) % list.length], item => `${kind}:${item}`, seen, need,
         { since: visit, tries: list.length });
     });
     return out;
-  }, [counts, day, seen, view, visit, holders, turn]); // eslint-disable-line react-hooks/exhaustive-deps -- `turn` tells a story was opened
+  });
   const posts: React.ReactNode[] = [];
   const rendered: string[] = [];
   const used: Record<string, number> = {};
@@ -1688,7 +1687,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
         item = piece?.id;
         post = piece ? <TreeFeedPost piece={piece} palette={palette} /> : null;
       } else {
-        item = items[slot.kind as ListKind]?.[at];
+        item = items[slot.kind as ListKind]?.list[at];
         key = `${slot.kind}:${item ?? at}`;
         const note = NOTE_OF[slot.kind];
         post = item !== undefined && (!note || noteBookOn(note)) && (!isSahihSlug(slot.kind) || bookState(slot.kind) === 'on') ? <ContentPost kind={slot.kind as ListKind} item={item} day={day} palette={palette} /> : null;

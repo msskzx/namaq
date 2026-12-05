@@ -7,7 +7,7 @@ import { ChevronsLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { GrowingLogo } from './Logo';
+import { GrowingLogo } from '@/ui/Logo';
 import TreeCard from './TreeCard';
 import MatrixCard from './MatrixCard';
 import MushafPageView from './MushafPageView';
@@ -91,7 +91,7 @@ export default function Tour({ palette, onDone }: { palette: Palette; onDone: ()
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState<TourStep>('opening');
   const [done, setDone] = useState<Partial<Record<TourStep, boolean>>>({});
-  const piece = useMemo(tourPiece, []);
+  const piece = useMemo(() => tourPiece(), []);
   const card = useMemo(() => piece && cardOf(piece), [piece]);
   const page = RECITE_PAGE;
   const model = useMemo(() => pageModel(pageData(page), surahBefore(page)), [page]);

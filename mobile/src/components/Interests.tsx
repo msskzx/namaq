@@ -43,9 +43,9 @@ function SurpriseToggle({ palette }: { palette: Palette }) {
 }
 
 export function InterestsSheet({ open, onClose, palette }: { open: boolean; onClose: () => void; palette: Palette }) {
-  const before = useRef('');
-  if (open && !before.current) before.current = JSON.stringify(pickedInterests.read());
-  const close = () => { onClose(); if (JSON.stringify(pickedInterests.read()) !== before.current) newVisit(); before.current = ''; };
+  const [before, setBefore] = useState<string | null>(null);
+  if (open && before === null) setBefore(JSON.stringify(pickedInterests.read()));
+  const close = () => { onClose(); if (JSON.stringify(pickedInterests.read()) !== before) newVisit(); setBefore(null); };
   return (
     <Sheet open={open} onClose={close} palette={palette}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
