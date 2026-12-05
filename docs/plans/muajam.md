@@ -7,7 +7,7 @@ Agreed with the owner on 2026-12-04 (sketch: `/mnt/project-files/muajam/sketch-d
 | Book | Edition | Host copy | In the app |
 | --- | --- | --- | --- |
 | مختار الصحاح, al-Razi (d. 666) | ed. Yusuf al-Shaykh Muhammad, al-Maktaba al-'Asriyya, 5th ed. 1420/1999 | turath 23193 (pinned as `turath-23193`) | built in |
-| معجم مقاييس اللغة, Ibn Faris (d. 395) | ed. 'Abd al-Salam Harun, Dar al-Fikr 1399/1979 | turath 21710 | a download, through the app's book downloads (`shared/books.ts`) |
+| معجم مقاييس اللغة, Ibn Faris (d. 395) | ed. 'Abd al-Salam Harun, Dar al-Fikr 1399/1979 | turath 21710 (pinned as `turath-21710`) | a download, through the app's book downloads (`shared/books.ts`) |
 
 Left out: لسان العرب (48 MB, no per-root index on the host; a download later if wanted), القاموس المحيط (too terse for an average learner), المعجم الوسيط (a modern work under copyright).
 
@@ -21,6 +21,13 @@ Left out: لسان العرب (48 MB, no per-root index on the host; a download 
 - **Drawing.** `shared/lexicon/mukhtar.ts` is the reader: it makes each entry's `Passage`, whole, with no cut. `MukhtarCard` draws it with `Preserved`, its source line under it.
 - **The «المعجم» page.** It lists every entry in the book's order, with no cap. A row shows the entry's opening, cut by one named rule (`mukhtarHead`): the heading before its colon («ك ت ب»), the whole entry when it is a short cross-reference («آفَةٌ فِي أوف.»), or else its first line, up to the first full stop or comma when that line is long. The book's own chapter openings («بَابُ الْبَاءِ») are rows too, drawn larger. The search («ابحث في المعجم») folds vowels and hamza forms. It lists a root typed with or without spaces first, then the entries that open with the word, then those that hold it anywhere.
 - **The entry page.** It draws the whole entry. A cross-reference («فِي أوف») also draws the entry it names, followed by `mukhtarPointsAt`, which reads both places of «فِي X وَفِي Y». Under the entries, outside any card, are the Quran words whose root links to the entry, each opening its word page.
+
+## Maqayis al-Lugha
+
+- **Text.** `scripts/lexicon/maqayis.ts` reads the pinned export from volume 1 on, so Harun's introduction stays out and Ibn Faris's own preface is the first entry. Each page loses the editor's footnotes (everything after the host's «_________» line) and their marks «(^١)». Where the host wrote a mark over a headword's closing parenthesis («(تَبَلْخَصَ (^٢»), the parenthesis comes back. Harun's bracketed headings and insertions («[بقر]», «[ابنُ]») stay, as with Mukhtar. A sentence cut by a printed page runs on with a space; a page that ends a sentence, a colon or a verse line starts a new line.
+- **Entries.** An entry opens at each heading the host marks, and the heading stays as its first line. A heading of two to five letters, once vowels, shadda and the editor's brackets are set aside, gives the root key («أبّ» → ءب). Chapter headings («باب الهمزة والراء وما يثلثهما») are entries with no root.
+- **Quran roots.** They link through the same `headingsOf` as Mukhtar. Five roots match two headings and stay unlinked. 118 have no heading in our copy, among them عون, غلظ and يقظ, whose entries the export does not hold at all. Whether the print has them is a data-pass check.
+- **In the app.** The book is `maqayis` in `shared/books.ts`, not built in, and the library downloads it from `data/books/maqayis.json`. Once it is downloaded, the word page gets the tab «ابن فارس», and the dictionary entry page shows his entry on the same root under al-Razi's.
 
 ## Order of work
 

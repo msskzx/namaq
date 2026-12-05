@@ -38,6 +38,17 @@
    "shared/data/hadith/ibnRajab.json": "7e7d6ad2f3675d9a7a5f17dc06887596edd7088aff317b2a25804122b515de37"
   }
  },
+ "lexicon:maqayis": {
+  "command": "npm run lexicon:maqayis",
+  "pinned": {
+   "turath-21710": "ba83881ac4be98ffa67c0150d4bbd3247a38c163ec8468fbab550829f2e8df3f"
+  },
+  "files": {},
+  "outputs": {
+   "shared/data/lexicon/maqayis.d.ts": "1a890bedb97d0af0a468ca32344ab97aa78ee429a6eb2d2070f2860dfeee7b34",
+   "shared/data/lexicon/maqayis.js": "f5069a3b14d2ec05a8e59e25de5a51bba8f6279d14fa5a4a3180b5725f9224b4"
+  }
+ },
  "lexicon:mukhtar": {
   "command": "npm run lexicon:mukhtar",
   "pinned": {

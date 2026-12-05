@@ -32,7 +32,7 @@ export function bookState(id: BookId): BookState {
 export const useBooks = () => useSyncExternalStore(subscribe, () => version);
 
 const folder = () => new Directory(Paths.document, 'books');
-const TEXT_AT: Partial<Record<BookId, number>> = { kashshaf: 6, ukbari: 5, kirmani: 1, iskafi: 1, zubayr: 1 };
+const TEXT_AT: Partial<Record<BookId, number>> = { maqayis: 4, kashshaf: 6, ukbari: 5, kirmani: 1, iskafi: 1, zubayr: 1 };
 const readable = (id: BookId, data: unknown) => {
   if (bookOf(id).kind === 'hadith') {
     const kitabs = (data as { kitabs?: unknown } | null)?.kitabs;

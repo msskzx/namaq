@@ -523,6 +523,16 @@ export const SOURCES: Source[] = [
     uses: [USE.wordBooks],
   },
   {
+    id: 'maqayis-ibn-faris', group: 'books', files: ['shared/data/lexicon/maqayis.js', 'shared/data/lexicon/maqayis.d.ts', 'data/books/maqayis.json'],
+    title: { ar: 'مقاييس اللغة', en: 'Maqayis al-Lugha' }, author: { ar: 'أحمد بن فارس', en: 'Ahmad ibn Faris' },
+    edition: 'تحقيق عبد السلام محمد هارون، دار الفكر، ١٣٩٩هـ/١٩٧٩م', link: shamela(21710),
+    licence: {
+      ar: 'توفي المؤلف سنة ٣٩٥هـ، فنصه في الملك العام. نعرض مادته كاملة تحت عنوانها، كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع الجزء والصفحة. يُنزَّل الكتاب من المكتبة لمن أراده، وتوصل الكلمة بمادتها من جذرها في المدونة القرآنية العربية.',
+      en: 'The author died in 1004, so his text is in the public domain. We show his whole entry under its heading, his words alone without the editor’s notes, from the Shamela copy published by Turath, with volume and page. Readers download the book from the library if they want it; a word is linked to its entry by its root in the Quranic Arabic Corpus.',
+    },
+    uses: [USE.wordBooks],
+  },
+  {
     id: 'natural-earth', group: 'data', files: ['shared/data/battles/land.json'],
     title: { ar: 'Natural Earth: اليابسة بمقياس ١:٥٠ مليون', en: 'Natural Earth: 1:50m land' },
     edition: 'ne_50m_land، مقصوصة على ما بين مصر وفارس', link: { url: 'https://www.naturalearthdata.com', label: 'naturalearthdata.com' },
