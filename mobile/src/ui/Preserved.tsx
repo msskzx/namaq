@@ -2,8 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent, type TextStyle } from 'react-native';
 import { bookText, type Passage } from '@shared/bookText';
 import { litRuns } from '@shared/litRuns';
-import { tafsirRuns } from '@shared/quran/tafsirSadi';
-import { keepWords, wordCount } from '@shared/wholeWords';
+import { keepRuns, textRuns, wordCount, type Run } from '@shared/wholeWords';
 import { Text } from '@/ui/Text';
 import QuranWords from '@/components/quran/text/QuranWords';
 
@@ -17,20 +16,20 @@ export default function Preserved({ passage, quran, style, lines, lit = [], band
   style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; apart?: boolean }) {
   const pieces: readonly Passage[] = 'book' in passage ? [passage] : passage;
   const texts = pieces.map(piece => bookText(piece.text));
-  const body = (shown: readonly string[], cut: boolean) => shown.map((text, at) => (
+  const body = (shown: readonly (readonly Run[])[], cut: boolean) => shown.map((runs, at) => (
     <Text key={at}>
       {at > 0 ? (apart ? '\n' : ' ') : ''}
-      {tafsirRuns(text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: quran }}>{run.text}</QuranWords>
+      {runs.map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: quran }}>{run.text}</QuranWords>
         : litRuns(run.text, lit).map((part, j) => <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{part.text}</Text>)))}
       {cut && at === shown.length - 1 ? MORE : ''}
     </Text>
   ));
-  if (!lines) return <Text selectable={selectable} style={style}>{body(texts, false)}</Text>;
+  if (!lines) return <Text selectable={selectable} style={style}>{body(textRuns(texts), false)}</Text>;
   return <WholeLines texts={texts} lines={lines} style={style} selectable={selectable} body={body} />;
 }
 
 function WholeLines({ texts, lines, style, selectable, body }: { texts: readonly string[]; lines: number; style?: TextStyle; selectable: boolean;
-  body: (shown: readonly string[], cut: boolean) => ReactNode }) {
+  body: (shown: readonly (readonly Run[])[], cut: boolean) => ReactNode }) {
   const total = wordCount(texts);
   const key = texts.join(' ');
   const fresh = (width: number, cap: number): Search => ({ key, width, cap, fits: 0, over: total + 1 });
@@ -61,11 +60,11 @@ function WholeLines({ texts, lines, style, selectable, body }: { texts: readonly
   return (
     <View onLayout={width} style={{ flex: style?.flex, flexShrink: 1 }}>
       <Text selectable={selectable} numberOfLines={lines} style={[text, { opacity: settled ? 1 : 0 }]}>
-        {settled ? body(keepWords(texts, shown), shown < total) : body(texts, false)}
+        {settled ? body(keepRuns(texts, shown), shown < total) : body(textRuns(texts), false)}
       </Text>
       <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={HIDDEN}>
-        <Text onLayout={cap} numberOfLines={lines} style={text}>{body(texts, false)}</Text>
-        {ready && !settled && <Text key={`${trying}:${now.width}`} onLayout={tried} style={text}>{body(keepWords(texts, trying), trying < total)}</Text>}
+        <Text onLayout={cap} numberOfLines={lines} style={text}>{body(textRuns(texts), false)}</Text>
+        {ready && !settled && <Text key={`${trying}:${now.width}`} onLayout={tried} style={text}>{body(keepRuns(texts, trying), trying < total)}</Text>}
       </View>
     </View>
   );
