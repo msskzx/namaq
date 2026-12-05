@@ -54,10 +54,9 @@ import { BattleYears } from './battles/BattleTimeline';
 import { yearTitle } from '@shared/battles/timeline';
 import TapRow from '@/ui/TapRow';
 import { STORIES } from '@/lib/stories';
-import { FORTY, fortyEntry, HADITH } from '@/lib/hadith';
-import { fromSahihayn, rajabFeedPassages, recordedIn, type RajabChapter } from '@shared/hadith';
+import { FORTY, fortyEntry, HADITH, RAJAB } from '@/lib/hadith';
+import { fromSahihayn, rajabFeedPassages, recordedIn } from '@shared/hadith';
 import HadithBooks from '@/components/HadithBooks';
-import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
 import TitleCells from '@/ui/TitleCells';
@@ -178,7 +177,6 @@ import { openDhikr } from '@/lib/adhkar';
 import { HADITH_TERMS, termNamed, termsOfVerse } from '@shared/hadith/bayquniyya';
 import { TermVerses, bayquniyyaSource } from './Bayquniyya';
 import { DhikrBody } from './Adhkar';
-import { dataOf } from '@shared/appData';
 import { useCarried } from '@/lib/hooks/useCarried';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
@@ -187,7 +185,6 @@ import { useNow } from '@/lib/hooks/useNow';
 import { runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
 import { ayahBookmarkOf, savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
 
-const rajab = dataOf(rajabFile);
 
 type IconType = (props: LucideProps) => React.ReactNode;
 
@@ -1109,7 +1106,7 @@ export function SiraBody({ story, palette, inset = 16 }: { story: AppStory; pale
 
 const FEED_FORTY = FORTY.entries.filter(fromSahihayn);
 
-const RAJAB_PASSAGES = rajabFeedPassages(rajab as RajabChapter[], FORTY.entries);
+const RAJAB_PASSAGES = rajabFeedPassages(RAJAB, FORTY.entries);
 const rajabId = ({ chapter, passage }: (typeof RAJAB_PASSAGES)[number]) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]));
 
 function RajabPost({ id, palette }: { id: string; palette: Palette }) {
