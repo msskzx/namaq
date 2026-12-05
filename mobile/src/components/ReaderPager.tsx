@@ -35,22 +35,22 @@ type Props = {
 export default function ReaderPager({ page, count, width, height, onPage, onMove, render, onPull, onLift, zoom = 1, onZoom, backEdge, scrollTop = 0, scroll, onPinch, hold = false }: Props) {
   const offset = useSharedValue((page - 1) * width);
   const from = useSharedValue(0);
-  const settled = useRef(page);
+  const settled = useSharedValue(page);
   const pinching = useSharedValue(false);
   const stretch = useSharedValue(1);
   const focal = useSharedValue({ x: 0, y: 0 });
 
   const laidOut = useRef(width);
-  useBeforePaint([page, width, offset], () => {
+  useBeforePaint([page, width, offset, settled], () => {
     if (!width) return;
     const target = (page - 1) * width;
     if (laidOut.current !== width) {
       laidOut.current = width;
       offset.set(target);
-    } else if (settled.current !== page) {
-      offset.set(Math.abs(settled.current - page) === 1 ? withTiming(target, { duration: TURN }) : target);
+    } else if (settled.get() !== page) {
+      offset.set(Math.abs(settled.get() - page) === 1 ? withTiming(target, { duration: TURN }) : target);
     }
-    settled.current = page;
+    settled.set(page);
   });
 
   useOnLeave(() => onPinch?.(false));
@@ -58,9 +58,9 @@ export default function ReaderPager({ page, count, width, height, onPage, onMove
   useBeforePaint([zoom, stretch], () => { stretch.set(1); });
 
   const arrive = useCallback((next: number) => {
-    settled.current = next;
+    settled.set(next);
     onPage(next);
-  }, [onPage]);
+  }, [onPage, settled]);
 
   const last = (count - 1) * width;
   const pan = Gesture.Pan()

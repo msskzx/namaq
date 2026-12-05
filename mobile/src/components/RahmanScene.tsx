@@ -49,9 +49,9 @@ function layOut(heights: Record<string, number>): Laid[] | null {
   return laid;
 }
 
-const MeasuredBlock = memo(function MeasuredBlock({ block, size, onLayout }: { block: RahmanBlock; size: number; onLayout: (event: LayoutChangeEvent) => void }) {
+const MeasuredBlock = memo(function MeasuredBlock({ id, block, size, onHeight }: { id: string; block: RahmanBlock; size: number; onHeight: (id: string, height: number) => void }) {
   return (
-    <View collapsable={false} style={{ position: 'absolute', top: 0, width: BLOCK_W }} onLayout={onLayout}>
+    <View collapsable={false} style={{ position: 'absolute', top: 0, width: BLOCK_W }} onLayout={(event: LayoutChangeEvent) => onHeight(id, event.nativeEvent.layout.height)}>
       <RahmanBlockView block={block} size={size} live={false} />
     </View>
   );
@@ -71,14 +71,7 @@ export default function RahmanScene() {
   const settle = useLater();
   useOnChange([heights], () => settle.after(SETTLE_MS, () => setSettled(heights)));
   const pages = useMemo(() => (settled ? layOut(settled) : null), [settled]);
-  const handlers = useRef(new Map<string, (event: { nativeEvent: { layout: { height: number } } }) => void>());
-  const measured = (key: string) => {
-    if (!handlers.current.has(key)) handlers.current.set(key, event => {
-      const h = event.nativeEvent.layout.height;
-      setHeights(now => (now[key] === h ? now : { ...now, [key]: h }));
-    });
-    return handlers.current.get(key)!;
-  };
+  const measured = useCallback((key: string, h: number) => setHeights(now => (now[key] === h ? now : { ...now, [key]: h })), []);
   const [listHeight, setListHeight] = useState(height);
   const BAR = 56;
   const scale = Math.min((width - 24) / PAGE_W, (height - insets.top - insets.bottom - BAR * 2) / PAGE_H);
@@ -100,7 +93,7 @@ export default function RahmanScene() {
           <>
             <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: BLOCK_W, opacity: 0 }}>
               {SECTIONS().flatMap((section, s) => section.blocks.flatMap((block, i) => (block.kind === 'hadith' ? sizesOf(s) : HADITH_SIZES.slice(0, 1)).map(size => (
-                <MeasuredBlock key={measureKey(s, i, size)} block={block} size={size} onLayout={measured(measureKey(s, i, size))} />
+                <MeasuredBlock key={measureKey(s, i, size)} id={measureKey(s, i, size)} block={block} size={size} onHeight={measured} />
               ))))}
             </View>
             <LoadingDots fill label={`جارٍ تجهيز مشهد ${RAHMAN_NAME}`} />

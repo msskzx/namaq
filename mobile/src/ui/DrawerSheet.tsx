@@ -25,15 +25,13 @@ export default function DrawerSheet({ low, high, floor, bottom = 0, raised = fal
     const half = Math.max(0, low - high);
     return { up: 0, half, down: floor === undefined ? half : Math.max(half, floor - high) };
   }, [low, high, floor]);
-  const y = useRef(new Animated.Value(stops.half)).current;
+  const [y] = useState(() => new Animated.Value(stops.half));
   const [rest, setRest] = useState<DrawerRest>('half');
-  const at = useRef(stops.half);
-  useOnChange([stops.half, stops.down], () => { at.current = stops[rest]; y.setValue(at.current); });
+  useOnChange([stops.half, stops.down], () => { y.setValue(stops[rest]); });
   const settle = (to: DrawerRest) => {
-    at.current = stops[to];
     setRest(to);
     onRest?.(to);
-    Animated.timing(y, { toValue: at.current, duration: 260, useNativeDriver: false }).start();
+    Animated.timing(y, { toValue: stops[to], duration: 260, useNativeDriver: false }).start();
   };
   useOnChange([raised], () => { if (raised) settle('up'); else if (rest === 'up') settle('half'); });
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -45,9 +43,9 @@ export default function DrawerSheet({ low, high, floor, bottom = 0, raised = fal
   const nearest = (to: number) => (['up', 'half', 'down'] as const).reduce((best, each) => (Math.abs(stops[each] - to) < Math.abs(stops[best] - to) ? each : best));
   const pan = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_, move) => Math.abs(move.dy) > 6,
-    onPanResponderMove: (_, move) => y.setValue(Math.min(stops.down, Math.max(0, at.current + move.dy))),
-    onPanResponderRelease: (_, move) => settle(nearest(at.current + move.dy + (Math.abs(move.vy) > FLICK ? Math.sign(move.vy) * FLICK_REACH : 0))),
-  }), [stops]); // eslint-disable-line react-hooks/exhaustive-deps
+    onPanResponderMove: (_, move) => y.setValue(Math.min(stops.down, Math.max(0, stops[rest] + move.dy))),
+    onPanResponderRelease: (_, move) => settle(nearest(stops[rest] + move.dy + (Math.abs(move.vy) > FLICK ? Math.sign(move.vy) * FLICK_REACH : 0))),
+  }), [stops, rest]); // eslint-disable-line react-hooks/exhaustive-deps
   const next: DrawerRest = rest === 'half' ? 'up' : 'half';
   return (
     <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: high, bottom: 0, transform: [{ translateY: y }],

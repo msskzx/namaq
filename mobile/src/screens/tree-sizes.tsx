@@ -16,9 +16,9 @@ export default function TreeSizesScreen() {
   const [at, setAt] = useState(0);
   const later = useLater();
   const sizes = useRef<Record<string, Shipped>>({});
-  const left = useRef(0);
-  const batch = pieces.slice(at, at + BATCH);
-  left.current = batch.length * 4;
+  const batchOf = (from: number) => pieces.slice(from, from + BATCH);
+  const left = useRef(batchOf(0).length * 4);
+  const batch = batchOf(at);
 
   const measured = (key: string, direction: Direction, ayat: number) => (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -30,7 +30,7 @@ export default function TreeSizesScreen() {
     sizes.current[key] = entry;
     left.current -= 1;
     if (left.current > 0) return;
-    if (at + BATCH < pieces.length) later.after(0, () => setAt(at + BATCH));
+    if (at + BATCH < pieces.length) later.after(0, () => { left.current = batchOf(at + BATCH).length * 4; setAt(at + BATCH); });
     else (globalThis as { treeSizes?: Record<string, Shipped> }).treeSizes = sizes.current;
   };
 

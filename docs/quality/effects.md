@@ -33,6 +33,8 @@ and only show up on a phone, so the rule moves them into a few small hooks that 
 | a promise whose answer only counts if nothing newer started (a capture, a permission read, measured lines) | `useLatestRun()`: `const live = begin()` at the start of each run, then `if (live())` before setting state; closing the screen makes every run stale |
 | something to do when the screen closes (save a draft, refresh the feed after settings) | `useOnLeave(run)`: runs the latest `run` once, on unmount |
 | a browser event on `window` (a message from the video recorder's frame) | `useWindowEvent(name, listen)`: one listener, removed on unmount, always the latest `listen` |
+| the latest prop or state inside a callback made once (a listener, a gesture handler, a `useCallback` with no dependencies) | `useLatest(value)`: a ref the hook keeps current after each commit; name it `…Ref` so the React Compiler reads it as a ref. Do not write `ref.current = value` while rendering |
+| a value built from its own last value when its inputs change (feed picks that keep the cards already shown, a list that keeps its order) | `useCarried(deps, next)`: `next(previous)` runs on the first render and again when a dependency changes; nothing is kept in a ref |
 | a value a child lifts into its parent's slot before the paint (the row under a card, a card's source line) | `useLiftInto(slot, value)` |
 
 The hooks are in `mobile/src/lib/hooks/` and tested in `hooks.test.tsx`. Each clears its timer when the
@@ -75,3 +77,9 @@ as the API that follows the React Compiler's rules
 the compiler takes `x.value = …` for a write to a value React owns, and stops optimizing the component. The same rule
 of the docs still holds: reading or writing one is a side effect, so do it in a worklet, a gesture callback, an event
 handler or a hook from the table above, not while rendering.
+
+## Refs
+
+Reading or writing `ref.current` while rendering is a React Compiler error, and the list holds none. An object made
+once for the life of a component (a `Map` of measured views, an `Animated.Value`) is `useState(() => …)[0]`, not
+`useRef(…).current`. A function a parent calls on its child goes through `useImperativeHandle`.
