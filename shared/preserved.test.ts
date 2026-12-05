@@ -320,7 +320,8 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(isnad ? bookText(isnad.text) : '', place).toBe(quote.isnad ?? '');
       expect([lead, ...words.map(piece => piece.passage)].map(piece => (piece ? bookText(piece.text) : '')).join(''), place).toBe(quote.words);
       named += words.filter(piece => piece.name).length;
-      if (!quote.isnad && !lead && words.length === 1) expect(words[0].passage.cut, place).toBe(false);
+      const part = !!quote.isnad || !!lead || words.length > 1;
+      for (const piece of [isnad, lead, ...words.map(one => one.passage)]) if (piece) expect(piece.cut === true, place).toBe(part);
     }
     expect(named).toBeGreaterThan(0);
   });
