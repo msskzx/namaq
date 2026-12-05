@@ -249,6 +249,18 @@ function ties(person: AppPerson) {
 const yearOf = (fact: PersonFact) => (typeof fact.value === 'number' ? `سنة ${num(fact.value)}هـ` : unvowelled(fact.text));
 const ageOf = (fact: PersonFact) => (typeof fact.value === 'number' ? counted(fact.value, ['سنة', 'سنتين', 'سنين']) : unvowelled(fact.text));
 
+export function PersonNames({ person, palette, others = true }: { person: AppPerson; palette: Palette; others?: boolean }) {
+  return (
+    <View style={{ gap: 2 }}>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, lineHeight: 40, textAlign: 'right' }}>{personName(person)}</Text>
+      {person.fullName && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{`${saidBy(person.fullName) ? `${saidBy(person.fullName)} ` : ''}${person.fullName.text}`}</Text>}
+      {others && [...(person.otherNames ?? []), ...person.nameVariants].map((fact, i) => (
+        <Text key={i} style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{`${saidBy(fact) ?? 'وقيل:'} ${fact.text}`}</Text>
+      ))}
+    </View>
+  );
+}
+
 function PersonHero({ person, palette, linked: asked }: { person: AppPerson; palette: Palette; linked?: boolean }) {
   const linked = useLinked(asked);
   const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
@@ -259,13 +271,7 @@ function PersonHero({ person, palette, linked: asked }: { person: AppPerson; pal
     <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${personName(person)}`} shareHead={head}
       row={linked && person.fullName && <IconButton name="قارن" Icon={FEATURE_ICON.nasab} label={f ? 'قارن نسبها بغيرها' : 'قارن نسبه بغيره'} onPress={tree} />}>
       <View style={{ padding: 16, paddingBottom: 14, gap: 10 }}>
-        <View style={{ gap: 2 }}>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, lineHeight: 40, textAlign: 'right' }}>{personName(person)}</Text>
-          {person.fullName && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{`${saidBy(person.fullName) ? `${saidBy(person.fullName)} ` : ''}${person.fullName.text}`}</Text>}
-          {[...(person.otherNames ?? []), ...person.nameVariants].map((fact, i) => (
-            <Text key={i} style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{`${saidBy(fact) ?? 'وقيل:'} ${fact.text}`}</Text>
-          ))}
-        </View>
+        <PersonNames person={person} palette={palette} />
         {names.map(({ label, fact, kunya }, i) => {
           const value = kunya ? kunyaName(fact.text) : fact.text;
           return saidBy(fact)

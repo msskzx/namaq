@@ -9,6 +9,7 @@ describe('sayer lines', () => {
     expect(saidBy(fact(['محمد ﷺ']))).toBe('قال النبي ﷺ:');
     expect(sayerAt(fact(['أبو نعيم الأصبهاني']))).toBe('عند أبي نعيم الأصبهاني');
     expect(sayerAt(fact(['أبو عبيد', 'شباب']))).toBe('عند أبي عبيد، شباب');
+    expect(sayerAt(fact(['محمد ﷺ', 'عائشة']))).toBe('عند النبي ﷺ، عائشة');
   });
 
   it('says «قالت» for a woman, «قيل» for an unnamed view, and nothing for the author\'s own words: no «قال الذهبي» or «عند الذهبي» of ours (owner, 2026-12-04)', () => {

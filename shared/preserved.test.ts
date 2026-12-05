@@ -30,6 +30,9 @@ import { drawnReport, type AppStory } from './stories/story';
 import type { AppHadith } from './hadith';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
+import people from './data/tarajim/people.json';
+import { laqabFacts, laqabPassages } from './tarajimNames';
+import type { AppPerson } from './tarajim';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -40,7 +43,7 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 
 // see docs/release-plan.md
 const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts'];
+  'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tarajimNames.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
 const STILL_RUNS: Record<string, readonly string[]> = {
@@ -79,6 +82,17 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer|passage)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
     expect(using(REPORT_READ).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_REPORT_READS);
     expect(using(/\b(?:splitRoute|opening)\(|\broute\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_ROUTE_STRINGS);
+  });
+
+  it("draws al-Dhahabi's sentences on every laqab card as stored, each named as a cut of the entry and holding the laqab", () => {
+    const laqabs = laqabFacts(people as unknown as AppPerson[]);
+    expect(laqabs.length).toBeGreaterThan(0);
+    for (const { person, fact } of laqabs) {
+      const said = laqabPassages(fact);
+      expect(said.map(one => bookText(one.text)), person.slug).toEqual(fact.sentences);
+      expect(said.every(one => one.book === 'siyar' && one.cut), person.slug).toBe(true);
+      expect(said.some(one => bookText(one.text).includes(fact.text)), `${person.slug}: «${fact.text}»`).toBe(true);
+    }
   });
 
   it("draws every balagha quote as stored: al-Suyuti's paragraphs whole, al-Qazwini's definition named as cut (lines of his text joined across pages)", () => {
