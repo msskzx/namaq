@@ -19,9 +19,11 @@ Left out: لسان العرب (48 MB, no per-root index on the host; a download 
 - **Entries.** An entry opens at a root heading («ب ر م:»), whether or not the host marked it, or at the top of a host page. Lines before the first heading on a page (al-Razi's pointers, «آفَةٌ فِي أوف.») are an entry with no root. A heading line with nothing after it gives no root, so the entry under it owns the root alone.
 - **Quran roots.** A Quranic Arabic Corpus root reaches an entry through `headingsOf`: the exact heading first, then the weak-letter forms al-Razi files under (علو and قري under «ع ل ا» and «ق ر ا»; a weak middle letter only under alif, never swapping و and ي), then doubled roots. Only a root with exactly one entry is linked. `scripts/lexicon/aliases.json` links the rest by hand, each with the page id and a word that must be in the entry, for example كوكب under «ك ك ب», or أمت, whose heading the host dropped. Roots with no entry in our copy (نكح, طمث) stay unlinked until the data pass checks them against the print.
 - **Drawing.** `shared/lexicon/mukhtar.ts` is the reader: it makes each entry's `Passage`, whole, with no cut. `MukhtarCard` draws it with `Preserved`, its source line under it.
+- **The «المعجم» page.** It lists every entry in the book's order, with no cap. A row shows the entry's opening, cut by one named rule (`mukhtarHead`): the heading before its colon («ك ت ب»), the whole entry when it is a short cross-reference («آفَةٌ فِي أوف.»), or else its first line, up to the first full stop or comma when that line is long. The book's own chapter openings («بَابُ الْبَاءِ») are rows too, drawn larger. The search («ابحث في المعجم») folds vowels and hamza forms. It lists a root typed with or without spaces first, then the entries that open with the word, then those that hold it anywhere.
+- **The entry page.** It draws the whole entry. A cross-reference («فِي أوف») also draws the entry it names, followed by `mukhtarPointsAt`, which reads both places of «فِي X وَفِي Y». Under the entries, outside any card, are the Quran words whose root links to the entry, each opening its word page.
 
 ## Order of work
 
 1. Mukhtar al-Sihah built in, as a tab on the word sheet and the word page.
-2. The «المعجم» page (top-bar search «ابحث في المعجم», by root or by word), a root page with both books and the Quran words of the root, and its feed card.
+2. The «المعجم» page and the entry page. The feed card and the quiz wait for the owner's sketch.
 3. Maqayis as a download.

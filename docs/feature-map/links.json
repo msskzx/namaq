@@ -2801,6 +2801,8 @@
    "حديث الصحيح",
    "مصطلحات الحديث",
    "رواية الصحيح",
+   "مادة المعجم",
+   "المعجم",
    "مدونتي",
    "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
@@ -2865,6 +2867,8 @@
    "حديث الصحيح",
    "مصطلحات الحديث",
    "رواية الصحيح",
+   "مادة المعجم",
+   "المعجم",
    "مدونتي",
    "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
@@ -2929,6 +2933,8 @@
    "حديث الصحيح",
    "مصطلحات الحديث",
    "رواية الصحيح",
+   "مادة المعجم",
+   "المعجم",
    "مدونتي",
    "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
@@ -3510,6 +3516,20 @@
   "key": "open",
   "label": null,
   "how": "goTo",
+  "route": "/lexicon",
+  "opens": "المعجم",
+  "on": [
+   "الرئيسية",
+   "المكتبة"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/books.tsx",
+  "line": 62,
+  "owner": "BookCard",
+  "key": "open",
+  "label": null,
+  "how": "goTo",
   "route": "/book",
   "opens": "الكتاب",
   "on": [
@@ -3948,6 +3968,32 @@
    "عن نمق",
    "المصادر والتراخيص",
    "سياسة الخصوصية"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/lexicon.tsx",
+  "line": 20,
+  "owner": "EntryRow",
+  "key": "onPress",
+  "label": null,
+  "how": "goTo",
+  "route": "/lexicon-entry",
+  "opens": "مادة المعجم",
+  "on": [
+   "المعجم"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/lexiconEntry.tsx",
+  "line": 45,
+  "owner": "LexiconEntryScreen",
+  "key": "onPress",
+  "label": "‹›، ‹› مرة",
+  "how": "goTo",
+  "route": "/word",
+  "opens": "الكلمة",
+  "on": [
+   "مادة المعجم"
   ]
  },
  {
@@ -4507,6 +4553,19 @@
   "line": 27,
   "owner": "QURAN_TILES",
   "key": null,
+  "label": "المعجم",
+  "how": "goTo",
+  "route": "/lexicon",
+  "opens": "المعجم",
+  "on": [
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/quran.tsx",
+  "line": 28,
+  "owner": "QURAN_TILES",
+  "key": null,
   "label": "مصطلحات البلاغة",
   "how": "goTo",
   "route": "/terms",
@@ -4517,7 +4576,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 28,
+  "line": 29,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "القراءات",
@@ -4530,7 +4589,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 29,
+  "line": 30,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "قصص الأنبياء",
@@ -4543,7 +4602,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 30,
+  "line": 31,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "الأقسام",
@@ -4556,7 +4615,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 31,
+  "line": 32,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "تحفة الأطفال",
@@ -4858,6 +4917,8 @@
    "حديث الصحيح",
    "مصطلحات الحديث",
    "رواية الصحيح",
+   "مادة المعجم",
+   "المعجم",
    "مدونتي",
    "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
@@ -4922,6 +4983,8 @@
    "حديث الصحيح",
    "مصطلحات الحديث",
    "رواية الصحيح",
+   "مادة المعجم",
+   "المعجم",
    "مدونتي",
    "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",
@@ -4986,6 +5049,8 @@
    "حديث الصحيح",
    "مصطلحات الحديث",
    "رواية الصحيح",
+   "مادة المعجم",
+   "المعجم",
    "مدونتي",
    "حياتهم جنبًا إلى جنب",
    "المصحف عند آية",

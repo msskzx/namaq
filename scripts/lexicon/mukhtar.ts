@@ -77,3 +77,13 @@ export function headingsOf(root: string, headings: Map<string, number[]>): numbe
   }
   return [];
 }
+
+const POINTER = /^([^:\n]+?):? فِي ([^:\n]+?)\s*\.?\s*$/;
+
+export function pointsAt(text: string, headings: Map<string, number[]>): number[] {
+  const lines = text.split('\n').filter(Boolean);
+  const pointers = lines.map(line => line.match(POINTER));
+  if (!pointers.every(Boolean)) return [];
+  const keys = pointers.flatMap(match => match![2].split(/\s?وَفِي\s/).map(place => letters(place).replace(/[\sـ()]/g, '')));
+  return [...new Set(keys.flatMap(key => headings.get(key)?.slice(0, 1) ?? []))];
+}

@@ -468,6 +468,20 @@ test("a word's page shows the Mukhtar al-Sihah entry of its root whole, with its
   await expect(page.getByRole('button', { name: 'المصدر: مختار الصحاح' })).toBeVisible();
 });
 
+test("«المعجم» finds a root typed with spaces, shows its whole entry and the root's Quran words, and follows a cross-reference to the entry it names", async ({ page }) => {
+  await open(page, '/lexicon');
+  const search = page.getByLabel('ابحث عن كلمة أو جذر في مختار الصحاح');
+  await search.fill('ك ت ب');
+  await page.getByRole('link', { name: 'ك ت ب' }).click();
+  await expect(page.getByText(/^ك ت ب: \(كَتَبَ\) مِنْ بَابِ نَصَرَ[^]+عَتَقَ\.$/)).toBeVisible();
+  await page.getByRole('button', { name: /^كِتَٰب، / }).click();
+  await expect(page).toHaveURL(/\/word\?ids=/);
+  await open(page, '/lexicon');
+  await page.getByLabel('ابحث عن كلمة أو جذر في مختار الصحاح').fill('آفة');
+  await page.getByRole('link', { name: 'آفَةٌ فِي أوف.' }).click();
+  await expect(page.getByText(/^أوف: \(الْآفَةُ\) الْعَاهَةُ/)).toBeVisible();
+});
+
 test("a word's page holds Ibn Qutaybah's note on a phrase that explains it, and a phrase explained whole under «في عبارة»", async ({ page }) => {
   await open(page, '/words');
   await page.getByLabel('ابحث عن كلمة في القرآن').fill('ريب');

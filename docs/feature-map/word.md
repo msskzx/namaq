@@ -9,7 +9,8 @@ flowchart RL
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
   in2(["صفحة الآية"]) --> me
-  in3(["ألفاظ القرآن"]) --> me
+  in3(["مادة المعجم"]) --> me
+  in4(["ألفاظ القرآن"]) --> me
 ```
 
 ## Ways in
@@ -17,6 +18,7 @@ flowchart RL
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
 - [صفحة الآية](ayah.md)
+- [مادة المعجم](lexicon-entry.md)
 - [ألفاظ القرآن](words.md)
 
 ## What it opens
