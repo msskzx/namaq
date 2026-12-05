@@ -7,8 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
 import { ArrowLeft, EyeOff, LightbulbOff, History, List, Pointer } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
-import { ayahBookmarkId, ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
+import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
+import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas, type QuranFasila } from '@shared/readingMarks';
 import { readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
@@ -28,7 +28,7 @@ import NoteSheet from './NoteSheet';
 import ActButton, { type ButtonBox } from '@/ui/ActButton';
 import FloatingMenu from '@/ui/FloatingMenu';
 import { ayahMenuGroups, PartChoice, useAyahMenuFacts, type PartBubble, type PartKind } from './AyahMenu';
-import { isPartSaved, savedMarks, togglePartBookmark } from '@shared/ayahBookmarks';
+import { isPartSaved, savedMarks, toggleAyahBookmark, togglePartBookmark } from '@shared/ayahBookmarks';
 import FasilaIcon from './FasilaIcon';
 import { shareAyah } from './AyahShare';
 import ListenFloat from './ListenFloat';
@@ -132,7 +132,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   useOnChange([listenPage, following, position, focused], () => { if (focused && listenPage && following && !position) setPage(listenPage); });
   useOnChange([listening?.range], () => { if (listening) setFollowing(startedHere); setStartedHere(false); });
   useOnChange([listening], () => { if (!listening) setFollowing(true); });
-  const { ayat: saved, words: savedWords } = useMemo(() => savedMarks(bookmarks), [bookmarks]);
+  const marks = useMemo(() => savedMarks(bookmarks), [bookmarks]);
+  const { ayat: saved, words: savedWords } = marks;
   const forgotten = useMemo(() => forgottenAyat(Object.keys(forgot)), [forgot]);
   const last = useMemo(() => (focused && own ? readJson(LAST_RECITE, isPlace) : undefined), [focused, position]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -223,7 +224,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const modelAt = (key: string) => modelOf(pageOfAyah(key) ?? page);
   const ayahText = (key: string) => modelAt(key).lines.flatMap(line => line?.filter(group => group.word && `${group.surah}:${group.ayah}` === key).map(group => group.word) ?? []).join(' ');
   const ayahWords = (key: string) => modelAt(key).lines.flatMap(line => line?.filter(group => group.word && group.word !== '۞' && `${group.surah}:${group.ayah}` === key).map(group => group.word) ?? []);
-  const toggleSaved = (key: string) => toggleBookmark({ id: ayahBookmarkId(key), text: ayahText(key), href: ayahHref(key) });
+  const toggleSaved = (key: string) => toggleAyahBookmark(key, ayahText(key), ayahHref(key), marks);
 
   const [pop, setPop] = useState<Pop | null>(null);
   const root = useRef<ComponentRef<typeof View>>(null);
@@ -417,8 +418,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   };
   const copyAyah = (key: string) => { setActions(null); void Clipboard.setStringAsync(`«${ayahText(key)}»\n${plainSurah(key)}`); };
   const openBubble = (kind: PartKind) => (box: ButtonBox) => setActions(was => was && { ...was, bubble: was.bubble?.kind === kind ? undefined : { box, kind } });
-  const litSaved = !!lit && isPartSaved(lit, savedWords);
-  const saveLit = () => { if (actions && lit) togglePartBookmark(lit, litText, ayahHref(actions.key), savedWords); };
+  const litSaved = !!lit && isPartSaved(lit, marks);
+  const saveLit = () => { if (actions && lit) togglePartBookmark(lit, litText, ayahHref(actions.key), marks); };
   const facts = useAyahMenuFacts(actionKey);
   const part = (to: AyahPart) => () => { const key = actions!.key; setActions(null); setAyahSheet({ key, part: to, word: lit?.from }); };
   const [actionSurah, actionAyah] = (actionKey ?? '0:0').split(':').map(Number);

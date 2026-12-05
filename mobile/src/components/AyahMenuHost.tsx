@@ -3,8 +3,8 @@ import * as Clipboard from 'expo-clipboard';
 import { useGlobalSearchParams, usePathname } from 'expo-router';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
-import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
-import { ayahBookmarkId, ayahHref, readDueMarks, subscribeDueMarks, toggleForgotten } from '@shared/ayahMarks';
+import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
+import { ayahHref, readDueMarks, subscribeDueMarks, toggleForgotten } from '@shared/ayahMarks';
 import { isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
@@ -13,7 +13,7 @@ import { openAyahPage, openIntent, openMushaf } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import FloatingMenu, { type MenuAt } from '@/ui/FloatingMenu';
 import { ayahMenuGroups, PartChoice, useAyahMenuFacts, type PartBubble, type PartKind } from './AyahMenu';
-import { isPartSaved, savedMarks, togglePartBookmark } from '@shared/ayahBookmarks';
+import { isPartSaved, savedMarks, toggleAyahBookmark, togglePartBookmark } from '@shared/ayahBookmarks';
 import { IndexSheet } from './ReaderSheets';
 import { AyahMenuContext, HeldAyahContext, heldAyahStore, type AyahMenuOpeners } from '@/ui/ayahMenuContext';
 import type { ButtonBox } from '@/ui/ActButton';
@@ -76,10 +76,10 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
   const litText = lit ? selectedText(ayahMushafWords(key), lit) : '';
   const ayahForgot = !!due[key];
   const litForgot = isForgotten(litKeys, due);
-  const savedWords = savedMarks(bookmarks).words;
-  const ayahSaved = bookmarks.some(item => item.id === ayahBookmarkId(key));
-  const litSaved = !!lit && isPartSaved(lit, savedWords);
-  const toggleAyah = (at: string) => toggleBookmark({ id: ayahBookmarkId(at), text: ayahText(at), href: ayahHref(at) });
+  const marks = savedMarks(bookmarks);
+  const ayahSaved = marks.ayat.has(key);
+  const litSaved = !!lit && isPartSaved(lit, marks);
+  const toggleAyah = (at: string) => toggleAyahBookmark(at, ayahText(at), ayahHref(at), marks);
   const openBubble = (kind: PartKind) => (box: ButtonBox) => menu && setMenu({ ...menu, bubble: menu.bubble?.kind === kind ? undefined : { box, kind } });
   const part = (to: AyahPart) => then(at => setSheet({ key: at, part: to, word }));
   return (
@@ -117,7 +117,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
       )}
       {menu?.bubble && lit && !menu.dragging && (
         <PartChoice bubble={menu.bubble} part={litText} {...(menu.bubble.kind === 'save'
-          ? { ayahOn: ayahSaved, partOn: litSaved, onAyah: () => toggleAyah(key), onPart: () => togglePartBookmark(lit, litText, ayahHref(key), savedWords) }
+          ? { ayahOn: ayahSaved, partOn: litSaved, onAyah: () => toggleAyah(key), onPart: () => togglePartBookmark(lit, litText, ayahHref(key), marks) }
           : { ayahOn: ayahForgot, partOn: litForgot, onAyah: () => toggleForgotten(key), onPart: () => toggleForgotten(litKeys) })}
           onClose={() => setMenu({ ...menu, bubble: undefined })} overlay palette={palette} />
       )}
