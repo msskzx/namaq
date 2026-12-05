@@ -3,7 +3,7 @@ import { inAppOrder, type AppPerson } from './tarajim';
 import peopleJson from './data/tarajim/people.json';
 import tiePairsJson from './tarajimTiePairs.json';
 import { tieItem } from './feedItems';
-import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, tieGroups, tieName, tieOf, tieWord, type JoinStep } from './tarajimGraph';
+import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, stepClause, tieGroups, tieName, tieOf, tieWord, type JoinStep } from './tarajimGraph';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -150,5 +150,28 @@ describe('a tie to someone the book does not say is a man or a woman', () => {
   it('is a brother or a sister once the book says so («قريبة أخت الصديق»)', () => {
     const qaribah = graph.nodes.get('qaribah-bint-abi-quhafah')!;
     expect(tieWord('sibling', qaribah.sex, 'MALE')).toBe('أخته');
+  });
+});
+
+describe('which way a tie is named (owner, 2026-12-05)', () => {
+  const opening = ['prophet-muhammad', 'aisha-bint-abi-bakr', 'hafsa-bint-umar', 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'];
+  const { steps } = joinAll(graph, opening, { kinds: FAMILY_KINDS, hop: false });
+  const named = steps.map((step) => ({ step, ...tieName(graph, step) }));
+
+  it('names every tie to the Prophet ﷺ toward him: Hafsa «زوجة» of the Prophet ﷺ', () => {
+    const his = named.filter(({ step }) => step.from === 'prophet-muhammad' || step.to === 'prophet-muhammad');
+    expect(his.length).toBeGreaterThan(0);
+    for (const tie of his) expect(tie.of).toBe('prophet-muhammad');
+    expect(named.find((tie) => tie.who === 'hafsa-bint-umar' && tie.of === 'prophet-muhammad')?.word).toBe('زوجة');
+  });
+
+  it('names a father and his daughter the same way in one drawing, from the child', () => {
+    const lineage = named.filter(({ step }) => step.kind === 'parent' || step.kind === 'child');
+    expect(lineage.map(({ who, word }) => `${who}:${word}`).sort()).toEqual(['aisha-bint-abi-bakr:بنت', 'hafsa-bint-umar:بنت']);
+  });
+
+  it('says the same in the text: «حفصة … زوجةُ محمد»', () => {
+    const step = steps.find((one) => [one.from, one.to].sort().join('|') === ['hafsa-bint-umar', 'prophet-muhammad'].sort().join('|'))!;
+    expect(stepClause(graph, step)).toMatch(/^حفصة.* زوجةُ /u);
   });
 });

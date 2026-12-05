@@ -210,11 +210,12 @@ test('between two people shows the chain that joins them, with its pages', async
   // The drawing first, in the page's card (owner, 2026-11-20); the sentence that says it on «النص».
   await expect(page.getByRole('button', { name: 'حمزة بن عبد المطلب', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'النص' }).click();
-  await expect(page.getByText(drawn('أمُّ الزبير بن العوام'), { exact: false })).toBeVisible();
+  // Named from the child, as every father or mother and child in the drawing is (owner, 2026-12-05).
+  await expect(page.getByText(drawn('الزبير بن العوام ابنُ صفية'), { exact: false })).toBeVisible();
   await page.getByRole('tab', { name: 'الرسم' }).click();
   await page.getByRole('button', { name: 'أضف' }).click();
   await page.getByRole('button', { name: /^العباس/ }).click();
-  await expect(page.getByRole('button', { name: /^العباس/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^العباس بن / })).toBeVisible();
 });
 
 // The person page draws what we have of him (owner, 2026-11-19): «نسبه» as the book's text (2026-11-23), «حياته» on the timeline
