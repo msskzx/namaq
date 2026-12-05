@@ -3565,7 +3565,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 74,
+  "line": 73,
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,
@@ -3578,7 +3578,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 102,
+  "line": 101,
   "owner": "BetweenScreen",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -4180,7 +4180,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 35,
+  "line": 32,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -4193,7 +4193,7 @@
  },
  {
   "file": "mobile/src/screens/nasab.tsx",
-  "line": 32,
+  "line": 29,
   "owner": "NasabScreen",
   "key": "back",
   "label": null,
