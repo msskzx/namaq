@@ -3,7 +3,7 @@ import { Text } from '@/ui/Text';
 import type { LucideProps } from 'lucide-react-native';
 import { usePalette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
-import { SELECTED_EDGE } from '@/lib/palette';
+import { FILL_EDGE } from '@/lib/palette';
 
 type Props = {
   label?: string;
@@ -31,7 +31,7 @@ export default function Button({ label, Icon, onPress, variant = 'outline', acti
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
         minHeight: big ? 50 : BUTTON_HEIGHT, minWidth: label ? undefined : 42, paddingHorizontal: label ? (big ? 20 : grow ? 10 : 14) : 8, borderRadius: pill ? (big ? 25 : 21) : 10, flexGrow: grow ? 1 : 0,
         backgroundColor: filled ? palette.accentFill : 'transparent',
-        borderWidth: variant === 'plain' ? 0 : 1, borderColor: filled ? (variant === 'primary' ? palette.accentFill : palette[SELECTED_EDGE]) : green && active ? palette.green : palette.rule,
+        borderWidth: variant === 'plain' ? 0 : 1, borderColor: filled ? palette[FILL_EDGE] : green && active ? palette.green : palette.rule,
         opacity: disabled ? 0.6 : pressed ? 0.7 : 1,
       })}>
       {label ? <Text style={{ color, fontSize: big ? 18 : 16, fontWeight: variant === 'primary' ? '600' : '400' }}>{label}</Text> : null}

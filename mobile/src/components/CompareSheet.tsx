@@ -17,7 +17,7 @@ import { SearchField } from '@/ui/Field';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { hereRow } from '@/ui/hereRow';
-import { selectedFill } from '@/ui/selectedFill';
+import { wineFill } from '@/ui/wineFill';
 
 const SORT_KEY = 'compare-pairs-sort';
 
@@ -90,7 +90,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
   const otherOf = (pair: SurahPair, n: number) => (pair.a === n ? pair.b : pair.a);
 
 
-  const sortButton = (active: boolean) => ({ flex: 1, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, paddingVertical: 8, borderRadius: 8, ...selectedFill(palette, active) });
+  const sortButton = (active: boolean) => ({ flex: 1, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, paddingVertical: 8, borderRadius: 8, ...wineFill(palette, active) });
 
   const renderRow = ({ item }: { item: Row }) => {
     if (item.kind === 'heading') return <Text style={{ color: palette.muted, fontSize: 14, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4 }}>{item.text}</Text>;
@@ -148,7 +148,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
                 </View>}
                 <FilterFields compare draft={draft} setDraft={setDraft} palette={palette} />
                 <Pressable onPress={() => setFiltering(false)} accessibilityRole="button"
-                  style={{ alignSelf: 'center', paddingHorizontal: 20, height: 44, justifyContent: 'center', borderRadius: 22, backgroundColor: palette.accentFill }}>
+                  style={{ alignSelf: 'center', paddingHorizontal: 20, height: 44, justifyContent: 'center', borderRadius: 22, ...wineFill(palette, true) }}>
                   <Text style={{ color: palette.onAccent, fontSize: 15 }}>{pairs.length ? `عرض ${num(pairs.length)} زوجًا` : 'لا صفحات بهذه التصفية'}</Text>
                 </Pressable>
               </ScrollView>

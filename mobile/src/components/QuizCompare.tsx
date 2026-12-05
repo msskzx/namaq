@@ -85,7 +85,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
 
 function Badge({ row, palette }: { row: Correction; palette: Palette }) {
   return (
-    <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: row.correct ? 'transparent' : palette.accentFill, borderWidth: row.correct ? 1.5 : 0, borderColor: palette.green }}>
+    <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: row.correct ? 'transparent' : palette.accentFill, borderWidth: 1.5, borderColor: row.correct ? palette.green : palette.accent }}>
       <Text style={{ fontSize: 12, fontWeight: '700', color: row.correct ? palette.green : palette.onAccent }}>{num(row.number)}</Text>
     </View>
   );

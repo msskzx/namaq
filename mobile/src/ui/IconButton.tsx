@@ -60,7 +60,7 @@ export default function IconButton({ Icon, name, label = name, onPress, size = '
         paddingTop: small ? 0 : Math.max(0, centre - (round ? dims.box : dims.icon) / 2),
         opacity: disabled && !round ? 0.4 : pressed ? 0.6 : 1,
       })}>
-      <View style={round ? { width: dims.box, height: dims.box, borderRadius: dims.box / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: disabled ? palette.rule : palette.accentFill } : null}>
+      <View style={round ? { width: dims.box, height: dims.box, borderRadius: dims.box / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: disabled ? palette.rule : palette.accentFill, borderWidth: 1, borderColor: disabled ? palette.rule : palette.accent } : null}>
         {glyph}
         {dot && <View style={{ position: 'absolute', top: -2, end: -4, width: 7, height: 7, borderRadius: 4, backgroundColor: palette.accent }} />}
       </View>

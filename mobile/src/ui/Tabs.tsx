@@ -3,7 +3,7 @@ import type { LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
 import type { Palette } from '@/lib/theme';
-import { selectedFill } from '@/ui/selectedFill';
+import { wineFill } from '@/ui/wineFill';
 
 export type TabOption<K extends string> = { key: K; label: string; Icon?: (props: LucideProps) => React.ReactNode };
 
@@ -19,7 +19,7 @@ export default function Tabs<K extends string>({ options, value, onChange, label
         return (
           <Tap key={key} onPress={() => onChange(key)} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={name}
             style={({ pressed }) => ({ flex: fill ? 1 : undefined, minHeight: 36, paddingVertical: 6, paddingHorizontal: 14, flexDirection: 'row', gap: 6,
-              alignItems: 'center', justifyContent: 'center', borderRadius: 9, ...selectedFill(palette, on), opacity: pressed && !on ? 0.6 : 1 })}>
+              alignItems: 'center', justifyContent: 'center', borderRadius: 9, ...wineFill(palette, on), opacity: pressed && !on ? 0.6 : 1 })}>
             {Icon && <Icon size={16} color={color} />}
             <Text style={{ fontSize: 15, color }}>{name}</Text>
           </Tap>

@@ -29,7 +29,7 @@ import TapRow from '@/ui/TapRow';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
-import { selectedFill } from '@/ui/selectedFill';
+import { wineFill } from '@/ui/wineFill';
 
 const DAY_VIEWS = [{ key: 'dial', label: 'دائرة' }, { key: 'line', label: 'خط' }] as const satisfies readonly { key: PrayerView; label: string }[];
 
@@ -54,7 +54,7 @@ export function UtilityPicker({ palette, progress }: { palette: Palette; progres
       style={{ direction: 'ltr', flexDirection: 'row-reverse', borderWidth: 1, borderColor: palette.rule, borderRadius: 12, padding: 2, gap: 2 }}>
       {measured && progress && (
         <Animated.View pointerEvents="none" style={{
-          position: 'absolute', top: 2, bottom: 2, left: -1, width: spots[0].width, borderRadius: 10, ...selectedFill(palette, true),
+          position: 'absolute', top: 2, bottom: 2, left: -1, width: spots[0].width, borderRadius: 10, ...wineFill(palette, true),
           transform: [{ translateX: progress.interpolate({ inputRange: steps, outputRange: spots.map(spot => spot.x), extrapolate: 'clamp' }) }],
         }} />
       )}
@@ -63,7 +63,7 @@ export function UtilityPicker({ palette, progress }: { palette: Palette; progres
         return (
           <Pressable key={id} onPress={() => setView(id)} accessibilityRole="radio" aria-checked={view === id} accessibilityLabel={label} hitSlop={4}
             onLayout={event => { const { x, width } = event.nativeEvent.layout; setSpots(all => { const next = [...all]; next[i] = { x, width }; return next; }); }}
-            style={{ minWidth: 124, alignItems: 'center', paddingHorizontal: 18, paddingVertical: 7, borderRadius: 10, ...selectedFill(palette, on && !(measured && progress)) }}>
+            style={{ minWidth: 124, alignItems: 'center', paddingHorizontal: 18, paddingVertical: 7, borderRadius: 10, ...wineFill(palette, on && !(measured && progress)) }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon size={20} color={on ? palette.onAccent : palette.ink} />
               <Text style={{ fontSize: 15, color: on ? palette.onAccent : palette.ink }}>{label}</Text>
@@ -135,7 +135,7 @@ function Wide({ Icon, label, onPress, palette, primary, disabled }: { Icon: (pro
   const color = primary ? palette.onAccent : palette.ink;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: primary ? palette.accentFill : palette.rule, backgroundColor: primary ? palette.accentFill : 'transparent', opacity: disabled ? 0.6 : pressed ? 0.7 : 1 })}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: primary ? palette.accent : palette.rule, backgroundColor: primary ? palette.accentFill : 'transparent', opacity: disabled ? 0.6 : pressed ? 0.7 : 1 })}>
       <Icon size={18} color={color} />
       <Text style={{ color, fontSize: 16 }}>{label}</Text>
     </Pressable>
@@ -219,7 +219,7 @@ function Times({ place, palette, onPlace }: { place: Place; palette: Palette; on
               const on = settings.hanafi === hanafi;
               return (
                 <Pressable key={label} onPress={() => setSettings({ ...settings, hanafi })} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label}
-                  style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, ...selectedFill(palette, on) }}>
+                  style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, ...wineFill(palette, on) }}>
                   <Text style={{ color: on ? palette.onAccent : palette.ink, fontSize: 16 }}>{label}</Text>
                 </Pressable>
               );
@@ -417,7 +417,7 @@ function Calendar({ palette }: { palette: Palette }) {
           <View key={i} style={{ width: `${100 / 7}%`, alignItems: 'center' }}>
             {cell && (
               <View accessible accessibilityState={{ selected: cell.today }} accessibilityLabel={`${dayDigits(cell.day)}، ${cell.gregorian.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}`}
-                style={{ alignItems: 'center', minWidth: 40, paddingVertical: 3, borderRadius: 10, ...selectedFill(palette, cell.today) }}>
+                style={{ alignItems: 'center', minWidth: 40, paddingVertical: 3, borderRadius: 10, ...wineFill(palette, cell.today) }}>
                 <Text style={{ color: cell.today ? palette.onAccent : palette.ink, fontSize: 18, lineHeight: 26 }}>{dayDigits(cell.day)}</Text>
                 <Text style={{ color: cell.today ? palette.onAccent : palette.muted, fontSize: 11, lineHeight: 14 }}>{dayDigits(cell.gregorian.getDate())}</Text>
               </View>
