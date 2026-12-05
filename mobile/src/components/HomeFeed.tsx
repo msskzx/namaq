@@ -125,7 +125,7 @@ import { prophetStory } from '@/lib/prophets';
 import gharib from '@shared/data/quran/gharib';
 import { wordsOf as gharibWordsOf } from '@shared/quran/gharib';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
-import { mukhtarOfRoot } from '@shared/lexicon/mukhtar';
+import { mukhtarHeading, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
 import { mukhtarSource } from './MukhtarCard';
 import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
@@ -1257,6 +1257,20 @@ const lexiconItems = () => {
 
 const spanOf = (at: number[]): [number, number] => [Math.min(...at), Math.max(...at)];
 
+function RootLetters({ heading, palette }: { heading: string | null; palette: Palette }) {
+  if (!heading) return null;
+  return (
+    <View accessible accessibilityLabel={`المادة ${heading}`} style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginBottom: 12 }}>
+      {heading.split(' ').map((letter, at) => (
+        <View key={at} style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          {at > 0 && <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: palette.rule }} />}
+          <Text style={{ color: palette.ink, fontSize: 30, lineHeight: 44 }}>{letter}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
   const [surah, ayah, word] = id.split(':').map(Number);
   const key = `${surah}:${ayah}`;
@@ -1272,6 +1286,7 @@ function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
       </View>
       <View style={{ height: 1, marginHorizontal: 14, backgroundColor: palette.rule, opacity: 0.6 }} />
       <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
+        <RootLetters heading={mukhtarHeading(found.at)} palette={palette} />
         <QuoteBar palette={palette}>
           <Preserved passage={found.passage} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
         </QuoteBar>

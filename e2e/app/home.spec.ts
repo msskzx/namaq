@@ -451,6 +451,7 @@ test.describe('a new user', () => {
       }).toPass({ timeout: 30_000 });
       await expect(quiz.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]').getByText('مختار الصحاح', { exact: false }).first()).toBeAttached();
       await head.scrollIntoViewIfNeeded();
+      await expect(page.getByLabel(/^المادة [ء-ي]/).first()).toBeAttached();
       await page.getByRole('button', { name: 'افتح المادة' }).first().click();
       await expect(page).toHaveURL(/lexicon-entry\?at=\d+/, { timeout: 20_000 });
     });
