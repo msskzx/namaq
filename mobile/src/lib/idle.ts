@@ -13,26 +13,35 @@ export function runWhenIdle(steps: (() => unknown)[], after: number, where: stri
 }
 
 const turns: (() => void)[] = [];
-let turning = false;
+let busy = false;
 
 function nextTurn() {
-  const run = turns.shift();
-  if (!run) {
-    turning = false;
-    return;
-  }
-  try { run(); } catch (error) { reportError('a turn in the idle queue', error); }
-  idle(nextTurn);
+  const turn = turns.shift();
+  if (turn) turn();
+  else busy = false;
 }
 
-export function inTurn(run: () => void): () => void {
-  turns.push(run);
-  if (!turning) {
-    turning = true;
+export function inTurn(start: (finish: () => void) => void): () => void {
+  let state: 'waiting' | 'on' | 'done' = 'waiting';
+  const finish = () => {
+    if (state === 'on') setTimeout(nextTurn, 0);
+    state = 'done';
+  };
+  const turn = () => {
+    state = 'on';
+    try { start(finish); } catch (error) {
+      reportError('a turn in the idle queue', error);
+      finish();
+    }
+  };
+  turns.push(turn);
+  if (!busy) {
+    busy = true;
     idle(nextTurn);
   }
   return () => {
-    const at = turns.indexOf(run);
+    const at = turns.indexOf(turn);
     if (at >= 0) turns.splice(at, 1);
+    finish();
   };
 }
