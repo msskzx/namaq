@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { EMPTY_LIST, type ListState } from './listState';
-import { isBoolean, isRecord, isString, readJson, writeJson } from './storage';
+import { arrayOf, isBoolean, isRecord, isString, readJson, writeJson } from './storage';
 import { parseCardTint, type CardMode } from '@shared/cardTint';
 import { isPenRule, type PenRule } from '@shared/quran/writeAyah';
 import { isMarkMode, type MarkMode } from '@shared/quran/wordMatch';
@@ -81,4 +81,4 @@ export const utilityView = setting<UtilityView>('utilities-view', 'tools', (valu
 export const adhkarSaid = setting<SaidToday | null>('adhkar-said', null, (value): value is SaidToday | null => value === null || isSaidToday(value));
 
 export const recentSearches = setting<Record<string, string[]>>('recent-searches', {}, (value): value is Record<string, string[]> =>
-  isRecord(value) && Object.values(value).every(list => Array.isArray(list) && list.every(isString)));
+  isRecord(value) && Object.values(value).every(list => arrayOf(isString)(list) && new Set(list).size === list.length));

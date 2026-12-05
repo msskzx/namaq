@@ -38,7 +38,7 @@ export default function SearchScreen() {
             <SearchKinds palette={palette} />
           </>
         )}
-        <SearchResults groups={found.groups} open={open} onOpen={setOpen} onPick={() => recent.remember(query)} palette={palette} />
+        <SearchResults groups={found.groups} open={open} onOpen={setOpen} onPick={() => recent.remember(found.query)} palette={palette} />
       </ScrollView>
     </View>
   );

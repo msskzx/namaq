@@ -20,7 +20,7 @@ export function useRecentSearches(scope: string) {
   return {
     searches,
     remember: (query: string) => { if (typedSearch(query)) put(withSearch(recentSearches.get()[scope] ?? [], query)); },
-    forget: (search: string) => put(searches.filter(item => item !== search)),
+    forget: (search: string) => put((recentSearches.get()[scope] ?? []).filter(item => item !== search)),
     forgetAll: () => put([]),
   };
 }

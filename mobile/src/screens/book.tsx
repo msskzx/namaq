@@ -307,17 +307,17 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
       {kept === 'search' && (
         <View style={{ flex: 1 }}>
           <SearchField value={query} onChangeText={setQuery} onSubmitEditing={() => recent.remember(query)} placeholder="كلمة أو عبارة في الكتاب" label="ابحث في الكتاب" palette={palette} style={{ marginHorizontal: 16, marginBottom: 6 }} />
-          {!query.trim() && (
-            <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-              <RecentSearches title="بحثت في هذا الكتاب" searches={recent.searches} onPick={setQuery} onForget={recent.forget} onForgetAll={recent.forgetAll} palette={palette} />
-            </View>
-          )}
           {found.query === query && query.trim() && (
             <Text style={{ color: palette.muted, fontSize: 13, paddingHorizontal: 16, textAlign: 'right' }}>
               {found.hits.length ? `${found.more ? 'أول ' : ''}${num(found.hits.length)} موضعًا` : 'لا يوجد هذا في الكتاب.'}
             </Text>
           )}
           <FlatList data={found.query === query ? found.hits : []} keyExtractor={hit => `${hit.entry}:${hit.at}`} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+            ListHeaderComponent={query.trim() ? undefined : (
+              <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+                <RecentSearches title="بحثت في هذا الكتاب" searches={recent.searches} onPick={setQuery} onForget={recent.forget} onForgetAll={recent.forgetAll} palette={palette} />
+              </View>
+            )}
             renderItem={({ item: hit }) => {
               const at = pages[hit.page];
               const slice = at.slices.find(item => item.entry === hit.entry);
