@@ -31,6 +31,7 @@ import QuizSources from './QuizSources';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import QuizStrip from './QuizStrip';
 import IconButton from '@/ui/IconButton';
 
 export type TreeQuestion = ScoredQuestion & { tree: Branch; prefixes?: Variant[]; sources?: QuizSource[] };
@@ -105,8 +106,9 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
   );
 }
 
-export function QuizInputs({ question, typed, onType, palette, names, header, hints: kept, onHints, onFit }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
+export function QuizInputs({ question, typed, onType, palette, names, header, hints: kept, onHints, onFit, onCheck }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
+  onCheck?: () => void;
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
@@ -122,9 +124,10 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
     <View style={{ flex: 1 }}>
       {write.field}
       <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} names={names} /></ScrollView>
-      {!typing && <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>
-        <Bar name="تلميح" label="تلميح: حرف آخر من كل طرف فارغ" onPress={hint} Icon={BookSearch} palette={palette} />
-      </View></UnderCard>}
+      {!typing && (onCheck ? <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} />
+        : <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>
+          <Bar name="تلميح" label="تلميح: حرف آخر من كل طرف فارغ" onPress={hint} Icon={BookSearch} palette={palette} />
+        </View></UnderCard>)}
     </View>
   );
 }

@@ -456,16 +456,16 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
   return (
     <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
-        : (isTree(question) || isCompare(question)) && !checked ? <Action Icon={Check} name="تحقق" label="تحقق" onPress={() => setRun(check(run))} palette={palette} /> : undefined}
+        : undefined}
       actions={kind === RECITE_SNIPPET && !answered && <ReciteAction palette={palette} />}>
       {isCompare(question)
         ? <View style={{ height: roomHeight }}>
           {checked
             ? <CompareFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} header={prompt} hints={run.hints?.[0]} />
-            : <CompareInputs onFit={onFit} question={question} typed={run.typed[0]} onType={(blank, text) => setRun(now => now && typeAnswer(now, blank, text))} palette={palette} header={prompt} />}
+            : <CompareInputs onFit={onFit} onCheck={() => setRun(check(run))} question={question} typed={run.typed[0]} onType={(blank, text) => setRun(now => now && typeAnswer(now, blank, text))} palette={palette} header={prompt} />}
         </View>
         : !isTree(question)
-        ? <View style={{ paddingBottom: question.map ? 0 : 12 }}>
+        ? <View>
           <QuizChoice question={question} picked={run.typed[0][0]} shown={!!run.shown?.[0]} palette={palette} header={prompt} scroll={false} opens
             onReveal={() => setRun(reveal(run))}
             onPick={value => {
@@ -476,7 +476,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
         : <View style={{ height: roomHeight }}>
           {checked
             ? <QuizFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} names={shortNames} header={prompt} hints={run.hints?.[0]} />
-            : <QuizInputs onFit={onFit} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} names={shortNames} header={prompt} />}
+            : <QuizInputs onFit={onFit} onCheck={() => setRun(check(run))} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} names={shortNames} header={prompt} />}
         </View>}
     </Post>
   );

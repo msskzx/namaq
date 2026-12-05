@@ -99,7 +99,7 @@ test.describe('a new user', () => {
     });
 
     // Owner, 2026-11-19: no box inside a feed card, and the buttons sit in the row under the card, not in it.
-    test('the tree quiz card holds no box and keeps its buttons under the card, before and after the answer', async ({ page }) => {
+    test('the tree quiz card holds no box, its question buttons in a strip inside it and the rest under it, before and after the answer', async ({ page }) => {
       await open(page, '/');
       const head = page.getByRole('heading', { name: 'أكمل المتشابهات', exact: true }).first();
       await expect(head).toBeAttached({ timeout: 20_000 });
@@ -115,11 +115,13 @@ test.describe('a new user', () => {
         return sides && parseFloat(style.borderTopLeftRadius) >= 10;
       }).length);
       expect(await boxes()).toBe(0);
-      // The hint is the card's own button: it waits in the row with the quiz buttons.
-      await expect(row.getByRole('button', { name: /^تلميح/ })).toHaveCount(1);
-      await expect(card.getByRole('button', { name: /^تلميح/ })).toHaveCount(0);
+      // The question's own buttons, «تلميح» and «تحقق», are a strip at the foot of the card; the row keeps the card's
+      // general ones (owner, 2026-12-05, option ب).
+      const strip = card.getByRole('toolbar', { name: 'أدوات السؤال' });
+      await expect(strip.getByRole('button', { name: /^تلميح/ })).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^(تلميح|تحقق)/ })).toHaveCount(0);
       // «تحقق» with nothing typed shows the answer (owner, 2026-11-21).
-      await row.getByRole('button', { name: 'تحقق', exact: true }).click();
+      await strip.getByRole('button', { name: 'تحقق', exact: true }).click();
       // Answered, the matrix draws no frame of its own, and its buttons join the same row.
       await expect(row.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
       await expect(card.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(0);
