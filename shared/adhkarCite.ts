@@ -41,10 +41,15 @@ const RANK: Record<DhikrGrade['rank'], string> = { sahih: 'صحيح', hasan: 'ح
 
 export const gradeRanks = (item: Dhikr): string[] => [...new Set(item.grades.map(grade => RANK[grade.rank]))];
 
+export function gradeNames(item: Dhikr): string {
+  const ranks = gradeRanks(item);
+  return ranks.length > 1 ? item.grades.map(grade => `${RANK[grade.rank]} عند ${grade.scholar}`).join('، ') : ranks.join('');
+}
+
 export function adhkarSource(item: Dhikr): SourceEntry {
   const books = [...new Set([item.citation.source, ...item.grades.map(grade => grade.citation.source)])];
   return {
-    line: adhkarTitle(item), fit: [`${gradeRanks(item).join('، ')} · ${adhkarTitle(item)}`], quotes: adhkarQuotes(item),
+    line: adhkarTitle(item), fit: [`${gradeNames(item)} · ${adhkarTitle(item)}`], quotes: adhkarQuotes(item),
     places: item.grades.map(grade => `${grade.quote.startsWith('قال ') ? '' : `${grade.scholar}: `}«${grade.quote}»${grade.reportedBy ? `، نقله ${grade.reportedBy}` : ''}، ${adhkarCite(grade.citation)}`),
     editions: books.flatMap(book => { const edition = sourceById(book)?.edition; return edition ? [`${BOOK[book]}: ${edition}`] : []; }),
   };
