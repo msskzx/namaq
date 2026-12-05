@@ -2418,7 +2418,7 @@
  },
  {
   "file": "mobile/src/components/MatrixCard.tsx",
-  "line": 150,
+  "line": 154,
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",
@@ -2694,7 +2694,7 @@
  },
  {
   "file": "mobile/src/components/QuizCompare.tsx",
-  "line": 122,
+  "line": 124,
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",
@@ -2726,8 +2726,8 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 181,
-  "owner": "TreeActions",
+  "line": 217,
+  "owner": "QuizFeedback",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
   "how": "goTo",
