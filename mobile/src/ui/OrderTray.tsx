@@ -19,6 +19,8 @@ type Choice = { value: string; labelArabic: string };
 type Lift = { value: string; from: 'list' | 'box' };
 const BOX = 44;
 const GRIP = 16;
+const GRIP_AT = 10;
+const GRIP_ROOM = GRIP_AT + GRIP + 6;
 const GAP = 6;
 const STEP = BOX + GAP;
 const SPLIT = 10;
@@ -56,6 +58,10 @@ function Draggable({ id, from, open, lifted, target, at, palette, onTap, grab, f
       </Animated.View>
     </GestureDetector>
   );
+}
+
+function Grip({ palette }: { palette: Palette }) {
+  return <View pointerEvents="none" style={{ position: 'absolute', left: GRIP_AT, top: 0, bottom: 0, justifyContent: 'center' }}><GripVertical size={GRIP} color={palette.muted} /></View>;
 }
 
 function EmptyBox({ at, n, lit, target, palette, onPress }: { at: number; n: number; lit: boolean; target: SharedValue<number>; palette: Palette; onPress?: () => void }) {
@@ -246,10 +252,10 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
       <Draggable key={n} id={values.indexOf(value)} from="box" open={open} at={i} lifted={lifted} target={target} palette={palette}
         onTap={() => open && change(now => tapBox(now, i))} grab={grab} follow={follow} release={release} abandon={abandon} label={label(value)}
         accessibilityLabel={`${num(n)}، ${label(value)}، اضغط لإرجاعها`}
-        style={{ height: BOX, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderWidth: 1, backgroundColor: palette.card, ...CARD }}>
-        {open && <GripVertical size={GRIP} color={palette.muted} />}
+        style={{ height: BOX, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingLeft: open ? GRIP_ROOM : 10, borderWidth: 1, backgroundColor: palette.card, ...CARD }}>
         <Text style={{ color: palette.muted, fontSize: 15 }}>{num(n)}</Text>
         <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, flexShrink: 1 }}>{label(value)}</Text>
+        {open && <Grip palette={palette} />}
       </Draggable>
     );
   };
@@ -260,9 +266,9 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const pill = (value: string) => (
     <Draggable key={value} id={values.indexOf(value)} from="list" open={open} lifted={lifted} target={target} palette={palette}
       onTap={() => open && change(now => put(now, value))} grab={grab} follow={follow} release={release} abandon={abandon} label={label(value)}
-      style={{ height: BOX, borderRadius: BOX / 2, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 10 }}>
-      {open && <GripVertical size={GRIP} color={palette.muted} />}
-      <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, flexShrink: 1 }}>{label(value)}</Text>
+      style={{ height: BOX, borderRadius: BOX / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: open ? GRIP_ROOM : 10 }}>
+      <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17 }}>{label(value)}</Text>
+      {open && <Grip palette={palette} />}
     </Draggable>
   );
   const measured = (event: LayoutChangeEvent) => setRoom(event.nativeEvent.layout.height);
