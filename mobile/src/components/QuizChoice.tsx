@@ -61,11 +61,15 @@ const PAIR_GAP = 8;
 const PAIR_FONT = 17;
 const PAIR_ROOM = 2 * 12 + 2 * 1.5 + 6 + 20;
 
+function Side({ inRow, children }: { inRow: boolean; children: React.ReactNode }) {
+  return inRow ? <>{children}</> : <View style={{ paddingHorizontal: 16 }}>{children}</View>;
+}
+
 function ayahWords(words: string[], palette: Palette, marked?: number[]) {
   return words.map((word, at) => <AyahWords key={at} lit={!!marked?.includes(at)} look={AYAH_NUMBER.test(word) ? { color: palette.muted } : undefined}>{`${word}${at < words.length - 1 ? ' ' : ''}`}</AyahWords>);
 }
 
-export default function QuizChoice({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, pen, onWrite, written, onLook, costs, lookTop, onTicks }: {
+export default function QuizChoice({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, pen, onWrite, written, onLook, costs, lookTop, onTicks, opens = false }: {
   question: ChoiceQuestion; picked?: string; shown: boolean; onPick?: (value: string) => void; onReveal?: () => void;
   pen?: PenRule; onWrite?: (answer: string[], done: boolean) => void; written?: string[] | null;
   onOpen?: (key: string) => void;
@@ -74,6 +78,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   onTicks?: (answer: string) => void;
   lookTop?: React.ReactNode;
   scroll?: boolean;
+  opens?: boolean;
 }) {
   const Box = scroll ? ScrollView : View;
   const answered = picked !== undefined;
@@ -227,7 +232,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
             onPress={() => onPick(several ? joined(ticked) : ticked[0] ?? '')} />
         </View>
       )}
-      {!answered && onPick && lookable(question.look) && <View style={{ paddingHorizontal: 16 }}><LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} /></View>}
+      {!answered && onPick && lookable(question.look) && <Side inRow={inRow}><LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} /></Side>}
       {answered && question.terms && <TermChips names={question.choices.map(choice => question.terms![choice.value]).filter(Boolean)} palette={palette} />}
       {alike && diff && (
         <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule, paddingTop: 10, gap: 4 }}>
@@ -243,8 +248,8 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
           <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{question.note.text}</Text>
         </View>
       )}
-      {(answered || question.sourceAhead) && !!question.sources?.length && <View style={{ paddingHorizontal: 16 }}><QuizSources sources={answered ? question.sources : booksOnly(question.sources)} palette={palette} /></View>}
-      {answered && lookable(question.look) && <View style={{ paddingHorizontal: 16 }}><PlaceButton look={question.look} palette={palette} /></View>}
+      {(answered || question.sourceAhead) && !!question.sources?.length && <Side inRow={inRow}><QuizSources sources={answered ? question.sources : booksOnly(question.sources)} palette={palette} /></Side>}
+      {answered && !opens && lookable(question.look) && <Side inRow={inRow}><PlaceButton look={question.look} palette={palette} /></Side>}
       {answered && question.ayahKey && onOpen && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button Icon={FEATURE_ICON.mushaf} label="في المصحف" onPress={() => onOpen(question.ayahKey!)} /></View>}
     </Box>
   );

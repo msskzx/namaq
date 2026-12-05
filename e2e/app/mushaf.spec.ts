@@ -401,6 +401,27 @@ test.describe('revealing words in recite mode', () => {
   });
 });
 
+// Owner, 2026-12-05: the page's hizb, sajda and waqf signs stay in recite mode; only the words hide.
+for (const { page: at, start, sign, word } of [
+  { page: 5, start: '2:25', sign: '۞', word: 'إِنَّ' },
+  { page: 293, start: '17:105', sign: '۩', word: 'خُشُوعٗا' },
+  { page: 5, start: '2:25', sign: 'ۖ', word: 'ٱلۡأَنۡهَٰرُ' },
+]) {
+  test.describe(`the ${sign} sign in recite mode`, () => {
+    test.use({ seed: { 'reader-place': { page: at, position: { start, shown: null, words: 0 } } } });
+    test('stays on the page while the words around it are hidden', async ({ page }) => {
+      await open(page, '/read');
+      await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
+      const inked = (text: string) => page.evaluate(wanted => [...document.querySelectorAll('div, span')]
+        .filter(node => [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.includes(wanted)))
+        .filter(node => getComputedStyle(node).color !== 'rgba(0, 0, 0, 0)').length, text);
+      await expect.poll(() => inked(sign)).toBeGreaterThan(0);
+      expect(await inked(word)).toBe(0);
+      if (process.env.SIGN_SCREENSHOTS) await page.screenshot({ path: `${process.env.SIGN_SCREENSHOTS}/recite-${at}-${sign}.png` });
+    });
+  });
+}
+
 test.describe('word review', () => {
   test.use({ seed: { 'ayah-forgot': { '1:2:1': { forgot: 1, at: 1 } }, 'reader-place': { page: 1, reviewing: true, position: { start: '1:2', gaps: [1], shown: null, words: 0 } }, 'reader-write': true } });
 
