@@ -277,7 +277,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setMark(was => (was?.key === key ? { ...was, words: { from: picked.from, to: picked.to } } : was));
   }, [actionsRef]);
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
-  const writingRef = useLatest(!!writeKey);
   const [spreadOn] = mushafSpread.use();
   const spread = spreadOn && !!size && isWide(size.width, size.height) && !flowing && !reciting;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
@@ -297,17 +296,19 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     if (mode === 'read' && gesture !== 'tap') markFor(gesture, key, word);
     run(readGestures()[mode][gesture], key, x, y, word, gesture);
   }, () => readGestures()[mode].double !== 'none', (key, word) => { if (mode === 'read' && !actions) markFor('tap', key, word); });
+  const cancelTouch = touches.cancel;
   const onMove = useCallback(() => {
     moved.current = Date.now();
     setScrollTop(scrolled.current);
-    touches.cancel();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const onTouch = useCallback((touch: Touch, key: string | null, x: number, y: number, word?: number) => {
+    cancelTouch();
+  }, [cancelTouch, setScrollTop]);
+  const touchRef = useLatest((touch: Touch, key: string | null, x: number, y: number, word?: number) => {
     if (Date.now() - moved.current < 350) return;
-    if (writingRef.current) { boxes.focus(); return; }
-    if (actionsRef.current && !(touch !== 'long' && inSelection(actionsRef.current?.words, key, word) && readGestures()[mode].double !== 'none')) { setActions(null); return; }
+    if (writeKey) { boxes.focus(); return; }
+    if (actions && !(touch !== 'long' && inSelection(actions.words, key, word) && readGestures()[mode].double !== 'none')) { setActions(null); return; }
     touches.touch(touch, key, x, y, word);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  const onTouch = useCallback((touch: Touch, key: string | null, x: number, y: number, word?: number) => touchRef.current(touch, key, x, y, word), [touchRef]);
 
   const pageInsets = { top: insets.top, bottom: Platform.OS === 'ios' ? Math.max(0, insets.bottom - INDICATOR) : insets.bottom };
   const barClear = { top: insets.top + (tools ? TOP_BAR : 0) + 8, bottom: keyboard ? keyboard + 8 : tools ? tabBarTop(insets.bottom) + 8 : tabBarBottom(insets.bottom) };
