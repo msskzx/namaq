@@ -39,6 +39,11 @@ function SceneKey({ lines, slots, palette }: { lines: SceneLine[]; slots: Map<st
   ) : null;
 }
 
+export function ReportChips({ report, palette }: { report: Told; palette: Palette }) {
+  const { lines } = sceneText(report);
+  return <SceneKey lines={lines} slots={reportSlots(lines, palette.slots.length)} palette={palette} />;
+}
+
 type Drawn = { report: Told; slots?: Map<string, number>; palette: Palette };
 
 export function DrawnReport({ report, slots, palette, chips = true }: Drawn & { chips?: boolean }) {

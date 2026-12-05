@@ -8,8 +8,9 @@ import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Tabs from '@/ui/Tabs';
-import { DrawnReport, scenePictures } from '@/components/HadithScene';
-import { PictureRefs, ShareHead } from '@/ui/CardShare';
+import { DrawnReport, ReportChips, scenePictures } from '@/components/HadithScene';
+import { PictureRefs, ShareHead, SharedCard } from '@/ui/CardShare';
+import { CardWithRow } from '@/ui/Card';
 import { shareCard } from '@/lib/shareImage';
 import { Section } from '@/components/QuizForm';
 import Button from '@/ui/Button';
@@ -83,14 +84,18 @@ export default function HadithUnitScreen() {
         {!isSharh && hadith.some(report => report.scenes.length > 0) && (
           <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} />
         )}
-        {!isSharh && hadith.map(report => (
-          <Section key={report.id} title="الحديث" palette={palette} source={source}
-            {...(mode === 'drawing' && report.scenes.length > 0 ? { row: sharePaged(report) } : { share })}>
-            {mode === 'drawing' && report.scenes.length > 0 ? (
-              <DrawnReport report={{ unit: view, report }} palette={palette} />
-            ) : <UnitWords unit={view} report={report} palette={palette} />}
-          </Section>
-        ))}
+        {!isSharh && hadith.map(report => {
+          const drawing = mode === 'drawing' && report.scenes.length > 0;
+          const words = drawing ? <DrawnReport report={{ unit: view, report }} chips={false} palette={palette} /> : <UnitWords unit={view} report={report} palette={palette} />;
+          return (
+            <View key={report.id} style={{ gap: 10 }}>
+              {drawing ? <ReportChips report={{ unit: view, report }} palette={palette} /> : null}
+              {drawing
+                ? <CardWithRow palette={palette} gap={10} row={sharePaged(report)} source={source}>{words}</CardWithRow>
+                : <SharedCard palette={palette} gap={10} source={source} shareHead={head} shareLabel="شارك الحديث">{words}</SharedCard>}
+            </View>
+          );
+        })}
         {!isSharh && remarks.map(report => (
           <Section key={report.id} title="تعليق المصنف" palette={palette} source={source} share={share}>
             <UnitWords unit={view} report={report} palette={palette} />
