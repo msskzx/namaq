@@ -27,7 +27,8 @@ import TopicSheet, { type TopicOpen } from './TopicSheet';
 import NoteSheet from './NoteSheet';
 import ActButton, { type ButtonBox } from '@/ui/ActButton';
 import FloatingMenu from '@/ui/FloatingMenu';
-import { ayahMenuGroups, ForgotChoice, useAyahMenuFacts } from './AyahMenu';
+import { ayahMenuGroups, PartChoice, useAyahMenuFacts, type PartBubble, type PartKind } from './AyahMenu';
+import { isPartSaved, savedMarks, togglePartBookmark } from '@shared/ayahBookmarks';
 import FasilaIcon from './FasilaIcon';
 import { shareAyah } from './AyahShare';
 import ListenFloat from './ListenFloat';
@@ -108,7 +109,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [tools, setTools] = useState(!own);
   const [sheet, setSheet] = useState<'index' | null>(null);
   const [actions, setActions] = useState<{ key: string; x: number; y: number; lemmas: number[]; words?: Selection; holding?: boolean; dragging?: boolean;
-    bubble?: ButtonBox } | null>(null);
+    bubble?: PartBubble } | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [zoom, setZoom] = useState(() => settleZoom(readJson(ZOOM, isNumberIn(0, Infinity)) ?? 1));
@@ -131,7 +132,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   useOnChange([listenPage, following, position, focused], () => { if (focused && listenPage && following && !position) setPage(listenPage); });
   useOnChange([listening?.range], () => { if (listening) setFollowing(startedHere); setStartedHere(false); });
   useOnChange([listening], () => { if (!listening) setFollowing(true); });
-  const saved = useMemo(() => new Set(bookmarks.filter(item => item.id.startsWith('ayah:')).map(item => item.id.slice(5))), [bookmarks]);
+  const { ayat: saved, words: savedWords } = useMemo(() => savedMarks(bookmarks), [bookmarks]);
   const forgotten = useMemo(() => forgottenAyat(Object.keys(forgot)), [forgot]);
   const last = useMemo(() => (focused && own ? readJson(LAST_RECITE, isPlace) : undefined), [focused, position]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -388,7 +389,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={height}
         zoom={zoom} onHeight={onHeight} focus={at === page ? focus : null} onFocus={onFocus}
         top={surahBefore(at)} names={SURAH_TITLES} mark={selected?.page === at ? selected.key : null} markWords={selected?.page === at ? selected.words ?? null : null}
-        recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={forgot} saved={saved} onTouch={onTouch} onSelect={onSelect}
+        recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={forgot} saved={saved} savedWords={savedWords} onTouch={onTouch} onSelect={onSelect}
         write={at === page ? write : null} checked={position && at === page ? checked : null} />
     );
   };
@@ -415,7 +416,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     for (const key of forget) markForgotten(key);
   };
   const copyAyah = (key: string) => { setActions(null); void Clipboard.setStringAsync(`«${ayahText(key)}»\n${plainSurah(key)}`); };
-  const openBubble = (box: ButtonBox) => setActions(was => was && { ...was, bubble: was.bubble ? undefined : box });
+  const openBubble = (kind: PartKind) => (box: ButtonBox) => setActions(was => was && { ...was, bubble: was.bubble?.kind === kind ? undefined : { box, kind } });
+  const litSaved = !!lit && isPartSaved(lit, savedWords);
+  const saveLit = () => { if (actions && lit) togglePartBookmark(lit, litText, ayahHref(actions.key), savedWords); };
   const facts = useAyahMenuFacts(actionKey);
   const part = (to: AyahPart) => () => { const key = actions!.key; setActions(null); setAyahSheet({ key, part: to, word: lit?.from }); };
   const [actionSurah, actionAyah] = (actionKey ?? '0:0').split(':').map(Number);
@@ -466,9 +469,11 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             page: () => { const key = actions.key; setActions(null); openAyahPage(key); },
             recite: reciting ? undefined : () => startRecite(actions.key),
             forgot: lit
-              ? { on: ayahForgot || litForgot, label: 'نسيت: الآية أو ما أضاءته', expanded: !!actions.bubble, onPressAt: openBubble }
+              ? { on: ayahForgot || litForgot, label: 'نسيت: الآية أو ما أضاءته', expanded: actions.bubble?.kind === 'forgot', onPressAt: openBubble('forgot') }
               : { on: ayahForgot, onPress: () => toggleForgot([actions.key]) },
-            save: { on: saved.has(actions.key), onPress: () => { toggleSaved(actions.key); setActions(null); } },
+            save: lit
+              ? { on: saved.has(actions.key) || litSaved, label: 'احفظ: الآية أو ما أضاءته', expanded: actions.bubble?.kind === 'save', onPressAt: openBubble('save') }
+              : { on: saved.has(actions.key), onPress: () => { toggleSaved(actions.key); setActions(null); } },
             note: { on: !!notes[actions.key], onPress: () => { setNoting(actions.key); setActions(null); } },
             tafsir: part('tafsir'),
             irab: lit ? part('irab') : undefined,
@@ -486,7 +491,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
           }, palette)} />
       )}
       {actions?.bubble && lit && !actions.dragging && (
-        <ForgotChoice box={actions.bubble} ayahOn={ayahForgot} partOn={litForgot} part={litText} onAyah={() => toggleForgot([actions.key])} onPart={() => toggleForgot(litKeys)}
+        <PartChoice bubble={actions.bubble} part={litText} {...(actions.bubble.kind === 'save'
+          ? { ayahOn: saved.has(actions.key), partOn: litSaved, onAyah: () => toggleSaved(actions.key), onPart: saveLit }
+          : { ayahOn: ayahForgot, partOn: litForgot, onAyah: () => toggleForgot([actions.key]), onPart: () => toggleForgot(litKeys) })}
           onClose={() => setActions(was => was && { ...was, bubble: undefined })} top={pageInsets.top} palette={palette} />
       )}
       <AyahSheet open={ayahSheet} onClose={() => setAyahSheet(null)} palette={palette} />

@@ -22,7 +22,7 @@ const pressWord = async (page: import('@playwright/test').Page, word: string) =>
     await expect(page.getByRole('toolbar')).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
 };
-/** «نسيت» opens a bubble over the button: the ayah, or the lit words (owner, 2026-11-19). */
+/** «نسيت» and «احفظ» open a bubble over the button: the ayah, or the lit words (owner, 2026-11-19, 2026-12-05). */
 const bubble = async (page: import('@playwright/test').Page, button: string, choice: string) => {
   await page.getByRole('button', { name: button, exact: true }).click();
   await page.getByRole('button', { name: choice, exact: true }).click();
@@ -74,8 +74,19 @@ test('a long press saves an ayah', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
   await expect(page.getByRole('toolbar', { name: 'الآية ٢ من السورة ١' })).toBeVisible();
-  await page.getByRole('button', { name: 'احفظ الآية' }).click();
+  await bubble(page, 'احفظ: الآية أو ما أضاءته', 'احفظ الآية');
   await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(b => b.id)).toContain('ayah:1:2');
+});
+
+// Owner, 2026-12-05: «احفظ» takes a word, a few words or the ayah, the same way «نسيت» does; saved = green.
+test('«احفظ» saves the lit word on its own, and the same choice takes it off', async ({ page }) => {
+  await open(page, '/read');
+  await pressWord(page, HAMD);
+  await bubble(page, 'احفظ: الآية أو ما أضاءته', `احفظ «${HAMD}»`);
+  await expect.poll(async () => (await stored<{ id: string; text: string }[]>(page, 'bookmarks'))?.map(b => [b.id, b.text])).toEqual([['ayah:1:2:0-0', HAMD]]);
+  await pressWord(page, HAMD);
+  await bubble(page, 'احفظ: الآية أو ما أضاءته', `أزل «${HAMD}» من المحفوظات`);
+  await expect.poll(() => stored(page, 'bookmarks')).toEqual([]);
 });
 
 test('a reflection note is written from the long-press menu', async ({ page }) => {

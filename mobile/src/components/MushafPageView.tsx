@@ -1,4 +1,4 @@
-import { bandRuns } from '@shared/quran/quranText/bands';
+import { bandRuns, mushafBand, type MushafBand } from '@shared/quran/quranText/bands';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { bandTone } from '@/lib/marks';
 import Svg, { Ellipse } from 'react-native-svg';
@@ -16,7 +16,7 @@ import { breakLines, FLOW_LINE, flowSize } from '@/lib/pageZoom';
 import { WORD_GAP } from '@shared/quran/quranText/flow';
 import { QuranLine } from './quran/text/QuranLines';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import { forgotWord } from '@shared/ayahMarks';
+import { forgotWord, wordMarkKey } from '@shared/ayahMarks';
 import { RevealVeil } from '@/ui/Reveal';
 
 const BASMALA = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
@@ -49,6 +49,7 @@ type Props = {
   recite?: Recite | null;
   forgot: Readonly<Record<string, unknown>>;
   saved: ReadonlySet<string>;
+  savedWords?: ReadonlySet<string>;
   onTouch: (touch: Touch, key: string | null, x: number, y: number, word?: number) => void;
   onSelect?: (key: string, anchor: number, now: number, x: number, y: number, done: boolean) => void;
   write?: Write | null;
@@ -86,7 +87,8 @@ const bodyOf = (width: number, height: number): Body => ({
   width: width * (1 - 0.04 - 0.025) - 8,
   height: height - width * (0.03 + 0.02 + 0.015) - headerOf(width) - footerOf(width) - 8,
 });
-type Band = 'playing' | 'mark' | 'forgot' | 'saved' | null;
+type Band = MushafBand | null;
+const NO_WORDS: ReadonlySet<string> = new Set();
 type Cell = { band: Band; word?: boolean };
 
 const groupText = (word: string, marks: number[]) => `${word}${marks.map(end => `${word ? ' ' : ''}${num(end)}`).join('')}`;
@@ -102,7 +104,7 @@ function SurahNumber({ surah, ring, palette }: { surah: number; ring: number; pa
   );
 }
 
-function MushafPageView({ page, data, model, palette, width, height, top, names, mark, playing = null, markWords = null, recite, forgot, saved, onTouch, onSelect, write, checked, zoom = 1, onHeight, focus, onFocus, slice, anonymous = false }: Props) {
+function MushafPageView({ page, data, model, palette, width, height, top, names, mark, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, onHeight, focus, onFocus, slice, anonymous = false }: Props) {
   const flowing = zoom > 1;
   // see R0058
   const [bodies, setBodies] = useState<{ page?: Body; flow?: Body }>({});
@@ -351,7 +353,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 const rel = word - (group.ayah === 1 && group.surah !== undefined ? titled?.get(group.surah) ?? 0 : 0);
                 const lit = mark === key && !!markWords && at !== undefined && at >= markWords.from && at <= markWords.to;
                 const graded = checked?.key === key && (checked.right.includes(rel) || checked.wrong.includes(rel));
-                const band: Band = wordHidden || graded ? null : playing === key ? 'playing' : mark === key ? 'mark' : forgotWord(forgot, key, at) ? 'forgot' : saved.has(key) ? 'saved' : null;
+                const band = mushafBand({ hidden: wordHidden, graded, ayah: playing === key ? 'playing' : mark === key ? 'mark' : null, forgot: forgotWord(forgot, key, at), saved: saved.has(key) || (at !== undefined && savedWords.has(wordMarkKey(key, at))) });
                 return { group, key, wordHidden, rel, at, band, word: band === 'mark' && lit };
               });
               const holdsFocus = flowing && !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);
