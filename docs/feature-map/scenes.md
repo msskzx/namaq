@@ -23,7 +23,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:119](../../mobile/src/components/scenes/RahmanPage.tsx#L119) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
 | `ScenesScreen` | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:26](../../mobile/src/screens/scenes.tsx#L26) |
 |  | (onPress) | [المشهد](scene.md) | [screens/scenes.tsx:29](../../mobile/src/screens/scenes.tsx#L29) |
 
