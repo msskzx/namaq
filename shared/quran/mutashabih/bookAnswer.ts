@@ -144,12 +144,19 @@ export const ANSWER_BOOKS: { book: AnswerBook; name: string; title: string; read
 
 export type CardAnswer = (typeof ANSWER_BOOKS)[number] & { id: string; passage: Passage; cut: boolean; page: string };
 
+const places = new WeakMap<AnswersData, Map<string, number>>();
+const placeOf = (answers: AnswersData, id: string): number => {
+  let index = places.get(answers);
+  if (!index) { index = new Map(Object.keys(answers).map((key, at) => [key, at])); places.set(answers, index); }
+  return index.get(id)!;
+};
+
 export function cardAnswers(citations: { id: string }[], answers: AnswersData): CardAnswer[] {
   return ANSWER_BOOKS.flatMap(each => {
     const own = citations.filter(citation => answerBookOf(citation.id) === each.book && answers[citation.id]);
     const best = own.sort((a, b) => answers[b.id][0].length - answers[a.id][0].length)[0];
     if (!best) return [];
     const [text, cut, page] = answers[best.id];
-    return [{ ...each, id: best.id, passage: passage(each.reader, Object.keys(answers).indexOf(best.id), text, true), cut: !!cut, page }];
+    return [{ ...each, id: best.id, passage: passage(each.reader, placeOf(answers, best.id), text, true), cut: !!cut, page }];
   });
 }

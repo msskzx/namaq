@@ -158,7 +158,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return (
         <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير في الكتاب"
           open={() => openBookAt('sadi', ayah)}>
-          <TafsirPassage ayah={ayah} passage={passage} palette={palette} />
+          <TafsirPassage ayah={ayah} palette={palette} />
         </Part>
       );
     }

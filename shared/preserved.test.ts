@@ -18,6 +18,10 @@ import { itqanPassage } from './quran/itqanBalagha';
 import { examplesOf, termPassage } from './quran/balaghaTerms';
 import answers from './data/quran/mutashabihAnswers';
 import { cardAnswers } from './quran/mutashabih/bookAnswer';
+import ukbari from './data/quran/irabUkbari';
+import { ukbariAt, ukbariPassage } from './quran/irab';
+import { sadiPassages, tafsirSadiOf } from './quran/tafsirSadiData';
+import sadiFile from './data/quran/tafsirSadi.json';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -28,16 +32,18 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 
 // see docs/release-plan.md
 const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/quran/itqanBalagha.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/wordFace.ts'];
+  'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
 const STILL_RUNS: Record<string, readonly string[]> = {
-  tafsirRuns: ['mobile/src/components/AyahPreviewSheet.tsx', 'mobile/src/components/IrabSheet.tsx', 'mobile/src/components/quran/text/BookRuns.tsx', 'mobile/src/components/scenes/RahmanPage.tsx'],
+  tafsirRuns: ['mobile/src/components/quran/text/BookRuns.tsx', 'mobile/src/components/scenes/RahmanPage.tsx'],
   kashshafRuns: ['mobile/src/components/BalaghaSheet.tsx'],
   nameRuns: ['mobile/src/components/scenes/RahmanPage.tsx'],
   quoteRuns: [],
+  runsIn: ['mobile/src/screens/book.tsx'],
 };
-const STILL_TEXT_READS = ['mobile/src/components/IbnRajab.tsx', 'mobile/src/ui/SourceLine.tsx'];
+const STILL_TEXT_READS = ['mobile/src/components/IbnRajab.tsx', 'mobile/src/components/RahmanScene.tsx', 'mobile/src/components/scenes/RahmanPage.tsx',
+  'mobile/src/ui/SourceLine.tsx'];
 const STILL_IMPORT_BOOKS = [
   'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/FortyHadith.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
   'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
@@ -59,7 +65,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     for (const [runs, still] of Object.entries(STILL_RUNS)) {
       expect(using(new RegExp(`\\b${runs}\\(`)).filter(path => path.startsWith('mobile/src/') && !DRAWERS.includes(path)), runs).toEqual(still);
     }
-    expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
+    expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer|passage)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
   });
 
   it("draws every balagha quote as stored: al-Suyuti's paragraphs whole, al-Qazwini's definition named as cut (lines of his text joined across pages)", () => {
@@ -106,6 +112,30 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(answer.passage.cut, answer.id).toBe(true);
       expect(bookText(answer.passage.text), answer.id).toBe(answers[answer.id][0]);
       expect(tafsirRuns(bookText(answer.passage.text)).map(run => run.text).join(''), answer.id).toBe(answers[answer.id][0]);
+    }
+  });
+
+  it("draws al-Sa'di on every ayah and al-Ukbari on every entry whole: the passages join back to the stored text", () => {
+    const rows = (sadiFile as unknown as { passages: [number, number, number][] }).passages;
+    const keys = [...new Set([...rows.flatMap(([surah, from, to]) => Array.from({ length: to - from + 1 }, (_, i) => `${surah}:${from + i}`)),
+      ...ukbari.entries.map(([surah, ayah]) => `${surah}:${ayah}`)])];
+    const sadi = keys.flatMap(key => { const stored = tafsirSadiOf(key); return stored ? [{ key, stored: stored.text, parts: sadiPassages(key) }] : []; });
+    expect(sadi.length).toBeGreaterThan(0);
+    for (const { key, stored, parts } of sadi) {
+      expect(parts.map(part => bookText(part.text)).join('\n'), key).toBe(stored);
+      for (const part of parts) {
+        expect(part.cut, key).toBeUndefined();
+        expect(tafsirRuns(bookText(part.text)).map(run => run.text).join(''), key).toBe(bookText(part.text));
+      }
+    }
+    const entries = keys.flatMap(key => ukbariAt(ukbari, key));
+    expect(entries.length).toBe(ukbari.entries.length);
+    expect(new Set(entries.map(entry => entry.at)).size).toBe(entries.length);
+    for (const entry of entries) {
+      const one = ukbariPassage(entry);
+      expect(one.cut).toBeUndefined();
+      expect(bookText(one.text)).toBe(ukbari.entries[entry.at][5]);
+      expect(tafsirRuns(bookText(one.text)).map(run => run.text).join('')).toBe(ukbari.entries[entry.at][5]);
     }
   });
 

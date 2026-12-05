@@ -107,7 +107,7 @@ function TafsirLook({ keys, mark, palette }: { keys: string[]; mark?: string; pa
         {keys.map(key => <Chip key={key} label={name(key)} on={key === at} palette={palette} onPress={() => setAt(key)}
           Icon={key === mark ? Check : undefined} accessibilityLabel={key === mark ? `${name(key)}، الجواب` : undefined} />)}
       </View>
-      {passage && <TafsirPassage key={at} ayah={at} passage={passage} palette={palette} />}
+      {passage && <TafsirPassage key={at} ayah={at} palette={palette} />}
     </View>
   );
 }

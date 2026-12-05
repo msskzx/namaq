@@ -1,6 +1,7 @@
 import dataFile from '../data/quran/tafsirSadi.json';
 import type { TafsirPassage } from './tafsirSadi';
 import { dataOf } from '../appData';
+import { passage, type Passage } from '../bookText';
 
 const data = dataOf(dataFile);
 
@@ -23,6 +24,8 @@ export function tafsirSadiOf(key: string): TafsirPassage | null {
   const last = found[found.length - 1];
   return { surah: first[0], from: first[1], to: last[2], pages: [first[3], last[4]], text: found.map(row => row[5]).join('\n') };
 }
+
+export const sadiPassages = (key: string): readonly Passage[] => (byAyah.get(key) ?? []).map(index => passage('sadi', index, rows[index][5]));
 
 export const singleAyahPassages = (): string[] =>
   rows.filter(([surah, from, to]) => from === to && byAyah.get(`${surah}:${from}`)?.length === 1).map(([surah, from]) => `${surah}:${from}`);
