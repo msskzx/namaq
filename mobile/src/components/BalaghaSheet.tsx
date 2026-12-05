@@ -86,7 +86,7 @@ function Itqan({ paragraphs, palette, onSpan, onClose, inline }: { paragraphs: I
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
       <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 22, textAlign: 'right' }}>{paragraph.heading ? `«${paragraph.heading}» · ${paragraph.kind}` : paragraph.kind}</Text>
       <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>
-        {tafsirRuns(paragraph.text).map((run, j) => run.quran ? <QuranWords key={j} style={{ color: palette.accent }}>{run.text}</QuranWords> : <Text key={j}>{run.text}</Text>)}
+        {tafsirRuns(paragraph.text).map((run, j) => run.quran ? <QuranWords key={j} style={{ color: palette.quote }}>{run.text}</QuranWords> : <Text key={j}>{run.text}</Text>)}
       </Text>
       </Pickable>
       {paragraph.matches.length > 0 && (
@@ -138,7 +138,7 @@ function Kashshaf({ ayah, palette, onSpan, onClose, inline }: { ayah: string; pa
                 style={said !== null ? { backgroundColor: said === lit ? deepBand(palette) : band(palette) } : undefined}>
                 {runs.map((run, i) => <Fragment key={i}>
                   {run.opens && <Text style={{ fontSize: 14, color: run.lit !== null ? palette.ink : palette.muted }}>{` ${run.devices.map(device => `«${device}»`).join(' ')} `}</Text>}
-                  {run.quran ? <QuranWords style={{ color: run.lit !== null ? palette.ink : palette.accent }}>{run.text}</QuranWords> : run.text}
+                  {run.quran ? <QuranWords style={{ color: run.lit !== null ? palette.ink : palette.quote }}>{run.text}</QuranWords> : run.text}
                 </Fragment>)}
               </Text>
             ))}

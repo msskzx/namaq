@@ -3055,7 +3055,7 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 382,
+  "line": 383,
   "owner": "Month",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",
@@ -3068,7 +3068,7 @@
  },
  {
   "file": "mobile/src/components/Utilities.tsx",
-  "line": 412,
+  "line": 413,
   "owner": "Calendar",
   "key": "onPress",
   "label": "اقرأ جزء اليوم: ‹›",

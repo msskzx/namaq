@@ -99,7 +99,7 @@ function Passage({ passage, onWord, palette, onClose }: { passage: BookPassage; 
         <OpenInBook book="ukbari" ayah={`${passage.surah}:${passage.ayah}`} onClose={onClose} palette={palette} />
       </View>
       <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>
-        {tafsirRuns(passage.text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: palette.accent }}>{run.text}</QuranWords> : run.text))}
+        {tafsirRuns(passage.text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: palette.quote }}>{run.text}</QuranWords> : run.text))}
       </Text>
     </Card>
   );

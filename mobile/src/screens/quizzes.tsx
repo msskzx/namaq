@@ -126,7 +126,7 @@ export default function QuizzesScreen() {
 function Heading({ title, line, palette }: { title: string; line?: string; palette: Palette }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-      <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 19, textAlign: 'right' }}>{title}</Text>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, textAlign: 'right' }}>{title}</Text>
       {line ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{line}</Text> : null}
     </View>
   );

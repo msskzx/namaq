@@ -140,7 +140,7 @@ function LifeYears({ items, palette, linked, marked }: { items: LifeItem[]; pale
   return (
     <View style={{ gap: 8 }}>
       <YearRuler marks={marks} picked={lifeStop(place)} onPick={stop => setPick({ stop, rail, marked })} palette={palette} />
-      <Text style={{ color: palette.accent, fontSize: 18, textAlign: 'right', paddingTop: 4 }}>{stopTitle(lifeStop(place))}</Text>
+      <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right', paddingTop: 4 }}>{stopTitle(lifeStop(place))}</Text>
       <View>
         {place.items.map((item, i) => <Item key={item.key} item={item} palette={palette} show={setShown} linked={linked} marked={item.key === marked}
           last={i === place.items.length - 1} />)}

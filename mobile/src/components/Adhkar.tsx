@@ -225,7 +225,7 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>
       <SharedCard palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
-        <Preserved passage={dhikrReport(item)} quran={palette.accent} lit={item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : []} band={bandTone(palette, 'mark')}
+        <Preserved passage={dhikrReport(item)} quran={palette.quote} lit={item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : []} band={bandTone(palette, 'mark')}
           style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }} />
       </SharedCard>
     </View>

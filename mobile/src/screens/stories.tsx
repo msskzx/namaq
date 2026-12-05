@@ -75,7 +75,7 @@ function YearPage({ page, width, height, top, bottom, palette, scrollers }: { pa
   return (
     <ScrollView ref={node => { if (node) scrollers.set(page.key, node); else scrollers.delete(page.key); }} onScroll={shrink} scrollEventThrottle={16} style={{ width, height, direction: 'rtl' }} contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom, gap: 10 }}>
       <View style={{ gap: 2 }}>
-        <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 21, textAlign: 'right' }}>{page.title}</Text>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{page.title}</Text>
         <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
           {page.key === 'none' ? 'ما لم يضعه مصدر في سنة، على أبواب صحيح البخاري' : 'على أبواب صحيح البخاري'}
         </Text>
@@ -92,7 +92,7 @@ function Contents({ open, onClose, startAt, palette }: { open: boolean; onClose:
     <Sheet open={open} onClose={onClose} palette={palette} tall>
       <ScrollView ref={sheet} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 24 }}>
         <View style={{ gap: 2 }}>
-          <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 21, textAlign: 'right' }}>الفهرس</Text>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>الفهرس</Text>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>أبواب صحيح البخاري، بترتيبه</Text>
         </View>
         {STORY_CHAPTERS.map(chapter => (chapter.name === startAt

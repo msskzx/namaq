@@ -119,7 +119,7 @@ export default function OathsScreen() {
         }
         renderItem={({ item }) => ('head' in item ? (
           <View style={{ paddingTop: 8, gap: 2 }}>
-            <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.accent }}>{item.head.title}</Text>
+            <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.ink }}>{item.head.title}</Text>
             <SourceLine sources={[{ line: citesOf(sectionQuotes(item.head)), quotes: sectionQuotes(item.head) }]} palette={palette} />
           </View>
         ) : <OathCard oath={item.oath} palette={palette} />)} />
