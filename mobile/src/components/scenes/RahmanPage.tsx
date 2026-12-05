@@ -67,7 +67,7 @@ function Ayah({ ayahKey, basmala, title }: { ayahKey: string; basmala?: boolean;
     <View style={{ gap: 2 }}>
       {basmala || title ? null : <Ref>{surahName(Number(ayahKey.split(':')[0]))}</Ref>}
       <AyahFlow menu={ayahKey} color={paper.ink} center zoom={title ? TITLE_ZOOM : 1}>
-        {text.map((word, i) => <AyahWords key={i} look={lit?.has(i) ? { color: paper.accent } : undefined}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}
+        {text.map((word, i) => <AyahWords key={i} lit={!!lit?.has(i)}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}
         {basmala || title ? null : <AyahWords look={{ color: paper.muted }}>{`\u00a0${num(Number(ayahKey.split(':')[1]))}`}</AyahWords>}
       </AyahFlow>
     </View>
@@ -82,7 +82,7 @@ function AyahRun({ keys, bare, breakAfter }: { keys: string[]; bare?: boolean; b
         {keys.map((key, k) => {
           const lit = NAME_AT_OF().get(key);
           const after = keys[k - 1] === breakAfter ? '\n' : ' ';
-          return ayahMushafWords(key).map((word, i) => <AyahWords key={`${k}-${i}`} look={lit?.has(i) ? { color: paper.accent } : undefined}>{`${k && !i ? after : i ? ' ' : ''}${word}`}</AyahWords>)
+          return ayahMushafWords(key).map((word, i) => <AyahWords key={`${k}-${i}`} lit={!!lit?.has(i)}>{`${k && !i ? after : i ? ' ' : ''}${word}`}</AyahWords>)
             .concat(<AyahWords key={`${k}-n`} look={{ color: paper.muted }}>{`\u00a0${num(Number(key.split(':')[1]))}`}</AyahWords>);
         })}
       </AyahFlow>
