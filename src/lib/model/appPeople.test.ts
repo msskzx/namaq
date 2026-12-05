@@ -19,8 +19,9 @@ describe('the phone app people', () => {
     const people = appPeople(await loadCatalog(), folders);
     const leads = people.flatMap((person) => person.appearance.filter((fact) => fact.lead));
     expect(leads.length).toBeGreaterThan(0);
+    expect(leads.every((fact) => fact.id)).toBe(true);
     for (const fact of leads) {
-      const unit = fact.id.split('#')[0];
+      const unit = (fact.id ?? '').split('#')[0];
       const folder = folders.find((one) => one.units.some((file) => file.unit.id === unit))!;
       const pages = folder.units.find((file) => file.unit.id === unit)!.spans
         .map((span) => matchForm(locateSpanRecord(folder, span, '.').body).replace(/,/g, '،').replace(/\s+/gu, ' '));
