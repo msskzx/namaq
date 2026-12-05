@@ -152,7 +152,7 @@ function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
       {words.length > 0 && <View style={{ gap: 8, paddingTop: 14, borderTopWidth: 1, borderColor: washOf(palette, 'rule') }}>
         <Text accessibilityRole="header" style={muted(palette)}>{f ? 'معاني كلماتها' : 'معاني كلماته'}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {words.map(word => <Chip key={word.heading} label={word.label} on={open?.heading === word.heading} palette={palette}
+          {words.map(word => <Chip key={word.heading} label={word.label} on={open?.heading === word.heading} grow palette={palette}
             accessibilityLabel={`معنى «${word.label}» في ${MUKHTAR_BOOK}`} onPress={() => setOpen(open?.heading === word.heading ? undefined : word)} />)}
         </View>
         {open && <View style={{ gap: 4, paddingTop: 6 }}>
