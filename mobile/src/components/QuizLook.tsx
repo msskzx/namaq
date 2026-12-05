@@ -13,6 +13,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
+import { StripHalf } from '@/ui/CardStrip';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
 import Sheet from '@/ui/Sheet';
@@ -197,15 +198,17 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
 const PlaceStack = ({ children }: { children: React.ReactNode }) => <View style={{ alignItems: 'flex-start' }}>{children}</View>;
 const LookStack = ({ children }: { children: React.ReactNode }) => <View style={{ gap: 4, alignItems: 'flex-start' }}>{children}</View>;
 
-export function LookButton({ look, onLook, costs = false, palette, top }: { look: QuizLook; onLook?: () => void; costs?: boolean; palette: Palette; top?: React.ReactNode }) {
+export function LookButton({ look, onLook, costs = false, palette, top, half = false }: { look: QuizLook; onLook?: () => void; costs?: boolean; palette: Palette; top?: React.ReactNode;
+  half?: boolean }) {
   const [open, setOpen] = useState(false);
   const inRow = useCardRow();
   const press = () => { setOpen(true); onLook?.(); };
   if (!lookable(look)) return null;
-  const Wrap = inRow ? Fragment : LookStack;
+  const Wrap = inRow || half ? Fragment : LookStack;
   return (
     <Wrap>
-      {inRow ? <UnderCard><IconButton Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" onPress={press} /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
+      {half ? <StripHalf Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" color={palette.accent} on={false} onPress={press} />
+        : inRow ? <UnderCard><IconButton Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" onPress={press} /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
       {costs && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', alignSelf: 'stretch' }}>
         {`بعد البحث للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}.`}
       </Text>}

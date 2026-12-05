@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
 import QuoteBar, { type QuotePiece } from '@/ui/QuoteBar';
-import Card, { UnderCard, useCardRow } from '@/ui/Card';
+import Card, { useCardRow } from '@/ui/Card';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
+import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
 import { SurahSheet } from './OrderSurah';
@@ -106,6 +107,8 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
     onTicks?.(value);
   };
   const picks = several && answered ? picksOf(picked) : [];
+  const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
+  const stripped = !answered && !!onPick && (several || single || lookable(question.look));
   const pairable = single && !question.quranChoices && !question.explains;
   const [room, setRoom] = useState(0);
   const [widths, setWidths] = useState<Record<string, number>>({});
@@ -229,14 +232,12 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
             foot={<Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.witness.source}</Text>} />
         </View>
       )}
-      {(several || single) && !answered && onPick && (inRow
-        ? <UnderCard><Button variant="primary" pill Icon={Check} label="تحقق" onPress={() => onPick(several ? joined(ticked) : ticked[0] ?? '')} /></UnderCard>
-        : <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}>
-          <Button variant="primary" Icon={Check} label="تحقق"
-            onPress={() => onPick(several ? joined(ticked) : ticked[0] ?? '')} />
+      {(several || single) && !answered && onPick && !inRow && (
+        <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}>
+          <Button variant="primary" Icon={Check} label="تحقق" onPress={submit} />
         </View>
       )}
-      {!answered && onPick && lookable(question.look) && <Side inRow={inRow}><LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} /></Side>}
+      {!answered && onPick && !inRow && lookable(question.look) && <LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} />}
       {answered && question.terms && <TermChips names={question.choices.map(choice => question.terms![choice.value]).filter(Boolean)} palette={palette} />}
       {alike && diff && (
         <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule, paddingTop: 10, gap: 4 }}>
@@ -255,6 +256,12 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
       {(answered || question.sourceAhead) && !!question.sources?.length && <Side inRow={inRow}><QuizSources sources={answered ? question.sources : booksOnly(question.sources)} palette={palette} /></Side>}
       {answered && !opens && lookable(question.look) && <Side inRow={inRow}><PlaceButton look={question.look} palette={palette} /></Side>}
       {answered && question.ayahKey && onOpen && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button Icon={FEATURE_ICON.mushaf} label="في المصحف" onPress={() => onOpen(question.ayahKey!)} /></View>}
+      {inRow && (stripped
+        ? <CardStrip label="أدوات السؤال">
+          {lookable(question.look) && <LookButton half look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
+          {(several || single) && <StripHalf filled rule={lookable(question.look)} Icon={Check} name="تحقق" label="تحقق" color={palette.accent} on={false} onPress={submit} />}
+        </CardStrip>
+        : !question.map && <View />)}
     </Box>
   );
 }

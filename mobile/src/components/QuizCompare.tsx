@@ -12,6 +12,7 @@ import { openCompare } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
+import QuizStrip from './QuizStrip';
 import IconButton from '@/ui/IconButton';
 import Card, { UnderCard, useCardRow } from '@/ui/Card';
 import OpenButton from '@/ui/OpenButton';
@@ -50,8 +51,9 @@ function Bar({ name, label, onPress, Icon }: { name: string; label: string; onPr
 const Buttons = ({ children }: { children: React.ReactNode }) =>
   <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>{children}</View></UnderCard>;
 
-export function CompareInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit }: { question: Asked; typed: string[]; onType: (blank: number, text: string) => void; palette: Palette; header?: React.ReactNode;
+export function CompareInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit, onCheck }: { question: Asked; typed: string[]; onType: (blank: number, text: string) => void; palette: Palette; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
+  onCheck?: () => void;
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
@@ -63,6 +65,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
   const blanks = useMemo(() => ask.blanks.map((_, blank) => writeBlank(blank, blankWords(ask, blank))), [ask]);
   const write = useWriteBlanks({ id: `${ask.card}:${ask.asked.key}`, blanks, texts: typed, onType });
   const typing = useKeyboardShown();
+  const hint = () => (onHints ?? setOwn)(addCompareHint(ask, typed, hints));
   return (
     <View style={{ flex: 1 }}>
       {write.field}
@@ -77,9 +80,10 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
           </Line>
         </View>
       </ScrollView>
-      {!typing && <Buttons>
-        <Bar name="تلميح" label="تلميح: حرف آخر من كل فراغ" onPress={() => (onHints ?? setOwn)(addCompareHint(ask, typed, hints))} Icon={BookSearch} palette={palette} />
-      </Buttons>}
+      {!typing && (onCheck ? <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} />
+        : <Buttons>
+          <Bar name="تلميح" label="تلميح: حرف آخر من كل فراغ" onPress={hint} Icon={BookSearch} palette={palette} />
+        </Buttons>)}
     </View>
   );
 }

@@ -3,6 +3,7 @@ import type { LucideProps } from 'lucide-react-native';
 import { usePalette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
 import { Text } from '@/ui/Text';
+import { wineFill } from '@/ui/wineFill';
 
 export const CARD_STRIP = 52;
 
@@ -16,14 +17,14 @@ export default function CardStrip({ label, children }: { label?: string; childre
   );
 }
 
-export function StripHalf({ Icon, name, label, color, onColor = color, on, rule = false, onPress }: { Icon: (props: LucideProps) => React.ReactNode; name: string; label: string;
-  color: string; onColor?: string; on: boolean; rule?: boolean; onPress: () => void }) {
+export function StripHalf({ Icon, name, label, color, onColor = color, on, rule = false, filled = false, onPress }: { Icon: (props: LucideProps) => React.ReactNode; name: string; label: string;
+  color: string; onColor?: string; on: boolean; rule?: boolean; filled?: boolean; onPress: () => void }) {
   const palette = usePalette();
-  const tone = on ? onColor : color;
+  const tone = filled ? palette.onAccent : on ? onColor : color;
   return (<>
     {rule && <View style={{ width: StyleSheet.hairlineWidth, backgroundColor: palette.rule }} />}
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}
-      style={({ pressed }) => ({ flex: 1, minHeight: CARD_STRIP, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.6 : 1 })}>
+      style={({ pressed }) => ({ flex: 1, minHeight: CARD_STRIP, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.6 : 1, ...(filled && wineFill(palette, true)) })}>
       <Text style={{ fontSize: 17, color: tone, fontWeight: on ? '700' : '400' }}>{name}</Text>
       <Icon size={20} color={tone} strokeWidth={on ? 2.25 : 2} />
     </Tap>
