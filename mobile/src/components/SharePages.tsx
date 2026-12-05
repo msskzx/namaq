@@ -4,7 +4,7 @@ import { captureRef } from 'react-native-view-shot';
 import { sharePages } from '@shared/sharePages';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import Logo from './Logo';
+import Logo from '@/ui/Logo';
 import { CAPTURE_RESULT } from '@/lib/shareFile';
 import { UI_FONT_BOLD, type Palette } from '@/lib/theme';
 import type { SharePaged } from '@/lib/shareImage';

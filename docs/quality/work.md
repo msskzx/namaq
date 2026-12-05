@@ -22,6 +22,7 @@ over all review cycles of the PR. Optional notes are not counted.
 | 1257 | 2026-11-28 | tests | Two e2e breakages fixed: journeys load, party tests ask their own questions | merged | 1 | 1 |
 | 1412 | 2026-12-05 | metrics | Metrics recount and the guards merged since 2026-11-30 | merged | 0 | 1 |
 | 1414 | 2026-12-05 | compiler findings | Animated values through get() and set() | merged | 0 | 1 |
+| 1416 | 2026-12-05 | compiler findings | No ref read or written while rendering | merged | 1 | 1 |
 
 ## Bugs found
 

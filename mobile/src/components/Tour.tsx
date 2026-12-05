@@ -7,7 +7,7 @@ import { ChevronsLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { GrowingLogo } from './Logo';
+import { GrowingLogo } from '@/ui/Logo';
 import TreeCard from './TreeCard';
 import MatrixCard from './MatrixCard';
 import MushafPageView from './MushafPageView';
