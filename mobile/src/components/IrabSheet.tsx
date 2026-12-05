@@ -50,7 +50,7 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick, chi
       {!none && chips && <WordChips words={words} picked={picked} onPick={setPicked} dashed={headChip} palette={palette} />}
       {shortOn && (
         <Card palette={palette} pad={[10, 14]} gap={4}>
-          <QuranWord look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{words[picked]}</QuranWord>
+          <QuranWord look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{words[picked]}</QuranWord>
           {corpus.map(i => lines[i] && (
             <View key={i} style={{ gap: 2 }}>
               {lines[i].role && <Text style={{ color: palette.ink, fontSize: 21, lineHeight: 34, textAlign: 'right' }}>{lines[i].role}</Text>}

@@ -42,7 +42,7 @@ function PairAyah({ ayah, palette }: { ayah: OrderAyah; palette: Palette }) {
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
       <Text style={{ color: palette.muted, fontSize: 13, minWidth: 64 }}>{ayah.place}</Text>
       <AyahFlow color={palette.ink} screen menu={ayah.key} style={{ flex: 1 }}>
-        {ayah.words.map((w, i) => <AyahWords key={i} place={{ key: ayah.key, word: i }} look={w.shared ? { color: palette.accent } : undefined}>{`${w.text} `}</AyahWords>)}
+        {ayah.words.map((w, i) => <AyahWords key={i} place={{ key: ayah.key, word: i }} lit={!!w.shared}>{`${w.text} `}</AyahWords>)}
       </AyahFlow>
     </View>
   );

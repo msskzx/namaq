@@ -59,7 +59,7 @@ function ayahTextWords({ ayah, surah, palette, light, plain = false }: { ayah: C
         </AyahWords>
       );
     }),
-    <AyahWords key="n" look={{ color: palette.accent }}>{`\u00A0${num(ayah.number)}`}</AyahWords>,
+    <AyahWords key="n" look={{ color: palette.muted }}>{`\u00A0${num(ayah.number)}`}</AyahWords>,
   ];
 }
 

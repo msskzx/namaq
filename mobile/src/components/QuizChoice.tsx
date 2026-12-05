@@ -60,7 +60,7 @@ function witnessPieces(text: string, lit?: string): QuotePiece[] {
 const CHIP_LETTERS = 26;
 
 function ayahWords(words: string[], palette: Palette, marked?: number[]) {
-  return words.map((word, at) => <AyahWords key={at} look={marked?.includes(at) || AYAH_NUMBER.test(word) ? { color: palette.accent } : undefined}>{`${word}${at < words.length - 1 ? ' ' : ''}`}</AyahWords>);
+  return words.map((word, at) => <AyahWords key={at} lit={!!marked?.includes(at)} look={AYAH_NUMBER.test(word) ? { color: palette.muted } : undefined}>{`${word}${at < words.length - 1 ? ' ' : ''}`}</AyahWords>);
 }
 
 export default function QuizChoice({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, pen, onWrite, written, onLook, costs, lookTop, onTicks }: {
@@ -140,7 +140,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
         <Card palette={palette} pad={16} style={{ marginHorizontal: 16 }}>
           <AyahFlow color={palette.ink} menu={answered && question.ayahKey ? question.ayahKey : false}>
             {ayahWords(question.quran, palette, diff?.a ?? question.marked)}
-            {question.number !== undefined && <AyahWords look={{ color: palette.accent }}>{` ${num(question.number)}`}</AyahWords>}
+            {question.number !== undefined && <AyahWords look={{ color: palette.muted }}>{` ${num(question.number)}`}</AyahWords>}
             {question.reveal && (revealed ? [' ', ...ayahWords(question.reveal, palette, question.reveal.map((_, at) => at))] : ' …')}
           </AyahFlow>
           {question.ways && <QuizWays ways={question.ways} named={answered && !!question.correctAnswer} palette={palette} />}

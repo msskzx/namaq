@@ -34,7 +34,7 @@ function Row({ row, palette, onOpen }: { row: IndexRow; palette: Palette; onOpen
       <Text style={{ width: 34, color: palette.muted, fontSize: 14, paddingTop: 8, textAlign: 'right' }}>{num(Number(place.key.split(':')[1]))}</Text>
       <View style={{ flex: 1, gap: 4 }}>
         <AyahFlow color={palette.ink} menu={place.key} lines={2}>
-          {shown.map((word, at) => <AyahWords key={at} look={lit.includes(place.start + at) ? { color: palette.accent } : undefined}>{`${word} `}</AyahWords>)}
+          {shown.map((word, at) => <AyahWords key={at} lit={lit.includes(place.start + at)}>{`${word} `}</AyahWords>)}
         </AyahFlow>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           {others ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`ونظيرها ${others}`}</Text> : null}
