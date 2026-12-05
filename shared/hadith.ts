@@ -107,6 +107,11 @@ export type DrawMode = (typeof DRAW_MODES)[number]['key'];
 export const PROPHET_AGENT = 'prophet-muhammad';
 export const PROPHET_LABEL = 'رسول الله ﷺ';
 
+const HONOURED: Record<string, string> = { 'جبريل': 'جبريل عليه السلام' };
+
+export const speakerLabel = (speaker: string, agent?: string) =>
+  (agent === PROPHET_AGENT ? PROPHET_LABEL : HONOURED[normalizeWord(speaker).replace(/[^\u0621-\u064a]/g, '')] ?? speaker);
+
 export function sceneSlots(scenes: SceneView[], count: number): Map<string, number>[] {
   const earlier = new Map<string, number>();
   return scenes.map((scene) => {
