@@ -73,7 +73,7 @@ describe('cardAnswers', () => {
       for (const answer of shown) {
         const own = citations.filter(citation => answerBookOf(citation.id) === answer.book && shipped[citation.id]);
         if (own.length > 1) twice++;
-        for (const other of own) expect(shipped[other.id][0].length).toBeLessThanOrEqual(answer.text.length);
+        for (const other of own) expect(shipped[other.id][0].length).toBeLessThanOrEqual(shipped[answer.id][0].length);
       }
     }
     expect(twice).toBeGreaterThan(0);

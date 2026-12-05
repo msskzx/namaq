@@ -16,6 +16,8 @@ import itqan from './data/quran/itqanBalagha';
 import balaghaTerms from './data/quran/balaghaTerms';
 import { itqanPassage } from './quran/itqanBalagha';
 import { examplesOf, termPassage } from './quran/balaghaTerms';
+import answers from './data/quran/mutashabihAnswers';
+import { cardAnswers } from './quran/mutashabih/bookAnswer';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -26,9 +28,9 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 
 // see docs/release-plan.md
 const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/quran/itqanBalagha.ts', 'shared/quran/wordFace.ts'];
+  'shared/quran/itqanBalagha.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/wordFace.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
-const STILL_STRINGS = ['mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizChoice.tsx'];
+const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
 const STILL_RUNS: Record<string, readonly string[]> = {
   tafsirRuns: ['mobile/src/components/AyahPreviewSheet.tsx', 'mobile/src/components/IrabSheet.tsx', 'mobile/src/components/quran/text/BookRuns.tsx', 'mobile/src/components/scenes/RahmanPage.tsx'],
   kashshafRuns: ['mobile/src/components/BalaghaSheet.tsx'],
@@ -57,7 +59,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     for (const [runs, still] of Object.entries(STILL_RUNS)) {
       expect(using(new RegExp(`\\b${runs}\\(`)).filter(path => path.startsWith('mobile/src/') && !DRAWERS.includes(path)), runs).toEqual(still);
     }
-    expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
+    expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
   });
 
   it("draws every balagha quote as stored: al-Suyuti's paragraphs whole, al-Qazwini's definition named as cut (lines of his text joined across pages)", () => {
@@ -93,6 +95,16 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(parts.map(part => bookText(part.text)).join(' '), `${item.id}: what the card says`).toBe(item.content.kind === 'text' && item.content.text);
       const worth = dhikrVirtue(item);
       if (worth) expect(report, `${item.id}: its virtue`).toContain(bookText(worth.text));
+    }
+  });
+
+  it("draws every answer of the mutashabih books as stored, named as a cut of its book's section", () => {
+    const shown = Object.keys(answers).flatMap(id => cardAnswers([{ id }], answers));
+    expect(shown.length).toBe(Object.keys(answers).length);
+    for (const answer of shown) {
+      expect(answer.passage.cut, answer.id).toBe(true);
+      expect(bookText(answer.passage.text), answer.id).toBe(answers[answer.id][0]);
+      expect(tafsirRuns(bookText(answer.passage.text)).map(run => run.text).join(''), answer.id).toBe(answers[answer.id][0]);
     }
   });
 
