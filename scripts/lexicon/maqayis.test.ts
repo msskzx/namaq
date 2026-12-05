@@ -31,4 +31,27 @@ describe('Maqayis al-Lugha from the turath export', () => {
     expect(read(page(`${title('أثف')}\nأصلٌ واحد.`, 94), page('قال الخليل: كذا.', 95))[0].text).toBe('أثف\nأصلٌ واحد.\nقال الخليل: كذا.');
     expect(read(page(`${title('أثر')}\nوتصدُرُ وهى راضيةٌ … عَنَ اُمرِى`, 94), page('تواربك أى تهمك.', 95))[0].text).toBe('أثر\nوتصدُرُ وهى راضيةٌ … عَنَ اُمرِى\nتواربك أى تهمك.');
   });
+
+  it("keeps a word the host wrapped in a heading mark inside its line, and makes a bare root line before «الخاء والراء…» a heading", () => {
+    expect(read(page(`${title('خرث')}\nقال:\n${title('خَرج')}نا نُغالى\nخرج\nالخاء والراء والجيم أصلان.`)).map(entry => [entry.key, entry.text])).toEqual([
+      ['خرث', 'خرث\nقال:\nخَرجنا نُغالى'],
+      ['خرج', 'خرج\nالخاء والراء والجيم أصلان.'],
+    ]);
+  });
+
+  it("drops a footnote number the host left after a heading, keeps the rest of the heading's line, and keys a heading that gives two forms by the first", () => {
+    expect(read(page(`${title('كون')} ١\nالكاف والواو والنون.\n${title('عرو عرى')}\nالعين والراء.\n${title('عت')} *\nالعين والتاء.`)).map(entry => [entry.key, entry.text.split('\n')[0]]))
+      .toEqual([['كون', 'كون'], ['عرو', 'عرو عرى'], ['عت', 'عت *']]);
+  });
+
+  it("stops each volume at the editor's «تم الجزء» line, and leaves out the editor's list of references at the end", () => {
+    const entries = read(
+      page(`${title('جرسم')}\nالجيم والراء.\nتم كتاب الجيم تم الجزء الأول من مقاييس اللغة بتقسيم محققه`, 513),
+      page("<span class='title'>مراجع التحقيق والضبط </span>\nالأغانى", 514),
+      page(`${title('حرف')}\nالحاء والراء.`, 3, '2'),
+      page(`${title('تفسير الإشارات إلى بعض المراجع')}\nابن الأثير - الكامل`, 161, '6'),
+    );
+    expect(entries.map(entry => [entry.text, entry.from, entry.to])).toEqual([['جرسم\nالجيم والراء.\nتم كتاب الجيم', 513, 513], ['حرف\nالحاء والراء.', 3, 3]]);
+  });
 });
+
