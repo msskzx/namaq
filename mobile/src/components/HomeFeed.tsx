@@ -21,12 +21,13 @@ import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { awaitingOwner, pageSources, sahihSources, saidBy } from '@shared/tarajim';
-import { briefFacts, PersonBrief } from '@/components/PersonView';
+import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Saying from '@/ui/Saying';
+import Chip from '@/ui/Chip';
 import { findPerson, GRAPH, PEOPLE, personName, TIE_PAIRS, tiePair, unvowelled } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
-import { kunyaFacts, laqabFacts, type NameFact } from '@shared/tarajimNames';
+import { kunyaFacts, laqabFacts, laqabPassages, laqabsOf, type NameFact } from '@shared/tarajimNames';
 import { chainSentence, groupWord } from '@shared/tarajimGraph';
 import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
@@ -131,6 +132,7 @@ import { mukhtarHeading, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
 import { mukhtarSource } from './MukhtarCard';
 import Preserved from '@/ui/Preserved';
+import { bandTone } from '@/lib/marks';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource } from './GharibSheet';
 import LitAyat from './quran/text/LitAyat';
@@ -525,15 +527,48 @@ function TiePost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; palette: Palette }) {
-  const pick = nameList(kind).find(each => nameId(each) === id);
+function LaqabPost({ id, palette }: { id: string; palette: Palette }) {
+  const pick = nameList('laqab').find(each => nameId(each) === id);
+  const [shown, setShown] = useState(id);
+  if (!pick) return null;
+  const { person } = pick;
+  const laqabs = laqabsOf(person);
+  const { name, fact } = laqabs.find(each => nameId(each) === shown) ?? pick;
+  const who = personName(person);
+  const open = () => goTo({ pathname: '/person', params: { slug: person.slug } });
+  const many = laqabs.length > 1;
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="لقب وصاحبه" sub={name} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+      open={<OpenButton label={`افتح ترجمة ${who}`} onPress={open} palette={palette} />}
+      source={sourcesOf(pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }))}>
+      <View style={{ padding: 16, gap: 12 }}>
+        <PersonNames person={person} palette={palette} others={false} />
+        <View accessibilityRole={many ? 'radiogroup' : undefined} accessibilityLabel={many ? `ألقاب ${who}` : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {laqabs.map(each => (
+            <Chip key={nameId(each)} label={each.name} on={!many || nameId(each) === shown} role={many ? 'radio' : 'text'} palette={palette}
+              onPress={many ? () => setShown(nameId(each)) : undefined} />
+          ))}
+        </View>
+        <View style={{ borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 12, gap: 10 }}>
+          {laqabPassages(fact).map((said, at) => (
+            <Preserved key={at} passage={said} quran={palette.quote} lit={[fact.text]} band={bandTone(palette, 'mark')}
+              style={{ color: palette.ink, fontSize: 19, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+          ))}
+        </View>
+      </View>
+    </Post>
+  );
+}
+
+function KunyaPost({ id, palette }: { id: string; palette: Palette }) {
+  const pick = nameList('kunya').find(each => nameId(each) === id);
   if (!pick) return null;
   const { person, name, fact } = pick;
   const who = personName(person);
   const open = () => goTo({ pathname: '/person', params: { slug: person.slug } });
   const quote = unvowelled(fact.text).trim() !== name ? fact.text : '';
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title={kind === 'laqab' ? 'لقب وصاحبه' : 'كنية وصاحبها'} sub={who} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="كنية وصاحبها" sub={who} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`افتح ترجمة ${who}`} onPress={open} palette={palette} />}
       source={sourcesOf(pageSources(fact.refs))}>
       <View style={{ padding: 14, gap: 4 }}>
@@ -1510,7 +1545,8 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'moment': return <MomentPost id={item} palette={palette} />;
     case 'tarajim': return <TarajimPost id={item} palette={palette} />;
     case 'tie': return <TiePost id={item} palette={palette} />;
-    case 'laqab': case 'kunya': return <NamePost kind={kind} id={item} palette={palette} />;
+    case 'laqab': return <LaqabPost id={item} palette={palette} />;
+    case 'kunya': return <KunyaPost id={item} palette={palette} />;
     case 'life': return <LifePost slug={item} palette={palette} />;
     case 'nasab': return <NasabPost slug={item} palette={palette} />;
     case 'ties': return <TiesPost slug={item} palette={palette} />;

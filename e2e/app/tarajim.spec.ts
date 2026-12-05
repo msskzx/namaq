@@ -1,5 +1,8 @@
 import { expect, open, openSource, tab, tapOutside, test } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
+import people from '../../shared/data/tarajim/people.json';
+import { laqabFacts, type NameFact } from '../../shared/tarajimNames';
+import type { AppPerson } from '../../shared/tarajim';
 
 // The tarajim tab (owner, 2026-11-18; a hub since 2026-11-19, the full list on its own page): only the people whose Siyar
 // entry is converted (shared/data/tarajim/people.json), each with a page built from the entry, and the nasab tree where lines meet.
@@ -313,4 +316,28 @@ test('the person page heads with his facts, maps his battles and gives the ayah 
   await ayah.scrollIntoViewIfNeeded();
   await ayah.click();
   await expect(page).toHaveURL(/\/ayah\?key=3%3A172|\/ayah\?key=3:172/);
+});
+
+// Owner 2026-12-05 (option ج): the laqab card holds a chip per laqab of the person, and al-Dhahabi's sentence follows the chosen one.
+test.describe('with the laqabs picked', () => {
+  test.use({ seed: { interests: '["laqab"]', 'interests-surprise': '0' } });
+
+  test('a laqab card switches its book sentence with its chips', async ({ page }) => {
+    const [first, second] = laqabFacts(people as unknown as AppPerson[]).filter((fact, _, all) => all.filter(other => other.person === fact.person).length > 1);
+    const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
+    const opening = (fact: NameFact) => bare(fact.fact.sentences![0].split('،')[0]);
+    await open(page, '/');
+    await page.getByRole('radio', { name: 'الألقاب', exact: true }).click();
+    const group = page.getByRole('radiogroup', { name: `ألقاب ${first.person.name}` }).first();
+    for (let i = 0; i < 80 && !(await group.count()); i++) await page.mouse.wheel(0, 900);
+    await group.scrollIntoViewIfNeeded();
+    const card = group.locator('xpath=../..');
+    const said = async () => bare((await card.textContent()) ?? '');
+    for (const [shown, hidden] of [[first, second], [second, first]]) {
+      await group.getByRole('radio', { name: shown.name, exact: true }).click();
+      await expect(group.getByRole('radio', { name: shown.name, exact: true })).toBeChecked();
+      await expect.poll(said).toContain(opening(shown));
+      expect(await said()).not.toContain(opening(hidden));
+    }
+  });
 });

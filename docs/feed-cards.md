@@ -87,8 +87,10 @@ phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:
 Inside an interest, a drawn card and a text card take turns (`DRAWN_KINDS` in `shared/interests.ts`, `slotOf` in
 `shared/homeFeed.ts`). These cards add no quiz kind: their questions already exist («أين يلتقي النسبان؟», «ما صلته به؟»).
 
-لقب وصاحبه / كنية وصاحبها (`NamePost`, interests «الألقاب» and «الكنى»): one person's laqab or kunya large, the person
-under it, the book's words when they say more, and the person page's folded reference (lists from `shared/tarajimNames.ts`).
+لقب وصاحبه (`LaqabPost`, interest «الألقاب»; owner picked ج 2026-12-05): the person page's name head (`PersonNames`), a chip
+per laqab of theirs (the card's own one chosen, the others switch it), and al-Dhahabi's sentences that give the chosen laqab
+(`laqabPassages`, drawn by `Preserved`) with the laqab on the yellow band; who said it is in the sources sheet, not on the card (owner 2026-12-05). كنية وصاحبها (`KunyaPost`,
+interest «الكنى»): the kunya large, the person under it, the book's words when they say more. Lists from `shared/tarajimNames.ts`.
 
 The ayah cards (`AyahNotePost` in `HomeFeed.tsx`, lists in `shared/quran/ayahNotes.ts`), each kind under its own interest:
 من التفسير (an ayah al-Sa'di explains alone), من البلاغة (an ayah al-Suyuti surely names), من الإعراب (one word's line),
