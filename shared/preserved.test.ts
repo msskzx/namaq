@@ -101,6 +101,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   it("draws every answer of the mutashabih books as stored, named as a cut of its book's section", () => {
     const shown = Object.keys(answers).flatMap(id => cardAnswers([{ id }], answers));
     expect(shown.length).toBe(Object.keys(answers).length);
+    expect(new Set(shown.map(answer => `${answer.passage.book} ${answer.passage.at}`)).size).toBe(shown.length);
     for (const answer of shown) {
       expect(answer.passage.cut, answer.id).toBe(true);
       expect(bookText(answer.passage.text), answer.id).toBe(answers[answer.id][0]);

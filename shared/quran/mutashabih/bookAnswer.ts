@@ -150,6 +150,6 @@ export function cardAnswers(citations: { id: string }[], answers: AnswersData): 
     const best = own.sort((a, b) => answers[b.id][0].length - answers[a.id][0].length)[0];
     if (!best) return [];
     const [text, cut, page] = answers[best.id];
-    return [{ ...each, id: best.id, passage: passage(each.reader, Number(best.id.replace(/\D/g, '')), text, true), cut: !!cut, page }];
+    return [{ ...each, id: best.id, passage: passage(each.reader, Object.keys(answers).indexOf(best.id), text, true), cut: !!cut, page }];
   });
 }
