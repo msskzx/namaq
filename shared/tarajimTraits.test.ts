@@ -27,6 +27,13 @@ describe('a person\'s looks in the book\'s words', () => {
     }
   });
 
+  it('names a phrase\'s chip by the one word al-Razi explains, a word of the phrase itself (owner, 2026-12-05)', () => {
+    const named = Object.entries(TRAIT_HEADINGS).filter(([, [, , shown]]) => shown);
+    expect(named.length).toBeGreaterThan(0);
+    for (const [label, [, , shown]] of named) expect(label.split(' ').length > 1 && label.split(' ').includes(shown!), `${label} → ${shown}`).toBe(true);
+    expect(traitWords([{ text: 'كان مسترق الوركين' }]).map(word => word.label)).toEqual(['الوركين']);
+  });
+
   it('gives one word per entry, in the order the reports give them', () => {
     expect(traitWords([{ text: 'كان أبيض نحيفا خفيف العارضين، يخضب شيبه بالحناء والكتم' }, { text: 'كان نحيفا جعدا' }]).map(word => word.label))
       .toEqual(['نحيف', 'خفيف العارضين', 'يخضب', 'جعد']);
