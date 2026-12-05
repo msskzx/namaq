@@ -37,7 +37,7 @@ import { prophetStory } from '@/lib/prophets';
 import { findPerson, personName } from '@/lib/tarajim';
 import { People } from '@/components/battles/BattleParts';
 import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
-import { factSources, saidBy } from '@shared/tarajim';
+import { factSources } from '@shared/tarajim';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
 import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, goTo } from '@/lib/ways';
@@ -239,7 +239,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         <Part {...common} Icon={FEATURE_ICON.person} title={section.kind === 'REVEALED_ABOUT' ? 'فيمن نزلت' : 'في التراجم'} sub={personName(person)}
           label={`افتح ${personName(person)}`} open={() => goTo({ pathname: '/person', params: { slug: person.slug } })} source={sourcesOf(factSources(facts, true))}>
           {facts.map(fact => (
-            <QuoteBar key={fact.text} by={saidBy(fact)} palette={palette}>
+            <QuoteBar key={fact.text} palette={palette}>
               <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{fact.text}</Text>
             </QuoteBar>
           ))}

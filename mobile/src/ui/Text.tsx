@@ -1,6 +1,7 @@
 import { cloneElement, createContext, Fragment, isValidElement, useContext, type ComponentProps, type ReactNode } from 'react';
 import { Platform, StyleSheet, Text as NativeText, TextInput as NativeTextInput, type StyleProp, type TextStyle } from 'react-native';
 import { UI_FONT, UI_FONT_BOLD } from '@/lib/theme';
+import { fittedLine } from '@/lib/fonts';
 import { textDirection } from '@/lib/rtl';
 import { UI_SCALE } from '@shared/quran/compareCardLook';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
@@ -23,7 +24,7 @@ export function uiStyle(style: StyleProp<TextStyle>, parent: Role | null): { sty
   if (bold) patch.fontWeight = 'normal';
   if (flat.fontSize !== undefined) patch.fontSize = scaled(flat.fontSize);
   else if (!parent) patch.fontSize = scaled(DEFAULT_SIZE);
-  if (typeof flat.lineHeight === 'number') patch.lineHeight = scaled(flat.lineHeight);
+  if (typeof flat.lineHeight === 'number') patch.lineHeight = fittedLine(scaled(flat.fontSize ?? DEFAULT_SIZE), scaled(flat.lineHeight));
   return { style: Object.keys(patch).length ? [style, patch] : style, role: 'ui' };
 }
 

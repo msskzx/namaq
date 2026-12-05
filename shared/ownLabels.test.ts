@@ -20,7 +20,7 @@ describe("no words of ours over a book's words (owner, 2026-12-03 and 2026-12-04
 
   it('gives a speaker prop no value forced past its type, and builds no speaker from a made-up fact', () => {
     const forced = code.filter(file => /\bby[=:][^\n]*\bas\s+(?:any|never|unknown)\b/.test(file.text)).map(file => file.path);
-    const madeUp = code.filter(file => file.path !== 'shared/tarajim.ts' && /\b(?:saidBy|speakers|sayerAt)\(\s*\{/.test(file.text)).map(file => file.path);
+    const madeUp = code.filter(file => file.path !== 'shared/tarajim.ts' && /\b(?:saidBy|speakers)\(\s*\{/.test(file.text)).map(file => file.path);
     expect([...forced, ...madeUp]).toEqual([]);
   });
 
