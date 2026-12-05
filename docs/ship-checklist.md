@@ -59,7 +59,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] The copied level drops only the page position. It keeps the tashkeel, the number medallion and every waqf, sajda and hizb sign, in tree and matrix boxes too. (owner 11-17)
 - [ ] KFGQPC Hafs for every Quran word (ayat, tree nodes, quiz choices and leaves, typed answers, Quran words in prompts), set only by the Quran module. Amiri for everything else, surah and prophet names included. No third font. (owner 11-11)
 - [ ] Ayat are justified like the mushaf, with one number mark per ayah, the number never written as a word, and the sajda sign on the right word.
-- [ ] Reader highlights are continuous bands, not boxes per word. Only hidden recite words get boxes. A saved ayah's number sits in a filled circle, a forgotten ayah has the rose band, a number on a band is ink, and a plain number is muted. (owner 11-10, 12-01)
+- [ ] Reader highlights are continuous bands, not boxes per word. Only hidden recite words get boxes. In the mushaf a saved ayah has the green band over its text (owner 12-05); elsewhere its number sits in a filled circle. A forgotten ayah has the rose band, a number on a band is ink, and a plain number is muted. (owner 11-10, 12-01)
 - [ ] Nothing of ours is drawn in the reader's text area, in the app or on the website. The reader background matches its surroundings. (owner 11-17)
 - [ ] Recite: the last word and the ayah number are separate boxes, and the number box looks different, so an empty page still shows where each ayah ends. (owner 11-09, 11-10)
 - [ ] Page size stays the same from page to page: a hizb chip does not change it, and the header has a fixed height. (owner 11-10)
