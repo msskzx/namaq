@@ -7,15 +7,17 @@ flowchart RL
   me["منظومة البيقوني"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
-  in2(["الحديث"]) --> me
+  in1(["عادت إليك"]) --> me
+  in2(["العلم"]) --> me
+  in3(["الحديث"]) --> me
   me -- "…" --> out0["مصطلحات الحديث"]
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [الحديث](hadith.md)
 
 ## What it opens

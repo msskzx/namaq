@@ -1,31 +1,31 @@
 import { num } from '../quran/arabicNumber';
 import type { Branch } from '../quran/branches';
-import { branchNodes, LEAF_WORDS, matchTreeAnswers, rightWords, spoken, typedMarks, withoutRepeat, wordsBefore } from './branchAnswers';
-import { givenNodes, isAsked, type ScoredQuestion } from './score';
+import { branchNodes, gradeTreeAnswers, LEAF_WORDS, rightWords, spoken, typedMarks, withoutRepeat, wordsBefore } from './branchAnswers';
+import { isAsked, type ScoredQuestion } from './score';
 
 export type Correction = { index: number; number: number; node: Branch; typed: string; correct: boolean; right: number; marks: boolean[]; needed: number };
 
-export function corrections(question: ScoredQuestion, typed: string[], matches: ReturnType<typeof matchTreeAnswers>): Correction[] {
-  const nodes = branchNodes(question.tree!);
-  const before = wordsBefore(question.tree!);
-  return nodes.flatMap((node, index) => isAsked(question, index) ? [index] : []).map((index, at) => {
-    const answer = matches[index]?.node ?? nodes[index];
-    const words = spoken(answer.words);
-    const text = withoutRepeat(typed[index] ?? '', words, before.get(answer) ?? []);
-    return { index, number: at + 1, node: answer, typed: text, correct: Boolean(matches[index]?.correct), right: rightWords(text, words), marks: typedMarks(text, words), needed: answer.children.length === 0 ? Math.min(LEAF_WORDS, words.length) : words.length };
+export function gradedTree(question: ScoredQuestion, typed: string[]): Correction[] {
+  const tree = question.tree!;
+  const nodes = branchNodes(tree);
+  const before = wordsBefore(tree);
+  const correct = gradeTreeAnswers(tree, typed);
+  return nodes.flatMap((_, index) => isAsked(question, index) ? [index] : []).map((index, at) => {
+    const node = nodes[index];
+    const words = spoken(node.words);
+    const text = withoutRepeat(typed[index] ?? '', words, before.get(node) ?? []);
+    return { index, number: at + 1, node, typed: text, correct: correct[index], right: rightWords(text, words), marks: typedMarks(text, words), needed: node.children.length === 0 ? Math.min(LEAF_WORDS, words.length) : words.length };
   });
 }
 
-export function gradedTree(question: ScoredQuestion, typed: string[]) {
-  const tree = question.tree!;
-  const matches = matchTreeAnswers(tree, typed, givenNodes(question));
-  let slot = 0;
-  const align = (node: Branch): Branch => ({ ...(matches[slot++]?.node ?? node), children: node.children.map(align) });
-  return { matches, tree: { ...tree, children: tree.children.map(align) }, rows: corrections(question, typed, matches) };
-}
-
-export const correctionOf = (rows: Correction[], key: string) =>
+export const slotOf = (rows: Correction[], key: string) =>
   rows.find(row => row.node.children.length === 0 && row.node.ayat.includes(key));
+
+export function correctionOf(rows: Correction[], key: string, drawn: readonly (readonly string[])[]) {
+  const row = slotOf(rows, key);
+  const last = row && drawn.findLast(passage => passage.some(at => row.node.ayat.includes(at)));
+  return last?.[0] === key ? row : undefined;
+}
 
 const ORDINALS = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'];
 const ordinal = (n: number, ar: boolean) => ar ? (ORDINALS[n - 1] ?? num(n)) : String(n);

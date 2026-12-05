@@ -126,9 +126,9 @@ flowchart TB
   s35["مدونتي"]
   s36["المكتبة"]
   s37["الكتاب"]
-  s54["عن نمق"]
-  s55["سياسة الخصوصية"]
-  s56["المصادر والتراخيص"]
+  s56["عن نمق"]
+  s57["سياسة الخصوصية"]
+  s58["المصادر والتراخيص"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "القبلة" --> s33
@@ -139,9 +139,9 @@ flowchart TB
   s31 -- "المكتبة" --> s36
   s36 -- "‹اسم الكتاب›" --> s37
   s31 -- "افتح تفسير السعدي" --> s37
-  s31 -- "الإعدادات ← عن نمق" --> s54
-  s31 -- "الإعدادات ← سياسة الخصوصية" --> s55
-  s31 -- "الإعدادات ← المصادر والتراخيص" --> s56
+  s31 -- "الإعدادات ← عن نمق" --> s56
+  s31 -- "الإعدادات ← سياسة الخصوصية" --> s57
+  s31 -- "الإعدادات ← المصادر والتراخيص" --> s58
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -180,16 +180,20 @@ flowchart TB
 ```mermaid
 flowchart TB
   s49["الاختبارات"]
-  s50["اختبار مخصص"]
-  s51["الاختبار"]
-  s52["اختبار جماعي"]
-  s53["غرفة الاختبار الجماعي"]
+  s50["العلم"]
+  s51["عادت إليك"]
+  s52["اختبار فردي"]
+  s53["الاختبار"]
+  s54["اختبار جماعي"]
+  s55["غرفة الاختبار الجماعي"]
   bars49{{"شريط التبويب: الاختبارات"}} --> s49
-  s49 -- "اختبار مخصص" --> s50
-  s50 -- "ابدأ الاختبار" --> s51
-  s49 -- "اختبار جماعي" --> s52
-  s52 -- "ابدأ" --> s53
-  s52 -- "انضم" --> s53
+  s49 -- "‹اسم العلم›" --> s50
+  s49 -- "عادت إليك" --> s51
+  s49 -- "اختبار فردي" --> s52
+  s52 -- "ابدأ الاختبار" --> s53
+  s49 -- "اختبار جماعي" --> s54
+  s54 -- "ابدأ" --> s55
+  s54 -- "انضم" --> s55
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -197,7 +201,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s57["مقاسات الأشجار"]
+  s59["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -255,8 +259,10 @@ flowchart TB
 | [بين عدة أشخاص](feature-map/between.md) | `/between` | shown | التراجم ← بين عدة أشخاص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` |
 | [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم جنبًا إلى جنب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx` |
 | [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | شريط التبويب: الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
-| [اختبار مخصص](feature-map/quiz-solo.md) | `/quiz/solo` | shown | الاختبارات ← اختبار مخصص | `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` |
-| [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار مخصص ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
+| [العلم](feature-map/quiz-science.md) | `/quiz/science?id=history` | shown | الاختبارات ← ‹اسم العلم› | `mobile/src/app/(tabs)/(quizzes)/quiz/science.tsx` |
+| [عادت إليك](feature-map/quiz-missed.md) | `/quiz/missed` | shown | الاختبارات ← عادت إليك | `mobile/src/app/(tabs)/(quizzes)/quiz/missed.tsx` |
+| [اختبار فردي](feature-map/quiz-solo.md) | `/quiz/solo` | shown | الاختبارات ← اختبار فردي | `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` |
+| [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار فردي ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
 | [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | shown | الاختبارات ← اختبار جماعي | `mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` |
 | [غرفة الاختبار الجماعي](feature-map/quiz-party-code.md) | `/quiz/party/000000` | covered: a group room in progress is left only on purpose | اختبار جماعي ← ابدأ<br>اختبار جماعي ← انضم | `mobile/src/app/(tabs)/(quizzes)/quiz/party/[code].tsx` |
 | [عن نمق](feature-map/about.md) | `/about` | shown | الرئيسية ← الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx` |
@@ -281,14 +287,14 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PreviewBody` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:74](../mobile/src/components/AyahPreviewSheet.tsx#L74) |
 | `Itqan` | افتح ‹› ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/BalaghaSheet.tsx:91](../mobile/src/components/BalaghaSheet.tsx#L91) |
 | `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:107](../mobile/src/components/BalaghaSheet.tsx#L107) |
-| `SideHead` | (onPress) | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:96](../mobile/src/components/CompareCard.tsx#L96) |
-| `SideHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:97](../mobile/src/components/CompareCard.tsx#L97) |
-| `LaneHead` | اقرأ ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:108](../mobile/src/components/CompareCard.tsx#L108) |
-| `LaneHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:109](../mobile/src/components/CompareCard.tsx#L109) |
-| `CompareCard` | اقرأ | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:340](../mobile/src/components/CompareCard.tsx#L340) |
-| `CompareCard` | افتح في المتشابهات | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:350](../mobile/src/components/CompareCard.tsx#L350) |
+| `SideHead` | (onPress) | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:95](../mobile/src/components/CompareCard.tsx#L95) |
+| `SideHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:96](../mobile/src/components/CompareCard.tsx#L96) |
+| `LaneHead` | اقرأ ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:107](../mobile/src/components/CompareCard.tsx#L107) |
+| `LaneHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:108](../mobile/src/components/CompareCard.tsx#L108) |
+| `CompareCard` | اقرأ | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:339](../mobile/src/components/CompareCard.tsx#L339) |
+| `CompareCard` | افتح في المتشابهات | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:349](../mobile/src/components/CompareCard.tsx#L349) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
-| `Cell` | قراءة ‹› ‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/MatrixCard.tsx:150](../mobile/src/components/MatrixCard.tsx#L150) |
+| `Cell` | قراءة ‹› ‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/MatrixCard.tsx:154](../mobile/src/components/MatrixCard.tsx#L154) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:85](../mobile/src/components/MutashabihFace.tsx#L85) |
 | `PairPost` | (compare) | [مقارنة السور](feature-map/compare.md) | [components/PairPost.tsx:18](../mobile/src/components/PairPost.tsx#L18) |
 | `PathAyat` | قارن ‹› | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:71](../mobile/src/components/PathAyat.tsx#L71) |
@@ -306,9 +312,9 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahMenuHost` |  | sheet `AyahSheet` | [components/AyahMenuHost.tsx:125](../mobile/src/components/AyahMenuHost.tsx#L125) |
 | `AyahMenuHost` |  | sheet `NoteSheet` | [components/AyahMenuHost.tsx:126](../mobile/src/components/AyahMenuHost.tsx#L126) |
 | `AyahMenuHost` |  | sheet `TopicSheet` | [components/AyahMenuHost.tsx:127](../mobile/src/components/AyahMenuHost.tsx#L127) |
-| `CompareCard` |  | sheet `ChoiceSheet` | [components/CompareCard.tsx:336](../mobile/src/components/CompareCard.tsx#L336) |
-| `CompareCard` |  | sheet `ChoiceSheet` | [components/CompareCard.tsx:352](../mobile/src/components/CompareCard.tsx#L352) |
-| `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:361](../mobile/src/components/CompareCard.tsx#L361) |
+| `CompareCard` |  | sheet `ChoiceSheet` | [components/CompareCard.tsx:335](../mobile/src/components/CompareCard.tsx#L335) |
+| `CompareCard` |  | sheet `ChoiceSheet` | [components/CompareCard.tsx:351](../mobile/src/components/CompareCard.tsx#L351) |
+| `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:360](../mobile/src/components/CompareCard.tsx#L360) |
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:74](../mobile/src/components/PathAyat.tsx#L74) |
 | `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:352](../mobile/src/components/TreePager.tsx#L352) |

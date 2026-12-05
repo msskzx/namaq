@@ -39,13 +39,13 @@ function QuizWays({ ways, named, palette }: { ways: NonNullable<ChoiceQuestion['
   );
 }
 
-export function QuizPrompt({ text, palette }: { text: string; palette: Palette }) {
+export function QuizPrompt({ text, palette, calm = false }: { text: string; palette: Palette; calm?: boolean }) {
   const cut = text.lastIndexOf('\n');
   const about = cut > 0 ? text.slice(0, cut) : '';
   const ask = cut > 0 ? text.slice(cut + 1) : text;
-  const style = { color: palette.ink, fontSize: 16, lineHeight: 32, textAlign: 'right' as const };
+  const style = { color: calm ? palette.muted : palette.ink, fontSize: 16, lineHeight: 32, textAlign: 'right' as const };
   return (
-    <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 6 }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: calm ? 6 : 0, gap: 6 }}>
       {about ? <Fold long={about.length > FOLD_OVER} palette={palette}>{lines => <Text numberOfLines={lines} style={{ ...style, fontSize: 18, lineHeight: 34 }}>{about}</Text>}</Fold> : null}
       <BookRuns text={ask} quran={palette.quote} style={style} />
     </View>

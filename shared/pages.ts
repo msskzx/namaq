@@ -49,7 +49,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'story', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx'], web: ['stories/[slug]'] },
   { id: 'events', web: ['events', 'events/[slug]'] },
   { id: 'titles', web: ['titles'] },
-  { id: 'quizzes', app: ['(tabs)/(quizzes)/quizzes.tsx', '(tabs)/(quizzes)/quiz/solo.tsx', '(tabs)/(quizzes)/quiz/play.tsx'], web: ['quizzes'] },
+  { id: 'quizzes', app: ['(tabs)/(quizzes)/quizzes.tsx', '(tabs)/(quizzes)/quiz/science.tsx', '(tabs)/(quizzes)/quiz/missed.tsx', '(tabs)/(quizzes)/quiz/solo.tsx', '(tabs)/(quizzes)/quiz/play.tsx'], web: ['quizzes'] },
   { id: 'party', app: ['(tabs)/(quizzes)/quiz/party/index.tsx'], web: ['quizzes/party'] },
   { id: 'party-room', app: ['(tabs)/(quizzes)/quiz/party/[code].tsx'], web: ['quizzes/party/[code]'] },
   { id: 'cards-review', web: ['quran/cards-review'], only: { side: 'web', why: 'review-tool', note: 'the owner\'s review of every tree and compare card' } },
