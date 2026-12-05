@@ -53,8 +53,7 @@ function ayahTextWords({ ayah, surah, palette, light, plain = false }: { ayah: C
       const written = !!mark?.link && !!light?.written?.has(mark.link);
       const link = mark?.link;
       return (
-        <AyahWords key={i} place={{ key: `${surah}:${ayah.number}`, word: i }} lit={lit} mark={mark?.kind && { kind: written && mark.kind === 'exact' ? 'written' : mark.kind }} onPress={link && light?.onWord ? () => light.onWord!(link) : undefined}
-          look={{ ...(reading ? { textDecorationLine: 'underline', textDecorationColor: palette.accent, ...(lit ? null : { backgroundColor: palette.paperDeep }) } : null) }}>
+        <AyahWords key={i} place={{ key: `${surah}:${ayah.number}`, word: i }} lit={lit || reading} mark={mark?.kind && { kind: written && mark.kind === 'exact' ? 'written' : mark.kind }} onPress={link && light?.onWord ? () => light.onWord!(link) : undefined}>
           {`${i > 0 ? ' ' : ''}${word}`}
         </AyahWords>
       );

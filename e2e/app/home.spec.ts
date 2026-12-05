@@ -124,6 +124,10 @@ test.describe('a new user', () => {
       await expect(row.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
       await expect(card.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(0);
       expect(await boxes()).toBe(0);
+      // Owner, 2026-12-05: answered, the row had two shares and a second open drawn as a link out of the app. The card's
+      // own open and share stand for the matrix's.
+      await expect(row.getByRole('button', { name: /^(شارك البطاقة|مشاركة)$/ })).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^افتح/ })).toHaveCount(1);
     });
 
     test.describe('the mutashabih cards', () => {

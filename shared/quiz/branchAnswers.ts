@@ -77,11 +77,6 @@ export function typedMarks(given: string, words: string[]): boolean[] {
   return first && Math.abs(first[0] - first[1]) <= 1 ? marks : tokens.map(() => false);
 }
 
-export function leadingWords(given: string, words: string[]): number {
-  const typed = given.trim().split(/\s+/).filter(Boolean);
-  return matchedWords(typed.slice(0, rightWords(given, words)).join(' '), words);
-}
-
 export const spoken = (words: string[]) => words.filter(word => letters(word) !== '');
 
 export function leadingSigns(words: string[]): string[] {
@@ -114,28 +109,6 @@ const nodeCorrect = (given: string, node: Branch) => {
   return node.children.length === 0 ? matchedWords(given, words) >= Math.min(LEAF_WORDS, words.length) : matchedWords(given, words) === words.length;
 };
 
-export type BranchMatch = { branch: number; words: number };
-
-function orders(n: number): number[][] {
-  if (n === 0) return [[]];
-  return orders(n - 1).flatMap((rest) => Array.from({ length: n }, (_, i) => [...rest.slice(0, i), n - 1, ...rest.slice(i)]));
-}
-
-export function matchBranches(given: string[], branches: string[][][]): (BranchMatch | null)[] {
-  const found = given.map((answer) => branches.map((continuations) => Math.max(0, ...continuations.map((words) => matchedWords(answer, words)))));
-  let best: (BranchMatch | null)[] = given.map(() => null);
-  let most = 0;
-  for (const order of orders(branches.length)) {
-    const picked = given.map((_, i) => (order[i] !== undefined && found[i][order[i]] ? { branch: order[i], words: found[i][order[i]] } : null));
-    const count = picked.filter(Boolean).length;
-    if (count > most) {
-      best = picked;
-      most = count;
-    }
-  }
-  return best;
-}
-
 export const branchNodes = (tree: Branch): Branch[] => tree.children.flatMap((child) => [child, ...branchNodes(child)]);
 
 export function askedNodes(tree: Branch, count: number, random: Random): number[] {
@@ -145,53 +118,7 @@ export function askedNodes(tree: Branch, count: number, random: Random): number[
 
 export const givenAnswer = (node: Branch) => node.words.join(' ');
 
-export type TreeAnswerMatch = { node: Branch; correct: boolean };
-
-export function matchTreeAnswers(tree: Branch, given: string[], fixed: ReadonlySet<number> = new Set()): (TreeAnswerMatch | null)[] {
-  const nodes = branchNodes(tree);
-  const indices = new Map(nodes.map((node, index) => [node, index]));
+export function gradeTreeAnswers(tree: Branch, given: string[]): boolean[] {
   const before = wordsBefore(tree);
-  const graded = new Map<number, { correct: boolean; words: number }>();
-  const grade = (index: number, node: Branch) => {
-    const key = index * nodes.length + indices.get(node)!;
-    if (!graded.has(key)) {
-      const answer = withoutRepeat(given[index] ?? '', spoken(node.words), before.get(node) ?? []);
-      graded.set(key, { correct: nodeCorrect(answer, node), words: leadingWords(answer, spoken(node.words)) });
-    }
-    return graded.get(key)!;
-  };
-  type Paired = { result: Map<number, TreeAnswerMatch>; correct: number; words: number } | null;
-  const paired = new Map<string, Paired>();
-  const pair = (slots: Branch[], expected: Branch[]): Paired => {
-    const key = `${slots.map(slot => indices.get(slot)).join(',')}|${expected.map(node => indices.get(node)).join(',')}`;
-    if (paired.has(key)) return paired.get(key)!;
-    const assignments = new Map<number, Paired>();
-    const assign = (at: number, used: number): Paired => {
-      if (at === slots.length) return { result: new Map(), correct: 0, words: 0 };
-      if (assignments.has(used)) return assignments.get(used)!;
-      const slot = slots[at];
-      const index = indices.get(slot)!;
-      let best: Paired = null;
-      expected.forEach((answer, position) => {
-        if ((used & (1 << position)) || slot.children.length !== answer.children.length || (fixed.has(index) && answer !== slot)) return;
-        const children = pair(slot.children, answer.children);
-        if (!children) return;
-        const rest = assign(at + 1, used | (1 << position));
-        if (!rest) return;
-        const own = grade(index, answer);
-        const correct = Number(own.correct) + children.correct + rest.correct;
-        const words = own.words + children.words + rest.words;
-        if (!best || correct > best.correct || (correct === best.correct && words > best.words)) {
-          best = { result: new Map([[index, { node: answer, correct: own.correct }], ...children.result, ...rest.result]), correct, words };
-        }
-      });
-      assignments.set(used, best);
-      return best;
-    };
-    const best = assign(0, 0);
-    paired.set(key, best);
-    return best;
-  };
-  const matched = pair(tree.children, tree.children);
-  return nodes.map((_, index) => matched?.result.get(index) ?? null);
+  return branchNodes(tree).map((node, index) => nodeCorrect(withoutRepeat(given[index] ?? '', spoken(node.words), before.get(node) ?? []), node));
 }

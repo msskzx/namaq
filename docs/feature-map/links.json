@@ -217,7 +217,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 96,
+  "line": 95,
   "owner": "SideHead",
   "key": "onPress",
   "label": null,
@@ -228,7 +228,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 97,
+  "line": 96,
   "owner": "SideHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -239,7 +239,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 108,
+  "line": 107,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "اقرأ ‹› في المصحف",
@@ -250,7 +250,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 109,
+  "line": 108,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -261,7 +261,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 340,
+  "line": 339,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "اقرأ",
@@ -272,7 +272,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 350,
+  "line": 349,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في المتشابهات",
@@ -2418,7 +2418,7 @@
  },
  {
   "file": "mobile/src/components/MatrixCard.tsx",
-  "line": 150,
+  "line": 154,
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",
@@ -2694,7 +2694,7 @@
  },
  {
   "file": "mobile/src/components/QuizCompare.tsx",
-  "line": 122,
+  "line": 124,
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",
@@ -2726,8 +2726,8 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 181,
-  "owner": "TreeActions",
+  "line": 218,
+  "owner": "QuizFeedback",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
   "how": "goTo",

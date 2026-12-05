@@ -40,6 +40,7 @@ type Props = {
   onColumn?: () => void;
   alongside?: GestureType;
   note?: (key: string) => React.ReactNode;
+  badge?: (key: string) => React.ReactNode;
   below?: React.ReactNode;
   after?: React.ReactNode;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void };
@@ -97,11 +98,11 @@ function ayahRuns({ ayah, palette, light, read, shown = Infinity }: { ayah: Matr
   ];
 }
 
-export function Cell({ cell, at, palette, width, current, onPress, light, note, still, read, tools, stacked = false, shown, around }: { cell: MatrixCell; at: 'before' | 'ayah' | 'after'; palette: Palette; width: number; current: boolean;
+export function Cell({ cell, at, palette, width, current, onPress, light, note, badge, still, read, tools, stacked = false, shown, around }: { cell: MatrixCell; at: 'before' | 'ayah' | 'after'; palette: Palette; width: number; current: boolean;
   around?: { before: MatrixAyah[]; after: MatrixAyah[] };
   shown?: number;
   stacked?: boolean;
-  onPress?: () => void; light?: Light; note?: Props['note']; still?: boolean; read?: Read;
+  onPress?: () => void; light?: Light; note?: Props['note']; badge?: Props['badge']; still?: boolean; read?: Read;
   tools?: React.ReactNode }) {
   const registry = useContext(Words);
   const [head, setHead] = useState(26);
@@ -128,9 +129,12 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
     <View style={stacked ? { width, paddingVertical: 8 } : { width, opacity: current ? 1 : 0.45, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD, paddingHorizontal: 12, paddingVertical: 8 }}>
     <Tap onPress={onPress} accessible={!!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={`${surahNames[surah]} ${range}`}>
       <View {...({ dir: 'ltr' } as object)} onLayout={event => setHead(event.nativeEvent.layout.height)} style={{ direction: 'ltr', flexDirection: 'row-reverse', alignItems: 'center', gap: 4, marginBottom: 4, minHeight: 26 }}>
-        <Text style={{ flex: 1, color: palette.muted, fontSize: 15, textAlign: 'center', paddingHorizontal: current && !still ? (tools ? 64 : 32) : 0 }}>
-          {lastSurah !== surah ? `${surahNames[surah]} ${num(number)} ثم ${surahNames[lastSurah]} ${num(lastNumber)}` : `${surahNames[surah]} ${range}`}{at === 'before' ? ' · قبلها' : at === 'after' ? ' · بعدها' : ''}
-        </Text>
+        <View style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: current && !still ? (tools ? 64 : 32) : 0 }}>
+          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center' }}>
+            {lastSurah !== surah ? `${surahNames[surah]} ${num(number)} ثم ${surahNames[lastSurah]} ${num(lastNumber)}` : `${surahNames[surah]} ${range}`}{at === 'before' ? ' · قبلها' : at === 'after' ? ' · بعدها' : ''}
+          </Text>
+          {at === 'ayah' && badge?.(own.key)}
+        </View>
       </View>
       {at === 'after' && basmala}
       {around ? <AyahFlow center color={palette.ink} menu={false}>
@@ -163,7 +167,7 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
   );
 }
 
-export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, connections, growth, reading, onColumn, alongside, note, below, after, onScroll, top = 0, bottom = 0 }: Props) {
+export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, connections, growth, reading, onColumn, alongside, note, badge, below, after, onScroll, top = 0, bottom = 0 }: Props) {
   const matrix = useMemo(() => matrixOf(presentation, around), [presentation, around]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
@@ -254,7 +258,7 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
               {r > 0 && <RowRule dashed={surahOf(row.ayah) === surahOf(matrix.rows[r - 1].ayah)} color={palette.rule} />}
               <View style={{ flexDirection: 'row-reverse', gap: GAP, alignItems: 'stretch' }}>
                 {matrix.columns.map((name, i) => (
-                  <Cell key={name} stacked cell={row[name]} at={name} palette={palette} width={width} current={i === column} light={light} note={note}
+                  <Cell key={name} stacked cell={row[name]} at={name} palette={palette} width={width} current={i === column} light={light} note={note} badge={badge}
                     read={reading && growth ? { row: r, now: growth.now } : undefined}
                     onPress={() => (i === column ? onTap(keysOf(row[name])) : goTo(i))} />
                 ))}

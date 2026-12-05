@@ -1,4 +1,4 @@
-import { branchNodes, givenAnswer, matchTreeAnswers } from './branchAnswers';
+import { branchNodes, givenAnswer, gradeTreeAnswers } from './branchAnswers';
 import type { BranchAnswer } from './branchQuestions';
 import type { Branch, Variant } from '../quran/branches';
 import { comparePoints, type CompareAsk } from './compareAnswers';
@@ -10,18 +10,17 @@ export type ScoredQuestion = { correctAnswer?: string; correctAnswers?: string[]
 export type QuestionAnswer = string | string[];
 
 export const isAsked = (question: ScoredQuestion, index: number) => !question.asked || question.asked.includes(index);
-export const givenNodes = (question: ScoredQuestion) => new Set(question.tree ? branchNodes(question.tree).flatMap((_, index) => isAsked(question, index) ? [] : [index]) : []);
 
 export const emptyBranchAnswers = (question: ScoredQuestion) => question.tree ? branchNodes(question.tree).map((node, index) => isAsked(question, index) ? "" : givenAnswer(node)) : [];
 
 export const branchesCorrect = (question: ScoredQuestion, typed: string[]) => Boolean(question.tree &&
-  typed.length === branchNodes(question.tree).length && typed.length > 0 && matchTreeAnswers(question.tree, typed, givenNodes(question)).every(hit => hit?.correct));
+  typed.length === branchNodes(question.tree).length && typed.length > 0 && gradeTreeAnswers(question.tree, typed).every(Boolean));
 
 export function branchPoints(question: ScoredQuestion, typed: string[]) {
   if (!question.tree) return { earned: 0, total: 0 };
-  const matches = matchTreeAnswers(question.tree, typed, givenNodes(question));
+  const correct = gradeTreeAnswers(question.tree, typed);
   const asked = branchNodes(question.tree).flatMap((_, index) => isAsked(question, index) ? [index] : []);
-  return { earned: asked.filter(index => matches[index]?.correct).length, total: asked.length };
+  return { earned: asked.filter(index => correct[index]).length, total: asked.length };
 }
 
 export function writtenGrade(write: Required<WriteAsk>, answer: QuestionAnswer | undefined) {
