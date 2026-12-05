@@ -1,0 +1,72 @@
+import { useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { ArrowLeft, Shuffle } from 'lucide-react-native';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import PageTitle from '@/ui/PageTitle';
+import Button, { Row } from '@/ui/Button';
+import Empty from '@/ui/Empty';
+import { usePalette } from '@/lib/theme';
+import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
+import { useTabBarSpace } from '@/ui/tabBarSpace';
+import { useBooks } from '@/lib/books';
+import { goTo } from '@/lib/ways';
+import { DEFAULT_SOLO, startSolo } from '@/lib/quiz';
+import { setRun } from '@/lib/soloStore';
+import { FeedQuiz } from '@/components/HomeFeed';
+import QuizKindTree from '@/components/QuizKindTree';
+import { branchesOf, firstKind, freshSeed, shownBranches, useQuizList, type Asked } from '@/components/quizSections';
+import { interestOf, SECTIONS, type SectionId } from '@shared/interests';
+import { FEED_QUIZ_NAMES, type FeedQuizKind } from '@shared/quiz/feedQuiz';
+import type { QuizTopic } from '@shared/quiz/settings';
+
+export default function ScienceScreen() {
+  const palette = usePalette();
+  const onScroll = useShrinkOnScroll();
+  const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
+  useBooks();
+  const params = useLocalSearchParams<{ id?: string; kind?: string; seed?: string }>();
+  const section = SECTIONS.find(each => each.id === params.id) ?? SECTIONS[0];
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const cardAt = useRef(0);
+  const [asked, setAsked] = useState<Asked | undefined>(() => {
+    const given = params.kind as FeedQuizKind | undefined;
+    if (given && FEED_QUIZ_NAMES[given] && interestOf(given)?.section === section.id) return { kind: given, seed: Number(params.seed) || freshSeed() };
+    const seed = freshSeed();
+    const kind = firstKind(section.id as SectionId, seed);
+    return kind ? { kind, seed } : undefined;
+  });
+  const show = (next: Asked) => {
+    setAsked(next);
+    appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, cardAt.current - topSpace - 8), animated: true }), true);
+  };
+  const list = useQuizList();
+  const five = (kind: FeedQuizKind) => {
+    setRun(startSolo({ ...DEFAULT_SOLO, kinds: [kind as QuizTopic], length: 5, list }));
+    router.push('/quiz/play');
+  };
+  const branches = shownBranches(branchesOf(section.id));
+  const back = () => (router.canGoBack() ? router.back() : goTo('/quizzes'));
+  return (
+    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+      <TopBar back={back} />
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16}
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 16 }}>
+        <PageTitle text={section.name} />
+        {branches.length ? <>
+          <QuizKindTree branches={branches} picked={asked?.kind} onPick={kind => show({ kind, seed: freshSeed() })} palette={palette} />
+          {asked && (
+            <View onLayout={event => { cardAt.current = event.nativeEvent.layout.y; }} style={{ gap: 8 }}>
+              <FeedQuiz key={`${asked.kind}:${asked.seed}`} kind={asked.kind} seed={asked.seed} sub={interestOf(asked.kind)?.name} home={false} palette={palette} />
+              <Row>
+                <Button pill Icon={Shuffle} label="سؤال آخر" onPress={() => show({ kind: asked.kind, seed: freshSeed() })} />
+                <Button pill Icon={ArrowLeft} label="خمسة أسئلة منه" onPress={() => five(asked.kind)} />
+              </Row>
+            </View>
+          )}
+        </> : <Empty text="أسئلة هذا العلم من كتب ليست في مكتبتك. أضفها من «المكتبة» في الرئيسية." palette={palette} />}
+      </ScrollView>
+    </View>
+  );
+}

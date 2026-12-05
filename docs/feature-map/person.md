@@ -24,7 +24,8 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [النسب](nasab.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)

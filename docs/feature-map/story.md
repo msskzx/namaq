@@ -14,7 +14,8 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [حياتهم جنبًا إلى جنب](life.md)
 - [الترجمة](person.md)
