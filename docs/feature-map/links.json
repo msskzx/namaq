@@ -14,7 +14,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 108,
+  "line": 97,
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›",
@@ -3539,7 +3539,7 @@
  },
  {
   "file": "mobile/src/screens/dhikr.tsx",
-  "line": 67,
+  "line": 52,
   "owner": "DhikrScreen",
   "key": "back",
   "label": null,
