@@ -25,10 +25,10 @@ const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexi
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/HomeFeed.tsx', 'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizChoice.tsx'];
 const STILL_IMPORT_BOOKS = [
-  'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
+  'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/FortyHadith.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
   'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
   'mobile/src/components/WordSheet.tsx', 'mobile/src/components/scenes/RahmanPage.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
-  'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx', 'mobile/src/screens/hadithForty.tsx',
+  'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
 ];
 const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|rahmanHadith)|hadith\/)/;
 

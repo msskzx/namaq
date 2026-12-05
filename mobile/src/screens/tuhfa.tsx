@@ -1,38 +1,27 @@
-import { useRef, useState, type ComponentRef } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useRef,useState,type ComponentRef } from 'react';
+import { router,useLocalSearchParams } from 'expo-router';
+import { Pressable,ScrollView,View,type NativeScrollEvent,type NativeSyntheticEvent } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { numberVerses, type NumberedVerse, type Poem } from '@shared/tajwid/poem';
+import { numberVerses,type Poem } from '@shared/tajwid/poem';
 import poemData from '@shared/tajwid/tuhfat-al-atfal.json';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import SourceLine from '@/ui/SourceLine';
 import BarPicker from '@/ui/BarPicker';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import CardShare, { ShareHead } from '@/ui/CardShare';
+import TopBar,{ useTopBarSpace } from '@/ui/TopBar';
+import CardShare,{ ShareHead } from '@/ui/CardShare';
 import { ICON_BUTTON } from '@/ui/IconButton';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
-import { usePalette, type Palette } from '@/lib/theme';
+import { appScroll,useShrinkOnScroll } from '@/lib/chrome';
+import { usePalette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
+import { TuhfaVerse } from '@/components/TuhfaVerse';
+
 
 const poem = poemData as Poem;
 const chapters = numberVerses(poem);
 const count = chapters.reduce((sum, chapter) => sum + chapter.verses.length, 0);
-
-export function TuhfaVerse({ verse, marked, palette, onLayout }: { verse: NumberedVerse; marked: boolean; palette: Palette; onLayout?: (event: LayoutChangeEvent) => void }) {
-  return (
-    <View accessible accessibilityLabel={`${num(verse.number)}: ${verse.first}، ${verse.second}`} onLayout={onLayout}
-      style={{ flexDirection: 'row', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderColor: `${palette.rule}40`, borderRadius: 8, backgroundColor: marked ? palette.paperDeep : 'transparent' }}>
-      <Text style={{ width: 22, color: palette.muted, fontSize: 13, paddingTop: 6, textAlign: 'right' }}>{num(verse.number)}</Text>
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{verse.first}</Text>
-        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'left' }}>{verse.second}</Text>
-      </View>
-    </View>
-  );
-}
 
 export default function TuhfaScreen() {
   const palette = usePalette();
@@ -121,4 +110,3 @@ export default function TuhfaScreen() {
     </View>
   );
 }
-

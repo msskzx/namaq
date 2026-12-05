@@ -1,19 +1,18 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet,View } from 'react-native';
 import { Tap } from '@/ui/Tap';
 import { BlurView } from 'expo-blur';
 import Animated from 'react-native-reanimated';
-import { hiddenProps, useSlideAway } from '@/ui/motion';
+import { hiddenProps,useSlideAway } from '@/ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, LayoutGrid, LibraryBig, Settings, CircleHelp } from 'lucide-react-native';
-import { SearchField, SearchOpener } from '@/ui/Field';
+import { ChevronRight,LayoutGrid,LibraryBig,Settings,CircleHelp } from 'lucide-react-native';
+import { SearchField,SearchOpener } from '@/ui/Field';
 import IconButton from '@/ui/IconButton';
-import Logo from '@/components/Logo';
-import SettingsSheet from '@/components/SettingsSheet';
+import Logo from './Logo';
 import { usePalette } from '@/lib/theme';
 import { useCompact } from '@/lib/chrome';
 import { useSegments } from 'expo-router';
-import { back as goBack, toHub, toShelf, goTo } from '@/lib/ways';
+import { back as goBack,toHub,toShelf,goTo } from '@/lib/ways';
 
 const HEIGHT = 52;
 export const TOP_BAR = HEIGHT;
@@ -25,10 +24,10 @@ export function useTopBarSpace() {
 const SIDE = 54;
 const NAMED_SIDE = 64;
 
-export default function TopBar({ children, middle, away: putAway = false, settings: withSettings = false, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search }: { children?: React.ReactNode;
+export default function TopBar({ children, middle, away: putAway = false, onSettings, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search }: { children?: React.ReactNode;
   away?: boolean;
   middle?: React.ReactNode;
-  settings?: boolean; pinned?: boolean; center?: boolean;
+  onSettings?: () => void; pinned?: boolean; center?: boolean;
   hub?: boolean;
   shelf?: boolean;
   search?: (() => void) | Omit<React.ComponentProps<typeof SearchField>, 'palette' | 'style'>;
@@ -36,12 +35,12 @@ export default function TopBar({ children, middle, away: putAway = false, settin
   help?: () => void;
 }) {
   const palette = usePalette();
+  const withSettings = !!onSettings;
   const segments: readonly string[] = useSegments();
   const [tab] = useState(() => segments[1]);
   const back = backTo ?? ((hub && tab !== '(quran)') || (shelf && tab !== '(library)') ? goBack : undefined);
   const side = Math.max(SIDE, 12 + (back ? 42 : (hub || shelf) ? NAMED_SIDE : 0) + (withSettings ? NAMED_SIDE + 8 : 0));
   const insets = useSafeAreaInsets();
-  const [settings, setSettings] = useState(false);
   const folded = useCompact() && !pinned;
   const row = useSlideAway(folded, 'top', HEIGHT);
   const bar = useSlideAway(putAway, 'top', insets.top + HEIGHT);
@@ -64,7 +63,7 @@ export default function TopBar({ children, middle, away: putAway = false, settin
         {center && <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, left: side, right: side, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>{children}</View>}
         <View pointerEvents="box-none" style={[{ flexGrow: middle ? 0 : 1, flexShrink: 0, minWidth: 0, flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: 4 },
           search ? { flexGrow: 1, flexShrink: 1, flexBasis: 0 } : null]}>
-          {withSettings && <IconButton name="الإعدادات" Icon={Settings} label="الإعدادات" onPress={() => setSettings(true)} />}
+          {withSettings && <IconButton name="الإعدادات" Icon={Settings} label="الإعدادات" onPress={onSettings} />}
           {search && <View style={{ flex: 1, minWidth: 0, maxWidth: TOP_BAR_SEARCH_MAX }}>
             {typeof search === 'function'
               ? <SearchOpener palette={palette} label="البحث" onPress={search} />
@@ -79,7 +78,6 @@ export default function TopBar({ children, middle, away: putAway = false, settin
       </View>
       </Animated.View>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top }}>{glass}</View>
-      {withSettings && <SettingsSheet open={settings} onClose={() => setSettings(false)} palette={palette} />}
     </Animated.View>
   );
 }

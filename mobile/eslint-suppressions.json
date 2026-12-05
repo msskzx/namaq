@@ -1,22 +1,2 @@
 {
-  "src/components/HomeFeed.tsx": {
-    "quality/import-boundaries": {
-      "count": 4
-    }
-  },
-  "src/components/QuizLook.tsx": {
-    "quality/import-boundaries": {
-      "count": 6
-    }
-  },
-  "src/ui/LoadingScreen.tsx": {
-    "quality/import-boundaries": {
-      "count": 1
-    }
-  },
-  "src/ui/TopBar.tsx": {
-    "quality/import-boundaries": {
-      "count": 2
-    }
-  }
 }

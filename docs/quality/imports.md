@@ -26,3 +26,12 @@ shrink (see docs/quality/effects.md for how). On 2026-11-28 that was:
 The four hadith-link helpers (`openBook`, `openKitab`, `openBab`, `openSahih`), `FortyCard` and `Credit` lived
 in screen files and were imported by eleven other files. They moved to `lib/ways.ts` and `components/` the same
 day.
+
+## 2026-12-05: the list is empty
+
+- The views in screen files moved to `components/`: `PersonView` (`PersonPage`, `PersonBrief`, `Virtues`),
+  `NasabTree`, `BookShelf` (`BookCard`, `Shelf`, `TUHFA`), `TuhfaVerse`, `FortyHadith`, `StoryView` and
+  `BattleView`. Each screen file keeps only its route's screen, which reads the params and draws the view.
+- The logo moved to `ui/Logo.tsx`; it draws with `lib/` only.
+- `TopBar` no longer opens the settings sheet itself. It takes `onSettings`, and the home page, its only
+  user, holds the sheet.

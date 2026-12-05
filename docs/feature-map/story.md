@@ -7,8 +7,8 @@ flowchart RL
   me["القصة"]
   style me stroke-width:3px
   me -- "…" --> out0["أبواب الكتاب"]
-  me -- "…" --> out1["الترجمة"]
-  me -- "افتح ‹›" --> out2["حديث الصحيح"]
+  me -- "افتح ‹›" --> out1["حديث الصحيح"]
+  me -- "…" --> out2["الترجمة"]
 ```
 
 ## Ways in
@@ -32,8 +32,8 @@ flowchart RL
 | --- | --- | --- | --- |
 | `SahihHead` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:57](../../mobile/src/components/Sahih.tsx#L57) |
 |  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:57](../../mobile/src/components/Sahih.tsx#L57) |
+| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:71](../../mobile/src/components/StoryView.tsx#L71) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:116](../../mobile/src/components/battles/BattleParts.tsx#L116) |
-| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:76](../../mobile/src/screens/story.tsx#L76) |
 
 ## Sheets
 

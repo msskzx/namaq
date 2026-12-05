@@ -8,11 +8,11 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  me -- "…" --> out0["الرئيسية"]
-  me -- "…" --> out1["تحفة الأطفال"]
-  me -- "…" --> out2["كتاب الحديث"]
-  me -- "…" --> out3["المعجم"]
-  me -- "…" --> out4["الكتاب"]
+  me -- "…" --> out0["كتاب الحديث"]
+  me -- "…" --> out1["المعجم"]
+  me -- "…" --> out2["الكتاب"]
+  me -- "…" --> out3["الرئيسية"]
+  me -- "…" --> out4["تحفة الأطفال"]
 ```
 
 ## Ways in
@@ -24,11 +24,11 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `LibraryScreen` | (back) | [الرئيسية](home.md) | [screens/books.tsx:42](../../mobile/src/screens/books.tsx#L42) |
-|  | (onPress) | [تحفة الأطفال](tuhfa.md) | [screens/books.tsx:51](../../mobile/src/screens/books.tsx#L51) |
-| `BookCard` | (open) | [كتاب الحديث](hadith-book.md) | [screens/books.tsx:60](../../mobile/src/screens/books.tsx#L60) |
-|  | (open) | [المعجم](lexicon.md) | [screens/books.tsx:61](../../mobile/src/screens/books.tsx#L61) |
-|  | (open) | [الكتاب](book.md) | [screens/books.tsx:62](../../mobile/src/screens/books.tsx#L62) |
+| `BookCard` | (open) | [كتاب الحديث](hadith-book.md) | [components/BookShelf.tsx:23](../../mobile/src/components/BookShelf.tsx#L23) |
+|  | (open) | [المعجم](lexicon.md) | [components/BookShelf.tsx:24](../../mobile/src/components/BookShelf.tsx#L24) |
+|  | (open) | [الكتاب](book.md) | [components/BookShelf.tsx:25](../../mobile/src/components/BookShelf.tsx#L25) |
+| `LibraryScreen` | (back) | [الرئيسية](home.md) | [screens/books.tsx:35](../../mobile/src/screens/books.tsx#L35) |
+|  | (onPress) | [تحفة الأطفال](tuhfa.md) | [screens/books.tsx:44](../../mobile/src/screens/books.tsx#L44) |
 
 ## Sheets
 
