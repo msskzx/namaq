@@ -3,6 +3,8 @@ export type AdhkarOccasion = typeof ADHKAR_OCCASIONS[number];
 
 import { passage, type Passage } from './bookText';
 import witness from './adhkar/author-excerpts.json';
+import { surahName } from './quran/surahNames';
+import { num } from './quran/arabicNumber';
 
 export type AdhkarCitation = {
   source: 'adhkar-nawawi' | 'nataij-afkar' | 'adhkar-nawawi-mustu';
@@ -2032,15 +2034,22 @@ const reportWords = (item: Dhikr): string =>
 
 export const dhikrReport = (item: Dhikr): Passage => passage('adhkar', reportOf(item), reportWords(item));
 
-export function dhikrSaying(item: Dhikr): Passage | undefined {
-  if (item.content.kind !== 'text') return undefined;
-  return passage('adhkar', reportOf(item), item.content.text, item.content.text !== reportWords(item));
+export function dhikrSaying(item: Dhikr): readonly Passage[] {
+  if (item.content.kind !== 'text') return [];
+  const whole = reportWords(item);
+  return (item.content.parts ?? [item.content.text]).map(part => passage('adhkar', reportOf(item), part, part !== whole));
 }
 
 export const dhikrVirtue = (item: Dhikr): Passage | undefined => (item.virtueQuote ? passage('adhkar', reportOf(item), item.virtueQuote, true) : undefined);
 
 export const dhikrSayingParts = (item: Dhikr): readonly string[] => (item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : []);
 
-export const dhikrSpoken = (item: Dhikr): string | undefined => (item.content.kind === 'text' ? item.content.text : undefined);
+const quranLine = (ranges: readonly { surah: number; from: number; to: number }[]) =>
+  ranges.map(range => `${surahName(range.surah)} ${num(range.from)}${range.to > range.from ? `–${num(range.to)}` : ''}`).join('، ');
 
-export const dhikrWords = (item: Dhikr): string => [dhikrSpoken(item) ?? '', item.occasionQuote, item.virtueQuote ?? ''].join(' ');
+export const dhikrPlaces = (item: Dhikr): string | undefined => (item.content.kind === 'quran' ? quranLine(item.content.ranges) : undefined);
+
+export const dhikrLabel = (item: Dhikr): string => dhikrPlaces(item) ?? (item.content.kind === 'text' ? item.content.text : '');
+
+export const dhikrMatches = (item: Dhikr, pattern: RegExp): boolean =>
+  new RegExp(pattern.source).test([dhikrLabel(item), item.occasionQuote, item.virtueQuote ?? ''].join(' '));
