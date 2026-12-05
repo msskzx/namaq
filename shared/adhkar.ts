@@ -2021,9 +2021,26 @@ export function reportText(report: number): string {
   return paragraphs.join(' ');
 }
 
-export function dhikrReport(item: Dhikr): Passage {
+function reportOf(item: Dhikr): number {
   const report = item.citation.report;
   if (report === undefined) throw new Error(`${item.id} names no al-Adhkar report`);
-  const text = [...(item.fixes ?? []), ...(item.reportFixes ?? [])].reduce((words, fix) => words.replace(fix.printed, fix.reads), reportText(report).replace(REPORT_NUMBER, ''));
-  return passage('adhkar', report, text);
+  return report;
 }
+
+const reportWords = (item: Dhikr): string =>
+  [...(item.fixes ?? []), ...(item.reportFixes ?? [])].reduce((words, fix) => words.replace(fix.printed, fix.reads), reportText(reportOf(item)).replace(REPORT_NUMBER, ''));
+
+export const dhikrReport = (item: Dhikr): Passage => passage('adhkar', reportOf(item), reportWords(item));
+
+export function dhikrSaying(item: Dhikr): Passage | undefined {
+  if (item.content.kind !== 'text') return undefined;
+  return passage('adhkar', reportOf(item), item.content.text, item.content.text !== reportWords(item));
+}
+
+export const dhikrVirtue = (item: Dhikr): Passage | undefined => (item.virtueQuote ? passage('adhkar', reportOf(item), item.virtueQuote, true) : undefined);
+
+export const dhikrSayingParts = (item: Dhikr): readonly string[] => (item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : []);
+
+export const dhikrSpoken = (item: Dhikr): string | undefined => (item.content.kind === 'text' ? item.content.text : undefined);
+
+export const dhikrWords = (item: Dhikr): string => [dhikrSpoken(item) ?? '', item.occasionQuote, item.virtueQuote ?? ''].join(' ');

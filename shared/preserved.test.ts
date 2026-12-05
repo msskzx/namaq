@@ -10,6 +10,7 @@ import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
+import { ADHKAR, dhikrReport, dhikrSaying, dhikrVirtue, reportText } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
 
 const ROOT = join(__dirname, '..');
@@ -41,6 +42,24 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   it('keeps the screens still drawing a book from a string, and still reading its data file, to a list that only shrinks', () => {
     expect(using(/<BookRuns\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_STRINGS);
     expect(using(BOOK_DATA).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_IMPORT_BOOKS);
+  });
+
+  it("reads al-Nawawi's adhkar on screen only through their passages, never from the dhikr's own strings", () => {
+    expect(using(/\.content\.(?:text|parts)\b|\.(?:virtue|occasion|instruction|note)Quote\b/).filter(path => path.startsWith('mobile/src/'))).toEqual([]);
+  });
+
+  it("names the cut of a dhikr's saying: the parts of its report the reader says, word for word, and says when it is cut", () => {
+    const sayings = ADHKAR.flatMap(item => { const one = dhikrSaying(item); return one ? [{ item, one }] : []; });
+    expect(sayings.length).toBeGreaterThan(0);
+    for (const { item, one } of sayings) {
+      const report = bookText(dhikrReport(item).text);
+      const parts = item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : [];
+      for (const part of parts) expect(report, `${item.id}: «${part}»`).toContain(part);
+      expect(bookText(one.text), item.id).toBe(parts.join(' '));
+      expect(one.cut === true, item.id).toBe(bookText(one.text) !== report);
+      const worth = dhikrVirtue(item);
+      if (worth) expect(reportText(item.citation.report!), `${item.id}: its virtue`).toContain(bookText(worth.text));
+    }
   });
 
   it('draws every entry of Mukhtar al-Sihah whole, with nothing cut', () => {
