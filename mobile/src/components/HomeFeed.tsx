@@ -14,7 +14,9 @@ import { answeredQuestion, dueSeeds, readMissed } from '@shared/quiz/missedQuest
 import { activeInterests, INTERESTS, interestById, interestOf, pickedInterests, restoredInterest, surpriseMe, toggledInterest, type FeedCardKind } from '@shared/interests';
 import { bookmarkKind, cardMenuSaveId, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
 import { FORGOT, questionAyat, recited, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
-import { PROPHET_NAMES, nasabQuestions } from '@shared/quiz/tarajim';
+import { PROPHET_NAMES } from '@shared/quiz/tarajim';
+import InTurn from '@/ui/InTurn';
+import peoplePairs from '@shared/peoplePairs.json';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
@@ -73,7 +75,7 @@ import { TafsirPassage } from './AyahPreviewSheet';
 import { oathList, openingList } from '@/lib/quranViews';
 import TiesRing, { foldedKinds, personNode, RoundRing, ringName, ringRoom, roundLayout, TieSheet, tiesOf, DoubtedSheet } from './TiesRing';
 import LifeColumns from './LifeColumns';
-import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, livesPairs, meetItems, meetSources, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
+import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, meetSources, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import type { Tie } from '@shared/tarajimGraph';
 import BattleMap from './battles/BattleMap';
@@ -182,7 +184,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useNow } from '@/lib/hooks/useNow';
-import { runWhenIdle } from '@/lib/idle';
+import { runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
 import { ayahBookmarkOf, savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
 
 const rajab = dataOf(rajabFile);
@@ -1448,8 +1450,8 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'surah-aim': aimItems,
   'surah-link': linkItems,
   group: () => groupItems(GRAPH, groupList(), PEOPLE),
-  lives: () => livesPairs(new Map(PEOPLE.map(person => [person.slug, personLife(person)]))),
-  meet: () => meetItems(PEOPLE, nasabQuestions(PEOPLE).flatMap(question => (question.look?.view === 'nasab' ? [question.look.slugs as [string, string]] : []))),
+  lives: () => peoplePairs.lives,
+  meet: () => peoplePairs.meet,
   ring: () => ringList_().map(ring => ring.id),
   gharib: gharibItems,
   lexicon: lexiconItems,
@@ -1586,9 +1588,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     wholeLater.afterPaint(() => setWhole(view));
   });
   const [more, setMore] = useState({ view, batches: 0 });
-  useOnChange([nearEnd], () => {
-    if (nearEnd && drawn) setMore(now => ({ view, batches: (now.view === view && now.batches ? now.batches : step) + step }));
-  });
+  const [turns] = useState(turnGroup);
   const seen = useSyncExternalStore(subscribeFeedSeen, readFeedSeen);
   const bookmarks = readBookmarks();
   const saved = useMemo(() => shownBookmarks(bookmarks).filter(item => !isCardBookmark(item.id)), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
@@ -1619,6 +1619,9 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     return { active: chosen.map(forPhone), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosen.includes(interest)).map(forPhone) : [] };
   }, [frozen, only]);
   const step = Math.max(1, Math.ceil(STEP_CARDS / (active.length + (others.length ? 1 : 0))));
+  useOnChange([nearEnd], () => {
+    if (nearEnd && drawn) whenAllCome(turns, () => setMore(now => ({ view, batches: (now.view === view && now.batches ? now.batches : step) + step })));
+  });
   const batches = more.view === view && more.batches ? more.batches : step;
   const [removed, setRemoved] = useState<{ visit: number; keys: ReadonlySet<string> }>({ visit, keys: new Set() });
   const removedKeys = removed.visit === visit ? removed.keys : new Set<string>();
@@ -1738,8 +1741,10 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     posts.splice(at, 0, <PrayerPost key={`pr${card.key}`} prayer={card.prayer} times={card.times} palette={palette} />);
     keys.splice(at, 0, `pr${card.key}`);
   }
-  const placed = (i: number) => (drawn || i < FIRST_CARDS
-    ? <View key={keys[i]} onLayout={event => { tops.current.set(keys[i], event.nativeEvent.layout.y); }}>{posts[i]}</View> : null);
+  const placed = (i: number) => {
+    const post = <View key={keys[i]} onLayout={event => { tops.current.set(keys[i], event.nativeEvent.layout.y); }}>{posts[i]}</View>;
+    return <InTurn key={keys[i]} now={i < FIRST_CARDS} group={turns}>{post}</InTurn>;
+  };
   if (column) {
     let turn = -1;
     const prayers = new Set(cards.map(card => `pr${card.key}`));
