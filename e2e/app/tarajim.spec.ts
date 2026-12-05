@@ -265,7 +265,7 @@ test('a long life on the person page shows one year at a time, and its year on t
 
 // «مناقبه» and «صفته» (owner, 2026-11-23 and 2026-12-05, sketch person-sections/sifa-c-dark.png ج٢): the Prophet's ﷺ words
 // first, each with its own page that opens the book there; his looks as the book's words with the words that bring them in,
-// and under them his trait words, each opening its sentence in Mukhtar al-Sihah.
+// and under them his trait words, each opening its sentence in Mukhtar al-Sihah in the card itself (2026-12-05: no sheet).
 test('his virtues put the Prophet\'s ﷺ words first with their pages, his looks as the book\'s words', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
   const saying = page.getByText(/ولو كنت متخذا خليلا/).first();
@@ -276,8 +276,14 @@ test('his virtues put the Prophet\'s ﷺ words first with their pages, his looks
   await tapOutside(page);
   await expect(page.getByText(/^وعن الزهري، قال: كان أبو بكر/)).toBeVisible();
   await expect(page.getByText(/^وقيل: كان أبيض نحيفا/)).toBeVisible();
-  await page.getByLabel('معنى «خفيف العارضين» في مختار الصحاح', { exact: true }).click();
-  await page.getByRole('button', { name: 'افتح المادة كاملة في مختار الصحاح' }).click();
+  const chip = page.getByLabel('معنى «خفيف العارضين» في مختار الصحاح', { exact: true });
+  const entry = page.getByRole('button', { name: 'افتح المادة كاملة في مختار الصحاح' });
+  await chip.click();
+  await expect(entry).toBeVisible();
+  await chip.click();
+  await expect(entry).toHaveCount(0);
+  await chip.click();
+  await entry.click();
   await expect(page).toHaveURL(/\/lexicon-entry\?at=/);
 });
 
