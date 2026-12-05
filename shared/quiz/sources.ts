@@ -9,6 +9,8 @@ export type InBook = { book: ReaderBookId; printed: string };
 
 export type QuizSource = { book: string; author?: string; at?: string; quote?: string; by?: string; url?: string; edition?: string; read?: InBook };
 
+export const booksOnly = (sources: QuizSource[]): QuizSource[] => sources.map(({ book, author, edition }) => ({ book, ...(author && { author }), ...(edition && { edition }) }));
+
 export const ayahPlace = (key: string) => {
   const [surah, ayah] = key.split(':').map(Number);
   return `${SURAH_NAMES[surah]} ${num(ayah)}`;
