@@ -12,6 +12,10 @@ import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
 import { ADHKAR, dhikrReport, dhikrSaying, dhikrVirtue } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
+import itqan from './data/quran/itqanBalagha';
+import balaghaTerms from './data/quran/balaghaTerms';
+import { itqanPassage } from './quran/itqanBalagha';
+import { examplesOf, termPassage } from './quran/balaghaTerms';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -21,9 +25,12 @@ const code = ['mobile/src', 'shared', 'src'].flatMap(dir => files(join(ROOT, dir
 const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/bookText.ts' && pattern.test(file.text)).map(file => file.path).sort();
 
 // see docs/release-plan.md
-const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/gharib.ts', 'shared/quran/wordFace.ts'];
+const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
+  'shared/quran/itqanBalagha.ts', 'shared/quran/wordFace.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
-const STILL_STRINGS = ['mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/HomeFeed.tsx', 'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizChoice.tsx'];
+const STILL_STRINGS = ['mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizChoice.tsx'];
+const STILL_RUNS = ['mobile/src/components/AyahPreviewSheet.tsx', 'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/IrabSheet.tsx', 'mobile/src/components/quran/text/BookRuns.tsx',
+  'mobile/src/components/scenes/RahmanPage.tsx'];
 const STILL_IMPORT_BOOKS = [
   'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
   'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
@@ -42,6 +49,19 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   it('keeps the screens still drawing a book from a string, and still reading its data file, to a list that only shrinks', () => {
     expect(using(/<BookRuns\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_STRINGS);
     expect(using(BOOK_DATA).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_IMPORT_BOOKS);
+    expect(using(/\b(?:tafsirRuns|kashshafRuns|nameRuns|quoteRuns)\(/).filter(path => path.startsWith('mobile/src/'))).toEqual([...DRAWERS, ...STILL_RUNS].sort());
+  });
+
+  it("draws every balagha quote whole, al-Suyuti's paragraphs and al-Qazwini's definitions: the runs join back to the stored text", () => {
+    const quotes = balaghaTerms.terms.flatMap(term => term.quotes.map(quote => ({ name: term.name, stored: quote.text, one: termPassage(quote) })));
+    const examples = balaghaTerms.terms.flatMap(term => examplesOf(itqan, term).map(example => ({ name: term.name, stored: example.text, one: itqanPassage(example) })));
+    const paragraphs = itqan.entries.map(([, heading, , , , id, text]) => ({ name: heading, stored: text, one: itqanPassage({ id, text }) }));
+    for (const list of [quotes, examples, paragraphs]) expect(list.length).toBeGreaterThan(0);
+    for (const { name, stored, one } of [...quotes, ...examples, ...paragraphs]) {
+      expect(one.cut, name).toBeUndefined();
+      expect(bookText(one.text), name).toBe(stored);
+      expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), name).toBe(stored);
+    }
   });
 
   it("reads al-Nawawi's adhkar on screen only through their passages; the dhikr's words as a string serve only a spoken label", () => {
