@@ -3,7 +3,7 @@ import { FEED_QUIZ_KINDS, type FeedQuizKind } from './quiz/feedQuiz';
 
 export const SECTIONS = [
   { id: 'quran', name: 'علوم القرآن', ours: false },
-  { id: 'lisan', name: 'علوم اللسان العربي', ours: false },
+  { id: 'lisan', name: 'علوم اللغة العربية', ours: false },
   { id: 'hadith', name: 'علوم الحديث', ours: false },
   { id: 'history', name: 'السيرة والتاريخ', ours: true },
 ] as const;

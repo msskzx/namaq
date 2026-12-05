@@ -21,9 +21,12 @@ export default function IconTile({ label, Icon, onPress, palette, wide = false, 
   );
   return (
     <Card palette={palette} gap={10} onPress={onPress} accessibilityRole="link" accessibilityLabel={label}
-      style={{ flexBasis: '47%', flexGrow: 1, height: 112, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ flexBasis: '47%', flexGrow: 1, ...(line ? { minHeight: 132 } : { height: 112 }), alignItems: 'center', justifyContent: 'center' }}>
       <Icon size={30} color={palette.accent} strokeWidth={1.75} />
-      <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{label}</Text>
+      <View style={{ gap: 2 }}>
+        <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{label}</Text>
+        {line ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>{line}</Text> : null}
+      </View>
     </Card>
   );
 }
