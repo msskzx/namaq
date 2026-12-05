@@ -11,7 +11,11 @@ import answers from '@shared/data/quran/mutashabihAnswers';
 import { cardAnswers, type CardAnswer } from '@shared/quran/mutashabih/bookAnswer';
 import { TAGS, type Group, type Tag } from '@shared/quran/mutashabih/types';
 import { connectionTone } from '@shared/quran/mutashabih/connections';
-import Chip from '@/ui/Chip';
+import { Tap } from '@/ui/Tap';
+import { MIN_TAP } from '@/ui/tapSize';
+import { Check } from 'lucide-react-native';
+import { hereTones } from '@/lib/marks';
+import { HERE_EDGE } from '@/ui/hereRow';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { openBookPage } from '@/lib/ways';
 import { toneColor, washOf, type Palette } from '@/lib/theme';
@@ -25,11 +29,37 @@ const pageName = (answer: CardAnswer) => { const [part, page] = answer.page.spli
 
 export type KindSwitch = { selected: Tag[]; onToggle: (tag: Tag) => void };
 
-function KindChips({ group, kinds, palette }: { group: Group; kinds: KindSwitch; palette: Palette }) {
-  return group.tags.map(tag => (
-    <Chip key={tag} lit tint={toneColor(palette, connectionTone(tag))} label={TAGS[tag].ar} on={kinds.selected.includes(tag)}
-      onPress={() => kinds.onToggle(tag)} accessibilityLabel={`اربط مواضع ${TAGS[tag].ar}`} palette={palette} />
-  ));
+function wordsOf(group: Group, tag: Tag) {
+  const words = group.words?.[tag];
+  return words ?? group.examples?.[tag] ?? (group.tags.length === 1 ? group.detail : undefined);
+}
+
+function KindRows({ group, kinds, palette }: { group: Group; kinds: KindSwitch; palette: Palette }) {
+  return (
+    <View>
+      {group.tags.map((tag, at) => {
+        const on = kinds.selected.includes(tag);
+        const words = wordsOf(group, tag);
+        const tone = toneColor(palette, connectionTone(tag));
+        return (
+          <Tap key={tag} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`اربط مواضع ${TAGS[tag].ar}`} onPress={() => kinds.onToggle(tag)}
+            style={({ pressed }) => ({ flexDirection: 'row', minHeight: MIN_TAP, opacity: pressed ? 0.7 : 1, alignItems: 'center', gap: 12, paddingVertical: 6, paddingLeft: 12, paddingRight: 12 - HERE_EDGE, borderRightWidth: HERE_EDGE,
+              borderRightColor: on ? tone : 'transparent', backgroundColor: on ? hereTones(palette).band : 'transparent',
+              borderTopWidth: at ? 1 : 0, borderTopColor: washOf(palette, 'rule') })}>
+            <Text style={{ width: 112, color: on ? palette.ink : palette.muted, fontSize: 16, textAlign: 'right' }}>{TAGS[tag].ar}</Text>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              {!words ? <Text style={{ color: palette.accent, fontSize: 17 }}>—</Text>
+                : typeof words === 'string' ? <Text style={{ color: palette.accent, fontSize: 17, textAlign: 'center' }}>{words}</Text>
+                : <DifferenceWords words={words} color={palette.accent} fontSize={20} />}
+            </View>
+            <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? tone : palette.muted, backgroundColor: on ? tone : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              {on && <Check size={14} strokeWidth={3} color={palette.onTint} />}
+            </View>
+          </Tap>
+        );
+      })}
+    </View>
+  );
 }
 
 function Differences({ group, palette }: { group: Group; palette: Palette }) {
@@ -49,20 +79,18 @@ export function MutashabihCells({ group, kinds, palette }: { group: Group; kinds
     <View style={{ direction: 'rtl', gap: 8 }}>
       <FactCells open palette={palette} cells={[
         { key: 'places', label: 'مواضعه', readings: [{ value: num(group.places.length) }] },
-        ...(group.tags.length ? [{ key: 'kinds', label: 'الفرق', readings: group.tags.map(tag => ({ value: TAGS[tag].ar })),
-          content: kinds ? <View style={{ alignItems: 'center', gap: 6 }}><KindChips group={group} kinds={kinds} palette={palette} /></View> : undefined }] : []),
+        ...(group.tags.length && !kinds ? [{ key: 'kinds', label: 'الفرق', readings: group.tags.map(tag => ({ value: TAGS[tag].ar })) }] : []),
         { key: 'books', label: 'ذكرته', readings: [{ value: booksCount(books) }] },
       ]} />
-      <Differences group={group} palette={palette} />
+      {kinds ? <KindRows group={group} kinds={kinds} palette={palette} /> : <Differences group={group} palette={palette} />}
     </View>
   );
 }
 
 export function MutashabihKinds({ group, kinds, palette }: { group: Group; kinds: KindSwitch; palette: Palette }) {
   return (
-    <View style={{ direction: 'rtl', gap: 8, paddingVertical: 8 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}><KindChips group={group} kinds={kinds} palette={palette} /></View>
-      <Differences group={group} palette={palette} />
+    <View style={{ direction: 'rtl', paddingVertical: 8 }}>
+      <KindRows group={group} kinds={kinds} palette={palette} />
     </View>
   );
 }
