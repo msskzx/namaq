@@ -20,7 +20,7 @@ import peoplePairs from '@shared/peoplePairs.json';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
-import { awaitingOwner, pageSources, sahihSources, saidBy, sayerAt } from '@shared/tarajim';
+import { awaitingOwner, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Saying from '@/ui/Saying';
@@ -535,13 +535,12 @@ function LaqabPost({ id, palette }: { id: string; palette: Palette }) {
   const laqabs = laqabsOf(person);
   const { name, fact } = laqabs.find(each => nameId(each) === shown) ?? pick;
   const who = personName(person);
-  const sayer = sayerAt(fact);
   const open = () => goTo({ pathname: '/person', params: { slug: person.slug } });
   const many = laqabs.length > 1;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="لقب وصاحبه" sub={name} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`افتح ترجمة ${who}`} onPress={open} palette={palette} />}
-      source={sourcesOf(pageSources(fact.refs))}>
+      source={sourcesOf(pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }))}>
       <View style={{ padding: 16, gap: 12 }}>
         <PersonNames person={person} palette={palette} others={false} />
         <View accessibilityRole={many ? 'radiogroup' : undefined} accessibilityLabel={many ? `ألقاب ${who}` : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -555,7 +554,6 @@ function LaqabPost({ id, palette }: { id: string; palette: Palette }) {
             <Preserved key={at} passage={said} quran={palette.quote} lit={[fact.text]} band={bandTone(palette, 'mark')}
               style={{ color: palette.ink, fontSize: 19, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
           ))}
-          {sayer ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{sayer}</Text> : null}
         </View>
       </View>
     </Post>
