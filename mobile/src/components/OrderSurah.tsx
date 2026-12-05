@@ -42,7 +42,7 @@ function PairAyah({ ayah, palette }: { ayah: OrderAyah; palette: Palette }) {
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
       <Text style={{ color: palette.muted, fontSize: 13, minWidth: 64 }}>{ayah.place}</Text>
       <AyahFlow color={palette.ink} screen menu={ayah.key} style={{ flex: 1 }}>
-        {ayah.words.map((w, i) => <AyahWords key={i} place={{ key: ayah.key, word: i }} look={w.shared ? { color: palette.accent } : undefined}>{`${w.text} `}</AyahWords>)}
+        {ayah.words.map((w, i) => <AyahWords key={i} place={{ key: ayah.key, word: i }} lit={!!w.shared}>{`${w.text} `}</AyahWords>)}
       </AyahFlow>
     </View>
   );
@@ -92,7 +92,7 @@ function FlowHead({ surah, joined, palette }: { surah: number; joined: boolean; 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: joined ? 1 : 0, borderBottomWidth: 1, borderColor: palette.rule, marginVertical: 4 }}>
       <View style={{ flex: 1, alignItems: 'flex-start' }}><Ring palette={palette} size={30}><Text style={{ color: palette.muted, fontSize: 13 }}>{num(surah)}</Text></Ring></View>
-      <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{`سورة ${orderSurahList()[surah - 1].name}`}</Text>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{`سورة ${orderSurahList()[surah - 1].name}`}</Text>
       <View style={{ flex: 1, alignItems: 'flex-end' }}><Text style={{ color: palette.muted, fontSize: 13 }}>{ayatCount(lastOf(surah))}</Text></View>
     </View>
   );

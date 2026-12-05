@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { rangeName, whenName, type AppReport, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { DrawnReport, scenePictures } from '@/components/HadithScene';
 import { SahihWords } from '@/components/Sahih';
+import { reportWords } from '@shared/hadith/reportText';
 import { BookMarked, ChevronLeft, Send } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import TapRow from '@/ui/TapRow';
@@ -20,9 +21,10 @@ import { useLinked } from '@/lib/linksOff';
 
 export function Report({ report, palette, plain }: { report: AppReport; palette: Palette;
   plain?: boolean }) {
+  const { isnad, words } = reportWords(report);
   return (
     <View style={{ gap: 12 }}>
-      <SahihWords chain={report.isnad ? `${report.isnad} ` : ''} words={report.moments.map(moment => moment.text).join(' ')} palette={palette} big />
+      <SahihWords {...(isnad ? { chain: isnad } : {})} words={words} palette={palette} big />
       {plain ? (report.grading ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 22, textAlign: 'right' }}>{report.grading}</Text> : null)
         : <LeadLink lead={report.grading ? `${report.grading} ·` : undefined} url={report.url} color={palette.muted} lineHeight={22}>{report.cite}</LeadLink>}
     </View>

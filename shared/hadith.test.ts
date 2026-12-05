@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import forty from './data/hadith/forty.json';
 import units from './data/hadith/units.json';
-import { COLLECTOR, PROPHET_AGENT, printedIsnad, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type AppForty, type AppHadith, type ChainView, type SceneView } from './hadith';
+import storiesFile from './data/events/stories.json';
+import { reportLines, type AppStory } from './stories/story';
+import { COLLECTOR, PROPHET_AGENT, PROPHET_LABEL, speakerLabel, printedIsnad, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type AppForty, type AppHadith, type ChainView, type SceneView } from './hadith';
 
 const ENTRIES = (forty as AppForty).entries;
 
@@ -110,5 +112,18 @@ describe('printedIsnad', () => {
       const letters = (text: string) => text.replace(/[\s«»"]/g, '');
       expect(letters(report.fullText!.slice(isnad.length))).toBe(letters(report.scenes.flatMap(scene => scene.lines.map(line => line.text)).join('')));
     }
+  });
+});
+
+describe('speakerLabel (the name on a speaker chip)', () => {
+  it('names Jibril with «عليه السلام» wherever a hadith or a sira story has him speak, and the Prophet as «رسول الله ﷺ»', () => {
+    const named = [
+      ...(units as unknown as AppHadith).units.flatMap(unit => unit.reports.flatMap(report => report.scenes.flatMap(scene => scene.lines))),
+      ...(storiesFile as unknown as AppStory[]).flatMap(story => story.reports.flatMap(reportLines)),
+    ].filter(line => line.kind === 'turn' && line.speaker && /جبريل/.test(line.speaker.replace(/[ً-ٰٟ]/g, '')));
+    expect(named.length).toBeGreaterThan(0);
+    for (const line of named) expect(speakerLabel(line.speaker!, line.agent)).toBe('جبريل عليه السلام');
+    expect(speakerLabel('رَسُولُ اللَّهِ', PROPHET_AGENT)).toBe(PROPHET_LABEL);
+    expect(speakerLabel('عُمَرُ بْنُ الْخَطَّابِ')).toBe('عُمَرُ بْنُ الْخَطَّابِ');
   });
 });

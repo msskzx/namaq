@@ -294,8 +294,9 @@ export function viewFor(state: PartyState, playerId: string, now: number): Party
   const revealed = state.phase === 'reveal';
   const question = state.phase === 'question' || revealed ? state.questions[state.current] : null;
   const written = question?.write as { asked: number[] } | undefined;
-  const hidden = question && !revealed ? { ...question, key: `q${state.current}`, correctAnswer: '', ...(question.correctAnswers ? { correctAnswers: [] } : {}), ...(question.order ? { order: [] } : {}), evidence: undefined, ayahKey: written ? question.ayahKey : undefined, alike: undefined, explains: undefined, whereOf: undefined, note: undefined, witness: undefined, sources: undefined, look: unmarked(question.look as QuizLook | undefined),
-    ...(written ? { write: { asked: written.asked }, reveal: undefined } : {}) } : question;
+  const ways = question?.ways as { texts: string[]; asked: number } | undefined;
+  const hidden = question && !revealed ? { ...question, key: `q${state.current}`, correctAnswer: '', ...(question.correctAnswers ? { correctAnswers: [] } : {}), ...(question.order ? { order: [] } : {}), evidence: undefined, ayahKey: written ? question.ayahKey : undefined, alike: undefined, explains: undefined, whereOf: undefined, note: undefined, witness: undefined, sources: undefined, sourceAhead: undefined, look: unmarked(question.look as QuizLook | undefined),
+    ...(written ? { write: { asked: written.asked }, reveal: undefined } : {}), ...(ways ? { ways: { texts: ways.texts, asked: ways.asked } } : {}) } : question;
   return {
     code: state.code,
     you: playerId,

@@ -35,7 +35,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'terms', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/terms.tsx'], web: ['quran/terms'] },
   { id: 'term', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/term.tsx'], web: ['quran/terms/[name]'] },
   { id: 'tuhfa', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tuhfa.tsx'], web: ['quran/tajwid/tuhfat-al-atfal'] },
-  { id: 'words', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/words.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/word.tsx'], web: ['quran/words'] },
+  { id: 'words', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/words.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/word.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/lexicon.tsx', '(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/lexicon-entry.tsx'], web: ['quran/words'] },
   { id: 'tarajim', app: ['(tabs)/(tarajim)/tarajim.tsx'], web: ['biographies'] },
   { id: 'people', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/people.tsx'], web: ['people'] },
   { id: 'person', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person.tsx'], web: ['people/[slug]'] },

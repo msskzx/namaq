@@ -117,7 +117,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
             </CardWithRow>
           )}
           <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 4 }}>{hadith.length > 1 ? 'أحاديث الباب' : hadith.length ? 'حديث الباب' : 'لم يسند في هذا الباب حديثًا'}</Text>
-          {hadith.map(each => <SahihHadithCard key={each.n} hadith={each} palette={palette} onPress={() => openSahih(book.slug, each.n)} />)}
+          {hadith.map(each => <SahihHadithCard key={each.n} book={book.slug} hadith={each} palette={palette} onPress={() => openSahih(book.slug, each.n)} />)}
         </>}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 8 }}>
           {before !== undefined ? <OpenButton what="الباب السابق" label={kitab.babs[before].title || 'أول الكتاب'} onPress={() => go(before)} /> : <View />}

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pinnedJson, readLock } from '../inputs/pinned';
 import type { TurathPage } from '../quran/gharib';
-import { headingsOf, readMukhtar } from './mukhtar';
+import { headingsOf, pointsAt, readMukhtar } from './mukhtar';
 import words from '../../shared/data/quran/words.json';
 import type { MukhtarData } from '../../shared/lexicon/mukhtar';
 
@@ -25,7 +25,9 @@ export function mukhtarOutputs(): Outputs {
     if (fits.length === 1) roots[root] = fits[0];
     else (fits.length ? several : none).push(root);
   }
-  const data: MukhtarData = { source: { book: 23193, sha: readLock()[INPUT].sha256 }, entries, roots };
+  const points: Record<number, number[]> = {};
+  entries.forEach(([key, , , , text], at) => { const to = key ? [] : pointsAt(text, headings); if (to.length) points[at] = to; });
+  const data: MukhtarData = { source: { book: 23193, sha: readLock()[INPUT].sha256 }, entries, roots, points };
   console.log(`mukhtar: ${entries.length} entries, ${headings.size} headings; ${Object.keys(roots).length} Quran roots linked, ${several.length} with several headings (${several.join(' ')}), ${none.length} with none (${none.join(' ')})`);
   return {
     'shared/data/lexicon/mukhtar.js': `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`,

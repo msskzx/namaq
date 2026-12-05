@@ -24,6 +24,7 @@ export const QURAN_TILES: { route: string; label: string; Icon: (props: LucidePr
   { route: '/branches', label: 'متشابهات القرآن', Icon: FEATURE_ICON.trees },
   { route: '/compare', label: 'مقارنة السور', Icon: FEATURE_ICON.compare },
   { route: '/words', label: 'ألفاظ القرآن', Icon: FEATURE_ICON.words },
+  { route: '/lexicon', label: 'المعجم', Icon: FEATURE_ICON.lexicon },
   { route: '/terms', label: 'مصطلحات البلاغة', Icon: FEATURE_ICON.balagha },
   { route: '/qiraat', label: 'القراءات', Icon: FEATURE_ICON.qiraat },
   { route: '/prophets', label: 'قصص الأنبياء', Icon: FEATURE_ICON.prophets },

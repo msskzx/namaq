@@ -16,6 +16,7 @@ import type { Link } from '@shared/quran/surahOrder';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useLatest } from '@/lib/hooks/useLatest';
 
 const GAP = 14;
 
@@ -40,8 +41,7 @@ const PairPage = memo(function PairPage({ visit, width, height, top, palette, sa
   const list = useRef<FlatList<(typeof cards)[number]>>(null);
   const note = savedOnly ? undefined : pairNote(visit.lead, visit.other);
   const target = focus ? focusIndex(cards, focus) : -1;
-  const landed = useRef(onLanded);
-  landed.current = onLanded;
+  const landedRef = useLatest(onLanded);
   const pending = useRef(target);
   const heights = useRef<number[]>([]);
   const header = useRef(0);
@@ -49,7 +49,7 @@ const PairPage = memo(function PairPage({ visit, width, height, top, palette, sa
   useOnChange([target], () => {
     pending.current = target;
     if (target < 0) giveUp.cancel();
-    else giveUp.after(3000, () => { pending.current = -1; landed.current?.(); });
+    else giveUp.after(3000, () => { pending.current = -1; landedRef.current?.(); });
   });
   const land = useCallback(() => {
     const at = pending.current;
@@ -57,7 +57,7 @@ const PairPage = memo(function PairPage({ visit, width, height, top, palette, sa
     const offset = heights.current.slice(0, at).reduce((sum, height) => sum + height + GAP, header.current + top - line);
     appScroll(() => list.current?.scrollToOffset({ offset, animated: false }), false);
   }, [top, line]);
-  const stop = useCallback(() => { pending.current = -1; landed.current?.(); }, []);
+  const stop = useCallback(() => { pending.current = -1; landedRef.current?.(); }, [landedRef]);
   const shrink = useShrinkOnScroll();
   const [video, setVideo] = useState(false);
   const pageVideo = useCallback(() => setVideo(true), []);

@@ -95,7 +95,7 @@ function Countdown({ deadline, total, offset, palette, big }: { deadline: number
   const now = useNow(250) + offset;
   const left = Math.max(0, Math.ceil((deadline - now) / 1000));
   const urgent = left <= 10;
-  const fill = urgent ? palette.accent : 'transparent';
+  const fill = urgent ? palette.accentFill : 'transparent';
   const ink = urgent ? palette.onAccent : palette.ink;
   return (
     <View accessibilityRole="timer" accessibilityLabel="الوقت المتبقي" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, width: big ? 220 : 128, height: big ? 76 : 40, borderRadius: 40, borderWidth: 2, borderColor: palette.accent, backgroundColor: fill, overflow: 'hidden' }}>

@@ -3,11 +3,14 @@ import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Send } from 'lucide-react-native';
 import { DRAW_MODES, type DrawMode, type ReaderPage } from '@shared/hadith';
+import { unitWords, type UnitReport } from '@shared/hadith/reportText';
+import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Tabs from '@/ui/Tabs';
-import { DrawnReport, scenePictures } from '@/components/HadithScene';
-import { PictureRefs, ShareHead } from '@/ui/CardShare';
+import { DrawnReport, ReportChips, scenePictures } from '@/components/HadithScene';
+import { PictureRefs, ShareHead, SharedCard } from '@/ui/CardShare';
+import { CardWithRow } from '@/ui/Card';
 import { shareCard } from '@/lib/shareImage';
 import { Section } from '@/components/QuizForm';
 import Button from '@/ui/Button';
@@ -40,6 +43,14 @@ function Pages({ pages, palette }: { pages: ReaderPage[]; palette: Palette }) {
   );
 }
 
+function UnitWords({ unit, report, palette }: UnitReport & { palette: Palette }) {
+  const { frame, words } = unitWords({ unit, report });
+  return <>
+    {frame ? <Preserved passage={frame} quran={palette.quote} style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }} /> : null}
+    {words.map((one, i) => <Preserved key={i} passage={one} quran={palette.quote} style={body(palette)} />)}
+  </>;
+}
+
 export default function HadithUnitScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
@@ -59,7 +70,7 @@ export default function HadithUnitScreen() {
   const head = <ShareHead title={view.book} sub={[view.kitab, view.bab].filter(Boolean).join('، ') || undefined} palette={palette} />;
   const share = { head };
   const sharePaged = (report: (typeof hadith)[number]) => <IconButton name="شارك" Icon={Send} label="شارك الحديث" onPress={() => shareCard({ content: () => null, paged: () => scenePictures({
-    report,
+    report: { unit: view, report },
     palette,
     head: <ShareHead title={view.book} palette={palette} />,
     foot: <PictureRefs sources={source} palette={palette} />,
@@ -73,21 +84,21 @@ export default function HadithUnitScreen() {
         {!isSharh && hadith.some(report => report.scenes.length > 0) && (
           <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} />
         )}
-        {!isSharh && hadith.map(report => (
-          <Section key={report.id} title="الحديث" palette={palette} source={source}
-            {...(mode === 'drawing' && report.scenes.length > 0 ? { row: sharePaged(report) } : { share })}>
-            {mode === 'drawing' && report.scenes.length > 0 ? (
-              <DrawnReport report={report} palette={palette} />
-            ) : <>
-              {report.frame ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{report.frame}</Text> : null}
-              {(report.fullText ? [report.fullText] : report.statements).map((text, i) => <Text key={i} style={body(palette)}>{text}</Text>)}
-            </>}
-          </Section>
-        ))}
+        {!isSharh && hadith.map(report => {
+          const drawing = mode === 'drawing' && report.scenes.length > 0;
+          const words = drawing ? <DrawnReport report={{ unit: view, report }} chips={false} palette={palette} /> : <UnitWords unit={view} report={report} palette={palette} />;
+          return (
+            <View key={report.id} style={{ gap: 10 }}>
+              {drawing ? <ReportChips report={{ unit: view, report }} palette={palette} /> : null}
+              {drawing
+                ? <CardWithRow palette={palette} gap={10} row={sharePaged(report)} source={source}>{words}</CardWithRow>
+                : <SharedCard palette={palette} gap={10} source={source} shareHead={head} shareLabel="شارك الحديث">{words}</SharedCard>}
+            </View>
+          );
+        })}
         {!isSharh && remarks.map(report => (
           <Section key={report.id} title="تعليق المصنف" palette={palette} source={source} share={share}>
-            {report.frame ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{report.frame}</Text> : null}
-            {report.statements.map((text, i) => <Text key={i} style={body(palette)}>{text}</Text>)}
+            <UnitWords unit={view} report={report} palette={palette} />
           </Section>
         ))}
         {view.reader && view.reader.length > 0 && <Section title="نص الكتاب كما طُبع" palette={palette} source={source}><Pages pages={view.reader} palette={palette} /></Section>}

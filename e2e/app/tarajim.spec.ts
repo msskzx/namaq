@@ -63,7 +63,8 @@ test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and
 // that names him, with its page, on the ring and in the text view alike.
 test('a relative with no page opens the sentence that names him', async ({ page }) => {
   await open(page, '/person?slug=jabr-ibn-atik');
-  await page.getByRole('button', { name: 'ابنه: عتيك', exact: true }).click();
+  // «وَلَهُ أَوْلاَدٌ» does not say a son or a daughter, so the tie is «ولده», the word for either (#1395).
+  await page.getByRole('button', { name: 'ولده: عتيك', exact: true }).click();
   await expect(page.getByRole('dialog').getByText(/وَلَهُ أَوْلاَدٌ/)).toBeVisible();
   await tapOutside(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -204,11 +205,12 @@ test('between two people shows the chain that joins them, with its pages', async
   // The drawing first, in the page's card (owner, 2026-11-20); the sentence that says it on «النص».
   await expect(page.getByRole('button', { name: 'حمزة بن عبد المطلب', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'النص' }).click();
-  await expect(page.getByText(drawn('أمُّ الزبير بن العوام'), { exact: false })).toBeVisible();
+  // Named from the child, as every father or mother and child in the drawing is (owner, 2026-12-05).
+  await expect(page.getByText(drawn('الزبير بن العوام ابنُ صفية'), { exact: false })).toBeVisible();
   await page.getByRole('tab', { name: 'الرسم' }).click();
   await page.getByRole('button', { name: 'أضف' }).click();
   await page.getByRole('button', { name: /^العباس/ }).click();
-  await expect(page.getByRole('button', { name: /^العباس/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^العباس بن / })).toBeVisible();
 });
 
 // The person page draws what we have of him (owner, 2026-11-19): «نسبه» as the book's text (2026-11-23), «حياته» on the timeline
@@ -233,10 +235,12 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await page.goBack();
   // His ties round him: his mother opens her own page.
   await expect(page.getByRole('link', { name: /^أمه: صفية/ })).toBeVisible();
-  // His life, opened past its fold: a raid filter keeps Badr and drops the battle of the Camel; Badr opens its page.
-  await page.getByRole('button', { name: /^أظهر البقية/ }).click();
+  // His life on the year ruler, one year at a time (owner, 2026-12-04, #1393): year 36 holds the battle of the Camel and not
+  // Badr; year 2 holds Badr, which opens its page.
+  await page.getByRole('button', { name: 'السنة ٣٦', exact: true }).click();
   await expect(page.getByRole('link', { name: /معركة الجمل/ })).toBeVisible();
-  await page.getByRole('button', { name: 'الغزوات' }).click();
+  await expect(page.getByRole('link', { name: 'غزوة بدر' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
   await expect(page.getByRole('link', { name: /معركة الجمل/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'غزوة بدر' }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr/);
@@ -249,19 +253,20 @@ test('his life beside another\'s puts what they shared on one row', async ({ pag
   await expect(page.getByRole('link', { name: 'معركة الجمل' })).toHaveCount(1);
 });
 
-// A long life folds on the person page (owner, 2026-11-23: the Prophet's ﷺ is long): its first rows, then a row that opens the rest.
-test('a long life on the person page opens folded, and its fold opens the rest', async ({ page }) => {
+// A long life stays short on the person page (owner, 2026-11-23: the Prophet's ﷺ is long): the year ruler shows one year at a
+// time (owner, 2026-12-04, #1393), so Tabuk waits for its year.
+test('a long life on the person page shows one year at a time, and its year on the ruler shows the rest', async ({ page }) => {
   await open(page, '/person?slug=prophet-muhammad');
   await expect(page.getByRole('link', { name: 'غزوة تبوك', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: /^أظهر البقية/ }).click();
+  await page.getByRole('button', { name: 'السنة ٩', exact: true }).click();
   await expect(page.getByRole('link', { name: 'غزوة تبوك', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'اطوِ', exact: true }).click();
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
   await expect(page.getByRole('link', { name: 'غزوة تبوك', exact: true })).toHaveCount(0);
 });
 
-// «مناقبه» and «صفته» (owner, 2026-11-23, sketch tarajim-feed-card/sketch/traits-dark.png): the Prophet's ﷺ words first, each
-// with its own page that opens the book there; his looks as the book's words, the sayer the book names under each, and no
-// name under a word only an unnamed «وقيل» gives.
+// «مناقبه» and «صفته» (owner, 2026-11-23 and 2026-12-05, sketch person-sections/sifa-c-dark.png ج٢): the Prophet's ﷺ words
+// first, each with its own page that opens the book there; his looks as the book's words with the words that bring them in,
+// and under them his trait words, each opening its sentence in Mukhtar al-Sihah in the card itself (2026-12-05: no sheet).
 test('his virtues put the Prophet\'s ﷺ words first with their pages, his looks as the book\'s words', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
   const saying = page.getByText(/ولو كنت متخذا خليلا/).first();
@@ -270,9 +275,17 @@ test('his virtues put the Prophet\'s ﷺ words first with their pages, his looks
   await page.getByRole('button', { name: 'المصدر: سيرة الخلفاء الراشدين ١٢' }).first().click();
   await expect(page.getByText(/^«ويأب. الله والمؤمنون إلا أبا بكر»$/)).toBeVisible();
   await tapOutside(page);
-  // Al-Zuhri names «مسترق الوركين»; «نحيف» is the unnamed sentence's only.
-  await expect(page.getByLabel('مسترق الوركين، عند الزهري', { exact: true })).toBeVisible();
-  await expect(page.getByLabel('نحيف', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^وعن الزهري، قال: كان أبو بكر/)).toBeVisible();
+  await expect(page.getByText(/^وقيل: كان أبيض نحيفا/)).toBeVisible();
+  const chip = page.getByLabel('معنى «خفيف العارضين» في مختار الصحاح', { exact: true });
+  const entry = page.getByRole('button', { name: 'افتح المادة كاملة في مختار الصحاح' });
+  await chip.click();
+  await expect(entry).toBeVisible();
+  await chip.click();
+  await expect(entry).toHaveCount(0);
+  await chip.click();
+  await entry.click();
+  await expect(page).toHaveURL(/\/lexicon-entry\?at=/);
 });
 
 // The page's new head and sections (owner, 2026-11-23; sketch tarajim-feed-card/sketch/person-dark.png): his age at Islam with

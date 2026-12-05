@@ -1,6 +1,6 @@
 import { markTone } from '@/lib/marks';
 import { bandJoins, type BandJoin } from '@shared/quran/quranText/bands';
-import { createContext, Fragment, memo, useCallback, useContext, useId, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { createContext, Fragment, memo, useCallback, useContext, useId, useImperativeHandle, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Text, UI_SCALE } from '@/ui/Text';
@@ -72,8 +72,8 @@ function Fade({ id, children, style, delay = 0 }: { id: string; children: React.
   const growth = useContext(Growth);
   const hidden = growth.hidden.has(id) && growth.ask?.id !== id;
   const opacity = useSharedValue(hidden ? 0 : 1);
-  useOnChange([hidden, opacity, delay], () => { opacity.value = hidden ? 0 : withDelay(delay, withTiming(1, { duration: FADE })); });
-  const faded = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  useOnChange([hidden, opacity, delay], () => { opacity.set(hidden ? 0 : withDelay(delay, withTiming(1, { duration: FADE }))); });
+  const faded = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   return <Animated.View style={[style, faded]} pointerEvents={hidden ? 'none' : 'auto'}>{children}</Animated.View>;
 }
 
@@ -377,11 +377,11 @@ function Spine({ range, color, down, from, grow = true }: { range: [number, numb
   const low = useSharedValue(start ? from : range[0]);
   const high = useSharedValue(start ? from : range[1]);
   useOnChange([range[0], range[1], grow], () => {
-    const reach = grow && range[0] <= low.value && range[1] >= high.value;
-    low.value = reach ? withTiming(range[0], { duration: REACH }) : range[0];
-    high.value = reach ? withTiming(range[1], { duration: REACH }) : range[1];
+    const reach = grow && range[0] <= low.get() && range[1] >= high.get();
+    low.set(reach ? withTiming(range[0], { duration: REACH }) : range[0]);
+    high.set(reach ? withTiming(range[1], { duration: REACH }) : range[1]);
   });
-  const style = useAnimatedStyle(() => down ? { left: low.value, width: high.value - low.value } : { top: low.value, height: high.value - low.value });
+  const style = useAnimatedStyle(() => down ? { left: low.get(), width: high.get() - low.get() } : { top: low.get(), height: high.get() - low.get() });
   return <Animated.View pointerEvents="none" style={[down
     ? { position: 'absolute', top: 0, borderTopWidth: LINE, borderColor: color }
     : { position: 'absolute', start: 0, borderStartWidth: LINE, borderColor: color }, style]} />;
@@ -512,8 +512,8 @@ function BranchTree({ presentation: given, matches, names, palette, onTap, onLay
   const down = direction === 'down';
   const size = useWordSize();
   const shared: Shared = { size, spellings: spellings ?? !renderNode, palette, names, matches, offsets: presentation.offsets, onTap, down, indices: nodeIndices(presentation.tree), around, edges: [], render: renderNode, paths, actions, inTree: new Set(keys(presentation.tree)), earlier: new Set() };
-  const registry = useRef<Registry>(new Map()).current;
-  const parts = useRef<Parts>(new Map()).current;
+  const [registry] = useState<Registry>(() => new Map());
+  const [parts] = useState<Parts>(() => new Map());
   const rootView = useRef<Host>(null);
   const rootId = nodeId(-1);
   const all = keys(presentation.tree);
@@ -534,7 +534,7 @@ function BranchTree({ presentation: given, matches, names, palette, onTap, onLay
     return mixed ? required(prefix.keys, shared, around ?? aroundOf(presentation)) : befores(prefix.keys, shared);
   });
   before.forEach(entry => edge(shared, rootId, entry.id, true));
-  if (sceneRef) sceneRef.current = () => measureScene(rootView.current, registry, parts, shared.edges, down);
+  useImperativeHandle(sceneRef, () => () => measureScene(rootView.current, registry, parts, shared.edges, down));
   return (
     <Boxes.Provider value={sceneRef ? registry : null}>
     <PartsOf.Provider value={sceneRef ? parts : null}>

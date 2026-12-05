@@ -1,7 +1,7 @@
 import { BOOK_SOURCE, GITHUB_FILES, WEBSITE, type BookSource } from './downloadSources';
 
 export type BookKind = 'tafsir' | 'irab' | 'balagha' | 'gharib' | 'lexicon' | 'mutashabih' | 'hadith';
-export type BookId = 'sadi' | 'irab-words' | 'ukbari' | 'itqan' | 'kashshaf' | 'gharib' | 'mufradat' | 'mukhtar' | 'bukhari' | 'muslim' | 'kirmani' | 'iskafi' | 'zubayr';
+export type BookId = 'sadi' | 'irab-words' | 'ukbari' | 'itqan' | 'kashshaf' | 'gharib' | 'mufradat' | 'mukhtar' | 'maqayis' | 'bukhari' | 'muslim' | 'kirmani' | 'iskafi' | 'zubayr';
 export type Book = { id: BookId; kind: BookKind; title: string; by: string; builtIn: boolean; megabytes: number };
 
 export const BOOKS: Book[] = [
@@ -22,6 +22,7 @@ export const BOOKS: Book[] = [
 export const APP_BOOKS: Book[] = [
   ...BOOKS,
   { id: 'mukhtar', kind: 'lexicon', title: 'مختار الصحاح', by: 'زين الدين الرازي (ت ٦٦٦هـ)', builtIn: true, megabytes: 2.8 },
+  { id: 'maqayis', kind: 'lexicon', title: 'مقاييس اللغة', by: 'ابن فارس (ت ٣٩٥هـ)', builtIn: false, megabytes: 4.5 },
 ];
 
 export const BOOK_KINDS: { kind: BookKind; title: string }[] = [

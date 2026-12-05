@@ -29,3 +29,10 @@ function bandRuns(tones) {
   });
 }
 `;
+
+export type MushafBand = 'playing' | 'mark' | 'forgot' | 'saved';
+
+export function mushafBand(word: { hidden: boolean; graded: boolean; ayah: 'playing' | 'mark' | null; forgot: boolean; saved: boolean }): MushafBand | null {
+  if (word.hidden || word.graded) return null;
+  return word.ayah ?? (word.forgot ? 'forgot' : word.saved ? 'saved' : null);
+}

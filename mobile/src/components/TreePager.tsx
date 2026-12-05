@@ -75,9 +75,9 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
   useOnChange([pop, current, scale], () => {
     if (pop === seen.current) return;
     seen.current = pop;
-    if (current) scale.value = withSequence(withTiming(1.35, { duration: 120 }), withTiming(1, { duration: 160 }));
+    if (current) scale.set(withSequence(withTiming(1.35, { duration: 120 }), withTiming(1, { duration: 160 })));
   });
-  const popped = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const popped = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   if (studio && current && !embedded) return <StudioControls palette={palette} onVideo={onVideo} choice={choice} />;
   const save = () => toggleSaved(piece);
   const tone = embedded ? 'muted' : 'ink';
@@ -184,12 +184,12 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   const openCompare = (target: CompareTarget) => { embedded?.onLeave?.(); setIntent({ tab: 'compare', lead: target.lead, other: target.other }); goTo('/compare'); };
   const compare = (targets: CompareTarget[]) => (targets.length === 1 ? openCompare(targets[0]) : setChoosing(targets));
 
-  useOnChange([width], () => { if (width) offset.value = index * width; });
+  useOnChange([width], () => { if (width) offset.set(index * width); });
   useOnChange([index, onIndex], () => { onIndex?.(index); });
   useOnChange([pieces.length], () => {
     if (index < pieces.length || !pieces.length) return;
     setIndex(pieces.length - 1);
-    if (width) offset.value = (pieces.length - 1) * width;
+    if (width) offset.set((pieces.length - 1) * width);
   });
 
   const piece = pieces[Math.min(index, pieces.length - 1)];
@@ -243,7 +243,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
     const far = Math.abs(dx) > width * SWIPE || Math.abs(velocity) > FLICK;
     const forward = dx > 0;
     const target = far && (forward ? from + 1 < count : from > 0) ? from + (forward ? 1 : -1) : from;
-    offset.value = withTiming(target * width, { duration: 250 });
+    offset.set(withTiming(target * width, { duration: 250 }));
     if (target !== index) scheduleOnRN(arrive, target);
   };
   const growing = growth.status === 'playing' || growth.status === 'paused';
@@ -291,7 +291,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
     if (draw) shareCard({ content: () => draw(), link, onVideo: embedded ? undefined : () => void openVideo() });
   };
 
-  const track = useAnimatedStyle(() => ({ transform: [{ translateX: offset.value }] }));
+  const track = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
   const shown = [index - 1, index, index + 1].filter(at => at >= 0 && at < count);
   const treeGrowth = growth.studio && studioOwner() === 'branches' ? { hidden: growth.hidden, now: growth.now, ask: growth.ask, lit: growth.lit, tour: growth.tour, words: growth.words } : undefined;
 

@@ -25,9 +25,9 @@ export function RevealVeil({ hidden, start, look, under, draw }: { hidden: boole
 function Ghost({ under, onDone, children }: { under: string; onDone: () => void; children: ReactNode }) {
   const shown = useSharedValue(1);
   useOnChange([], () => {
-    shown.value = withTiming(0, { duration: REVEAL_MS }, finished => { if (finished) scheduleOnRN(onDone); });
+    shown.set(withTiming(0, { duration: REVEAL_MS }, finished => { if (finished) scheduleOnRN(onDone); }));
   });
-  const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
+  const fade = useAnimatedStyle(() => ({ opacity: shown.get() }));
   return (
     <Animated.View testID="reveal-veil" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.ghost, fade]}>
       <View style={{ backgroundColor: under, borderRadius: 5 }}>{children}</View>

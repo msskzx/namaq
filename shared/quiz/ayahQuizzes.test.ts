@@ -102,12 +102,16 @@ describe('hiding the quotes', () => {
     expect(stem('في')).toBe('');
   });
 
-  it('«مَن يقرأ هكذا؟» shows one reading of the coloured word; the right reader reads it so, every wrong one wholly another way', () => {
+  it('«مَن يقرأ هكذا؟» names one reading of the coloured word and lists every way; the right reader reads it so, every wrong one wholly another way', () => {
     expect(qiraatWhoQuiz.count(whole)).toBeGreaterThan(0);
     for (const question of qiraatWhoQuiz.questions(whole, 'medium', seeded(5), 200)) {
-      const readings = qiraatOf(question.ayahKey!)[Number(question.key.split(':').at(-1))].readings;
-      const shown = readings.findIndex(r => `﴿${r.text.trim()}﴾` === question.passage);
-      expect(shown).toBeGreaterThanOrEqual(0);
+      const { texts, asked: shown, key, at } = question.ways!;
+      expect(key).toBe(question.ayahKey);
+      const readings = qiraatOf(key!)[at!].readings;
+      expect(texts).toEqual(readings.map(way => way.text.trim()));
+      const [count, ask] = question.promptArabic.split('. ');
+      expect(count).toMatch(readings.length === 2 ? /^تُقرأ بوجهين$/ : /^تُقرأ ب\S+ أوجه$/);
+      expect(ask).toBe(`مَن يقرأ ﴿${texts[shown]}﴾؟`);
       const whole = wholeReaders(readings);
       for (const choice of question.choices) {
         const reads = whole.find(w => w.reader === Number(choice.value))?.reading;

@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react-native';
-import { ADHKAR_OCCASIONS, adhkarFor, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
+import { ADHKAR_OCCASIONS, adhkarFor, dhikrTarget, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TITLES } from '@shared/adhkarCite';
 import { saidCount, saidDone, saidKey } from '@shared/adhkarCount';
 import { num } from '@shared/quran/arabicNumber';
@@ -11,10 +10,7 @@ import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import Pager from '@/ui/Pager';
-import CountRing from '@/ui/CountRing';
 import StepDots from '@/ui/StepDots';
-import Button from '@/ui/Button';
-import IconButton from '@/ui/IconButton';
 import { Text } from '@/ui/Text';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { DhikrCard } from '@/components/Adhkar';
@@ -24,23 +20,11 @@ import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
 
-function DhikrPage({ item, occasion, count, onTap, onReset, height, top, palette, onScroll }: { item: Dhikr; occasion: AdhkarOccasion; count: number; onTap: () => void; onReset: () => void; height: number; top: number; onScroll: ReturnType<typeof useShrinkOnScroll>; palette: Palette }
+function DhikrPage({ item, occasion, count, onTap, onReset, height, top, bottom, palette, onScroll }: { item: Dhikr; occasion: AdhkarOccasion; count: number; onTap: () => void; onReset: () => void; height: number; top: number; bottom: number; onScroll: ReturnType<typeof useShrinkOnScroll>; palette: Palette }
 ) {
-  const target = dhikrTarget(item);
-  const done = count >= target;
-  const now = done ? undefined : stepAt(item, count);
-  const of = now?.step.count ?? target;
-  const at = now?.said ?? count;
   return (
-    <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: top + 16, gap: 18, alignItems: 'stretch' }}>
-      <DhikrCard item={item} occasion={occasion} done={done} palette={palette} />
-      <View style={{ alignItems: 'center', gap: 6 }}>
-        <CountRing count={count} target={target} parts={item.steps?.map(part => part.count)} shown={num(at)} done={done} palette={palette} onPress={onTap}
-          label={target > 1 ? `عُدَّ مرة، ${num(at)} من ${num(of)}${now ? `، ${now.step.quote}` : ''}` : done ? 'قلته اليوم' : 'قلته'}
-          hint={done ? 'قلته اليوم' : target > 1 ? `من ${num(of)} · اضغط` : 'اضغط إذا قلته'} />
-        {now && <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'center' }}>«{now.step.quote}»</Text>}
-        {count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={onReset} />}
-      </View>
+    <ScrollView style={{ height }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom + 16 }}>
+      <DhikrCard item={item} occasion={occasion} counter={{ count, onTap, onReset }} palette={palette} />
     </ScrollView>
   );
 }
@@ -82,14 +66,9 @@ export default function DhikrScreen() {
         renderPage={(item, size) => {
           const at = items.indexOf(item);
           const id = saidKey(occasion, item.id);
-          return <DhikrPage item={item} occasion={occasion} count={saidCount(count, id)} height={size.height} top={topSpace} palette={palette} onScroll={onScroll}
+          return <DhikrPage item={item} occasion={occasion} count={saidCount(count, id)} height={size.height} top={topSpace} bottom={bottom} palette={palette} onScroll={onScroll}
             onTap={() => tap(item, at)} onReset={() => say(id, null)} />;
         }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 6, paddingBottom: bottom }}>
-        <Button variant="plain" Icon={ChevronRight} label="السابق" disabled={index === 0} onPress={() => go(index - 1)} />
-        <Text style={{ color: palette.muted, fontSize: 13 }}>اسحب للتالي</Text>
-        <Button variant="plain" Icon={ChevronLeft} label="التالي" disabled={index === items.length - 1} onPress={() => go(index + 1)} />
-      </View>
     </View>
   );
 }

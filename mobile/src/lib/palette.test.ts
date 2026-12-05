@@ -4,7 +4,7 @@ import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
 import { hereTones } from './marks';
-import { paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
+import { ON_FILL, FILL_EDGE, paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
@@ -55,8 +55,8 @@ function pairsOf({ palette }: Named) {
     .map(back => ({ front: ink, back }));
   const onTones = tokensWith('onTone').flatMap(token => tonesOf(palette, token))
     .flatMap(front => text.map(back => ({ front, back })));
-  const onFills = tokensWith('onFill').flatMap(token => tonesOf(palette, token))
-    .flatMap(front => tokensWith('fill').flatMap(token => tonesOf(palette, token)).map(back => ({ front, back })));
+  const onFills = (Object.entries(ON_FILL) as [keyof Palette, keyof Palette][])
+    .flatMap(([fill, on]) => tonesOf(palette, on).flatMap(front => tonesOf(palette, fill).map(back => ({ front, back }))));
   const onWashes = onWashesOf(palette);
   return [...onSurfaces, ...onBands, ...onWashes, ...onTones, ...onFills];
 }
@@ -68,6 +68,18 @@ const failing = (named: Named) => pairsOf(named)
 describe('text colours against what they sit on (WCAG 1.4.3)', () => {
   it('checks every palette the settings can build, and the Rahman scene', () => {
     expect(PALETTES).toHaveLength(['light', 'dark'].reduce((sum, scheme) => sum + CARD_TINTS[scheme as 'light' | 'dark'].length * MARK_MODES.length, 1));
+  });
+
+  it('pairs every fill with the text drawn on it', () => {
+    expect(Object.keys(ON_FILL).sort()).toEqual(tokensWith('fill').sort());
+    expect(Object.values(ON_FILL).sort()).toEqual(tokensWith('onFill').sort());
+  });
+
+  it(`edges every wine fill at ${WCAG_1_4_11_NON_TEXT_MINIMUM}:1 or more from every surface it sits on (WCAG 1.4.11)`, () => {
+    const faint = PALETTES.flatMap(({ name, palette }) => surfacesOf(palette).filter(surface => surface.name !== 'glass')
+      .filter(surface => contrastRatio(palette[FILL_EDGE], surface.colour) < WCAG_1_4_11_NON_TEXT_MINIMUM)
+      .map(surface => `${name}: ${FILL_EDGE} on ${surface.name}`));
+    expect(faint).toEqual([]);
   });
 
   it(`keeps every text colour at ${WCAG_1_4_3_TEXT_MINIMUM}:1 or more on every surface, and the ink on every band`, () => {

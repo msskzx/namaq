@@ -3,7 +3,7 @@ import { Text } from '@/ui/Text';
 import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Play, ShieldCheck } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
 import Sheet from '@/ui/Sheet';
-import Logo from './Logo';
+import Logo from '@/ui/Logo';
 import ThemeTiles, { LookPreview, MarkTiles } from './ThemeTiles';
 import Card from '@/ui/Card';
 import SettingRow from '@/ui/SettingRow';

@@ -2,7 +2,7 @@ import { StyleSheet, View, useColorScheme } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Text } from '@/ui/Text';
-import Logo from '@/components/Logo';
+import Logo from './Logo';
 import { dark, light } from '@/lib/theme';
 import { APP_NAME, OPENING, SLOGAN } from '@shared/brand';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -13,9 +13,9 @@ export default function LoadingScreen({ words, done, onLayout, onGone }: { words
   const palette = useColorScheme() === 'dark' ? dark : light;
   const opacity = useSharedValue(1);
   useOnChange([done, opacity, onGone], () => {
-    if (done) opacity.value = withTiming(0, { duration: 500 }, finished => { if (finished) scheduleOnRN(onGone); });
+    if (done) opacity.set(withTiming(0, { duration: 500 }, finished => { if (finished) scheduleOnRN(onGone); }));
   });
-  const fade = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: palette.paper }, fade]} onLayout={onLayout} pointerEvents={done ? 'none' : 'auto'}>
       <View style={styles.centre}>

@@ -46,7 +46,7 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
             return (
               <Pressable onPress={() => toggle(card.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, borderBottomWidth: 1, borderColor: palette.rule }}>
-                <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accentFill : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   {on && <Check size={16} color={palette.onAccent} />}
                 </View>
                 <Text style={{ color: palette.muted, fontSize: 13, minWidth: 22 }}>{num(index + 1)}</Text>

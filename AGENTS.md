@@ -229,7 +229,8 @@ the sources disagree on as settled.
   (`shared/quiz/sources.ts`), every book a fact stands on, each with where in it; the screens draw them
   after the answer with `QuizSources` (app `mobile/src/components/QuizSources.tsx`, website
   `src/components/quiz/QuizSources.tsx`), one collapsed line per book. A kind adds no «المصدر» note of
-  its own. `shared/quiz/sources.test.ts` runs every registered kind and the trees.
+  its own. A kind whose books give nothing away sets `sourceAhead`, and the app shows those books, without places, before
+  the answer too (owner, 2026-12-05, «في أي مادة؟»). `shared/quiz/sources.test.ts` runs every registered kind and the trees.
 
 - Quiz candidates and review decisions are authored under `data/quiz/` and
   projected into PostgreSQL. Whenever an agent generates or changes the bank,

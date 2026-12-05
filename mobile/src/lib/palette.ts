@@ -12,13 +12,16 @@ export const light = {
   rule: '#b9a386',
   accent: '#783d49',
   onAccent: '#fff9f0',
+  accentFill: '#783d49',
+  onTint: '#fff9f0',
+  quote: '#76592c',
   root: '#665177',
   green: '#4c6046',
   path: '#426578',
   amber: '#806239',
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
-  bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#dec4fe', here: '#ece0dd' },
+  bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#b1c59f', here: '#ece0dd' },
   phases: ['#426578', '#86611f', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#5f6d45', '#665177', '#806239'],
   ties: { lineage: '#994700', spouse: '#1d4ea3', sibling: '#256c54', cousin: '#2d3a09', inlaw: '#80369a' },
@@ -38,14 +41,17 @@ export const dark: Palette = {
   muted: '#c0b7a8',
   rule: '#88775f',
   accent: '#d9a6b0',
-  onAccent: '#15191b',
+  onAccent: '#fff9f0',
+  accentFill: '#783d49',
+  onTint: '#15191b',
+  quote: '#e6d3b3',
   root: '#c3afd5',
   green: '#b1c59f',
   path: '#a9c4d1',
   amber: '#dcc5a0',
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
-  bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#8166a0', here: '#45303a' },
+  bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#4c6046', here: '#45303a' },
   phases: ['#a9c4d1', '#dcb46e', '#d9a6b0', '#b1c59f', '#c3afd5'],
   slots: ['#a9c4d1', '#b1c59f', '#c3afd5', '#dcc5a0'],
   ties: { lineage: '#dc8258', spouse: '#45a0e6', sibling: '#3ec9ad', cousin: '#84a006', inlaw: '#bb79e0' },
@@ -70,7 +76,7 @@ export const SEA_ART = {
 } as const;
 
 export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#eadcc2', card: '#f3ead8', ink: '#2b2620', muted: '#6a6050',
-  rule: '#cdbd9c', accent: '#9e3f2a', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'],
+  rule: '#cdbd9c', accent: '#9e3f2a', accentFill: '#9e3f2a', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#596641', '#665177', '#785c36'] };
 export const RAHMAN_ART = { table: '#2a2724', frame: '#b9a888', title: '#8a5a2e', mark: '#d9ccb2', lit: '#2f6b5e' } as const;
 
@@ -115,8 +121,9 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', accent: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', ties: 'text',
-  onAccent: 'onTone',
+  ink: 'text', muted: 'text', accent: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', ties: 'text',
+  onTint: 'onTone',
+  accentFill: 'fill', onAccent: 'onFill',
   highlight: 'fill', onHighlight: 'onFill',
   bands: 'band', marks: 'band',
   rule: 'line', glassEdge: 'line',
@@ -125,6 +132,8 @@ export const ROLE = {
 
 type Token = keyof Palette;
 const holdsText = (role: TokenRole) => role === 'text' || role === 'onTone' || role === 'onFill';
+export const FILL_EDGE = 'accent' satisfies keyof Palette;
+export const ON_FILL = { highlight: 'onHighlight', accentFill: 'onAccent' } as const satisfies Partial<Record<keyof Palette, keyof Palette>>;
 export const TEXT_TOKENS = (Object.keys(ROLE) as Token[]).filter(token => holdsText(ROLE[token]));
 
 export function paletteOf(scheme: CardMode, tint: string, mode: MarkMode): Palette {

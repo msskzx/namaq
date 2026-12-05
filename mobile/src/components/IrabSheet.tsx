@@ -5,15 +5,14 @@ import { Text } from '@/ui/Text';
 import ExternalLink from '@/ui/ExternalLink';
 import OpenInBook from '@/ui/OpenInBook';
 import { num } from '@shared/quran/arabicNumber';
-import { IRAB_SOURCES, ukbariCredit, ukbariOf, ukbariPage, type BookPassage, type UkbariData } from '@shared/quran/irab';
+import { IRAB_SOURCES, ukbariCredit, ukbariOf, ukbariPage, ukbariPassage, type BookPassage, type UkbariData } from '@shared/quran/irab';
+import Preserved from '@/ui/Preserved';
 import { irabWordsAt } from '@shared/quran/irabData';
-import { tafsirRuns } from '@shared/quran/tafsirSadi';
 import { corpusWords } from '@shared/quran/words';
 import { bookState, readBook, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
-import QuranWords from './quran/text/QuranWords';
 import { BookList } from './Books';
 import Card from '@/ui/Card';
 import WordChips from '@/ui/WordChips';
@@ -50,7 +49,7 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick, chi
       {!none && chips && <WordChips words={words} picked={picked} onPick={setPicked} dashed={headChip} palette={palette} />}
       {shortOn && (
         <Card palette={palette} pad={[10, 14]} gap={4}>
-          <QuranWord look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{words[picked]}</QuranWord>
+          <QuranWord look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{words[picked]}</QuranWord>
           {corpus.map(i => lines[i] && (
             <View key={i} style={{ gap: 2 }}>
               {lines[i].role && <Text style={{ color: palette.ink, fontSize: 21, lineHeight: 34, textAlign: 'right' }}>{lines[i].role}</Text>}
@@ -98,9 +97,7 @@ function Passage({ passage, onWord, palette, onClose }: { passage: BookPassage; 
         </View>
         <OpenInBook book="ukbari" ayah={`${passage.surah}:${passage.ayah}`} onClose={onClose} palette={palette} />
       </View>
-      <Text selectable style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }}>
-        {tafsirRuns(passage.text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: palette.accent }}>{run.text}</QuranWords> : run.text))}
-      </Text>
+      <Preserved passage={ukbariPassage(passage)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </Card>
   );
 }

@@ -10,8 +10,8 @@ export const BAYQUNIYYA_COMPLETE_NAME = 'البيقونية: أكمل البيت
 
 const VERSES: NumberedVerse[] = BAYQUNIYYA.verses.map(({ n, halves: [first, second] }) => ({ number: n, first, second }));
 export const CHOICE_POOL = VERSES.filter(verse => !/[«»]/.test(verse.second));
-const rhymesOf = (verse: NumberedVerse) => CHOICE_POOL.filter(other => other.number !== verse.number && rhyme(other.second) === rhyme(verse.second));
-export const ASKED = VERSES.filter(verse => termsOfVerse(verse.number).length && rhymesOf(verse).length >= 3);
+export const rhymesOf = (verse: NumberedVerse) => CHOICE_POOL.filter(other => other.number !== verse.number && rhyme(other.second) === rhyme(verse.second));
+export const ASKED = VERSES.filter(verse => termsOfVerse(verse.number).length);
 
 export function bayquniyyaQuestions(random: Random): ChoiceQuestion[] {
   return ASKED.map(({ number, first, second }) => ({

@@ -74,7 +74,7 @@ export const PageTop = memo(function PageTop({ page, palette, lines = READING_LI
   );
 });
 
-export const AyatRange = memo(function AyatRange({ from, to, palette }: { from: string; to: string; palette: Palette }) {
+export const AyatRange = memo(function AyatRange({ from, to, palette, onTap }: { from: string; to: string; palette: Palette; onTap?: () => void }) {
   const [width, setWidth] = useState(0);
   const parts = useMemo(() => {
     const first = pageOfAyah(from);
@@ -92,12 +92,13 @@ export const AyatRange = memo(function AyatRange({ from, to, palette }: { from: 
     const last = Number(to.split(':')[1]);
     return Array.from({ length: last - first + 1 }, (_, i) => `${surah}:${first + i}`);
   }, [from, to]);
+  const touch = useMemo(() => (onTap ? (kind: Touch) => { if (kind === 'tap') onTap(); } : noTouch), [onTap]);
   return (
     <AyahMenuPress menu={keys}>
     <View onLayout={event => setWidth(event.nativeEvent.layout.width)}>
       {width > 0 && parts.map(part => (
         <MushafPageView key={part.page} page={part.page} data={part.data} model={part.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO}
-          top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={noTouch} slice={part.slice} />
+          top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={touch} slice={part.slice} />
       ))}
     </View>
     </AyahMenuPress>
