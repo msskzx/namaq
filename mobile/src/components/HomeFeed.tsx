@@ -540,7 +540,7 @@ function LaqabPost({ id, palette }: { id: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="لقب وصاحبه" sub={name} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`افتح ترجمة ${who}`} onPress={open} palette={palette} />}
-      source={sourcesOf(pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }))}>
+      source={sourcesOf([...pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }), ...factSources(person.fullName && saidBy(person.fullName) ? [person.fullName] : [], true)])}>
       <View style={{ padding: 16, gap: 12 }}>
         <PersonNames person={person} palette={palette} others={false} />
         <View accessibilityRole={many ? 'radiogroup' : undefined} accessibilityLabel={many ? `ألقاب ${who}` : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

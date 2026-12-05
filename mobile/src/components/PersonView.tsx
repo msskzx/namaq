@@ -4,7 +4,7 @@ import { usePageWidth } from '@/ui/column';
 import { CalendarDays, ChevronLeft, Link2, MapPin, Network, Waypoints } from 'lucide-react-native';
 import { factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, SAID_UNNAMED, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink, type Sayer } from '@shared/tarajim';
 import { surahName } from '@shared/quran/surahNames';
-import { counted, num } from '@shared/quran/arabicNumber';
+import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
 import { Text } from '@/ui/Text';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
@@ -19,8 +19,9 @@ import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { type Palette } from '@/lib/theme';
-import { personName, unvowelled } from '@/lib/tarajim';
+import { personName } from '@/lib/tarajim';
 import { bareName } from '@shared/tarajimLine';
+import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLife } from '@/lib/life';
 import { battleOf } from '@/lib/battles';
 import { storiesOfPerson, storyAyatOf } from '@/lib/links';
@@ -155,27 +156,10 @@ function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
   </>;
 }
 
-const either = (values: readonly string[]) => [...new Set(values)].join(' أو ');
-const numbersOf = (facts: readonly PersonFact[]) => [...new Set(facts.flatMap(fact => (typeof fact.value === 'number' ? [fact.value] : [])))].sort((a, b) => a - b);
-const wordsOf = (facts: readonly PersonFact[]) => facts.flatMap(fact => (typeof fact.value === 'number' ? [] : [unvowelled(fact.text)]));
-
-const yearsOf = (facts: readonly PersonFact[]) => {
-  const years = numbersOf(facts);
-  return either([...(years.length ? [`سنة ${years.map(num).join(' أو ')}هـ`] : []), ...wordsOf(facts)]);
-};
-
-const agesOf = (facts: readonly PersonFact[]) => {
-  const ages = numbersOf(facts);
-  const last = ages.at(-1);
-  return either([...(last === undefined ? [] : [[...ages.slice(0, -1).map(num), counted(last, ['سنة', 'سنتين', 'سنين'])].join(' أو ')]), ...wordsOf(facts)]);
-};
-
-const placesOf = (facts: readonly PersonFact[]) => either(facts.map(fact => unvowelled(fact.text).replace(/^ب(?=ال)/u, '')));
-
 function personCells(person: AppPerson, islam = false): FactCell[] {
   const f = person.sex === 'FEMALE';
   const { year, month, place, age } = person.died;
-  const months = either(wordsOf(month));
+  const months = wordsEither(month);
   return [
     ...(islam && person.islamAge.length ? [{ key: 'islam', label: f ? 'أسلمت وعمرها' : 'أسلم وعمره', readings: [{ value: agesOf(person.islamAge) }] }] : []),
     ...(year.length ? [{ key: 'year', Icon: CalendarDays, label: f ? 'وفاتها' : 'وفاته', readings: [{ value: yearsOf(year) }, ...(islam && months ? [{ value: months }] : [])] }] : []),
@@ -279,7 +263,7 @@ function PersonHero({ person, palette, linked: asked }: { person: AppPerson; pal
         {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
         {laqabs.length + person.titles.length > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {laqabs.map(laqab => <Chip key={laqab} label={laqab} on={false} small role="text" palette={palette} />)}
+            {laqabs.map(laqab => <Chip key={laqab} label={laqab} on={false} small role="text" accessibilityLabel={`لقب${suffixOf(person)} ${laqab}`} palette={palette} />)}
             {person.titles.map(title => (
               <Chip key={title.title} label={title.name} on={false} small role={linked && title.shared ? 'button' : 'text'} palette={palette}
                 onPress={linked && title.shared ? () => goTo({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
