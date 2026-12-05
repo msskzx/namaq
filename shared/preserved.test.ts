@@ -30,6 +30,7 @@ import { drawnReport, type AppStory } from './stories/story';
 import type { AppHadith } from './hadith';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
+import { BALAGHA_DEVICES, kashshafAt, kashshafSentences, type KashshafData } from './quran/kashshaf';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -40,12 +41,12 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 
 // see docs/release-plan.md
 const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts'];
+  'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
 const STILL_RUNS: Record<string, readonly string[]> = {
   tafsirRuns: ['mobile/src/components/quran/text/BookRuns.tsx', 'mobile/src/components/scenes/RahmanPage.tsx'],
-  kashshafRuns: ['mobile/src/components/BalaghaSheet.tsx'],
+  kashshafRuns: [],
   nameRuns: ['mobile/src/components/scenes/RahmanPage.tsx'],
   quoteRuns: [],
   runsIn: ['mobile/src/screens/book.tsx'],
@@ -280,5 +281,25 @@ describe("a book's words reach the screen only through Preserved, as the book ha
         expect(bookText(chain.text) + bookText(words.text), `${book} ${n}`).toBe(route.text);
       }
     }
+  });
+
+  it("draws al-Zamakhshari's passage whole, sentence by sentence, with the names of the devices he uses outside his words (owner, 2026-12-05)", () => {
+    const kashshaf = JSON.parse(readFileSync(join(ROOT, 'data/books/kashshaf.json'), 'utf8')) as KashshafData;
+    expect(kashshaf.entries.length).toBeGreaterThan(0);
+    let named = 0;
+    kashshaf.entries.forEach(([surah, from], at) => {
+      const found = kashshafAt(kashshaf, `${surah}:${from}`)!;
+      if (found.at !== at) return;
+      const sentences = kashshafSentences(found);
+      expect(sentences.map(one => bookText(one.passage.text)).join(''), `${surah}:${from}`).toBe(found.text);
+      for (const one of sentences) {
+        expect(one.passage.cut === true, `${surah}:${from}`).toBe(sentences.length > 1);
+        if (one.said === null) continue;
+        named++;
+        expect(one.devices.length, `${surah}:${from}`).toBeGreaterThan(0);
+        for (const device of one.devices) expect(BALAGHA_DEVICES).toContain(device);
+      }
+    });
+    expect(named).toBeGreaterThan(0);
   });
 });
