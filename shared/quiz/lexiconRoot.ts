@@ -49,7 +49,7 @@ const shared = (a: string, b: string) => {
   }).length;
 };
 
-const spelledIn = (root: string, surface: string) => {
+export const spelledIn = (root: string, surface: string) => {
   let at = 0;
   for (const letter of surface) if (letter === root[at]) at++;
   return at === root.length;
@@ -72,11 +72,11 @@ function nearOf(answer: number): Heading[] {
 }
 
 const SHORTEST_FORM = 3;
-const formsOf = (word: string, lemma: string) => [...new Set([word, lemma].flatMap(text => affixForms(mukhtarFold(daggerAsAlif(text)))))].filter(form => form.length >= SHORTEST_FORM);
+export const lexiconWordForms = (word: string, lemma: string) => [...new Set([word, lemma].flatMap(text => affixForms(mukhtarFold(daggerAsAlif(text)))))].filter(form => form.length >= SHORTEST_FORM);
 
 function wrongOf(word: string, lemma: string, answer: number, random: Random | null): number[] {
   const own = new Set(rootLetters(word));
-  const forms = formsOf(word, lemma);
+  const forms = lexiconWordForms(word, lemma);
   const near = nearOf(answer).filter(heading => [...heading.letters].every(letter => own.has(letter) || WEAK.has(letter)));
   const shown = new Set([mukhtarHeading(answer)]);
   const picked: number[] = [];

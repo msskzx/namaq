@@ -124,7 +124,7 @@ import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './Rahma
 import { prophetStory } from '@/lib/prophets';
 import gharib from '@shared/data/quran/gharib';
 import { wordsOf as gharibWordsOf } from '@shared/quran/gharib';
-import { corpusWords, lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
+import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { mukhtarOfRoot } from '@shared/lexicon/mukhtar';
 import { mukhtarSource } from './MukhtarCard';
 import Preserved from '@/ui/Preserved';
@@ -1237,17 +1237,21 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
 }
 
 const LEXICON_AYAH = GHARIB_AYAH;
+const lexiconEntryOf = (text: string) => {
+  const roots = [...new Set(text.split('+').map(lemma => wordCounts.lemmas[Number(lemma)]?.[2]).filter(Boolean))];
+  return roots.length === 1 ? mukhtarOfRoot(roots[0]) : null;
+};
+
 const lexiconItems = () => {
   const seen = new Set<number>();
   return wordCounts.ayat.flatMap((ayat, s) => ayat.flatMap((text, a) => {
     const key = `${s + 1}:${a + 1}`;
     if (ayahMushafWords(key).length > LEXICON_AYAH) return [];
     const word = text.split(' ').findIndex(entry => {
-      const roots = [...new Set(entry.split('+').map(lemma => wordCounts.lemmas[Number(lemma)]?.[2]).filter(Boolean))];
-      const found = roots.length === 1 ? mukhtarOfRoot(roots[0]) : null;
+      const found = lexiconEntryOf(entry);
       return !!found && !seen.has(found.at) && !!seen.add(found.at);
     });
-    return word < 0 ? [] : [`${key}:${mushafWords(key, word)[0]}`];
+    return word < 0 ? [] : [`${key}:${word}`];
   }));
 };
 
@@ -1256,15 +1260,15 @@ const spanOf = (at: number[]): [number, number] => [Math.min(...at), Math.max(..
 function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
   const [surah, ayah, word] = id.split(':').map(Number);
   const key = `${surah}:${ayah}`;
-  const roots = lemmasAtMushafWord(wordCounts, key, word).map(lemma => wordCounts.lemmas[lemma][2]).filter(Boolean);
-  const found = roots.length ? mukhtarOfRoot(roots[0]) : null;
+  const text = wordCounts.ayat[surah - 1]?.[ayah - 1]?.split(' ')[word];
+  const found = text ? lexiconEntryOf(text) : null;
   if (!found) return null;
   const read = () => goTo({ pathname: '/lexicon-entry', params: { at: String(found.at) } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.lexicon} title="من المعجم" sub={`${shortNames[surah] ?? ''} ${num(ayah)}`} open={topic('/lexicon', 'افتح المعجم')} palette={palette} />}
       open={<OpenButton label="افتح المادة" onPress={read} palette={palette} />} source={mukhtarSource(found)}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 18 }}>
-        <LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [spanOf(mushafWords(key, corpusWords(key, word)[0]))], number: ayah }]} menu={key} palette={palette} />
+        <LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [spanOf(mushafWords(key, word))], number: ayah }]} menu={key} palette={palette} />
       </View>
       <View style={{ height: 1, marginHorizontal: 14, backgroundColor: palette.rule, opacity: 0.6 }} />
       <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}>

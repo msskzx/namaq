@@ -2,12 +2,18 @@ import { describe, expect, it } from 'vitest';
 import generated from '../data/quran/words.json';
 import { lemmasAtMushafWord, type WordsData } from '../quran/words';
 import { mukhtarFold, mukhtarFolded, mukhtarHeading, mukhtarOfRoot } from '../lexicon/mukhtar';
-import { lexiconRootQuiz } from './lexiconRoot';
+import { rootLetters } from '../quran/normalize';
+import { lexiconRootQuiz, lexiconWordForms, spelledIn } from './lexiconRoot';
 
 const words = generated as unknown as WordsData;
 const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const whole = { range: null, filters: {} };
 const questions = lexiconRootQuiz.questions(whole, 'medium', seeded(1));
+const asked = (question: (typeof questions)[number]) => {
+  const [key, word] = [question.ayahKey!, question.marked![0]];
+  const root = words.lemmas[lemmasAtMushafWord(words, key, word).find(lemma => words.lemmas[lemma][2])!];
+  return { text: question.quran![word], lemma: root[0] };
+};
 
 describe('«في أي مادة؟»', () => {
   it("asks for the Mukhtar heading that holds the word's root, offering four of the book's own headings", () => {
@@ -21,18 +27,28 @@ describe('«في أي مادة؟»', () => {
     }
   });
 
-  it('never asks a word that spells its root plainly («حَرَّمَ» in «ح ر م»)', () => {
+  it('never asks a word that spells its heading plainly («حَرَّمَ» in «ح ر م»)', () => {
+    for (const question of questions) {
+      const heading = mukhtarHeading(Number(question.correctAnswer))!;
+      expect(spelledIn(rootLetters(heading), rootLetters(asked(question).text)), question.key).toBe(false);
+    }
     const baqara = lexiconRootQuiz.questions({ range: null, filters: { surahs: '2' } }, 'medium', seeded(3));
     expect(baqara.length).toBeGreaterThan(0);
     expect(baqara.map(question => question.quran![question.marked![0]])).not.toContain('حَرَّمَ');
   });
 
-  it('offers four different headings, none of them a wrong one whose entry writes the word («يَصِلُونَ» is never offered «ص ل ل», which has «يَصِلُّ»)', () => {
-    for (const question of questions) expect(new Set(question.choices.map(choice => choice.labelArabic)).size, question.key).toBe(4);
-    for (let seed = 1; seed <= 5; seed++) {
-      const nisa = lexiconRootQuiz.questions({ range: null, filters: { surahs: '4' } }, 'medium', seeded(seed)).find(question => question.ayahKey === '4:90' && question.quran![question.marked![0]] === 'يَصِلُونَ');
-      if (nisa) expect(nisa.choices.map(choice => choice.labelArabic)).not.toContain('ص ل ل');
+  it('offers four different headings, and no wrong one whose entry writes the word or its lemma («يَصِلُونَ» is never offered «ص ل ل», which has «يَصِلُّ»)', () => {
+    for (const question of questions) {
+      expect(new Set(question.choices.map(choice => choice.labelArabic)).size, question.key).toBe(4);
+      const { text, lemma } = asked(question);
+      const forms = lexiconWordForms(text, lemma);
+      for (const choice of question.choices.filter(each => each.value !== question.correctAnswer)) {
+        expect(forms.filter(form => mukhtarFolded(Number(choice.value)).includes(form)), `${question.key} ${choice.labelArabic}`).toEqual([]);
+      }
     }
+    const nisa = lexiconRootQuiz.questions({ range: null, filters: { surahs: '4' } }, 'medium', seeded(1)).find(question => question.ayahKey === '4:90' && question.quran![question.marked![0]] === 'يَصِلُونَ');
+    expect(nisa).toBeDefined();
+    expect(nisa!.choices.map(choice => choice.labelArabic)).not.toContain('ص ل ل');
   });
 
   it('asks each heading once in a quiz, never more questions than it counts, and names the book before the answer and the page after', () => {
