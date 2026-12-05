@@ -84,7 +84,7 @@ export function BookAnswers({ group, palette }: { group: Group; palette: Palette
                 <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${answer.name}، ${answer.title}، ${pageName(answer)}`}</Text>
                 {answer.cut && linked && <Button variant="plain" label="اقرأ الباقي" accessibilityLabel={`اقرأ كلام ${answer.name} كاملًا في ${answer.title}`} onPress={() => openBookPage(answer.reader, answer.page)} />}
               </View>}>
-              <BookRuns text={answer.text} quran={palette.accent} style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right', writingDirection: 'rtl' }} />
+              <BookRuns text={answer.text} quran={palette.quote} style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right', writingDirection: 'rtl' }} />
             </QuoteBar>
           </Fragment>
         ))}

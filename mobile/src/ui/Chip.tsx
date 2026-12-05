@@ -27,7 +27,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   const accent = tint ?? palette.accent;
   const filled = on && !lit;
   const banded = on && !!band;
-  const color = filled ? palette.onAccent : banded ? palette.ink : on ? accent : muted ? palette.muted : palette.ink;
+  const color = filled ? (tint ? palette.onTint : palette.onAccent) : banded ? palette.ink : on ? accent : muted ? palette.muted : palette.ink;
   if (onClear) return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32, paddingStart: 12, paddingEnd: 4, flexShrink: 1, borderRadius: 999, borderWidth: 1, borderColor: palette.rule }}>
       <Text numberOfLines={1} style={{ flexShrink: 1, color: palette.ink, fontSize: 14 }}>{label}</Text>
@@ -38,8 +38,8 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
     <Tap onPress={onPress} disabled={!onPress} hitSlop={small ? 6 : 4} accessibilityRole={role} accessibilityLabel={accessibilityLabel}
       accessibilityState={role === 'radio' ? { checked: on } : role === 'text' ? undefined : { selected: on }} aria-selected={role === 'tab' ? on : undefined} aria-checked={role === 'radio' ? on : undefined}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, ...(grow ? { flexGrow: 1, justifyContent: 'center' as const } : null), ...(small ? { height: 32 } : { minHeight: 36 }), paddingHorizontal: quran ? 14 : 12, borderRadius: 999,
-        borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid', borderColor: banded ? band : on || dashed ? accent : muted ? 'transparent' : palette.rule,
-        backgroundColor: filled ? accent : banded ? band : on ? palette.paperDeep : 'transparent', opacity: pressed ? 0.6 : 1 })}>
+        borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid', borderColor: banded ? band : filled ? (tint ?? palette.accent) : on || dashed ? accent : muted ? 'transparent' : palette.rule,
+        backgroundColor: filled ? (tint ?? palette.accentFill) : banded ? band : on ? palette.paperDeep : 'transparent', opacity: pressed ? 0.6 : 1 })}>
       {check && on && <Check size={13} color={color} />}
       {Icon && <Icon size={15} color={color} />}
       {quran ? <QuranWord look={{ color }}>{label}</QuranWord> : <Text style={{ flexShrink: 1, fontSize: small ? 14 : 15, color, textAlign: 'center' }}>{label}</Text>}

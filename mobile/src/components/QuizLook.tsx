@@ -136,7 +136,7 @@ function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
     <View style={{ gap: 14 }}>
       {chapters.map(chapter => (
         <View key={chapter.title}>
-          <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 6 }}>{chapter.title}</Text>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 6 }}>{chapter.title}</Text>
           {chapter.verses.map(verse => <TuhfaVerse key={verse.number} verse={verse} marked={verse.number === mark} palette={palette} />)}
         </View>
       ))}

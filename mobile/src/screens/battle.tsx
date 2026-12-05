@@ -87,7 +87,7 @@ export function BattleView({ battle, palette, page = false }: { battle: AppBattl
     {battle.place ? <View style={page ? { marginHorizontal: -16, marginTop: -16, aspectRatio: 1 / MAP_ASPECT } : { aspectRatio: 1 / MAP_ASPECT }}><BattleMap places={[battle.place]} palette={palette} /></View> : null}
     <Head battle={battle} palette={palette} />
     {battle.moments.length ? <>
-      <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 18, textAlign: 'right', marginTop: 10 }}>{courseTitle(battle.kind?.value)}</Text>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right', marginTop: 10 }}>{courseTitle(battle.kind?.value)}</Text>
       {battle.moments.map((moment, i) => <Scene key={`scene-${moment.title}`} moment={moment} n={i + 1} palette={palette} head={head} />)}
     </> : null}
     {Object.values(battle.counts).some(Boolean) ? <Section title="العدد" palette={palette} share={{ head }}><Counts battle={battle} palette={palette} /></Section> : null}

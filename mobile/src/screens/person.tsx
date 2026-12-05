@@ -69,7 +69,7 @@ function Part({ n, title, palette, children, above, row, source, head, pad, gap 
   source?: QuizSource[] }) {
   return (
     <View style={{ gap: 8 }}>
-      <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
       {above}
       <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} row={row} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`}
         shareHead={<>{head}<Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
@@ -157,7 +157,7 @@ function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
         </View>
         {open && <View style={{ gap: 4, paddingTop: 6 }}>
           <QuoteBar palette={palette}>
-            <Preserved passage={open.found.passage} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+            <Preserved passage={open.found.passage} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
           </QuoteBar>
           <Reference sources={mukhtarSource(open.found)} palette={palette} />
           <View style={{ flexDirection: 'row' }}>

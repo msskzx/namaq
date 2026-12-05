@@ -67,7 +67,7 @@ function JuzStrip({ rows, onJuz, palette }: { rows: readonly JournalRow[]; onJuz
 
 const SurahHead = ({ surah, palette }: { surah: number; palette: Palette }) => (
   <View accessibilityRole="header" style={{ alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.rule }}>
-    <Text style={{ color: palette.accent, fontSize: 18 }}>سورة {surahName(surah)}</Text>
+    <Text style={{ color: palette.ink, fontSize: 18 }}>سورة {surahName(surah)}</Text>
   </View>
 );
 
@@ -155,7 +155,7 @@ export default function LibraryScreen() {
         renderItem={({ item: row }) => row.row === 'surah'
           ? <SurahHead surah={row.surah} palette={palette} />
           : row.row === 'others'
-          ? <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
+          ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
           : <View style={{ gap: 6 }}>
             <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry)}</Text>
             {entryCard(row.entry)}

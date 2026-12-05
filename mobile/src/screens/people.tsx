@@ -44,7 +44,7 @@ export default function PeopleScreen() {
         {parts.length === 0 && <Empty text="لا أحد بهذا الاسم في التراجم المضافة بعد" palette={palette} />}
         {parts.map(part => (
           <View key={part.heading} style={{ gap: 6 }}>
-            <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 16, textAlign: 'right', marginTop: 6 }}>{part.heading}</Text>
+            <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: 6 }}>{part.heading}</Text>
             <PersonRows people={part.people} palette={palette} line={line} />
           </View>
         ))}
