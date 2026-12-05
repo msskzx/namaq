@@ -44,9 +44,12 @@ test.beforeEach(async ({ page }) => {
 test("the quizzes tab: a science's tree puts the tapped kind's question on the page, and the setup still mixes the written kinds", async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الاختبارات').click();
-  // The four sciences (owner, 2026-11-23: the three designs joined), each with its tree of kinds under a live question.
-  await expect(page.getByRole('tab', { name: 'القرآن', exact: true })).toBeVisible();
-  await page.getByRole('tab', { name: 'السيرة', exact: true }).click();
+  // One page to start from: the solo and group quizzes, then the four sciences, each opening its own page with its tree
+  // of kinds on top and the tapped kind's question under it (owner, 2026-12-05: design ب, tree above the question).
+  await expect(page.getByRole('link', { name: 'اختبار فردي' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'اختبار جماعي' })).toBeVisible();
+  await page.getByRole('link', { name: 'السيرة والتاريخ' }).click();
+  await expect(page).toHaveURL(/\/quiz\/science\?id=history/);
   await page.getByRole('radio', { name: 'ما كنيته؟', exact: true }).click();
   await expect(page.getByRole('radio', { name: 'ما كنيته؟', exact: true })).toBeChecked();
   await expect(page.getByRole('heading', { name: 'ما كنيته؟', exact: true })).toBeVisible();
@@ -69,8 +72,7 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
 });
 
 test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered gives al-Nawawi\'s line as «الشاهد», and one «افتح» to the place', async ({ page }) => {
-  await open(page, '/quizzes');
-  await page.getByRole('tablist', { name: 'العلوم' }).getByRole('tab', { name: 'الحديث', exact: true }).click();
+  await open(page, '/quiz/science?id=hadith');
   await page.getByRole('radio', { name: 'من راوي الحديث؟', exact: true }).click();
   // The hadith opens folded, «النص كاملًا» under it (owner, 2026-11-24: sketch question-look design أ).
   await expect(page.getByRole('button', { name: 'النص كاملًا' })).toBeVisible();
@@ -99,14 +101,21 @@ test.describe('a question answered wrong', () => {
   // Missed in the feed, its rest over yesterday (shared/quiz/missedQuestions.ts).
   test.use({ seed: { 'missed-questions': { 'TARAJIM_KUNYA:11': { kind: 'TARAJIM_KUNYA', seed: 11, step: 1, due: Date.now() - 86_400_000 } } } });
 
-  test('comes back in «عادت إليك», and a tap asks it again on the page', async ({ page }) => {
+  test('comes back in «عادت إليك», a card that opens those questions on a page of their own', async ({ page }) => {
     await open(page, '/');
     await tab(page, 'الاختبارات').click();
-    await expect(page.getByRole('heading', { name: 'عادت إليك' })).toBeVisible();
-    await page.getByRole('button', { name: 'أجب: ما كنيته؟' }).click();
-    // Its science opens with it in the card, the leaf of its kind picked.
-    await expect(page.getByRole('tab', { name: 'السيرة', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('radio', { name: 'ما كنيته؟', exact: true })).toBeChecked();
+    // Owner, 2026-12-05: the card on the quizzes page, the questions alone on their page.
+    await page.getByRole('link', { name: 'عادت إليك' }).click();
+    await expect(page).toHaveURL(/\/quiz\/missed/);
+    await expect(page.getByRole('heading', { name: 'ما كنيته؟', exact: true })).toBeVisible();
+  });
+});
+
+test.describe('with nothing to go over', () => {
+  test('the quizzes page shows no «عادت إليك» card', async ({ page }) => {
+    await open(page, '/quizzes');
+    await expect(page.getByRole('link', { name: 'السيرة والتاريخ' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'عادت إليك' })).toHaveCount(0);
   });
 });
 

@@ -44,7 +44,7 @@ describe('complete branch tree answers', () => {
   // Quizzes draw the matrix only (owner, 2026-11-17): no tree, no view switch, no rotate button.
   it('draws the graded answer as the ayah cards, each ayah with its verdict, and saves the tree address', async () => {
     quranContexts.mockReset().mockImplementation(async (keys: string[]) => contexts(keys));
-    render(fresh(<BranchFeedback question={question} typed={[typed[0], typed[1], typed[3], 'wrong']} names={{}} ar={false} />));
+    render(fresh(<BranchFeedback question={question} typed={[typed[0], typed[1], typed[2], 'wrong']} names={{}} ar={false} />));
     expect(await screen.findByRole('region', { name: 'مصفوفة الآيات' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Answer tree' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Show tree|tree/i })).toBeNull();
@@ -126,9 +126,9 @@ describe('complete branch tree answers', () => {
     expect(branchesCorrect(question, [...typed, 'extra'])).toBe(false);
   });
 
-  it('accepts sibling leaves in either order but preserves their parent', () => {
-    expect(branchesCorrect(question, [typed[0], typed[1], typed[3], typed[2]])).toBe(true);
-    expect(branchesCorrect(question, [typed[2], typed[1], typed[0], typed[3]])).toBe(false);
+  it('grades each leaf against its own ayah, so swapped sibling answers are wrong (owner, 2026-12-05)', () => {
+    expect(branchesCorrect(question, typed)).toBe(true);
+    expect(branchesCorrect(question, [typed[0], typed[1], typed[3], typed[2]])).toBe(false);
   });
 
   it('shows recite-mode boxes at every non-root node without showing their text or citations', () => {

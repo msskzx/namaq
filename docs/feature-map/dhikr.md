@@ -8,10 +8,11 @@ flowchart RL
   style me stroke-width:3px
   in0(["الأدوات والأذكار"]) --> me
   in1(["الرئيسية"]) --> me
-  in2(["الاختبارات"]) --> me
-  in3(["مدونتي"]) --> me
-  in4(["البحث"]) --> me
-  in5(["القرآن"]) --> me
+  in2(["عادت إليك"]) --> me
+  in3(["العلم"]) --> me
+  in4(["مدونتي"]) --> me
+  in5(["البحث"]) --> me
+  in6(["القرآن"]) --> me
   me -- "…" --> out0["الأدوات والأذكار"]
 ```
 
@@ -19,7 +20,8 @@ flowchart RL
 
 - [الأدوات والأذكار](utilities.md)
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [القرآن](quran.md)

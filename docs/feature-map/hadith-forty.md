@@ -6,14 +6,6 @@
 flowchart RL
   me["حديث الأربعين"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["البحث"]) --> me
-  in4(["القرآن"]) --> me
-  in5(["الحديث"]) --> me
-  in6(["كتاب الحديث"]) --> me
-  in7(["حديث الصحيح"]) --> me
   me -- "…" --> out0["الحديث"]
   me -- "…" --> out1["رواية الصحيح"]
 ```
@@ -21,7 +13,8 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
