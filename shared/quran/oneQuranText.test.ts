@@ -86,7 +86,6 @@ const MENU_OFF: Record<string, string> = {
   'mobile/src/components/NoteSheet.tsx': 'a sheet',
   'mobile/src/components/ReaderSheets.tsx': 'a sheet',
   'mobile/src/components/WordSheet.tsx': 'a sheet',
-  'mobile/src/components/QiraatPlace.tsx': 'the readings card\'s lines picture',
 };
 
 function menuValues(text: string): string[] {
