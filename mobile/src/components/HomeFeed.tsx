@@ -35,7 +35,7 @@ import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
 import balaghaTerms from '@shared/data/quran/balaghaTerms';
 import { plainName, examplesOf, termPassage, termSource } from '@shared/quran/balaghaTerms';
-import { BookWords, ExampleAyat, ayatName } from './BalaghaTerm';
+import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS } from '@shared/books';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -55,15 +55,15 @@ import { BattleYears } from './battles/BattleTimeline';
 import { yearTitle } from '@shared/battles/timeline';
 import TapRow from '@/ui/TapRow';
 import { STORIES } from '@/lib/stories';
-import { FORTY, fortyEntry, HADITH } from '@/lib/hadith';
-import { fromSahihayn, rajabFeedPassages, recordedIn, type RajabChapter } from '@shared/hadith';
+import { FORTY, fortyEntry, HADITH, RAJAB } from '@/lib/hadith';
+import { fromSahihayn, rajabFeedPassages, recordedIn } from '@shared/hadith';
 import HadithBooks from '@/components/HadithBooks';
-import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
 import TitleCells from '@/ui/TitleCells';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
+import FadeCut from '@/ui/FadeCut';
 import { momentWords } from '@shared/hadith/reportText';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
@@ -180,7 +180,6 @@ import { openDhikr } from '@/lib/adhkar';
 import { HADITH_TERMS, termNamed, termsOfVerse } from '@shared/hadith/bayquniyya';
 import { TermVerses, bayquniyyaSource } from './Bayquniyya';
 import { DhikrBody } from './Adhkar';
-import { dataOf } from '@shared/appData';
 import { useCarried } from '@/lib/hooks/useCarried';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
@@ -189,7 +188,6 @@ import { useNow } from '@/lib/hooks/useNow';
 import { runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
 import { ayahBookmarkOf, savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
 
-const rajab = dataOf(rajabFile);
 
 type IconType = (props: LucideProps) => React.ReactNode;
 
@@ -988,8 +986,6 @@ const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: stri
 const JUZ_READ = 'juz-read';
 const juzRead = (day: number) => readJson(JUZ_READ, isNumberIn(0, Infinity)) === day;
 
-const JUZ_LINES = 4;
-
 function JuzPost({ palette }: { palette: Palette }) {
   const { day, date, juz } = useToday();
   const [read, setRead] = useState(() => juzRead(day));
@@ -1003,7 +999,7 @@ function JuzPost({ palette }: { palette: Palette }) {
       open={<OpenButton label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />} press={{ onPress: open, label: `أول ${juzLabel(juz)}، الصفحة ${num(page)} من المصحف` }}
       actions={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />}
       source={sourcesOf([mushafPage(start.surah, page)])}>
-      <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}><PageTop page={page} lines={JUZ_LINES} palette={palette} /></View>
+      <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}><PageTop page={page} palette={palette} /></View>
     </Post>
   );
 }
@@ -1146,7 +1142,7 @@ export function SiraBody({ story, palette, inset = 16 }: { story: AppStory; pale
 
 const FEED_FORTY = FORTY.entries.filter(fromSahihayn);
 
-const RAJAB_PASSAGES = rajabFeedPassages(rajab as RajabChapter[], FORTY.entries);
+const RAJAB_PASSAGES = rajabFeedPassages(RAJAB, FORTY.entries);
 const rajabId = ({ chapter, passage }: (typeof RAJAB_PASSAGES)[number]) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]));
 
 function RajabPost({ id, palette }: { id: string; palette: Palette }) {
@@ -1202,6 +1198,9 @@ function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette
   );
 }
 
+const RECORDED_LINES = 3;
+const RECORDED_LINE = 34;
+
 function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
   const entry = FEED_FORTY.find(each => String(each.n) === id);
   if (!entry) return null;
@@ -1211,7 +1210,7 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
       source={sourcesOf(uniqueSources([...entry.records.map(recordSource), compiledSource(entry)]))}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-        <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{entry.text}</Text>
+        <FadeCut lines={RECORDED_LINES} lineHeight={RECORDED_LINE} palette={palette}><Text style={{ color: palette.ink, fontSize: 18, lineHeight: RECORDED_LINE, textAlign: 'right' }}>{entry.text}</Text></FadeCut>
         <HadithBooks boxes={recordedIn(entry)} palette={palette} />
       </View>
     </Post>
@@ -1219,6 +1218,7 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
 }
 
 const TERM_LINES = 5;
+const TERM_SIZE = 18;
 
 function TermPost({ id, day, palette }: { id: string; day: number; palette: Palette }) {
   const term = balaghaTerms.terms.find(each => each.name === id);
@@ -1235,7 +1235,7 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
       source={sourcesOf([termSource(quote)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>
-        <BookWords passage={termPassage(quote)} palette={palette} lines={TERM_LINES} size={18} />
+        <FadeCut lines={TERM_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={termPassage(quote)} palette={palette} size={TERM_SIZE} /></FadeCut>
         {example && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>من أمثلته</Text>
