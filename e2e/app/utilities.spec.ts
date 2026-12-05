@@ -1,6 +1,6 @@
 import { dhikrById } from '../../shared/adhkar';
 import type { Locator, Page } from '@playwright/test';
-import { expect, open, test } from './fixtures';
+import { expect, open, swipePager, test } from './fixtures';
 
 // The utilities open from home's buttons (owner, 2026-11-18): «القبلة» on the qibla, «الأذكار» on the adhkar. Two pages
 // since 2026-11-23: «الأدوات» (the date, the prayer times, the qibla under them) and «الأذكار».
@@ -81,11 +81,12 @@ test('the adhkar: a time, its list, a dhikr open with its count kept for the day
   await expect(ring).toHaveAccessibleName('عُدَّ مرة، ٠ من ٣');
   for (const n of ['١', '٢']) { await ring.click(); await expect(ring).toHaveAccessibleName(`عُدَّ مرة، ${n} من ٣`); }
   await ring.click();
-  // Said three times, it is kept for today, and the next dhikr comes in; «السابق» goes back to it, done.
+  // Said three times, it is kept for today, and the next dhikr comes in; a swipe back shows it done (owner, 2026-12-05: no previous/next row).
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('adhkar-said') ?? 'null')?.counts)).toEqual({ 'morning:morning-evening-name': { n: 3, of: 3 } });
   await expect(page.getByLabel(/^الذكر .*، قلت ١$/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'عُدَّ مرة، ٣ من ٣' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'السابق' }).click();
+  await expect(page.getByRole('button', { name: 'السابق' })).toHaveCount(0);
+  await swipePager(page, -1);
   const done = page.getByRole('button', { name: 'عُدَّ مرة، ٣ من ٣' }).filter({ visible: true }).first();
   await expect(done).toBeDisabled();
   await page.reload();
