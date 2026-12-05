@@ -7,7 +7,7 @@ import type { Palette } from '@/lib/theme';
 
 const KINDS = [
   { label: 'السور', Icon: FEATURE_ICON.ayat, open: () => goTo('/ayat') },
-  { label: 'التراجم', Icon: FEATURE_ICON.person, open: () => goTo('/people') },
+  { label: 'كل التراجم', Icon: FEATURE_ICON.person, open: () => goTo('/people') },
   { label: 'الغزوات والمعارك', Icon: FEATURE_ICON.battles, open: () => goTo('/atlas') },
   { label: 'الحديث', Icon: FEATURE_ICON.hadith, open: () => goTo('/hadith') },
   { label: 'الأذكار', Icon: FEATURE_ICON.adhkar, open: () => openUtility('adhkar') },

@@ -2927,7 +2927,7 @@
   "line": 10,
   "owner": "KINDS",
   "key": "open",
-  "label": "التراجم",
+  "label": "كل التراجم",
   "how": "goTo",
   "route": "/people",
   "opens": "كل التراجم",
