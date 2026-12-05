@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookText } from '../bookText';
-import { isChapter, mukhtarEntry, mukhtarHead, mukhtarOfRoot, mukhtarPointsAt, mukhtarRootOf, mukhtarSearch, mukhtarSize } from './mukhtar';
+import { headingLetters, isChapter, mukhtarEntry, mukhtarHeading, mukhtarHead, mukhtarOfRoot, mukhtarPointsAt, mukhtarRootOf, mukhtarSearch, mukhtarSize } from './mukhtar';
 
 const findAt = (start: string) => [...Array(mukhtarSize()).keys()].find(at => mukhtarEntry(at).entry[4].startsWith(start))!;
 const key = (at: number) => mukhtarEntry(at).entry[0];
@@ -50,5 +50,17 @@ describe('Mukhtar al-Sihah reader', () => {
 
   it('names the Quran roots an entry explains', () => {
     expect(mukhtarRootOf(mukhtarOfRoot('كتب')!.at)).toContain('كتب');
+  });
+
+  it('splits every heading into its letters, also where the book writes no space after a letter that does not join («أب ب» is أ ب ب, «هـ» one letter)', () => {
+    const headings = Array.from({ length: mukhtarSize() }, (_, at) => mukhtarHeading(at)).filter((heading): heading is string => !!heading);
+    expect(headings).toContain('أب ب');
+    for (const heading of headings) {
+      const letters = headingLetters(heading);
+      expect(letters.join(''), heading).toBe(heading.replace(/\s+/g, ''));
+      for (const letter of letters) expect(letter, heading).toMatch(/^[ء-ي]ـ?$/);
+    }
+    expect(headingLetters('أب ب')).toEqual(['أ', 'ب', 'ب']);
+    expect(headingLetters('أ ل هـ')).toEqual(['أ', 'ل', 'هـ']);
   });
 });

@@ -125,7 +125,7 @@ import { prophetStory } from '@/lib/prophets';
 import gharib from '@shared/data/quran/gharib';
 import { wordsOf as gharibWordsOf } from '@shared/quran/gharib';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
-import { mukhtarHeading, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
+import { headingLetters, mukhtarHeading, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
 import { mukhtarSource } from './MukhtarCard';
 import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
@@ -1261,7 +1261,7 @@ function RootLetters({ heading, palette }: { heading: string | null; palette: Pa
   if (!heading) return null;
   return (
     <View accessible accessibilityLabel={`المادة ${heading}`} style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginBottom: 12 }}>
-      {heading.split(' ').map((letter, at) => (
+      {headingLetters(heading).map((letter, at) => (
         <View key={at} style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           {at > 0 && <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: palette.rule }} />}
           <Text style={{ color: palette.ink, fontSize: 30, lineHeight: 44 }}>{letter}</Text>
