@@ -2742,7 +2742,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 114,
+  "line": 117,
   "owner": "RahmanScene",
   "key": "onPress",
   "label": "رجوع",
@@ -2755,7 +2755,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 175,
+  "line": 174,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3218,7 +3218,7 @@
  },
  {
   "file": "mobile/src/components/scenes/RahmanPage.tsx",
-  "line": 119,
+  "line": 116,
   "owner": "Hadith",
   "key": "onPress",
   "label": "افتح الحديث كاملًا: ‹›",
