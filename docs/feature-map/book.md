@@ -26,7 +26,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:121](../../mobile/src/screens/book.tsx#L121) |
+| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:123](../../mobile/src/screens/book.tsx#L123) |
 
 ## Sheets
 

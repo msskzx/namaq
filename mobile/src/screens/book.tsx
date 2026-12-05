@@ -33,6 +33,8 @@ import { useDebounced } from '@/lib/hooks/useDebounced';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
+import { useRecentSearches } from '@/lib/recentSearches';
+import RecentSearches from '@/components/RecentSearches';
 
 // see docs/plans/book-reader.md
 export default function BookScreen() {
@@ -268,6 +270,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
   const here = pages[page]?.slices[0]?.entry ?? 0;
   const hereSurah = entries[here]?.surah;
   const [query, setQuery] = useState('');
+  const recent = useRecentSearches(`book:${id}`);
   const settled = useDebounced(query, 250);
   const found = useMemo(() => ({ ...searchBook(entries, pages, settled), query: settled }), [settled, entries, pages]);
   const row = { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: `${palette.rule}66` } as const;
@@ -303,7 +306,12 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
       )}
       {kept === 'search' && (
         <View style={{ flex: 1 }}>
-          <SearchField value={query} onChangeText={setQuery} placeholder="كلمة أو عبارة في الكتاب" label="ابحث في الكتاب" palette={palette} style={{ marginHorizontal: 16, marginBottom: 6 }} />
+          <SearchField value={query} onChangeText={setQuery} onSubmitEditing={() => recent.remember(query)} placeholder="كلمة أو عبارة في الكتاب" label="ابحث في الكتاب" palette={palette} style={{ marginHorizontal: 16, marginBottom: 6 }} />
+          {!query.trim() && (
+            <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+              <RecentSearches title="بحثت في هذا الكتاب" searches={recent.searches} onPick={setQuery} onForget={recent.forget} onForgetAll={recent.forgetAll} palette={palette} />
+            </View>
+          )}
           {found.query === query && query.trim() && (
             <Text style={{ color: palette.muted, fontSize: 13, paddingHorizontal: 16, textAlign: 'right' }}>
               {found.hits.length ? `${found.more ? 'أول ' : ''}${num(found.hits.length)} موضعًا` : 'لا يوجد هذا في الكتاب.'}
@@ -315,7 +323,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
               const slice = at.slices.find(item => item.entry === hit.entry);
               const paragraph = Math.max(entries[hit.entry].text.lastIndexOf('\n', hit.at) + 1, slice?.from ?? 0);
               return (
-                <Pressable onPress={() => onGo({ entry: hit.entry, at: paragraph }, true)} accessibilityRole="link" style={row}>
+                <Pressable onPress={() => { recent.remember(query); onGo({ entry: hit.entry, at: paragraph }, true); }} accessibilityRole="link" style={row}>
                   <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
                     {hit.before}<Text style={{ color: palette.accent }}>{hit.match}</Text>{hit.after}
                   </Text>

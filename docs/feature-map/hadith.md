@@ -21,6 +21,7 @@ flowchart RL
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
 - [كتاب الحديث](hadith-book.md)
 - [حديث الأربعين](hadith-forty.md)
 - [أبواب الكتاب](hadith-kitab.md)

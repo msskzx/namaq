@@ -9,6 +9,9 @@ import { back } from '@/lib/ways';
 import { usePalette } from '@/lib/theme';
 import { SearchResults, useAppSearch } from '@/components/SearchResults';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
+import { useRecentSearches } from '@/lib/recentSearches';
+import RecentSearches from '@/components/RecentSearches';
+import { SearchKinds } from '@/components/SearchKinds';
 
 // see docs/plans/search-everything.md
 export default function SearchScreen() {
@@ -22,13 +25,20 @@ export default function SearchScreen() {
   const [open, setOpen] = useState<SearchKind | null>(null);
   useAdjustOn([query], () => setOpen(null));
   const { found, waiting } = useAppSearch(query);
+  const recent = useRecentSearches('all');
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (open ? setOpen(null) : back())} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث', label: 'ابحث في كل شيء' }} />
+      <TopBar back={() => (open ? setOpen(null) : back())} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث', label: 'ابحث في كل شيء', onSubmitEditing: () => recent.remember(query) }} />
       <ScrollView ref={scroll} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 4, paddingBottom: bottom, gap: 14 }}>
         {!waiting && found.query !== '' && !(open ? found.groups.some(group => group.kind === open) : found.groups.length) && <Empty text="لا توجد نتيجة مطابقة." palette={palette} />}
-        <SearchResults groups={found.groups} open={open} onOpen={setOpen} palette={palette} />
+        {query.trim() === '' && (
+          <>
+            <RecentSearches title="بحثت مؤخرًا" searches={recent.searches} onPick={setQuery} onForget={recent.forget} onForgetAll={recent.forgetAll} palette={palette} />
+            <SearchKinds palette={palette} />
+          </>
+        )}
+        <SearchResults groups={found.groups} open={open} onOpen={setOpen} onPick={() => recent.remember(query)} palette={palette} />
       </ScrollView>
     </View>
   );

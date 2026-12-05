@@ -79,3 +79,6 @@ export const utilityView = setting<UtilityView>('utilities-view', 'tools', (valu
 
 
 export const adhkarSaid = setting<SaidToday | null>('adhkar-said', null, (value): value is SaidToday | null => value === null || isSaidToday(value));
+
+export const recentSearches = setting<Record<string, string[]>>('recent-searches', {}, (value): value is Record<string, string[]> =>
+  isRecord(value) && Object.values(value).every(list => Array.isArray(list) && list.every(isString)));

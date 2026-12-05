@@ -340,7 +340,9 @@ Holds everywhere today.
 
 ### A button named after a screen opens that screen
 
-Holds everywhere today.
+Broken in 1 places today:
+
+- «التراجم» opens كل التراجم: components/SearchKinds.tsx#KINDS
 
 ### Pages of single things link both ways
 

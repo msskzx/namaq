@@ -2910,8 +2910,73 @@
   ]
  },
  {
+  "file": "mobile/src/components/SearchKinds.tsx",
+  "line": 9,
+  "owner": "KINDS",
+  "key": "open",
+  "label": "السور",
+  "how": "goTo",
+  "route": "/ayat",
+  "opens": "الآيات",
+  "on": [
+   "البحث"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchKinds.tsx",
+  "line": 10,
+  "owner": "KINDS",
+  "key": "open",
+  "label": "التراجم",
+  "how": "goTo",
+  "route": "/people",
+  "opens": "كل التراجم",
+  "on": [
+   "البحث"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchKinds.tsx",
+  "line": 11,
+  "owner": "KINDS",
+  "key": "open",
+  "label": "الغزوات والمعارك",
+  "how": "goTo",
+  "route": "/atlas",
+  "opens": "الغزوات والمعارك",
+  "on": [
+   "البحث"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchKinds.tsx",
+  "line": 12,
+  "owner": "KINDS",
+  "key": "open",
+  "label": "الحديث",
+  "how": "goTo",
+  "route": "/hadith",
+  "opens": "الحديث",
+  "on": [
+   "البحث"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchKinds.tsx",
+  "line": 13,
+  "owner": "KINDS",
+  "key": "open",
+  "label": "الأذكار",
+  "how": "goTo",
+  "route": "/utilities",
+  "opens": "الأدوات والأذكار",
+  "on": [
+   "البحث"
+  ]
+ },
+ {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 48,
+  "line": 49,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›:1",
@@ -2925,7 +2990,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 55,
+  "line": 56,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2939,7 +3004,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2953,7 +3018,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 75,
+  "line": 76,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2967,7 +3032,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 82,
+  "line": 83,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2981,7 +3046,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 83,
+  "line": 84,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2995,7 +3060,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 83,
+  "line": 84,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3009,7 +3074,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 90,
+  "line": 91,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3023,7 +3088,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 90,
+  "line": 91,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3037,7 +3102,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 97,
+  "line": 98,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3051,7 +3116,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 97,
+  "line": 98,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3065,7 +3130,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 97,
+  "line": 98,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3079,7 +3144,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 108,
+  "line": 109,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3093,7 +3158,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 118,
+  "line": 119,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3107,7 +3172,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 124,
+  "line": 125,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3669,7 +3734,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 121,
+  "line": 123,
   "owner": "BookReader",
   "key": "openAyah",
   "label": "‹›:‹›",
