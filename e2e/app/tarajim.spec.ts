@@ -63,7 +63,8 @@ test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and
 // that names him, with its page, on the ring and in the text view alike.
 test('a relative with no page opens the sentence that names him', async ({ page }) => {
   await open(page, '/person?slug=jabr-ibn-atik');
-  await page.getByRole('button', { name: 'ابنه: عتيك', exact: true }).click();
+  // «وَلَهُ أَوْلاَدٌ» does not say a son or a daughter, so the tie is «ولده», the word for either (#1395).
+  await page.getByRole('button', { name: 'ولده: عتيك', exact: true }).click();
   await expect(page.getByRole('dialog').getByText(/وَلَهُ أَوْلاَدٌ/)).toBeVisible();
   await tapOutside(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -233,10 +234,12 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await page.goBack();
   // His ties round him: his mother opens her own page.
   await expect(page.getByRole('link', { name: /^أمه: صفية/ })).toBeVisible();
-  // His life, opened past its fold: a raid filter keeps Badr and drops the battle of the Camel; Badr opens its page.
-  await page.getByRole('button', { name: /^أظهر البقية/ }).click();
+  // His life on the year ruler, one year at a time (owner, 2026-12-04, #1393): year 36 holds the battle of the Camel and not
+  // Badr; year 2 holds Badr, which opens its page.
+  await page.getByRole('button', { name: 'السنة ٣٦', exact: true }).click();
   await expect(page.getByRole('link', { name: /معركة الجمل/ })).toBeVisible();
-  await page.getByRole('button', { name: 'الغزوات' }).click();
+  await expect(page.getByRole('link', { name: 'غزوة بدر' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
   await expect(page.getByRole('link', { name: /معركة الجمل/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'غزوة بدر' }).click();
   await expect(page).toHaveURL(/\/battle\?slug=badr/);
@@ -249,13 +252,14 @@ test('his life beside another\'s puts what they shared on one row', async ({ pag
   await expect(page.getByRole('link', { name: 'معركة الجمل' })).toHaveCount(1);
 });
 
-// A long life folds on the person page (owner, 2026-11-23: the Prophet's ﷺ is long): its first rows, then a row that opens the rest.
-test('a long life on the person page opens folded, and its fold opens the rest', async ({ page }) => {
+// A long life stays short on the person page (owner, 2026-11-23: the Prophet's ﷺ is long): the year ruler shows one year at a
+// time (owner, 2026-12-04, #1393), so Tabuk waits for its year.
+test('a long life on the person page shows one year at a time, and its year on the ruler shows the rest', async ({ page }) => {
   await open(page, '/person?slug=prophet-muhammad');
   await expect(page.getByRole('link', { name: 'غزوة تبوك', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: /^أظهر البقية/ }).click();
+  await page.getByRole('button', { name: 'السنة ٩', exact: true }).click();
   await expect(page.getByRole('link', { name: 'غزوة تبوك', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'اطوِ', exact: true }).click();
+  await page.getByRole('button', { name: 'السنة ٢', exact: true }).click();
   await expect(page.getByRole('link', { name: 'غزوة تبوك', exact: true })).toHaveCount(0);
 });
 
