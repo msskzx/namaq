@@ -58,7 +58,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     maqayis.entries.forEach((entry, at) => {
       const one = maqayisEntry(maqayis, at).passage;
       expect(one.cut, `maqayis ${at}`).toBeUndefined();
-      expect(entry[4], `maqayis ${at}`).not.toMatch(/\(\^|_{5}|<|محققه/);
+      expect(entry[4], `maqayis ${at}`).not.toMatch(/\(\^|\(¬|_{5}|<|محققه|بدأت تحقيق|هارون\s*$|الفراغة من كتابة/);
       expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `maqayis ${at}`).toBe(entry[4]);
     });
   });

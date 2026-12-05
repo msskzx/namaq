@@ -4,7 +4,7 @@ import { SharedCard } from '@/ui/CardShare';
 import Preserved from '@/ui/Preserved';
 
 // see docs/plans/muajam.md
-export const maqayisSource = ({ entry }: MaqayisAt) => [{ line: MAQAYIS_BOOK, quotes: [{ text: '', cite: maqayisCredit(entry), url: maqayisPage() },
+export const maqayisSource = ({ entry }: MaqayisAt) => [{ line: MAQAYIS_BOOK, quotes: [{ text: '', cite: maqayisCredit(entry), url: maqayisPage(entry) },
   { text: `${MAQAYIS_BOOK}، ${MAQAYIS_EDITION}. كلام المؤلف وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث. ووُصلت الكلمة بمادتها من جذرها في المدونة القرآنية.` }],
   places: [maqayisPlace(entry)], editions: [MAQAYIS_EDITION] }];
 

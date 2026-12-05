@@ -14,6 +14,15 @@ describe('Maqayis al-Lugha from the turath export', () => {
     expect(bodyOf('ومن ذلك قولهم (تَبَلْخَصَ (^٢» لحمُه')).toBe('ومن ذلك قولهم (تَبَلْخَصَ) لحمُه');
   });
 
+  it('drops a note mark written over a closing parenthesis when no parenthesis is open on its line, adding nothing', () => {
+    expect(bodyOf('للرّجُل الجافى المتَنَفِّج (^١) بما ليس عنده جِعْظَارٌ (^٢».')).toBe('للرّجُل الجافى المتَنَفِّج بما ليس عنده جِعْظَارٌ.');
+  });
+
+  it("drops the editor's note marks the host wrote inside an ayah's braces", () => {
+    expect(bodyOf('قال تعالى: ﴿فَأَتْبَعَ سَبَبًا (¬٣﴾، [و]: ﴿ثُمَّ أَتْبَعَ سَبَبًا (¬٤﴾')).toBe('قال تعالى: ﴿فَأَتْبَعَ سَبَبًا﴾، [و]: ﴿ثُمَّ أَتْبَعَ سَبَبًا﴾');
+    expect(bodyOf('كَيمَا تُعطَف إليك (¬*). وقَعَشت')).toBe('كَيمَا تُعطَف إليك. وقَعَشت');
+  });
+
   it('opens an entry at each heading, keys it by its root letters, and keeps the heading as the first line of the book text', () => {
     expect(read(page(`${title('باب الهمزة والراء وما يثلثهما')}\n${title('أرخ')}\nالهمزة والراء والخاء كلمةٌ واحدة.`))).toEqual([
       { key: '', from: 94, to: 94, text: 'باب الهمزة والراء وما يثلثهما' },
@@ -52,6 +61,16 @@ describe('Maqayis al-Lugha from the turath export', () => {
       page(`${title('تفسير الإشارات إلى بعض المراجع')}\nابن الأثير - الكامل`, 161, '6'),
     );
     expect(entries.map(entry => [entry.text, entry.from, entry.to])).toEqual([['جرسم\nالجيم والراء.\nتم كتاب الجيم', 513, 513], ['حرف\nالحاء والراء.', 3, 3]]);
+  });
+
+  it("ends the book at the author's closing words, leaving out the copyist's line and the editor's note after it", () => {
+    const entries = read(page(`قد ذكرنا ما شَرَطْنا. والصَّلَاةُ على رسوله، الطيِّبين الطَّاهرين.\n\nقد وقعت الفراغة من كتابة كتاب المقاييس اللغة (^٢).\n\n[بدأت تحقيق هذا الكتاب سنة ١٣٦٥]\nعبد السلام محمد هارون\n_________\n(^٢) كذا وردت عبارة ناسخ الأصل.`, 160));
+    expect(entries.map(entry => entry.text)).toEqual(['قد ذكرنا ما شَرَطْنا. والصَّلَاةُ على رسوله، الطيِّبين الطَّاهرين.']);
+  });
+
+  it("gives no root key to a «كتاب» or «باب» heading, and keeps the Shamela page id of the entry's first page", () => {
+    const pages = [page('مقدمة المحقق', 1, 'muqaddima'), page(`${title('كتاب الهاء')}\n${title('باب الهاء')}\n${title('هب')}\nالهاء والباء.`, 3)];
+    expect(readMaqayis(pages).map(([key, , , , , id]) => [key, id])).toEqual([['', 2], ['', 2], ['هب', 2]]);
   });
 });
 
