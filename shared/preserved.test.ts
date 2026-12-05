@@ -72,7 +72,9 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       const one = mukhtarSentence(found.at, holding)!;
       const whole = found.entry[4];
       expect(whole.includes(bookText(one.text)), `${heading}: ${holding}`).toBe(true);
-      expect(/^\.?$|\.$/u.test(bookText(one.text)) || whole.endsWith(bookText(one.text)), `${heading}: ${holding}`).toBe(true);
+      const at = whole.indexOf(bookText(one.text));
+      expect(at === 0 || /\.\s+$/u.test(whole.slice(0, at)), `${heading}: ${holding} starts the entry or follows a full stop`).toBe(true);
+      expect(bookText(one.text).endsWith('.') || whole.endsWith(bookText(one.text)), `${heading}: ${holding} ends at a full stop or the entry's end`).toBe(true);
       expect(one.cut === true, heading).toBe(bookText(one.text) !== whole);
     }
   });

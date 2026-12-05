@@ -139,12 +139,13 @@ function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
     return found && sentence ? [{ ...word, found: { ...found, passage: sentence } }] : [];
   }) : [];
   const [open, setOpen] = useState<(typeof words)[number] | undefined>();
+  const names = namesOf(person);
   const f = person.sex === 'FEMALE';
   return <>
     <View style={{ padding: 16, gap: 14 }}>
       {person.appearance.map((fact, i) => (
         <Text key={i} style={{ ...body(palette), fontSize: 18, lineHeight: 34, paddingTop: i ? 14 : 0, borderTopWidth: i ? 1 : 0, borderColor: washOf(palette, 'rule') }}>
-          {fact.lead ? `${fact.lead} ` : ''}{fact.text}
+          {namePieces(fact.lead ? `${fact.lead} ${fact.text}` : fact.text, names).map((piece, at) => (piece.name ? <Text key={at} style={{ color: palette.accent }}>{piece.text}</Text> : piece.text))}
         </Text>
       ))}
       {words.length > 0 && <View style={{ gap: 8, paddingTop: 14, borderTopWidth: 1, borderColor: washOf(palette, 'rule') }}>

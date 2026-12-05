@@ -35,7 +35,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
     </View>
   );
   return (
-    <Tap onPress={onPress} disabled={!onPress} hitSlop={small ? 6 : undefined} accessibilityRole={role} accessibilityLabel={accessibilityLabel}
+    <Tap onPress={onPress} disabled={!onPress} hitSlop={small ? 6 : 4} accessibilityRole={role} accessibilityLabel={accessibilityLabel}
       accessibilityState={role === 'radio' ? { checked: on } : role === 'text' ? undefined : { selected: on }} aria-selected={role === 'tab' ? on : undefined} aria-checked={role === 'radio' ? on : undefined}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, ...(grow ? { flexGrow: 1, justifyContent: 'center' as const } : null), ...(small ? { height: 32 } : { minHeight: 36 }), paddingHorizontal: quran ? 14 : 12, borderRadius: 999,
         borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid', borderColor: banded ? band : on || dashed ? accent : muted ? 'transparent' : palette.rule,
