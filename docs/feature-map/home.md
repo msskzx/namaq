@@ -193,16 +193,17 @@ flowchart RL
 |  | (open) | [المعجم](lexicon.md) | [screens/books.tsx:61](../../mobile/src/screens/books.tsx#L61) |
 |  | (open) | [الكتاب](book.md) | [screens/books.tsx:62](../../mobile/src/screens/books.tsx#L62) |
 | `Box` | (onPress) | [الترجمة](person.md) | [screens/nasab.tsx:35](../../mobile/src/screens/nasab.tsx#L35) |
-| `PersonHero` | قارن نسبه بغيره | [النسب](nasab.md) | [screens/person.tsx:240](../../mobile/src/screens/person.tsx#L240) |
-|  | (onPress) | [كل التراجم](people.md) | [screens/person.tsx:265](../../mobile/src/screens/person.tsx#L265) |
-| `PersonPage` | (showBattle) | [الغزوة](battle.md) | [screens/person.tsx:284](../../mobile/src/screens/person.tsx#L284) |
-|  | قارن حياته بغيره | [حياتهم جنبًا إلى جنب](life.md) | [screens/person.tsx:317](../../mobile/src/screens/person.tsx#L317) |
-|  | (onPin) | [الغزوة](battle.md) | [screens/person.tsx:328](../../mobile/src/screens/person.tsx#L328) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/person.tsx:330](../../mobile/src/screens/person.tsx#L330) |
-|  | تنقّل في صلاته | [الصلات](ties.md) | [screens/person.tsx:339](../../mobile/src/screens/person.tsx#L339) |
-|  | النسب | [النسب](nasab.md) | [screens/person.tsx:340](../../mobile/src/screens/person.tsx#L340) |
-|  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/person.tsx:341](../../mobile/src/screens/person.tsx#L341) |
-| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:407](../../mobile/src/screens/person.tsx#L407) |
+| `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [screens/person.tsx:162](../../mobile/src/screens/person.tsx#L162) |
+| `PersonHero` | قارن نسبه بغيره | [النسب](nasab.md) | [screens/person.tsx:253](../../mobile/src/screens/person.tsx#L253) |
+|  | (onPress) | [كل التراجم](people.md) | [screens/person.tsx:278](../../mobile/src/screens/person.tsx#L278) |
+| `PersonPage` | (showBattle) | [الغزوة](battle.md) | [screens/person.tsx:297](../../mobile/src/screens/person.tsx#L297) |
+|  | قارن حياته بغيره | [حياتهم جنبًا إلى جنب](life.md) | [screens/person.tsx:330](../../mobile/src/screens/person.tsx#L330) |
+|  | (onPin) | [الغزوة](battle.md) | [screens/person.tsx:341](../../mobile/src/screens/person.tsx#L341) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/person.tsx:343](../../mobile/src/screens/person.tsx#L343) |
+|  | تنقّل في صلاته | [الصلات](ties.md) | [screens/person.tsx:352](../../mobile/src/screens/person.tsx#L352) |
+|  | النسب | [النسب](nasab.md) | [screens/person.tsx:353](../../mobile/src/screens/person.tsx#L353) |
+|  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/person.tsx:354](../../mobile/src/screens/person.tsx#L354) |
+| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:420](../../mobile/src/screens/person.tsx#L420) |
 | `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:76](../../mobile/src/screens/story.tsx#L76) |
 
 ## Sheets

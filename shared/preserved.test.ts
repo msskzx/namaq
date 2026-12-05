@@ -7,7 +7,8 @@ import { bookText } from './bookText';
 import { AYAH_NUMBER, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
 import { tafsirRuns } from './quran/tafsirSadi';
-import { mukhtarEntry, mukhtarHead, mukhtarSize } from './lexicon/mukhtar';
+import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
+import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
 import { maqayisEntry } from './lexicon/maqayis';
 
@@ -61,6 +62,19 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(entry[4], `maqayis ${at}`).not.toMatch(/\(\^|\(¬|_{5}|<|محققه|بدأت تحقيق|هارون\s*$|الفراغة من كتابة/);
       expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `maqayis ${at}`).toBe(entry[4]);
     });
+  });
+
+  it("names the cut of a Mukhtar sentence: one stretch of the entry between al-Razi's full stops, word for word", () => {
+    const traits = Object.values(TRAIT_HEADINGS);
+    expect(traits.length).toBeGreaterThan(0);
+    for (const [heading, holding] of traits) {
+      const found = mukhtarOfHeading(heading)!;
+      const one = mukhtarSentence(found.at, holding)!;
+      const whole = found.entry[4];
+      expect(whole.includes(bookText(one.text)), `${heading}: ${holding}`).toBe(true);
+      expect(/^\.?$|\.$/u.test(bookText(one.text)) || whole.endsWith(bookText(one.text)), `${heading}: ${holding}`).toBe(true);
+      expect(one.cut === true, heading).toBe(bookText(one.text) !== whole);
+    }
   });
 
   it("names a Mukhtar list row's cut: the row is the entry's own opening, word for word, and says when it is cut", () => {

@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CalendarDays, ChevronLeft, Link2, MapPin, Network, Waypoints } from 'lucide-react-native';
-import { factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, SAID_UNNAMED, sayerAt, saidBy, speakers, UNNAMED, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink, type Sayer } from '@shared/tarajim';
+import { factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, SAID_UNNAMED, sayerAt, saidBy, UNNAMED, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink, type Sayer } from '@shared/tarajim';
 import { surahName } from '@shared/quran/surahNames';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
@@ -35,11 +35,16 @@ import Tabs from '@/ui/Tabs';
 import Saying from '@/ui/Saying';
 import FactCells, { type FactCell, type Reading } from '@/ui/FactCells';
 import TitleCells from '@/ui/TitleCells';
-import QuoteBar, { type QuotePiece } from '@/ui/QuoteBar';
+import QuoteBar from '@/ui/QuoteBar';
 import SahihSaying from '@/components/SahihSaying';
 import SayingBand from '@/ui/SayingBand';
-import TraitChips from '@/ui/TraitChips';
-import { traitChips, traitSpans } from '@shared/tarajimTraits';
+import Sheet from '@/ui/Sheet';
+import OpenButton from '@/ui/OpenButton';
+import MukhtarCard from '@/components/MukhtarCard';
+import { bookState, useBooks } from '@/lib/books';
+import { MUKHTAR_BOOK, mukhtarOfHeading, mukhtarSentence } from '@shared/lexicon/mukhtar';
+import { traitWords } from '@shared/tarajimTraits';
+import { washOf } from '@/lib/theme';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { lifeSources } from '@shared/events/lifeTimeline';
 import type { QuizSource } from '@shared/quiz/sources';
@@ -127,29 +132,37 @@ export function Virtues({ person, palette, marked }: { person: AppPerson; palett
 }
 
 function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
-  const names = namesOf(person);
-  const traits = traitChips(person.appearance, speakers);
+  useBooks();
+  const words = bookState('mukhtar') === 'on' ? traitWords(person.appearance).flatMap(word => {
+    const found = mukhtarOfHeading(word.heading);
+    const sentence = found && mukhtarSentence(found.at, word.sentence);
+    return found && sentence ? [{ ...word, found: { ...found, passage: sentence } }] : [];
+  }) : [];
+  const [open, setOpen] = useState<(typeof words)[number] | undefined>();
+  const f = person.sex === 'FEMALE';
   return <>
-    {traits.length > 0 && <View style={{ padding: 16 }}><TraitChips traits={traits} palette={palette} /></View>}
-    <View style={{ padding: 16, paddingTop: traits.length ? 0 : 16, gap: 14 }}>
+    <View style={{ padding: 16, gap: 14 }}>
       {person.appearance.map((fact, i) => (
-        <QuoteBar key={i} by={saidBy(fact)} pieces={lookPieces(fact.text, names)} palette={palette} size={17} />
+        <Text key={i} style={{ ...body(palette), fontSize: 18, lineHeight: 34, paddingTop: i ? 14 : 0, borderTopWidth: i ? 1 : 0, borderColor: washOf(palette, 'rule') }}>
+          {fact.lead ? `${fact.lead} ` : ''}{fact.text}
+        </Text>
       ))}
+      {words.length > 0 && <View style={{ gap: 8, paddingTop: 14, borderTopWidth: 1, borderColor: washOf(palette, 'rule') }}>
+        <Text accessibilityRole="header" style={muted(palette)}>{f ? 'معاني كلماتها' : 'معاني كلماته'}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {words.map(word => <Chip key={word.heading} label={word.label} on={open?.heading === word.heading} palette={palette}
+            accessibilityLabel={`معنى «${word.label}» في ${MUKHTAR_BOOK}`} onPress={() => setOpen(word)} />)}
+        </View>
+      </View>}
     </View>
-    <Credit facts={person.appearance} palette={palette} />
+    <Credit facts={person.appearance} palette={palette} quotes />
+    <Sheet open={!!open} onClose={() => setOpen(undefined)} palette={palette} title={open?.label}>
+      {open && <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}>
+        <MukhtarCard found={open.found} palette={palette}
+          lead={<OpenButton what="المادة" label={`افتح المادة كاملة في ${MUKHTAR_BOOK}`} onPress={() => { setOpen(undefined); goTo({ pathname: '/lexicon-entry', params: { at: String(open.found.at) } }); }} />} />
+      </View>}
+    </Sheet>
   </>;
-}
-
-function lookPieces(text: string, names: string[]): QuotePiece[] {
-  const out: QuotePiece[] = [];
-  let at = 0;
-  for (const span of traitSpans(text)) {
-    if (span.start > at) out.push(...namePieces(text.slice(at, span.start), names));
-    out.push({ text: text.slice(span.start, span.end), mark: true });
-    at = span.end;
-  }
-  if (at < text.length) out.push(...namePieces(text.slice(at), names));
-  return out;
 }
 
 const readingOf = (fact: PersonFact, value: string): Reading => ({ value,

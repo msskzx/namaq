@@ -9,13 +9,14 @@ flowchart RL
   me -- "…" --> out0["الغزوة"]
   me -- "…" --> out1["القصة"]
   me -- "افتح ‹›" --> out2["حديث الصحيح"]
-  me -- "قارن نسبه بغيره" --> out3["النسب"]
-  me -- "…" --> out4["كل التراجم"]
-  me -- "قارن حياته بغيره" --> out5["حياتهم جنبًا إلى جنب"]
-  me -- "تنقّل في صلاته" --> out6["الصلات"]
-  me -- "بينه وبين…" --> out7["بين عدة أشخاص"]
-  me -- "…" --> out8["التراجم"]
-  me -- "…" --> out9["صفحة الآية"]
+  me -- "افتح المادة كاملة في ‹›" --> out3["مادة المعجم"]
+  me -- "قارن نسبه بغيره" --> out4["النسب"]
+  me -- "…" --> out5["كل التراجم"]
+  me -- "قارن حياته بغيره" --> out6["حياتهم جنبًا إلى جنب"]
+  me -- "تنقّل في صلاته" --> out7["الصلات"]
+  me -- "بينه وبين…" --> out8["بين عدة أشخاص"]
+  me -- "…" --> out9["التراجم"]
+  me -- "…" --> out10["صفحة الآية"]
   me -.-> sheet0{{"LifeSheet"}}
   me -.-> sheet1{{"TieSheet"}}
 ```
@@ -49,19 +50,20 @@ flowchart RL
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:125](../../mobile/src/components/LifeTimeline.tsx#L125) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:39](../../mobile/src/components/SahihSaying.tsx#L39) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:89](../../mobile/src/components/stories/StoryParts.tsx#L89) |
-| `PersonHero` | قارن نسبه بغيره | [النسب](nasab.md) | [screens/person.tsx:240](../../mobile/src/screens/person.tsx#L240) |
-|  | (onPress) | [كل التراجم](people.md) | [screens/person.tsx:265](../../mobile/src/screens/person.tsx#L265) |
-| `PersonPage` | (showBattle) | [الغزوة](battle.md) | [screens/person.tsx:284](../../mobile/src/screens/person.tsx#L284) |
-|  | قارن حياته بغيره | [حياتهم جنبًا إلى جنب](life.md) | [screens/person.tsx:317](../../mobile/src/screens/person.tsx#L317) |
-|  | (onPin) | [الغزوة](battle.md) | [screens/person.tsx:328](../../mobile/src/screens/person.tsx#L328) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/person.tsx:330](../../mobile/src/screens/person.tsx#L330) |
-|  | تنقّل في صلاته | [الصلات](ties.md) | [screens/person.tsx:339](../../mobile/src/screens/person.tsx#L339) |
-|  | النسب | [النسب](nasab.md) | [screens/person.tsx:340](../../mobile/src/screens/person.tsx#L340) |
-|  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/person.tsx:341](../../mobile/src/screens/person.tsx#L341) |
-| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:390](../../mobile/src/screens/person.tsx#L390) |
-|  | شجرة النسب | [النسب](nasab.md) | [screens/person.tsx:392](../../mobile/src/screens/person.tsx#L392) |
-|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:399](../../mobile/src/screens/person.tsx#L399) |
-| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:407](../../mobile/src/screens/person.tsx#L407) |
+| `Looks` | افتح المادة كاملة في ‹› | [مادة المعجم](lexicon-entry.md) | [screens/person.tsx:162](../../mobile/src/screens/person.tsx#L162) |
+| `PersonHero` | قارن نسبه بغيره | [النسب](nasab.md) | [screens/person.tsx:253](../../mobile/src/screens/person.tsx#L253) |
+|  | (onPress) | [كل التراجم](people.md) | [screens/person.tsx:278](../../mobile/src/screens/person.tsx#L278) |
+| `PersonPage` | (showBattle) | [الغزوة](battle.md) | [screens/person.tsx:297](../../mobile/src/screens/person.tsx#L297) |
+|  | قارن حياته بغيره | [حياتهم جنبًا إلى جنب](life.md) | [screens/person.tsx:330](../../mobile/src/screens/person.tsx#L330) |
+|  | (onPin) | [الغزوة](battle.md) | [screens/person.tsx:341](../../mobile/src/screens/person.tsx#L341) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/person.tsx:343](../../mobile/src/screens/person.tsx#L343) |
+|  | تنقّل في صلاته | [الصلات](ties.md) | [screens/person.tsx:352](../../mobile/src/screens/person.tsx#L352) |
+|  | النسب | [النسب](nasab.md) | [screens/person.tsx:353](../../mobile/src/screens/person.tsx#L353) |
+|  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/person.tsx:354](../../mobile/src/screens/person.tsx#L354) |
+| `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:403](../../mobile/src/screens/person.tsx#L403) |
+|  | شجرة النسب | [النسب](nasab.md) | [screens/person.tsx:405](../../mobile/src/screens/person.tsx#L405) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:412](../../mobile/src/screens/person.tsx#L412) |
+| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [screens/person.tsx:420](../../mobile/src/screens/person.tsx#L420) |
 
 ## Sheets
 
