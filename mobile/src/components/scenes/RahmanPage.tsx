@@ -14,7 +14,7 @@ import TapRow from '@/ui/TapRow';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { words } from '@/lib/words';
 import type { WordPlace } from '@shared/quran/words';
-import { RAHMAN_ART, RAHMAN_PAPER as paper } from '@/lib/theme';
+import { ForcePalette, RAHMAN_ART, RAHMAN_PAPER as paper } from '@/lib/theme';
 import AyahFlow, { AyahWords } from '../quran/text/AyahFlow';
 import QuranWords from '../quran/text/QuranWords';
 import { tafsirRuns } from '@shared/quran/tafsirSadi';
@@ -234,25 +234,27 @@ export function RahmanBlockView({ block, size, live }: { block: RahmanBlock; siz
 
 export function RahmanPage({ title, blocks, size, live }: { title: string; blocks: RahmanBlock[]; size: number; live: boolean }) {
   return (
-    <View style={{ width: PAGE_W, height: PAGE_H, backgroundColor: paper.paper, padding: EDGE, direction: 'rtl' }}>
-      <View style={{ flex: 1, borderWidth: 1, borderColor: RAHMAN_ART.frame, paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 6, gap: 4 }}>
-        <View style={{ height: HEAD, justifyContent: 'center' }}>
-          {title ? <Text accessibilityRole="header" style={{ color: RAHMAN_ART.title, fontSize: 15, textAlign: 'center' }}>{title}</Text> : null}
-        </View>
-        <View style={{ flex: 1, justifyContent: 'center', overflow: 'hidden' }}>
-          {blocks.map((block, i) => (
-            <View key={i}>
-              {i ? <View style={{ height: BLOCK_GAP, justifyContent: 'center', alignItems: 'center' }}><View style={{ width: '30%', height: 1, backgroundColor: RAHMAN_ART.frame }} /></View> : null}
-              <RahmanBlockView block={block} size={size} live={live} />
-            </View>
-          ))}
-        </View>
-        <View style={{ height: FOOT, borderTopWidth: 1, borderTopColor: RAHMAN_ART.mark, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <ShareBrand small palette={paper} />
-          <Text style={{ color: paper.muted, fontSize: 13 }}>{RAHMAN_NAME}</Text>
+    <ForcePalette value={paper}>
+      <View style={{ width: PAGE_W, height: PAGE_H, backgroundColor: paper.paper, padding: EDGE, direction: 'rtl' }}>
+        <View style={{ flex: 1, borderWidth: 1, borderColor: RAHMAN_ART.frame, paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 6, gap: 4 }}>
+          <View style={{ height: HEAD, justifyContent: 'center' }}>
+            {title ? <Text accessibilityRole="header" style={{ color: RAHMAN_ART.title, fontSize: 15, textAlign: 'center' }}>{title}</Text> : null}
+          </View>
+          <View style={{ flex: 1, justifyContent: 'center', overflow: 'hidden' }}>
+            {blocks.map((block, i) => (
+              <View key={i}>
+                {i ? <View style={{ height: BLOCK_GAP, justifyContent: 'center', alignItems: 'center' }}><View style={{ width: '30%', height: 1, backgroundColor: RAHMAN_ART.frame }} /></View> : null}
+                <RahmanBlockView block={block} size={size} live={live} />
+              </View>
+            ))}
+          </View>
+          <View style={{ height: FOOT, borderTopWidth: 1, borderTopColor: RAHMAN_ART.mark, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <ShareBrand small palette={paper} />
+            <Text style={{ color: paper.muted, fontSize: 13 }}>{RAHMAN_NAME}</Text>
+          </View>
         </View>
       </View>
-    </View>
+    </ForcePalette>
   );
 }
 
