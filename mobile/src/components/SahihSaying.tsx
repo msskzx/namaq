@@ -1,7 +1,9 @@
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { namePieces, sahihLabel, sahihPlace, sahihSources, type PersonFact, type SahihQuote } from '@shared/tarajim';
+import { sahihQuoteWords } from '@shared/hadith/reportText';
+import { sahihLabel, sahihPlace, sahihSources, type PersonFact, type SahihQuote } from '@shared/tarajim';
 import { Text } from '@/ui/Text';
+import Preserved from '@/ui/Preserved';
 import EdgeBar from '@/ui/EdgeBar';
 import Folded from '@/ui/Folded';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
@@ -9,20 +11,15 @@ import OpenButton from '@/ui/OpenButton';
 import type { Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
 
-const leadOf = (words: string) => {
-  const at = words.search(/[«"“]/);
-  return at > 0 && !/[.؟!]/.test(words.slice(0, at)) ? at : 0;
-};
-
 function Route({ quote, names, palette, size, tone, marked }: { quote: SahihQuote; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean }) {
-  const lead = leadOf(quote.words);
+  const { isnad, lead, words } = sahihQuoteWords(quote, names);
   return (
     <View style={{ gap: 4 }}>
-      {quote.isnad ? <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{quote.isnad}</Text> : null}
+      {isnad ? <Preserved passage={isnad} quran={palette.quote} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }} /> : null}
       <EdgeBar tone={tone ?? palette.accent}>
         <Text style={{ color: marked ? palette.green : palette.ink, fontSize: size, lineHeight: size * 1.7, textAlign: 'right' }}>
-          {lead ? <Text style={{ color: palette.muted }}>{quote.words.slice(0, lead)}</Text> : null}
-          {namePieces(quote.words.slice(lead), names).map((piece, i) => (piece.name ? <Text key={i} style={{ color: palette.accent }}>{piece.text}</Text> : piece.text))}
+          {lead ? <Preserved passage={lead} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}
+          {words.map((piece, i) => <Preserved key={i} passage={piece.passage} quran={palette.quote} style={piece.name ? { color: palette.accent } : undefined} selectable={false} />)}
         </Text>
       </EdgeBar>
     </View>
