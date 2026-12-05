@@ -1165,6 +1165,7 @@ function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette
 }
 
 const RECORDED_LINES = 3;
+const RECORDED_LINE = 34;
 
 function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
   const entry = FEED_FORTY.find(each => String(each.n) === id);
@@ -1175,7 +1176,7 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
       source={sourcesOf(uniqueSources([...entry.records.map(recordSource), compiledSource(entry)]))}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-        <FadeCut lines={RECORDED_LINES} lineHeight={34} palette={palette}><Text style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{entry.text}</Text></FadeCut>
+        <FadeCut lines={RECORDED_LINES} lineHeight={RECORDED_LINE} palette={palette}><Text style={{ color: palette.ink, fontSize: 18, lineHeight: RECORDED_LINE, textAlign: 'right' }}>{entry.text}</Text></FadeCut>
         <HadithBooks boxes={recordedIn(entry)} palette={palette} />
       </View>
     </Post>
