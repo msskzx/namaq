@@ -128,4 +128,7 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-12-05 | compiler, refs | app | React Compiler findings | 57 | 0 | refs read or written while rendering 47, Reader's order 2, memoization 2, purity 1, use-memo 1, and the 4 left in Reader. The shrink-only list holds no compiler rule now |
 | 2026-12-05 | compiler, refs | app | shared hooks | | +2 | `useLatest` (the latest value for a callback made once) and `useCarried` (a value built from its last value), with tests |
 | 2026-12-05 | compiler, refs | app | props nobody called | 1 | 0 | `WordView`'s `toTop`: set on every render, never called |
+| 2026-12-05 | views out of screens | app | imports of a screen from outside app/ | 10 | 0 | the feed and quiz cards' views moved to components/: PersonView, NasabTree, BookShelf, TuhfaVerse, FortyHadith, StoryView, BattleView |
+| 2026-12-05 | views out of screens | app | ui/ imports of features or pages | 3 | 0 | the logo moved to ui/; TopBar takes `onSettings` and the home page holds the settings sheet |
+| 2026-12-05 | views out of screens | app | entries on the shrink-only list (`mobile/eslint-suppressions.json`) | 13 | 0 | the list is empty: every lint rule in the app now holds everywhere |
 
