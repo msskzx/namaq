@@ -13,7 +13,7 @@ import { STORIES } from './quran/prophets/stories';
 import { lastNumber } from './feedItems';
 import { MADINAH_YEARS } from './battles/timeline';
 import {
-  armiesBattles, armiesItems, armiesSources, authorCiteSource, battleItems, battleYearItems, battleYearSlice, battleYearSources, battleOnCard, battleSources, eventItems, eventOf, eventSources, FITNA_BATTLES, nasabPeople, nasabSources, oathItems, oathSources,
+  ARMIES_TABS, armiesBattles, armiesItems, armiesSides, armiesSources, type ArmiesTab, authorCiteSource, battleItems, battleYearItems, battleYearSlice, battleYearSources, battleOnCard, battleSources, eventItems, eventOf, eventSources, FITNA_BATTLES, nasabPeople, nasabSources, oathItems, oathSources,
   openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources,
 } from './drawingCards';
 
@@ -35,7 +35,7 @@ describe('the drawing cards\' items', () => {
     ['oath', oathItems(oaths), oathSources],
     ['event', eventItems(STORIES), item => eventSources(eventOf(STORIES, item)!.event)],
     ['battle-year', battleYearItems(battles), year => battleYearSources(battles, Number(year))],
-    ['battle-armies', armiesItems(battles), () => armiesSources(battles)],
+    ['battle-armies', armiesItems(battles), tab => armiesSources(battles, tab as ArmiesTab)],
   ];
   it.each(kinds)('every %s item names a source, and there is one', (_, items, sources) => {
     expect(items.length).toBeGreaterThan(0);
@@ -97,15 +97,15 @@ describe('the battle cards', () => {
     expect(battleYearSlice(battles, 2)!.columns.map(column => column.year)).toEqual([1, 2, 3]);
   });
 
-  it('set side by side only the battles whose data cites both sides in the field, never a fitna battle, by year', () => {
-    const shown = armiesBattles(battles);
-    expect(shown.length).toBeGreaterThan(1);
-    for (const battle of shown) expect([battle.counts.muslims, battle.counts.others].every(Boolean), battle.slug).toBe(true);
+  it.each(ARMIES_TABS)('sets side by side in %s only the battles whose data cites both sides, never a fitna battle, by year', tab => {
+    const shown = armiesBattles(battles, tab);
+    expect(armiesItems(battles).includes(tab)).toBe(shown.length > 1);
+    for (const battle of shown) expect(armiesSides(battle, tab).every(Boolean), battle.slug).toBe(true);
     expect(shown.some(battle => FITNA_BATTLES.includes(battle.slug))).toBe(false);
     const years = shown.map(battle => battle.year!.value);
     expect([...years].sort((a, b) => a - b)).toEqual(years);
     const badr = battles.find(battle => battle.slug === 'badr')!;
-    const oneSide = { ...badr, slug: 'one-side', counts: { muslims: badr.counts.muslims } };
-    expect(armiesBattles([...battles, oneSide]).map(battle => battle.slug)).not.toContain('one-side');
+    const oneSide = { ...badr, slug: 'one-side', counts: { muslims: badr.counts.muslims, muslimsKilled: badr.counts.muslimsKilled } };
+    expect(armiesBattles([...battles, oneSide], tab).map(battle => battle.slug)).not.toContain('one-side');
   });
 });

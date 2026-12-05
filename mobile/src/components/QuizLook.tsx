@@ -1,7 +1,7 @@
 import { NoShare } from '@/ui/CardShare';
 import { BAYQUNIYYA, termsOfVerse } from '@shared/hadith/bayquniyya';
 import { BayquniyyaLine, TermCard, TermName } from './Bayquniyya';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { SahihLook } from '@/components/Sahih';
 import { SAHIH } from '@/lib/sahih';
 import Card, { UnderCard, useCardRow } from '@/ui/Card';
@@ -194,13 +194,17 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
   return null;
 }
 
+const PlaceStack = ({ children }: { children: React.ReactNode }) => <View style={{ alignItems: 'flex-start' }}>{children}</View>;
+const LookStack = ({ children }: { children: React.ReactNode }) => <View style={{ gap: 4, alignItems: 'flex-start' }}>{children}</View>;
+
 export function LookButton({ look, onLook, costs = false, palette, top }: { look: QuizLook; onLook?: () => void; costs?: boolean; palette: Palette; top?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const inRow = useCardRow();
   const press = () => { setOpen(true); onLook?.(); };
   if (!lookable(look)) return null;
+  const Wrap = inRow ? Fragment : LookStack;
   return (
-    <View style={{ gap: 4, alignItems: 'flex-start' }}>
+    <Wrap>
       {inRow ? <UnderCard><IconButton Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" onPress={press} /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
       {costs && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', alignSelf: 'stretch' }}>
         {`بعد البحث للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}.`}
@@ -212,7 +216,7 @@ export function LookButton({ look, onLook, costs = false, palette, top }: { look
           <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={() => setOpen(false)} /></View>
         </ScrollView>
       </Sheet>
-    </View>
+    </Wrap>
   );
 }
 
@@ -223,8 +227,9 @@ export function PlaceButton({ look, palette }: { look: QuizLook; palette: Palett
   const button = inRow
     ? <IconButton Icon={BookOpenCheck} name="مصدره" label="الجواب في مصدره" onPress={() => setOpen(true)} />
     : <Button Icon={BookOpenCheck} label="الجواب في مصدره" onPress={() => setOpen(true)} />;
+  const Wrap = inRow ? Fragment : PlaceStack;
   return (
-    <View style={{ alignItems: 'flex-start' }}>
+    <Wrap>
       {inRow ? <UnderCard>{button}</UnderCard> : button}
       <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall>
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
@@ -232,7 +237,7 @@ export function PlaceButton({ look, palette }: { look: QuizLook; palette: Palett
           <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={() => setOpen(false)} /></View>
         </ScrollView>
       </Sheet>
-    </View>
+    </Wrap>
   );
 }
 

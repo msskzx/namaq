@@ -2,7 +2,7 @@ import { createContext, isValidElement, memo, useCallback, useContext, useMemo, 
 import { AppState, Dimensions, View } from 'react-native';
 import { COLUMN_GAP, PageWidthProvider, usePageWidth } from '@/ui/column';
 import { useFocusEffect, type Href } from 'expo-router';
-import { CalendarDays, MapPin, ChartNoAxesColumn, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, Users, type LucideProps } from 'lucide-react-native';
+import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, Users, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, readDueMarks, rememberAyah, restoreMark, subscribeDueMarks, type AyahMark } from '@shared/ayahMarks';
@@ -48,7 +48,7 @@ import { pageStart } from '@shared/quran/readerPage';
 import { continuePage, readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
 import { Text } from '@/ui/Text';
 import momentBattles from '@shared/data/battles/moments.json';
-import type { AppBattle, AppMomentBattle } from '@shared/battles/battle';
+import type { AppMomentBattle } from '@shared/battles/battle';
 import { battleLine, CountRow, Counts, People, Readings, SidesHead } from './battles/BattleParts';
 import { BattleYears } from './battles/BattleTimeline';
 import { yearTitle } from '@shared/battles/timeline';
@@ -65,7 +65,7 @@ import QuoteBar from '@/ui/QuoteBar';
 import { momentWords } from '@shared/hadith/reportText';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
-import { armiesBattles, armiesItems, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
+import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/components/NasabTree';
 import { OpeningRows } from './OpeningRows';
 import { BalaghaBody } from './BalaghaSheet';
@@ -461,8 +461,8 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
             : <CompareInputs onFit={onFit} question={question} typed={run.typed[0]} onType={(blank, text) => setRun(now => now && typeAnswer(now, blank, text))} palette={palette} header={prompt} />}
         </View>
         : !isTree(question)
-        ? <View style={{ paddingBottom: 12 }}>
-          <QuizChoice question={question} picked={run.typed[0][0]} shown={!!run.shown?.[0]} palette={palette} header={prompt} scroll={false}
+        ? <View style={{ paddingBottom: question.map ? 0 : 12 }}>
+          <QuizChoice question={question} picked={run.typed[0][0]} shown={!!run.shown?.[0]} palette={palette} header={prompt} scroll={false} opens
             onReveal={() => setRun(reveal(run))}
             onPick={value => {
               if (recited(question) && value === FORGOT && question.ayahKey) markForgotten(question.ayahKey);
@@ -753,22 +753,20 @@ function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-const ARMIES_TAB_NAMES: { key: ArmiesTab; label: string }[] = [{ key: 'field', label: 'في الميدان' }, { key: 'killed', label: 'القتلى' }];
+const ARMIES_TITLES: Record<ArmiesTab, string> = { field: 'الجيشان في الغزوات', killed: 'القتلى في الغزوات' };
 
 function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
-  const [tab, setTab] = useState<ArmiesTab>(id === 'killed' ? 'killed' : 'field');
-  const battles = armiesBattles(BATTLES);
-  if (!battles.length) return null;
-  const sides = (battle: AppBattle) => (tab === 'field' ? [battle.counts.muslims, battle.counts.others] : [battle.counts.muslimsKilled, battle.counts.othersKilled]);
+  const tab: ArmiesTab = id === 'killed' ? 'killed' : 'field';
+  const battles = armiesBattles(BATTLES, tab);
+  if (battles.length < 2) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={ChartNoAxesColumn} title="الجيشان في الغزوات" sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join(' · ')} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={ARMIES_ICONS[tab]} title={ARMIES_TITLES[tab]} sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join(' · ')} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
       open={<OpenButton label="افتح الغزوات والمعارك" onPress={() => goTo('/atlas')} palette={palette} />}
-      actions={<SwapButton options={ARMIES_TAB_NAMES} value={tab} onChange={setTab} Icons={ARMIES_ICONS} />}
-      source={sourcesOf(armiesSources(BATTLES))}>
+      source={sourcesOf(armiesSources(BATTLES, tab))}>
       <View style={{ padding: 14, gap: 10 }}>
         <SidesHead battle={battles[0]} palette={palette} />
         {battles.map(battle => {
-          const [ours, theirs] = sides(battle);
+          const [ours, theirs] = armiesSides(battle, tab);
           return (
             <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}
               onPress={() => goTo({ pathname: '/battle', params: { slug: battle.slug } })}>
@@ -845,7 +843,8 @@ function SurahAimPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.order} title="مقصود السورة" open={topic('/order', 'افتح ترتيب السور')} palette={palette} />}
       open={<OpenButton label={`افتح سورة ${s.name} في ترتيب السور`} onPress={() => openOrder(s)} palette={palette} />}
       source={sourcesOf(aimSources(id))}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 8, gap: 6 }}><SurahCard surah={s.surah} joined={false} palette={palette} /><OrderWords runs={s.aim.runs} palette={palette} /></View>
+      <SurahCard surah={s.surah} joined={false} palette={palette} />
+      <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}><OrderWords runs={s.aim.runs} palette={palette} /></View>
     </Post>
   );
 }
