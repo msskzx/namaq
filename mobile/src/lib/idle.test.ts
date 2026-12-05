@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inTurn } from './idle';
+import { inTurn, turnGroup, whenAllCome } from './idle';
 
 describe('inTurn', () => {
   beforeEach(() => { vi.useFakeTimers(); });
@@ -30,5 +30,23 @@ describe('inTurn', () => {
     leaveA();
     vi.runAllTimers();
     expect(started).toEqual(['a', 'c']);
+  });
+
+  it('tells a group when every piece it was waiting for has drawn or left, and not before', () => {
+    const group = turnGroup();
+    const finishes: (() => void)[] = [];
+    inTurn(finish => { finishes.push(finish); }, group);
+    const leave = inTurn(() => {}, group);
+    let done = 0;
+    whenAllCome(group, () => { done++; });
+    vi.runAllTimers();
+    expect(done).toBe(0);
+    finishes[0]();
+    vi.runAllTimers();
+    expect(done).toBe(0);
+    leave();
+    expect(done).toBe(1);
+    whenAllCome(group, () => { done++; });
+    expect(done).toBe(2);
   });
 });

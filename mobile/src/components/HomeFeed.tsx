@@ -184,7 +184,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useNow } from '@/lib/hooks/useNow';
-import { runWhenIdle } from '@/lib/idle';
+import { runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
 
 const rajab = dataOf(rajabFile);
 
@@ -1587,9 +1587,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     wholeLater.afterPaint(() => setWhole(view));
   });
   const [more, setMore] = useState({ view, batches: 0 });
-  useOnChange([nearEnd], () => {
-    if (nearEnd && drawn) setMore(now => ({ view, batches: (now.view === view && now.batches ? now.batches : step) + step }));
-  });
+  const [turns] = useState(turnGroup);
   const seen = useSyncExternalStore(subscribeFeedSeen, readFeedSeen);
   const bookmarks = readBookmarks();
   const saved = useMemo(() => shownBookmarks(bookmarks).filter(item => !isCardBookmark(item.id)), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
@@ -1620,6 +1618,9 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     return { active: chosen.map(forPhone), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosen.includes(interest)).map(forPhone) : [] };
   }, [frozen, only]);
   const step = Math.max(1, Math.ceil(STEP_CARDS / (active.length + (others.length ? 1 : 0))));
+  useOnChange([nearEnd], () => {
+    if (nearEnd && drawn) whenAllCome(turns, () => setMore(now => ({ view, batches: (now.view === view && now.batches ? now.batches : step) + step })));
+  });
   const batches = more.view === view && more.batches ? more.batches : step;
   const [removed, setRemoved] = useState<{ visit: number; keys: ReadonlySet<string> }>({ visit, keys: new Set() });
   const removedKeys = removed.visit === visit ? removed.keys : new Set<string>();
@@ -1742,7 +1743,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   }
   const placed = (i: number) => {
     const post = <View key={keys[i]} onLayout={event => { tops.current.set(keys[i], event.nativeEvent.layout.y); }}>{posts[i]}</View>;
-    return i < FIRST_CARDS ? post : <InTurn key={keys[i]}>{post}</InTurn>;
+    return <InTurn key={keys[i]} now={i < FIRST_CARDS} group={turns}>{post}</InTurn>;
   };
   if (column) {
     let turn = -1;
