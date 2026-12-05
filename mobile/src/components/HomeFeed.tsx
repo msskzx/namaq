@@ -1372,7 +1372,7 @@ const AyahNotePost = memo(function AyahNotePost({ kind, id, day, palette }: { ki
             : 'word' in note ? <IrabBody inline target={{ key: note.key, word: note.word }} palette={palette} />
             : <>
               <AyahLines ayah={note.key} menu={note.key} palette={palette} shown whole write={null} checked={null} />
-              {kind === 'tafsir' && tafsir ? <TafsirPassage ayah={note.key} passage={tafsir} palette={palette} /> : null}
+              {kind === 'tafsir' && tafsir ? <TafsirPassage ayah={note.key} palette={palette} /> : null}
             </>}
         </View>}
     </Post>

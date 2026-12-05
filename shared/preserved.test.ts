@@ -40,8 +40,10 @@ const STILL_RUNS: Record<string, readonly string[]> = {
   kashshafRuns: ['mobile/src/components/BalaghaSheet.tsx'],
   nameRuns: ['mobile/src/components/scenes/RahmanPage.tsx'],
   quoteRuns: [],
+  runsIn: ['mobile/src/screens/book.tsx'],
 };
-const STILL_TEXT_READS = ['mobile/src/components/IbnRajab.tsx', 'mobile/src/ui/SourceLine.tsx'];
+const STILL_TEXT_READS = ['mobile/src/components/IbnRajab.tsx', 'mobile/src/components/RahmanScene.tsx', 'mobile/src/components/scenes/RahmanPage.tsx',
+  'mobile/src/ui/SourceLine.tsx'];
 const STILL_IMPORT_BOOKS = [
   'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/FortyHadith.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
   'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
@@ -63,7 +65,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     for (const [runs, still] of Object.entries(STILL_RUNS)) {
       expect(using(new RegExp(`\\b${runs}\\(`)).filter(path => path.startsWith('mobile/src/') && !DRAWERS.includes(path)), runs).toEqual(still);
     }
-    expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
+    expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer|passage)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
   });
 
   it("draws every balagha quote as stored: al-Suyuti's paragraphs whole, al-Qazwini's definition named as cut (lines of his text joined across pages)", () => {

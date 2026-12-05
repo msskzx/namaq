@@ -67,7 +67,7 @@ export function PreviewBody({ preview, onClose, head = true, palette }: { previe
             <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>لم تبقِ تفسيرًا على هاتفك. اختر ما تريد، ويعمل بلا اتصال.</Text>
             <BookList kind="tafsir" palette={palette} />
           </>}
-          {tafsir && <TafsirPassage ayah={preview.key} passage={tafsir} palette={palette} onClose={onClose} />}
+          {tafsir && <TafsirPassage ayah={preview.key} palette={palette} onClose={onClose} />}
           {preview.kind === 'readings' && <QiraatPlace ayah={preview.key} palette={palette} />}
           {preview.kind === 'compare' && <CompareBody ayah={preview.key} palette={palette} onClose={onClose} />}
         </ScrollView>}
@@ -81,7 +81,9 @@ export function PreviewBody({ preview, onClose, head = true, palette }: { previe
   );
 }
 
-export function TafsirPassage({ ayah, passage, palette, onClose }: { ayah: string; passage: NonNullable<ReturnType<typeof tafsirSadiOf>>; palette: Palette; onClose?: () => void }) {
+export function TafsirPassage({ ayah, palette, onClose }: { ayah: string; palette: Palette; onClose?: () => void }) {
+  const passage = useMemo(() => tafsirSadiOf(ayah), [ayah]);
+  if (!passage) return null;
   return (
     <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
       source={sourcesOf([{ ...sadiSource(passage), edition: tafsirSadiCredit(passage) }])}>
