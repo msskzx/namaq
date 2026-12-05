@@ -49,7 +49,7 @@ A word is never told apart by its text colour (WCAG technique G183 asks for a se
 | `bands.mark` yellow | the selected ayah, highlighted or explained words, and words a page points to: the sworn word in the oaths, words two ayat share, search hits, a quiz's marked words (owner, 2026-12-05: not rose text). The `marks.*` tones stay for the mutashabih marks in the tree, the matrix and compare cards |
 | `bands.word` deeper yellow | the pressed word, the chosen word in «كلماتها» |
 | `bands.forgot` rose | a forgotten ayah, only that |
-| `bands.saved` green | a saved ayah: a band over its whole text in the mushaf, the circle behind its number elsewhere; lowest of the mushaf bands (playing, selected and forgotten cover it) |
+| `bands.saved` green | a saved ayah or saved words («احفظ» takes a word, a few words or the ayah, as «نسيت» does): a band over them in the mushaf, the circle behind its number elsewhere; lowest of the mushaf bands (playing, selected and forgotten cover it) |
 | `bands.here` pale rose | the row where the reader is in a list, with an accent edge (`hereRow`); never behind words |
 
 Light bands are soft so the black ink reads; dark bands are deep so the white ink reads. Any text on a band is

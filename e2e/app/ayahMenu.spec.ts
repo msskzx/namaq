@@ -12,7 +12,8 @@ test.describe('a long press on an ayah off the mushaf', () => {
     await expect(page.getByRole('button', { name: 'تفسير السعدي' })).toBeVisible();
     // On its own page, the menu does not offer the page again.
     await expect(page.getByRole('button', { name: 'صفحة الآية', exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: 'احفظ الآية' }).filter({ visible: true }).last().click();
+    await page.getByRole('button', { name: 'احفظ: الآية أو ما أضاءته' }).filter({ visible: true }).last().click();
+    await page.getByRole('toolbar', { name: 'ما تحفظه' }).getByRole('button', { name: 'احفظ الآية' }).click();
     await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.some(item => item.id === 'ayah:93:3')).toBe(true);
     await longPress(page, ayah);
     await page.getByRole('button', { name: 'تفسير السعدي' }).click();

@@ -58,6 +58,11 @@ export function toggleBookmark(item: Omit<Bookmark, 'savedAt'>, aliases: string[
   return true;
 }
 
+export function replaceBookmarks(drop: (item: Bookmark) => boolean, add?: Omit<Bookmark, 'savedAt'>) {
+  const kept = readBookmarks().filter(item => !drop(item));
+  write(add ? [{ ...add, savedAt: Date.now() }, ...kept] : kept);
+}
+
 export function subscribeBookmarks(listener: () => void) {
   listeners.add(listener);
   const external = storage.subscribe?.(listener);

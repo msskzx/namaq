@@ -133,18 +133,18 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   });
 
   useOnChange([view], () => {
-    viewSize.value = view;
-    if (content) camera.value = settleCamera(camera.value, content, view);
+    viewSize.set(view);
+    if (content) camera.set(settleCamera(camera.get(), content, view));
   });
 
   const measured = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     if (!width || !height) return;
     const size = { width, height };
-    contentSize.value = size;
+    contentSize.set(size);
     const saved = restored.current;
     restored.current = undefined;
-    camera.value = saved ? settleCamera(saved, size, view) : fitCamera(size, view);
+    camera.set(saved ? settleCamera(saved, size, view) : fitCamera(size, view));
     setZoomed(false);
     setContent(size);
   }, [camera, contentSize, view]);
@@ -152,58 +152,58 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   const report = onCamera;
   const pinch = Gesture.Pinch()
     .onStart(event => {
-      start.value = camera.value;
-      focal.value = { x: event.focalX, y: event.focalY - head };
+      start.set(camera.get());
+      focal.set({ x: event.focalX, y: event.focalY - head });
       scheduleOnRN(onMove);
     })
     .onUpdate(event => {
-      const zoomed = zoomAt(start.value, event.scale, focal.value.x, focal.value.y, fitCamera(contentSize.value, viewSize.value).s);
-      camera.value = { s: zoomed.s, x: zoomed.x + event.focalX - focal.value.x, y: zoomed.y + event.focalY - head - focal.value.y };
+      const zoomed = zoomAt(start.get(), event.scale, focal.get().x, focal.get().y, fitCamera(contentSize.get(), viewSize.get()).s);
+      camera.set({ s: zoomed.s, x: zoomed.x + event.focalX - focal.get().x, y: zoomed.y + event.focalY - head - focal.get().y });
     })
     .onEnd(() => {
       scheduleOnRN(onMove);
-      const settled = settleCamera(camera.value, contentSize.value, viewSize.value);
-      camera.value = withTiming(settled, SETTLE);
+      const settled = settleCamera(camera.get(), contentSize.get(), viewSize.get());
+      camera.set(withTiming(settled, SETTLE));
       if (report) scheduleOnRN(report, settled);
-      scheduleOnRN(setZoomed, isZoomed(settled, contentSize.value, viewSize.value));
+      scheduleOnRN(setZoomed, isZoomed(settled, contentSize.get(), viewSize.get()));
     });
 
   const pan = Gesture.Pan()
     .hitSlop(BACK_EDGE_SLOP)
     .maxPointers(1)
     .onStart(() => {
-      start.value = camera.value;
-      mode.value = isZoomed(camera.value, contentSize.value, viewSize.value) ? 'move' : 'pending';
+      start.set(camera.get());
+      mode.set(isZoomed(camera.get(), contentSize.get(), viewSize.get()) ? 'move' : 'pending');
       scheduleOnRN(onMove);
     })
     .onUpdate(event => {
-      if (mode.value === 'pending') {
+      if (mode.get() === 'pending') {
         if (Math.max(Math.abs(event.translationX), Math.abs(event.translationY)) < 8) return;
-        mode.value = Math.abs(event.translationX) >= Math.abs(event.translationY) ? 'swipe' : 'none';
-        if (mode.value === 'swipe' && lane) {
+        mode.set(Math.abs(event.translationX) >= Math.abs(event.translationY) ? 'swipe' : 'none');
+        if (mode.get() === 'swipe' && lane) {
           cancelAnimation(lane.offset);
-          from.value = Math.round(lane.offset.value / lane.width);
+          from.set(Math.round(lane.offset.get() / lane.width));
         }
       }
-      if (mode.value === 'move') {
-        camera.value = clampCamera({ s: start.value.s, x: start.value.x + event.translationX, y: start.value.y + event.translationY }, contentSize.value, viewSize.value);
-      } else if (mode.value === 'swipe' && lane) {
+      if (mode.get() === 'move') {
+        camera.set(clampCamera({ s: start.get().s, x: start.get().x + event.translationX, y: start.get().y + event.translationY }, contentSize.get(), viewSize.get()));
+      } else if (mode.get() === 'swipe' && lane) {
         const forward = event.translationX > 0;
-        const open = forward ? from.value + 1 < lane.count : from.value > 0;
-        lane.offset.value = from.value * lane.width + (open ? event.translationX : event.translationX / 4);
+        const open = forward ? from.get() + 1 < lane.count : from.get() > 0;
+        lane.offset.set(from.get() * lane.width + (open ? event.translationX : event.translationX / 4));
       }
     })
     .onEnd(event => {
       scheduleOnRN(onMove);
-      if (mode.value === 'move') {
-        if (report) scheduleOnRN(report, camera.value);
-      } else if (mode.value === 'swipe' && lane) {
-        lane.settle(from.value, event.translationX, event.velocityX);
-      } else if (mode.value === 'none' && onPull && event.translationY > Math.abs(event.translationX)
+      if (mode.get() === 'move') {
+        if (report) scheduleOnRN(report, camera.get());
+      } else if (mode.get() === 'swipe' && lane) {
+        lane.settle(from.get(), event.translationX, event.velocityX);
+      } else if (mode.get() === 'none' && onPull && event.translationY > Math.abs(event.translationX)
         && (event.translationY > PULL || event.velocityY > PULL_FLICK)) {
         scheduleOnRN(onPull);
       }
-      mode.value = 'idle';
+      mode.set('idle');
     });
 
   const cardSwipe = Gesture.Pan()
@@ -211,19 +211,19 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
     .onStart(() => {
       if (!lane) return;
       cancelAnimation(lane.offset);
-      from.value = Math.round(lane.offset.value / lane.width);
+      from.set(Math.round(lane.offset.get() / lane.width));
       scheduleOnRN(onMove);
     })
     .onUpdate(event => {
       if (!lane) return;
       const forward = event.translationX > 0;
-      const open = forward ? from.value + 1 < lane.count : from.value > 0;
-      lane.offset.value = from.value * lane.width + (open ? event.translationX : event.translationX / 4);
+      const open = forward ? from.get() + 1 < lane.count : from.get() > 0;
+      lane.offset.set(from.get() * lane.width + (open ? event.translationX : event.translationX / 4));
     })
     .onEnd(event => {
       if (!lane) return;
       scheduleOnRN(onMove);
-      lane.settle(from.value, event.translationX, event.velocityX);
+      lane.settle(from.get(), event.translationX, event.velocityX);
     });
   if (alongside) cardSwipe.simultaneousWithExternalGesture(alongside);
 
@@ -231,9 +231,9 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   else pan.minDistance(8);
   if (alongside) pan.simultaneousWithExternalGesture(alongside);
   const gesture = Gesture.Simultaneous(pinch, pan);
-  const foot = useAnimatedStyle(() => ({ transform: [{ translateY: head + camera.value.y + contentSize.value.height * camera.value.s }] }));
+  const foot = useAnimatedStyle(() => ({ transform: [{ translateY: head + camera.get().y + contentSize.get().height * camera.get().s }] }));
   const style = useAnimatedStyle(() => ({
-    transform: [{ translateX: camera.value.x }, { translateY: camera.value.y }, { scale: camera.value.s }],
+    transform: [{ translateX: camera.get().x }, { translateY: camera.get().y }, { scale: camera.get().s }],
   }));
 
   const ayahCard = fixed && (

@@ -5,7 +5,7 @@ The numbers each quality step started from and ended at. `npm run quality:count`
 shows how the numbers changed over time.
 
 Counts are of product code: test files are left out. "Empty catch blocks" counts both `catch {}` and `.catch(() => {})`. "Comments" excludes lint and TypeScript directives
-(`eslint-disable`, `@ts-expect-error`). Across all four parts that is 13,461 comment lines in 8,656 comments.
+(`eslint-disable`, `@ts-expect-error`). At the 2026-11-28 baseline, all four parts held 13,461 comment lines in 8,656 comments.
 
 | date | step | area | measure | before | after | note |
 |---|---|---|---|---|---|---|
@@ -105,3 +105,22 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-11-30 | one kind of ayah section | app | sections that missed a book of their kind | 2 | 0 | i'rab skipped al-'Ukbari (13 ayat had only his words, e.g. al-Baqarah 1); the saved-ayah line skipped al-Zamakhshari |
 | 2026-11-30 | one kind of ayah section | app | second drawings of a feature's text (Home feed and quiz hint) | 4 | 0 | the feed's tafsir, i'rab and balagha cards and the quiz's tafsir hint now draw the sheets' views; the same guard reads them. The balagha card shows first the paragraph al-Suyuti surely cites on the ayah, as the sheet and page now do |
 | 2026-11-30 | one kind of ayah section | app | text lines cut by a hidden `numberOfLines` on the ayah page | 7 | 0 | a section is capped at 2/3 of the screen with a fade, and «افتح» shows when the view is cut |
+| 2026-12-01 | data pipeline step 2 | data | outside downloads pinned in one lock file | 0 | 54 | `data/inputs.lock.json`, read through one module (#1303) |
+| 2026-12-01 | 10 text contrast | app | screens that take a band or mark colour from the palette themselves | | 0 | marked words join their bands by construction; `bandColours.test.ts` fails a screen that does (#1302) |
+| 2026-12-02 | data pipeline steps 3 to 5 | data | Sahihayn differences against the second witness without a recorded decision (fix or kept) | | 0 | diffed word by word and then vowel by vowel; each fix is tested in the built text (#1306, #1311, #1312) |
+| 2026-12-02 | data pipeline steps 3 to 5 | data | model record kinds declared as zod schemas, every link checked in a throwaway SQLite database | 0 | all | (#1314, #1315); the Forty's build records what it is built from and a test fails when it is stale (#1316, pilot) |
+| 2026-12-02 | one entry per shared thing | app | files that build a hadith's chips, isnad and bubbles outside `HadithScene` | | 0 | one allowed with its reason (the story page names speakers above the card); `oneScene.test.ts` (#1329) |
+| 2026-12-03 | one entry per shared thing | app | sheets left open when a link in them opens a page | | 0 | `routeLeaf.test.tsx` (#1330) |
+| 2026-12-04 | no words of ours | app | «قال فلان:» labels of our own over a book's words | | 0 | `ownLabels.test.ts`; 3 files still wait for the owner, on a list that only shrinks (#1337, #1366) |
+| 2026-12-04 | Preserved, stage 1 | app | screens still drawing a book's words from a plain string | | 4 | shrink-only list in `preserved.test.ts`; Ibn Qutaybah, al-Raghib, then Mukhtar al-Sihah and Maqayis al-Lugha go through `Preserved` and are checked entry by entry, whole (#1368, #1397, #1399) |
+| 2026-12-04 | Preserved, stage 1 | app | files still reading a book's data file directly | | 18 | same list; the next stages move them |
+| 2026-12-04 | one pager | app | hand-made page-to-page swipes left to move to `ui/Pager` | | 7 | `onePager.test.ts`, each with its reason; the quiz, the ayah sheet and the sira stories moved first (#1384, #1387, #1377, #1388) |
+| 2026-12-05 | 10 text contrast | app | wine fills without a 3:1 edge from the surface under them (WCAG 1.4.11) | | 0 | dark-mode fills are deep wine with white text and a 1pt accent edge; `palette.test.ts` checks every palette (#1409, #1411) |
+| 2026-12-05 | recount | app | React Compiler findings | 104 | 95 | 104 on 2026-11-30 (d781105). Down: refs 48 to 47, immutability 47 to 44, preserve-manual-memoization 7 to 2 (#1337, #1339, #1360). Left: refs 47, immutability 44, memoization 2, purity 1, use-memo 1 |
+| 2026-12-05 | recount | app | lint errors / warnings | 0 / 0 | 0 / 0 | |
+| 2026-12-05 | recount | app | import-rule findings on the shrink-only list | 13 | 13 | feed and quiz views imported from screen files 10 (HomeFeed 4, QuizLook 6), ui/ imports of features or pages 3 |
+| 2026-12-05 | recount | app | comment lines | 20 | 35 | all 15 new ones are "see docs/… / R00xx" pointers |
+| 2026-12-05 | recount | shared | comment lines | 63 | 74 | pointers and two generated-file headers (`npm run lexicon:…`) |
+| 2026-12-05 | recount | scripts | comment lines | 55 | 71 | pointers, mostly to the data pipeline plan |
+| 2026-12-05 | recount | app / shared / scripts | product files | 418 / 266 / 98 | 454 / 279 / 115 | for scale: the counts above grew with this much new code |
+| 2026-12-05 | recount | app (outside lib/) | useEffect / timers | 0 / 0 | 0 / 0 | the 33 useEffect and 31 timers `quality:count` reports for the app all sit in lib/, mostly the shared hooks |

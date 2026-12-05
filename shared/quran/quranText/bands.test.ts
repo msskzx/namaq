@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAND_RUNS, bandJoins, bandRuns } from './bands';
+import { BAND_RUNS, bandJoins, bandRuns, mushafBand } from './bands';
 
 const SAMPLES: (string | undefined)[][] = [
   [],
@@ -33,5 +33,20 @@ describe('one band for neighbouring words of one colour (owner 2026-12-01)', () 
   it('the videos run the same code as the app', () => {
     const script = new Function(`${BAND_RUNS}; return bandRuns;`)() as typeof bandRuns;
     for (const tones of SAMPLES) expect(script(tones)).toEqual(bandRuns(tones));
+  });
+});
+
+describe('mushafBand', () => {
+  const plain = { hidden: false, graded: false, ayah: null, forgot: false, saved: false } as const;
+  it.each([
+    ['nothing marked', {}, null],
+    ['a saved word', { saved: true }, 'saved'],
+    ['forgot covers saved', { forgot: true, saved: true }, 'forgot'],
+    ['the selected ayah covers forgot and saved', { ayah: 'mark', forgot: true, saved: true }, 'mark'],
+    ['the playing ayah covers forgot and saved', { ayah: 'playing', forgot: true, saved: true }, 'playing'],
+    ['a hidden recite word has no band', { hidden: true, ayah: 'mark', saved: true }, null],
+    ['a graded recite word has no band', { graded: true, forgot: true }, null],
+  ] as const)('%s', (_name, word, band) => {
+    expect(mushafBand({ ...plain, ...word })).toBe(band);
   });
 });

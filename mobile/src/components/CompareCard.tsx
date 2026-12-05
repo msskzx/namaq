@@ -173,7 +173,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside }: { card: Pair
   const partName = (cardSide: CardSide, row: number) => `${surahName(cardSide.surah)} ${runsLabel(cardSide.rows![row])}`.trim();
 
   const scale = useSharedValue(1);
-  const popped = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const popped = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   const lastTap = useRef(0);
   const tap = () => {
     const now = Date.now();

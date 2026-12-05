@@ -182,14 +182,14 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
   const from = useSharedValue(0);
   const shifts = matrix.columns.map((_, i) => shiftOf(i));
   useOnChange([view.width], () => {
-    base.value = shifts[at.value];
-    shift.value = shifts[at.value];
+    base.set(shifts[at.get()]);
+    shift.set(shifts[at.get()]);
   });
 
   const goTo = (i: number) => {
-    at.value = i;
-    base.value = shifts[i];
-    shift.value = withTiming(shifts[i], { duration: 250 });
+    at.set(i);
+    base.set(shifts[i]);
+    shift.set(withTiming(shifts[i], { duration: 250 }));
     setColumn(i);
   };
 
@@ -199,39 +199,39 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
     .failOffsetY([-12, 12])
     .onStart(event => {
       const forward = event.translationX > 0;
-      const opens = forward ? at.value < count - 1 : at.value > 0;
-      mode.value = opens ? 'column' : lane ? 'swipe' : 'none';
+      const opens = forward ? at.get() < count - 1 : at.get() > 0;
+      mode.set(opens ? 'column' : lane ? 'swipe' : 'none');
       cancelAnimation(shift);
-      if (mode.value === 'swipe' && lane) {
+      if (mode.get() === 'swipe' && lane) {
         cancelAnimation(lane.offset);
-        from.value = Math.round(lane.offset.value / lane.width);
+        from.set(Math.round(lane.offset.get() / lane.width));
       }
       scheduleOnRN(onMove);
     })
     .onUpdate(event => {
-      if (mode.value === 'column') shift.value = base.value + event.translationX;
-      else if (mode.value === 'swipe' && lane) {
+      if (mode.get() === 'column') shift.set(base.get() + event.translationX);
+      else if (mode.get() === 'swipe' && lane) {
         const forward = event.translationX > 0;
-        const open = forward ? from.value + 1 < lane.count : from.value > 0;
-        lane.offset.value = from.value * lane.width + (open ? event.translationX : event.translationX / 4);
+        const open = forward ? from.get() + 1 < lane.count : from.get() > 0;
+        lane.offset.set(from.get() * lane.width + (open ? event.translationX : event.translationX / 4));
       }
     })
     .onEnd(event => {
       scheduleOnRN(onMove);
-      if (mode.value === 'column') {
+      if (mode.get() === 'column') {
         const far = Math.abs(event.translationX) > view.width * SWIPE || Math.abs(event.velocityX) > FLICK;
-        const next = far ? Math.min(count - 1, Math.max(0, at.value + (event.translationX > 0 ? 1 : -1))) : at.value;
-        at.value = next;
-        base.value = shifts[next];
-        shift.value = withTiming(shifts[next], { duration: 250 });
+        const next = far ? Math.min(count - 1, Math.max(0, at.get() + (event.translationX > 0 ? 1 : -1))) : at.get();
+        at.set(next);
+        base.set(shifts[next]);
+        shift.set(withTiming(shifts[next], { duration: 250 }));
         scheduleOnRN(setColumn, next);
-      } else if (mode.value === 'swipe' && lane) {
-        lane.settle(from.value, event.translationX, event.velocityX);
+      } else if (mode.get() === 'swipe' && lane) {
+        lane.settle(from.get(), event.translationX, event.velocityX);
       }
-      mode.value = 'none';
+      mode.set('none');
     });
 
-  const lanes = useAnimatedStyle(() => ({ transform: [{ translateX: shift.value }] }));
+  const lanes = useAnimatedStyle(() => ({ transform: [{ translateX: shift.get() }] }));
   const middle = matrix.columns.indexOf('ayah');
   const lines = useConnectionLines(connections, column === middle, palette);
   const asked = growth?.ask && lines.routes.find(route => route.id === growth.ask!.id);

@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/components/DarkSea.tsx": {
-    "react-hooks/immutability": {
-      "count": 3
-    }
-  },
   "src/components/HomeFeed.tsx": {
     "quality/import-boundaries": {
       "count": 4
@@ -31,9 +26,6 @@
     }
   },
   "src/components/MatrixCard.tsx": {
-    "react-hooks/immutability": {
-      "count": 8
-    },
     "react-hooks/refs": {
       "count": 9
     }
@@ -65,32 +57,18 @@
     }
   },
   "src/components/ReaderPager.tsx": {
-    "react-hooks/immutability": {
-      "count": 4
-    },
     "react-hooks/refs": {
       "count": 1
     }
   },
   "src/components/Tour.tsx": {
-    "react-hooks/immutability": {
-      "count": 3
-    },
     "react-hooks/use-memo": {
       "count": 1
     }
   },
   "src/components/TreeCard.tsx": {
-    "react-hooks/immutability": {
-      "count": 7
-    },
     "react-hooks/refs": {
       "count": 1
-    }
-  },
-  "src/components/TreePager.tsx": {
-    "react-hooks/immutability": {
-      "count": 2
     }
   },
   "src/components/WordSheet.tsx": {
@@ -136,19 +114,9 @@
       "count": 5
     }
   },
-  "src/ui/FloatingBar.tsx": {
-    "react-hooks/immutability": {
-      "count": 9
-    }
-  },
   "src/ui/LoadingScreen.tsx": {
     "quality/import-boundaries": {
       "count": 1
-    }
-  },
-  "src/ui/Sheet.tsx": {
-    "react-hooks/immutability": {
-      "count": 2
     }
   },
   "src/ui/TopBar.tsx": {

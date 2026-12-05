@@ -17,7 +17,8 @@ import { sourcesOf } from '@/ui/SourceLine';
 import type { Source } from '@/ui/sourceSlot';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
-import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
+import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
+import { savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
 import { ayahBookmarkId, ayahHref, forgotWord, readDueMarks, subscribeDueMarks, toggleForgotten } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
@@ -95,7 +96,7 @@ export default function AyahScreen() {
           row={<>
             <IconButton name="سمّع" Icon={EyeOff} label="سمّع من هذه الآية" onPress={() => openIntent({ tab: 'read', at: key, recite: true })} />
             <IconButton name="نسيتها" Icon={forgot ? LightbulbOff : Lightbulb} label={forgot ? 'تذكّرتها' : 'نسيت الآية'} on={forgot} onPress={() => toggleForgotten(key)} />
-            <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'أزلها من المحفوظات' : 'احفظ الآية'} on={saved} fill onPress={() => toggleBookmark({ id: ayahBookmarkId(key), text: ayahText(key), href: ayahHref(key) })} />
+            <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'أزلها من المحفوظات' : 'احفظ الآية'} on={saved} fill onPress={() => toggleAyahBookmark(key, ayahText(key), ayahHref(key), savedMarks(bookmarks))} />
             <IconButton name={note ? 'تدوينتك' : 'دوّن'} Icon={NotebookPen} label={note ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} on={!!note} onPress={() => setNoting(key)} />
             <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={() => shareAyah(key, palette, note)} />
           </>}>

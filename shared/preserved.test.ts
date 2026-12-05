@@ -10,6 +10,7 @@ import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
+import { ADHKAR, dhikrReport, dhikrSaying, dhikrVirtue } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
 
 const ROOT = join(__dirname, '..');
@@ -41,6 +42,29 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   it('keeps the screens still drawing a book from a string, and still reading its data file, to a list that only shrinks', () => {
     expect(using(/<BookRuns\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_STRINGS);
     expect(using(BOOK_DATA).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_IMPORT_BOOKS);
+  });
+
+  it("reads al-Nawawi's adhkar on screen only through their passages; the dhikr's words as a string serve only a spoken label", () => {
+    const app = code.filter(file => file.path.startsWith('mobile/src/'));
+    expect(app.filter(file => /\.content\.(?:text|parts)\b|\.(?:virtue|occasion|instruction|note)Quote\b/.test(file.text)).map(file => file.path)).toEqual([]);
+    const labels = app.flatMap(file => file.text.split('\n').filter(line => /\bdhikrLabel\(/.test(line)).map(line => ({ path: file.path, line: line.trim() })));
+    expect(labels.length).toBeGreaterThan(0);
+    for (const { path, line } of labels) expect(line, path).toMatch(/[lL]abel=\{[^>]*\bdhikrLabel\(/);
+  });
+
+  it("names the cut of a dhikr's saying: each part is one unbroken stretch of its report, word for word, and says when it is cut", () => {
+    const sayings = ADHKAR.map(item => ({ item, parts: dhikrSaying(item) })).filter(({ parts }) => parts.length);
+    expect(sayings.length).toBeGreaterThan(0);
+    for (const { item, parts } of sayings) {
+      const report = bookText(dhikrReport(item).text);
+      for (const part of parts) {
+        expect(report, `${item.id}: «${bookText(part.text)}»`).toContain(bookText(part.text));
+        expect(part.cut === true, item.id).toBe(bookText(part.text) !== report);
+      }
+      expect(parts.map(part => bookText(part.text)).join(' '), `${item.id}: what the card says`).toBe(item.content.kind === 'text' && item.content.text);
+      const worth = dhikrVirtue(item);
+      if (worth) expect(report, `${item.id}: its virtue`).toContain(bookText(worth.text));
+    }
   });
 
   it('draws every entry of Mukhtar al-Sihah whole, with nothing cut', () => {
