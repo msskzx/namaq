@@ -4,7 +4,7 @@ import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
 import { corpusWords, type WordsData } from '../quran/words';
-import { rootLetters } from '../quran/normalize';
+import { affixForms, daggerAsAlif, rootLetters } from '../quran/normalize';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarOfRoot, mukhtarPage, mukhtarPlace, mukhtarSize, mukhtarFold, mukhtarFolded } from '../lexicon/mukhtar';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
@@ -72,10 +72,7 @@ function nearOf(answer: number): Heading[] {
 }
 
 const SHORTEST_FORM = 3;
-const formsOf = (word: string, lemma: string) => [...new Set([word, lemma].flatMap(text => {
-  const folded = mukhtarFold(text.replace(/\u0670/g, 'ا')).replace(/^(?:و|ف)?(?:ب|ل|ك)?(?:ال)?/, '');
-  return [folded, folded.replace(/(?:هما|هم|هن|كم|كن|ها|نا|ه|ك|ي)$/, '')];
-}))].filter(form => form.length >= SHORTEST_FORM);
+const formsOf = (word: string, lemma: string) => [...new Set([word, lemma].flatMap(text => affixForms(mukhtarFold(daggerAsAlif(text)))))].filter(form => form.length >= SHORTEST_FORM);
 
 function wrongOf(word: string, lemma: string, answer: number, random: Random | null): number[] {
   const own = new Set(rootLetters(word));
