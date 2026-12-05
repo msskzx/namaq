@@ -14,7 +14,9 @@ import { answeredQuestion, dueSeeds, readMissed } from '@shared/quiz/missedQuest
 import { activeInterests, INTERESTS, interestById, interestOf, pickedInterests, restoredInterest, surpriseMe, toggledInterest, type FeedCardKind } from '@shared/interests';
 import { bookmarkKind, cardMenuSaveId, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
 import { FORGOT, questionAyat, recited, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
-import { PROPHET_NAMES, nasabQuestions } from '@shared/quiz/tarajim';
+import { PROPHET_NAMES } from '@shared/quiz/tarajim';
+import InTurn from '@/ui/InTurn';
+import peoplePairs from '@shared/peoplePairs.json';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growingPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit } from '@shared/feedSeen';
 import { allVirtues, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
@@ -73,7 +75,7 @@ import { TafsirPassage } from './AyahPreviewSheet';
 import { oathList, openingList } from '@/lib/quranViews';
 import TiesRing, { foldedKinds, personNode, RoundRing, ringName, ringRoom, roundLayout, TieSheet, tiesOf, DoubtedSheet } from './TiesRing';
 import LifeColumns from './LifeColumns';
-import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, livesPairs, meetItems, meetSources, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
+import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, meetSources, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import type { Tie } from '@shared/tarajimGraph';
 import BattleMap from './battles/BattleMap';
@@ -1447,8 +1449,8 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'surah-aim': aimItems,
   'surah-link': linkItems,
   group: () => groupItems(GRAPH, groupList(), PEOPLE),
-  lives: () => livesPairs(new Map(PEOPLE.map(person => [person.slug, personLife(person)]))),
-  meet: () => meetItems(PEOPLE, nasabQuestions(PEOPLE).flatMap(question => (question.look?.view === 'nasab' ? [question.look.slugs as [string, string]] : []))),
+  lives: () => peoplePairs.lives,
+  meet: () => peoplePairs.meet,
   ring: () => ringList_().map(ring => ring.id),
   gharib: gharibItems,
   lexicon: lexiconItems,
@@ -1738,8 +1740,10 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     posts.splice(at, 0, <PrayerPost key={`pr${card.key}`} prayer={card.prayer} times={card.times} palette={palette} />);
     keys.splice(at, 0, `pr${card.key}`);
   }
-  const placed = (i: number) => (drawn || i < FIRST_CARDS
-    ? <View key={keys[i]} onLayout={event => { tops.current.set(keys[i], event.nativeEvent.layout.y); }}>{posts[i]}</View> : null);
+  const placed = (i: number) => {
+    const post = <View key={keys[i]} onLayout={event => { tops.current.set(keys[i], event.nativeEvent.layout.y); }}>{posts[i]}</View>;
+    return i < FIRST_CARDS ? post : <InTurn key={keys[i]}>{post}</InTurn>;
+  };
   if (column) {
     let turn = -1;
     const prayers = new Set(cards.map(card => `pr${card.key}`));
