@@ -18,7 +18,10 @@ describe('a clamp keeps whole words only', () => {
     expect(kept[0]).toEqual([{ text: 'قال: ', quran: false }, { text: '﴿قُلْ هُوَ', quran: true }]);
   });
 
-  it('gives the runs back unchanged when all words are kept', () => {
-    expect(keepRuns(texts, wordCount(texts))).toEqual(textRuns(texts));
+  it('gives the runs back unchanged when all words are kept, also where a bracket touches a word', () => {
+    for (const some of [texts, ['قال: ﴿قُلْ هُوَ اللَّهُ أَحَدٌ﴾، ثم سكت'], ['وقرأ:﴿الم﴾ في الركعة']]) {
+      expect(keepRuns(some, wordCount(some))).toEqual(textRuns(some));
+      expect(joined(keepRuns(some, wordCount(some)))).toBe(some.join(' '));
+    }
   });
 });

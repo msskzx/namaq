@@ -4,9 +4,10 @@ export type Run = { text: string; quran: boolean };
 
 const pieces = (text: string) => text.split(/(\s+)/).filter(Boolean);
 
-export const wordCount = (texts: readonly string[]) => texts.reduce((sum, text) => sum + pieces(text).filter(piece => piece.trim()).length, 0);
-
 export const textRuns = (texts: readonly string[]): Run[][] => texts.map(tafsirRuns);
+
+export const wordCount = (texts: readonly string[]) =>
+  textRuns(texts).flat().reduce((sum, run) => sum + pieces(run.text).filter(piece => piece.trim()).length, 0);
 
 export function keepRuns(texts: readonly string[], keep: number): Run[][] {
   let left = keep;
