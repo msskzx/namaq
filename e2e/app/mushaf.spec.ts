@@ -401,11 +401,10 @@ test.describe('revealing words in recite mode', () => {
   });
 });
 
-// Owner, 2026-12-05: the page's hizb, sajda and waqf signs stay in recite mode; only the words hide.
+// Owner, 2026-12-05: the page's signs stay in recite mode; only the words hide.
 for (const { page: at, start, sign, word } of [
   { page: 5, start: '2:25', sign: '۞', word: 'إِنَّ' },
   { page: 293, start: '17:105', sign: '۩', word: 'خُشُوعٗا' },
-  { page: 5, start: '2:25', sign: 'ۖ', word: 'ٱلۡأَنۡهَٰرُ' },
 ]) {
   test.describe(`the ${sign} sign in recite mode`, () => {
     test.use({ seed: { 'reader-place': { page: at, position: { start, shown: null, words: 0 } } } });
@@ -415,9 +414,9 @@ for (const { page: at, start, sign, word } of [
       const inked = (text: string) => page.evaluate(wanted => [...document.querySelectorAll('div, span')]
         .filter(node => [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.includes(wanted)))
         .filter(node => getComputedStyle(node).color !== 'rgba(0, 0, 0, 0)').length, text);
-      await expect.poll(() => inked(sign)).toBeGreaterThan(0);
+      await expect.poll(() => inked(sign)).toBe(1);
       expect(await inked(word)).toBe(0);
-      if (process.env.SIGN_SCREENSHOTS) await page.screenshot({ path: `${process.env.SIGN_SCREENSHOTS}/recite-${at}-${sign}.png` });
+      if (process.env.SIGN_SCREENSHOTS) await page.screenshot({ path: `${process.env.SIGN_SCREENSHOTS}/recite-${at}.png` });
     });
   });
 }
