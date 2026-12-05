@@ -19,7 +19,7 @@ import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { type Palette } from '@/lib/theme';
-import { personName } from '@/lib/tarajim';
+import { personName, unvowelled } from '@/lib/tarajim';
 import { bareName } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLife } from '@/lib/life';
@@ -234,6 +234,8 @@ function ties(person: AppPerson) {
 }
 
 
+const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
+
 export function PersonNames({ person, palette, others = true }: { person: AppPerson; palette: Palette; others?: boolean }) {
   const otherNames = [...new Map([...(person.otherNames ?? []), ...person.nameVariants].map(fact => [bareName(fact.text), fact.text])).values()];
   const line = { color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' } as const;
@@ -241,8 +243,9 @@ export function PersonNames({ person, palette, others = true }: { person: AppPer
     <View style={{ gap: 2 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{personName(person)}</Text>
       {person.fullName && <Text style={line}>{person.fullName.text}</Text>}
-      {others && otherNames.length > 0 && <Text style={{ ...line, fontSize: 14, paddingTop: 4 }}>{`وفي اسم${suffixOf(person)}`}</Text>}
-      {others && otherNames.map(name => <Text key={name} style={line}>{name}</Text>)}
+      {others && otherNames.map(name => (
+        <Text key={name} style={line}>{BOOK_SAYS.test(unvowelled(name)) ? name : <><Text style={{ fontSize: 14 }}>وقيل </Text>{name}</>}</Text>
+      ))}
     </View>
   );
 }
