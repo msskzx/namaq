@@ -192,6 +192,11 @@
     "sha256": "81620232dd6f74000f10e2bcf53a80a7921eb9d9ff5db02dd106599f7fb467ba",
     "what": "al-Adhkar, al-Nawawi, turath digital copy"
   },
+  "turath-21710": {
+    "url": "https://files.turath.io/books-v3/21710.json",
+    "sha256": "ba83881ac4be98ffa67c0150d4bbd3247a38c163ec8468fbab550829f2e8df3f",
+    "what": "Maqayis al-Lugha, Ibn Faris, ed. Abd al-Salam Harun (Dar al-Fikr, 1399/1979), turath.io export of Shamela 21710; scripts/lexicon/buildMaqayis.ts"
+  },
   "turath-21713": {
     "url": "https://files.turath.io/books-v3/21713.json",
     "sha256": "f83393d2635f36e62486d271f29291ef727ea2d221bfb07a9f764c7625e792d5",

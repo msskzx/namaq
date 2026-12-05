@@ -18,7 +18,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `LexiconEntryScreen` | ‹›، ‹› مرة | [الكلمة](word.md) | [screens/lexiconEntry.tsx:45](../../mobile/src/screens/lexiconEntry.tsx#L45) |
+| `LexiconEntryScreen` | ‹›، ‹› مرة | [الكلمة](word.md) | [screens/lexiconEntry.tsx:55](../../mobile/src/screens/lexiconEntry.tsx#L55) |
 
 ## Sheets
 

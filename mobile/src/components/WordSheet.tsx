@@ -25,6 +25,9 @@ import Preserved from '@/ui/Preserved';
 import { Mufradat, gharibSource } from './GharibSheet';
 import MukhtarCard from './MukhtarCard';
 import { MUKHTAR_BOOK, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
+import { maqayisOfRoot } from '@shared/lexicon/maqayis';
+import { useMaqayis } from '@/lib/maqayis';
+import MaqayisCard from '@/components/MaqayisCard';
 import Sheet from '@/ui/Sheet';
 import SurahStrip from './SurahStrip';
 import Card from '@/ui/Card';
@@ -40,8 +43,8 @@ import { useLater } from '@/lib/hooks/useLater';
 
 export const PLACES_STEP = 20;
 
-type Section = 'places' | 'gharib' | 'mufradat' | 'mukhtar';
-const SECTION_NAMES: Record<Section, string> = { places: 'المواضع', gharib: 'ابن قتيبة', mufradat: 'الراغب', mukhtar: MUKHTAR_BOOK };
+type Section = 'places' | 'gharib' | 'mufradat' | 'mukhtar' | 'maqayis';
+const SECTION_NAMES: Record<Section, string> = { places: 'المواضع', gharib: 'ابن قتيبة', mufradat: 'الراغب', mukhtar: MUKHTAR_BOOK, maqayis: 'ابن فارس' };
 
 const SETTLE_MS = 150;
 
@@ -95,8 +98,10 @@ export function WordView({ lemmas, onOpen, toTop, hidden, onScroll, reveal, bott
     : []), [id, mushafPlaces, mufradatOn]);
   const mukhtarOn = bookState('mukhtar') === 'on';
   const lexicon = useMemo(() => (mukhtarOn && words.lemmas[id][2] ? mukhtarOfRoot(words.lemmas[id][2]) : null), [id, mukhtarOn]);
-  const found = { places: true, gharib: entries.length > 0, mufradat: articles.length > 0, mukhtar: !!lexicon };
-  const sections = (['places', 'gharib', 'mufradat', 'mukhtar'] as const).filter(at => found[at]);
+  const maqayis = useMaqayis();
+  const faris = useMemo(() => (maqayis && words.lemmas[id][2] ? maqayisOfRoot(maqayis, words.lemmas[id][2]) : null), [id, maqayis]);
+  const found = { places: true, gharib: entries.length > 0, mufradat: articles.length > 0, mukhtar: !!lexicon, maqayis: !!faris };
+  const sections = (['places', 'gharib', 'mufradat', 'mukhtar', 'maqayis'] as const).filter(at => found[at]);
   const showing = sections.includes(section) ? section : 'places';
   const [surah, setSurah] = useState<number | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -203,6 +208,7 @@ export function WordView({ lemmas, onOpen, toTop, hidden, onScroll, reveal, bott
         ))}
         {showing === 'mufradat' && articles.map(article => <Mufradat key={article.at} article={article} head={head} palette={palette} />)}
         {showing === 'mukhtar' && lexicon && <MukhtarCard found={lexicon} head={head} palette={palette} />}
+        {showing === 'maqayis' && faris && <MaqayisCard found={faris} head={head} palette={palette} />}
         {(showing === 'places' || showing === 'gharib') && shown < total && (
           <Pressable onPress={() => setShown(shown + PLACES_STEP)} accessibilityRole="button"
             style={{ alignSelf: 'center', minHeight: 44, paddingHorizontal: 20, borderRadius: 10, borderWidth: 1, borderColor: palette.rule, justifyContent: 'center' }}>

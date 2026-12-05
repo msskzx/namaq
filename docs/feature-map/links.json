@@ -3053,7 +3053,7 @@
  },
  {
   "file": "mobile/src/components/WordSheet.tsx",
-  "line": 124,
+  "line": 129,
   "owner": "WordView",
   "key": "open",
   "label": null,
@@ -3985,7 +3985,7 @@
  },
  {
   "file": "mobile/src/screens/lexiconEntry.tsx",
-  "line": 45,
+  "line": 55,
   "owner": "LexiconEntryScreen",
   "key": "onPress",
   "label": "‹›، ‹› مرة",

@@ -8,6 +8,8 @@ import { AYAH_NUMBER, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
 import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarSize } from './lexicon/mukhtar';
+import maqayis from './data/lexicon/maqayis';
+import { maqayisEntry } from './lexicon/maqayis';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -17,7 +19,7 @@ const code = ['mobile/src', 'shared', 'src'].flatMap(dir => files(join(ROOT, dir
 const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/bookText.ts' && pattern.test(file.text)).map(file => file.path).sort();
 
 // see docs/release-plan.md
-const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/gharib.ts', 'shared/quran/wordFace.ts'];
+const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/gharib.ts', 'shared/quran/wordFace.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/HomeFeed.tsx', 'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizChoice.tsx'];
 const STILL_IMPORT_BOOKS = [
@@ -49,6 +51,16 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(bookText(one.text), `mukhtar ${at}`).toBe(entry[4]);
       expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `mukhtar ${at}`).toBe(entry[4]);
     }
+  });
+
+  it("draws every entry of Maqayis al-Lugha whole, with none of the editor's footnotes or their marks", () => {
+    expect(maqayis.entries.length).toBeGreaterThan(0);
+    maqayis.entries.forEach((entry, at) => {
+      const one = maqayisEntry(maqayis, at).passage;
+      expect(one.cut, `maqayis ${at}`).toBeUndefined();
+      expect(entry[4], `maqayis ${at}`).not.toMatch(/\(\^|\(¬|_{5}|<|محققه|بدأت تحقيق|هارون\s*$|الفراغة من كتابة/);
+      expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `maqayis ${at}`).toBe(entry[4]);
+    });
   });
 
   it("names a Mukhtar list row's cut: the row is the entry's own opening, word for word, and says when it is cut", () => {

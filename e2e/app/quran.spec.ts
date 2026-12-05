@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { closeSource, expect, mushafAt, onScreen, open, openSource, swipePager, tab, test, openCards } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
+import { bookUrl } from '../../shared/books';
 
 test('the Quran hub links to every tool', async ({ page }) => {
   await open(page, '/');
@@ -466,6 +467,26 @@ test("a word's page shows the Mukhtar al-Sihah entry of its root whole, with its
   await page.getByRole('tab', { name: 'مختار الصحاح' }).click();
   await expect(page.getByText(/^ب ر م: \(بَرِمَ\) بِهِ مِنْ بَابِ طَرِبَ .+ وَهِيَ الْقِدْرُ\.$/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'المصدر: مختار الصحاح' })).toBeVisible();
+});
+
+test.describe('with Maqayis al-Lugha downloaded', () => {
+  test.use({ seed: { 'books-saved': ['maqayis'] } });
+
+  test("a word's page and the dictionary entry page show Ibn Faris's whole entry on the root, without the editor's notes (owner, 2026-12-04)", async ({ page }) => {
+    await page.route(bookUrl('maqayis'), route => route.fulfill({ path: 'data/books/maqayis.json' }));
+    await open(page, '/words');
+    await page.getByLabel('ابحث عن كلمة في القرآن').fill('برم');
+    await page.getByRole('button', { name: /^مُبۡرِمُون، / }).click();
+    await page.getByRole('tab', { name: 'ابن فارس' }).click();
+    const entry = page.getByText(/^برم\s+الباء والراء والميم /);
+    await expect(entry).toBeVisible();
+    await expect(entry).not.toContainText('(^');
+    await expect(page.getByRole('button', { name: 'المصدر: مقاييس اللغة' })).toBeVisible();
+    await open(page, '/lexicon');
+    await page.getByLabel('ابحث عن كلمة أو جذر في مختار الصحاح').fill('ب ر م');
+    await page.getByRole('link', { name: 'ب ر م' }).click();
+    await expect(page.getByText(/^برم\s+الباء والراء والميم/)).toBeVisible();
+  });
 });
 
 test("«المعجم» finds a root typed with spaces, shows its whole entry and the root's Quran words, and follows a cross-reference to the entry it names", async ({ page }) => {
