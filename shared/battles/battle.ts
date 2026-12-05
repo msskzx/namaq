@@ -74,8 +74,8 @@ export function prophetSaying(quote: string): { lead: string; saying: string; ma
   const lead = quote.slice(0, open).trim();
   const lastSpeaker = lead.split(/[.؟!]/).pop() ?? '';
   if (!/(النبي|رسول الله)/.test(lastSpeaker) || !lead.endsWith(':')) return undefined;
-  const mark = quote.slice(close + 1).match(/^[؟?!]/)?.[0] ?? '';
-  return { lead, saying: quote.slice(open + 1, close).trim(), mark, rest: quote.slice(close + 1 + mark.length).replace(/^[\s.،]+/, '').trim() };
+  const mark = quote.slice(close + 1).match(/^[؟?!.،]+/)?.[0] ?? '';
+  return { lead, saying: quote.slice(open + 1, close).trim(), mark, rest: quote.slice(close + 1 + mark.length).trim() };
 }
 
 export const UNITS = [1, 10, 50, 100, 500, 1000] as const;

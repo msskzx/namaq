@@ -260,14 +260,14 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     }
   });
 
-  it("draws a battle's moment from al-Dhahabi as he wrote it: the Prophet's ﷺ saying set apart drops only its quote marks and the stop after them", () => {
+  it("draws a battle's moment from al-Dhahabi as he wrote it: the Prophet's ﷺ saying set apart drops only its quote marks, the marks after them drawn after it as printed", () => {
     const told = (moments as unknown as AppMomentBattle[]).flatMap(battle => battle.moments);
     expect(told.length).toBeGreaterThan(0);
     for (const moment of told) {
       const words = momentWords(moment);
       expect(words.isnad && bookText(words.isnad.text), moment.title).toBe(moment.isnad);
       const pieces = 'whole' in words ? [words.whole] : [words.lead, words.saying, ...(words.mark ? [words.mark] : []), ...(words.rest ? [words.rest] : [])];
-      expect(joinsBack(moment.quote, pieces, /[\s".،]/), moment.title).toBe('');
+      expect(joinsBack(moment.quote, pieces, /[\s"]/), moment.title).toBe('');
     }
   });
 

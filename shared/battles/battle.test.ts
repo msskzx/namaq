@@ -19,11 +19,11 @@ describe('courseLine', () => {
 describe('prophetSaying', () => {
   it('takes the first quote when the words just before it name the Prophet ﷺ', () => {
     expect(prophetSaying('أن النبي صلى الله عليه وسلم قال يوم بدر: "هذا جبريل". فخرج.')).toEqual({
-      lead: 'أن النبي صلى الله عليه وسلم قال يوم بدر:', saying: 'هذا جبريل', mark: '', rest: 'فخرج.',
+      lead: 'أن النبي صلى الله عليه وسلم قال يوم بدر:', saying: 'هذا جبريل', mark: '.', rest: 'فخرج.',
     });
   });
-  it('keeps a question mark printed after the closing quote, apart from the saying as printed', () => {
-    expect(prophetSaying('قال رسول الله صلى الله عليه وسلم: "ما ترون في هؤلاء"؟. فقال أبو بكر.')).toMatchObject({ saying: 'ما ترون في هؤلاء', mark: '؟', rest: 'فقال أبو بكر.' });
+  it('keeps the marks printed after the closing quote, after it as printed', () => {
+    expect(prophetSaying('قال رسول الله صلى الله عليه وسلم: "ما ترون في هؤلاء"؟. فقال أبو بكر.')).toMatchObject({ saying: 'ما ترون في هؤلاء', mark: '؟.', rest: 'فقال أبو بكر.' });
   });
   it('leaves whole a report whose first quote is another speaker\'s, or that has none', () => {
     expect(prophetSaying('قال رسول الله صلى الله عليه وسلم يومئذ. فقال أبو بكر: "حسبك".')).toBeUndefined();
