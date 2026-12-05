@@ -147,7 +147,7 @@ export function namePieces(text: string, names: readonly string[]): { text: stri
 
 export function sayerAt(fact: PersonFact): Sayer | undefined {
   if (fact.by.length === 0) return undefined;
-  return said(`عند ${fact.by.map(name => (name === PROPHET_NAME ? 'النبي ﷺ' : name.replace(/^(?:أبو|أبا)(?= )/u, 'أبي'))).join('، ')}`);
+  return said(`عند ${fact.by.map(name => (name === PROPHET_NAME ? 'النبي ﷺ' : name.replace(/^(?:أبو|أبا)(?= )/u, 'أبي').replace(/^رجلا(?= )/u, 'رجل'))).join('، ')}`);
 }
 
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';

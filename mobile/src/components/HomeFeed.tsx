@@ -545,7 +545,7 @@ function LaqabPost({ id, palette }: { id: string; palette: Palette }) {
       source={sourcesOf(pageSources(fact.refs))}>
       <View style={{ padding: 16, gap: 12 }}>
         <PersonNames person={person} palette={palette} others={false} />
-        <View accessibilityRole={many ? 'radiogroup' : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View accessibilityRole={many ? 'radiogroup' : undefined} accessibilityLabel={many ? `ألقاب ${who}` : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {laqabs.map(each => (
             <Chip key={nameId(each)} label={each.name} on={!many || nameId(each) === shown} role={many ? 'radio' : 'text'} palette={palette}
               onPress={many ? () => setShown(nameId(each)) : undefined} />
@@ -554,7 +554,7 @@ function LaqabPost({ id, palette }: { id: string; palette: Palette }) {
         <View style={{ borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 12, gap: 10 }}>
           {laqabPassages(fact).map((said, at) => (
             <Preserved key={at} passage={said} quran={palette.quote} lit={[fact.text]} band={bandTone(palette, 'mark')}
-              style={{ color: palette.ink, fontSize: 19, lineHeight: 34, textAlign: 'right' }} />
+              style={{ color: palette.ink, fontSize: 19, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
           ))}
           {sayer ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{sayer}</Text> : null}
         </View>
