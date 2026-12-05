@@ -102,7 +102,8 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
 export type SourceEntry = { line: string; quotes: ReferenceLine[]; links?: { label: string; url: string }[];
   places?: string[];
   fit?: string[];
-  editions?: string[] };
+  editions?: string[];
+  notes?: string[] };
 
 export function mergeSources<T extends SourceEntry>(sources: T[]): SourceEntry[] {
   const books = new Map<string, SourceEntry>();
@@ -110,11 +111,12 @@ export function mergeSources<T extends SourceEntry>(sources: T[]): SourceEntry[]
     const was = books.get(source.line);
     if (!was) {
       books.set(source.line, { line: source.line, quotes: [...source.quotes], ...(source.links && { links: [...source.links] }),
-        ...(source.places && { places: [...source.places] }), ...(source.editions && { editions: [...source.editions] }) });
+        ...(source.places && { places: [...source.places] }), ...(source.editions && { editions: [...source.editions] }), ...(source.notes && { notes: [...source.notes] }) });
       continue;
     }
     for (const place of source.places ?? []) if (!was.places?.includes(place)) was.places = [...(was.places ?? []), place];
     for (const edition of source.editions ?? []) if (!was.editions?.includes(edition)) was.editions = [...(was.editions ?? []), edition];
+    for (const note of source.notes ?? []) if (!was.notes?.includes(note)) was.notes = [...(was.notes ?? []), note];
     for (const quote of source.quotes)
       if (!was.quotes.some(other => other.text === quote.text && other.cite === quote.cite && other.url === quote.url)) was.quotes.push(quote);
     for (const link of source.links ?? [])
@@ -123,7 +125,9 @@ export function mergeSources<T extends SourceEntry>(sources: T[]): SourceEntry[]
   return [...books.values()];
 }
 
-export const withNote = (entries: SourceEntry[], note: string): SourceEntry[] => entries.map((entry, at) => (at === entries.length - 1 ? { ...entry, quotes: [...entry.quotes, { text: note }] } : entry));
+export const withNote = (entries: SourceEntry[], note: string): SourceEntry[] => entries.map((entry, at) => (at ? entry : { ...entry, notes: [...(entry.notes ?? []), note] }));
+
+export const notesOf = (entries: SourceEntry[]) => [...new Set(entries.flatMap(entry => entry.notes ?? []))];
 
 export const sourceEntries = (sources: QuizSource[]): SourceEntry[] => referenceGroups(sources).map(group => ({
   line: group.title, quotes: group.lines,
