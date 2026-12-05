@@ -1,12 +1,11 @@
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Text } from '@/ui/Text';
 import type { Palette } from '@/lib/theme';
 
 const STEP_GAP = 8;
 
-export default function CountRing({ count, target, shown, done, hint, palette, size = 168, stroke = 10, parts = [target] }: {
-  count: number; target: number; shown?: string; done: boolean; hint?: string; palette: Palette; size?: number; stroke?: number;
+export default function CountRing({ count, target, done, palette, size = 44, stroke = 6, parts = [target] }: {
+  count: number; target: number; done: boolean; palette: Palette; size?: number; stroke?: number;
   parts?: readonly number[];
 }) {
   const r = (size - stroke) / 2;
@@ -20,8 +19,8 @@ export default function CountRing({ count, target, shown, done, hint, palette, s
   });
   const turn = `rotate(-90 ${size / 2} ${size / 2})`;
   return (
-    <View accessible={false} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute' }} accessible={false}>
+    <View accessible={false} style={{ width: size, height: size }}>
+      <Svg width={size} height={size} accessible={false}>
         {arcs.map(arc => (
           <Circle key={`back-${arc.key}`} cx={size / 2} cy={size / 2} r={r} stroke={`${palette.rule}55`} strokeWidth={stroke} fill="none"
             strokeDasharray={`${arc.length} ${round}`} strokeDashoffset={-arc.start} transform={turn} />
@@ -31,10 +30,6 @@ export default function CountRing({ count, target, shown, done, hint, palette, s
             strokeLinecap={gap ? 'butt' : 'round'} strokeDasharray={`${arc.fill} ${round}`} strokeDashoffset={-arc.start} transform={turn} />
         ))}
       </Svg>
-      {shown || hint ? <View style={{ alignItems: 'center' }}>
-        {shown ? <Text style={{ color: done ? palette.green : palette.ink, fontSize: 40, lineHeight: 52 }}>{shown}</Text> : null}
-        {hint ? <Text style={{ color: palette.muted, fontSize: 14 }}>{hint}</Text> : null}
-      </View> : null}
     </View>
   );
 }

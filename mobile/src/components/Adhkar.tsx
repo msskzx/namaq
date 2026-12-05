@@ -3,16 +3,16 @@ import { View } from 'react-native';
 import { Bed, Bell, BellOff, ChevronLeft, ChevronRight, Circle, CircleCheck, Moon, Mosque, RotateCcw, Sun, Sunrise } from 'lucide-react-native';
 import { ADHKAR, adhkarFor, dhikrReport, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { litRuns } from '@shared/litRuns';
-import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource, gradeLine } from '@shared/adhkarCite';
+import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource, gradeRanks } from '@shared/adhkarCite';
 import { surahName } from '@shared/quran/surahNames';
 import { searchPattern } from '@shared/bookReader';
 import { num } from '@shared/quran/arabicNumber';
 import type { AdhkarTime } from '@shared/adhanAlerts';
-import Card from '@/ui/Card';
+import Card, { CardWithRow } from '@/ui/Card';
 import CountRing from '@/ui/CountRing';
 import Chip from '@/ui/Chip';
 import Preserved from '@/ui/Preserved';
-import { SharedCard, ShareHead } from '@/ui/CardShare';
+import { PassageShare, SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
@@ -91,7 +91,7 @@ const saidOf = (counts: SaidToday['counts'], occasion: AdhkarOccasion) => adhkar
 const BOOK_NOTE = 'جمعها النووي في «الأذكار»، والحكم على كل حديث باسم قائله.';
 
 function DhikrRow({ item, occasion, said, first, palette }: { item: Dhikr; occasion: AdhkarOccasion; said: boolean; first: boolean; palette: Palette }) {
-  const grade = gradeLine(item).grades[0]?.rank;
+  const grade = gradeRanks(item)[0];
   const line = dhikrLine(item);
   return (
     <TapRow onPress={() => openDhikr(occasion, item.id)} label={`${line}${said ? '، قلته اليوم' : ''}`}
@@ -183,8 +183,8 @@ function Meter({ item, count, done, palette }: { item: Dhikr; count: number; don
   const target = dhikrTarget(item);
   const now = done ? undefined : stepAt(item, count);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <CountRing count={count} target={target} parts={item.steps?.map(step => step.count)} done={done} size={44} stroke={6} palette={palette} />
+    <View accessible accessibilityLabel={countLabel(item, count)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <CountRing count={count} target={target} parts={item.steps?.map(step => step.count)} done={done} palette={palette} />
       <Text style={{ color: done ? palette.green : palette.ink, fontSize: 18 }}>
         {done ? 'قلته اليوم' : target > 1 ? `${num(now?.said ?? count)} من ${num(now?.step.count ?? target)}` : ''}
       </Text>
@@ -192,7 +192,9 @@ function Meter({ item, count, done, palette }: { item: Dhikr; count: number; don
   );
 }
 
-export function countLabel(item: Dhikr, count: number) {
+const holdOpensAyahMenu = () => undefined;
+
+function countLabel(item: Dhikr, count: number) {
   const target = dhikrTarget(item);
   if (count >= target) return 'قلته اليوم';
   if (target === 1) return 'قلته';
@@ -204,20 +206,24 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
   counter?: { count: number; onTap: () => void; onReset: () => void }; palette: Palette }) {
   const count = counter?.count ?? 0;
   const done = !!counter && count >= dhikrTarget(item);
-  const now = counter && !done ? stepAt(item, count) : undefined;
+  const counting = counter && !done ? counter : undefined;
+  const now = counting ? stepAt(item, count) : undefined;
   const meter = counter && <Meter item={item} count={count} done={done} palette={palette} />;
   const quran = item.content.kind === 'quran';
+  const source = adhkarSource(item);
+  const said = item.steps ? '' : `، ${item.content.kind === 'text' ? item.content.text : dhikrLine(item)}`;
+  const shareWithoutCount = <PassageShare label="شارك الذكر" head={<ShareHead title={`من أذكار ${ADHKAR_TITLES[occasion]}`} palette={palette} />} sources={[source]}
+    pad={18} gap={12} palette={palette}><DhikrBody item={item} virtue={false} palette={palette} /></PassageShare>;
   return (
     <View style={{ gap: 16 }}>
-      <SharedCard palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[adhkarSource(item)]} shareLabel="شارك الذكر"
-        shareHead={<ShareHead title={`من أذكار ${ADHKAR_TITLES[occasion]}`} palette={palette} />}
-        onPress={counter && !done ? counter.onTap : undefined} accessibilityRole={counter && !done ? 'button' : undefined}
-        accessibilityLabel={counter ? countLabel(item, count) : undefined}
+      <CardWithRow palette={palette} pad={18} gap={12} outline={done ? palette.green : undefined} source={[source]}
+        onPress={counting?.onTap} onLongPress={counting && quran ? holdOpensAyahMenu : undefined}
+        accessibilityRole={counting ? 'button' : undefined} accessibilityLabel={counting ? `${countLabel(item, count)}${said}` : undefined}
         lead={quran ? meter : undefined}
-        row={counter && count > 0 ? <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} /> : undefined}>
-        <DhikrBody item={item} lit={now?.step.quote} virtue={false} onTap={counter && !done ? counter.onTap : undefined} palette={palette} />
+        row={<>{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}{shareWithoutCount}</>}>
+        <DhikrBody item={item} lit={now?.step.quote} virtue={false} onTap={counting?.onTap} palette={palette} />
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
-      </SharedCard>
+      </CardWithRow>
       <SharedCard palette={palette} pad={18} source={[adhkarReportSource(item)]} shareLabel="شارك الحديث">
         <Preserved passage={dhikrReport(item)} quran={palette.accent} lit={item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : []} band={bandTone(palette, 'mark')}
           style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right' }} />

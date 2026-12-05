@@ -78,8 +78,10 @@ test('the adhkar: a time, its list, a dhikr open with its count kept for the day
   await expect(page).toHaveURL(/\/dhikr/);
   // The card is the counter (owner, 2026-12-05): a tap on what is said counts; only a number the hadith states is counted to.
   const ring = page.getByRole('button', { name: /^عُدَّ مرة/ }).filter({ visible: true }).first();
-  await expect(ring).toHaveAccessibleName('عُدَّ مرة، ٠ من ٣');
-  for (const n of ['١', '٢']) { await ring.click(); await expect(ring).toHaveAccessibleName(`عُدَّ مرة، ${n} من ٣`); }
+  // Its name gives the count, then the words said, so a screen reader hears what to say.
+  const name = dhikrById('morning-evening-name')!.content;
+  await expect(ring).toHaveAccessibleName(`عُدَّ مرة، ٠ من ٣، ${name.kind === 'text' ? name.text : ''}`);
+  for (const n of ['١', '٢']) { await ring.click(); await expect(ring).toHaveAccessibleName(new RegExp(`^عُدَّ مرة، ${n} من ٣،`)); }
   await ring.click();
   // Said three times, it is kept for today, and the next dhikr comes in; a swipe back shows it done (owner, 2026-12-05: no previous/next row).
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('adhkar-said') ?? 'null')?.counts)).toEqual({ 'morning:morning-evening-name': { n: 3, of: 3 } });
@@ -92,7 +94,7 @@ test('the adhkar: a time, its list, a dhikr open with its count kept for the day
   await page.reload();
   await expect(page.getByLabel('قلته اليوم', { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'من جديد' }).filter({ visible: true }).first().click();
-  await expect(page.getByRole('button', { name: /^عُدَّ مرة/ }).filter({ visible: true }).first()).toHaveAccessibleName('عُدَّ مرة، ٠ من ٣');
+  await expect(page.getByRole('button', { name: /^عُدَّ مرة/ }).filter({ visible: true }).first()).toHaveAccessibleName(/^عُدَّ مرة، ٠ من ٣،/);
   // The whole report, al-Nawawi's own words, in a second card with its own source (owner, 2026-12-05).
   await expect(await onScreen(page, page.getByText(/هذا لفظ الترمذي/))).toBeVisible();
   // The dhikr's source line starts with the grade and opens on al-Nawawi's words and the scholar's grade (owner, 2026-11-20).

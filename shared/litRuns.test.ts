@@ -12,4 +12,18 @@ describe('litRuns marks the words a reader says inside a report without adding o
   it('leaves the text whole when a phrase is not in it', () => {
     expect(litRuns('نص', ['غيره'])).toEqual([{ text: 'نص', lit: false }]);
   });
+
+  it('marks overlapping phrases as one run, whichever comes first in the list', () => {
+    const text = 'سبحان الله وبحمده سبحان الله العظيم';
+    for (const phrases of [['سبحان الله وبحمده', 'وبحمده سبحان'], ['وبحمده سبحان', 'سبحان الله وبحمده']]) {
+      const runs = litRuns(text, phrases);
+      expect(runs.map(run => run.text).join('')).toBe(text);
+      expect(runs.filter(run => run.lit).map(run => run.text)).toEqual(['سبحان الله وبحمده سبحان']);
+    }
+  });
+
+  it('marks a phrase at its first place only, and skips an empty phrase', () => {
+    const runs = litRuns('الله أكبر، الله أكبر', ['الله أكبر', '']);
+    expect(runs).toEqual([{ text: 'الله أكبر', lit: true }, { text: '، الله أكبر', lit: false }]);
+  });
 });
