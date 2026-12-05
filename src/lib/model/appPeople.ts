@@ -8,7 +8,8 @@ import { identityRoot, loadIdentities } from '../catalog/identity';
 import { legacyUnreviewed, type Catalog, type CatalogPerson } from '../catalog/types';
 import { loadModel } from './load';
 import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
-import { renderSpanRecord } from './render';
+import { locateSpanRecord, renderSpanRecord } from './render';
+import { matchForm } from './span';
 import type { WorkFolder } from './types';
 import { quoteOf, sahihOfFact } from './sahihNotes';
 import { sexesInText, type Sex } from './sexInText';
@@ -244,6 +245,22 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       ...(entry.parsed !== undefined && { value: entry.parsed }),
       ...(entry.classified !== undefined && { value: entry.classified }),
     });
+    // The book's own words that bring a report in («وعن الزهري، قال:», «وقيل:»), as printed from the frame up to the report, in one sentence.
+    const leadOf = (entry: ProfileEntry): Pick<PersonFact, 'lead'> => {
+      if (entry.statementIds.length !== 1) return {};
+      const from = units.get(entry.unit)!;
+      const statement = from.statements.find((s) => s.id === entry.statementIds[0]);
+      const report = from.reports.find((r) => r.id === statement?.report);
+      const frame = report?.frame?.length === 1 ? from.spans.find((span) => span.id === report.frame![0]) : undefined;
+      const firstId = (entry.spanIds.length ? entry.spanIds : statement?.spans ?? [])[0];
+      const first = firstId ? from.spans.find((span) => span.id === firstId) : undefined;
+      if (!frame || !first) return {};
+      const folder = folderOf.get(entry.unit)!;
+      const [said, told] = [locateSpanRecord(folder, frame, root), locateSpanRecord(folder, first, root)];
+      if (said.key !== told.key || said.end > told.start || /[.؟!]/u.test(said.body.slice(said.end, told.start))) return {};
+      const lead = matchForm(said.body.slice(said.start, told.start)).trimEnd();
+      return lead ? { lead: arabicCommas(lead) } : {};
+    };
     // A report the Sahih gives, in its words (owner, 2026-11-25): virtues and what was revealed about him, the sayings
     // the page quotes; a name, a date or a tie stays al-Dhahabi's.
     function sahihOf(entry: ProfileEntry): Pick<PersonFact, 'sahih'> {
@@ -327,7 +344,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       laqab: facts('name.laqab'),
       nameVariants: facts('name.variant'),
       titles,
-      appearance: facts('appearance'),
+      appearance: of('appearance').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),
       virtues: facts('virtue'),
       islamAge: facts('islam.age'),
       died: { year: facts('died.year'), month: facts('died.month'), age: facts('died.age'), place: facts('died.place') },
