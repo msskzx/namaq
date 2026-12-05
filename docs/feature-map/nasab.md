@@ -6,14 +6,6 @@
 flowchart RL
   me["النسب"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["الترجمة"]) --> me
-  in4(["غرفة الاختبار الجماعي"]) --> me
-  in5(["الاختبار"]) --> me
-  in6(["التراجم"]) --> me
-  in7(["الصلات"]) --> me
   me -- "…" --> out0["الترجمة"]
   me -- "…" --> out1["التراجم"]
 ```
@@ -21,7 +13,8 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)

@@ -126,9 +126,9 @@ flowchart TB
   s35["مدونتي"]
   s36["المكتبة"]
   s37["الكتاب"]
-  s54["عن نمق"]
-  s55["سياسة الخصوصية"]
-  s56["المصادر والتراخيص"]
+  s56["عن نمق"]
+  s57["سياسة الخصوصية"]
+  s58["المصادر والتراخيص"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "القبلة" --> s33
@@ -139,9 +139,9 @@ flowchart TB
   s31 -- "المكتبة" --> s36
   s36 -- "‹اسم الكتاب›" --> s37
   s31 -- "افتح تفسير السعدي" --> s37
-  s31 -- "الإعدادات ← عن نمق" --> s54
-  s31 -- "الإعدادات ← سياسة الخصوصية" --> s55
-  s31 -- "الإعدادات ← المصادر والتراخيص" --> s56
+  s31 -- "الإعدادات ← عن نمق" --> s56
+  s31 -- "الإعدادات ← سياسة الخصوصية" --> s57
+  s31 -- "الإعدادات ← المصادر والتراخيص" --> s58
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -180,16 +180,20 @@ flowchart TB
 ```mermaid
 flowchart TB
   s49["الاختبارات"]
-  s50["اختبار مخصص"]
-  s51["الاختبار"]
-  s52["اختبار جماعي"]
-  s53["غرفة الاختبار الجماعي"]
+  s50["العلم"]
+  s51["عادت إليك"]
+  s52["اختبار فردي"]
+  s53["الاختبار"]
+  s54["اختبار جماعي"]
+  s55["غرفة الاختبار الجماعي"]
   bars49{{"شريط التبويب: الاختبارات"}} --> s49
-  s49 -- "اختبار مخصص" --> s50
-  s50 -- "ابدأ الاختبار" --> s51
-  s49 -- "اختبار جماعي" --> s52
-  s52 -- "ابدأ" --> s53
-  s52 -- "انضم" --> s53
+  s49 -- "‹اسم العلم›" --> s50
+  s49 -- "عادت إليك" --> s51
+  s49 -- "اختبار فردي" --> s52
+  s52 -- "ابدأ الاختبار" --> s53
+  s49 -- "اختبار جماعي" --> s54
+  s54 -- "ابدأ" --> s55
+  s54 -- "انضم" --> s55
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -197,7 +201,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s57["مقاسات الأشجار"]
+  s59["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -255,8 +259,10 @@ flowchart TB
 | [بين عدة أشخاص](feature-map/between.md) | `/between` | shown | التراجم ← بين عدة أشخاص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/between.tsx` |
 | [حياتهم جنبًا إلى جنب](feature-map/life.md) | `/life` | shown | التراجم ← حياتهم جنبًا إلى جنب | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx` |
 | [الاختبارات](feature-map/quizzes.md) | `/quizzes` | shown | شريط التبويب: الاختبارات | `mobile/src/app/(tabs)/(quizzes)/quizzes.tsx` |
-| [اختبار مخصص](feature-map/quiz-solo.md) | `/quiz/solo` | shown | الاختبارات ← اختبار مخصص | `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` |
-| [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار مخصص ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
+| [العلم](feature-map/quiz-science.md) | `/quiz/science?id=history` | shown | الاختبارات ← ‹اسم العلم› | `mobile/src/app/(tabs)/(quizzes)/quiz/science.tsx` |
+| [عادت إليك](feature-map/quiz-missed.md) | `/quiz/missed` | shown | الاختبارات ← عادت إليك | `mobile/src/app/(tabs)/(quizzes)/quiz/missed.tsx` |
+| [اختبار فردي](feature-map/quiz-solo.md) | `/quiz/solo` | shown | الاختبارات ← اختبار فردي | `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` |
+| [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار فردي ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
 | [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | shown | الاختبارات ← اختبار جماعي | `mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` |
 | [غرفة الاختبار الجماعي](feature-map/quiz-party-code.md) | `/quiz/party/000000` | covered: a group room in progress is left only on purpose | اختبار جماعي ← ابدأ<br>اختبار جماعي ← انضم | `mobile/src/app/(tabs)/(quizzes)/quiz/party/[code].tsx` |
 | [عن نمق](feature-map/about.md) | `/about` | shown | الرئيسية ← الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx` |

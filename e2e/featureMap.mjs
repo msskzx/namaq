@@ -58,8 +58,10 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم جنبًا إلى جنب', section: 'التراجم', from: [['التراجم', 'حياتهم جنبًا إلى جنب']] },
 
   { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', tabBar: 'الاختبارات' },
-  { file: '(tabs)/(quizzes)/quiz/solo', name: 'اختبار مخصص', section: 'الاختبارات', from: [['الاختبارات', 'اختبار مخصص']] },
-  { file: '(tabs)/(quizzes)/quiz/play', name: 'الاختبار', section: 'الاختبارات', covers: 'a quiz in progress is left only on purpose', from: [['اختبار مخصص', 'ابدأ الاختبار']] },
+  { file: '(tabs)/(quizzes)/quiz/science', name: 'العلم', section: 'الاختبارات', from: [['الاختبارات', '‹اسم العلم›']], sample: '?id=history' },
+  { file: '(tabs)/(quizzes)/quiz/missed', name: 'عادت إليك', section: 'الاختبارات', from: [['الاختبارات', 'عادت إليك']] },
+  { file: '(tabs)/(quizzes)/quiz/solo', name: 'اختبار فردي', section: 'الاختبارات', from: [['الاختبارات', 'اختبار فردي']] },
+  { file: '(tabs)/(quizzes)/quiz/play', name: 'الاختبار', section: 'الاختبارات', covers: 'a quiz in progress is left only on purpose', from: [['اختبار فردي', 'ابدأ الاختبار']] },
   { file: '(tabs)/(quizzes)/quiz/party/index', name: 'اختبار جماعي', section: 'الاختبارات', from: [['الاختبارات', 'اختبار جماعي']] },
   { file: '(tabs)/(quizzes)/quiz/party/[code]', name: 'غرفة الاختبار الجماعي', section: 'الاختبارات', covers: 'a group room in progress is left only on purpose', from: [['اختبار جماعي', 'ابدأ'], ['اختبار جماعي', 'انضم']], sample: '/000000' },
 

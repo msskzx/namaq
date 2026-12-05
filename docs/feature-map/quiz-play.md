@@ -6,8 +6,8 @@
 flowchart RL
   me["الاختبار"]
   style me stroke-width:3px
-  in0(["اختبار مخصص"]) --> me
-  in1(["الاختبارات"]) --> me
+  in0(["العلم"]) --> me
+  in1(["اختبار فردي"]) --> me
   me -.-> sheet0{{"LifeSheet"}}
   me -.-> sheet1{{"PageSheet"}}
   me -.-> sheet2{{"SurahSheet"}}
@@ -16,8 +16,8 @@ flowchart RL
 
 ## Ways in
 
-- [اختبار مخصص](quiz-solo.md)
-- [الاختبارات](quizzes.md)
+- [العلم](quiz-science.md)
+- [اختبار فردي](quiz-solo.md)
 
 ## What it opens
 

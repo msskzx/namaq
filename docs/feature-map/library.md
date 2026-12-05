@@ -7,7 +7,8 @@ flowchart RL
   me["مدونتي"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
+  in1(["عادت إليك"]) --> me
+  in2(["العلم"]) --> me
   me -.-> sheet0{{"CompareTargetsSheet"}}
   me -.-> sheet1{{"DoubtedSheet"}}
   me -.-> sheet2{{"LifeSheet"}}
@@ -18,7 +19,8 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 
 ## What it opens
 
