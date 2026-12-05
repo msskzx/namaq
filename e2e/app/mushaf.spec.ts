@@ -144,9 +144,11 @@ test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is do
   await page.getByRole('button', { name: 'نزّل التبيان في إعراب القرآن' }).click();
   await expect(page.getByRole('link', { name: /التبيان في إعراب القرآن للعكبري، ص ٤/ })).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['ukbari']);
-  // Another word of the ayah: its own line, and no passage of his on it.
+  // Another word of the ayah: its own line, and where he says nothing, nothing of his and no line of ours saying so
+  // (owner, 2026-12-05: the app adds no words about the book).
   await page.getByRole('tablist', { name: 'كلمات الآية' }).getByRole('tab').nth(1).click();
-  await expect(page.getByText('لم يتكلم العكبري على هذه الكلمة ولا على آيتها.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /التبيان في إعراب القرآن للعكبري/ })).toHaveCount(0);
+  await expect(page.getByText(/العكبري/)).toHaveCount(0);
 });
 
 test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah on another word picked in the ayah', async ({ page }) => {
