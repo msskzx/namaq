@@ -4412,7 +4412,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 47,
+  "line": 48,
   "owner": "QuizzesScreen",
   "key": "onPick",
   "label": null,
@@ -4425,7 +4425,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 52,
+  "line": 53,
   "owner": "QuizzesScreen",
   "key": "onPress",
   "label": "اختبار فردي",
@@ -4438,7 +4438,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 53,
+  "line": 54,
   "owner": "QuizzesScreen",
   "key": "onPress",
   "label": "اختبار جماعي",
@@ -4451,7 +4451,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 56,
+  "line": 57,
   "owner": "QuizzesScreen",
   "key": "onPress",
   "label": "عادت إليك",
@@ -4464,7 +4464,7 @@
  },
  {
   "file": "mobile/src/screens/quizzes.tsx",
-  "line": 63,
+  "line": 64,
   "owner": "QuizzesScreen",
   "key": "onPress",
   "label": null,

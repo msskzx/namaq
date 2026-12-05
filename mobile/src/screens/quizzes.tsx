@@ -11,6 +11,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { useBooks } from '@/lib/books';
 import QuizKindTree from '@/components/QuizKindTree';
+import { SECTION_ICON } from '@/components/featureIcons';
 import { branchesOf, freshSeed, Heading, sectionOf, shownBranches, useDue } from '@/components/quizSections';
 import { SECTIONS, type SectionId } from '@shared/interests';
 import type { FeedQuizKind } from '@shared/quiz/feedQuiz';
@@ -59,7 +60,7 @@ export default function QuizzesScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {SECTIONS.map(each => {
               const branches = shownBranches(branchesOf(each.id));
-              return <IconTile key={each.id} label={each.name} line={branches.map(branch => branch.name).join('، ')} Icon={branches[0]?.Icon ?? branchesOf(each.id)[0].Icon}
+              return <IconTile key={each.id} label={each.name} line={branches.map(branch => branch.name).join('، ')} Icon={SECTION_ICON[each.id]}
                 palette={palette} onPress={() => openScience(each.id)} />;
             })}
           </View>
