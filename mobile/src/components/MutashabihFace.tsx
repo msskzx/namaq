@@ -16,7 +16,7 @@ import { counted, num } from '@shared/quran/arabicNumber';
 import { openBookPage } from '@/lib/ways';
 import { toneColor, washOf, type Palette } from '@/lib/theme';
 import DifferenceWords from './quran/text/DifferenceWords';
-import BookRuns from './quran/text/BookRuns';
+import Preserved from '@/ui/Preserved';
 import { FEATURE_ICON } from './featureIcons';
 import { useLinked } from '@/lib/linksOff';
 
@@ -84,7 +84,7 @@ export function BookAnswers({ group, palette }: { group: Group; palette: Palette
                 <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${answer.name}، ${answer.title}، ${pageName(answer)}`}</Text>
                 {answer.cut && linked && <Button variant="plain" label="اقرأ الباقي" accessibilityLabel={`اقرأ كلام ${answer.name} كاملًا في ${answer.title}`} onPress={() => openBookPage(answer.reader, answer.page)} />}
               </View>}>
-              <BookRuns text={answer.text} quran={palette.quote} style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right', writingDirection: 'rtl' }} />
+              <Preserved passage={answer.passage} quran={palette.quote} style={{ color: palette.ink, fontSize: 17, lineHeight: 32, textAlign: 'right', writingDirection: 'rtl' }} />
             </QuoteBar>
           </Fragment>
         ))}
