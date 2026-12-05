@@ -124,3 +124,8 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-12-05 | recount | scripts | comment lines | 55 | 71 | pointers, mostly to the data pipeline plan |
 | 2026-12-05 | recount | app / shared / scripts | product files | 418 / 266 / 98 | 454 / 279 / 115 | for scale: the counts above grew with this much new code |
 | 2026-12-05 | recount | app (outside lib/) | useEffect / timers | 0 / 0 | 0 / 0 | the 33 useEffect and 31 timers `quality:count` reports for the app all sit in lib/, mostly the shared hooks |
+| 2026-12-05 | compiler, animated values | app | React Compiler findings | 95 | 57 | 326 shared value reads and writes through `get()` and `set()`, as Reanimated documents for the compiler; 38 immutability findings gone (#1414) |
+| 2026-12-05 | compiler, refs | app | React Compiler findings | 57 | 0 | refs read or written while rendering 47, Reader's order 2, memoization 2, purity 1, use-memo 1, and the 4 left in Reader. The shrink-only list holds no compiler rule now |
+| 2026-12-05 | compiler, refs | app | shared hooks | | +2 | `useLatest` (the latest value for a callback made once) and `useCarried` (a value built from its last value), with tests |
+| 2026-12-05 | compiler, refs | app | props nobody called | 1 | 0 | `WordView`'s `toTop`: set on every render, never called |
+

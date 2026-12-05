@@ -59,6 +59,7 @@ import { isWide } from '@/ui/column';
 import { surahName, SURAH_TITLES } from '@shared/quran/surahNames';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useBeforePaint } from '@/lib/hooks/useBeforePaint';
+import { useLatest } from '@/lib/hooks/useLatest';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 
@@ -142,33 +143,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const model = modelOf(page);
   const [writing, setWriting] = useState(() => readJson(WRITE, isBoolean) ?? false);
   const [pen] = penRule.use();
-  const recite = useRecite({ model, position, setPosition, writing, pen, autoFocus: true,
-    until: reviewing ? position?.start ?? null : null,
-    onPastEnd: () => {
-      if (reviewing) { if (reviewNext) jump({ page: pageOfAyah(markAyah(reviewNext)) ?? page, key: reviewNext, mark: false }, 'review'); }
-      else if (page < PAGES) turnTo(page + 1);
-    } });
-  const { view, boxes, checked, setChecked } = recite;
-  const writeKey = recite.write?.key ?? null;
-  const keyboard = useKeyboardHeight(reciting && writing);
-  const toggleWriting = () => { setWriting(on => { writeJson(WRITE, !on); return !on; }); setChecked(null); boxes.blur(); };
-  const write: Write | null = recite.write ? { ...recite.write, onActive: (y, h) => follow.current(y, h) } : null;
-  const follow = useRef((_y: number, _h: number) => {});
-
-  useWhileOpen(() => (focused && !tools ? holdImmersive() : undefined), [focused, tools]);
-
-  useOnChange([reciting], () => {
-    if (reciting) { setTools(false); setActions(null); }
-  });
-
-  const scrollY = useRef(place?.y ?? 0);
-  const keep = () => own && writeJson(PLACE, { page, position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), y: flowing ? Math.round(scrollY.current) : 0 } satisfies Place);
-  useOnChange([page, position, reviewing, reviewFrom], () => {
-    if (!own) return;
-    keep();
-    if (position && !reviewing) writeJson(LAST_RECITE, { page, position } satisfies Place);
-  });
-
   const turnTo = useCallback((next: number) => {
     setPage(next);
     setActions(null);
@@ -188,6 +162,32 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       setPosition(reviewPosition(to.key));
     }
   }, [position]);
+  const recite = useRecite({ model, position, setPosition, writing, pen, autoFocus: true,
+    until: reviewing ? position?.start ?? null : null,
+    onPastEnd: () => {
+      if (reviewing) { if (reviewNext) jump({ page: pageOfAyah(markAyah(reviewNext)) ?? page, key: reviewNext, mark: false }, 'review'); }
+      else if (page < PAGES) turnTo(page + 1);
+    } });
+  const { view, boxes, checked, setChecked } = recite;
+  const writeKey = recite.write?.key ?? null;
+  const keyboard = useKeyboardHeight(reciting && writing);
+  const toggleWriting = () => { setWriting(on => { writeJson(WRITE, !on); return !on; }); setChecked(null); boxes.blur(); };
+
+  useWhileOpen(() => (focused && !tools ? holdImmersive() : undefined), [focused, tools]);
+
+  useOnChange([reciting], () => {
+    if (reciting) { setTools(false); setActions(null); }
+  });
+
+  const scrollY = useRef(place?.y ?? 0);
+  const scrolled = useRef(0);
+  const [scrollTop, setScrollTop] = useState(0);
+  const keep = () => own && writeJson(PLACE, { page, position, reviewing, ...(reviewFrom ? { reviewFrom } : {}), y: flowing ? Math.round(scrollY.current) : 0 } satisfies Place);
+  useOnChange([page, position, reviewing, reviewFrom], () => {
+    if (!own) return;
+    keep();
+    if (position && !reviewing) writeJson(LAST_RECITE, { page, position } satisfies Place);
+  });
 
   useIntent('read', own, intent => {
     setFollowing(false);
@@ -264,12 +264,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   };
 
   const moved = useRef(0);
-  const actionsOpen = useRef(false);
-  actionsOpen.current = !!actions;
-  const actionsNow = useRef(actions);
-  actionsNow.current = actions;
+  const actionsRef = useLatest(actions);
   const onSelect = useCallback((key: string, anchor: number, now: number, x: number, y: number, done: boolean) => {
-    const current = actionsNow.current;
+    const current = actionsRef.current;
     if (!current || current.key !== key || !current.holding) return;
     const picked = selectionOf(key, anchor, now);
     const dragged = !!current.dragging || picked.to > picked.from;
@@ -278,41 +275,37 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       ? { ...current, words: picked, lemmas, holding: false, dragging: false, ...(dragged ? { x, y } : {}) }
       : { ...current, words: picked, lemmas, dragging: dragged });
     setMark(was => (was?.key === key ? { ...was, words: { from: picked.from, to: picked.to } } : was));
-  }, []);
-  const latest = useRef(run);
-  latest.current = run;
-  const shown = useRef(page);
-  const spreadNow = useRef(false);
-  shown.current = page;
-  const onMove = useCallback(() => {
-    moved.current = Date.now();
-    setScrollTop(scrolled.current);
-    touches.cancel();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [actionsRef]);
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
-  const writingNow = useRef(false);
-  writingNow.current = !!writeKey;
+  const writingRef = useLatest(!!writeKey);
+  const [spreadOn] = mushafSpread.use();
+  const spread = spreadOn && !!size && isWide(size.width, size.height) && !flowing && !reciting;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
-    setMark(current => (key && !(gesture === 'tap' && current?.key === key) ? { key, page: pageOfAyah(key) ?? shown.current, ...(gesture === 'long' && word !== undefined ? { words: { from: word, to: word } } : {}) } : null));
+    setMark(current => (key && !(gesture === 'tap' && current?.key === key) ? { key, page: pageOfAyah(key) ?? page, ...(gesture === 'long' && word !== undefined ? { words: { from: word, to: word } } : {}) } : null));
   const touches = usePageTouch((gesture, key, x, y, word) => {
-    const open = actionsNow.current;
+    const open = actions;
     if (open?.words && inSelection(open.words, key, word)) {
       setActions(null);
       const action = readGestures()[mode].double;
       if (gesture !== 'double') return;
       if (action === 'forgot') { buzz(); popAt(x, y, 'forgot', toggleForgotten(wordKeys(open.words))); }
-      else latest.current(action, key, x, y, word, gesture);
+      else run(action, key, x, y, word, gesture);
       return;
     }
     const touched = key ? pageOfAyah(key) : undefined;
-    if (touched && touched !== shown.current && spreadNow.current) setPage(touched);
+    if (touched && touched !== page && spread) setPage(touched);
     if (mode === 'read' && gesture !== 'tap') markFor(gesture, key, word);
-    latest.current(readGestures()[mode][gesture], key, x, y, word, gesture);
-  }, () => readGestures()[mode].double !== 'none', (key, word) => { if (mode === 'read' && !actionsOpen.current) markFor('tap', key, word); });
+    run(readGestures()[mode][gesture], key, x, y, word, gesture);
+  }, () => readGestures()[mode].double !== 'none', (key, word) => { if (mode === 'read' && !actions) markFor('tap', key, word); });
+  const onMove = useCallback(() => {
+    moved.current = Date.now();
+    setScrollTop(scrolled.current);
+    touches.cancel();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const onTouch = useCallback((touch: Touch, key: string | null, x: number, y: number, word?: number) => {
     if (Date.now() - moved.current < 350) return;
-    if (writingNow.current) { boxes.focus(); return; }
-    if (actionsOpen.current && !(touch !== 'long' && inSelection(actionsNow.current?.words, key, word) && readGestures()[mode].double !== 'none')) { setActions(null); return; }
+    if (writingRef.current) { boxes.focus(); return; }
+    if (actionsRef.current && !(touch !== 'long' && inSelection(actionsRef.current?.words, key, word) && readGestures()[mode].double !== 'none')) { setActions(null); return; }
     touches.touch(touch, key, x, y, word);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -327,11 +320,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     if (on) pinchFrom.current = scrolled.current;
     setPinching(on);
   }, []);
-  const scrolled = useRef(0);
   const scrollTo = (y: number) => { scroller.current?.scrollTo({ y, animated: false }); scrolled.current = y; scrollY.current = y; };
   useOnChange([keyboard, flowing], () => { if (!keyboard && !flowing) { scrollTo(0); setScrollTop(0); } });
   const pagerHeight = flowing ? Math.max(height, heights[page] ?? 0) : height;
-  const [scrollTop, setScrollTop] = useState(0);
   const restoring = useRef(flowing && !!place?.y);
   const shownPage = useRef(page);
   useBeforePaint([page], () => {
@@ -365,14 +356,16 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setZoom(next);
     writeJson(ZOOM, next);
   }, [pagerHeight, heights, page]);
-  const onFocus = useCallback((y: number, h: number) => follow.current(y, h), []);
-  follow.current = (y, h) => {
+  const followFocus = (y: number, h: number) => {
     if (!size || (!keyboard && (!flowing || Date.now() < quietUntil.current))) return;
     const top = pageInsets.top + 8;
     const bottom = keyboard ? size.height - keyboard - RECITE_BAR - 16 : size.height - pageInsets.bottom - 8;
     if (y + h > bottom) scroller.current?.scrollTo({ y: scrolled.current + y + h - bottom + 24, animated: true });
     else if (y < top) scroller.current?.scrollTo({ y: Math.max(0, scrolled.current - (top - y) - 24), animated: true });
   };
+  const followRef = useLatest(followFocus);
+  const onFocus = useCallback((y: number, h: number) => followRef.current(y, h), [followRef]);
+  const write: Write | null = recite.write ? { ...recite.write, onActive: onFocus } : null;
   const [topic, setTopic] = useState<TopicOpen | null>(null);
   const jumpToAyah = useCallback((surah: number, ayah: number) => {
     const key = `${surah}:${ayah}`;
@@ -381,9 +374,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   }, [jump]);
   const focus = flowing ? (position ? view?.upcoming ?? null : mark?.page === page ? mark.key : null) : null;
   const selected = position ? (actions ? { key: actions.key, page: pageOfAyah(actions.key) ?? page, words: actions.words } : null) : mark;
-  const [spreadOn] = mushafSpread.use();
-  const spread = spreadOn && !!size && isWide(size.width, size.height) && !flowing && !reciting;
-  spreadNow.current = spread;
   const pageView = (at: number, width: number) => {
     const atModel = modelOf(at);
     return (

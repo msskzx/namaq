@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo, useRef, useState, type ComponentRef, type MutableRefObject } from 'react';
+import { Fragment, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Text } from '@/ui/Text';
@@ -76,8 +76,7 @@ export function useHideOnScroll(): [boolean, (event: NativeSyntheticEvent<Native
 }
 
 // see docs/plans/word-counts-app.md
-export function WordView({ lemmas, onOpen, toTop, hidden, onScroll, reveal, bottom = 16, full = false, palette }: {
-  toTop?: MutableRefObject<() => void>;
+export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16, full = false, palette }: {
   lemmas: number[]; onOpen?: () => void; hidden: boolean; onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void; reveal: () => void;
   bottom?: number;
   full?: boolean; palette: Palette;
@@ -105,7 +104,6 @@ export function WordView({ lemmas, onOpen, toTop, hidden, onScroll, reveal, bott
   const showing = sections.includes(section) ? section : 'places';
   const [surah, setSurah] = useState<number | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  if (toTop) toTop.current = () => scroll.current?.scrollTo({ y: 0, animated: true });
   const tops = useRef(new Map<string, number>());
   const sectionsAt = useRef(0);
   const stuck = useRef(0);
