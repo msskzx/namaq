@@ -36,7 +36,6 @@ import { compiledWords, gradeWords, rajabPieces, recordWords } from './hadith/fo
 import rahmanBuilt from './data/quran/rahmanHadith.json';
 import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith } from './quran/scenes/rahman';
 import { kirmaniLines, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
-import { tafsirSadiOf } from './quran/tafsirSadiData';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
 import { BALAGHA_DEVICES, kashshafAt, kashshafSentences, type KashshafData } from './quran/kashshaf';
