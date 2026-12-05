@@ -42,7 +42,7 @@ export const termSource = (quote: TermQuote): QuizSource => {
     ? { book: ITQAN_BOOK, author: 'السيوطي', at, url: termPage(quote), edition: TERM_EDITION.itqan }
     : { book: 'تلخيص المفتاح', author: 'القزويني', at: `في عروس الأفراح ${at}`, url: termPage(quote), edition: TERM_EDITION.talkhis };
 };
-export const termPassage = (quote: Pick<TermQuote, 'book' | 'id' | 'text'>): Passage => passage(quote.book, quote.id, quote.text);
+export const termPassage = (quote: Pick<TermQuote, 'book' | 'id' | 'text'>): Passage => passage(quote.book, quote.id, quote.text, quote.book === 'talkhis');
 
 export const examplePassage = (example: Pick<TermExample, 'id' | 'text'>): Passage => itqanPassage(example);
 
