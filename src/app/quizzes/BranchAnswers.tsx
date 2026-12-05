@@ -124,7 +124,7 @@ export function BranchFeedback({ question: givenQuestion, typed: givenTyped, nam
     <div className="flex flex-col gap-3" dir="rtl" data-share-card>
       <div data-share-image>
         <AyahCards card={id} ayahKeys={keys(question.tree!)} names={names} note={key => {
-          const row = correctionOf(rows, key);
+          const row = correctionOf(rows, key, keys(question.tree!).map(each => [each]));
           return row && <div className="flex flex-col gap-1 border-t border-[var(--home-rule)] pt-2" data-answer={row.correct ? "correct" : "incorrect"}>
             <p className="flex items-center gap-2 text-sm font-semibold text-[var(--home-ink)]"><Badge row={row} ar={ar} />{verdict(row, ar)}{hints?.[row.index] ? <Lightbulb size={15} className="text-[var(--home-muted)]" aria-label={ar ? "بتلميح" : "With a hint"} /> : null}</p>
             {!row.correct && <p className="text-sm"><span className="text-[var(--home-muted)]">{ar ? "كتبتَ: " : "You typed: "}</span><TypedWords row={row} ar={ar} /></p>}
@@ -160,7 +160,7 @@ export function BranchInputs({ question, typed, onChange, onCheck, ar, names, hi
       event.preventDefault();
       onCheck();
     }}>
-      {!question.asked && <p className="text-sm text-[var(--home-muted)]">{ar ? "أكمل كل عقدة. وفي نهاية كل فرع تكفي كلمتاه الأوليان، على أن تصح كل كلمة تكتبها. يمكن تبديل الفروع المتشابهة في الشكل." : "Complete every node. For a leaf, its first two words are enough, and every word you type must be right. Branches with the same shape can be entered in either order."}</p>}
+      {!question.asked && <p className="text-sm text-[var(--home-muted)]">{ar ? "أكمل كل عقدة. وفي نهاية كل فرع تكفي كلمتاه الأوليان، على أن تصح كل كلمة تكتبها." : "Complete every node. For a leaf, its first two words are enough, and every word you type must be right."}</p>}
       <div dir="rtl">
         {inRow
           ? <UnderCard><Button size="lg" variant="muted" aria-label={hintLabel} title={hintLabel} onClick={() => (onHints ?? setOwn)(addHint(question, values, hints))}><Lightbulb aria-hidden /></Button></UnderCard>
@@ -204,8 +204,8 @@ export function BranchExplainer({ leaves, ar }: { leaves: number; ar: boolean })
       <BranchPreview leaves={leaves} ar={ar} />
       <dl className="mt-4 space-y-2 text-sm leading-relaxed text-[var(--home-ink)]">
         <div><dt className="inline font-semibold">{ar ? "التصحيح: " : "Grading: "}</dt><dd className="inline">{ar
-          ? "تكفي من كل طرف كلمتاه الأوليان، ويجب أن تصح كل كلمة تكتبها وبترتيبها. اكتب بالإملاء المعتاد لا برسم المصحف، والهمزة على أي كرسي. لكل طرف صحيح نقطة، والأطراف المتشابهة في الشكل تقبل أي ترتيب."
-          : "A leaf's first two words are enough, and every word you type must be right and in order. Type ordinary spelling, not the mushaf script; a hamza may sit on any seat. Each correct leaf scores a point, and leaves of the same shape can go in either order."}</dd></div>
+          ? "تكفي من كل طرف كلمتاه الأوليان، ويجب أن تصح كل كلمة تكتبها وبترتيبها. اكتب بالإملاء المعتاد لا برسم المصحف، والهمزة على أي كرسي. لكل طرف صحيح نقطة، ويُصحَّح كل طرف على الآية التي هو فيها."
+          : "A leaf's first two words are enough, and every word you type must be right and in order. Type ordinary spelling, not the mushaf script; a hamza may sit on any seat. Each correct leaf scores a point, and each leaf is graded against the ayah it sits in."}</dd></div>
         <div><dt className="inline font-semibold">{ar ? "الكلمة الملوّنة: " : "Coloured word: "}</dt><dd className="inline">{ar
           ? "بعد التحقق، كلمة تكتبها الآيات بضبط مختلف، مثل «إِن» و«إِنْ»، تُرسم باللون الكهرماني كما في متشابهات القرآن. اضغط الآية لتراها في سياقها."
           : "After checking, a word the ayat write with different marks, like «إِن» and «إِنْ», is drawn amber as on the branches page. Press an ayah to see it in context."}</dd></div>

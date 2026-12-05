@@ -13,7 +13,7 @@ import { addHint, hintsOf, type Hints } from '@shared/quiz/hints';
 import MatrixCard, { MatrixShare } from './MatrixCard';
 import { shareCard } from '@/lib/shareImage';
 import type { BranchPiece } from '@shared/quran/branchInventory';
-import { ayahOf, isSaved, toggleSaved, type Presentation } from '@/lib/branches';
+import { ayahOf, isSaved, matrixOf, toggleSaved, type Presentation } from '@/lib/branches';
 import { WEBSITE } from '@/lib/website';
 import { EMPTY_LIST, listShowing } from '@/lib/branchList';
 import type { Size } from '@/lib/camera';
@@ -190,11 +190,12 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   onFit?: OnFit;
 }) {
   const snapshot = JSON.stringify({ question, typed });
-  const { rows, presentation } = useMemo(() => {
+  const { rows, presentation, drawn } = useMemo(() => {
     const given = JSON.parse(snapshot) as { question: TreeQuestion; typed: string[] };
     const rows = gradedTree(given.question, given.typed);
     const presentation: Presentation = { tree: given.question.tree, prefixes: given.question.prefixes ?? [], offsets: {}, ayat: keys(given.question.tree).flatMap(key => ayahOf(key) ?? []) };
-    return { rows, presentation };
+    const drawn = matrixOf(presentation, false).rows.map(row => row.ayah?.ayat.map(ayah => ayah.key) ?? []);
+    return { rows, presentation, drawn };
   }, [snapshot]);
   const [around, setAround] = useState(aroundSetting.get);
   const [size, setSize] = useState<Size | null>(null);
@@ -208,7 +209,7 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
         {header}
         <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
           {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={onFit}
-            note={key => { const row = correctionOf(rows, key); return row ? <MatrixMark row={row} palette={palette} hinted={!!hints?.[row.index]} /> : null; }}
+            note={key => { const row = correctionOf(rows, key, drawn); return row ? <MatrixMark row={row} palette={palette} hinted={!!hints?.[row.index]} /> : null; }}
             badge={key => { const row = slotOf(rows, key); return row ? <Badge row={row} palette={palette} /> : null; }} />}
         </View>
         {!!question.sources?.length && <View style={{ paddingHorizontal: 12, paddingTop: 8 }}><QuizSources sources={question.sources} palette={palette} /></View>}

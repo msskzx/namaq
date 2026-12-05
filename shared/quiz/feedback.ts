@@ -21,9 +21,10 @@ export function gradedTree(question: ScoredQuestion, typed: string[]): Correctio
 export const slotOf = (rows: Correction[], key: string) =>
   rows.find(row => row.node.children.length === 0 && row.node.ayat.includes(key));
 
-export function correctionOf(rows: Correction[], key: string) {
+export function correctionOf(rows: Correction[], key: string, drawn: readonly (readonly string[])[]) {
   const row = slotOf(rows, key);
-  return row?.node.ayat.at(-1) === key ? row : undefined;
+  const last = row && drawn.findLast(passage => passage.some(at => row.node.ayat.includes(at)));
+  return last?.[0] === key ? row : undefined;
 }
 
 const ORDINALS = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'];
