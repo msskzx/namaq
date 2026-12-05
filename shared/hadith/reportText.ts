@@ -3,6 +3,7 @@ import { printedIsnad, splitLead, type HadithUnitView, type ReportView, type Sce
 import { reportLines, type AppReport } from '../stories/story';
 import { prophetSaying, type AppMoment } from '../battles/battle';
 import type { SahihRoute } from '../sahih';
+import { namePieces, type SahihQuote } from '../tarajim';
 
 export type Place = { book: BookId; at: number };
 
@@ -85,4 +86,22 @@ export function momentWords(moment: Pick<AppMoment, 'isnad' | 'quote' | 'url'>):
   const split = prophetSaying(moment.quote);
   if (!split) return { ...isnad, whole: cut(place, moment.quote, !!moment.isnad) };
   return { ...isnad, lead: cut(place, split.lead), saying: cut(place, split.saying), ...(split.mark ? { mark: cut(place, split.mark) } : {}), ...(split.rest ? { rest: cut(place, split.rest) } : {}) };
+}
+
+export type QuoteWords = { isnad?: Passage; lead?: Passage; words: { passage: Passage; name: boolean }[] };
+
+const leadOf = (words: string) => {
+  const at = words.search(/[«"“]/);
+  return at > 0 && !/[.؟!]/.test(words.slice(0, at)) ? at : 0;
+};
+
+export function sahihQuoteWords(quote: SahihQuote, names: readonly string[]): QuoteWords {
+  const at = leadOf(quote.words);
+  const pieces = namePieces(quote.words.slice(at), names);
+  const part = !!quote.isnad || at > 0 || pieces.length > 1;
+  return {
+    ...(quote.isnad ? { isnad: passage(quote.book, quote.n, quote.isnad, true) } : {}),
+    ...(at ? { lead: passage(quote.book, quote.n, quote.words.slice(0, at), true) } : {}),
+    words: pieces.map(piece => ({ passage: passage(quote.book, quote.n, piece.text, part), name: piece.name })),
+  };
 }

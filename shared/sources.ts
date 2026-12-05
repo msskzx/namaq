@@ -593,10 +593,11 @@ export const SOURCES: Source[] = [
     licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [USE.everywhere],
   },
   {
-    id: 'kitab', group: 'fonts', websiteOnly: true,
-    title: { ar: 'خط كتاب (للصيغ مثل ﷺ)', en: 'Kitab (honorific signs such as ﷺ)' }, author: { ar: 'مشروع كاتب', en: 'The Katib Project' },
+    id: 'kitab', group: 'fonts', files: ['public/fonts/namaq-honorifics.woff'],
+    edition: 'الإصدار ١٫٠٠٠، ومنه نُسخت رموز الترضّي والترحّم (U+FD40–FD4F) إلى ملفَّي خط أميري في التطبيق',
+    title: { ar: 'خط كتاب (لرموز مثل ﵁ و﵀)', en: 'Kitab (honorific signs such as ﵁ and ﵀)' }, author: { ar: 'مشروع كاتب', en: 'The Katib Project' },
     link: { url: 'https://github.com/quranacademy/kitab-font', label: 'quranacademy/kitab-font' },
-    licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [USE.people],
+    licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [USE.everywhere],
   },
   {
     id: 'geist-mono', group: 'fonts', websiteOnly: true,

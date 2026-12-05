@@ -1,25 +1,22 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { COLLECTOR, RECORD_BOOKS, compilerOf, fromCompanion, recordName, recordedIn, type BookBox, type FortyEntry, type FortyGrade, type FortyRecord, type RajabChapter } from '@shared/hadith';
+import { COLLECTOR, RECORD_BOOKS, compilerOf, fromCompanion, recordName, recordedIn, type BookBox, type FortyEntry, type FortyGrade, type FortyRecord } from '@shared/hadith';
 import { num } from '@shared/quran/arabicNumber';
+import { compiledWords, gradeWords, recordWords } from '@shared/hadith/fortyText';
 import { Text } from '@/ui/Text';
+import Preserved from '@/ui/Preserved';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
 import { type Palette } from '@/lib/theme';
 import { goTo } from '@/lib/ways';
-import { FORTY, shamelaPage } from '@/lib/hadith';
+import { FORTY, RAJAB, shamelaPage } from '@/lib/hadith';
 import IbnRajab from '@/components/IbnRajab';
 import HadithBooks, { recordRoute } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
-import rajabFile from '@shared/data/hadith/ibnRajab.json';
-import { dataOf } from '@shared/appData';
 import { useLinked } from '@/lib/linksOff';
 
-const rajab = dataOf(rajabFile);
-
-const RAJAB = rajab as RajabChapter[];
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' as const });
 const pagesName = (pages: number[]) => (pages.length > 1 ? `ص ${num(pages[0])}–${num(pages[pages.length - 1])}` : `ص ${num(pages[0])}`);
@@ -30,11 +27,10 @@ function Cite({ book, place, url, palette }: { book: keyof typeof FORTY.books; p
 }
 
 function Record({ record, palette }: { record: FortyRecord; palette: Palette }) {
-  const chain = record.isnadEnd ? record.text.slice(0, record.isnadEnd) : '';
-  const saying = record.text.slice(chain.length);
+  const { chain, saying } = recordWords(record);
   return (
     <View style={{ gap: 10 }}>
-      <Text style={body(palette)}><Text style={{ color: palette.muted }}>{chain}</Text>{saying}</Text>
+      <Text style={body(palette)}>{chain ? <Preserved passage={chain} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}<Preserved passage={saying} quran={palette.quote} selectable={false} /></Text>
       <Cite book={record.book} place={`${recordName(record, num, FORTY.books)}، ج ${num(record.volume)}، ${pagesName(record.pages)}`}
         url={shamelaPage(record.book, record.shamela)} palette={palette} />
     </View>
@@ -76,7 +72,7 @@ function Grade({ grade, palette }: { grade: FortyGrade; palette: Palette }) {
   return (
     <View style={{ gap: 4, borderStartWidth: 2, borderColor: palette.rule, paddingStart: 10 }}>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{grade.by}</Text>
-      <Text numberOfLines={long && !open ? GRADE_LINES : undefined} style={body(palette)}>{grade.quote}</Text>
+      <Preserved passage={gradeWords(grade)} quran={palette.quote} lines={long && !open ? GRADE_LINES : undefined} style={body(palette)} />
       {long && <View style={{ flexDirection: 'row' }}><Button variant="plain" label={open ? 'أقل' : 'المزيد'} onPress={() => setOpen(was => !was)} accessibilityLabel={open ? 'اطو الكلام' : `اقرأ كلام ${grade.by} كاملًا`} /></View>}
       <Cite book={grade.book} place={gradePlace(grade)} url={shamelaPage(grade.book, grade.shamela)} palette={palette} />
     </View>
@@ -97,7 +93,7 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
   const where = entry.volume ? `${num(entry.volume)}/ ${num(entry.pages[0])}` : pagesName(entry.pages);
   return (
     <SharedCard palette={palette} gap={8} shareHead={head} shareLabel={`شارك ${entry.heading}`}>
-      <Text style={body(palette)}>{entry.text}</Text>
+      <Preserved passage={compiledWords(entry)} quran={palette.quote} style={body(palette)} />
       <Cite book={key} place={`${FORTY.books[key].title}، ${where}`} url={shamelaPage(key, entry.shamela)} palette={palette} />
     </SharedCard>
   );

@@ -110,6 +110,18 @@ describe('a sign inside the ayah is not a step (owner, 2026-11-28)', () => {
     expect(reciteView(withHizb, first).nextWord()).toEqual({ start: '2:1', shown: '2:1', words: 0 });
   });
 
+  it('keeps the ۞ showing while the words of its ayah are hidden (owner 2026-12-05)', () => {
+    const view = reciteView(withHizb, { start: '2:1', shown: null, words: 0 });
+    expect(view.hidden('2:1', 0)).toBe(false);
+    expect(view.hidden('2:1', 1)).toBe(true);
+  });
+
+  it('keeps the ۞ showing after a hidden surah title, which takes a step of its own', () => {
+    const titled = pageModel({ juz: 1, items: [{ surah: 1 }, { line: ['أ', 1] }, { surah: 2 }, { line: ['۞', 'أول', 1] }] });
+    const view = reciteView(titled, { start: '1:1', shown: null, words: 0 });
+    expect([0, 1, 2].map(word => view.hidden('2:1', word))).toEqual([true, false, true]);
+  });
+
   it('reviews a forgotten first word with no step that shows only the ۞', () => {
     const view = reciteView(withHizb, { start: '2:1', gaps: [0], shown: null, words: 0 });
     expect(view.gap).toEqual({ place: 0, at: 1 });
