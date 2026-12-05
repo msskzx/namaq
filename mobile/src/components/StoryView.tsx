@@ -55,7 +55,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
       <View style={{ gap: 10 }}>
         <Folded credit={rest.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب'} palette={palette}>
           <View style={{ gap: 10 }}>
-            {rest.map(report => <CardWithRow key={report.url + (report.isnad ?? '')} palette={palette} pad={16} gap={0} source={reportSource(report)} lead={<HadithOpen report={report} />}><Report report={report} palette={palette} plain /></CardWithRow>)}
+            {rest.map((report, i) => <CardWithRow key={`${report.url} ${i}`} palette={palette} pad={16} gap={0} source={reportSource(report)} lead={<HadithOpen report={report} />}><Report report={report} palette={palette} plain /></CardWithRow>)}
           </View>
         </Folded>
       </View>

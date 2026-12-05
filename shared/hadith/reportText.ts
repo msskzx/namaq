@@ -1,0 +1,88 @@
+import { passage, type BookId, type Passage } from '../bookText';
+import { printedIsnad, splitLead, type HadithUnitView, type ReportView, type SceneLine } from '../hadith';
+import { reportLines, type AppReport } from '../stories/story';
+import { prophetSaying, type AppMoment } from '../battles/battle';
+import type { SahihRoute } from '../sahih';
+
+export type Place = { book: BookId; at: number };
+
+export type SceneBlock =
+  | { kind: 'narration'; line: number; text: Passage }
+  | { kind: 'turn'; line: number; speaker?: string; lead?: Passage; text: Passage };
+
+export type SceneText = { isnad?: Passage; lines: SceneLine[]; blocks: SceneBlock[]; tailLine?: number };
+
+export type UnitReport = { unit: Pick<HadithUnitView, 'book' | 'reports'>; report: ReportView };
+export type Told = AppReport | UnitReport;
+
+const UNIT_BOOKS: Record<string, BookId> = { 'صحيح البخاري': 'bukhari', 'صحيح مسلم': 'muslim', 'فتح الباري بشرح صحيح البخاري': 'fath' };
+const SIYAR = /^https:\/\/shamela\.ws\/book\/10906\/(\d+)$/;
+const SUNNAH = /^https:\/\/sunnah\.com\/(bukhari|muslim):(\d+)$/;
+
+export function citedPlace(url: string): Place {
+  const sahih = SUNNAH.exec(url);
+  if (sahih) return { book: sahih[1] as BookId, at: Number(sahih[2]) };
+  const siyar = SIYAR.exec(url);
+  if (siyar) return { book: 'siyar', at: Number(siyar[1]) };
+  throw new Error(`no book for ${url}`);
+}
+
+const unitPlace = ({ unit, report }: UnitReport): Place => {
+  const book = UNIT_BOOKS[unit.book];
+  if (!book) throw new Error(`no book for ${unit.book}`);
+  return { book, at: unit.reports.indexOf(report) };
+};
+
+const cut = (place: Place, text: string, part = true) => passage(place.book, place.at, text, part);
+
+function blocksOf(place: Place, lines: readonly SceneLine[]): SceneBlock[] {
+  return lines.flatMap((line, i): SceneBlock[] => {
+    if (line.kind === 'narration') {
+      const next = lines[i + 1];
+      const before = next?.kind === 'turn' && next.lead === undefined ? splitLead(line.text).before : line.text;
+      return before ? [{ kind: 'narration', line: i, text: cut(place, before) }] : [];
+    }
+    const previous = lines[i - 1];
+    const lead = line.lead ?? (previous?.kind === 'narration' ? splitLead(previous.text).lead : undefined);
+    return [{ kind: 'turn', line: i, ...(line.speaker ? { speaker: line.speaker } : {}), ...(lead ? { lead: cut(place, lead) } : {}), text: cut(place, line.text) }];
+  });
+}
+
+export function sceneText(told: Told): SceneText {
+  if ('moments' in told) {
+    const place = citedPlace(told.url);
+    const lines = reportLines(told);
+    return { ...(told.isnad ? { isnad: cut(place, told.isnad) } : {}), lines, blocks: blocksOf(place, lines),
+      tailLine: lines.length - (told.moments.at(-1)?.turns?.length ?? 0) };
+  }
+  const place = unitPlace(told);
+  const lines = told.report.scenes.flatMap(scene => scene.lines);
+  const isnad = printedIsnad(told.report);
+  return { ...(isnad ? { isnad: cut(place, isnad) } : {}), lines, blocks: blocksOf(place, lines) };
+}
+
+export function reportWords(report: AppReport): { isnad?: Passage; words: Passage[] } {
+  const place = citedPlace(report.url);
+  return { ...(report.isnad ? { isnad: cut(place, report.isnad) } : {}), words: report.moments.map(moment => cut(place, moment.text)) };
+}
+
+export function unitWords(told: UnitReport): { frame?: Passage; words: Passage[] } {
+  const place = unitPlace(told);
+  const { frame, fullText, statements } = told.report;
+  return { ...(frame ? { frame: cut(place, frame) } : {}), words: fullText ? [cut(place, fullText, false)] : statements.map(text => cut(place, text, statements.length > 1)) };
+}
+
+export function routeWords(book: 'bukhari' | 'muslim', n: number, route: SahihRoute): { chain: Passage; words: Passage } {
+  const end = route.isnadEnd ?? 0;
+  return { chain: passage(book, n, route.text.slice(0, end), true), words: passage(book, n, route.text.slice(end), end > 0) };
+}
+
+export type MomentWords = { isnad?: Passage } & ({ whole: Passage } | { lead: Passage; saying: Passage; mark?: Passage; rest?: Passage });
+
+export function momentWords(moment: Pick<AppMoment, 'isnad' | 'quote' | 'url'>): MomentWords {
+  const place = citedPlace(moment.url);
+  const isnad = moment.isnad ? { isnad: cut(place, moment.isnad) } : {};
+  const split = prophetSaying(moment.quote);
+  if (!split) return { ...isnad, whole: cut(place, moment.quote, !!moment.isnad) };
+  return { ...isnad, lead: cut(place, split.lead), saying: cut(place, split.saying), ...(split.mark ? { mark: cut(place, split.mark) } : {}), ...(split.rest ? { rest: cut(place, split.rest) } : {}) };
+}

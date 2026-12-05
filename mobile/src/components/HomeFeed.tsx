@@ -63,7 +63,7 @@ import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stor
 import TitleCells from '@/ui/TitleCells';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
-import { prophetSaying } from '@shared/battles/battle';
+import { momentWords } from '@shared/hadith/reportText';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
@@ -798,7 +798,7 @@ function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح الحديث في ${unit.book}`} onPress={open} palette={palette} />}
       source={sourcesOf(sceneSources(unit))}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
-        <DrawnReport report={report} palette={palette} />
+        <DrawnReport report={{ unit, report }} palette={palette} />
       </View>
     </Post>
   );
@@ -1324,15 +1324,17 @@ function MomentPost({ id, palette }: { id: string; palette: Palette }) {
 }
 
 function MomentWords({ moment, palette }: { moment: AppMomentBattle['moments'][number]; palette: Palette }) {
-  const split = prophetSaying(moment.quote);
+  const told = momentWords(moment);
   const body = { color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' as const };
   return <>
-    {moment.isnad ? <IsnadText isnad={moment.isnad} palette={palette} /> : null}
-    {split ? <>
-      {split.lead ? <Text style={body}>{split.lead}</Text> : null}
-      <QuoteBar pieces={[{ text: `«${split.saying}»` }]} tone={palette.amber} palette={palette} />
-      {split.rest ? <Text style={body}>{split.rest}</Text> : null}
-    </> : <Text style={body}>{moment.quote}</Text>}
+    {told.isnad ? <IsnadText isnad={told.isnad} palette={palette} /> : null}
+    {'whole' in told ? <Preserved passage={told.whole} quran={palette.quote} style={body} /> : <>
+      <Preserved passage={told.lead} quran={palette.quote} style={body} />
+      <QuoteBar tone={palette.amber} palette={palette}>
+        <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }}>«<Preserved passage={told.saying} quran={palette.quote} selectable={false} />»{told.mark ? <Preserved passage={told.mark} quran={palette.quote} selectable={false} /> : null}</Text>
+      </QuoteBar>
+      {told.rest ? <Preserved passage={told.rest} quran={palette.quote} style={body} /> : null}
+    </>}
     <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{moment.grading}</Text>
     {moment.people.length ? <People people={moment.people} palette={palette} /> : null}
   </>;
