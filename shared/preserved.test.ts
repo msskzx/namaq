@@ -38,6 +38,7 @@ import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith 
 import { kirmaniLines, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
+import { ENTRY_NUMBER, laqabFacts, laqabPassages } from './tarajimNames';
 import { BALAGHA_DEVICES, kashshafAt, kashshafSentences, type KashshafData } from './quran/kashshaf';
 
 const ROOT = join(__dirname, '..');
@@ -49,7 +50,7 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 
 // see docs/release-plan.md
 const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts'];
+  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tarajimNames.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
 const STILL_RUNS: Record<string, readonly string[]> = {
@@ -87,6 +88,20 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer|passage)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
     expect(using(REPORT_READ).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_REPORT_READS);
     expect(using(/\b(?:splitRoute|opening)\(|\broute\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_ROUTE_STRINGS);
+  });
+
+  it("draws on every laqab card al-Dhahabi's sentences that hold the laqab, as stored, cut only of the entry's number", () => {
+    const laqabs = laqabFacts(people as unknown as AppPerson[]);
+    expect(laqabs.length).toBeGreaterThan(0);
+    expect(laqabs.some(({ fact }) => fact.sentences?.some(one => ENTRY_NUMBER.test(one)))).toBe(true);
+    for (const { person, fact } of laqabs) {
+      const said = laqabPassages(fact).map(one => bookText(one.text));
+      expect(said.length, person.slug).toBeGreaterThan(0);
+      for (const one of said) {
+        expect(fact.sentences!.some(stored => stored.endsWith(one)) && !ENTRY_NUMBER.test(one), `${person.slug}: «${one}»`).toBe(true);
+        expect(one, person.slug).toContain(fact.text);
+      }
+    }
   });
 
   it("draws every balagha quote as stored: al-Suyuti's paragraphs whole, al-Qazwini's definition named as cut (lines of his text joined across pages)", () => {
