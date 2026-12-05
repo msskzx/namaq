@@ -183,6 +183,7 @@ import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useNow } from '@/lib/hooks/useNow';
 import { runWhenIdle } from '@/lib/idle';
+import { ayahBookmarkOf } from '@shared/ayahBookmarks';
 
 const rajab = dataOf(rajabFile);
 
@@ -919,7 +920,7 @@ function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
   const found = useMemo(() => {
     const kind = bookmarkKind(item);
     if (kind === 'card') return { card: item.id };
-    if (kind === 'ayah') return { ayah: item.id.slice('ayah:'.length) };
+    if (kind === 'ayah') return { ayah: ayahBookmarkOf(item.id)?.ayah };
     if (kind === 'tree') return { piece: treeList().find(piece => piece.id === item.id || aliasesOf(piece).includes(item.id)) };
     const surahs = [...new Set(compareBookmarkAyat(item).map(key => Number(key.split(':')[0])))].sort((a, b) => a - b);
     return { pair: surahs.length ? cardsFor(surahs[0], surahs[1] ?? surahs[0]).find(card => savedAs(card.id, [item]).length) : undefined };
