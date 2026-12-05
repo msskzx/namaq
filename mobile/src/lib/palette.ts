@@ -132,6 +132,7 @@ export const ROLE = {
 
 type Token = keyof Palette;
 const holdsText = (role: TokenRole) => role === 'text' || role === 'onTone' || role === 'onFill';
+export const SELECTED_EDGE = 'accent' satisfies keyof Palette;
 export const ON_FILL = { highlight: 'onHighlight', accentFill: 'onAccent' } as const satisfies Partial<Record<keyof Palette, keyof Palette>>;
 export const TEXT_TOKENS = (Object.keys(ROLE) as Token[]).filter(token => holdsText(ROLE[token]));
 

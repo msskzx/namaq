@@ -14,6 +14,7 @@ import Card from '@/ui/Card';
 import SettingRow from '@/ui/SettingRow';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
+import { selectedFill } from '@/ui/selectedFill';
 
 const useMemorized = () => useSyncExternalStore(subscribeMemorized, readMemorized);
 
@@ -52,7 +53,7 @@ export function MemorizedPicker({ palette }: { palette: Palette }) {
     writeMemorized(next.length ? { unit, picked: next } : null);
     setMemorizedAsked();
   };
-  const cell = (on: boolean) => ({ borderWidth: 1, borderColor: on ? palette.accentFill : palette.rule, backgroundColor: on ? palette.accentFill : 'transparent' });
+  const cell = (on: boolean) => ({ borderWidth: 1, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accentFill : 'transparent' });
   return (
     <View style={{ gap: 10 }}>
       <Toggle on={all} onChange={on => { writeMemorized(on ? { all: true } : last.current); setMemorizedAsked(); }} label="القرآن كله" palette={palette} />
@@ -62,7 +63,7 @@ export function MemorizedPicker({ palette }: { palette: Palette }) {
             const on = unit === value;
             return (
               <Tap key={value} onPress={() => setUnit(value)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-                style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, backgroundColor: on ? palette.accentFill : 'transparent' }}>
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, ...selectedFill(palette, on) }}>
                 <Text style={{ color: on ? palette.onAccent : palette.ink, fontSize: 15 }}>{value === 'juz' ? 'الأجزاء' : 'السور'}</Text>
               </Tap>
             );
