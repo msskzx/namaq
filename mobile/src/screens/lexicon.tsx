@@ -20,7 +20,7 @@ const EntryRow = memo(function EntryRow({ at, palette }: { at: number; palette: 
     <TapRow role="link" onPress={() => goTo({ pathname: '/lexicon-entry', params: { at: String(at) } })}
       style={{ alignItems: 'center', gap: 10, paddingHorizontal: 6, paddingVertical: 8, marginTop: chapter ? 14 : 0, borderBottomWidth: 1, borderColor: `${palette.rule}60` }}>
       <View style={{ flex: 1 }}>
-        <Preserved passage={head} quran={palette.accent} style={{ color: chapter ? palette.accent : palette.ink, fontSize: chapter ? 20 : 18, lineHeight: 32, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={head} quran={palette.quote} style={{ color: palette.ink, fontSize: chapter ? 20 : 18, lineHeight: 32, textAlign: 'right', writingDirection: 'rtl' }} />
       </View>
       <ChevronLeft size={18} color={palette.muted} />
     </TapRow>

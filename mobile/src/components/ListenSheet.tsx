@@ -35,7 +35,7 @@ function RangeEnd({ value, onPick, palette, label }: { value: string; onPick: (k
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, flexDirection: 'row-reverse' }}>
           {Array.from({ length: ayahCounts.get(surah) ?? 0 }, (_, i) => i + 1).map(n => (
             <Pressable key={n} onPress={() => { onPick(`${surah}:${n}`); setOpen(false); }} accessibilityRole="button" accessibilityState={{ selected: n === ayah }}
-              style={{ minWidth: 36, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, backgroundColor: n === ayah ? palette.accent : 'transparent', borderWidth: 1, borderColor: n === ayah ? palette.accent : palette.rule }}>
+              style={{ minWidth: 36, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, backgroundColor: n === ayah ? palette.accentFill : 'transparent', borderWidth: 1, borderColor: n === ayah ? palette.accentFill : palette.rule }}>
               <Text style={{ color: n === ayah ? palette.onAccent : palette.ink, fontSize: 14 }}>{num(n)}</Text>
             </Pressable>
           ))}
@@ -59,7 +59,7 @@ function PackRow({ reciter, kind, title, detail, keys, bytes, palette }: { recit
         <Text style={{ color: palette.muted, fontSize: 12, textAlign: 'right' }}>{`${detail} · ${progress?.failed ? 'تعذّر التنزيل' : (have ? '' : 'نحو ') + sizeLabel(bytes)}`}</Text>
         {going && (
           <View style={{ height: 3, borderRadius: 2, backgroundColor: palette.rule, overflow: 'hidden', marginTop: 4 }}>
-            <View style={{ width: `${Math.round((progress.done / Math.max(1, progress.total)) * 100)}%`, height: 3, backgroundColor: palette.accent }} />
+            <View style={{ width: `${Math.round((progress.done / Math.max(1, progress.total)) * 100)}%`, height: 3, backgroundColor: palette.accentFill }} />
           </View>
         )}
       </View>

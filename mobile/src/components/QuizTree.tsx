@@ -128,7 +128,7 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
 
 function Badge({ row, palette }: { row: Correction; palette: Palette }) {
   return (
-    <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: row.correct ? 'transparent' : palette.accent, borderWidth: row.correct ? 1.5 : 0, borderColor: palette.green }}>
+    <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: row.correct ? 'transparent' : palette.accentFill, borderWidth: row.correct ? 1.5 : 0, borderColor: palette.green }}>
       <Text style={{ fontSize: 13, fontWeight: '700', color: row.correct ? palette.green : palette.onAccent }}>{num(row.number)}</Text>
     </View>
   );

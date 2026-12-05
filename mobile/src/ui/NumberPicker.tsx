@@ -23,7 +23,7 @@ export function NumberList({ value, onPick, max, min = 1, nameOf, palette, shown
           const active = item === value;
           return (
             <Tap onPress={() => onPick(item)} accessibilityRole="button" accessibilityLabel={`${num(item)} ${nameOf?.(item) ?? ''}`.trim()} accessibilityState={{ selected: active }}
-              style={{ height: ROW, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, backgroundColor: active ? palette.accent : 'transparent' }}>
+              style={{ height: ROW, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, backgroundColor: active ? palette.accentFill : 'transparent' }}>
               <Text style={{ color: active ? palette.onAccent : palette.ink, fontSize: 16, minWidth: 28 }}>{num(item)}</Text>
               <Text numberOfLines={1} style={{ flex: 1, color: active ? palette.onAccent : palette.muted, fontSize: 15, textAlign: 'right' }}>{nameOf?.(item) ?? ''}</Text>
             </Tap>

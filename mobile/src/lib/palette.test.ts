@@ -4,7 +4,7 @@ import { CARD_TINTS } from '@shared/cardTint';
 import { MARK_MODES } from '@shared/quran/wordMatch';
 import { contrastRatio, over, parseHex } from './contrast';
 import { hereTones } from './marks';
-import { paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
+import { ON_FILL, paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, tintOf, WASHES, washOf, type Palette, type Tint, type TokenRole } from './palette';
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
@@ -55,8 +55,8 @@ function pairsOf({ palette }: Named) {
     .map(back => ({ front: ink, back }));
   const onTones = tokensWith('onTone').flatMap(token => tonesOf(palette, token))
     .flatMap(front => text.map(back => ({ front, back })));
-  const onFills = tokensWith('onFill').flatMap(token => tonesOf(palette, token))
-    .flatMap(front => tokensWith('fill').flatMap(token => tonesOf(palette, token)).map(back => ({ front, back })));
+  const onFills = (Object.entries(ON_FILL) as [keyof Palette, keyof Palette][])
+    .flatMap(([fill, on]) => tonesOf(palette, on).flatMap(front => tonesOf(palette, fill).map(back => ({ front, back }))));
   const onWashes = onWashesOf(palette);
   return [...onSurfaces, ...onBands, ...onWashes, ...onTones, ...onFills];
 }

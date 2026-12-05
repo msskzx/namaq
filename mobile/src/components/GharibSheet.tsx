@@ -88,7 +88,7 @@ function BookSays({ name, root, whole, passage, palette }: { name: (typeof BOOK_
     <View style={{ gap: 2 }}>
       <Text style={{ color: palette.ink, fontSize: 15.5, textAlign: 'right' }}>{[name, root && `[${root}]`, whole && 'على الآية'].filter(Boolean).join(' · ')}</Text>
       <EdgeBar tone={palette.rule}>
-        <Preserved passage={passage} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={passage} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </EdgeBar>
     </View>
   );
@@ -107,7 +107,7 @@ export function Mufradat({ article, head, palette }: { article: MufradatEntry & 
   return (
     <SharedCard palette={palette} pad={[10, 14]} shareHead={head} shareLabel="شارك كلام الراغب" source={mufradatSource(article)}>
       <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`[${article[0]}]`}</Text>
-      <Preserved passage={mufradatPassage(article)} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+      <Preserved passage={mufradatPassage(article)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </SharedCard>
   );
 }

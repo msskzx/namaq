@@ -11,7 +11,7 @@ export const mukhtarSource = ({ entry }: MukhtarAt) => [{ line: MUKHTAR_BOOK, qu
 export default function MukhtarCard({ found, head, lead, palette }: { found: MukhtarAt; head?: React.ReactNode; lead?: React.ReactNode; palette: Palette }) {
   return (
     <SharedCard palette={palette} pad={[10, 14]} lead={lead} shareHead={head} shareLabel={`شارك مادة ${MUKHTAR_BOOK}`} source={mukhtarSource(found)}>
-      <Preserved passage={found.passage} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+      <Preserved passage={found.passage} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </SharedCard>
   );
 }

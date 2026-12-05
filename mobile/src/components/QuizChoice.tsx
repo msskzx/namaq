@@ -47,7 +47,7 @@ export function QuizPrompt({ text, palette }: { text: string; palette: Palette }
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 6 }}>
       {about ? <Fold long={about.length > FOLD_OVER} palette={palette}>{lines => <Text numberOfLines={lines} style={{ ...style, fontSize: 18, lineHeight: 34 }}>{about}</Text>}</Fold> : null}
-      <BookRuns text={ask} quran={palette.accent} style={style} />
+      <BookRuns text={ask} quran={palette.quote} style={style} />
     </View>
   );
 }
@@ -116,7 +116,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
       {question.passage && (
         <View style={{ paddingHorizontal: 16 }}>
           <Fold long={question.passage.length > FOLD_OVER} palette={palette}>
-            {lines => <BookRuns text={question.passage!} quran={palette.accent} lines={lines} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' }} />}
+            {lines => <BookRuns text={question.passage!} quran={palette.quote} lines={lines} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' }} />}
           </Fold>
         </View>
       )}

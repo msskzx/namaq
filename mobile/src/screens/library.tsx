@@ -155,7 +155,7 @@ export default function LibraryScreen() {
         renderItem={({ item: row }) => row.row === 'surah'
           ? <SurahHead surah={row.surah} palette={palette} />
           : row.row === 'others'
-          ? <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
+          ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
           : <View style={{ gap: 6 }}>
             <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry)}</Text>
             {entryCard(row.entry)}

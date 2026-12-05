@@ -98,7 +98,7 @@ export function CompareBody({ ayah, palette, onClose }: { ayah: string; palette:
 function SadiText({ text, palette }: { text: string; palette: Palette }) {
   return (
     <Text selectable style={{ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 2 }}>
-      {tafsirRuns(text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: palette.accent }}>{run.text}</QuranWords> : run.text))}
+      {tafsirRuns(text).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: palette.quote }}>{run.text}</QuranWords> : run.text))}
     </Text>
   );
 }

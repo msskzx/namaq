@@ -25,15 +25,15 @@ export function BayquniyyaLine({ verse, palette }: { verse: BayquniyyaVerse; pal
     <View accessible style={{ flexDirection: 'row', gap: 8, paddingVertical: 4 }}>
       <Text style={{ width: 24, color: palette.muted, fontSize: 13, paddingTop: 8, textAlign: 'right' }}>{num(verse.n)}</Text>
       <View style={{ flex: 1 }}>
-        <Preserved passage={first} quran={palette.accent} style={{ ...style, textAlign: 'right' }} />
-        <Preserved passage={second} quran={palette.accent} style={{ ...style, textAlign: 'left' }} />
+        <Preserved passage={first} quran={palette.quote} style={{ ...style, textAlign: 'right' }} />
+        <Preserved passage={second} quran={palette.quote} style={{ ...style, textAlign: 'left' }} />
       </View>
     </View>
   );
 }
 
 export function TermName({ term, palette }: { term: HadithTerm; palette: Palette }) {
-  return <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 19, textAlign: 'right', paddingHorizontal: 4 }}>{term.name}</Text>;
+  return <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, textAlign: 'right', paddingHorizontal: 4 }}>{term.name}</Text>;
 }
 
 export function TermVerses({ term, palette }: { term: HadithTerm; palette: Palette }) {
