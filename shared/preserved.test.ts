@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import gharib from './data/quran/gharib';
 import mufradat from './data/quran/mufradat';
-import { bookText } from './bookText';
+import { bookText, type Passage } from './bookText';
 import { AYAH_NUMBER, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
 import { tafsirRuns } from './quran/tafsirSadi';
@@ -22,6 +22,14 @@ import ukbari from './data/quran/irabUkbari';
 import { ukbariAt, ukbariPassage } from './quran/irab';
 import { sadiPassages, tafsirSadiOf } from './quran/tafsirSadiData';
 import sadiFile from './data/quran/tafsirSadi.json';
+import units from './data/hadith/units.json';
+import stories from './data/events/stories.json';
+import moments from './data/battles/moments.json';
+import { momentWords, reportWords, routeWords, sceneText, unitWords, type SceneText } from './hadith/reportText';
+import { drawnReport, type AppStory } from './stories/story';
+import type { AppHadith } from './hadith';
+import type { AppMomentBattle } from './battles/battle';
+import type { SahihText } from './sahih';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -32,7 +40,7 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 
 // see docs/release-plan.md
 const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts'];
+  'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
 const STILL_RUNS: Record<string, readonly string[]> = {
@@ -50,6 +58,8 @@ const STILL_IMPORT_BOOKS = [
   'mobile/src/components/WordSheet.tsx', 'mobile/src/components/scenes/RahmanPage.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
   'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
 ];
+const STILL_REPORT_READS = ['mobile/src/components/SahihSaying.tsx', 'mobile/src/screens/stories.tsx'];
+const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
 const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|rahmanHadith)|hadith\/)/;
 
 describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
@@ -66,6 +76,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(using(new RegExp(`\\b${runs}\\(`)).filter(path => path.startsWith('mobile/src/') && !DRAWERS.includes(path)), runs).toEqual(still);
     }
     expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer|passage)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
+    expect(using(REPORT_READ).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_REPORT_READS);
   });
 
   it("draws every balagha quote as stored: al-Suyuti's paragraphs whole, al-Qazwini's definition named as cut (lines of his text joined across pages)", () => {
@@ -197,5 +208,69 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       const opening = raghibOpeningPassage(Object.assign([...entry] as typeof entry, { at }));
       if (opening) expect(entry[4].trim().startsWith(bookText(opening.text)), `mufradat ${at}`).toBe(true);
     });
+  });
+
+  const readSahih = (book: 'bukhari' | 'muslim') => JSON.parse(readFileSync(join(ROOT, `data/hadith/sahih/${book}.json`), 'utf8')) as SahihText;
+  const joinsBack = (stored: string, pieces: readonly Passage[], between: RegExp) => {
+    let at = 0;
+    for (const piece of pieces) {
+      while (at < stored.length && between.test(stored[at])) at++;
+      const text = bookText(piece.text);
+      if (!text || stored.slice(at, at + text.length) !== text) return `«${text}» at ${at}: «${stored.slice(at, at + text.length)}»`;
+      at += text.length;
+    }
+    while (at < stored.length && between.test(stored[at])) at++;
+    return at === stored.length ? '' : `left over: «${stored.slice(at)}»`;
+  };
+  const piecesOf = (scene: SceneText) => [...(scene.isnad ? [scene.isnad] : []),
+    ...scene.blocks.flatMap(block => (block.kind === 'turn' && block.lead ? [block.lead, block.text] : [block.text]))];
+
+  const SPEECH_MARKS = /[«»"]/g;
+  it("draws a hadith's bubbles with every word of its printed text, in order: they leave out only the speech marks the bubble stands for, and spaces at a cut", () => {
+    const told = (units as unknown as AppHadith).units.flatMap(unit => unit.reports.filter(report => report.fullText && report.scenes.length).map(report => ({ unit, report })));
+    expect(told.length).toBeGreaterThan(0);
+    for (const one of told) {
+      const scene = sceneText(one);
+      for (const piece of piecesOf(scene)) expect(piece.cut, one.unit.id).toBe(true);
+      expect(joinsBack(one.report.fullText!.replace(SPEECH_MARKS, ''), piecesOf(scene), /\s/), one.unit.id).toBe('');
+      expect(unitWords(one).words.map(piece => bookText(piece.text)), one.unit.id).toEqual([one.report.fullText]);
+    }
+  });
+
+  it("draws a sira story's report whole, as bubbles or as text: its isnad and moments, word for word, cut only at spaces", () => {
+    const reports = (stories as unknown as AppStory[]).flatMap(story => story.reports.map(report => ({ story: story.slug, report })));
+    const drawn = reports.filter(({ report }) => drawnReport(report));
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const { story, report } of reports) {
+      const { isnad, words } = reportWords(report);
+      expect(isnad && bookText(isnad.text), story).toBe(report.isnad);
+      expect(words.map(piece => bookText(piece.text)), story).toEqual(report.moments.map(moment => moment.text));
+    }
+    for (const { story, report } of drawn) {
+      const scene = sceneText(report);
+      expect(joinsBack([report.isnad ?? '', ...report.moments.map(moment => moment.text)].join(' '), piecesOf(scene), /\s/), story).toBe('');
+    }
+  });
+
+  it("draws a battle's moment from al-Dhahabi as he wrote it: the Prophet's ﷺ saying set apart drops only its quote marks and the stop after them", () => {
+    const told = (moments as unknown as AppMomentBattle[]).flatMap(battle => battle.moments);
+    expect(told.length).toBeGreaterThan(0);
+    for (const moment of told) {
+      const words = momentWords(moment);
+      expect(words.isnad && bookText(words.isnad.text), moment.title).toBe(moment.isnad);
+      const pieces = 'whole' in words ? [words.whole] : [words.lead, words.saying, ...(words.mark ? [words.mark] : []), ...(words.rest ? [words.rest] : [])];
+      expect(joinsBack(moment.quote, pieces, /[\s".،]/), moment.title).toBe('');
+    }
+  });
+
+  it("draws every route of the two Sahihs whole: its isnad and its words join back to the printed route", () => {
+    for (const book of ['bukhari', 'muslim'] as const) {
+      const routes = readSahih(book).kitabs.flatMap(kitab => kitab.hadith.flatMap(hadith => hadith.routes.map(route => ({ n: hadith.n, route }))));
+      expect(routes.length, book).toBeGreaterThan(0);
+      for (const { n, route } of routes) {
+        const { chain, words } = routeWords(book, n, route);
+        expect(bookText(chain.text) + bookText(words.text), `${book} ${n}`).toBe(route.text);
+      }
+    }
   });
 });

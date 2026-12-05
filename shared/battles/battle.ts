@@ -67,7 +67,7 @@ export function courseLine(battle: Pick<AppBattle, 'kind' | 'moments'>): string 
   return `${courseTitle(battle.kind?.value)} في ${scenes}`;
 }
 
-export function prophetSaying(quote: string): { lead: string; saying: string; rest: string } | undefined {
+export function prophetSaying(quote: string): { lead: string; saying: string; mark: string; rest: string } | undefined {
   const open = quote.indexOf('"');
   const close = open < 0 ? -1 : quote.indexOf('"', open + 1);
   if (close < 0) return undefined;
@@ -75,7 +75,7 @@ export function prophetSaying(quote: string): { lead: string; saying: string; re
   const lastSpeaker = lead.split(/[.؟!]/).pop() ?? '';
   if (!/(النبي|رسول الله)/.test(lastSpeaker) || !lead.endsWith(':')) return undefined;
   const mark = quote.slice(close + 1).match(/^[؟?!]/)?.[0] ?? '';
-  return { lead, saying: quote.slice(open + 1, close).trim() + mark, rest: quote.slice(close + 1 + mark.length).replace(/^[\s.،]+/, '').trim() };
+  return { lead, saying: quote.slice(open + 1, close).trim(), mark, rest: quote.slice(close + 1 + mark.length).replace(/^[\s.،]+/, '').trim() };
 }
 
 export const UNITS = [1, 10, 50, 100, 500, 1000] as const;

@@ -4,6 +4,9 @@ import { Check, Download } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
 import { placeOf, sahihName, searchSahih, splitRoute, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
+import type { Passage } from '@shared/bookText';
+import { routeWords } from '@shared/hadith/reportText';
+import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
 import Card, { CardWithRow } from '@/ui/Card';
 import type { Source } from '@/ui/sourceSlot';
@@ -33,18 +36,24 @@ export const sahihPage = (book: SahihIndex, shamela: number) => `https://shamela
 export const opening = (hadith: SahihHadith) => splitRoute(hadith.routes[0]).words.trim();
 
 export function SahihRouteView({ book, n, route, palette, big }: { book: SahihIndex; n: number; route: SahihRoute; palette: Palette; big?: boolean }) {
-  const { chain, words } = splitRoute(route);
+  const { chain, words } = routeWords(book.slug, n, route);
   const place = `${sahihName(book, n, num, route.route)}، ج ${num(route.volume)}، ${pagesName(route.pages)}`;
   return (
     <View style={{ gap: 10 }}>
-      <SahihWords chain={chain} words={words} palette={palette} big={big} />
+      <SahihWords chain={chain} words={words} touching palette={palette} big={big} />
       <Reference sources={[{ line: book.title, places: [place], editions: [book.edition], quotes: [{ text: '', cite: place, url: sahihPage(book, route.shamela) }] }]} palette={palette} />
     </View>
   );
 }
 
-export function SahihWords({ chain, words, palette, big }: { chain: string; words: string; palette: Palette; big?: boolean }) {
-  return <Text style={body(palette, big)}><Text style={{ color: palette.muted }}>{chain}</Text>{words}</Text>;
+export function SahihWords({ chain, words, touching = false, palette, big }: { chain?: Passage; words: Passage | readonly Passage[]; touching?: boolean; palette: Palette; big?: boolean }) {
+  return (
+    <Text style={body(palette, big)}>
+      {chain ? <Preserved passage={chain} quran={palette.quote} style={{ color: palette.muted }} /> : null}
+      {chain && !touching ? ' ' : null}
+      <Preserved passage={words} quran={palette.quote} />
+    </Text>
+  );
 }
 
 export function SahihHead({ book, n, also = [], palette }: { book: SahihIndex; n: number; also?: number[]; palette: Palette }) {
@@ -75,12 +84,12 @@ export function SahihHadithView({ book, hadith, palette }: { book: SahihIndex; h
   );
 }
 
-export function SahihHadithCard({ hadith, palette, onPress }: { hadith: SahihHadith; palette: Palette; onPress: () => void }) {
+export function SahihHadithCard({ book, hadith, palette, onPress }: { book: SahihIndex['slug']; hadith: SahihHadith; palette: Palette; onPress: () => void }) {
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ');
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityLabel={`الحديث ${numbers}`} onPress={onPress}>
       <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
-      <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{opening(hadith)}</Text>
+      <Preserved passage={routeWords(book, hadith.n, hadith.routes[0]).words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }} />
       {hadith.routes.length > 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${num(hadith.routes.length)} طرق`}</Text>}
     </Card>
   );

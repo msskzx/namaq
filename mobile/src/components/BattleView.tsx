@@ -7,7 +7,9 @@ import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { Section } from '@/components/QuizForm';
 import { type Palette } from '@/lib/theme';
-import { battleLine, courseTitle, prophetSaying, type AppBattle, type AppMoment } from '@shared/battles/battle';
+import { battleLine, courseTitle, type AppBattle, type AppMoment } from '@shared/battles/battle';
+import { momentWords } from '@shared/hadith/reportText';
+import Preserved from '@/ui/Preserved';
 import { quotedPlace } from '@shared/battles/places';
 import { num } from '@shared/quran/arabicNumber';
 import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
@@ -58,16 +60,16 @@ function Scene({ moment, n, palette, head }: { moment: AppMoment; n: number; pal
 }
 
 function SceneBody({ moment, palette }: { moment: AppMoment; palette: Palette }) {
-  const split = prophetSaying(moment.quote);
+  const told = momentWords(moment);
   const body = { color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' as const };
   return (
     <View style={{ gap: 8 }}>
-      {moment.isnad ? <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{moment.isnad}</Text> : null}
-      {split ? <>
-        <Text style={body}>{split.lead}</Text>
-        <PullQuote text={split.saying} palette={palette} />
-        {split.rest ? <Text style={body}>{split.rest}</Text> : null}
-      </> : <Text style={body}>{moment.quote}</Text>}
+      {told.isnad ? <Preserved passage={told.isnad} quran={palette.quote} style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }} /> : null}
+      {'whole' in told ? <Preserved passage={told.whole} quran={palette.quote} style={body} /> : <>
+        <Preserved passage={told.lead} quran={palette.quote} style={body} />
+        <PullQuote saying={told.saying} {...(told.mark ? { mark: told.mark } : {})} palette={palette} />
+        {told.rest ? <Preserved passage={told.rest} quran={palette.quote} style={body} /> : null}
+      </>}
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{moment.grading}</Text>
       <Refs refs={[{ text: '', cite: moment.cite, url: moment.url }]} palette={palette} />
       {moment.people.length ? <People people={moment.people} palette={palette} /> : null}
