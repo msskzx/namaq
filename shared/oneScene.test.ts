@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '..');
 const ENTRY = 'mobile/src/components/HadithScene.tsx';
-const NAMES = ['DrawnReport', 'scenePictures'];
+const NAMES = ['DrawnReport', 'ReportChips', 'scenePictures'];
 const ALLOWED: Record<string, string> = {};
 const CHIPS_ELSEWHERE: Record<string, string> = {
   'mobile/src/components/stories/StoryParts.tsx': 'the story page names the speakers above the card, tinted with the bubble colours, so its ReportScene leaves the chips out',
+  'mobile/src/screens/hadithUnit.tsx': 'the hadith page draws ReportChips above the card, as the story page does (owner, 2026-12-05), so the card holds only the hadith',
 };
 
 function walk(dir: string): string[] {
