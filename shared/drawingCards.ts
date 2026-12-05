@@ -115,10 +115,12 @@ export const battleYearItems = (battles: readonly AppBattle[]) =>
 
 export const ARMIES_TABS = ['field', 'killed'] as const;
 export type ArmiesTab = (typeof ARMIES_TABS)[number];
-export const armiesBattles = (battles: readonly AppBattle[]) =>
-  battles.filter(battle => !FITNA_BATTLES.includes(battle.slug) && battle.counts.muslims && battle.counts.others)
+export const armiesSides = (battle: AppBattle, tab: ArmiesTab) =>
+  (tab === 'field' ? [battle.counts.muslims, battle.counts.others] : [battle.counts.muslimsKilled, battle.counts.othersKilled]);
+export const armiesBattles = (battles: readonly AppBattle[], tab: ArmiesTab) =>
+  battles.filter(battle => !FITNA_BATTLES.includes(battle.slug) && armiesSides(battle, tab).every(Boolean))
     .sort((a, b) => (a.year?.value ?? Infinity) - (b.year?.value ?? Infinity));
-export const armiesSources = (battles: readonly AppBattle[]) =>
-  uniqueSources(armiesBattles(battles).flatMap(battle => [...battleHeadSources(battle), ...countsSources(battle)]));
+export const armiesSources = (battles: readonly AppBattle[], tab: ArmiesTab) =>
+  uniqueSources(armiesBattles(battles, tab).flatMap(battle => [...battleHeadSources(battle), ...countsSources(battle)]));
 export const armiesItems = (battles: readonly AppBattle[]): string[] =>
-  armiesBattles(battles).length > 1 && armiesSources(battles).length ? [...ARMIES_TABS] : [];
+  ARMIES_TABS.filter(tab => armiesBattles(battles, tab).length > 1 && armiesSources(battles, tab).length);

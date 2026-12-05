@@ -68,7 +68,7 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
   await expect.poll(async () => Object.keys(await stored<Record<string, unknown>>(page, 'ayah-forgot') ?? {}).length).toBe(1);
 });
 
-test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered gives al-Nawawi\'s line as «الشاهد», the whole place in a sheet', async ({ page }) => {
+test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered gives al-Nawawi\'s line as «الشاهد», and one «افتح» to the place', async ({ page }) => {
   await open(page, '/quizzes');
   await page.getByRole('tablist', { name: 'العلوم' }).getByRole('tab', { name: 'الحديث', exact: true }).click();
   await page.getByRole('radio', { name: 'من راوي الحديث؟', exact: true }).click();
@@ -89,8 +89,10 @@ test('«من راوي الحديث؟» folds the hadith, asks by chips, and once
   // Answered, the card stays within the screen (it ran to nearly three screens with the whole view under it).
   const screen = page.viewportSize()!.height;
   expect((await page.getByRole('button', { name: 'سؤال آخر' }).boundingBox())!.y - (await head.boundingBox())!.y).toBeLessThan(screen);
-  await page.getByRole('button', { name: 'الجواب في مصدره' }).click();
-  await expect(page.getByRole('button', { name: 'رجوع إلى السؤال' })).toBeVisible();
+  // One way to the answer's place on a card: its «افتح» (owner, 2026-12-05: not «افتح» and «مصدره» both).
+  await expect(page.getByRole('button', { name: 'الجواب في مصدره' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'افتح ما يشرح الجواب' }).click();
+  await expect(page).toHaveURL(/\/hadith-forty/);
 });
 
 test.describe('a question answered wrong', () => {
