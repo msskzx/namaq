@@ -5,7 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { sharePages } from '@shared/sharePages';
-import { RAHMAN_KEY, rahmanSections, sadiOpening, SADI_OPENING, type RahmanBlock, type RahmanSection } from '@shared/quran/scenes/rahman';
+import { RAHMAN_KEY, rahmanSections, SADI_OPENING, type RahmanBlock, type RahmanSection } from '@shared/quran/scenes/rahman';
+import { rahmanTeaserWords, sadiOpeningQuote } from '@shared/quran/scenes/rahmanText';
+import type { Passage } from '@shared/bookText';
+import Preserved from '@/ui/Preserved';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
@@ -128,14 +131,9 @@ export default function RahmanScene() {
 
 export const RahmanCover = ({ width }: { width: number }) => <ScaledPage width={width}>{pageOf({ section: 0, blocks: SECTIONS()[0].blocks.map((_, i) => i), size: HADITH_SIZES[0] }, false)}</ScaledPage>;
 
-export function rahmanTeaser(): { by: string; text: string; source: string } | null {
-  const passage = tafsirSadiOf(SADI_OPENING.key);
-  if (!passage) return null;
-  const opening = sadiOpening(passage.text);
-  const from = opening.indexOf('افتتحها');
-  const to = opening.indexOf('سعة رحمته');
-  if (from < 0 || to < 0) throw new Error('al-Sa\'di\'s line under the cover is not in his passage');
-  return { by: 'السعدي', text: opening.slice(from, to + 'سعة رحمته'.length), source: `تيسير الكريم الرحمن ص ${num(passage.pages[0])}` };
+export function rahmanTeaser(): { by: string; words: Passage; source: string } | null {
+  const teaser = rahmanTeaserWords();
+  return teaser ? { by: 'السعدي', words: teaser.words, source: `تيسير الكريم الرحمن ص ${num(teaser.page)}` } : null;
 }
 
 export function RahmanCard({ palette, width, onPress, sources = false }: { palette: Palette; width: number; onPress?: () => void;
@@ -146,7 +144,7 @@ export function RahmanCard({ palette, width, onPress, sources = false }: { palet
       <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip><RahmanCover width={width} /></Card></View>
       {teaser ? (
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-          <Text style={{ color: palette.accent }}>{teaser.by}: </Text>«{teaser.text}»
+          <Text style={{ color: palette.accent }}>{teaser.by}: </Text>«<Preserved passage={teaser.words} quran={palette.quote} selectable={false} />»
           <Text style={{ color: palette.muted, fontSize: 14 }}> {teaser.source}</Text>
         </Text>
       ) : null}
@@ -158,11 +156,12 @@ export function RahmanCard({ palette, width, onPress, sources = false }: { palet
 
 export function rahmanSources(): QuizSource[] {
   const passage = tafsirSadiOf(SADI_OPENING.key);
+  const quote = sadiOpeningQuote();
   return [
     { book: MUSHAF_BOOK },
     { book: 'صحيح البخاري', author: 'البخاري', edition: 'الطبعة السلطانية' },
     { book: 'صحيح مسلم', author: 'مسلم', edition: 'تحقيق محمد فؤاد عبد الباقي' },
-    ...(passage ? [{ book: 'تيسير الكريم الرحمن', author: 'السعدي', at: `ص ${num(passage.pages[0])}`, url: tafsirSadiPage(passage), quote: sadiOpening(passage.text) }] : []),
+    ...(passage ? [{ book: 'تيسير الكريم الرحمن', author: 'السعدي', at: `ص ${num(passage.pages[0])}`, url: tafsirSadiPage(passage), ...(quote ? { quote } : {}) }] : []),
     { book: 'المدونة القرآنية العربية', edition: 'التحليل الصرفي، الإصدار ٠٫٤', url: 'https://corpus.quran.com' },
   ];
 }

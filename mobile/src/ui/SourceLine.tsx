@@ -9,7 +9,7 @@ import OpenInBook from '@/ui/OpenInBook';
 import type { Palette } from '@/lib/theme';
 import type { Quote, Source } from '@/ui/sourceSlot';
 import { fitted, REST } from '@/ui/sourceFit';
-import { mergeSources, sourceEntries, type QuizSource } from '@shared/quiz/sources';
+import { mergeSources, notesOf, sourceEntries, type QuizSource } from '@shared/quiz/sources';
 
 export const sourcesOf = (sources: QuizSource[]): Source[] => sourceEntries(sources);
 
@@ -45,6 +45,9 @@ export default function SourceLine({ named, sources, palette, label, small = fal
       <Sheet open={open} onClose={() => setOpen(false)} palette={palette} title="المصادر">
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}>
           {shown.map((source, at) => <Book key={`${at}:${source.line}`} source={source} first={at === 0} onClose={() => setOpen(false)} palette={palette} />)}
+          {notesOf(books).map(note => (
+            <Text key={note} style={{ ...DETAIL(palette), paddingTop: 12, marginTop: 12, borderTopWidth: 1, borderColor: palette.rule }}>{note}</Text>
+          ))}
         </ScrollView>
       </Sheet>
     </>
