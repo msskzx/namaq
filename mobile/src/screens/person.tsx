@@ -38,9 +38,10 @@ import TitleCells from '@/ui/TitleCells';
 import QuoteBar from '@/ui/QuoteBar';
 import SahihSaying from '@/components/SahihSaying';
 import SayingBand from '@/ui/SayingBand';
-import Sheet from '@/ui/Sheet';
 import OpenButton from '@/ui/OpenButton';
-import MukhtarCard from '@/components/MukhtarCard';
+import { mukhtarSource } from '@/components/MukhtarCard';
+import Preserved from '@/ui/Preserved';
+import Reference from '@/ui/Reference';
 import { bookState, useBooks } from '@/lib/books';
 import { MUKHTAR_BOOK, mukhtarOfHeading, mukhtarSentence } from '@shared/lexicon/mukhtar';
 import { traitWords } from '@shared/tarajimTraits';
@@ -152,17 +153,20 @@ function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
         <Text accessibilityRole="header" style={muted(palette)}>{f ? 'معاني كلماتها' : 'معاني كلماته'}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {words.map(word => <Chip key={word.heading} label={word.label} on={open?.heading === word.heading} palette={palette}
-            accessibilityLabel={`معنى «${word.label}» في ${MUKHTAR_BOOK}`} onPress={() => setOpen(word)} />)}
+            accessibilityLabel={`معنى «${word.label}» في ${MUKHTAR_BOOK}`} onPress={() => setOpen(open?.heading === word.heading ? undefined : word)} />)}
         </View>
+        {open && <View style={{ gap: 4, paddingTop: 6 }}>
+          <QuoteBar palette={palette}>
+            <Preserved passage={open.found.passage} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+          </QuoteBar>
+          <Reference sources={mukhtarSource(open.found)} palette={palette} />
+          <View style={{ flexDirection: 'row' }}>
+            <OpenButton what="المادة" label={`افتح المادة كاملة في ${MUKHTAR_BOOK}`} onPress={() => goTo({ pathname: '/lexicon-entry', params: { at: String(open.found.at) } })} />
+          </View>
+        </View>}
       </View>}
     </View>
     <Credit facts={person.appearance} palette={palette} quotes />
-    <Sheet open={!!open} onClose={() => setOpen(undefined)} palette={palette} title={open?.label}>
-      {open && <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}>
-        <MukhtarCard found={open.found} palette={palette}
-          lead={<OpenButton what="المادة" label={`افتح المادة كاملة في ${MUKHTAR_BOOK}`} onPress={() => { setOpen(undefined); goTo({ pathname: '/lexicon-entry', params: { at: String(open.found.at) } }); }} />} />
-      </View>}
-    </Sheet>
   </>;
 }
 
