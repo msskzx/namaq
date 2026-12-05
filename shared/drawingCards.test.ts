@@ -97,7 +97,6 @@ describe('the battle cards', () => {
     expect(battleYearSlice(battles, 2)!.columns.map(column => column.year)).toEqual([1, 2, 3]);
   });
 
-  // A card per view, and in each only the battles whose data cites both sides for it (owner, 2026-12-05: «—» rows say nothing).
   it.each(ARMIES_TABS)('sets side by side in %s only the battles whose data cites both sides, never a fitna battle, by year', tab => {
     const shown = armiesBattles(battles, tab);
     expect(armiesItems(battles).includes(tab)).toBe(shown.length > 1);
