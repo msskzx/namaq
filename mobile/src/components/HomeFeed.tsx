@@ -125,7 +125,8 @@ import { prophetStory } from '@/lib/prophets';
 import gharib from '@shared/data/quran/gharib';
 import { wordsOf as gharibWordsOf } from '@shared/quran/gharib';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
-import { mukhtarOfRoot } from '@shared/lexicon/mukhtar';
+import { mukhtarHeading, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
+import RootLetters from '@/ui/RootLetters';
 import { mukhtarSource } from './MukhtarCard';
 import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
@@ -1272,6 +1273,7 @@ function LexiconPost({ id, palette }: { id: string; palette: Palette }) {
       </View>
       <View style={{ height: 1, marginHorizontal: 14, backgroundColor: palette.rule, opacity: 0.6 }} />
       <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
+        <RootLetters heading={mukhtarHeading(found.at)} palette={palette} />
         <QuoteBar palette={palette}>
           <Preserved passage={found.passage} quran={palette.accent} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
         </QuoteBar>
