@@ -1,20 +1,18 @@
-import { useMemo,useState } from 'react';
-import { ScrollView,View } from 'react-native';
-import { chainOf,foldTop,lineOf,meetingOf,nasabTree,type NasabNode } from '@shared/tarajimLine';
-import { DRAWING_OR_TEXT,type DrawingOrText } from '@shared/drawingText';
+import { useMemo, useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { chainOf, foldTop, lineOf, meetingOf, nasabTree, type NasabNode } from '@shared/tarajimLine';
+import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { Text } from '@/ui/Text';
-import Card,{ CardWithRow,useInsideCard } from '@/ui/Card';
+import Card, { CardWithRow, useInsideCard } from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
 import { type Palette } from '@/lib/theme';
 import { goTo } from '@/lib/ways';
-import { findPerson,knownAs,PEOPLE,personName,PROPHET } from '@/lib/tarajim';
+import { findPerson, knownAs, PEOPLE, personName, PROPHET } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
 
-
 const LINE = 1.5;
 const MIN_SCALE = 0.5;
-
 
 function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palette; linked: boolean; scale: number }) {
   const slug = node.people[0];

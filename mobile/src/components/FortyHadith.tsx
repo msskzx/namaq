@@ -1,22 +1,21 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { COLLECTOR,RECORD_BOOKS,compilerOf,fromCompanion,recordName,recordedIn,type BookBox,type FortyEntry,type FortyGrade,type FortyRecord,type RajabChapter } from '@shared/hadith';
+import { COLLECTOR, RECORD_BOOKS, compilerOf, fromCompanion, recordName, recordedIn, type BookBox, type FortyEntry, type FortyGrade, type FortyRecord, type RajabChapter } from '@shared/hadith';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import { SharedCard,ShareHead } from '@/ui/CardShare';
+import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
 import { type Palette } from '@/lib/theme';
 import { goTo } from '@/lib/ways';
-import { FORTY,shamelaPage } from '@/lib/hadith';
+import { FORTY, shamelaPage } from '@/lib/hadith';
 import IbnRajab from '@/components/IbnRajab';
-import HadithBooks,{ recordRoute } from '@/components/HadithBooks';
+import HadithBooks, { recordRoute } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
 import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import { dataOf } from '@shared/appData';
 import { useLinked } from '@/lib/linksOff';
-
 
 const rajab = dataOf(rajabFile);
 

@@ -1,9 +1,8 @@
-import { View,type LayoutChangeEvent } from 'react-native';
+import { View, type LayoutChangeEvent } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { type NumberedVerse } from '@shared/tajwid/poem';
 import { Text } from '@/ui/Text';
 import { type Palette } from '@/lib/theme';
-
 
 export function TuhfaVerse({ verse, marked, palette, onLayout }: { verse: NumberedVerse; marked: boolean; palette: Palette; onLayout?: (event: LayoutChangeEvent) => void }) {
   return (

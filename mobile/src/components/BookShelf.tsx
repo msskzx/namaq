@@ -1,18 +1,17 @@
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
-import { Download,Eye,EyeOff,RotateCw,Trash2 } from 'lucide-react-native';
-import { BOOK_KINDS,type Book } from '@shared/books';
+import { Download, Eye, EyeOff, RotateCw, Trash2 } from 'lucide-react-native';
+import { BOOK_KINDS, type Book } from '@shared/books';
 import { isReaderBook } from '@shared/readerBooks';
 import { Text } from '@/ui/Text';
 import FasilaIcon from '@/components/FasilaIcon';
 import { size } from '@/components/Books';
-import { addBook,bookState,removeBook,type BookState } from '@/lib/books';
+import { addBook, bookState, removeBook, type BookState } from '@/lib/books';
 import { goTo } from '@/lib/ways';
 import { type Palette } from '@/lib/theme';
 import Card from '@/ui/Card';
-import IconButton,{ NAMED_HEIGHT } from '@/ui/IconButton';
+import IconButton, { NAMED_HEIGHT } from '@/ui/IconButton';
 import LoadingDots from '@/ui/LoadingDots';
-
 
 export const TUHFA = { id: 'tuhfa', kind: 'التجويد', title: 'تحفة الأطفال', by: 'سليمان الجمزوري' } as const;
 export const kindTitle = (book: Book) => BOOK_KINDS.find(kind => kind.kind === book.kind)?.title ?? '';

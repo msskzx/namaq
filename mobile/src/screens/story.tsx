@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { ScrollView,View } from 'react-native';
-import { router,useLocalSearchParams } from 'expo-router';
-import TopBar,{ useTopBarSpace } from '@/ui/TopBar';
+import { ScrollView, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { usePalette } from '@/lib/theme';
-import { setCompact,useShrinkOnScroll } from '@/lib/chrome';
+import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { STORY_ORDER } from '@/lib/stories';
 import Pager from '@/ui/Pager';
 import { StoryView } from '@/components/StoryView';
-
 
 export default function StoryScreen() {
   const palette = usePalette();

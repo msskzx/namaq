@@ -2,24 +2,21 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { CardWithRow } from '@/ui/Card';
-import { SharedCard,ShareHead } from '@/ui/CardShare';
-import SourceLine,{ sourcesOf } from '@/ui/SourceLine';
-import { citeSource,uniqueSources } from '@shared/quiz/sources';
+import { SharedCard, ShareHead } from '@/ui/CardShare';
+import SourceLine, { sourcesOf } from '@/ui/SourceLine';
+import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { type Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
-import type { AppReport,AppStory } from '@shared/stories/story';
+import type { AppReport, AppStory } from '@shared/stories/story';
 import { People } from '@/components/battles/BattleParts';
 import Folded from '@/ui/Folded';
-import { Report,ReportScene,reportSource,StoryAyat,StoryShare } from '@/components/stories/StoryParts';
+import { Report, ReportScene, reportSource, StoryAyat, StoryShare } from '@/components/stories/StoryParts';
 import Tabs from '@/ui/Tabs';
-import { drawnReport,reportHadith,reportLines,reportSlots } from '@shared/stories/story';
+import { drawnReport, reportHadith, reportLines, reportSlots } from '@shared/stories/story';
 import OpenButton from '@/ui/OpenButton';
 import { SahihHead } from '@/components/Sahih';
 import { SAHIH } from '@/lib/sahih';
-import { DRAW_MODES,type DrawMode } from '@shared/hadith';
-
-
-
+import { DRAW_MODES, type DrawMode } from '@shared/hadith';
 
 export function StoryView({ story, palette, textOnly }: { story: AppStory; palette: Palette; textOnly?: boolean }) {
   const [main, ...rest] = story.reports;

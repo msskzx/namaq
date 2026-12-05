@@ -1,13 +1,12 @@
-import { ScrollView,View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import TopBar,{ useTopBarSpace } from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
 import { BattleView } from '@/components/BattleView';
-
 
 export default function BattleScreen() {
   const palette = usePalette();

@@ -1,7 +1,7 @@
-import { ScrollView,View } from 'react-native';
-import { router,useLocalSearchParams } from 'expo-router';
+import { ScrollView, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Network } from 'lucide-react-native';
-import TopBar,{ useTopBarSpace } from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { goTo } from '@/lib/ways';
 import IconButton from '@/ui/IconButton';
 import { usePalette } from '@/lib/theme';
@@ -9,7 +9,6 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { findPerson } from '@/lib/tarajim';
 import { PersonPage } from '@/components/PersonView';
-
 
 export default function PersonScreen() {
   const palette = usePalette();

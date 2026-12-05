@@ -2,17 +2,16 @@ import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import QuoteBar from '@/ui/QuoteBar';
 import PullQuote from '@/ui/PullQuote';
-import { PassageShare,ShareHead } from '@/ui/CardShare';
+import { PassageShare, ShareHead } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
-import { citeSource,uniqueSources } from '@shared/quiz/sources';
+import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { Section } from '@/components/QuizForm';
 import { type Palette } from '@/lib/theme';
-import { battleLine,courseTitle,prophetSaying,type AppBattle,type AppMoment } from '@shared/battles/battle';
+import { battleLine, courseTitle, prophetSaying, type AppBattle, type AppMoment } from '@shared/battles/battle';
 import { quotedPlace } from '@shared/battles/places';
 import { num } from '@shared/quran/arabicNumber';
-import BattleMap,{ MAP_ASPECT } from '@/components/battles/BattleMap';
-import { Counts,People,Readings,Refs } from '@/components/battles/BattleParts';
-
+import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
+import { Counts, People, Readings, Refs } from '@/components/battles/BattleParts';
 
 function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));

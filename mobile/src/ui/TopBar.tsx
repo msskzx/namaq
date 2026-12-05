@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { StyleSheet,View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Tap } from '@/ui/Tap';
 import { BlurView } from 'expo-blur';
 import Animated from 'react-native-reanimated';
-import { hiddenProps,useSlideAway } from '@/ui/motion';
+import { hiddenProps, useSlideAway } from '@/ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight,LayoutGrid,LibraryBig,Settings,CircleHelp } from 'lucide-react-native';
-import { SearchField,SearchOpener } from '@/ui/Field';
+import { ChevronRight, LayoutGrid, LibraryBig, Settings, CircleHelp } from 'lucide-react-native';
+import { SearchField, SearchOpener } from '@/ui/Field';
 import IconButton from '@/ui/IconButton';
 import Logo from './Logo';
 import { usePalette } from '@/lib/theme';
 import { useCompact } from '@/lib/chrome';
 import { useSegments } from 'expo-router';
-import { back as goBack,toHub,toShelf,goTo } from '@/lib/ways';
+import { back as goBack, toHub, toShelf, goTo } from '@/lib/ways';
 
 const HEIGHT = 52;
 export const TOP_BAR = HEIGHT;

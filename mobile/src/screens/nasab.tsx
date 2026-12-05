@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ScrollView,View } from 'react-native';
-import { router,useLocalSearchParams } from 'expo-router';
+import { ScrollView, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
-import TopBar,{ useTopBarSpace } from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import Chip from '@/ui/Chip';
@@ -12,9 +12,8 @@ import { SearchField } from '@/ui/Field';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson,personName,PROPHET,searchPeople } from '@/lib/tarajim';
+import { findPerson, personName, PROPHET, searchPeople } from '@/lib/tarajim';
 import { NasabTree } from '@/components/NasabTree';
-
 
 const FIRST_SHOWN = [PROPHET, 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'];
 
