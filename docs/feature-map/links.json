@@ -3567,7 +3567,7 @@
  },
  {
   "file": "mobile/src/screens/dhikr.tsx",
-  "line": 68,
+  "line": 67,
   "owner": "DhikrScreen",
   "key": "back",
   "label": null,
@@ -4174,7 +4174,24 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 240,
+  "line": 163,
+  "owner": "Looks",
+  "key": "onPress",
+  "label": "افتح المادة كاملة في ‹›",
+  "how": "goTo",
+  "route": "/lexicon-entry",
+  "opens": "مادة المعجم",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "الاختبارات"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/person.tsx",
+  "line": 254,
   "owner": "PersonHero",
   "key": "tree",
   "label": "قارن نسبه بغيره",
@@ -4191,7 +4208,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 265,
+  "line": 279,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -4208,7 +4225,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 284,
+  "line": 298,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -4225,7 +4242,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 317,
+  "line": 331,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -4242,7 +4259,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 328,
+  "line": 342,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -4259,7 +4276,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 330,
+  "line": 344,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -4276,7 +4293,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 339,
+  "line": 353,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -4293,7 +4310,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 340,
+  "line": 354,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -4310,7 +4327,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 341,
+  "line": 355,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -4327,7 +4344,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 390,
+  "line": 404,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -4340,7 +4357,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 392,
+  "line": 406,
   "owner": "PersonScreen",
   "key": "tree",
   "label": "شجرة النسب",
@@ -4353,7 +4370,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 399,
+  "line": 413,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
@@ -4366,7 +4383,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 407,
+  "line": 421,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,

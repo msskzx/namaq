@@ -20,6 +20,14 @@ const at = (index: number): MukhtarAt => ({ at: index, entry: data.entries[index
 
 export const mukhtarOfRoot = (root: string): MukhtarAt | null => (root in data.roots ? at(data.roots[root]) : null);
 export const mukhtarEntry = (index: number): MukhtarAt => at(index);
+
+let headings: Map<string, number> | null = null;
+
+export function mukhtarOfHeading(key: string): MukhtarAt | null {
+  headings ??= new Map(data.entries.flatMap(([heading], index) => (heading ? [[heading, index] as const] : [])).reverse());
+  const index = headings.get(key);
+  return index === undefined ? null : at(index);
+}
 export const mukhtarSize = () => data.entries.length;
 
 const ROOT_HEAD = /^[^:\n]{1,30}(?=:)/;
@@ -31,6 +39,14 @@ export function mukhtarHead(index: number): Passage {
   const line = text.match(ROOT_HEAD)?.[0] ?? (text.length <= WHOLE_AT_MOST ? text : text.split('\n')[0]);
   const head = line.length > LINE_AT_MOST ? (line.match(/^[^.،]+[.،]/)?.[0] ?? line) : line;
   return passage('mukhtar', index, head, head !== text);
+}
+
+const plain = (text: string) => fold(text.replace(/[()]/gu, ''));
+
+export function mukhtarSentence(index: number, holding: string): Passage | null {
+  const text = data.entries[index][4];
+  const sentence = text.split(/(?<=\.)\s+/u).find(one => plain(one).includes(plain(holding)));
+  return sentence ? passage('mukhtar', index, sentence, sentence !== text) : null;
 }
 
 export const isChapter = (index: number) => !data.entries[index][0] && /^(?:بَابُ|حَرْفُ) /.test(data.entries[index][4]);

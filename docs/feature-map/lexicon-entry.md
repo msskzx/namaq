@@ -9,6 +9,10 @@ flowchart RL
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
   in2(["المعجم"]) --> me
+  in3(["الترجمة"]) --> me
+  in4(["غرفة الاختبار الجماعي"]) --> me
+  in5(["الاختبار"]) --> me
+  in6(["الاختبارات"]) --> me
   me -- "…" --> out0["الكلمة"]
 ```
 
@@ -17,6 +21,10 @@ flowchart RL
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
 - [المعجم](lexicon.md)
+- [الترجمة](person.md)
+- [غرفة الاختبار الجماعي](quiz-party-code.md)
+- [الاختبار](quiz-play.md)
+- [الاختبارات](quizzes.md)
 
 ## What it opens
 

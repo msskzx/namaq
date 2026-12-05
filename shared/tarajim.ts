@@ -23,6 +23,7 @@ export interface PersonFact {
   legacy?: true;
   disputed?: true;
   anonymous?: true;
+  lead?: string;
   value?: number | string;
   sahih?: SahihQuote[];
 }
