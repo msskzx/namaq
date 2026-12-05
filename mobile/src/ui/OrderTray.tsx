@@ -3,7 +3,7 @@ import { ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { measure, useAnimatedProps, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, type MeasuredDimensions, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { BookSearch, Check } from 'lucide-react-native';
+import { BookSearch, Check, GripVertical } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
 import Button from '@/ui/Button';
@@ -18,6 +18,7 @@ import { CARD, type Palette } from '@/lib/theme';
 type Choice = { value: string; labelArabic: string };
 type Lift = { value: string; from: 'list' | 'box' };
 const BOX = 44;
+const GRIP = 16;
 const GAP = 6;
 const STEP = BOX + GAP;
 const SPLIT = 10;
@@ -246,6 +247,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
         onTap={() => open && change(now => tapBox(now, i))} grab={grab} follow={follow} release={release} abandon={abandon} label={label(value)}
         accessibilityLabel={`${num(n)}، ${label(value)}، اضغط لإرجاعها`}
         style={{ height: BOX, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderWidth: 1, backgroundColor: palette.card, ...CARD }}>
+        {open && <GripVertical size={GRIP} color={palette.muted} />}
         <Text style={{ color: palette.muted, fontSize: 15 }}>{num(n)}</Text>
         <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, flexShrink: 1 }}>{label(value)}</Text>
       </Draggable>
@@ -258,8 +260,9 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const pill = (value: string) => (
     <Draggable key={value} id={values.indexOf(value)} from="list" open={open} lifted={lifted} target={target} palette={palette}
       onTap={() => open && change(now => put(now, value))} grab={grab} follow={follow} release={release} abandon={abandon} label={label(value)}
-      style={{ height: BOX, borderRadius: BOX / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }}>
-      <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17 }}>{label(value)}</Text>
+      style={{ height: BOX, borderRadius: BOX / 2, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 10 }}>
+      {open && <GripVertical size={GRIP} color={palette.muted} />}
+      <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, flexShrink: 1 }}>{label(value)}</Text>
     </Draggable>
   );
   const measured = (event: LayoutChangeEvent) => setRoom(event.nativeEvent.layout.height);
