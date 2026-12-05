@@ -1,4 +1,4 @@
-import { expect, open, tab, tapOutside, test } from './fixtures';
+import { expect, open, openSource, tab, tapOutside, test } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 
 // The tarajim tab (owner, 2026-11-18; a hub since 2026-11-19, the full list on its own page): only the people whose Siyar
@@ -37,6 +37,11 @@ test('the nasab tree shows where two lines meet', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'محمد ﷺ' })).toBeVisible();
   await page.getByRole('tab', { name: 'النص' }).click();
   await expect(page.getByText('يلتقيان في: عبد المطلب')).toBeVisible();
+  // How the names were gathered is said in the sources, not under the drawing (owner, 2026-12-05).
+  const note = page.getByText(/^الأسماء كما في نسب كل علَم في سير أعلام النبلاء/);
+  await expect(note).toHaveCount(0);
+  await openSource(page);
+  await expect(note).toBeVisible();
 });
 
 // The hub's «النسب» opens the nasab page on the Prophet ﷺ, Abu Bakr and Umar, with no search over it (owner, 2026-12-04:

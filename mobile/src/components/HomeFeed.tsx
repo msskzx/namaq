@@ -2,7 +2,7 @@ import { createContext, isValidElement, memo, useCallback, useContext, useMemo, 
 import { AppState, Dimensions, View } from 'react-native';
 import { COLUMN_GAP, PageWidthProvider, usePageWidth } from '@/ui/column';
 import { useFocusEffect, type Href } from 'expo-router';
-import { CalendarDays, MapPin, ChartNoAxesColumn, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, Users, type LucideProps } from 'lucide-react-native';
+import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, Users, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, readDueMarks, rememberAyah, restoreMark, subscribeDueMarks, type AyahMark } from '@shared/ayahMarks';
@@ -34,7 +34,7 @@ import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
 import balaghaTerms from '@shared/data/quran/balaghaTerms';
 import { plainName, examplesOf, termPassage, termSource } from '@shared/quran/balaghaTerms';
-import { BookWords, ExampleAyat, ayatName } from './BalaghaTerm';
+import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS } from '@shared/books';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -48,25 +48,25 @@ import { pageStart } from '@shared/quran/readerPage';
 import { continuePage, readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
 import { Text } from '@/ui/Text';
 import momentBattles from '@shared/data/battles/moments.json';
-import type { AppBattle, AppMomentBattle } from '@shared/battles/battle';
+import type { AppMomentBattle } from '@shared/battles/battle';
 import { battleLine, CountRow, Counts, People, Readings, SidesHead } from './battles/BattleParts';
 import { BattleYears } from './battles/BattleTimeline';
 import { yearTitle } from '@shared/battles/timeline';
 import TapRow from '@/ui/TapRow';
 import { STORIES } from '@/lib/stories';
-import { FORTY, fortyEntry, HADITH } from '@/lib/hadith';
-import { fromSahihayn, rajabFeedPassages, recordedIn, type RajabChapter } from '@shared/hadith';
+import { FORTY, fortyEntry, HADITH, RAJAB } from '@/lib/hadith';
+import { fromSahihayn, rajabFeedPassages, recordedIn } from '@shared/hadith';
 import HadithBooks from '@/components/HadithBooks';
-import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
 import TitleCells from '@/ui/TitleCells';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
+import FadeCut from '@/ui/FadeCut';
 import { momentWords } from '@shared/hadith/reportText';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
-import { armiesBattles, armiesItems, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
+import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/components/NasabTree';
 import { OpeningRows } from './OpeningRows';
 import { BalaghaBody } from './BalaghaSheet';
@@ -165,7 +165,8 @@ import RowScroll from '@/ui/RowScroll';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import CardShare from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
-import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, type QuizSource } from '@shared/quiz/sources';
+import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type QuizSource } from '@shared/quiz/sources';
+import { NASAB_NOTE } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
 import { storySource } from '@shared/quran/pieceSources';
 import { SURAH_NAMES } from '@shared/quran/surahNames';
@@ -178,7 +179,6 @@ import { openDhikr } from '@/lib/adhkar';
 import { HADITH_TERMS, termNamed, termsOfVerse } from '@shared/hadith/bayquniyya';
 import { TermVerses, bayquniyyaSource } from './Bayquniyya';
 import { DhikrBody } from './Adhkar';
-import { dataOf } from '@shared/appData';
 import { useCarried } from '@/lib/hooks/useCarried';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
@@ -187,7 +187,6 @@ import { useNow } from '@/lib/hooks/useNow';
 import { runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
 import { ayahBookmarkOf, savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
 
-const rajab = dataOf(rajabFile);
 
 type IconType = (props: LucideProps) => React.ReactNode;
 
@@ -451,7 +450,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
   const question = run.questions[0];
   const checked = run.checked[0];
   const answered = isTree(question) || isCompare(question) ? !!checked : run.typed[0][0] !== undefined;
-  const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt text={question.promptArabic} palette={palette} /> : undefined;
+  const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt text={question.promptArabic} palette={palette} calm={isTree(question)} /> : undefined;
   return (
     <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
@@ -464,8 +463,8 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
             : <CompareInputs onFit={onFit} question={question} typed={run.typed[0]} onType={(blank, text) => setRun(now => now && typeAnswer(now, blank, text))} palette={palette} header={prompt} />}
         </View>
         : !isTree(question)
-        ? <View style={{ paddingBottom: 12 }}>
-          <QuizChoice question={question} picked={run.typed[0][0]} shown={!!run.shown?.[0]} palette={palette} header={prompt} scroll={false}
+        ? <View style={{ paddingBottom: question.map ? 0 : 12 }}>
+          <QuizChoice question={question} picked={run.typed[0][0]} shown={!!run.shown?.[0]} palette={palette} header={prompt} scroll={false} opens
             onReveal={() => setRun(reveal(run))}
             onPick={value => {
               if (recited(question) && value === FORGOT && question.ayahKey) markForgotten(question.ayahKey);
@@ -572,7 +571,7 @@ function NasabPost({ slug, palette }: { slug: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
       open={<OpenButton label={`افتح نسب ${personName(person)}`} onPress={open} palette={palette} />}
-      source={sourcesOf(nasabSources(person, PEOPLE))}>
+      source={withNote(sourcesOf(nasabSources(person, PEOPLE)), NASAB_NOTE)}>
       <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={[slug]} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
   );
@@ -652,7 +651,7 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={caliphs ? 'أين يلتقي نسبه ﷺ بنسب الخلفاء الأربعة؟' : 'أين يلتقي نسبهما؟'}
       sub={caliphs ? names.slice(1).join('، ') : `${names[0]} و${names[1]}`} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="افتح النسب" onPress={open} palette={palette} />}
-      source={sourcesOf(uniqueSources(meetSources(PEOPLE, slugs)))}>
+      source={withNote(sourcesOf(uniqueSources(meetSources(PEOPLE, slugs))), NASAB_NOTE)}>
       <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
   );
@@ -756,22 +755,20 @@ function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-const ARMIES_TAB_NAMES: { key: ArmiesTab; label: string }[] = [{ key: 'field', label: 'في الميدان' }, { key: 'killed', label: 'القتلى' }];
+const ARMIES_TITLES: Record<ArmiesTab, string> = { field: 'الجيشان في الغزوات', killed: 'القتلى في الغزوات' };
 
 function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
-  const [tab, setTab] = useState<ArmiesTab>(id === 'killed' ? 'killed' : 'field');
-  const battles = armiesBattles(BATTLES);
-  if (!battles.length) return null;
-  const sides = (battle: AppBattle) => (tab === 'field' ? [battle.counts.muslims, battle.counts.others] : [battle.counts.muslimsKilled, battle.counts.othersKilled]);
+  const tab: ArmiesTab = id === 'killed' ? 'killed' : 'field';
+  const battles = armiesBattles(BATTLES, tab);
+  if (battles.length < 2) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={ChartNoAxesColumn} title="الجيشان في الغزوات" sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join(' · ')} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={ARMIES_ICONS[tab]} title={ARMIES_TITLES[tab]} sub={battles.map(battle => battle.name.replace(/^غزوة /, '')).join(' · ')} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
       open={<OpenButton label="افتح الغزوات والمعارك" onPress={() => goTo('/atlas')} palette={palette} />}
-      actions={<SwapButton options={ARMIES_TAB_NAMES} value={tab} onChange={setTab} Icons={ARMIES_ICONS} />}
-      source={sourcesOf(armiesSources(BATTLES))}>
+      source={sourcesOf(armiesSources(BATTLES, tab))}>
       <View style={{ padding: 14, gap: 10 }}>
         <SidesHead battle={battles[0]} palette={palette} />
         {battles.map(battle => {
-          const [ours, theirs] = sides(battle);
+          const [ours, theirs] = armiesSides(battle, tab);
           return (
             <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}
               onPress={() => goTo({ pathname: '/battle', params: { slug: battle.slug } })}>
@@ -848,7 +845,8 @@ function SurahAimPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.order} title="مقصود السورة" open={topic('/order', 'افتح ترتيب السور')} palette={palette} />}
       open={<OpenButton label={`افتح سورة ${s.name} في ترتيب السور`} onPress={() => openOrder(s)} palette={palette} />}
       source={sourcesOf(aimSources(id))}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 8, gap: 6 }}><SurahCard surah={s.surah} joined={false} palette={palette} /><OrderWords runs={s.aim.runs} palette={palette} /></View>
+      <SurahCard surah={s.surah} joined={false} palette={palette} />
+      <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}><OrderWords runs={s.aim.runs} palette={palette} /></View>
     </Post>
   );
 }
@@ -952,8 +950,6 @@ const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: stri
 const JUZ_READ = 'juz-read';
 const juzRead = (day: number) => readJson(JUZ_READ, isNumberIn(0, Infinity)) === day;
 
-const JUZ_LINES = 4;
-
 function JuzPost({ palette }: { palette: Palette }) {
   const { day, date, juz } = useToday();
   const [read, setRead] = useState(() => juzRead(day));
@@ -967,7 +963,7 @@ function JuzPost({ palette }: { palette: Palette }) {
       open={<OpenButton label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />} press={{ onPress: open, label: `أول ${juzLabel(juz)}، الصفحة ${num(page)} من المصحف` }}
       actions={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />}
       source={sourcesOf([mushafPage(start.surah, page)])}>
-      <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}><PageTop page={page} lines={JUZ_LINES} palette={palette} /></View>
+      <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}><PageTop page={page} palette={palette} /></View>
     </Post>
   );
 }
@@ -1110,7 +1106,7 @@ export function SiraBody({ story, palette, inset = 16 }: { story: AppStory; pale
 
 const FEED_FORTY = FORTY.entries.filter(fromSahihayn);
 
-const RAJAB_PASSAGES = rajabFeedPassages(rajab as RajabChapter[], FORTY.entries);
+const RAJAB_PASSAGES = rajabFeedPassages(RAJAB, FORTY.entries);
 const rajabId = ({ chapter, passage }: (typeof RAJAB_PASSAGES)[number]) => rajabItem(chapter.n, chapter.paragraphs.indexOf(passage[0]));
 
 function RajabPost({ id, palette }: { id: string; palette: Palette }) {
@@ -1166,6 +1162,9 @@ function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette
   );
 }
 
+const RECORDED_LINES = 3;
+const RECORDED_LINE = 34;
+
 function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
   const entry = FEED_FORTY.find(each => String(each.n) === id);
   if (!entry) return null;
@@ -1175,7 +1174,7 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
       source={sourcesOf(uniqueSources([...entry.records.map(recordSource), compiledSource(entry)]))}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-        <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{entry.text}</Text>
+        <FadeCut lines={RECORDED_LINES} lineHeight={RECORDED_LINE} palette={palette}><Text style={{ color: palette.ink, fontSize: 18, lineHeight: RECORDED_LINE, textAlign: 'right' }}>{entry.text}</Text></FadeCut>
         <HadithBooks boxes={recordedIn(entry)} palette={palette} />
       </View>
     </Post>
@@ -1183,6 +1182,7 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
 }
 
 const TERM_LINES = 5;
+const TERM_SIZE = 18;
 
 function TermPost({ id, day, palette }: { id: string; day: number; palette: Palette }) {
   const term = balaghaTerms.terms.find(each => each.name === id);
@@ -1199,7 +1199,7 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
       source={sourcesOf([termSource(quote)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>
-        <BookWords passage={termPassage(quote)} palette={palette} lines={TERM_LINES} size={18} />
+        <FadeCut lines={TERM_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={termPassage(quote)} palette={palette} size={TERM_SIZE} /></FadeCut>
         {example && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>من أمثلته</Text>

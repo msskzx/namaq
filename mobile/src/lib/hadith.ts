@@ -1,12 +1,16 @@
 import data from '@shared/data/hadith/units.json';
 import forty from '@shared/data/hadith/forty.json';
-import type { AppForty, AppHadith, AppHadithUnit, FortyEntry } from '@shared/hadith';
+import rajabFile from '@shared/data/hadith/ibnRajab.json';
+import { dataOf } from '@shared/appData';
+import type { AppForty, AppHadith, AppHadithUnit, FortyEntry, RajabChapter } from '@shared/hadith';
 
 export const HADITH = data as AppHadith;
 
 export const hadithUnit = (id: string): AppHadithUnit | undefined => HADITH.units.find(unit => unit.id === id);
 
 export const FORTY: AppForty = { ...(forty as AppForty), entries: (forty as AppForty).entries.filter(entry => !entry.source) };
+
+export const RAJAB = dataOf(rajabFile) as RajabChapter[];
 
 export const fortyEntry = (n: number): FortyEntry | undefined => FORTY.entries.find(entry => entry.n === n);
 

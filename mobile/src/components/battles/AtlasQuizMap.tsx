@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import Card from '@/ui/Card';
+import Card, { useInsideCard } from '@/ui/Card';
 import { atlasPins, layerBox, type AtlasLayer } from '@shared/battles/atlas';
 import { BATTLES } from '@/lib/battles';
 import type { Palette } from '@/lib/theme';
@@ -18,9 +18,7 @@ export default function AtlasQuizMap({ layer, choices, picked, right, onPick, pa
       : name === picked ? 'selected' : 'choice';
     return [{ name, at: where, look }];
   });
-  return (
-    <Card palette={palette} pad={0} clip gap={0} style={{ marginHorizontal: 16 }}>
-      <BattleMap places={places} box={box} palette={palette} onPin={onPick ? names => onPick(names[0]) : undefined} />
-    </Card>
-  );
+  const inside = useInsideCard();
+  const map = <BattleMap places={places} box={box} palette={palette} onPin={onPick ? names => onPick(names[0]) : undefined} />;
+  return inside ? map : <Card palette={palette} pad={0} clip gap={0} style={{ marginHorizontal: 16 }}>{map}</Card>;
 }
