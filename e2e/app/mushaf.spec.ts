@@ -326,6 +326,16 @@ test('«نسيت» toggles the ayah or the lit word from its bubble, each on its
   await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {}).sort()).toEqual(['1:2', '1:2:0']);
 });
 
+test('«ظلّل» keeps the lit word highlighted, and the same button takes it off', async ({ page }) => {
+  await open(page, '/read');
+  await pressWord(page, HAMD);
+  await page.getByRole('button', { name: `ظلّل «${HAMD}»`, exact: true }).click();
+  await expect.poll(() => stored(page, 'word-highlights')).toEqual(['1:2:0']);
+  await pressWord(page, HAMD);
+  await page.getByRole('button', { name: `أزل تظليل «${HAMD}»`, exact: true }).click();
+  await expect.poll(() => stored(page, 'word-highlights')).toEqual([]);
+});
+
 test('«نسخ» copies the whole ayah with its place, even with a word lit', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page, '/read');

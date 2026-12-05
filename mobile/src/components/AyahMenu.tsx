@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import { Bookmark, Copy, EyeOff, FileText, Lightbulb, LightbulbOff, NotebookPen, Play, ScanSearch, Send, TableOfContents } from 'lucide-react-native';
+import { Bookmark, Copy, EyeOff, FileText, Highlighter, Lightbulb, LightbulbOff, NotebookPen, Play, ScanSearch, Send, TableOfContents } from 'lucide-react-native';
 import { hasQiraat } from '@shared/quran/qiraatData';
 import { NOTE_NAME } from '@shared/quran/selection';
 import { hasTrees } from '@/lib/branchList';
@@ -36,6 +36,7 @@ export type AyahMenuActions = {
   page?: Act; mushaf?: Act;
   listen?: Act; recite?: Act;
   forgot: { on: boolean; label?: string; onPress?: Act; onPressAt?: (box: ButtonBox) => void; expanded?: boolean };
+  highlight?: { on: boolean; label: string; onPress: Act };
   save: { on: boolean; onPress: Act };
   note: { on: boolean; onPress: Act };
   tafsir: Act; balagha: Act; readings: Act; trees: Act; compare: Act; topics?: Act;
@@ -58,7 +59,8 @@ export function ayahMenuGroups(facts: ReturnType<typeof useAyahMenuFacts>, act: 
       {act.recite && <ActButton Icon={EyeOff} label="سمّع من هذه الآية" name="سمّع" palette={palette} onPress={act.recite} />}
       <ActButton Icon={forgot.on ? LightbulbOff : Lightbulb} label={forgot.label ?? (forgot.on ? 'تذكّرتها' : 'نسيت الآية')} name="نسيت" palette={palette} on={forgot.on}
         expanded={forgot.expanded} onPress={forgot.onPress} onPressAt={forgot.onPressAt} />
-      <ActButton Icon={Bookmark} label={act.save.on ? 'أزلها من المحفوظات' : 'احفظ الآية'} name="احفظ" palette={palette} on={act.save.on} tint={palette.root} filled onPress={act.save.onPress} />
+      {act.highlight && <ActButton Icon={Highlighter} label={act.highlight.label} name="ظلّل" palette={palette} on={act.highlight.on} onPress={act.highlight.onPress} />}
+      <ActButton Icon={Bookmark} label={act.save.on ? 'أزلها من المحفوظات' : 'احفظ الآية'} name="احفظ" palette={palette} on={act.save.on} tint={palette.green} filled onPress={act.save.onPress} />
       <ActButton Icon={NotebookPen} label={act.note.on ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} name={NOTE_NAME} palette={palette} on={act.note.on} onPress={act.note.onPress} />
       <ActButton Icon={Copy} label="انسخ الآية" name="نسخ" palette={palette} onPress={act.copy} />
       <ActButton Icon={Send} label="مشاركة" name="مشاركة" palette={palette} onPress={act.share} />

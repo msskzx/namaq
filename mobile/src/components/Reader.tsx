@@ -10,6 +10,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
 import { ayahBookmarkId, ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
+import { isHighlighted, readWordHighlights, serverWordHighlights, subscribeWordHighlights, toggleWordHighlights } from '@shared/wordHighlights';
 import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas, type QuranFasila } from '@shared/readingMarks';
 import { readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
 import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
@@ -120,6 +121,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const forgot = useSyncExternalStore(subscribeDueMarks, readDueMarks);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
+  const keptWords = useSyncExternalStore(subscribeWordHighlights, readWordHighlights, serverWordHighlights);
   const fasila = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas).quran ?? null;
   const [noting, setNoting] = useState<string | null>(null);
   const listening = useListening();
@@ -388,7 +390,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={height}
         zoom={zoom} onHeight={onHeight} focus={at === page ? focus : null} onFocus={onFocus}
         top={surahBefore(at)} names={SURAH_TITLES} mark={selected?.page === at ? selected.key : null} markWords={selected?.page === at ? selected.words ?? null : null}
-        recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={forgot} saved={saved} onTouch={onTouch} onSelect={onSelect}
+        recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={forgot} saved={saved} keptWords={keptWords} onTouch={onTouch} onSelect={onSelect}
         write={at === page ? write : null} checked={position && at === page ? checked : null} />
     );
   };
@@ -409,6 +411,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const litText = actions && lit ? selectedText(ayahWords(actions.key), lit) : '';
   const ayahForgot = !!actionKey && !!forgot[actionKey];
   const litForgot = isForgotten(litKeys, forgot);
+  const litKept = isHighlighted(litKeys, keptWords);
   const toggleForgot = (keys: string[]) => {
     const { rest, forget } = forgotToggle(keys, forgot);
     for (const key of rest) rememberAyah(key);
@@ -468,6 +471,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             forgot: lit
               ? { on: ayahForgot || litForgot, label: 'نسيت: الآية أو ما أضاءته', expanded: !!actions.bubble, onPressAt: openBubble }
               : { on: ayahForgot, onPress: () => toggleForgot([actions.key]) },
+            highlight: lit ? { on: litKept, label: litKept ? `أزل تظليل «${litText}»` : `ظلّل «${litText}»`, onPress: () => { toggleWordHighlights(litKeys); setActions(null); } } : undefined,
             save: { on: saved.has(actions.key), onPress: () => { toggleSaved(actions.key); setActions(null); } },
             note: { on: !!notes[actions.key], onPress: () => { setNoting(actions.key); setActions(null); } },
             tafsir: part('tafsir'),
