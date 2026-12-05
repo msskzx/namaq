@@ -16,7 +16,6 @@ import { breakLines, FLOW_LINE, flowSize } from '@/lib/pageZoom';
 import { WORD_GAP } from '@shared/quran/quranText/flow';
 import { QuranLine } from './quran/text/QuranLines';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import SavedCircle from '@/ui/SavedCircle';
 import { forgotWord } from '@shared/ayahMarks';
 import { RevealVeil } from '@/ui/Reveal';
 
@@ -87,7 +86,7 @@ const bodyOf = (width: number, height: number): Body => ({
   width: width * (1 - 0.04 - 0.025) - 8,
   height: height - width * (0.03 + 0.02 + 0.015) - headerOf(width) - footerOf(width) - 8,
 });
-type Band = 'playing' | 'mark' | 'forgot' | null;
+type Band = 'playing' | 'mark' | 'forgot' | 'saved' | null;
 type Cell = { band: Band; word?: boolean };
 
 const groupText = (word: string, marks: number[]) => `${word}${marks.map(end => `${word ? ' ' : ''}${num(end)}`).join('')}`;
@@ -352,7 +351,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 const rel = word - (group.ayah === 1 && group.surah !== undefined ? titled?.get(group.surah) ?? 0 : 0);
                 const lit = mark === key && !!markWords && at !== undefined && at >= markWords.from && at <= markWords.to;
                 const graded = checked?.key === key && (checked.right.includes(rel) || checked.wrong.includes(rel));
-                const band: Band = wordHidden || graded ? null : playing === key ? 'playing' : mark === key ? 'mark' : forgotWord(forgot, key, at) ? 'forgot' : null;
+                const band: Band = wordHidden || graded ? null : playing === key ? 'playing' : mark === key ? 'mark' : forgotWord(forgot, key, at) ? 'forgot' : saved.has(key) ? 'saved' : null;
                 return { group, key, wordHidden, rel, at, band, word: band === 'mark' && lit };
               });
               const holdsFocus = flowing && !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);
@@ -363,9 +362,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                     {bands(row.id, cells)}
                     {cells.map(({ group, key, wordHidden, rel, at: wordAt, band }, at) => {
                       const endHidden = (end: number) => !!hidden?.(`${group.surah}:${end}`, Number.MAX_SAFE_INTEGER);
-                      const isSaved = (end: number) => saved.has(`${group.surah}:${end}`) && !endHidden(end);
                       const tone = (end: number) => (band ? palette.ink : !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.accent : palette.muted);
-                      const loose = !group.marks.some(isSaved);
                       const writing = !!group.word && wordHidden && write?.key === key;
                       const graded = !wordHidden && checked?.key === key ? (checked.right.includes(rel) ? palette.green : checked.wrong.includes(rel) ? palette.amber : null) : null;
                       const mistyped = graded === palette.amber && group.word ? checked!.typed[rel] : '';
@@ -382,22 +379,13 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
                         <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? palette.ink }}>
                           {wordHidden ? '' : group.word}
-                          {loose ? group.marks.map(end => (
+                          {group.marks.map(end => (
                             <Text key={end}>
                               {group.word ? ' ' : ''}
                               <Text style={{ color: tone(end) }}>{endHidden(end) ? EMPTY_END : num(end)}</Text>
                             </Text>
-                          )) : null}
+                          ))}
                         </Text>
-                        {loose ? null : group.marks.map(end => (
-                          <View key={end} style={{ flexDirection: 'row', alignItems: 'center' }}>
-                            {group.word ? <Text style={{ fontFamily: QURAN_FONT, fontSize: size }}>{' '}</Text> : null}
-                            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-                              {isSaved(end) ? <SavedCircle size={size} palette={palette} /> : null}
-                              <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: isSaved(end) ? palette.ink : tone(end) }}>{endHidden(end) ? EMPTY_END : num(end)}</Text>
-                            </View>
-                          </View>
-                        ))}
                         </View>
                         </Word>
                       );
