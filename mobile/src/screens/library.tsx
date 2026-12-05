@@ -8,6 +8,7 @@ import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
+import { useCarried } from '@/lib/hooks/useCarried';
 import { openMushaf, goTo } from '@/lib/ways';
 import { markAyah, mostForgotten, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
@@ -40,19 +41,22 @@ const headLine = (entry: JournalEntry) => {
   return when ? `محفوظة · ${when}` : 'محفوظة';
 };
 
+type Forgotten = { key: string; at: number };
+
+function keepOrder(kept: readonly Forgotten[], due: ReturnType<typeof readDueMarks>): Forgotten[] {
+  const first = new Map<string, Forgotten>();
+  for (const key of mostForgotten(due)) {
+    const ayah = markAyah(key);
+    first.set(ayah, { key: first.get(ayah)?.key ?? key, at: Math.max(first.get(ayah)?.at ?? 0, due[key].at) });
+  }
+  const next = kept.map(item => ({ key: item.key, at: first.get(markAyah(item.key))?.at ?? item.at }));
+  for (const [ayah, mark] of first) if (!next.some(item => markAyah(item.key) === ayah)) next.push(mark);
+  return next;
+}
+
 function useForgottenAyat() {
   const due = useSyncExternalStore(subscribeDueMarks, readDueMarks);
-  const kept = useRef<{ key: string; at: number }[]>([]);
-  return useMemo(() => {
-    const first = new Map<string, { key: string; at: number }>();
-    for (const key of mostForgotten(due)) {
-      const ayah = markAyah(key);
-      first.set(ayah, { key: first.get(ayah)?.key ?? key, at: Math.max(first.get(ayah)?.at ?? 0, due[key].at) });
-    }
-    kept.current = kept.current.map(item => ({ key: item.key, at: first.get(markAyah(item.key))?.at ?? item.at }));
-    for (const [ayah, mark] of first) if (!kept.current.some(item => markAyah(item.key) === ayah)) kept.current.push(mark);
-    return kept.current;
-  }, [due]);
+  return useCarried([due], (previous?: Forgotten[]) => keepOrder(previous ?? [], due));
 }
 
 function JuzStrip({ rows, onJuz, palette }: { rows: readonly JournalRow[]; onJuz: (juz: number) => void; palette: Palette }) {

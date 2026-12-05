@@ -80,10 +80,10 @@ export default function OathsScreen() {
   const typed = useDeferredValue(query);
   const rows = useMemo(() => rowsOf(kind, by, typed), [kind, by, typed]);
   const reached = useRef<string | undefined>(undefined);
-  const atRow = at && reached.current !== at && !typed.trim() ? rows.findIndex(row => 'oath' in row && row.oath.id === at) : -1;
+  const atRow = at && !typed.trim() ? rows.findIndex(row => 'oath' in row && row.oath.id === at) : -1;
   const later = useLater();
   useOnChange([atRow, at], () => {
-    if (atRow < 0) return;
+    if (atRow < 0 || reached.current === at) return;
     reached.current = at;
     later.nextFrame(() => appScroll(() => list.current?.scrollToIndex({ index: atRow, animated: false, viewOffset: topSpace + 8 }), false));
   });

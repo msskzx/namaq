@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 
 export const FIT_SHARE = 0.8;
@@ -36,7 +36,7 @@ export function useFitHeight(start: number) {
   const [fitted, setFitted] = useState<number | null>(null);
   const height = Math.min(fitted ?? start, most);
   const shown = useRef(height);
-  shown.current = height;
+  useLayoutEffect(() => { shown.current = height; });
   const onFit = useCallback((overflow: number | null) => {
     if (overflow === null) { setFitted(null); return false; }
     const wanted = Math.max(1, shown.current + overflow);

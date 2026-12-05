@@ -16,7 +16,7 @@ import { bookmarkKind, cardMenuSaveId, cardOfBookmark, isCardBookmark } from '@s
 import { FORGOT, questionAyat, recited, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES, nasabQuestions } from '@shared/quiz/tarajim';
 import type { QuizTopic } from '@shared/quiz/settings';
-import { backToVisit, growingPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit } from '@shared/feedSeen';
+import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { awaitingOwner, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief } from '@/screens/person';
@@ -178,6 +178,7 @@ import { HADITH_TERMS, termNamed, termsOfVerse } from '@shared/hadith/bayquniyya
 import { TermVerses, bayquniyyaSource } from './Bayquniyya';
 import { DhikrBody } from './Adhkar';
 import { dataOf } from '@shared/appData';
+import { useCarried } from '@/lib/hooks/useCarried';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
@@ -1624,7 +1625,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const removedKeys = removed.visit === visit ? removed.keys : new Set<string>();
   const showing = new Set(activeInterests(picked).map(interest => interest.id));
   const rounds = useMemo(() => Array.from({ length: batches }, (_, round) => feedRound(active, round, day, others)), [active, others, batches, day]);
-  const missed = useMemo(() => ({ list: readMissed(), at: Date.now() }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
+  const missed = useMemo(() => ({ list: readMissed(), at: visit }), [visit]);
   useWhileOpen(() => {
     const listener = AppState.addEventListener('change', state => (state === 'active' ? backToVisit() : leftVisit()));
     return () => listener.remove();
@@ -1634,26 +1635,25 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     for (const slot of rounds.flat()) count[slot.kind] = (count[slot.kind] ?? 0) + 1;
     return count;
   }, [rounds]);
-  const shownPairs = useRef<{ reset?: unknown[]; list: NonNullable<ReturnType<typeof pairOfDayNumber>>[] }>({ list: [] }).current;
-  const shownTrees = useRef<{ reset?: unknown[]; list: NonNullable<ReturnType<typeof treeOfDay>>[] }>({ list: [] }).current;
-  const pairs = useMemo(() => growingPicks(shownPairs, [view, day, prefer, memorized], offset => pairOfDayNumber(day + offset), pair => pair.id, seen, counts.pair ?? 0,
-    { since: visit, prefer: prefer ? pair => touchesMemorized(pair.sides.flatMap(sideKeys), memorized) : undefined }), [day, counts.pair, seen, prefer, memorized, visit, view, shownPairs]);
-  const trees = useMemo(() => growingPicks(shownTrees, [view, day, prefer, memorized], offset => treeOfDay(day, offset), piece => piece.id, seen, counts.tree ?? 0,
-    { since: visit, prefer: prefer ? piece => touchesMemorized(piece.keys, memorized) : undefined }), [day, counts.tree, seen, prefer, memorized, visit, view, shownTrees]);
-  const holders = useRef<Partial<Record<ListKind, { reset?: unknown[]; list: string[] }>>>({}).current;
+  const pairs = useCarried([day, counts.pair, seen, prefer, memorized, visit, view], (previous?: Picks<NonNullable<ReturnType<typeof pairOfDayNumber>>>) =>
+    growPicks(previous, [view, day, prefer, memorized], offset => pairOfDayNumber(day + offset), pair => pair.id, seen, counts.pair ?? 0,
+      { since: visit, prefer: prefer ? pair => touchesMemorized(pair.sides.flatMap(sideKeys), memorized) : undefined })).list;
+  const trees = useCarried([day, counts.tree, seen, prefer, memorized, visit, view], (previous?: Picks<NonNullable<ReturnType<typeof treeOfDay>>>) =>
+    growPicks(previous, [view, day, prefer, memorized], offset => treeOfDay(day, offset), piece => piece.id, seen, counts.tree ?? 0,
+      { since: visit, prefer: prefer ? piece => touchesMemorized(piece.keys, memorized) : undefined })).list;
   const turn = useSyncExternalStore(subscribeContinued, readContinued);
-  const items = useMemo(() => {
-    const out: Partial<Record<ListKind, string[]>> = {};
+  const items = useCarried([counts, day, seen, view, visit, turn], (previous?: Partial<Record<ListKind, Picks<string>>>) => {
+    const out: Partial<Record<ListKind, Picks<string>>> = { ...previous };
     LIST_KINDS.forEach(kind => {
       const need = counts[kind] ?? 0;
       if (!need) return;
       const list = itemsOf(kind);
       const start = listStart(list, kind, day, continued.get(kind));
-      out[kind] = growingPicks(holders[kind] ??= { list: [] }, [view, day], offset => list[(start + offset) % list.length], item => `${kind}:${item}`, seen, need,
+      out[kind] = growPicks(previous?.[kind], [view, day], offset => list[(start + offset) % list.length], item => `${kind}:${item}`, seen, need,
         { since: visit, tries: list.length });
     });
     return out;
-  }, [counts, day, seen, view, visit, holders, turn]); // eslint-disable-line react-hooks/exhaustive-deps -- `turn` tells a story was opened
+  });
   const posts: React.ReactNode[] = [];
   const rendered: string[] = [];
   const used: Record<string, number> = {};
@@ -1685,7 +1685,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
         item = piece?.id;
         post = piece ? <TreeFeedPost piece={piece} palette={palette} /> : null;
       } else {
-        item = items[slot.kind as ListKind]?.[at];
+        item = items[slot.kind as ListKind]?.list[at];
         key = `${slot.kind}:${item ?? at}`;
         const note = NOTE_OF[slot.kind];
         post = item !== undefined && (!note || noteBookOn(note)) && (!isSahihSlug(slot.kind) || bookState(slot.kind) === 'on') ? <ContentPost kind={slot.kind as ListKind} item={item} day={day} palette={palette} /> : null;

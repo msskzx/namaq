@@ -91,7 +91,7 @@ export default function Tour({ palette, onDone }: { palette: Palette; onDone: ()
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState<TourStep>('opening');
   const [done, setDone] = useState<Partial<Record<TourStep, boolean>>>({});
-  const piece = useMemo(tourPiece, []);
+  const piece = useMemo(() => tourPiece(), []);
   const card = useMemo(() => piece && cardOf(piece), [piece]);
   const page = RECITE_PAGE;
   const model = useMemo(() => pageModel(pageData(page), surahBefore(page)), [page]);

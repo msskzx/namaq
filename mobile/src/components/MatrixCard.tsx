@@ -1,4 +1,4 @@
-import { Fragment, createContext, useCallback, useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, createContext, useCallback, useContext, useMemo, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Text } from '@/ui/Text';
 import { readAyah } from '@/lib/openReader';
@@ -233,7 +233,8 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
 
   const lanes = useAnimatedStyle(() => ({ transform: [{ translateX: shift.get() }] }));
   const middle = matrix.columns.indexOf('ayah');
-  const lines = useConnectionLines(connections, column === middle, palette);
+  const frame = useRef<Host>(null);
+  const lines = useConnectionLines(connections, column === middle, palette, frame);
   const asked = growth?.ask && lines.routes.find(route => route.id === growth.ask!.id);
   const keysOf = (cell: MatrixCell) => cell?.ayat.map(ayah => ayah.key) ?? [];
   const [lit, setLit] = useState<string | null>(null);
@@ -247,7 +248,7 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
         <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD } : { flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           <Words.Provider value={connections ? lines.registry : null}>
-          <Animated.View ref={lines.frame} onLayout={lines.measure} collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
+          <Animated.View ref={frame} onLayout={lines.measure} collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (
               <Fragment key={r}>
               {r > 0 && <RowRule dashed={surahOf(row.ayah) === surahOf(matrix.rows[r - 1].ayah)} color={palette.rule} />}
@@ -298,9 +299,8 @@ function RowRule({ dashed, color }: { dashed: boolean; color: string }) {
 
 type Box = { left: number; right: number; top: number; bottom: number };
 
-function useConnectionLines(connections: Props['connections'], shown: boolean, palette: Palette) {
-  const words = useRef(new Map<string, Host>()).current;
-  const frame = useRef<Host>(null);
+function useConnectionLines(connections: Props['connections'], shown: boolean, palette: Palette, frame: RefObject<Host | null>) {
+  const [words] = useState(() => new Map<string, Host>());
   const [routes, setRoutes] = useState<Route[]>([]);
   const [layout, setLayout] = useState(0);
   const pending = useRef(false);
@@ -345,5 +345,5 @@ function useConnectionLines(connections: Props['connections'], shown: boolean, p
       return [{ id: `r${index}`, tag: link.tag, from, to, d: `M ${from.x} ${from.y} C ${from.x} ${mid}, ${to.x} ${mid}, ${to.x} ${to.y}` }];
     })).then(found => { if (live()) setRoutes(found.flat()); });
   });
-  return { registry, frame, routes, measure };
+  return { registry, routes, measure };
 }

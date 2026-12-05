@@ -76,11 +76,20 @@ export function freshPicks<T>(pick: (offset: number) => T | undefined, idOf: (it
   return [...keep, ...[...liked, ...fresh, ...old].slice(0, need)];
 }
 
-export function growingPicks<T>(holder: { reset?: unknown[]; list: T[] }, reset: unknown[], pick: (offset: number) => T | undefined,
-  idOf: (item: T) => string, seen: Seen, count: number, options: { tries?: number; since?: number; prefer?: (item: T) => boolean } = {}): T[] {
-  const same = holder.reset?.length === reset.length && reset.every((value, at) => Object.is(value, holder.reset![at]));
-  holder.reset = reset;
-  holder.list = freshPicks(pick, idOf, seen, count, { ...options, keep: same ? holder.list.slice(0, count) : [] });
+export type Picks<T> = { reset?: readonly unknown[]; list: T[] };
+type PickOptions<T> = { tries?: number; since?: number; prefer?: (item: T) => boolean };
+
+export function growPicks<T>(previous: Picks<T> | undefined, reset: readonly unknown[], pick: (offset: number) => T | undefined,
+  idOf: (item: T) => string, seen: Seen, count: number, options: PickOptions<T> = {}): Picks<T> {
+  const same = previous?.reset?.length === reset.length && reset.every((value, at) => Object.is(value, previous.reset![at]));
+  return { reset, list: freshPicks(pick, idOf, seen, count, { ...options, keep: same ? previous.list.slice(0, count) : [] }) };
+}
+
+export function growingPicks<T>(holder: { reset?: readonly unknown[]; list: T[] }, reset: unknown[], pick: (offset: number) => T | undefined,
+  idOf: (item: T) => string, seen: Seen, count: number, options: PickOptions<T> = {}): T[] {
+  const next = growPicks(holder, reset, pick, idOf, seen, count, options);
+  holder.reset = next.reset;
+  holder.list = next.list;
   return holder.list;
 }
 
