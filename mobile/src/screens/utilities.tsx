@@ -78,7 +78,7 @@ export default function UtilitiesTab() {
       {view === 'adhkar'
         ? <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأذكار', label: 'ابحث في الأذكار' }} />
         : <TopBar back={back} />}
-      <UnderBar onHeight={setUnder} style={{ alignItems: 'center', paddingTop: 8 }}>
+      <UnderBar leaves onHeight={setUnder} style={{ alignItems: 'center', paddingTop: 8 }}>
         <UtilityPicker palette={palette} progress={progress} />
       </UnderBar>
       <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => {

@@ -24,7 +24,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DhikrRow` | ‹›‹› | [الذكر](dhikr.md) | [components/Adhkar.tsx:91](../../mobile/src/components/Adhkar.tsx#L91) |
+| `DhikrRow` | ‹›‹› | [الذكر](dhikr.md) | [components/Adhkar.tsx:106](../../mobile/src/components/Adhkar.tsx#L106) |
 | `Month` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:383](../../mobile/src/components/Utilities.tsx#L383) |
 | `Calendar` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:413](../../mobile/src/components/Utilities.tsx#L413) |
 

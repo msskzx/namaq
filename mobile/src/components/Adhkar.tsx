@@ -1,14 +1,13 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import { Bed, Bell, BellOff, ChevronLeft, ChevronRight, Circle, CircleCheck, Moon, Mosque, RotateCcw, Sun, Sunrise } from 'lucide-react-native';
+import { Bed, Bell, BellOff, ChevronLeft, ChevronRight, Check, Moon, Mosque, RotateCcw, Sun, Sunrise } from 'lucide-react-native';
 import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrTarget, dhikrVirtue, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
-import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource, gradeRanks } from '@shared/adhkarCite';
+import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource } from '@shared/adhkarCite';
 import { searchPattern } from '@shared/bookReader';
-import { num } from '@shared/quran/arabicNumber';
+import { counted, num } from '@shared/quran/arabicNumber';
 import type { AdhkarTime } from '@shared/adhanAlerts';
 import Card, { CardWithRow } from '@/ui/Card';
 import CountRing from '@/ui/CountRing';
-import Chip from '@/ui/Chip';
 import Preserved from '@/ui/Preserved';
 import { PassageShare, SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
@@ -20,7 +19,7 @@ import { buzz } from '@/lib/haptics';
 import { ALERTS_SUPPORTED, allowAlerts, openPhoneSettings, useForeground } from '@/lib/adhan';
 import { useAlertsBlocked } from '@/lib/alertsBlocked';
 import { openDhikr, showAdhkar, useAdhkarPlace, useSaidToday } from '@/lib/adhkar';
-import { saidDone, saidKey, type SaidToday } from '@shared/adhkarCount';
+import { saidCount, saidDone, saidKey, type SaidToday } from '@shared/adhkarCount';
 import { adhkarAlerts, prayerPlace } from '@/lib/settings';
 import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
@@ -83,17 +82,31 @@ const saidOf = (counts: SaidToday['counts'], occasion: AdhkarOccasion) => adhkar
 
 const BOOK_NOTE = 'جمعها النووي في «الأذكار»، والحكم على كل حديث باسم قائله.';
 
-function DhikrRow({ item, occasion, said, first, palette }: { item: Dhikr; occasion: AdhkarOccasion; said: boolean; first: boolean; palette: Palette }) {
-  const grade = gradeRanks(item)[0];
-  const saying = dhikrSaying(item);
-  const row = { flex: 1, color: said ? palette.muted : palette.ink, fontSize: 17 };
+function SaidMark({ said, target, palette }: { said: number; target: number; palette: Palette }) {
+  if (said >= target) {
+    return <View style={{ width: MARK, height: MARK, borderRadius: MARK / 2, backgroundColor: palette.green, alignItems: 'center', justifyContent: 'center' }}><Check size={20} strokeWidth={3} color={palette.onTint} /></View>;
+  }
   return (
-    <TapRow onPress={() => openDhikr(occasion, item.id)} label={`${dhikrLabel(item)}${said ? '، قلته اليوم' : ''}`}
-      style={{ alignItems: 'center', gap: 10, paddingVertical: 10, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}66` }) }}>
-      {said ? <CircleCheck size={22} color={palette.green} /> : <Circle size={22} color={palette.rule} />}
-      {saying.length ? <Preserved passage={saying} quran={palette.quote} lines={1} style={row} /> : <Text numberOfLines={1} style={row}>{dhikrPlaces(item)}</Text>}
-      {item.repeat && <Chip small on={false} role="text" label={`×${num(item.repeat.count)}`} palette={palette} />}
-      {grade && <Text style={{ color: palette.muted, fontSize: 13 }}>{grade}</Text>}
+    <View style={{ width: MARK, height: MARK, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ position: 'absolute' }}><CountRing count={said} target={target} done={false} size={MARK} stroke={3} palette={palette} /></View>
+      {target > 1 && <Text style={{ color: palette.ink, fontSize: target >= 100 ? 12 : 16 }}>{num(target)}</Text>}
+    </View>
+  );
+}
+
+const MARK = 38;
+
+function DhikrRow({ item, occasion, said, first, palette }: { item: Dhikr; occasion: AdhkarOccasion; said: number; first: boolean; palette: Palette }) {
+  const target = dhikrTarget(item);
+  const done = said >= target;
+  const saying = dhikrSaying(item);
+  const row = { flex: 1, color: done ? palette.muted : palette.ink, fontSize: 18, lineHeight: 31 };
+  const state = done ? '، قلته اليوم' : target > 1 ? `، ${said ? `قلت ${num(said)} من ${num(target)}` : counted(target, ['مرة', 'مرتين', 'مرات', 'مرة'])}` : '';
+  return (
+    <TapRow onPress={() => openDhikr(occasion, item.id)} label={`${dhikrLabel(item)}${state}`}
+      style={{ alignItems: 'center', gap: 14, paddingVertical: 16, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}66` }) }}>
+      <SaidMark said={said} target={target} palette={palette} />
+      {saying.length ? <Preserved passage={saying} quran={palette.quote} lines={2} style={row} /> : <Text numberOfLines={2} style={row}>{dhikrPlaces(item)}</Text>}
     </TapRow>
   );
 }
@@ -112,7 +125,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
           {found.length
             ? found.map((item, i) => {
               const occasion = ADHKAR_TABS.find(tab => item.occasions.includes(tab))!;
-              return <DhikrRow key={item.id} item={item} occasion={occasion} said={saidDone(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} />;
+              return <DhikrRow key={item.id} item={item} occasion={occasion} said={saidCount(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} />;
             })
             : <Text style={{ color: palette.muted, fontSize: 15, paddingVertical: 12 }}>لا ذكر بهذه الكلمات.</Text>}
         </Card>
@@ -153,14 +166,14 @@ function TimeList({ occasion, palette, onPlace }: { occasion: AdhkarOccasion; pa
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21 }}>أذكار {ADHKAR_TITLES[occasion]}</Text>
-          <Text style={{ color: palette.muted, fontSize: 14 }}>{adhkarCount(items.length)}{said ? ` · قلت ${num(said)} اليوم` : ''}</Text>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26 }}>أذكار {ADHKAR_TITLES[occasion]}</Text>
+          <Text style={{ color: palette.muted, fontSize: 15 }}>{said ? `قلت ${num(said)} من ${num(items.length)} اليوم` : adhkarCount(items.length)}</Text>
         </View>
         {reminder && <IconButton name="ذكّرني" Icon={bell.on ? Bell : BellOff} label={reminder.label} onPress={bell.toggle} on={bell.on} />}
       </View>
       {bell.blocked && <Button variant="plain" Icon={BellOff} label="التنبيهات موقوفة، فاسمح بها من إعدادات الجوال" onPress={openPhoneSettings} />}
-      <Card palette={palette} pad={[4, 14]} gap={0}>
-        {items.map((item, i) => <DhikrRow key={item.id} item={item} occasion={occasion} said={saidDone(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} />)}
+      <Card palette={palette} pad={[0, 16]} gap={0}>
+        {items.map((item, i) => <DhikrRow key={item.id} item={item} occasion={occasion} said={saidCount(count, saidKey(occasion, item.id))} first={i === 0} palette={palette} />)}
       </Card>
       <Text style={{ color: palette.muted, fontSize: 13 }}>{BOOK_NOTE}</Text>
     </View>
