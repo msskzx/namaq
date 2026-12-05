@@ -41,9 +41,11 @@ const RANK: Record<DhikrGrade['rank'], string> = { sahih: 'صحيح', hasan: 'ح
 
 export const gradeRanks = (item: Dhikr): string[] => [...new Set(item.grades.map(grade => RANK[grade.rank]))];
 
+const KNOWN_AS: Record<string, string> = { 'ابن حجر العسقلاني': 'ابن حجر', 'الحاكم أبو عبد الله': 'الحاكم' };
+
 export function gradeNames(item: Dhikr): string {
   const ranks = gradeRanks(item);
-  return ranks.length > 1 ? item.grades.map(grade => `${RANK[grade.rank]} عند ${grade.scholar}`).join('، ') : ranks.join('');
+  return ranks.length > 1 ? item.grades.map(grade => `${RANK[grade.rank]} عند ${KNOWN_AS[grade.scholar] ?? grade.scholar}`).join('، ') : ranks.join('');
 }
 
 export function adhkarSource(item: Dhikr): SourceEntry {

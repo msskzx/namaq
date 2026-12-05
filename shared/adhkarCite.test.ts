@@ -6,7 +6,8 @@ describe('the grade at the head of a dhikr\'s source line', () => {
   it('names each scholar when their judgments differ', () => {
     const item = dhikrById('waking-spirit')!;
     expect(new Set(item.grades.map(grade => grade.rank)).size).toBeGreaterThan(1);
-    expect(gradeNames(item)).toBe(item.grades.map(grade => `${gradeNames({ ...item, grades: [grade] })} عند ${grade.scholar}`).join('، '));
+    expect(gradeNames(item)).toBe('إسناده صحيح عند النووي، حسن عند ابن حجر');
+    expect(gradeNames(dhikrById('morning-evening-wellbeing')!)).toBe('إسناده صحيح عند الحاكم، حسن عند ابن حجر');
   });
 
   it('gives the one judgment alone when every scholar agrees, and keeps the book as the line', () => {
