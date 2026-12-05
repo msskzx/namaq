@@ -4672,7 +4672,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 37,
+  "line": 35,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -4685,7 +4685,20 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 58,
+  "line": 44,
+  "owner": "BattleLink",
+  "key": "onPress",
+  "label": "صفحة الغزوة",
+  "how": "goTo",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "قصص السيرة"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/stories.tsx",
+  "line": 63,
   "owner": "ChapterCard",
   "key": "onPress",
   "label": null,
