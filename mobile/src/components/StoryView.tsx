@@ -16,7 +16,7 @@ import { drawnReport, reportHadith, reportLines, reportSlots } from '@shared/sto
 import OpenButton from '@/ui/OpenButton';
 import { SahihHead } from '@/components/Sahih';
 import { SAHIH } from '@/lib/sahih';
-import { DRAW_MODES, type DrawMode } from '@shared/hadith';
+import { DRAW_MODES, speakerLabel, type DrawMode } from '@shared/hadith';
 
 export function StoryView({ story, palette, textOnly }: { story: AppStory; palette: Palette; textOnly?: boolean }) {
   const [main, ...rest] = story.reports;
@@ -28,7 +28,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const colour = (speaker: string) => palette.slots[slots.get(speaker) ?? 0];
   const tints = new Map(lines.flatMap(line => (line.agent && line.speaker ? [[line.agent, colour(line.speaker)] as const] : [])));
   const more = [...new Set(lines.flatMap(line => (line.kind === 'turn' && line.speaker && !line.agent ? [line.speaker] : [])))]
-    .map(name => ({ name, tint: colour(name) }));
+    .map(name => ({ name: speakerLabel(name), tint: colour(name) }));
   const drawing = drawn && mode === 'drawing';
   const hadith = main ? reportHadith(main) : undefined;
   const card = main && (drawn ? (

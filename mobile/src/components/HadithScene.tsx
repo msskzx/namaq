@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { bubbleSides, sceneSpeakers, PROPHET_AGENT, PROPHET_LABEL, type SceneLine } from '@shared/hadith';
+import { bubbleSides, sceneSpeakers, speakerLabel, type SceneLine } from '@shared/hadith';
 import { sceneText, type SceneBlock, type Told } from '@shared/hadith/reportText';
 import Bubble from '@/ui/Bubble';
 import Chip from '@/ui/Chip';
@@ -11,8 +11,6 @@ import type { SharePaged } from '@/lib/shareImage';
 import { reportSlots } from '@shared/stories/story';
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' as const });
-
-const named = (speaker: string, agent?: string) => (agent === PROPHET_AGENT ? PROPHET_LABEL : speaker);
 
 function sceneBlocks(lines: SceneLine[], blocks: SceneBlock[], slots: Map<string, number>, palette: Palette): { line: number; node: ReactNode }[] {
   const sides = bubbleSides(lines);
@@ -35,7 +33,7 @@ function SceneKey({ lines, slots, palette }: { lines: SceneLine[]; slots: Map<st
   return people.length > 0 ? (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {people.map(({ speaker }) => (
-        <Chip key={speaker} label={named(speaker, agents.get(speaker))} on lit tint={colourOf(speaker)} role="text" small palette={palette} />
+        <Chip key={speaker} label={speakerLabel(speaker, agents.get(speaker))} on lit tint={colourOf(speaker)} role="text" small palette={palette} />
       ))}
     </View>
   ) : null;
