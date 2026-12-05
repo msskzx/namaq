@@ -5,7 +5,7 @@ export function litRuns(text: string, phrases: readonly string[]): { text: strin
   const joined: number[][] = [];
   for (const [start, end] of spans) {
     const last = joined.at(-1);
-    if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+    if (last && (start <= last[1] || /^[ \u00a0]+$/.test(text.slice(last[1], start)))) last[1] = Math.max(last[1], end);
     else joined.push([start, end]);
   }
   const runs: { text: string; lit: boolean }[] = [];

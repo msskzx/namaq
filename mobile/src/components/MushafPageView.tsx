@@ -1,4 +1,5 @@
 import { bandRuns, mushafBand, type MushafBand } from '@shared/quran/quranText/bands';
+import { keptSign, signAlone } from '@shared/quran/quranText/ayahWords';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { bandTone } from '@/lib/marks';
 import Svg, { Ellipse } from 'react-native-svg';
@@ -370,17 +371,18 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                       const mistyped = graded === palette.amber && group.word ? checked!.typed[rel] : '';
                       const boxed = writing && write.targets.includes(rel);
                       const veilNext = next === key && !(group.ayah === 1 && group.surah !== undefined && firstHidden(group.surah));
+                      const kept = keptSign(group.word ?? '');
                       const look = boxed ? `box:${write.typed[rel] ?? ''}` : writing ? 'faint' : veilNext ? 'next' : 'plain';
                       return (
                         <Word key={group.word ? `${key}:${rel}` : `${row.id}:${at}`} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}
-                          over={recite && group.word ? <RevealVeil hidden={wordHidden} start={recite.start} look={look} under={palette.card} draw={was => veilLook(was, group.word!, size, palette)} /> : null}>
+                          over={recite && group.word ? <RevealVeil hidden={wordHidden} start={recite.start} look={look} under={palette.card} draw={was => veilLook(was, kept.word, size, palette)} /> : null}>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         {boxed
-                          ? <WriteBox text={group.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
-                          : wordHidden && group.word ? <Veil text={group.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
+                          ? <WriteBox text={kept.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
+                          : wordHidden && group.word ? <Veil text={kept.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
                         <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? palette.ink }}>
-                          {wordHidden ? '' : group.word}
+                          {wordHidden ? signAlone(kept.sign) : group.word}
                           {group.marks.map(end => (
                             <Text key={end}>
                               {group.word ? ' ' : ''}

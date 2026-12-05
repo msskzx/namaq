@@ -26,4 +26,16 @@ describe('litRuns marks the words a reader says inside a report without adding o
     const runs = litRuns('الله أكبر، الله أكبر', ['الله أكبر', '']);
     expect(runs).toEqual([{ text: 'الله أكبر', lit: true }, { text: '، الله أكبر', lit: false }]);
   });
+
+  it('draws one band over two phrases that only a space keeps apart, as the evening «أمسينا» parts sit in its report', () => {
+    const text = 'قال: أعوذ بك من شر ما في هذه الليلة وشر ما بعدها، ثم سكت';
+    const runs = litRuns(text, ['أعوذ بك من شر ما في هذه', 'الليلة وشر ما بعدها']);
+    expect(runs.map(run => run.text).join('')).toBe(text);
+    expect(runs.filter(run => run.lit).map(run => run.text)).toEqual(['أعوذ بك من شر ما في هذه الليلة وشر ما بعدها']);
+  });
+
+  it('keeps words between two phrases unlit', () => {
+    const runs = litRuns('سبحان الله قال الراوي الحمد لله', ['سبحان الله', 'الحمد لله']);
+    expect(runs.filter(run => run.lit).map(run => run.text)).toEqual(['سبحان الله', 'الحمد لله']);
+  });
 });
