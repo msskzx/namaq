@@ -91,6 +91,23 @@ export const meetTies = (graph: PeopleGraph, a: string, b: string): Step[] =>
     .sort((x, y) => MEET_TIES.indexOf(x.kind) - MEET_TIES.indexOf(y.kind)).slice(0, 1)
     .map(tie => ({ from: a, to: b, kind: tie.kind, link: tie.link, kin: tie.kin }));
 
+export interface MeetSuggestion { kind: TieKind; to: string; step: Step }
+
+export function meetSuggestions(people: readonly AppPerson[], graph: PeopleGraph, slug: string, drawn: readonly string[]): MeetSuggestion[] {
+  const person = people.find(each => each.slug === slug);
+  if (!person) return [];
+  const own = lineOf(person, people);
+  const seen = new Set(drawn);
+  return (graph.ties.get(slug) ?? []).filter(tie => MEET_TIES.includes(tie.kind))
+    .sort((x, y) => MEET_TIES.indexOf(x.kind) - MEET_TIES.indexOf(y.kind))
+    .flatMap(tie => {
+      const other = people.find(each => each.slug === tie.to);
+      if (!other || seen.has(tie.to) || !meetingOf(own, lineOf(other, people))) return [];
+      seen.add(tie.to);
+      return [{ kind: tie.kind, to: tie.to, step: { from: slug, to: tie.to, kind: tie.kind, link: tie.link, kin: tie.kin } }];
+    });
+}
+
 export function meetItems(people: readonly AppPerson[], asked: readonly (readonly [string, string])[], graph: PeopleGraph): string[] {
   const line = (slug: string) => { const person = people.find(each => each.slug === slug); return person ? lineOf(person, people) : []; };
   const meets = (slugs: readonly string[]) => slugs.slice(1).every(slug => meetingOf(line(slugs[0]), line(slug)));

@@ -78,6 +78,9 @@ phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:
   يلتقي النسبان؟» quiz asks that the books tie directly (marriage, cousins, companionship; owner 2026-12-06), the tie
   written under the names with its source. A reading card, so a name, not a question; the tree
   itself shows where the lines meet (owner 2026-12-06: no colouring added).
+  The nasab page (`NasabSuggestions`, `meetSuggestions`) offers under the tree each drawn person's ties of the same kinds
+  whose lines meet his; a tap draws that pair in place of the drawing, never adding, and the pair's tie stands above the
+  tree with its source (owner 2026-12-06). Father and child are one line, so never offered.
 - Rings (`RingPost`, `RoundRing` in `TiesRing.tsx`): one kind of a person's ties that his full ring folds into a count
   (the Prophet's ﷺ wives, children, cousins), a title whose holders the data holds whole («العشرة المبشرون بالجنة»), and
   two hadith of the Sahihayn that name a group with the Prophet ﷺ in the middle (al-Bukhari 3693 / Muslim 2403, Muslim
