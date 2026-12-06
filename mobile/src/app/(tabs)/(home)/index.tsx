@@ -32,6 +32,7 @@ export default function HomeScreen() {
   const askedAt = useRef(0);
   const seenTo = useRef({ y: 0, height: 0 });
   const check = (contentHeight: number) => {
+    if (!contentHeight || !seenTo.current.height) return;
     if (contentHeight !== askedAt.current && seenTo.current.height + seenTo.current.y > contentHeight - NEAR_END) {
       askedAt.current = contentHeight;
       setNearEnd(now => ({ ...now, [only ?? '']: (now[only ?? ''] ?? 0) + 1 }));

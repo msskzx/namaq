@@ -18,6 +18,9 @@ import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
 import { useLater } from '@/lib/hooks/useLater';
 import { OpeningRows } from '@/components/OpeningRows';
+import InTurn from '@/ui/InTurn';
+
+const FIRST_CARDS = 3;
 
 function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Palette; onLayout?: (y: number) => void }) {
   const share = () => shareCard({ link: `https://namaq.vercel.app/quran/openings?kind=${card.kind}#${card.id}`, content: width => (
@@ -62,6 +65,7 @@ export default function OpeningsScreen() {
     place.current.done = true;
     later.nextFrame(() => appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, top + card - topSpace), animated: false }), false));
   };
+  const first = new Set(kinds.flatMap(k => shown(k.id)).slice(0, FIRST_CARDS).map(card => card.id));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'اسم سورة أو كلمة من فاتحتها', label: 'ابحث في فواتح السور' }} />
@@ -82,7 +86,11 @@ export default function OpeningsScreen() {
                 <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', textAlign: 'right' }}>{k.label}</Text>
                 <SourceLine palette={palette} sources={[{ line: quote.cite, quotes: [quote, ...(ITQAN_KIND_NOTES[k.id] ?? [])] }, ...(sole?.refs ? [{ line: sole.refs[0].cite!, quotes: sole.refs }] : [])]} />
               </View>
-              {shown(k.id).map(card => <Opening key={card.id} card={card} palette={palette} onLayout={card.id === at && !kind ? y => placed('card', y) : undefined} />)}
+              {shown(k.id).map(card => (
+                <InTurn key={card.id} now={!!at || first.has(card.id)}>
+                  <Opening card={card} palette={palette} onLayout={card.id === at && !kind ? y => placed('card', y) : undefined} />
+                </InTurn>
+              ))}
             </View>
           );
         })}
