@@ -14,8 +14,9 @@ type Search = { key: string; width: number; cap: number; fits: number; over: num
 // see docs/release-plan.md
 export type Marks = { runs: (text: string) => readonly { text: string; mark?: string }[]; looks: Readonly<Record<string, TextStyle>> };
 
-export default function Preserved({ passage, quran, style, lines, lit = [], band, selectable = !lines, apart = false, marks }: { passage: Passage | readonly Passage[]; quran: string;
-  style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; apart?: boolean; marks?: Marks }) {
+export default function Preserved({ passage, quran, style, lines, lit = [], band, selectable = !lines, apart = false, marks, quranOpen = false, onQuran }: { passage: Passage | readonly Passage[]; quran: string;
+  style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; apart?: boolean; marks?: Marks;
+  quranOpen?: boolean; onQuran?: () => void }) {
   const pieces: readonly Passage[] = 'book' in passage ? [passage] : passage;
   const marked = (text: string) => {
     if (!marks) return text;
@@ -27,18 +28,19 @@ export default function Preserved({ passage, quran, style, lines, lit = [], band
   const body = (shown: readonly (readonly Run[])[], cut: boolean) => shown.map((runs, at) => (
     <Text key={at}>
       {at > 0 ? (apart ? '\n' : ' ') : ''}
-      {runs.map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: quran }}>{marked(run.text)}</QuranWords>
+      {runs.map((run, i) => (run.quran
+        ? (onQuran ? <Text key={i} onPress={onQuran}><QuranWords style={{ color: quran }}>{marked(run.text)}</QuranWords></Text> : <QuranWords key={i} style={{ color: quran }}>{marked(run.text)}</QuranWords>)
         : litRuns(run.text, lit).map((part, j) => <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{marked(part.text)}</Text>)))}
       {cut && at === shown.length - 1 ? MORE : ''}
     </Text>
   ));
-  if (!lines) return <Text selectable={selectable} style={style}>{body(textRuns(texts), false)}</Text>;
-  return <WholeLines texts={texts} lines={lines} style={style} selectable={selectable} body={body} />;
+  if (!lines) return <Text selectable={selectable} style={style}>{body(textRuns(texts, quranOpen), false)}</Text>;
+  return <WholeLines texts={texts} open={quranOpen} lines={lines} style={style} selectable={selectable} body={body} />;
 }
 
-function WholeLines({ texts, lines, style, selectable, body }: { texts: readonly string[]; lines: number; style?: TextStyle; selectable: boolean;
+function WholeLines({ texts, open, lines, style, selectable, body }: { texts: readonly string[]; open: boolean; lines: number; style?: TextStyle; selectable: boolean;
   body: (shown: readonly (readonly Run[])[], cut: boolean) => ReactNode }) {
-  const total = wordCount(texts);
+  const total = wordCount(texts, open);
   const key = texts.join(' ');
   const fresh = (width: number, cap: number): Search => ({ key, width, cap, fits: 0, over: total + 1 });
   const current = (was: Search) => (was.key === key ? was : fresh(was.width, was.cap));
@@ -68,11 +70,11 @@ function WholeLines({ texts, lines, style, selectable, body }: { texts: readonly
   return (
     <View onLayout={width} style={{ flex: style?.flex, flexShrink: 1 }}>
       <Text selectable={selectable} numberOfLines={lines} style={[text, { opacity: settled ? 1 : 0 }]}>
-        {settled ? body(keepRuns(texts, shown), shown < total) : body(textRuns(texts), false)}
+        {settled ? body(keepRuns(texts, shown, open), shown < total) : body(textRuns(texts, open), false)}
       </Text>
       <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={HIDDEN}>
-        <Text onLayout={cap} numberOfLines={lines} style={text}>{body(textRuns(texts), false)}</Text>
-        {ready && !settled && <Text key={`${trying}:${now.width}`} onLayout={tried} style={text}>{body(keepRuns(texts, trying), trying < total)}</Text>}
+        <Text onLayout={cap} numberOfLines={lines} style={text}>{body(textRuns(texts, open), false)}</Text>
+        {ready && !settled && <Text key={`${trying}:${now.width}`} onLayout={tried} style={text}>{body(keepRuns(texts, trying, open), trying < total)}</Text>}
       </View>
     </View>
   );
