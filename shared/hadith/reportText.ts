@@ -1,5 +1,5 @@
 import { passage, type BookId, type Passage } from '../bookText';
-import { printedIsnad, splitLead, type FortyRecord, type HadithUnitView, type ReportView, type SceneLine } from '../hadith';
+import { printedIsnad, splitLead, type AppIsnad, type FortyRecord, type HadithUnitView, type ReportView, type SceneLine } from '../hadith';
 import { reportLines, type AppReport } from '../stories/story';
 import { prophetSaying, type AppMoment } from '../battles/battle';
 import { leadIn, type ChainLink, type SahihRoute } from '../sahih';
@@ -118,5 +118,8 @@ function chainSaid(book: BookId, at: number, chainText: string, links: readonly 
 export const routeChain = (book: 'bukhari' | 'muslim', n: number, route: SahihRoute): ChainSaid | undefined =>
   (route.chain && route.isnadEnd ? chainSaid(book, n, route.text.slice(0, route.isnadEnd), route.chain) : undefined);
 
-export const recordChain = (record: FortyRecord): ChainSaid | undefined =>
-  (record.isnad && record.isnadEnd ? chainSaid(record.book, record.number, record.text.slice(0, record.isnadEnd), chainLinks(record.isnad)) : undefined);
+export function recordChain(record: FortyRecord): (ChainSaid & { isnad: AppIsnad }) | undefined {
+  const { isnad, isnadEnd } = record;
+  const said = isnad && isnadEnd ? chainSaid(record.book, record.number, record.text.slice(0, isnadEnd), chainLinks(isnad)) : undefined;
+  return isnad && said ? { ...said, isnad } : undefined;
+}

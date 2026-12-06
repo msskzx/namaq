@@ -35,7 +35,7 @@ function Record({ record, mode, palette }: { record: FortyRecord; mode: DrawMode
   const said = mode === 'drawing' ? recordChain(record) : undefined;
   return (
     <View style={{ gap: 10 }}>
-      {said && record.isnad ? <><Isnad isnad={record.isnad} palette={palette} /><ChainSaying said={said} words={saying} palette={palette} /></> : <Text style={body(palette)}>{chain ? <Preserved passage={chain} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}<Preserved passage={saying} quran={palette.quote} selectable={false} /></Text>}
+      {said ? <><Isnad isnad={said.isnad} palette={palette} /><ChainSaying said={said} words={saying} palette={palette} /></> : <Text style={body(palette)}>{chain ? <Preserved passage={chain} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}<Preserved passage={saying} quran={palette.quote} selectable={false} /></Text>}
       <Cite book={record.book} place={`${recordName(record, num, FORTY.books)}، ج ${num(record.volume)}، ${pagesName(record.pages)}`}
         url={shamelaPage(record.book, record.shamela)} palette={palette} />
     </View>

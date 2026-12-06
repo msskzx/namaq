@@ -58,7 +58,6 @@ import { STORIES } from '@/lib/stories';
 import { FORTY, fortyEntry, HADITH, RAJAB } from '@/lib/hadith';
 import { drawnBukhari, fromSahihayn, rajabFeedPassages, recordedIn, type FortyEntry } from '@shared/hadith';
 import { recordWords } from '@shared/hadith/fortyText';
-import { recordChain } from '@shared/hadith/reportText';
 import Isnad from '@/components/Isnad';
 import HadithBooks from '@/components/HadithBooks';
 import IbnRajab from '@/components/IbnRajab';
@@ -67,7 +66,7 @@ import TitleCells from '@/ui/TitleCells';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut from '@/ui/FadeCut';
-import { momentWords } from '@shared/hadith/reportText';
+import { momentWords, recordChain } from '@shared/hadith/reportText';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
@@ -1147,14 +1146,14 @@ function IsnadPost({ id, palette }: { id: string; palette: Palette }) {
   const entry = FEED_CHAINS.find(each => String(each.n) === id);
   const record = entry && drawnBukhari(entry);
   const said = record && recordChain(record);
-  if (!entry || !record?.isnad || !said) return null;
+  if (!entry || !record || !said) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.chain} title="من الإسناد" sub={entry.heading} open={fortyTopic(entry)} palette={palette} />}
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
       source={sourcesOf([recordSource(record)])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-        <Isnad isnad={record.isnad} palette={palette} />
+        <Isnad isnad={said.isnad} palette={palette} />
         <ChainSaying said={said} words={recordWords(record).saying} lines={3} palette={palette} />
       </View>
     </Post>
