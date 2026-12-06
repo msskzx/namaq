@@ -170,7 +170,7 @@ import type { Source } from '@/ui/sourceSlot';
 import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type QuizSource } from '@shared/quiz/sources';
 import { NASAB_NOTE } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
-import { storySource } from '@shared/quran/pieceSources';
+import { storySources } from '@shared/quran/pieceSources';
 import { SURAH_NAMES } from '@shared/quran/surahNames';
 import { METHODS } from '@shared/prayer';
 import Button from '@/ui/Button';
@@ -456,16 +456,16 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
   return (
     <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
-        : (isTree(question) || isCompare(question)) && !checked ? <Action Icon={Check} name="تحقق" label="تحقق" onPress={() => setRun(check(run))} palette={palette} /> : undefined}
+        : undefined}
       actions={kind === RECITE_SNIPPET && !answered && <ReciteAction palette={palette} />}>
       {isCompare(question)
         ? <View style={{ height: roomHeight }}>
           {checked
             ? <CompareFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} header={prompt} hints={run.hints?.[0]} />
-            : <CompareInputs onFit={onFit} question={question} typed={run.typed[0]} onType={(blank, text) => setRun(now => now && typeAnswer(now, blank, text))} palette={palette} header={prompt} />}
+            : <CompareInputs onFit={onFit} onCheck={() => setRun(check(run))} question={question} typed={run.typed[0]} onType={(blank, text) => setRun(now => now && typeAnswer(now, blank, text))} palette={palette} header={prompt} />}
         </View>
         : !isTree(question)
-        ? <View style={{ paddingBottom: question.map ? 0 : 12 }}>
+        ? <View>
           <QuizChoice question={question} picked={run.typed[0][0]} shown={!!run.shown?.[0]} palette={palette} header={prompt} scroll={false} opens
             onReveal={() => setRun(reveal(run))}
             onPick={value => {
@@ -476,7 +476,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
         : <View style={{ height: roomHeight }}>
           {checked
             ? <QuizFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} names={shortNames} header={prompt} hints={run.hints?.[0]} />
-            : <QuizInputs onFit={onFit} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} names={shortNames} header={prompt} />}
+            : <QuizInputs onFit={onFit} onCheck={() => setRun(check(run))} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} names={shortNames} header={prompt} />}
         </View>}
     </Post>
   );
@@ -863,7 +863,6 @@ function OathPost({ id, palette }: { id: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} title="من الأقسام" sub={[place, oath.who].filter(Boolean).join(' · ')} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />}
       open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />}
-      actions={<Action Icon={FEATURE_ICON.mushaf} name="المصحف" label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} palette={palette} />}
       source={sourcesOf(oathSources(id))}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 6 }}><OathWords oath={oath} palette={palette} /></View>
     </Post>
@@ -974,7 +973,7 @@ const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: stri
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.prophets} title={prophet.title} sub={prophet.story.phases[phase]} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
       open={<OpenButton label="افتح القصة" onPress={() => open()} palette={palette} />}
-      source={sourcesOf([storySource(prophet.events, phase)])}>
+      source={sourcesOf(storySources(prophet.events, phase))}>
       <View style={{ paddingVertical: 8 }}>
         <StoryMap map={map} events={prophet.events} phases={prophet.story.phases} at={phase} palette={palette} onPick={open} onTitle={open} />
       </View>
