@@ -85,6 +85,15 @@ describe('tafsirRuns', () => {
       { text: '﴿الْحَمْدُ لِلَّهِ﴾', quran: true }, { text: ' هو الثناء، ', quran: false }, { text: '﴿رَبِّ﴾', quran: true },
     ]);
   });
+
+  it('draws a quote left open at the end of the text as Quran to its end', () => {
+    expect(tafsirRuns('قوله تعالى: ﴿فَقَاتِلُوا')).toEqual([{ text: 'قوله تعالى: ', quran: false }, { text: '﴿فَقَاتِلُوا', quran: true }]);
+  });
+
+  it('draws a text that opens inside a quote as Quran up to its closing bracket, or whole when it does not close', () => {
+    expect(tafsirRuns('فِي سَبِيلِ اللَّهِ﴾ أي لإعلاء دينه', true)).toEqual([{ text: 'فِي سَبِيلِ اللَّهِ﴾', quran: true }, { text: ' أي لإعلاء دينه', quran: false }]);
+    expect(tafsirRuns('فِي سَبِيلِ اللَّهِ', true)).toEqual([{ text: 'فِي سَبِيلِ اللَّهِ', quran: true }]);
+  });
 });
 
 it('links a passage to its page on Quranpedia and credits the page, Quranpedia and the dump version', () => {

@@ -1,12 +1,12 @@
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
-import QuranWords from '@/components/quran/text/QuranWords';
+import Preserved from '@/ui/Preserved';
 import { router, useLocalSearchParams } from 'expo-router';
 import { FlatList, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, BookOpenText, List, Search, Send } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
-import { entryLabel, entryOfAyah, pageOfPrinted, pageOfSpot, paragraphsOf, runsIn, searchBook, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
+import { entryLabel, entryOfAyah, pageOfPrinted, pageOfSpot, paragraphWords, paragraphsOf, searchBook, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
 import { isReaderBook, pageName } from '@shared/readerBooks';
 import { readFasilas, readSavedParagraphs, serverFasilas, serverSavedParagraphs, setBookFasila, setLastBookSpot, lastBookSpot, subscribeFasilas, subscribeSavedParagraphs, toggleSavedParagraph } from '@shared/readingMarks';
 import { num } from '@shared/quran/arabicNumber';
@@ -229,15 +229,13 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
             {paragraphsOf(entry.text, slice).map(({ at, end }) => {
               const key = `${slice.entry}:${at}`;
               const on = lit?.entry === slice.entry && lit.at === at;
+              const { words, open } = paragraphWords(book, entries, slice.entry, at, end);
               return (
                 <Pressable key={at} onLongPress={event => onLong({ entry: slice.entry, at }, event.nativeEvent.pageY)} delayLongPress={350} onPress={onTap}
                   style={{ marginVertical: 3, borderRadius: 8, paddingHorizontal: 4, marginHorizontal: -4, backgroundColor: on ? washOf(palette, 'ink') : 'transparent' }}>
                   {saved.has(key) && <View style={{ position: 'absolute', right: -MARGIN + 4, top: 6 }}><FasilaRibbon color={palette.root} height={16} width={8} /></View>}
-                  <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl' }}>
-                    {runsIn(entry.text, at, end).map((run, i) => (run.quran
-                      ? <Text key={i} onPress={entry.surah ? () => onAyah(entry.surah, ayah) : undefined}><QuranWords style={{ color: palette.quote }}>{run.text}</QuranWords></Text>
-                      : run.text))}
-                  </Text>
+                  <Preserved passage={words} quranOpen={open} quran={palette.quote} selectable={false} onQuran={entry.surah ? () => onAyah(entry.surah, ayah) : undefined}
+                    style={{ color: palette.ink, fontSize: 18, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl' }} />
                 </Pressable>
               );
             })}

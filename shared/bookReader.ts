@@ -1,4 +1,5 @@
 import { num } from './quran/arabicNumber';
+import { passage, type Passage } from './bookText';
 
 // see docs/plans/book-reader.md
 export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr';
@@ -61,6 +62,12 @@ export function paragraphsOf(text: string, slice: Slice): { at: number; end: num
     at = end + 1;
   }
   return out;
+}
+
+export function paragraphWords(book: ReaderBookId, entries: readonly BookEntry[], entry: number, at: number, end: number): { words: Passage; open: boolean } {
+  const text = entries[entry].text;
+  const quote = at > 0 ? text.lastIndexOf('﴿', at - 1) : -1;
+  return { words: passage(book, entry, text.slice(at, end), at > 0 || end < text.length), open: quote >= 0 && text.lastIndexOf('﴾', at - 1) < quote };
 }
 
 export function runsIn(text: string, from: number, to: number): { text: string; quran: boolean }[] {

@@ -22,6 +22,9 @@ import ukbari from './data/quran/irabUkbari';
 import { ukbariAt, ukbariPassage } from './quran/irab';
 import { sadiPassages, tafsirSadiOf } from './quran/tafsirSadiData';
 import sadiFile from './data/quran/tafsirSadi.json';
+import { paragraphsOf, paragraphWords, runsIn, type BookEntry } from './bookReader';
+import { kashshafEntries, mutashabihEntries, READER_BOOKS, sadiEntries, ukbariEntries, type MutashabihBookData } from './readerBooks';
+import type { UkbariData } from './quran/irab';
 import units from './data/hadith/units.json';
 import stories from './data/events/stories.json';
 import moments from './data/battles/moments.json';
@@ -49,7 +52,7 @@ const code = ['mobile/src', 'shared', 'src'].flatMap(dir => files(join(ROOT, dir
 const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/bookText.ts' && pattern.test(file.text)).map(file => file.path).sort();
 
 // see docs/release-plan.md
-const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
+const READERS = ['shared/adhkar.ts', 'shared/bookReader.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
   'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tarajimNames.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
@@ -58,7 +61,7 @@ const STILL_RUNS: Record<string, readonly string[]> = {
   kashshafRuns: [],
   nameRuns: [],
   quoteRuns: [],
-  runsIn: ['mobile/src/screens/book.tsx'],
+  runsIn: [],
 };
 const STILL_TEXT_READS = ['mobile/src/ui/SourceLine.tsx'];
 const STILL_IMPORT_BOOKS = [
@@ -439,5 +442,35 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       }
     });
     expect(named).toBeGreaterThan(0);
+  });
+
+  it("draws every page of the book reader whole: each paragraph is a cut of its entry, they join back to it, and its ayat are drawn as Quran as the page had them", () => {
+    const book = <T,>(id: string) => JSON.parse(readFileSync(join(ROOT, `data/books/${id}.json`), 'utf8')) as T;
+    const entriesOf: Record<string, () => BookEntry[]> = {
+      sadi: () => sadiEntries((sadiFile as unknown as { passages: unknown[] }).passages),
+      kashshaf: () => kashshafEntries(book<KashshafData>('kashshaf')),
+      ukbari: () => ukbariEntries(book<UkbariData>('ukbari')),
+      kirmani: () => mutashabihEntries(book<MutashabihBookData>('kirmani')),
+      iskafi: () => mutashabihEntries(book<MutashabihBookData>('iskafi')),
+      zubayr: () => mutashabihEntries(book<MutashabihBookData>('zubayr')),
+    };
+    expect(Object.keys(entriesOf).sort()).toEqual([...READER_BOOKS].sort());
+    for (const id of READER_BOOKS) {
+      const entries = entriesOf[id]();
+      expect(entries.length, id).toBeGreaterThan(0);
+      entries.forEach((entry, at) => {
+        const paragraphs = paragraphsOf(entry.text, { entry: at, from: 0, to: entry.text.length });
+        const pieces = paragraphs.map(one => paragraphWords(id, entries, at, one.at, one.end));
+        const gaps = [0, ...paragraphs.map(one => one.end)].map((from, i) => entry.text.slice(from, paragraphs[i]?.at ?? entry.text.length));
+        expect(gaps.join('').trim(), `${id} ${at}`).toBe('');
+        expect(pieces.map((piece, i) => gaps[i] + bookText(piece.words.text)).join('') + gaps[pieces.length], `${id} ${at}`).toBe(entry.text);
+        pieces.forEach((piece, i) => {
+          expect(piece.words.book).toBe(id);
+          expect(piece.words.at).toBe(at);
+          expect(piece.words.cut === true, `${id} ${at}`).toBe(bookText(piece.words.text) !== entry.text);
+          expect(tafsirRuns(bookText(piece.words.text), piece.open), `${id} ${at}`).toEqual(runsIn(entry.text, paragraphs[i].at, paragraphs[i].end));
+        });
+      });
+    }
   });
 });

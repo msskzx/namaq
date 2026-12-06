@@ -12,6 +12,8 @@ export const tafsirSadiCredit = (passage: TafsirPassage) =>
 
 export const tafsirSadiPage = (passage: TafsirPassage) => `https://quranpedia.net/book/3/1/${passage.pages[0]}`;
 
-export function tafsirRuns(text: string): { text: string; quran: boolean }[] {
-  return text.split(/(﴿[^﴾]*﴾)/).filter(Boolean).map(run => ({ text: run, quran: run.startsWith('﴿') }));
+export function tafsirRuns(text: string, open = false): { text: string; quran: boolean }[] {
+  const close = open ? text.indexOf('﴾') + 1 : 0;
+  const head = open ? [{ text: text.slice(0, close || text.length), quran: true }] : [];
+  return [...head, ...(open && !close ? [] : text.slice(close).split(/(﴿[^﴾]*(?:﴾|$))/).filter(Boolean).map(run => ({ text: run, quran: run.startsWith('﴿') })))];
 }
