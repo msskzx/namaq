@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
-import { CARD_CAP_SHARE } from '@shared/homeFeed';
+import { ScrollView, View } from 'react-native';
 import { chainOf, foldTop, lineOf, meetingOf, NASAB_NOTE, nasabTree, type NasabNode } from '@shared/tarajimLine';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { Text } from '@/ui/Text';
@@ -14,7 +13,6 @@ import { useLinked } from '@/lib/linksOff';
 
 const LINE = 1.5;
 const MIN_SCALE = 0.5;
-const CARD_ROOM_TAKEN = 110;
 
 function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palette; linked: boolean; scale: number }) {
   const slug = node.people[0];
@@ -83,8 +81,9 @@ function Fitted({ tallest, children }: { tallest?: number; children: (scale: num
   );
 }
 
-export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false }: { slugs: string[]; palette: Palette; meetings?: boolean;
+export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false, tallest }: { slugs: string[]; palette: Palette; meetings?: boolean;
   inCard?: boolean;
+  tallest?: number;
   linked?: boolean;
   text?: boolean;
   start?: DrawingOrText }) {
@@ -94,8 +93,6 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   const shown: DrawingOrText = single ? 'text' : picked;
   const [opened, setOpened] = useState<string[]>([]);
   const inside = useInsideCard();
-  const { height: screen } = useWindowDimensions();
-  const cardRoom = screen * CARD_CAP_SHARE - CARD_ROOM_TAKEN;
   const lines = useMemo(() => slugs.filter(s => findPerson(s)).map(s => ({ slug: s, line: lineOf(findPerson(s)!, PEOPLE) })), [slugs]);
   const roots = useMemo(() => nasabTree(lines), [lines]);
   if (lines.length === 0) return null;
@@ -113,7 +110,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
       const { above, start: top } = lines.length > 1 && !opened.includes(root.key) ? foldTop(root) : { above: [], start: root };
       const id = `${r}:${root.key}`;
       return (
-        <Fitted key={`${slugs.join(',')}|${id}`} tallest={inCard ? cardRoom : undefined}>{scale => (
+        <Fitted key={`${slugs.join(',')}|${id}`} tallest={tallest}>{scale => (
           <View style={{ alignItems: 'center' }}>
             {above.length > 0 && <>
               <Card palette={palette} node pad={[6 * scale, 12 * scale]} accessibilityRole="button" accessibilityLabel={`أظهر الآباء فوق ${top.name}: ${above.length}`}

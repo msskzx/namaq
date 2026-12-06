@@ -1,10 +1,10 @@
-import { expect, open, tab, test } from './fixtures';
+import { expect, loose, named, open, tab, test } from './fixtures';
 
 // A tab's search sits in the top bar, never in the scrolling page, and the tab has no page title (owner, 2026-11-22:
 // Hadith and Tarajim had the box under a big title).
 for (const [name, field, typed, found] of [
   ['الحديث', 'ابحث في الصحيحين', 'إنما الأعمال', new RegExp('كتاب الإمارة'.split('').join('[\\u064B-\\u0652]*'))],
-  ['التراجم', 'ابحث في التراجم', 'الزبير', /^الزبير بن العوام/],
+  ['التراجم', 'ابحث في التراجم', 'الزبير', loose(/^الزبير بن العوام/)],
   ['القرآن', 'ابحث في علوم القرآن', 'يوسف', /^يُوسُفْ$/],
 ] as const) {
   test(`the ${name} tab searches from the top bar`, async ({ page }) => {
@@ -44,7 +44,7 @@ test('the list of all tarajim searches from the top bar', async ({ page }) => {
   });
   expect(scrolls).toBe(false);
   await search.fill('صفية');
-  await expect(page.getByRole('link', { name: 'صفية بنت عبد المطلب', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: named('صفية بنت عبد المطلب') })).toBeVisible();
 });
 
 // The hadith tab's finds come in tabs (owner, 2026-11-24: a common word listed hundreds of bab headings, and the hadith
@@ -57,7 +57,7 @@ test('the hadith tab lists its finds by kind, the Forty among them', async ({ pa
   await page.getByRole('tab', { name: /^الأبواب/ }).click();
   await expect(page.getByRole('link', { name: /صحيح (البخاري|مسلم)/ }).first()).toBeVisible();
   await page.getByRole('tab', { name: /^الأربعون/ }).click();
-  await page.getByRole('link', { name: 'الحديث الأول، عن عمر بن الخطاب' }).click();
+  await page.getByRole('link', { name: named('الحديث الأول، عن عمر بن الخطاب') }).click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=1$/);
 });
 

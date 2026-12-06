@@ -1,6 +1,6 @@
 import { inAppOrder, type AppPerson, type PersonFact } from '@shared/tarajim';
 import { byVolume, heldGroups as heldIn, kunyaLine, personLine, unvowelled } from '@shared/tarajimGroups';
-import { matchesQuery, namesHay } from '@shared/tarajimLine';
+import { bareName, matchesQuery, namesHay } from '@shared/tarajimLine';
 import { chainBetween, peopleGraph } from '@shared/tarajimGraph';
 import peopleJsonFile from '@shared/data/tarajim/people.json';
 import tiePairsJson from '@shared/tarajimTiePairs.json';
@@ -29,7 +29,18 @@ export function tiePair(id: string) {
 }
 
 export function personName(person: { slug: string; name: string }) {
-  return person.slug === PROPHET && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name;
+  if (person.slug === PROPHET) return person.name.includes('ﷺ') ? person.name : `${person.name} ﷺ`;
+  const vowelled = bySlug.get(person.slug)?.vowelled;
+  return vowelled && bareName(vowelled) === bareName(person.name) ? vowelled : person.name;
+}
+
+export const sentenceName = (person: { slug: string; name: string }) => unvowelled(personName(person));
+
+export function nameCut(name: string, cut: (bare: string) => string) {
+  const bare = unvowelled(name);
+  const own = cut(bare);
+  if (own === bare) return name;
+  return name.split(/\s+/u).slice(0, own.split(/\s+/u).filter(Boolean).length).join(' ');
 }
 
 const PROPHET_TITLE = { fact: 'siyar-sira-prophet#a_t_rasul', said: 'رسول الله ﷺ' };

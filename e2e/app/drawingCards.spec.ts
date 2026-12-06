@@ -1,4 +1,4 @@
-import { closeSource, expect, open, openSource, test, type Seed } from './fixtures';
+import { closeSource, expect, open, openSource, test, type Seed, loose, named } from './fixtures';
 import { SURAH_NAMES } from '../../shared/quran/surahNames';
 
 // Owner, 2026-11-20 (sketch layout-cleanup panel 6): home draws the drawings built for their pages, each card the page's own
@@ -12,7 +12,7 @@ test.describe('«صلاته»', () => {
     await page.getByRole('link', { name: /^أمه: / }).click();
     await expect(page).toHaveURL(/\/person\?slug=/);
     await page.goBack();
-    await page.getByRole('button', { name: 'افتح صلاته: الزبير بن العوام' }).click();
+    await page.getByRole('button', { name: named('افتح صلاته: الزبير بن العوام') }).click();
     await expect(page).toHaveURL(/\/ties\?slug=az-zubayr-ibn-al-awwam/);
   });
 });
@@ -95,7 +95,7 @@ test.describe('the Prophet\'s ﷺ children as a ring', () => {
     await expect(page.getByText(/الطيب والطاهر/)).toBeVisible();
     await closeSource(page);
     // Round her father she is «فاطمة»: his name is in the middle of the same drawing (owner, 2026-11-23).
-    await page.getByRole('link', { name: 'فاطمة', exact: true }).click();
+    await page.getByRole('link', { name: named('فاطمة') }).click();
     await expect(page).toHaveURL(/\/person\?slug=fatimah-bint-muhammad/);
     await page.goBack();
     await page.getByRole('button', { name: /^افتح صلات محمد/ }).click();
@@ -108,7 +108,7 @@ test.describe('a hadith ring', () => {
   test('quotes the Prophet ﷺ over the people the hadith names, and opens the hadith', async ({ page }) => {
     await open(page, '/library');
     await expect(page.getByText(/اسْكُنْ\. حِرَاءُ/)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'سعد بن أبي وقاص' })).toBeVisible();
+    await expect(page.getByRole('link', { name: named('سعد بن أبي وقاص') })).toBeVisible();
     await page.getByRole('button', { name: 'افتح الحديث' }).click();
     await expect(page).toHaveURL(/hadith-sahih/);
   });
@@ -125,7 +125,7 @@ test.describe('«أصهاره»', () => {
     await open(page, '/library');
     // The drawing and the words swap from the row under the card (owner, 2026-11-22: no switch inside a card).
     await page.getByRole('button', { name: 'النص', exact: true }).click();
-    await expect(page.getByText(/حفصة/).first()).toBeVisible();
+    await expect(page.getByText(loose(/حفصة/)).first()).toBeVisible();
     await page.getByRole('button', { name: 'ارسم الصلة بينهم' }).click();
     await expect(page).toHaveURL(/\/between\?slugs=prophet-muhammad(,|%2C)/);
   });
@@ -138,7 +138,7 @@ test.describe('«ملتقى نسبه ﷺ بأنساب الخلفاء الأرب�
     await expect(page.getByText(/^ملتقى نسبه ﷺ/)).toBeVisible();
     // The fathers they share above the meeting are one «…» node of the tree, which opens them as nodes (owner, 2026-11-22).
     await expect(page.getByText('لؤي', { exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: /^أظهر الآباء فوق كعب/ }).click();
+    await page.getByRole('button', { name: loose(/^أظهر الآباء فوق كعب/) }).click();
     await expect(page.getByText('لؤي', { exact: true })).toBeVisible();
     await expect(page.getByText('عدنان', { exact: true })).toBeAttached();
     await page.getByRole('button', { name: 'افتح النسب' }).click();
@@ -154,8 +154,14 @@ test.describe('«كنية وصاحبها»', () => {
     await open(page, '/library');
     const head = page.getByRole('heading', { name: 'كنية وصاحبها', exact: true });
     const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
-    await expect(card.getByText('أبو يزيد', { exact: true }).first()).toBeVisible();
+    await expect(card.getByText(named('أبو يزيد')).first()).toBeVisible();
     await expect(card).toContainText('يُكْنَى');
+    // His entry names him «سُهَيْلُ بنُ عَمْرٍو» only; al-Dhahabi gave the family's nasab once, in his son Abu Jandal's entry
+    // (owner, 2026-12-06), so the full-name line is read from there, and the bare name is not drawn twice.
+    const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
+    const text = bare((await card.textContent())!);
+    expect(text).toContain('سهيل بن عمرو بن عبد شمس بن عبد ود بن نصر بن حسل بن عامر بن لؤي بن غالب بن فهر');
+    expect(text.split('سهيل بن عمرو').length - 1).toBe(2);
   });
 });
 

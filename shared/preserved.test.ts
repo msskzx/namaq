@@ -25,7 +25,7 @@ import sadiFile from './data/quran/tafsirSadi.json';
 import units from './data/hadith/units.json';
 import stories from './data/events/stories.json';
 import moments from './data/battles/moments.json';
-import { momentWords, reportWords, routeWords, sahihQuoteWords, sceneText, unitWords, type SceneText } from './hadith/reportText';
+import { momentWords, reportWords, routeWords, sahihQuoteWords, sceneText, unitSharh, unitWords, type SceneText } from './hadith/reportText';
 import people from './data/tarajim/people.json';
 import type { AppPerson, SahihQuote } from './tarajim';
 import { drawnReport, type AppStory } from './stories/story';
@@ -320,6 +320,27 @@ describe("a book's words reach the screen only through Preserved, as the book ha
         expect(bookText(chain.text) + bookText(words.text), `${book} ${n}`).toBe(route.text);
       }
     }
+  });
+
+  it("draws a hadith page's sharh whole: the printed pages, the sharh's notes and what each unit quotes of another", () => {
+    const all = (units as AppHadith).units;
+    const bookOf = (id: string) => all.find(unit => unit.id === id)?.book;
+    let parts = 0;
+    for (const unit of all) {
+      const sharh = unitSharh(unit, bookOf);
+      (unit.reader ?? []).forEach((page, at) => {
+        expect(sharh.reader[at].parts.map(part => bookText(part.words.text)).join(''), `${unit.id} ${page.label}`).toBe(page.parts.map(part => part.text).join(''));
+        parts += page.parts.length;
+      });
+      unit.notes.forEach((note, at) => {
+        expect(bookText(sharh.notes[at].words.text), unit.id).toBe(note.text);
+        if (note.narrator) expect(note.text, unit.id).toContain(bookText(sharh.notes[at].narrator!.text));
+      });
+      unit.explains.forEach((item, at) => expect(bookText(sharh.explains[at].basis.text), unit.id).toBe(item.basis));
+      unit.sameEvent.forEach((item, at) => expect(bookText(sharh.sameEvent[at].basis.text), unit.id).toBe(item.basis));
+      unit.explainedBy.forEach((item, at) => expect(sharh.explainedBy[at].texts.map(text => bookText(text.text)), unit.id).toEqual(item.texts));
+    }
+    expect(parts).toBeGreaterThan(0);
   });
 
   it("draws the Rahman scene's hadith, al-Sa'di and al-Kirmani whole, its names marked without moving a letter", () => {

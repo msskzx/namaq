@@ -31,7 +31,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `TiesChain` | (open) | [الصلات](ties.md) | [components/TiesChain.tsx:181](../../mobile/src/components/TiesChain.tsx#L181) |
 | `BetweenScreen` | (back) | [التراجم](tarajim.md) | [screens/between.tsx:73](../../mobile/src/screens/between.tsx#L73) |
-|  | افتح ترجمة ‹› | [الترجمة](person.md) | [screens/between.tsx:101](../../mobile/src/screens/between.tsx#L101) |
+|  | افتح ترجمة ‹› | [الترجمة](person.md) | [screens/between.tsx:102](../../mobile/src/screens/between.tsx#L102) |
 
 ## Sheets
 
