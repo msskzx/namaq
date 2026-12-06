@@ -7,7 +7,8 @@
     "205": 129,
     "215": 133,
     "255": 149,
-    "261": 152
+    "261": 152,
+    "212": 131
   },
   "differences": [
     {
@@ -275,6 +276,118 @@
       "theirs": "الدننيا",
       "decision": "ours-kept",
       "why": "the second edition's slip"
+    },
+    {
+      "report": 47,
+      "ours": "بنت خالد",
+      "theirs": "",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 47,
+      "ours": "نكسو",
+      "theirs": "نكسوها",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 47,
+      "ours": "فسكت",
+      "theirs": "فاسكت",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 55,
+      "ours": "هديت وكفيت",
+      "theirs": "كفيت",
+      "decision": "ours-kept",
+      "why": "edition variant in the promise: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 19) reads «هُديتَ وكُفيتَ ووُقيتَ», as ours does"
+    },
+    {
+      "report": 55,
+      "ours": "",
+      "theirs": "وهديت",
+      "decision": "ours-kept",
+      "why": "edition variant in the promise: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 19) reads «هُديتَ وكُفيتَ ووُقيتَ», as ours does"
+    },
+    {
+      "report": 621,
+      "ours": "",
+      "theirs": "النسائي وكتاب",
+      "decision": "ours-kept",
+      "why": "edition variant: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 189) reads «في كتاب الترمذي وكتاب ابن ماجه», as ours does"
+    },
+    {
+      "report": 621,
+      "ours": "",
+      "theirs": "الحور بعد الكون ومن",
+      "decision": "ours-kept",
+      "why": "edition variant inside the dhikr: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 189) reads «وكآبة المنقلب، ومن دعوة المظلوم» without it, as ours does; the phrase is in the Muslim report just before it"
+    },
+    {
+      "report": 638,
+      "ours": "و موطا",
+      "theirs": "وموطا",
+      "decision": "ours-kept",
+      "why": "word spacing around the printed quote mark"
+    },
+    {
+      "report": 638,
+      "ours": "و كتاب",
+      "theirs": "وكتاب",
+      "decision": "ours-kept",
+      "why": "word spacing around the printed quote mark"
+    },
+    {
+      "report": 638,
+      "ours": "وغيرهم",
+      "theirs": "وغيرها",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 653,
+      "ours": "بسم",
+      "theirs": "باسم",
+      "decision": "ours-kept",
+      "why": "spelling of بسم/باسم inside the dhikr: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 196) reads «فليقل: بسم الله أوله وآخره», as ours does"
+    },
+    {
+      "report": 676,
+      "ours": "مقرئ",
+      "theirs": "مقريء",
+      "decision": "ours-kept",
+      "why": "spelling of the hamza"
+    },
+    {
+      "report": 676,
+      "ours": "الباري",
+      "theirs": "الباريء",
+      "decision": "ours-kept",
+      "why": "spelling of the hamza"
+    },
+    {
+      "report": 676,
+      "ours": "ولا",
+      "theirs": "لا",
+      "decision": "ours-kept",
+      "why": "edition variant"
+    },
+    {
+      "report": 680,
+      "ours": "الباب",
+      "theirs": "الاب",
+      "decision": "ours-kept",
+      "why": "the second edition's slip"
+    },
+    {
+      "report": 685,
+      "ours": "",
+      "theirs": "واخذ بلجام دابته",
+      "decision": "ours-kept",
+      "why": "edition variant inside the shown occasion words: a scanned printing of al-Arna'ut's edition (archive.org alfirdwsiy2018_gmail_2209, p. 203) reads «فقال أبي: ادع الله لنا» without it, as ours does"
     }
   ]
 }

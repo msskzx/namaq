@@ -11,7 +11,7 @@ const CHOICES = 4;
 
 const bare = plainText;
 
-const TIME: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', waking: 'الاستيقاظ', sleep: 'النوم', 'after-prayer': 'دبر الصلاة' };
+const TIME: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', waking: 'الاستيقاظ', sleep: 'النوم', 'after-prayer': 'دبر الصلاة', clothing: 'لبس الثوب', 'leaving-home': 'الخروج من البيت', food: 'الطعام', travel: 'السفر' };
 export const adhkarTimes = (item: Dhikr) => {
   const times = item.occasions.map(occasion => TIME[occasion]);
   return `أذكار ${times.join(' و')}`;
