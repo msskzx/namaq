@@ -136,8 +136,6 @@ test.describe('«ملتقى نسبه ﷺ بأنساب الخلفاء الأرب�
   test('draws the five lines and opens the nasab page with all five', async ({ page }) => {
     await open(page, '/library');
     await expect(page.getByText(/^ملتقى نسبه ﷺ/)).toBeVisible();
-    // Each father where the lines part is marked as their meeting (owner, 2026-12-06).
-    await expect(page.getByLabel('عبد مناف، ملتقى النسب', { exact: true })).toBeVisible();
     // The fathers they share above the meeting are one «…» node of the tree, which opens them as nodes (owner, 2026-11-22).
     await expect(page.getByText('لؤي', { exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: /^أظهر الآباء فوق كعب/ }).click();

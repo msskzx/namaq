@@ -2471,7 +2471,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 30,
+  "line": 24,
   "owner": "Box",
   "key": "onPress",
   "label": null,

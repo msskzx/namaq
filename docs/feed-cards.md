@@ -75,8 +75,8 @@ phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:
 - حياتهما (`LivesPost`): two lives side by side (`LifeColumns`, the «حياتهما» page's view), for pairs that share a battle
   or an event, spread so one person does not fill card after card.
 - ملتقى نسبيهما (`MeetPost`): `NasabTree` for the Prophet ﷺ and the four caliphs, then the pairs the «أين
-  يلتقي النسبان؟» quiz asks. A reading card, so a name, not a question; each father where the lines part has a rose
-  frame and the lines from him down are rose.
+  يلتقي النسبان؟» quiz asks. A reading card, so a name, not a question; the tree
+  itself shows where the lines meet (owner 2026-12-06: no colouring added).
 - Rings (`RingPost`, `RoundRing` in `TiesRing.tsx`): one kind of a person's ties that his full ring folds into a count
   (the Prophet's ﷺ wives, children, cousins), a title whose holders the data holds whole («العشرة المبشرون بالجنة»), and
   two hadith of the Sahihayn that name a group with the Prophet ﷺ in the middle (al-Bukhari 3693 / Muslim 2403, Muslim
