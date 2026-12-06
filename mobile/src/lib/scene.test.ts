@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { APP_NAME, SLOGAN } from '@shared/brand';
 import { logoUrl } from './logo';
 import { FRAME, geometry, readRecorderMessage, recorderPage } from './scene';
 
@@ -36,8 +37,8 @@ describe('the recorder page', () => {
   it("ends on the shared end frame: the emblem, the app's name and its slogan", () => {
     const html = page(false);
     expect(html).toContain('function outro(');
-    expect(html).toContain('نمق');
-    expect(html).toContain('تدبّر القرآن');
+    expect(html).toContain(APP_NAME);
+    expect(html).toContain(SLOGAN);
   });
 
   it('carries the emblem, and can be paused', () => {
