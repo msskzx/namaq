@@ -72,6 +72,17 @@ export function pinsOf<P extends { name: string }>(places: readonly (P & { x: nu
   return pins.map(pin => ({ x: pin.x, y: pin.y, name: pin.names.join('، ') }));
 }
 
+export function clearOfPins<C extends { x: number; y: number }>(cities: readonly C[], pins: readonly { x: number; y: number; r: number }[], half: number, gap = 2): C[] {
+  return cities.map(city => pins.reduce((at, pin) => {
+    const clear = pin.r + half * Math.SQRT2 + gap;
+    const dx = at.x - pin.x, dy = at.y - pin.y;
+    const far = Math.hypot(dx, dy);
+    if (far >= clear) return at;
+    const [ux, uy] = far ? [dx / far, dy / far] : [0, -1];
+    return { ...at, x: pin.x + ux * clear, y: pin.y + uy * clear };
+  }, city));
+}
+
 export type PlacedLabel = { x: number; y: number; anchor: 'start' | 'middle' | 'end'; box: [number, number, number, number] };
 
 export const LABEL_HALO = 2;
