@@ -30,7 +30,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TermExampleCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/BalaghaTerm.tsx:59](../../mobile/src/components/BalaghaTerm.tsx#L59) |
+| `TermExampleCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/BalaghaTerm.tsx:60](../../mobile/src/components/BalaghaTerm.tsx#L60) |
 
 ## Sheets
 
