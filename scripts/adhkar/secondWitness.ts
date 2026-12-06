@@ -33,7 +33,7 @@ function starts(ours: string[], grams: Map<string, number[]>): [number, number][
       const vote = votes.get(word - at);
       votes.set(word - at, { count: (vote?.count ?? 0) + 1, first: Math.min(vote?.first ?? word, word) });
     }
-  return [...votes].filter(([offset, vote]) => offset + vote.first - offset >= 0 && vote.count >= 3).map(([, vote]): [number, number] => [vote.first, vote.count]).sort((a, b) => b[1] - a[1]);
+  return [...votes].filter(([, vote]) => vote.count >= 3).map(([, vote]): [number, number] => [vote.first, vote.count]).sort((a, b) => b[1] - a[1]);
 }
 
 function diff(a: string[], b: string[]): Difference[] {
