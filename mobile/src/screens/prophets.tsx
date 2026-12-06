@@ -6,6 +6,8 @@ import { findProphet, PROPHETS, prophetName } from '@shared/quran/prophets';
 import { STORY_EVENTS } from '@shared/quran/prophets/stories';
 import { holdsTerms } from '@shared/quran/searchAll';
 import ProphetStory from '@/components/ProphetStory';
+import HelpSheet from '@/components/HelpSheet';
+import { prophetStory } from '@/lib/prophets';
 import Card from '@/ui/Card';
 import Empty from '@/ui/Empty';
 import StripTabs from '@/ui/StripTabs';
@@ -44,30 +46,31 @@ export default function ProphetsTab() {
   const barSpace = useTopBarSpace();
   const [topSpace, setUnder] = useUnderBarSpace();
   const [slug, setSlug] = useState(() => findProphet(readJson(PICKED, isString) ?? '')?.slug ?? 'musa');
-  const [start, setStart] = useState<number>();
+  const [start, setStart] = useState<{ event: number; visit: number }>();
   const [query, setQuery] = useState('');
+  const [help, setHelp] = useState(false);
   const typed = useDeferredValue(query.trim());
   const at = Math.max(0, PROPHETS.findIndex(p => p.slug === slug));
   const pick = (next: string, event?: number) => {
     setSlug(next);
-    setStart(event);
+    setStart(event === undefined ? undefined : { event, visit: (start?.visit ?? 0) + 1 });
     writeJson(PICKED, next);
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <ProphetStory key={`${slug}:${start ?? ''}`} slug={slug} inTab startEvent={start} top={topSpace} header={help => <>
-        <TopBar hub help={help} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
-        {typed ? (
-          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={[StyleSheet.absoluteFill, { zIndex: 1, backgroundColor: palette.paper }]}
-            contentContainerStyle={{ padding: 16, paddingTop: barSpace + 16, paddingBottom: bottom, gap: 10 }}>
-            <Found query={typed} palette={palette} onOpen={(next, event) => { setQuery(''); pick(next, event); }} />
-          </ScrollView>
-        ) : (
-          <UnderBar onHeight={setUnder}>
-            <StripTabs labels={PROPHETS.map(p => p.name)} names={PROPHETS.map(prophetName)} at={at} onPick={i => pick(PROPHETS[i].slug)} palette={palette} />
-          </UnderBar>
-        )}
-      </>} />
+      <ProphetStory key={`${slug}:${start?.visit ?? ''}`} slug={slug} inTab startEvent={start?.event} top={topSpace} header={() => null} />
+      <TopBar hub help={() => setHelp(true)} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
+      {typed ? (
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={[StyleSheet.absoluteFill, { zIndex: 1, backgroundColor: palette.paper }]}
+          contentContainerStyle={{ padding: 16, paddingTop: barSpace + 16, paddingBottom: bottom, gap: 10 }}>
+          <Found query={typed} palette={palette} onOpen={(next, event) => { setQuery(''); pick(next, event); }} />
+        </ScrollView>
+      ) : (
+        <UnderBar onHeight={setUnder}>
+          <StripTabs labels={PROPHETS.map(p => p.name)} names={PROPHETS.map(prophetName)} at={at} onPick={i => pick(PROPHETS[i].slug)} palette={palette} />
+        </UnderBar>
+      )}
+      <HelpSheet topic={help ? 'prophets' : null} note={prophetStory(slug)?.story.intro} onClose={() => setHelp(false)} palette={palette} />
     </View>
   );
 }

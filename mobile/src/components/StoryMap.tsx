@@ -42,6 +42,7 @@ export default function StoryMap({ map, events, phases, picked, onPick, onTitle,
     const k = picked?.surah === undefined ? undefined : column.get(picked.surah);
     const x = k === undefined ? wide - box.current : Math.min(wide - box.current, wide - (k + 1) * COLUMN - box.current / 2 + COLUMN / 2);
     sideways.current?.scrollTo({ x: Math.max(0, x), animated: false });
+    setMore(x > 4);
   };
   return (
     <View style={{ flexDirection: 'row' }}>
@@ -66,7 +67,8 @@ export default function StoryMap({ map, events, phases, picked, onPick, onTitle,
       </View>
       <View style={{ flex: 1 }}>
         <ScrollView ref={sideways} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, direction: 'ltr' }} scrollEventThrottle={32}
-          onLayout={e => { box.current = e.nativeEvent.layout.width; setMore(wide > box.current + 4); start(); }}
+          onLayout={e => { box.current = e.nativeEvent.layout.width; start(); }}
+          onContentSizeChange={() => { if (box.current) start(); }}
           onScroll={e => setMore(e.nativeEvent.contentOffset.x > 4)}
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end' }}>
           <View style={{ width: wide }}>
