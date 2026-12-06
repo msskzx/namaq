@@ -14,7 +14,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 91,
+  "line": 106,
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›",

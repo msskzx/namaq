@@ -1,9 +1,15 @@
-import type { TextStyle } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { View, type LayoutChangeEvent, type TextStyle } from 'react-native';
 import { bookText, type Passage } from '@shared/bookText';
 import { litRuns } from '@shared/litRuns';
-import { tafsirRuns } from '@shared/quran/tafsirSadi';
+import { keepRuns, textRuns, wordCount, type Run } from '@shared/wholeWords';
 import { Text } from '@/ui/Text';
 import QuranWords from '@/components/quran/text/QuranWords';
+
+const MORE = ' …';
+const HIDDEN = { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 } as const;
+
+type Search = { key: string; width: number; cap: number; fits: number; over: number };
 
 // see docs/release-plan.md
 export type Marks = { runs: (text: string) => readonly { text: string; mark?: string }[]; looks: Readonly<Record<string, TextStyle>> };
@@ -17,15 +23,57 @@ export default function Preserved({ passage, quran, style, lines, lit = [], band
     if (runs.map(run => run.text).join('') !== text) throw new Error('marks must keep every letter of the book in place');
     return runs.map((run, k) => <Text key={k} style={run.mark ? marks.looks[run.mark] : undefined}>{run.text}</Text>);
   };
-  return (
-    <Text selectable={selectable} numberOfLines={lines} style={style}>
-      {pieces.map((piece, at) => (
-        <Text key={at}>
-          {at > 0 ? (apart ? '\n' : ' ') : ''}
-          {tafsirRuns(bookText(piece.text)).map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: quran }}>{marked(run.text)}</QuranWords>
-            : litRuns(run.text, lit).map((part, j) => <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{marked(part.text)}</Text>)))}
-        </Text>
-      ))}
+  const texts = pieces.map(piece => bookText(piece.text));
+  const body = (shown: readonly (readonly Run[])[], cut: boolean) => shown.map((runs, at) => (
+    <Text key={at}>
+      {at > 0 ? (apart ? '\n' : ' ') : ''}
+      {runs.map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: quran }}>{marked(run.text)}</QuranWords>
+        : litRuns(run.text, lit).map((part, j) => <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{marked(part.text)}</Text>)))}
+      {cut && at === shown.length - 1 ? MORE : ''}
     </Text>
+  ));
+  if (!lines) return <Text selectable={selectable} style={style}>{body(textRuns(texts), false)}</Text>;
+  return <WholeLines texts={texts} lines={lines} style={style} selectable={selectable} body={body} />;
+}
+
+function WholeLines({ texts, lines, style, selectable, body }: { texts: readonly string[]; lines: number; style?: TextStyle; selectable: boolean;
+  body: (shown: readonly (readonly Run[])[], cut: boolean) => ReactNode }) {
+  const total = wordCount(texts);
+  const key = texts.join(' ');
+  const fresh = (width: number, cap: number): Search => ({ key, width, cap, fits: 0, over: total + 1 });
+  const current = (was: Search) => (was.key === key ? was : fresh(was.width, was.cap));
+  const [kept, setSearch] = useState<Search>(() => fresh(0, 0));
+  const now = current(kept);
+  const ready = now.width > 0 && now.cap > 0;
+  const settled = ready && now.over === now.fits + 1;
+  const trying = now.over === total + 1 ? total : Math.floor((now.fits + now.over) / 2);
+  const shown = Math.max(1, now.fits);
+  const text = { ...style, flex: undefined };
+  const width = (event: LayoutChangeEvent) => {
+    const seen = event.nativeEvent.layout.width;
+    setSearch(was => (current(was).width === seen ? current(was) : fresh(seen, was.cap)));
+  };
+  const cap = (event: LayoutChangeEvent) => {
+    const height = event.nativeEvent.layout.height;
+    setSearch(was => (!height || current(was).cap === height ? current(was) : fresh(was.width, height)));
+  };
+  const tried = (event: LayoutChangeEvent) => {
+    const fits = event.nativeEvent.layout.height <= now.cap + 1;
+    setSearch(was => {
+      const at = current(was);
+      if (at.width !== now.width || at.cap !== now.cap || at.fits !== now.fits || at.over !== now.over) return at;
+      return fits ? { ...at, fits: trying } : { ...at, over: trying };
+    });
+  };
+  return (
+    <View onLayout={width} style={{ flex: style?.flex, flexShrink: 1 }}>
+      <Text selectable={selectable} numberOfLines={lines} style={[text, { opacity: settled ? 1 : 0 }]}>
+        {settled ? body(keepRuns(texts, shown), shown < total) : body(textRuns(texts), false)}
+      </Text>
+      <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={HIDDEN}>
+        <Text onLayout={cap} numberOfLines={lines} style={text}>{body(textRuns(texts), false)}</Text>
+        {ready && !settled && <Text key={`${trying}:${now.width}`} onLayout={tried} style={text}>{body(keepRuns(texts, trying), trying < total)}</Text>}
+      </View>
+    </View>
   );
 }
