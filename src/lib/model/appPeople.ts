@@ -2,6 +2,7 @@
 // entry is converted under data/works. Each value keeps the book's words, its pages and who says it.
 // scripts/model/buildAppPeople.ts writes shared/data/tarajim/people.json; shared/tarajim.ts has the shape.
 import { join } from 'node:path';
+import { bareName } from '@shared/tarajimLine';
 import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { batchClaims, citationVolume, type Claim } from '../catalog/appBattles';
 import { identityRoot, loadIdentities } from '../catalog/identity';
@@ -89,6 +90,35 @@ export function nasabOf(fullName: string) {
   // A kunya stays whole («أبو ثعلبة الخشني» is «أبو ثعلبة»).
   if (names.length === 1) return words.length ? [KUNYA.test(strip(words[0])) && words[1] ? `${words[0]} ${words[1]}` : words[0]] : [];
   return names.map((name) => name.join(' ')).filter(Boolean);
+}
+
+const bareNasab = (nasab: string[]) => nasab.map((name) => strip(name));
+
+// Al-Dhahabi gives a family's nasab once, in the first entry of the family, and does not repeat it: Suhayl ibn Amr's
+// own entry reads «سُهَيْلُ بنُ عَمْرٍو», his son Abu Jandal's, two entries before, runs on to Fihr. A line that is only
+// the name reads on in a child's line, as printed there (its case endings kept), with that child's page. The cut ends
+// at the chain's last father: a nisba after it («الهَاشِمِيُّ», in the child's case) is the child's.
+export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>): Pick<AppPerson, 'fullName' | 'nasab'> | Record<string, never> {
+  if (!person.fullName || bareName(person.fullName.text) !== bareName(person.name)) return {};
+  const own = bareNasab(person.nasab);
+  for (const link of person.children) {
+    const child = people.get(link.slug)?.fullName;
+    if (!child) continue;
+    const words = child.text.split(/\s+/u);
+    const ibn = words.findIndex((word) => IBN.test(strip(word)));
+    if (ibn < 0) continue;
+    const childNasab = nasabOf(child.text);
+    const last = strip(childNasab.at(-1) ?? '').split(' ').at(-1);
+    const tail = words.slice(ibn + 1);
+    while (tail.length && strip(tail.at(-1)!) !== last) tail.pop();
+    const text = tail.join(' ');
+    const nasab = nasabOf(text);
+    const read = bareNasab(nasab);
+    if (nasab.length <= own.length || own.some((name, i) => read[i] !== name)) continue;
+    if (bareNasab(childNasab).slice(1).join(' ') !== read.join(' ')) continue;
+    return { fullName: { ...child, text }, nasab };
+  }
+  return {};
 }
 
 /**
@@ -401,8 +431,10 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     for (const link of [...person.parents, ...person.children, ...person.siblings, ...person.spouses, ...person.cousins, ...person.companionOf]) learn(link.slug, link.sex);
   }
   const sexed = (link: PersonLink): PersonLink => (link.sex || !known.has(link.slug) ? link : { ...link, sex: known.get(link.slug) });
+  const bySlug = new Map(all.map((person) => [person.slug, person]));
   return all.map((person) => ({
     ...person,
+    ...nasabFromChild(person, bySlug),
     parents: person.parents.map(sexed),
     children: person.children.map(sexed),
     siblings: person.siblings.map(sexed),

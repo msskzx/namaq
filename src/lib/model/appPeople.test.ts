@@ -14,6 +14,18 @@ describe('the phone app people', () => {
     expect(JSON.parse(readFileSync('shared/data/tarajim/people.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(people)));
   }, 30_000);
 
+  it("reads a nasab that stops at the father on in a child's printed line, as al-Dhahabi gives it once for the family", async () => {
+    const people = appPeople(await loadCatalog());
+    const suhayl = people.find((person) => person.slug === 'suhail-ibn-amr')!;
+    const son = people.find((person) => person.slug === 'abu-jandal')!;
+    expect(son.fullName!.text.endsWith(suhayl.fullName!.text)).toBe(true);
+    expect(suhayl.fullName!.refs).toEqual(son.fullName!.refs);
+    expect(suhayl.nasab).toEqual(son.nasab.slice(1));
+    const borrowed = people.filter((person) => person.fullName?.id && !person.fullName.id.startsWith(`${person.entry.unit}#`));
+    expect(borrowed.map((person) => person.slug)).toEqual(['suhail-ibn-amr']);
+    expect(people.find((person) => person.slug === 'al-abbas-ibn-abd-al-muttalib')!.fullName!.text).toContain('عَمُّ رَسُوْلِ اللهِ');
+  }, 30_000);
+
   it('brings a report in with the book\'s own words only: one run of the printed page up to the report, in one sentence', async () => {
     const folders = loadModel('.');
     const people = appPeople(await loadCatalog(), folders);
