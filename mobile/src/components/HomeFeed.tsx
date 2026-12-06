@@ -25,7 +25,7 @@ import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Saying from '@/ui/Saying';
 import Chip from '@/ui/Chip';
-import { findPerson, GRAPH, PEOPLE, personName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
+import { findPerson, GRAPH, PEOPLE, personName, PROPHET, TIE_PAIRS, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
 import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, type NameFact } from '@shared/tarajimNames';
 import { chainSentence, groupWord } from '@shared/tarajimGraph';
@@ -689,7 +689,7 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
         {ties.length > 0 && (
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingBottom: 10, borderBottomWidth: 1, borderColor: palette.rule }}>
             <Text style={{ color: palette.muted, fontSize: 14 }}>الصلة</Text>
-            <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{chainSentence(GRAPH, ties, personName)}</Text>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{chainSentence(GRAPH, ties, node => (node.slug === PROPHET ? 'النبي ﷺ' : personName(node)))}</Text>
           </View>
         )}
         <NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard />
