@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { searchWords, WORDS_COUNTING, WORDS_SOURCE } from '@shared/quran/words';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION } from '@shared/quran/gharib';
@@ -8,6 +8,7 @@ import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import Preserved from '@/ui/Preserved';
+import TapRow from '@/ui/TapRow';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { words } from '@/lib/words';
@@ -55,7 +56,7 @@ export default function WordsScreen() {
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ألفاظ القرآن', label: 'ابحث عن كلمة في القرآن' }} />
       <UnderBar onHeight={setUnder} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         <View style={{ paddingTop: 8 }}>
-          <SourceLine palette={palette} sources={[...books.slice(0, 1), ...counts, ...books.slice(1)]} />
+          <SourceLine palette={palette} sources={gharibOn ? [...books.slice(0, 1), ...counts, ...books.slice(1)] : [...counts, ...books]} />
         </View>
       </UnderBar>
       <FlatList data={rows} keyExtractor={row => (row.kind === 'surah' ? `s${row.surah}` : `w${row.lemma}`)} initialNumToRender={14} windowSize={7}
@@ -71,15 +72,16 @@ export default function WordsScreen() {
 
 function WordRow({ lemma, at, palette }: { lemma: number; at?: number; palette: Palette }) {
   const [name, count, root] = words.lemmas[lemma];
+  const book = at !== undefined;
   return (
-    <Pressable onPress={() => openWord(lemma)} accessibilityRole="button" accessibilityLabel={`${name}، ${num(count)} مرة`}
-      style={({ pressed }) => ({ minHeight: 52, justifyContent: 'center', paddingHorizontal: 6, paddingVertical: at === undefined ? 0 : 8, borderBottomWidth: 1, borderColor: `${palette.rule}60`, backgroundColor: pressed ? palette.paperDeep : 'transparent' })}>
+    <TapRow onPress={() => openWord(lemma)} label={book ? undefined : `${name}، ${num(count)} مرة`} hint="يفتح الكلمة"
+      style={{ flexDirection: 'column', minHeight: 52, justifyContent: 'center', paddingHorizontal: 6, paddingVertical: book ? 8 : 0, borderBottomWidth: 1, borderColor: `${palette.rule}60` }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <QuranWord look={{ color: palette.ink }}>{name}</QuranWord>
-        <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{at === undefined ? root : ''}</Text>
+        <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{book ? '' : root}</Text>
         <Text style={{ color: palette.accent, fontSize: 16 }}>{num(count)}</Text>
       </View>
-      {at !== undefined && <Preserved passage={gharibWordPassage(at)} lines={2} quran={palette.quote} style={{ color: palette.ink, fontSize: 16.5, lineHeight: 28, textAlign: 'right', writingDirection: 'rtl' }} />}
-    </Pressable>
+      {book && <Preserved passage={gharibWordPassage(at)} lines={2} quran={palette.quote} style={{ color: palette.ink, fontSize: 16.5, lineHeight: 28, textAlign: 'right', writingDirection: 'rtl' }} />}
+    </TapRow>
   );
 }

@@ -35,8 +35,7 @@
     "mobile/src/screens/book.tsx": 9,
     "mobile/src/screens/prophets.tsx": 1,
     "mobile/src/screens/quiz/party/code.tsx": 1,
-    "mobile/src/screens/tuhfa.tsx": 1,
-    "mobile/src/screens/words.tsx": 1
+    "mobile/src/screens/tuhfa.tsx": 1
   },
   "appBoxes": {
     "mobile/src/components/AyahPreviewSheet.tsx": 1,
