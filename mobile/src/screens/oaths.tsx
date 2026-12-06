@@ -7,7 +7,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { BY_QUOTES, OATH_BY, OATH_QUOTES, citesOf, kindQuotes, oathSections, sectionQuotes, type OathBy } from '@shared/quran/oathSources';
-import { buildOaths, oathPlace, oathShareText, type OathKind, type OathView } from '@shared/quran/oaths';
+import { buildOaths, oathPlace, oathSearchText, oathShareText, type OathKind, type OathView } from '@shared/quran/oaths';
 import { Text } from '@/ui/Text';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { mushafSource } from '@shared/quiz/sources';
@@ -33,9 +33,8 @@ const BUILT = { allah: buildOaths('allah', ayahMushafWords), others: buildOaths(
 const BY_ID = new Map(BUILT.allah.map(oath => [oath.id, oath]));
 
 type Row = { head: ReturnType<typeof oathSections>[number] } | { oath: OathView };
-const oathText = (oath: OathView) => [oathPlace(oath, num), oath.who ?? '', ...oath.by, ...oath.lines.flatMap(line => line.words.map(word => word.text))].join(' ');
 const rowsOf = (kind: OathKind, by: OathBy | null, query = ''): Row[] => {
-  const held = (oath: OathView) => !query.trim() || holdsTerms(oathText(oath), query);
+  const held = (oath: OathView) => !query.trim() || holdsTerms(oathSearchText(oath, num), query);
   if (kind === 'others') return BUILT.others.filter(held).map(oath => ({ oath }));
   return oathSections(by).flatMap(head => {
     const oaths = head.oaths.map(id => BY_ID.get(id)!).filter(held);

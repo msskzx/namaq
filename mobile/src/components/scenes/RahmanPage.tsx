@@ -8,7 +8,7 @@ import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
 import {
   BASMALA_AYAH, MERCY_KEPT, MERCY_PARTS, NO_BASMALA, TIKRAR_RUNS, kirmaniOn, tikrarWords, SCENE_HADITH_BY_ID, basmalasBySurah, surahBars, hadithNumbers, placeCount, rahmanPlaces,
-  sceneHadithNumbers, type RahmanBlock,
+  sceneHadithNumbers, RAHMAN_NAME, type RahmanBlock,
 } from '@shared/quran/scenes/rahman';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
@@ -42,8 +42,6 @@ export const rahmanAyat = () => PLACES_OF().map(place => place.key);
 const BASMALAS = basmalasBySurah();
 const HADITH_COUNT = sceneHadithNumbers().length;
 const BOOK_TITLE = { bukhari: 'صحيح البخاري', muslim: 'صحيح مسلم' } as const;
-
-export const RAHMAN_NAME = 'الرحمن';
 
 export function hadithRef(id: string): string {
   const hadith = SCENE_HADITH_BY_ID[id];

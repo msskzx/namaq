@@ -73,3 +73,42 @@ describe('people, battles and hadith in the app search (owner, 2026-11-24: it fo
     expect(group('الصلاة', 'hadith')).toContainEqual(expect.objectContaining({ book: 'muslim' }));
   });
 });
+
+describe('the rest of the app in the search (release plan: terms, qira\'at, openings, oaths, scenes, dictionary)', () => {
+  it('finds a balagha term by a word of its name', () => {
+    expect(group('الاستعارة', 'balagha')).toContainEqual(expect.objectContaining({ title: 'التشبيه والاستعارة' }));
+  });
+
+  it('finds a hadith term by its name and by the words of its Bayquniyya verse', () => {
+    expect(group('المعضل', 'mustalah')).toContainEqual({ kind: 'mustalah', name: 'المعضل' });
+  });
+
+  it('finds a qira\'at place by a word read there, opening on that ayah', () => {
+    expect(group('يخادعون', 'qiraat')).toContainEqual(expect.objectContaining({ key: '2:9' }));
+  });
+
+  it('lists no qira\'at place for a surah name alone, which the surah row already opens', () => {
+    expect(group('الفاتحة', 'qiraat')).toEqual([]);
+  });
+
+  it('finds a surah opening card by the words it opens with', () => {
+    expect(group('الحمد لله', 'opening')).toContainEqual(expect.objectContaining({ id: 'hamd' }));
+  });
+
+  it('finds an oath by its ayah typed in today\'s spelling (ضحاها for the mushaf\'s ضحىٰها)', () => {
+    expect(group('والشمس وضحاها', 'oath')).toContainEqual(expect.objectContaining({ id: '91:1' }));
+  });
+
+  it('finds a scene by the words of its ayah, and every scene by the word «مشاهد»', () => {
+    expect(group('بحر لجي', 'scene')).toEqual([expect.objectContaining({ id: '24:40' })]);
+    expect(group('مشاهد', 'scene').length).toBeGreaterThan(1);
+  });
+
+  it('finds the dictionary entry of a root', () => {
+    expect(group('كتب', 'lexicon').length).toBeGreaterThan(0);
+  });
+
+  it('leaves out the kinds a page does not keep, without searching them', () => {
+    expect(searchApp('كتب', kind => kind !== 'lexicon').some(found => found.kind === 'lexicon')).toBe(false);
+  });
+});

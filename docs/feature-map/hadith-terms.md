@@ -10,8 +10,10 @@ flowchart RL
   in1(["عادت إليك"]) --> me
   in2(["العلم"]) --> me
   in3(["مدونتي"]) --> me
-  in4(["منظومة البيقوني"]) --> me
-  in5(["الحديث"]) --> me
+  in4(["البحث"]) --> me
+  in5(["القرآن"]) --> me
+  in6(["منظومة البيقوني"]) --> me
+  in7(["الحديث"]) --> me
 ```
 
 ## Ways in
@@ -20,6 +22,8 @@ flowchart RL
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
+- [القرآن](quran.md)
 - [منظومة البيقوني](bayquniyya.md)
 - [الحديث](hadith.md)
 

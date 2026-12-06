@@ -2923,7 +2923,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 49,
+  "line": 60,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›:1",
@@ -2937,7 +2937,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 56,
+  "line": 67,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2951,7 +2951,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 70,
+  "line": 81,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2965,7 +2965,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 76,
+  "line": 87,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2979,7 +2979,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 83,
+  "line": 94,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2993,7 +2993,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 84,
+  "line": 95,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3007,7 +3007,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 84,
+  "line": 95,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3021,7 +3021,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 91,
+  "line": 102,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3035,7 +3035,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 91,
+  "line": 102,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3049,7 +3049,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 98,
+  "line": 109,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3063,7 +3063,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 98,
+  "line": 109,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3077,7 +3077,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 98,
+  "line": 109,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3091,7 +3091,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 109,
+  "line": 120,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3105,7 +3105,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 119,
+  "line": 130,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3119,7 +3119,105 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 125,
+  "line": 135,
+  "owner": "HitRow",
+  "key": "[title, line, open]",
+  "label": null,
+  "how": "goTo",
+  "route": "/term",
+  "opens": "المصطلح",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 136,
+  "owner": "HitRow",
+  "key": "[title, line, open]",
+  "label": null,
+  "how": "goTo",
+  "route": "/hadith-terms",
+  "opens": "مصطلحات الحديث",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 137,
+  "owner": "HitRow",
+  "key": "[title, line, open]",
+  "label": null,
+  "how": "goTo",
+  "route": "/openings",
+  "opens": "فواتح السور",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 138,
+  "owner": "HitRow",
+  "key": "[title, line, open]",
+  "label": null,
+  "how": "goTo",
+  "route": "/oaths",
+  "opens": "الأقسام",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 139,
+  "owner": "HitRow",
+  "key": "[title, line, open]",
+  "label": null,
+  "how": "push",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 149,
+  "owner": "HitRow",
+  "key": "onPress",
+  "label": "‹›، ‹›",
+  "how": "goTo",
+  "route": "/qiraat",
+  "opens": "القراءات",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 156,
+  "owner": "HitRow",
+  "key": "onPress",
+  "label": null,
+  "how": "goTo",
+  "route": "/lexicon-entry",
+  "opens": "مادة المعجم",
+  "on": [
+   "البحث",
+   "القرآن"
+  ]
+ },
+ {
+  "file": "mobile/src/components/SearchResults.tsx",
+  "line": 164,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3307,7 +3405,7 @@
  },
  {
   "file": "mobile/src/components/scenes/RahmanPage.tsx",
-  "line": 116,
+  "line": 114,
   "owner": "Hadith",
   "key": "onPress",
   "label": "افتح الحديث كاملًا: ‹›",
@@ -4296,7 +4394,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 60,
+  "line": 59,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",

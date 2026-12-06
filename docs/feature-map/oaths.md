@@ -8,8 +8,9 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["صفحة الآية"]) --> me
+  in2(["البحث"]) --> me
   in3(["القرآن"]) --> me
+  in4(["صفحة الآية"]) --> me
   me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
 ```
 
@@ -17,14 +18,15 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
-- [صفحة الآية](ayah.md)
+- [البحث](search.md)
 - [القرآن](quran.md)
+- [صفحة الآية](ayah.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [screens/oaths.tsx:60](../../mobile/src/screens/oaths.tsx#L60) |
+| `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [screens/oaths.tsx:59](../../mobile/src/screens/oaths.tsx#L59) |
 
 ## Sheets
 
