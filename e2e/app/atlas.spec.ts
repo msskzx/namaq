@@ -57,7 +57,8 @@ test('«أين كانت؟» asks a battle\'s place on the map and names the plac
   await expect(page.getByRole('button', { name: /^المصدر: .*GeoNames، رقم / }).or(page.getByText(/GeoNames/)).first()).toBeVisible();
 });
 
-// Owner, 2026-12-04: in year 5 «مكة» sat on the grey pin beside it. Names were placed by a guessed size; this measures
+// Owner, 2026-12-04: in year 5 «مكة» sat on the grey pin beside it; 2026-12-06: Mecca's square too, so a city's square
+// keeps off every pin's dot as well. Names were placed by a guessed size; this measures
 // each drawn name's real ink in Amiri (with its paper halo) and checks no name touches a pin, a city's square or another
 // name, in every year that has places, and that every lit pin still has its name (a placer that drops names can't pass).
 // It runs on the web export at the phone's width; native text shaping and other widths are not covered here.
@@ -96,11 +97,14 @@ test('no name on the maps sits on a pin, a city or another name, in any year, an
         }),
       ];
       const meet = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      const dots = marks.filter(each => each.what === 'pin' && circles.some(dot => dot.getAttribute('stroke-width') === '2'
+        && Number(dot.getAttribute('cx')) === (each.box[0] + each.box[2]) / 2 && Number(dot.getAttribute('cy')) === (each.box[1] + each.box[3]) / 2
+        && Number(dot.getAttribute('r')) + 1 === (each.box[2] - each.box[0]) / 2));
       return {
-        clashes: names.flatMap((label, i) => [
+        clashes: [...marks.filter(each => each.what === 'city').flatMap(city => dots.filter(dot => meet(city.box, dot.box)).map(() => 'a city under a pin')), ...names.flatMap((label, i) => [
           ...marks.filter(each => meet(label.box, each.box)).map(each => `${label.name} on a ${each.what}`),
           ...names.slice(i + 1).filter(other => meet(label.box, other.box)).map(other => `${label.name} on ${other.name}`),
-        ]),
+        ])],
         lit: circles.filter(dot => Number(dot.getAttribute('r')) === mark.litGlow && dot.getAttribute('fill-opacity') !== null).length,
         named: names.filter(label => label.size === mark.pinName).length,
       };

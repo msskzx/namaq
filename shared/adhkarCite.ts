@@ -1,4 +1,4 @@
-import type { AdhkarCitation, AdhkarOccasion, Dhikr, DhikrGrade } from './adhkar';
+import type { AdhkarCitation, AdhkarOccasion, Dhikr } from './adhkar';
 import { num } from './quran/arabicNumber';
 import { sourceById } from './sources';
 import type { SourceEntry } from './quiz/sources';
@@ -36,10 +36,6 @@ export function adhkarQuotes(item: Dhikr): { text: string; cite: string; url: st
 }
 
 export const ADHKAR_NAMES: Record<AdhkarOccasion, string> = { morning: 'الصباح', evening: 'المساء', sleep: 'النوم', waking: 'الاستيقاظ', 'after-prayer': 'الصلاة' };
-
-const RANK: Record<DhikrGrade['rank'], string> = { sahih: 'صحيح', hasan: 'حسن', 'hasan-sahih': 'حسن صحيح', 'isnad-sahih': 'إسناده صحيح', 'in-sahih': 'في الصحيح' };
-
-export const gradeRanks = (item: Dhikr): string[] => [...new Set(item.grades.map(grade => RANK[grade.rank]))];
 
 export function adhkarSource(item: Dhikr): SourceEntry {
   const books = [...new Set([item.citation.source, ...item.grades.map(grade => grade.citation.source)])];
