@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import land from '@shared/data/battles/land.json';
-import { frameOf, LABEL_HALO, landPath, MAP_MARK, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
+import { clearOfPins, frameOf, LABEL_HALO, landPath, MAP_MARK, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
 import { LANDMARKS, PLACES } from '@shared/battles/places';
 import type { Palette } from '@/lib/theme';
 import TapRow from '@/ui/TapRow';
@@ -17,6 +17,8 @@ const NEAR = 7;
 const FOUND_RING = 19;
 
 export type PinLook = 'found' | 'lit' | 'quiet' | 'choice' | 'selected' | 'right' | 'wrong';
+const DOT: Record<PinLook, number> = { found: 7.5, lit: 7.5, right: 8.5, selected: 7.5, wrong: 7.5, choice: 7.5, quiet: 5 };
+const DOT_EDGE = 2;
 const HALO: Record<PinLook, number> = { found: FOUND_RING + 1, lit: MAP_MARK.litGlow, right: MAP_MARK.litGlow, selected: 15, wrong: 15, choice: 8, quiet: 6 };
 export type MapPlace = { name: string; at: LonLat; look?: PinLook };
 
@@ -42,7 +44,7 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
     const pins = order.flatMap(look => pinsOf(places.filter(place => (place.look ?? 'lit') === look)
       .map(place => { const [x, y] = at(place.at); return { name: place.name, x, y }; }), PIN_JOIN).map(pin => ({ ...pin, look })))
       .filter((pin, _, all) => pin.look !== 'quiet' || all.every(other => other.look === 'quiet' || Math.hypot(other.x - pin.x, other.y - pin.y) >= PIN_JOIN));
-    const shown = cities.map(city => { const [x, y] = at(city.at); return { name: city.name, x, y }; });
+    const shown = clearOfPins(cities.map(city => { const [x, y] = at(city.at); return { name: city.name, x, y }; }), pins.map(pin => ({ x: pin.x, y: pin.y, r: DOT[pin.look] + DOT_EDGE / 2 })), MAP_MARK.city / 2);
     const named = (look: PinLook) => look === 'found' || look === 'lit' || look === 'right' || look === 'wrong';
     const labels = placeLabels([
       ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), KNOWN) : '', size: MAP_MARK.pinName, r: HALO[pin.look] })),
@@ -65,28 +67,28 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
   };
   const dot = (look: PinLook, x: number, y: number) => {
     switch (look) {
-      case 'quiet': return <Circle cx={x} cy={y} r={5} fill={palette.muted} stroke={palette.paper} strokeWidth={2} />;
-      case 'choice': return <Circle cx={x} cy={y} r={7.5} fill={palette.ink} stroke={palette.paper} strokeWidth={2} />;
+      case 'quiet': return <Circle cx={x} cy={y} r={DOT.quiet} fill={palette.muted} stroke={palette.paper} strokeWidth={DOT_EDGE} />;
+      case 'choice': return <Circle cx={x} cy={y} r={DOT.choice} fill={palette.ink} stroke={palette.paper} strokeWidth={DOT_EDGE} />;
       case 'selected': return <G>
         <Circle cx={x} cy={y} r={15} fill="none" stroke={palette.accent} strokeWidth={2} />
-        <Circle cx={x} cy={y} r={7.5} fill={palette.accent} stroke={palette.paper} strokeWidth={2} />
+        <Circle cx={x} cy={y} r={DOT[look]} fill={palette.accent} stroke={palette.paper} strokeWidth={DOT_EDGE} />
       </G>;
       case 'right': return <G>
         <Circle cx={x} cy={y} r={16} fill={palette.green} fillOpacity={0.25} />
-        <Circle cx={x} cy={y} r={8.5} fill={palette.green} stroke={palette.paper} strokeWidth={2} />
+        <Circle cx={x} cy={y} r={DOT.right} fill={palette.green} stroke={palette.paper} strokeWidth={DOT_EDGE} />
       </G>;
       case 'wrong': return <G>
         <Circle cx={x} cy={y} r={15} fill="none" stroke={palette.accent} strokeWidth={1.5} strokeDasharray="4 4" />
-        <Circle cx={x} cy={y} r={7.5} fill={palette.accent} stroke={palette.paper} strokeWidth={2} />
+        <Circle cx={x} cy={y} r={DOT[look]} fill={palette.accent} stroke={palette.paper} strokeWidth={DOT_EDGE} />
       </G>;
       case 'found': return <G>
         <Circle cx={x} cy={y} r={MAP_MARK.litGlow} fill={palette.accent} fillOpacity={0.2} />
         <Circle cx={x} cy={y} r={FOUND_RING} fill="none" stroke={palette.accent} strokeWidth={2.5} />
-        <Circle cx={x} cy={y} r={7.5} fill={palette.accent} stroke={palette.paper} strokeWidth={2} />
+        <Circle cx={x} cy={y} r={DOT[look]} fill={palette.accent} stroke={palette.paper} strokeWidth={DOT_EDGE} />
       </G>;
       default: return <G>
         <Circle cx={x} cy={y} r={MAP_MARK.litGlow} fill={palette.accent} fillOpacity={0.2} />
-        <Circle cx={x} cy={y} r={7.5} fill={palette.accent} stroke={palette.paper} strokeWidth={2} />
+        <Circle cx={x} cy={y} r={DOT[look]} fill={palette.accent} stroke={palette.paper} strokeWidth={DOT_EDGE} />
       </G>;
     }
   };
