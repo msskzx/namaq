@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { FadeEdge } from '@/ui/FadeCut';
 import { chainOf, foldTop, lineOf, meetingOf, NASAB_NOTE, nasabTree, type NasabNode } from '@shared/tarajimLine';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { Text } from '@/ui/Text';
-import Card, { CardWithRow, useInsideCard } from '@/ui/Card';
+import Card, { CARD_FADE, CardWithRow, useInsideCard } from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
 import { type Palette } from '@/lib/theme';
 import { goTo } from '@/lib/ways';
@@ -64,20 +65,22 @@ function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tre
   );
 }
 
-function Fitted({ tallest, children }: { tallest?: number; children: (scale: number) => React.ReactNode }) {
+function Fitted({ tallest, palette, children }: { tallest?: number; palette: Palette; children: (scale: number) => React.ReactNode }) {
   const [room, setRoom] = useState(0);
   const [natural, setNatural] = useState({ width: 0, height: 0 });
-  const wide = room && natural.width > room ? room / (natural.width * 1.02) : 1;
-  const tall = tallest && natural.height > tallest ? tallest / natural.height : 1;
-  const scale = Math.max(MIN_SCALE, Math.min(wide, tall));
+  const scale = room && natural.width > room ? Math.max(MIN_SCALE, room / (natural.width * 1.02)) : 1;
+  const cut = !!tallest && natural.height * scale > tallest;
   return (
-    <ScrollView horizontal onLayout={e => setRoom(e.nativeEvent.layout.width)} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <View onLayout={e => {
-        const width = e.nativeEvent.layout.width / scale;
-        const height = e.nativeEvent.layout.height / scale;
-        if (width > natural.width * 1.02 || height > natural.height * 1.02) setNatural({ width: Math.max(width, natural.width), height: Math.max(height, natural.height) });
-      }}>{children(scale)}</View>
-    </ScrollView>
+    <View style={cut ? { height: tallest, overflow: 'hidden' } : undefined}>
+      <ScrollView horizontal onLayout={e => setRoom(e.nativeEvent.layout.width)} style={cut ? { position: 'absolute', left: 0, right: 0, bottom: 0 } : undefined} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <View onLayout={e => {
+          const width = e.nativeEvent.layout.width / scale;
+          const height = e.nativeEvent.layout.height / scale;
+          if (width > natural.width * 1.02 || height > natural.height * 1.02) setNatural({ width: Math.max(width, natural.width), height: Math.max(height, natural.height) });
+        }}>{children(scale)}</View>
+      </ScrollView>
+      {cut && <FadeEdge side="top" height={CARD_FADE} palette={palette} />}
+    </View>
   );
 }
 
@@ -110,7 +113,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
       const { above, start: top } = lines.length > 1 && !opened.includes(root.key) ? foldTop(root) : { above: [], start: root };
       const id = `${r}:${root.key}`;
       return (
-        <Fitted key={`${slugs.join(',')}|${id}`} tallest={tallest}>{scale => (
+        <Fitted key={`${slugs.join(',')}|${id}`} tallest={tallest} palette={palette}>{scale => (
           <View style={{ alignItems: 'center' }}>
             {above.length > 0 && <>
               <Card palette={palette} node pad={[6 * scale, 12 * scale]} accessibilityRole="button" accessibilityLabel={`أظهر الآباء فوق ${top.name}: ${above.length}`}
