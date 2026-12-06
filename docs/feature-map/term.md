@@ -6,13 +6,6 @@
 flowchart RL
   me["المصطلح"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["عادت إليك"]) --> me
-  in2(["العلم"]) --> me
-  in3(["مدونتي"]) --> me
-  in4(["غرفة الاختبار الجماعي"]) --> me
-  in5(["الاختبار"]) --> me
-  in6(["مصطلحات البلاغة"]) --> me
   me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
 ```
 
@@ -22,6 +15,8 @@ flowchart RL
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
+- [القرآن](quran.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [مصطلحات البلاغة](terms.md)

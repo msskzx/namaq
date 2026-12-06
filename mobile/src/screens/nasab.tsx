@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
@@ -9,9 +9,12 @@ import Chip from '@/ui/Chip';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, personName, PROPHET } from '@/lib/tarajim';
+import { findPerson, GRAPH, personName, PROPHET } from '@/lib/tarajim';
 import { NasabTree } from '@/components/NasabTree';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
+import NasabSuggestions from '@/components/NasabSuggestions';
+import TieLine from '@/components/TieLine';
+import { meetTies, stepSources } from '@shared/peopleCards';
 
 const FIRST_SHOWN = [PROPHET, 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'];
 
@@ -26,11 +29,15 @@ export default function NasabScreen() {
     return given.length ? given : FIRST_SHOWN;
   });
   const [adding, setAdding] = useState(!!pick);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const pair = picked.length === 2;
+  const ties = pair ? meetTies(GRAPH, picked[0], picked[1]) : [];
+  const swap = (slugs: [string, string]) => { setPicked(slugs); scroll.current?.scrollTo({ y: 0, animated: true }); };
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 16 }}>
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 16 }}>
         <PageTitle text="النسب" />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {picked.map(s => (
@@ -39,7 +46,9 @@ export default function NasabScreen() {
           ))}
           <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
         </View>
-        <NasabTree slugs={picked} palette={palette} />
+        <TieLine ties={ties} palette={palette} />
+        <NasabTree slugs={picked} palette={palette} credit={stepSources(ties)} />
+        <NasabSuggestions drawn={picked} palette={palette} onPick={swap} />
       </ScrollView>
       <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
     </View>

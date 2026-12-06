@@ -16,6 +16,15 @@ export const filterName = ({ reader, riwaya }: QiraatFilter) => (riwaya ? RIWAYA
 
 const plain = (text: string) => text.split(/\s+/).map(word => normalizeWord(word).replace(/ا/g, '')).join(' ');
 
+export function qiraatWordsFound(query: string): QiraatPlace[] {
+  const sought = plain(query.trim());
+  if (!sought) return [];
+  return qiraatAyat().flatMap(key => {
+    const words = qiraatOf(key).flatMap((word, i) => (word.readings.some(reading => plain(reading.text).includes(sought)) ? [i] : []));
+    return words.length ? [{ key, words }] : [];
+  });
+}
+
 export function qiraatPlaces(filter: QiraatFilter = {}, query = ''): QiraatSurah[] {
   const rawis = filterRawis(filter);
   const sought = plain(query.trim());

@@ -9,7 +9,7 @@ import type { SahihText } from './sahih';
 import type { AppPerson } from './tarajim';
 import { peopleGraph, type TieKind } from './tarajimGraph';
 import { lineOf, meetingOf } from './tarajimLine';
-import { CALIPHS_MEET, GROUP_MOST, HADITH_RINGS, groupItems, groupOf, groupSources, meetItems, meetTies, ringList, settledTies, spread, TITLE_COUNTS } from './peopleCards';
+import { CALIPHS_MEET, GROUP_MOST, HADITH_RINGS, groupItems, groupOf, groupSources, meetItems, meetSuggestions, meetTies, ringList, settledTies, spread, TITLE_COUNTS } from './peopleCards';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -114,6 +114,30 @@ describe('the «ملتقى نسبيهما» cards', () => {
       const [a, b] = item.split(',');
       expect(meetTies(graph, a, b).map(step => step.kind), item).not.toHaveLength(0);
     }
+  });
+});
+
+// see docs/feed-cards.md
+describe('the nasab page suggestions', () => {
+  const to = (slug: string, drawn: string[]) => meetSuggestions(people, graph, slug, drawn).map(each => each.to);
+
+  it('offer a drawn person\'s recorded ties whose lines meet his, never someone already drawn', () => {
+    const offered = to('prophet-muhammad', ['prophet-muhammad', 'abu-bakr-as-siddiq']);
+    expect(offered).toContain('aisha-bint-abi-bakr');
+    expect(offered).toContain('az-zubayr-ibn-al-awwam');
+    expect(offered).not.toContain('abu-bakr-as-siddiq');
+    expect(new Set(offered).size).toBe(offered.length);
+    const line = (slug: string) => lineOf(people.find(person => person.slug === slug)!, people);
+    for (const slug of offered) expect(meetingOf(line('prophet-muhammad'), line(slug)), slug).toBeTruthy();
+  });
+
+  it('leave out a father and his children, whose lines are one line', () => {
+    expect(to('abu-bakr-as-siddiq', ['abu-bakr-as-siddiq'])).not.toContain('aisha-bint-abi-bakr');
+  });
+
+  it('give each person once, by the first tie in kin order', () => {
+    const zubayr = meetSuggestions(people, graph, 'az-zubayr-ibn-al-awwam', ['az-zubayr-ibn-al-awwam']);
+    expect(zubayr.find(each => each.to === 'prophet-muhammad')?.kind).toBe('cousin');
   });
 });
 

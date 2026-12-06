@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import { Bed, Bell, BellOff, ChevronLeft, ChevronRight, Check, Moon, Mosque, RotateCcw, Sun, Sunrise } from 'lucide-react-native';
+import { Bed, Bell, BellOff, Check, ChevronLeft, ChevronRight, DoorOpen, Luggage, Moon, Mosque, RotateCcw, Shirt, Sun, Sunrise, Utensils } from 'lucide-react-native';
 import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrPromise, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource } from '@shared/adhkarCite';
 import { searchPattern } from '@shared/bookReader';
@@ -24,7 +24,7 @@ import { adhkarAlerts, prayerPlace } from '@/lib/settings';
 import { bandTone } from '@/lib/marks';
 import type { Palette } from '@/lib/theme';
 
-export const ADHKAR_ICONS = { morning: Sun, evening: Moon, sleep: Bed, waking: Sunrise, 'after-prayer': Mosque } as const;
+export const ADHKAR_ICONS = { morning: Sun, evening: Moon, sleep: Bed, waking: Sunrise, 'after-prayer': Mosque, clothing: Shirt, 'leaving-home': DoorOpen, food: Utensils, travel: Luggage } as const;
 const GAP = 16;
 const REMINDER: Partial<Record<AdhkarOccasion, { time: AdhkarTime; label: string }>> = {
   morning: { time: 'morning', label: 'تذكير بأذكار الصباح بعد الفجر' },

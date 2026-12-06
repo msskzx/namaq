@@ -8,7 +8,9 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["مشاهد"]) --> me
+  in2(["البحث"]) --> me
+  in3(["القرآن"]) --> me
+  in4(["مشاهد"]) --> me
   me -- "رجوع" --> out0["مشاهد"]
   me -- "افتح الحديث كاملًا: ‹›" --> out1["حديث الصحيح"]
 ```
@@ -17,6 +19,8 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
+- [القرآن](quran.md)
 - [مشاهد](scenes.md)
 
 ## What it opens
@@ -25,7 +29,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:139](../../mobile/src/components/DarkSea.tsx#L139) |
 | `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:117](../../mobile/src/components/RahmanScene.tsx#L117) |
-| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:116](../../mobile/src/components/scenes/RahmanPage.tsx#L116) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:114](../../mobile/src/components/scenes/RahmanPage.tsx#L114) |
 
 ## Sheets
 
