@@ -19,7 +19,7 @@ import { goTo } from '@/lib/ways';
 import IconButton from '@/ui/IconButton';
 import Card, { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
-import { storySource } from '@shared/quran/pieceSources';
+import { storySources } from '@shared/quran/pieceSources';
 import { FEATURE_ICON } from '@/components/featureIcons';
 
 const SWIPE = 60;
@@ -88,7 +88,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
       {places.map((place, k) => (
         <View key={place.surah} style={{ gap: 4 }} onLayout={e => onLayoutPlace(place.surah, e.nativeEvent.layout.y)}>
           <CardWithRow palette={palette} gap={4} picked={focus === place.surah}
-            source={sourcesOf([storySource([{ phase: 0, segments: place.segments.map(g => ({ surah: place.surah, range: g.range })) }], 0)])}
+            source={sourcesOf(storySources([{ phase: 0, segments: place.segments.map(g => ({ surah: place.surah, range: g.range })) }], 0))}
             lead={readable && <IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place.name} في المصحف`} onPress={() => readAyah(`${place.surah}:${place.segments[0].range[0]}`)} />}
             row={readable && <>
               <CompareButton place={place} targets={targets.filter(t => t.lead !== t.other && (t.lead === place.surah || t.other === place.surah))} onChoose={setChoosing} palette={palette} />
