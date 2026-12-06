@@ -65,6 +65,8 @@ test.describe('«الأقسام»', () => {
     await open(page, '/library');
     const place = `${SURAH_NAMES[51]} ١–٤`;
     await expect(page.getByRole('heading', { name: 'من الأقسام' })).toBeVisible();
+    // One way in under a card: «افتح». The mushaf stays a long press on the ayah (home feed audit, 2026-12-05).
+    await expect(page.getByRole('button', { name: `افتح ${place} في المصحف` })).toHaveCount(0);
     await page.getByRole('button', { name: `افتح ${place} في الأقسام` }).click();
     await expect(page).toHaveURL(/\/oaths\?at=51%3A1|\/oaths\?at=51:1/);
     await expect(page.getByRole('heading', { name: place, exact: true })).toBeInViewport();

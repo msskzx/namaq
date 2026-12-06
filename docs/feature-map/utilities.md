@@ -8,7 +8,8 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["الذكر"]) --> me
+  in2(["البحث"]) --> me
+  in3(["الذكر"]) --> me
   me -- "…" --> out0["الذكر"]
   me -- "اقرأ جزء اليوم: ‹›" --> out1["المصحف"]
   me -.-> sheet0{{"PlaceSheet"}}
@@ -18,6 +19,7 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
 - [الذكر](dhikr.md)
 
 ## What it opens

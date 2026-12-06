@@ -10,7 +10,8 @@ flowchart RL
   in1(["عادت إليك"]) --> me
   in2(["العلم"]) --> me
   in3(["مدونتي"]) --> me
-  in4(["التراجم"]) --> me
+  in4(["البحث"]) --> me
+  in5(["التراجم"]) --> me
   me -- "افتح ‹›" --> out0["الغزوة"]
   me -.-> sheet0{{"DrawerSheet"}}
 ```
@@ -21,6 +22,7 @@ flowchart RL
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
 - [التراجم](tarajim.md)
 
 ## What it opens
