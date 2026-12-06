@@ -10,8 +10,19 @@ The app gets the same counts, kept small: a sheet for one word and a search page
 - **Long press a word in the mushaf.** The ayah buttons gain one more when the pressed word has a lemma.
   It opens a sheet with the word, «ترد في القرآن N مرة في M آية» and its root, then the ayat as cards with the word in
   colour. A card opens that ayah in the mushaf. A mushaf word holding two lemmas («مِمَّا») picks one at the top.
-- **«ألفاظ القرآن» on the Quran tab.** A search box and a list (the most frequent words when the box is empty). A word
-  opens the same sheet. The help icon says how words are counted.
+- **«ألفاظ القرآن» on the Quran tab.** A search box and a list. A word opens its page. The source line says how words
+  are counted.
+
+## What the list starts with (owner, 2026-12-06)
+
+The list used to open with the most frequent lemmas, so a learner met «مِن، ٱللَّه، مَا، لَا، فِي» and their counts first.
+The owner picked, from four sketched orders, the words Ibn Qutaybah explains in his *Gharib al-Quran*, in his book's order
+(surah by surah), each under its surah's name with the start of his entry in his own words, cut after a whole word
+(`Preserved` with `lines`). A word appears once, at his first entry on it; an entry quoting a phrase counts for the word
+its marks say it explains (`explainedBy`, see the gharib word marks). `gharibWordList` in `shared/quran/gharib.ts`
+builds it; `shared/quran/gharibWordsList.ts` reads the data. A particle he explains (في as «مع») is listed where he
+explains it. Every other word is found by search. With his book turned off in the library, the list falls back to the
+most frequent words.
 
 The opposites chart and the repeated-phrases stats stay on the website. The opposites chart mixes counting rules
 («الآخرة» counts one form, the other words their whole lemma), so it belongs with the numerical-miracles work, where
