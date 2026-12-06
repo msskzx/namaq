@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { num } from '../../shared/quran/arabicNumber';
 import { branchNodes, givenAnswer } from '../../shared/quiz/branchAnswers';
-import { expect, firstBoxes, open, test, writeBlank } from './fixtures';
+import { expect, firstBoxes, open, test, writeBlank, named } from './fixtures';
 import { PartyServer } from './partyServer';
 
 /** Whether the element is on screen and the topmost thing at its middle, so no sheet or bar covers it. */
@@ -131,7 +131,7 @@ test('a party question looked up: the look opens the graph, a right answer after
 
   // The host looks it up: al-Zubayr's ties round him, his mother among them, and the look is counted at once.
   await page.getByRole('button', { name: 'ابحث عن الجواب' }).click();
-  await expect(page.getByRole('heading', { name: 'الزبير بن العوام' }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: named('الزبير بن العوام') }).first()).toBeVisible();
   await expect.poll(() => server.state?.looked).toEqual({ [server.state!.hostId]: true });
   // The look-up sheet keeps the clock in sight (owner, 2026-11-19): nothing covers its middle.
   await expect(uncovered(page.getByRole('dialog').getByLabel('الوقت المتبقي'))).resolves.toBe(true);
@@ -145,7 +145,7 @@ test('a party question looked up: the look opens the graph, a right answer after
   await expect(page.getByText('+١٠')).toBeVisible();
   await expect(guest.getByLabel('بحث عن الجواب').filter({ visible: true })).toHaveCount(1);
   // Under the answer, the same graph for everyone to learn from.
-  await expect(guest.getByRole('heading', { name: 'الزبير بن العوام' }).first()).toBeVisible();
+  await expect(guest.getByRole('heading', { name: named('الزبير بن العوام') }).first()).toBeVisible();
   expect(server.state!.players.map(player => player.score)).toEqual([5, 10]);
   await guestContext.close();
 });
