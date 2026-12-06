@@ -8,11 +8,9 @@ flowchart RL
   style me stroke-width:3px
   in0(["مدونتي"]) --> me
   in1(["الرئيسية"]) --> me
-  in2(["عادت إليك"]) --> me
-  in3(["العلم"]) --> me
-  in4(["الأدوات والأذكار"]) --> me
-  in5(["صفحة الآية"]) --> me
-  in6(["القرآن"]) --> me
+  in2(["الأدوات والأذكار"]) --> me
+  in3(["صفحة الآية"]) --> me
+  in4(["القرآن"]) --> me
   me -- "…" --> out0["صفحة الآية"]
   me -.-> sheet0{{"AyahSheet"}}
   me -.-> sheet1{{"FloatingMenu"}}
@@ -26,8 +24,6 @@ flowchart RL
 
 - [مدونتي](library.md)
 - [الرئيسية](home.md)
-- [عادت إليك](quiz-missed.md)
-- [العلم](quiz-science.md)
 - [الأدوات والأذكار](utilities.md)
 - [صفحة الآية](ayah.md)
 - [القرآن](quran.md)

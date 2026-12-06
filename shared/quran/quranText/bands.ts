@@ -36,3 +36,6 @@ export function mushafBand(word: { hidden: boolean; graded: boolean; ayah: 'play
   if (word.hidden || word.graded) return null;
   return word.ayah ?? (word.forgot ? 'forgot' : word.saved ? 'saved' : null);
 }
+
+export const partLit = <T extends readonly (readonly [number, number])[]>(lit: T, words: number): T | [] =>
+  lit.some(([from, to]) => from <= 0 && to >= words - 1) ? [] : lit;

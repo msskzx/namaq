@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAND_RUNS, bandJoins, bandRuns, mushafBand } from './bands';
+import { BAND_RUNS, bandJoins, bandRuns, mushafBand, partLit } from './bands';
 
 const SAMPLES: (string | undefined)[][] = [
   [],
@@ -48,5 +48,14 @@ describe('mushafBand', () => {
     ['a graded recite word has no band', { graded: true, forgot: true }, null],
   ] as const)('%s', (_name, word, band) => {
     expect(mushafBand({ ...plain, ...word })).toBe(band);
+  });
+});
+
+describe('partLit', () => {
+  it('drops the band when a book cites the whole ayah and keeps it on part of one (owner 2026-12-06)', () => {
+    const words = ['قَالَ', 'رَبِّ', 'ٱجۡعَل', 'لِّيٓ', 'ءَايَةٗۖ'];
+    expect(partLit([[0, words.length - 1]], words.length)).toEqual([]);
+    expect(partLit([[0, 1], [2, words.length - 1]], words.length)).toEqual([[0, 1], [2, words.length - 1]]);
+    expect(partLit([[1, words.length - 1]], words.length)).toEqual([[1, words.length - 1]]);
   });
 });

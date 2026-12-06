@@ -5,6 +5,7 @@ import { sourcesOf } from '@/ui/SourceLine';
 import Chip from '@/ui/Chip';
 import itqan from '@shared/data/quran/itqanBalagha';
 import { num } from '@shared/quran/arabicNumber';
+import { partLit } from '@shared/quran/quranText/bands';
 import { examplePassage, exampleSource, exampleWords, termPassage, termSource, type BalaghaTerm, type TermExample, type TermQuote } from '@shared/quran/balaghaTerms';
 import type { Passage } from '@shared/bookText';
 import { surahNames } from '@/lib/branches';
@@ -45,7 +46,7 @@ export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
 export const ayatName = (ayat: string[]) => placesLabel(ayat, surahNames);
 
 export function ExampleAyat({ example, palette }: { example: Pick<TermExample, 'entry' | 'ayat'>; palette: Palette }) {
-  return <LitAyat ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: exampleWords(itqan, example, key), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
+  return <LitAyat ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: partLit(exampleWords(itqan, example, key), ayahMushafWords(key).length), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
 }
 
 export function TermExampleCard({ example, head, palette }: { example: TermExample & { inDefinition?: boolean }; head?: React.ReactNode; palette: Palette }) {
