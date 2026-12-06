@@ -1,5 +1,5 @@
 import { View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
-import { TextInput } from '@/ui/Text';
+import { Text, TextInput } from '@/ui/Text';
 import { Search } from 'lucide-react-native';
 import { StandardButton } from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
@@ -38,11 +38,12 @@ export function SearchField({ palette, label, value, onChangeText, style, ...inp
   );
 }
 
-export function SearchOpener({ palette, label, onPress, style }: { palette: Palette; label: string; onPress: () => void; style?: StyleProp<ViewStyle> }) {
+export function SearchOpener({ palette, label, hint, onPress, style }: { palette: Palette; label: string; hint: string; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   return (
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
       style={({ pressed }) => [frame(palette), { flexDirection: 'row', alignItems: 'center', height: 40, paddingHorizontal: 12, opacity: pressed ? 0.7 : 1 }, style]}>
       <Search size={18} color={palette.muted} />
+      <Text numberOfLines={1} style={{ flex: 1, paddingHorizontal: 8, color: palette.muted, fontSize: 16, textAlign: 'right', writingDirection: 'rtl' }}>{hint}</Text>
     </Tap>
   );
 }
