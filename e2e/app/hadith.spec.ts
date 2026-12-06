@@ -36,7 +36,7 @@ test('the hadith tab lists the Forty, and one opens with its chain drawn or its 
   await expect(page).toHaveURL(/\/hadith$/);
 });
 
-// Ibn Rajab's eight (Jami' al-'Ulum wal-Hikam, chapters 43–50) under the Forty: his text, and the books he names marked as his.
+// Ibn Rajab's eight (Jami' al-'Ulum wal-Hikam, chapters 43–50) under the Forty: his text, and the books he names.
 test('the eight hadith Ibn Rajab added added hadith are a book of their own, each opening on his text and the books he names', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
@@ -46,8 +46,8 @@ test('the eight hadith Ibn Rajab added added hadith are a book of their own, eac
   await expect(page.getByRole('link', { name: /^الحديث الأول،/ })).toHaveCount(0);
   await page.getByRole('link', { name: /^الحديث السابع والأربعون، عن المقدام/ }).click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=47/);
-  await expect(page.getByLabel(/^الترمذي ٢٣٨٠، سمّاه ابن رجب؛/)).toBeVisible();
-  await expect(page.getByText('سمّاه النووي')).toHaveCount(0);
+  await expect(page.getByText('الترمذي ٢٣٨٠', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'في سنن الترمذي' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'ما قاله العلماء في درجته' })).toBeVisible();
 });
 
