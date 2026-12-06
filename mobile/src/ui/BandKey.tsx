@@ -13,7 +13,7 @@ export default function BandKey({ items, onPress, palette }: { items: { name: st
       style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 18, rowGap: 6, paddingVertical: 8, minHeight: MIN_TAP }}>
       {items.map(item => (
         <View key={item.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <View style={{ width: SWATCH, height: SWATCH, borderRadius: ROUND, backgroundColor: item.tone }} />
+          <View style={{ width: SWATCH, height: SWATCH, borderRadius: ROUND, backgroundColor: item.tone, borderWidth: 1, borderColor: palette.muted }} />
           <Text style={{ color: palette.muted, fontSize: 13 }}>{item.name}</Text>
         </View>
       ))}

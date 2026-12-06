@@ -22,7 +22,7 @@ function Box({ node, palette, linked, scale, meeting }: { node: NasabNode; palet
   const slug = node.people[0];
   const name = node.name + (slug === PROPHET ? ' ﷺ' : '');
   const known = slug ? knownAs(slug) : undefined;
-  const color = slug || meeting ? palette.accent : palette.ink;
+  const color = slug ? palette.accent : palette.ink;
   const label = [name, known, meeting ? 'ملتقى النسب' : undefined].filter(Boolean).join('، ');
   return (
     <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} style={meeting ? { borderColor: palette.accent, borderWidth: MEET_EDGE } : undefined}
