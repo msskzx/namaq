@@ -9,7 +9,7 @@ import type { SahihText } from './sahih';
 import type { AppPerson } from './tarajim';
 import { peopleGraph, type TieKind } from './tarajimGraph';
 import { lineOf, meetingOf } from './tarajimLine';
-import { CALIPHS_MEET, GROUP_MOST, HADITH_RINGS, groupItems, groupOf, groupSources, meetItems, ringList, settledTies, spread, TITLE_COUNTS } from './peopleCards';
+import { CALIPHS_MEET, GROUP_MOST, HADITH_RINGS, groupItems, groupOf, groupSources, meetItems, meetTies, ringList, settledTies, spread, TITLE_COUNTS } from './peopleCards';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -92,14 +92,27 @@ describe('the ring cards', () => {
   });
 });
 
-describe('the «أين يلتقي نسبهما؟» cards', () => {
+describe('the «ملتقى نسبيهما» cards', () => {
   it('give the Prophet ﷺ and the four caliphs a card, and only people whose lines meet', () => {
-    const items = meetItems(people, [['abu-bakr-as-siddiq', 'umar-ibn-al-khattab']]);
+    const items = meetItems(people, [['abu-bakr-as-siddiq', 'umar-ibn-al-khattab']], graph);
     expect(items[0]).toBe(CALIPHS_MEET.join(','));
     const line = (slug: string) => lineOf(people.find(person => person.slug === slug)!, people);
     for (const item of items) {
       const [first, ...rest] = item.split(',');
       for (const slug of rest) expect(meetingOf(line(first), line(slug)), item).toBeTruthy();
+    }
+  });
+
+  // see docs/feed-cards.md
+  it('give a pair a card only for a recorded tie that is not parent, child or sibling', () => {
+    const asked: [string, string][] = [['aban-ibn-said', 'al-hasan-ibn-ali'], ['prophet-muhammad', 'abu-bakr-as-siddiq'], ['ali-ibn-abi-talib', 'al-hasan-ibn-ali']];
+    const items = meetItems(people, asked, graph);
+    expect(items).toContain('prophet-muhammad,abu-bakr-as-siddiq');
+    expect(items).not.toContain('aban-ibn-said,al-hasan-ibn-ali');
+    expect(items).not.toContain('ali-ibn-abi-talib,al-hasan-ibn-ali');
+    for (const item of items.slice(1)) {
+      const [a, b] = item.split(',');
+      expect(meetTies(graph, a, b).map(step => step.kind), item).not.toHaveLength(0);
     }
   });
 });

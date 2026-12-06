@@ -1,5 +1,5 @@
 import { createContext, isValidElement, memo, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, Dimensions, View } from 'react-native';
+import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { COLUMN_GAP, PageWidthProvider, usePageWidth } from '@/ui/column';
 import { useFocusEffect, type Href } from 'expo-router';
 import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, Users, type LucideProps } from 'lucide-react-native';
@@ -19,13 +19,13 @@ import InTurn from '@/ui/InTurn';
 import peoplePairs from '@shared/peoplePairs.json';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { awaitingOwner, factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Saying from '@/ui/Saying';
 import Chip from '@/ui/Chip';
-import { findPerson, GRAPH, PEOPLE, personName, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
+import { findPerson, GRAPH, PEOPLE, personName, PROPHET, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
 import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, type NameFact } from '@shared/tarajimNames';
 import { chainSentence, groupWord } from '@shared/tarajimGraph';
@@ -78,7 +78,7 @@ import { TafsirPassage, tafsirSources } from './AyahPreviewSheet';
 import { oathList, openingList } from '@/lib/quranViews';
 import TiesRing, { foldedKinds, personNode, RoundRing, ringName, ringRoom, roundLayout, TieSheet, tiesOf, DoubtedSheet } from './TiesRing';
 import LifeColumns from './LifeColumns';
-import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, meetSources, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
+import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, meetSources, meetTies, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import type { Tie } from '@shared/tarajimGraph';
 import BattleMap from './battles/BattleMap';
@@ -208,7 +208,7 @@ function SwapButton<K extends string>({ options, value, onChange, Icons }: { opt
 const DRAWING_ICONS: Record<DrawingOrText, IconType> = { drawing: Network, text: TextAlignEnd };
 const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords };
 
-function Post({ head, open, press, actions, share, picture, source, palette, whole = false, children }: { head: React.ReactNode;
+function Post({ head, open, press, actions, share, picture, source, palette, whole = false, foot, children }: { head: React.ReactNode;
   open?: React.ReactNode;
   press?: { onPress: () => void; label?: string; hint?: string };
   actions?: React.ReactNode;
@@ -216,6 +216,7 @@ function Post({ head, open, press, actions, share, picture, source, palette, who
   picture?: { head: React.ReactNode; body: React.ReactNode };
   source?: Source[];
   whole?: boolean;
+  foot?: React.ReactNode;
   palette: Palette; children: React.ReactNode }) {
   const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, head.props.sub].filter(Boolean).join(' · ') : '';
   const menu = useNotMine();
@@ -225,7 +226,7 @@ function Post({ head, open, press, actions, share, picture, source, palette, who
       <CardWithRow palette={palette} pad={0} clip cap={!whole} onPress={press?.onPress} accessibilityLabel={press?.label} accessibilityHint={press?.hint}
         lead={open} row={<>{actions}<SaveAction text={named} />{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} palette={palette}>{picture?.body ?? children}</CardShare>
-          : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)}>{children}</CardWithRow>
+          : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{children}</CardWithRow>
     </View>
   );
 }
@@ -671,18 +672,33 @@ function LivesPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
+const MEET_PAD = 14;
+const MEET_GAP = 10;
 function MeetPost({ id, palette }: { id: string; palette: Palette }) {
+  const { height: screen } = useWindowDimensions();
+  const [tieRow, setTieRow] = useState(0);
   const slugs = id.split(',');
   if (!slugs.every(slug => findPerson(slug))) return null;
   const caliphs = id === CALIPHS_MEET.join(',');
   const names = slugs.map(slug => personName(findPerson(slug)!));
   const open = () => goTo({ pathname: '/nasab', params: { slug: slugs.join(',') } });
+  const ties = caliphs ? [] : meetTies(GRAPH, slugs[0], slugs[1]);
+  const sub = caliphs ? names.slice(1).join('، ') : `${names[0]} و${names[1]}`;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={caliphs ? 'أين يلتقي نسبه ﷺ بنسب الخلفاء الأربعة؟' : 'أين يلتقي نسبهما؟'}
-      sub={caliphs ? names.slice(1).join('، ') : `${names[0]} و${names[1]}`} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={caliphs ? 'ملتقى نسبه ﷺ بأنساب الخلفاء الأربعة' : 'ملتقى نسبيهما'}
+      sub={sub} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="افتح النسب" onPress={open} palette={palette} />}
-      source={withNote(sourcesOf(uniqueSources(meetSources(PEOPLE, slugs))), NASAB_NOTE)}>
-      <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard /></View>
+      source={withNote(sourcesOf(uniqueSources([...stepSources(ties), ...meetSources(PEOPLE, slugs)])), NASAB_NOTE)}>
+      <View style={{ padding: MEET_PAD, gap: MEET_GAP }}>
+        {ties.length > 0 && (
+          <View onLayout={event => setTieRow(event.nativeEvent.layout.height)} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingBottom: 10, borderBottomWidth: 1, borderColor: palette.rule }}>
+            <Text style={{ color: palette.muted, fontSize: 14 }}>الصلة</Text>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{chainSentence(GRAPH, ties, node => (node.slug === PROPHET ? 'رسول الله ﷺ' : sentenceName(node)))}</Text>
+          </View>
+        )}
+        <NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard
+          tallest={Math.round(screen * CARD_CAP_SHARE) - 2 * MEET_PAD - (ties.length > 0 ? tieRow + MEET_GAP : 0)} />
+      </View>
     </Post>
   );
 }
@@ -843,10 +859,10 @@ function OpeningCardPost({ id, palette }: { id: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.openings} title="من فواتح السور" sub={card.title} open={topic('/openings', 'افتح فواتح السور')} palette={palette} />}
       open={<OpenButton label={`افتح «${card.title}» في فواتح السور`} onPress={open} palette={palette} />}
-      source={sourcesOf(openingSources(card))}>
+      source={sourcesOf(openingSources(card))}
+      foot={<View style={{ paddingHorizontal: 16 }}><MarkLegend kinds={likenessesIn(card.rows.flatMap(row => row.words.map(word => ('text' in word ? word.mark?.kind : undefined))))} palette={palette} /></View>}>
       <View style={{ paddingHorizontal: 16, paddingTop: 9 }}>
         <OpeningRows card={card} palette={palette} />
-        <MarkLegend kinds={likenessesIn(card.rows.flatMap(row => row.words.map(word => ('text' in word ? word.mark?.kind : undefined))))} palette={palette} />
       </View>
     </Post>
   );

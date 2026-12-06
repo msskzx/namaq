@@ -26,9 +26,9 @@ function useLifted() {
   return [lifted, slot] as const;
 }
 
-const FADE = 72;
+export const CARD_FADE = 72;
 
-export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
+export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, foot, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
   lead?: React.ReactNode;
   row?: React.ReactNode;
   menu?: MoreItem[];
@@ -36,6 +36,7 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   whole?: React.ReactNode;
   source?: Source[];
   sourceLine?: (named: Source[], all: Source[]) => React.ReactNode;
+  foot?: React.ReactNode;
   children: React.ReactNode }) {
   const [lifted, slot] = useLifted();
   const [handed, setHanded] = useState<[string, Source[]][]>([]);
@@ -65,9 +66,10 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
             {cap ? (
               <View style={{ maxHeight: most, overflow: 'hidden' }}>
                 <View style={{ gap: card.gap }} onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
-                {capped && <FadeEdge height={FADE} palette={palette} />}
+                {capped && <FadeEdge height={CARD_FADE} palette={palette} />}
               </View>
             ) : children}
+            {foot}
           </Card>
         </RowSlot.Provider>
       </SourceSlotContext.Provider>

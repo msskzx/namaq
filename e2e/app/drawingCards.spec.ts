@@ -131,11 +131,11 @@ test.describe('«أصهاره»', () => {
   });
 });
 
-test.describe('«أين يلتقي نسبه ﷺ بنسب الخلفاء الأربعة؟»', () => {
+test.describe('«ملتقى نسبه ﷺ بأنساب الخلفاء الأربعة»', () => {
   test.use({ seed: saved('meet', 'prophet-muhammad,abu-bakr-as-siddiq,umar-ibn-al-khattab,uthman-ibn-affan,ali-ibn-abi-talib') });
   test('draws the five lines and opens the nasab page with all five', async ({ page }) => {
     await open(page, '/library');
-    await expect(page.getByText(/^أين يلتقي نسبه ﷺ/)).toBeVisible();
+    await expect(page.getByText(/^ملتقى نسبه ﷺ/)).toBeVisible();
     // The fathers they share above the meeting are one «…» node of the tree, which opens them as nodes (owner, 2026-11-22).
     await expect(page.getByText('لؤي', { exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: loose(/^أظهر الآباء فوق كعب/) }).click();

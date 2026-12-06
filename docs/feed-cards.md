@@ -74,8 +74,10 @@ phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:
   for a man, his wives and their fathers, when there are two fathers or more.
 - حياتهما (`LivesPost`): two lives side by side (`LifeColumns`, the «حياتهما» page's view), for pairs that share a battle
   or an event, spread so one person does not fill card after card.
-- أين يلتقي نسبهما؟ (`MeetPost`): `NasabTree` for the Prophet ﷺ and the four caliphs, then the pairs the «أين
-  يلتقي النسبان؟» quiz asks.
+- ملتقى نسبيهما (`MeetPost`): `NasabTree` for the Prophet ﷺ and the four caliphs, then the pairs the «أين
+  يلتقي النسبان؟» quiz asks that the books tie directly (marriage, cousins, companionship; owner 2026-12-06), the tie
+  written under the names with its source. A reading card, so a name, not a question; the tree
+  itself shows where the lines meet (owner 2026-12-06: no colouring added).
 - Rings (`RingPost`, `RoundRing` in `TiesRing.tsx`): one kind of a person's ties that his full ring folds into a count
   (the Prophet's ﷺ wives, children, cousins), a title whose holders the data holds whole («العشرة المبشرون بالجنة»), and
   two hadith of the Sahihayn that name a group with the Prophet ﷺ in the middle (al-Bukhari 3693 / Muslim 2403, Muslim
@@ -206,4 +208,4 @@ timeline), رتّب, من شهدها؟ / من أمير السرية؟, فيمَ 
 - «مشاهد» has no quiz kind yet: what the darknesses stand for differs between the scholars (each shown by name), so a question
   would ask a disputed point. An order question on the layers is a candidate once more scenes exist. «الرحمن» is still pages
   of ayat and hadith that the Quran and hadith quizzes already ask about.
-- Tarajim: the battles have the moment card and the sira stories the story card; the people have «من التراجم», «صلة», «من حياته», «لقب وصاحبه», «كنية وصاحبها», «نسبه», «صلاته», «صلة بينهم», «حياتهما», «أين يلتقي نسبهما؟» and the rings.
+- Tarajim: the battles have the moment card and the sira stories the story card; the people have «من التراجم», «صلة», «من حياته», «لقب وصاحبه», «كنية وصاحبها», «نسبه», «صلاته», «صلة بينهم», «حياتهما», «ملتقى نسبيهما» and the rings.
