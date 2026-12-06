@@ -28,7 +28,18 @@ function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palet
   );
 }
 
-type Tree = { palette: Palette; linked: boolean; scale: number };
+type Tree = { palette: Palette; linked: boolean; scale: number; fold: boolean; opened: readonly string[]; open: (key: string) => void };
+
+const KEEP_BELOW = 2;
+
+function Hidden({ count, below, tree, onPress }: { count: number; below: string; tree: Tree; onPress: () => void }) {
+  const { palette, scale } = tree;
+  return (
+    <Card palette={palette} node pad={[6 * scale, 12 * scale]} accessibilityRole="button" accessibilityLabel={`أظهر الآباء فوق ${below}: ${count}`} onPress={onPress}>
+      <Text style={{ color: palette.muted, fontSize: 16 * scale, textAlign: 'center' }}>…</Text>
+    </Card>
+  );
+}
 
 function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tree }) {
   const { palette, scale } = tree;
@@ -37,13 +48,19 @@ function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tre
   while (run[run.length - 1].children.length === 1) run.push(run[run.length - 1].children[0]);
   const last = run[run.length - 1];
   const at = (i: number) => [path, ...run.slice(1, i + 1).map(n => n.key)].join('/');
+  const hidden = tree.fold && last.children.length === 0 && !tree.opened.includes(path) ? run.length - 1 - KEEP_BELOW : 0;
+  const shown = hidden > 1 ? [run[0], ...run.slice(run.length - KEEP_BELOW)] : run;
   return (
     <View style={{ alignItems: 'center' }}>
-      {run.map((father, i) => (
+      {shown.map((father, i) => (
         <View key={`${i}:${father.key}`} style={{ alignItems: 'center' }}>
           <Box node={father} palette={palette} linked={tree.linked} scale={scale} />
           {father.children.length > 0 && <View style={stem} />}
           {father.children.length === 1 && <View style={{ ...stem, height: stem.height + LINE }} />}
+          {hidden > 1 && i === 0 && <>
+            <Hidden count={hidden} below={shown[1].name} tree={tree} onPress={() => tree.open(path)} />
+            <View style={{ ...stem, height: stem.height * 2 + LINE }} />
+          </>}
         </View>
       ))}
       {last.children.length > 1 && (
@@ -99,7 +116,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   }) : [];
   const chain = (slug: string, line: Parameters<typeof chainOf>[1], to: number) => chainOf(findPerson(slug)!, line, to);
   const sources = [...new Set(lines.flatMap(({ line }) => line.map(n => n.from)))].map(s => findPerson(s)?.fullName).filter(f => !!f);
-  const tree = (scale: number): Tree => ({ palette, linked, scale });
+  const tree = (scale: number): Tree => ({ palette, linked, scale, fold: inCard, opened, open: key => setOpened([...opened, key]) });
   const bodyText = { color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const };
   const body = <>
     {shown === 'drawing' || (!withText && !single) ? roots.map((root, r) => {
