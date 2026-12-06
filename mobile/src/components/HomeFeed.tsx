@@ -679,13 +679,21 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
   const names = slugs.map(slug => personName(findPerson(slug)!));
   const open = () => goTo({ pathname: '/nasab', params: { slug: slugs.join(',') } });
   const ties = caliphs ? [] : meetTies(GRAPH, slugs[0], slugs[1]);
-  const sub = caliphs ? names.slice(1).join('، ') : ties.length ? chainSentence(GRAPH, ties, personName) : `${names[0]} و${names[1]}`;
+  const sub = caliphs ? names.slice(1).join('، ') : `${names[0]} و${names[1]}`;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={caliphs ? 'ملتقى نسبه ﷺ بأنساب الخلفاء الأربعة' : 'ملتقى نسبيهما'}
       sub={sub} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="افتح النسب" onPress={open} palette={palette} />}
       source={withNote(sourcesOf(uniqueSources([...stepSources(ties), ...meetSources(PEOPLE, slugs)])), NASAB_NOTE)}>
-      <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard /></View>
+      <View style={{ padding: 14, gap: 10 }}>
+        {ties.length > 0 && (
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingBottom: 10, borderBottomWidth: 1, borderColor: palette.rule }}>
+            <Text style={{ color: palette.muted, fontSize: 14 }}>الصلة</Text>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{chainSentence(GRAPH, ties, personName)}</Text>
+          </View>
+        )}
+        <NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard />
+      </View>
     </Post>
   );
 }
