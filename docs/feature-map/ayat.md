@@ -6,13 +6,15 @@
 flowchart RL
   me["الآيات"]
   style me stroke-width:3px
-  in0(["القرآن"]) --> me
+  in0(["البحث"]) --> me
+  in1(["القرآن"]) --> me
   me -- "…" --> out0["صفحة الآية"]
   me -- "…" --> out1["آيات السورة"]
 ```
 
 ## Ways in
 
+- [البحث](search.md)
 - [القرآن](quran.md)
 
 ## What it opens
