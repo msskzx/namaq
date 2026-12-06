@@ -4097,7 +4097,7 @@
  },
  {
   "file": "mobile/src/screens/hadithUnit.tsx",
-  "line": 63,
+  "line": 64,
   "owner": "HadithUnitScreen",
   "key": "back",
   "label": null,
@@ -4110,7 +4110,7 @@
  },
  {
   "file": "mobile/src/screens/hadithUnit.tsx",
-  "line": 67,
+  "line": 69,
   "owner": "HadithUnitScreen",
   "key": "open",
   "label": null,

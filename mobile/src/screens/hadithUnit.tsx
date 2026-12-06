@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, Send } from 'lucide-react-native';
-import { DRAW_MODES, type DrawMode, type ReaderPage } from '@shared/hadith';
-import { unitWords, type UnitReport } from '@shared/hadith/reportText';
+import { DRAW_MODES, type DrawMode } from '@shared/hadith';
+import { unitSharh, unitWords, type UnitReport, type UnitSharh } from '@shared/hadith/reportText';
 import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -26,7 +26,7 @@ import { hadithUnit } from '@/lib/hadith';
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' as const });
 
-function Pages({ pages, palette }: { pages: ReaderPage[]; palette: Palette }) {
+function Pages({ pages, palette }: { pages: UnitSharh['reader']; palette: Palette }) {
   const [index, setIndex] = useState(0);
   const page = pages[index];
   return (
@@ -37,7 +37,8 @@ function Pages({ pages, palette }: { pages: ReaderPage[]; palette: Palette }) {
         <Button label="التالية" disabled={index === pages.length - 1} onPress={() => setIndex(index + 1)} />
       </View>
       <Text style={body(palette)}>
-        {page.parts.map((part, i) => <Text key={i} style={part.mark ? { color: palette.onHighlight, backgroundColor: palette.highlight } : undefined}>{part.text}</Text>)}
+        {page.parts.map((part, i) => <Preserved key={i} passage={part.words} quran={part.mark ? palette.onHighlight : palette.quote} selectable={false}
+          style={part.mark ? { color: palette.onHighlight, backgroundColor: palette.highlight } : undefined} />)}
       </Text>
     </View>
   );
@@ -63,6 +64,7 @@ export default function HadithUnitScreen() {
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   if (!view) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
   const isSharh = view.explains.length > 0;
+  const sharh = unitSharh(view, unit => hadithUnit(unit)?.book);
   const remarks = view.reports.filter(report => report.voice === 'AUTHOR');
   const open = (unit: string) => goTo({ pathname: '/hadith-unit', params: { unit } });
   const source = sourcesOf([unitSource(view)]);
@@ -101,32 +103,32 @@ export default function HadithUnitScreen() {
             <UnitWords unit={view} report={report} palette={palette} />
           </Section>
         ))}
-        {view.reader && view.reader.length > 0 && <Section title="نص الكتاب كما طُبع" palette={palette} source={source}><Pages pages={view.reader} palette={palette} /></Section>}
-        {view.notes.length > 0 && (
+        {sharh.reader.length > 0 && <Section title="نص الكتاب كما طُبع" palette={palette} source={source}><Pages pages={sharh.reader} palette={palette} /></Section>}
+        {sharh.notes.length > 0 && (
           <Section title="ما يقوله الشارح عن هذا الحديث" palette={palette} source={source} share={share}>
-            {view.notes.map((note, i) => (
+            {sharh.notes.map((note, i) => (
               <View key={i}>
-                <Text style={body(palette)}>{note.text}</Text>
-                {note.narrator ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>التعليق على الراوي: {note.narrator}</Text> : null}
+                <Preserved passage={note.words} quran={palette.quote} style={body(palette)} />
+                {note.narrator ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>التعليق على الراوي: <Preserved passage={note.narrator} quran={palette.quote} selectable={false} /></Text> : null}
               </View>
             ))}
           </Section>
         )}
-        {view.explains.map(item => (
+        {sharh.explains.map(item => (
           <Section key={item.unit} title="الحديث الذي يشرحه" palette={palette} source={source} row={read(item.unit, 'اقرأ الحديث')} share={share}>
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>هذا النص شرحٌ لحديث في {item.book}، ويحدده بما طُبع في أوله:</Text>
-            <Text style={body(palette)}>{item.basis}</Text>
+            <Preserved passage={item.basis} quran={palette.quote} style={body(palette)} />
           </Section>
         ))}
-        {view.sameEvent.map(item => (
+        {sharh.sameEvent.map(item => (
           <Section key={item.unit} title={`الواقعة نفسها في ${item.book}`} palette={palette} row={read(item.unit, `اقرأ الحديث في ${item.book}`)}>
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>حسب {item.source}:</Text>
-            <Text style={body(palette)}>{item.basis}</Text>
+            <Preserved passage={item.basis} quran={palette.quote} style={body(palette)} />
           </Section>
         ))}
-        {view.explainedBy.map(item => (
+        {sharh.explainedBy.map(item => (
           <Section key={item.unit} title="ما قاله ابن حجر عن هذا الحديث" palette={palette} row={read(item.unit, 'اقرأ صفحات الشرح')}>
-            {item.texts.map((text, i) => <Text key={i} style={body(palette)}>{text}</Text>)}
+            {item.texts.map((text, i) => <Preserved key={i} passage={text} quran={palette.quote} style={body(palette)} />)}
           </Section>
         ))}
       </ScrollView>
