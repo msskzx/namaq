@@ -3,7 +3,7 @@ import stories from '../../shared/data/events/stories.json';
 import type { AppStory } from '../../shared/stories/story';
 import { storyOrder, storyPages } from '../../shared/stories/pages';
 
-// The sira stories (owner, 2026-11-18): from the tarajim tab, «قصص السيرة» by tag, and a story whole as the source tells
+// The sira stories (owner, 2026-11-18): from the tarajim tab, «قصص السيرة», and a story whole as the source tells
 // it, in moments, with the ayat recited in full in the mushaf's lines and the source's other reports folded
 // (shared/data/events/stories.json).
 test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fussilat 1-13 and the other reports folded', async ({ page }) => {
@@ -11,11 +11,9 @@ test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fuss
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: 'قصص السيرة' }).click();
   await expect(page.getByRole('textbox', { name: 'ابحث في قصص السيرة' }).filter({ visible: true })).toBeVisible();
-  // The first year page is «قبل الهجرة», on al-Bukhari's chapters (owner, 2026-11-23); a tag narrows every year.
-  await page.getByRole('button', { name: 'إسلامهم' }).click();
-  await expect(page.getByRole('button', { name: 'أذى المشركين بمكة' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'إسلامهم' }).click();
-  await page.getByRole('button', { name: 'أذى المشركين بمكة' }).first().click();
+  // The first year page is «قبل الهجرة», on al-Bukhari's chapters (owner, 2026-11-23), each chapter open with its
+  // stories one tap away (owner, 2026-12-05).
+  await expect(page.getByRole('heading', { name: 'أذى المشركين بمكة' }).first()).toBeVisible();
   await page.getByRole('link', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ' }).first().click();
   await expect(page).toHaveURL(/\/story\?slug=utbah-offers-and-hears-fussilat$/);
   await expect(page.getByRole('heading', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ' })).toBeVisible();

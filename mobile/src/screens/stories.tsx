@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useDeferredValue, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronLeft, ChevronUp, List } from 'lucide-react-native';
@@ -20,10 +20,8 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back, goTo } from '@/lib/ways';
-import { STORIES, STORY_CHAPTERS, STORY_PAGES, STORY_TAGS } from '@/lib/stories';
-import { storyPages } from '@shared/stories/pages';
-import Chip from '@/ui/Chip';
-import RowScroll from '@/ui/RowScroll';
+import { STORIES, STORY_CHAPTERS, STORY_PAGES } from '@/lib/stories';
+import { FEATURE_ICON } from '@/components/featureIcons';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -32,36 +30,63 @@ type Scroller = ComponentRef<typeof ScrollView>;
 
 const openStory = (slug: string) => goTo({ pathname: '/story', params: { slug } });
 
-function StoryRow({ name, slug, palette, onLeave }: { name: string; slug: string; palette: Palette; onLeave?: () => void }) {
+function StoryRow({ name, slug, palette, onLeave, top = true }: { name: string; slug: string; palette: Palette; onLeave?: () => void; top?: boolean }) {
   return (
-    <TapRow onPress={() => { onLeave?.(); openStory(slug); }} role="link" label={name} style={{ alignItems: 'center', gap: 6, borderTopWidth: 1, borderColor: `${palette.rule}70` }}>
+    <TapRow onPress={() => { onLeave?.(); openStory(slug); }} role="link" label={name} style={{ alignItems: 'center', gap: 6, borderTopWidth: top ? 1 : 0, borderColor: `${palette.rule}70` }}>
       <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{name}</Text>
       <ChevronLeft size={18} color={palette.muted} />
     </TapRow>
   );
 }
 
-function ChapterCard({ chapter, palette, startOpen = false, onLeave }: { chapter: StoryChapter; palette: Palette; startOpen?: boolean; onLeave?: () => void }) {
-  const [open, setOpen] = useState(startOpen);
+function BattleLink({ slug, palette, onLeave, row = false }: { slug: string; palette: Palette; onLeave?: () => void; row?: boolean }) {
+  return (
+    <TapRow onPress={() => { onLeave?.(); goTo({ pathname: '/battle', params: { slug } }); }} role="link" label="صفحة الغزوة"
+      style={[{ alignItems: 'center', gap: 6 }, row ? { borderTopWidth: 1, borderColor: `${palette.rule}70` } : null]}>
+      <FEATURE_ICON.battles size={18} color={palette.accent} />
+      <Text style={{ flex: row ? 1 : undefined, color: palette.accent, fontSize: 15, textAlign: 'right' }}>صفحة الغزوة</Text>
+      {row ? <ChevronLeft size={16} color={palette.accent} /> : null}
+    </TapRow>
+  );
+}
+
+function ChapterStories({ chapter, palette, onLeave, bare = false }: { chapter: StoryChapter; palette: Palette; onLeave?: () => void; bare?: boolean }) {
+  return chapter.stories.map((story, i) => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} onLeave={onLeave} top={!(bare && i === 0)} />);
+}
+
+function ChapterCard({ chapter, palette }: { chapter: StoryChapter; palette: Palette }) {
   const battle = CHAPTER_BATTLE[chapter.name];
+  const named = !(chapter.stories.length === 1 && chapter.stories[0].name === chapter.name);
+  return (
+    <Card palette={palette} pad={[4, 14]} gap={0}>
+      {battle ? (
+        <TapRow onPress={() => goTo({ pathname: '/battle', params: { slug: battle } })} role="link" label={chapter.name} hint="صفحة الغزوة" style={{ alignItems: 'center', gap: 6 }}>
+          <FEATURE_ICON.battles size={18} color={palette.accent} />
+          <Text accessibilityRole="header" style={{ flex: 1, color: palette.accent, fontSize: 16, textAlign: 'right' }}>{chapter.name}</Text>
+          <ChevronLeft size={16} color={palette.accent} />
+        </TapRow>
+      ) : named ? (
+        <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingTop: 6, paddingBottom: 4 }}>{chapter.name}</Text>
+      ) : null}
+      <ChapterStories chapter={chapter} palette={palette} bare={!battle && !named} />
+    </Card>
+  );
+}
+
+function FoldedChapterCard({ chapter, palette, startOpen = false, onLeave }: { chapter: StoryChapter; palette: Palette; startOpen?: boolean; onLeave?: () => void }) {
+  const [open, setOpen] = useState(startOpen);
   const others = chapter.stories.map(story => story.name).filter(name => name !== chapter.name);
+  const battle = CHAPTER_BATTLE[chapter.name];
   return (
     <Card palette={palette} pad={[4, 14]} gap={0}>
       <TapRow onPress={() => setOpen(was => !was)} expanded={open} label={chapter.name} style={{ alignItems: 'center', gap: 8 }}>
         <Text style={{ flex: 1, color: palette.ink, fontSize: 19, textAlign: 'right' }}>{chapter.name}</Text>
         {open ? <ChevronUp size={18} color={palette.muted} /> : <ChevronDown size={18} color={palette.muted} />}
       </TapRow>
-      {open ? (
-        <>
-          {chapter.stories.map(story => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} onLeave={onLeave} />)}
-          {battle ? (
-            <TapRow onPress={() => { onLeave?.(); goTo({ pathname: '/battle', params: { slug: battle } }); }} role="link" style={{ alignItems: 'center', gap: 6, borderTopWidth: 1, borderColor: `${palette.rule}70` }}>
-              <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>صفحة الغزوة</Text>
-              <ChevronLeft size={16} color={palette.accent} />
-            </TapRow>
-          ) : null}
-        </>
-      ) : others.length ? (
+      {open ? <>
+        <ChapterStories chapter={chapter} palette={palette} onLeave={onLeave} />
+        {battle ? <BattleLink slug={battle} palette={palette} onLeave={onLeave} row /> : null}
+      </> : others.length ? (
         <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 14, textAlign: 'right', paddingBottom: 8 }}>
           {others.join('، ')}
         </Text>
@@ -76,9 +101,6 @@ function YearPage({ page, width, height, top, bottom, palette, scrollers }: { pa
     <ScrollView ref={node => { if (node) scrollers.set(page.key, node); else scrollers.delete(page.key); }} onScroll={shrink} scrollEventThrottle={16} style={{ width, height, direction: 'rtl' }} contentContainerStyle={{ padding: 16, paddingTop: top + 16, paddingBottom: bottom, gap: 10 }}>
       <View style={{ gap: 2 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{page.title}</Text>
-        <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
-          {page.key === 'none' ? 'ما لم يضعه مصدر في سنة، على أبواب صحيح البخاري' : 'على أبواب صحيح البخاري'}
-        </Text>
         {page.refs.length ? <Reference sources={[{ line: 'مصدر السنة', quotes: page.refs }]} palette={palette} /> : null}
       </View>
       {page.chapters.map(chapter => <ChapterCard key={chapter.name} chapter={chapter} palette={palette} />)}
@@ -97,15 +119,15 @@ function Contents({ open, onClose, startAt, palette }: { open: boolean; onClose:
         </View>
         {STORY_CHAPTERS.map(chapter => (chapter.name === startAt
           ? <View key={`${chapter.name}*`} onLayout={event => sheet.current?.scrollTo({ y: event.nativeEvent.layout.y, animated: false })}>
-            <ChapterCard chapter={chapter} palette={palette} startOpen onLeave={onClose} />
+            <FoldedChapterCard chapter={chapter} palette={palette} startOpen onLeave={onClose} />
           </View>
-          : <ChapterCard key={chapter.name} chapter={chapter} palette={palette} onLeave={onClose} />))}
+          : <FoldedChapterCard key={chapter.name} chapter={chapter} palette={palette} onLeave={onClose} />))}
       </ScrollView>
     </Sheet>
   );
 }
 
-const storyText = (story: AppStory) => [story.name, story.chapter, story.place?.value ?? '', ...story.tags,
+const storyText = (story: AppStory) => [story.name, story.chapter, story.place?.value ?? '',
   ...(story.reports[0]?.moments ?? []).flatMap(moment => [moment.title, moment.text])].join(' ');
 const STORY_TEXT = new Map<string, string>();
 const textOf = (story: AppStory) => { let text = STORY_TEXT.get(story.slug); if (text === undefined) STORY_TEXT.set(story.slug, text = storyText(story)); return text; };
@@ -140,8 +162,7 @@ export default function StoriesScreen() {
   useOnChange([chapter], () => { if (chapter) router.setParams({ chapter: undefined }); });
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
-  const [tag, setTag] = useState<string | null>(null);
-  const pages = useMemo(() => (tag ? storyPages(STORIES.filter(story => story.tags.includes(tag))) : STORY_PAGES), [tag]);
+  const pages = STORY_PAGES;
   const [at, setAt] = useState(0);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const list = useRef<FlatList<StoriesPage>>(null);
@@ -173,16 +194,6 @@ export default function StoriesScreen() {
         </ScrollView>
       ) : <>
       <UnderBar onHeight={setUnder}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 4, gap: 6 }}>
-        <RowScroll gap={6}>
-          {STORY_TAGS.map(name => <Chip key={name} label={name} on={tag === name} small palette={palette} onPress={() => {
-            setTag(was => (was === name ? null : name));
-            shown.current = 0;
-            setAt(0);
-            list.current?.scrollToOffset({ offset: 0, animated: false });
-          }} />)}
-        </RowScroll>
-      </View>
       <StripTabs labels={pages.map(page => page.label)} names={pages.map(page => page.title)} at={at} onPick={go} palette={palette} />
       </UnderBar>
       <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
