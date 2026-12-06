@@ -5,5 +5,6 @@ export const BOOK_DATA: Partial<Record<BookId, () => Promise<unknown>>> = {
   kashshaf: async () => (await import('../../shared/data/quran/kashshaf')).default,
   kirmani: async () => (await import('../../shared/data/quran/mutashabihKirmani')).default,
   iskafi: async () => (await import('../../shared/data/quran/mutashabihIskafi')).default,
+  maqayis: async () => (await import('../../shared/data/lexicon/maqayis')).default,
   zubayr: async () => (await import('../../shared/data/quran/mutashabihZubayr')).default,
 };

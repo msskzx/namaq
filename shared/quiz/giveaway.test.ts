@@ -11,8 +11,6 @@ import gharib from '../data/quran/gharib';
 const READ: Record<string, string> = {
   'QIRAAT:7:43:1': 'the ayah has another «ما» before «لنهتدي»; Ibn Amir\'s «ما كنا» (no و) is not told by it',
   'QIRAAT:5:110:2': '«طيرا» later in the ayah is another word; how «الطير» is read is not told by it',
-  'HADITH_BOOK:35': '«المسلم» in the hadith is the believer, not the book of Muslim',
-  'HADITH_BOOK:36': '«المسلم» in the hadith is the believer, not the book of Muslim',
   'SURAH_AIM:47': 'al-Biqa\'i\'s «حتى يلزموهم الصغار، أو يبطلوا ضلالهم» is one aim\'s two outcomes of the jihad, not a second reading of it',
 };
 
@@ -34,7 +32,7 @@ describe('no question gives its answer away', () => {
     for (const key of Object.keys(READ)) expect(all.some(question => question.key === key && givesAway(question)), key).toBe(true);
   });
 
-  it('«ما صلته به؟» never asks two people whose names already say the tie', () => {
+  it('«ما الصلة بينهما؟» never asks two people whose names already say the tie', () => {
     expect(tieTold('عمر بن أبي سلمة', 'أبو سلمة بن عبد الأسد')).toBe('child');
     expect(tieTold('عمر بن الخطاب', 'حفصة بنت عمر')).toBe('parent');
     expect(tieTold('زيد بن الخطاب', 'عمر بن الخطاب')).toBe('sibling');
@@ -61,7 +59,7 @@ describe('wrong choices come from inside the chosen part of the Quran', () => {
     const kind = CHOICE_KINDS.find(k => k.id === 'SURAH')!;
     for (const question of kind.questions(juz30, 'medium', seededRandom(2))) for (const choice of question.choices) expect(inside(`${choice.value}:1`) || inside(`${choice.value}:2`)).toBe(true);
   });
-  it('«لأي آية هذا التفسير؟» and «ما معنى؟» offer only ayat inside it', () => {
+  it('«لأي آية هذا التفسير؟» and «ما المعنى؟» offer only ayat inside it', () => {
     for (const id of ['TAFSIR', 'MEANING']) {
       const kind = CHOICE_KINDS.find(k => k.id === id)!;
       for (const question of kind.questions(juz30, 'medium', seededRandom(2))) {

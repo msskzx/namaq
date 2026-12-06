@@ -1,12 +1,13 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Download, RotateCw, Trash2 } from 'lucide-react-native';
-import { BOOK_KINDS, BOOKS, type Book, type BookKind } from '@shared/books';
+import { BOOK_KINDS, APP_BOOKS, type Book, type BookKind } from '@shared/books';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import { addBook, bookState, removeBook, useBooks } from '@/lib/books';
 import { type Palette } from '@/lib/theme';
 import Card from '@/ui/Card';
 import LoadingDots from '@/ui/LoadingDots';
+import IconButton from '@/ui/IconButton';
 
 export const size = (book: Book) => (book.builtIn ? 'مع التطبيق' : `${num(Math.round(book.megabytes * 10) / 10).replace('.', '٫')} م.ب`);
 
@@ -23,14 +24,9 @@ function BookRow({ book, palette, first }: { book: Book; palette: Palette; first
       </View>
       {state === 'downloading' ? <View style={button}><LoadingDots label={`ينزل ${book.title}`} /></View>
         : state === 'on' ? (
-          <Pressable onPress={() => removeBook(book.id)} accessibilityRole="button" accessibilityLabel={`احذف ${book.title}`} style={({ pressed }) => [button, { opacity: pressed ? 0.6 : 1 }]}>
-            <Trash2 size={20} color={palette.muted} />
-          </Pressable>
+          <IconButton Icon={Trash2} name="احذف" label={`احذف ${book.title}`} onPress={() => removeBook(book.id)} />
         ) : (
-          <Pressable onPress={() => addBook(book.id)} accessibilityRole="button" accessibilityLabel={`${book.builtIn ? 'أعد' : 'نزّل'} ${book.title}`}
-            style={({ pressed }) => [button, { borderWidth: 1, borderColor: palette.rule, opacity: pressed ? 0.6 : 1 }]}>
-            {state === 'failed' ? <RotateCw size={20} color={palette.accent} /> : <Download size={20} color={palette.accent} />}
-          </Pressable>
+          <IconButton Icon={state === 'failed' ? RotateCw : Download} name={state === 'failed' ? 'أعد' : book.builtIn ? 'أعد' : 'نزّل'} label={`${state === 'failed' ? 'أعد تنزيل' : book.builtIn ? 'أعد' : 'نزّل'} ${book.title}`} tone="accent" onPress={() => addBook(book.id)} />
         )}
     </View>
   );
@@ -42,7 +38,7 @@ export function BookList({ kind, palette }: { kind?: BookKind; palette: Palette 
   return (
     <View style={{ gap: 10 }}>
       {kinds.map(k => {
-        const books = BOOKS.filter(book => book.kind === k.kind);
+        const books = APP_BOOKS.filter(book => book.kind === k.kind);
         return (
           <View key={k.kind} style={{ gap: 6 }}>
             {!kind && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{k.title}</Text>}

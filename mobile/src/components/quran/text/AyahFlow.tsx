@@ -1,4 +1,4 @@
-import { Children, cloneElement, createContext, Fragment, isValidElement, useContext, useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
+import { Children, cloneElement, createContext, Fragment, isValidElement, useContext, useId, useState, useSyncExternalStore, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
 import { View, type TextStyle, type ViewStyle } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
@@ -9,6 +9,7 @@ import { mushafText } from '@shared/quran/mushafText';
 import WordBand from '@/ui/WordBand';
 import SavedCircle from '@/ui/SavedCircle';
 import { AyahMenuPress, type AyahMenuKeys } from '@/ui/AyahMenuPress';
+import { HeldAyahContext } from '@/ui/ayahMenuContext';
 import type { WordAddress } from '@/lib/hooks/useWordViews';
 import { useWordViews } from '@/lib/hooks/useWordViews';
 import QuranLines, { type Piece } from './QuranLines';
@@ -32,17 +33,21 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
   const [measured, setMeasured] = useState(0);
   const width = measured || screen - CARD_MARGINS;
   const size = flowFontSize(fromScreen ? screen - CARD_MARGINS : width) * zoom;
-  const { hold, wordAt } = useWordViews();
+  const { hold, wordAt, boxesOf } = useWordViews();
   const palette = usePalette();
+  const from = useId();
+  const store = useContext(HeldAyahContext);
+  const mine = useSyncExternalStore(store?.subscribe ?? unheld, () => { const now = store?.read(); return now?.from === from ? now : null; });
+  const holds = mine ? heldIn(mine.key, mine.words, menu) : undefined;
   return (
-    <AyahMenuPress menu={menu} wordAt={wordAt}>
+    <AyahMenuPress menu={menu} from={from} wordAt={wordAt} boxesOf={boxesOf}>
     <View style={style} onLayout={event => setMeasured(event.nativeEvent.layout.width)}>
       <HoldWord.Provider value={hold}>
       <InItem.Provider value={false}>
       <FlowSize.Provider value={{ size, color, row }}>
         {row
-          ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(palette, children)}</View>
-          : <FlowText size={size} color={color} center={center} lines={lines} guess={width}>{children}</FlowText>}
+          ? <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * WORD_GAP }}>{joined(palette, children, holds)}</View>
+          : <FlowText size={size} color={color} center={center} lines={lines} guess={width} holds={holds}>{children}</FlowText>}
       </FlowSize.Provider>
       </InItem.Provider>
       </HoldWord.Provider>
@@ -50,6 +55,24 @@ export default function AyahFlow({ children, color, menu, row = false, center = 
     </AyahMenuPress>
   );
 }
+
+const unheld = () => () => {};
+
+type Holds = (place: WordAddress | undefined) => { lit: boolean; chosen: boolean };
+
+const heldIn = (key: string, words: { from: number; to: number } | undefined, menu: AyahMenuKeys): Holds => {
+  const only = menu === key || (Array.isArray(menu) && menu.length === 1 && menu[0] === key);
+  return place => {
+    const inAyah = place ? place.key === key : only;
+    return { lit: inAyah, chosen: inAyah && !!words && place !== undefined && place.word >= words.from && place.word <= words.to };
+  };
+};
+
+const held = <T extends { lit?: boolean; chosen?: boolean; place?: WordAddress }>(word: T, holds?: Holds): T => {
+  if (!holds) return word;
+  const now = holds(word.place);
+  return { ...word, lit: !!word.lit || now.lit, chosen: !!word.chosen || now.chosen };
+};
 
 type Run = { text: string; look?: Shown; mark?: WordMark; lit: boolean; chosen?: boolean; forgot?: boolean; saved?: boolean; onPress?: () => void; place?: WordAddress };
 
@@ -68,9 +91,10 @@ const BOLD = new Set<TextStyle['fontWeight']>(['700', 'bold']);
 const piecesOf = (runs: Run[]): Piece<Run>[] => flowPieces<Run>(runs, text => ({ text, lit: false }))
   .map(piece => ({ text: piece.text, bold: piece.runs.some(run => BOLD.has(run.look?.fontWeight)), words: piece.runs, newLine: piece.newLine }));
 
-function FlowText({ children, size, color, center, lines, guess }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; guess: number }) {
+function FlowText({ children, size, color, center, lines, guess, holds }: { children: ReactNode; size: number; color: string; center: boolean; lines?: number; guess: number;
+  holds?: Holds }) {
   const palette = usePalette();
-  const pieces = piecesOf(runsOf(children).map(run => ({ ...run, look: wordLook(palette, run) })));
+  const pieces = piecesOf(runsOf(children).map(run => held(run, holds)).map(run => ({ ...run, look: wordLook(palette, run) })));
   const hold = useContext(HoldWord);
   const pressed = pieces.some(piece => piece.words.some(run => run.onPress));
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
@@ -152,8 +176,10 @@ export const flat = (children: ReactNode, under = ''): ReactElement[] => Childre
   ? flat((child.props as { children?: ReactNode }).children, `${under}${child.key}/`)
   : [cloneElement(child, { key: `${under}${child.key}` })]));
 
-function joined(palette: Palette, children: ReactNode) {
-  const items = flat(children);
+function joined(palette: Palette, children: ReactNode, holds?: Holds) {
+  const items = flat(children).map(child => (child.type === AyahWords && holds
+    ? cloneElement(child as ReactElement<Parameters<typeof AyahWords>[0]>, held(child.props as Parameters<typeof AyahWords>[0], holds))
+    : child));
   items.forEach(child => {
     if (child.type !== AyahWords && child.type !== RowItem) throw new Error('A row of AyahFlow holds only AyahWords and RowItem (blanks, badges, signs), so every word reaches the band join');
   });

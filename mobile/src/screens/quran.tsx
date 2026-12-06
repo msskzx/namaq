@@ -4,11 +4,11 @@ import { LayoutGrid, type LucideProps } from 'lucide-react-native';
 import { normalizeWord } from '@shared/quran/normalize';
 import type { AppKind as SearchKind } from '@/lib/searchAll';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import IconTile from '@/ui/IconTile';
 import Empty from '@/ui/Empty';
@@ -24,6 +24,7 @@ export const QURAN_TILES: { route: string; label: string; Icon: (props: LucidePr
   { route: '/branches', label: 'متشابهات القرآن', Icon: FEATURE_ICON.trees },
   { route: '/compare', label: 'مقارنة السور', Icon: FEATURE_ICON.compare },
   { route: '/words', label: 'ألفاظ القرآن', Icon: FEATURE_ICON.words },
+  { route: '/lexicon', label: 'المعجم', Icon: FEATURE_ICON.lexicon },
   { route: '/terms', label: 'مصطلحات البلاغة', Icon: FEATURE_ICON.balagha },
   { route: '/qiraat', label: 'القراءات', Icon: FEATURE_ICON.qiraat },
   { route: '/prophets', label: 'قصص الأنبياء', Icon: FEATURE_ICON.prophets },
@@ -32,7 +33,7 @@ export const QURAN_TILES: { route: string; label: string; Icon: (props: LucidePr
 ];
 
 const ToolTile = ({ tile: { route, label, Icon }, palette }: { tile: (typeof QURAN_TILES)[number]; palette: Palette }) => (
-  <IconTile label={label} Icon={Icon} palette={palette} onPress={() => toTab(route as Parameters<typeof toTab>[0])} />
+  <IconTile label={label} Icon={Icon} palette={palette} onPress={() => goTo(route as Parameters<typeof goTo>[0])} />
 );
 
 const loose = (text: string) => normalizeWord(text).replace(/\s+/g, ' ').trim();
@@ -45,6 +46,7 @@ export default function QuranHub() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useTabRetap('quran', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const [query, setQuery] = useState('');
@@ -58,7 +60,7 @@ export default function QuranHub() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث عن علم أو سورة أو آية', label: 'ابحث في علوم القرآن' }} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 14 }}>
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
         {query.trim() ? <>
           {!waiting && found.query !== '' && !tools.length && !found.groups.length && <Empty text="لا توجد نتيجة مطابقة." palette={palette} />}
           <SearchResults groups={surahs} open={open} onOpen={setOpen} palette={palette} />

@@ -1,35 +1,45 @@
 import { expect, open, tab, test, type Seed } from './fixtures';
+import { num } from '../../shared/quran/arabicNumber';
+import BATTLES from '../../shared/data/battles/battles.json';
+import { MAP_MARK } from '../../shared/battles/map';
 
-// The atlas (owner, 2026-11-23; sketch /mnt/project-files/atlas/sketch2-dark.png): the battles on one map in two layers,
-// every pin with its book, a search in the top bar, and the feed's year card opening it at its year.
-test('the tarajim tab opens the atlas; a year lights its places and a search opens a place with its book', async ({ page }) => {
+// The maps page (owner, 2026-12-04; sketch /mnt/project-files/maps-page/sketch/ruler-final-dark.png): one map of every place,
+// one timeline of years on a ruler with the undated last, every pin with its book, a search in the top bar that finds a
+// battle in place, and the feed's year card opening it at its year.
+test('the tarajim tab opens the maps; a year on the ruler lights its places and a search finds a battle in place with its book', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'التراجم').click();
-  await page.getByRole('link', { name: 'الأطلس' }).click();
-  await expect(page.getByRole('tab', { name: 'في حياته ﷺ', selected: true })).toBeVisible();
-  await page.getByRole('button', { name: /^السنة ٩: / }).click();
+  await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
+  await expect(page.getByRole('tab', { name: 'في حياته ﷺ' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'السنة ٩' }).click();
+  await expect(page.getByRole('heading', { name: /^السنة ٩/ })).toBeVisible();
   await expect(page.getByRole('img', { name: /^خريطة: .*تبوك/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'افتح غزوة تبوك' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^غزوة تبوك/ })).toBeVisible();
+  await page.getByRole('button', { name: 'السنة ١٥' }).click();
+  await expect(page.getByRole('button', { name: /^معركة القادسية/ })).toBeVisible();
 
   // The sheet comes up while a search is typed, so its results stay above the keyboard, and goes back down to show the pick.
-  await page.getByLabel('ابحث في الأطلس').fill('اليرموك');
+  await page.getByLabel('ابحث في الغزوات والمعارك').fill('اليرموك');
   await expect(page.getByRole('button', { name: 'أنزل اللوح' })).toBeVisible();
   await page.getByRole('button', { name: 'معركة اليرموك' }).click();
   await expect(page.getByRole('button', { name: 'ارفع اللوح' })).toBeVisible();
-  // The pin's sheet names the book that places it and the GeoNames record of its coordinates.
-  await expect(page.getByRole('dialog').getByRole('button', { name: /^معجم البلدان، / }).first()).toBeVisible();
-  await expect(page.getByRole('dialog').getByRole('button', { name: /^GeoNames، رقم / }).first()).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'بعده ﷺ', selected: true })).toBeVisible();
+  // A pick finds its battle in place (owner, 2026-12-04): no second sheet; its year stays, its card is marked and its pin ringed.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // The whole card is its battle's button (owner, 2026-12-04: a tap on a card opens it), named by its own words so the quote is read out.
+  await expect(page.getByRole('button', { name: /^معركة اليرموك.+/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(?!افتح ).*اليرموك، أنت هنا$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
 });
 
 test.describe('the year card', () => {
   test.use({ seed: { bookmarks: [{ id: 'card:battle-year:5', text: '', href: '', savedAt: Date.now() }] } satisfies Seed });
-  test('shows the year on the atlas, its button under the card, and opens the atlas at that year', async ({ page }) => {
+  test('shows the year on the map, its button under the card, and opens the maps at that year', async ({ page }) => {
     await open(page, '/library');
     await expect(page.getByRole('img', { name: /^خريطة: .*المدينة/ })).toBeVisible();
-    await page.getByRole('button', { name: 'افتح السنة ٥ في الأطلس' }).click();
+    await page.getByRole('button', { name: 'افتح السنة ٥ في الغزوات والمعارك' }).click();
     await expect(page).toHaveURL(/\/atlas\?year=5/);
-    await expect(page.getByRole('button', { name: 'افتح غزوة الخندق' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^غزوة الخندق/ })).toBeVisible();
   });
 });
 
@@ -44,5 +54,59 @@ test('«أين كانت؟» asks a battle\'s place on the map and names the plac
   await pins.first().click();
   await page.getByRole('button', { name: 'تحقق', exact: true }).click();
   await expect(page.getByRole('button', { name: /^موضع / })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^GeoNames، رقم / }).or(page.getByText(/GeoNames/)).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^المصدر: .*GeoNames، رقم / }).or(page.getByText(/GeoNames/)).first()).toBeVisible();
+});
+
+// Owner, 2026-12-04: in year 5 «مكة» sat on the grey pin beside it. Names were placed by a guessed size; this measures
+// each drawn name's real ink in Amiri (with its paper halo) and checks no name touches a pin, a city's square or another
+// name, in every year that has places, and that every lit pin still has its name (a placer that drops names can't pass).
+// It runs on the web export at the phone's width; native text shaping and other widths are not covered here.
+test('no name on the maps sits on a pin, a city or another name, in any year, and every lit pin is named', async ({ page }) => {
+  const years = [...new Set(BATTLES.flatMap(battle => (battle.place && typeof battle.year?.value === 'number' ? [battle.year.value] : [])))];
+  expect(years.length).toBeGreaterThan(0);
+  for (const year of years) {
+    await open(page, `/atlas?year=${year}`);
+    await expect(page.getByRole('heading', { name: new RegExp(`^السنة ${num(year)}`) })).toBeVisible();
+    const map = page.getByRole('img', { name: /^خريطة: / }).locator('svg');
+    const { clashes, lit, named } = await map.evaluate(async (svg, mark) => {
+      await document.fonts.load(`${mark.pinName}px Amiri`);
+      const pen = document.createElement('canvas').getContext('2d')!;
+      pen.direction = 'ltr';
+      const texts = [...svg.querySelectorAll('text')].filter(text => text.getAttribute('stroke') === null);
+      const names = texts.map(text => {
+        const size = parseFloat(getComputedStyle(text).fontSize);
+        const halo = parseFloat(text.previousElementSibling?.getAttribute('stroke-width') ?? '0') / 2;
+        const anchor = text.getAttribute('text-anchor');
+        pen.font = `${size}px Amiri`;
+        pen.textAlign = anchor === 'start' ? 'left' : anchor === 'end' ? 'right' : 'center';
+        const ink = pen.measureText(text.textContent ?? '');
+        const x = Number(text.getAttribute('x')), y = Number(text.getAttribute('y'));
+        return { name: text.textContent, size, box: [x - ink.actualBoundingBoxLeft - halo, y - ink.actualBoundingBoxAscent - halo, x + ink.actualBoundingBoxRight + halo, y + ink.actualBoundingBoxDescent + halo] };
+      });
+      const circles = [...svg.querySelectorAll('circle')];
+      const marks = [
+        ...circles.map(dot => {
+          const x = Number(dot.getAttribute('cx')), y = Number(dot.getAttribute('cy'));
+          const r = Number(dot.getAttribute('r')) + Number(dot.getAttribute('stroke-width') ?? 0) / 2;
+          return { what: 'pin', box: [x - r, y - r, x + r, y + r] };
+        }),
+        ...[...svg.querySelectorAll('rect')].filter(square => Number(square.getAttribute('width')) === mark.city).map(square => {
+          const x = Number(square.getAttribute('x')), y = Number(square.getAttribute('y'));
+          return { what: 'city', box: [x, y, x + mark.city, y + mark.city] };
+        }),
+      ];
+      const meet = (a: number[], b: number[]) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      return {
+        clashes: names.flatMap((label, i) => [
+          ...marks.filter(each => meet(label.box, each.box)).map(each => `${label.name} on a ${each.what}`),
+          ...names.slice(i + 1).filter(other => meet(label.box, other.box)).map(other => `${label.name} on ${other.name}`),
+        ]),
+        lit: circles.filter(dot => Number(dot.getAttribute('r')) === mark.litGlow && dot.getAttribute('fill-opacity') !== null).length,
+        named: names.filter(label => label.size === mark.pinName).length,
+      };
+    }, MAP_MARK);
+    expect(clashes, `year ${year}`).toEqual([]);
+    expect(lit, `year ${year} lights a pin`).toBeGreaterThan(0);
+    expect(named, `year ${year}: every lit pin is named`).toBe(lit);
+  }
 });

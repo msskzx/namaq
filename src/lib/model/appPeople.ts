@@ -8,9 +8,11 @@ import { identityRoot, loadIdentities } from '../catalog/identity';
 import { legacyUnreviewed, type Catalog, type CatalogPerson } from '../catalog/types';
 import { loadModel } from './load';
 import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
-import { renderSpanRecord } from './render';
+import { locateSpanRecord, renderSpanRecord } from './render';
+import { matchForm } from './span';
 import type { WorkFolder } from './types';
 import { quoteOf, sahihOfFact } from './sahihNotes';
+import { sexesInText, type Sex } from './sexInText';
 
 const IBN = /^(?:ابن|بن|بنت|ابنة)$/u;
 // A nisba after the last name («الهاشمية», «القرشي») is not a father.
@@ -138,14 +140,31 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
   const units = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
   const folderOf = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, folder] as const)));
   // The sentence a tie rests on, as printed («غاب عن وقعة بدر في تجارة له بالشام…»).
-  const sentence = (entry: ProfileEntry) => {
+  const statementTexts = (entry: ProfileEntry) => {
     const from = units.get(entry.unit)!;
-    // Each statement is its own quote, set apart as merged ties are («…» «…»): a claim and the word on it do not run together.
-    const text = from.statements.filter((s) => entry.statementIds.includes(s.id))
-      .map((s) => s.spans.map((id) => renderSpanRecord(folderOf.get(entry.unit)!, from.spans.find((span) => span.id === id)!, root)).join(' '))
-      .join('» «');
-    return arabicCommas(text);
+    return from.statements.filter((s) => entry.statementIds.includes(s.id))
+      .map((s) => arabicCommas(s.spans.map((id) => renderSpanRecord(folderOf.get(entry.unit)!, from.spans.find((span) => span.id === id)!, root)).join(' ')));
   };
+  // A statement's spans as the edition prints them: spans that follow on (a space or a page turn between them) are one run;
+  // words the statement leaves out between two spans start a new run, so no run joins words the page does not.
+  const statementRuns = (entry: ProfileEntry) => {
+    const from = units.get(entry.unit)!;
+    const folder = folderOf.get(entry.unit)!;
+    return from.statements.filter((s) => entry.statementIds.includes(s.id)).flatMap((s) => {
+      const runs: ReturnType<typeof locateSpanRecord>[][] = [];
+      for (const id of s.spans) {
+        const here = locateSpanRecord(folder, from.spans.find((span) => span.id === id)!, root);
+        const last = runs.at(-1)?.at(-1);
+        const followsOn = last && (last.key === here.key ? /^\s*$/u.test(last.body.slice(last.end, here.start))
+          : /^\s*$/u.test(last.body.slice(last.end)) && /^\s*$/u.test(here.body.slice(0, here.start)));
+        if (followsOn) runs.at(-1)!.push(here);
+        else runs.push([here]);
+      }
+      return runs.map((run) => arabicCommas(run.map((one) => one.text).join(' ')));
+    });
+  };
+  // Each statement is its own quote, set apart as merged ties are («…» «…»): a claim and the word on it do not run together.
+  const sentence = (entry: ProfileEntry) => statementTexts(entry).join('» «');
   const people = new Map(catalog.people.map((person) => [person.slug, person]));
   const battles = new Map(catalog.battles.map((battle) => [battle.slug, battle.name]));
   const events = new Map(catalog.events.map((event) => [event.slug, event.name]));
@@ -159,12 +178,15 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     return name ? [[slug, name.unit] as const] : [];
   }));
   const inApp = new Set(ownUnit.keys());
-  // A linked person's sex, for «أبوه» or «أمه»: the converted entry's own, else the identity record's.
-  const sexOf = (other: string): { sex?: 'MALE' | 'FEMALE' } => {
+  const inText = sexesInText(folders, root);
+  // A linked person's sex, for «أبوه» or «أمه»: the converted entry's own, else the identity record's, else what the book's
+  // words around their mentions say. With none, the tie is named by a word for either.
+  const sexOf = (other: string): { sex?: Sex } => {
     const stated = profiles.get(other)?.find((entry) => entry.predicate === 'sex')?.classified ?? identities.get(other)?.sex?.value;
     if (stated === 'MALE' || stated === 'FEMALE') return { sex: stated };
-    // Else the name says it: «نتيلة بنت جناب», «أم رومان».
-    const name = strip(identities.get(other)?.name ?? mentioned.get(other) ?? '');
+    const read = inText.get(other);
+    if (read) return { sex: read };
+    const name = strip(identities.get(other)?.name ?? '');
     return /(^|\s)بنت\s|^أم\s/u.test(name) ? { sex: 'FEMALE' } : {};
   };
   // A name for someone the catalog does not hold yet: how an entry names them.
@@ -240,6 +262,22 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       ...(entry.parsed !== undefined && { value: entry.parsed }),
       ...(entry.classified !== undefined && { value: entry.classified }),
     });
+    // The book's own words that bring a report in («وعن الزهري، قال:», «وقيل:»), as printed from the frame up to the report, in one sentence.
+    const leadOf = (entry: ProfileEntry): Pick<PersonFact, 'lead'> => {
+      if (entry.statementIds.length !== 1) return {};
+      const from = units.get(entry.unit)!;
+      const statement = from.statements.find((s) => s.id === entry.statementIds[0]);
+      const report = from.reports.find((r) => r.id === statement?.report);
+      const frame = report?.frame?.length === 1 ? from.spans.find((span) => span.id === report.frame![0]) : undefined;
+      const firstId = (entry.spanIds.length ? entry.spanIds : statement?.spans ?? [])[0];
+      const first = firstId ? from.spans.find((span) => span.id === firstId) : undefined;
+      if (!frame || !first) return {};
+      const folder = folderOf.get(entry.unit)!;
+      const [said, told] = [locateSpanRecord(folder, frame, root), locateSpanRecord(folder, first, root)];
+      if (said.key !== told.key || said.end > told.start || /[.؟!]/u.test(said.body.slice(said.end, told.start))) return {};
+      const lead = matchForm(said.body.slice(said.start, told.start)).trimEnd();
+      return lead ? { lead: arabicCommas(lead) } : {};
+    };
     // A report the Sahih gives, in its words (owner, 2026-11-25): virtues and what was revealed about him, the sayings
     // the page quotes; a name, a date or a tie stays al-Dhahabi's.
     function sahihOf(entry: ProfileEntry): Pick<PersonFact, 'sahih'> {
@@ -252,6 +290,8 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     }
     const of = (predicate: ProfileEntry['predicate']) => entries.filter((entry) => entry.predicate === predicate);
     const facts = (predicate: ProfileEntry['predicate']) => of(predicate).map(fact);
+    // A laqab or title with the book's sentences that give it («فَتُدْعَى أَيْضاً: أُمَّ المَسَاكِيْنِ؛ لِكَثْرَةِ مَعْرُوْفِهَا»).
+    const told = (entry: ProfileEntry): PersonFact => ({ ...fact(entry), sentences: statementRuns(entry) });
     // A name read from the text may be in the genitive or accusative («أبي العاص» after «بن»): it reads as a name.
     const nominative = (text: string) => text.replace(/^(?:أبي|أبا|ابي|ابا)(?=\s)/u, 'أبو').replace(/^(?:ذي|ذا)(?=\s)/u, 'ذو');
     const nameOf = (other: string, mention?: string) => strip(people.get(other)?.name ?? battles.get(other) ?? events.get(other) ?? nominative(strip(mention ?? mentioned.get(other) ?? other)));
@@ -288,13 +328,22 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     // A title two passages give («الصادق» from Ibn Mas'ud, «الأمين» from al-Dhahabi) is one chip with both pages and sayers.
     const titles: PersonTitle[] = [];
     for (const entry of of('title')) {
-      const title: PersonTitle = { ...fact(entry), title: entry.classified ?? '', name: titleNames.get(entry.classified ?? '') ?? entry.text };
+      const title: PersonTitle = { ...told(entry), title: entry.classified ?? '', name: titleNames.get(entry.classified ?? '') ?? entry.text };
       const seen = titles.findIndex((other) => other.title === title.title);
       if (seen < 0) { titles.push(title); continue; }
       const kept = titles[seen];
-      titles[seen] = { ...kept, text: `${kept.text}؛ ${title.text}`, refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
+      titles[seen] = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
     }
     const fullName = facts('name.full')[0];
+    // A parent no word round their mentions sexes is the father when the child's printed name runs on to him («عدي بن
+    // حاتم»), or when the tie's own sentence names him so («واسم أبيه: جحدر» «وقيل: بجدد»).
+    const parentSex = (parent: PersonLink, nasab: string[]): { sex?: Sex } => {
+      if (nasab.length > 1 && strip(parent.name).split(/\s+/u)[0] === strip(nasab[1])) return { sex: 'MALE' };
+      const said = strip(parent.text);
+      const father = /(?:^|\s)و?(?:أبيه|أبوه|أبيها|أبوها)(?=[\s:،؛]|$)/u.test(said);
+      const mother = /(?:^|\s)و?(?:أمه|أمها)(?=[\s:،؛]|$)/u.test(said);
+      return father === mother ? {} : { sex: father ? 'MALE' : 'FEMALE' };
+    };
     const sex = of('sex')[0]?.classified;
     const pages = file.spans.filter((span) => span.layer === 'MAIN');
     const sorted = [...pages].sort((a, b) => a.volume - b.volume || Number(a.page) - Number(b.page));
@@ -310,18 +359,20 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       // The book's other readings of the name («وقيل: …», each with its sayer), shown after the heading's.
       ...(facts('name.full').length > 1 && { otherNames: facts('name.full').slice(1).map((fact) => ({ ...fact, text: nominativeName(fact.text) })) }),
       nasab: fullName ? nasabOf(fullName.text) : [],
-      kunya: facts('name.kunya'),
-      laqab: facts('name.laqab'),
+      kunya: of('name.kunya').map(told),
+      laqab: of('name.laqab').map(told),
       nameVariants: facts('name.variant'),
       titles,
-      appearance: facts('appearance'),
+      appearance: of('appearance').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),
       virtues: facts('virtue'),
       islamAge: facts('islam.age'),
       died: { year: facts('died.year'), month: facts('died.month'), age: facts('died.age'), place: facts('died.place') },
-      parents: merge(links('CHILD_OF')),
+      parents: merge(links('CHILD_OF')).map((parent) => (parent.sex ? parent : { ...parent, ...parentSex(parent, fullName ? nasabOf(fullName.text) : []) })),
       children: merge(back('CHILD_OF')),
       siblings: merge([...links('SIBLING_OF'), ...back('SIBLING_OF')]),
-      spouses: merge([...links('MARRIED'), ...back('MARRIED')]).filter(shownSpouse(slug)),
+      // A marriage is a man's and a woman's: a spouse no word sexes is the other of this person.
+      spouses: merge([...links('MARRIED'), ...back('MARRIED')]).filter(shownSpouse(slug))
+        .map((spouse) => (spouse.sex || (sex !== 'MALE' && sex !== 'FEMALE') ? spouse : { ...spouse, sex: sex === 'MALE' ? 'FEMALE' as const : 'MALE' as const })),
       cousins: merge([...links('PATERNAL_COUSIN'), ...back('PATERNAL_COUSIN')]).map((link) => {
         if (!link.kin) throw new Error(`${slug} and ${link.slug}: a cousin tie keeps no word (docs/person-ties.md)`);
         return link;
@@ -338,8 +389,25 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
   // A title is shared when the catalog or the converted entries give it to more than one person.
   const converted = new Map<string, number>();
   for (const person of all) for (const key of new Set(person.titles.map((title) => title.title))) converted.set(key, (converted.get(key) ?? 0) + 1);
+  // A person is one sex on every page: what one tie or their own entry says holds on the others.
+  const known = new Map<string, Sex>();
+  const learn = (slug: string, sex?: Sex) => {
+    if (!sex) return;
+    if (known.has(slug) && known.get(slug) !== sex) throw new Error(`${slug}: one page reads a man and another a woman`);
+    known.set(slug, sex);
+  };
+  for (const person of all) {
+    learn(person.slug, person.sex);
+    for (const link of [...person.parents, ...person.children, ...person.siblings, ...person.spouses, ...person.cousins, ...person.companionOf]) learn(link.slug, link.sex);
+  }
+  const sexed = (link: PersonLink): PersonLink => (link.sex || !known.has(link.slug) ? link : { ...link, sex: known.get(link.slug) });
   return all.map((person) => ({
     ...person,
+    parents: person.parents.map(sexed),
+    children: person.children.map(sexed),
+    siblings: person.siblings.map(sexed),
+    spouses: person.spouses.map(sexed),
+    cousins: person.cousins.map(sexed),
     titles: person.titles.map((title) => (Math.max(holders.get(title.title) ?? 0, converted.get(title.title) ?? 0) > 1 ? { ...title, shared: true as const } : title)),
   }));
 }

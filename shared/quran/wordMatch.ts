@@ -42,3 +42,13 @@ export const LIKENESS_TITLE: Record<Likeness, { ar: string; en: string }> = {
   written: { ar: 'الحروف نفسها بضبط مختلف', en: 'Same letters, written differently' },
   root: { ar: 'نفس اللفظ أو الجذر', en: 'Same lemma or root' },
 };
+
+const CHANGED_SHORT = 'تغيّر ضبطها أو صيغتها';
+export const LIKENESS_SHORT: Record<Likeness, string> = { exact: 'مطابقة تمامًا', written: CHANGED_SHORT, root: CHANGED_SHORT };
+export const SHARED_SHORT = 'كلمة مشتركة';
+
+const LIKENESS_ORDER: Likeness[] = ['exact', 'written', 'root'];
+export const likenessesIn = (kinds: Iterable<Likeness | undefined>): Likeness[] => {
+  const found = new Set(kinds);
+  return LIKENESS_ORDER.filter(kind => found.has(kind));
+};

@@ -37,7 +37,7 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
           <Pressable onPress={nextSpeed} accessibilityRole="button" accessibilityLabel={`السرعة ${speed}×`} style={{ minWidth: 44, padding: 8, alignItems: 'center' }}>
             <Text style={{ color: palette.muted, fontSize: 15 }}>{speed}×</Text>
           </Pressable>
-          <IconButton label={all ? 'إلغاء تحديد الكل' : 'تحديد الكل'} onPress={() => setOff(all ? cards.map(card => card.id) : [])} Icon={CheckCheck} on={all} tone="ink" />
+          <IconButton name="الكل" label={all ? 'إلغاء تحديد الكل' : 'تحديد الكل'} onPress={() => setOff(all ? cards.map(card => card.id) : [])} Icon={CheckCheck} on={all} tone="ink" />
         </View>
         <FlatList data={plans} keyExtractor={({ card }) => card.id} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 4 }}
           renderItem={({ item: { card }, index }) => {
@@ -46,7 +46,7 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
             return (
               <Pressable onPress={() => toggle(card.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, borderBottomWidth: 1, borderColor: palette.rule }}>
-                <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accentFill : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   {on && <Check size={16} color={palette.onAccent} />}
                 </View>
                 <Text style={{ color: palette.muted, fontSize: 13, minWidth: 22 }}>{num(index + 1)}</Text>
@@ -56,7 +56,7 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
           }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8 }}>
           <Text style={{ flex: 1, color: palette.muted, fontSize: 14 }}>{summary}</Text>
-          <IconButton Icon={Send} label="مشاركة كفيديو" onPress={record} round big disabled={!picked.length} />
+          <IconButton name="شارك" Icon={Send} label="مشاركة كفيديو" onPress={record} round big disabled={!picked.length} />
         </View>
       </Sheet>
       <VideoSheet page={pages?.[part] ?? null} onClose={() => setPages(null)} palette={palette}

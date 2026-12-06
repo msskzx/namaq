@@ -55,3 +55,12 @@ export function ayahWords(text: string, stripBasmala: boolean): AyahWords {
 }
 
 export const plainName = (name: string) => name.replace(/[ً-ٟـٰۖ-ۭ]/g, '').replace(/ٱ/g, 'ا');
+
+export const rootLetters = (text: string) => normalizeWord(seated(text).replace(/آ/g, 'ءا').replace(/[أإؤئ\u0654\u0655]/g, 'ء')).replace(/[^ء-ي]/g, '');
+
+export const daggerAsAlif = (text: string) => text.replace(/\u0670/g, 'ا');
+
+export const affixForms = (folded: string) => {
+  const stem = folded.replace(/^(?:و|ف)?(?:ب|ل|ك)?(?:ال)?/, '');
+  return [stem, stem.replace(/(?:هما|هم|هن|كم|كن|ها|نا|ه|ك|ي)$/, '')];
+};

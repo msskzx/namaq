@@ -12,15 +12,15 @@ const write = (file: string, text: string) => {
 write('lib/ways.ts', `
 import { router } from 'expo-router';
 const TAB_OF = { trees: '/branches', read: '/read' };
-export function toTab(href) { router.navigate(href, { withAnchor: true }); }
-export const openIntent = intent => toTab(TAB_OF[intent.tab]);
-export const topic = (href, label) => ({ onPress: () => toTab(href), label });
-export const openTool = key => toTab('/tools');
-export const openBoth = slug => (slug ? toTab({ pathname: '/battle', params: { slug } }) : router.push({ pathname: '/person', params: { slug } }));
+export function goTo(href) { router.navigate(href, { withAnchor: true }); }
+export const openIntent = intent => goTo(TAB_OF[intent.tab]);
+export const topic = (href, label) => ({ onPress: () => goTo(href), label });
+export const openTool = key => goTo('/tools');
+export const openBoth = slug => (slug ? goTo({ pathname: '/battle', params: { slug } }) : router.push({ pathname: '/person', params: { slug } }));
 `);
 write('components/Sheets.tsx', `
-import { toTab } from '@/lib/ways';
-export function TieSheet() { return <Button label="افتح الغزوة" onPress={() => toTab('/battle')} />; }
+import { goTo } from '@/lib/ways';
+export function TieSheet() { return <Button label="افتح الغزوة" onPress={() => goTo('/battle')} />; }
 `);
 write('components/Again.tsx', `export { TieSheet } from './Sheets';\n`);
 write('screens/one.tsx', `
@@ -49,7 +49,7 @@ const found = (route: string) => links.filter(link => link.route === route);
 
 describe('finding links in the code', () => {
   it('reads a helper that passes its route on, and the label beside it', () => {
-    expect(found('/three')).toMatchObject([{ owner: 'One', how: 'tab', label: 'افتح الثالثة', screens: ['one'] }]);
+    expect(found('/three')).toMatchObject([{ owner: 'One', how: 'goTo', label: 'افتح الثالثة', screens: ['one'] }]);
   });
 
   it('labels a function kept in a variable by the button that calls it', () => {
@@ -66,7 +66,7 @@ describe('finding links in the code', () => {
   });
 
   it('keeps for each route the way its own call opens it', () => {
-    expect(found('/battle').find(link => link.file === 'screens/one.tsx')).toMatchObject({ how: 'tab' });
+    expect(found('/battle').find(link => link.file === 'screens/one.tsx')).toMatchObject({ how: 'goTo' });
     expect(found('/person')).toMatchObject([{ how: 'push' }]);
   });
 

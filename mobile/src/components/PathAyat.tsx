@@ -10,6 +10,7 @@ import CompareTargetsSheet from './CompareTargetsSheet';
 import { Cell } from './MatrixCard';
 import IconButton from '@/ui/IconButton';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useLinked } from '@/lib/linksOff';
 
 export default function PathAyat({ ayahKeys, presentation, palette, width, onLayout, maxHeight, shown, around = false, reading, onContent }: {
   onContent?: (height: number) => void;
@@ -18,6 +19,7 @@ export default function PathAyat({ ayahKeys, presentation, palette, width, onLay
   shown?: number;
   onLayout?: (height: number) => void;
   maxHeight?: number }) {
+  const linked = useLinked();
   const [choosing, setChoosing] = useState<CompareTarget[] | null>(null);
   const withAround = around && shown === undefined;
   const matrix = useMemo(() => ayahKeys.length ? matrixOf(presentation, withAround) : null, [presentation, ayahKeys.length > 0, withAround]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -66,7 +68,7 @@ export default function PathAyat({ ayahKeys, presentation, palette, width, onLay
           const place = `${surahNames[surah] ?? num(surah)} ${num(number)}`;
           const targets = compareTargetsOfAyah(key);
           return <Cell key={key} cell={cell} at="ayah" palette={palette} width={width - 24} current shown={shown} around={around} read={reading ? { row: found?.r ?? -1, now: reading } : undefined}
-            tools={targets.length > 0 && <IconButton Icon={ArrowLeftRight} label={`قارن ${place}`} onPress={() => (targets.length === 1 ? openCompare(targets[0]) : setChoosing(targets))} size="small" />} />;
+            tools={linked && targets.length > 0 && <IconButton name="قارن" Icon={ArrowLeftRight} label={`قارن ${place}`} onPress={() => (targets.length === 1 ? openCompare(targets[0]) : setChoosing(targets))} size="small" />} />;
         })}
       </ScrollView>
       <CompareTargetsSheet targets={choosing} onPick={target => { setChoosing(null); openCompare(target); }} onClose={() => setChoosing(null)} palette={palette} />

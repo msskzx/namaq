@@ -1,24 +1,26 @@
 # القصة
 
-`mobile/src/app/(tabs)/(tarajim)/story.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
   me["القصة"]
   style me stroke-width:3px
-  me -- "…" --> out0["الترجمة"]
+  me -- "…" --> out0["أبواب الكتاب"]
   me -- "افتح ‹›" --> out1["حديث الصحيح"]
+  me -- "…" --> out2["الترجمة"]
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [حياتهم جنبًا إلى جنب](life.md)
+- [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [الترجمة](person.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [حديث الصحيح](hadith-sahih.md)
@@ -29,8 +31,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:113](../../mobile/src/components/battles/BattleParts.tsx#L113) |
-| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [screens/story.tsx:67](../../mobile/src/screens/story.tsx#L67) |
+| `SahihHead` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:91](../../mobile/src/components/Sahih.tsx#L91) |
+|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:91](../../mobile/src/components/Sahih.tsx#L91) |
+| `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:68](../../mobile/src/components/StoryView.tsx#L68) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:116](../../mobile/src/components/battles/BattleParts.tsx#L116) |
 
 ## Sheets
 

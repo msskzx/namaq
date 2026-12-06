@@ -35,7 +35,7 @@ function RangeEnd({ value, onPick, palette, label }: { value: string; onPick: (k
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, flexDirection: 'row-reverse' }}>
           {Array.from({ length: ayahCounts.get(surah) ?? 0 }, (_, i) => i + 1).map(n => (
             <Pressable key={n} onPress={() => { onPick(`${surah}:${n}`); setOpen(false); }} accessibilityRole="button" accessibilityState={{ selected: n === ayah }}
-              style={{ minWidth: 36, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, backgroundColor: n === ayah ? palette.accent : 'transparent', borderWidth: 1, borderColor: n === ayah ? palette.accent : palette.rule }}>
+              style={{ minWidth: 36, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, backgroundColor: n === ayah ? palette.accentFill : 'transparent', borderWidth: 1, borderColor: n === ayah ? palette.accent : palette.rule }}>
               <Text style={{ color: n === ayah ? palette.onAccent : palette.ink, fontSize: 14 }}>{num(n)}</Text>
             </Pressable>
           ))}
@@ -92,7 +92,7 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ flex: 1, color: palette.ink, fontSize: 18, textAlign: 'right' }}>الاستماع</Text>
               {range && (
-                <IconButton Icon={Play} label="استمع إلى المقطع" onPress={() => { listen(range.from, range.to); close(); }} round />
+                <IconButton name="استمع" Icon={Play} label="استمع إلى المقطع" onPress={() => { listen(range.from, range.to); close(); }} round />
               )}
             </View>
             {range && (

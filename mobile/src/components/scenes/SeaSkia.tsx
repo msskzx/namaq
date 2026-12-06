@@ -51,51 +51,51 @@ export default function SeaSkia({ look, width: W, height: H, still = false }: { 
   still?: boolean }) {
   const reduced = useReducedMotion();
   const clock = useSharedValue(0);
-  useFrameCallback(frame => { clock.value = (frame.timeSinceFirstFrame ?? 0) / 1000; }, !still && !reduced);
-  const s = useDerivedValue(() => state(look.value, H));
+  useFrameCallback(frame => { clock.set((frame.timeSinceFirstFrame ?? 0) / 1000); }, !still && !reduced);
+  const s = useDerivedValue(() => state(look.get(), H));
 
-  const waterY = useDerivedValue(() => s.value.sy);
-  const waterH = useDerivedValue(() => H - s.value.sy);
-  const waterTop = useDerivedValue(() => vec(0, s.value.sy));
-  const glow = useDerivedValue(() => 0.45 * s.value.light * (1 - s.value.cl * 0.85));
+  const waterY = useDerivedValue(() => s.get().sy);
+  const waterH = useDerivedValue(() => H - s.get().sy);
+  const waterTop = useDerivedValue(() => vec(0, s.get().sy));
+  const glow = useDerivedValue(() => 0.45 * s.get().light * (1 - s.get().cl * 0.85));
 
   const crests = useDerivedValue(() => {
-    const p = Skia.PathBuilder.Make(), { sy, sea } = s.value, time = clock.value, calm = 1 - sea * 0.75;
+    const p = Skia.PathBuilder.Make(), { sy, sea } = s.get(), time = clock.get(), calm = 1 - sea * 0.75;
     for (let i = 0; i < 7; i++) {
       const f = i / 6, y = sy + H * (0.006 + 0.3 * f * f) * calm + 2, amp = 1 + f * 6, wl = 0.012 - f * 0.007;
       addLine(p, W, x => y + Math.sin(x * wl + time * (0.4 + f * 0.3) + i * 1.7) * amp, 10);
     }
     return p.build();
   });
-  const crestsOpacity = useDerivedValue(() => s.value.light * (1 - s.value.sea * 0.75));
-  const glintsOpacity = useDerivedValue(() => s.value.light * (1 - s.value.sea * 0.75) * (1 - s.value.dWave));
-  const glintPhase = useDerivedValue(() => clock.value * 30);
+  const crestsOpacity = useDerivedValue(() => s.get().light * (1 - s.get().sea * 0.75));
+  const glintsOpacity = useDerivedValue(() => s.get().light * (1 - s.get().sea * 0.75) * (1 - s.get().dWave));
+  const glintPhase = useDerivedValue(() => clock.get() * 30);
 
   const rays = useDerivedValue(() => {
-    const p = Skia.PathBuilder.Make(), { sy } = s.value, time = clock.value;
+    const p = Skia.PathBuilder.Make(), { sy } = s.get(), time = clock.get();
     for (let i = 0; i < 6; i++) {
       const x0 = W * (0.08 + i * 0.17) + Math.sin(time * 0.25 + i * 2) * W * 0.03, top = W * 0.05, len = (H - sy) * (0.55 + 0.1 * Math.sin(i * 3));
       p.moveTo(x0, sy); p.lineTo(x0 + top, sy); p.lineTo(x0 + top * 2.6 + len * 0.18, sy + len); p.lineTo(x0 + len * 0.18, sy + len); p.close();
     }
     return p.build();
   });
-  const raysOpacity = useDerivedValue(() => s.value.sea * s.value.light * (1 - s.value.dSea));
+  const raysOpacity = useDerivedValue(() => s.get().sea * s.get().light * (1 - s.get().dSea));
   const specks = useDerivedValue(() => {
-    const p = Skia.PathBuilder.Make(), { sy } = s.value, time = clock.value, depth = Math.max(1, H - sy);
+    const p = Skia.PathBuilder.Make(), { sy } = s.get(), time = clock.get(), depth = Math.max(1, H - sy);
     for (const k of SPECKS) {
       const y = sy + ((((k.y * depth - time * k.s * 6) % depth) + depth) % depth), x = k.x * W + Math.sin(time * 0.3 + k.y * 9) * 3;
       p.addCircle(x, y, k.r);
     }
     return p.build();
   });
-  const specksOpacity = useDerivedValue(() => 0.3 * s.value.sea * s.value.light * (1 - s.value.dSea));
+  const specksOpacity = useDerivedValue(() => 0.3 * s.get().sea * s.get().light * (1 - s.get().dSea));
 
   const wave = (n: 0 | 1) => {
     const w = WAVES[n];
     const shape = (worklet: (base: number, amp: number, time: number) => SkPath) => () => {
       'worklet';
-      const v = s.value, grow = n ? v.w2 : v.w1;
-      return worklet(v.sy - H * w.lift + (1 - grow) * H * w.rise, H * w.amp * grow, clock.value * (n ? 1.1 : 1));
+      const v = s.get(), grow = n ? v.w2 : v.w1;
+      return worklet(v.sy - H * w.lift + (1 - grow) * H * w.rise, H * w.amp * grow, clock.get() * (n ? 1.1 : 1));
     };
     /* eslint-disable react-hooks/rules-of-hooks */
     const body = useDerivedValue(shape((base, amp, time) => {
@@ -118,11 +118,11 @@ export default function SeaSkia({ look, width: W, height: H, still = false }: { 
       for (let j = 1; j <= 3; j++) addLine(p, W, x => waveY(x, W, base, amp, w.ph, time, w.k) + j * 5, 10);
       return p.build();
     }));
-    const shown = useDerivedValue(() => ((n ? s.value.w2 : s.value.w1) > 0 ? 1 : 0));
-    const own = useDerivedValue(() => rim(look.value, w.at, w.alpha * s.value.light * (1 - s.value.dWave * 0.85)).own);
-    const gold = useDerivedValue(() => rim(look.value, w.at, w.alpha * s.value.light * (1 - s.value.dWave * 0.85)).gold);
-    const foamOpacity = useDerivedValue(() => 0.22 * s.value.light * (1 - s.value.dWave));
-    const foamPhase = useDerivedValue(() => clock.value * 12);
+    const shown = useDerivedValue(() => ((n ? s.get().w2 : s.get().w1) > 0 ? 1 : 0));
+    const own = useDerivedValue(() => rim(look.get(), w.at, w.alpha * s.get().light * (1 - s.get().dWave * 0.85)).own);
+    const gold = useDerivedValue(() => rim(look.get(), w.at, w.alpha * s.get().light * (1 - s.get().dWave * 0.85)).gold);
+    const foamOpacity = useDerivedValue(() => 0.22 * s.get().light * (1 - s.get().dWave));
+    const foamPhase = useDerivedValue(() => clock.get() * 12);
     /* eslint-enable react-hooks/rules-of-hooks */
     return { body, edge, foam, shown, own, gold, foamOpacity, foamPhase };
   };
@@ -132,7 +132,7 @@ export default function SeaSkia({ look, width: W, height: H, still = false }: { 
     const [by, ba, ph, k, sh] = BANKS[n];
     const shape = (under: number, closed: boolean) => () => {
       'worklet';
-      const v = s.value, bottom = lerp(-H * 0.25, H * by, v.cl), amp = H * ba, time = clock.value, p = Skia.PathBuilder.Make();
+      const v = s.get(), bottom = lerp(-H * 0.25, H * by, v.cl), amp = H * ba, time = clock.get(), p = Skia.PathBuilder.Make();
       if (closed) p.moveTo(0, -2);
       addLine(p, W, x => bankY(x, W, bottom, amp, ph, k, time) + under, 6, closed);
       if (closed) { p.lineTo(W, -2); p.close(); }
@@ -142,21 +142,21 @@ export default function SeaSkia({ look, width: W, height: H, still = false }: { 
     const body = useDerivedValue(shape(0, true));
     const edge = useDerivedValue(shape(0, false));
     const underside = useDerivedValue(shape(6, false));
-    const shown = useDerivedValue(() => (s.value.cl > 0 ? 0.6 + 0.4 * (sh - 0.85) / 0.3 : 0));
-    const own = useDerivedValue(() => rim(look.value, 4, 0.6 * sh * s.value.light * (1 - s.value.dCloud * 0.8)).own);
-    const gold = useDerivedValue(() => rim(look.value, 4, 0.6 * sh * s.value.light * (1 - s.value.dCloud * 0.8)).gold);
-    const under = useDerivedValue(() => (s.value.cl > 0 ? 0.22 * sh * s.value.light * (1 - s.value.dCloud) : 0));
+    const shown = useDerivedValue(() => (s.get().cl > 0 ? 0.6 + 0.4 * (sh - 0.85) / 0.3 : 0));
+    const own = useDerivedValue(() => rim(look.get(), 4, 0.6 * sh * s.get().light * (1 - s.get().dCloud * 0.8)).own);
+    const gold = useDerivedValue(() => rim(look.get(), 4, 0.6 * sh * s.get().light * (1 - s.get().dCloud * 0.8)).gold);
+    const under = useDerivedValue(() => (s.get().cl > 0 ? 0.22 * sh * s.get().light * (1 - s.get().dCloud) : 0));
     /* eslint-enable react-hooks/rules-of-hooks */
     return { body, edge, underside, shown, own, gold, under };
   };
   const banks = [bank(0), bank(1), bank(2)];
 
-  const dim = useDerivedValue(() => 1 - s.value.light);
-  const darkSea = useDerivedValue(() => 0.88 * s.value.dSea);
-  const darkWaves = useDerivedValue(() => 0.85 * s.value.dWave);
-  const darkClouds = useDerivedValue(() => 0.86 * s.value.dCloud);
-  const night = useDerivedValue(() => Math.min(1, 0.93 * s.value.dNight + 0.06 * s.value.deeper + 0.01 * s.value.black));
-  const blacker = useDerivedValue(() => 0.75 * s.value.deeper + 0.25 * s.value.black);
+  const dim = useDerivedValue(() => 1 - s.get().light);
+  const darkSea = useDerivedValue(() => 0.88 * s.get().dSea);
+  const darkWaves = useDerivedValue(() => 0.85 * s.get().dWave);
+  const darkClouds = useDerivedValue(() => 0.86 * s.get().dCloud);
+  const night = useDerivedValue(() => Math.min(1, 0.93 * s.get().dNight + 0.06 * s.get().deeper + 0.01 * s.get().black));
+  const blacker = useDerivedValue(() => 0.75 * s.get().deeper + 0.25 * s.get().black);
 
   const sy = H * 0.62;
   const BAND = [SEA_ART.clear, SEA_ART.black, SEA_ART.black, SEA_ART.clear];

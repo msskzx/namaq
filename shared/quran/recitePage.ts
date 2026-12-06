@@ -36,6 +36,10 @@ export function reciteView(model: PageModel, position: RecitePosition) {
   const counts = { ...model.words };
   titled.forEach((steps, surah) => { counts[`${surah}:1`] = (counts[`${surah}:1`] ?? 0) + steps; });
   const upcoming = nextAyah(position, model.order);
+  const signAt = (key: string, word: number) => {
+    const lead = key.endsWith(':1') ? titled.get(Number(key.split(':')[0])) ?? 0 : 0;
+    return !!model.signs[key]?.includes(word - lead);
+  };
   const titleSteps = upcoming?.endsWith(':1') ? titled.get(Number(upcoming.split(':')[0])) ?? 0 : 0;
   const wordsOf = (key: string) => {
     const signs = new Set(model.signs[key] ?? []);
@@ -57,10 +61,11 @@ export function reciteView(model: PageModel, position: RecitePosition) {
   const found = (reviewing && marked.find(gap => gap.stop === position.words)) || null;
   const gap = found && { place: found.place, at: found.at };
   return {
+    start: position.start,
     titled,
     upcoming,
     gap,
-    hidden: (key: string, word: number) => isHidden(position, key, word, upcoming),
+    hidden: (key: string, word: number) => !signAt(key, word) && isHidden(position, key, word, upcoming),
     nextAyah: (): RecitePosition | null => {
       if (!upcoming) return null;
       if (reviewing && marked.length) {

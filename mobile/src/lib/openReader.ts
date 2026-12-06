@@ -1,7 +1,3 @@
-import { router } from 'expo-router';
-import { setIntent } from './intent';
+import { openMushaf } from './ways';
 
-export function readAyah(key: string) {
-  setIntent({ tab: 'read', at: key });
-  router.navigate('/read');
-}
+export const readAyah = (key: string) => openMushaf(key);

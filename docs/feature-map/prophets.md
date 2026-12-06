@@ -1,6 +1,6 @@
 # قصص الأنبياء
 
-`mobile/src/app/(tabs)/(quran)/prophets.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -10,7 +10,7 @@ flowchart RL
   in1(["مدونتي"]) --> me
   in2(["قصة النبي"]) --> me
   in3(["القرآن"]) --> me
-  me -- "…" --> out0["المصحف"]
+  me -- "…" --> out0["المصحف عند آية"]
   me -- "قارن ‹›" --> out1["مقارنة السور"]
   me -.-> sheet0{{"CompareTargetsSheet"}}
   me -.-> sheet1{{"HelpSheet"}}
@@ -27,9 +27,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `EventPlaces` | ‹›:‹› | [المصحف](read.md) | [components/EventPlaces.tsx:92](../../mobile/src/components/EventPlaces.tsx#L92) |
-|  | (onPick) | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:106](../../mobile/src/components/EventPlaces.tsx#L106) |
-| `CompareButton` | قارن ‹› | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:116](../../mobile/src/components/EventPlaces.tsx#L116) |
+| `EventPlaces` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/EventPlaces.tsx:91](../../mobile/src/components/EventPlaces.tsx#L91) |
+|  | (onPick) | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:105](../../mobile/src/components/EventPlaces.tsx#L105) |
+| `CompareButton` | قارن ‹› | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:115](../../mobile/src/components/EventPlaces.tsx#L115) |
 
 ## Sheets
 

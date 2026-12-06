@@ -11,18 +11,21 @@ export const SAHIH: Record<SahihSlug, SahihIndex> = { bukhari: bukhari as SahihI
 export const SAHIH_SLUGS: SahihSlug[] = ['bukhari', 'muslim'];
 export const isSahihSlug = (slug: string | undefined): slug is SahihSlug => slug === 'bukhari' || slug === 'muslim';
 
-export function useSahihText(slug: SahihSlug | undefined, wanted = true): { state: BookState; text: SahihText | null } {
+export type SahihState = BookState | 'stale';
+
+export function useSahihText(slug: SahihSlug | undefined, wanted = true): { state: SahihState; text: SahihText | null } {
   useBooks();
   const state = slug ? bookState(slug) : 'off';
   const text = useLoaded(slug && state === 'on' && wanted ? slug : null, asked => readBook<SahihText>(asked as SahihSlug));
-  return { state, text };
+  const stale = !!slug && !!text && text.stamp !== SAHIH[slug].text;
+  return { state: stale ? 'stale' : state, text: stale ? null : text };
 }
 
-export function useSahihTexts(wanted: boolean): { texts: Partial<Record<SahihSlug, SahihText>>; reading: boolean } {
+export function useSahihTexts(wanted: boolean): { texts: Partial<Record<SahihSlug, SahihText>>; states: Record<SahihSlug, SahihState>; reading: boolean } {
   const b = useSahihText('bukhari', wanted);
   const m = useSahihText('muslim', wanted);
   const texts = useMemo(() => ({ ...(b.text && { bukhari: b.text }), ...(m.text && { muslim: m.text }) }), [b.text, m.text]);
-  return { texts, reading: wanted && ((b.state === 'on' && !b.text) || (m.state === 'on' && !m.text)) };
+  return { texts, states: { bukhari: b.state, muslim: m.state }, reading: wanted && ((b.state === 'on' && !b.text) || (m.state === 'on' && !m.text)) };
 }
 
 const LAST = 'sahih-last';

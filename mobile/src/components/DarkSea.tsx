@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, FadeIn, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { ChevronRight, Pause, Play, Send } from 'lucide-react-native';
+import { Pause, Play, Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
 import { DARK_SEA_KEY, DARK_SEA_STEPS, DARK_SEA_TEASER, darkSeaShots, darkSeaSources, darkSeaTitle, darkSeaWords, shotOf, wordsPage, type Layer, type SceneSaying } from '@shared/quran/scenes/darkSea';
@@ -16,12 +16,12 @@ import Saying from '@/ui/Saying';
 import Card from '@/ui/Card';
 import Button from '@/ui/Button';
 import StepDots from '@/ui/StepDots';
-import IconButton from '@/ui/IconButton';
+import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { readAyah } from '@/lib/openReader';
-import { toTab } from '@/lib/ways';
+import { goTo as openPage } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { dark, ForcePalette, SEA_ART, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
@@ -31,6 +31,7 @@ import SeaCover from './scenes/SeaCover';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { awaitingOwner } from '@shared/tarajim';
 
 const PAGES = DARK_SEA_STEPS;
 const LAST = PAGES.length - 1;
@@ -54,7 +55,7 @@ function restOf(page: number) {
 
 function Quote({ saying, parts }: { saying: SceneSaying; parts?: React.ReactNode }) {
   return (
-    <Saying by={`قال ${saying.by}:`} palette={dark} size={15} center>
+    <Saying by={awaitingOwner(`قال ${saying.by}:`)} palette={dark} size={15} center>
       {parts ?? <Text style={{ color: SEA_ART.ink, fontSize: 20, lineHeight: 34, textAlign: 'center' }}>«{saying.text}»</Text>}
       <Text style={{ color: SEA_ART.source, fontSize: 13, textAlign: 'center' }}>{saying.source.book}</Text>
     </Saying>
@@ -82,29 +83,29 @@ export default function DarkSea() {
   const timer = useLater();
   const words = useMemo(() => darkSeaWords(ayahMushafWords), []);
   const look = useDerivedValue(() => {
-    const i = Math.min(LAST - 1, Math.floor(pos.value)), f = clamp(pos.value - i);
+    const i = Math.min(LAST - 1, Math.floor(pos.get())), f = clamp(pos.get() - i);
     return LOOKS[i] + (LOOKS[i + 1] - LOOKS[i]) * f;
   });
-  useAnimatedReaction(() => (pos.value > DARK - 0.98 && pos.value < DARK ? DARK : Math.round(pos.value)), (now, before) => { if (now !== before) scheduleOnRN(setPage, now); });
+  useAnimatedReaction(() => (pos.get() > DARK - 0.98 && pos.get() < DARK ? DARK : Math.round(pos.get())), (now, before) => { if (now !== before) scheduleOnRN(setPage, now); });
 
   const goTo = (target: number, at?: number) => {
     'worklet';
-    const from = at ?? pos.value;
+    const from = at ?? pos.get();
     const to = Math.max(0, Math.min(LAST, target));
-    if (reduced) { pos.value = to; return; }
+    if (reduced) { pos.set(to); return; }
     if (to === DARK && from < DARK - 0.5) {
       const base = DARK - 1, step = (k: number) => withTiming(base + k / 4, { duration: 700 });
-      pos.value = withSequence(withTiming(base, { duration: Math.max(1, (base - from) * 600) }), step(1), withDelay(450, step(2)), withDelay(450, step(3)), withDelay(450, step(4)));
-    } else pos.value = withTiming(to, { duration: 700 });
+      pos.set(withSequence(withTiming(base, { duration: Math.max(1, (base - from) * 600) }), step(1), withDelay(450, step(2)), withDelay(450, step(3)), withDelay(450, step(4))));
+    } else pos.set(withTiming(to, { duration: 700 }));
   };
   const stop = () => { timer.cancel(); setPlaying(false); };
   const pan = Gesture.Pan()
     .activeOffsetY([-12, 12])
-    .onStart(() => { cancelAnimation(pos); start.value = pos.value; scheduleOnRN(stop); })
-    .onUpdate(event => { pos.value = Math.min(LAST, Math.max(0, start.value - event.translationY / (height * 0.45))); })
+    .onStart(() => { cancelAnimation(pos); start.set(pos.get()); scheduleOnRN(stop); })
+    .onUpdate(event => { pos.set(Math.min(LAST, Math.max(0, start.get() - event.translationY / (height * 0.45)))); })
     .onEnd(event => {
-      let target = Math.round(pos.value);
-      if (Math.abs(event.velocityY) > 350) target = event.velocityY < 0 ? Math.floor(start.value) + 1 : Math.ceil(start.value) - 1;
+      let target = Math.round(pos.get());
+      if (Math.abs(event.velocityY) > 350) target = event.velocityY < 0 ? Math.floor(start.get()) + 1 : Math.ceil(start.get()) - 1;
       goTo(target);
     });
 
@@ -113,13 +114,13 @@ export default function DarkSea() {
     if (page >= LAST) { timer.cancel(); setPlaying(false); return; }
     timer.after(restOf(page) + (page === DARK ? 4600 : 0), () => goTo(page + 1, page));
   });
-  const play = () => { if (playing) return stop(); if (page >= LAST) { pos.value = 0; setPage(0); } setPlaying(true); };
+  const play = () => { if (playing) return stop(); if (page >= LAST) { pos.set(0); setPage(0); } setPlaying(true); };
 
   const top = useAnimatedStyle(() => {
-    const dimming = pos.value > DARK - 1 + 0.02 && pos.value < DARK - 0.03;
-    return { opacity: withTiming(dimming || look.value > 6.3 ? 0 : 1, { duration: 600 }) };
+    const dimming = pos.get() > DARK - 1 + 0.02 && pos.get() < DARK - 0.03;
+    return { opacity: withTiming(dimming || look.get() > 6.3 ? 0 : 1, { duration: 600 }) };
   });
-  const last = useAnimatedStyle(() => ({ opacity: withTiming(look.value > 6.85 && pos.value < END + 0.4 ? 1 : 0, { duration: 1200 }) }));
+  const last = useAnimatedStyle(() => ({ opacity: withTiming(look.get() > 6.85 && pos.get() < END + 0.4 ? 1 : 0, { duration: 1200 }) }));
 
   const step = PAGES[page];
   const shown = wordsPage(page);
@@ -135,9 +136,9 @@ export default function DarkSea() {
         onAccessibilityAction={({ nativeEvent }) => { stop(); goTo(page + (nativeEvent.actionName === 'increment' ? 1 : -1), page); }}>
         <SeaArt look={look} width={width} height={height} />
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 2 }}>
-          <IconButton Icon={ChevronRight} label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : toTab('/scenes'))} />
+          <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : openPage('/scenes'))} />
           <View style={{ flex: 1 }} />
-          <IconButton Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />
+          <IconButton name="شارك" Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />
           <Button pill label={playing ? 'أوقف' : 'شغّل'} Icon={playing ? Pause : Play} onPress={play} />
         </View>
         <View pointerEvents="box-none" style={{ flex: 1, paddingTop: insets.top + 64, paddingBottom: insets.bottom + 24, paddingHorizontal: 40 }}>
@@ -227,7 +228,7 @@ export function DarkSeaActions({ palette, only, feed = false }: { palette: Palet
   const name = darkSeaName();
   return <>
     {only !== 'share' && (feed ? <OpenButton label={`افتح مشهد ${name}`} onPress={openDarkSea} />
-      : <IconButton Icon={FEATURE_ICON.mushaf} label={`افتح ${name} في المصحف`} onPress={() => readAyah(DARK_SEA_KEY)} />)}
-    {only !== 'open' && <IconButton Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />}
+      : <IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${name} في المصحف`} onPress={() => readAyah(DARK_SEA_KEY)} />)}
+    {only !== 'open' && <IconButton name="شارك" Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />}
   </>;
 }

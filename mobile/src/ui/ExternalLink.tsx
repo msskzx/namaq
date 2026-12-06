@@ -4,12 +4,15 @@ import { SquareArrowOutUpLeft } from 'lucide-react-native';
 import { Text, UI_SCALE } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
 import { reportError } from '@shared/errors';
+import { useLinked } from '@/lib/linksOff';
 
 export const openExternal = (url: string) => { void Linking.openURL(url).catch(error => reportError('open external link', error)); };
 
 export default function ExternalLink({ url, color, size = 14, style, accessibilityLabel, children }: {
   url: string; color: string; size?: number; style?: StyleProp<TextStyle>; accessibilityLabel?: string; children: ReactNode;
 }) {
+  const linked = useLinked();
+  if (!linked) return <Text style={[{ color, fontSize: size, textAlign: 'right', flexShrink: 1 }, style]}>{children}</Text>;
   return (
     <Tap onPress={() => openExternal(url)} accessibilityRole="link" accessibilityLabel={accessibilityLabel} hitSlop={10}
       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, flexDirection: 'row', alignItems: 'center', maxWidth: '100%', gap: Math.round(size * 0.3) })}>

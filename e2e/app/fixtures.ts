@@ -108,6 +108,22 @@ export async function drag(page: Page, from: Locator, to: { x: number; y: number
   await touch.detach();
 }
 
+/**
+ * A sideways swipe on the screen's pager (mobile/src/ui/Pager.tsx), let go `pages` pages on (negative for back, a fraction
+ * for a finger lifted mid-page). A finger's drag does not scroll on the web, so the swipe sets the pager's scroll where the
+ * finger would leave it; the pager is mirrored for Arabic, so the next page is the larger scrollLeft. A sheet's pager comes
+ * after the page's in the document, so the last shown one is the one on top, and the finger waits for a slide in flight
+ * (a tab tap) to land.
+ */
+export async function swipePager(page: Page, pages: number) {
+  const pager = await page.waitForFunction(() => {
+    const shown = [...document.querySelectorAll('div')].filter(div => getComputedStyle(div).scrollSnapType.startsWith('x')
+      && div.scrollWidth > div.clientWidth * 1.5 && div.clientWidth > 0 && !div.closest('[aria-hidden="true"]')).pop();
+    return shown && shown.scrollLeft % shown.clientWidth === 0 ? shown : null;
+  });
+  await pager.evaluate((div, by) => { (div as HTMLElement).scrollLeft += by * (div as HTMLElement).clientWidth; }, pages);
+}
+
 /** The middle of an element, to drag something onto it. */
 export const middle = async (target: Locator) => {
   const box = (await target.boundingBox())!;
@@ -148,6 +164,22 @@ export const stored = <T = unknown>(page: Page, key: string) =>
 /** The mushaf page the reader is on (mobile/src/components/Reader.tsx keeps it in `reader-place`). */
 export const readerPage = async (page: Page) => (await stored<{ page: number }>(page, 'reader-place'))?.page ?? null;
 
+/**
+ * A link that shows an ayah pushes the mushaf at it in the tab you are in (docs/plans/links-stay-in-tab.md): the address names
+ * the ayah, and the pushed reader's index marks «أنت هنا» on the last row that starts on or before `onPage`.
+ */
+export const mushafAt = async (page: Page, key: string, onPage: number) => {
+  const [surah, ayah] = key.split(':');
+  await expect(page).toHaveURL(new RegExp(`/mushaf\\?at=${surah}(%3A|:)${ayah ?? '\\d+'}(&|$)`));
+  await page.getByRole('button', { name: 'فهرس السور والبحث' }).filter({ visible: true }).click();
+  await expect(page.getByRole('link', { name: /، أنت هنا$/ })).toHaveCount(1);
+  const rows = await page.getByRole('link', { name: /، ص [٠-٩]+/ }).evaluateAll(links => links.map(link => link.getAttribute('aria-label') ?? ''));
+  const pageOf = (name: string) => Number(name.match(/، ص ([٠-٩]+)/)![1].replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
+  const here = rows.findIndex(name => name.endsWith('، أنت هنا'));
+  expect(pageOf(rows[here])).toBeLessThanOrEqual(onPage);
+  if (here + 1 < rows.length) expect(pageOf(rows[here + 1])).toBeGreaterThan(onPage);
+};
+
 /** The first box of every quiz blank whose name matches (a regex source): recite mode's boxes (owner, 2026-11-19). */
 export const firstBoxes = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}، الكلمة ١(:|$)`) });
 
@@ -160,7 +192,7 @@ export async function writeBlank(page: Page, name: string, text: string, nth = 0
   const label = (await first.getAttribute('aria-label'))!.split('،')[0];
   const boxes = await page.getByRole('button', { name: new RegExp(`^${label}، `) }).count() / await firstBoxes(page, label).count();
   await first.click();
-  const field = page.getByLabel('اكتب الكلمة', { exact: true });
+  const field = page.getByRole('textbox', { name: 'اكتب الكلمة', exact: true });
   for (const word of text.split(' ').slice(0, boxes)) await field.fill(`${word.replace(/[ً-ٰٟۖ-ۭ]/g, '').replace(/ٱ/g, 'ا')} `);
 }
 
@@ -170,12 +202,24 @@ export async function writeBlank(page: Page, name: string, text: string, nth = 0
  */
 export async function openSource(page: Page, book?: string) {
   await page.getByRole('button', { name: book ? `المصدر: ${book}` : /^المصدر: / }).first().click();
-  await expect(page.getByRole('heading', { name: 'المصدر', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toBeVisible();
+}
+
+/**
+ * A tap on the shade above the open sheet or menu closes it, as a finger does on the phone.
+ * Not Escape: react-native-web hears Escape only once the modal is the active one, which it becomes an effect after it
+ * shows, so a press right after the sheet appears is lost and the sheet stays open.
+ */
+export async function tapOutside(page: Page) {
+  const modals = page.locator('[aria-modal]');
+  const open = await modals.count();
+  // Above every sheet and menu: the screen's top bar, under the shade.
+  await modals.last().getByLabel(/^(إغلاق|أغلق)$/).first().click({ position: { x: page.viewportSize()!.width / 2, y: 40 } });
+  await expect(modals).toHaveCount(open - 1);
 }
 
 /** A tap above the source sheet closes it, back to what was under it. */
 export async function closeSource(page: Page) {
-  // Above every sheet: the screen's top bar.
-  await page.mouse.click(page.viewportSize()!.width / 2, 40);
-  await expect(page.getByRole('heading', { name: 'المصدر', exact: true })).toHaveCount(0);
+  await tapOutside(page);
+  await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toHaveCount(0);
 }

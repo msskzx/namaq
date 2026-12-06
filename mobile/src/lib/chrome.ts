@@ -19,7 +19,12 @@ function flag() {
 }
 
 const immersive = flag();
-export const setImmersive = immersive.set;
+let immersiveHolders = 0;
+export function holdImmersive() {
+  immersiveHolders += 1;
+  immersive.set(true);
+  return () => { immersiveHolders -= 1; immersive.set(immersiveHolders > 0); };
+}
 export const useImmersive = immersive.use;
 
 const compact = flag();

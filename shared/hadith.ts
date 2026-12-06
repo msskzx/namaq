@@ -107,6 +107,11 @@ export type DrawMode = (typeof DRAW_MODES)[number]['key'];
 export const PROPHET_AGENT = 'prophet-muhammad';
 export const PROPHET_LABEL = 'رسول الله ﷺ';
 
+const HONOURED: Record<string, string> = { 'جبريل': 'جبريل عليه السلام' };
+
+export const speakerLabel = (speaker: string, agent?: string) =>
+  (agent === PROPHET_AGENT ? PROPHET_LABEL : HONOURED[normalizeWord(speaker).replace(/[^\u0621-\u064a]/g, '')] ?? speaker);
+
 export function sceneSlots(scenes: SceneView[], count: number): Map<string, number>[] {
   const earlier = new Map<string, number>();
   return scenes.map((scene) => {
@@ -231,27 +236,16 @@ export interface BookBox {
   key: string;
   name: string;
   number?: number;
-  named: boolean;
-  notes: string[];
+  named: true;
+  notes: never[];
 }
 
-export function recordedIn(entry: Pick<FortyEntry, 'named' | 'records' | 'partial'>): BookBox[] {
-  const boxes = new Map<string, BookBox>();
-  for (const book of RECORD_BOOKS) {
-    for (const record of entry.records.filter(each => each.book === book)) {
-      const key = `${book}:${record.number}`;
-      if (boxes.has(key)) continue;
-      const routes = entry.records.filter(each => each.book === book && each.number === record.number);
-      const notes = [
-        ...(routes.every(each => each.partial) || (entry.partial && (book === 'bukhari' || book === 'muslim')) ? ['بعضه'] : []),
-        ...(record.from ? [record.mursal ? 'مرسلًا' : fromCompanion(record.from)] : []),
-      ];
-      boxes.set(key, { key, name: COLLECTOR[book], number: record.number, named: entry.named.includes(COLLECTOR[book]), notes });
-    }
-  }
-  const held = new Set([...boxes.values()].map(box => box.name));
-  for (const name of entry.named.filter(each => !held.has(each))) boxes.set(name, { key: name, name, named: true, notes: [] });
-  return [...boxes.values()];
+export function recordedIn(entry: Pick<FortyEntry, 'named' | 'records'>): BookBox[] {
+  return entry.named.flatMap(name => {
+    const numbers = [...new Set(entry.records.filter(record => COLLECTOR[record.book] === name && !record.from).map(record => record.number))].sort((a, b) => a - b);
+    const book = RECORD_BOOKS.find(each => COLLECTOR[each] === name);
+    return numbers.length && book ? numbers.map(number => ({ key: `${book}:${number}`, name, number, named: true as const, notes: [] })) : [{ key: name, name, named: true as const, notes: [] }];
+  });
 }
 
 const GRADED_SAHIH = new Set([11, 18, 28, 29]);
@@ -261,7 +255,9 @@ export const fromSahihayn = (entry: Pick<FortyEntry, 'partial' | 'records'>) =>
 export const drawnBukhari = (entry: Pick<FortyEntry, 'records'>) => entry.records.find(record => record.book === 'bukhari' && record.isnad && !record.partial && record.isnadEnd);
 
 export const compilerOf = (entry: Pick<FortyEntry, 'source'>) =>
-  entry.source === 'ibnrajab' ? { book: 'ibnrajab' as const, name: 'ابن رجب' } : { book: 'nawawi' as const, name: 'النووي' };
+  entry.source === 'ibnrajab'
+    ? { book: 'ibnrajab' as const, name: 'ابن رجب', title: 'جامع العلوم والحكم' }
+    : { book: 'nawawi' as const, name: 'النووي', title: 'الأربعين النووية' };
 
 export const authentic = (entry: Pick<FortyEntry, 'n' | 'records'>) => GRADED_SAHIH.has(entry.n)
   || (entry.records.length > 0 && entry.records.every(record => record.book === 'bukhari' || record.book === 'muslim'));

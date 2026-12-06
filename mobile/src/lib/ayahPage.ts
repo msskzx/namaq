@@ -10,13 +10,13 @@ import { irabWordsAt } from '@shared/quran/irabData';
 import { ukbariAt, type BookPassage, type UkbariData } from '@shared/quran/irab';
 import { OATHS, type OathKind } from '@shared/quran/oaths';
 import { openingKeys, openingLike, OPENING_CARDS } from '@shared/quran/openingKinds';
-import { sectionAt, surahTopicsOf, type TopicSection } from '@shared/quran/surahTopics';
+import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import type { StoryEvent } from '@shared/quran/prophets/story';
 import { revealedIn, type AppStory, type AppStoryAyat } from '@shared/stories/story';
 import { ayahOf } from './branches';
 import { compareTargetsOfAyah } from './compare';
-import { branchList, EMPTY_LIST } from './branchList';
+import { BOTH_KINDS_LIST, branchList } from './branchList';
 import { storyOf } from './stories';
 import { idKey, inAyat, linksOf } from './links';
 import { PEOPLE } from './tarajim';
@@ -35,7 +35,7 @@ export type AyahSection =
   | { id: 'prophet'; slug: string; at: number; event: StoryEvent }
   | { id: 'sira'; story: AppStory; ayat: AppStoryAyat }
   | { id: 'person'; slug: string; kind: string }
-  | { id: 'topic'; section: number; title: string; from?: number; to?: number };
+  | { id: 'topic'; section: number };
 
 export type AyahSectionId = AyahSection['id'];
 
@@ -45,10 +45,7 @@ function topicOf(surah: number, ayah: number): Extract<AyahSection, { id: 'topic
   const topics = surahTopicsOf(surah);
   const section = sectionAt(surah, ayah);
   if (!topics || section < 0) return null;
-  const top = topics.sections[section];
-  const part = top.parts?.find((each: TopicSection) => each.from !== undefined && each.to !== undefined && ayah >= each.from && ayah <= each.to);
-  const shown = part ?? top;
-  return { id: 'topic', section, title: shown.title, from: shown.from, to: shown.to };
+  return { id: 'topic', section };
 }
 
 let byAyah: Map<string, { slug: string; kind: string }[]> | undefined;
@@ -81,7 +78,7 @@ function scan(key: string): AyahSection[] {
   const paragraphs = itqanAt(itqan, key);
   if (paragraphs.length) sections.push({ id: 'balagha', itqan: paragraphs, kashshaf: null });
   if (hasQiraat(key)) sections.push({ id: 'qiraat' });
-  const trees = branchList({ ...EMPTY_LIST, ayah: key }).length;
+  const trees = branchList({ ...BOTH_KINDS_LIST, ayah: key }).length;
   if (trees) sections.push({ id: 'trees', count: trees });
   const pairs = compareTargetsOfAyah(key).length;
   if (pairs) sections.push({ id: 'compare', count: pairs });
@@ -138,9 +135,3 @@ export const sectionOn = (section: AyahSection) =>
     : section.id === 'irab' ? (section.short && bookState('irab-words') === 'on') || (section.ukbari.length > 0 && bookState('ukbari') === 'on')
     : section.id === 'balagha' ? (section.itqan.length > 0 && bookState('itqan') === 'on') || (!!section.kashshaf && bookState('kashshaf') === 'on')
     : true;
-
-const SHORT: Record<AyahSectionId, string> = {
-  tafsir: 'تفسير', gharib: 'معاني', irab: 'إعراب', balagha: 'بلاغة', qiraat: 'قراءات', trees: 'متشابهات', compare: 'مقارنة',
-  opening: 'افتتاح', oath: 'قسم', prophet: 'قصة', sira: 'سيرة', person: 'تراجم', topic: 'موضوع',
-};
-export const sectionNames = (sections: AyahSection[]) => [...new Set(sections.map(section => SHORT[section.id]))];

@@ -7,7 +7,7 @@ import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import type { Palette } from '@/lib/theme';
 import { openAyahPage } from '@/lib/ways';
-import { ayahMushafTokens } from '@/lib/mushaf';
+import { ayahMushafTokens, HIZB_MARK } from '@/lib/mushaf';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 
 const LINE = (palette: Palette) => ({ borderBottomWidth: 1, borderColor: `${palette.rule}66` });
@@ -26,7 +26,8 @@ export function SurahListRow({ surah, onOpen, palette }: { surah: Surah; onOpen:
 
 export function AyahListRow({ ayahKey, named = false, palette }: { ayahKey: string; named?: boolean; palette: Palette }) {
   const [surah, ayah] = ayahKey.split(':').map(Number);
-  const text = ayahMushafTokens(ayahKey).join(' ');
+  const tokens = ayahMushafTokens(ayahKey);
+  const text = tokens.join(' ');
   const place = `${surahName(surah)} ${num(ayah)}`;
   return (
     <TapRow role="link" onPress={() => openAyahPage(ayahKey)} label={`${place}: ${text}`}
@@ -34,7 +35,9 @@ export function AyahListRow({ ayahKey, named = false, palette }: { ayahKey: stri
       {!named && <Text style={{ width: 34, color: palette.muted, fontSize: 15, paddingTop: 8, textAlign: 'center' }}>{num(ayah)}</Text>}
       <View style={{ flex: 1, gap: 2 }}>
         {named && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{place}</Text>}
-        <AyahFlow color={palette.ink} menu={ayahKey} lines={2}><AyahWords>{text}</AyahWords></AyahFlow>
+        <AyahFlow color={palette.ink} menu={ayahKey} lines={2}>
+          {tokens.map((token, i) => <AyahWords key={i} place={token === HIZB_MARK ? undefined : { key: ayahKey, word: i - tokens.slice(0, i).filter(each => each === HIZB_MARK).length }}>{`${i ? ' ' : ''}${token}`}</AyahWords>)}
+        </AyahFlow>
       </View>
     </TapRow>
   );

@@ -12,12 +12,12 @@ import { Text } from '@/ui/Text';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { mushafSource } from '@shared/quiz/sources';
 import TopBar from '@/ui/TopBar';
+import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { ayahMushafWords } from '@/lib/mushaf';
 import { WEBSITE } from '@/lib/website';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { readAyah } from '@/lib/openReader';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
 import OathWords from '@/components/OathWords';
 import IconButton from '@/ui/IconButton';
@@ -57,8 +57,8 @@ function OathCard({ oath, palette }: { oath: OathView; palette: Palette }) {
         {oath.who && <Text style={{ color: palette.muted, fontSize: 14 }}>{oath.who}</Text>}
       </View>
       <CardWithRow palette={palette} pad={[6, 14]} source={[...(quotes ? [{ line: citesOf(quotes), quotes }] : []), ...sourcesOf([mushafSource(oath.id)])]}
-        lead={<IconButton Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
-        row={<IconButton Icon={Send} label={`شارك ${place}`} onPress={() => shareOath(oath)} />}>
+        lead={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
+        row={<IconButton name="شارك" Icon={Send} label={`شارك ${place}`} onPress={() => shareOath(oath)} />}>
         <OathWords oath={oath} palette={palette} />
       </CardWithRow>
     </View>
@@ -70,6 +70,7 @@ export default function OathsScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const [topSpace, setUnder] = useUnderBarSpace();
   const list = useRef<ComponentRef<typeof FlatList<Row>>>(null);
   const top = useRef(0);
   const { at } = useLocalSearchParams<{ at?: string }>();
@@ -79,28 +80,27 @@ export default function OathsScreen() {
   const typed = useDeferredValue(query);
   const rows = useMemo(() => rowsOf(kind, by, typed), [kind, by, typed]);
   const reached = useRef<string | undefined>(undefined);
-  const atRow = at && reached.current !== at && !typed.trim() ? rows.findIndex(row => 'oath' in row && row.oath.id === at) : -1;
+  const atRow = at && !typed.trim() ? rows.findIndex(row => 'oath' in row && row.oath.id === at) : -1;
   const later = useLater();
   useOnChange([atRow, at], () => {
-    if (atRow < 0) return;
+    if (atRow < 0 || reached.current === at) return;
     reached.current = at;
-    later.nextFrame(() => appScroll(() => list.current?.scrollToIndex({ index: atRow, animated: false, viewOffset: 8 }), false));
+    later.nextFrame(() => appScroll(() => list.current?.scrollToIndex({ index: atRow, animated: false, viewOffset: topSpace + 8 }), false));
   });
-  useTabRetap('oaths', () => { if (top.current > 4) list.current?.scrollToOffset({ offset: 0, animated: true }); else setBy(null); });
   const pick = (next: OathKind) => { setKind(next); setBy(null); list.current?.scrollToOffset({ offset: 0, animated: false }); };
   const chip = (label: string, value: OathBy | null) => <Chip key={label} label={label} on={by === value} onPress={() => setBy(value)} palette={palette} />;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأقسام', label: 'ابحث في الأقسام' }} />
-      <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 10 }}>
+      <UnderBar onHeight={setUnder} style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
         <Tabs options={KINDS.map(option => ({ key: option.kind, label: option.label }))} value={kind} onChange={pick} palette={palette} fill />
-      </View>
+      </UnderBar>
       <FlatList ref={list} data={rows} keyExtractor={row => ('head' in row ? row.head.on : row.oath.id)} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: bottom, gap: 10 }}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 2, paddingBottom: bottom, gap: 10 }}
         ListEmptyComponent={<Empty text="لا قسم فيه هذه الكلمات" palette={palette} />}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
           appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false }), false);
-          later.after(50, () => appScroll(() => list.current?.scrollToIndex({ index, animated: false, viewOffset: 8 }), false));
+          later.after(50, () => appScroll(() => list.current?.scrollToIndex({ index, animated: false, viewOffset: topSpace + 8 }), false));
         }}
         ListHeaderComponent={
           <View style={{ gap: 4 }}>
@@ -119,7 +119,7 @@ export default function OathsScreen() {
         }
         renderItem={({ item }) => ('head' in item ? (
           <View style={{ paddingTop: 8, gap: 2 }}>
-            <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.accent }}>{item.head.title}</Text>
+            <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.ink }}>{item.head.title}</Text>
             <SourceLine sources={[{ line: citesOf(sectionQuotes(item.head)), quotes: sectionQuotes(item.head) }]} palette={palette} />
           </View>
         ) : <OathCard oath={item.oath} palette={palette} />)} />

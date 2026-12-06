@@ -1,5 +1,5 @@
 import { pinnedJson } from '../inputs/pinned';
-import { ORDER_AIMS, ORDER_LINKS } from '../../shared/quran/surahOrder';
+import { ORDER_AIMS, ORDER_LINKS, type Aim } from '../../shared/quran/surahOrder';
 
 const sources = { nazm: 9098, masaid: 1404, tanasuq: 9992 } as const;
 type Page = { text: string; vol: string; page: number };
@@ -9,7 +9,10 @@ for (const [book, id] of Object.entries(sources)) books.set(book, pinnedJson<{ p
 const letters = (text: string) => text.normalize('NFKD').replace(/<[^>]+>/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/[^ء-غف-ي]/g, '');
 let checked = 0;
 for (const [kind, quotes] of Object.entries({ aim: ORDER_AIMS, link: ORDER_LINKS })) {
-  for (const [surah, { text, src }] of Object.entries(quotes)) {
+  for (const [surah, quote] of Object.entries(quotes)) {
+    const { src } = quote;
+    const typos: Aim['typos'] = 'typos' in quote ? quote.typos : undefined;
+    const text = (typos ?? []).reduce((ours, [fixed, copy]) => ours.replace(fixed, copy), quote.text);
     if (Number(surah) > 41) continue;
     const pages = books.get(src.book)!;
     const first = pages[src.sh - 1];

@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import surahs from '../data/quran/surahs.json';
 import { TAFSIR_SADI_VERSION, tafsirRuns, tafsirSadiCredit, tafsirSadiPage } from './tafsirSadi';
-import { tafsirSadiDataVersion, tafsirSadiOf } from './tafsirSadiData';
+import { sadiQuotesWhole, tafsirSadiDataVersion, tafsirSadiOf } from './tafsirSadiData';
+import type { MushafPage } from './readerPage';
 
 const keys = surahs.flatMap(s => Array.from({ length: s.numberOfAyat }, (_, i) => `${s.number}:${i + 1}`));
 const text = (key: string) => tafsirSadiOf(key)!.text;
@@ -87,4 +90,36 @@ describe('tafsirRuns', () => {
 it('links a passage to its page on Quranpedia and credits the page, Quranpedia and the dump version', () => {
   expect(tafsirSadiPage(tafsirSadiOf('105:3')!)).toBe('https://quranpedia.net/book/3/1/934');
   expect(tafsirSadiCredit(tafsirSadiOf('1:1')!)).toBe('تيسير الكريم الرحمن للسعدي، ص ٣٩ · الموسوعة القرآنية، إصدار ٢٠٢٦-٠٨-١٠');
+});
+
+describe('sadiQuotesWhole: the home tafsir card shows al-Sa\'di\'s words alone when he quotes the ayah whole (owner, 2026-12-06)', () => {
+  const mushaf = Array.from({ length: 604 }, (_, i): MushafPage => JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${i + 1}.json`), 'utf8')));
+  const words = new Map<string, string[]>();
+  let surah = 0;
+  let pending: string[] = [];
+  for (const page of mushaf) for (const item of page.items) {
+    if ('surah' in item) { surah = item.surah; pending = []; }
+    if ('line' in item) for (const token of item.line) {
+      if (typeof token === 'number') { words.set(`${surah}:${token}`, pending); pending = []; } else if (token !== '۞') pending.push(token);
+    }
+  }
+  const whole = (key: string) => sadiQuotesWhole(key, words.get(key)!);
+  const bare = (key: string) => text(key).replace(/\p{M}/gu, '');
+
+  it('finds the ayah whole in his quote across his common spelling and the mushaf\'s Uthmani one (الصلاة/ٱلصَّلَوٰةَ, الليل/ٱلَّيۡلَ, أمن/أَمَّن), and in a quote that opens with a lead-in or the basmala', () => {
+    expect(whole('4:104')).toBe(true);
+    expect(whole('25:47')).toBe(true);
+    expect(whole('27:59')).toBe(true);
+    expect(bare('2:28')).toMatch(/^ثم قال تعالى: ﴿/);
+    expect(whole('2:28')).toBe(true);
+    expect(bare('4:1')).toMatch(/^﴿بسم الله الرحمن الرحيم يا أيها الناس/);
+    expect(whole('4:1')).toBe(true);
+  });
+
+  it('does not count a quote of part of the ayah', () => {
+    expect(bare('2:37')).toMatch(/^﴿فتلقى آدم﴾/);
+    expect(whole('2:37')).toBe(false);
+    expect(bare('7:39')).toMatch(/^﴿وقالت أولاهم لأخراهم﴾/);
+    expect(whole('7:39')).toBe(false);
+  });
 });

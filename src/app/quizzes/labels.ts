@@ -39,11 +39,12 @@ export const TOPIC_LABELS: Record<QuizTopic, { en: string; ar: string }> = {
   SIRA: { en: "Sira and battles", ar: "السيرة والغزوات" },
   HADITH_NARRATOR: { en: "Who narrated it?", ar: "من راوي الحديث؟" },
   HADITH_COMPLETE: { en: "Complete the hadith", ar: "أكمل الحديث" },
-  HADITH_BOOK: { en: "Which books?", ar: "من أخرجه؟" },
   HADITH_CHAIN: { en: "Who is missing from the chain?", ar: "من حدّث به؟" },
   SAHIH_KITAB: { en: "Which kitab?", ar: "في أيّ كتاب؟" },
   ADHKAR_COMPLETE: { en: "Complete the dhikr", ar: "أكمل الذكر" },
   ATLAS_WHERE: { en: "Where was it?", ar: "أين كانت؟" },
+  LEXICON_ROOT: { en: "Which dictionary entry?", ar: "في أي مادة؟" },
+  BAYQUNIYYA_COMPLETE: { en: "al-Bayquniyya: complete the verse", ar: "البيقونية: أكمل البيت" },
 };
 
 export const TOPIC_GROUPS: { en: string; ar: string; topics: QuizTopic[] }[] = [
@@ -51,7 +52,7 @@ export const TOPIC_GROUPS: { en: string; ar: string; topics: QuizTopic[] }[] = [
   { en: "Tuhfat al-Atfal", ar: "تحفة الأطفال", topics: ["TUHFA_COMPLETE", "TUHFA_NEXT", "TUHFA_RULE"] },
   { en: "Tarajim", ar: "التراجم", topics: ["TARAJIM_NASAB", "TARAJIM_NASAB_FILL", "TARAJIM_VIRTUE", "TARAJIM_TIE", "TARAJIM_LIFE", "TARAJIM_LAQAB", "TARAJIM_KUNYA"] },
   { en: "Sira", ar: "السيرة", topics: ["SIRA", "PROPHET_NAMES", "ATLAS_WHERE"] },
-  { en: "Hadith", ar: "الحديث", topics: ["HADITH_NARRATOR", "HADITH_COMPLETE", "HADITH_BOOK", "HADITH_CHAIN", "SAHIH_KITAB"] },
+  { en: "Hadith", ar: "الحديث", topics: ["HADITH_NARRATOR", "HADITH_COMPLETE", "HADITH_CHAIN", "SAHIH_KITAB"] },
   { en: "Adhkar", ar: "الأذكار", topics: ["ADHKAR_COMPLETE"] },
 ];
 

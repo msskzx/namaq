@@ -6,12 +6,11 @@ import type { Palette } from '@/lib/theme';
 import Chip from '@/ui/Chip';
 
 export const CHIPS_HEIGHT = 40;
-export const TUCK = 30;
 
-export default function SurahChips({ ayahKeys, palette, lit, onToggle, tuck }: { ayahKeys: string[]; tuck?: boolean; palette: Palette; lit?: (surah: number, ayahKeys: string[]) => boolean; onToggle?: (surah: number, ayahKeys: string[]) => void }) {
+export default function SurahChips({ ayahKeys, palette, lit, onToggle }: { ayahKeys: string[]; palette: Palette; lit?: (surah: number, ayahKeys: string[]) => boolean; onToggle?: (surah: number, ayahKeys: string[]) => void }) {
   const surahs = treeSurahs(ayahKeys);
   return (
-    <View style={{ height: CHIPS_HEIGHT, marginTop: tuck ? -TUCK : 0, marginBottom: tuck ? 18 : 0, direction: 'rtl' }}>
+    <View style={{ height: CHIPS_HEIGHT, direction: 'rtl' }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 5, paddingHorizontal: 12, alignItems: 'center', flexDirection: 'row' }}>
         {surahs.map(({ surah, ayahKeys: keys }) => {
           const on = lit?.(surah, keys) ?? false;

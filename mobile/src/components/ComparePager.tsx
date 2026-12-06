@@ -6,6 +6,7 @@ import type { Palette } from '@/lib/theme';
 import CompareCard from './CompareCard';
 import { appScroll, setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
+import { useStuckLine } from '@/ui/UnderBar';
 import PageVideo from './PageVideo';
 import Empty from '@/ui/Empty';
 import { Text } from '@/ui/Text';
@@ -15,6 +16,7 @@ import type { Link } from '@shared/quran/surahOrder';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useLatest } from '@/lib/hooks/useLatest';
 
 const GAP = 14;
 
@@ -31,15 +33,15 @@ function PairNote({ link, palette }: { link: Link; palette: Palette }) {
   );
 }
 
-const PairPage = memo(function PairPage({ visit, width, height, palette, savedOnly, savedIds, focus, onLanded }: { visit: Visit; width: number; height: number; palette: Palette; savedOnly: boolean; savedIds: (id: string) => boolean; focus?: string[]; onLanded?: () => void }) {
+const PairPage = memo(function PairPage({ visit, width, height, top, palette, savedOnly, savedIds, focus, onLanded }: { visit: Visit; width: number; height: number; top: number; palette: Palette; savedOnly: boolean; savedIds: (id: string) => boolean; focus?: string[]; onLanded?: () => void }) {
   const bottom = useTabBarSpace();
+  const line = useStuckLine();
   const all = cardsFor(visit.lead, visit.other);
   const cards = savedOnly ? all.filter(card => savedIds(card.id)) : all;
   const list = useRef<FlatList<(typeof cards)[number]>>(null);
   const note = savedOnly ? undefined : pairNote(visit.lead, visit.other);
   const target = focus ? focusIndex(cards, focus) : -1;
-  const landed = useRef(onLanded);
-  landed.current = onLanded;
+  const landedRef = useLatest(onLanded);
   const pending = useRef(target);
   const heights = useRef<number[]>([]);
   const header = useRef(0);
@@ -47,15 +49,15 @@ const PairPage = memo(function PairPage({ visit, width, height, palette, savedOn
   useOnChange([target], () => {
     pending.current = target;
     if (target < 0) giveUp.cancel();
-    else giveUp.after(3000, () => { pending.current = -1; landed.current?.(); });
+    else giveUp.after(3000, () => { pending.current = -1; landedRef.current?.(); });
   });
   const land = useCallback(() => {
     const at = pending.current;
     if (at <= 0 || heights.current.slice(0, at).filter(Boolean).length < at) return;
-    const offset = heights.current.slice(0, at).reduce((sum, height) => sum + height + GAP, header.current);
+    const offset = heights.current.slice(0, at).reduce((sum, height) => sum + height + GAP, header.current + top - line);
     appScroll(() => list.current?.scrollToOffset({ offset, animated: false }), false);
-  }, []);
-  const stop = useCallback(() => { pending.current = -1; landed.current?.(); }, []);
+  }, [top, line]);
+  const stop = useCallback(() => { pending.current = -1; landedRef.current?.(); }, [landedRef]);
   const shrink = useShrinkOnScroll();
   const [video, setVideo] = useState(false);
   const pageVideo = useCallback(() => setVideo(true), []);
@@ -63,7 +65,7 @@ const PairPage = memo(function PairPage({ visit, width, height, palette, savedOn
     <View style={{ width, height, direction: 'rtl' }}>
       <PageVideo lead={visit.lead} other={visit.other} cards={cards} open={video} onClose={() => setVideo(false)} palette={palette} />
       <FlatList ref={list} data={cards} keyExtractor={card => card.id} initialNumToRender={Math.max(4, target + 2)} windowSize={5} onContentSizeChange={land} onLayout={land} onScrollBeginDrag={stop} onScroll={shrink} scrollEventThrottle={16}
-        contentContainerStyle={{ padding: 12, gap: GAP, paddingBottom: bottom + 24 }}
+        contentContainerStyle={{ padding: 12, paddingTop: top + 12, gap: GAP, paddingBottom: bottom + 24 }}
         ListHeaderComponent={note && <View onLayout={event => { header.current = event.nativeEvent.layout.height + GAP; land(); }}><PairNote link={note} palette={palette} /></View>}
         ListEmptyComponent={<Empty palette={palette} text={savedOnly ? 'لا بطاقات محفوظة بين السورتين.' : 'لا آيات متشابهة بين السورتين.'} />}
         renderItem={({ item, index }) => <View onLayout={event => { heights.current[index] = event.nativeEvent.layout.height; land(); }}><CompareCard card={item} palette={palette} onPageVideo={pageVideo} /></View>} />
@@ -73,8 +75,8 @@ const PairPage = memo(function PairPage({ visit, width, height, palette, savedOn
 
 export type PagerHandle = { goTo: (index: number, animated?: boolean) => void };
 
-const ComparePager = forwardRef<PagerHandle, { visits: Visit[]; index: number; onIndex: (index: number) => void; palette: Palette; savedOnly: boolean; savedIds: (id: string) => boolean; focus?: Focus; onLanded?: () => void }>(
-  function ComparePager({ visits, index, onIndex, palette, savedOnly, savedIds, focus, onLanded }, ref) {
+const ComparePager = forwardRef<PagerHandle, { visits: Visit[]; index: number; onIndex: (index: number) => void; top: number; palette: Palette; savedOnly: boolean; savedIds: (id: string) => boolean; focus?: Focus; onLanded?: () => void }>(
+  function ComparePager({ visits, index, onIndex, top, palette, savedOnly, savedIds, focus, onLanded }, ref) {
     const list = useRef<FlatList<Visit>>(null);
     const [size, setSize] = useState({ width: 0, height: 0 });
     const { width, height } = size;
@@ -92,7 +94,7 @@ const ComparePager = forwardRef<PagerHandle, { visits: Visit[]; index: number; o
     }, [width, index, visits.length, onIndex]);
     const scrolled = useWebScrollEnd(settle);
     const layout = useCallback((_: unknown, at: number) => ({ length: width, offset: width * at, index: at }), [width]);
-    const extra = useMemo(() => ({ palette, savedOnly, focus, height }), [palette, savedOnly, focus, height]);
+    const extra = useMemo(() => ({ palette, savedOnly, focus, height, top }), [palette, savedOnly, focus, height, top]);
     return (
       <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => {
         const next = event.nativeEvent.layout;
@@ -103,7 +105,7 @@ const ComparePager = forwardRef<PagerHandle, { visits: Visit[]; index: number; o
           keyExtractor={visitKey} getItemLayout={layout} initialScrollIndex={Math.min(index, visits.length - 1)}
           initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3} extraData={extra}
           onMomentumScrollEnd={settle} onScroll={scrolled} onTouchMove={() => { resized.current = 0; }} scrollEventThrottle={32} onScrollToIndexFailed={() => {}}
-          renderItem={({ item }) => <PairPage visit={item} width={width} height={height} palette={palette} savedOnly={savedOnly} savedIds={savedIds} focus={focus?.visit === visitKey(item) ? focus.ayat : undefined} onLanded={onLanded} />} />}
+          renderItem={({ item }) => <PairPage visit={item} width={width} height={height} top={top} palette={palette} savedOnly={savedOnly} savedIds={savedIds} focus={focus?.visit === visitKey(item) ? focus.ayat : undefined} onLanded={onLanded} />} />}
       </View>
     );
   });

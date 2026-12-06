@@ -1,5 +1,5 @@
 {
-  "note": "docs/plans/alfaz-al-quran.md: each «ما معنى؟» candidate read by hand. notMeaning: entries (Shamela page id:quote) whose words after the quote say what it refers to, add to the ayah or point elsewhere rather than give the word's meaning; kept out of the questions and the wrong choices. apart: meanings too close to stand as the right and a wrong choice of one question (letters only, either way round); the question keeps another wrong choice instead. ambiguous: questions dropped outright.",
+  "note": "docs/plans/alfaz-al-quran.md: each «ما المعنى؟» candidate read by hand. notMeaning: entries (Shamela page id:quote) whose words after the quote say what it refers to, add to the ayah or point elsewhere rather than give the word's meaning; kept out of the questions and the wrong choices. apart: meanings too close to stand as the right and a wrong choice of one question (letters only, either way round); the question keeps another wrong choice instead. ambiguous: questions dropped outright.",
   "notMeaning": [
     "40:فَمَا رَبِحَتْ تِجَارَتُهُمْ",
     "105:بَكَّة",

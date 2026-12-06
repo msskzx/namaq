@@ -7,12 +7,13 @@ flowchart RL
   me["قصة النبي"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["البحث"]) --> me
-  in4(["القرآن"]) --> me
-  in5(["صفحة الآية"]) --> me
-  me -- "…" --> out0["المصحف"]
+  in1(["عادت إليك"]) --> me
+  in2(["العلم"]) --> me
+  in3(["مدونتي"]) --> me
+  in4(["البحث"]) --> me
+  in5(["القرآن"]) --> me
+  in6(["صفحة الآية"]) --> me
+  me -- "…" --> out0["المصحف عند آية"]
   me -- "قارن ‹›" --> out1["مقارنة السور"]
   me -- "…" --> out2["قصص الأنبياء"]
   me -.-> sheet0{{"CompareTargetsSheet"}}
@@ -22,7 +23,8 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
@@ -32,9 +34,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `EventPlaces` | ‹›:‹› | [المصحف](read.md) | [components/EventPlaces.tsx:92](../../mobile/src/components/EventPlaces.tsx#L92) |
-|  | (onPick) | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:106](../../mobile/src/components/EventPlaces.tsx#L106) |
-| `CompareButton` | قارن ‹› | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:116](../../mobile/src/components/EventPlaces.tsx#L116) |
+| `EventPlaces` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/EventPlaces.tsx:91](../../mobile/src/components/EventPlaces.tsx#L91) |
+|  | (onPick) | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:105](../../mobile/src/components/EventPlaces.tsx#L105) |
+| `CompareButton` | قارن ‹› | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:115](../../mobile/src/components/EventPlaces.tsx#L115) |
 | `ProphetScreen` | (back) | [قصص الأنبياء](prophets.md) | [screens/prophets/slug.tsx:8](../../mobile/src/screens/prophets/slug.tsx#L8) |
 
 ## Sheets

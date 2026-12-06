@@ -21,9 +21,9 @@ test.describe('a battle', () => {
   test.use({ seed: saved('battle', 'uhud') });
   test('draws its map and the two sides\' numbers, and opens its page', async ({ page }) => {
     await open(page, '/library');
-    await expect(page.getByLabel('خريطة: أحد')).toBeVisible();
-    await expect(page.getByLabel(/^في الميدان: المسلمون ٧٠٠، ٣٠٠٠/)).toBeAttached();
-    await page.getByRole('button', { name: 'افتح غزوة أحد' }).click();
+    await expect(page.getByLabel('خريطة: أحد').filter({ visible: true })).toBeVisible();
+    await expect(page.getByLabel(/^في الميدان: المسلمون ٧٠٠، ٣٠٠٠/).filter({ visible: true })).toBeAttached();
+    await page.getByRole('button', { name: 'افتح غزوة أحد' }).filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/battle\?slug=uhud/);
   });
 });
@@ -33,8 +33,8 @@ test.describe('a fitna battle', () => {
   // Owner, 2026-11-18/19: only its name, year, place and people.
   test('draws its place and no numbers', async ({ page }) => {
     await open(page, '/library');
-    await expect(page.getByLabel('خريطة: البصرة')).toBeVisible();
-    await expect(page.getByLabel(/^في الميدان: /)).toHaveCount(0);
+    await expect(page.getByLabel('خريطة: البصرة').filter({ visible: true })).toBeVisible();
+    await expect(page.getByLabel(/^في الميدان: /).filter({ visible: true })).toHaveCount(0);
   });
 });
 
@@ -65,6 +65,8 @@ test.describe('«الأقسام»', () => {
     await open(page, '/library');
     const place = `${SURAH_NAMES[51]} ١–٤`;
     await expect(page.getByRole('heading', { name: 'من الأقسام' })).toBeVisible();
+    // One way in under a card: «افتح». The mushaf stays a long press on the ayah (home feed audit, 2026-12-05).
+    await expect(page.getByRole('button', { name: `افتح ${place} في المصحف` })).toHaveCount(0);
     await page.getByRole('button', { name: `افتح ${place} في الأقسام` }).click();
     await expect(page).toHaveURL(/\/oaths\?at=51%3A1|\/oaths\?at=51:1/);
     await expect(page.getByRole('heading', { name: place, exact: true })).toBeInViewport();
@@ -144,15 +146,28 @@ test.describe('«أين يلتقي نسبه ﷺ بنسب الخلفاء الأر
   });
 });
 
-// «من التراجم» (owner, 2026-11-23, sketch tarajim-feed-card design أ): the person in brief, every reading and saying with
-// who gives it in words, so a reader new to the books knows whose it is.
+// Owner, 2026-12-06: the kunya card is the laqab card's look (option ج): the person's names, the kunya as a chip, al-Dhahabi's
+// sentence that gives it; the card's head names the kunya, not the person a second time.
+test.describe('«كنية وصاحبها»', () => {
+  test.use({ seed: saved('kunya', 'suhail-ibn-amr|أبو يزيد') });
+  test('gives his names, the kunya as a chip and al-Dhahabi\'s sentence with it', async ({ page }) => {
+    await open(page, '/library');
+    const head = page.getByRole('heading', { name: 'كنية وصاحبها', exact: true });
+    const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+    await expect(card.getByText('أبو يزيد', { exact: true }).first()).toBeVisible();
+    await expect(card).toContainText('يُكْنَى');
+  });
+});
+
+// «من التراجم» (owner, 2026-11-23, sketch tarajim-feed-card design أ): the person in brief. Who gives each reading and saying
+// is in the sources sheet, not over the book's words (owner, 2026-12-03/05/06).
 test.describe('«من التراجم»', () => {
   test.use({ seed: saved('tarajim', 'abu-bakrah-al-thaqafi-0') });
-  test('gives his name, his death with who gives each reading, and his virtue with its sayer', async ({ page }) => {
+  test('gives his name, his death and his virtue with no «عند فلان» or «قال فلان:» over them (owner, 2026-12-06: who said it is in the sources)', async ({ page }) => {
     await open(page, '/library');
-    await expect(page.getByText('عند خليفة بن خياط', { exact: true })).toBeVisible();
-    await expect(page.getByText('عند ابن سعد', { exact: true })).toBeVisible();
-    await expect(page.getByText('قال الذهبي:', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'من التراجم', exact: true })).toBeVisible();
+    await expect(page.getByText(/^عند /)).toHaveCount(0);
+    await expect(page.getByText(/^قال [^:]+:$/)).toHaveCount(0);
     await page.getByRole('button', { name: 'افتح ترجمة أبو بكرة الثقفي' }).click();
     await expect(page).toHaveURL(/\/person\?slug=abu-bakrah-al-thaqafi/);
   });

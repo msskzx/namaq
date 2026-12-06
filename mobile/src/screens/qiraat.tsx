@@ -2,14 +2,13 @@ import { useMemo, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import { ChevronUp } from 'lucide-react-native';
 import Empty from '@/ui/Empty';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { back } from '@/lib/ways';
 import { READERS, RIWAYAT, type ReaderId } from '@shared/quran/qiraat';
@@ -25,11 +24,11 @@ export default function QiraatScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const list = useRef<FlatList<Row>>(null);
   const { ayah, at } = useLocalSearchParams<{ ayah?: string; at?: string }>();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<QiraatFilter>({});
-  useTabRetap('qiraat', () => list.current?.scrollToOffset({ offset: 0, animated: true }));
   const rows = useMemo(() => qiraatPlaces(filter, query).flatMap((surah): Row[] => [
     { kind: 'surah', surah: surah.surah }, ...surah.places.map(place => ({ kind: 'place' as const, ...place })),
   ]), [filter, query]);
@@ -68,7 +67,7 @@ export default function QiraatScreen() {
       <TopBar back={back} search={{ value: query, onChangeText: text => { setFrom(undefined); setQuery(text); }, placeholder: 'ابحث في القراءات', label: 'ابحث عن كلمة أو سورة' }} />
       <FlatList ref={list} data={shown} onScroll={shrink} scrollEventThrottle={16} keyboardShouldPersistTaps="handled"
         keyExtractor={row => (row.kind === 'surah' ? `s${row.surah}` : row.key)}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 10 }}
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 10 }}
         ListHeaderComponent={head}
         ListEmptyComponent={<Empty text="لا موضع بهذه الكلمة. جرّب كلمة أقصر." palette={palette} />}
         renderItem={({ item }) => (item.kind === 'surah'

@@ -8,7 +8,7 @@ import type { OathView } from './quran/oaths';
 import { OATH_QUOTES } from './quran/oathSources';
 import type { OpeningCard } from './quran/openingKinds';
 import type { StoryEvent } from './quran/prophets/story';
-import { storySource } from './quran/pieceSources';
+import { storySources } from './quran/pieceSources';
 import { citeSource, uniqueSources, type QuizSource } from './quiz/sources';
 import { pageSources, type AppPerson } from './tarajim';
 import { tieGroups, type PeopleGraph, type TieGroup } from './tarajimGraph';
@@ -38,6 +38,7 @@ const hasCounts = (battle: AppBattle) => Object.values(battle.counts).some(Boole
 const citedOf = (values: readonly ({ refs: AppCite[] } | undefined)[]) =>
   uniqueSources(values.flatMap(value => value?.refs ?? []).map(citeSource));
 export const placeSources = (battles: readonly AppBattle[]) => citedOf(battles.map(battle => battle.place));
+export const yearPlaceSources = (battle: AppBattle) => citedOf([battle.year, battle.place]);
 export const battleHeadSources = (battle: AppBattle) => citedOf([battle.kind, battle.year, battle.location]);
 export const battleCardSources = (battle: AppBattle) => uniqueSources([...battleHeadSources(battle), ...citedOf([battle.place])]);
 const countsSources = (battle: AppBattle) => {
@@ -81,7 +82,7 @@ export const oathItems = (oaths: readonly Pick<OathView, 'id'>[]) => oaths.filte
 const toldInPlaces = (event: StoryEvent) => new Set(event.segments.map(segment => segment.surah)).size > 1;
 export const eventItems = (stories: Record<string, { events: StoryEvent[] }>) =>
   Object.entries(stories).flatMap(([slug, story]) => story.events.flatMap((event, at) => (toldInPlaces(event) ? [eventItem(slug, at)] : [])));
-export const eventSources = (event: StoryEvent): QuizSource[] => [storySource([event], event.phase)];
+export const eventSources = (event: StoryEvent): QuizSource[] => storySources([event], event.phase);
 export function eventOf(stories: Record<string, { events: StoryEvent[] }>, item: string) {
   const split = lastNumber(item);
   const event = split ? stories[split.head]?.events[split.n] : undefined;
@@ -114,10 +115,12 @@ export const battleYearItems = (battles: readonly AppBattle[]) =>
 
 export const ARMIES_TABS = ['field', 'killed'] as const;
 export type ArmiesTab = (typeof ARMIES_TABS)[number];
-export const armiesBattles = (battles: readonly AppBattle[]) =>
-  battles.filter(battle => !FITNA_BATTLES.includes(battle.slug) && battle.counts.muslims && battle.counts.others)
+export const armiesSides = (battle: AppBattle, tab: ArmiesTab) =>
+  (tab === 'field' ? [battle.counts.muslims, battle.counts.others] : [battle.counts.muslimsKilled, battle.counts.othersKilled]);
+export const armiesBattles = (battles: readonly AppBattle[], tab: ArmiesTab) =>
+  battles.filter(battle => !FITNA_BATTLES.includes(battle.slug) && armiesSides(battle, tab).every(Boolean))
     .sort((a, b) => (a.year?.value ?? Infinity) - (b.year?.value ?? Infinity));
-export const armiesSources = (battles: readonly AppBattle[]) =>
-  uniqueSources(armiesBattles(battles).flatMap(battle => [...battleHeadSources(battle), ...countsSources(battle)]));
+export const armiesSources = (battles: readonly AppBattle[], tab: ArmiesTab) =>
+  uniqueSources(armiesBattles(battles, tab).flatMap(battle => [...battleHeadSources(battle), ...countsSources(battle)]));
 export const armiesItems = (battles: readonly AppBattle[]): string[] =>
-  armiesBattles(battles).length > 1 && armiesSources(battles).length ? [...ARMIES_TABS] : [];
+  ARMIES_TABS.filter(tab => armiesBattles(battles, tab).length > 1 && armiesSources(battles, tab).length);

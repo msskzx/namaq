@@ -2,8 +2,14 @@ import type { AppCite } from '../battles/battle';
 import type { Citation } from '../quran/mutashabih/types';
 import { num } from '../quran/arabicNumber';
 import { SURAH_NAMES } from '../quran/surahNames';
+import { citationInBook } from '../readerBooks';
+import type { ReaderBookId } from '../bookReader';
 
-export type QuizSource = { book: string; author?: string; at?: string; quote?: string; by?: string; url?: string; edition?: string };
+export type InBook = { book: ReaderBookId; printed: string };
+
+export type QuizSource = { book: string; author?: string; at?: string; quote?: string; by?: string; url?: string; edition?: string; read?: InBook };
+
+export const booksOnly = (sources: QuizSource[]): QuizSource[] => sources.map(({ book, author, edition }) => ({ book, ...(author && { author }), ...(edition && { edition }) }));
 
 export const ayahPlace = (key: string) => {
   const [surah, ayah] = key.split(':').map(Number);
@@ -39,29 +45,34 @@ const digits = (text: string) => text.replace(/\d/g, digit => '٠١٢٣٤٥٦٧�
 
 const MUTASHABIH_SHORT: Record<string, string> = { K: 'أسرار التكرار', I: 'درة التنزيل', G: 'ملاك التأويل', Z: 'البرهان في علوم القرآن' };
 
-export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator' | 'quote' | 'url'>): QuizSource {
+export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator' | 'quote' | 'url'> & Partial<Pick<Citation, 'edition'>>): QuizSource {
   const comma = citation.book.indexOf('، ');
   const title = comma < 0 ? citation.book : citation.book.slice(comma + 2);
+  const read = citationInBook(citation);
   return {
     book: MUTASHABIH_SHORT[citation.id[0]] ?? title,
     ...(comma >= 0 && { author: citation.book.slice(0, comma) }),
     at: digits(citation.locator.replace(/^§\s*/, '')),
     quote: citation.quote,
     url: citation.url,
+    ...(citation.edition && { edition: citation.edition }),
+    ...(read && { read }),
   };
 }
 
-export type ReferenceLine = { text: string; cite?: string; url?: string };
+export type ReferenceLine = { text: string; cite?: string; url?: string; read?: InBook };
 
 export const MUSHAF_LINE = 'المصحف';
 
-export function referenceGroups(sources: QuizSource[]): { title: string; lines: ReferenceLine[]; places: string[]; editions: string[] }[] {
+export function referenceGroups(sources: QuizSource[]): { title: string; lines: ReferenceLine[]; places: string[]; editions: string[]; fit?: string[] }[] {
   const groups = new Map<string, ReferenceLine[]>();
   const placesOf = new Map<string, string[]>();
+  const fits = new Map<string, string[]>();
   const mushaf = sources.filter(source => source.book === MUSHAF_BOOK);
   if (mushaf.length) {
-    const places = [...new Set(mushaf.flatMap(source => (source.at ? [source.at.split('، ص ')[0]] : [])))].join('، ');
-    const title = places ? `${MUSHAF_LINE} · ${places}` : MUSHAF_LINE;
+    const each = [...new Set(mushaf.flatMap(source => (source.at ? [source.at.split('، ص ')[0]] : [])))];
+    const title = each.length ? `${MUSHAF_LINE} · ${each.join('، ')}` : MUSHAF_LINE;
+    if (each.length > 1) fits.set(title, each.map((place, i) => (i ? place : `${MUSHAF_LINE} · ${place}`)));
     groups.set(title, [{ text: MUSHAF_BOOK }, ...mushaf.flatMap(source => (source.at ? [{ text: source.at }] : []))]);
     const pages = [...new Set(mushaf.flatMap(source => (source.at?.includes('، ص ') ? [`ص ${source.at.split('، ص ')[1]}`] : [])))];
     placesOf.set(title, [MUSHAF_BOOK, ...pages]);
@@ -76,21 +87,23 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
     if (at && !cited.includes(at)) cited.push(at);
     placesOf.set(title, cited);
     if (source.by) lines.push({ text: source.by });
-    if (source.url) lines.push({ text: source.quote ?? '', cite: at, url: source.url });
+    if (source.url) lines.push({ text: source.quote ?? '', cite: at, url: source.url, ...(source.read && { read: source.read }) });
     else lines.push({ text: source.quote ? `«${source.quote}»${at ? `، ${at}` : ''}` : at });
     groups.set(title, lines);
     const printed = editions.get(title) ?? [];
     if (source.edition && !printed.includes(source.edition)) editions.set(title, [...printed, source.edition]);
   }
   return [...groups].map(([title, lines]) => ({
-    title, places: placesOf.get(title) ?? [], editions: editions.get(title) ?? [],
+    title, places: placesOf.get(title) ?? [], editions: editions.get(title) ?? [], ...(fits.has(title) && { fit: fits.get(title) }),
     lines: [...lines, ...(editions.get(title) ?? []).map((text): ReferenceLine => ({ text }))].filter(line => line.text || line.url),
   }));
 }
 
 export type SourceEntry = { line: string; quotes: ReferenceLine[]; links?: { label: string; url: string }[];
   places?: string[];
-  editions?: string[] };
+  fit?: string[];
+  editions?: string[];
+  notes?: string[] };
 
 export function mergeSources<T extends SourceEntry>(sources: T[]): SourceEntry[] {
   const books = new Map<string, SourceEntry>();
@@ -98,11 +111,12 @@ export function mergeSources<T extends SourceEntry>(sources: T[]): SourceEntry[]
     const was = books.get(source.line);
     if (!was) {
       books.set(source.line, { line: source.line, quotes: [...source.quotes], ...(source.links && { links: [...source.links] }),
-        ...(source.places && { places: [...source.places] }), ...(source.editions && { editions: [...source.editions] }) });
+        ...(source.places && { places: [...source.places] }), ...(source.editions && { editions: [...source.editions] }), ...(source.notes && { notes: [...source.notes] }) });
       continue;
     }
     for (const place of source.places ?? []) if (!was.places?.includes(place)) was.places = [...(was.places ?? []), place];
     for (const edition of source.editions ?? []) if (!was.editions?.includes(edition)) was.editions = [...(was.editions ?? []), edition];
+    for (const note of source.notes ?? []) if (!was.notes?.includes(note)) was.notes = [...(was.notes ?? []), note];
     for (const quote of source.quotes)
       if (!was.quotes.some(other => other.text === quote.text && other.cite === quote.cite && other.url === quote.url)) was.quotes.push(quote);
     for (const link of source.links ?? [])
@@ -111,7 +125,12 @@ export function mergeSources<T extends SourceEntry>(sources: T[]): SourceEntry[]
   return [...books.values()];
 }
 
+export const withNote = (entries: SourceEntry[], note: string): SourceEntry[] => entries.map((entry, at) => (at ? entry : { ...entry, notes: [...(entry.notes ?? []), note] }));
+
+export const notesOf = (entries: SourceEntry[]) => [...new Set(entries.flatMap(entry => entry.notes ?? []))];
+
 export const sourceEntries = (sources: QuizSource[]): SourceEntry[] => referenceGroups(sources).map(group => ({
   line: group.title, quotes: group.lines,
   ...(group.places.length && { places: group.places }), ...(group.editions.length && { editions: group.editions }),
+  ...(group.fit && { fit: group.fit }),
 }));

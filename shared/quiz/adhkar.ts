@@ -21,6 +21,7 @@ const at = (citation: AdhkarCitation) => `${citation.volume > 1 ? `ج ${num(cita
 const BOOKS: Record<AdhkarCitation['source'], { book: string; author: string }> = {
   'adhkar-nawawi': { book: 'الأذكار', author: 'النووي' },
   'nataij-afkar': { book: 'نتائج الأفكار', author: 'ابن حجر العسقلاني' },
+  'adhkar-nawawi-mustu': { book: 'الأذكار، تحقيق مستو', author: 'النووي' },
 };
 export function dhikrSources(item: Dhikr): QuizSource[] {
   return uniqueSources([
@@ -59,7 +60,7 @@ export function completeDhikrQuestions(random: Random): ChoiceQuestion[] {
       choices: choices.map((choice, i) => ({ value: String(i), labelArabic: choice.label })),
       correctAnswer: String(choices.findIndex(choice => !choice.of)),
       look: { view: 'dhikr', id: item.id },
-      whereOf: Object.fromEntries(choices.flatMap((choice, i) => (choice.of ? [[String(i), `آخر ذكر من ${adhkarTimes(choice.of)}`]] : []))),
+      whereOf: Object.fromEntries(choices.flatMap((choice, i) => (choice.of ? [[String(i), `من ذكر آخر في ${adhkarTimes(choice.of)}`]] : []))),
       sources: uniqueSources([...dhikrSources(item), ...choices.flatMap(choice => (choice.of ? [{ ...BOOKS[choice.of.citation.source], at: at(choice.of.citation), url: choice.of.citation.url }] : []))]),
       evidence: { claimKeys: [] },
     };

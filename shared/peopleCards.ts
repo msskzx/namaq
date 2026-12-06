@@ -14,7 +14,7 @@ export type GroupSource = { id: string; name: string; slugs: string[] };
 export function groupSources(stories: readonly { slug: string; name: string; people: { slug: string }[] }[],
   battles: readonly { slug: string; name: string; martyrs: AppPersonLink[]; present: AppPersonLink[] }[]): GroupSource[] {
   return [
-    ...stories.map(story => ({ id: `story:${story.slug}`, name: `من ${story.name}`, slugs: story.people.map(person => person.slug) })),
+    ...stories.map(story => ({ id: `story:${story.slug}`, name: story.name, slugs: story.people.map(person => person.slug) })),
     ...battles.flatMap(battle => [
       { id: `martyrs:${battle.slug}`, name: `من شهداء ${battle.name}`, slugs: battle.martyrs.map(person => person.slug) },
       { id: `present:${battle.slug}`, name: `ممن شهد ${battle.name}`, slugs: battle.present.map(person => person.slug) },
@@ -34,7 +34,7 @@ export function groupJoin(graph: PeopleGraph, slugs: readonly string[]): { steps
 export function inLaws(graph: PeopleGraph, slug: string): { steps: Step[]; nodes: string[] } | null {
   if (graph.nodes.get(slug)?.sex === 'FEMALE') return null;
   const steps = kinOf(graph, slug, 'spouse').sure.flatMap(wife => {
-    const father = (graph.ties.get(wife.to) ?? []).find(tie => tie.kind === 'parent' && !tie.link.disputed && graph.nodes.get(tie.to)?.sex !== 'FEMALE' && graph.nodes.get(tie.to)?.inApp);
+    const father = (graph.ties.get(wife.to) ?? []).find(tie => tie.kind === 'parent' && !tie.link.disputed && graph.nodes.get(tie.to)?.sex === 'MALE' && graph.nodes.get(tie.to)?.inApp);
     return father ? [{ from: slug, to: wife.to, kind: wife.kind, link: wife.link }, { from: wife.to, to: father.to, kind: father.kind, link: father.link }] : [];
   });
   return new Set(steps.filter(step => step.kind === 'parent').map(step => step.to)).size >= 2 ? { steps, nodes: [...new Set([slug, ...steps.map(step => step.to)])] } : null;

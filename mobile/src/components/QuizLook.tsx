@@ -1,5 +1,7 @@
 import { NoShare } from '@/ui/CardShare';
-import { useState } from 'react';
+import { BAYQUNIYYA, termsOfVerse } from '@shared/hadith/bayquniyya';
+import { BayquniyyaLine, TermCard, TermName } from './Bayquniyya';
+import { Fragment, useState } from 'react';
 import { SahihLook } from '@/components/Sahih';
 import { SAHIH } from '@/lib/sahih';
 import Card, { UnderCard, useCardRow } from '@/ui/Card';
@@ -10,6 +12,8 @@ import { LOOKED_POINTS, POINTS } from '@shared/quiz/score';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
+import IconButton from '@/ui/IconButton';
+import { StripHalf } from '@/ui/CardStrip';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
 import Sheet from '@/ui/Sheet';
@@ -20,12 +24,12 @@ import terms from '@shared/data/quran/balaghaTerms';
 import { plainName, termNamed } from '@shared/quran/balaghaTerms';
 import { searchForty } from '@shared/hadith';
 import { FORTY, fortyEntry } from '@/lib/hadith';
-import { FortyHadith } from '@/screens/hadithForty';
-import { NasabTree } from '@/screens/nasab';
-import { PersonPage } from '@/screens/person';
-import { toTab } from '@/lib/ways';
-import { StoryView } from '@/screens/story';
-import { BattleView } from '@/screens/battle';
+import { FortyHadith } from '@/components/FortyHadith';
+import { NasabTree } from '@/components/NasabTree';
+import { PersonPage } from '@/components/PersonView';
+import { goTo } from '@/lib/ways';
+import { StoryView } from '@/components/StoryView';
+import { BattleView } from '@/components/BattleView';
 import { storyOf } from '@/lib/stories';
 import { battleOf } from '@/lib/battles';
 import { GharibBody } from './GharibSheet';
@@ -41,10 +45,10 @@ import { QIRAAT_SOURCE } from '@shared/quran/qiraat';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { numberVerses, type Poem } from '@shared/tajwid/poem';
 import poemData from '@shared/tajwid/tuhfat-al-atfal.json';
-import { TuhfaVerse } from '@/screens/tuhfa';
+import { TuhfaVerse } from '@/components/TuhfaVerse';
 import { TermQuotes } from './BalaghaTerm';
 import LitAyat from './quran/text/LitAyat';
-import { ayahMushafWords } from '@/lib/mushaf';
+import { ayahMushafWords, pageOfAyah } from '@/lib/mushaf';
 import { FortyCard } from '@/components/FortyCard';
 import { OrderList, orderSurahList } from './OrderSurah';
 import { orderInJuz } from '@shared/quran/surahOrder';
@@ -53,6 +57,7 @@ import { ADHKAR_TABS } from '@shared/adhkarCite';
 import { ADHKAR } from '@shared/adhkar';
 import { PageTop } from './AyahLines';
 import { AyahMenuContext } from '@/ui/ayahMenuContext';
+import { LinksOff } from '@/lib/linksOff';
 
 
 function TermsLook({ names, mark, palette }: { names: string[]; mark?: string; palette: Palette }) {
@@ -103,7 +108,7 @@ function TafsirLook({ keys, mark, palette }: { keys: string[]; mark?: string; pa
         {keys.map(key => <Chip key={key} label={name(key)} on={key === at} palette={palette} onPress={() => setAt(key)}
           Icon={key === mark ? Check : undefined} accessibilityLabel={key === mark ? `${name(key)}، الجواب` : undefined} />)}
       </View>
-      {passage && <TafsirPassage key={at} ayah={at} passage={passage} palette={palette} />}
+      {passage && <TafsirPassage key={at} ayah={at} palette={palette} />}
     </View>
   );
 }
@@ -132,7 +137,7 @@ function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
     <View style={{ gap: 14 }}>
       {chapters.map(chapter => (
         <View key={chapter.title}>
-          <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 6 }}>{chapter.title}</Text>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 6 }}>{chapter.title}</Text>
           {chapter.verses.map(verse => <TuhfaVerse key={verse.number} verse={verse} marked={verse.number === mark} palette={palette} />)}
         </View>
       ))}
@@ -140,9 +145,15 @@ function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
   );
 }
 
+function BayquniyyaLook({ mark, palette }: { mark?: number; palette: Palette }) {
+  const term = mark === undefined ? undefined : termsOfVerse(mark)[0];
+  if (term) return <View style={{ gap: 6 }}><TermName term={term} palette={palette} /><TermCard term={term} palette={palette} /></View>;
+  return <View>{BAYQUNIYYA.verses.filter(verse => mark === undefined || verse.n === mark).map(verse => <BayquniyyaLine key={verse.n} verse={verse} palette={palette} />)}</View>;
+}
+
 const DRAWN: Record<Exclude<QuizLook['view'], 'own'>, true> = {
   nasab: true, terms: true, hadith: true, sahih: true, story: true, battle: true, word: true,
-  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, ayat: true, page: true, order: true, person: true, dhikr: true,
+  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, bayquniyya: true, ayat: true, page: true, order: true, person: true, dhikr: true,
 };
 
 export const lookable = (look: QuizLook | undefined): look is QuizLook => !!look && Object.hasOwn(DRAWN, look.view);
@@ -172,10 +183,11 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     );
     case 'tafsir': return <TafsirLook key={`${look.keys.join()}/${look.mark ?? ''}`} keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'tuhfa': return <TuhfaLook mark={shown ? look.mark : undefined} palette={palette} />;
+    case 'bayquniyya': return <BayquniyyaLook mark={shown ? look.mark : undefined} palette={palette} />;
     case 'ayat': return <AyatLook keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'page': return <PageTop page={look.page} whole mark={shown ? look.mark : undefined} palette={palette} />;
     case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} /></View>;
-    case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} marked={shown ? look.mark : undefined} onPerson={slug => toTab({ pathname: '/person', params: { slug } })} /></View> : null; }
+    case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} marked={shown ? look.mark : undefined} onPerson={slug => goTo({ pathname: '/person', params: { slug } })} /></View> : null; }
     case 'dhikr': { const item = ADHKAR.find(each => each.id === look.id); return item ? <DhikrCard item={item} occasion={ADHKAR_TABS.find(tab => item.occasions.includes(tab))!} palette={palette} /> : null; }
     case 'own': return null;
   }
@@ -183,25 +195,31 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
   return null;
 }
 
-export function LookButton({ look, onLook, costs = false, palette, top }: { look: QuizLook; onLook?: () => void; costs?: boolean; palette: Palette; top?: React.ReactNode }) {
+const PlaceStack = ({ children }: { children: React.ReactNode }) => <View style={{ alignItems: 'flex-start' }}>{children}</View>;
+const LookStack = ({ children }: { children: React.ReactNode }) => <View style={{ gap: 4, alignItems: 'flex-start' }}>{children}</View>;
+
+export function LookButton({ look, onLook, costs = false, palette, top, half = false }: { look: QuizLook; onLook?: () => void; costs?: boolean; palette: Palette; top?: React.ReactNode;
+  half?: boolean }) {
   const [open, setOpen] = useState(false);
   const inRow = useCardRow();
   const press = () => { setOpen(true); onLook?.(); };
   if (!lookable(look)) return null;
+  const Wrap = inRow || half ? Fragment : LookStack;
   return (
-    <View style={{ gap: 4, alignItems: 'flex-start' }}>
-      {inRow ? <UnderCard><Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} pill /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
+    <Wrap>
+      {half ? <StripHalf Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" color={palette.accent} on={false} onPress={press} />
+        : inRow ? <UnderCard><IconButton Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" onPress={press} /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
       {costs && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', alignSelf: 'stretch' }}>
         {`بعد البحث للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}.`}
       </Text>}
       <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall>
         {top && <View style={{ paddingTop: 8 }}>{top}</View>}
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
-          <LookView look={look} shown={false} palette={palette} />
+          <LinksOff.Provider value><LookView look={look} shown={false} palette={palette} /></LinksOff.Provider>
           <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={() => setOpen(false)} /></View>
         </ScrollView>
       </Sheet>
-    </View>
+    </Wrap>
   );
 }
 
@@ -209,9 +227,12 @@ export function PlaceButton({ look, palette }: { look: QuizLook; palette: Palett
   const [open, setOpen] = useState(false);
   const inRow = useCardRow();
   if (!lookable(look)) return null;
-  const button = <Button Icon={BookOpenCheck} label="الجواب في مصدره" onPress={() => setOpen(true)} pill={inRow} />;
+  const button = inRow
+    ? <IconButton Icon={BookOpenCheck} name="مصدره" label="الجواب في مصدره" onPress={() => setOpen(true)} />
+    : <Button Icon={BookOpenCheck} label="الجواب في مصدره" onPress={() => setOpen(true)} />;
+  const Wrap = inRow ? Fragment : PlaceStack;
   return (
-    <View style={{ alignItems: 'flex-start' }}>
+    <Wrap>
       {inRow ? <UnderCard>{button}</UnderCard> : button}
       <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall>
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
@@ -219,7 +240,7 @@ export function PlaceButton({ look, palette }: { look: QuizLook; palette: Palett
           <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={() => setOpen(false)} /></View>
         </ScrollView>
       </Sheet>
-    </View>
+    </Wrap>
   );
 }
 
@@ -229,5 +250,22 @@ export function LookedNote({ palette }: { palette: Palette }) {
       <BookSearch size={15} color={palette.amber} />
       <Text style={{ color: palette.amber, fontSize: 15 }}>{`بحثتَ عنه · للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط`}</Text>
     </View>
+  );
+}
+
+export function usePageSheet() {
+  const [state, setState] = useState<{ at: string | null; open: boolean }>({ at: null, open: false });
+  return { ...state, show: (at: string) => setState({ at, open: true }), close: () => setState(now => ({ ...now, open: false })) };
+}
+
+export function PageSheet({ sheet, palette }: { sheet: ReturnType<typeof usePageSheet>; palette: Palette }) {
+  const page = sheet.at ? pageOfAyah(sheet.at) : undefined;
+  return (
+    <Sheet open={sheet.open} onClose={sheet.close} palette={palette} tall>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+        {page && sheet.at && <LookView look={{ view: 'page', page, mark: sheet.at }} shown palette={palette} />}
+        <View style={{ alignItems: 'flex-start' }}><Button label="رجوع إلى السؤال" onPress={sheet.close} /></View>
+      </ScrollView>
+    </Sheet>
   );
 }

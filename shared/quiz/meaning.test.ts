@@ -6,7 +6,7 @@ import { meaningQuiz } from './meaning';
 const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const whole = { range: null, filters: {} };
 
-describe('«ما معنى؟»', () => {
+describe('«ما المعنى؟»', () => {
   it('asks every question of the bank over the whole Quran but those whose ayah says the meaning («هذا عذب فرات»)', () => {
     const asked = new Set(meaningQuiz.questions(whole, 'medium', seeded(1)).map(question => Number(question.correctAnswer)));
     expect(asked.size).toBe(meaningQuiz.count(whole));

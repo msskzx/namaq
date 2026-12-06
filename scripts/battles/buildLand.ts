@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { pinnedJson } from '../inputs/pinned';
 import { clipRing, type Box, type LonLat } from '../../shared/battles/map';
 
-export const LAND_BOX: Box = [24, 12, 52, 40];
+export const LAND_BOX: Box = [20, 6, 58, 48];
 
 type Geometry = { type: 'Polygon'; coordinates: number[][][] } | { type: 'MultiPolygon'; coordinates: number[][][][] };
 

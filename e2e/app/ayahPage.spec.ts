@@ -1,39 +1,60 @@
 import { expect, open, test } from './fixtures';
+import { dark, light } from '../../mobile/src/lib/palette';
 import { bookUrl } from '../../shared/books';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import ukbari from '../../shared/data/quran/irabUkbari';
 import { ukbariAt, ukbariCredit } from '../../shared/quran/irab';
 
-// The ayah page's «كلماتها» (owner, 2026-11-30, sketch ayah-sections/words-a2-calm): the ayah is the key. Each word a book
-// explains is in calm gold; tapping one lights it and shows what both books say on it, his name first; the sheet draws the same.
-test('tapping a word of the ayah in «كلماتها» shows what each book says on that word', async ({ page }) => {
+// The ayah page's «كلماتها» (owner, 2026-11-30; chips 2026-12-04, as in the i'rab): the ayah's words are chips, and picking
+// one shows what both books say on it, his name first; the sheet draws the same.
+test('picking a word of the ayah in «كلماتها» shows what each book says on that word', async ({ page }) => {
   await open(page, '/ayah?key=43:79');
-  const words = page.getByRole('link', { name: 'أَبۡرَمُوٓاْ', exact: true });
+  const words = page.getByRole('tab', { name: 'أَبۡرَمُوٓاْ', exact: true }).first();
   await words.scrollIntoViewIfNeeded();
   await words.click();
+  await expect(words).toHaveAttribute('aria-selected', 'true');
+  // The chosen word sits on the yellow band of a held word in the mushaf (owner, 2026-12-04).
+  const hex = (rgb: string) => `#${(rgb.match(/\d+/g) ?? []).slice(0, 3).map(n => Number(n).toString(16).padStart(2, '0')).join('')}`;
+  expect([dark.bands.word, light.bands.word]).toContain(hex(await words.evaluate(node => getComputedStyle(node).backgroundColor)));
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
-  await page.getByRole('link', { name: 'مُبۡرِمُونَ', exact: true }).click();
+  await expect(page.getByText(/أَبۡرَمُوٓاْ\s*:/)).toHaveCount(0);
+  // Only the words a book explains can be picked; the others stay muted, so the reader sees where the books speak.
+  await expect(page.getByRole('tablist', { name: 'كلمات الآية' }).first().getByRole('tab', { disabled: true }).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'مُبۡرِمُونَ', exact: true }).first().click();
   await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toBeVisible();
-  await page.getByRole('button', { name: 'معاني كلمات الآية' }).click();
-  await expect(page.getByText(/^المفردات للراغب · \[برم\]$/)).toHaveCount(2);
-  await expect(page.getByText(/مغلول اليد/).last()).toBeVisible();
+  await page.getByRole('button', { name: 'الكلمة في القرآن' }).click();
+  await expect(page).toHaveURL(/\/word\?ids=/);
 });
 
-// One kind of section (owner, 2026-11-30): the feature's view in a card capped at 2/3 of the screen with a fade; «افتح» only
-// when the view is cut there, or when the feature holds more than the ayah's part of it.
-test('a section cut by the cap offers its whole view; one that fits does not', async ({ page }) => {
+// No words of ours over a book's (owner, 2026-12-04): when Ibn Qutaybah explains a phrase, its words light up as chips; no
+// heading of the phrase with a colon is written above his words.
+test('a phrase a book explains lights its words, with no heading of ours above the book', async ({ page }) => {
+  await open(page, '/ayah?key=2:2');
+  const words = page.getByRole('tablist', { name: 'كلمات الآية' }).first().getByRole('tab');
+  await words.nth(3).scrollIntoViewIfNeeded();
+  await words.nth(3).click();
+  await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
+  for (const at of [2, 3, 4]) await expect(words.nth(at)).toHaveAttribute('aria-selected', 'true');
+  await expect(words.nth(1)).toHaveAttribute('aria-selected', 'false');
+  const phrase = (await Promise.all([2, 3, 4].map(at => words.nth(at).innerText()))).join(' ');
+  await expect(page.getByText(`${phrase}:`)).toHaveCount(0);
+});
+
+// One kind of section (owner, 2026-11-30): the feature's view in a card capped at 2/3 of the screen with a fade. Its one
+// «افتح» goes to the feature's own page, never a sheet (owner, 2026-12-03: a sheet is for coming back, a page for going).
+test('a section\'s «افتح» goes to the feature\'s page, not a sheet', async ({ page }) => {
   await open(page, '/ayah?key=2:282');
-  const whole = page.getByRole('button', { name: 'التفسير كاملًا' });
-  await whole.scrollIntoViewIfNeeded();
-  await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(0);
-  await whole.click();
-  await expect(page.getByRole('heading', { name: `${S(2)} ٢٨٢` })).toHaveCount(1);
+  const book = page.getByRole('button', { name: 'التفسير في الكتاب' });
+  await book.scrollIntoViewIfNeeded();
+  await expect(page.getByRole('link', { name: 'اقرأ في الكتاب' })).toHaveCount(0);
+  await book.click();
+  await expect(page).toHaveURL(/\/book\?.*id=sadi/);
   await open(page, '/ayah?key=10:86');
-  await expect(page.getByText('قال السعدي:', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'التفسير كاملًا' })).toHaveCount(0);
+  // Owner, 2026-12-03: the source line under the card names him (the `Sayer` type keeps a label of ours off it).
+  await expect(page.getByRole('button', { name: /^المصدر: .*(السعدي|تيسير الكريم الرحمن)/ }).first()).toBeVisible();
 });
 
 // An entry of Ibn Qutaybah tied to no word of the ayah is not dropped: it shows under «كلماتها» on the ayah as a whole.
@@ -59,11 +80,32 @@ test.describe('with al-\'Ukbari downloaded', () => {
   });
 });
 
+// The balagha section's «افتح» follows the book shown: al-Kashshaf has a book page, al-Suyuti's paragraphs do not.
+test.describe('with al-Kashshaf downloaded', () => {
+  test.use({ seed: { 'books-saved': ['kashshaf'] } });
+
+  test('the balagha section offers al-Kashshaf\'s book only while his tab is open', async ({ page }) => {
+    const text = 'قوله ﴿الْحَمْدُ لِلَّهِ﴾ كلام.';
+    await page.route(bookUrl('kashshaf'), route => route.fulfill({
+      json: { source: { version: '2026-08-10', book: 346, from: '' }, entries: [[1, 1, 7, 1, 8, 9, text, []]] },
+    }));
+    await open(page, '/ayah?key=1:2');
+    const kashshaf = page.getByRole('tab', { name: 'الكشاف للزمخشري' });
+    await kashshaf.scrollIntoViewIfNeeded();
+    await expect(page.getByRole('tab', { name: 'الإتقان للسيوطي' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('button', { name: 'الكشاف في الكتاب' })).toHaveCount(0);
+    await kashshaf.click();
+    await page.getByRole('button', { name: 'الكشاف في الكتاب' }).click();
+    await expect(page).toHaveURL(/\/book\?.*id=kashshaf/);
+  });
+});
+
 // I'rab and balagha draw their sheets' own views on the page (owner, 2026-11-30): the word chips work in place, and
 // al-Suyuti's paragraph shows with the ayah it lights.
 test('the i\'rab section switches words in place, and the balagha section shows al-Suyuti\'s paragraph', async ({ page }) => {
   await open(page, '/ayah?key=1:2');
-  const chips = page.getByRole('tablist', { name: 'كلمات الآية' });
+  // «كلماتها» comes before the i'rab on the page (ORDER in mobile/src/lib/ayahPage.ts), and both pick the ayah's words.
+  const chips = page.getByRole('tablist', { name: 'كلمات الآية' }).last();
   await chips.scrollIntoViewIfNeeded();
   await expect(page.getByText('مضاف إليه', { exact: true })).toHaveCount(0);
   await chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true }).click();
@@ -83,4 +125,62 @@ test('the oath and prophet-story sections draw their feed views', async ({ page 
   await open(page, '/ayah?key=12:4&at=prophet');
   await page.getByText('كيد إخوته', { exact: true }).click();
   await expect(page).toHaveURL(/\/prophets\//);
+});
+
+// «المقارنة» on the ayah page is the compare page's own card, the two passages one over the other (owner, 2026-12-03: no card of our making).
+test('the ayah page\'s «المقارنة» draws the compare page\'s card with both ayat, opening in the compare tab', async ({ page }) => {
+  await open(page, '/ayah?key=70:29');
+  const go = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true });
+  await go.scrollIntoViewIfNeeded();
+  await expect(page.getByText(new RegExp(`^${S(23)} ٥–٩$`)).first()).toBeVisible();
+  await expect(page.getByText(new RegExp(`^${S(70)} ٢٩–٣٤$`)).first()).toBeAttached();
+  await go.click();
+  await expect(page).toHaveURL(/\/compare/);
+});
+
+// No hidden cap (owner rule): past the comparisons the page draws, «افتح» opens all of the surah's comparisons.
+test('an ayah with more comparisons than the page draws opens the rest in the compare tab', async ({ page }) => {
+  await open(page, '/ayah?key=2:82');
+  const all = page.getByRole('button', { name: `كل مقارنات ${S(2)}، ١٦`, exact: true });
+  await all.scrollIntoViewIfNeeded();
+  await all.click();
+  await expect(page).toHaveURL(/\/compare/);
+});
+
+// Each ayah-page section draws the feature's own view (owner, 2026-11-30): «المتشابهات» is the tree card itself, as on the home feed, not a list of places.
+test('the ayah page\'s «المتشابهات» draws the ayah\'s tree, and «افتح» opens its trees in the mutashabih tab', async ({ page }) => {
+  await open(page, '/ayah?key=70:29');
+  await expect(page.getByRole('button', { name: new RegExp(`^قراءة ${S(23)} `) }).first()).toBeAttached();
+  await expect(page.getByText(/^تشبه: /)).toHaveCount(0);
+  const go = page.getByRole('button', { name: 'افتح متشابهات الآية', exact: true }).first();
+  await go.scrollIntoViewIfNeeded();
+  await go.click();
+  await expect(page).toHaveURL(/\/branches/);
+});
+
+// Links open in the tab you are in (owner, 2026-12-03, docs/plans/links-stay-in-tab.md): «في المصحف» and a topic row push a
+// mushaf page over the ayah page, back returns to the ayah, and the reader's own saved place does not move.
+test('the mushaf opens over the ayah page, back returns to it, and the saved place stays', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('reader-place', JSON.stringify({ page: 300, position: null })));
+  await open(page, '/ayah?key=2:255');
+  await page.getByRole('button', { name: `افتح ${S(2)} ٢٥٥ في المصحف` }).click();
+  await expect(page).toHaveURL(/\/mushaf\?at=2(%3A|:)255/);
+  await page.getByRole('button', { name: 'رجوع', exact: true }).click();
+  await expect(page).toHaveURL(/\/ayah\?key=2(%3A|:)255/);
+  const row = page.getByRole('button', { name: /^٣\. .+ ١٦٣–٢٨٣/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page).toHaveURL(/\/mushaf\?at=2(%3A|:)163/);
+  await page.getByRole('button', { name: 'رجوع', exact: true }).click();
+  await expect(page).toHaveURL(/\/ayah\?key=2(%3A|:)255/);
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('reader-place') ?? '{}')).page).toBe(300);
+});
+
+test('a source line naming many ayat keeps to one line: whole places, then «وغيرها», none cut (owner, 2026-12-04)', async ({ page }) => {
+  await open(page, '/ayah?key=15:45');
+  const line = page.getByRole('button', { name: new RegExp(`^المصدر: المصحف · .*${S(77)} ٤١$`) }).first();
+  await line.scrollIntoViewIfNeeded();
+  const text = line.getByText(/^المصحف · .*، وغيرها$/).first();
+  await expect(text).toBeVisible();
+  expect(await text.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 });

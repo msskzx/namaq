@@ -59,7 +59,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] The copied level drops only the page position. It keeps the tashkeel, the number medallion and every waqf, sajda and hizb sign, in tree and matrix boxes too. (owner 11-17)
 - [ ] KFGQPC Hafs for every Quran word (ayat, tree nodes, quiz choices and leaves, typed answers, Quran words in prompts), set only by the Quran module. Amiri for everything else, surah and prophet names included. No third font. (owner 11-11)
 - [ ] Ayat are justified like the mushaf, with one number mark per ayah, the number never written as a word, and the sajda sign on the right word.
-- [ ] Reader highlights are continuous bands, not boxes per word. Only hidden recite words get boxes. A saved ayah's number sits in a filled circle, a forgotten ayah has the rose band, a number on a band is ink, and a plain number is muted. (owner 11-10, 12-01)
+- [ ] Reader highlights are continuous bands, not boxes per word. Only hidden recite words get boxes. In the mushaf a saved ayah, or saved words, have the green band over them (owner 12-05); elsewhere its number sits in a filled circle. A forgotten ayah has the rose band, a number on a band is ink, and a plain number is muted. (owner 11-10, 12-01)
 - [ ] Nothing of ours is drawn in the reader's text area, in the app or on the website. The reader background matches its surroundings. (owner 11-17)
 - [ ] Recite: the last word and the ayah number are separate boxes, and the number box looks different, so an empty page still shows where each ayah ends. (owner 11-09, 11-10)
 - [ ] Page size stays the same from page to page: a hizb chip does not change it, and the header has a fixed height. (owner 11-10)
@@ -73,7 +73,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] A weak question gets new wrong choices first. Drop it only if that fails. (owner 11-18)
 - [ ] Wrong choices are plainly wrong but plausible: from the same book, the same sex for a virtue, the same rhyme for a verse. Never a broad term that covers the answer, and never another companion who also narrates it.
 - [ ] Meaning quizzes: no wrong choice from the question's own ayah, and pointer meanings («يعني: القرآن») are never wrong choices. A meaning given for a non-Hafs reading, or followed by «ويقال» or «وقيل», is not asked. (owner 11-18)
-- [ ] Tafsir quiz: short, whole tafsir entries only, with no snipping. The ayah's own words are hidden, the choices are whole ayat, and no wrong choice says what the passage says. (owner 11-18)
+- [ ] Tafsir quiz: short, whole tafsir entries only, with no snipping. The ayah's own words are hidden until the answer and filled back in after it (owner 12-06), the choices are whole ayat, and no wrong choice says what the passage says. (owner 11-18)
 - [ ] A disputed point is asked only when the right answer holds every valid opinion («٤ أو ٥ هـ») and the wrong choices are far from all of them. (AGENTS)
 - [ ] Big refrains (an ayah repeated many times in one surah) are not asked. Kunya questions are never asked first.
 - [ ] Question banks are built once by a script into a data file (places and ids only), never generated at runtime. (owner 11-18)
@@ -104,7 +104,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Card and row controls start at the right edge. Save first; share (paper airplane) last and leftmost. Popups open from the start side. (owner 11-10, 11-11)
 - [ ] Top bar: all buttons on the right, back first on the right, help on the far left, logo only on home. No page title on tabs, settings only in the home bar, no border on dropdowns in the bar. (owner 11-17)
 - [ ] Nothing stays pinned: on a scrolling screen the top bar hides on scroll down and returns on scroll up, through the shared mechanism. Bars are frosted, with no rule line, and the bottom bar sits on the bottom edge. (owner 11-12, 11-15)
-- [ ] A new tab page or overlay leaves room for the floating tab bar (`useTabBarSpace`) and registers `useTabRetap`: a retap goes to the top, and a retap at the top resets filters. (owner 11-13)
+- [ ] A new tab page or overlay leaves room for the floating tab bar (`useTabBarSpace`) and leaves the tab's button to the bar: tapping the open tab on a page inside it goes back to the tab's first page, and on the first page scrolls to the top. Only the five first pages register `useTabRetap`. (owner 12-03, replaces the 11-13 retap that reset filters)
 - [ ] Tabs, small menus and buttons on dense pages are icon-only and large, with accessible names. Content cards keep their text.
 - [ ] Long-press and card menus use `FloatingMenu` with `ActButtons` (icon, label under). An "on" action shows in the mark colour, with no square behind.
 - [ ] Where a parent clips (`overflow: hidden`, or Android bounds), the box itself is 44 pt. Neighbouring hit slops do not overlap. (AGENTS, owner 11-19)

@@ -1,6 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
-import { BookOpenCheck, Check, X } from 'lucide-react-native';
+import { BookOpenCheck, Check } from 'lucide-react-native';
 import { memorizedPrefer, memorizedQuestions, readMemorized, readMemorizedAsked, setMemorizedAsked, subscribeMemorized, subscribeMemorizedAsked, writeMemorized, type Memorized } from '@shared/memorized';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
@@ -8,12 +8,13 @@ import Toggle from '@/ui/Toggle';
 import Sheet from '@/ui/Sheet';
 import { surahNames } from '@/lib/branches';
 import { type Palette } from '@/lib/theme';
-import IconButton from '@/ui/IconButton';
+import { StandardButton } from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
 import Card from '@/ui/Card';
 import SettingRow from '@/ui/SettingRow';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
+import { wineFill } from '@/ui/wineFill';
 
 const useMemorized = () => useSyncExternalStore(subscribeMemorized, readMemorized);
 
@@ -52,7 +53,7 @@ export function MemorizedPicker({ palette }: { palette: Palette }) {
     writeMemorized(next.length ? { unit, picked: next } : null);
     setMemorizedAsked();
   };
-  const cell = (on: boolean) => ({ borderWidth: 1, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accent : 'transparent' });
+  const cell = (on: boolean) => ({ borderWidth: 1, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accentFill : 'transparent' });
   return (
     <View style={{ gap: 10 }}>
       <Toggle on={all} onChange={on => { writeMemorized(on ? { all: true } : last.current); setMemorizedAsked(); }} label="القرآن كله" palette={palette} />
@@ -62,7 +63,7 @@ export function MemorizedPicker({ palette }: { palette: Palette }) {
             const on = unit === value;
             return (
               <Tap key={value} onPress={() => setUnit(value)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-                style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, backgroundColor: on ? palette.accent : 'transparent' }}>
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, ...wineFill(palette, on) }}>
                 <Text style={{ color: on ? palette.onAccent : palette.ink, fontSize: 15 }}>{value === 'juz' ? 'الأجزاء' : 'السور'}</Text>
               </Tap>
             );
@@ -129,11 +130,11 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <BookOpenCheck size={20} color={palette.accent} />
           <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>ما الذي تحفظه؟</Text>
-          <IconButton Icon={X} label="إغلاق" onPress={setMemorizedAsked} size="small" />
+          <StandardButton kind="close" label="إغلاق" onPress={setMemorizedAsked} size="small" />
         </View>
         <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 23, textAlign: 'right' }}>اختر ما تحفظه، لتأتيك الأسئلة منه، ويتقدّم في التأمل. تجده في الإعدادات أيضًا.</Text>
         <Tap onPress={() => setPicking(true)} accessibilityRole="button" accessibilityLabel="اختر ما تحفظه"
-          style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 10, backgroundColor: palette.accent, opacity: pressed ? 0.8 : 1 })}>
+          style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 10, ...wineFill(palette, true), opacity: pressed ? 0.8 : 1 })}>
           <Check size={18} color={palette.onAccent} />
           <Text style={{ color: palette.onAccent, fontSize: 16 }}>اختر</Text>
         </Tap>
@@ -143,7 +144,7 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>ما أحفظه</Text>
             <Tap onPress={() => { setPicking(false); setMemorizedAsked(); }} accessibilityRole="button" accessibilityLabel="تم"
-              style={{ paddingHorizontal: 16, minHeight: 38, justifyContent: 'center', borderRadius: 10, backgroundColor: palette.accent }}>
+              style={{ paddingHorizontal: 16, minHeight: 38, justifyContent: 'center', borderRadius: 10, ...wineFill(palette, true) }}>
               <Text style={{ color: palette.onAccent, fontSize: 16 }}>تم</Text>
             </Tap>
           </View>

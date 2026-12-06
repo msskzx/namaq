@@ -6,9 +6,10 @@ import { NotebookPen } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
-import { openIntent, toTab } from '@/lib/ways';
+import { useCarried } from '@/lib/hooks/useCarried';
+import { openMushaf, goTo } from '@/lib/ways';
 import { markAyah, mostForgotten, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
@@ -18,8 +19,8 @@ import { JUZ_STARTS } from '@shared/quran/juz';
 import { surahName } from '@shared/quran/surahNames';
 import { dayDigits } from '@shared/prayer';
 import { ayahText } from '@/lib/mushaf';
-import { NOTE_LABEL, ShelfCard, useHomeCards } from '@/components/HomeCards';
-import { ForgottenPost, SavedFeedCard } from '@/components/HomeFeed';
+import { NOTE_LABEL, ShelfCard, ShelfHead, useHomeCards } from '@/components/HomeCards';
+import { ForgottenPost, SavedFeedCard, SavedPairPost, SavedTreePost } from '@/components/HomeFeed';
 import type { SavedCard } from '@/lib/home';
 import { usePalette, type Palette } from '@/lib/theme';
 import Empty from '@/ui/Empty';
@@ -40,19 +41,22 @@ const headLine = (entry: JournalEntry) => {
   return when ? `محفوظة · ${when}` : 'محفوظة';
 };
 
+type Forgotten = { key: string; at: number };
+
+function keepOrder(kept: readonly Forgotten[], due: ReturnType<typeof readDueMarks>): Forgotten[] {
+  const first = new Map<string, Forgotten>();
+  for (const key of mostForgotten(due)) {
+    const ayah = markAyah(key);
+    first.set(ayah, { key: first.get(ayah)?.key ?? key, at: Math.max(first.get(ayah)?.at ?? 0, due[key].at) });
+  }
+  const next = kept.map(item => ({ key: item.key, at: first.get(markAyah(item.key))?.at ?? item.at }));
+  for (const [ayah, mark] of first) if (!next.some(item => markAyah(item.key) === ayah)) next.push(mark);
+  return next;
+}
+
 function useForgottenAyat() {
   const due = useSyncExternalStore(subscribeDueMarks, readDueMarks);
-  const kept = useRef<{ key: string; at: number }[]>([]);
-  return useMemo(() => {
-    const first = new Map<string, { key: string; at: number }>();
-    for (const key of mostForgotten(due)) {
-      const ayah = markAyah(key);
-      first.set(ayah, { key: first.get(ayah)?.key ?? key, at: Math.max(first.get(ayah)?.at ?? 0, due[key].at) });
-    }
-    kept.current = kept.current.map(item => ({ key: item.key, at: first.get(markAyah(item.key))?.at ?? item.at }));
-    for (const [ayah, mark] of first) if (!kept.current.some(item => markAyah(item.key) === ayah)) kept.current.push(mark);
-    return kept.current;
-  }, [due]);
+  return useCarried([due], (previous?: Forgotten[]) => keepOrder(previous ?? [], due));
 }
 
 function JuzStrip({ rows, onJuz, palette }: { rows: readonly JournalRow[]; onJuz: (juz: number) => void; palette: Palette }) {
@@ -67,13 +71,14 @@ function JuzStrip({ rows, onJuz, palette }: { rows: readonly JournalRow[]; onJuz
 
 const SurahHead = ({ surah, palette }: { surah: number; palette: Palette }) => (
   <View accessibilityRole="header" style={{ alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.rule }}>
-    <Text style={{ color: palette.accent, fontSize: 18 }}>سورة {surahName(surah)}</Text>
+    <Text style={{ color: palette.ink, fontSize: 18 }}>سورة {surahName(surah)}</Text>
   </View>
 );
 
 export default function LibraryScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const onScroll = useShrinkOnScroll();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(TABS.some(item => item.key === params.tab) ? params.tab as Tab : 'all');
@@ -115,17 +120,23 @@ export default function LibraryScreen() {
   useOnChange([rows], retry.cancel);
   const toJuz = (juz: number) => {
     const index = juzRow(rows, juz);
-    if (index >= 0) appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0 }), true);
+    if (index >= 0) appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0, viewOffset: topSpace }), true);
   };
 
   const entryCard = (entry: JournalEntry) => {
     const id = entry.id.slice(entry.id.indexOf(':') + 1);
     const card = byId.get(entry.id)?.card;
-    if (entry.kind === 'forgotten') return <ForgottenPost ayah={id} due palette={palette} head={{ onPress: () => openIntent({ tab: 'read', at: markAyah(id) }), label: 'افتح الآية في المصحف' }} />;
+    if (entry.kind === 'forgotten') return <ForgottenPost ayah={id} due palette={palette} head={{ onPress: () => openMushaf(markAyah(id)), label: 'افتح الآية في المصحف' }} />;
     if (!card) return null;
     if (entry.kind === 'note') return <ShelfCard note card={card} palette={palette} Icon={NotebookPen} label={NOTE_LABEL} items={noteItems(card)} open={openAyah(card)} />;
     if (card.kind === 'card') return <SavedFeedCard id={card.id} palette={palette} />;
-    return <ShelfCard card={card} palette={palette} items={savedItems(card)} open={openOf(card)} />;
+    const shelf = <ShelfCard card={card} palette={palette} items={savedItems(card)} open={openOf(card)} />;
+    if (card.kind === 'tree') return <SavedTreePost id={card.id} head={<ShelfHead card={card} palette={palette} />} fallback={shelf} palette={palette} />;
+    if (card.kind === 'compare' && card.open?.tab === 'compare' && card.open.lead !== undefined) {
+      const { lead, other = lead } = card.open;
+      return <SavedPairPost id={card.id} lead={lead} other={other} head={<ShelfHead card={card} palette={palette} />} fallback={shelf} palette={palette} />;
+    }
+    return shelf;
   };
 
   const empty = query ? 'لا شيء في مدونتك بهذا.' : tab === 'forgotten' ? 'لا آيات منسية.' : tab === 'notes' ? 'لا تأملات بعد. اضغط مطولًا على آية في المصحف لتكتب تأملك.'
@@ -133,13 +144,13 @@ export default function LibraryScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (router.canGoBack() ? router.back() : toTab('/'))} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
+      <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
       <FlatList ref={list} data={rows} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={row => (row.row === 'entry' ? row.entry.id : row.row === 'surah' ? `surah:${row.surah}` : 'others')}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottom + 16, gap: 12 }}
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom + 16, gap: 12 }}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
           appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength }), true);
-          retry.after(300, () => appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0 }), true));
+          retry.after(300, () => appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0, viewOffset: topSpace }), true));
         }}
         ListHeaderComponent={<View style={{ gap: 14, marginBottom: 4 }}>
           <Tabs options={TABS} value={tab} onChange={setTab} label="ما يُعرض" palette={palette} fill />
@@ -148,7 +159,7 @@ export default function LibraryScreen() {
         renderItem={({ item: row }) => row.row === 'surah'
           ? <SurahHead surah={row.surah} palette={palette} />
           : row.row === 'others'
-          ? <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
+          ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
           : <View style={{ gap: 6 }}>
             <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry)}</Text>
             {entryCard(row.entry)}

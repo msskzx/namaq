@@ -6,10 +6,9 @@ import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { ORDER_JUZ, orderInJuz, toggledJuz } from '@shared/quran/surahOrder';
 import HelpSheet from '@/components/HelpSheet';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import Chip from '@/ui/Chip';
 import { OrderList, orderSurahList } from '@/components/OrderSurah';
@@ -24,6 +23,7 @@ export default function OrderScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const top = useRef(0);
   const asked = Number(useLocalSearchParams<{ juz?: string }>().juz);
@@ -39,7 +39,6 @@ export default function OrderScreen() {
     const number = Number(typed.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)));
     return inJuz.filter(s => (Number.isInteger(number) ? s.surah === number : holdsTerms(s.name, typed)));
   }, [juz, typed]);
-  useTabRetap('order', () => { if (top.current > 4) scroll.current?.scrollTo({ y: 0, animated: true }); else setJuz([]); });
   const pick = (value: number | null) => { setJuz(value === null ? [] : toggledJuz(juz, value)); scroll.current?.scrollTo({ y: 0, animated: false }); };
   const chip = (label: string, value: number | null) => <Chip key={label} label={label} on={value === null ? !juz.length : juz.includes(value)} onPress={() => pick(value)} palette={palette} />;
   const juzChips = (
@@ -55,7 +54,7 @@ export default function OrderScreen() {
       <TopBar hub help={() => setHelp(true)}
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }} />
       <ScrollView ref={scroll} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingBottom: bottom, gap: SURAH_GAP }}>
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingTop: topSpace, paddingBottom: bottom, gap: SURAH_GAP }}>
         {juzChips}
         {!shown.length && <Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
         <OrderList shown={shown} palette={palette} />

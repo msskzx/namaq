@@ -1,4 +1,5 @@
-import type { GharibData, GharibPlaced } from './gharib';
+import type { GharibData, GharibPlaced, MufradatEntry } from './gharib';
+import { passage, type Passage } from '../bookText';
 import { leading, OPENING } from './opening';
 
 
@@ -7,6 +8,11 @@ export function mostIn(counts: number[]): { surahs: number[]; count: number } | 
   if (count < 2) return null;
   const surahs = counts.flatMap((each, at) => (each === count ? [at + 1] : []));
   return surahs.length <= 2 ? { surahs, count } : null;
+}
+
+export function raghibOpeningPassage(article: MufradatEntry & { at: number }): Passage | null {
+  const opening = raghibOpening(article[4]);
+  return opening && passage('mufradat', article.at, opening.text, opening.cut);
 }
 
 export function raghibOpening(text: string): { text: string; cut: boolean } | null {

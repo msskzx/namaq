@@ -27,7 +27,6 @@ export const recited = (question: { reveal?: unknown; page?: { recite?: unknown 
 
 
 export const BOX_ASKED = '؟';
-export const BOX_BLANK = '…';
 
 export type ChoiceQuestion = {
   key: string;
@@ -47,7 +46,10 @@ export type ChoiceQuestion = {
   explains?: Record<string, { quote: string; where: string }>;
   alike?: Record<string, { key: string; words: string[] }>;
   boxes?: string[];
+  nasabLine?: { before: string; after: string };
   passage?: string;
+  wholePassage?: string;
+  ways?: { texts: string[]; asked: number; key?: string; at?: number };
   quranChoices?: boolean;
   whereOf?: Record<string, string>;
   terms?: Record<string, string>;
@@ -55,8 +57,9 @@ export type ChoiceQuestion = {
   map?: { layer: 'life' | 'after' };
   compare?: CompareAsk;
   look: QuizLook;
-  witness?: { by: string; text: string; lit?: string };
+  witness?: { source: string; text: string; lit?: string };
   sources: QuizSource[];
+  sourceAhead?: true;
   evidence: { claimKeys: string[] };
 };
 
@@ -73,6 +76,7 @@ export type QuizLook =
   | { view: 'irab'; key: string; word: number; mark?: undefined }
   | { view: 'qiraat'; key: string; mark?: undefined }
   | { view: 'tuhfa'; mark?: number }
+  | { view: 'bayquniyya'; mark?: number }
   | { view: 'ayat'; keys: string[]; mark?: string }
   | { view: 'page'; page: number; mark?: string }
   | { view: 'order'; juz: number[]; mark?: undefined }

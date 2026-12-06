@@ -8,7 +8,7 @@ import type { Palette } from '@/lib/theme';
 const PILL = 260;
 const LIFT_SLOP = 10;
 
-export default function BarStrip({ counts, tone, picked, onPick, onLift, onSliding, name, under, mark, ends, height = 96, holdScroll = true, label, palette }: {
+export default function BarStrip({ counts, tone, picked, onPick, onLift, onSliding, name, under, mark, ends, height = 96, holdScroll = true, pill: withPill = true, label, palette }: {
   counts: number[];
   tone?: string;
   picked: number | null; onPick: (index: number) => void;
@@ -18,7 +18,7 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
   under?: boolean;
   mark?: number;
   ends?: [string, string];
-  height?: number; holdScroll?: boolean; label: string; palette: Palette;
+  height?: number; holdScroll?: boolean; pill?: boolean; label: string; palette: Palette;
 }) {
   const [width, setWidth] = useState(0);
   const [sliding, setSlidingState] = useState(false);
@@ -62,7 +62,7 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
           <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: centre(mark) - 5, width: 0, height: 0,
             borderLeftWidth: 5, borderRightWidth: 5, borderTopWidth: 7, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: palette.accent }} />
         )}
-        {sliding && picked !== null && width > 0 && (
+        {withPill && sliding && picked !== null && width > 0 && (
           <View pointerEvents="none" style={{ position: 'absolute', top: -34, zIndex: 1, width: pill, right: Math.min(width - pill, Math.max(0, centre(picked) - pill / 2)), alignItems: 'center' }}>
             <Chip label={name(picked)} on role="text" small palette={palette} />
           </View>

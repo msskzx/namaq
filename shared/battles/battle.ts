@@ -1,3 +1,4 @@
+import type { RosterPlace } from './roster';
 import type { LonLat } from './map';
 import { num } from '../quran/arabicNumber';
 import { normalizeWord } from '../quran/normalize';
@@ -6,7 +7,7 @@ export type AppCite = { text: string; cite: string; url?: string };
 export type AppReading = { text: string; refs: AppCite[] };
 export type AppCited<T> = { value: T; refs: AppCite[]; others?: AppReading[] };
 
-export type AppPersonLink = { slug: string; name: string };
+export type AppPersonLink = { slug: string; name: string; bukhari?: RosterPlace };
 
 export type AppMoment = {
   title: string;
@@ -66,15 +67,15 @@ export function courseLine(battle: Pick<AppBattle, 'kind' | 'moments'>): string 
   return `${courseTitle(battle.kind?.value)} في ${scenes}`;
 }
 
-export function prophetSaying(quote: string): { lead: string; saying: string; rest: string } | undefined {
+export function prophetSaying(quote: string): { lead: string; saying: string; mark: string; rest: string } | undefined {
   const open = quote.indexOf('"');
   const close = open < 0 ? -1 : quote.indexOf('"', open + 1);
   if (close < 0) return undefined;
   const lead = quote.slice(0, open).trim();
   const lastSpeaker = lead.split(/[.؟!]/).pop() ?? '';
   if (!/(النبي|رسول الله)/.test(lastSpeaker) || !lead.endsWith(':')) return undefined;
-  const mark = quote.slice(close + 1).match(/^[؟?!]/)?.[0] ?? '';
-  return { lead, saying: quote.slice(open + 1, close).trim() + mark, rest: quote.slice(close + 1 + mark.length).replace(/^[\s.،]+/, '').trim() };
+  const mark = quote.slice(close + 1).match(/^[؟?!.،]+/)?.[0] ?? '';
+  return { lead, saying: quote.slice(open + 1, close).trim(), mark, rest: quote.slice(close + 1 + mark.length).trim() };
 }
 
 export const UNITS = [1, 10, 50, 100, 500, 1000] as const;

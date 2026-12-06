@@ -3,21 +3,21 @@ import { BlurView } from 'expo-blur';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { hiddenProps, useHidden, useSlideAway } from '@/ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router, useSegments } from 'expo-router';
+import { useSegments } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BookOpenText, Feather, House, Milestone, ScrollText, type LucideProps } from 'lucide-react-native';
 import { TAB_BAR, tabBarBottom } from '@/ui/tabBarSpace';
 import { usePalette, SHADE } from '@/lib/theme';
 import { retapTab } from '@/lib/tabRetap';
 import { setCompact, useCompact, useImmersive } from '@/lib/chrome';
-import { HIDES_BAR, openPage, tapOnOpen } from '@/lib/tabGroups';
-import { toTab } from '@/lib/ways';
+import { HIDES_BAR, openPage, tapOnOpen, TAB_HOME, type BarTab } from '@/lib/tabGroups';
+import { goTo, toTabRoot } from '@/lib/ways';
 import { Tap } from '@/ui/Tap';
 import { useColumnSide } from '@/ui/column';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { Text, UI_SCALE } from '@/ui/Text';
 
-const BUTTONS: { key: string; label: string; Icon: (props: LucideProps) => React.ReactNode }[] = [
+const BUTTONS: { key: BarTab; label: string; Icon: (props: LucideProps) => React.ReactNode }[] = [
   { key: '(quran)', label: 'القرآن', Icon: BookOpenText },
   { key: '(hadith)', label: 'الحديث', Icon: ScrollText },
   { key: '(home)', label: 'الرئيسية', Icon: House },
@@ -44,10 +44,10 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const open = state.routes[state.index]?.name ?? '(home)';
   const { page } = openPage(segments);
   useOnChange([page], () => setCompact(false));
-  const row = useAnimatedStyle(() => ({ height: interpolate(shrink.value, [0, 1], [FULL, SMALL]) }));
-  const icon = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(shrink.value, [0, 1], [1, ICON_SMALL]) }] }));
-  const name = useAnimatedStyle(() => ({ height: interpolate(shrink.value, [0, 1], [LABEL_BOX, 0]), opacity: interpolate(shrink.value, [0, 0.5], [1, 0], 'clamp') }));
-  const away = (page === 'read' && immersive) || HIDES_BAR.has(page);
+  const row = useAnimatedStyle(() => ({ height: interpolate(shrink.get(), [0, 1], [FULL, SMALL]) }));
+  const icon = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(shrink.get(), [0, 1], [1, ICON_SMALL]) }] }));
+  const name = useAnimatedStyle(() => ({ height: interpolate(shrink.get(), [0, 1], [LABEL_BOX, 0]), opacity: interpolate(shrink.get(), [0, 0.5], [1, 0], 'clamp') }));
+  const away = ((page === 'read' || page === 'mushaf') && immersive) || HIDES_BAR.has(page);
   const slide = useSlideAway(away, 'bottom', FULL + tabBarBottom(insets.bottom) + 24);
   return (
     <Animated.View {...hiddenProps(away, 'box-none')} style={[{ position: 'absolute', left: TAB_BAR.side + side, right: TAB_BAR.side + side, bottom: tabBarBottom(insets.bottom),
@@ -60,11 +60,11 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           const lit = active || LIT_BY[open] === key;
           const press = () => {
             if (active) {
-              if (tapOnOpen(page) === 'retap') retapTab(page);
-              else router.back();
+              if (tapOnOpen(key, page) === 'top') retapTab(page);
+              else toTabRoot(TAB_HOME[key]);
               return;
             }
-            if (lit) { toTab(key === '(quran)' ? '/quran' : '/'); return; }
+            if (lit) { goTo(TAB_HOME[key]); return; }
             const route = state.routes.find(item => item.name === key);
             if (route) navigateToTab(route.key);
           };

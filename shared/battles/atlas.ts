@@ -3,7 +3,6 @@ import { frameOf, PIN_JOIN, projector, type Box, type LonLat } from './map';
 import { MADINAH_YEARS } from './timeline';
 
 export type AtlasLayer = 'life' | 'after';
-export const LAYERS: { key: AtlasLayer; name: string }[] = [{ key: 'life', name: 'في حياته ﷺ' }, { key: 'after', name: 'بعده ﷺ' }];
 
 export const layerOf = (battle: Pick<AppBattle, 'year'>): AtlasLayer =>
   typeof battle.year?.value === 'number' && battle.year.value >= 1 && battle.year.value <= MADINAH_YEARS ? 'life' : 'after';
@@ -28,16 +27,6 @@ export function atlasPins(battles: readonly AppBattle[], layer: AtlasLayer, year
   return [...pins.values()];
 }
 
-export function battlesAt<B extends Pick<AppBattle, 'year' | 'place'>>(battles: readonly B[], layer: AtlasLayer, names: readonly string[], year?: number): B[] {
-  const here = layerBattles(battles, layer).filter(battle => battle.place && names.includes(battle.place.name)
-    && (layer === 'after' || year === undefined || battle.year!.value <= year));
-  const rank = (battle: B) => (battle.year?.value === year ? -1 : battle.year?.value ?? Infinity);
-  return here.sort((a, b) => rank(a) - rank(b));
-}
-
-export const lifeYears = (battles: readonly Pick<AppBattle, 'year'>[]) =>
-  [...new Set(layerBattles(battles, 'life').map(battle => battle.year!.value))].sort((a, b) => a - b);
-
 export const NARROWEST_MAP = 280;
 
 export function lonePlaces(battles: readonly AppBattle[], layer: AtlasLayer): string[] {
@@ -46,11 +35,45 @@ export function lonePlaces(battles: readonly AppBattle[], layer: AtlasLayer): st
   return places.filter(([name, [x, y]]) => places.every(([other, [ox, oy]]) => other === name || Math.hypot(x - ox, y - oy) >= PIN_JOIN)).map(([name]) => name);
 }
 
+export type AtlasStop = number | 'undated';
+export type RulerStop = number | 'before' | 'undated';
+export type RulerMark<S extends RulerStop = AtlasStop> = { stop: S } | { empty: number } | { fold: readonly [number, number] };
+
+const yearOf = (battle: Pick<AppBattle, 'year'>) => (typeof battle.year?.value === 'number' ? battle.year.value : undefined);
+
+export const atStop = (battle: Pick<AppBattle, 'year'>, stop: AtlasStop) => (stop === 'undated' ? yearOf(battle) === undefined : yearOf(battle) === stop);
+
+export function atlasStops(battles: readonly Pick<AppBattle, 'year'>[]): AtlasStop[] {
+  const years = [...new Set(battles.flatMap(battle => yearOf(battle) ?? []))].sort((a, b) => a - b);
+  return battles.some(battle => yearOf(battle) === undefined) ? [...years, 'undated'] : years;
+}
+
+export function rulerMarks<S extends RulerStop>(stops: readonly S[]): RulerMark<S>[] {
+  return stops.flatMap((stop, i): RulerMark<S>[] => {
+    const before = stops[i - 1];
+    if (typeof stop !== 'number' || typeof before !== 'number' || stop - before < 2) return [{ stop }];
+    const gap: RulerMark<S> = stop - before === 2 ? { empty: before + 1 } : { fold: [before + 1, stop - 1] };
+    return [gap, { stop }];
+  });
+}
+
+export function stopPins(battles: readonly AppBattle[], stop: AtlasStop): AtlasPin[] {
+  const pins = new Map<string, AtlasPin>();
+  for (const battle of battles) if (battle.place && atStop(battle, stop)) pins.set(battle.place.name, { name: battle.place.name, at: battle.place.at, look: 'lit' });
+  for (const battle of battles) if (battle.place && !pins.has(battle.place.name)) pins.set(battle.place.name, { name: battle.place.name, at: battle.place.at, look: 'quiet' });
+  return [...pins.values()];
+}
+
+export function battlesAt<B extends Pick<AppBattle, 'year' | 'place'>>(battles: readonly B[], names: readonly string[], stop: AtlasStop): B[] {
+  const rank = (battle: B) => (atStop(battle, stop) ? -Infinity : yearOf(battle) ?? Infinity);
+  return battles.filter(battle => battle.place && names.includes(battle.place.name)).sort((a, b) => rank(a) - rank(b));
+}
+
 export type AtlasScreen = { width: number; height: number; top: number; bottom: number };
 
-export function screenBox(battles: readonly AppBattle[], layer: AtlasLayer, screen: AtlasScreen): Box {
+export function screenBox(battles: readonly AppBattle[], screen: AtlasScreen): Box {
   const band = Math.max(1, screen.bottom - screen.top);
-  const [west, south, east, north] = frameOf(layerBattles(battles, layer).flatMap(battle => (battle.place ? [battle.place.at] : [])), band / screen.width);
+  const [west, south, east, north] = frameOf(battles.flatMap(battle => (battle.place ? [battle.place.at] : [])), band / screen.width);
   const perPoint = (north - south) / band;
   return [west, south - (screen.height - screen.bottom) * perPoint, east, north + screen.top * perPoint];
 }

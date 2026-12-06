@@ -1,4 +1,5 @@
-import { closeSource, expect, longPress, open, openSource, readerPage, reciteBarsHidden, stored, test } from './fixtures';
+import type { Page } from '@playwright/test';
+import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage, reciteBarsHidden, stored, tapOutside, test } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
@@ -21,7 +22,7 @@ const pressWord = async (page: import('@playwright/test').Page, word: string) =>
     await expect(page.getByRole('toolbar')).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
 };
-/** «نسيت» opens a bubble over the button: the ayah, or the lit words (owner, 2026-11-19). */
+/** «نسيت» and «احفظ» open a bubble over the button: the ayah, or the lit words (owner, 2026-11-19, 2026-12-05). */
 const bubble = async (page: import('@playwright/test').Page, button: string, choice: string) => {
   await page.getByRole('button', { name: button, exact: true }).click();
   await page.getByRole('button', { name: choice, exact: true }).click();
@@ -34,6 +35,23 @@ test('a tap on an ayah shows the bars, the index finds a surah', async ({ page }
   await page.getByLabel('ابحث عن سورة أو آية').fill('يس');
   await page.getByRole('link').filter({ hasText: `${S(36)}` }).first().click();
   await expect.poll(() => readerPage(page)).toBe(440);
+});
+
+// Owner, 2026-12-02: the current item in a list is marked one way app-wide, a soft rose band with an accent edge.
+test.describe('reading Yasin', () => {
+  test.use({ seed: { 'reader-place': { page: 440, position: null } } });
+
+  test('the index opens on the surah the reader is in, marked with the band and said as «أنت هنا»', async ({ page }) => {
+    await open(page, '/read');
+    const index = page.getByRole('button', { name: 'فهرس السور والبحث' });
+    await page.getByText('إِنَّكَ', { exact: true }).first().click();
+    await index.click();
+    const here = page.getByRole('link', { name: /، أنت هنا$/ });
+    await expect(here).toHaveCount(1);
+    await expect(here).toHaveAccessibleName(new RegExp(`^${S(36)}، ص ٤٤٠`));
+    await expect(here).toBeInViewport();
+    expect(await here.evaluate(el => getComputedStyle(el).borderRightColor)).not.toBe('rgba(0, 0, 0, 0)');
+  });
 });
 
 test('the index lists every ayah a search finds', async ({ page }) => {
@@ -56,8 +74,19 @@ test('a long press saves an ayah', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
   await expect(page.getByRole('toolbar', { name: 'الآية ٢ من السورة ١' })).toBeVisible();
-  await page.getByRole('button', { name: 'احفظ الآية' }).click();
+  await bubble(page, 'احفظ: الآية أو ما أضاءته', 'احفظ الآية');
   await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(b => b.id)).toContain('ayah:1:2');
+});
+
+// Owner, 2026-12-05: «احفظ» takes a word, a few words or the ayah, the same way «نسيت» does; saved = green.
+test('«احفظ» saves the lit word on its own, and the same choice takes it off', async ({ page }) => {
+  await open(page, '/read');
+  await pressWord(page, HAMD);
+  await bubble(page, 'احفظ: الآية أو ما أضاءته', `احفظ «${HAMD}»`);
+  await expect.poll(async () => (await stored<{ id: string; text: string }[]>(page, 'bookmarks'))?.map(b => [b.id, b.text])).toEqual([['ayah:1:2:0-0', HAMD]]);
+  await pressWord(page, HAMD);
+  await bubble(page, 'احفظ: الآية أو ما أضاءته', `أزل «${HAMD}» من المحفوظات`);
+  await expect.poll(() => stored(page, 'bookmarks')).toEqual([]);
 });
 
 test('a reflection note is written from the long-press menu', async ({ page }) => {
@@ -78,15 +107,16 @@ test('the trees sheet holds the branches cards, opening as the matrix with their
   await expect(page).toHaveURL(/\/branches/);
   // The ayah's tree (الفاتحة ٢ with الصافات ١٨٢) opens in the full list, not in the saved trees, as the matrix.
   await expect(page.getByRole('button', { name: new RegExp(`^قراءة ${S(37)} `) }).first()).toBeVisible();
-  expect((await stored<{ saved: boolean }>(page, 'branches-list'))?.saved).toBe(false);
+  await expect.poll(async () => (await stored<{ saved: boolean }>(page, 'branches-list'))?.saved).toBe(false);
 });
 
 test('the compare preview sheet opens the compare card', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, IHDINA);
   await page.getByRole('button', { name: /المقارن/ }).first().click();
-  await expect(page.getByRole('button', { name: new RegExp(`^${S(1)} مع `) }).first()).toBeVisible();
-  await page.getByRole('button', { name: new RegExp(`^${S(1)} مع `) }).first().click();
+  // The sheet draws the compare page's own card (owner, 2026-12-03), opened by its «افتح».
+  await expect(page.getByRole('button', { name: 'افتحها في المقارنة', exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'افتحها في المقارنة', exact: true }).first().click();
   await expect(page).toHaveURL(/\/compare/);
 });
 
@@ -114,12 +144,14 @@ test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is do
   await page.getByRole('button', { name: 'نزّل التبيان في إعراب القرآن' }).click();
   await expect(page.getByRole('link', { name: /التبيان في إعراب القرآن للعكبري، ص ٤/ })).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['ukbari']);
-  // Another word of the ayah: its own line, and no passage of his on it.
+  // Another word of the ayah: its own line, and where he says nothing, nothing of his and no line of ours saying so
+  // (owner, 2026-12-05: the app adds no words about the book).
   await page.getByRole('tablist', { name: 'كلمات الآية' }).getByRole('tab').nth(1).click();
-  await expect(page.getByText('لم يتكلم العكبري على هذه الكلمة ولا على آيتها.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /التبيان في إعراب القرآن للعكبري/ })).toHaveCount(0);
+  await expect(page.getByText(/العكبري/)).toHaveCount(0);
 });
 
-test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah on another word tapped in the ayah', async ({ page }) => {
+test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah on another word picked in the ayah', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
   await page.getByRole('button', { name: 'معنى الكلمة' }).click();
@@ -130,7 +162,7 @@ test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah
   await openSource(page);
   await expect(page.getByText('المفردات للراغب، ص ٢٥٦')).toBeVisible();
   await closeSource(page);
-  await page.getByRole('link', { name: /عَٰلَمِينَ/ }).last().click();
+  await page.getByRole('tablist', { name: 'كلمات الآية' }).getByRole('tab', { name: /عَٰلَمِينَ/ }).click();
   await expect(page.getByText(/أصناف الخلق/).first()).toBeVisible();
   await openSource(page);
   await expect(page.getByText('غريب القرآن لابن قتيبة، ص ٣٨')).toBeVisible();
@@ -157,7 +189,8 @@ test('an ayah\'s balagha shows al-Suyuti\'s paragraphs, then al-Zamakhshari\'s p
   if (process.env.E2E_SHOTS) { await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.E2E_SHOTS}/itqan-places.png` }); await page.emulateMedia({ colorScheme: 'light' }); }
   await page.getByRole('tab', { name: 'الكشاف للزمخشري' }).click();
   await page.getByRole('button', { name: 'نزّل الكشاف عن حقائق التنزيل' }).click();
-  await expect(page.getByText('«الاستعارة»', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'الاستعارة، أضئ جملته في كلام الزمخشري' })).toBeVisible();
+  await expect(page.getByText('«الاستعارة»', { exact: false })).toHaveCount(0);
   await openSource(page);
   await expect(page.getByText('الكشاف للزمخشري ١/٨–٩')).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['kashshaf']);
@@ -169,7 +202,7 @@ test('a place al-Suyuti\'s quote fits opens in the mushaf', async ({ page }) => 
   await page.getByRole('button', { name: 'البلاغة في الآية' }).click();
   await page.getByRole('button', { name: 'مواضع الشاهد في القرآن: ٦، ولم يعيّن السيوطي أحدها' }).click();
   await page.getByRole('button', { name: `افتح ${S(6)} ٤٥ في المصحف` }).click();
-  await expect.poll(() => readerPage(page)).toBe(133);
+  await mushafAt(page, '6:45', 133);
 });
 
 test.describe('a removed default tafsir', () => {
@@ -197,6 +230,14 @@ test.describe('surah topics', () => {
     await expect(page.getByText(/^مقصودها الدلالة على أن يوم القيامة/)).toBeVisible();
     await expect(page.getByText('التفسير الموضوعي لسور القرآن الكريم، جامعة الشارقة، ج ٩ ص ٤')).toBeVisible();
     await page.getByRole('button', { name: /^٤\. جزاء المتقين/ }).click();
+    await expect.poll(() => readerPage(page)).toBe(583);
+  });
+
+  test('a piece of the strip over the sections jumps to its section, as its row does (owner, 2026-12-04: it looks like a button)', async ({ page }) => {
+    await open(page, '/read');
+    await pressWord(page, 'عَنِ');
+    await page.getByRole('button', { name: 'موضوع الآية في السورة' }).click();
+    await page.getByTestId('piece-strip').getByText('٤', { exact: true }).click();
     await expect.poll(() => readerPage(page)).toBe(583);
   });
 });
@@ -236,6 +277,32 @@ test.describe('the write quiz', () => {
   });
 });
 
+test.describe('the write quiz on a long word', () => {
+  test.use({ seed: { 'reader-write': true, 'reader-place': { page: 483, position: { start: '42:5', shown: null, words: 0 } } } });
+
+  test('a typed word shows whole inside its box, even letters wider than the word', async ({ page }) => {
+    await open(page, '/read');
+    await expect(page.getByRole('button', { name: 'اكتب هذه الكلمة' }).first()).toBeVisible();
+    await page.getByLabel('اكتب الكلمة').focus();
+    await page.keyboard.type(['تكاد', 'السماوات', 'يتفطرن', 'من', 'فوقهن', 'والملائكة', 'يسبحون', 'بحمد', 'ربهم', 'ويستغفرون', 'لمن', 'في', 'سمسمس'].join(''), { delay: 10 });
+    const written = page.getByRole('button', { name: /^كلمة مكتوبة:/ });
+    await expect(written.last()).toHaveAccessibleName('كلمة مكتوبة: سمسمس');
+    if (process.env.E2E_SHOTS) for (const scheme of ['dark', 'light'] as const) { await page.emulateMedia({ colorScheme: scheme }); await page.waitForTimeout(500); await page.screenshot({ path: `${process.env.E2E_SHOTS}/typed-words-${scheme}.png` }); }
+    for (const box of await written.all()) {
+      const typed = (await box.getAttribute('aria-label'))!.replace('كلمة مكتوبة: ', '');
+      const frame = (await box.boundingBox())!;
+      const drawn = await box.getByText(typed, { exact: true }).last().evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return { ...(range.getBoundingClientRect().toJSON() as DOMRect), cut: el.scrollWidth > el.clientWidth };
+      });
+      expect(drawn.cut, typed).toBe(false);
+      expect(drawn.left, typed).toBeGreaterThanOrEqual(frame.x);
+      expect(drawn.right, typed).toBeLessThanOrEqual(frame.x + frame.width);
+    }
+  });
+});
+
 test.describe('listening', () => {
   // The range plays round without end, so the bar stays while the test works with it.
   test.use({ seed: { 'listen-plan': { eachAyah: 1, rangeTimes: 0, pause: 'none', speed: 1 } } });
@@ -255,7 +322,7 @@ test('listening starts from a long press, and its sheet keeps the repeats and th
   await page.getByRole('button', { name: 'القارئ والتنزيل' }).click();
   await page.getByRole('radio', { name: /الحصري \(المعلّم\)/ }).click();
   await expect.poll(() => stored<number>(page, 'reciter')).toBe(12);
-  await page.keyboard.press('Escape');
+  await tapOutside(page);
   await page.getByRole('button', { name: 'أوقف الاستماع' }).click();
   await expect(bar).toBeHidden();
 });
@@ -302,6 +369,60 @@ test('dragging after a long press selects several words, and «نسيت» marks 
   await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {}).sort()).toEqual(['1:2:0', '1:2:1', '1:2:2']);
 });
 
+test.describe('revealing words in recite mode', () => {
+  test.use({ seed: { 'reader-place': { page: 1, position: { start: '1:2', shown: null, words: 0 } } } });
+  const watchVeils = (page: Page) => page.evaluate(() => {
+    const seen = window as unknown as { veils: number };
+    seen.veils = 0;
+    new MutationObserver(() => { seen.veils = Math.max(seen.veils, document.querySelectorAll('[data-testid="reveal-veil"]').length); })
+      .observe(document.body, { childList: true, subtree: true });
+  });
+  const veilsSeen = (page: Page) => page.evaluate(() => (window as unknown as { veils: number }).veils);
+  const shownAyah = async (page: Page) => (await stored<{ position: { shown: string | null } }>(page, 'reader-place'))?.position.shown;
+
+  // Owner, 2026-12-04: a revealed word emerges from its veil; words already shown never fade.
+  test('only words revealed by a step fade in, and the fade ends', async ({ page }) => {
+    await open(page, '/read');
+    await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
+    await expect(page.getByTestId('reveal-veil')).toHaveCount(0);
+    await watchVeils(page);
+    await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
+    await expect.poll(() => shownAyah(page)).toBe('1:2');
+    await expect.poll(() => veilsSeen(page)).toBeGreaterThan(0);
+    await expect(page.getByTestId('reveal-veil')).toHaveCount(0);
+  });
+
+  test('with Reduce Motion the words appear at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/read');
+    await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
+    await watchVeils(page);
+    await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
+    await expect.poll(() => shownAyah(page)).toBe('1:2');
+    expect(await veilsSeen(page)).toBe(0);
+  });
+});
+
+// Owner, 2026-12-05: the page's signs stay in recite mode; only the words hide.
+for (const { page: at, start, sign, word } of [
+  { page: 5, start: '2:25', sign: '۞', word: 'إِنَّ' },
+  { page: 293, start: '17:105', sign: '۩', word: 'خُشُوعٗا' },
+]) {
+  test.describe(`the ${sign} sign in recite mode`, () => {
+    test.use({ seed: { 'reader-place': { page: at, position: { start, shown: null, words: 0 } } } });
+    test('stays on the page while the words around it are hidden', async ({ page }) => {
+      await open(page, '/read');
+      await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
+      const inked = (text: string) => page.evaluate(wanted => [...document.querySelectorAll('div, span')]
+        .filter(node => [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.includes(wanted)))
+        .filter(node => getComputedStyle(node).color !== 'rgba(0, 0, 0, 0)').length, text);
+      await expect.poll(() => inked(sign)).toBe(1);
+      expect(await inked(word)).toBe(0);
+      if (process.env.SIGN_SCREENSHOTS) await page.screenshot({ path: `${process.env.SIGN_SCREENSHOTS}/recite-${at}.png` });
+    });
+  });
+}
+
 test.describe('word review', () => {
   test.use({ seed: { 'ayah-forgot': { '1:2:1': { forgot: 1, at: 1 } }, 'reader-place': { page: 1, reviewing: true, position: { start: '1:2', gaps: [1], shown: null, words: 0 } }, 'reader-write': true } });
 
@@ -345,14 +466,14 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByRole('toolbar', { name: 'أدوات التسميع' }).first()).toBeVisible();
       await expect(page.getByText(HAMD, { exact: true }).first()).toBeVisible();
       await capture('review');
-      // Step by step (owner, 2026-11-21): the ayah up to the forgotten word (the second), then that word, then to its end.
+      // Step by step (owner, 2026-11-21): the ayah up to the forgotten word (the second), then that word, then to its end, where the card asks (owner, 2026-12-04).
       const next = page.getByRole('toolbar', { name: 'أدوات التسميع' }).first().getByRole('button', { name: 'أظهر الآية التالية' });
       await next.click();
       await expect(next).toBeEnabled();
       await next.click();
       await expect(next).toBeEnabled();
       await next.click();
-      await expect(next).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true }).first()).toBeVisible();
     });
   });
 }

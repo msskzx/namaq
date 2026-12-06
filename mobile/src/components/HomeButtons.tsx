@@ -1,17 +1,16 @@
 import { View } from 'react-native';
-import { router } from 'expo-router';
 import { Compass, LibraryBig, NotebookPen, Presentation, SunMoon, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
-import { openUtility, toTab } from '@/lib/ways';
+import { openUtility, goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 
 const BUTTONS: { label: string; Icon: (props: LucideProps) => React.ReactNode; open: () => void }[] = [
   { label: 'القبلة', Icon: Compass, open: () => openUtility('tools', 'qibla') },
   { label: 'الأذكار', Icon: SunMoon, open: () => openUtility('adhkar') },
-  { label: 'المكتبة', Icon: LibraryBig, open: () => toTab('/books') },
-  { label: 'مشاهد', Icon: Presentation, open: () => toTab('/scenes') },
-  { label: 'مدونتي', Icon: NotebookPen, open: () => router.push('/library') },
+  { label: 'المكتبة', Icon: LibraryBig, open: () => goTo('/books') },
+  { label: 'مشاهد', Icon: Presentation, open: () => goTo('/scenes') },
+  { label: 'مدونتي', Icon: NotebookPen, open: () => goTo('/library') },
 ];
 
 export default function HomeButtons({ palette }: { palette: Palette }) {

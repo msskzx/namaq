@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import land from '../data/battles/land.json';
-import { clipRing, frameOf, landPath, pinsOf, placeLabels, projector, type LonLat } from './map';
+import { clipRing, frameOf, landPath, pinLabel, pinsOf, placeLabels, projector, type LonLat } from './map';
 import { PLACES } from './places';
 
 const square: LonLat[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
@@ -74,7 +74,7 @@ describe('the names on a map', () => {
   });
 
   it('lets a pin with no name (a quiz\'s choice) take only its own room, so a name beside it still shows', () => {
-    const [, named] = placeLabels([{ x: 215, y: 112, text: '', size: 16, r: 2 }, { x: 200, y: 100, text: 'دمشق', size: 16 }], 400, 300);
+    const [, named] = placeLabels([{ x: 215, y: 118, text: '', size: 16, r: 2 }, { x: 200, y: 100, text: 'دمشق', size: 16 }], 400, 300);
     expect(named?.anchor).toBe('start');
   });
 
@@ -86,5 +86,20 @@ describe('the names on a map', () => {
 
   it('names a lone pin beside it', () => {
     expect(placeLabels([{ x: 100, y: 100, text: 'تبوك', size: 16 }], 400, 300)[0]?.anchor).toBe('start');
+  });
+
+  it('keeps every label inside the band the reader can see, off the top bar and the drawer', () => {
+    const room = { top: 60, bottom: 300 };
+    const pins = [{ x: 200, y: 62, text: 'صفين', size: 16 }, { x: 120, y: 298, text: 'البصرة القديمة', size: 16 }];
+    placeLabels(pins, 400, 600, room).forEach(label => {
+      if (label) expect(label.box[1] >= room.top && label.box[3] <= room.bottom).toBe(true);
+    });
+  });
+
+  it('names a pin that holds several places by one of them and how many others, a city the reader knows first', () => {
+    expect(pinLabel(['فحل', 'دمشق', 'اليرموك', 'بيت المقدس'], ['دمشق'])).toBe('دمشق و٣ مواضع');
+    expect(pinLabel(['فحل', 'اليرموك'])).toBe('فحل وموضع آخر');
+    expect(pinLabel(['فحل', 'اليرموك', 'مؤتة'])).toBe('فحل وموضعان');
+    expect(pinLabel(['تبوك'])).toBe('تبوك');
   });
 });

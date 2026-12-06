@@ -1,10 +1,9 @@
 import peopleJsonFile from '../data/tarajim/people.json';
 import { pageSources, type AppPerson } from '../tarajim';
-import { bareName, boxName, chainOf, lineOf, sameName, type LineName } from '../tarajimLine';
-import { genitive } from '../tarajimGraph';
+import { bareName, boxName, gapLine, lineOf, sameName, type LineName } from '../tarajimLine';
 import { shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
-import { BOX_ASKED as ASKED, BOX_BLANK as BLANK, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
+import { BOX_ASKED as ASKED, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { dataOf } from '../appData';
 
 const peopleJson = dataOf(peopleJsonFile);
@@ -61,8 +60,7 @@ export function nasabFillQuestions(people: AppPerson[] = PEOPLE, random: Random 
     if (line.length < FEWEST) return [];
     const shown = nameOf(person);
     const names = line.map((father, i) => (i === 0 ? ownName(shown) : boxName(father.name)));
-    const blank = names.map((name, i) => i % 2 === 1 && !told(shown, name));
-    const asked = names.flatMap((name, k) => (blank[k] && !names.some((other, i) => !blank[i] && i !== k && same(bareName(other), bareName(name))) ? [k] : []));
+    const asked = names.flatMap((name, k) => (k > 0 && !told(shown, name) && !names.some((other, i) => i !== k && same(bareName(other), bareName(name))) ? [k] : []));
     const sources = uniqueSources([...new Set(line.map(father => father.from))].flatMap(slug => {
       const entry = bySlug.get(slug)?.fullName;
       return entry ? pageSources(entry.refs, { text: entry.text }) : [];
@@ -86,11 +84,11 @@ export function nasabFillQuestions(people: AppPerson[] = PEOPLE, random: Random 
       return [{
         key: `${TARAJIM_NASAB_FILL}:${person.slug}:${k}`,
         family: TARAJIM_NASAB_FILL,
-        promptArabic: `أكمل نسب ${genitive(shown)}: من في موضع «${ASKED}»؟`,
-        boxes: names.map((name, i) => (i === k ? ASKED : blank[i] ? BLANK : name)),
+        promptArabic: TARAJIM_NASAB_FILL_NAME,
+        boxes: names.map((name, i) => (i === k ? ASKED : name)),
+        nasabLine: gapLine(person.sex, names, k),
         choices: shuffle([answer, ...wrong], random).map(name => ({ value: name, labelArabic: name })),
         correctAnswer: answer,
-        note: { label: 'النسب', text: chainOf(person, line, line.length - 1) },
         sources,
         look: { view: 'person' as const, slug: person.slug },
         evidence: { claimKeys: [] },

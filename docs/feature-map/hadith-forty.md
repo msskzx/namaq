@@ -1,19 +1,11 @@
 # حديث الأربعين
 
-`mobile/src/app/(tabs)/(hadith)/hadith-forty.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-forty.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
   me["حديث الأربعين"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["البحث"]) --> me
-  in4(["القرآن"]) --> me
-  in5(["الحديث"]) --> me
-  in6(["كتاب الحديث"]) --> me
-  in7(["حديث الصحيح"]) --> me
   me -- "…" --> out0["الحديث"]
   me -- "…" --> out1["رواية الصحيح"]
 ```
@@ -21,7 +13,8 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
@@ -33,8 +26,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:158](../../mobile/src/screens/hadithForty.tsx#L158) |
-|  | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:160](../../mobile/src/screens/hadithForty.tsx#L160) |
+| `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:20](../../mobile/src/screens/hadithForty.tsx#L20) |
+|  | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:22](../../mobile/src/screens/hadithForty.tsx#L22) |
 
 ## Sheets
 

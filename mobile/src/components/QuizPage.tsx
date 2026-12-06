@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { UnderCard, useCardRow } from '@/ui/Card';
 import { View } from 'react-native';
 import type { RecitePosition } from '@shared/quran/recite';
@@ -15,6 +15,7 @@ import type { Graded } from '@/lib/useWriteBoxes';
 import type { Palette } from '@/lib/theme';
 import { SURAH_TITLES } from '@shared/quran/surahNames';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useLatest } from '@/lib/hooks/useLatest';
 
 const PAGE_TEXT_RATIO = 1.5;
 const NONE: Readonly<Record<string, unknown>> = {};
@@ -50,10 +51,9 @@ function QuizPage({ ayah, ask, shown, onWritten, onShown, party, palette }: { ay
     onWritten: (_key, graded) => onWritten?.(graded),
     onSubmit: party ? (_key, typed) => { setSent(true); party.onWrite(party.asked.map(at => typed[at] ?? ''), true); } : undefined });
   const typedSoFar = recite.write?.typed;
-  const latest = useRef(party);
-  latest.current = party;
+  const partyRef = useLatest(party);
   useOnChange([typedSoFar, sent], () => {
-    if (typedSoFar && latest.current && !sent) latest.current.onWrite(latest.current.asked.map(at => typedSoFar[at] ?? ''), false);
+    if (typedSoFar && partyRef.current && !sent) partyRef.current.onWrite(partyRef.current.asked.map(at => typedSoFar[at] ?? ''), false);
   });
   const marked = shown && party?.words && party.answer ? { key: ayah, ...writtenGrade({ asked: party.asked, words: party.words }, party.answer) } : null;
   const open = shown || !ask.recite || recite.done;
@@ -68,7 +68,7 @@ function QuizPage({ ayah, ask, shown, onWritten, onShown, party, palette }: { ay
     const at = order.indexOf(ayah);
     const base = recite.view;
     return {
-      ...(base ?? { upcoming: ayah, gap: null, nextAyah: () => null, nextWord: () => null }),
+      ...(base ?? { start: ayah, upcoming: ayah, gap: null, nextAyah: () => null, nextWord: () => null }),
       upcoming: open ? null : base?.upcoming ?? ayah,
       titled,
       hidden: (key, word) => {

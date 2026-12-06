@@ -1,9 +1,10 @@
-import { expect, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test } from './fixtures';
+import { expect, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import * as adhan from 'adhan';
 import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/prayer';
 import { ABOUT_INTRO, ATTRIBUTIONS_INTRO } from '../../shared/infoPages';
+import { HADITH_TERMS } from '../../shared/hadith/bayquniyya';
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
@@ -60,37 +61,38 @@ test.describe('a new user', () => {
       await expect(page).toHaveURL(/\/compare/);
     });
 
-    // Owner, 2026-11-28: one mushaf button on the pair card; its sheet names each ayah, and each opens the mushaf.
-    test('the pair card\'s one mushaf button asks which ayah, then opens the mushaf', async ({ page }) => {
+    // Owner, 2026-12-06 (أ): the pair card's own view tools sit in a strip inside the card; under it only افتح, احفظ, شارك
+    // (and ⋯). The mushaf is a long press on an ayah, so no mushaf button; in the matrix one tree half switches to the tree
+    // or opens the mutashabihat.
+    test('the pair card\'s tools sit in a strip inside it, and its one tree half switches to the tree or opens the mutashabihat', async ({ page }) => {
       await open(page, '/');
-      const read = page.getByRole('button', { name: 'اقرأ في المصحف', exact: true }).first();
-      await read.scrollIntoViewIfNeeded();
-      await read.click();
-      const sides = page.getByRole('button', { name: /^اقرأ .+ في المصحف$/ });
-      await expect(sides).toHaveCount(2);
-      await sides.first().click();
-      await expect(page).toHaveURL(/\/read/);
-    });
-
-    // Owner, 2026-11-28: in the matrix, the switch to the tree and the way to the mutashabihat share one tree button.
-    test('the pair card\'s one tree button switches to the tree or opens the mutashabihat', async ({ page }) => {
-      await open(page, '/');
-      const post = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true }).first()
-        .locator('xpath=ancestor::div[.//*[@aria-label="المتشابهات" or @aria-label="عرض المصفوفة"]][1]');
-      const tree = post.getByRole('button', { name: 'المتشابهات', exact: true });
+      // The feed's pairs change by the day, and a pair outside any tree has no tree half: take the first pair whose strip has one.
+      const post = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true })
+        .locator('xpath=ancestor::div[.//*[@role="toolbar"][@aria-label="أدوات البطاقة"]][1]')
+        .filter({ has: page.getByRole('toolbar', { name: 'أدوات البطاقة' }).getByRole('button', { name: 'المتشابهات', exact: true }) }).first();
+      const strip = post.getByRole('toolbar', { name: 'أدوات البطاقة' });
+      const tree = strip.getByRole('button', { name: 'المتشابهات', exact: true });
       const sheet = page.getByRole('heading', { name: 'المتشابهات', exact: true }).locator('xpath=..');
+      await page.mouse.move(195, 500);
+      await expect(async () => {
+        if (!await tree.count()) await page.mouse.wheel(0, 3000);
+        expect(await tree.count(), 'no pair in the feed has a tree half').toBeGreaterThan(0);
+      }).toPass({ timeout: 20_000 });
       await tree.scrollIntoViewIfNeeded();
+      for (const name of ['استوديو القراءة', 'الآيات المحيطة']) await expect(strip.getByRole('button', { name, exact: true })).toHaveCount(1);
+      await expect(post.getByRole('button', { name: 'اقرأ في المصحف', exact: true })).toHaveCount(0);
       await tree.click();
       await sheet.getByRole('button', { name: 'عرض الشجرة', exact: true }).click();
-      await expect(post.getByRole('button', { name: 'عرض المصفوفة', exact: true })).toBeVisible();
-      await post.getByRole('button', { name: 'عرض المصفوفة', exact: true }).click();
-      await post.getByRole('button', { name: 'المتشابهات', exact: true }).click();
+      await tree.click();
+      await expect(sheet.getByRole('button', { name: 'عرض المصفوفة', exact: true })).toBeVisible();
+      await sheet.getByRole('button', { name: 'عرض المصفوفة', exact: true }).click();
+      await tree.click();
       await sheet.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true }).click();
       await expect(page).toHaveURL(/\/branches/);
     });
 
     // Owner, 2026-11-19: no box inside a feed card, and the buttons sit in the row under the card, not in it.
-    test('the tree quiz card holds no box and keeps its buttons under the card, before and after the answer', async ({ page }) => {
+    test('the tree quiz card holds no box, its question buttons in a strip inside it and the rest under it, before and after the answer', async ({ page }) => {
       await open(page, '/');
       const head = page.getByRole('heading', { name: 'أكمل المتشابهات', exact: true }).first();
       await expect(head).toBeAttached({ timeout: 20_000 });
@@ -106,15 +108,21 @@ test.describe('a new user', () => {
         return sides && parseFloat(style.borderTopLeftRadius) >= 10;
       }).length);
       expect(await boxes()).toBe(0);
-      // The hint is the card's own button: it waits in the row with the quiz buttons.
-      await expect(row.getByRole('button', { name: /^تلميح/ })).toHaveCount(1);
-      await expect(card.getByRole('button', { name: /^تلميح/ })).toHaveCount(0);
+      // The question's own buttons, «تلميح» and «تحقق», are a strip at the foot of the card; the row keeps the card's
+      // general ones (owner, 2026-12-05, option ب).
+      const strip = card.getByRole('toolbar', { name: 'أدوات السؤال' });
+      await expect(strip.getByRole('button', { name: /^تلميح/ })).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^(تلميح|تحقق)/ })).toHaveCount(0);
       // «تحقق» with nothing typed shows the answer (owner, 2026-11-21).
-      await row.getByRole('button', { name: 'تحقق', exact: true }).click();
+      await strip.getByRole('button', { name: 'تحقق', exact: true }).click();
       // Answered, the matrix draws no frame of its own, and its buttons join the same row.
       await expect(row.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
       await expect(card.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(0);
       expect(await boxes()).toBe(0);
+      // Owner, 2026-12-05: answered, the row had two shares and a second open drawn as a link out of the app. The card's
+      // own open and share stand for the matrix's.
+      await expect(row.getByRole('button', { name: /^(شارك البطاقة|مشاركة)$/ })).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^افتح/ })).toHaveCount(1);
     });
 
     test.describe('the mutashabih cards', () => {
@@ -237,6 +245,29 @@ test.describe('a new user', () => {
     });
   });
 
+  test.describe('with hadith picked', () => {
+    test.use({ seed: { interests: '["hadith"]', 'interests-surprise': '0' } });
+
+    // A card that is there to read opens what its «افتح» opens from anywhere on it (owner, 2026-12-04, Apple HIG).
+    test('a tap anywhere on a Forty card opens the hadith', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByRole('heading', { name: 'من الحديث', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+      await card.scrollIntoViewIfNeeded();
+      await expect(card).toHaveRole('button');
+      // Its words are its name, so VoiceOver reads the hadith (WCAG 1.3.1); a label would hide them.
+      const words = (await card.innerText()).trim().split(/\s+/).slice(0, 4).join(' ');
+      await expect(card).toHaveAccessibleName(new RegExp(`^${words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+      await card.click();
+      await expect(page).toHaveURL(/\/hadith-forty/);
+    });
+  });
+
   test.describe('with the ayah books picked', () => {
     test.use({ seed: { interests: '["tafsir","qiraat","irab","balagha"]', 'interests-surprise': '0' } });
 
@@ -268,6 +299,29 @@ test.describe('a new user', () => {
 
   test.describe('with the tafsir picked', () => {
     test.use({ seed: { interests: '["tafsir","hifz"]', 'interests-surprise': '0' } });
+
+    // Owner, 2026-12-06 (أ): the ayah shows once. When al-Sa'di quotes it whole his words stand alone; when he quotes only parts,
+    // the named ayah alone (no neighbouring mushaf lines) sits above them. The feed's tafsir card is picked by the day, so the
+    // test fixes the day and first checks the card is the one it means.
+    for (const [day, ayah, whole] of [['2026-12-08T10:00:00', 'المائدة ٤', true], ['2026-12-16T10:00:00', 'الأعراف ١٦٧', false]] as const) {
+      test(`the tafsir card on ${ayah} shows the ayah once, ${whole ? 'in al-Sa\'di\'s whole quote' : 'alone above his words'}`, async ({ page }) => {
+        await page.clock.setFixedTime(new Date(day));
+        await open(page, '/');
+        const head = page.getByRole('heading', { name: 'من التفسير', exact: true }).first();
+        await expect(async () => {
+          await page.mouse.move(380, 500);
+          await page.mouse.wheel(0, 2000);
+          await expect(head).toBeAttached({ timeout: 1000 });
+        }).toPass({ timeout: 30_000 });
+        const plain = (text: string) => text.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/ٱ/g, 'ا');
+        expect(plain((await head.locator('xpath=following-sibling::*[1]').textContent())!)).toBe(ayah);
+        const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+        const text = (await card.textContent())!;
+        // Our mushaf's Uthmani text writes the wasla alef; al-Sa'di's quotes never do.
+        expect(text.includes('ٱ')).toBe(!whole);
+        expect(text.trimStart().startsWith('﴿')).toBe(whole);
+      });
+    }
 
     test('a card\'s buttons sit on the right, open first, the «⋯» of «ليس من اهتماماتي» alone on the left, and its source line opens a sheet', async ({ page }) => {
       // Owner, 2026-11-20 (sketch reference-place/every-card-2-dark.png): like an Instagram post.
@@ -307,7 +361,7 @@ test.describe('a new user', () => {
       await expect(page.getByRole('button', { name: /ليس من اهتماماتي$/ })).toHaveCount(0);
       const line = card.getByRole('button', { name: 'المصدر: تيسير الكريم الرحمن · السعدي' });
       await line.click();
-      await expect(page.getByRole('heading', { name: 'المصدر', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toBeVisible();
       await expect(page.getByRole('link', { name: /^ص [٠-٩]+/ }).last()).toBeVisible();
       // The Quran's own cards have a line too: the mushaf at the ayah.
       await expect(page.getByRole('button', { name: /^المصدر: المصحف · / }).first()).toBeAttached({ timeout: 20_000 });
@@ -341,8 +395,8 @@ test.describe('a new user', () => {
   test('the feed asks a question of every quiz kind in turn', async ({ page }) => {
     test.setTimeout(180_000);
     // Each round asks about half the interests, each in its own kind in turn by the round and the day.
-    const kinds = ['في أي سورة؟', 'أكمل المتشابهات', 'سمّع بقية الآية', 'قارن الموضعين', 'أوائل السور', 'ما معنى؟', 'لأي آية هذا التفسير؟', 'ما الأسلوب؟', 'ما المصطلح؟', 'ما إعرابها؟', 'كيف يقرؤها؟',
-      'التحفة: أكمل البيت', 'التحفة: البيت التالي', 'التحفة: حكم الحرف', 'أين يلتقي النسبان؟', 'صاحب المنقبة', 'ما صلته به؟', 'في أي سنة كان؟', 'السيرة والغزوات', 'من راوي الحديث؟', 'أكمل الحديث'];
+    const kinds = ['في أي سورة؟', 'أكمل المتشابهات', 'سمّع بقية الآية', 'قارن الموضعين', 'أوائل السور', 'ما المعنى؟', 'لأي آية هذا التفسير؟', 'ما الأسلوب؟', 'ما المصطلح؟', 'ما إعرابها؟', 'كيف يقرؤها؟',
+      'التحفة: أكمل البيت', 'التحفة: البيت التالي', 'التحفة: حكم الحرف', 'أين يلتقي النسبان؟', 'صاحب المنقبة', 'ما الصلة بينهما؟', 'في أي سنة كان؟', 'السيرة والغزوات', 'من راوي الحديث؟', 'أكمل الحديث'];
     const seen = new Set<string>();
     for (const days of [0, 1, 2, 3, 4, 5, 6]) {
       await page.clock.setFixedTime(new Date(Date.now() + days * 86_400_000));
@@ -382,7 +436,7 @@ test.describe('a new user', () => {
       // Answered, «افتح» opens the ayah in the reader, never the quizzes page (owner, 2026-11-22).
       await expect(openAnswer).toHaveCount(1);
       await openAnswer.click();
-      await expect(page).toHaveURL(/\/read/);
+      await expect(page).toHaveURL(/\/mushaf\?at=/);
     });
   });
 
@@ -392,7 +446,7 @@ test.describe('a new user', () => {
     // Every card shares (owner, 2026-11-22): the question as it stands, answered here, as one picture.
     test('an answered question card shares as a picture', async ({ page }) => {
       await open(page, '/');
-      const head = page.getByRole('heading', { name: 'بمَ لُقّب؟', exact: true }).first();
+      const head = page.getByRole('heading', { name: 'ما اللقب؟', exact: true }).first();
       await expect(head).toBeAttached({ timeout: 20_000 });
       const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
       await card.getByRole('button').filter({ hasText: /\S/, hasNot: page.getByRole('heading') }).first().click();
@@ -404,22 +458,62 @@ test.describe('a new user', () => {
     });
   });
 
+  test.describe('with المعجم picked', () => {
+    test.use({ seed: { interests: '["lexicon"]', 'interests-surprise': '0' } });
+
+    test("the dictionary card opens its Mukhtar entry, and «في أي مادة؟» asks in the feed with the book under it", async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByText('من المعجم', { exact: true }).first();
+      const quiz = page.getByRole('heading', { name: 'في أي مادة؟', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 3000);
+        await expect(head).toBeAttached({ timeout: 1000 });
+        await expect(quiz).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      await expect(quiz.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]').getByText('مختار الصحاح', { exact: false }).first()).toBeAttached();
+      await head.scrollIntoViewIfNeeded();
+      await expect(page.getByLabel(/^المادة [ء-ي]/).first()).toBeAttached();
+      await page.getByRole('button', { name: 'افتح المادة' }).first().click();
+      await expect(page).toHaveURL(/lexicon-entry\?at=\d+/, { timeout: 20_000 });
+    });
+  });
+
+  test.describe('with مصطلح الحديث picked', () => {
+    test.use({ seed: { interests: '["mustalah"]', 'interests-surprise': '0' } });
+
+    test('the hadith term card opens the terms page at its term', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByText('من مصطلح الحديث', { exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 3000);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 20_000 });
+      const names = HADITH_TERMS.map(each => `افتح ${each.name}`);
+      const opener = page.getByRole('button').filter({ visible: true }).and(page.locator(names.map(name => `[aria-label="${name}"]`).join(','))).first();
+      const term = (await opener.getAttribute('aria-label'))!.replace(/^افتح /, '');
+      await opener.click();
+      await expect(page).toHaveURL(/\/hadith-terms/);
+      await expect(page.getByRole('heading', { name: term, exact: true })).toBeInViewport();
+    });
+  });
+
   test.describe('with the prophets picked', () => {
     test.use({ seed: { interests: '["prophets"]', 'interests-surprise': '0' } });
 
-    test('the prophets card is the story map opened at a group, and a dot opens the story page at its top', async ({ page }) => {
+    test('the prophets card lists its group\'s events across, a cell per surah with its ayat, and opens the story at its top', async ({ page }) => {
       await open(page, '/');
       await page.mouse.move(380, 500);
-      const story = page.getByRole('heading', { name: /^قصة .* في القرآن$/ }).first();
+      // Each cell is labelled by its event, its surah and its ayat (home feed audit, 2026-12-06: no sideways titles, no empty surah rows).
+      const cells = page.getByLabel(/^[^،]+، [^،]+، [^،]*آي[^،]*$/);
       await expect(async () => {
         await page.mouse.wheel(0, 3000);
-        await expect(story).toBeAttached({ timeout: 1000 });
+        await expect(cells.first()).toBeAttached({ timeout: 1000 });
       }).toPass({ timeout: 20_000 });
-      const card = story.locator('xpath=ancestor::div[.//*[@aria-label="افتح القصة"] and .//*[contains(@aria-label, " آي")]][1]');
-      // A dot is labelled by its event, its surah and its ayat.
-      const dots = card.getByRole('button', { name: /، .*، .*آي/ });
-      expect(await dots.count()).toBeGreaterThan(1);
-      await dots.first().click();
+      expect(await cells.count()).toBeGreaterThan(1);
+      await cells.first().scrollIntoViewIfNeeded();
+      await cells.first().click();
       // A new reader lands on the story's top, not scrolled to an event (owner, 2026-11-14).
       await expect(page).toHaveURL(/\/prophets\/[^/?]+$/);
     });
@@ -427,10 +521,12 @@ test.describe('a new user', () => {
 
   test('the search finds a surah and opens it', async ({ page }) => {
     await open(page, '/');
+    // The closed box says what it searches, as every other page's search box does (home feed audit, 2026-12-05).
+    await expect(page.getByRole('button', { name: 'البحث' })).toContainText('ابحث في كل شيء');
     await page.getByRole('button', { name: 'البحث' }).click();
     await page.getByLabel('ابحث في كل شيء').fill('الكهف');
     await page.getByRole('link', { name: `١٨ ${S(18)}` }).click();
-    await expect.poll(() => readerPage(page)).toBe(293);
+    await mushafAt(page, '18:1', 293);
   });
 
   test('the settings sheet opens from home', async ({ page }) => {
@@ -461,7 +557,7 @@ test.describe('a returning user', () => {
     await expect(page.getByLabel(/^آية: ٱللَّهُ لَآ إِلَٰهَ/)).toBeVisible();
     await page.getByRole('tab', { name: 'المحفوظات', exact: true }).click();
     await page.getByRole('button', { name: 'في المصحف' }).click();
-    await expect.poll(() => readerPage(page)).toBe(42);
+    await mushafAt(page, '2:255', 42);
   });
 
   // «مدونتي» in the mushaf's order (owner, 2026-11-24): each surah's name over what was kept in it, a line of what and when
@@ -489,7 +585,7 @@ test.describe('a returning user', () => {
     await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().click();
     await expect(page.getByRole('heading', { name: 'التفسير', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'في المصحف' }).filter({ visible: true }).click();
-    await expect.poll(() => readerPage(page)).toBe(42);
+    await mushafAt(page, '2:255', 42);
   });
 
   test('a saved ayah comes up in the feed as its mushaf lines', async ({ page }) => {
@@ -508,24 +604,33 @@ test.describe('a returning user', () => {
     // The recall card, by its title: an openings card further down has the same buttons.
     const recall = page.getByRole('heading', { name: 'هل تذكرها؟', exact: true });
     await expect(recall).toHaveCount(1);
+    await page.getByRole('button', { name: 'أظهر الآية التالية' }).first().click();
     await page.getByRole('button', { name: 'تذكّرتها' }).first().click();
     // A card never vanishes on a tap (owner, 2026-11-22): it stays until the next visit.
     await expect(recall).toHaveCount(1);
     await expect.poll(async () => (await stored<Record<string, { due?: number }>>(page, 'ayah-forgot'))?.['18:10']?.due).toBeGreaterThan(Date.now());
   });
 
-  test('the recall card has recite mode\'s bar on a line of its own, its buttons on the line under it', async ({ page }) => {
-    // Owner, 2026-11-23: the bar at its size in the mushaf, alone, so the rows look even on the narrowest phone we draw for.
+  test('the recall card keeps its recite buttons inside it, and once the ayah shows they turn into «تذكّرتها» and «نسيتها»', async ({ page }) => {
+    // Owner, 2026-12-04 (option ج): under the card only the row every card has, «افتح» first and «شارك» last; the card's own buttons sit at its foot.
     await page.setViewportSize({ width: 360, height: 800 });
     await open(page, '/');
-    const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' }).first();
-    const remembered = page.getByRole('button', { name: 'تذكّرتها' }).first();
-    await expect(bar).toBeVisible();
-    const [barBox, buttonBox] = [await bar.boundingBox(), await remembered.boundingBox()];
-    expect(buttonBox!.y).toBeGreaterThanOrEqual(barBox!.y + barBox!.height);
-    const open_ = await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().boundingBox();
-    expect(Math.abs((open_!.y + open_!.height / 2) - (buttonBox!.y + buttonBox!.height / 2))).toBeLessThan(buttonBox!.height / 2);
-    expect(open_!.x).toBeGreaterThanOrEqual(0);
+    const card = page.getByTestId('feed-card').filter({ has: page.getByRole('toolbar', { name: 'أدوات التسميع' }) }).first();
+    await expect(card).toBeVisible();
+    await expect(page.getByRole('button', { name: 'تذكّرتها' })).toHaveCount(0);
+    const open_ = (await page.getByRole('button', { name: 'افتح صفحة الآية' }).first().boundingBox())!;
+    const cardBox = (await card.boundingBox())!;
+    expect(open_.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
+    await card.getByRole('button', { name: 'أظهر الآية التالية' }).click();
+    const graded = page.getByTestId('feed-card').filter({ has: page.getByRole('button', { name: 'تذكّرتها', exact: true }) }).first();
+    await expect(graded.getByRole('toolbar', { name: 'أدوات التسميع' })).toHaveCount(0);
+    const grades = await graded.getByRole('button', { name: /^(تذكّرتها|نسيتها)$/ }).all();
+    expect(grades.length).toBeGreaterThan(0);
+    for (const grade of grades) {
+      const half = (await grade.boundingBox())!;
+      expect(half.height).toBeGreaterThanOrEqual(44);
+      expect(half.width).toBeGreaterThanOrEqual(cardBox.width / 2 - 2);
+    }
   });
 
   test('the recall card reveals a word at a time, and with the pen takes what the pen setting asks in write boxes and grades it', async ({ page }) => {
@@ -542,30 +647,24 @@ test.describe('a returning user', () => {
     await expect.poll(async () => (await stored<Record<string, { forgot: number }>>(page, 'ayah-forgot'))?.['18:10']?.forgot).toBe(2);
   });
 
-  test('a tap on the recall card does what a tap does in recite mode, and undo hides the ayah again', async ({ page }) => {
+  test('a tap on the recall card does what a tap does in recite mode', async ({ page }) => {
     await open(page, '/');
     const head = page.getByRole('heading', { name: 'هل تذكرها؟', exact: true });
     const whole = page.getByRole('button', { name: 'أظهر الآية التالية' }).first();
     const undo = page.getByRole('button', { name: 'ارجع خطوة' }).first();
     await expect(undo).toBeDisabled();
     await whole.scrollIntoViewIfNeeded();
-    const lines = async () => {
-      const top = (await head.boundingBox())!;
-      const bottom = (await whole.boundingBox())!;
-      return { x: 195, y: (top.y + top.height + bottom.y) / 2 };
-    };
-    // Recite mode's tap shows the whole ayah (its default), and undo hides it again.
-    const at = await lines();
-    await page.mouse.click(at.x, at.y);
-    await expect(whole).toBeDisabled();
-    await expect(undo).toBeEnabled();
-    await undo.click();
-    await expect(whole).toBeEnabled();
-    await expect(undo).toBeDisabled();
+    const top = (await head.boundingBox())!;
+    const bottom = (await whole.boundingBox())!;
+    const at = { x: 195, y: (top.y + top.height + bottom.y) / 2 };
     // Recite mode's double tap shows the next word (its default), so the ayah is not whole yet.
     await page.mouse.dblclick(at.x, at.y);
     await expect(undo).toBeEnabled();
     await expect(whole).toBeEnabled();
+    // Its tap shows the whole ayah (its default), and the card asks whether it was remembered.
+    await page.waitForTimeout(400);
+    await page.mouse.click(at.x, at.y);
+    await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true }).first()).toBeVisible();
   });
 
   test('the forgotten review opens the mushaf in recite mode', async ({ page }) => {
@@ -594,6 +693,11 @@ test.describe('the forgotten list', () => {
     await open(page, '/library?tab=forgotten');
     await expect(page.getByRole('button', { name: 'افتح الآية في المصحف' })).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'أظهر الكلمة التالية' })).toHaveCount(2);
+    const whole = page.getByRole('button', { name: 'أظهر الآية التالية' });
+    await expect(async () => {
+      if (await whole.count()) await whole.first().click();
+      expect(await whole.count()).toBe(0);
+    }).toPass({ timeout: 15_000 });
     const tick = page.getByRole('button', { name: 'تذكّرتها', exact: true }).first();
     await tick.click();
     await expect.poll(async () => Object.entries((await stored<Record<string, { due?: number }>>(page, 'ayah-forgot')) ?? {}).filter(([, mark]) => mark.due).map(([key]) => key).sort()).toEqual(['2:255:3', '2:255:9']);
@@ -601,6 +705,31 @@ test.describe('the forgotten list', () => {
     await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true })).toHaveCount(2);
     await tick.click();
     await expect.poll(async () => Object.values((await stored<Record<string, { due?: number }>>(page, 'ayah-forgot')) ?? {}).filter(mark => mark.due)).toEqual([]);
+  });
+});
+
+test.describe('the nasab fill card', () => {
+  test.use({ seed: { interests: '["tarajim"]', 'interests-surprise': '0' } });
+
+  // Owner, 2026-12-04 (option ب): the nasab is one line as the books write it, every father shown but the one asked.
+  test('reads the nasab as one line with a single blank, and the blank takes the answer once checked', async ({ page }) => {
+    await open(page, '/');
+    const head = page.getByRole('heading', { name: 'أكمل النسب', exact: true }).first();
+    await expect(async () => {
+      await page.mouse.wheel(0, 2000);
+      await expect(head).toBeAttached({ timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
+    const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
+    await card.scrollIntoViewIfNeeded();
+    const line = card.getByLabel(/^النسب: /);
+    await expect(line).toHaveAttribute('aria-label', /^النسب: .+ (بن|بنت) فراغ( |$)/);
+    await expect(card.getByText('…', { exact: true })).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'تلميح: ابحث عن الجواب' })).toBeAttached();
+    const asked = (await line.getAttribute('aria-label'))!;
+    await card.getByRole('button').filter({ hasText: /\S/, hasNot: page.getByRole('heading') }).first().click();
+    await card.getByRole('button', { name: 'تحقق', exact: true }).click();
+    await expect(page.getByLabel(asked, { exact: true })).toHaveCount(0);
+    await expect(page.getByLabel(asked.split(' فراغ')[0])).toHaveCount(1);
   });
 });
 

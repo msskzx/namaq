@@ -120,11 +120,17 @@ function fullLineOf(person: AppPerson, people: readonly AppPerson[]): LineName[]
   return line;
 }
 
-const afterBin = (name: string) => name.replace(/(^|\s)أبو(?=\s)/gu, '$1أبي').replace(/(^|\s)ذو(?=\s)/gu, '$1ذي').replace(/(^|\s)امرؤ(?=\s)/gu, '$1امرئ');
+export const afterBin = (name: string) => name.replace(/(^|\s)أبو(?=\s)/gu, '$1أبي').replace(/(^|\s)ذو(?=\s)/gu, '$1ذي').replace(/(^|\s)امرؤ(?=\s)/gu, '$1امرئ');
 
 export function chainOf(person: { sex?: string }, line: LineName[], to: number) {
   return line.slice(0, to + 1).map((n, k) => { const bare = n.name.replace(/[ً-ْٰـ]/g, ''); return k === 0 ? bare : afterBin(bare); })
     .reduce((text, name, k) => (k === 0 ? name : `${text} ${k === 1 && person.sex === 'FEMALE' ? 'بنت' : 'بن'} ${name}`), '');
+}
+
+export function gapLine(sex: string | undefined, names: string[], k: number) {
+  const said = names.map((name, i) => (i === 0 ? name : `${i === 1 && sex === 'FEMALE' ? 'بنت' : 'بن'} ${afterBin(name)}`));
+  const joiner = k === 1 && sex === 'FEMALE' ? 'بنت' : 'بن';
+  return { before: [...said.slice(0, k), joiner].join(' '), after: said.slice(k + 1).join(' ') };
 }
 
 const ABOVE = 2;
@@ -230,3 +236,5 @@ export function straightRun<T extends { children: T[] }>(node: T, picked: (node:
   for (let at = node; at.children.length === 1 && !picked(at) && !picked(at.children[0]); at = at.children[0]) run.push(at);
   return run;
 }
+
+export const NASAB_NOTE = 'الأسماء كما في نسب كل علَم في سير أعلام النبلاء؛ وإذا وقف نسبه عند جدٍّ أكمله نسبُ علَمٍ آخر يذكر الآباء أنفسهم.';
