@@ -39,8 +39,8 @@ flowchart RL
 |  | ([title, line, open]) | [الأقسام](oaths.md) | [components/SearchResults.tsx:138](../../mobile/src/components/SearchResults.tsx#L138) |
 |  | ([title, line, open]) | [المشهد](scene.md) | [components/SearchResults.tsx:139](../../mobile/src/components/SearchResults.tsx#L139) |
 |  | ‹›، ‹› | [القراءات](qiraat.md) | [components/SearchResults.tsx:149](../../mobile/src/components/SearchResults.tsx#L149) |
-|  | (onPress) | [مادة المعجم](lexicon-entry.md) | [components/SearchResults.tsx:156](../../mobile/src/components/SearchResults.tsx#L156) |
-|  | (onPress) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:164](../../mobile/src/components/SearchResults.tsx#L164) |
+|  | (onPress) | [مادة المعجم](lexicon-entry.md) | [components/SearchResults.tsx:158](../../mobile/src/components/SearchResults.tsx#L158) |
+|  | (onPress) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:166](../../mobile/src/components/SearchResults.tsx#L166) |
 | `QURAN_TILES` | المصحف | [المصحف](read.md) | [screens/quran.tsx:20](../../mobile/src/screens/quran.tsx#L20) |
 |  | الآيات | [الآيات](ayat.md) | [screens/quran.tsx:21](../../mobile/src/screens/quran.tsx#L21) |
 |  | ترتيب السور | [ترتيب السور](order.md) | [screens/quran.tsx:22](../../mobile/src/screens/quran.tsx#L22) |

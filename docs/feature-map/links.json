@@ -3203,7 +3203,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 156,
+  "line": 158,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3217,7 +3217,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 164,
+  "line": 166,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,

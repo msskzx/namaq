@@ -45,7 +45,7 @@ export type AppHit = SearchHit
   | { kind: 'hadith'; book: SahihSlug | 'forty'; n: number; kitab?: number; title: string; place: string }
   | { kind: 'balagha'; name: string; title: string }
   | { kind: 'mustalah'; name: string }
-  | { kind: 'qiraat'; key: string; word: string }
+  | { kind: 'qiraat'; key: string; words: { text: string; hafs: boolean }[] }
   | { kind: 'opening'; id: string; title: string; label: string }
   | { kind: 'oath'; id: string; place: string; by: string }
   | { kind: 'scene'; id: string; name: string }
@@ -92,7 +92,8 @@ const MORE: { kind: AppKind; find: (query: string) => AppHit[] }[] = [
   { kind: 'hadith', find: hadithHits },
   { kind: 'balagha', find: typed => searchTerms(balaghaTerms, typed).map(term => ({ kind: 'balagha', name: term.name, title: plainName(term.name)})) },
   { kind: 'mustalah', find: typed => termsMatching(typed).map(term => ({ kind: 'mustalah', name: term.name })) },
-  { kind: 'qiraat', find: typed => qiraatWordsFound(typed).slice(0, FIND).map(place => ({ kind: 'qiraat', key: place.key, word: place.words.map(i => qiraatOf(place.key)[i].readings[0].text).join(' ') })) },
+  { kind: 'qiraat', find: typed => qiraatWordsFound(typed).slice(0, FIND).map(place => ({ kind: 'qiraat', key: place.key,
+    words: place.readings.map(({ word, reading }) => ({ text: qiraatOf(place.key)[word].readings[reading].text, hafs: reading === 0 })) })) },
   { kind: 'opening', find: typed => (openings ??= openingCards(ayahOf)).filter(card => openingFound(card, typed, surah => surahNames[surah]))
     .map(card => ({ kind: 'opening', id: card.id, title: card.title, label: OPENING_KINDS.find(each => each.id === card.kind)?.label ?? '' })) },
   { kind: 'oath', find: typed => (oaths ??= [...buildOaths('allah', ayahWords), ...buildOaths('others', ayahWords)]).filter(oath => holdsTerms(oathSearchText(oath, num), typed))

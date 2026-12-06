@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchApp } from './searchAll';
+import { searchApp, type AppHit } from './searchAll';
 
 const group = (query: string, kind: string) => searchApp(query).find(found => found.kind === kind)?.hits ?? [];
 
@@ -86,6 +86,12 @@ describe('the rest of the app in the search (release plan: terms, qira\'at, open
 
   it('finds a qira\'at place by a word read there, opening on that ayah', () => {
     expect(group('يخادعون', 'qiraat')).toContainEqual(expect.objectContaining({ key: '2:9' }));
+  });
+
+  it('shows the reading as typed, so «وكتابه» shows that reading and «وكتبه» shows Hafs\'s', () => {
+    const at = (query: string) => (group(query, 'qiraat') as Extract<AppHit, { kind: 'qiraat' }>[]).find(hit => hit.key === '2:285')?.words;
+    expect(at('وكتابه')).toEqual([expect.objectContaining({ hafs: false })]);
+    expect(at('وكتبه')).toEqual([expect.objectContaining({ hafs: true })]);
   });
 
   it('lists no qira\'at place for a surah name alone, which the surah row already opens', () => {
