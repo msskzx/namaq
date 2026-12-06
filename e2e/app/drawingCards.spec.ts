@@ -156,6 +156,9 @@ test.describe('«كنية وصاحبها»', () => {
     const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
     await expect(card.getByText('أبو يزيد', { exact: true }).first()).toBeVisible();
     await expect(card).toContainText('يُكْنَى');
+    // His entry names him «سُهَيْلُ بنُ عَمْرٍو» only (owner, 2026-12-06): a full-name line no longer than the name is not drawn twice.
+    const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
+    expect(bare((await card.textContent())!).split('سهيل بن عمرو').length - 1).toBe(1);
   });
 });
 
