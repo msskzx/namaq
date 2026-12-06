@@ -13,7 +13,7 @@ import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah,
 import { answeredQuestion, dueSeeds, readMissed } from '@shared/quiz/missedQuestions';
 import { activeInterests, INTERESTS, interestById, interestOf, pickedInterests, restoredInterest, surpriseMe, toggledInterest, type FeedCardKind } from '@shared/interests';
 import { bookmarkKind, cardMenuSaveId, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
-import { FORGOT, questionAyat, recited, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
+import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
 import InTurn from '@/ui/InTurn';
 import peoplePairs from '@shared/peoplePairs.json';
@@ -70,6 +70,8 @@ import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/components/NasabTree';
 import { OpeningRows } from './OpeningRows';
+import MarkLegend from './MarkLegend';
+import { likenessesIn } from '@shared/quran/wordMatch';
 import { BalaghaBody } from './BalaghaSheet';
 import { IrabBody } from './IrabSheet';
 import { TafsirPassage, tafsirSources } from './AyahPreviewSheet';
@@ -89,7 +91,7 @@ import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
 import { oathPlace } from '@shared/quran/oaths';
 import EventPlaces from './EventPlaces';
-import { placesOf as eventPlaces, storyMap } from '@shared/quran/prophets/story';
+import { placesOf as eventPlaces } from '@shared/quran/prophets/story';
 import { STORIES as STORY_EVENTS } from '@shared/quran/prophets/stories';
 import PairPost from './PairPost';
 import TreePost from './TreePost';
@@ -103,6 +105,7 @@ import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { useRecite } from './recite/useRecite';
 import { usePageTouch } from '@/lib/usePageTouch';
 import AyahLines, { pageWords, PageTop } from './AyahLines';
+import { shownCut } from '@shared/quran/writeAyah';
 import QiraatPlace from './QiraatPlace';
 import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys, sideLabel } from '@/lib/compare';
@@ -139,7 +142,7 @@ import LitAyat from './quran/text/LitAyat';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
 import { TuhfaVerse } from '@/components/TuhfaVerse';
 import { PROPHET_STORY } from '@shared/quiz/prophetStory';
-import StoryMap from './StoryMap';
+import PhaseChart from './PhaseChart';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
 import itqan from '@shared/data/quran/itqanBalagha';
 import surahCounts from '@shared/data/quran/surahs.json';
@@ -304,8 +307,8 @@ const recalled = new Map<string, Recalled>();
 const recalledNow = (ayah: string) => { const entry = recalled.get(markAyah(ayah)); return entry?.visit === visitStart() ? entry : undefined; };
 const RECALL_WRITE = 'recall-write';
 
-export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, head: ownHead, palette }: { ayah: string; review?: () => void;
-  due?: boolean; title?: string; Icon?: IconType; head?: { onPress: () => void; label: string }; palette: Palette }) {
+export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, head: ownHead, shows, onMark, palette }: { ayah: string; review?: () => void;
+  due?: boolean; title?: string; Icon?: IconType; head?: { onPress: () => void; label: string }; shows?: number; onMark?: (did: Recalled['did']) => void; palette: Palette }) {
   const ayah = markAyah(asked);
   const forgotten = dueOne ?? !!review;
   const [keys, gaps] = useMemo(() => {
@@ -328,6 +331,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     else if (forgotten) keys.forEach(key => rememberAyah(key));
     recalled.set(ayah, now);
     setDone(now);
+    onMark?.(did);
   };
   const grades = <CardStrip>
     <StripHalf Icon={done?.did === 'remembered' ? CircleCheck : Check} name="تذكّرتها" label="تذكّرتها" color={palette.green} on={done?.did === 'remembered'} onPress={() => mark('remembered')} />
@@ -336,15 +340,15 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
   const open = <OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />;
   const head = ownHead ?? (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
-  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} title={title} Icon={Icon} head={head} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} palette={palette} />;
+  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} head={head} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} palette={palette} />;
 }
 
-function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, grades, actions, revealed, palette }: { ayah: string; gaps?: readonly number[]; title: string; Icon: IconType; head: { onPress: () => void; label: string }; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
+function Recall({ ayah, gaps, shows = 0, title, Icon, head, writing, onWriting, open, grades, actions, revealed, palette }: { ayah: string; gaps?: readonly number[]; shows?: number; title: string; Icon: IconType; head: { onPress: () => void; label: string }; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
   revealed?: boolean; palette: Palette }) {
   const model = useMemo(() => { const page = pageOfAyah(ayah); return page ? pageModel(pageData(page), surahBefore(page)) : null; }, [ayah]);
-  const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: 0 });
+  const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: shows });
   const [pen] = penRule.use();
-  const recite = useRecite({ model, position, setPosition, writing, pen, until: ayah });
+  const recite = useRecite({ model, position, setPosition, writing, pen, until: ayah, floor: shows });
   const shown = recite.done || !!revealed;
   const run = (action: GestureAction, key: string | null) => {
     if (action === 'next-ayah') recite.nextAyah();
@@ -369,10 +373,6 @@ function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, grade
       {shown ? grades : <RecitePill recite={recite} writing={writing} onWriting={onWriting} palette={palette} strip />}
     </Post>
   );
-}
-
-function ReciteAction({ palette }: { palette: Palette }) {
-  return <Action Icon={EyeOff} name="سمّع" label="تسميع" onPress={() => openIntent({ tab: 'read', recite: true })} palette={palette} />;
 }
 
 function openAnswer(question: SoloQuestion) {
@@ -452,12 +452,16 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
   const question = run.questions[0];
   const checked = run.checked[0];
   const answered = isTree(question) || isCompare(question) ? !!checked : run.typed[0][0] !== undefined;
+  if (kind === RECITE_SNIPPET && !isTree(question) && !isCompare(question) && question.ayahKey) {
+    const ayah = question.ayahKey;
+    return <ForgottenPost ayah={ayah} title={FEED_QUIZ_NAMES[kind]} Icon={QUIZ_ICON[kind as FeedKind]} shows={shownCut(ayah, pageWords(ayah), question.page?.shows)}
+      onMark={did => setRun(now => now && pick(now, did === 'forgot' ? FORGOT : RECITED))} palette={palette} />;
+  }
   const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt text={question.promptArabic} palette={palette} calm={isTree(question)} /> : undefined;
   return (
     <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
-        : undefined}
-      actions={kind === RECITE_SNIPPET && !answered && <ReciteAction palette={palette} />}>
+        : undefined}>
       {isCompare(question)
         ? <View style={{ height: roomHeight }}>
           {checked
@@ -849,7 +853,10 @@ function OpeningCardPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.openings} title="من فواتح السور" sub={card.title} open={topic('/openings', 'افتح فواتح السور')} palette={palette} />}
       open={<OpenButton label={`افتح «${card.title}» في فواتح السور`} onPress={open} palette={palette} />}
       source={sourcesOf(openingSources(card))}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 9 }}><OpeningRows card={card} palette={palette} /></View>
+      <View style={{ paddingHorizontal: 16, paddingTop: 9 }}>
+        <OpeningRows card={card} palette={palette} />
+        <MarkLegend kinds={likenessesIn(card.rows.flatMap(row => row.words.map(word => ('text' in word ? word.mark?.kind : undefined))))} palette={palette} />
+      </View>
     </Post>
   );
 }
@@ -967,15 +974,14 @@ function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
 
 const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: string; phase: number; palette: Palette }) {
   const prophet = useMemo(() => prophetStory(slug), [slug]);
-  const map = useMemo(() => (prophet ? storyMap(prophet.events) : null), [prophet]);
-  if (!prophet || !map) return null;
+  if (!prophet) return null;
   const open = () => { continueAfter('prophets', `${slug}-${phase}`); openProphetStory(slug); };
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.prophets} title={prophet.title} sub={prophet.story.phases[phase]} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
-      open={<OpenButton label="افتح القصة" onPress={() => open()} palette={palette} />}
+      open={<OpenButton label="افتح القصة" onPress={() => open()} palette={palette} />} press={{ onPress: open, hint: 'يفتح القصة' }}
       source={sourcesOf(storySources(prophet.events, phase))}>
-      <View style={{ paddingVertical: 8 }}>
-        <StoryMap map={map} events={prophet.events} phases={prophet.story.phases} at={phase} palette={palette} onPick={open} onTitle={open} />
+      <View style={{ paddingVertical: 4 }}>
+        <PhaseChart events={prophet.events} phase={phase} palette={palette} />
       </View>
     </Post>
   );

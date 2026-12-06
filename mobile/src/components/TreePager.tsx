@@ -12,6 +12,8 @@ import { matrixOnly } from '@shared/quran/branchVerdicts';
 import TreeCard, { type Lane } from './TreeCard';
 import type { NodeActions } from './BranchTree';
 import MatrixCard, { MatrixShare } from './MatrixCard';
+import MarkLegend from './MarkLegend';
+import { matrixLikenesses } from '@/lib/marks';
 import { shareCard } from '@/lib/shareImage';
 import VideoSheet from './VideoSheet';
 import PageProgress, { PAGE_PROGRESS } from './PageProgress';
@@ -329,7 +331,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                   connections={linked ? { group: linked, tags: current && growth.studio && growth.kind === 'matrix' ? studioTags : tagsOf(pieces[at], linked) } : undefined}
                   growth={current && growth.studio && growth.kind !== 'tree' ? { hidden: growth.hidden, now: growth.now, ask: growth.ask } : undefined}
                   reading={current && growth.studio && growth.kind === 'read'} onScroll={current && !embedded ? shrink : undefined}
-                  below={embedded ? (linked && kinds ? <MutashabihKinds group={linked} kinds={kinds} palette={palette} /> : undefined)
+                  below={embedded ? <>{linked && kinds && <MutashabihKinds group={linked} kinds={kinds} palette={palette} />}<MarkLegend kinds={matrixLikenesses(cardOf(pieces[at], list).presentation)} palette={palette} /></>
                     : group?.citations.length ? <MutashabihCells group={group} kinds={kinds} palette={palette} />
                     : pieces[at].group?.tanasub ? <>{linked && kinds && <MutashabihKinds group={linked} kinds={kinds} palette={palette} />}<TanasubQuote link={pieces[at].group!.tanasub!} palette={palette} /></>
                     : linked && kinds ? <MutashabihKinds group={linked} kinds={kinds} palette={palette} /> : undefined}
