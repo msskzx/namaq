@@ -18,7 +18,7 @@ import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, GRAPH, personName, PROPHET } from '@/lib/tarajim';
+import { findPerson, GRAPH, personName, sentenceName, PROPHET } from '@/lib/tarajim';
 import TiesChain, { DoubtKey, kindColor } from '@/components/TiesChain';
 import { Group } from '@/components/FilterFields';
 import Toggle from '@/ui/Toggle';
@@ -72,7 +72,8 @@ export default function BetweenScreen() {
   const drawW = Math.min(width - 32 - 30, 480);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const name = (slug: string) => personName(GRAPH.nodes.get(slug)!);
-  const clauses = steps.map(step => stepClause(GRAPH, step, node => personName(node)));
+  const plain = (slug: string) => sentenceName(GRAPH.nodes.get(slug)!);
+  const clauses = steps.map(step => stepClause(GRAPH, step, sentenceName));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
@@ -89,8 +90,8 @@ export default function BetweenScreen() {
           {apart.length > 0 && (
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
               {filtered
-                ? (apart.length === picked.length ? `لا صلة بين ${apart.map(slug => genitive(name(slug))).join(' و')} فيما اخترت من الصلات.` : `لا صلة ${apart.map(slug => forName(genitive(name(slug)))).join(' و')} فيما اخترت من الصلات.`)
-                : apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(slug => genitive(name(slug))).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة ${apart.map(slug => forName(genitive(name(slug)))).join(' و')}.`}
+                ? (apart.length === picked.length ? `لا صلة بين ${apart.map(slug => genitive(plain(slug))).join(' و')} فيما اخترت من الصلات.` : `لا صلة ${apart.map(slug => forName(genitive(plain(slug)))).join(' و')} فيما اخترت من الصلات.`)
+                : apart.length === picked.length ? `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد بين ${apart.map(slug => genitive(plain(slug))).join(' و')} في التراجم المضافة.` : `لا ${companions ? 'صلة' : 'قرابة'} معروفة بعد في التراجم المضافة ${apart.map(slug => forName(genitive(plain(slug)))).join(' و')}.`}
             </Text>
           )}
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}

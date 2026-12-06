@@ -34,6 +34,8 @@ export function personName(person: { slug: string; name: string }) {
   return vowelled && bareName(vowelled) === bareName(person.name) ? vowelled : person.name;
 }
 
+export const sentenceName = (person: { slug: string; name: string }) => unvowelled(personName(person));
+
 export function nameCut(name: string, cut: (bare: string) => string) {
   const bare = unvowelled(name);
   const own = cut(bare);

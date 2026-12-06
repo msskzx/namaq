@@ -3668,7 +3668,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 101,
+  "line": 102,
   "owner": "BetweenScreen",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
