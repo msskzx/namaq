@@ -1,5 +1,5 @@
 import fortyData from '../data/hadith/forty.json';
-import { compilerOf, recordName, type AppForty, type FortyEntry, type FortyRecord, type HadithUnitView } from '../hadith';
+import { COLLECTOR, authentic, compilerOf, recordName, type AppForty, type FortyEntry, type FortyRecord, type HadithUnitView } from '../hadith';
 import { SOURCES } from '../sources';
 import { num } from '../quran/arabicNumber';
 import { shuffle, type Random } from './random';
@@ -112,6 +112,40 @@ export const hadithCompleteQuiz: ChoiceKind = {
   party: true,
   questions: (_scope, _difficulty, random, limit = Infinity) => completeQuestions(random).slice(0, limit),
   count: () => completeQuestions(Math.random).length,
+};
+
+export const HADITH_BOOK = 'HADITH_BOOK';
+export const HADITH_BOOK_NAME = 'من أخرجه؟';
+
+export const namedBooks = (named: readonly string[]) => (named.length > 1 ? `${named.slice(0, -1).join('، ')} و${named[named.length - 1]}` : named[0]);
+
+function quotationOf(entry: FortyEntry) {
+  const end = entry.text.indexOf('»');
+  if (end < 0 || entry.text.indexOf('«', end) >= 0) return null;
+  return entry.text.slice(0, end + 1);
+}
+
+const citedWhole = (entry: FortyEntry) => !entry.partial && !/وغيره/.test(entry.text.slice(entry.text.lastIndexOf('»')))
+  && entry.named.every(name => entry.records.some(record => COLLECTOR[record.book] === name && !record.partial && !record.from));
+
+
+export function bookQuestions(random: Random): ChoiceQuestion[] {
+  const all = FORTY.entries.filter(entry => !entry.source && authentic(entry) && citedWhole(entry)).flatMap(entry => { const quotation = quotationOf(entry); return quotation ? [{ entry, quotation, books: namedBooks(entry.named) }] : []; });
+  const apart = (a: readonly string[], b: readonly string[]) => !a.some(book => b.includes(book));
+  return shuffle(all.flatMap(({ entry, quotation, books }) => {
+    const wrong = all.filter(other => apart(other.entry.named, entry.named)).map(other => other.books);
+    const question = choose(`${entry.n}`, HADITH_BOOK, `${quotation}\nإلى أي كتب عزاه النووي؟`, books, wrong,
+      { sources: [compiledSource(entry)] }, entry, random);
+    return question ? [question] : [];
+  }), random);
+}
+
+export const hadithBookQuiz: ChoiceKind = {
+  id: HADITH_BOOK,
+  name: HADITH_BOOK_NAME,
+  party: true,
+  questions: (_scope, _difficulty, random, limit = Infinity) => bookQuestions(random).slice(0, limit),
+  count: () => bookQuestions(Math.random).length,
 };
 
 export const HADITH_CHAIN = 'HADITH_CHAIN';

@@ -3,7 +3,7 @@ import fortyData from '../data/hadith/forty.json';
 import rajabData from '../data/hadith/ibnRajab.json';
 import { rajabFeedPassages, rajabOpening, recordName, sayingStart, type AppForty, type RajabChapter } from '../hadith';
 import { num } from '../quran/arabicNumber';
-import { chainQuestions, completeQuestions, narratorQuestions, narratorWitness, recordSource } from './hadith';
+import { bookQuestions, chainQuestions, completeQuestions, namedBooks, narratorQuestions, narratorWitness, recordSource } from './hadith';
 
 const FORTY = fortyData as AppForty;
 const RAJAB = rajabData as RajabChapter[];
@@ -140,6 +140,32 @@ describe('Ibn Rajab on the Forty', () => {
   });
 });
 
+describe('«من أخرجه؟»', () => {
+  const questions = bookQuestions(() => 0.42);
+
+  it('asks al-Nawawi\'s citation, with other entries\' citations as the wrong choices', () => {
+    expect(questions.length).toBeGreaterThan(0);
+    for (const question of questions) {
+      const entry = FORTY.entries[Number(question.key.split(':')[1]) - 1];
+      expect(right(question)).toBe(namedBooks(entry.named));
+      expect(new Set(question.choices.map(choice => choice.labelArabic)).size).toBe(4);
+      expect(question.promptArabic).not.toMatch(/رواه|رويناه/);
+      for (const choice of question.choices.filter(item => item.value !== question.correctAnswer)) {
+        for (const book of entry.named) expect(choice.labelArabic.split(/،\s*|\sو/)).not.toContain(book);
+      }
+    }
+  });
+
+  it('carries only the Sahihayn and what a named scholar graded sahih, undisputed, and no «وغيره» citation', () => {
+    const asked = new Set(questions.map(question => Number(question.key.split(':')[1])));
+    for (const n of [12, 31, 39, 42]) expect(asked.has(n)).toBe(false);
+    for (const n of [11, 18, 28, 29]) {
+      expect(asked.has(n)).toBe(true);
+      expect(FORTY.entries[n - 1].grades!.some(grade => grade.by === 'الترمذي' && bare(grade.quote).includes('صحيح'))).toBe(true);
+    }
+  });
+});
+
 describe('ابحث عن الجواب', () => {
   it('looks a hadith up in the Forty, the asked one marked for after the answer', () => {
     const forty = (fortyData as AppForty).entries;
@@ -148,6 +174,7 @@ describe('ابحث عن الجواب', () => {
       expect(look.view).toBe('hadith');
       expect(forty.some(entry => entry.n === look.mark && entry.records.some(record => question.key.endsWith(`:${record.number}`)))).toBe(true);
     }
+    for (const question of bookQuestions(() => 0.3)) expect(question.look).toEqual({ view: 'hadith', mark: Number(question.key.split(':')[1]) });
   });
 });
 
@@ -169,7 +196,8 @@ describe('the eight Ibn Rajab adds (43–50)', () => {
     }
   });
 
-  it('is never in the Bukhari quizzes until the other Companions al-Bukhari has each from are listed', () => {
+  it('is never asked as one of al-Nawawi\'s citations, nor in the Bukhari quizzes until the other Companions al-Bukhari has each from are listed', () => {
+    for (const question of bookQuestions(() => 0.3)) expect(Number(question.key.split(':')[1])).toBeLessThanOrEqual(42);
     for (const question of [...narrator, ...complete]) expect(question.look?.mark).toBeLessThanOrEqual(42);
   });
 });
