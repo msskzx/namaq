@@ -107,6 +107,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
     onTicks?.(value);
   };
   const picks = several && answered ? picksOf(picked) : [];
+  const passage = answered && question.wholePassage ? question.wholePassage : question.passage;
   const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
   const stripped = !answered && !!onPick && (several || single || lookable(question.look));
   const pairable = single && !question.quranChoices && !question.explains;
@@ -132,10 +133,10 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   return (
     <Box {...(scroll ? { contentContainerStyle: { paddingBottom: 24, gap: 12 } } : { style: { gap: 12 } })}>
       {header}
-      {question.passage && (
+      {passage && (
         <View style={{ paddingHorizontal: 16 }}>
-          <Fold long={question.passage.length > FOLD_OVER} palette={palette}>
-            {lines => <BookRuns text={question.passage!} quran={palette.quote} lines={lines} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' }} />}
+          <Fold long={passage.length > FOLD_OVER} palette={palette}>
+            {lines => <BookRuns text={passage} quran={palette.quote} lines={lines} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' }} />}
           </Fold>
         </View>
       )}

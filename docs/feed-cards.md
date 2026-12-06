@@ -47,7 +47,7 @@ place; solo only, since a party draws choices as rows).
 The ayah quizzes (`shared/quiz/ayahQuizzes.ts`), whose questions are built once by `scripts/quran/buildAyahQuizzes.ts`
 (the app and the website only read the bank; hand review in `scripts/quran/ayahQuizReview.json`):
 - لأي آية هذا التفسير؟: only on short tafsir entries, al-Sa'di's whole comment on one ayah, never cut, the ayah's own
-  quotes hidden («…»); three whole ayat to pick from, no wrong one saying what the passage says (owner 2026-11-18).
+  quotes hidden («…») until the answer, then filled back in place (owner 2026-12-06); three whole ayat to pick from, no wrong one saying what the passage says (owner 2026-11-18).
 - ما الأسلوب؟: the words al-Suyuti quotes, coloured, and which of his headings he cites them under; wrong headings from
   his other chapters (ITQAN RULE: only places he surely means).
   Once answered, each choice opens its term's definition in a sheet (`TermChips`), from «مصطلحات البلاغة».
