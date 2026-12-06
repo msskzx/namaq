@@ -81,6 +81,7 @@ describe('the rest of the app in the search (release plan: terms, qira\'at, open
 
   it('finds a hadith term by its name and by the words of its Bayquniyya verse', () => {
     expect(group('المعضل', 'mustalah')).toContainEqual({ kind: 'mustalah', name: 'المعضل' });
+    expect(group('الساقط منه اثنان', 'mustalah')).toContainEqual({ kind: 'mustalah', name: 'المعضل' });
   });
 
   it('finds a qira\'at place by a word read there, opening on that ayah', () => {
@@ -108,7 +109,7 @@ describe('the rest of the app in the search (release plan: terms, qira\'at, open
     expect(group('كتب', 'lexicon').length).toBeGreaterThan(0);
   });
 
-  it('leaves out the kinds a page does not keep, without searching them', () => {
+  it('leaves out the kinds a page does not keep (the Quran tab drops the dictionary)', () => {
     expect(searchApp('كتب', kind => kind !== 'lexicon').some(found => found.kind === 'lexicon')).toBe(false);
   });
 });
