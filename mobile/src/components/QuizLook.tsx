@@ -43,8 +43,7 @@ import { bookState, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
 import { QIRAAT_SOURCE } from '@shared/quran/qiraat';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
-import { numberVerses, type Poem } from '@shared/tajwid/poem';
-import poemData from '@shared/tajwid/tuhfat-al-atfal.json';
+import { TUHFA_CHAPTERS as TUHFA } from '@shared/tajwid/tuhfaText';
 import { TuhfaVerse } from '@/components/TuhfaVerse';
 import { TermQuotes } from './BalaghaTerm';
 import LitAyat from './quran/text/LitAyat';
@@ -129,7 +128,6 @@ function AyatLook({ keys, mark, palette }: { keys: string[]; mark?: string; pale
   );
 }
 
-const TUHFA = numberVerses(poemData as Poem);
 
 function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
   const chapters = mark === undefined ? TUHFA : TUHFA.filter(chapter => chapter.verses.some(verse => verse.number === mark));

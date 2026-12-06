@@ -2,8 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { numberVerses, type Poem } from '@shared/tajwid/poem';
-import poemData from '@shared/tajwid/tuhfat-al-atfal.json';
+import { TUHFA as poem, TUHFA_CHAPTERS as chapters } from '@shared/tajwid/tuhfaText';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import SourceLine from '@/ui/SourceLine';
@@ -18,8 +17,6 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
 import { TuhfaVerse } from '@/components/TuhfaVerse';
 
-const poem = poemData as Poem;
-const chapters = numberVerses(poem);
 const count = chapters.reduce((sum, chapter) => sum + chapter.verses.length, 0);
 
 export default function TuhfaScreen() {
