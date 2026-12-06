@@ -689,7 +689,7 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
         {ties.length > 0 && (
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingBottom: 10, borderBottomWidth: 1, borderColor: palette.rule }}>
             <Text style={{ color: palette.muted, fontSize: 14 }}>الصلة</Text>
-            <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{chainSentence(GRAPH, ties, node => (node.slug === PROPHET ? 'النبي ﷺ' : personName(node)))}</Text>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{chainSentence(GRAPH, ties, node => (node.slug === PROPHET ? 'رسول الله ﷺ' : personName(node)))}</Text>
           </View>
         )}
         <NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard />
