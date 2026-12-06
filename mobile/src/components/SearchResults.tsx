@@ -155,7 +155,7 @@ function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Pal
       return (
         <TapRow role="link" style={row} onPress={act(() => goTo({ pathname: '/lexicon-entry', params: { at: String(hit.at) } }))}>
           <View style={{ flex: 1 }}>
-            <Preserved passage={mukhtarHead(hit.at)} quran={palette.quote} lines={2} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right', writingDirection: 'rtl' }} />
+            <Preserved passage={mukhtarHead(hit.at)} quran={palette.quote} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right', writingDirection: 'rtl' }} />
           </View>
         </TapRow>
       );
