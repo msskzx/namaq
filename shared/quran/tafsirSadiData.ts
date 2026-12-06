@@ -27,5 +27,14 @@ export function tafsirSadiOf(key: string): TafsirPassage | null {
 
 export const sadiPassages = (key: string): readonly Passage[] => (byAyah.get(key) ?? []).map(index => passage('sadi', index, rows[index][5]));
 
+const MARK = /[\p{M}\u0640]/gu;
+const skeleton = (text: string) => text.replace(MARK, '').replace(/[^ء-ي]/g, '').replace(/[اأإآىيوؤئءةهت]/g, '').replace(/(.)\1+/g, '$1');
+
+export function sadiQuotesWhole(key: string, ayahWords: readonly string[]): boolean {
+  const ayah = skeleton(ayahWords.join(''));
+  const passage = tafsirSadiOf(key);
+  return !!ayah && !!passage && [...passage.text.matchAll(/﴿([^﴾]*)﴾/g)].some(([, quote]) => skeleton(quote).includes(ayah));
+}
+
 export const singleAyahPassages = (): string[] =>
   rows.filter(([surah, from, to]) => from === to && byAyah.get(`${surah}:${from}`)?.length === 1).map(([surah, from]) => `${surah}:${from}`);
