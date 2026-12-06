@@ -304,12 +304,13 @@ const FeedPairPost = memo(function FeedPairPost({ pair, palette }: { pair: PairC
 
 type Recalled = { did: 'remembered' | 'forgot'; before: Record<string, AyahMark | undefined>; visit: number };
 const recalled = new Map<string, Recalled>();
-const recalledNow = (ayah: string) => { const entry = recalled.get(markAyah(ayah)); return entry?.visit === visitStart() ? entry : undefined; };
+const recalledNow = (ayah: string, key = markAyah(ayah)) => { const entry = recalled.get(key); return entry?.visit === visitStart() ? entry : undefined; };
 const RECALL_WRITE = 'recall-write';
 
-export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, head: ownHead, shows, onMark, palette }: { ayah: string; review?: () => void;
-  due?: boolean; title?: string; Icon?: IconType; head?: { onPress: () => void; label: string }; shows?: number; onMark?: (did: Recalled['did']) => void; palette: Palette }) {
+export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, head: ownHead, sub, shows, onMark, quiz = false, palette }: { ayah: string; review?: () => void;
+  due?: boolean; title?: string; Icon?: IconType; head?: { onPress: () => void; label: string } | null; sub?: string; shows?: number; onMark?: (did: Recalled['did'] | null) => void; quiz?: boolean; palette: Palette }) {
   const ayah = markAyah(asked);
+  const key = quiz ? `quiz:${ayah}` : ayah;
   const forgotten = dueOne ?? !!review;
   const [keys, gaps] = useMemo(() => {
     if (!forgotten) return [[asked], markWord(asked) === undefined ? undefined : [markWord(asked)!]] as const;
@@ -317,19 +318,19 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     const own = Object.keys(due).filter(key => markAyah(key) === ayah);
     return [own.length ? own : [asked], reviewPosition(asked, due).gaps] as const;
   }, [asked, ayah, forgotten]);
-  const [done, setDone] = useState(() => recalledNow(ayah));
+  const [done, setDone] = useState(() => recalledNow(ayah, key));
   const [graded, setGraded] = useState(() => !!done);
   const [writing, setWriting] = useState(() => readJson(RECALL_WRITE, isBoolean) === true);
   const toggleWriting = () => setWriting(on => { writeJson(RECALL_WRITE, !on); return !on; });
   const mark = (did: Recalled['did']) => {
     setGraded(true);
     if (done) Object.entries(done.before).forEach(([key, before]) => restoreMark(key, before));
-    if (done?.did === did) { recalled.delete(ayah); setDone(undefined); return; }
+    if (done?.did === did) { recalled.delete(key); setDone(undefined); onMark?.(null); return; }
     const stored = readAyahMarks();
     const now: Recalled = { did, before: Object.fromEntries(keys.map(key => [key, stored[key]])), visit: visitStart() };
     if (did === 'forgot') keys.forEach(key => markForgotten(key));
     else if (forgotten) keys.forEach(key => rememberAyah(key));
-    recalled.set(ayah, now);
+    recalled.set(key, now);
     setDone(now);
     onMark?.(did);
   };
@@ -339,11 +340,11 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   </CardStrip>;
   const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
   const open = <OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />;
-  const head = ownHead ?? (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
-  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} head={head} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} palette={palette} />;
+  const head = ownHead !== undefined ? ownHead ?? undefined : (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
+  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} head={head} sub={sub} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} palette={palette} />;
 }
 
-function Recall({ ayah, gaps, shows = 0, title, Icon, head, writing, onWriting, open, grades, actions, revealed, palette }: { ayah: string; gaps?: readonly number[]; shows?: number; title: string; Icon: IconType; head: { onPress: () => void; label: string }; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
+function Recall({ ayah, gaps, shows = 0, title, Icon, head, sub, writing, onWriting, open, grades, actions, revealed, palette }: { ayah: string; gaps?: readonly number[]; shows?: number; title: string; Icon: IconType; head?: { onPress: () => void; label: string }; sub?: string; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
   revealed?: boolean; palette: Palette }) {
   const model = useMemo(() => { const page = pageOfAyah(ayah); return page ? pageModel(pageData(page), surahBefore(page)) : null; }, [ayah]);
   const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: shows });
@@ -362,7 +363,7 @@ function Recall({ ayah, gaps, shows = 0, title, Icon, head, writing, onWriting, 
   const onTouch: typeof touches.touch = (...touch) => (recite.write ? recite.boxes.focus() : touches.touch(...touch));
   const [surah, number] = ayah.split(':').map(Number);
   return (
-    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={head} palette={palette} />} whole
+    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={[sub, `${shortNames[surah] ?? ''} ${num(number)}`].filter(Boolean).join(' · ')} open={head} palette={palette} />} whole
       open={open} actions={actions} source={mushafOf(ayah)}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={num(number)} palette={palette} />,
         body: <View style={{ padding: 12 }}><AyahLines ayah={ayah} menu={false} palette={palette} write={null} checked={null} shown whole /></View> }}>
@@ -454,8 +455,9 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
   const answered = isTree(question) || isCompare(question) ? !!checked : run.typed[0][0] !== undefined;
   if (kind === RECITE_SNIPPET && !isTree(question) && !isCompare(question) && question.ayahKey) {
     const ayah = question.ayahKey;
-    return <ForgottenPost ayah={ayah} title={FEED_QUIZ_NAMES[kind]} Icon={QUIZ_ICON[kind as FeedKind]} shows={shownCut(ayah, pageWords(ayah), question.page?.shows)}
-      onMark={did => setRun(now => now && pick(now, did === 'forgot' ? FORGOT : RECITED))} palette={palette} />;
+    return <ForgottenPost ayah={ayah} title={FEED_QUIZ_NAMES[kind]} Icon={QUIZ_ICON[kind as FeedKind]} sub={sub} quiz
+      head={home ? topic('/quizzes', 'افتح الاختبارات') : null} shows={shownCut(ayah, pageWords(ayah), question.page?.shows)}
+      onMark={did => { reported.current = null; setRun(asked && did ? pick(asked, did === 'forgot' ? FORGOT : RECITED) : asked); }} palette={palette} />;
   }
   const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt text={question.promptArabic} palette={palette} calm={isTree(question)} /> : undefined;
   return (

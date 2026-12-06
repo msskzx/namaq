@@ -505,15 +505,14 @@ test.describe('a new user', () => {
     test('the prophets card lists its group\'s events across, a cell per surah with its ayat, and opens the story at its top', async ({ page }) => {
       await open(page, '/');
       await page.mouse.move(380, 500);
-      const story = page.getByRole('heading', { name: /^قصة .* في القرآن$/ }).first();
+      // Each cell is labelled by its event, its surah and its ayat (home feed audit, 2026-12-06: no sideways titles, no empty surah rows).
+      const cells = page.getByLabel(/^[^،]+، [^،]+، [^،]*آي[^،]*$/);
       await expect(async () => {
         await page.mouse.wheel(0, 3000);
-        await expect(story).toBeAttached({ timeout: 1000 });
+        await expect(cells.first()).toBeAttached({ timeout: 1000 });
       }).toPass({ timeout: 20_000 });
-      const card = story.locator('xpath=ancestor::div[.//*[@aria-label="افتح القصة"] and .//*[contains(@aria-label, " آي")]][1]');
-      // Each cell is labelled by its event, its surah and its ayat (home feed audit, 2026-12-06: no sideways titles, no empty surah rows).
-      const cells = card.getByLabel(/، .*، .*آي/);
       expect(await cells.count()).toBeGreaterThan(1);
+      await cells.first().scrollIntoViewIfNeeded();
       await cells.first().click();
       // A new reader lands on the story's top, not scrolled to an event (owner, 2026-11-14).
       await expect(page).toHaveURL(/\/prophets\/[^/?]+$/);

@@ -23,7 +23,7 @@ export default function PhaseChart({ events, phase, palette }: { events: EventVi
   const [seenAll, setSeenAll] = useState(false);
   const line = { borderBottomWidth: 1, borderColor: palette.rule };
   const overflows = box > 0 && surahs.length * COLUMN > box;
-  const column = overflows ? box / (Math.max(1, Math.floor(box / COLUMN)) - 0.5) : COLUMN;
+  const column = overflows ? box / (Math.max(2, Math.floor(box / COLUMN)) - 0.5) : COLUMN;
   return (
     <View style={{ flexDirection: 'row' }}>
       <View style={{ flexBasis: `${TITLES * 100}%` }}>

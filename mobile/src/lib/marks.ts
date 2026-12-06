@@ -29,8 +29,8 @@ export function sharedTone(palette: Palette, shared: Shared & { links?: Map<numb
   return mark && markTone(palette, mark);
 }
 
-export const matrixLikenesses = (presentation: Presentation): Likeness[] =>
-  likenessesIn(matrixOf(presentation, false).rows.flatMap(row => row.ayah?.ayat ?? []).flatMap(ayah => ayah.words.map((_, i) => {
+export const matrixLikenesses = (presentation: Presentation, around = false): Likeness[] =>
+  likenessesIn(matrixOf(presentation, around).rows.flatMap(row => row.ayah?.ayat ?? []).flatMap(ayah => ayah.words.map((_, i) => {
     const kind = sharedMark(ayah, i)?.kind;
     return kind === 'related' ? 'root' : kind;
   })));

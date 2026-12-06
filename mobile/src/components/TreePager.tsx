@@ -331,7 +331,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                   connections={linked ? { group: linked, tags: current && growth.studio && growth.kind === 'matrix' ? studioTags : tagsOf(pieces[at], linked) } : undefined}
                   growth={current && growth.studio && growth.kind !== 'tree' ? { hidden: growth.hidden, now: growth.now, ask: growth.ask } : undefined}
                   reading={current && growth.studio && growth.kind === 'read'} onScroll={current && !embedded ? shrink : undefined}
-                  below={embedded ? <>{linked && kinds && <MutashabihKinds group={linked} kinds={kinds} palette={palette} />}<MarkLegend kinds={matrixLikenesses(cardOf(pieces[at], list).presentation)} palette={palette} /></>
+                  below={embedded ? <>{linked && kinds && <MutashabihKinds group={linked} kinds={kinds} palette={palette} />}<MarkLegend kinds={matrixLikenesses(cardOf(pieces[at], list).presentation, atAround)} palette={palette} /></>
                     : group?.citations.length ? <MutashabihCells group={group} kinds={kinds} palette={palette} />
                     : pieces[at].group?.tanasub ? <>{linked && kinds && <MutashabihKinds group={linked} kinds={kinds} palette={palette} />}<TanasubQuote link={pieces[at].group!.tanasub!} palette={palette} /></>
                     : linked && kinds ? <MutashabihKinds group={linked} kinds={kinds} palette={palette} /> : undefined}
