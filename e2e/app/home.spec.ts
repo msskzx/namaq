@@ -61,39 +61,32 @@ test.describe('a new user', () => {
       await expect(page).toHaveURL(/\/compare/);
     });
 
-    // Owner, 2026-11-28: one mushaf button on the pair card; its sheet names each ayah, and each opens the mushaf.
-    test('the pair card\'s one mushaf button asks which ayah, then opens the mushaf', async ({ page }) => {
+    // Owner, 2026-12-06 (أ): the pair card's own view tools sit in a strip inside the card; under it only افتح, احفظ, شارك
+    // (and ⋯). The mushaf is a long press on an ayah, so no mushaf button; in the matrix one tree half switches to the tree
+    // or opens the mutashabihat.
+    test('the pair card\'s tools sit in a strip inside it, and its one tree half switches to the tree or opens the mutashabihat', async ({ page }) => {
       await open(page, '/');
-      const read = page.getByRole('button', { name: 'اقرأ في المصحف', exact: true }).first();
-      await read.scrollIntoViewIfNeeded();
-      await read.click();
-      const sides = page.getByRole('button', { name: /^اقرأ .+ في المصحف$/ });
-      await expect(sides).toHaveCount(2);
-      await sides.first().click();
-      await expect(page).toHaveURL(/\/mushaf\?at=/);
-    });
-
-    // Owner, 2026-11-28: in the matrix, the switch to the tree and the way to the mutashabihat share one tree button.
-    test('the pair card\'s one tree button switches to the tree or opens the mutashabihat', async ({ page }) => {
-      await open(page, '/');
-      // The feed's pairs change by the day, and a pair outside any tree has no tree button: take the first
-      // pair's button row that has one (before the switch «المتشابهات», after it «عرض المصفوفة»).
+      // The feed's pairs change by the day, and a pair outside any tree has no tree half: take the first pair whose strip has one.
       const post = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true })
-        .locator('xpath=ancestor::div[.//*[@aria-label="مشاركة"]][1]')
-        .filter({ has: page.getByRole('button', { name: /^(المتشابهات|عرض المصفوفة)$/ }) }).first();
-      const tree = post.getByRole('button', { name: 'المتشابهات', exact: true });
+        .locator('xpath=ancestor::div[.//*[@role="toolbar"][@aria-label="أدوات البطاقة"]][1]')
+        .filter({ has: page.getByRole('toolbar', { name: 'أدوات البطاقة' }).getByRole('button', { name: 'المتشابهات', exact: true }) }).first();
+      const strip = post.getByRole('toolbar', { name: 'أدوات البطاقة' });
+      const tree = strip.getByRole('button', { name: 'المتشابهات', exact: true });
       const sheet = page.getByRole('heading', { name: 'المتشابهات', exact: true }).locator('xpath=..');
       await page.mouse.move(195, 500);
       await expect(async () => {
         if (!await tree.count()) await page.mouse.wheel(0, 3000);
-        expect(await tree.count(), 'no pair in the feed has a tree button').toBeGreaterThan(0);
+        expect(await tree.count(), 'no pair in the feed has a tree half').toBeGreaterThan(0);
       }).toPass({ timeout: 20_000 });
       await tree.scrollIntoViewIfNeeded();
+      for (const name of ['استوديو القراءة', 'الآيات المحيطة']) await expect(strip.getByRole('button', { name, exact: true })).toHaveCount(1);
+      await expect(post.getByRole('button', { name: 'اقرأ في المصحف', exact: true })).toHaveCount(0);
       await tree.click();
       await sheet.getByRole('button', { name: 'عرض الشجرة', exact: true }).click();
-      await expect(post.getByRole('button', { name: 'عرض المصفوفة', exact: true })).toBeVisible();
-      await post.getByRole('button', { name: 'عرض المصفوفة', exact: true }).click();
-      await post.getByRole('button', { name: 'المتشابهات', exact: true }).click();
+      await tree.click();
+      await expect(sheet.getByRole('button', { name: 'عرض المصفوفة', exact: true })).toBeVisible();
+      await sheet.getByRole('button', { name: 'عرض المصفوفة', exact: true }).click();
+      await tree.click();
       await sheet.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true }).click();
       await expect(page).toHaveURL(/\/branches/);
     });
@@ -306,6 +299,29 @@ test.describe('a new user', () => {
 
   test.describe('with the tafsir picked', () => {
     test.use({ seed: { interests: '["tafsir","hifz"]', 'interests-surprise': '0' } });
+
+    // Owner, 2026-12-06 (أ): the ayah shows once. When al-Sa'di quotes it whole his words stand alone; when he quotes only parts,
+    // the named ayah alone (no neighbouring mushaf lines) sits above them. The feed's tafsir card is picked by the day, so the
+    // test fixes the day and first checks the card is the one it means.
+    for (const [day, ayah, whole] of [['2026-12-08T10:00:00', 'المائدة ٤', true], ['2026-12-16T10:00:00', 'الأعراف ١٦٧', false]] as const) {
+      test(`the tafsir card on ${ayah} shows the ayah once, ${whole ? 'in al-Sa\'di\'s whole quote' : 'alone above his words'}`, async ({ page }) => {
+        await page.clock.setFixedTime(new Date(day));
+        await open(page, '/');
+        const head = page.getByRole('heading', { name: 'من التفسير', exact: true }).first();
+        await expect(async () => {
+          await page.mouse.move(380, 500);
+          await page.mouse.wheel(0, 2000);
+          await expect(head).toBeAttached({ timeout: 1000 });
+        }).toPass({ timeout: 30_000 });
+        const plain = (text: string) => text.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/ٱ/g, 'ا');
+        expect(plain((await head.locator('xpath=following-sibling::*[1]').textContent())!)).toBe(ayah);
+        const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+        const text = (await card.textContent())!;
+        // Our mushaf's Uthmani text writes the wasla alef; al-Sa'di's quotes never do.
+        expect(text.includes('ٱ')).toBe(!whole);
+        expect(text.trimStart().startsWith('﴿')).toBe(whole);
+      });
+    }
 
     test('a card\'s buttons sit on the right, open first, the «⋯» of «ليس من اهتماماتي» alone on the left, and its source line opens a sheet', async ({ page }) => {
       // Owner, 2026-11-20 (sketch reference-place/every-card-2-dark.png): like an Instagram post.

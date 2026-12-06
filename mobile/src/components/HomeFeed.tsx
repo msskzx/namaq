@@ -72,7 +72,7 @@ import { NasabTree } from '@/components/NasabTree';
 import { OpeningRows } from './OpeningRows';
 import { BalaghaBody } from './BalaghaSheet';
 import { IrabBody } from './IrabSheet';
-import { TafsirPassage } from './AyahPreviewSheet';
+import { TafsirPassage, tafsirSources } from './AyahPreviewSheet';
 import { oathList, openingList } from '@/lib/quranViews';
 import TiesRing, { foldedKinds, personNode, RoundRing, ringName, ringRoom, roundLayout, TieSheet, tiesOf, DoubtedSheet } from './TiesRing';
 import LifeColumns from './LifeColumns';
@@ -146,7 +146,7 @@ import surahCounts from '@shared/data/quran/surahs.json';
 import { allAyat, itqanSureAyat, type AyahNote } from '@shared/quran/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
 import { qiraatAyat } from '@shared/quran/qiraatData';
-import { singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
+import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { momentItem, nameItem, rajabItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { STORY_GROUPS } from '@shared/quran/prophets/storyGroup';
@@ -1404,14 +1404,18 @@ const AyahNotePost = memo(function AyahNotePost({ kind, id, day, palette }: { ki
   return (
     <Post palette={palette} head={<PostHead Icon={head.Icon} title={head.title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={NOTE_TOPICS[kind]} palette={palette} />}
         open={<OpenButton label={`افتح صفحة الآية، ${head.open}`} onPress={show} palette={palette} />}
-        source={kind === 'tafsir' || kind === 'balagha' ? undefined : sourcesOf(note.sources)}>
+        source={tafsir ? tafsirSources(tafsir) : kind === 'balagha' ? undefined : sourcesOf(note.sources)}>
         {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} named={false} bare palette={palette} /></View> : <View style={{ paddingVertical: 10, paddingHorizontal: 14, gap: 10 }}>
           {kind === 'balagha' ? <BalaghaBody inline both={false} ayah={note.key} palette={palette} />
             : 'word' in note ? <IrabBody inline target={{ key: note.key, word: note.word }} palette={palette} />
-            : <>
-              <AyahLines ayah={note.key} menu={note.key} palette={palette} shown whole write={null} checked={null} />
-              {kind === 'tafsir' && tafsir ? <TafsirPassage ayah={note.key} palette={palette} /> : null}
-            </>}
+            : tafsir ? <>
+              {!sadiQuotesWhole(note.key, ayahMushafWords(note.key)) && (
+                <View style={{ borderBottomWidth: 1, borderBottomColor: palette.rule, paddingBottom: 10 }}>
+                  <LitAyat ayat={[{ key: note.key, words: ayahMushafWords(note.key), lit: [], number }]} menu={note.key} palette={palette} />
+                </View>
+              )}
+              <TafsirPassage inline ayah={note.key} palette={palette} />
+            </> : null}
         </View>}
     </Post>
   );

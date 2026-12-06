@@ -5,7 +5,7 @@ import { Text } from '@/ui/Text';
 import { sourcesOf } from '@/ui/SourceLine';
 import { sadiSource } from '@shared/quiz/bookSources';
 import { num } from '@shared/quran/arabicNumber';
-import { tafsirSadiCredit } from '@shared/quran/tafsirSadi';
+import { tafsirSadiCredit, type TafsirPassage as TafsirPassageData } from '@shared/quran/tafsirSadi';
 import { sadiPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import Preserved from '@/ui/Preserved';
 import { bookState, useBooks } from '@/lib/books';
@@ -81,12 +81,15 @@ export function PreviewBody({ preview, onClose, head = true, palette }: { previe
   );
 }
 
-export function TafsirPassage({ ayah, palette, onClose }: { ayah: string; palette: Palette; onClose?: () => void }) {
+export const tafsirSources = (passage: TafsirPassageData) => sourcesOf([{ ...sadiSource(passage), edition: tafsirSadiCredit(passage) }]);
+
+export function TafsirPassage({ ayah, palette, onClose, inline = false }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean }) {
   const passage = useMemo(() => tafsirSadiOf(ayah), [ayah]);
   if (!passage) return null;
+  if (inline) return <SadiText ayah={ayah} palette={palette} />;
   return (
     <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
-      source={sourcesOf([{ ...sadiSource(passage), edition: tafsirSadiCredit(passage) }])}>
+      source={tafsirSources(passage)}>
       <QuoteBar palette={palette}><SadiText ayah={ayah} palette={palette} /></QuoteBar>
     </CardWithRow>
   );

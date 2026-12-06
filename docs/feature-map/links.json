@@ -217,7 +217,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 95,
+  "line": 96,
   "owner": "SideHead",
   "key": "onPress",
   "label": null,
@@ -228,7 +228,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 96,
+  "line": 97,
   "owner": "SideHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -239,7 +239,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 107,
+  "line": 108,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "اقرأ ‹› في المصحف",
@@ -250,7 +250,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 108,
+  "line": 109,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -261,18 +261,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 339,
-  "owner": "CompareCard",
-  "key": "onPress",
-  "label": "اقرأ",
-  "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
-  "on": "every screen"
- },
- {
-  "file": "mobile/src/components/CompareCard.tsx",
-  "line": 349,
+  "line": 331,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في المتشابهات",
@@ -2283,7 +2272,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1431,
+  "line": 1435,
   "owner": "HadithTermPost",
   "key": "open",
   "label": "افتح مصطلحات الحديث",
@@ -2297,7 +2286,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1432,
+  "line": 1436,
   "owner": "HadithTermPost",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -2311,7 +2300,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1446,
+  "line": 1450,
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الأذكار",
@@ -2325,7 +2314,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1447,
+  "line": 1451,
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الذكر في الأذكار",
@@ -2339,7 +2328,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1702,
+  "line": 1706,
   "owner": "Feed",
   "key": "review",
   "label": null,
