@@ -25,7 +25,7 @@ import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Saying from '@/ui/Saying';
 import Chip from '@/ui/Chip';
-import { findPerson, GRAPH, PEOPLE, personName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
+import { findPerson, GRAPH, PEOPLE, personName, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
 import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, type NameFact } from '@shared/tarajimNames';
 import { chainSentence, groupWord } from '@shared/tarajimGraph';
@@ -257,7 +257,7 @@ function NotMineMenu() {
 const sourceLine = (palette: Palette) => function SourceLineOf(named: Source[], all: Source[]) { return <SourceLine named={named} sources={all} palette={palette} />; };
 
 const topic = (href: Href, label: string) => ({ onPress: () => goTo(href), label });
-const personTopic = (slug: string) => ({ onPress: () => goTo({ pathname: '/person', params: { slug } }), label: `افتح ترجمة ${personName(GRAPH.nodes.get(slug)!)}` });
+const personTopic = (slug: string) => ({ onPress: () => goTo({ pathname: '/person', params: { slug } }), label: `افتح ترجمة ${sentenceName(GRAPH.nodes.get(slug)!)}` });
 const fortyTopic = () => topic({ pathname: '/hadith-book', params: { book: 'forty' } }, 'افتح الأربعين النووية');
 
 const placesOf = (keys: string[]) => ayahPlaces(keys, shortNames);
@@ -502,7 +502,7 @@ function TarajimPost({ id, palette }: { id: string; palette: Palette }) {
   const open = () => goTo({ pathname: '/person', params: { slug: pick.person.slug } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
-      open={<OpenButton label={`افتح ترجمة ${personName(pick.person)}`} onPress={open} palette={palette} />}
+      open={<OpenButton label={`افتح ترجمة ${sentenceName(pick.person)}`} onPress={open} palette={palette} />}
       source={sourcesOf([...factSources(briefFacts(pick.person), true), ...briefFacts(pick.person).flatMap(fact => sahihSources(fact).slice(0, fact.sahih?.length ?? 0))])}>
       <View style={{ padding: 14 }}>
         <PersonBrief person={pick.person} palette={palette} />
@@ -527,7 +527,7 @@ function TiePost({ id, palette }: { id: string; palette: Palette }) {
       <View style={{ padding: 14, gap: 6 }}>
         {shown === 'drawing'
           ? <TiesChain nodes={nodes} steps={pair.steps} first={pair.a} picked={[pair.a, pair.b]} width={Math.min(width - 60, 480)} palette={palette} inCard />
-          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, pair.steps, personName)}.</Text>}
+          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, pair.steps, sentenceName)}.</Text>}
       </View>
     </Post>
   );
@@ -546,7 +546,7 @@ function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; 
   const card = NAME_CARDS[kind];
   const names = card.of(person);
   const { name, fact } = names.find(each => nameId(each) === shown) ?? pick;
-  const who = personName(person);
+  const who = sentenceName(person);
   const open = () => goTo({ pathname: '/person', params: { slug: person.slug } });
   const many = names.length > 1;
   const passages = namePassages(fact);
@@ -583,7 +583,7 @@ function LifePost({ slug, palette }: { slug: string; palette: Palette }) {
   const open = () => goTo({ pathname: '/person', params: { slug } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.life} title={she ? 'من حياتها' : 'من حياته'} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
-      open={<OpenButton label={`افتح ترجمة ${personName(person)}`} onPress={open} palette={palette} />}
+      open={<OpenButton label={`افتح ترجمة ${sentenceName(person)}`} onPress={open} palette={palette} />}
       source={sourcesOf(uniqueSources(items.flatMap(item => [...item.refs, ...item.yearRefs]).map(citeSource)))}>
       <View style={{ paddingVertical: 14, paddingHorizontal: 10 }}>
         <LifeTimeline items={items} palette={palette} inCard compact linked={false} />
@@ -600,7 +600,7 @@ function NasabPost({ slug, palette }: { slug: string; palette: Palette }) {
   const open = () => goTo({ pathname: '/nasab', params: { slug } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
-      open={<OpenButton label={`افتح نسب ${personName(person)}`} onPress={open} palette={palette} />}
+      open={<OpenButton label={`افتح نسب ${sentenceName(person)}`} onPress={open} palette={palette} />}
       source={withNote(sourcesOf(nasabSources(person, PEOPLE)), NASAB_NOTE)}>
       <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={[slug]} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
@@ -616,7 +616,7 @@ function TiesPost({ slug, palette }: { slug: string; palette: Palette }) {
   const open = () => goTo({ pathname: '/ties', params: { slug } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} title={title} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
-      open={<OpenButton label={`افتح ${title}: ${personName(person)}`} onPress={open} palette={palette} />}
+      open={<OpenButton label={`افتح ${title}: ${sentenceName(person)}`} onPress={open} palette={palette} />}
       source={sourcesOf(tiesSources(GRAPH, slug))}>
       <View style={{ padding: 14 }}>
         <TiesRing slug={slug} width={Math.min(width - 60, 480)} palette={palette} onPick={to => goTo({ pathname: '/person', params: { slug: to } })} onShow={setTie} />
@@ -647,7 +647,7 @@ function GroupPost({ id, palette }: { id: string; palette: Palette }) {
       <View style={{ padding: 14, gap: 6 }}>
         {shown === 'drawing'
           ? <TiesChain nodes={group.nodes} steps={group.steps} first={group.nodes[0]} picked={group.id.startsWith('inlaws:') ? [group.nodes[0]] : picked} width={Math.min(width - 60, 480)} palette={palette} inCard />
-          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, group.steps, personName)}.</Text>}
+          : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, group.steps, sentenceName)}.</Text>}
       </View>
     </Post>
   );
@@ -661,7 +661,7 @@ function LivesPost({ id, palette }: { id: string; palette: Palette }) {
   const open = () => goTo({ pathname: '/life', params: { slugs: id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.life} title="حياتهما" sub={`${names[0]} و${names[1]}`} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
-      open={<OpenButton label={`قارن حياة ${names[0]} و${names[1]}`} onPress={open} palette={palette} />}
+      open={<OpenButton label={`قارن حياة ${slugs.map(slug => sentenceName(findPerson(slug)!)).join(' و')}`} onPress={open} palette={palette} />}
       source={sourcesOf(lifeSources(slugs.flatMap(slug => personLife(findPerson(slug)!))))}>
       <View style={{ paddingVertical: 14, paddingHorizontal: 8, gap: 6 }}>
         <LifeColumns slugs={slugs} palette={palette} show={setShown} />

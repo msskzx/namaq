@@ -223,3 +223,12 @@ export async function closeSource(page: Page) {
   await tapOutside(page);
   await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toHaveCount(0);
 }
+
+// Names show as al-Dhahabi vowels them (owner, 2026-12-06): a test names a person bare, and the marks between letters
+// are optional.
+const MARKS = '[\\u064B-\\u0652\\u0670]*';
+export const loose = (re: RegExp) => new RegExp(re.source.replace(/([ء-ي])(?![ً-ْٰ])/gu, `$1${MARKS}`), re.flags);
+export const named = (text: string, whole = true) => {
+  const source = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return loose(new RegExp(whole ? `^${source}$` : source));
+};

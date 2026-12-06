@@ -1195,7 +1195,7 @@
   "line": 661,
   "owner": "LivesPost",
   "key": "open",
-  "label": "قارن حياة ‹› و‹›",
+  "label": "قارن حياة ‹›",
   "how": "goTo",
   "route": "/life",
   "opens": "حياتهم جنبًا إلى جنب",
@@ -3668,7 +3668,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 101,
+  "line": 102,
   "owner": "BetweenScreen",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",

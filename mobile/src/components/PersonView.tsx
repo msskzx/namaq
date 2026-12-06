@@ -19,7 +19,7 @@ import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { type Palette } from '@/lib/theme';
-import { personName, unvowelled } from '@/lib/tarajim';
+import { personName, sentenceName, unvowelled } from '@/lib/tarajim';
 import { bareName } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLife } from '@/lib/life';
@@ -259,7 +259,7 @@ function PersonHero({ person, palette, linked: asked }: { person: AppPerson; pal
   const f = person.sex === 'FEMALE';
   const head = <ShareHead title={personName(person)} palette={palette} />;
   return (
-    <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${personName(person)}`} shareHead={head}
+    <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
       row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
       <View style={{ padding: 16, paddingBottom: 14, gap: 10 }}>
         <PersonNames person={person} palette={palette} />

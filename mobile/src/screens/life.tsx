@@ -13,7 +13,7 @@ import Chip from '@/ui/Chip';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, personName } from '@/lib/tarajim';
+import { findPerson, personName, sentenceName } from '@/lib/tarajim';
 import { lifeOf, personLife } from '@/lib/life';
 import { LifeSheet } from '@/components/LifeTimeline';
 import LifeColumns from '@/components/LifeColumns';
@@ -44,7 +44,7 @@ export default function LifeScreen() {
           <CardWithRow palette={palette} pad={[14, 8]} gap={6} source={sourcesOf(lifeSources(picked.flatMap(s => personLife(findPerson(s)!))))}>
             <LifeColumns slugs={picked} palette={palette} show={setShown} />
             {picked.filter(s => lifeOf(s).length === 0).map(s => (
-              <Text key={s} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لا أحداث مؤرخة بعد لـ{name(s)} في التراجم المضافة.</Text>
+              <Text key={s} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لا أحداث مؤرخة بعد لـ{sentenceName(findPerson(s)!)} في التراجم المضافة.</Text>
             ))}
           </CardWithRow>
         )}

@@ -92,6 +92,21 @@ export function nasabOf(fullName: string) {
   return names.map((name) => name.join(' ')).filter(Boolean);
 }
 
+// The name as al-Dhahabi vowels it (owner, 2026-12-06: names follow the book's vowelling): the words that open his own
+// line, or another of his names, when they are the name itself. A line in the genitive or accusative («جَعْفَرِ بنِ …»,
+// read after a word before it) is no heading, and a name the book never opens a line with stays as it is.
+export function vowelledName(person: AppPerson): Pick<AppPerson, 'vowelled'> | Record<string, never> {
+  const name = bareName(person.name).split(' ');
+  for (const fact of [person.fullName, ...(person.otherNames ?? []), ...person.kunya, ...person.laqab, ...person.nameVariants]) {
+    const words = fact?.text.split(/\s+/u) ?? [];
+    if (words.length < name.length || bareName(words.slice(0, name.length).join(' ')) !== name.join(' ')) continue;
+    if (/[ًٌٍَِ]$/u.test(words[0]) && !/[ٌُ]$/u.test(words[0])) continue;
+    const vowelled = words.slice(0, name.length).join(' ').replace(/[،,.]$/u, '');
+    return /[ً-ْ]/u.test(vowelled) ? { vowelled } : {};
+  }
+  return {};
+}
+
 const bareNasab = (nasab: string[]) => nasab.map((name) => strip(name));
 
 // Al-Dhahabi gives a family's nasab once, in the first entry of the family, and does not repeat it: Suhayl ibn Amr's
@@ -434,6 +449,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
   const bySlug = new Map(all.map((person) => [person.slug, person]));
   return all.map((person) => ({
     ...person,
+    ...vowelledName(person),
     ...nasabFromChild(person, bySlug),
     parents: person.parents.map(sexed),
     children: person.children.map(sexed),
