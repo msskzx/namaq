@@ -1992,7 +1992,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1204,
+  "line": 1205,
   "owner": "RecordedPost",
   "key": "open",
   "label": null,
@@ -2006,7 +2006,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1225,
+  "line": 1230,
   "owner": "TermPost",
   "key": "open",
   "label": "‹›: تعريفه وأمثلته",
@@ -2020,7 +2020,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1227,
+  "line": 1232,
   "owner": "TermPost",
   "key": "open",
   "label": "افتح مصطلحات البلاغة",
@@ -2034,7 +2034,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1229,
+  "line": 1234,
   "owner": "TermPost",
   "key": "onPress",
   "label": "مصطلحات البلاغة",
@@ -2048,7 +2048,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1259,
+  "line": 1264,
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح صفحة الآية",
@@ -2062,7 +2062,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1259,
+  "line": 1264,
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح صفحة الآية",
@@ -2076,7 +2076,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1261,
+  "line": 1266,
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح ألفاظ القرآن",
@@ -2090,7 +2090,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1300,
+  "line": 1305,
   "owner": "LexiconPost",
   "key": "read",
   "label": "افتح المادة",
@@ -2104,7 +2104,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1302,
+  "line": 1307,
   "owner": "LexiconPost",
   "key": "open",
   "label": "افتح المعجم",
@@ -2118,7 +2118,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1322,
+  "line": 1327,
   "owner": "TuhfaPost",
   "key": "read",
   "label": "افتح المنظومة",
@@ -2132,7 +2132,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1324,
+  "line": 1329,
   "owner": "TuhfaPost",
   "key": "open",
   "label": "افتح تحفة الأطفال",
@@ -2146,7 +2146,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1345,
+  "line": 1350,
   "owner": "MomentPost",
   "key": "open",
   "label": "افتح ‹›",
@@ -2160,7 +2160,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1347,
+  "line": 1352,
   "owner": "MomentPost",
   "key": "open",
   "label": "افتح ‹›",
@@ -2174,7 +2174,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1384,
+  "line": 1389,
   "owner": "NOTE_TOPICS",
   "key": "tafsir",
   "label": "افتح تفسير السعدي",
@@ -2188,7 +2188,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1385,
+  "line": 1390,
   "owner": "NOTE_TOPICS",
   "key": "balagha",
   "label": "افتح مصطلحات البلاغة",
@@ -2202,7 +2202,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1386,
+  "line": 1391,
   "owner": "NOTE_TOPICS",
   "key": "irab",
   "label": "افتح المكتبة",
@@ -2216,7 +2216,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1387,
+  "line": 1392,
   "owner": "NOTE_TOPICS",
   "key": "qiraat",
   "label": "افتح القراءات",
@@ -2230,7 +2230,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1399,
+  "line": 1404,
   "owner": "AyahNotePost",
   "key": "show",
   "label": "افتح صفحة الآية، ‹›",
@@ -2244,7 +2244,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1432,
+  "line": 1437,
   "owner": "HadithTermPost",
   "key": "open",
   "label": "افتح مصطلحات الحديث",
@@ -2258,7 +2258,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1433,
+  "line": 1438,
   "owner": "HadithTermPost",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -2272,7 +2272,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1447,
+  "line": 1452,
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الأذكار",
@@ -2286,7 +2286,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1448,
+  "line": 1453,
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الذكر في الأذكار",
@@ -2300,7 +2300,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1703,
+  "line": 1708,
   "owner": "Feed",
   "key": "review",
   "label": null,

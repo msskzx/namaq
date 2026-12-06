@@ -240,6 +240,10 @@ export interface BookBox {
   notes: never[];
 }
 
+export const bookRecords = (entry: Pick<FortyEntry, 'named' | 'records'>) => RECORD_BOOKS.filter(book => entry.named.includes(COLLECTOR[book]))
+  .map(book => ({ book, records: entry.records.filter(record => record.book === book).sort((a, b) => a.number - b.number) }))
+  .filter(({ records }) => records.length > 0);
+
 export function recordedIn(entry: Pick<FortyEntry, 'named' | 'records'>): BookBox[] {
   return entry.named.flatMap(name => {
     const numbers = [...new Set(entry.records.filter(record => COLLECTOR[record.book] === name && !record.from).map(record => record.number))].sort((a, b) => a - b);
