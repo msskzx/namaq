@@ -2529,7 +2529,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 254,
+  "line": 255,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2547,7 +2547,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 271,
+  "line": 272,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2565,7 +2565,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 290,
+  "line": 291,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -2583,7 +2583,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 323,
+  "line": 324,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -2601,7 +2601,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 334,
+  "line": 335,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -2619,7 +2619,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 336,
+  "line": 337,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -2637,7 +2637,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 345,
+  "line": 346,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -2655,7 +2655,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 346,
+  "line": 347,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -2673,7 +2673,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 347,
+  "line": 348,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -2691,7 +2691,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 391,
+  "line": 392,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
