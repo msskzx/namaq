@@ -2087,7 +2087,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1263,
+  "line": 1262,
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح صفحة الآية",
@@ -2101,7 +2101,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1263,
+  "line": 1262,
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح صفحة الآية",
@@ -2115,7 +2115,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1265,
+  "line": 1264,
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح ألفاظ القرآن",
@@ -2129,7 +2129,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1304,
+  "line": 1303,
   "owner": "LexiconPost",
   "key": "read",
   "label": "افتح المادة",
@@ -2143,7 +2143,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1306,
+  "line": 1305,
   "owner": "LexiconPost",
   "key": "open",
   "label": "افتح المعجم",
@@ -2157,7 +2157,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1326,
+  "line": 1325,
   "owner": "TuhfaPost",
   "key": "read",
   "label": "افتح المنظومة",
@@ -2171,7 +2171,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1328,
+  "line": 1327,
   "owner": "TuhfaPost",
   "key": "open",
   "label": "افتح تحفة الأطفال",

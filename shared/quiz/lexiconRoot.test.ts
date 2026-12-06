@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import generated from '../data/quran/words.json';
 import { lemmasAtMushafWord, type WordsData } from '../quran/words';
-import { mukhtarFold, mukhtarFolded, mukhtarHeading, mukhtarOfRoot } from '../lexicon/mukhtar';
+import { mukhtarFold, mukhtarFolded, mukhtarHeading, mukhtarOfRoot, spelledHeading, LETTER_GAP } from '../lexicon/mukhtar';
 import { rootLetters } from '../quran/normalize';
 import { lexiconRootQuiz, lexiconWordForms, spelledIn } from './lexiconRoot';
 
@@ -16,14 +16,15 @@ const asked = (question: (typeof questions)[number]) => {
 };
 
 describe('«في أي مادة؟»', () => {
-  it("asks for the Mukhtar heading that holds the word's root, offering four of the book's own headings", () => {
+  it("asks for the Mukhtar heading that holds the word's root, offering four of the book's own headings spelled letter by letter as the dictionary card writes them (set apart by a wide space, never «ر وأ» whose و seems to join the أ)", () => {
     expect(questions.length).toBeGreaterThan(0);
     for (const question of questions) {
       const [key, word] = [question.ayahKey!, question.marked![0]];
       const roots = lemmasAtMushafWord(words, key, word).map(lemma => words.lemmas[lemma][2]).filter(Boolean);
       expect(question.correctAnswer, question.key).toBe(String(mukhtarOfRoot(roots[0])!.at));
       expect(question.choices).toHaveLength(4);
-      expect(question.choices.map(choice => choice.labelArabic)).toEqual(question.choices.map(choice => mukhtarHeading(Number(choice.value))));
+      expect(question.choices.map(choice => choice.labelArabic)).toEqual(question.choices.map(choice => spelledHeading(mukhtarHeading(Number(choice.value))!)));
+      for (const choice of question.choices) expect(choice.labelArabic.split(LETTER_GAP).every(part => /^[ء-ي]ـ?$/u.test(part)), choice.labelArabic).toBe(true);
     }
   });
 
@@ -48,7 +49,7 @@ describe('«في أي مادة؟»', () => {
     }
     const nisa = lexiconRootQuiz.questions({ range: null, filters: { surahs: '4' } }, 'medium', seeded(1)).find(question => question.ayahKey === '4:90' && question.quran![question.marked![0]] === 'يَصِلُونَ');
     expect(nisa).toBeDefined();
-    expect(nisa!.choices.map(choice => choice.labelArabic)).not.toContain('ص ل ل');
+    expect(nisa!.choices.map(choice => choice.labelArabic)).not.toContain(['ص', 'ل', 'ل'].join(LETTER_GAP));
   });
 
   it('asks each heading once in a quiz, never more questions than it counts, and names the book before the answer and the page after', () => {
@@ -63,7 +64,7 @@ describe('«في أي مادة؟»', () => {
 
   it('asks «يَسۡرِ» (الفجر ٤) under «س ر ا», where the book quotes the ayah, beside headings like «ي س ر»', () => {
     const fajr = lexiconRootQuiz.questions({ range: null, filters: { surahs: '89' } }, 'medium', seeded(2)).find(question => question.ayahKey === '89:4');
-    expect(fajr?.choices.find(choice => choice.value === fajr.correctAnswer)?.labelArabic).toBe('س ر ا');
+    expect(fajr?.choices.find(choice => choice.value === fajr.correctAnswer)?.labelArabic).toBe(['س', 'ر', 'ا'].join(LETTER_GAP));
     expect(mukhtarFolded(Number(fajr!.correctAnswer))).toContain(mukhtarFold('وَاللَّيْلِ إِذَا يَسْرِ'));
   });
 });

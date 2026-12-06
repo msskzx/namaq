@@ -50,9 +50,9 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
   await expect(page.getByRole('link', { name: 'اختبار جماعي' })).toBeVisible();
   await page.getByRole('link', { name: 'السيرة والتاريخ' }).click();
   await expect(page).toHaveURL(/\/quiz\/science\?id=history/);
-  await page.getByRole('radio', { name: 'ما كنيته؟', exact: true }).click();
-  await expect(page.getByRole('radio', { name: 'ما كنيته؟', exact: true })).toBeChecked();
-  await expect(page.getByRole('heading', { name: 'ما كنيته؟', exact: true })).toBeVisible();
+  await page.getByRole('radio', { name: 'ما الكنية؟', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'ما الكنية؟', exact: true })).toBeChecked();
+  await expect(page.getByRole('heading', { name: 'ما الكنية؟', exact: true })).toBeVisible();
   // «خمسة أسئلة منه» starts a quiz of that kind alone.
   await page.getByRole('button', { name: 'خمسة أسئلة منه' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
@@ -107,7 +107,7 @@ test.describe('a question answered wrong', () => {
     // Owner, 2026-12-05: the card on the quizzes page, the questions alone on their page.
     await page.getByRole('link', { name: 'عادت إليك' }).click();
     await expect(page).toHaveURL(/\/quiz\/missed/);
-    await expect(page.getByRole('heading', { name: 'ما كنيته؟', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ما الكنية؟', exact: true })).toBeVisible();
   });
 });
 

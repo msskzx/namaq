@@ -14,7 +14,7 @@ export type GroupSource = { id: string; name: string; slugs: string[] };
 export function groupSources(stories: readonly { slug: string; name: string; people: { slug: string }[] }[],
   battles: readonly { slug: string; name: string; martyrs: AppPersonLink[]; present: AppPersonLink[] }[]): GroupSource[] {
   return [
-    ...stories.map(story => ({ id: `story:${story.slug}`, name: `من ${story.name}`, slugs: story.people.map(person => person.slug) })),
+    ...stories.map(story => ({ id: `story:${story.slug}`, name: story.name, slugs: story.people.map(person => person.slug) })),
     ...battles.flatMap(battle => [
       { id: `martyrs:${battle.slug}`, name: `من شهداء ${battle.name}`, slugs: battle.martyrs.map(person => person.slug) },
       { id: `present:${battle.slug}`, name: `ممن شهد ${battle.name}`, slugs: battle.present.map(person => person.slug) },

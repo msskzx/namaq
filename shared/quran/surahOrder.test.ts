@@ -15,6 +15,10 @@ describe('surah order data', () => {
     expect(Object.keys(ORDER_LINKS).map(Number)).toEqual(Array.from({ length: 113 }, (_, k) => 2 + k));
   });
 
+  it("quotes every aim to the end of al-Biqa'i's sentence, never stopping on «…», since an aim stands alone as a quiz choice", () => {
+    for (const [surah, aim] of Object.entries(ORDER_AIMS)) expect(aim.text.trimEnd().endsWith('…'), surah).toBe(false);
+  });
+
   it('covers every juz and keeps the Ghafir–Fussilat boundary connected', () => {
     expect(ORDER_JUZ).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
     expect(orderInJuz(surahs, [1]).map(s => s.surah)).toEqual([1, 2]);

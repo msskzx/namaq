@@ -379,8 +379,8 @@ test.describe('a new user', () => {
   test('the feed asks a question of every quiz kind in turn', async ({ page }) => {
     test.setTimeout(180_000);
     // Each round asks about half the interests, each in its own kind in turn by the round and the day.
-    const kinds = ['في أي سورة؟', 'أكمل المتشابهات', 'سمّع بقية الآية', 'قارن الموضعين', 'أوائل السور', 'ما معنى؟', 'لأي آية هذا التفسير؟', 'ما الأسلوب؟', 'ما المصطلح؟', 'ما إعرابها؟', 'كيف يقرؤها؟',
-      'التحفة: أكمل البيت', 'التحفة: البيت التالي', 'التحفة: حكم الحرف', 'أين يلتقي النسبان؟', 'صاحب المنقبة', 'ما صلته به؟', 'في أي سنة كان؟', 'السيرة والغزوات', 'من راوي الحديث؟', 'أكمل الحديث'];
+    const kinds = ['في أي سورة؟', 'أكمل المتشابهات', 'سمّع بقية الآية', 'قارن الموضعين', 'أوائل السور', 'ما المعنى؟', 'لأي آية هذا التفسير؟', 'ما الأسلوب؟', 'ما المصطلح؟', 'ما إعرابها؟', 'كيف يقرؤها؟',
+      'التحفة: أكمل البيت', 'التحفة: البيت التالي', 'التحفة: حكم الحرف', 'أين يلتقي النسبان؟', 'صاحب المنقبة', 'ما الصلة بينهما؟', 'في أي سنة كان؟', 'السيرة والغزوات', 'من راوي الحديث؟', 'أكمل الحديث'];
     const seen = new Set<string>();
     for (const days of [0, 1, 2, 3, 4, 5, 6]) {
       await page.clock.setFixedTime(new Date(Date.now() + days * 86_400_000));
@@ -430,7 +430,7 @@ test.describe('a new user', () => {
     // Every card shares (owner, 2026-11-22): the question as it stands, answered here, as one picture.
     test('an answered question card shares as a picture', async ({ page }) => {
       await open(page, '/');
-      const head = page.getByRole('heading', { name: 'بمَ لُقّب؟', exact: true }).first();
+      const head = page.getByRole('heading', { name: 'ما اللقب؟', exact: true }).first();
       await expect(head).toBeAttached({ timeout: 20_000 });
       const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
       await card.getByRole('button').filter({ hasText: /\S/, hasNot: page.getByRole('heading') }).first().click();

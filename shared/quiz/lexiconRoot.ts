@@ -5,7 +5,7 @@ import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
 import { corpusWords, type WordsData } from '../quran/words';
 import { affixForms, daggerAsAlif, rootLetters } from '../quran/normalize';
-import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarOfRoot, mukhtarPage, mukhtarPlace, mukhtarSize, mukhtarFold, mukhtarFolded } from '../lexicon/mukhtar';
+import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, spelledHeading, mukhtarOfRoot, mukhtarPage, mukhtarPlace, mukhtarSize, mukhtarFold, mukhtarFolded } from '../lexicon/mukhtar';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 
@@ -134,7 +134,7 @@ function question({ key, word, answer, lemma }: Place, random: Random): ChoiceQu
     quran: ayah.words,
     number: Number(key.split(':')[1]),
     marked: [word],
-    choices: shuffle([answer, ...wrong], random).map(at => ({ value: String(at), labelArabic: mukhtarHeading(at)! })),
+    choices: shuffle([answer, ...wrong], random).map(at => ({ value: String(at), labelArabic: spelledHeading(mukhtarHeading(at)!) })),
     correctAnswer: String(answer),
     ayahKey: key,
     look: { view: 'word', key, word },

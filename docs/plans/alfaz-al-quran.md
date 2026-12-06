@@ -2,7 +2,7 @@
 
 Owner decisions 2026-11-18, after the audit `docs/audits/2026-11-18-alfaz-al-quran.md` (#913):
 
-- **Layer 1, meaning in the ayah:** Ibn Qutaybah's «تفسير غريب القرآن». It feeds the reader sheet and the «ما معنى؟» quiz.
+- **Layer 1, meaning in the ayah:** Ibn Qutaybah's «تفسير غريب القرآن». It feeds the reader sheet and the «ما المعنى؟» quiz.
 - **Layer 2, the root:** al-Raghib's «المفردات في غريب القرآن», his whole article on the word's root. It is never offered as the word's meaning in its ayah.
 - **Text:** Shamela through Turath, the authors' words only (no editor's notes). Not OpenITI, whose licence is non-commercial.
 - **A word Ibn Qutaybah does not explain** opens on al-Raghib's article, as the balagha sheet shows only what the books hold. His pill stays only when he explains another word of the same ayah; an ayah he never touches shows al-Raghib alone.
@@ -27,7 +27,7 @@ Both files are pinned by sha256 in `scripts/quran/buildGharib.ts`. Both are publ
 - **Al-Raghib.** The articles start at the first «كتاب …» division and stop at «مقدّمة للفهارس». In Turath's export, some title marks fall inside words. So a heading is a line that is a title alone, or two to six letters alone.
 - **Linking a word to an article.** A word is linked through its Quranic Arabic Corpus root, when exactly one of his headings fits it. Spellings are tried in order and the first that names a heading decides: the root (with a doubled last letter written once), then a weak letter written as alif (a و-root also as و, a ي-root as ي), then a weak last letter dropped. The rule never crosses و and ي, since نسو (women) is not نسى (forgetting). `ALIASES` lists the roots he files under a heading of his own, each checked against his article. 49,273 of 49,964 rooted words are linked. 111 roots have no heading and show nothing.
 
-## «ما معنى؟»
+## «ما المعنى؟»
 
 - **Which entries are asked.** An entry is askable when its quote is at most eight words, is found in its ayah, and his first sentence after it gives the meaning in one to ten words of his own (owner, 2026-11-18):
   - his first sentence counts even when more follows;
@@ -35,7 +35,7 @@ Both files are pinned by sha256 in `scripts/quran/buildGharib.ts`. Both are publ
   - an addition that carries the ayah on counts («فأحياكم» «في الأرحام وفي الدنيا»);
   - one hedged «يقال:» counts when the entry offers no other reading.
   Left out: alternatives (a meaning followed by another reading: «ويقال:»، «وقيل:»، «وفيه قول آخر», «يقال … ويقال»، «أو»; a «يقال:» that shows the word in use, «يقال: نكب عن الحق: أي عدل عنه», is not one), pointers elsewhere («قد تقدم»، «في المشكل»), notes on the word's form («واحدها»، «جمع»، «فعيل من سجنت»), comments on majaz and reports.
-- **The wrong choices.** Each question gets three of his other short meanings, from the same surah first (nearest ayah first), then from up to three surahs away. They are of similar length, share no content word with the right one or with each other, explain a different word, never come from the question's own ayah (in «من كل الثمرات» his «ثمره» would read as right beside «في الطعم»), and never a word of the same Quranic Arabic Corpus root (رهقا «ضلالا» is not a wrong choice for رهقا «ظلما»). A meaning that only names what a word points to («يعني: القرآن»، «هي: السورة») is asked as a question but never offered as a wrong choice, since it could fit many words.
+- **The wrong choices.** Each question gets three of his other short meanings, from the same surah first (nearest ayah first), then from up to three surahs away. They are of similar length, share no content word with the right one or with each other, explain a different word, never come from the question's own ayah (in «من كل الثمرات» his «ثمره» would read as right beside «في الطعم»), and never a word of the same Quranic Arabic Corpus root (رهقا «ضلالا» is not a wrong choice for رهقا «ظلما»). All four open and end alike: his «أي:» (or «يعني»، «يريد»، «هم») before all or none of them, and a full stop after all or none, so the odd one out is never the answer (home feed audit 2026-12-05: «معلّمة بمثل الخواتم» stood alone without «أي:» in 312 of 2468 questions). A question without three such meanings near it is not asked. A meaning that only names what a word points to («يعني: القرآن»، «هي: السورة») is never offered as a wrong choice, since it could fit many words, so it is not asked either.
 - **Hand review.** Every question was read. The decisions are in `scripts/quran/meaningReview.json`:
   - `notMeaning`: 84 entries whose first sentence is not the word's meaning in the mushaf: a fragment, a note on the word's form, a meaning of one word set on a long quote, a meaning of the second ayah of a quote that runs over two, or a meaning of another reading than Hafs's (his «هنالك تتلو» is «تقرأ», but Hafs reads «تبلوا»). These are kept out of the questions and the wrong choices.
   - `apart`: 68 pairs of his meanings too close to be the right and a wrong choice of one question (البأساء «الشدة» and الضراء «البلاء», خاسئا «مبعدا» and فسحقا «بعدا», …). Such a question keeps another wrong choice instead of being dropped.

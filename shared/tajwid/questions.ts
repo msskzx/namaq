@@ -51,7 +51,7 @@ export function completeQuestions(random: Random): ChoiceQuestion[] {
   return verses.map(({ number, first, second }) => ({
     key: `tuhfa:complete:${number}`,
     family: TUHFA_COMPLETE,
-    promptArabic: `أَكْمِلِ الْبَيْتَ: ${first} …`,
+    promptArabic: `${first} …`,
     choices: halfChoices(verses, second, number, 'second', number, random),
     correctAnswer: second,
     note: noteOf(number),
@@ -65,7 +65,8 @@ export function nextQuestions(random: Random): ChoiceQuestion[] {
   return verses.slice(0, -1).map(({ number }) => ({
     key: `tuhfa:next:${number}`,
     family: TUHFA_NEXT,
-    promptArabic: `مَا الْبَيْتُ الَّذِي بَعْدَ: ${whole(number)}؟`,
+    promptArabic: 'مَا الْبَيْتُ الَّذِي بَعْدَهُ؟',
+    passage: whole(number),
     choices: halfChoices(verses, verse(number + 1).first, number + 1, 'first', number, random),
     correctAnswer: verse(number + 1).first,
     note: noteOf(number + 1),

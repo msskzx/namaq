@@ -37,7 +37,7 @@ describe("Ibn Qutaybah's text", () => {
   });
 });
 
-describe('«ما معنى؟» meanings', () => {
+describe('«ما المعنى؟» meanings', () => {
   const one = (text: string) => meaningOf({ text, places: [[14, 3, 4]] });
 
   it('takes a short meaning of his own', () => {
@@ -79,23 +79,23 @@ describe('«ما معنى؟» meanings', () => {
     expect(first.others).not.toContain(4);
   });
 
-  it("never offers a meaning from the question's own ayah, nor one that only names what a word points to", () => {
+  it("never offers a meaning from the question's own ayah, and neither asks nor offers one that only names what a word points to", () => {
     const entry = (ayah: number, quote: string, meaning: string) => ({ surah: 2, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote });
     const picks = meaningPicks([
-      entry(25, 'رزقا', 'أي طعاما.'), entry(25, 'متشابها', 'أي ثمره.'), entry(23, 'بسورة', 'يعني: القرآن.'),
-      entry(26, 'بعوضة', 'أي صغيرة.'), entry(27, 'ينقضون', 'أي يفسدون.'), entry(28, 'أمواتا', 'نطفا.'), entry(29, 'استوى', 'عمد.'),
+      entry(25, 'رزقا', 'أي طعاما.'), entry(25, 'متشابها', 'أي ثمره.'), entry(26, 'بعوضة', 'أي صغيرة.'),
+      entry(27, 'ينقضون', 'أي يفسدون.'), entry(28, 'أمواتا', 'أي نطفا.'), entry(29, 'استوى', 'أي عمد.'),
+      entry(23, 'بسورة', 'هي القرآن.'), entry(24, 'وقودها', 'هي النار.'), entry(30, 'خليفة', 'هو آدم.'), entry(31, 'الأسماء', 'هي أسماء الأشياء.'), entry(22, 'فراشا', 'هي الأرض.'),
     ]);
     const first = picks.find(pick => pick.asked === 0)!;
     expect(first.others).not.toContain(1);
-    expect(first.others).not.toContain(2);
-    expect(picks.some(pick => pick.asked === 2)).toBe(true);
+    expect(picks.some(pick => pick.asked >= 6 || pick.others.some(at => at >= 6))).toBe(false);
   });
 
   it('never offers a meaning of a word from the same root', () => {
     const entry = (ayah: number, quote: string, meaning: string, roots: string[]) => ({ surah: 72, text: `﴿${quote}﴾ ${meaning}`, places: [[ayah, 0, 0]] as [number, number, number][], quote, roots });
     const picks = meaningPicks([
-      entry(6, 'رهقا', 'أي ضلالا.', ['رهق']), entry(7, 'ولا رهقا', 'أي ظلما.', ['رهق']), entry(4, 'سفيهنا', 'جاهلنا.', ['سفه']),
-      entry(12, 'ظننا', 'أي استيقنا.', ['ظنن']), entry(14, 'القاسطون', 'الجائرون.', ['قسط']), entry(2, 'الرشد', 'الصواب.', ['رشد']),
+      entry(6, 'رهقا', 'أي ضلالا.', ['رهق']), entry(7, 'ولا رهقا', 'أي ظلما.', ['رهق']), entry(4, 'سفيهنا', 'أي جاهلنا.', ['سفه']),
+      entry(12, 'ظننا', 'أي استيقنا.', ['ظنن']), entry(14, 'القاسطون', 'أي الجائرون.', ['قسط']), entry(2, 'الرشد', 'أي الصواب.', ['رشد']),
     ]);
     expect(picks.find(pick => pick.asked === 0)!.others).not.toContain(1);
   });

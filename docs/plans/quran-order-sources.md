@@ -17,7 +17,7 @@ follows the one before it.
 ## Rules for the quotes
 
 - Copied from the book, never paraphrased. A cut is «…». Footnote markers and the editor's brackets are dropped.
-- Obvious typos of the digital text are corrected (for example «الإنسلنت» to «الإنسان», «الحدسيد» to «الحديد»).
+- Obvious typos of the digital text are corrected (for example «الإنسلنت» to «الإنسان», «الحدسيد» to «الحديد»). An aim lists each corrected word in `typos` (ours, then the copy's), and the verifier reads the copy's word back; al-Biqa'i's own «استئهال» in Masa'id al-Nazar (2/294) fixes Nazm's «استئال» in al-Hajj.
 - Each quote carries the printed volume and page and the Shamela page number. Before publishing, every quote was
   matched against the turath.io text of its page (a fuzzy match only for the corrected typos).
 

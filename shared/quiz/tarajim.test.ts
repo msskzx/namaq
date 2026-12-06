@@ -68,7 +68,7 @@ describe('virtue skip list', () => {
   });
 });
 
-describe('ما صلته به؟', () => {
+describe('ما الصلة بينهما؟', () => {
   it('asks what one person is to another, never offering a tie that also holds between them', async () => {
     const { tieQuestions } = await import('./tarajim');
     const questions = tieQuestions();
@@ -106,7 +106,7 @@ describe('ابحث عن الجواب', () => {
   });
 });
 
-describe('بمَ لُقّب؟ and ما كنيته؟', () => {
+describe('ما اللقب؟ and ما الكنية؟', () => {
   const people = peopleJson as AppPerson[];
   const kinds = [[TARAJIM_LAQAB, laqabFacts(people)], [TARAJIM_KUNYA, kunyaFacts(people)]] as const;
 
