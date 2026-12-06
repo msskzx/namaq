@@ -170,10 +170,14 @@ test.describe('with al-Bukhari downloaded', () => {
 test.describe('the «من أخرجه» card', () => {
   test.use({ seed: { bookmarks: [{ id: 'card:recorded:15', text: '', href: '', savedAt: Date.now() }] } });
 
-  // Owner, 2026-11-19: the card draws the page's own view, and its head opens the hadith's page.
-  test('a saved card draws the books and opens its hadith', async ({ page }) => {
+  // Owner, 2026-12-06: the card shows the hadith as each collector wrote it, isnad included, and none of al-Nawawi's text;
+  // its open button goes to the hadith's page.
+  test('a saved card shows each collector\'s own wording and opens its hadith', async ({ page }) => {
     await open(page, '/library');
-    await expect(page.getByLabel('البخاري ٦٠١٨؛ مسلم ٤٧')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'صحيح البخاري ٦٠١٨' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'صحيح مسلم ٤٧' })).toBeVisible();
+    await expect(page.getByText(/^٦٠١٨ - .*فَلْيَقُلْ خَيْرًا/).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText(/رواه البخاري ومسلم/)).toHaveCount(0);
     await page.getByRole('button', { name: 'افتح الحديث الخامس عشر' }).first().click();
     await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
   });

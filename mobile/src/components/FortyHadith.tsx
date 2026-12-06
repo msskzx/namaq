@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { COLLECTOR, DRAW_MODES, RECORD_BOOKS, type DrawMode, compilerOf, fromCompanion, recordName, recordedIn, type BookBox, type FortyEntry, type FortyGrade, type FortyRecord } from '@shared/hadith';
+import { DRAW_MODES, bookRecords, compilerOf, fromCompanion, recordName, recordedIn, type BookBox, type DrawMode, type FortyEntry, type FortyGrade, type FortyRecord } from '@shared/hadith';
 import { num } from '@shared/quran/arabicNumber';
 import { compiledWords, gradeWords, recordWords } from '@shared/hadith/fortyText';
 import { recordChain } from '@shared/hadith/reportText';
@@ -30,12 +30,16 @@ function Cite({ book, place, url, palette }: { book: keyof typeof FORTY.books; p
   return <Reference sources={[{ line: title, quotes: [{ text: '', cite: place, url }], places: [place], editions: [edition] }]} palette={palette} />;
 }
 
-function Record({ record, mode, palette }: { record: FortyRecord; mode: DrawMode; palette: Palette }) {
+export function RecordText({ record, palette, size = body(palette) }: { record: FortyRecord; palette: Palette; size?: ReturnType<typeof body> }) {
   const { chain, saying } = recordWords(record);
+  return <Text style={size}>{chain ? <Preserved passage={chain} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}<Preserved passage={saying} quran={palette.quote} selectable={false} /></Text>;
+}
+
+function Record({ record, mode, palette }: { record: FortyRecord; mode: DrawMode; palette: Palette }) {
   const said = mode === 'drawing' ? recordChain(record) : undefined;
   return (
     <View style={{ gap: 10 }}>
-      {said ? <><Isnad isnad={said.isnad} palette={palette} /><ChainSaying said={said} words={saying} palette={palette} /></> : <Text style={body(palette)}>{chain ? <Preserved passage={chain} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}<Preserved passage={saying} quran={palette.quote} selectable={false} /></Text>}
+      {said ? <><Isnad isnad={said.isnad} palette={palette} /><ChainSaying said={said} words={recordWords(record).saying} palette={palette} /></> : <RecordText record={record} palette={palette} />}
       <Cite book={record.book} place={`${recordName(record, num, FORTY.books)}، ج ${num(record.volume)}، ${pagesName(record.pages)}`}
         url={shamelaPage(record.book, record.shamela)} palette={palette} />
     </View>
@@ -43,7 +47,7 @@ function Record({ record, mode, palette }: { record: FortyRecord; mode: DrawMode
 }
 
 function BookRecords({ title, records, mode, head, palette }: { title: string; records: FortyRecord[]; mode: DrawMode; head: React.ReactNode; palette: Palette }) {
-  const [first, ...rest] = [...records].sort((a, b) => a.number - b.number);
+  const [first, ...rest] = records;
   return (
     <SharedCard palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
@@ -107,7 +111,7 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
 export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; palette: Palette; jibril?: React.ReactNode }) {
   const linked = useLinked();
   const [mode, setMode] = useState<DrawMode>('drawing');
-  const books = RECORD_BOOKS.filter(book => entry.named.includes(COLLECTOR[book])).map(book => ({ book, records: entry.records.filter(record => record.book === book) })).filter(({ records }) => records.length > 0);
+  const books = bookRecords(entry);
   const chapter = RAJAB.find(item => item.n === entry.n);
   const drawn = books.some(({ records }) => records.some(record => recordChain(record)));
   const head = <ShareHead title={entry.heading} sub={fromCompanion(entry.companion)} palette={palette} />;

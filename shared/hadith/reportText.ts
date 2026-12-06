@@ -29,11 +29,13 @@ export function citedPlace(url: string): Place {
   throw new Error(`no book for ${url}`);
 }
 
-const unitPlace = ({ unit, report }: UnitReport): Place => {
-  const book = UNIT_BOOKS[unit.book];
-  if (!book) throw new Error(`no book for ${unit.book}`);
-  return { book, at: unit.reports.indexOf(report) };
+export const unitBook = (title: string): BookId => {
+  const book = UNIT_BOOKS[title];
+  if (!book) throw new Error(`no book for ${title}`);
+  return book;
 };
+
+const unitPlace = ({ unit, report }: UnitReport): Place => ({ book: unitBook(unit.book), at: unit.reports.indexOf(report) });
 
 const cut = (place: Place, text: string, part = true) => passage(place.book, place.at, text, part);
 
@@ -104,6 +106,29 @@ export function sahihQuoteWords(quote: SahihQuote, names: readonly string[]): Qu
     ...(quote.isnad ? { isnad: passage(quote.book, quote.n, quote.isnad, true) } : {}),
     ...(at ? { lead: passage(quote.book, quote.n, quote.words.slice(0, at), true) } : {}),
     words: pieces.map(piece => ({ passage: passage(quote.book, quote.n, piece.text, part), name: piece.name })),
+  };
+}
+
+export type UnitSharh = {
+  reader: { label: string; parts: { words: Passage; mark: boolean }[] }[];
+  notes: { words: Passage; narrator?: Passage }[];
+  explains: { unit: string; book: string; basis: Passage }[];
+  sameEvent: { unit: string; book: string; source: string; basis: Passage }[];
+  explainedBy: { unit: string; texts: Passage[] }[];
+};
+
+export function unitSharh(unit: HadithUnitView, bookOfUnit: (id: string) => string | undefined): UnitSharh {
+  const own = unitBook(unit.book);
+  return {
+    reader: (unit.reader ?? []).map((page, at) => ({ label: page.label, parts: page.parts.map(part => ({ words: passage(own, at, part.text, page.parts.length > 1), mark: part.mark })) })),
+    notes: unit.notes.map((note, at) => ({ words: passage(own, at, note.text), ...(note.narrator ? { narrator: passage(own, at, note.narrator, true) } : {}) })),
+    explains: unit.explains.map(item => ({ unit: item.unit, book: item.book, basis: passage(unitBook(item.book), 0, item.basis, true) })),
+    sameEvent: unit.sameEvent.map(item => ({ unit: item.unit, book: item.book, source: item.source, basis: passage(unitBook(item.source), 0, item.basis, true) })),
+    explainedBy: unit.explainedBy.map(item => {
+      const title = bookOfUnit(item.unit);
+      if (!title) throw new Error(`no unit ${item.unit}`);
+      return { unit: item.unit, texts: item.texts.map((text, at) => passage(unitBook(title), at, text, true)) };
+    }),
   };
 }
 

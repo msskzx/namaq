@@ -156,6 +156,12 @@ test.describe('«كنية وصاحبها»', () => {
     const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
     await expect(card.getByText('أبو يزيد', { exact: true }).first()).toBeVisible();
     await expect(card).toContainText('يُكْنَى');
+    // His entry names him «سُهَيْلُ بنُ عَمْرٍو» only; al-Dhahabi gave the family's nasab once, in his son Abu Jandal's entry
+    // (owner, 2026-12-06), so the full-name line is read from there, and the bare name is not drawn twice.
+    const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
+    const text = bare((await card.textContent())!);
+    expect(text).toContain('سهيل بن عمرو بن عبد شمس بن عبد ود بن نصر بن حسل بن عامر بن لؤي بن غالب بن فهر');
+    expect(text.split('سهيل بن عمرو').length - 1).toBe(2);
   });
 });
 
