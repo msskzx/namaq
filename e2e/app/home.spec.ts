@@ -506,6 +506,8 @@ test.describe('a new user', () => {
 
   test('the search finds a surah and opens it', async ({ page }) => {
     await open(page, '/');
+    // The closed box says what it searches, as every other page's search box does (home feed audit, 2026-12-05).
+    await expect(page.getByRole('button', { name: 'البحث' })).toContainText('ابحث في كل شيء');
     await page.getByRole('button', { name: 'البحث' }).click();
     await page.getByLabel('ابحث في كل شيء').fill('الكهف');
     await page.getByRole('link', { name: `١٨ ${S(18)}` }).click();
