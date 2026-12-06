@@ -56,8 +56,8 @@ import { yearTitle } from '@shared/battles/timeline';
 import TapRow from '@/ui/TapRow';
 import { STORIES } from '@/lib/stories';
 import { FORTY, fortyEntry, HADITH, RAJAB } from '@/lib/hadith';
-import { fromSahihayn, rajabFeedPassages, recordedIn } from '@shared/hadith';
-import HadithBooks from '@/components/HadithBooks';
+import { bookRecords, fromSahihayn, rajabFeedPassages, recordName } from '@shared/hadith';
+import { RecordText } from '@/components/FortyHadith';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
 import TitleCells from '@/ui/TitleCells';
@@ -1204,20 +1204,25 @@ function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette
   );
 }
 
-const RECORDED_LINES = 3;
-const RECORDED_LINE = 34;
+const RECORDED_LINES = 7;
+const RECORDED_LINE = 32;
 
 function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
   const entry = FEED_FORTY.find(each => String(each.n) === id);
   if (!entry) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
+  const size = { color: palette.ink, fontSize: 17, lineHeight: RECORDED_LINE, textAlign: 'right' as const };
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.chain} title="من أخرجه" sub={entry.heading} open={fortyTopic()} palette={palette} />}
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
-      source={sourcesOf(uniqueSources([...entry.records.map(recordSource), compiledSource(entry)]))}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-        <FadeCut lines={RECORDED_LINES} lineHeight={RECORDED_LINE} palette={palette}><Text style={{ color: palette.ink, fontSize: 18, lineHeight: RECORDED_LINE, textAlign: 'right' }}>{entry.text}</Text></FadeCut>
-        <HadithBooks boxes={recordedIn(entry)} palette={palette} />
+      source={sourcesOf(uniqueSources(entry.records.map(recordSource)))}>
+      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 14 }}>
+        {bookRecords(entry).map(({ book, records: [first] }) => (
+          <View key={book} style={{ gap: 6 }}>
+            <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>{recordName({ book, number: first.number }, num)}</Text>
+            <FadeCut lines={RECORDED_LINES} lineHeight={RECORDED_LINE} palette={palette}><RecordText record={first} palette={palette} size={size} /></FadeCut>
+          </View>
+        ))}
       </View>
     </Post>
   );
