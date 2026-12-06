@@ -1,4 +1,4 @@
-import { normalizeWord } from './normalize';
+import { daggerAsAlif, normalizeWord } from './normalize';
 import { READERS, RIWAYAT, type ReaderId } from './qiraat';
 import { qiraatAyat, qiraatOf } from './qiraatData';
 import { surahName } from './surahNames';
@@ -15,6 +15,24 @@ export const filterRawis = ({ reader, riwaya }: QiraatFilter): number[] => (riwa
 export const filterName = ({ reader, riwaya }: QiraatFilter) => (riwaya ? RIWAYAT[riwaya - 1].name : READERS.find(r => r.id === reader)?.name ?? '');
 
 const plain = (text: string) => text.split(/\s+/).map(word => normalizeWord(word).replace(/ا/g, '')).join(' ');
+
+const spelled = (text: string) => text.split(/\s+/).map(word => normalizeWord(daggerAsAlif(word))).join(' ');
+
+export type QiraatFound = { key: string; readings: { word: number; reading: number }[] };
+
+export function qiraatWordsFound(query: string): QiraatFound[] {
+  const sought = plain(query.trim());
+  if (!sought) return [];
+  const exact = spelled(query.trim());
+  return qiraatAyat().flatMap(key => {
+    const readings = qiraatOf(key).flatMap((word, i) => {
+      const asTyped = word.readings.findIndex(each => spelled(each.text).includes(exact));
+      const reading = asTyped >= 0 ? asTyped : word.readings.findIndex(each => plain(each.text).includes(sought));
+      return reading < 0 ? [] : [{ word: i, reading }];
+    });
+    return readings.length ? [{ key, readings }] : [];
+  });
+}
 
 export function qiraatPlaces(filter: QiraatFilter = {}, query = ''): QiraatSurah[] {
   const rawis = filterRawis(filter);

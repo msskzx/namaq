@@ -1,4 +1,4 @@
-export const ADHKAR_OCCASIONS = ['morning', 'evening', 'waking', 'sleep', 'after-prayer'] as const;
+export const ADHKAR_OCCASIONS = ['morning', 'evening', 'waking', 'sleep', 'after-prayer', 'clothing', 'leaving-home', 'food', 'travel'] as const;
 export type AdhkarOccasion = typeof ADHKAR_OCCASIONS[number];
 
 import { passage, type Passage } from './bookText';
@@ -1997,6 +1997,417 @@ export const ADHKAR: readonly Dhikr[] = [
       }
     ],
     "occasionQuote": "كان يقول إذا اضطجع للنوم"
+  },
+  {
+    "id": "clothing-new-garment",
+    "occasions": [
+      "clothing"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ لَكَ الحَمْدُ أنْتَ كَسَوْتِنِيهِ، أسألُكَ خَيْرَهُ وَخَيْرَ ما صُنِعَ لَهُ، وأعُوذُ بِكَ مِنْ شَرِّهِ وَشَرّ ما صُنِعَ لَهُ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 21,
+      "url": "https://shamela.ws/book/1956/19",
+      "report": 45
+    },
+    "collections": [
+      "أبو داود",
+      "الترمذي",
+      "النسائي"
+    ],
+    "grades": [
+      {
+        "rank": "hasan",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث حسن",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 1,
+          "page": 125,
+          "url": "https://shamela.ws/book/30108/137"
+        }
+      }
+    ],
+    "occasionQuote": "إذا استجدّ ثوبًا"
+  },
+  {
+    "id": "clothing-wear-it-out",
+    "occasions": [
+      "clothing"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "أبْلِي، وأخْلِقِي"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 21,
+      "url": "https://shamela.ws/book/1956/19",
+      "report": 47
+    },
+    "collections": [
+      "صحيح البخاري"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري",
+        "quote": "صحيح البخاري",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 21,
+          "url": "https://shamela.ws/book/1956/19",
+          "report": 47
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فألبسنيها بيده",
+    "repeat": {
+      "count": 2,
+      "quote": "مرّتين",
+      "scope": "whole-selection"
+    }
+  },
+  {
+    "id": "leaving-home-trust",
+    "occasions": [
+      "leaving-home"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "باسْمِ اللَّهِ، تَوَكَّلْتُ على اللَّهِ، وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ باللَّهِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 23,
+      "url": "https://shamela.ws/book/1956/21",
+      "report": 55
+    },
+    "collections": [
+      "سنن أبي داود",
+      "الترمذي",
+      "النسائي"
+    ],
+    "grades": [
+      {
+        "rank": "hasan",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث حسن",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 1,
+          "page": 164,
+          "url": "https://shamela.ws/book/30108/178"
+        }
+      }
+    ],
+    "occasionQuote": "يعني إذَا خَرَجَ مِنْ بيته",
+    "virtueQuote": "يُقالُ له: هديت وكفيت ووقيت، وتَنَحَّى عَنْهُ الشَّيْطانُ"
+  },
+  {
+    "id": "food-name-forgotten",
+    "occasions": [
+      "food"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "بسم اللَّهِ أوَّلَهُ وآخِرَهُ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 229,
+      "url": "https://shamela.ws/book/1956/227",
+      "report": 653
+    },
+    "collections": [
+      "سنن أبي داود",
+      "الترمذي"
+    ],
+    "grades": [
+      {
+        "rank": "hasan-sahih",
+        "scholar": "الترمذي",
+        "quote": "قال الترمذي: حديث حسن صحيح.",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 229,
+          "url": "https://shamela.ws/book/1956/227",
+          "report": 653
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فإنْ نَسِيَ أنْ يَذْكُر اسْمَ اللَّهِ تَعالى في أوَّلِهِ فليقل",
+    "instructionQuote": "إذَا أكَلَ أحَدُكُمْ فَلْيَذْكُرِ اسْمَ اللَّهِ تَعالى في أوَّلِهِ"
+  },
+  {
+    "id": "food-praise-much",
+    "occasions": [
+      "food"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "الحَمْدُ لِلَّهِ كَثِيرًا طَيِّبًا مُبارَكًا فِيهِ غَيْرَ مَكْفيٍّ وَلا مُوَدَّعٍ وَلا مُسْتَغْنىً عَنْهُ رَبَّنا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 235,
+      "url": "https://shamela.ws/book/1956/233",
+      "report": 676
+    },
+    "collections": [
+      "صحيح البخاري"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "البخاري",
+        "quote": "صحيح البخاري",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 235,
+          "url": "https://shamela.ws/book/1956/233",
+          "report": 676
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "كان إذا رفع مائدته قال"
+  },
+  {
+    "id": "food-fed-me",
+    "occasions": [
+      "food"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "الحَمْدُ لِلَّهِ الَّذِي أطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلاَ قُوَّةٍ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 236,
+      "url": "https://shamela.ws/book/1956/234",
+      "report": 680
+    },
+    "collections": [
+      "سنن أبي داود",
+      "الترمذي",
+      "ابن ماجه"
+    ],
+    "grades": [
+      {
+        "rank": "hasan",
+        "scholar": "الترمذي",
+        "quote": "قال الترمذي: حديث حسن.",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 236,
+          "url": "https://shamela.ws/book/1956/234",
+          "report": 680
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "مَنْ أكَلَ طَعامًا فَقالَ",
+    "virtueQuote": "غُفِرَ لَهُ ما تَقَدَّمَ مِنْ ذَنْبِهِ"
+  },
+  {
+    "id": "food-bless-host",
+    "occasions": [
+      "food"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ بارِكْ لَهُمْ فِيما رَزَقْتَهُمْ، وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 238,
+      "url": "https://shamela.ws/book/1956/236",
+      "report": 685
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 238,
+          "url": "https://shamela.ws/book/1956/236",
+          "report": 685
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "فقال أبي: ادعُ اللَّهَ لنا"
+  },
+  {
+    "id": "travel-farewell",
+    "occasions": [
+      "travel"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "أسْتَوْدِعُ اللَّهَ دِينَكَ وأمانَتَكَ وَخَوَاتِيمَ عَمَلِكَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 218,
+      "url": "https://shamela.ws/book/1956/216",
+      "report": 613
+    },
+    "collections": [
+      "الترمذي"
+    ],
+    "grades": [
+      {
+        "rank": "hasan-sahih",
+        "scholar": "الترمذي",
+        "quote": "قال الترمذي: هذا حديث حسن صحيح.",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 218,
+          "url": "https://shamela.ws/book/1956/216",
+          "report": 613
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إذا أراد سفرًا"
+  },
+  {
+    "id": "travel-companion",
+    "occasions": [
+      "travel"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "اللَّهُمَّ أنْتَ الصَّاحِبُ فِي السَّفَرِ، والخليفة في الأهْلِ، اللَّهُمَّ إني أعُوذُ بِكَ مِنْ وعثاء السفر، وكآبة المنقلب، وَمِنْ دَعْوَةِ المَظْلُومِ، وَمِنْ سُوءِ المَنْظَرِ فِي الأهْلِ وَالمَالِ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 221,
+      "url": "https://shamela.ws/book/1956/219",
+      "report": 621
+    },
+    "collections": [
+      "الترمذي",
+      "ابن ماجه"
+    ],
+    "grades": [
+      {
+        "rank": "hasan-sahih",
+        "scholar": "الترمذي",
+        "quote": "قال الترمذي: حديث حسن صحيح.",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 221,
+          "url": "https://shamela.ws/book/1956/219",
+          "report": 621
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "إذا سافر يقول"
+  },
+  {
+    "id": "travel-stopping",
+    "occasions": [
+      "travel"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "أعُوذُ بِكَلِماتِ اللَّهِ التَّامَّاتِ مِنْ شَرّ ما خلق"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 226,
+      "url": "https://shamela.ws/book/1956/224",
+      "report": 638
+    },
+    "collections": [
+      "صحيح مسلم",
+      "موطأ مالك",
+      "كتاب الترمذي"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 226,
+          "url": "https://shamela.ws/book/1956/224",
+          "report": 638
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "مَنْ نَزَلَ مَنْزلًا ثُمَّ قالَ",
+    "virtueQuote": "لم يضره شئ حَتى يَرْتَحِلَ مِنْ مَنْزِلِهِ ذلكَ"
+  },
+  {
+    "id": "travel-return",
+    "occasions": [
+      "travel"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "آيِبُونَ تائِبُونَ عابِدُون لِرَبِّنا حامِدُونَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 226,
+      "url": "https://shamela.ws/book/1956/224",
+      "report": 641
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "in-sahih",
+        "scholar": "مسلم",
+        "quote": "صحيح مسلم",
+        "citation": {
+          "source": "adhkar-nawawi",
+          "volume": 1,
+          "page": 226,
+          "url": "https://shamela.ws/book/1956/224",
+          "report": 641
+        },
+        "reportedBy": "النووي"
+      }
+    ],
+    "occasionQuote": "حتى إذا كنّا بظهر المدينة قال"
   }
 ];
 

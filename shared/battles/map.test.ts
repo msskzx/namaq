@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import land from '../data/battles/land.json';
-import { clipRing, frameOf, landPath, pinLabel, pinsOf, placeLabels, projector, type LonLat } from './map';
+import { clearOfPins, clipRing, frameOf, landPath, pinLabel, pinsOf, placeLabels, projector, type LonLat } from './map';
 import { PLACES } from './places';
 
 const square: LonLat[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
@@ -101,5 +101,18 @@ describe('the names on a map', () => {
     expect(pinLabel(['فحل', 'اليرموك'])).toBe('فحل وموضع آخر');
     expect(pinLabel(['فحل', 'اليرموك', 'مؤتة'])).toBe('فحل وموضعان');
     expect(pinLabel(['تبوك'])).toBe('تبوك');
+  });
+
+  it("moves a city's square just off a pin that would cover it, away from the pin, and leaves a clear one where it is", () => {
+    const pins = [{ x: 100, y: 100, r: 6 }];
+    const [under, clear, same] = clearOfPins([{ x: 103, y: 104, name: 'a' }, { x: 140, y: 100, name: 'b' }, { x: 100, y: 100, name: 'c' }], pins, 3.5);
+    const reach = 6 + 3.5 * Math.SQRT2;
+    expect(Math.hypot(under.x - 100, under.y - 100)).toBeGreaterThan(reach);
+    expect(Math.hypot(under.x - 100, under.y - 100)).toBeLessThan(reach + 3);
+    expect(Math.sign(under.x - 100)).toBe(1);
+    expect(Math.sign(under.y - 100)).toBe(1);
+    expect(clear).toEqual({ x: 140, y: 100, name: 'b' });
+    expect(same.x).toBe(100);
+    expect(same.y).toBeLessThan(100 - reach);
   });
 });

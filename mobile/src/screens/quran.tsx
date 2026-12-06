@@ -40,7 +40,7 @@ const loose = (text: string) => normalizeWord(text).replace(/\s+/g, ' ').trim();
 
 export const toolsNamed = (query: string) => { const typed = loose(query); return typed ? QURAN_TILES.filter(tile => loose(tile.label).includes(typed)) : []; };
 
-const quranKind = (kind: SearchKind) => !['adhkar', 'person', 'battle', 'hadith'].includes(kind);
+const quranKind = (kind: SearchKind) => !['adhkar', 'person', 'battle', 'hadith', 'mustalah', 'lexicon'].includes(kind);
 
 export default function QuranHub() {
   const palette = usePalette();

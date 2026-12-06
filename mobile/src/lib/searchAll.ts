@@ -10,7 +10,21 @@ import { STORIES, STORY_CHAPTERS } from './stories';
 import { personLine, personName, searchPeople } from './tarajim';
 import { BATTLES } from './battles';
 import { FORTY } from './hadith';
+import { ayahOf, surahNames } from './branches';
 import bukhari from '@shared/data/hadith/bukhari.json';
+import balaghaTerms from '@shared/data/quran/balaghaTerms';
+import { plainName, searchTerms } from '@shared/quran/balaghaTerms';
+import { termsMatching } from '@shared/hadith/bayquniyya';
+import { qiraatWordsFound } from '@shared/quran/qiraatPlaces';
+import { qiraatOf } from '@shared/quran/qiraatData';
+import { OPENING_KINDS, openingCards, openingFound, type OpeningCard } from '@shared/quran/openingKinds';
+import { buildOaths, oathPlace, oathSearchText, type OathView } from '@shared/quran/oaths';
+import { DARK_SEA_KEY, darkSeaTitle } from '@shared/quran/scenes/darkSea';
+import { RAHMAN_KEY, RAHMAN_NAME } from '@shared/quran/scenes/rahman';
+import { mukhtarSearch } from '@shared/lexicon/mukhtar';
+import { num } from '@shared/quran/arabicNumber';
+import { holdsTerms } from '@shared/quran/searchAll';
+import { plainSpelling } from '@shared/quran/searchText';
 import muslim from '@shared/data/hadith/muslim.json';
 
 const SIRA_ITEMS = [...STORY_CHAPTERS.map(chapter => ({ title: chapter.name, chapter: chapter.name })), ...STORIES.map(story => ({ title: story.name, slug: story.slug }))];
@@ -28,12 +42,24 @@ export function appSources(): SearchSources {
 export type AppHit = SearchHit
   | { kind: 'person'; slug: string; name: string; line: string }
   | { kind: 'battle'; slug: string; name: string; line: string }
-  | { kind: 'hadith'; book: SahihSlug | 'forty'; n: number; kitab?: number; title: string; place: string };
+  | { kind: 'hadith'; book: SahihSlug | 'forty'; n: number; kitab?: number; title: string; place: string }
+  | { kind: 'balagha'; name: string; title: string }
+  | { kind: 'mustalah'; name: string }
+  | { kind: 'qiraat'; key: string; words: { text: string; hafs: boolean }[] }
+  | { kind: 'opening'; id: string; title: string; label: string }
+  | { kind: 'oath'; id: string; place: string; by: string }
+  | { kind: 'scene'; id: string; name: string }
+  | { kind: 'lexicon'; at: number };
 export type AppKind = AppHit['kind'];
 export type AppGroup = { kind: AppKind; hits: AppHit[] };
 
+const AFTER: Partial<Record<AppKind, AppKind[]>> = {
+  compare: ['opening', 'oath', 'qiraat', 'balagha', 'scene'],
+  sira: ['hadith', 'mustalah'],
+  adhkar: ['lexicon'],
+};
 export const APP_ORDER: AppKind[] = (['surah', 'person', 'battle', ...SEARCH_ORDER.filter(kind => kind !== 'surah')] as AppKind[])
-  .flatMap(kind => (kind === 'sira' ? ['sira', 'hadith'] as AppKind[] : [kind]));
+  .flatMap(kind => [kind, ...(AFTER[kind] ?? [])]);
 
 const FIND = GROUP_MAX + 1;
 const SAHIH: Record<SahihSlug, SahihIndex> = { bukhari: bukhari as SahihIndex, muslim: muslim as SahihIndex };
@@ -50,14 +76,36 @@ function hadithHits(query: string): Extract<AppHit, { kind: 'hadith' }>[] {
   return [...forty, ...babs];
 }
 
-export function searchApp(query: string): AppGroup[] {
+let openings: OpeningCard[] | undefined;
+let oaths: OathView[] | undefined;
+const ayahWords = (key: string) => ayahOf(key)?.words ?? [];
+
+let scenes: { id: string; name: string; text: string }[] | undefined;
+const sceneList = () => (scenes ??= [
+  { id: DARK_SEA_KEY, name: darkSeaTitle(surahNames[Number(DARK_SEA_KEY.split(':')[0])]), text: ayahWords(DARK_SEA_KEY).map(plainSpelling).join(' ') },
+  { id: RAHMAN_KEY, name: RAHMAN_NAME, text: RAHMAN_NAME },
+]);
+
+const MORE: { kind: AppKind; find: (query: string) => AppHit[] }[] = [
+  { kind: 'person', find: typed => searchPeople(typed).slice(0, FIND).map(person => ({ kind: 'person', slug: person.slug, name: personName(person), line: personLine(person) })) },
+  { kind: 'battle', find: typed => searchBattles(BATTLES, typed).slice(0, FIND).map(battle => ({ kind: 'battle', slug: battle.slug, name: battle.name, line: battleLine(battle) })) },
+  { kind: 'hadith', find: hadithHits },
+  { kind: 'balagha', find: typed => searchTerms(balaghaTerms, typed).map(term => ({ kind: 'balagha', name: term.name, title: plainName(term.name)})) },
+  { kind: 'mustalah', find: typed => termsMatching(typed).map(term => ({ kind: 'mustalah', name: term.name })) },
+  { kind: 'qiraat', find: typed => qiraatWordsFound(typed).slice(0, FIND).map(place => ({ kind: 'qiraat', key: place.key,
+    words: place.readings.map(({ word, reading }) => ({ text: qiraatOf(place.key)[word].readings[reading].text, hafs: reading === 0 })) })) },
+  { kind: 'opening', find: typed => (openings ??= openingCards(ayahOf)).filter(card => openingFound(card, typed, surah => surahNames[surah]))
+    .map(card => ({ kind: 'opening', id: card.id, title: card.title, label: OPENING_KINDS.find(each => each.id === card.kind)?.label ?? '' })) },
+  { kind: 'oath', find: typed => (oaths ??= [...buildOaths('allah', ayahWords), ...buildOaths('others', ayahWords)]).filter(oath => holdsTerms(oathSearchText(oath, num), typed))
+    .map(oath => ({ kind: 'oath', id: oath.id, place: oathPlace(oath, num), by: oath.who ?? (oath.kind === 'allah' ? 'أقسم الله' : '') })) },
+  { kind: 'scene', find: typed => sceneList().filter(scene => holdsTerms(`مشاهد مشهد ${scene.name} ${scene.text}`, typed)).map(scene => ({ kind: 'scene', id: scene.id, name: scene.name })) },
+  { kind: 'lexicon', find: typed => mukhtarSearch(typed).slice(0, FIND).map(at => ({ kind: 'lexicon', at })) },
+];
+
+export function searchApp(query: string, keep: (kind: AppKind) => boolean = () => true): AppGroup[] {
   const typed = query.trim();
   if (!typed) return [];
-  const groups: AppGroup[] = searchAll(appSources(), typed);
-  const more: AppGroup[] = [
-    { kind: 'person', hits: searchPeople(typed).slice(0, FIND).map(person => ({ kind: 'person', slug: person.slug, name: personName(person), line: personLine(person) })) },
-    { kind: 'battle', hits: searchBattles(BATTLES, typed).slice(0, FIND).map(battle => ({ kind: 'battle', slug: battle.slug, name: battle.name, line: battleLine(battle) })) },
-    { kind: 'hadith', hits: hadithHits(typed) },
-  ];
+  const groups: AppGroup[] = searchAll(appSources(), typed).filter(group => keep(group.kind));
+  const more = MORE.filter(each => keep(each.kind)).map(each => ({ kind: each.kind, hits: each.find(typed) }));
   return [...groups, ...more.filter(group => group.hits.length)].sort((a, b) => APP_ORDER.indexOf(a.kind) - APP_ORDER.indexOf(b.kind));
 }
