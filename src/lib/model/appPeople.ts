@@ -2,6 +2,7 @@
 // entry is converted under data/works. Each value keeps the book's words, its pages and who says it.
 // scripts/model/buildAppPeople.ts writes shared/data/tarajim/people.json; shared/tarajim.ts has the shape.
 import { join } from 'node:path';
+import { bareName } from '@shared/tarajimLine';
 import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { batchClaims, citationVolume, type Claim } from '../catalog/appBattles';
 import { identityRoot, loadIdentities } from '../catalog/identity';
@@ -91,20 +92,14 @@ export function nasabOf(fullName: string) {
   return names.map((name) => name.join(' ')).filter(Boolean);
 }
 
-/**
- * The ayat the catalog ties a person to with a batch's claim (data plan step 3, 2026-11-24): the converted entry reads
- * only his own entry, so a tie the Siyar states elsewhere (the Sira volumes: Abu Bakr and al-Rum 2-4) reached the links
- * file and not his page. Each quote is its own fact with the page it is on, so a source card never puts two quotes over
- * two pages; only the Siyar's quotes, since a page ref with no `work` is the Siyar's. One still owed its evidence
- * («legacy-unreviewed») waits for the data week.
- */
 const bareNasab = (nasab: string[]) => nasab.map((name) => strip(name));
 
 // Al-Dhahabi gives a family's nasab once, in the first entry of the family, and does not repeat it: Suhayl ibn Amr's
-// own entry reads «سُهَيْلُ بنُ عَمْرٍو», his son Abu Jandal's, two entries before, runs on to Fihr. A name that stops at
-// the father reads on in a child's line, as printed there (its case endings kept), with that child's page.
+// own entry reads «سُهَيْلُ بنُ عَمْرٍو», his son Abu Jandal's, two entries before, runs on to Fihr. A line that is only
+// the name reads on in a child's line, as printed there (its case endings kept), with that child's page. The cut ends
+// at the chain's last father: a nisba after it («الهَاشِمِيُّ», in the child's case) is the child's.
 export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>): Pick<AppPerson, 'fullName' | 'nasab'> | Record<string, never> {
-  if (!person.fullName || person.nasab.length > 2) return {};
+  if (!person.fullName || bareName(person.fullName.text) !== bareName(person.name)) return {};
   const own = bareNasab(person.nasab);
   for (const link of person.children) {
     const child = people.get(link.slug)?.fullName;
@@ -112,16 +107,27 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
     const words = child.text.split(/\s+/u);
     const ibn = words.findIndex((word) => IBN.test(strip(word)));
     if (ibn < 0) continue;
-    const text = words.slice(ibn + 1).join(' ');
+    const childNasab = nasabOf(child.text);
+    const last = strip(childNasab.at(-1) ?? '').split(' ').at(-1);
+    const tail = words.slice(ibn + 1);
+    while (tail.length && strip(tail.at(-1)!) !== last) tail.pop();
+    const text = tail.join(' ');
     const nasab = nasabOf(text);
     const read = bareNasab(nasab);
     if (nasab.length <= own.length || own.some((name, i) => read[i] !== name)) continue;
-    if (bareNasab(nasabOf(child.text)).slice(1).join(' ') !== read.join(' ')) continue;
+    if (bareNasab(childNasab).slice(1).join(' ') !== read.join(' ')) continue;
     return { fullName: { ...child, text }, nasab };
   }
   return {};
 }
 
+/**
+ * The ayat the catalog ties a person to with a batch's claim (data plan step 3, 2026-11-24): the converted entry reads
+ * only his own entry, so a tie the Siyar states elsewhere (the Sira volumes: Abu Bakr and al-Rum 2-4) reached the links
+ * file and not his page. Each quote is its own fact with the page it is on, so a source card never puts two quotes over
+ * two pages; only the Siyar's quotes, since a page ref with no `work` is the Siyar's. One still owed its evidence
+ * («legacy-unreviewed») waits for the data week.
+ */
 export function catalogAyat(person: CatalogPerson | undefined, claims: Map<string, Claim>): AppPerson['ayat'] {
   return (person?.ayat ?? []).flatMap((link) => {
     const cites = link.claims === legacyUnreviewed ? [] : link.claims.flatMap((key) => claims.get(key)?.citations ?? [])

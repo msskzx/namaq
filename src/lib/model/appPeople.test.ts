@@ -21,6 +21,9 @@ describe('the phone app people', () => {
     expect(son.fullName!.text.endsWith(suhayl.fullName!.text)).toBe(true);
     expect(suhayl.fullName!.refs).toEqual(son.fullName!.refs);
     expect(suhayl.nasab).toEqual(son.nasab.slice(1));
+    const borrowed = people.filter((person) => person.fullName?.id && !person.fullName.id.startsWith(`${person.entry.unit}#`));
+    expect(borrowed.map((person) => person.slug)).toEqual(['suhail-ibn-amr']);
+    expect(people.find((person) => person.slug === 'al-abbas-ibn-abd-al-muttalib')!.fullName!.text).toContain('عَمُّ رَسُوْلِ اللهِ');
   }, 30_000);
 
   it('brings a report in with the book\'s own words only: one run of the printed page up to the report, in one sentence', async () => {
