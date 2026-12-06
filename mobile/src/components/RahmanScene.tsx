@@ -24,7 +24,6 @@ import { shareCard } from '@/lib/shareImage';
 import { dark, ForcePalette, RAHMAN_ART, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, HADITH_SIZES, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
 import { useLater } from '@/lib/hooks/useLater';
-import { useOnChange } from '@/lib/hooks/useOnChange';
 
 let sections: RahmanSection[] | null = null;
 const SECTIONS = () => (sections ??= rahmanSections(rahmanAyat()));
@@ -68,13 +67,16 @@ const pageOf = (page: Laid, live: boolean) => {
 export default function RahmanScene() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const [heights, setHeights] = useState<Record<string, number>>({});
+  const heights = useRef<Record<string, number>>({});
   const [settled, setSettled] = useState<Record<string, number> | null>(null);
   const [at, setAt] = useState(0);
   const settle = useLater();
-  useOnChange([heights], () => settle.after(SETTLE_MS, () => setSettled(heights)));
   const pages = useMemo(() => (settled ? layOut(settled) : null), [settled]);
-  const measured = useCallback((key: string, h: number) => setHeights(now => (now[key] === h ? now : { ...now, [key]: h })), []);
+  const measured = useCallback((key: string, h: number) => {
+    if (heights.current[key] === h) return;
+    heights.current[key] = h;
+    settle.after(SETTLE_MS, () => setSettled({ ...heights.current }));
+  }, [settle]);
   const [listHeight, setListHeight] = useState(height);
   const BAR = 56;
   const scale = Math.min((width - 24) / PAGE_W, (height - insets.top - insets.bottom - BAR * 2) / PAGE_H);

@@ -31,7 +31,10 @@ export default function HomeScreen() {
   const [nearEnd, setNearEnd] = useState<Record<string, number>>({});
   const askedAt = useRef(0);
   const seenTo = useRef({ y: 0, height: 0 });
+  const content = useRef(0);
   const check = (contentHeight: number) => {
+    content.current = contentHeight;
+    if (!contentHeight || !seenTo.current.height) return;
     if (contentHeight !== askedAt.current && seenTo.current.height + seenTo.current.y > contentHeight - NEAR_END) {
       askedAt.current = contentHeight;
       setNearEnd(now => ({ ...now, [only ?? '']: (now[only ?? ''] ?? 0) + 1 }));
@@ -63,7 +66,7 @@ export default function HomeScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar onSettings={() => setSettings(true)} search={() => goTo('/search')} />
       <SettingsSheet open={settings} onClose={() => setSettings(false)} palette={palette} />
-      <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { seenTo.current.height = event.nativeEvent.layout.height; }}
+      <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { seenTo.current.height = event.nativeEvent.layout.height; check(content.current); }}
         onContentSizeChange={(_w, h) => check(h)} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} progressViewOffset={topSpace} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}
         contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 20 }}>

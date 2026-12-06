@@ -22,27 +22,22 @@ export function lemmasOfWord(data: WordsData, key: string, word: number): number
   return entry ? entry.split('+').map(Number) : [];
 }
 
-const indexes = new WeakMap<WordsData, WordPlace[][]>();
+const found = new WeakMap<WordsData, Map<number, WordPlace[]>>();
 
 export function placesOf(data: WordsData, id: number): WordPlace[] {
-  let index = indexes.get(data);
-  if (!index) {
-    const built: WordPlace[][] = data.lemmas.map(() => []);
-    data.ayat.forEach((surah, s) => surah.forEach((text, a) => {
-      const key = `${s + 1}:${a + 1}`;
-      text.split(' ').forEach((entry, word) => {
-        if (!entry) return;
-        for (const lemma of entry.split('+').map(Number)) {
-          const places = built[lemma];
-          const last = places[places.length - 1];
-          if (last?.key === key) last.words.push(word);
-          else places.push({ key, words: [word] });
-        }
-      });
-    }));
-    indexes.set(data, (index = built));
-  }
-  return index[id] ?? [];
+  const known = found.get(data) ?? new Map<number, WordPlace[]>();
+  found.set(data, known);
+  const cached = known.get(id);
+  if (cached) return cached;
+  const name = String(id);
+  const places: WordPlace[] = [];
+  data.ayat.forEach((surah, s) => surah.forEach((text, a) => {
+    if (!text.includes(name)) return;
+    const words = text.split(' ').flatMap((entry, word) => (entry.split('+').includes(name) ? [word] : []));
+    if (words.length) places.push({ key: `${s + 1}:${a + 1}`, words });
+  }));
+  known.set(id, places);
+  return places;
 }
 
 export const SURAHS = 114;
