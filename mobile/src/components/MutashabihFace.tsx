@@ -40,7 +40,7 @@ function KindRows({ group, kinds, palette }: { group: Group; kinds: KindSwitch; 
           <CheckRow key={tag} on={on} onToggle={() => kinds.onToggle(tag)} label={`اربط مواضع ${TAGS[tag].ar}`} tint={toneColor(palette, connectionTone(tag))} rule={at > 0} palette={palette}>
             <Text style={{ width: 112, color: on ? palette.ink : palette.muted, fontSize: 16, textAlign: 'right' }}>{TAGS[tag].ar}</Text>
             <View style={{ flex: 1, alignItems: 'center' }}>
-              {!words ? <Text style={{ color: palette.accent, fontSize: 17 }}>—</Text>
+              {!words ? null
                 : typeof words === 'string' ? <Text style={{ color: palette.accent, fontSize: 17, textAlign: 'center' }}>{words}</Text>
                 : <DifferenceWords words={words} color={palette.accent} fontSize={20} />}
             </View>
