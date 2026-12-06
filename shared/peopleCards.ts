@@ -84,10 +84,18 @@ export function livesPairs(lives: ReadonlyMap<string, LifeItem[]>): string[] {
 
 export const CALIPHS_MEET = ['prophet-muhammad', 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab', 'uthman-ibn-affan', 'ali-ibn-abi-talib'];
 
-export function meetItems(people: readonly AppPerson[], asked: readonly (readonly [string, string])[]): string[] {
+const MEET_TIES: readonly TieKind[] = ['spouse', 'cousin', 'companion', 'accompanied'];
+
+export const meetTies = (graph: PeopleGraph, a: string, b: string): Step[] =>
+  (graph.ties.get(a) ?? []).filter(tie => tie.to === b && MEET_TIES.includes(tie.kind))
+    .sort((x, y) => MEET_TIES.indexOf(x.kind) - MEET_TIES.indexOf(y.kind)).slice(0, 1)
+    .map(tie => ({ from: a, to: b, kind: tie.kind, link: tie.link, kin: tie.kin }));
+
+export function meetItems(people: readonly AppPerson[], asked: readonly (readonly [string, string])[], graph: PeopleGraph): string[] {
   const line = (slug: string) => { const person = people.find(each => each.slug === slug); return person ? lineOf(person, people) : []; };
   const meets = (slugs: readonly string[]) => slugs.slice(1).every(slug => meetingOf(line(slugs[0]), line(slug)));
-  const [first, ...pairs] = [CALIPHS_MEET, ...asked].filter(meets).map(slugs => slugs.join(','));
+  const tied = asked.filter(([a, b]) => meetTies(graph, a, b).length > 0);
+  const [first, ...pairs] = [CALIPHS_MEET, ...tied].filter(meets).map(slugs => slugs.join(','));
   return first === CALIPHS_MEET.join(',') ? [first, ...spread(pairs)] : spread([first, ...pairs].filter(Boolean));
 }
 

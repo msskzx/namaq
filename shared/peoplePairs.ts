@@ -4,6 +4,7 @@ import { personLifeItems } from './events/lifeTimeline';
 import { livesPairs, meetItems } from './peopleCards';
 import { nasabPairs } from './quiz/tarajim';
 import { inAppOrder, type AppPerson } from './tarajim';
+import { peopleGraph } from './tarajimGraph';
 
 export type PeoplePairs = { nasab: Record<string, string[]>; meet: string[]; lives: string[] };
 
@@ -14,7 +15,7 @@ export function peoplePairs(people: AppPerson[], life: AppLife, battles: readonl
   const battleKind = (slug: string) => battles.find(battle => battle.slug === slug)?.kind?.value;
   return {
     nasab,
-    meet: meetItems(app, nasabPairs(app)),
+    meet: meetItems(app, nasabPairs(app), peopleGraph(people)),
     lives: livesPairs(new Map(app.map(person => [person.slug, personLifeItems(person, life[person.slug] ?? [], battleKind)]))),
   };
 }

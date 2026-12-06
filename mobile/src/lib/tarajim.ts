@@ -43,17 +43,13 @@ export function nameCut(name: string, cut: (bare: string) => string) {
   return name.split(/\s+/u).slice(0, own.split(/\s+/u).filter(Boolean).length).join(' ');
 }
 
-const KNOWN_AS: Record<string, { fact: string; said: string }> = {
-  [PROPHET]: { fact: 'siyar-sira-prophet#a_t_rasul', said: 'رسول الله ﷺ' },
-  'abu-bakr-as-siddiq': { fact: 'siyar-v3-abu-bakr#a_ab_kunya', said: 'أبو بكر' },
-  'umar-ibn-al-khattab': { fact: 'siyar-v3-umar#a_u_faruq', said: 'الفاروق' },
-};
+const PROPHET_TITLE = { fact: 'siyar-sira-prophet#a_t_rasul', said: 'رسول الله ﷺ' };
 
 export function knownAs(slug: string): string | undefined {
-  const known = KNOWN_AS[slug];
   const person = findPerson(slug);
-  if (!known || !person) return undefined;
-  return [...person.kunya, ...person.laqab, ...person.titles].some(fact => fact.id === known.fact) ? known.said : undefined;
+  if (!person) return undefined;
+  if (slug !== PROPHET) return person.name;
+  return [...person.kunya, ...person.laqab, ...person.titles].some(fact => fact.id === PROPHET_TITLE.fact) ? PROPHET_TITLE.said : undefined;
 }
 
 export function titleFilters(people: AppPerson[] = PEOPLE) {
