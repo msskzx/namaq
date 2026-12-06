@@ -86,7 +86,7 @@ export interface AppPerson {
 export const TITLE_SPEAKER_AUTHOR = 'الذهبي';
 
 export function kunyaName(text: string) {
-  return text.replace(/[ً-ْٰـ]/g, '').trim().replace(/^(?:أبا|أبي|ابا|ابي)(?=\s)/u, 'أبو').replace(/^(?:ذا|ذي)(?=\s)/u, 'ذو');
+  return text.replace(/[ً-ْٰـ]/g, '').replace(/(?:^|\s)-([^-]+)-(?=\s|$)/gu, ' $1').replace(/\s+/gu, ' ').trim().replace(/^(?:أبا|أبي|ابا|ابي)(?=\s)/u, 'أبو').replace(/^(?:ذا|ذي)(?=\s)/u, 'ذو');
 }
 
 

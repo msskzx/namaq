@@ -303,7 +303,7 @@ test('his virtues put the Prophet\'s ﷺ words first with their pages, his looks
 test('the person page heads with his facts, maps his battles and gives the ayah revealed about him', async ({ page }) => {
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
   await expect(page.getByText('أسلم وعمره', { exact: true })).toBeVisible();
-  await expect(page.getByText('عند عروة', { exact: true })).toBeVisible();
+  await expect(page.getByText('عند عروة', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/ترجمته في الكتاب/)).toHaveCount(0);
   const yarmuk = page.getByRole('button', { name: 'معركة اليرموك', exact: true }).last();
   await yarmuk.scrollIntoViewIfNeeded();

@@ -10,7 +10,7 @@ import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
-import { ADHKAR, dhikrReport, dhikrSaying, dhikrVirtue } from './adhkar';
+import { ADHKAR, dhikrPromise, dhikrReport, dhikrSaying } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
 import itqan from './data/quran/itqanBalagha';
 import balaghaTerms from './data/quran/balaghaTerms';
@@ -38,7 +38,7 @@ import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith 
 import { kirmaniLines, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
-import { ENTRY_NUMBER, laqabFacts, laqabPassages } from './tarajimNames';
+import { ENTRY_NUMBER, kunyaFacts, laqabFacts, namePassages } from './tarajimNames';
 import { BALAGHA_DEVICES, kashshafAt, kashshafSentences, type KashshafData } from './quran/kashshaf';
 
 const ROOT = join(__dirname, '..');
@@ -90,13 +90,16 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(using(/\b(?:splitRoute|opening)\(|\broute\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_ROUTE_STRINGS);
   });
 
-  it("draws on every laqab card al-Dhahabi's sentences that hold the laqab, as stored, cut only of the entry's number", () => {
+  it("draws on every laqab and kunya card al-Dhahabi's sentences that hold the name, as stored, cut only of the entry's number", () => {
     const laqabs = laqabFacts(people as unknown as AppPerson[]);
+    const kunyas = kunyaFacts(people as unknown as AppPerson[]);
     expect(laqabs.length).toBeGreaterThan(0);
+    expect(kunyas.length).toBeGreaterThan(0);
     expect(laqabs.some(({ fact }) => fact.sentences?.some(one => ENTRY_NUMBER.test(one)))).toBe(true);
-    for (const { person, fact } of laqabs) {
-      const said = laqabPassages(fact).map(one => bookText(one.text));
-      expect(said.length, person.slug).toBeGreaterThan(0);
+    expect(kunyas.some(({ fact }) => namePassages(fact).length)).toBe(true);
+    for (const { person, fact } of [...laqabs, ...kunyas]) {
+      const said = namePassages(fact).map(one => bookText(one.text));
+      if (laqabs.some(laqab => laqab.fact === fact)) expect(said.length, person.slug).toBeGreaterThan(0);
       for (const one of said) {
         expect(fact.sentences!.some(stored => stored.endsWith(one)) && !ENTRY_NUMBER.test(one), `${person.slug}: «${one}»`).toBe(true);
         expect(one, person.slug).toContain(fact.text);
@@ -135,8 +138,22 @@ describe("a book's words reach the screen only through Preserved, as the book ha
         expect(part.cut === true, item.id).toBe(bookText(part.text) !== report);
       }
       expect(parts.map(part => bookText(part.text)).join(' '), `${item.id}: what the card says`).toBe(item.content.kind === 'text' && item.content.text);
-      const worth = dhikrVirtue(item);
-      if (worth) expect(report, `${item.id}: its virtue`).toContain(bookText(worth.text));
+    }
+  });
+
+  it("names the cut of a dhikr's promise: one unbroken stretch of its report from where the speech or its clause opens, holding who says it, the saying and the reward, and the Prophet's ﷺ word when another speaks it (al-Kursi)", () => {
+    const promised = ADHKAR.filter(item => item.virtueQuote);
+    expect(promised.length).toBeGreaterThan(0);
+    for (const item of promised) {
+      const report = bookText(dhikrReport(item).text);
+      const promise = bookText(dhikrPromise(item)!.text);
+      const at = report.indexOf(promise);
+      expect(at, `${item.id}: «${promise}»`).toBeGreaterThanOrEqual(0);
+      expect(report.slice(0, at), `${item.id}: opens a speech or clause`).toMatch(/[":]\s*$/);
+      for (const piece of [item.occasionQuote, item.virtueQuote!, ...(item.promiseThrough ? [item.promiseThrough] : []), ...(item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : [])].filter(piece => report.includes(piece)))
+        expect(promise, `${item.id}: keeps «${piece}»`).toContain(piece);
+      expect(dhikrPromise(item)!.cut, item.id).toBe(promise !== report);
+      if (item.promiseThrough) expect(report, `${item.id}: «${item.promiseThrough}»`).toContain(item.promiseThrough);
     }
   });
 

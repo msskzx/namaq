@@ -25,9 +25,9 @@ import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Saying from '@/ui/Saying';
 import Chip from '@/ui/Chip';
-import { findPerson, GRAPH, PEOPLE, personName, TIE_PAIRS, tiePair, unvowelled } from '@/lib/tarajim';
+import { findPerson, GRAPH, PEOPLE, personName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
-import { kunyaFacts, laqabFacts, laqabPassages, laqabsOf, type NameFact } from '@shared/tarajimNames';
+import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, type NameFact } from '@shared/tarajimNames';
 import { chainSentence, groupWord } from '@shared/tarajimGraph';
 import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
@@ -501,7 +501,7 @@ function TarajimPost({ id, palette }: { id: string; palette: Palette }) {
   if (!pick) return null;
   const open = () => goTo({ pathname: '/person', params: { slug: pick.person.slug } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" sub={personName(pick.person)} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`افتح ترجمة ${personName(pick.person)}`} onPress={open} palette={palette} />}
       source={sourcesOf([...factSources(briefFacts(pick.person), true), ...briefFacts(pick.person).flatMap(fact => sahihSources(fact).slice(0, fact.sahih?.length ?? 0))])}>
       <View style={{ padding: 14 }}>
@@ -533,54 +533,43 @@ function TiePost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-function LaqabPost({ id, palette }: { id: string; palette: Palette }) {
-  const pick = nameList('laqab').find(each => nameId(each) === id);
+const NAME_CARDS = {
+  laqab: { title: 'لقب وصاحبه', group: 'ألقاب', of: laqabsOf },
+  kunya: { title: 'كنية وصاحبها', group: 'كنى', of: kunyasOf },
+} as const;
+
+function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; palette: Palette }) {
+  const pick = nameList(kind).find(each => nameId(each) === id);
   const [shown, setShown] = useState(id);
   if (!pick) return null;
   const { person } = pick;
-  const laqabs = laqabsOf(person);
-  const { name, fact } = laqabs.find(each => nameId(each) === shown) ?? pick;
+  const card = NAME_CARDS[kind];
+  const names = card.of(person);
+  const { name, fact } = names.find(each => nameId(each) === shown) ?? pick;
   const who = personName(person);
   const open = () => goTo({ pathname: '/person', params: { slug: person.slug } });
-  const many = laqabs.length > 1;
+  const many = names.length > 1;
+  const passages = namePassages(fact);
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="لقب وصاحبه" sub={name} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title={card.title} sub={name} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`افتح ترجمة ${who}`} onPress={open} palette={palette} />}
       source={sourcesOf([...pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }), ...factSources(person.fullName && saidBy(person.fullName) ? [person.fullName] : [], true)])}>
       <View style={{ padding: 16, gap: 12 }}>
         <PersonNames person={person} palette={palette} others={false} />
-        <View accessibilityRole={many ? 'radiogroup' : undefined} accessibilityLabel={many ? `ألقاب ${who}` : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {laqabs.map(each => (
+        <View accessibilityRole={many ? 'radiogroup' : undefined} accessibilityLabel={many ? `${card.group} ${who}` : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {names.map(each => (
             <Chip key={nameId(each)} label={each.name} on={!many || nameId(each) === shown} role={many ? 'radio' : 'text'} palette={palette}
               onPress={many ? () => setShown(nameId(each)) : undefined} />
           ))}
         </View>
-        <View style={{ borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 12, gap: 10 }}>
-          {laqabPassages(fact).map((said, at) => (
-            <Preserved key={at} passage={said} quran={palette.quote} lit={[fact.text]} band={bandTone(palette, 'mark')}
-              style={{ color: palette.ink, fontSize: 19, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
-          ))}
-        </View>
-      </View>
-    </Post>
-  );
-}
-
-function KunyaPost({ id, palette }: { id: string; palette: Palette }) {
-  const pick = nameList('kunya').find(each => nameId(each) === id);
-  if (!pick) return null;
-  const { person, name, fact } = pick;
-  const who = personName(person);
-  const open = () => goTo({ pathname: '/person', params: { slug: person.slug } });
-  const quote = unvowelled(fact.text).trim() !== name ? fact.text : '';
-  return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="كنية وصاحبها" sub={who} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
-      open={<OpenButton label={`افتح ترجمة ${who}`} onPress={open} palette={palette} />}
-      source={sourcesOf(pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }))}>
-      <View style={{ padding: 14, gap: 4 }}>
-        <Text style={{ color: palette.ink, fontSize: 30, lineHeight: 48, fontWeight: '700', textAlign: 'right' }}>{name}</Text>
-        <Text style={{ color: palette.ink, fontSize: 19, lineHeight: 30, textAlign: 'right' }}>{who}</Text>
-        {quote ? <Saying palette={palette}><Text style={{ color: palette.muted, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{quote}»</Text></Saying> : null}
+        {passages.length > 0 && (
+          <View style={{ borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 12, gap: 10 }}>
+            {passages.map((said, at) => (
+              <Preserved key={at} passage={said} quran={palette.quote} lit={[fact.text]} band={bandTone(palette, 'mark')}
+                style={{ color: palette.ink, fontSize: 19, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+            ))}
+          </View>
+        )}
       </View>
     </Post>
   );
@@ -1556,8 +1545,8 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'moment': return <MomentPost id={item} palette={palette} />;
     case 'tarajim': return <TarajimPost id={item} palette={palette} />;
     case 'tie': return <TiePost id={item} palette={palette} />;
-    case 'laqab': return <LaqabPost id={item} palette={palette} />;
-    case 'kunya': return <KunyaPost id={item} palette={palette} />;
+    case 'laqab': return <NamePost kind="laqab" id={item} palette={palette} />;
+    case 'kunya': return <NamePost kind="kunya" id={item} palette={palette} />;
     case 'life': return <LifePost slug={item} palette={palette} />;
     case 'nasab': return <NasabPost slug={item} palette={palette} />;
     case 'ties': return <TiesPost slug={item} palette={palette} />;
