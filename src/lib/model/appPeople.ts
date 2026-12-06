@@ -98,6 +98,30 @@ export function nasabOf(fullName: string) {
  * two pages; only the Siyar's quotes, since a page ref with no `work` is the Siyar's. One still owed its evidence
  * («legacy-unreviewed») waits for the data week.
  */
+const bareNasab = (nasab: string[]) => nasab.map((name) => strip(name));
+
+// Al-Dhahabi gives a family's nasab once, in the first entry of the family, and does not repeat it: Suhayl ibn Amr's
+// own entry reads «سُهَيْلُ بنُ عَمْرٍو», his son Abu Jandal's, two entries before, runs on to Fihr. A name that stops at
+// the father reads on in a child's line, as printed there (its case endings kept), with that child's page.
+export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>): Pick<AppPerson, 'fullName' | 'nasab'> | Record<string, never> {
+  if (!person.fullName || person.nasab.length > 2) return {};
+  const own = bareNasab(person.nasab);
+  for (const link of person.children) {
+    const child = people.get(link.slug)?.fullName;
+    if (!child) continue;
+    const words = child.text.split(/\s+/u);
+    const ibn = words.findIndex((word) => IBN.test(strip(word)));
+    if (ibn < 0) continue;
+    const text = words.slice(ibn + 1).join(' ');
+    const nasab = nasabOf(text);
+    const read = bareNasab(nasab);
+    if (nasab.length <= own.length || own.some((name, i) => read[i] !== name)) continue;
+    if (bareNasab(nasabOf(child.text)).slice(1).join(' ') !== read.join(' ')) continue;
+    return { fullName: { ...child, text }, nasab };
+  }
+  return {};
+}
+
 export function catalogAyat(person: CatalogPerson | undefined, claims: Map<string, Claim>): AppPerson['ayat'] {
   return (person?.ayat ?? []).flatMap((link) => {
     const cites = link.claims === legacyUnreviewed ? [] : link.claims.flatMap((key) => claims.get(key)?.citations ?? [])
@@ -401,8 +425,10 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     for (const link of [...person.parents, ...person.children, ...person.siblings, ...person.spouses, ...person.cousins, ...person.companionOf]) learn(link.slug, link.sex);
   }
   const sexed = (link: PersonLink): PersonLink => (link.sex || !known.has(link.slug) ? link : { ...link, sex: known.get(link.slug) });
+  const bySlug = new Map(all.map((person) => [person.slug, person]));
   return all.map((person) => ({
     ...person,
+    ...nasabFromChild(person, bySlug),
     parents: person.parents.map(sexed),
     children: person.children.map(sexed),
     siblings: person.siblings.map(sexed),
