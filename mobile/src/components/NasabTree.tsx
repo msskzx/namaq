@@ -12,15 +12,21 @@ import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
 
 const LINE = 1.5;
+const LIT_LINE = 2.5;
+const MEET_EDGE = 2;
+
+const meets = (node: NasabNode) => node.children.length > 1 || (node.people.length > 0 && node.children.length > 0);
 const MIN_SCALE = 0.5;
 
-function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palette; linked: boolean; scale: number }) {
+function Box({ node, palette, linked, scale, meeting }: { node: NasabNode; palette: Palette; linked: boolean; scale: number; meeting: boolean }) {
   const slug = node.people[0];
   const name = node.name + (slug === PROPHET ? ' ﷺ' : '');
   const known = slug ? knownAs(slug) : undefined;
-  const color = slug ? palette.accent : palette.ink;
+  const color = slug || meeting ? palette.accent : palette.ink;
+  const label = [name, known, meeting ? 'ملتقى النسب' : undefined].filter(Boolean).join('، ');
   return (
-    <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug ? [name, known].filter(Boolean).join('، ') : undefined}
+    <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} style={meeting ? { borderColor: palette.accent, borderWidth: MEET_EDGE } : undefined}
+      accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug || meeting ? label : undefined}
       onPress={slug && linked ? () => goTo({ pathname: '/person', params: { slug } }) : undefined}>
       <Text numberOfLines={1} style={{ color, fontSize: 16 * scale, textAlign: 'center' }}>{name}</Text>
       {known && <Text numberOfLines={1} style={{ color, fontSize: 13 * scale, textAlign: 'center' }}>({known})</Text>}
@@ -28,34 +34,39 @@ function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palet
   );
 }
 
-type Tree = { palette: Palette; linked: boolean; scale: number };
+type Tree = { palette: Palette; linked: boolean; scale: number; marked: boolean };
 
-function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tree }) {
-  const { palette, scale } = tree;
-  const stem = { width: LINE, height: 16 * scale, backgroundColor: palette.muted, alignSelf: 'center' as const };
+function Branch({ node, path, tree, lit: litAbove = false }: { node: NasabNode; path: string; tree: Tree; lit?: boolean }) {
+  const { palette, scale, marked } = tree;
+  const stemOf = (lit: boolean) => ({ width: lit ? LIT_LINE : LINE, height: 16 * scale, backgroundColor: lit ? palette.accent : palette.muted, alignSelf: 'center' as const });
   const run = [node];
   while (run[run.length - 1].children.length === 1) run.push(run[run.length - 1].children[0]);
   const last = run[run.length - 1];
   const at = (i: number) => [path, ...run.slice(1, i + 1).map(n => n.key)].join('/');
+  const litFrom = marked ? run.findIndex(meets) : -1;
+  const litBelow = (i: number) => litAbove || (litFrom >= 0 && i >= litFrom);
+  const lastLit = litBelow(run.length - 1);
+  const bar = lastLit ? LIT_LINE : LINE;
+  const barColor = lastLit ? palette.accent : palette.muted;
   return (
     <View style={{ alignItems: 'center' }}>
       {run.map((father, i) => (
         <View key={`${i}:${father.key}`} style={{ alignItems: 'center' }}>
-          <Box node={father} palette={palette} linked={tree.linked} scale={scale} />
-          {father.children.length > 0 && <View style={stem} />}
-          {father.children.length === 1 && <View style={{ ...stem, height: stem.height + LINE }} />}
+          <Box node={father} palette={palette} linked={tree.linked} scale={scale} meeting={marked && meets(father)} />
+          {father.children.length > 0 && <View style={stemOf(litBelow(i))} />}
+          {father.children.length === 1 && <View style={{ ...stemOf(litBelow(i)), height: 16 * scale + bar }} />}
         </View>
       ))}
       {last.children.length > 1 && (
         <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
           {last.children.map((child, i) => (
             <View key={child.key} style={{ alignItems: 'center', paddingHorizontal: 4 * scale }}>
-              <View style={{ flexDirection: 'row', alignSelf: 'stretch', height: LINE, marginHorizontal: -4 * scale }}>
-                <View style={{ flex: 1, backgroundColor: i === 0 ? 'transparent' : palette.muted }} />
-                <View style={{ flex: 1, backgroundColor: i === last.children.length - 1 ? 'transparent' : palette.muted }} />
+              <View style={{ flexDirection: 'row', alignSelf: 'stretch', height: bar, marginHorizontal: -4 * scale }}>
+                <View style={{ flex: 1, backgroundColor: i === 0 ? 'transparent' : barColor }} />
+                <View style={{ flex: 1, backgroundColor: i === last.children.length - 1 ? 'transparent' : barColor }} />
               </View>
-              <View style={stem} />
-              <Branch node={child} path={`${at(run.length - 1)}/${child.key}`} tree={tree} />
+              <View style={stemOf(lastLit)} />
+              <Branch node={child} path={`${at(run.length - 1)}/${child.key}`} tree={tree} lit={lastLit} />
             </View>
           ))}
         </View>
@@ -99,7 +110,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   }) : [];
   const chain = (slug: string, line: Parameters<typeof chainOf>[1], to: number) => chainOf(findPerson(slug)!, line, to);
   const sources = [...new Set(lines.flatMap(({ line }) => line.map(n => n.from)))].map(s => findPerson(s)?.fullName).filter(f => !!f);
-  const tree = (scale: number): Tree => ({ palette, linked, scale });
+  const tree = (scale: number): Tree => ({ palette, linked, scale, marked: lines.length > 1 });
   const bodyText = { color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const };
   const body = <>
     {shown === 'drawing' || (!withText && !single) ? roots.map((root, r) => {

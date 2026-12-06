@@ -92,7 +92,7 @@ describe('the ring cards', () => {
   });
 });
 
-describe('the «أين يلتقي نسبهما؟» cards', () => {
+describe('the «ملتقى نسبيهما» cards', () => {
   it('give the Prophet ﷺ and the four caliphs a card, and only people whose lines meet', () => {
     const items = meetItems(people, [['abu-bakr-as-siddiq', 'umar-ibn-al-khattab']]);
     expect(items[0]).toBe(CALIPHS_MEET.join(','));
