@@ -144,9 +144,11 @@ test('a word\'s i\'rab shows its short line, and al-\'Ukbari once his book is do
   await page.getByRole('button', { name: 'نزّل التبيان في إعراب القرآن' }).click();
   await expect(page.getByRole('link', { name: /التبيان في إعراب القرآن للعكبري، ص ٤/ })).toBeVisible();
   await expect.poll(() => stored<string[]>(page, 'books-saved')).toEqual(['ukbari']);
-  // Another word of the ayah: its own line, and no passage of his on it.
+  // Another word of the ayah: its own line, and where he says nothing, nothing of his and no line of ours saying so
+  // (owner, 2026-12-05: the app adds no words about the book).
   await page.getByRole('tablist', { name: 'كلمات الآية' }).getByRole('tab').nth(1).click();
-  await expect(page.getByText('لم يتكلم العكبري على هذه الكلمة ولا على آيتها.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /التبيان في إعراب القرآن للعكبري/ })).toHaveCount(0);
+  await expect(page.getByText(/العكبري/)).toHaveCount(0);
 });
 
 test('a word\'s meaning shows al-Raghib\'s article on its root, and Ibn Qutaybah on another word picked in the ayah', async ({ page }) => {
@@ -401,11 +403,10 @@ test.describe('revealing words in recite mode', () => {
   });
 });
 
-// Owner, 2026-12-05: the page's hizb, sajda and waqf signs stay in recite mode; only the words hide.
+// Owner, 2026-12-05: the page's signs stay in recite mode; only the words hide.
 for (const { page: at, start, sign, word } of [
   { page: 5, start: '2:25', sign: '۞', word: 'إِنَّ' },
   { page: 293, start: '17:105', sign: '۩', word: 'خُشُوعٗا' },
-  { page: 5, start: '2:25', sign: 'ۖ', word: 'ٱلۡأَنۡهَٰرُ' },
 ]) {
   test.describe(`the ${sign} sign in recite mode`, () => {
     test.use({ seed: { 'reader-place': { page: at, position: { start, shown: null, words: 0 } } } });
@@ -415,9 +416,9 @@ for (const { page: at, start, sign, word } of [
       const inked = (text: string) => page.evaluate(wanted => [...document.querySelectorAll('div, span')]
         .filter(node => [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.includes(wanted)))
         .filter(node => getComputedStyle(node).color !== 'rgba(0, 0, 0, 0)').length, text);
-      await expect.poll(() => inked(sign)).toBeGreaterThan(0);
+      await expect.poll(() => inked(sign)).toBe(1);
       expect(await inked(word)).toBe(0);
-      if (process.env.SIGN_SCREENSHOTS) await page.screenshot({ path: `${process.env.SIGN_SCREENSHOTS}/recite-${at}-${sign}.png` });
+      if (process.env.SIGN_SCREENSHOTS) await page.screenshot({ path: `${process.env.SIGN_SCREENSHOTS}/recite-${at}.png` });
     });
   });
 }

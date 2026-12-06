@@ -31,7 +31,7 @@ describe('منظومة البيقوني as al-Qasim printed it (owner, 2026-12-0
 
 describe('«البيقونية: أكمل البيت»', () => {
   const questions = bayquniyyaQuestions(() => 0.5);
-  it('asks each verse once, its right half among real halves of the poem, and gives nothing away', () => {
+  it('asks each verse once, shown as the poem writes it with no words of ours before it, its right half among real halves of the poem, and gives nothing away', () => {
     expect(questions.length).toBeGreaterThan(0);
     expect(new Set(questions.map(question => question.key)).size).toBe(ASKED.length);
     const halves = new Set(BAYQUNIYYA.verses.map(verse => verse.halves[1]));
@@ -39,6 +39,7 @@ describe('«البيقونية: أكمل البيت»', () => {
       expect(question.choices.every(choice => halves.has(choice.value)), question.key).toBe(true);
       expect(new Set(question.choices.map(choice => choice.value)).size, question.key).toBe(question.choices.length);
       expect(givesAway(question), question.key).toBeNull();
+      expect(question.promptArabic, question.key).toBe(`${ASKED.find(verse => verse.second === question.correctAnswer)!.first} …`);
     }
   });
 

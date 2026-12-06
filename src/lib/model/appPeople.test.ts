@@ -31,6 +31,25 @@ describe('the phone app people', () => {
     }
   }, 60_000);
 
+  it("keeps each laqab's and title's sentences as the page prints them: one run of a page, or across a page turn, never words joined over a gap", async () => {
+    const folders = loadModel('.');
+    const people = appPeople(await loadCatalog(), folders);
+    const told = people.flatMap((person) => [...person.laqab, ...person.titles]).filter((fact) => fact.sentences?.length);
+    expect(told.length).toBeGreaterThan(0);
+    const flat = (text: string) => matchForm(text).replace(/,/g, '،').replace(/\s+/gu, ' ');
+    const pages = folders.flatMap((folder) => folder.units.flatMap((file) => {
+      const main = file.spans.filter((span) => span.layer === 'MAIN').sort((a, b) => a.volume - b.volume || Number(a.page) - Number(b.page));
+      const bodies = [...new Set(main.map((span) => locateSpanRecord(folder, span, '.').body))].map(flat);
+      return [...bodies, ...bodies.slice(1).map((page, i) => `${bodies[i]} ${page}`)];
+    }));
+    for (const fact of told) {
+      for (const sentence of fact.sentences!) {
+        const run = flat(sentence);
+        expect(pages.some((page) => page.includes(run)), `${fact.id}: ${sentence}`).toBe(true);
+      }
+    }
+  }, 60_000);
+
   it('holds only people whose entry is converted, each value with its page', async () => {
     const people = appPeople(await loadCatalog());
     const zubayr = people.find((person) => person.slug === 'az-zubayr-ibn-al-awwam')!;

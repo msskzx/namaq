@@ -13,20 +13,21 @@ import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah,
 import { answeredQuestion, dueSeeds, readMissed } from '@shared/quiz/missedQuestions';
 import { activeInterests, INTERESTS, interestById, interestOf, pickedInterests, restoredInterest, surpriseMe, toggledInterest, type FeedCardKind } from '@shared/interests';
 import { bookmarkKind, cardMenuSaveId, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
-import { FORGOT, questionAyat, recited, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
+import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
 import InTurn from '@/ui/InTurn';
 import peoplePairs from '@shared/peoplePairs.json';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
-import { awaitingOwner, pageSources, sahihSources, saidBy } from '@shared/tarajim';
-import { briefFacts, PersonBrief } from '@/components/PersonView';
+import { awaitingOwner, factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
+import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Saying from '@/ui/Saying';
-import { findPerson, GRAPH, PEOPLE, personName, TIE_PAIRS, tiePair, unvowelled } from '@/lib/tarajim';
+import Chip from '@/ui/Chip';
+import { findPerson, GRAPH, PEOPLE, personName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
-import { kunyaFacts, laqabFacts, type NameFact } from '@shared/tarajimNames';
+import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, type NameFact } from '@shared/tarajimNames';
 import { chainSentence, groupWord } from '@shared/tarajimGraph';
 import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
@@ -34,7 +35,7 @@ import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
 import balaghaTerms from '@shared/data/quran/balaghaTerms';
 import { plainName, examplesOf, termPassage, termSource } from '@shared/quran/balaghaTerms';
-import { BookWords, ExampleAyat, ayatName } from './BalaghaTerm';
+import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS } from '@shared/books';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -55,22 +56,25 @@ import { yearTitle } from '@shared/battles/timeline';
 import TapRow from '@/ui/TapRow';
 import { STORIES } from '@/lib/stories';
 import { FORTY, fortyEntry, HADITH, RAJAB } from '@/lib/hadith';
-import { fromSahihayn, rajabFeedPassages, recordedIn } from '@shared/hadith';
-import HadithBooks from '@/components/HadithBooks';
+import { bookRecords, fromSahihayn, rajabFeedPassages, recordName } from '@shared/hadith';
+import { RecordText } from '@/components/FortyHadith';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
 import TitleCells from '@/ui/TitleCells';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
+import FadeCut from '@/ui/FadeCut';
 import { momentWords } from '@shared/hadith/reportText';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
 import { armiesBattles, armiesItems, armiesSides, armiesSources, battleCardSources, battleItems, battleOnCard, battleYearItems, battleYearSlice, battleYearSources, atlasSources, type ArmiesTab, eventItems, eventOf, eventSources, nasabSources, oathItems, oathSources, openingItems, openingSources, sceneItems, sceneOf, sceneSources, tiesPeople, tiesSources } from '@shared/drawingCards';
 import { NasabTree } from '@/components/NasabTree';
 import { OpeningRows } from './OpeningRows';
+import MarkLegend from './MarkLegend';
+import { likenessesIn } from '@shared/quran/wordMatch';
 import { BalaghaBody } from './BalaghaSheet';
 import { IrabBody } from './IrabSheet';
-import { TafsirPassage } from './AyahPreviewSheet';
+import { TafsirPassage, tafsirSources } from './AyahPreviewSheet';
 import { oathList, openingList } from '@/lib/quranViews';
 import TiesRing, { foldedKinds, personNode, RoundRing, ringName, ringRoom, roundLayout, TieSheet, tiesOf, DoubtedSheet } from './TiesRing';
 import LifeColumns from './LifeColumns';
@@ -87,7 +91,7 @@ import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
 import { oathPlace } from '@shared/quran/oaths';
 import EventPlaces from './EventPlaces';
-import { placesOf as eventPlaces, storyMap } from '@shared/quran/prophets/story';
+import { placesOf as eventPlaces } from '@shared/quran/prophets/story';
 import { STORIES as STORY_EVENTS } from '@shared/quran/prophets/stories';
 import PairPost from './PairPost';
 import TreePost from './TreePost';
@@ -101,6 +105,7 @@ import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { useRecite } from './recite/useRecite';
 import { usePageTouch } from '@/lib/usePageTouch';
 import AyahLines, { pageWords, PageTop } from './AyahLines';
+import { shownCut } from '@shared/quran/writeAyah';
 import QiraatPlace from './QiraatPlace';
 import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys, sideLabel } from '@/lib/compare';
@@ -130,20 +135,21 @@ import { mukhtarHeading, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
 import { mukhtarSource } from './MukhtarCard';
 import Preserved from '@/ui/Preserved';
+import { bandTone } from '@/lib/marks';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource } from './GharibSheet';
 import LitAyat from './quran/text/LitAyat';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
 import { TuhfaVerse } from '@/components/TuhfaVerse';
 import { PROPHET_STORY } from '@shared/quiz/prophetStory';
-import StoryMap from './StoryMap';
+import PhaseChart from './PhaseChart';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
 import itqan from '@shared/data/quran/itqanBalagha';
 import surahCounts from '@shared/data/quran/surahs.json';
 import { allAyat, itqanSureAyat, type AyahNote } from '@shared/quran/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
 import { qiraatAyat } from '@shared/quran/qiraatData';
-import { singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
+import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { momentItem, nameItem, rajabItem, storyItem, virtueItem } from '@shared/feedItems';
 import { useFitHeight } from '@/lib/useFit';
 import { STORY_GROUPS } from '@shared/quran/prophets/storyGroup';
@@ -164,9 +170,10 @@ import RowScroll from '@/ui/RowScroll';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import CardShare from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
-import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, type QuizSource } from '@shared/quiz/sources';
+import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type QuizSource } from '@shared/quiz/sources';
+import { NASAB_NOTE } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
-import { storySource } from '@shared/quran/pieceSources';
+import { storySources } from '@shared/quran/pieceSources';
 import { SURAH_NAMES } from '@shared/quran/surahNames';
 import { METHODS } from '@shared/prayer';
 import Button from '@/ui/Button';
@@ -297,12 +304,13 @@ const FeedPairPost = memo(function FeedPairPost({ pair, palette }: { pair: PairC
 
 type Recalled = { did: 'remembered' | 'forgot'; before: Record<string, AyahMark | undefined>; visit: number };
 const recalled = new Map<string, Recalled>();
-const recalledNow = (ayah: string) => { const entry = recalled.get(markAyah(ayah)); return entry?.visit === visitStart() ? entry : undefined; };
+const recalledNow = (ayah: string, key = markAyah(ayah)) => { const entry = recalled.get(key); return entry?.visit === visitStart() ? entry : undefined; };
 const RECALL_WRITE = 'recall-write';
 
-export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, head: ownHead, palette }: { ayah: string; review?: () => void;
-  due?: boolean; title?: string; Icon?: IconType; head?: { onPress: () => void; label: string }; palette: Palette }) {
+export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, head: ownHead, sub, shows, onMark, quiz = false, palette }: { ayah: string; review?: () => void;
+  due?: boolean; title?: string; Icon?: IconType; head?: { onPress: () => void; label: string } | null; sub?: string; shows?: number; onMark?: (did: Recalled['did'] | null) => void; quiz?: boolean; palette: Palette }) {
   const ayah = markAyah(asked);
+  const key = quiz ? `quiz:${ayah}` : ayah;
   const forgotten = dueOne ?? !!review;
   const [keys, gaps] = useMemo(() => {
     if (!forgotten) return [[asked], markWord(asked) === undefined ? undefined : [markWord(asked)!]] as const;
@@ -310,20 +318,21 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     const own = Object.keys(due).filter(key => markAyah(key) === ayah);
     return [own.length ? own : [asked], reviewPosition(asked, due).gaps] as const;
   }, [asked, ayah, forgotten]);
-  const [done, setDone] = useState(() => recalledNow(ayah));
+  const [done, setDone] = useState(() => recalledNow(ayah, key));
   const [graded, setGraded] = useState(() => !!done);
   const [writing, setWriting] = useState(() => readJson(RECALL_WRITE, isBoolean) === true);
   const toggleWriting = () => setWriting(on => { writeJson(RECALL_WRITE, !on); return !on; });
   const mark = (did: Recalled['did']) => {
     setGraded(true);
     if (done) Object.entries(done.before).forEach(([key, before]) => restoreMark(key, before));
-    if (done?.did === did) { recalled.delete(ayah); setDone(undefined); return; }
+    if (done?.did === did) { recalled.delete(key); setDone(undefined); onMark?.(null); return; }
     const stored = readAyahMarks();
     const now: Recalled = { did, before: Object.fromEntries(keys.map(key => [key, stored[key]])), visit: visitStart() };
     if (did === 'forgot') keys.forEach(key => markForgotten(key));
     else if (forgotten) keys.forEach(key => rememberAyah(key));
-    recalled.set(ayah, now);
+    recalled.set(key, now);
     setDone(now);
+    onMark?.(did);
   };
   const grades = <CardStrip>
     <StripHalf Icon={done?.did === 'remembered' ? CircleCheck : Check} name="تذكّرتها" label="تذكّرتها" color={palette.green} on={done?.did === 'remembered'} onPress={() => mark('remembered')} />
@@ -331,16 +340,16 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   </CardStrip>;
   const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
   const open = <OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />;
-  const head = ownHead ?? (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
-  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} title={title} Icon={Icon} head={head} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} palette={palette} />;
+  const head = ownHead !== undefined ? ownHead ?? undefined : (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
+  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} head={head} sub={sub} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} palette={palette} />;
 }
 
-function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, grades, actions, revealed, palette }: { ayah: string; gaps?: readonly number[]; title: string; Icon: IconType; head: { onPress: () => void; label: string }; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
+function Recall({ ayah, gaps, shows = 0, title, Icon, head, sub, writing, onWriting, open, grades, actions, revealed, palette }: { ayah: string; gaps?: readonly number[]; shows?: number; title: string; Icon: IconType; head?: { onPress: () => void; label: string }; sub?: string; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
   revealed?: boolean; palette: Palette }) {
   const model = useMemo(() => { const page = pageOfAyah(ayah); return page ? pageModel(pageData(page), surahBefore(page)) : null; }, [ayah]);
-  const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: 0 });
+  const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: shows });
   const [pen] = penRule.use();
-  const recite = useRecite({ model, position, setPosition, writing, pen, until: ayah });
+  const recite = useRecite({ model, position, setPosition, writing, pen, until: ayah, floor: shows });
   const shown = recite.done || !!revealed;
   const run = (action: GestureAction, key: string | null) => {
     if (action === 'next-ayah') recite.nextAyah();
@@ -354,7 +363,7 @@ function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, grade
   const onTouch: typeof touches.touch = (...touch) => (recite.write ? recite.boxes.focus() : touches.touch(...touch));
   const [surah, number] = ayah.split(':').map(Number);
   return (
-    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={head} palette={palette} />} whole
+    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={[sub, `${shortNames[surah] ?? ''} ${num(number)}`].filter(Boolean).join(' · ')} open={head} palette={palette} />} whole
       open={open} actions={actions} source={mushafOf(ayah)}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={num(number)} palette={palette} />,
         body: <View style={{ padding: 12 }}><AyahLines ayah={ayah} menu={false} palette={palette} write={null} checked={null} shown whole /></View> }}>
@@ -365,10 +374,6 @@ function Recall({ ayah, gaps, title, Icon, head, writing, onWriting, open, grade
       {shown ? grades : <RecitePill recite={recite} writing={writing} onWriting={onWriting} palette={palette} strip />}
     </Post>
   );
-}
-
-function ReciteAction({ palette }: { palette: Palette }) {
-  return <Action Icon={EyeOff} name="سمّع" label="تسميع" onPress={() => openIntent({ tab: 'read', recite: true })} palette={palette} />;
 }
 
 function openAnswer(question: SoloQuestion) {
@@ -448,20 +453,25 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
   const question = run.questions[0];
   const checked = run.checked[0];
   const answered = isTree(question) || isCompare(question) ? !!checked : run.typed[0][0] !== undefined;
-  const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt text={question.promptArabic} palette={palette} /> : undefined;
+  if (kind === RECITE_SNIPPET && !isTree(question) && !isCompare(question) && question.ayahKey) {
+    const ayah = question.ayahKey;
+    return <ForgottenPost ayah={ayah} title={FEED_QUIZ_NAMES[kind]} Icon={QUIZ_ICON[kind as FeedKind]} sub={sub} quiz
+      head={home ? topic('/quizzes', 'افتح الاختبارات') : null} shows={shownCut(ayah, pageWords(ayah), question.page?.shows)}
+      onMark={did => { reported.current = null; setRun(asked && did ? pick(asked, did === 'forgot' ? FORGOT : RECITED) : asked); }} palette={palette} />;
+  }
+  const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt text={question.promptArabic} palette={palette} calm={isTree(question)} /> : undefined;
   return (
     <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
-        : (isTree(question) || isCompare(question)) && !checked ? <Action Icon={Check} name="تحقق" label="تحقق" onPress={() => setRun(check(run))} palette={palette} /> : undefined}
-      actions={kind === RECITE_SNIPPET && !answered && <ReciteAction palette={palette} />}>
+        : undefined}>
       {isCompare(question)
         ? <View style={{ height: roomHeight }}>
           {checked
             ? <CompareFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} header={prompt} hints={run.hints?.[0]} />
-            : <CompareInputs onFit={onFit} question={question} typed={run.typed[0]} onType={(blank, text) => setRun(now => now && typeAnswer(now, blank, text))} palette={palette} header={prompt} />}
+            : <CompareInputs onFit={onFit} onCheck={() => setRun(check(run))} question={question} typed={run.typed[0]} onType={(blank, text) => setRun(now => now && typeAnswer(now, blank, text))} palette={palette} header={prompt} />}
         </View>
         : !isTree(question)
-        ? <View style={{ paddingBottom: question.map ? 0 : 12 }}>
+        ? <View>
           <QuizChoice question={question} picked={run.typed[0][0]} shown={!!run.shown?.[0]} palette={palette} header={prompt} scroll={false} opens
             onReveal={() => setRun(reveal(run))}
             onPick={value => {
@@ -472,7 +482,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
         : <View style={{ height: roomHeight }}>
           {checked
             ? <QuizFeedback onFit={onFit} question={question} typed={run.typed[0]} palette={palette} names={shortNames} header={prompt} hints={run.hints?.[0]} />
-            : <QuizInputs onFit={onFit} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} names={shortNames} header={prompt} />}
+            : <QuizInputs onFit={onFit} onCheck={() => setRun(check(run))} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} names={shortNames} header={prompt} />}
         </View>}
     </Post>
   );
@@ -491,9 +501,9 @@ function TarajimPost({ id, palette }: { id: string; palette: Palette }) {
   if (!pick) return null;
   const open = () => goTo({ pathname: '/person', params: { slug: pick.person.slug } });
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" sub={personName(pick.person)} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`افتح ترجمة ${personName(pick.person)}`} onPress={open} palette={palette} />}
-      source={sourcesOf([...pageSources(briefFacts(pick.person).flatMap(fact => fact.refs)), ...briefFacts(pick.person).flatMap(fact => sahihSources(fact).slice(0, fact.sahih?.length ?? 0))])}>
+      source={sourcesOf([...factSources(briefFacts(pick.person), true), ...briefFacts(pick.person).flatMap(fact => sahihSources(fact).slice(0, fact.sahih?.length ?? 0))])}>
       <View style={{ padding: 14 }}>
         <PersonBrief person={pick.person} palette={palette} />
       </View>
@@ -523,21 +533,43 @@ function TiePost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
+const NAME_CARDS = {
+  laqab: { title: 'لقب وصاحبه', group: 'ألقاب', of: laqabsOf },
+  kunya: { title: 'كنية وصاحبها', group: 'كنى', of: kunyasOf },
+} as const;
+
 function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; palette: Palette }) {
   const pick = nameList(kind).find(each => nameId(each) === id);
+  const [shown, setShown] = useState(id);
   if (!pick) return null;
-  const { person, name, fact } = pick;
+  const { person } = pick;
+  const card = NAME_CARDS[kind];
+  const names = card.of(person);
+  const { name, fact } = names.find(each => nameId(each) === shown) ?? pick;
   const who = personName(person);
   const open = () => goTo({ pathname: '/person', params: { slug: person.slug } });
-  const quote = unvowelled(fact.text).trim() !== name ? fact.text : '';
+  const many = names.length > 1;
+  const passages = namePassages(fact);
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title={kind === 'laqab' ? 'لقب وصاحبه' : 'كنية وصاحبها'} sub={who} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title={card.title} sub={name} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`افتح ترجمة ${who}`} onPress={open} palette={palette} />}
-      source={sourcesOf(pageSources(fact.refs))}>
-      <View style={{ padding: 14, gap: 4 }}>
-        <Text style={{ color: palette.ink, fontSize: 30, lineHeight: 48, fontWeight: '700', textAlign: 'right' }}>{name}</Text>
-        <Text style={{ color: palette.ink, fontSize: 19, lineHeight: 30, textAlign: 'right' }}>{who}</Text>
-        {quote ? <Saying by={saidBy(fact)} palette={palette}><Text style={{ color: palette.muted, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{quote}»</Text></Saying> : null}
+      source={sourcesOf([...pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }), ...factSources(person.fullName && saidBy(person.fullName) ? [person.fullName] : [], true)])}>
+      <View style={{ padding: 16, gap: 12 }}>
+        <PersonNames person={person} palette={palette} others={false} />
+        <View accessibilityRole={many ? 'radiogroup' : undefined} accessibilityLabel={many ? `${card.group} ${who}` : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {names.map(each => (
+            <Chip key={nameId(each)} label={each.name} on={!many || nameId(each) === shown} role={many ? 'radio' : 'text'} palette={palette}
+              onPress={many ? () => setShown(nameId(each)) : undefined} />
+          ))}
+        </View>
+        {passages.length > 0 && (
+          <View style={{ borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 12, gap: 10 }}>
+            {passages.map((said, at) => (
+              <Preserved key={at} passage={said} quran={palette.quote} lit={[fact.text]} band={bandTone(palette, 'mark')}
+                style={{ color: palette.ink, fontSize: 19, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+            ))}
+          </View>
+        )}
       </View>
     </Post>
   );
@@ -569,7 +601,7 @@ function NasabPost({ slug, palette }: { slug: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
       open={<OpenButton label={`افتح نسب ${personName(person)}`} onPress={open} palette={palette} />}
-      source={sourcesOf(nasabSources(person, PEOPLE))}>
+      source={withNote(sourcesOf(nasabSources(person, PEOPLE)), NASAB_NOTE)}>
       <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={[slug]} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
   );
@@ -649,7 +681,7 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={caliphs ? 'أين يلتقي نسبه ﷺ بنسب الخلفاء الأربعة؟' : 'أين يلتقي نسبهما؟'}
       sub={caliphs ? names.slice(1).join('، ') : `${names[0]} و${names[1]}`} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="افتح النسب" onPress={open} palette={palette} />}
-      source={sourcesOf(uniqueSources(meetSources(PEOPLE, slugs)))}>
+      source={withNote(sourcesOf(uniqueSources(meetSources(PEOPLE, slugs))), NASAB_NOTE)}>
       <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
   );
@@ -812,7 +844,10 @@ function OpeningCardPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.openings} title="من فواتح السور" sub={card.title} open={topic('/openings', 'افتح فواتح السور')} palette={palette} />}
       open={<OpenButton label={`افتح «${card.title}» في فواتح السور`} onPress={open} palette={palette} />}
       source={sourcesOf(openingSources(card))}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 9 }}><OpeningRows card={card} palette={palette} /></View>
+      <View style={{ paddingHorizontal: 16, paddingTop: 9 }}>
+        <OpeningRows card={card} palette={palette} />
+        <MarkLegend kinds={likenessesIn(card.rows.flatMap(row => row.words.map(word => ('text' in word ? word.mark?.kind : undefined))))} palette={palette} />
+      </View>
     </Post>
   );
 }
@@ -826,7 +861,6 @@ function OathPost({ id, palette }: { id: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} title="من الأقسام" sub={[place, oath.who].filter(Boolean).join(' · ')} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />}
       open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />}
-      actions={<Action Icon={FEATURE_ICON.mushaf} name="المصحف" label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} palette={palette} />}
       source={sourcesOf(oathSources(id))}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 6 }}><OathWords oath={oath} palette={palette} /></View>
     </Post>
@@ -931,15 +965,14 @@ function SavedPost({ item, palette }: { item: SavedItem; palette: Palette }) {
 
 const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: string; phase: number; palette: Palette }) {
   const prophet = useMemo(() => prophetStory(slug), [slug]);
-  const map = useMemo(() => (prophet ? storyMap(prophet.events) : null), [prophet]);
-  if (!prophet || !map) return null;
+  if (!prophet) return null;
   const open = () => { continueAfter('prophets', `${slug}-${phase}`); openProphetStory(slug); };
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.prophets} title={prophet.title} sub={prophet.story.phases[phase]} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
-      open={<OpenButton label="افتح القصة" onPress={() => open()} palette={palette} />}
-      source={sourcesOf([storySource(prophet.events, phase)])}>
-      <View style={{ paddingVertical: 8 }}>
-        <StoryMap map={map} events={prophet.events} phases={prophet.story.phases} at={phase} palette={palette} onPick={open} onTitle={open} />
+      open={<OpenButton label="افتح القصة" onPress={() => open()} palette={palette} />} press={{ onPress: open, hint: 'يفتح القصة' }}
+      source={sourcesOf(storySources(prophet.events, phase))}>
+      <View style={{ paddingVertical: 4 }}>
+        <PhaseChart events={prophet.events} phase={phase} palette={palette} />
       </View>
     </Post>
   );
@@ -947,8 +980,6 @@ const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: stri
 
 const JUZ_READ = 'juz-read';
 const juzRead = (day: number) => readJson(JUZ_READ, isNumberIn(0, Infinity)) === day;
-
-const JUZ_LINES = 4;
 
 function JuzPost({ palette }: { palette: Palette }) {
   const { day, date, juz } = useToday();
@@ -963,7 +994,7 @@ function JuzPost({ palette }: { palette: Palette }) {
       open={<OpenButton label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />} press={{ onPress: open, label: `أول ${juzLabel(juz)}، الصفحة ${num(page)} من المصحف` }}
       actions={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />}
       source={sourcesOf([mushafPage(start.surah, page)])}>
-      <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}><PageTop page={page} lines={JUZ_LINES} palette={palette} /></View>
+      <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}><PageTop page={page} palette={palette} /></View>
     </Post>
   );
 }
@@ -1162,23 +1193,32 @@ function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette
   );
 }
 
+const RECORDED_LINES = 7;
+const RECORDED_LINE = 32;
+
 function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
   const entry = FEED_FORTY.find(each => String(each.n) === id);
   if (!entry) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
+  const size = { color: palette.ink, fontSize: 17, lineHeight: RECORDED_LINE, textAlign: 'right' as const };
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.chain} title="من أخرجه" sub={entry.heading} open={fortyTopic()} palette={palette} />}
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
-      source={sourcesOf(uniqueSources([...entry.records.map(recordSource), compiledSource(entry)]))}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
-        <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' }}>{entry.text}</Text>
-        <HadithBooks boxes={recordedIn(entry)} palette={palette} />
+      source={sourcesOf(uniqueSources(entry.records.map(recordSource)))}>
+      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 14 }}>
+        {bookRecords(entry).map(({ book, records: [first] }) => (
+          <View key={book} style={{ gap: 6 }}>
+            <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>{recordName({ book, number: first.number }, num)}</Text>
+            <FadeCut lines={RECORDED_LINES} lineHeight={RECORDED_LINE} palette={palette}><RecordText record={first} palette={palette} size={size} /></FadeCut>
+          </View>
+        ))}
       </View>
     </Post>
   );
 }
 
 const TERM_LINES = 5;
+const TERM_SIZE = 18;
 
 function TermPost({ id, day, palette }: { id: string; day: number; palette: Palette }) {
   const term = balaghaTerms.terms.find(each => each.name === id);
@@ -1195,10 +1235,9 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
       source={sourcesOf([termSource(quote)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>
-        <BookWords passage={termPassage(quote)} palette={palette} lines={TERM_LINES} size={18} />
+        <FadeCut lines={TERM_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={termPassage(quote)} palette={palette} size={TERM_SIZE} /></FadeCut>
         {example && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
-          <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>من أمثلته</Text>
           <ExampleAyat example={example} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayatName(example.ayat)}</Text>
         </>}
@@ -1292,9 +1331,10 @@ function TuhfaPost({ id, palette }: { id: string; palette: Palette }) {
       source={sourcesOf([{ book: TUHFA.title, author: TUHFA.by, at: passage.verses.length > 1 ? `الأبيات ${num(first)}–${num(passage.verses.at(-1)!.number)}` : `البيت ${num(first)}` }])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
         {passage.verses.map(verse => <TuhfaVerse key={verse.number} verse={verse} marked={false} palette={palette} />)}
-        {passage.letters && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingTop: 10 }}>
-          {'حروفه: '}<Text style={{ color: palette.accent, fontSize: 20, letterSpacing: 6 }}>{[...passage.letters].join(' ')}</Text>
-        </Text>}
+        {passage.letters && <>
+          <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 10 }} />
+          <Text accessibilityLabel={`حروف الحكم: ${[...passage.letters].join('، ')}`} style={{ color: palette.ink, fontSize: 20, letterSpacing: 6, textAlign: 'right' }}>{[...passage.letters].join(' ')}</Text>
+        </>}
       </View>
     </Post>
   );
@@ -1366,14 +1406,18 @@ const AyahNotePost = memo(function AyahNotePost({ kind, id, day, palette }: { ki
   return (
     <Post palette={palette} head={<PostHead Icon={head.Icon} title={head.title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={NOTE_TOPICS[kind]} palette={palette} />}
         open={<OpenButton label={`افتح صفحة الآية، ${head.open}`} onPress={show} palette={palette} />}
-        source={kind === 'tafsir' || kind === 'balagha' ? undefined : sourcesOf(note.sources)}>
+        source={tafsir ? tafsirSources(tafsir) : kind === 'balagha' ? undefined : sourcesOf(note.sources)}>
         {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} named={false} bare palette={palette} /></View> : <View style={{ paddingVertical: 10, paddingHorizontal: 14, gap: 10 }}>
           {kind === 'balagha' ? <BalaghaBody inline both={false} ayah={note.key} palette={palette} />
             : 'word' in note ? <IrabBody inline target={{ key: note.key, word: note.word }} palette={palette} />
-            : <>
-              <AyahLines ayah={note.key} menu={note.key} palette={palette} shown whole write={null} checked={null} />
-              {kind === 'tafsir' && tafsir ? <TafsirPassage ayah={note.key} palette={palette} /> : null}
-            </>}
+            : tafsir ? <>
+              {!sadiQuotesWhole(note.key, ayahMushafWords(note.key)) && (
+                <View style={{ borderBottomWidth: 1, borderBottomColor: palette.rule, paddingBottom: 10 }}>
+                  <LitAyat ayat={[{ key: note.key, words: ayahMushafWords(note.key), lit: [], number }]} menu={note.key} palette={palette} />
+                </View>
+              )}
+              <TafsirPassage inline ayah={note.key} palette={palette} />
+            </> : null}
         </View>}
     </Post>
   );
@@ -1506,7 +1550,8 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'moment': return <MomentPost id={item} palette={palette} />;
     case 'tarajim': return <TarajimPost id={item} palette={palette} />;
     case 'tie': return <TiePost id={item} palette={palette} />;
-    case 'laqab': case 'kunya': return <NamePost kind={kind} id={item} palette={palette} />;
+    case 'laqab': return <NamePost kind="laqab" id={item} palette={palette} />;
+    case 'kunya': return <NamePost kind="kunya" id={item} palette={palette} />;
     case 'life': return <LifePost slug={item} palette={palette} />;
     case 'nasab': return <NasabPost slug={item} palette={palette} />;
     case 'ties': return <TiesPost slug={item} palette={palette} />;

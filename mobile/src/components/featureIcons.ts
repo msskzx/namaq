@@ -1,7 +1,9 @@
 import { AlignRight, Library, ArrowDownWideNarrow, ArrowLeftRight, BookOpenText, BookMarked, BookSearch, DoorOpen, Gem, GitCommitVertical, Layers, Link2, ListTree, MessagesSquare, Milestone, Network,
   Map as MapIcon, NotebookText, Presentation, ScrollText, SunMoon, Swords, TextSearch, type LucideProps } from 'lucide-react-native';
 import type { FeedKind } from '@shared/quiz/feedQuiz';
+import type { SectionId } from '@shared/interests';
 import TreeIcon from './TreeIcon';
+import NibIcon from './NibIcon';
 import LifeIcon from './LifeIcon';
 
 type Icon = (props: LucideProps) => React.ReactNode;
@@ -21,6 +23,8 @@ export const QUIZ_ICON = {
   TUHFA_RULE: FEATURE_ICON.tuhfa, TARAJIM_NASAB: FEATURE_ICON.nasab, TARAJIM_NASAB_FILL: FEATURE_ICON.nasab, TARAJIM_VIRTUE: FEATURE_ICON.person,
   TARAJIM_TIE: FEATURE_ICON.ties, TARAJIM_LIFE: FEATURE_ICON.life, TARAJIM_LAQAB: FEATURE_ICON.person, TARAJIM_KUNYA: FEATURE_ICON.person,
   PROPHET_NAMES: FEATURE_ICON.person, PROPHET_STORY: FEATURE_ICON.prophets, SIRA: FEATURE_ICON.battles, HADITH_NARRATOR: FEATURE_ICON.hadith, HADITH_COMPLETE: FEATURE_ICON.hadith,
-  HADITH_BOOK: FEATURE_ICON.chain, HADITH_CHAIN: FEATURE_ICON.chain, SAHIH_KITAB: FEATURE_ICON.hadith,
+  HADITH_CHAIN: FEATURE_ICON.chain, SAHIH_KITAB: FEATURE_ICON.hadith,
   ADHKAR_COMPLETE: FEATURE_ICON.adhkar, ATLAS_WHERE: FEATURE_ICON.atlas, BAYQUNIYYA_COMPLETE: FEATURE_ICON.mustalah,
 } satisfies Record<FeedKind, Icon>;
+
+export const SECTION_ICON = { quran: FEATURE_ICON.mushaf, lisan: NibIcon, hadith: FEATURE_ICON.hadith, history: FEATURE_ICON.prophets } satisfies Record<SectionId, Icon>;

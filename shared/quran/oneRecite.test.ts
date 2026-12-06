@@ -11,7 +11,7 @@ const ALLOWED: Record<string, string> = {
   'mobile/src/components/Tour.tsx': 'the first-launch tour plays a recitation by itself, no controls',
 };
 
-const GRADES_TYPED = /from\s*['"]@shared\/quiz\/(feedback|compareAnswers|branchAnswers|writeBlanks)['"]|\b(gradedTree|compareCorrections|matchTreeAnswers)\b/;
+const GRADES_TYPED = /from\s*['"]@shared\/quiz\/(feedback|compareAnswers|branchAnswers|writeBlanks)['"]|\b(gradedTree|compareCorrections|gradeTreeAnswers)\b/;
 const FIELDS_ALLOWED: Record<string, string> = {
   'mobile/src/screens/quiz/party/code.tsx': 'the player\'s name field',
   'src/app/quizzes/party/PartyRoom.tsx': 'the player\'s name field',

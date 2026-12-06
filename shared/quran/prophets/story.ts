@@ -81,3 +81,11 @@ export function sharedWords(places: Place[]): boolean[][][][] {
 }
 
 export const rangeText = ([lo, hi]: Range) => (hi > lo ? `${num(lo)}–${num(hi)}` : num(lo));
+
+export type PhaseRow = { event: EventView; counts: Map<number, number> };
+
+export function phasePlaces(events: EventView[], phase: number): { rows: PhaseRow[]; surahs: { surah: number; name: string }[] } {
+  const rows = events.filter(event => event.phase === phase).map(event => ({ event, counts: new Map(placesOf(event).map(place => [place.surah, place.count])) }));
+  const names = new Map(rows.flatMap(row => row.event.segments.map(segment => [segment.surah, segment.name] as const)));
+  return { rows, surahs: [...names].sort(([a], [b]) => a - b).map(([surah, name]) => ({ surah, name })) };
+}

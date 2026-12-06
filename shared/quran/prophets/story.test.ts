@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MUSA } from './musa';
 import { quranStoryText } from './storyText';
-import { buildStory, dotSize, placeIn, placesOf, rangeText, seg, sharedWords, storedText, storyMap } from './story';
+import { buildStory, dotSize, phasePlaces, placeIn, placesOf, rangeText, seg, sharedWords, storedText, storyMap } from './story';
+import { STORIES } from './stories';
 
 const events = [
   { phase: 0, title: 'a', segments: [seg(28, 3, 4), seg(20, 37)] },
@@ -75,5 +76,18 @@ describe('rangeText', () => {
   it('writes one ayah alone and a range with a dash', () => {
     expect(rangeText([11, 11])).toBe('١١');
     expect(rangeText([3, 13])).toBe('٣–١٣');
+  });
+});
+
+describe('phasePlaces', () => {
+  it('gives a phase only the surahs its own events are in, so the home card has no empty rows', () => {
+    for (const { events: raw, phases } of Object.values(STORIES)) {
+      const events = buildStory(raw, quranStoryText);
+      phases.forEach((_, phase) => {
+        const { rows, surahs } = phasePlaces(events, phase);
+        for (const { surah } of surahs) expect(rows.some(row => row.counts.has(surah))).toBe(true);
+        for (const row of rows) expect([...row.counts.values()].reduce((sum, count) => sum + count, 0)).toBe(row.event.count);
+      });
+    }
   });
 });

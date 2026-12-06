@@ -12,15 +12,23 @@ const HIDDEN = { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 } a
 type Search = { key: string; width: number; cap: number; fits: number; over: number };
 
 // see docs/release-plan.md
-export default function Preserved({ passage, quran, style, lines, lit = [], band, selectable = !lines, apart = false }: { passage: Passage | readonly Passage[]; quran: string;
-  style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; apart?: boolean }) {
+export type Marks = { runs: (text: string) => readonly { text: string; mark?: string }[]; looks: Readonly<Record<string, TextStyle>> };
+
+export default function Preserved({ passage, quran, style, lines, lit = [], band, selectable = !lines, apart = false, marks }: { passage: Passage | readonly Passage[]; quran: string;
+  style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; apart?: boolean; marks?: Marks }) {
   const pieces: readonly Passage[] = 'book' in passage ? [passage] : passage;
+  const marked = (text: string) => {
+    if (!marks) return text;
+    const runs = marks.runs(text);
+    if (runs.map(run => run.text).join('') !== text) throw new Error('marks must keep every letter of the book in place');
+    return runs.map((run, k) => <Text key={k} style={run.mark ? marks.looks[run.mark] : undefined}>{run.text}</Text>);
+  };
   const texts = pieces.map(piece => bookText(piece.text));
   const body = (shown: readonly (readonly Run[])[], cut: boolean) => shown.map((runs, at) => (
     <Text key={at}>
       {at > 0 ? (apart ? '\n' : ' ') : ''}
-      {runs.map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: quran }}>{run.text}</QuranWords>
-        : litRuns(run.text, lit).map((part, j) => <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{part.text}</Text>)))}
+      {runs.map((run, i) => (run.quran ? <QuranWords key={i} style={{ color: quran }}>{marked(run.text)}</QuranWords>
+        : litRuns(run.text, lit).map((part, j) => <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{marked(part.text)}</Text>)))}
       {cut && at === shown.length - 1 ? MORE : ''}
     </Text>
   ));

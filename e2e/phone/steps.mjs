@@ -126,7 +126,7 @@ export async function run(page, [command, arg]) {
 /** The names of the buttons, links, tabs and fields on screen now: what the next step can tap. */
 export const controls = page => page.evaluate(() => {
   const seen = new Set();
-  for (const element of document.querySelectorAll('button, a[href], [role="button"], [role="link"], [role="tab"], input, textarea')) {
+  for (const element of document.querySelectorAll('button, a[href], [role="button"], [role="link"], [role="tab"], [role="radio"], input, textarea')) {
     const box = element.getBoundingClientRect();
     if (element.closest('[aria-hidden="true"]')) continue;
     if (!box.width || !box.height || box.bottom < 0 || box.top > innerHeight) continue;

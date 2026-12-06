@@ -7,18 +7,20 @@ flowchart RL
   me["المصطلح"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["غرفة الاختبار الجماعي"]) --> me
-  in4(["الاختبار"]) --> me
-  in5(["مصطلحات البلاغة"]) --> me
+  in1(["عادت إليك"]) --> me
+  in2(["العلم"]) --> me
+  in3(["مدونتي"]) --> me
+  in4(["غرفة الاختبار الجماعي"]) --> me
+  in5(["الاختبار"]) --> me
+  in6(["مصطلحات البلاغة"]) --> me
   me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
@@ -28,7 +30,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TermExampleCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/BalaghaTerm.tsx:57](../../mobile/src/components/BalaghaTerm.tsx#L57) |
+| `TermExampleCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/BalaghaTerm.tsx:60](../../mobile/src/components/BalaghaTerm.tsx#L60) |
 
 ## Sheets
 

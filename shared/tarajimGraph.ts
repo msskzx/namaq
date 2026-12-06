@@ -1,3 +1,4 @@
+import { PROPHET_AGENT } from './hadith';
 import type { AppPerson, CousinSide, PersonLink } from './tarajim';
 
 export type TieKind = 'parent' | 'child' | 'spouse' | 'sibling' | 'cousin' | 'companion' | 'accompanied';
@@ -186,7 +187,25 @@ export function tieOf(kind: StepKind, toSex: GraphNode['sex'], kin?: CousinSide)
   }
 }
 
-export function tieName(graph: PeopleGraph, step: JoinStep) {
+const whoOf = (step: JoinStep) => (step.kind === 'accompanied' ? step.from : step.to);
+const ofOf = (step: JoinStep) => (step.kind === 'accompanied' ? step.to : step.from);
+
+const facesWell = (graph: PeopleGraph, step: JoinStep) => {
+  if (ofOf(step) === PROPHET_AGENT) return true;
+  if (whoOf(step) === PROPHET_AGENT) return false;
+  if (step.kind === 'parent') return false;
+  if (step.kind === 'spouse') return graph.nodes.get(whoOf(step))?.sex !== 'MALE';
+  return true;
+};
+
+export function facing(graph: PeopleGraph, step: JoinStep): JoinStep {
+  if (facesWell(graph, step)) return step;
+  const back = step.kind === 'inlaw' ? { ...step, from: step.to, to: step.from } : turned(graph, step);
+  return facesWell(graph, back) ? back : step;
+}
+
+export function tieName(graph: PeopleGraph, toward: JoinStep) {
+  const step = facing(graph, toward);
   const from = graph.nodes.get(step.from)!;
   const to = graph.nodes.get(step.to)!;
   const [who, of] = step.kind === 'accompanied' ? [from, to] : [to, from];
@@ -200,7 +219,8 @@ export function tieName(graph: PeopleGraph, step: JoinStep) {
 
 export const genitive = (name: string) => name.replace(/^أب[وا](?= )/u, 'أبي').replace(/^ذو(?= )/u, 'ذي');
 
-export function stepClause(graph: PeopleGraph, step: JoinStep, nameOf: (node: GraphNode) => string = (n) => n.name) {
+export function stepClause(graph: PeopleGraph, toward: JoinStep, nameOf: (node: GraphNode) => string = (n) => n.name) {
+  const step = facing(graph, toward);
   const from = graph.nodes.get(step.from)!;
   const to = graph.nodes.get(step.to)!;
   const doubt = step.link.disputed ? ' على خلاف' : step.link.anonymous ? ' فيما قيل' : '';

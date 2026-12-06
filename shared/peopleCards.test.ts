@@ -31,6 +31,11 @@ describe('the «صلة بينهم» cards', () => {
     }
   });
 
+  it("name a story's group by the story's own name, never «من» before it, which would break its case («من القينتان يوم العيد»)", () => {
+    const qaynatan = sources.find(source => source.id === 'story:' + (storiesJson as { slug: string; name: string }[]).find(story => story.name === 'القينتان يوم العيد')!.slug)!;
+    expect(qaynatan.name).toBe('القينتان يوم العيد');
+  });
+
   it('give «أصهاره» only for a man, each wife followed by her father, two fathers or more (one father of two wives is a pair)', () => {
     const inLaws = items.filter(each => each.startsWith('inlaws:'));
     expect(inLaws.length).toBeGreaterThan(0);

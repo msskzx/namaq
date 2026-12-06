@@ -66,7 +66,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
           {withSettings && <IconButton name="الإعدادات" Icon={Settings} label="الإعدادات" onPress={onSettings} />}
           {search && <View style={{ flex: 1, minWidth: 0, maxWidth: TOP_BAR_SEARCH_MAX }}>
             {typeof search === 'function'
-              ? <SearchOpener palette={palette} label="البحث" onPress={search} />
+              ? <SearchOpener palette={palette} label="البحث" hint="ابحث في كل شيء" onPress={search} />
               : <SearchField {...search} palette={palette} style={{ height: 40 }} />}
           </View>}
           {center ? null : children}

@@ -61,45 +61,38 @@ test.describe('a new user', () => {
       await expect(page).toHaveURL(/\/compare/);
     });
 
-    // Owner, 2026-11-28: one mushaf button on the pair card; its sheet names each ayah, and each opens the mushaf.
-    test('the pair card\'s one mushaf button asks which ayah, then opens the mushaf', async ({ page }) => {
+    // Owner, 2026-12-06 (أ): the pair card's own view tools sit in a strip inside the card; under it only افتح, احفظ, شارك
+    // (and ⋯). The mushaf is a long press on an ayah, so no mushaf button; in the matrix one tree half switches to the tree
+    // or opens the mutashabihat.
+    test('the pair card\'s tools sit in a strip inside it, and its one tree half switches to the tree or opens the mutashabihat', async ({ page }) => {
       await open(page, '/');
-      const read = page.getByRole('button', { name: 'اقرأ في المصحف', exact: true }).first();
-      await read.scrollIntoViewIfNeeded();
-      await read.click();
-      const sides = page.getByRole('button', { name: /^اقرأ .+ في المصحف$/ });
-      await expect(sides).toHaveCount(2);
-      await sides.first().click();
-      await expect(page).toHaveURL(/\/mushaf\?at=/);
-    });
-
-    // Owner, 2026-11-28: in the matrix, the switch to the tree and the way to the mutashabihat share one tree button.
-    test('the pair card\'s one tree button switches to the tree or opens the mutashabihat', async ({ page }) => {
-      await open(page, '/');
-      // The feed's pairs change by the day, and a pair outside any tree has no tree button: take the first
-      // pair's button row that has one (before the switch «المتشابهات», after it «عرض المصفوفة»).
+      // The feed's pairs change by the day, and a pair outside any tree has no tree half: take the first pair whose strip has one.
       const post = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true })
-        .locator('xpath=ancestor::div[.//*[@aria-label="مشاركة"]][1]')
-        .filter({ has: page.getByRole('button', { name: /^(المتشابهات|عرض المصفوفة)$/ }) }).first();
-      const tree = post.getByRole('button', { name: 'المتشابهات', exact: true });
+        .locator('xpath=ancestor::div[.//*[@role="toolbar"][@aria-label="أدوات البطاقة"]][1]')
+        .filter({ has: page.getByRole('toolbar', { name: 'أدوات البطاقة' }).getByRole('button', { name: 'المتشابهات', exact: true }) }).first();
+      const strip = post.getByRole('toolbar', { name: 'أدوات البطاقة' });
+      const tree = strip.getByRole('button', { name: 'المتشابهات', exact: true });
       const sheet = page.getByRole('heading', { name: 'المتشابهات', exact: true }).locator('xpath=..');
       await page.mouse.move(195, 500);
       await expect(async () => {
         if (!await tree.count()) await page.mouse.wheel(0, 3000);
-        expect(await tree.count(), 'no pair in the feed has a tree button').toBeGreaterThan(0);
+        expect(await tree.count(), 'no pair in the feed has a tree half').toBeGreaterThan(0);
       }).toPass({ timeout: 20_000 });
       await tree.scrollIntoViewIfNeeded();
+      for (const name of ['استوديو القراءة', 'الآيات المحيطة']) await expect(strip.getByRole('button', { name, exact: true })).toHaveCount(1);
+      await expect(post.getByRole('button', { name: 'اقرأ في المصحف', exact: true })).toHaveCount(0);
       await tree.click();
       await sheet.getByRole('button', { name: 'عرض الشجرة', exact: true }).click();
-      await expect(post.getByRole('button', { name: 'عرض المصفوفة', exact: true })).toBeVisible();
-      await post.getByRole('button', { name: 'عرض المصفوفة', exact: true }).click();
-      await post.getByRole('button', { name: 'المتشابهات', exact: true }).click();
+      await tree.click();
+      await expect(sheet.getByRole('button', { name: 'عرض المصفوفة', exact: true })).toBeVisible();
+      await sheet.getByRole('button', { name: 'عرض المصفوفة', exact: true }).click();
+      await tree.click();
       await sheet.getByRole('button', { name: 'افتح في متشابهات القرآن', exact: true }).click();
       await expect(page).toHaveURL(/\/branches/);
     });
 
     // Owner, 2026-11-19: no box inside a feed card, and the buttons sit in the row under the card, not in it.
-    test('the tree quiz card holds no box and keeps its buttons under the card, before and after the answer', async ({ page }) => {
+    test('the tree quiz card holds no box, its question buttons in a strip inside it and the rest under it, before and after the answer', async ({ page }) => {
       await open(page, '/');
       const head = page.getByRole('heading', { name: 'أكمل المتشابهات', exact: true }).first();
       await expect(head).toBeAttached({ timeout: 20_000 });
@@ -115,15 +108,21 @@ test.describe('a new user', () => {
         return sides && parseFloat(style.borderTopLeftRadius) >= 10;
       }).length);
       expect(await boxes()).toBe(0);
-      // The hint is the card's own button: it waits in the row with the quiz buttons.
-      await expect(row.getByRole('button', { name: /^تلميح/ })).toHaveCount(1);
-      await expect(card.getByRole('button', { name: /^تلميح/ })).toHaveCount(0);
+      // The question's own buttons, «تلميح» and «تحقق», are a strip at the foot of the card; the row keeps the card's
+      // general ones (owner, 2026-12-05, option ب).
+      const strip = card.getByRole('toolbar', { name: 'أدوات السؤال' });
+      await expect(strip.getByRole('button', { name: /^تلميح/ })).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^(تلميح|تحقق)/ })).toHaveCount(0);
       // «تحقق» with nothing typed shows the answer (owner, 2026-11-21).
-      await row.getByRole('button', { name: 'تحقق', exact: true }).click();
+      await strip.getByRole('button', { name: 'تحقق', exact: true }).click();
       // Answered, the matrix draws no frame of its own, and its buttons join the same row.
       await expect(row.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
       await expect(card.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(0);
       expect(await boxes()).toBe(0);
+      // Owner, 2026-12-05: answered, the row had two shares and a second open drawn as a link out of the app. The card's
+      // own open and share stand for the matrix's.
+      await expect(row.getByRole('button', { name: /^(شارك البطاقة|مشاركة)$/ })).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^افتح/ })).toHaveCount(1);
     });
 
     test.describe('the mutashabih cards', () => {
@@ -301,6 +300,29 @@ test.describe('a new user', () => {
   test.describe('with the tafsir picked', () => {
     test.use({ seed: { interests: '["tafsir","hifz"]', 'interests-surprise': '0' } });
 
+    // Owner, 2026-12-06 (أ): the ayah shows once. When al-Sa'di quotes it whole his words stand alone; when he quotes only parts,
+    // the named ayah alone (no neighbouring mushaf lines) sits above them. The feed's tafsir card is picked by the day, so the
+    // test fixes the day and first checks the card is the one it means.
+    for (const [day, ayah, whole] of [['2026-12-08T10:00:00', 'المائدة ٤', true], ['2026-12-16T10:00:00', 'الأعراف ١٦٧', false]] as const) {
+      test(`the tafsir card on ${ayah} shows the ayah once, ${whole ? 'in al-Sa\'di\'s whole quote' : 'alone above his words'}`, async ({ page }) => {
+        await page.clock.setFixedTime(new Date(day));
+        await open(page, '/');
+        const head = page.getByRole('heading', { name: 'من التفسير', exact: true }).first();
+        await expect(async () => {
+          await page.mouse.move(380, 500);
+          await page.mouse.wheel(0, 2000);
+          await expect(head).toBeAttached({ timeout: 1000 });
+        }).toPass({ timeout: 30_000 });
+        const plain = (text: string) => text.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/ٱ/g, 'ا');
+        expect(plain((await head.locator('xpath=following-sibling::*[1]').textContent())!)).toBe(ayah);
+        const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+        const text = (await card.textContent())!;
+        // Our mushaf's Uthmani text writes the wasla alef; al-Sa'di's quotes never do.
+        expect(text.includes('ٱ')).toBe(!whole);
+        expect(text.trimStart().startsWith('﴿')).toBe(whole);
+      });
+    }
+
     test('a card\'s buttons sit on the right, open first, the «⋯» of «ليس من اهتماماتي» alone on the left, and its source line opens a sheet', async ({ page }) => {
       // Owner, 2026-11-20 (sketch reference-place/every-card-2-dark.png): like an Instagram post.
       await open(page, '/');
@@ -373,8 +395,8 @@ test.describe('a new user', () => {
   test('the feed asks a question of every quiz kind in turn', async ({ page }) => {
     test.setTimeout(180_000);
     // Each round asks about half the interests, each in its own kind in turn by the round and the day.
-    const kinds = ['في أي سورة؟', 'أكمل المتشابهات', 'سمّع بقية الآية', 'قارن الموضعين', 'أوائل السور', 'ما معنى؟', 'لأي آية هذا التفسير؟', 'ما الأسلوب؟', 'ما المصطلح؟', 'ما إعرابها؟', 'كيف يقرؤها؟',
-      'التحفة: أكمل البيت', 'التحفة: البيت التالي', 'التحفة: حكم الحرف', 'أين يلتقي النسبان؟', 'صاحب المنقبة', 'ما صلته به؟', 'في أي سنة كان؟', 'السيرة والغزوات', 'من راوي الحديث؟', 'أكمل الحديث'];
+    const kinds = ['في أي سورة؟', 'أكمل المتشابهات', 'سمّع بقية الآية', 'قارن الموضعين', 'أوائل السور', 'ما المعنى؟', 'لأي آية هذا التفسير؟', 'ما الأسلوب؟', 'ما المصطلح؟', 'ما إعرابها؟', 'كيف يقرؤها؟',
+      'التحفة: أكمل البيت', 'التحفة: البيت التالي', 'التحفة: حكم الحرف', 'أين يلتقي النسبان؟', 'صاحب المنقبة', 'ما الصلة بينهما؟', 'في أي سنة كان؟', 'السيرة والغزوات', 'من راوي الحديث؟', 'أكمل الحديث'];
     const seen = new Set<string>();
     for (const days of [0, 1, 2, 3, 4, 5, 6]) {
       await page.clock.setFixedTime(new Date(Date.now() + days * 86_400_000));
@@ -424,7 +446,7 @@ test.describe('a new user', () => {
     // Every card shares (owner, 2026-11-22): the question as it stands, answered here, as one picture.
     test('an answered question card shares as a picture', async ({ page }) => {
       await open(page, '/');
-      const head = page.getByRole('heading', { name: 'بمَ لُقّب؟', exact: true }).first();
+      const head = page.getByRole('heading', { name: 'ما اللقب؟', exact: true }).first();
       await expect(head).toBeAttached({ timeout: 20_000 });
       const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
       await card.getByRole('button').filter({ hasText: /\S/, hasNot: page.getByRole('heading') }).first().click();
@@ -480,19 +502,18 @@ test.describe('a new user', () => {
   test.describe('with the prophets picked', () => {
     test.use({ seed: { interests: '["prophets"]', 'interests-surprise': '0' } });
 
-    test('the prophets card is the story map opened at a group, and a dot opens the story page at its top', async ({ page }) => {
+    test('the prophets card lists its group\'s events across, a cell per surah with its ayat, and opens the story at its top', async ({ page }) => {
       await open(page, '/');
       await page.mouse.move(380, 500);
-      const story = page.getByRole('heading', { name: /^قصة .* في القرآن$/ }).first();
+      // Each cell is labelled by its event, its surah and its ayat (home feed audit, 2026-12-06: no sideways titles, no empty surah rows).
+      const cells = page.getByLabel(/^[^،]+، [^،]+، [^،]*آي[^،]*$/);
       await expect(async () => {
         await page.mouse.wheel(0, 3000);
-        await expect(story).toBeAttached({ timeout: 1000 });
+        await expect(cells.first()).toBeAttached({ timeout: 1000 });
       }).toPass({ timeout: 20_000 });
-      const card = story.locator('xpath=ancestor::div[.//*[@aria-label="افتح القصة"] and .//*[contains(@aria-label, " آي")]][1]');
-      // A dot is labelled by its event, its surah and its ayat.
-      const dots = card.getByRole('button', { name: /، .*، .*آي/ });
-      expect(await dots.count()).toBeGreaterThan(1);
-      await dots.first().click();
+      expect(await cells.count()).toBeGreaterThan(1);
+      await cells.first().scrollIntoViewIfNeeded();
+      await cells.first().click();
       // A new reader lands on the story's top, not scrolled to an event (owner, 2026-11-14).
       await expect(page).toHaveURL(/\/prophets\/[^/?]+$/);
     });
@@ -500,6 +521,8 @@ test.describe('a new user', () => {
 
   test('the search finds a surah and opens it', async ({ page }) => {
     await open(page, '/');
+    // The closed box says what it searches, as every other page's search box does (home feed audit, 2026-12-05).
+    await expect(page.getByRole('button', { name: 'البحث' })).toContainText('ابحث في كل شيء');
     await page.getByRole('button', { name: 'البحث' }).click();
     await page.getByLabel('ابحث في كل شيء').fill('الكهف');
     await page.getByRole('link', { name: `١٨ ${S(18)}` }).click();

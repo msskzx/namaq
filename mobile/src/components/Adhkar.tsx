@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import { Bed, Bell, BellOff, ChevronLeft, ChevronRight, Check, Moon, Mosque, RotateCcw, Sun, Sunrise } from 'lucide-react-native';
-import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrTarget, dhikrVirtue, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
+import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrPromise, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource } from '@shared/adhkarCite';
 import { searchPattern } from '@shared/bookReader';
 import { counted, num } from '@shared/quran/arabicNumber';
@@ -43,16 +43,16 @@ function QuranPage({ item, palette, onTap }: { item: Dhikr; palette: Palette; on
 }
 
 export function DhikrBody({ item, palette, lit, virtue = true, onTap }: { item: Dhikr; palette: Palette; lit?: string; virtue?: boolean; onTap?: () => void }) {
-  const saying = dhikrSaying(item);
-  const worth = virtue ? dhikrVirtue(item) : undefined;
+  const promise = virtue ? dhikrPromise(item) : undefined;
+  const saying = promise && item.content.kind === 'text' ? [promise] : dhikrSaying(item);
   return <>
     {saying.length
       ? <Preserved passage={saying} quran={palette.quote} lit={lit ? [lit] : []} band={bandTone(palette, 'mark')} selectable={!onTap}
           style={{ color: palette.ink, fontSize: 21, lineHeight: 40, textAlign: 'right' }} />
       : <QuranPage item={item} palette={palette} onTap={onTap} />}
-    {worth && (
+    {promise && item.content.kind === 'quran' && (
       <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-        <Text style={{ color: palette.accent }}>{item.content.kind === 'quran' ? 'فضلها ' : 'فضله '}</Text>«<Preserved passage={worth} quran={palette.quote} selectable={false} />»
+        «<Preserved passage={promise} quran={palette.quote} selectable={false} />»
       </Text>
     )}
   </>;

@@ -1,10 +1,10 @@
-# اختبار مخصص
+# اختبار فردي
 
 `mobile/src/app/(tabs)/(quizzes)/quiz/solo.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["اختبار مخصص"]
+  me["اختبار فردي"]
   style me stroke-width:3px
   in0(["الاختبارات"]) --> me
   me -- "ابدأ الاختبار" --> out0["الاختبار"]

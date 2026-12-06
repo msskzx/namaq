@@ -171,6 +171,22 @@ test('the mutashabih tab opens on its index by surah; a row opens its card, whic
   await expect(page.getByText(/^والجواب عن ذلك من وجهين/).filter({ visible: true })).toBeVisible();
 });
 
+test("a card's kinds of difference are rows: the kind, its words, and a circle that a tap fills to link its places", async ({ page }) => {
+  // Owner, 2026-12-05 (sketch mutashabih-rows, option ب): a pill means a button, so the kinds are plain rows; the circle at
+  // a row's end says it can be tapped, and fills in its lines' colour when on.
+  await open(page, '/branches');
+  await page.getByRole('button', { name: 'ابحث' }).click();
+  const box = page.getByLabel('ابحث عن عبارة مشتركة بين آيتين أو أكثر');
+  await box.fill('رب اجعل هذا');
+  await box.press('Enter');
+  const row = page.getByRole('checkbox', { name: /^اربط مواضع / }).filter({ visible: true }).first();
+  await expect(row).not.toBeChecked();
+  await row.click();
+  await expect(row).toBeChecked();
+  await row.click();
+  await expect(row).not.toBeChecked();
+});
+
 test.describe('branches', () => {
   // These tests are about the tree. Every card opens as its matrix (no setting picks the tree since 2026-11-23), so each
   // test switches the open card to its tree with the card's own button.

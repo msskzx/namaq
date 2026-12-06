@@ -1,5 +1,8 @@
-import { expect, open, tab, tapOutside, test } from './fixtures';
+import { expect, open, openSource, tab, tapOutside, test } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
+import people from '../../shared/data/tarajim/people.json';
+import { laqabFacts, type NameFact } from '../../shared/tarajimNames';
+import type { AppPerson } from '../../shared/tarajim';
 
 // The tarajim tab (owner, 2026-11-18; a hub since 2026-11-19, the full list on its own page): only the people whose Siyar
 // entry is converted (shared/data/tarajim/people.json), each with a page built from the entry, and the nasab tree where lines meet.
@@ -37,6 +40,11 @@ test('the nasab tree shows where two lines meet', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'محمد ﷺ' })).toBeVisible();
   await page.getByRole('tab', { name: 'النص' }).click();
   await expect(page.getByText('يلتقيان في: عبد المطلب')).toBeVisible();
+  // How the names were gathered is said in the sources, not under the drawing (owner, 2026-12-05).
+  const note = page.getByText(/^الأسماء كما في نسب كل علَم في سير أعلام النبلاء/);
+  await expect(note).toHaveCount(0);
+  await openSource(page);
+  await expect(note).toBeVisible();
 });
 
 // The hub's «النسب» opens the nasab page on the Prophet ﷺ, Abu Bakr and Umar, with no search over it (owner, 2026-12-04:
@@ -205,32 +213,34 @@ test('between two people shows the chain that joins them, with its pages', async
   // The drawing first, in the page's card (owner, 2026-11-20); the sentence that says it on «النص».
   await expect(page.getByRole('button', { name: 'حمزة بن عبد المطلب', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'النص' }).click();
-  await expect(page.getByText(drawn('أمُّ الزبير بن العوام'), { exact: false })).toBeVisible();
+  // Named from the child, as every father or mother and child in the drawing is (owner, 2026-12-05).
+  await expect(page.getByText(drawn('الزبير بن العوام ابنُ صفية'), { exact: false })).toBeVisible();
   await page.getByRole('tab', { name: 'الرسم' }).click();
   await page.getByRole('button', { name: 'أضف' }).click();
   await page.getByRole('button', { name: /^العباس/ }).click();
-  await expect(page.getByRole('button', { name: /^العباس/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^العباس بن / })).toBeVisible();
 });
 
 // The person page draws what we have of him (owner, 2026-11-19): «نسبه» as the book's text (2026-11-23), «حياته» on the timeline
 // (sketch timeline-events/sketch-dark.png, screens 1 and 4), «صلاته» as the ring.
 test('the person page gives his nasab, draws his life and his ties', async ({ page }) => {
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
-  // His full name as the book gives it, with no drawing of it (owner, 2026-11-23); the tree is for comparing, on the button,
-  // which opens the comparison on its list of people.
+  // His full name as the book gives it, with no drawing of it (owner, 2026-11-23).
   await expect(page.getByText(drawn('الزُّبَيْرُ بنُ العَوَّامِ'), { exact: false }).first()).toBeVisible();
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(1);
-  await page.getByRole('button', { name: 'قارن نسبه بغيره' }).click();
-  await expect(page).toHaveURL(/\/nasab\?.*pick=1/);
-  await page.goBack();
-  // The top bar's «شجرة النسب» shows his tree, with no search over it (owner, 2026-12-04).
-  await page.getByRole('button', { name: 'شجرة النسب' }).click();
+  // The card's «النسب» opens his tree, and «أضف» there brings others to compare (owner, 2026-12-06: «قارن» said nothing).
+  await page.getByRole('button', { name: 'شجرة نسبه، وقارنه بغيره' }).click();
   await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'أضف' }).click();
+  // The list comes first and the keyboard only when the field is tapped (owner, 2026-12-05).
+  await expect(page.getByRole('button', { name: 'محمد ﷺ' })).toBeVisible();
+  await expect(page.getByPlaceholder('ابحث باسم أو كنية أو لقب')).not.toBeFocused();
   await page.goBack();
-  // The ties row opens the same tree, as on the ties page's row (owner, 2026-12-04).
+  // The top bar holds only «رجوع» (owner, 2026-12-06); the ties row opens his tree, with no search over it (owner, 2026-12-04).
+  await expect(page.getByRole('button', { name: 'شجرة النسب' })).toHaveCount(0);
   await page.getByRole('button', { name: 'النسب', exact: true }).click();
   await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goBack();
   // His ties round him: his mother opens her own page.
   await expect(page.getByRole('link', { name: /^أمه: صفية/ })).toBeVisible();
@@ -293,7 +303,7 @@ test('his virtues put the Prophet\'s ﷺ words first with their pages, his looks
 test('the person page heads with his facts, maps his battles and gives the ayah revealed about him', async ({ page }) => {
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
   await expect(page.getByText('أسلم وعمره', { exact: true })).toBeVisible();
-  await expect(page.getByText('عند عروة', { exact: true })).toBeVisible();
+  await expect(page.getByText('عند عروة', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/ترجمته في الكتاب/)).toHaveCount(0);
   const yarmuk = page.getByRole('button', { name: 'معركة اليرموك', exact: true }).last();
   await yarmuk.scrollIntoViewIfNeeded();
@@ -304,4 +314,28 @@ test('the person page heads with his facts, maps his battles and gives the ayah 
   await ayah.scrollIntoViewIfNeeded();
   await ayah.click();
   await expect(page).toHaveURL(/\/ayah\?key=3%3A172|\/ayah\?key=3:172/);
+});
+
+// Owner 2026-12-05 (option ج): the laqab card holds a chip per laqab of the person, and al-Dhahabi's sentence follows the chosen one.
+test.describe('with the laqabs picked', () => {
+  test.use({ seed: { interests: '["laqab"]', 'interests-surprise': '0' } });
+
+  test('a laqab card switches its book sentence with its chips', async ({ page }) => {
+    const [first, second] = laqabFacts(people as unknown as AppPerson[]).filter((fact, _, all) => all.filter(other => other.person === fact.person).length > 1);
+    const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
+    const opening = (fact: NameFact) => bare(fact.fact.sentences![0].split('،')[0]);
+    await open(page, '/');
+    await page.getByRole('radio', { name: 'الألقاب', exact: true }).click();
+    const group = page.getByRole('radiogroup', { name: `ألقاب ${first.person.name}` }).first();
+    for (let i = 0; i < 80 && !(await group.count()); i++) await page.mouse.wheel(0, 900);
+    await group.scrollIntoViewIfNeeded();
+    const card = group.locator('xpath=../..');
+    const said = async () => bare((await card.textContent()) ?? '');
+    for (const [shown, hidden] of [[first, second], [second, first]]) {
+      await group.getByRole('radio', { name: shown.name, exact: true }).click();
+      await expect(group.getByRole('radio', { name: shown.name, exact: true })).toBeChecked();
+      await expect.poll(said).toContain(opening(shown));
+      expect(await said()).not.toContain(opening(hidden));
+    }
+  });
 });

@@ -17,11 +17,11 @@ export const TARAJIM_VIRTUE = 'TARAJIM_VIRTUE';
 export const TARAJIM_TIE = 'TARAJIM_TIE';
 export const TARAJIM_NASAB_NAME = 'أين يلتقي النسبان؟';
 export const TARAJIM_VIRTUE_NAME = 'صاحب المنقبة';
-export const TARAJIM_TIE_NAME = 'ما صلته به؟';
+export const TARAJIM_TIE_NAME = 'ما الصلة بينهما؟';
 export const TARAJIM_KUNYA = 'TARAJIM_KUNYA';
 export const TARAJIM_LAQAB = 'TARAJIM_LAQAB';
-export const TARAJIM_KUNYA_NAME = 'ما كنيته؟';
-export const TARAJIM_LAQAB_NAME = 'بمَ لُقّب؟';
+export const TARAJIM_KUNYA_NAME = 'ما الكنية؟';
+export const TARAJIM_LAQAB_NAME = 'ما اللقب؟';
 export const PROPHET_NAMES = 'PROPHET_NAMES';
 export const PROPHET_NAMES_NAME = 'أسماء النبي ﷺ';
 

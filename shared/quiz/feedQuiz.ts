@@ -4,15 +4,15 @@ import type { QuizTopic } from './settings';
 export const OPENINGS = 'OPENINGS';
 export type FeedQuizKind = QuizTopic | typeof OPENINGS;
 
-export const FEED_QUIZ_KINDS = ['SURAH', 'ORDER', 'ORDER_JUZ', 'SURAH_AIM', 'BRANCHES', 'RECITE', 'COMPARE', OPENINGS, 'MEANING', 'LEXICON_ROOT', 'TAFSIR', 'BALAGHA', 'TERM', 'IRAB', 'QIRAAT', 'QIRAAT_WHO', 'TUHFA_COMPLETE', 'TUHFA_NEXT', 'TUHFA_RULE', 'TARAJIM_NASAB', 'TARAJIM_NASAB_FILL', 'TARAJIM_VIRTUE', 'TARAJIM_TIE', 'TARAJIM_LIFE', 'TARAJIM_LAQAB', 'TARAJIM_KUNYA', 'PROPHET_NAMES', 'PROPHET_STORY', 'SIRA', 'HADITH_NARRATOR', 'HADITH_COMPLETE', 'HADITH_BOOK', 'HADITH_CHAIN', 'SAHIH_KITAB', 'ADHKAR_COMPLETE', 'ATLAS_WHERE', 'BAYQUNIYYA_COMPLETE'] as const satisfies readonly FeedQuizKind[];
+export const FEED_QUIZ_KINDS = ['SURAH', 'ORDER', 'ORDER_JUZ', 'SURAH_AIM', 'BRANCHES', 'RECITE', 'COMPARE', OPENINGS, 'MEANING', 'LEXICON_ROOT', 'TAFSIR', 'BALAGHA', 'TERM', 'IRAB', 'QIRAAT', 'QIRAAT_WHO', 'TUHFA_COMPLETE', 'TUHFA_NEXT', 'TUHFA_RULE', 'TARAJIM_NASAB', 'TARAJIM_NASAB_FILL', 'TARAJIM_VIRTUE', 'TARAJIM_TIE', 'TARAJIM_LIFE', 'TARAJIM_LAQAB', 'TARAJIM_KUNYA', 'PROPHET_NAMES', 'PROPHET_STORY', 'SIRA', 'HADITH_NARRATOR', 'HADITH_COMPLETE', 'HADITH_CHAIN', 'SAHIH_KITAB', 'ADHKAR_COMPLETE', 'ATLAS_WHERE', 'BAYQUNIYYA_COMPLETE'] as const satisfies readonly FeedQuizKind[];
 export type FeedKind = (typeof FEED_QUIZ_KINDS)[number];
 
 export const FEED_QUIZ_NAMES: Record<FeedQuizKind & string, string> = {
-  SURAH: 'في أي سورة؟', ORDER: 'رتّب السور', ORDER_JUZ: 'رتّب سور الجزء', SURAH_AIM: 'ما مقصود هذه السورة؟', BRANCHES: 'أكمل المتشابهات', RECITE: 'سمّع بقية الآية', COMPARE: 'قارن الموضعين', [OPENINGS]: 'أوائل السور', ENDS: 'سمّع الآية', MEANING: 'ما معنى؟', LEXICON_ROOT: 'في أي مادة؟',
+  SURAH: 'في أي سورة؟', ORDER: 'رتّب السور', ORDER_JUZ: 'رتّب سور الجزء', SURAH_AIM: 'ما مقصود هذه السورة؟', BRANCHES: 'أكمل المتشابهات', RECITE: 'سمّع بقية الآية', COMPARE: 'قارن الموضعين', [OPENINGS]: 'أوائل السور', ENDS: 'سمّع الآية', MEANING: 'ما المعنى؟', LEXICON_ROOT: 'في أي مادة؟',
   TAFSIR: 'لأي آية هذا التفسير؟', BALAGHA: 'ما الأسلوب؟', TERM: 'ما المصطلح؟', IRAB: 'ما إعرابها؟', QIRAAT: 'كيف يقرؤها؟', QIRAAT_WHO: 'مَن يقرأ هكذا؟',
   TUHFA_COMPLETE: 'التحفة: أكمل البيت', TUHFA_NEXT: 'التحفة: البيت التالي', TUHFA_RULE: 'التحفة: حكم الحرف',
-  TARAJIM_NASAB: 'أين يلتقي النسبان؟', TARAJIM_NASAB_FILL: 'أكمل النسب', TARAJIM_VIRTUE: 'صاحب المنقبة', TARAJIM_TIE: 'ما صلته به؟', TARAJIM_LIFE: 'في أي سنة كان؟', TARAJIM_LAQAB: 'بمَ لُقّب؟', TARAJIM_KUNYA: 'ما كنيته؟', PROPHET_NAMES: 'أسماء النبي ﷺ', PROPHET_STORY: 'في قصة مَن هذه الآية؟', SIRA: 'السيرة والغزوات',
-  HADITH_NARRATOR: 'من راوي الحديث؟', HADITH_COMPLETE: 'أكمل الحديث', HADITH_BOOK: 'من أخرجه؟', HADITH_CHAIN: 'من حدّث به؟', SAHIH_KITAB: 'في أيّ كتاب؟',
+  TARAJIM_NASAB: 'أين يلتقي النسبان؟', TARAJIM_NASAB_FILL: 'أكمل النسب', TARAJIM_VIRTUE: 'صاحب المنقبة', TARAJIM_TIE: 'ما الصلة بينهما؟', TARAJIM_LIFE: 'في أي سنة كان؟', TARAJIM_LAQAB: 'ما اللقب؟', TARAJIM_KUNYA: 'ما الكنية؟', PROPHET_NAMES: 'أسماء النبي ﷺ', PROPHET_STORY: 'في قصة مَن هذه الآية؟', SIRA: 'السيرة والغزوات',
+  HADITH_NARRATOR: 'من راوي الحديث؟', HADITH_COMPLETE: 'أكمل الحديث', HADITH_CHAIN: 'من حدّث به؟', SAHIH_KITAB: 'في أيّ كتاب؟',
   ADHKAR_COMPLETE: 'أكمل الذكر', ATLAS_WHERE: 'أين كانت؟', BAYQUNIYYA_COMPLETE: 'البيقونية: أكمل البيت',
 } as Record<FeedQuizKind & string, string>;
 

@@ -140,14 +140,31 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
   const units = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
   const folderOf = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, folder] as const)));
   // The sentence a tie rests on, as printed («غاب عن وقعة بدر في تجارة له بالشام…»).
-  const sentence = (entry: ProfileEntry) => {
+  const statementTexts = (entry: ProfileEntry) => {
     const from = units.get(entry.unit)!;
-    // Each statement is its own quote, set apart as merged ties are («…» «…»): a claim and the word on it do not run together.
-    const text = from.statements.filter((s) => entry.statementIds.includes(s.id))
-      .map((s) => s.spans.map((id) => renderSpanRecord(folderOf.get(entry.unit)!, from.spans.find((span) => span.id === id)!, root)).join(' '))
-      .join('» «');
-    return arabicCommas(text);
+    return from.statements.filter((s) => entry.statementIds.includes(s.id))
+      .map((s) => arabicCommas(s.spans.map((id) => renderSpanRecord(folderOf.get(entry.unit)!, from.spans.find((span) => span.id === id)!, root)).join(' ')));
   };
+  // A statement's spans as the edition prints them: spans that follow on (a space or a page turn between them) are one run;
+  // words the statement leaves out between two spans start a new run, so no run joins words the page does not.
+  const statementRuns = (entry: ProfileEntry) => {
+    const from = units.get(entry.unit)!;
+    const folder = folderOf.get(entry.unit)!;
+    return from.statements.filter((s) => entry.statementIds.includes(s.id)).flatMap((s) => {
+      const runs: ReturnType<typeof locateSpanRecord>[][] = [];
+      for (const id of s.spans) {
+        const here = locateSpanRecord(folder, from.spans.find((span) => span.id === id)!, root);
+        const last = runs.at(-1)?.at(-1);
+        const followsOn = last && (last.key === here.key ? /^\s*$/u.test(last.body.slice(last.end, here.start))
+          : /^\s*$/u.test(last.body.slice(last.end)) && /^\s*$/u.test(here.body.slice(0, here.start)));
+        if (followsOn) runs.at(-1)!.push(here);
+        else runs.push([here]);
+      }
+      return runs.map((run) => arabicCommas(run.map((one) => one.text).join(' ')));
+    });
+  };
+  // Each statement is its own quote, set apart as merged ties are («…» «…»): a claim and the word on it do not run together.
+  const sentence = (entry: ProfileEntry) => statementTexts(entry).join('» «');
   const people = new Map(catalog.people.map((person) => [person.slug, person]));
   const battles = new Map(catalog.battles.map((battle) => [battle.slug, battle.name]));
   const events = new Map(catalog.events.map((event) => [event.slug, event.name]));
@@ -273,6 +290,8 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     }
     const of = (predicate: ProfileEntry['predicate']) => entries.filter((entry) => entry.predicate === predicate);
     const facts = (predicate: ProfileEntry['predicate']) => of(predicate).map(fact);
+    // A laqab or title with the book's sentences that give it («فَتُدْعَى أَيْضاً: أُمَّ المَسَاكِيْنِ؛ لِكَثْرَةِ مَعْرُوْفِهَا»).
+    const told = (entry: ProfileEntry): PersonFact => ({ ...fact(entry), sentences: statementRuns(entry) });
     // A name read from the text may be in the genitive or accusative («أبي العاص» after «بن»): it reads as a name.
     const nominative = (text: string) => text.replace(/^(?:أبي|أبا|ابي|ابا)(?=\s)/u, 'أبو').replace(/^(?:ذي|ذا)(?=\s)/u, 'ذو');
     const nameOf = (other: string, mention?: string) => strip(people.get(other)?.name ?? battles.get(other) ?? events.get(other) ?? nominative(strip(mention ?? mentioned.get(other) ?? other)));
@@ -309,11 +328,11 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     // A title two passages give («الصادق» from Ibn Mas'ud, «الأمين» from al-Dhahabi) is one chip with both pages and sayers.
     const titles: PersonTitle[] = [];
     for (const entry of of('title')) {
-      const title: PersonTitle = { ...fact(entry), title: entry.classified ?? '', name: titleNames.get(entry.classified ?? '') ?? entry.text };
+      const title: PersonTitle = { ...told(entry), title: entry.classified ?? '', name: titleNames.get(entry.classified ?? '') ?? entry.text };
       const seen = titles.findIndex((other) => other.title === title.title);
       if (seen < 0) { titles.push(title); continue; }
       const kept = titles[seen];
-      titles[seen] = { ...kept, text: `${kept.text}؛ ${title.text}`, refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
+      titles[seen] = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
     }
     const fullName = facts('name.full')[0];
     // A parent no word round their mentions sexes is the father when the child's printed name runs on to him («عدي بن
@@ -340,8 +359,8 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       // The book's other readings of the name («وقيل: …», each with its sayer), shown after the heading's.
       ...(facts('name.full').length > 1 && { otherNames: facts('name.full').slice(1).map((fact) => ({ ...fact, text: nominativeName(fact.text) })) }),
       nasab: fullName ? nasabOf(fullName.text) : [],
-      kunya: facts('name.kunya'),
-      laqab: facts('name.laqab'),
+      kunya: of('name.kunya').map(told),
+      laqab: of('name.laqab').map(told),
       nameVariants: facts('name.variant'),
       titles,
       appearance: of('appearance').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),

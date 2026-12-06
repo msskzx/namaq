@@ -5,6 +5,7 @@ import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import itqan from '@shared/data/quran/itqanBalagha';
 import { num } from '@shared/quran/arabicNumber';
+import { partLit } from '@shared/quran/quranText/bands';
 import { ITQAN_BOOK, ITQAN_EDITION, itqanAt, itqanCredit, itqanPage, itqanPassage, type ItqanParagraph } from '@shared/quran/itqanBalagha';
 import Preserved from '@/ui/Preserved';
 import { KASHSHAF_BOOK, KASHSHAF_EDITION, kashshafAt, kashshafCredit, kashshafPage, kashshafSentences, litWords, type KashshafData } from '@shared/quran/kashshaf';
@@ -47,7 +48,7 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
   const body = (
     <>
       <Card palette={palette} pad={[10, 14]}>
-        <LitAyat ayat={[{ words, lit: span }]} menu={false} palette={palette} />
+        <LitAyat ayat={[{ words, lit: partLit(span, words.length) }]} menu={false} palette={palette} />
       </Card>
       {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); onShown?.(book); }} palette={palette} />}
       {book === 'itqan'

@@ -24,6 +24,7 @@ export interface PersonFact {
   disputed?: true;
   anonymous?: true;
   lead?: string;
+  sentences?: string[];
   value?: number | string;
   sahih?: SahihQuote[];
 }
@@ -85,7 +86,7 @@ export interface AppPerson {
 export const TITLE_SPEAKER_AUTHOR = 'الذهبي';
 
 export function kunyaName(text: string) {
-  return text.replace(/[ً-ْٰـ]/g, '').trim().replace(/^(?:أبا|أبي|ابا|ابي)(?=\s)/u, 'أبو').replace(/^(?:ذا|ذي)(?=\s)/u, 'ذو');
+  return text.replace(/[ً-ْٰـ]/g, '').replace(/(?:^|\s)-([^-]+)-(?=\s|$)/gu, ' $1').replace(/\s+/gu, ' ').trim().replace(/^(?:أبا|أبي|ابا|ابي)(?=\s)/u, 'أبو').replace(/^(?:ذا|ذي)(?=\s)/u, 'ذو');
 }
 
 
@@ -142,11 +143,6 @@ export function namePieces(text: string, names: readonly string[]): { text: stri
   }
   if (at < text.length) out.push({ text: text.slice(at), name: false });
   return out;
-}
-
-export function sayerAt(fact: PersonFact): Sayer | undefined {
-  if (fact.by.length === 0) return undefined;
-  return said(`عند ${fact.by.map(name => name.replace(/^(?:أبو|أبا)(?= )/u, 'أبي')).join('، ')}`);
 }
 
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';

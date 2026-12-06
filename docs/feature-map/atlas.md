@@ -7,9 +7,11 @@ flowchart RL
   me["الغزوات والمعارك"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["التراجم"]) --> me
+  in1(["عادت إليك"]) --> me
+  in2(["العلم"]) --> me
+  in3(["مدونتي"]) --> me
+  in4(["البحث"]) --> me
+  in5(["التراجم"]) --> me
   me -- "افتح ‹›" --> out0["الغزوة"]
   me -.-> sheet0{{"DrawerSheet"}}
 ```
@@ -17,8 +19,10 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
 - [التراجم](tarajim.md)
 
 ## What it opens

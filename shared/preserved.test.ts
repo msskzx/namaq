@@ -10,7 +10,7 @@ import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
-import { ADHKAR, dhikrReport, dhikrSaying, dhikrVirtue } from './adhkar';
+import { ADHKAR, dhikrPromise, dhikrReport, dhikrSaying } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
 import itqan from './data/quran/itqanBalagha';
 import balaghaTerms from './data/quran/balaghaTerms';
@@ -33,8 +33,12 @@ import type { AppForty, AppHadith, RajabChapter } from './hadith';
 import forty from './data/hadith/forty.json';
 import rajab from './data/hadith/ibnRajab.json';
 import { compiledWords, gradeWords, rajabPieces, recordWords } from './hadith/fortyText';
+import rahmanBuilt from './data/quran/rahmanHadith.json';
+import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith } from './quran/scenes/rahman';
+import { kirmaniLines, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
+import { ENTRY_NUMBER, kunyaFacts, laqabFacts, namePassages } from './tarajimNames';
 import { BALAGHA_DEVICES, kashshafAt, kashshafSentences, type KashshafData } from './quran/kashshaf';
 
 const ROOT = join(__dirname, '..');
@@ -46,22 +50,21 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 
 // see docs/release-plan.md
 const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts'];
+  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tarajimNames.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
 const STILL_RUNS: Record<string, readonly string[]> = {
-  tafsirRuns: ['mobile/src/components/quran/text/BookRuns.tsx', 'mobile/src/components/scenes/RahmanPage.tsx'],
+  tafsirRuns: ['mobile/src/components/quran/text/BookRuns.tsx'],
   kashshafRuns: [],
-  nameRuns: ['mobile/src/components/scenes/RahmanPage.tsx'],
+  nameRuns: [],
   quoteRuns: [],
   runsIn: ['mobile/src/screens/book.tsx'],
 };
-const STILL_TEXT_READS = ['mobile/src/components/RahmanScene.tsx', 'mobile/src/components/scenes/RahmanPage.tsx',
-  'mobile/src/ui/SourceLine.tsx'];
+const STILL_TEXT_READS = ['mobile/src/ui/SourceLine.tsx'];
 const STILL_IMPORT_BOOKS = [
   'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
   'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
-  'mobile/src/components/WordSheet.tsx', 'mobile/src/components/scenes/RahmanPage.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
+  'mobile/src/components/WordSheet.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
   'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
 ];
 const STILL_REPORT_READS = ['mobile/src/screens/stories.tsx'];
@@ -85,6 +88,23 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer|passage)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
     expect(using(REPORT_READ).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_REPORT_READS);
     expect(using(/\b(?:splitRoute|opening)\(|\broute\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_ROUTE_STRINGS);
+  });
+
+  it("draws on every laqab and kunya card al-Dhahabi's sentences that hold the name, as stored, cut only of the entry's number", () => {
+    const laqabs = laqabFacts(people as unknown as AppPerson[]);
+    const kunyas = kunyaFacts(people as unknown as AppPerson[]);
+    expect(laqabs.length).toBeGreaterThan(0);
+    expect(kunyas.length).toBeGreaterThan(0);
+    expect(laqabs.some(({ fact }) => fact.sentences?.some(one => ENTRY_NUMBER.test(one)))).toBe(true);
+    expect(kunyas.some(({ fact }) => namePassages(fact).length)).toBe(true);
+    for (const { person, fact } of [...laqabs, ...kunyas]) {
+      const said = namePassages(fact).map(one => bookText(one.text));
+      if (laqabs.some(laqab => laqab.fact === fact)) expect(said.length, person.slug).toBeGreaterThan(0);
+      for (const one of said) {
+        expect(fact.sentences!.some(stored => stored.endsWith(one)) && !ENTRY_NUMBER.test(one), `${person.slug}: «${one}»`).toBe(true);
+        expect(one, person.slug).toContain(fact.text);
+      }
+    }
   });
 
   it("draws every balagha quote as stored: al-Suyuti's paragraphs whole, al-Qazwini's definition named as cut (lines of his text joined across pages)", () => {
@@ -118,8 +138,22 @@ describe("a book's words reach the screen only through Preserved, as the book ha
         expect(part.cut === true, item.id).toBe(bookText(part.text) !== report);
       }
       expect(parts.map(part => bookText(part.text)).join(' '), `${item.id}: what the card says`).toBe(item.content.kind === 'text' && item.content.text);
-      const worth = dhikrVirtue(item);
-      if (worth) expect(report, `${item.id}: its virtue`).toContain(bookText(worth.text));
+    }
+  });
+
+  it("names the cut of a dhikr's promise: one unbroken stretch of its report from where the speech or its clause opens, holding who says it, the saying and the reward, and the Prophet's ﷺ word when another speaks it (al-Kursi)", () => {
+    const promised = ADHKAR.filter(item => item.virtueQuote);
+    expect(promised.length).toBeGreaterThan(0);
+    for (const item of promised) {
+      const report = bookText(dhikrReport(item).text);
+      const promise = bookText(dhikrPromise(item)!.text);
+      const at = report.indexOf(promise);
+      expect(at, `${item.id}: «${promise}»`).toBeGreaterThanOrEqual(0);
+      expect(report.slice(0, at), `${item.id}: opens a speech or clause`).toMatch(/[":]\s*$/);
+      for (const piece of [item.occasionQuote, item.virtueQuote!, ...(item.promiseThrough ? [item.promiseThrough] : []), ...(item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : [])].filter(piece => report.includes(piece)))
+        expect(promise, `${item.id}: keeps «${piece}»`).toContain(piece);
+      expect(dhikrPromise(item)!.cut, item.id).toBe(promise !== report);
+      if (item.promiseThrough) expect(report, `${item.id}: «${item.promiseThrough}»`).toContain(item.promiseThrough);
     }
   });
 
@@ -286,6 +320,40 @@ describe("a book's words reach the screen only through Preserved, as the book ha
         expect(bookText(chain.text) + bookText(words.text), `${book} ${n}`).toBe(route.text);
       }
     }
+  });
+
+  it("draws the Rahman scene's hadith, al-Sa'di and al-Kirmani whole, its names marked without moving a letter", () => {
+    const pieces: Passage[] = [];
+    const built = Object.entries(rahmanBuilt as Record<string, BuiltHadith>);
+    expect(built.length).toBeGreaterThan(0);
+    for (const [id, one] of built) {
+      const { narrator, words } = rahmanHadithWords(id);
+      expect(narrator ? bookText(narrator.text) : undefined, id).toBe(one.narrator);
+      expect(bookText(words.text), id).toBe(one.text);
+      pieces.push(words);
+    }
+    const sadi = tafsirSadiOf(SADI_OPENING.key)!;
+    const opening = sadiOpeningWords()!;
+    expect(bookText(opening.words.text)).toBe(sadiOpening(sadi.text));
+    expect(sadi.text).toContain(bookText(opening.words.text));
+    expect(bookText(opening.words.text)).toContain(bookText(rahmanTeaserWords()!.words.text));
+    pieces.push(opening.words);
+    const kirmani = rahmanSections([]).flatMap(section => section.blocks).flatMap(block => (block.kind === 'kirmani' ? [block.key] : []));
+    expect(kirmani.length).toBeGreaterThan(0);
+    for (const key of kirmani) {
+      const lines = kirmaniLines(key);
+      expect(lines.map(line => bookText(line.text)).join('\n'), key).toBe(kirmaniOn(key).quote);
+      pieces.push(...lines);
+    }
+    let named = 0;
+    for (const piece of pieces) {
+      for (const run of tafsirRuns(bookText(piece.text))) {
+        const marked = rahmanMarks('أثنى علي عبدي')(run.text);
+        expect(marked.map(one => one.text).join('')).toBe(run.text);
+        named += marked.filter(one => one.mark === 'name').length;
+      }
+    }
+    expect(named).toBeGreaterThan(0);
   });
 
   it("draws each of the Forty whole: every record, grade, compiler's text and Ibn Rajab paragraph joins back to the stored text", () => {

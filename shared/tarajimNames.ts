@@ -1,5 +1,6 @@
 import namesSkip from './data/tarajim/namesQuizSkip.json';
 import { bareName } from './tarajimLine';
+import { passage, type Passage } from './bookText';
 import { kunyaName, type AppPerson, type PersonFact } from './tarajim';
 
 export type NameFact = { person: AppPerson; name: string; fact: PersonFact };
@@ -33,3 +34,11 @@ export function laqabFacts(people: readonly AppPerson[]): NameFact[] {
     });
   });
 }
+
+export const ENTRY_NUMBER = /^[٠-٩]+ - /u;
+
+export const namePassages = (fact: PersonFact): Passage[] =>
+  (fact.sentences ?? []).filter(text => text.includes(fact.text)).map(text => passage('siyar', Number(fact.refs[0]?.page ?? 0), text.replace(ENTRY_NUMBER, ''), true));
+
+export const laqabsOf = (person: AppPerson): NameFact[] => laqabFacts([person]);
+export const kunyasOf = (person: AppPerson): NameFact[] => kunyaFacts([person]);

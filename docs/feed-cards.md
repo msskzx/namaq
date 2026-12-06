@@ -28,13 +28,13 @@ a rule of Tuhfat al-Atfal (من تحفة الأطفال, the rule's verses as on
 opening the poem at the first verse; `TuhfaPost` from `shared/tajwid/passages.ts`, phone only), a dhikr of the adhkar page (من الأذكار, its times and how often in the
 head, drawn by `DhikrBody`, the page's own card body, opening the page at its card; `DhikrPost`, phone only, under الأذكار), a hadith term of al-Bayquniyya (من مصطلح الحديث, the term's name in the head and its card from the terms page, the verses as printed with nothing marked, opening the term on the terms page; `HadithTermPost`, phone only, under مصطلح الحديث), and the quiz cards in `FEED_QUIZ_NAMES`
 (`shared/quiz/feedQuiz.ts`): في أي سورة؟, أكمل المتشابهات, سمّع بقية الآية, قارن الموضعين,
-أوائل السور, سمّع الآية, ما معنى؟, في أي مادة؟ (`shared/quiz/lexiconRoot.ts`: a word of an ayah, coloured, and the Mukhtar al-Sihah heading that holds its root, among three headings of the book that look like it; see docs/plans/muajam.md), the four ayah quizzes below, ما المصطلح؟ (`shared/quiz/balaghaTermQuiz.ts`: a term's
+أوائل السور, سمّع الآية, ما المعنى؟, في أي مادة؟ (`shared/quiz/lexiconRoot.ts`: a word of an ayah, coloured, and the Mukhtar al-Sihah heading that holds its root, among three headings of the book that look like it; see docs/plans/muajam.md), the four ayah quizzes below, ما المصطلح؟ (`shared/quiz/balaghaTermQuiz.ts`: a term's
 definition with its name hidden, four terms to pick from, each choice linking to its definition once answered), the three Tuhfat al-Atfal questions, البيقونية: أكمل البيت (`shared/quiz/bayquniyya.ts`: a verse's first half, its second half among four real halves of the poem, the look-up the poem, then the verse's term card once answered), في قصة مَن هذه الآية؟ (`shared/quiz/prophetStory.ts`: an ayah of a prophet's story that names no prophet, from a passage where a near ayah names him, that ayah its source; the look-up the passage in the mushaf; «افتح» opens the story), السيرة والغزوات (shared/quiz/sira.ts), the five tarajim questions
 (أين يلتقي النسبان؟, صاحب المنقبة and ما صلته به؟, `shared/quiz/tarajim.ts`; في أي سنة كان؟, `shared/quiz/life.ts`:
 the year of an event or story of someone's «حياته», or of a person's death (battles are the sira quiz's); two years where
 the sources give two, the wrong choices of the same shape and none near; the look-up his timeline; أكمل النسب,
 `shared/quiz/nasabFill.ts`: a person's nasab as boxes, every other one blank, one blank asked at a time from other fathers
-the entries name, of the answer's shape; the look-up the nasab written out), بمَ لُقّب؟ and ما كنيته؟ (each its own interest), أسماء النبي ﷺ (several right choices, under السيرة), and the four hadith questions (من راوي الحديث؟, أكمل الحديث, من أخرجه؟ and من حدّث به؟: al-Bukhari's chain
+the entries name, of the answer's shape; the look-up the nasab written out), بمَ لُقّب؟ and ما كنيته؟ (each its own interest), أسماء النبي ﷺ (several right choices, under السيرة), and the three hadith questions (من راوي الحديث؟, أكمل الحديث and من حدّث به؟; «من أخرجه؟» waits on branch `release-2` until more books give it real choices: al-Bukhari's chain
 with one narrator left out, the wrong choices narrators of other chains named nowhere in this hadith's records;
 `shared/quiz/hadith.ts`), في أيّ كتاب؟ (`shared/quiz/sahih.ts`: a bab heading of either Sahih and the kitab it stands in), and أكمل الذكر
 (`shared/quiz/adhkar.ts`: a text dhikr of the adhkar page with its last clause or last three words hidden, the wrong choices the
@@ -47,7 +47,7 @@ place; solo only, since a party draws choices as rows).
 The ayah quizzes (`shared/quiz/ayahQuizzes.ts`), whose questions are built once by `scripts/quran/buildAyahQuizzes.ts`
 (the app and the website only read the bank; hand review in `scripts/quran/ayahQuizReview.json`):
 - لأي آية هذا التفسير؟: only on short tafsir entries, al-Sa'di's whole comment on one ayah, never cut, the ayah's own
-  quotes hidden («…»); three whole ayat to pick from, no wrong one saying what the passage says (owner 2026-11-18).
+  quotes hidden («…») until the answer, then filled back in place (owner 2026-12-06); three whole ayat to pick from, no wrong one saying what the passage says (owner 2026-11-18).
 - ما الأسلوب؟: the words al-Suyuti quotes, coloured, and which of his headings he cites them under; wrong headings from
   his other chapters (ITQAN RULE: only places he surely means).
   Once answered, each choice opens its term's definition in a sheet (`TermChips`), from «مصطلحات البلاغة».
@@ -87,8 +87,10 @@ phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:
 Inside an interest, a drawn card and a text card take turns (`DRAWN_KINDS` in `shared/interests.ts`, `slotOf` in
 `shared/homeFeed.ts`). These cards add no quiz kind: their questions already exist («أين يلتقي النسبان؟», «ما صلته به؟»).
 
-لقب وصاحبه / كنية وصاحبها (`NamePost`, interests «الألقاب» and «الكنى»): one person's laqab or kunya large, the person
-under it, the book's words when they say more, and the person page's folded reference (lists from `shared/tarajimNames.ts`).
+لقب وصاحبه (`LaqabPost`, interest «الألقاب»; owner picked ج 2026-12-05): the person page's name head (`PersonNames`), a chip
+per laqab of theirs (the card's own one chosen, the others switch it), and al-Dhahabi's sentences that give the chosen laqab
+(`laqabPassages`, drawn by `Preserved`) with the laqab on the yellow band; who said it is in the sources sheet, not on the card (owner 2026-12-05). كنية وصاحبها (`KunyaPost`,
+interest «الكنى»): the kunya large, the person under it, the book's words when they say more. Lists from `shared/tarajimNames.ts`.
 
 The ayah cards (`AyahNotePost` in `HomeFeed.tsx`, lists in `shared/quran/ayahNotes.ts`), each kind under its own interest:
 من التفسير (an ayah al-Sa'di explains alone), من البلاغة (an ayah al-Suyuti surely names), من الإعراب (one word's line),
@@ -184,7 +186,7 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
 ## Cards to add
 
 من ألفاظ القرآن (built in the word-meanings
-work as «ما معنى؟»), من ترتيب السور, موضوعات السورة, أذكار الصباح/المساء,
+work as «ما المعنى؟»), من ترتيب السور, موضوعات السورة, أذكار الصباح/المساء,
 من ملاحظاتك.
 
 ## Quiz kinds to add

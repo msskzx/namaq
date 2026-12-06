@@ -61,6 +61,8 @@ export const mukhtarFolded = (index: number) => (folded ??= data.entries.map(ent
 const HEADING = /^[ء-ي]+(?: [ء-يـ]+){1,4}(?=:)/;
 export const mukhtarHeading = (index: number): string | null => (data.entries[index][0] ? data.entries[index][4].match(HEADING)?.[0] ?? null : null);
 export const headingLetters = (heading: string): string[] => heading.match(/[ء-ي]ـ?/g) ?? [];
+export const LETTER_GAP = '\u2003';
+export const spelledHeading = (heading: string) => headingLetters(heading).join(LETTER_GAP);
 
 export function mukhtarSearch(query: string): number[] {
   const typed = fold(query.trim());

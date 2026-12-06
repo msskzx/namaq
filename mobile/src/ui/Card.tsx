@@ -1,6 +1,5 @@
 import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { CARD_CAP_SHARE } from '@shared/homeFeed';
 import { CARD, type Palette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
@@ -8,6 +7,7 @@ import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
+import { FadeEdge } from '@/ui/FadeCut';
 import { InsideCard, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
@@ -65,10 +65,7 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
             {cap ? (
               <View style={{ maxHeight: most, overflow: 'hidden' }}>
                 <View style={{ gap: card.gap }} onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
-                {capped && <Svg pointerEvents="none" width="100%" height={FADE} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-                  <Defs><LinearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={palette.card} stopOpacity={0} /><Stop offset="1" stopColor={palette.card} stopOpacity={1} /></LinearGradient></Defs>
-                  <Rect width="100%" height={FADE} fill="url(#cap)" />
-                </Svg>}
+                {capped && <FadeEdge height={FADE} palette={palette} />}
               </View>
             ) : children}
           </Card>

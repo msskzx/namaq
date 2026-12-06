@@ -163,6 +163,7 @@ function settled(ayah: BranchAyah, word: number, role: string, lines: ReturnType
 
 function irabBank() {
   const roles = Object.keys(CASES);
+  const asked = new Map(roles.map(role => [role, 0]));
   const out: AyahQuizzes['irab']['questions'] = [];
   for (const ayah of ayat) {
     const lines = irabWordsAt(ayah.key);
@@ -178,12 +179,16 @@ function irabBank() {
     });
     if (!fit.length || dropped(`irab:${ayah.key}`)) continue;
     reseed(`irab:${ayah.key}`);
-    const { at, role } = fit[Math.floor(random() * fit.length)];
-    const same = SAME.find(pair => pair.includes(role)) ?? [role];
-    const others = shuffle(roles.filter(other => !same.includes(other)), random);
-    const partner = PARTNER[role] && !same.includes(PARTNER[role]) ? PARTNER[role] : others.find(other => CASES[other] !== CASES[role])!;
-    const third = others.find(other => other !== partner && CASES[other] !== CASES[partner] && !SAME.some(pair => pair.includes(other) && pair.includes(partner)))!;
-    out.push([ayah.key, at, roles.indexOf(role), roles.indexOf(partner), roles.indexOf(third)]);
+    const least = Math.min(...fit.map(each => asked.get(each.role)!));
+    const rarest = fit.filter(each => asked.get(each.role) === least);
+    const { at, role } = rarest[Math.floor(random() * rarest.length)];
+    asked.set(role, least + 1);
+    const mates = (one: string) => SAME.find(pair => pair.includes(one)) ?? [one];
+    const others = shuffle(roles.filter(other => !mates(role).includes(other)), random);
+    const partner = PARTNER[role] && !mates(role).includes(PARTNER[role]) ? PARTNER[role] : others.find(other => CASES[other] !== CASES[role])!;
+    const third = others.find(other => other !== partner && CASES[other] !== CASES[partner] && !mates(partner).includes(other))!;
+    const fourth = others.find(other => ![partner, third].some(taken => mates(taken).includes(other)))!;
+    out.push([ayah.key, at, roles.indexOf(role), roles.indexOf(partner), roles.indexOf(third), roles.indexOf(fourth)]);
   }
   return { roles, questions: out };
 }

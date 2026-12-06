@@ -68,7 +68,7 @@ describe('virtue skip list', () => {
   });
 });
 
-describe('ما صلته به؟', () => {
+describe('ما الصلة بينهما؟', () => {
   it('asks what one person is to another, never offering a tie that also holds between them', async () => {
     const { tieQuestions } = await import('./tarajim');
     const questions = tieQuestions();
@@ -106,7 +106,7 @@ describe('ابحث عن الجواب', () => {
   });
 });
 
-describe('بمَ لُقّب؟ and ما كنيته؟', () => {
+describe('ما اللقب؟ and ما الكنية؟', () => {
   const people = peopleJson as AppPerson[];
   const kinds = [[TARAJIM_LAQAB, laqabFacts(people)], [TARAJIM_KUNYA, kunyaFacts(people)]] as const;
 
@@ -128,6 +128,13 @@ describe('بمَ لُقّب؟ and ما كنيته؟', () => {
         }
       }
     }
+  });
+
+  it('shows a name as a name, without the edition dashes around «تعالى» (Khalid «سيف الله -تعالى-»)', () => {
+    const labels = [...kinds.flatMap(([family]) => nameQuestions(family, people, seededRandom(1))), ...prophetNameQuestions(people, seededRandom(3), 30)]
+      .flatMap(q => q.choices.map(c => c.labelArabic));
+    expect(labels.some(label => bareName(label) === bareName('سيف الله تعالى'))).toBe(true);
+    for (const label of labels) expect(label, label).not.toMatch(/(?:^|\s)-|-(?:\s|$)/u);
   });
 
   it('does not ask a kunya the name already shows, nor a laqab the sources do not give to one person alone', () => {

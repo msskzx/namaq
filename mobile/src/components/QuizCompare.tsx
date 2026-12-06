@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useFitReport, type OnFit } from '@/lib/useFit';
-import { BookSearch, SquareArrowOutUpLeft, type LucideProps } from 'lucide-react-native';
+import { BookSearch, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
 import { addCompareHint, blankWords, compareCorrections, compareHintsOf, compareLabel, comparePieces, type CompareAsk, type CompareLine } from '@shared/quiz/compareAnswers';
@@ -12,8 +12,10 @@ import { openCompare } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
+import QuizStrip from './QuizStrip';
 import IconButton from '@/ui/IconButton';
-import Card, { UnderCard } from '@/ui/Card';
+import Card, { UnderCard, useCardRow } from '@/ui/Card';
+import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks } from './recite/useRecite';
 import { writeBlank } from '@shared/quiz/writeBlanks';
@@ -49,8 +51,9 @@ function Bar({ name, label, onPress, Icon }: { name: string; label: string; onPr
 const Buttons = ({ children }: { children: React.ReactNode }) =>
   <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>{children}</View></UnderCard>;
 
-export function CompareInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit }: { question: Asked; typed: string[]; onType: (blank: number, text: string) => void; palette: Palette; header?: React.ReactNode;
+export function CompareInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit, onCheck }: { question: Asked; typed: string[]; onType: (blank: number, text: string) => void; palette: Palette; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
+  onCheck?: () => void;
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
@@ -62,6 +65,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
   const blanks = useMemo(() => ask.blanks.map((_, blank) => writeBlank(blank, blankWords(ask, blank))), [ask]);
   const write = useWriteBlanks({ id: `${ask.card}:${ask.asked.key}`, blanks, texts: typed, onType });
   const typing = useKeyboardShown();
+  const hint = () => (onHints ?? setOwn)(addCompareHint(ask, typed, hints));
   return (
     <View style={{ flex: 1 }}>
       {write.field}
@@ -76,9 +80,10 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
           </Line>
         </View>
       </ScrollView>
-      {!typing && <Buttons>
-        <Bar name="تلميح" label="تلميح: حرف آخر من كل فراغ" onPress={() => (onHints ?? setOwn)(addCompareHint(ask, typed, hints))} Icon={BookSearch} palette={palette} />
-      </Buttons>}
+      {!typing && (onCheck ? <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} />
+        : <Buttons>
+          <Bar name="تلميح" label="تلميح: حرف آخر من كل فراغ" onPress={hint} Icon={BookSearch} palette={palette} />
+        </Buttons>)}
     </View>
   );
 }
@@ -114,6 +119,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
+  const hosted = useCardRow();
   const linked = useLinked();
   const ask = question.compare;
   const rows = useMemo(() => compareCorrections(ask, typed), [ask, typed]);
@@ -143,8 +149,8 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
           <QuizSources sources={question.sources} palette={palette} />
         </View>
       </ScrollView>
-      {linked && <Buttons>
-        <Bar name="افتح" label="افتح في مقارنة السور" onPress={open} Icon={SquareArrowOutUpLeft} palette={palette} />
+      {linked && !hosted && <Buttons>
+        <OpenButton label="افتح في مقارنة السور" onPress={open} />
       </Buttons>}
     </View>
   );

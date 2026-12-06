@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { scheduleOnRN } from 'react-native-worklets';
 import { Text } from '@/ui/Text';
 import { ArrowLeftRight, Send } from 'lucide-react-native';
-import { rangeText, sharedWords, type EventView, type Place } from '@shared/quran/prophets/story';
+import { rangeText, type EventView, type Place } from '@shared/quran/prophets/story';
 import { compareTargetsFor, type CompareTarget } from '@/lib/compare';
 import { setIntent } from '@/lib/intent';
 import { readAyah } from '@/lib/openReader';
@@ -19,7 +19,7 @@ import { goTo } from '@/lib/ways';
 import IconButton from '@/ui/IconButton';
 import Card, { CardWithRow } from '@/ui/Card';
 import { sourcesOf } from '@/ui/SourceLine';
-import { storySource } from '@shared/quran/pieceSources';
+import { storySources } from '@shared/quran/pieceSources';
 import { FEATURE_ICON } from '@/components/featureIcons';
 
 const SWIPE = 60;
@@ -42,7 +42,6 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
   readable?: boolean;
   palette: Palette;
 }) {
-  const shared = sharedWords(places);
   const targets = useMemo(() => compareTargetsFor(places.flatMap(p => p.segments.flatMap(g => g.lines.map(line => `${p.surah}:${line.ayah}`)))), [places]);
   const [choosing, setChoosing] = useState<CompareTarget[] | null>(null);
   const x = useSharedValue(0);
@@ -62,7 +61,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
       x.set(withTiming(0, { duration: 200 }));
       if (far && (forward ? hasNext : hasPrev)) scheduleOnRN(step, forward);
     });
-  const share = (place: Place, k: number) => shareCard({ content: width => (
+  const share = (place: Place) => shareCard({ content: width => (
     <Card palette={palette} gap={4} style={{ width }}>
       <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{phase}</Text>
       <Text style={{ color: palette.ink, fontSize: 19, fontWeight: '700', lineHeight: 30 }}>{event.title}</Text>
@@ -70,7 +69,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
         <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '600' }}>{place.name}</Text>
         <Text style={{ flex: 1, color: palette.muted, fontSize: 13 }}>{place.segments.map(g => rangeText(g.range)).join('، ')}</Text>
       </View>
-      <PlaceText place={place} shared={shared[k]} palette={palette} />
+      <PlaceText place={place} palette={palette} />
     </Card>
   ) });
   const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
@@ -85,21 +84,21 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', lineHeight: 32 }}>{event.title}</Text>
         </View>
       </View>
-      {places.map((place, k) => (
+      {places.map(place => (
         <View key={place.surah} style={{ gap: 4 }} onLayout={e => onLayoutPlace(place.surah, e.nativeEvent.layout.y)}>
           <CardWithRow palette={palette} gap={4} picked={focus === place.surah}
-            source={sourcesOf([storySource([{ phase: 0, segments: place.segments.map(g => ({ surah: place.surah, range: g.range })) }], 0)])}
+            source={sourcesOf(storySources([{ phase: 0, segments: place.segments.map(g => ({ surah: place.surah, range: g.range })) }], 0))}
             lead={readable && <IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place.name} في المصحف`} onPress={() => readAyah(`${place.surah}:${place.segments[0].range[0]}`)} />}
             row={readable && <>
               <CompareButton place={place} targets={targets.filter(t => t.lead !== t.other && (t.lead === place.surah || t.other === place.surah))} onChoose={setChoosing} palette={palette} />
-              <IconButton name="شارك" Icon={Send} label={`شارك ${place.name}`} onPress={() => share(place, k)} />
+              <IconButton name="شارك" Icon={Send} label={`شارك ${place.name}`} onPress={() => share(place)} />
             </>}>
             {focus === place.surah && <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{event.title}</Text>}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '600' }}>{place.name}</Text>
               <Text style={{ flex: 1, color: palette.muted, fontSize: 13 }}>{place.segments.map(g => rangeText(g.range)).join('، ')}</Text>
             </View>
-            <PlaceText place={place} shared={shared[k]} palette={palette} />
+            <PlaceText place={place} palette={palette} />
           </CardWithRow>
         </View>
       ))}
