@@ -43,7 +43,8 @@ export const LIKENESS_TITLE: Record<Likeness, { ar: string; en: string }> = {
   root: { ar: 'نفس اللفظ أو الجذر', en: 'Same lemma or root' },
 };
 
-export const LIKENESS_SHORT: Record<Likeness, string> = { exact: 'الكلمة نفسها', written: 'ضبط مختلف', root: 'اللفظ أو الجذر' };
+const CHANGED_SHORT = 'تغيّر ضبطها أو صيغتها';
+export const LIKENESS_SHORT: Record<Likeness, string> = { exact: 'مطابقة تمامًا', written: CHANGED_SHORT, root: CHANGED_SHORT };
 export const SHARED_SHORT = 'كلمة مشتركة';
 
 const LIKENESS_ORDER: Likeness[] = ['exact', 'written', 'root'];
