@@ -2,9 +2,10 @@ import data from '@shared/data/hadith/units.json';
 import forty from '@shared/data/hadith/forty.json';
 import rajabFile from '@shared/data/hadith/ibnRajab.json';
 import { dataOf } from '@shared/appData';
+import { phoneHadith } from './later';
 import type { AppForty, AppHadith, AppHadithUnit, FortyEntry, RajabChapter } from '@shared/hadith';
 
-export const HADITH = data as AppHadith;
+export const HADITH = phoneHadith(data as AppHadith);
 
 export const hadithUnit = (id: string): AppHadithUnit | undefined => HADITH.units.find(unit => unit.id === id);
 

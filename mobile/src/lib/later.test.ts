@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { INTERESTS } from '@shared/interests';
-import { LATER_CARDS, LATER_QUIZZES, forPhone } from './later';
+import type { AppHadith } from '@shared/hadith';
+import units from '@shared/data/hadith/units.json';
+import { LATER_BOOKS, LATER_CARDS, LATER_QUIZZES, forPhone, phoneHadith } from './later';
 import { SOLO_KINDS } from './quiz';
 
 describe('release-2 items stay off the phone', () => {
@@ -18,5 +20,17 @@ describe('release-2 items stay off the phone', () => {
 
   it('are never offered as a quiz to play alone', () => {
     for (const kind of LATER_QUIZZES) expect(SOLO_KINDS).not.toContain(kind);
+  });
+
+  it('leave no hadith unit of a later book, and no link or quote into one, on the phone', () => {
+    const shared = units as AppHadith;
+    for (const book of LATER_BOOKS) expect(shared.units.some(unit => unit.book === book), book).toBe(true);
+    const phone = phoneHadith(shared);
+    const ids = new Set(phone.units.map(unit => unit.id));
+    for (const unit of phone.units) {
+      expect(LATER_BOOKS, unit.id).not.toContain(unit.book);
+      for (const item of [...unit.explains, ...unit.explainedBy, ...unit.sameEvent]) expect(ids.has(item.unit), unit.id).toBe(true);
+      for (const item of unit.sameEvent) expect(LATER_BOOKS, unit.id).not.toContain(item.source);
+    }
   });
 });
