@@ -2550,7 +2550,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 160,
+  "line": 150,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2568,10 +2568,10 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 266,
+  "line": 255,
   "owner": "PersonHero",
   "key": "tree",
-  "label": "قارن نسبه بغيره",
+  "label": "شجرة نسبه، وقارنه بغيره",
   "how": "goTo",
   "route": "/nasab",
   "opens": "النسب",
@@ -2586,7 +2586,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 285,
+  "line": 272,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2604,9 +2604,45 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 304,
+  "line": 291,
   "owner": "PersonPage",
   "key": "showBattle",
+  "label": null,
+  "how": "goTo",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 324,
+  "owner": "PersonPage",
+  "key": "onPress",
+  "label": "قارن حياته بغيره",
+  "how": "goTo",
+  "route": "/life",
+  "opens": "حياتهم جنبًا إلى جنب",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 335,
+  "owner": "PersonPage",
+  "key": "onPin",
   "label": null,
   "how": "goTo",
   "route": "/battle",
@@ -2625,24 +2661,6 @@
   "line": 337,
   "owner": "PersonPage",
   "key": "onPress",
-  "label": "قارن حياته بغيره",
-  "how": "goTo",
-  "route": "/life",
-  "opens": "حياتهم جنبًا إلى جنب",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 348,
-  "owner": "PersonPage",
-  "key": "onPin",
   "label": null,
   "how": "goTo",
   "route": "/battle",
@@ -2658,25 +2676,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 350,
-  "owner": "PersonPage",
-  "key": "onPress",
-  "label": null,
-  "how": "goTo",
-  "route": "/battle",
-  "opens": "الغزوة",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 359,
+  "line": 346,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -2694,7 +2694,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 360,
+  "line": 347,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -2712,7 +2712,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 361,
+  "line": 348,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -2730,7 +2730,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 405,
+  "line": 392,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -4348,7 +4348,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 20,
+  "line": 18,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -4361,20 +4361,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 22,
-  "owner": "PersonScreen",
-  "key": "tree",
-  "label": "شجرة النسب",
-  "how": "goTo",
-  "route": "/nasab",
-  "opens": "النسب",
-  "on": [
-   "الترجمة"
-  ]
- },
- {
-  "file": "mobile/src/screens/person.tsx",
-  "line": 29,
+  "line": 24,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,

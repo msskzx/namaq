@@ -10,7 +10,7 @@ export default function RootLetters({ heading, palette }: { heading: string | nu
       {headingLetters(heading).map((letter, at) => (
         <View key={at} style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           {at > 0 && <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: palette.rule }} />}
-          <Text style={{ color: palette.ink, fontSize: 30, lineHeight: 44 }}>{letter}</Text>
+          <Text style={{ color: palette.ink, fontSize: 30 }}>{letter}</Text>
         </View>
       ))}
     </View>

@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { CalendarDays, ChevronLeft, Link2, MapPin, Network, Waypoints } from 'lucide-react-native';
-import { factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, SAID_UNNAMED, sayerAt, saidBy, UNNAMED, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink, type Sayer } from '@shared/tarajim';
+import { factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, SAID_UNNAMED, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink, type Sayer } from '@shared/tarajim';
 import { surahName } from '@shared/quran/surahNames';
-import { counted, num } from '@shared/quran/arabicNumber';
+import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
 import { Text } from '@/ui/Text';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
@@ -20,6 +20,8 @@ import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { type Palette } from '@/lib/theme';
 import { personName, unvowelled } from '@/lib/tarajim';
+import { bareName } from '@shared/tarajimLine';
+import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLife } from '@/lib/life';
 import { battleOf } from '@/lib/battles';
 import { storiesOfPerson, storyAyatOf } from '@/lib/links';
@@ -28,8 +30,7 @@ import { citeSource } from '@shared/quiz/sources';
 import LifeTimeline from '@/components/LifeTimeline';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import Tabs from '@/ui/Tabs';
-import Saying from '@/ui/Saying';
-import FactCells, { type FactCell, type Reading } from '@/ui/FactCells';
+import FactCells, { type FactCell } from '@/ui/FactCells';
 import TitleCells from '@/ui/TitleCells';
 import QuoteBar from '@/ui/QuoteBar';
 import SahihSaying from '@/components/SahihSaying';
@@ -70,17 +71,6 @@ function Part({ n, title, palette, children, above, row, source, head, pad, gap 
       <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} row={row} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`}
         shareHead={<>{head}<Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
-  );
-}
-
-const sayerOf = (fact: PersonFact, many = false) => (fact.anonymous ? SAID_UNNAMED : many ? sayerAt(fact) : saidBy(fact));
-
-function Quote({ fact, palette, marked = false, many = false, children }: { fact: PersonFact; palette: Palette; marked?: boolean; many?: boolean;
-  children?: React.ReactNode }) {
-  return (
-    <Saying by={sayerOf(fact, many)} palette={palette}>
-      {children ?? <Text style={marked ? { ...body(palette), color: palette.green } : body(palette)}>{fact.text}</Text>}
-    </Saying>
   );
 }
 
@@ -166,19 +156,16 @@ function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
   </>;
 }
 
-const readingOf = (fact: PersonFact, value: string): Reading => ({ value,
-  by: fact.anonymous ? UNNAMED : sayerAt(fact) });
-
 function personCells(person: AppPerson, islam = false): FactCell[] {
   const f = person.sex === 'FEMALE';
   const { year, month, place, age } = person.died;
+  const months = wordsEither(month);
   return [
-    ...(islam && person.islamAge.length ? [{ key: 'islam', label: f ? 'أسلمت وعمرها' : 'أسلم وعمره', readings: person.islamAge.map(fact => readingOf(fact, ageOf(fact))) }] : []),
-    ...(year.length ? [{ key: 'year', Icon: CalendarDays, label: f ? 'وفاتها' : 'وفاته', readings: [
-      ...year.map(fact => readingOf(fact, yearOf(fact))), ...(islam ? month.map(fact => readingOf(fact, unvowelled(fact.text))) : [])] }] : []),
-    ...(islam && !year.length && month.length ? [{ key: 'month', label: f ? 'شهر وفاتها' : 'شهر وفاته', readings: month.map(fact => readingOf(fact, unvowelled(fact.text))) }] : []),
-    ...(place.length ? [{ key: 'place', Icon: MapPin, label: f ? 'ماتت في' : 'مات في', readings: place.map(fact => readingOf(fact, unvowelled(fact.text).replace(/^ب(?=ال)/u, ''))) }] : []),
-    ...(age.length ? [{ key: 'age', label: f ? 'عمرها' : 'عمره', readings: age.map(fact => readingOf(fact, ageOf(fact))) }] : []),
+    ...(islam && person.islamAge.length ? [{ key: 'islam', label: f ? 'أسلمت وعمرها' : 'أسلم وعمره', readings: [{ value: agesOf(person.islamAge) }] }] : []),
+    ...(year.length ? [{ key: 'year', Icon: CalendarDays, label: f ? 'وفاتها' : 'وفاته', readings: [{ value: yearsOf(year) }, ...(islam && months ? [{ value: months }] : [])] }] : []),
+    ...(islam && !year.length && months ? [{ key: 'month', label: f ? 'شهر وفاتها' : 'شهر وفاته', readings: [{ value: months }] }] : []),
+    ...(place.length ? [{ key: 'place', Icon: MapPin, label: f ? 'ماتت في' : 'مات في', readings: [{ value: placesOf(place) }] }] : []),
+    ...(age.length ? [{ key: 'age', label: f ? 'عمرها عند وفاتها' : 'عمره عند وفاته', readings: [{ value: agesOf(age) }] }] : []),
   ];
 }
 
@@ -246,16 +233,18 @@ function ties(person: AppPerson) {
   ].filter(tie => tie.links.length > 0);
 }
 
-const yearOf = (fact: PersonFact) => (typeof fact.value === 'number' ? `سنة ${num(fact.value)}هـ` : unvowelled(fact.text));
-const ageOf = (fact: PersonFact) => (typeof fact.value === 'number' ? counted(fact.value, ['سنة', 'سنتين', 'سنين']) : unvowelled(fact.text));
+
+const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
 
 export function PersonNames({ person, palette, others = true }: { person: AppPerson; palette: Palette; others?: boolean }) {
+  const otherNames = [...new Map([...(person.otherNames ?? []), ...person.nameVariants].map(fact => [bareName(fact.text), fact.text])).values()];
+  const line = { color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' } as const;
   return (
     <View style={{ gap: 2 }}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, lineHeight: 40, textAlign: 'right' }}>{personName(person)}</Text>
-      {person.fullName && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{`${saidBy(person.fullName) ? `${saidBy(person.fullName)} ` : ''}${person.fullName.text}`}</Text>}
-      {others && [...(person.otherNames ?? []), ...person.nameVariants].map((fact, i) => (
-        <Text key={i} style={{ color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' }}>{`${saidBy(fact) ?? 'وقيل:'} ${fact.text}`}</Text>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{personName(person)}</Text>
+      {person.fullName && <Text style={line}>{person.fullName.text}</Text>}
+      {others && otherNames.map(name => (
+        <Text key={name} style={line}>{BOOK_SAYS.test(unvowelled(name)) ? name : <><Text style={{ fontSize: 14 }}>وقيل </Text>{name}</>}</Text>
       ))}
     </View>
   );
@@ -263,25 +252,23 @@ export function PersonNames({ person, palette, others = true }: { person: AppPer
 
 function PersonHero({ person, palette, linked: asked }: { person: AppPerson; palette: Palette; linked?: boolean }) {
   const linked = useLinked(asked);
-  const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug, pick: '1' } });
-  const names = [...person.kunya.map(fact => ({ label: `كنيت${suffixOf(person)}`, fact, kunya: true })), ...person.laqab.map(fact => ({ label: `لقب${suffixOf(person)}`, fact, kunya: false }))];
+  const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
+  const kunya = either(person.kunya.map(fact => kunyaName(fact.text)));
+  const laqabs = [...new Map(person.laqab.map(fact => [bareName(kunyaName(fact.text)), kunyaName(fact.text)])).values()]
+    .filter(laqab => !person.titles.some(title => bareName(title.name) === bareName(laqab)));
   const f = person.sex === 'FEMALE';
   const head = <ShareHead title={personName(person)} palette={palette} />;
   return (
     <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${personName(person)}`} shareHead={head}
-      row={linked && person.fullName && <IconButton name="قارن" Icon={FEATURE_ICON.nasab} label={f ? 'قارن نسبها بغيرها' : 'قارن نسبه بغيره'} onPress={tree} />}>
+      row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
       <View style={{ padding: 16, paddingBottom: 14, gap: 10 }}>
         <PersonNames person={person} palette={palette} />
-        {names.map(({ label, fact, kunya }, i) => {
-          const value = kunya ? kunyaName(fact.text) : fact.text;
-          return saidBy(fact)
-            ? <Line key={i} label={label} palette={palette}><Quote fact={fact} palette={palette}><Text style={body(palette)}>{value}</Text></Quote></Line>
-            : <Text key={i} style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`${label} `}</Text>{value}</Text>;
-        })}
-        {person.titles.length > 0 && (
+        {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
+        {laqabs.length + person.titles.length > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {laqabs.map(laqab => <Chip key={laqab} label={laqab} on={false} small role="text" accessibilityLabel={`لقب${suffixOf(person)} ${laqab}`} palette={palette} />)}
             {person.titles.map(title => (
-              <Chip key={title.title} label={title.name} on={false} small palette={palette}
+              <Chip key={title.title} label={title.name} on={false} small role={linked && title.shared ? 'button' : 'text'} palette={palette}
                 onPress={linked && title.shared ? () => goTo({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
             ))}
           </View>
@@ -383,7 +370,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
             <AyahPageLink keys={keys} label={`${ayatName(keys)}${facts.some(fact => fact.kind === 'REVEALED_ABOUT') && !allRevealed ? (f ? ' · نزلت فيها' : ' · نزلت فيه') : ''}`} linked={linked} palette={palette} />
             {facts.map(fact => (fact.sahih
               ? <SahihSaying key={fact.text} fact={fact} names={namesOf(person)} palette={palette} />
-              : <QuoteBar key={fact.text} by={saidBy(fact)} pieces={namePieces(fact.text, namesOf(person))} palette={palette} size={17} />))}
+              : <QuoteBar key={fact.text} pieces={namePieces(fact.text, namesOf(person))} palette={palette} size={17} />))}
           </View>
         ))}
         {told.map(({ story, ayat: set, keys }) => (

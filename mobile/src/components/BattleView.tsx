@@ -20,7 +20,7 @@ function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) 
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.amber, fontSize: 15, textAlign: 'right' }}>{battleLine(battle)}</Text>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 44, lineHeight: 60, textAlign: 'right' }}>{battle.name}</Text>
+      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 44, textAlign: 'right' }}>{battle.name}</Text>
       {battle.location ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{battle.location.value}</Text> : null}
       {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={17} palette={palette} /> : null}
       <Refs refs={[battle.kind, battle.year, battle.location, battle.place].flatMap(value => value?.refs ?? [])} palette={palette} />
