@@ -1,8 +1,13 @@
 export const ADHKAR_OCCASIONS = ['morning', 'evening', 'waking', 'sleep', 'after-prayer'] as const;
 export type AdhkarOccasion = typeof ADHKAR_OCCASIONS[number];
 
+import { passage, type Passage } from './bookText';
+import witness from './adhkar/author-excerpts.json';
+import { surahName } from './quran/surahNames';
+import { num } from './quran/arabicNumber';
+
 export type AdhkarCitation = {
-  source: 'adhkar-nawawi' | 'nataij-afkar';
+  source: 'adhkar-nawawi' | 'nataij-afkar' | 'adhkar-nawawi-mustu';
   volume: number;
   page: number;
   report?: number;
@@ -31,10 +36,16 @@ export type Dhikr = {
   repeat?: { count: number; quote: string; scope: 'whole-selection' };
   instructionQuote?: string;
   virtueQuote?: string;
-  fullReport?: string;
+  promiseThrough?: string;
   noteQuote?: string;
-  fixes?: readonly { printed: string; reads: string; quote: string; citation: AdhkarCitation }[];
+  fixes?: readonly DhikrFix[];
+  reportFixes?: readonly DhikrFix[];
+  steps?: readonly DhikrStep[];
 };
+
+export type DhikrStep = { count: number; quote: string };
+
+export type DhikrFix = { printed: string; reads: string; quote: string; citation: AdhkarCitation };
 
 export const ADHKAR: readonly Dhikr[] = [
   {
@@ -118,8 +129,105 @@ export const ADHKAR: readonly Dhikr[] = [
     "occasionQuote": "إذَا اسْتَيْقَظَ أَحَدُكُمْ فَلْيَقُلْ"
   },
   {
+    "id": "waking-night-tens",
+    "occasions": [
+      "waking"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "كَبَّرَ عَشْرًا، وحَمِدَ عَشْرًا، وقَالَ: سُبْحان الله وبِحَمْدِهِ عَشْرًا، وقَالَ: سبحان القُدُوس عَشْرًا، وَاسْتَغْفَرَ عَشْرًا، وَهَلَّل عَشْرًا، ثُمَّ قالَ: اللَّهُمَّ إِني أعُوذُ بِكَ مِنْ ضِيقِ الدنيا وضِيقِ يَوْمِ القِيامَة عَشْرًا"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 20,
+      "url": "https://shamela.ws/book/1956/18",
+      "report": 41
+    },
+    "collections": [
+      "سنن أبي داود"
+    ],
+    "grades": [
+      {
+        "rank": "hasan",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث حسن، أخرجه أبو داود هكذا",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 1,
+          "page": 120,
+          "url": "https://shamela.ws/book/30108/131"
+        }
+      }
+    ],
+    "occasionQuote": "إذا هَبَّ منَ اللَّيْلِ",
+    "steps": [
+      {
+        "count": 10,
+        "quote": "كَبَّرَ عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وحَمِدَ عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وقَالَ: سُبْحان الله وبِحَمْدِهِ عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وقَالَ: سبحان القُدُوس عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وَاسْتَغْفَرَ عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "وَهَلَّل عَشْرًا"
+      },
+      {
+        "count": 10,
+        "quote": "ثُمَّ قالَ: اللَّهُمَّ إِني أعُوذُ بِكَ مِنْ ضِيقِ الدنيا وضِيقِ يَوْمِ القِيامَة عَشْرًا"
+      }
+    ]
+  },
+  {
+    "id": "waking-night-forgive",
+    "occasions": [
+      "waking"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "لا إلهَ إِلاَّ أنْتَ سُبْحانَكَ اللَّهُمَّ أسْتَغْفِرُكَ لِذَنْبِي، وأسألُكَ رَحْمَتَكَ، اللَّهُمَّ زِدْنِي عِلْمًا ولا تزغ قلبي بعد إذ هديتني، وَهَبْ لِي مِنْ لَدُنْكَ رَحْمَةً إنَّكَ أنت الوهاب"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 20,
+      "url": "https://shamela.ws/book/1956/18",
+      "report": 42
+    },
+    "collections": [
+      "سنن أبي داود"
+    ],
+    "grades": [
+      {
+        "rank": "hasan",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث حسن، أخرجه النسائي في الكبرى عن عبيد الله بن فضالة، عن المقرئ",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 1,
+          "page": 118,
+          "url": "https://shamela.ws/book/30108/128"
+        }
+      }
+    ],
+    "occasionQuote": "كان إذا استيقظ من الليل قالَ"
+  },
+  {
     "id": "prayer-peace",
-    "fullReport": "وروينا في \" صحيح مسلم \"، عن ثوبان ﵁ قال: كان رسول الله ﷺ إذا انصرف من صلاته استغفر ثلاثًا وقال: \" اللَّهُمَّ أنْتَ السَّلامُ وَمِنْكَ السَّلامُ، تَبارَكْتَ يا ذَا الجَلالِ وَالإِكْرامِ \". قيل للأوزاعي وهو أحد رواة الحديث: كيف الاستغفار؟ قال: تقول: اسْتَغْفِرُ اللَّهَ، أسْتَغْفِرُ اللَّهَ.",
     "occasions": [
       "after-prayer"
     ],
@@ -267,6 +375,55 @@ export const ADHKAR: readonly Dhikr[] = [
     ],
     "occasionQuote": "دُبُرَ كُلّ صَلاةٍ حين يسلم",
     "noteQuote": "قال ابن الزبير: وكان رسول الله ﷺ يهلّل بهنّ دُبُرَ كُلِّ صَلاةٍ"
+  },
+  {
+    "id": "prayer-after-prayers",
+    "occasions": [
+      "after-prayer"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "ثَلاثًا وَثَلاثِينَ تَسْبِيحَةً، وَثَلاثًا وَثَلاثِينَ تَحْمِيدَةً، وأرْبعًا وَثَلاثِينَ تَكْبِيرةً"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 72,
+      "url": "https://shamela.ws/book/1956/70",
+      "report": 187
+    },
+    "collections": [
+      "صحيح مسلم"
+    ],
+    "grades": [
+      {
+        "rank": "sahih",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث صحيح، أخرجه مسلم عن نصر بن علي",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 2,
+          "page": 268,
+          "url": "https://shamela.ws/book/30108/846"
+        }
+      }
+    ],
+    "occasionQuote": "دُبُرَ كُلّ صَلاةٍ مَكْتُوبَةٍ",
+    "steps": [
+      {
+        "count": 33,
+        "quote": "ثَلاثًا وَثَلاثِينَ تَسْبِيحَةً"
+      },
+      {
+        "count": 33,
+        "quote": "وَثَلاثًا وَثَلاثِينَ تَحْمِيدَةً"
+      },
+      {
+        "count": 34,
+        "quote": "وأرْبعًا وَثَلاثِينَ تَكْبِيرةً"
+      }
+    ],
+    "virtueQuote": "لاَ يَخِيبُ قائِلُهُنَّ أوْ فاعِلُهُنَّ"
   },
   {
     "id": "prayer-cowardice",
@@ -425,7 +582,8 @@ export const ADHKAR: readonly Dhikr[] = [
       "scope": "whole-selection"
     },
     "instructionQuote": "وإذَا صَلَّيْتَ الصُّبْحَ فَقُلْ كذَلِكَ",
-    "virtueQuote": "فإنَّكَ إذَا قُلْتَ ذلكَ ثُمَّ مُتَّ مِنْ لَيْلَتِكَ كُتِبَ لَكَ جِوَارٌ مِنْها"
+    "virtueQuote": "فإنَّكَ إذَا قُلْتَ ذلكَ ثُمَّ مُتَّ مِنْ لَيْلَتِكَ كُتِبَ لَكَ جِوَارٌ مِنْها",
+    "promiseThrough": "فإنَّكَ إنْ مُتَّ مِنْ يَوْمِكَ كُتِبَ لَكَ جِوَارٌ مِنْها"
   },
   {
     "id": "fajr-knowledge",
@@ -641,7 +799,6 @@ export const ADHKAR: readonly Dhikr[] = [
   },
   {
     "id": "morning-evening-name",
-    "fullReport": "وروينا في \" سنن أبي داود \" و\" الترمذي \" عن عثمان بن عفان ﵁ قال: قال رسول الله ﷺ: \" مَا مِنْ عَبْدٍ يَقُولُ في صَباحِ كُلّ يَوْمٍ وَمَساءِ كل ليلة: بِسْمِ اللَّهِ الَّذي لاَ يَضُرُّ مَعَ اسْمِهِ شئ فِي الأرْضِ وَلا في السَّماءِ وَهُوَ السَّمِيعُ العَلِيم، ثَلاثَ مَرَّاتٍ لَمْ يَضُرَّه شئ \" قال الترمذي: هذا حديث حسن صحيح، هذا لفظ الترمذي. وفي رواية أبي داود: \" لَم تُصِبْهُ فجأة بلاء \".",
     "occasions": [
       "morning",
       "evening"
@@ -1061,7 +1218,8 @@ export const ADHKAR: readonly Dhikr[] = [
     ],
     "occasionQuote": "مَنْ قالَ إِذَا أصْبَحَ",
     "instructionQuote": "وَإنْ قَالَهَا إِذَا أمْسَى كانَ له مِثْلُ ذلكَ حتى يصبح",
-    "virtueQuote": "كانَ لَهُ عِدْلُ رَقَبَةٍ مِنْ وَلَدِ إسْمَاعِيلَ ﷺ، وكُتِبَ لَهُ عَشْرُ حَسَنَاتٍ، وَحُطَّ عَنْهُ عَشْرُ سَيِّئاتٍ، وَرُفِعَ لَهُ عَشْرُ دَرَجاتٍ، وكانَ فِي حِرْزٍ مِنَ الشَّيْطانِ حتى يُمْسِيَ"
+    "virtueQuote": "كانَ لَهُ عِدْلُ رَقَبَةٍ مِنْ وَلَدِ إسْمَاعِيلَ ﷺ، وكُتِبَ لَهُ عَشْرُ حَسَنَاتٍ، وَحُطَّ عَنْهُ عَشْرُ سَيِّئاتٍ، وَرُفِعَ لَهُ عَشْرُ دَرَجاتٍ، وكانَ فِي حِرْزٍ مِنَ الشَّيْطانِ حتى يُمْسِيَ",
+    "promiseThrough": "وَإنْ قَالَهَا إِذَا أمْسَى كانَ له مِثْلُ ذلكَ حتى يصبح"
   },
   {
     "id": "morning-evening-wellness",
@@ -1264,6 +1422,54 @@ export const ADHKAR: readonly Dhikr[] = [
       }
     ],
     "occasionQuote": "إذا أوى إلى فراشه"
+  },
+  {
+    "id": "sleep-thirty-three",
+    "occasions": [
+      "sleep"
+    ],
+    "content": {
+      "kind": "text",
+      "text": "فَكَبِّرَا ثَلاثًا وَثَلاثِينَ، وَسَبِّحا ثَلاثًا وثَلاثِينَ، وَاحْمَدَا ثَلاَثًا وَثَلاثِينَ"
+    },
+    "citation": {
+      "source": "adhkar-nawawi",
+      "volume": 1,
+      "page": 89,
+      "url": "https://shamela.ws/book/1956/87",
+      "report": 252
+    },
+    "collections": [
+      "صحيحي البخاري ومسلم"
+    ],
+    "grades": [
+      {
+        "rank": "sahih",
+        "scholar": "ابن حجر العسقلاني",
+        "quote": "هذا حديث صحيح، أخرجه البخاري هكذا في الدعوات",
+        "citation": {
+          "source": "nataij-afkar",
+          "volume": 3,
+          "page": 30,
+          "url": "https://shamela.ws/book/30108/1076"
+        }
+      }
+    ],
+    "occasionQuote": "إذَا أوَيْتُما إلى فِرَاشِكُما، أوْ إذَا أخَذْتُما مَضَاجِعَكُما",
+    "steps": [
+      {
+        "count": 33,
+        "quote": "فَكَبِّرَا ثَلاثًا وَثَلاثِينَ"
+      },
+      {
+        "count": 33,
+        "quote": "وَسَبِّحا ثَلاثًا وثَلاثِينَ"
+      },
+      {
+        "count": 33,
+        "quote": "وَاحْمَدَا ثَلاَثًا وَثَلاثِينَ"
+      }
+    ]
   },
   {
     "id": "sleep-side",
@@ -1511,7 +1717,8 @@ export const ADHKAR: readonly Dhikr[] = [
       }
     ],
     "occasionQuote": "إذا أويتَ إلى فراشِكَ فاقرأ آيةَ الكرسي",
-    "virtueQuote": "فإنه لن يزالَ معكَ من الله تعالى حافظ، ولا يقربَك شيطانٌ حتى تُصْبِحَ"
+    "virtueQuote": "فإنه لن يزالَ معكَ من الله تعالى حافظ، ولا يقربَك شيطانٌ حتى تُصْبِحَ",
+    "promiseThrough": "فقال النبي ﷺ: صَدَقَكَ وَهُوَ كَذُوبٌ، ذَاكَ شَيطانٌ"
   },
   {
     "id": "sleep-punishment",
@@ -1730,6 +1937,32 @@ export const ADHKAR: readonly Dhikr[] = [
         }
       }
     ],
+    "reportFixes": [
+      {
+        "printed": "أن يقو",
+        "reads": "أن يقول",
+        "quote": "أنه أمر رجلًا إذا أخذ مضجعه أن يقول",
+        "citation": {
+          "source": "adhkar-nawawi-mustu",
+          "volume": 1,
+          "page": 173,
+          "url": "https://shamela.ws/book/13566/155",
+          "report": 237
+        }
+      },
+      {
+        "printed": "مضجعة",
+        "reads": "مضجعه",
+        "quote": "أنه أمر رجلًا إذا أخذ مضجعه أن يقول",
+        "citation": {
+          "source": "adhkar-nawawi-mustu",
+          "volume": 1,
+          "page": 173,
+          "url": "https://shamela.ws/book/13566/155",
+          "report": 237
+        }
+      }
+    ],
     "occasionQuote": "أمر رجلًا إذا أخذ مضجعة",
     "noteQuote": "قال ابن عمر: سمعتها من رسول الله ﷺ"
   },
@@ -1771,6 +2004,72 @@ export function adhkarFor(occasion: AdhkarOccasion): readonly Dhikr[] {
   return ADHKAR.filter(item => item.occasions.includes(occasion));
 }
 
+export const dhikrTarget = (item: Dhikr) => item.steps?.reduce((sum, step) => sum + step.count, 0) ?? item.repeat?.count ?? 1;
+
+export function stepAt(item: Dhikr, said: number): { step: DhikrStep; index: number; said: number } | undefined {
+  let before = 0;
+  for (const [index, step] of (item.steps ?? []).entries()) {
+    if (said < before + step.count || index === item.steps!.length - 1) return { step, index, said: Math.min(step.count, said - before) };
+    before += step.count;
+  }
+  return undefined;
+}
+
 export function dhikrById(id: string): Dhikr | undefined {
   return ADHKAR.find(item => item.id === id);
 }
+
+export const REPORT_NUMBER = /^[٠-٩]+ - /;
+
+export function reportText(report: number): string {
+  const paragraphs = (witness.reports as Record<string, string[]>)[String(report)];
+  if (!paragraphs) throw new Error(`al-Adhkar report ${report} is not in shared/adhkar/author-excerpts.json`);
+  return paragraphs.join(' ');
+}
+
+function reportOf(item: Dhikr): number {
+  const report = item.citation.report;
+  if (report === undefined) throw new Error(`${item.id} names no al-Adhkar report`);
+  return report;
+}
+
+const reportWords = (item: Dhikr): string =>
+  [...(item.fixes ?? []), ...(item.reportFixes ?? [])].reduce((words, fix) => words.replace(fix.printed, fix.reads), reportText(reportOf(item)).replace(REPORT_NUMBER, ''));
+
+export const dhikrReport = (item: Dhikr): Passage => passage('adhkar', reportOf(item), reportWords(item));
+
+export function dhikrSaying(item: Dhikr): readonly Passage[] {
+  if (item.content.kind !== 'text') return [];
+  const whole = reportWords(item);
+  return (item.content.parts ?? [item.content.text]).map(part => passage('adhkar', reportOf(item), part, part !== whole));
+}
+
+const NARRATOR_TURN = /(?:^|\s)[فو]?قال/u;
+
+export function dhikrPromise(item: Dhikr): Passage | undefined {
+  if (!item.virtueQuote) return undefined;
+  const whole = reportWords(item);
+  const pieces = [item.occasionQuote, ...dhikrSayingParts(item), item.virtueQuote, item.promiseThrough ?? ''].filter(Boolean).flatMap(piece => {
+    const at = whole.indexOf(piece);
+    return at < 0 ? [] : [{ from: at, to: at + piece.length }];
+  });
+  if (!pieces.length) return undefined;
+  const first = Math.min(...pieces.map(piece => piece.from));
+  const to = Math.max(...pieces.map(piece => piece.to));
+  const quote = whole.lastIndexOf('"', first);
+  const from = quote >= 0 && !NARRATOR_TURN.test(whole.slice(quote + 1, first)) ? quote + 1 : whole.lastIndexOf(':', first) + 1;
+  const text = whole.slice(from, to).trim();
+  return passage('adhkar', reportOf(item), text, text !== whole);
+}
+
+export const dhikrSayingParts = (item: Dhikr): readonly string[] => (item.content.kind === 'text' ? item.content.parts ?? [item.content.text] : []);
+
+const quranLine = (ranges: readonly { surah: number; from: number; to: number }[]) =>
+  ranges.map(range => `${surahName(range.surah)} ${num(range.from)}${range.to > range.from ? `–${num(range.to)}` : ''}`).join('، ');
+
+export const dhikrPlaces = (item: Dhikr): string | undefined => (item.content.kind === 'quran' ? quranLine(item.content.ranges) : undefined);
+
+export const dhikrLabel = (item: Dhikr): string => dhikrPlaces(item) ?? (item.content.kind === 'text' ? item.content.text : '');
+
+export const dhikrMatches = (item: Dhikr, pattern: RegExp): boolean =>
+  new RegExp(pattern.source).test([dhikrLabel(item), item.occasionQuote, item.virtueQuote ?? ''].join(' '));

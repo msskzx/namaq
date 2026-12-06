@@ -1,17 +1,17 @@
 import { createContext, useContext } from 'react';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
+import type { ReferenceLine } from '@shared/quiz/sources';
 
-export type Quote = { text: string; cite?: string; url?: string };
+export type Quote = ReferenceLine;
 
 export type Source = { line: string; quotes: Quote[]; links?: { label: string; url: string }[];
-  places?: string[]; editions?: string[] };
+  places?: string[]; editions?: string[]; fit?: string[]; notes?: string[] };
 
-type SourceSlot = { set: (id: string, source: Source | null) => void };
+type SourceSlot = { set: (id: string, sources: Source[] | null) => void };
 export const SourceSlotContext = createContext<SourceSlot | null>(null);
 
-export function useLiftSource(source: Source) {
+export function useLiftSources(sources: Source[]) {
   const slot = useContext(SourceSlotContext);
-  useLiftInto(slot, source);
+  useLiftInto(slot, sources);
   return !!slot;
 }
-

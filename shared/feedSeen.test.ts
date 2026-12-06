@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasSavedCard, savedOfSlot, backToVisit, freshPicks, growingPicks, isFresh, leftVisit, visitStart } from './feedSeen';
+import { hasSavedCard, savedOfSlot, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, visitStart } from './feedSeen';
 
 describe('feed seen', () => {
   const items = ['a', 'b', 'c', 'd', 'e'];
@@ -35,6 +35,15 @@ describe('feed seen', () => {
     expect(growingPicks(holder, [1], near, id, {}, 2, { tries: 2, prefer })).toEqual(['a', 'b']);
     expect(growingPicks(holder, [1], near, id, {}, 3, { tries: 5, prefer })).toEqual(['a', 'b', 'c']);
     expect(growingPicks(holder, [2], near, id, {}, 3, { tries: 5, prefer })).toEqual(['c', 'a', 'b']);
+  });
+
+  it('grows a new pick from the last one without changing the last one', () => {
+    const near = (offset: number) => ['a', 'b', 'x', 'y', 'c'][offset];
+    const prefer = (item: string) => item === 'c';
+    const first = growPicks<string>(undefined, [1], near, id, {}, 2, { tries: 2, prefer });
+    const grown = growPicks(first, [1], near, id, {}, 3, { tries: 5, prefer });
+    const reset = growPicks(grown, [2], near, id, {}, 3, { tries: 5, prefer });
+    expect([first.list, grown.list, reset.list]).toEqual([['a', 'b'], ['a', 'b', 'c'], ['c', 'a', 'b']]);
   });
 
   it('takes an item that is the number 0', () => {

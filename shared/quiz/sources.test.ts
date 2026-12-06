@@ -3,7 +3,7 @@ import { CHOICE_KINDS } from './kinds';
 import { seededRandom } from './feedQuiz';
 import { branchQuestions } from './branchQuestions';
 import { quizTrees } from './treeScope';
-import { ayahPlace, citeSource, mushafSource, MUSHAF_BOOK, referenceGroups, sourceEntries, type QuizSource } from './sources';
+import { ayahPlace, citeSource, mergeSources, mushafSource, MUSHAF_BOOK, notesOf, referenceGroups, sourceEntries, withNote, type QuizSource } from './sources';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 
@@ -38,6 +38,15 @@ describe('how a reference is written', () => {
     expect(groups[0].lines.map(line => line.text)).toEqual([MUSHAF_BOOK, `${ayahPlace('112:3')}، ص ٦٠٤`]);
   });
 
+  it('offers the line one whole mushaf place at a time, so a short line drops whole places, never part of one (owner, 2026-12-04)', () => {
+    const at = (key: string) => ({ book: MUSHAF_BOOK, at: `${ayahPlace(key)}، الجزء ١، الصفحة ١` });
+    const [one] = referenceGroups([at('1:1')]);
+    expect(one.fit).toBeUndefined();
+    const [two] = referenceGroups([at('1:1'), at('112:3')]);
+    expect(two.fit).toEqual([`المصحف · ${ayahPlace('1:1')}، الجزء ١، الصفحة ١`, `${ayahPlace('112:3')}، الجزء ١، الصفحة ١`]);
+    expect(two.fit!.join('، ')).toBe(two.title);
+  });
+
   it('names who says the words before them (owner, 2026-11-20)', () => {
     const [group] = referenceGroups([{ book: 'سير أعلام النبلاء', at: '١/٤١', quote: 'إن لكل نبي حواريًا', by: 'قال النبي ﷺ:' }]);
     expect(group.lines.map(line => line.text)).toEqual(['قال النبي ﷺ:', '«إن لكل نبي حواريًا»، ١/٤١']);
@@ -57,5 +66,20 @@ describe('how a reference is written', () => {
   it('reads the book apart from the place in a sira reference, so the collapsed line shows the book alone', () => {
     expect(citeSource({ text: 'خرج رسول الله', cite: 'سير أعلام النبلاء، السيرة ١، ص ٢٩٧', url: 'https://shamela.ws/book/10906/1' }))
       .toEqual({ book: 'سير أعلام النبلاء', at: 'السيرة ١، ص ٢٩٧', quote: 'خرج رسول الله', url: 'https://shamela.ws/book/10906/1' });
+  });
+});
+
+describe('a note on a list of books', () => {
+  const books = sourceEntries([{ book: 'سير أعلام النبلاء', author: 'الذهبي', at: '١/١' }, { book: 'السيرة النبوية', author: 'الذهبي', at: '١/٢٩' }]);
+  const note = 'الأسماء كما في نسب كل علم';
+
+  it('belongs to the list, not to any book\'s citation', () => {
+    const noted = withNote(books, note);
+    expect(noted.flatMap(entry => entry.quotes)).toEqual(books.flatMap(entry => entry.quotes));
+    expect(notesOf(noted)).toEqual([note]);
+  });
+
+  it('is said once when lists that carry it are merged', () => {
+    expect(notesOf(mergeSources([...withNote(books, note), ...withNote(books, note)]))).toEqual([note]);
   });
 });

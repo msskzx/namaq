@@ -1,6 +1,6 @@
 # رواية الصحيح
 
-`mobile/src/app/(tabs)/(hadith)/hadith-unit.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-unit.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -22,8 +22,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HadithUnitScreen` | (back) | [الحديث](hadith.md) | [screens/hadithUnit.tsx:52](../../mobile/src/screens/hadithUnit.tsx#L52) |
-|  | (open) | [رواية الصحيح](hadith-unit.md) | [screens/hadithUnit.tsx:56](../../mobile/src/screens/hadithUnit.tsx#L56) |
+| `HadithUnitScreen` | (back) | [الحديث](hadith.md) | [screens/hadithUnit.tsx:64](../../mobile/src/screens/hadithUnit.tsx#L64) |
+|  | (open) | [رواية الصحيح](hadith-unit.md) | [screens/hadithUnit.tsx:69](../../mobile/src/screens/hadithUnit.tsx#L69) |
 
 ## Sheets
 

@@ -4,16 +4,16 @@ import { num } from '@shared/quran/arabicNumber';
 import { searchWords, WORDS_COUNTING, WORDS_SOURCE } from '@shared/quran/words';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
+import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { useTabRetap } from '@/lib/tabRetap';
 import { words } from '@/lib/words';
 import { usePalette } from '@/lib/theme';
 import SourceLine from '@/ui/SourceLine';
 import { sourceById } from '@shared/sources';
 import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION } from '@shared/quran/gharib';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 
 export const WORDS_SHOWN = 40;
 
@@ -25,28 +25,28 @@ export default function WordsScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const [topSpace, setUnder] = useUnderBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [query, setQuery] = useState('');
   const top = useRef(0);
-  useTabRetap('words', () => { if (top.current > 4) scroll.current?.scrollTo({ y: 0, animated: true }); else setQuery(''); });
   const found = useMemo(() => (query.trim() ? searchWords(words, query, WORDS_SHOWN) : words.lemmas.slice(0, WORDS_SHOWN).map((_, id) => id)), [query]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ألفاظ القرآن', label: 'ابحث عن كلمة في القرآن' }} />
-      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+      <UnderBar onHeight={setUnder} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         {source && <View style={{ paddingTop: 8 }}>
           <SourceLine palette={palette} sources={[{ line: source.title.ar, quotes: WORDS_COUNTING.map(text => ({ text })),
             links: [{ label: source.link.label, url: source.link.url }, { label: 'المصادر والتراخيص', url: `${WEBSITE}/attributions#${WORDS_SOURCE}` }] },
             { line: GHARIB_BOOK, quotes: [{ text: `${GHARIB_BOOK}، ${GHARIB_EDITION}.` }] },
             { line: MUFRADAT_BOOK, quotes: [{ text: `${MUFRADAT_BOOK}، ${MUFRADAT_EDITION}.` }] }]} />
         </View>}
-      </View>
-      <ScrollView ref={scroll} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottom }}>
+      </UnderBar>
+      <ScrollView ref={scroll} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace, paddingBottom: bottom }}>
         {found.length === 0 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', marginTop: 24 }}>لا كلمة تطابق البحث.</Text>}
         {found.map(id => {
           const [name, count, root] = words.lemmas[id];
           return (
-            <Pressable key={id} onPress={() => toTab({ pathname: '/word', params: { ids: String(id) } })} accessibilityRole="button" accessibilityLabel={`${name}، ${num(count)} مرة`}
+            <Pressable key={id} onPress={() => goTo({ pathname: '/word', params: { ids: String(id) } })} accessibilityRole="button" accessibilityLabel={`${name}، ${num(count)} مرة`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 6, borderBottomWidth: 1, borderColor: `${palette.rule}60`, backgroundColor: pressed ? palette.paperDeep : 'transparent' })}>
               <QuranWord look={{ color: palette.ink }}>{name}</QuranWord>
               <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{root}</Text>

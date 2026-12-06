@@ -11,12 +11,12 @@ import type { Source } from '@/ui/sourceSlot';
 import gharib from '@shared/data/quran/gharib';
 import { num } from '@shared/quran/arabicNumber';
 import { MUFRADAT_BOOK, MUFRADAT_EDITION, mufradatCredit, mufradatPage, type GharibPlaced, type MufradatEntry } from '@shared/quran/gharib';
-import { meaningBranches, mostIn, raghibOpening } from '@shared/quran/wordFace';
+import { meaningBranches, mostIn, raghibOpeningPassage } from '@shared/quran/wordFace';
 import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
 import { QuranWord } from './quran/text/AyahFlow';
-import BookRuns from './quran/text/BookRuns';
+import Preserved from '@/ui/Preserved';
 import LitAyat from './quran/text/LitAyat';
 import { gharibSource } from './GharibSheet';
 import { FEATURE_ICON } from './featureIcons';
@@ -27,12 +27,12 @@ const bookStyle = { color: '', fontSize: 18, lineHeight: 34, textAlign: 'right',
 
 export default function WordFace({ name, root, count, ayat, counts, entries, article, onOpen, onWhole, palette }: {
   name: string; root?: string; count: number; ayat: number; counts: number[]; entries: GharibPlaced[];
-  article?: MufradatEntry; onOpen: (key: string) => void;
+  article?: MufradatEntry & { at: number }; onOpen: (key: string) => void;
   onWhole: () => void; palette: Palette;
 }) {
   const surahs = counts.filter(Boolean).length;
   const most = mostIn(counts);
-  const opening = useMemo(() => (article ? raghibOpening(article[4]) : null), [article]);
+  const opening = useMemo(() => (article ? raghibOpeningPassage(article) : null), [article]);
   const branches = useMemo(() => meaningBranches(gharib, entries), [entries]);
   const [picked, setPicked] = useState(0);
   const branch = branches[Math.min(picked, branches.length - 1)];
@@ -41,7 +41,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
     <View style={{ gap: 18 }}>
       <CardWithRow palette={palette} pad={0} gap={0} clip source={[CORPUS]}>
         <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8 }}>
-          <QuranWord header look={{ color: palette.accent }} place={{ textAlign: 'right' }}>{name}</QuranWord>
+          <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>
           {root ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`جذرها «${root}»`}</Text> : null}
         </View>
         <FactCells palette={palette} cells={[
@@ -58,7 +58,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
           <PostHead Icon={FEATURE_ICON.words} title="أصلها" sub={`جذرها «${article[0]}» عند الراغب`} palette={palette} />
           <CardWithRow palette={palette} pad={[10, 14]} gap={6} lead={!opening || opening.cut ? <OpenButton label="كلام الراغب فيها كاملًا" onPress={onWhole} /> : undefined}
             source={[{ line: MUFRADAT_BOOK, quotes: [{ text: '', cite: mufradatCredit(article), url: mufradatPage(article) }], editions: [MUFRADAT_EDITION] }]}>
-            {opening ? <QuoteBar by="قال الراغب:" palette={palette}><BookRuns text={opening.text} quran={palette.accent} style={{ ...bookStyle, color: palette.ink }} /></QuoteBar>
+            {opening ? <QuoteBar palette={palette}><Preserved passage={opening} quran={palette.quote} style={{ ...bookStyle, color: palette.ink }} /></QuoteBar>
               : <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{`كلام الراغب في مادة «${article[0]}» في «المفردات».`}</Text>}
           </CardWithRow>
         </View>
@@ -76,8 +76,8 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
                 </View>
               </Pickable>
             ))}
-            <QuoteBar by={`قال ابن قتيبة في ${placeOf(branch.key)}:`} palette={palette}>
-              <BookRuns text={branch.text.replace(/^[٠-٩]+-\s*/, '')} quran={palette.accent} style={{ ...bookStyle, color: palette.ink }} />
+            <QuoteBar palette={palette}>
+              <Preserved passage={branch.passage} quran={palette.quote} style={{ ...bookStyle, color: palette.ink }} />
             </QuoteBar>
           </CardWithRow>
         </View>

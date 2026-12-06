@@ -1,37 +1,37 @@
-# الأطلس
+# الغزوات والمعارك
 
-`mobile/src/app/(tabs)/(tarajim)/atlas.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/atlas.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["الأطلس"]
+  me["الغزوات والمعارك"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["الاختبارات"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["التراجم"]) --> me
+  in1(["عادت إليك"]) --> me
+  in2(["العلم"]) --> me
+  in3(["مدونتي"]) --> me
+  in4(["البحث"]) --> me
+  in5(["التراجم"]) --> me
   me -- "افتح ‹›" --> out0["الغزوة"]
   me -.-> sheet0{{"DrawerSheet"}}
-  me -.-> sheet1{{"PlaceSheet"}}
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
 - [التراجم](tarajim.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:38](../../mobile/src/screens/atlas.tsx#L38) |
-| `AtlasBattle` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:59](../../mobile/src/screens/atlas.tsx#L59) |
-| `PlaceSheet` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:82](../../mobile/src/screens/atlas.tsx#L82) |
-| `AtlasScreen` | (pickFound) | [الغزوة](battle.md) | [screens/atlas.tsx:138](../../mobile/src/screens/atlas.tsx#L138) |
+| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:45](../../mobile/src/screens/atlas.tsx#L45) |
+| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:62](../../mobile/src/screens/atlas.tsx#L62) |
 
 ## Sheets
 
 - `DrawerSheet`
-- `PlaceSheet`

@@ -1,19 +1,19 @@
 import { Fragment, useMemo, useState, useSyncExternalStore } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useFitReport, type OnFit } from '@/lib/useFit';
 import { Text } from '@/ui/Text';
-import { Bookmark, BookSearch, Send, SquareArrowOutUpLeft, UnfoldHorizontal, type LucideProps } from 'lucide-react-native';
+import { Bookmark, BookSearch, Send, UnfoldHorizontal, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
 import { ayatLabel, branchesHref, keys, shownAyat, type Branch, type Variant } from '@shared/quran/branches';
 import { num } from '@shared/quran/arabicNumber';
 import { branchNodes, givenAnswer, leadingSigns } from '@shared/quiz/branchAnswers';
-import { correctionOf, gradedTree, verdict, type Correction } from '@shared/quiz/feedback';
+import { correctionOf, gradedTree, slotOf, verdict, type Correction } from '@shared/quiz/feedback';
 import { emptyBranchAnswers, isAsked, type ScoredQuestion } from '@shared/quiz/score';
 import { addHint, hintsOf, type Hints } from '@shared/quiz/hints';
 import MatrixCard, { MatrixShare } from './MatrixCard';
 import { shareCard } from '@/lib/shareImage';
 import type { BranchPiece } from '@shared/quran/branchInventory';
-import { ayahOf, isSaved, toggleSaved, type Presentation } from '@/lib/branches';
+import { ayahOf, isSaved, matrixOf, toggleSaved, type Presentation } from '@/lib/branches';
 import { WEBSITE } from '@/lib/website';
 import { EMPTY_LIST, listShowing } from '@/lib/branchList';
 import type { Size } from '@/lib/camera';
@@ -21,8 +21,9 @@ import { around as aroundSetting } from '@/lib/settings';
 import { useKeyboardShown } from '@/lib/keyboard';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
-import { toTab } from '@/lib/ways';
-import Card, { UnderCard } from '@/ui/Card';
+import { goTo } from '@/lib/ways';
+import Card, { UnderCard, useCardRow, useInsideCard } from '@/ui/Card';
+import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks, type WriteBlanks } from './recite/useRecite';
 import { writeBlank, type WriteBlank } from '@shared/quiz/writeBlanks';
@@ -30,6 +31,8 @@ import QuizSources from './QuizSources';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import QuizStrip from './QuizStrip';
+import IconButton from '@/ui/IconButton';
 
 export type TreeQuestion = ScoredQuestion & { tree: Branch; prefixes?: Variant[]; sources?: QuizSource[] };
 
@@ -43,6 +46,8 @@ export function treeBlanks(question: TreeQuestion): WriteBlank[] {
   const nodes = branchNodes(question.tree);
   return nodes.flatMap((node, index) => isAsked(question, index) ? [writeBlank(index, node.words, node.children.length > 0)] : []);
 }
+
+const QUESTION_ABOVE = { borderTopWidth: 0 };
 
 type MatrixRow = { leaf: Branch; path: number[]; words: string[]; before: string[]; ayahKeys: string[] };
 
@@ -72,13 +77,14 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
   const rows = useMemo(() => rowsOf(question.tree, question.prefixes ?? []), [question.tree, question.prefixes]);
   const nodes = useMemo(() => branchNodes(question.tree), [question.tree]);
   const blanks = useMemo(() => treeBlanks(question), [question]);
+  const inside = useInsideCard();
   return (
     <View style={{ gap: 10, paddingHorizontal: 12, paddingVertical: 8 }}>
-      {rows.map(({ leaf, path, words, before, ayahKeys }) => {
+      {rows.map(({ leaf, path, words, before, ayahKeys }, row) => {
         const spans = shownAyat(leaf, words);
         const label = ayahKeys.map(key => ayatLabel(spans[key], names)).join(' · ');
         return (
-          <Card key={`${path.join('-')}:${ayahKeys[0]}`} palette={palette} pad={10} gap={2}>
+          <Card key={`${path.join('-')}:${ayahKeys[0]}`} palette={palette} pad={10} gap={2} style={inside && row === 0 ? QUESTION_ABOVE : undefined}>
             {label ? <Text style={{ color: palette.muted, fontSize: 13 }}>{label}</Text> : null}
             <AyahFlow row color={palette.ink} menu={false}>
               {before.length > 0 && <AyahWords>{before.join(' ')}</AyahWords>}
@@ -100,8 +106,9 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
   );
 }
 
-export function QuizInputs({ question, typed, onType, palette, names, header, hints: kept, onHints, onFit }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
+export function QuizInputs({ question, typed, onType, palette, names, header, hints: kept, onHints, onFit, onCheck }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
+  onCheck?: () => void;
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
@@ -117,16 +124,17 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
     <View style={{ flex: 1 }}>
       {write.field}
       <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} names={names} /></ScrollView>
-      {!typing && <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>
-        <Bar label="تلميح: حرف آخر من كل طرف فارغ" onPress={hint} Icon={BookSearch} palette={palette} />
-      </View></UnderCard>}
+      {!typing && (onCheck ? <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} />
+        : <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>
+          <Bar name="تلميح" label="تلميح: حرف آخر من كل طرف فارغ" onPress={hint} Icon={BookSearch} palette={palette} />
+        </View></UnderCard>)}
     </View>
   );
 }
 
 function Badge({ row, palette }: { row: Correction; palette: Palette }) {
   return (
-    <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: row.correct ? 'transparent' : palette.accent, borderWidth: row.correct ? 1.5 : 0, borderColor: palette.green }}>
+    <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: row.correct ? 'transparent' : palette.accentFill, borderWidth: 1.5, borderColor: row.correct ? palette.green : palette.accent }}>
       <Text style={{ fontSize: 13, fontWeight: '700', color: row.correct ? palette.green : palette.onAccent }}>{num(row.number)}</Text>
     </View>
   );
@@ -157,31 +165,25 @@ function MatrixMark({ row, palette, hinted }: { row: Correction; palette: Palett
   );
 }
 
-function Bar({ label, onPress, Icon, palette, on, fill }: { label: string; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; palette: Palette; on?: boolean; fill?: boolean }) {
-  return (
-    <Pressable onPress={onPress} hitSlop={4} accessibilityRole="button" accessibilityLabel={label} accessibilityState={on === undefined ? undefined : { selected: on }}
-      style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: on ? 1 : 0, borderColor: palette.accent }}>
-      <Icon size={22} color={on || fill ? palette.accent : palette.ink} {...(fill ? { fill: palette.accent } : {})} />
-    </Pressable>
-  );
+function Bar({ name, label, onPress, Icon, on, fill }: { name: string; label: string; onPress: () => void; Icon: (props: LucideProps) => React.ReactNode; palette: Palette; on?: boolean; fill?: boolean }) {
+  return <IconButton Icon={Icon} name={name} label={label} onPress={onPress} tone="ink" on={on ?? fill} fill={fill} />;
 }
 
-function TreeActions({ phrase, text, palette, onShare }: { phrase: string; text: string; palette: Palette; onShare: (link: string) => void }) {
+function useTreePiece(phrase: string | undefined) {
   const [piece, setPiece] = useState<BranchPiece | undefined>(undefined);
   const find = useLater();
   useOnChange([phrase], () => {
     setPiece(undefined);
-    find.after(0, () => setPiece(listShowing(EMPTY_LIST, phrase)?.piece));
+    if (phrase) find.after(0, () => setPiece(listShowing(EMPTY_LIST, phrase)?.piece));
   });
+  return piece;
+}
+
+function TreeSave({ phrase, piece, text }: { phrase: string; piece: BranchPiece | undefined; text: string }) {
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const saved = piece ? isSaved(piece, bookmarks) : bookmarks.some(bookmark => bookmark.id === phrase);
   const save = () => piece ? toggleSaved(piece) : toggleBookmark({ id: phrase, text, href: branchesHref(phrase) });
-  const share = () => onShare(`${text}\n${WEBSITE}${branchesHref(piece?.id ?? phrase)}`);
-  return <>
-    <Bar label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} Icon={Bookmark} palette={palette} fill={saved} />
-    <Bar label="مشاركة" onPress={share} Icon={Send} palette={palette} />
-    {piece && <Bar label="افتح في متشابهات القرآن" onPress={() => toTab({ pathname: '/branches', params: { tree: piece.id } })} Icon={SquareArrowOutUpLeft} palette={palette} />}
-  </>;
+  return <IconButton Icon={Bookmark} name={saved ? 'محفوظة' : 'احفظ'} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} tone="ink" on={saved} fill={saved} />;
 }
 
 const NO_SHEET = () => {};
@@ -191,28 +193,35 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   onFit?: OnFit;
 }) {
   const snapshot = JSON.stringify({ question, typed });
-  const { graded, presentation } = useMemo(() => {
+  const { rows, presentation, drawn } = useMemo(() => {
     const given = JSON.parse(snapshot) as { question: TreeQuestion; typed: string[] };
-    const graded = gradedTree(given.question, given.typed);
-    const presentation: Presentation = { tree: graded.tree, prefixes: given.question.prefixes ?? [], offsets: {}, ayat: keys(graded.tree).flatMap(key => ayahOf(key) ?? []) };
-    return { graded, presentation };
+    const rows = gradedTree(given.question, given.typed);
+    const presentation: Presentation = { tree: given.question.tree, prefixes: given.question.prefixes ?? [], offsets: {}, ayat: keys(given.question.tree).flatMap(key => ayahOf(key) ?? []) };
+    const drawn = matrixOf(presentation, false).rows.map(row => row.ayah?.ayat.map(ayah => ayah.key) ?? []);
+    return { rows, presentation, drawn };
   }, [snapshot]);
   const [around, setAround] = useState(aroundSetting.get);
   const [size, setSize] = useState<Size | null>(null);
-  const share = (link: string) => shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} />, link });
+  const hosted = useCardRow();
+  const piece = useTreePiece(question.phrase);
+  const text = question.tree.words.join(' ');
+  const share = () => shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} />, link: `${text}\n${WEBSITE}${branchesHref(piece?.id ?? question.phrase ?? text)}` });
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
         {header}
         <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
           {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={onFit}
-            note={key => { const row = correctionOf(graded.rows, key); return row ? <MatrixMark row={row} palette={palette} hinted={!!hints?.[row.index]} /> : null; }} />}
+            note={key => { const row = correctionOf(rows, key, drawn); return row ? <MatrixMark row={row} palette={palette} hinted={!!hints?.[row.index]} /> : null; }}
+            badge={key => { const row = slotOf(rows, key); return row ? <Badge row={row} palette={palette} /> : null; }} />}
         </View>
         {!!question.sources?.length && <View style={{ paddingHorizontal: 12, paddingTop: 8 }}><QuizSources sources={question.sources} palette={palette} /></View>}
       </View>
       <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 2 }}>
-        {question.phrase && <TreeActions phrase={question.phrase} text={question.tree.words.join(' ')} palette={palette} onShare={share} />}
-        <Bar label="الآيات المحيطة" onPress={() => setAround(!around)} Icon={UnfoldHorizontal} palette={palette} on={around} />
+        {!hosted && piece && <OpenButton label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: piece.id } })} />}
+        {question.phrase && <TreeSave phrase={question.phrase} piece={piece} text={text} />}
+        <Bar name="ما حولها" label="الآيات المحيطة" onPress={() => setAround(!around)} Icon={UnfoldHorizontal} palette={palette} on={around} />
+        {!hosted && <Bar name="شارك" label="مشاركة" onPress={share} Icon={Send} palette={palette} />}
       </View></UnderCard>
     </View>
   );

@@ -1,21 +1,27 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { FlatList, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-export default function Pager<T>({ data, index, onIndex, keyOf, renderPage }: {
-  data: readonly T[]; index: number; onIndex: (index: number) => void; keyOf: (item: T) => string;
+const Hold = createContext<(held: boolean) => void>(() => {});
+
+export const useHoldPager = () => useContext(Hold);
+
+export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, locked }: {
+  data: readonly T[]; index: number; onIndex: (index: number) => void; keyOf: (item: T) => string; locked?: boolean;
   renderPage: (item: T, size: { width: number; height: number }) => ReactNode;
 }) {
   const list = useRef<FlatList<T>>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [held, setHeld] = useState(false);
   const { width } = size;
   const shown = useRef(index);
   const resized = useRef(0);
   useOnChange([index, width], () => {
     if (!width || shown.current === index) return;
+    const near = Math.abs(index - shown.current) === 1;
     shown.current = index;
-    list.current?.scrollToIndex({ index, animated: true });
+    list.current?.scrollToIndex({ index, animated: near });
   });
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;
@@ -35,14 +41,15 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage }: {
   return (
     <View style={{ flex: 1, direction: 'ltr' }} onLayout={event => {
       const next = event.nativeEvent.layout;
-      if (width && (next.width !== width || next.height !== size.height)) resized.current = Date.now();
+      if (width && next.width !== width) resized.current = Date.now();
       setSize({ width: next.width, height: next.height });
     }}>
-      {width > 0 && <FlatList ref={list} data={data} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false}
+      {width > 0 && <Hold.Provider value={setHeld}><FlatList ref={list} data={data} horizontal inverted pagingEnabled scrollEnabled={!held && !locked} showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={keyOf} getItemLayout={layout} initialScrollIndex={Math.min(index, data.length - 1)}
         initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3} extraData={size}
         onMomentumScrollEnd={settle} onScroll={scrolled} scrollEventThrottle={32} onTouchMove={() => { resized.current = 0; }} onScrollToIndexFailed={() => {}}
-        renderItem={({ item }) => <View style={{ width: size.width, height: size.height, direction: 'rtl' }}>{renderPage(item, size)}</View>} />}
+        renderItem={({ item, index: at }) => <View aria-hidden={at !== index} style={{ width: size.width, height: size.height, direction: 'rtl' }}>{renderPage(item, size)}</View>} /></Hold.Provider>}
     </View>
   );
 }

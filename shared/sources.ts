@@ -36,6 +36,7 @@ const USE = {
   oaths: { ar: 'الأقسام في القرآن', en: 'oaths in the Quran', href: '/quran/oaths' },
   iltifat: { ar: 'مشاهد: أمثلة مختارة', en: 'scenes: chosen examples', href: '/quran/lataif' },
   darkSea: { ar: 'مشاهد: ظلمات البحر في تطبيق الهاتف', en: 'scenes: the dark sea, in the phone app' },
+  wordBooks: { ar: 'مادة الكلمة في المعجم، في تطبيق الهاتف', en: 'a word’s dictionary entry, in the phone app' },
   rahman: { ar: 'مشاهد: «الرحمن» في تطبيق الهاتف', en: 'scenes: «al-Rahman», in the phone app' },
   branches: { ar: 'شواهد المتشابه في الفروع', en: 'the cited cases in branches', href: '/quran/branches' },
   prophets: { ar: 'ترتيب الأنبياء في قصصهم', en: 'the order of the prophets’ stories', href: '/quran/prophets' },
@@ -48,7 +49,7 @@ const USE = {
   balagha: { ar: 'البلاغة في المصحف', en: 'rhetoric (balagha) in the mushaf reader', href: '/quran/read' },
   balaghaTerms: { ar: 'مصطلحات البلاغة في تطبيق الهاتف', en: 'balagha terms in the phone app' },
   meaning: { ar: 'معنى الكلمة في المصحف', en: 'word meanings in the mushaf reader', href: '/quran/read' },
-  meaningQuiz: { ar: 'اختبار «ما معنى؟»', en: 'the «what does it mean?» quiz', href: '/quizzes' },
+  meaningQuiz: { ar: 'اختبار «ما المعنى؟»', en: 'the «what does it mean?» quiz', href: '/quizzes' },
   tafsirQuiz: { ar: 'اختبار «لأي آية هذا التفسير؟»', en: 'the «which ayah is this tafsir on?» quiz', href: '/quizzes' },
   balaghaQuiz: { ar: 'اختبار «ما الأسلوب؟»', en: 'the «which style?» quiz', href: '/quizzes' },
   irabQuiz: { ar: 'اختبار «ما إعرابها؟»', en: 'the «what is its i‘rab?» quiz', href: '/quizzes' },
@@ -64,6 +65,7 @@ const USE = {
   battles: { ar: 'خرائط الغزوات والمعارك في تطبيق الهاتف', en: 'the battle maps in the phone app' },
   hijri: { ar: 'التاريخ الهجري وجزء اليوم', en: 'the Hijri date and today’s juz', href: '/utilities' },
   people: { ar: 'التراجم والأنساب والمعارك', en: 'biographies, lineages and battles', href: '/people' },
+  mustalah: { ar: 'منظومة البيقوني ومصطلحات الحديث، في تطبيق الهاتف', en: 'al-Bayquniyya and the hadith terms, in the phone app' },
   forty: { ar: 'الأربعون النووية ورواياتها في كتب الحديث، في تطبيق الهاتف', en: 'al-Nawawi’s Forty and their records in the hadith books, in the phone app' },
   sahih: { ar: 'الصحيحان كاملين: الكتب والأبواب والأحاديث', en: 'the two Sahihs whole: their kitabs, babs and hadith', href: '/hadith' },
   everywhere: { ar: 'كل الصفحات', en: 'every page' },
@@ -81,6 +83,16 @@ export const SOURCES: Source[] = [
     uses: [USE.adhkar],
   },
   {
+    id: 'adhkar-nawawi-mustu', group: 'books',
+    title: { ar: 'الأذكار', en: 'al-Adhkar' }, author: { ar: 'يحيى بن شرف النووي', en: 'al-Nawawi' },
+    edition: 'تحقيق محيي الدين مستو، دار ابن كثير، دمشق وبيروت، الطبعة الثانية ١٤١٠هـ/١٩٩٠م، جزء واحد', link: shamela(13566),
+    licence: {
+      ar: 'توفي المؤلف سنة ٦٧٦هـ، فنصه في الملك العام. هذه طبعة ثانية نقابل بها نصنا من طبعة الأرنؤوط كلمة كلمة، ونأخذ منها الصواب حيث يسقط حرف من نسختنا، مع الجزء والصفحة والرابط.',
+      en: "The author died in 1277, so his text is in the public domain. This is a second edition we compare our al-Arna'ut text against word by word, and the named source for a correction where our copy drops a letter, with volume, printed page and link.",
+    },
+    uses: [USE.adhkar],
+  },
+  {
     id: 'nataij-afkar', group: 'books',
     title: { ar: 'نتائج الأفكار في تخريج أحاديث الأذكار', en: "Nata’ij al-Afkar fi Takhrij Ahadith al-Adhkar" }, author: { ar: 'ابن حجر العسقلاني', en: 'Ibn Hajar al-Asqalani' },
     edition: 'تحقيق حمدي عبد المجيد السلفي، دار ابن كثير، دمشق وبيروت، الطبعة الثانية ١٤٢٩هـ/٢٠٠٨م، ٥ أجزاء', link: shamela(30108),
@@ -89,6 +101,16 @@ export const SOURCES: Source[] = [
       en: "The author died in 1449, so his text is in the public domain. We quote his judgment with its context, volume, printed page and link, without modern notes or additions in the digital witness.",
     },
     uses: [USE.adhkar],
+  },
+  {
+    id: 'bayquniyya', group: 'books', files: ['shared/data/hadith/bayquniyya.json'],
+    title: { ar: 'منظومة البيقوني', en: 'al-Manzuma al-Bayquniyya' }, author: { ar: 'عمر بن محمد بن فتوح البيقوني', en: 'Umar ibn Muhammad al-Bayquni' },
+    edition: 'متون طالب العلم، المستوى الثالث، جمع وتحقيق عبد المحسن بن محمد القاسم، الطبعة الخامسة ١٤٤١هـ/٢٠١٩م؛ من نسخة turath.io، ٢٠٢٦-١٢-٠٤، قوبلت بالمطبوع', link: shamela(573),
+    licence: {
+      ar: 'المنظومة في الملك العام (كان ناظمها حيًّا قبل سنة ١٠٦٥هـ). ننقل الأبيات وحدها بضبط المحقق، دون مقدمته وفروق النسخ.',
+      en: 'The poem is in the public domain (its author was alive before 1655). We carry the verses alone, as the editor vocalised them, without his introduction or manuscript notes.',
+    },
+    uses: [USE.mustalah],
   },
   {
     id: 'arbain-nawawi', group: 'books', files: ['shared/data/hadith/forty.json'],
@@ -475,7 +497,7 @@ export const SOURCES: Source[] = [
     title: { ar: 'تفسير غريب القرآن', en: 'Tafsir Gharib al-Quran' }, author: { ar: 'ابن قتيبة الدينوري', en: 'Ibn Qutaybah' },
     edition: 'تحقيق السيد أحمد صقر، دار الكتب العلمية، ١٣٩٨هـ/١٩٧٨م', link: shamela(3259),
     licence: {
-      ar: 'توفي المؤلف سنة ٢٧٦هـ، فنصه في الملك العام. نعرض كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. كل خيار في اختبار «ما معنى؟» من كلامه.',
+      ar: 'توفي المؤلف سنة ٢٧٦هـ، فنصه في الملك العام. نعرض كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. كل خيار في اختبار «ما المعنى؟» من كلامه.',
       en: 'The author died in 889, so his text is in the public domain. We show his words alone, without the editor’s notes, from the Shamela copy published by Turath, with the page number and a link. Every choice in the «what does it mean?» quiz is his own wording.',
     },
     uses: [USE.meaning, USE.meaningQuiz],
@@ -489,6 +511,26 @@ export const SOURCES: Source[] = [
       en: 'The author died in 1108, so his text is in the public domain. We show his whole article under his own heading, his words alone without the editor’s notes, from the Shamela copy published by Turath, with the page number and a link. A word is linked to its article by its root in the Quranic Arabic Corpus.',
     },
     uses: [USE.meaning, USE.darkSea],
+  },
+  {
+    id: 'mukhtar-razi', group: 'books', files: ['shared/data/lexicon/mukhtar.js', 'shared/data/lexicon/mukhtar.d.ts', 'scripts/lexicon/aliases.json'],
+    title: { ar: 'مختار الصحاح', en: 'Mukhtar al-Sihah' }, author: { ar: 'زين الدين الرازي', en: 'Zayn al-Din al-Razi' },
+    edition: 'تحقيق يوسف الشيخ محمد، المكتبة العصرية والدار النموذجية، الطبعة الخامسة ١٤٢٠هـ/١٩٩٩م', link: shamela(23193),
+    licence: {
+      ar: 'توفي المؤلف سنة ٦٦٦هـ، فنصه في الملك العام. نعرض مادته كما طُبعت في هذه الطبعة، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. وتوصل الكلمة بمادتها من جذرها في المدونة القرآنية العربية.',
+      en: 'The author died in 1268, so his text is in the public domain. We show his entry as this edition prints it, from the Shamela copy published by Turath, with the page number and a link. A word is linked to its entry by its root in the Quranic Arabic Corpus.',
+    },
+    uses: [USE.wordBooks],
+  },
+  {
+    id: 'maqayis-ibn-faris', group: 'books', files: ['shared/data/lexicon/maqayis.js', 'shared/data/lexicon/maqayis.d.ts', 'data/books/maqayis.json'],
+    title: { ar: 'مقاييس اللغة', en: 'Maqayis al-Lugha' }, author: { ar: 'أحمد بن فارس', en: 'Ahmad ibn Faris' },
+    edition: 'تحقيق عبد السلام محمد هارون، دار الفكر، ١٣٩٩هـ/١٩٧٩م', link: shamela(21710),
+    licence: {
+      ar: 'توفي المؤلف سنة ٣٩٥هـ، فنصه في الملك العام. نعرض مادته كاملة تحت عنوانها، كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع الجزء والصفحة. يُنزَّل الكتاب من المكتبة لمن أراده، وتوصل الكلمة بمادتها من جذرها في المدونة القرآنية العربية.',
+      en: 'The author died in 1004, so his text is in the public domain. We show his whole entry under its heading, his words alone without the editor’s notes, from the Shamela copy published by Turath, with volume and page. Readers download the book from the library if they want it; a word is linked to its entry by its root in the Quranic Arabic Corpus.',
+    },
+    uses: [USE.wordBooks],
   },
   {
     id: 'natural-earth', group: 'data', files: ['shared/data/battles/land.json'],
@@ -551,10 +593,11 @@ export const SOURCES: Source[] = [
     licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [USE.everywhere],
   },
   {
-    id: 'kitab', group: 'fonts', websiteOnly: true,
-    title: { ar: 'خط كتاب (للصيغ مثل ﷺ)', en: 'Kitab (honorific signs such as ﷺ)' }, author: { ar: 'مشروع كاتب', en: 'The Katib Project' },
+    id: 'kitab', group: 'fonts', files: ['public/fonts/namaq-honorifics.woff'],
+    edition: 'الإصدار ١٫٠٠٠، ومنه نُسخت رموز الترضّي والترحّم (U+FD40–FD4F) إلى ملفَّي خط أميري في التطبيق',
+    title: { ar: 'خط كتاب (لرموز مثل ﵁ و﵀)', en: 'Kitab (honorific signs such as ﵁ and ﵀)' }, author: { ar: 'مشروع كاتب', en: 'The Katib Project' },
     link: { url: 'https://github.com/quranacademy/kitab-font', label: 'quranacademy/kitab-font' },
-    licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [USE.people],
+    licence: { ar: 'SIL Open Font License 1.1', en: 'SIL Open Font License 1.1' }, uses: [USE.everywhere],
   },
   {
     id: 'geist-mono', group: 'fonts', websiteOnly: true,
@@ -592,6 +635,12 @@ export const SOURCES: Source[] = [
     title: { ar: 'React Native Skia', en: 'React Native Skia' }, author: { ar: 'Shopify', en: 'Shopify' },
     link: { url: 'https://github.com/Shopify/react-native-skia', label: 'Shopify/react-native-skia' },
     licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.darkSea],
+  },
+  {
+    id: 'd3-force', group: 'code',
+    title: { ar: 'd3-force', en: 'd3-force' }, author: { ar: 'Mike Bostock', en: 'Mike Bostock' },
+    link: { url: 'https://github.com/d3/d3-force', label: 'd3/d3-force' },
+    licence: { ar: 'ISC', en: 'ISC' }, uses: [{ ar: 'رسم الصلات في «بين عدة أشخاص»', en: 'the drawing of ties in «بين عدة أشخاص»' }],
   },
   {
     id: 'font-awesome', group: 'code', websiteOnly: true,

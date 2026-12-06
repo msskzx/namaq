@@ -1,6 +1,6 @@
 # الأقسام
 
-`mobile/src/app/(tabs)/(quran)/oaths.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/oaths.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -10,7 +10,7 @@ flowchart RL
   in1(["مدونتي"]) --> me
   in2(["صفحة الآية"]) --> me
   in3(["القرآن"]) --> me
-  me -- "افتح ‹› في المصحف" --> out0["المصحف"]
+  me -- "افتح ‹› في المصحف" --> out0["المصحف عند آية"]
 ```
 
 ## Ways in
@@ -24,7 +24,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `OathCard` | افتح ‹› في المصحف | [المصحف](read.md) | [screens/oaths.tsx:60](../../mobile/src/screens/oaths.tsx#L60) |
+| `OathCard` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [screens/oaths.tsx:60](../../mobile/src/screens/oaths.tsx#L60) |
 
 ## Sheets
 

@@ -1,4 +1,5 @@
 import { num } from './arabicNumber';
+import { passage, type Passage } from '../bookText';
 
 // see docs/plans/balagha.md
 
@@ -41,6 +42,8 @@ export function itqanAt(data: ItqanData, key: string): ItqanParagraph[] {
 
 export const itqanCredit = (paragraph: Pick<ItqanParagraph, 'part' | 'pages'>) =>
   `الإتقان للسيوطي ${num(paragraph.part)}/${num(paragraph.pages[0])}${paragraph.pages[1] !== paragraph.pages[0] ? `–${num(paragraph.pages[1])}` : ''}`;
+
+export const itqanPassage = (paragraph: Pick<ItqanParagraph, 'id' | 'text'>): Passage => passage('itqan', paragraph.id, paragraph.text);
 
 export const itqanPage = (paragraph: Pick<ItqanParagraph, 'id'>) => `https://shamela.ws/book/11728/${paragraph.id}`;
 

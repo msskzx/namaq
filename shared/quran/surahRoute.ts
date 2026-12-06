@@ -1,23 +1,32 @@
-import { sectionAt, sectionStart, surahTopicsOf, type TopicSection } from './surahTopics';
+import { sectionStart, surahTopicsOf, type TopicSection } from './surahTopics';
 
-export type RouteStretch = { title: string; from: number; to: number; at: number; end: number };
+export type StripPiece = { sections: number[]; from: number; to: number };
 
-export function surahRoute(surah: number, ayah: number, count: number) {
-  const topics = surahTopicsOf(surah);
-  const section = sectionAt(surah, ayah);
-  if (!topics || section < 0 || count < 2) return null;
-  const place = (n: number) => (n - 1) / (count - 1);
-  const stretch = (each: TopicSection, next?: TopicSection): RouteStretch | null => {
-    const from = sectionStart(each);
-    if (from === undefined) return null;
-    const to = each.to ?? (next ? (sectionStart(next) ?? count + 1) - 1 : count);
-    return { title: each.title, from, to, at: place(from), end: place(to) };
-  };
-  const stops = topics.sections.map((each, i) => stretch(each, topics.sections[i + 1]));
-  const top = topics.sections[section];
-  const parts = (top.parts ?? []).map((each, i, all) => stretch(each, all[i + 1])).filter((each): each is RouteStretch => !!each);
-  const ticks = topics.sections.flatMap(each => (each.parts ?? []).slice(1).map(sectionStart)).filter((n): n is number => n !== undefined).map(place);
-  const holds = (each: RouteStretch | null) => !!each && ayah >= each.from && ayah <= each.to;
-  const here = parts.find(holds) ?? [stretch(top, topics.sections[section + 1])].find(holds) ?? null;
-  return { stops, ticks, section, here, at: place(ayah), sections: topics.sections.length };
+export const sectionEnd = (section: TopicSection): number | undefined => section.to ?? (section.parts?.length ? sectionEnd(section.parts[section.parts.length - 1]) : undefined);
+
+export function surahStrip(surah: number): StripPiece[] {
+  const pieces: StripPiece[] = [];
+  (surahTopicsOf(surah)?.sections ?? []).forEach((section, i) => {
+    const from = sectionStart(section);
+    const to = sectionEnd(section);
+    if (from === undefined || to === undefined) return;
+    const last = pieces[pieces.length - 1];
+    if (last && from === last.from && to === last.to) { last.sections.push(i); return; }
+    const start = Math.max(from, (last?.to ?? 0) + 1);
+    if (start <= to) pieces.push({ sections: [i], from: start, to });
+    else if (last) last.sections.push(i);
+  });
+  return pieces;
 }
+
+const holds = (section: TopicSection, ayah: number) => {
+  const from = sectionStart(section);
+  const to = sectionEnd(section);
+  return from !== undefined && to !== undefined && ayah >= from && ayah <= to;
+};
+
+export const sectionsHolding = (surah: number, ayah: number): number[] =>
+  (surahTopicsOf(surah)?.sections ?? []).flatMap((section, i) => (holds(section, ayah) ? [i] : []));
+
+export const partAt = (section: TopicSection, ayah: number | undefined): number =>
+  ayah === undefined ? -1 : (section.parts ?? []).findIndex(part => holds(part, ayah));

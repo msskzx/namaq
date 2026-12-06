@@ -4,8 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAdjustOn } from './useAdjustOn';
 import { useAfter } from './useAfter';
 import { useBeforePaint } from './useBeforePaint';
+import { useCarried } from './useCarried';
 import { useDebounced } from './useDebounced';
 import { useDelayedFlag } from './useDelayedFlag';
+import { useLatest } from './useLatest';
 import { useLatestRun } from './useLatestRun';
 import { useLater } from './useLater';
 import { useLiftInto } from './useLiftInto';
@@ -141,6 +143,15 @@ describe('useWebScrollEnd', () => {
     const view = mount(() => useWebScrollEnd(settle), {});
     view.seen.current(scroll(10));
     view.unmount();
+    wait(SCROLL_QUIET_MS);
+    expect(settle).not.toHaveBeenCalled();
+  });
+
+  it('does not settle on a scroll the browser sends after unmount, as when a removed pager drops to offset 0', () => {
+    const settle = vi.fn();
+    const view = mount(() => useWebScrollEnd(settle), {});
+    view.unmount();
+    view.seen.current(scroll(0));
     wait(SCROLL_QUIET_MS);
     expect(settle).not.toHaveBeenCalled();
   });
@@ -421,5 +432,45 @@ describe('useLatestRun', () => {
     const live = view.seen.current();
     view.unmount();
     expect(live()).toBe(false);
+  });
+});
+
+describe('useLatest', () => {
+  it('gives a handler the value of the last render, not the one it was made in', () => {
+    const probe = mount(({ value }: { value: string }) => {
+      const latest = useLatest(value);
+      const [read] = useState(() => () => latest.current);
+      return read;
+    }, { value: 'first' });
+    expect(probe.seen.current()).toBe('first');
+    probe.rerender({ value: 'second' });
+    expect(probe.seen.current()).toBe('second');
+    probe.unmount();
+  });
+
+  it('keeps one box for the life of the component', () => {
+    const probe = mount(({ value }: { value: number }) => useLatest(value), { value: 1 });
+    const box = probe.seen.current;
+    probe.rerender({ value: 2 });
+    expect(probe.seen.current).toBe(box);
+    expect(box.current).toBe(2);
+    probe.unmount();
+  });
+});
+
+describe('useCarried', () => {
+  it('builds the first value from nothing, then each new one from the last when a dependency changes', () => {
+    const steps: (string | undefined)[] = [];
+    const probe = mount(({ day }: { day: number }) => useCarried([day], (previous?: string) => {
+      steps.push(previous);
+      return `${previous ?? ''}${day}`;
+    }), { day: 1 });
+    expect(probe.seen.current).toBe('1');
+    probe.rerender({ day: 1 });
+    expect(probe.seen.current).toBe('1');
+    probe.rerender({ day: 2 });
+    expect(probe.seen.current).toBe('12');
+    expect(steps).toEqual([undefined, '1']);
+    probe.unmount();
   });
 });

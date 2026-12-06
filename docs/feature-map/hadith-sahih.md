@@ -1,15 +1,15 @@
 # حديث الصحيح
 
-`mobile/src/app/(tabs)/(hadith)/hadith-sahih.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/hadith-sahih.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
   me["حديث الصحيح"]
   style me stroke-width:3px
-  me -- "…" --> out0["الترجمة"]
-  me -- "…" --> out1["القصة"]
-  me -- "…" --> out2["أبواب الكتاب"]
-  me -- "…" --> out3["حديث الأربعين"]
+  me -- "…" --> out0["أبواب الكتاب"]
+  me -- "…" --> out1["الترجمة"]
+  me -- "…" --> out2["القصة"]
+  me -- "افتح ‹› ‹›" --> out3["حديث الأربعين"]
   me -- "…" --> out4["صفحة الآية"]
   me -- "…" --> out5["الحديث"]
 ```
@@ -18,29 +18,29 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [الترجمة](person.md)
+- [عادت إليك](quiz-missed.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [الاختبارات](quizzes.md)
-- [الترجمة](person.md)
+- [العلم](quiz-science.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [القصة](story.md)
 - [مشاهد](scenes.md)
 - [المشهد](scene.md)
 - [صفحة الآية](ayah.md)
 - [الحديث](hadith.md)
 - [أبواب الكتاب](hadith-kitab.md)
-- [القصة](story.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:113](../../mobile/src/components/battles/BattleParts.tsx#L113) |
-| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:107](../../mobile/src/components/stories/StoryParts.tsx#L107) |
-| `SahihPage` | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithSahih.tsx:43](../../mobile/src/screens/hadithSahih.tsx#L43) |
-|  | ‹›‹› | [أبواب الكتاب](hadith-kitab.md) | [screens/hadithSahih.tsx:43](../../mobile/src/screens/hadithSahih.tsx#L43) |
-|  | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:54](../../mobile/src/screens/hadithSahih.tsx#L54) |
-|  | (onPress) | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:56](../../mobile/src/screens/hadithSahih.tsx#L56) |
+| `SahihHead` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:91](../../mobile/src/components/Sahih.tsx#L91) |
+|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:91](../../mobile/src/components/Sahih.tsx#L91) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:116](../../mobile/src/components/battles/BattleParts.tsx#L116) |
+| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:91](../../mobile/src/components/stories/StoryParts.tsx#L91) |
+| `SahihPage` | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:54](../../mobile/src/screens/hadithSahih.tsx#L54) |
 | `InHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:77](../../mobile/src/screens/hadithSahih.tsx#L77) |
 | `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:108](../../mobile/src/screens/hadithSahih.tsx#L108) |
 

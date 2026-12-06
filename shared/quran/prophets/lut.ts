@@ -4,7 +4,7 @@ const events: StoryEvent[] = [
   { phase: 0, title: 'إيمانه وهجرته', segments: [seg(29, 26)] },
   { phase: 0, title: 'النجاة إلى الأرض المباركة', segments: [seg(21, 71)] },
   { phase: 1, title: 'نهيه قومه عن الفاحشة', segments: [seg(26, 160, 166), seg(7, 80, 81), seg(27, 54, 55), seg(29, 28, 29), seg(54, 33), seg(54, 36)] },
-  { phase: 1, title: 'جواب قومه: أخرجوهم', segments: [seg(26, 167), seg(7, 82), seg(27, 56)] },
+  { phase: 1, title: 'جواب قومه', segments: [seg(26, 167), seg(7, 82), seg(27, 56)] },
   { phase: 1, title: 'دعاؤه ربه', segments: [seg(26, 168, 169), seg(29, 30)] },
   { phase: 2, title: 'ضيف إبراهيم', segments: [seg(11, 69), seg(15, 51, 52), seg(51, 24, 27)] },
   { phase: 2, title: 'البشرى بإسحاق', segments: [seg(11, 70, 73), seg(15, 53, 56), seg(51, 28, 30)] },

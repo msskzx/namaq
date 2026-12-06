@@ -14,10 +14,4 @@ export const PLACES = placesJson as unknown as Record<string, Place>;
 
 export const LANDMARKS = ['madinah', 'makkah', 'damascus', 'jerusalem', 'ctesiphon'] as const;
 
-export function placeSayer(cite: string): string | undefined {
-  if (cite.startsWith(BILADI)) return 'قال البلادي:';
-  if (cite.startsWith(YAQUT)) return 'قال ياقوت الحموي:';
-  if (cite.startsWith(SHURRAB)) return 'قال محمد شراب:';
-  if (cite.startsWith(LUGHA)) return 'في مجلة لغة العرب:';
-  return undefined;
-}
+export const quotedPlace = (cite: string): boolean => [BILADI, YAQUT, SHURRAB, LUGHA].some(book => cite.startsWith(book));

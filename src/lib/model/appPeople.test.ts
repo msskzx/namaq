@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '../catalog/loadCatalog';
+import { loadModel } from './load';
+import { locateSpanRecord } from './render';
+import { matchForm } from './span';
 import { appPeople, catalogAyat, nasabOf, nominativeName, shortName } from './appPeople';
 import { batchClaims } from '../catalog/appBattles';
 import { ayatOf } from '@shared/stories/story';
@@ -10,6 +13,54 @@ describe('the phone app people', () => {
     const people = appPeople(await loadCatalog());
     expect(JSON.parse(readFileSync('shared/data/tarajim/people.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(people)));
   }, 30_000);
+
+  it("reads a nasab that stops at the father on in a child's printed line, as al-Dhahabi gives it once for the family", async () => {
+    const people = appPeople(await loadCatalog());
+    const suhayl = people.find((person) => person.slug === 'suhail-ibn-amr')!;
+    const son = people.find((person) => person.slug === 'abu-jandal')!;
+    expect(son.fullName!.text.endsWith(suhayl.fullName!.text)).toBe(true);
+    expect(suhayl.fullName!.refs).toEqual(son.fullName!.refs);
+    expect(suhayl.nasab).toEqual(son.nasab.slice(1));
+    const borrowed = people.filter((person) => person.fullName?.id && !person.fullName.id.startsWith(`${person.entry.unit}#`));
+    expect(borrowed.map((person) => person.slug)).toEqual(['suhail-ibn-amr']);
+    expect(people.find((person) => person.slug === 'al-abbas-ibn-abd-al-muttalib')!.fullName!.text).toContain('عَمُّ رَسُوْلِ اللهِ');
+  }, 30_000);
+
+  it('brings a report in with the book\'s own words only: one run of the printed page up to the report, in one sentence', async () => {
+    const folders = loadModel('.');
+    const people = appPeople(await loadCatalog(), folders);
+    const leads = people.flatMap((person) => person.appearance.filter((fact) => fact.lead));
+    expect(leads.length).toBeGreaterThan(0);
+    expect(leads.every((fact) => fact.id)).toBe(true);
+    for (const fact of leads) {
+      const unit = (fact.id ?? '').split('#')[0];
+      const folder = folders.find((one) => one.units.some((file) => file.unit.id === unit))!;
+      const pages = folder.units.find((file) => file.unit.id === unit)!.spans
+        .map((span) => matchForm(locateSpanRecord(folder, span, '.').body).replace(/,/g, '،').replace(/\s+/gu, ' '));
+      expect(fact.lead!, fact.id).not.toMatch(/[.؟!]/u);
+      const run = `${fact.lead} ${fact.text.split(/\s+/u).slice(0, 3).join(' ')}`;
+      expect(pages.some((page) => page.includes(run)), `${fact.id}: ${run}`).toBe(true);
+    }
+  }, 60_000);
+
+  it("keeps each laqab's and title's sentences as the page prints them: one run of a page, or across a page turn, never words joined over a gap", async () => {
+    const folders = loadModel('.');
+    const people = appPeople(await loadCatalog(), folders);
+    const told = people.flatMap((person) => [...person.laqab, ...person.titles]).filter((fact) => fact.sentences?.length);
+    expect(told.length).toBeGreaterThan(0);
+    const flat = (text: string) => matchForm(text).replace(/,/g, '،').replace(/\s+/gu, ' ');
+    const pages = folders.flatMap((folder) => folder.units.flatMap((file) => {
+      const main = file.spans.filter((span) => span.layer === 'MAIN').sort((a, b) => a.volume - b.volume || Number(a.page) - Number(b.page));
+      const bodies = [...new Set(main.map((span) => locateSpanRecord(folder, span, '.').body))].map(flat);
+      return [...bodies, ...bodies.slice(1).map((page, i) => `${bodies[i]} ${page}`)];
+    }));
+    for (const fact of told) {
+      for (const sentence of fact.sentences!) {
+        const run = flat(sentence);
+        expect(pages.some((page) => page.includes(run)), `${fact.id}: ${sentence}`).toBe(true);
+      }
+    }
+  }, 60_000);
 
   it('holds only people whose entry is converted, each value with its page', async () => {
     const people = appPeople(await loadCatalog());

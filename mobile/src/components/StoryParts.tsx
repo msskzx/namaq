@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
@@ -48,10 +48,9 @@ export function PartRule({ label, folded, onToggle, name, palette }: { label?: s
   return (
     <View style={{ justifyContent: 'center', minHeight: 26 }}>
       <Gap label={label} palette={palette} />
-      <Pressable onPress={onToggle} hitSlop={8} accessibilityRole="button" accessibilityState={{ expanded: !folded }} accessibilityLabel={action}
-        style={{ position: 'absolute', right: 0, padding: 4, backgroundColor: palette.card }}>
-        {folded ? <ChevronDown size={16} color={palette.muted} /> : <ChevronUp size={16} color={palette.muted} />}
-      </Pressable>
+      <View style={{ position: 'absolute', right: 0, backgroundColor: palette.card }}>
+        <IconButton Icon={folded ? ChevronDown : ChevronUp} name={folded ? 'افتح' : 'اطوِ'} label={action} onPress={onToggle} size="small" expanded={!folded} />
+      </View>
     </View>
   );
 }
@@ -60,7 +59,7 @@ export function StartRule({ label, note, folded, onToggle, palette }: { label: s
   const action = folded ? `افتح ${label}` : `اطوِ ${label}`;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 26 }}>
-      <IconButton Icon={folded ? ChevronDown : ChevronUp} label={action} onPress={onToggle} size="small" expanded={!folded} />
+      <IconButton Icon={folded ? ChevronDown : ChevronUp} name={folded ? 'افتح' : 'اطوِ'} label={action} onPress={onToggle} size="small" expanded={!folded} />
       <Text style={{ color: palette.muted, fontSize: 12 }}>{label}</Text>
       <Dotted color={palette.rule} />
       {note ? <Text style={{ color: palette.muted, fontSize: 12 }}>{note}</Text> : null}

@@ -3,7 +3,7 @@ import { inAppOrder, type AppPerson } from './tarajim';
 import peopleJson from './data/tarajim/people.json';
 import tiePairsJson from './tarajimTiePairs.json';
 import { tieItem } from './feedItems';
-import { chainBetween, chainSentence, genitive, joining, linkedPairs, peopleGraph, tieGroups } from './tarajimGraph';
+import { chainBetween, chainSentence, FAMILY_KINDS, genitive, joinAll, joining, linkedPairs, peopleGraph, TIE_KINDS, stepClause, tieGroups, tieName, tieOf, tieWord, type JoinStep } from './tarajimGraph';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -77,5 +77,101 @@ describe('genitive', () => {
     expect(genitive('ذو اليدين')).toBe('ذي اليدين');
     expect(genitive('أبان بن سعيد')).toBe('أبان بن سعيد');
     expect(genitive('الزبير بن العوام')).toBe('الزبير بن العوام');
+  });
+});
+
+describe('joinAll', () => {
+  const family = { kinds: FAMILY_KINDS, hop: true };
+  const tiedPair = (steps: JoinStep[], a: string, b: string) => steps.some((s) => (s.from === a && s.to === b) || (s.from === b && s.to === a));
+
+  it('draws the ties between any two people added, not only those to the first (owner, 2026-12-04)', () => {
+    const { steps, apart } = joinAll(graph, ['asma-bint-al-numan-al-kindiyyah', 'aisha-bint-abi-bakr', 'asma-bint-abi-bakr'], family);
+    expect(tiedPair(steps, 'aisha-bint-abi-bakr', 'asma-bint-abi-bakr')).toBe(true);
+    expect(apart).toEqual(['asma-bint-al-numan-al-kindiyyah']);
+  });
+
+  it('gives the same drawing, arrows and words included, whatever order the people were added in', () => {
+    const drawn = (order: string[]) => joinAll(graph, order, family).steps.map((s) => `${s.from}>${s.to}:${s.kind}`).sort();
+    const sets = [
+      ['abu-bakr-as-siddiq', 'aisha-bint-abi-bakr', 'asma-bint-abi-bakr', 'az-zubayr-ibn-al-awwam', 'abdullah-ibn-az-zubayr'],
+      ['qutaylah-bint-qais-al-kindiyyah', 'rabiah-ibn-al-harith', 'thawban-al-nabawi', 'abd-al-muttalib-ibn-rabiah', 'asma-bint-umays', 'fatimah-bint-asad', 'sahl-ibn-saad'],
+    ];
+    for (const people of sets) {
+      const turns = people.map((_, i) => [...people.slice(i), ...people.slice(0, i)]);
+      for (const order of [...turns, ...turns.map((t) => [...t].reverse())]) expect(drawn(order)).toEqual(drawn(people));
+    }
+  });
+
+  it('shows a tie through one other person for two people not tied directly, and none for a pair already tied', () => {
+    const { steps, nodes } = joinAll(graph, ['abu-bakr-as-siddiq', 'ali-ibn-abi-talib'], family);
+    expect(nodes).toContain('asma-bint-umays');
+    expect(steps.every((s) => s.kind === 'spouse')).toBe(true);
+    const opening = joinAll(graph, ['prophet-muhammad', 'aisha-bint-abi-bakr', 'hafsa-bint-umar', 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'], family);
+    expect(opening.nodes).toHaveLength(5);
+  });
+
+  it('joins groups that stay apart by the nearest chain, and leaves companionship out unless it is asked for', () => {
+    const caliphs = joinAll(graph, ['abu-bakr-as-siddiq', 'umar-ibn-al-khattab', 'uthman-ibn-affan', 'ali-ibn-abi-talib'], family);
+    expect(caliphs.apart).toEqual([]);
+    expect(caliphs.steps.every((s) => FAMILY_KINDS.includes(s.kind))).toBe(true);
+    expect(joinAll(graph, ['abu-bakr-as-siddiq', 'saad-ibn-abi-waqqas'], family).apart).toEqual(['abu-bakr-as-siddiq', 'saad-ibn-abi-waqqas']);
+    expect(joinAll(graph, ['abu-bakr-as-siddiq', 'saad-ibn-abi-waqqas'], { kinds: TIE_KINDS, hop: true }).apart).toEqual([]);
+  });
+
+  it('draws the wife\'s father as «خَتَن» of her husband when she is not added, from the two sourced facts (owner, 2026-12-04, Lisan al-Arab)', () => {
+    const withKhatan = { kinds: [...FAMILY_KINDS, 'inlaw' as const], hop: true };
+    const pair = joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq'], withKhatan);
+    expect(pair.steps.map((s) => s.kind)).toEqual(['inlaw']);
+    expect(pair.nodes).not.toContain('aisha-bint-abi-bakr');
+    const fact = (from: string, to: string, kind: string) => graph.ties.get(from)!.find((t) => t.to === to && t.kind === kind)!.link;
+    expect([pair.steps[0].link, pair.steps[0].via]).toEqual([fact('prophet-muhammad', 'aisha-bint-abi-bakr', 'spouse'), fact('aisha-bint-abi-bakr', 'abu-bakr-as-siddiq', 'parent')]);
+    const daughterToo = joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq', 'aisha-bint-abi-bakr'], withKhatan);
+    expect(daughterToo.steps.some((s) => s.kind === 'inlaw')).toBe(false);
+    expect(joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq'], family).steps.some((s) => s.kind === 'inlaw')).toBe(false);
+  });
+
+  it('draws each tie once, read from either side', () => {
+    const { steps } = joinAll(graph, ['prophet-muhammad', 'abu-bakr-as-siddiq'], { kinds: TIE_KINDS, hop: true });
+    expect(steps.filter((s) => s.kind === 'companion' || s.kind === 'accompanied')).toHaveLength(1);
+  });
+});
+
+describe('a tie to someone the book does not say is a man or a woman', () => {
+  it('is named by a word for either, never as a son or a brother', () => {
+    const kaysah = graph.nodes.get('kaysah-bint-abi-bakrah')!;
+    expect(kaysah.sex).toBeUndefined();
+    expect(tieWord('child', kaysah.sex, 'MALE')).toBe('ولده');
+    expect(tieWord('sibling', undefined, 'FEMALE')).toBe('من إخوتها');
+    expect(tieOf('child', kaysah.sex)).toBe('ولدُ');
+    const step = joinAll(graph, ['abu-bakrah-al-thaqafi', kaysah.slug], { kinds: FAMILY_KINDS, hop: false }).steps[0];
+    expect(tieName(graph, step).word).toBe('ولد');
+  });
+
+  it('is a brother or a sister once the book says so («قريبة أخت الصديق»)', () => {
+    const qaribah = graph.nodes.get('qaribah-bint-abi-quhafah')!;
+    expect(tieWord('sibling', qaribah.sex, 'MALE')).toBe('أخته');
+  });
+});
+
+describe('which way a tie is named (owner, 2026-12-05)', () => {
+  const opening = ['prophet-muhammad', 'aisha-bint-abi-bakr', 'hafsa-bint-umar', 'abu-bakr-as-siddiq', 'umar-ibn-al-khattab'];
+  const { steps } = joinAll(graph, opening, { kinds: FAMILY_KINDS, hop: false });
+  const named = steps.map((step) => ({ step, ...tieName(graph, step) }));
+
+  it('names every tie to the Prophet ﷺ toward him: Hafsa «زوجة» of the Prophet ﷺ', () => {
+    const his = named.filter(({ step }) => step.from === 'prophet-muhammad' || step.to === 'prophet-muhammad');
+    expect(his.length).toBeGreaterThan(0);
+    for (const tie of his) expect(tie.of).toBe('prophet-muhammad');
+    expect(named.find((tie) => tie.who === 'hafsa-bint-umar' && tie.of === 'prophet-muhammad')?.word).toBe('زوجة');
+  });
+
+  it('names a father and his daughter the same way in one drawing, from the child', () => {
+    const lineage = named.filter(({ step }) => step.kind === 'parent' || step.kind === 'child');
+    expect(lineage.map(({ who, word }) => `${who}:${word}`).sort()).toEqual(['aisha-bint-abi-bakr:بنت', 'hafsa-bint-umar:بنت']);
+  });
+
+  it('says the same in the text: «حفصة … زوجةُ محمد»', () => {
+    const step = steps.find((one) => [one.from, one.to].sort().join('|') === ['hafsa-bint-umar', 'prophet-muhammad'].sort().join('|'))!;
+    expect(stepClause(graph, step)).toMatch(/^حفصة.* زوجةُ /u);
   });
 });

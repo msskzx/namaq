@@ -8,6 +8,7 @@ import { genitive, peopleGraph, TIE_KINDS, tieWord, type TieKind } from '../tara
 import { shuffle, type Random } from './random';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { dataOf } from '../appData';
+import pairsJson from '../peoplePairs.json';
 
 const peopleJson = dataOf(peopleJsonFile);
 
@@ -16,11 +17,11 @@ export const TARAJIM_VIRTUE = 'TARAJIM_VIRTUE';
 export const TARAJIM_TIE = 'TARAJIM_TIE';
 export const TARAJIM_NASAB_NAME = 'أين يلتقي النسبان؟';
 export const TARAJIM_VIRTUE_NAME = 'صاحب المنقبة';
-export const TARAJIM_TIE_NAME = 'ما صلته به؟';
+export const TARAJIM_TIE_NAME = 'ما الصلة بينهما؟';
 export const TARAJIM_KUNYA = 'TARAJIM_KUNYA';
 export const TARAJIM_LAQAB = 'TARAJIM_LAQAB';
-export const TARAJIM_KUNYA_NAME = 'ما كنيته؟';
-export const TARAJIM_LAQAB_NAME = 'بمَ لُقّب؟';
+export const TARAJIM_KUNYA_NAME = 'ما الكنية؟';
+export const TARAJIM_LAQAB_NAME = 'ما اللقب؟';
 export const PROPHET_NAMES = 'PROPHET_NAMES';
 export const PROPHET_NAMES_NAME = 'أسماء النبي ﷺ';
 
@@ -39,43 +40,46 @@ function linesOf(people: AppPerson[]) {
 const words = (text: string) => text.split(/\s+/).length;
 const hasName = (text: string, name: string) => ` ${bareName(text)} `.includes(` ${bareName(name)} `);
 
-export function nasabQuestions(people: AppPerson[] = PEOPLE): ChoiceQuestion[] {
-  let made = nasabMade.get(people);
-  if (!made) nasabMade.set(people, made = nasabPairs(people));
-  return [...made];
+export function nasabQuestions(): ChoiceQuestion[] {
+  nasabMade ??= Object.entries(pairsJson.nasab).flatMap(([a, partners]) => partners.map(b => nasabQuestion(byPersonSlug(a), byPersonSlug(b), PEOPLE)!));
+  return [...nasabMade];
 }
-const nasabMade = new WeakMap<readonly AppPerson[], ChoiceQuestion[]>();
+let nasabMade: ChoiceQuestion[] | undefined;
+const personBySlug = new Map(PEOPLE.map(person => [person.slug, person]));
+const byPersonSlug = (slug: string) => personBySlug.get(slug)!;
 
-function nasabPairs(people: AppPerson[]): ChoiceQuestion[] {
-  const lines = linesOf(people);
-  const questions: ChoiceQuestion[] = [];
+export function nasabPairs(people: AppPerson[]): [string, string][] {
+  const pairs: [string, string][] = [];
   for (let i = 0; i < people.length; i += 1) for (let j = i + 1; j < people.length; j += 1) {
-    const [a, b] = [people[i], people[j]];
-    const [la, lb] = [lines.get(a.slug)!, lines.get(b.slug)!];
-    const at = meetingOf(la, lb);
-    if (!at) continue;
-    const answer = plain(la[at.a].name);
-    if (words(answer) > 2 || hasName(nameOf(a), answer) || hasName(nameOf(b), answer)) continue;
-    const shared = new Set([...la.slice(at.a), ...lb.slice(at.b)].map(n => n.bare));
-    const sideA = la.slice(1, at.a).map(n => plain(n.name));
-    const sideB = lb.slice(1, at.b).map(n => plain(n.name));
-    const turns = Array.from({ length: Math.max(sideA.length, sideB.length) }, (_, k) => [sideB[sideB.length - 1 - k], sideA[sideA.length - 1 - k]]).flat();
-    const below = turns.filter((name): name is string => !!name && words(name) <= 2 && !shared.has(bareName(name)))
-      .filter((name, k, all) => all.findIndex(other => bareName(other) === bareName(name)) === k);
-    if (below.length < 3) continue;
-    questions.push({
-      key: `${TARAJIM_NASAB}:${a.slug}:${b.slug}`,
-      family: TARAJIM_NASAB,
-      promptArabic: `أين يلتقي نسب ${genitive(nameOf(a))} ونسب ${genitive(nameOf(b))}؟`,
-      choices: [answer, ...below.slice(0, 3)].map(name => ({ value: name, labelArabic: name })),
-      correctAnswer: answer,
-      note: { label: 'النسبان', text: `${chainOf(a, la, at.a)}\n${chainOf(b, lb, at.b)}` },
-      sources: uniqueSources([a, b].flatMap(p => (p.fullName ? pageSources(p.fullName.refs, { text: p.fullName.text }) : []))),
-      look: { view: 'nasab', slugs: [a.slug, b.slug], mark: true },
-      evidence: { claimKeys: [] },
-    });
+    if (nasabQuestion(people[i], people[j], people)) pairs.push([people[i].slug, people[j].slug]);
   }
-  return questions;
+  return pairs;
+}
+
+function nasabQuestion(a: AppPerson, b: AppPerson, people: AppPerson[]): ChoiceQuestion | null {
+  const [la, lb] = [lineOf(a, people), lineOf(b, people)];
+  const at = meetingOf(la, lb);
+  if (!at) return null;
+  const answer = plain(la[at.a].name);
+  if (words(answer) > 2 || hasName(nameOf(a), answer) || hasName(nameOf(b), answer)) return null;
+  const shared = new Set([...la.slice(at.a), ...lb.slice(at.b)].map(n => n.bare));
+  const sideA = la.slice(1, at.a).map(n => plain(n.name));
+  const sideB = lb.slice(1, at.b).map(n => plain(n.name));
+  const turns = Array.from({ length: Math.max(sideA.length, sideB.length) }, (_, k) => [sideB[sideB.length - 1 - k], sideA[sideA.length - 1 - k]]).flat();
+  const below = turns.filter((name): name is string => !!name && words(name) <= 2 && !shared.has(bareName(name)))
+    .filter((name, k, all) => all.findIndex(other => bareName(other) === bareName(name)) === k);
+  if (below.length < 3) return null;
+  return {
+    key: `${TARAJIM_NASAB}:${a.slug}:${b.slug}`,
+    family: TARAJIM_NASAB,
+    promptArabic: `أين يلتقي نسب ${genitive(nameOf(a))} ونسب ${genitive(nameOf(b))}؟`,
+    choices: [answer, ...below.slice(0, 3)].map(name => ({ value: name, labelArabic: name })),
+    correctAnswer: answer,
+    note: { label: 'النسبان', text: `${chainOf(a, la, at.a)}\n${chainOf(b, lb, at.b)}` },
+    sources: uniqueSources([a, b].flatMap(p => (p.fullName ? pageSources(p.fullName.refs, { text: p.fullName.text }) : []))),
+    look: { view: 'nasab', slugs: [a.slug, b.slug], mark: true },
+    evidence: { claimKeys: [] },
+  };
 }
 
 function mentions(quote: string, name: string) {

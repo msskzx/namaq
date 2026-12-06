@@ -1,18 +1,20 @@
 # المصادر والتراخيص
 
-`mobile/src/app/(tabs)/(home)/attributions.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/attributions.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
   me["المصادر والتراخيص"]
   style me stroke-width:3px
-  in0(["عن نمق"]) --> me
-  in1(["سياسة الخصوصية"]) --> me
+  in0(["الرئيسية"]) --> me
+  in1(["عن نمق"]) --> me
+  in2(["سياسة الخصوصية"]) --> me
   me -- "…" --> out0["الرئيسية"]
 ```
 
 ## Ways in
 
+- [الرئيسية](home.md)
 - [عن نمق](about.md)
 - [سياسة الخصوصية](privacy.md)
 
@@ -21,7 +23,7 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `About` | (onPress) | [المصادر والتراخيص](attributions.md) | [screens/info.tsx:33](../../mobile/src/screens/info.tsx#L33) |
-| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:107](../../mobile/src/screens/info.tsx#L107) |
+| `InfoScreen` | (back) | [الرئيسية](home.md) | [screens/info.tsx:108](../../mobile/src/screens/info.tsx#L108) |
 
 ## Sheets
 

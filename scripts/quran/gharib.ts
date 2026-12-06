@@ -227,6 +227,10 @@ export function meaningOf(entry: { text: string; places: GharibPlace[] }): strin
 const contentWords = (meaning: string) => new Set(meaning.split(/[\s،؛.:]+/).map(word => skeleton(word).replace(/^(?:وال|فال|بال|لل|ال|و|ف|ب)(?=...)/, '')).filter(word => word.length >= 3 && !['يعني', 'الذي', 'التي', 'الذين', 'ذلك'].includes(word)).map(word => word.slice(0, 3)));
 
 const POINTS = /^(?:يعني|هم|هي|هو|وهو|وهي)\s*:?\s/;
+const shapeOf = (meaning: string) => {
+  const plain = letters(meaning).trim();
+  return `${plain.match(/^(?:ءي|يعني|يريد|ءراد|و?هم|و?هو|و?هي)(?=[\s:]|$)\s*:?/)?.[0].replace(/\s/g, '') ?? ''}…${plain.endsWith('.') ? '.' : ''}`;
+};
 
 export function meaningPicks(entries: { surah: number; text: string; places: GharibPlace[]; quote: string; roots?: string[] }[], apart: [string, string][] = []): MeaningPick[] {
   const bare = (text: string) => letters(text).replace(/[^ء-ي\s]/g, '');
@@ -239,11 +243,12 @@ export function meaningPicks(entries: { surah: number; text: string; places: Gha
     const taken = [contentWords(item.meaning)];
     const seen = new Set([item.meaning.replace(/[.\s]/g, '')]);
     const quote = skeleton(item.entry.quote);
+    const shape = shapeOf(item.meaning);
     const lit = (entry: { surah: number; places: GharibPlace[] }) => `${entry.surah}:${entry.places[0][0]}:${entry.places[0][1]}`;
     const explained = new Set([lit(item.entry)]);
     const pool = askable
       .filter(other => other.at !== item.at && skeleton(other.entry.quote) !== quote && Math.abs(other.entry.surah - item.entry.surah) <= 3
-        && !(other.entry.surah === item.entry.surah && other.entry.places[0][0] === ayah) && !POINTS.test(letters(other.meaning))
+        && !(other.entry.surah === item.entry.surah && other.entry.places[0][0] === ayah) && !POINTS.test(letters(other.meaning)) && shapeOf(other.meaning) === shape
         && !(other.entry.roots ?? []).some(root => (item.entry.roots ?? []).includes(root)))
       .map(other => ({ other, distance: Math.abs(other.entry.surah - item.entry.surah) * 1000 + Math.abs(other.entry.places[0][0] - ayah) + Math.abs(other.meaning.split(/\s+/).length - length) * 5 }))
       .sort((a, b) => a.distance - b.distance || a.other.at - b.other.at);

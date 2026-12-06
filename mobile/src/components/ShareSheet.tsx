@@ -5,13 +5,13 @@ import { captureRef } from 'react-native-view-shot';
 import { Clapperboard, ImageDown, Link, ListVideo, Send } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import LoadingDots from '@/ui/LoadingDots';
-import Sheet, { CLOSE_MS } from '@/ui/Sheet';
+import { CLOSE_MS, FullScreen } from '@/ui/Sheet';
 import { MODAL_GAP, closeShare, useShareRequest } from '@/lib/shareImage';
 import { CAPTURE_RESULT, saveImageFiles, shareImageFile } from '@/lib/shareFile';
 import SharePages, { ShareBrand, type Shot } from './SharePages';
 import { num } from '@shared/quran/arabicNumber';
 import { usePalette } from '@/lib/theme';
-import IconButton from '@/ui/IconButton';
+import IconButton, { roundCentre } from '@/ui/IconButton';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLatestRun } from '@/lib/hooks/useLatestRun';
@@ -85,7 +85,7 @@ export default function ShareSheet() {
     void saveImageFiles(shots.map(each => each.uri)).then(ok => setSaved(ok ? 'saved' : 'denied'), () => setSaved('failed'));
   };
   return (
-    <Sheet open={!!request} onClose={closeShare} onDismiss={dismissed} full title="مشاركة" palette={palette}>
+    <FullScreen open={!!request} onClose={closeShare} onDismiss={dismissed} title="مشاركة" end="إلغاء" palette={palette}>
       <View style={{ flex: 1 }}>
         {pictures && !shots && !failed && (
           <SharePages paged={pictures} width={frameWidth} palette={palette} onShots={gotShots} onFail={failedShots} />
@@ -123,14 +123,14 @@ export default function ShareSheet() {
             {saved === 'saving' ? 'جارٍ حفظ الصور' : saved === 'saved' ? `حُفظت الصور في الجهاز (${num(shots?.length ?? 0)})` : saved === 'denied' ? 'لم يُسمح بحفظ الصور.' : 'تعذّر حفظ الصور.'}
           </Text>
         ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 72, backgroundColor: palette.paper }}>
-          <IconButton Icon={Send} label={shots ? 'مشاركة هذه الصورة' : 'مشاركة كصورة'} onPress={() => shownShot && void shareImageFile(shownShot.uri)} round big disabled={!shownShot} />
-          {paged && <IconButton Icon={ImageDown} label="احفظ الصور في الجهاز" onPress={saveAll} tone="ink" disabled={!shots || saved === 'saving'} />}
-          {request?.onVideo && <IconButton label="مشاركة كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
-          {request?.onPageVideo && <IconButton label="مشاركة الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}
-          {request?.link && <IconButton label="مشاركة الرابط" onPress={link} Icon={Link} tone="ink" />}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 12, minHeight: 72, backgroundColor: palette.paper }}>
+          <IconButton name="شارك" Icon={Send} label={shots ? 'مشاركة هذه الصورة' : 'مشاركة كصورة'} onPress={() => shownShot && void shareImageFile(shownShot.uri)} round big disabled={!shownShot} />
+          {paged && <IconButton centre={roundCentre(true)} name="احفظ" Icon={ImageDown} label="احفظ الصور في الجهاز" onPress={saveAll} tone="ink" disabled={!shots || saved === 'saving'} />}
+          {request?.onVideo && <IconButton centre={roundCentre(true)} name="فيديو" label="مشاركة كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
+          {request?.onPageVideo && <IconButton centre={roundCentre(true)} name="فيديو الصفحة" label="مشاركة الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}
+          {request?.link && <IconButton centre={roundCentre(true)} name="الرابط" label="مشاركة الرابط" onPress={link} Icon={Link} tone="ink" />}
         </View>
       </View>
-    </Sheet>
+    </FullScreen>
   );
 }

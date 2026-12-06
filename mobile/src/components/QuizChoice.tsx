@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
 import QuoteBar, { type QuotePiece } from '@/ui/QuoteBar';
-import Card, { UnderCard, useCardRow } from '@/ui/Card';
-import { Pressable, ScrollView, View } from 'react-native';
+import Card, { useCardRow } from '@/ui/Card';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
+import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
 import { SurahSheet } from './OrderSurah';
@@ -15,26 +16,39 @@ import QuranWords from './quran/text/QuranWords';
 import BookRuns from './quran/text/BookRuns';
 import TermChips from './TermSheet';
 import QuizSources from './QuizSources';
+import { booksOnly } from '@shared/quiz/sources';
 import { lookable, LookButton, PlaceButton } from './QuizLook';
 import type { WriteAsk } from '@shared/quiz/score';
 import type { PenRule } from '@shared/quran/writeAyah';
 import { num } from '@shared/quran/arabicNumber';
+import { afterBin } from '@shared/tarajimLine';
 import { CARD, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import AtlasQuizMap from './battles/AtlasQuizMap';
+import { QiraatWord } from './QiraatPlace';
+import { qiraatOf } from '@shared/quran/qiraatData';
 
 const AYAH_NUMBER = /^[٠-٩]+$/;
 
-export function QuizPrompt({ text, palette }: { text: string; palette: Palette }) {
+function QuizWays({ ways, named, palette }: { ways: NonNullable<ChoiceQuestion['ways']>; named: boolean; palette: Palette }) {
+  const word = ways.key !== undefined && ways.at !== undefined ? qiraatOf(ways.key)[ways.at] : { at: [0, 0] as [number, number], readings: ways.texts.map(text => ({ text, rawis: [] })) };
+  return (
+    <View style={{ marginTop: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: palette.rule }}>
+      <QiraatWord word={word} asked={ways.asked} unnamed={!named || !word.readings.some(way => way.rawis.length)} palette={palette} bare inset={0} />
+    </View>
+  );
+}
+
+export function QuizPrompt({ text, palette, calm = false }: { text: string; palette: Palette; calm?: boolean }) {
   const cut = text.lastIndexOf('\n');
   const about = cut > 0 ? text.slice(0, cut) : '';
   const ask = cut > 0 ? text.slice(cut + 1) : text;
-  const style = { color: palette.ink, fontSize: 16, lineHeight: 32, textAlign: 'right' as const };
+  const style = { color: calm ? palette.muted : palette.ink, fontSize: 16, lineHeight: 32, textAlign: 'right' as const };
   return (
-    <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 6 }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: calm ? 6 : 0, gap: 6 }}>
       {about ? <Fold long={about.length > FOLD_OVER} palette={palette}>{lines => <Text numberOfLines={lines} style={{ ...style, fontSize: 18, lineHeight: 34 }}>{about}</Text>}</Fold> : null}
-      <Text style={style}>{ask}</Text>
+      <BookRuns text={ask} quran={palette.quote} style={style} />
     </View>
   );
 }
@@ -44,13 +58,23 @@ function witnessPieces(text: string, lit?: string): QuotePiece[] {
   return at < 0 ? [{ text: `«${text}»` }] : [{ text: `«${text.slice(0, at)}` }, { text: lit!, name: true }, { text: `${text.slice(at + lit!.length)}»` }];
 }
 
-const CHIP_LETTERS = 26;
+const PAIR_GAP = 8;
+const PAIR_FONT = 17;
+const PAIR_PAD = 12;
+const PAIR_EDGE = 1.5;
+const PAIR_ICON_GAP = 6;
+const MARK_SIZE = 20;
+const PAIR_ROOM = 2 * PAIR_PAD + 2 * PAIR_EDGE + PAIR_ICON_GAP + MARK_SIZE;
 
-function ayahWords(words: string[], palette: Palette, marked?: number[]) {
-  return words.map((word, at) => <AyahWords key={at} look={marked?.includes(at) || AYAH_NUMBER.test(word) ? { color: palette.accent } : undefined}>{`${word}${at < words.length - 1 ? ' ' : ''}`}</AyahWords>);
+function Side({ inRow, children }: { inRow: boolean; children: React.ReactNode }) {
+  return inRow ? <>{children}</> : <View style={{ paddingHorizontal: 16 }}>{children}</View>;
 }
 
-export default function QuizChoice({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, pen, onWrite, written, onLook, costs, lookTop, onTicks }: {
+function ayahWords(words: string[], palette: Palette, marked?: number[]) {
+  return words.map((word, at) => <AyahWords key={at} lit={!!marked?.includes(at)} look={AYAH_NUMBER.test(word) ? { color: palette.muted } : undefined}>{`${word}${at < words.length - 1 ? ' ' : ''}`}</AyahWords>);
+}
+
+export default function QuizChoice({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, pen, onWrite, written, onLook, costs, lookTop, onTicks, opens = false }: {
   question: ChoiceQuestion; picked?: string; shown: boolean; onPick?: (value: string) => void; onReveal?: () => void;
   pen?: PenRule; onWrite?: (answer: string[], done: boolean) => void; written?: string[] | null;
   onOpen?: (key: string) => void;
@@ -59,6 +83,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   onTicks?: (answer: string) => void;
   lookTop?: React.ReactNode;
   scroll?: boolean;
+  opens?: boolean;
 }) {
   const Box = scroll ? ScrollView : View;
   const answered = picked !== undefined;
@@ -82,7 +107,15 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
     onTicks?.(value);
   };
   const picks = several && answered ? picksOf(picked) : [];
-  const chipped = single && !question.quranChoices && !question.explains && question.choices.every(choice => choice.labelArabic.length <= CHIP_LETTERS);
+  const passage = answered && question.wholePassage ? question.wholePassage : question.passage;
+  const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
+  const stripped = !answered && !!onPick && (several || single || lookable(question.look));
+  const pairable = single && !question.quranChoices && !question.explains;
+  const [room, setRoom] = useState(0);
+  const [widths, setWidths] = useState<Record<string, number>>({});
+  const half = (room - PAIR_GAP) / 2;
+  const measured = question.choices.map(choice => widths[choice.labelArabic]);
+  const chipped = pairable && room > 0 && question.choices.length % 2 === 0 && measured.every(width => width !== undefined && width + PAIR_ROOM <= half);
   const alike = answered && !several && picked !== question.correctAnswer ? question.alike?.[picked] : undefined;
   const diff = alike && question.quran ? alikeDiff(question.quran, alike.words) : undefined;
   const name = (value: string) => question.choices.find(choice => choice.value === value)?.labelArabic ?? '';
@@ -100,23 +133,19 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   return (
     <Box {...(scroll ? { contentContainerStyle: { paddingBottom: 24, gap: 12 } } : { style: { gap: 12 } })}>
       {header}
-      {question.passage && (
+      {passage && (
         <View style={{ paddingHorizontal: 16 }}>
-          <Fold long={question.passage.length > FOLD_OVER} palette={palette}>
-            {lines => <BookRuns text={question.passage!} quran={palette.accent} lines={lines} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' }} />}
+          <Fold long={passage.length > FOLD_OVER} palette={palette}>
+            {lines => <BookRuns text={passage} quran={palette.quote} lines={lines} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' }} />}
           </Fold>
         </View>
       )}
-      {question.boxes && (
-        <View accessibilityLabel="النسب" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 16 }}>
-          {question.boxes.map((box, i) => (
-            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              {i > 0 && <Text style={{ color: palette.muted, fontSize: 15 }}>←</Text>}
-              {box === BOX_ASKED
-                ? <Chip role="text" label={answered ? name(question.correctAnswer) : box} on={answered} lit dashed={!answered} palette={palette} />
-                : <Chip role="text" label={box} on={false} palette={palette} />}
-            </View>
-          ))}
+      {question.nasabLine && (
+        <View accessible accessibilityLabel={`النسب: ${question.nasabLine.before} ${answered ? afterBin(question.correctAnswer) : 'فراغ'} ${question.nasabLine.after}`}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 4, marginHorizontal: 16, paddingTop: 10, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: palette.rule }}>
+          {question.nasabLine.before.split(' ').map((word, i) => <Text key={`b${i}`} style={{ color: palette.ink, fontSize: 20, lineHeight: 40 }}>{word}</Text>)}
+          <Chip role="text" label={answered ? afterBin(question.correctAnswer) : BOX_ASKED} on={answered} lit tint={answered ? palette.green : undefined} dashed={!answered} palette={palette} />
+          {question.nasabLine.after.split(' ').filter(Boolean).map((word, i) => <Text key={`a${i}`} style={{ color: palette.ink, fontSize: 20, lineHeight: 40 }}>{word}</Text>)}
         </View>
       )}
       {question.ayahKey && question.page ? (
@@ -131,9 +160,10 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
         <Card palette={palette} pad={16} style={{ marginHorizontal: 16 }}>
           <AyahFlow color={palette.ink} menu={answered && question.ayahKey ? question.ayahKey : false}>
             {ayahWords(question.quran, palette, diff?.a ?? question.marked)}
-            {question.number !== undefined && <AyahWords look={{ color: palette.accent }}>{` ${num(question.number)}`}</AyahWords>}
+            {question.number !== undefined && <AyahWords look={{ color: palette.muted }}>{` ${num(question.number)}`}</AyahWords>}
             {question.reveal && (revealed ? [' ', ...ayahWords(question.reveal, palette, question.reveal.map((_, at) => at))] : ' …')}
           </AyahFlow>
+          {question.ways && <QuizWays ways={question.ways} named={answered && !!question.correctAnswer} palette={palette} />}
         </Card>
       )}
       {!revealed && !onPage && onReveal && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button variant="primary" Icon={Eye} label="أظهر الآية" onPress={onReveal} /></View>}
@@ -142,7 +172,16 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
           picked={answered ? picked : ticked[0]} onPick={answered || !onPick ? undefined : select} palette={palette} />
       )}
       {revealed && !write && !orders(question) && !question.map && (
-        <View style={chipped ? { paddingHorizontal: 16, flexDirection: 'row', flexWrap: 'wrap', gap: 8 } : { paddingHorizontal: 16, gap: 10 }}>
+        <View style={{ paddingHorizontal: 16 }}>
+        <View onLayout={event => setRoom(event.nativeEvent.layout.width)} style={chipped ? { flexDirection: 'row', flexWrap: 'wrap', gap: PAIR_GAP } : { gap: 10 }}>
+          {pairable && (
+            <View pointerEvents="none" aria-hidden style={{ position: 'absolute', top: 0, height: 0, width: 10000, overflow: 'hidden', opacity: 0, flexDirection: 'row', alignItems: 'flex-start' }}>
+              {question.choices.map(choice => (
+                <Text key={choice.value} style={{ fontSize: PAIR_FONT, fontWeight: '700' }}
+                  onLayout={event => { const width = event.nativeEvent.layout.width; setWidths(was => (was[choice.labelArabic] === width ? was : { ...was, [choice.labelArabic]: width })); }}>{choice.labelArabic}</Text>
+              ))}
+            </View>
+          )}
           {question.choices.map(choice => {
             const chosen = several ? (answered ? picks : ticked).includes(choice.value) : choice.value === picked;
             const selected = single && !answered && ticked.includes(choice.value);
@@ -157,12 +196,12 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
                 onPress={() => (several ? toggle(choice.value) : single ? select(choice.value) : onPick?.(choice.value))} accessibilityRole="button" accessibilityLabel={answered && question.explains?.[choice.value] ? `${choice.labelArabic} معنى ${question.explains[choice.value].quote}، ${question.explains[choice.value].where}`
                 : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : choice.labelArabic}
                 accessibilityState={several ? { checked: chosen, disabled: answered } : { selected: chosen || selected, disabled: answered }}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped ? 6 : 0, borderWidth: right || wrong || missed || selected ? 1.5 : 1, borderColor: right || wrong || missed ? color : selected ? palette.accent : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
-                  ...(chipped ? { borderRadius: 999, minHeight: 44, paddingHorizontal: 16 } : { ...CARD, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: pressed || selected ? palette.paperDeep : 'transparent' })}>
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: right || wrong || missed ? color : selected ? palette.accent : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
+                  ...(chipped ? { ...CARD, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: pressed || selected ? palette.paperDeep : 'transparent' })}>
                 <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices
                     ? <AyahFlow color={color} menu={false}><AyahWords>{choice.labelArabic}</AyahWords></AyahFlow>
-                    : <Text style={{ color, fontSize: chipped ? 17 : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · فاتك' : ''}</Text>}
+                    : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · فاتك' : ''}</Text>}
                   {answered && !chipped && question.whereOf?.[choice.value] && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.whereOf[choice.value]}</Text>}
                   {answered && question.explains?.[choice.value] && (
                     <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
@@ -171,10 +210,11 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
                   )}
                 </View>
                 {several ? <Box size={22} color={chosen ? (answered ? color : palette.accent) : palette.rule} />
-                  : right ? <Check size={20} color={color} /> : wrong ? <X size={20} color={color} /> : null}
+                  : right ? <Check size={MARK_SIZE} color={color} /> : wrong ? <X size={MARK_SIZE} color={color} /> : null}
               </Pressable>
             );
           })}
+        </View>
         </View>
       )}
       {answered && chipped && question.whereOf && (
@@ -189,17 +229,16 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
       {answered && question.witness && (
         <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderColor: `${palette.rule}66`, paddingTop: 10, gap: 6 }}>
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>الشاهد</Text>
-          <QuoteBar by={question.witness.by} pieces={witnessPieces(question.witness.text, question.witness.lit)} size={16} palette={palette} />
+          <QuoteBar pieces={witnessPieces(question.witness.text, question.witness.lit)} size={16} palette={palette}
+            foot={<Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.witness.source}</Text>} />
         </View>
       )}
-      {(several || single) && !answered && onPick && (inRow
-        ? <UnderCard><Button variant="primary" pill Icon={Check} label="تحقق" onPress={() => onPick(several ? joined(ticked) : ticked[0] ?? '')} /></UnderCard>
-        : <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}>
-          <Button variant="primary" Icon={Check} label="تحقق"
-            onPress={() => onPick(several ? joined(ticked) : ticked[0] ?? '')} />
+      {(several || single) && !answered && onPick && !inRow && (
+        <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}>
+          <Button variant="primary" Icon={Check} label="تحقق" onPress={submit} />
         </View>
       )}
-      {!answered && onPick && lookable(question.look) && <View style={{ paddingHorizontal: 16 }}><LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} /></View>}
+      {!answered && onPick && !inRow && lookable(question.look) && <LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} />}
       {answered && question.terms && <TermChips names={question.choices.map(choice => question.terms![choice.value]).filter(Boolean)} palette={palette} />}
       {alike && diff && (
         <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule, paddingTop: 10, gap: 4 }}>
@@ -215,9 +254,15 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
           <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 28, textAlign: 'right' }}>{question.note.text}</Text>
         </View>
       )}
-      {answered && !!question.sources?.length && <View style={{ paddingHorizontal: 16 }}><QuizSources sources={question.sources} palette={palette} /></View>}
-      {answered && lookable(question.look) && <View style={{ paddingHorizontal: 16 }}><PlaceButton look={question.look} palette={palette} /></View>}
-      {answered && question.ayahKey && onOpen && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button Icon={FEATURE_ICON.mushaf} accessibilityLabel="في المصحف" onPress={() => onOpen(question.ayahKey!)} /></View>}
+      {(answered || question.sourceAhead) && !!question.sources?.length && <Side inRow={inRow}><QuizSources sources={answered ? question.sources : booksOnly(question.sources)} palette={palette} /></Side>}
+      {answered && !opens && lookable(question.look) && <Side inRow={inRow}><PlaceButton look={question.look} palette={palette} /></Side>}
+      {answered && question.ayahKey && onOpen && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button Icon={FEATURE_ICON.mushaf} label="في المصحف" onPress={() => onOpen(question.ayahKey!)} /></View>}
+      {inRow && (stripped
+        ? <CardStrip label="أدوات السؤال">
+          {lookable(question.look) && <LookButton half look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
+          {(several || single) && <StripHalf filled rule={lookable(question.look)} Icon={Check} name="تحقق" label="تحقق" color={palette.accent} on={false} onPress={submit} />}
+        </CardStrip>
+        : !question.map && <View />)}
     </Box>
   );
 }

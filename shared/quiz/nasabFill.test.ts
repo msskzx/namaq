@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import peopleJson from '../data/tarajim/people.json';
 import type { AppPerson } from '../tarajim';
-import { bareName, boxName, lineOf, sameName } from '../tarajimLine';
-import { BOX_ASKED, BOX_BLANK } from './choiceKinds';
+import { afterBin, bareName, boxName, lineOf, sameName } from '../tarajimLine';
+import { BOX_ASKED } from './choiceKinds';
 import { seededRandom } from './feedQuiz';
 import { nasabFillQuestions } from './nasabFill';
 
@@ -34,14 +34,17 @@ describe('«أكمل النسب»', () => {
     if (hafsah) expect(hafsah.boxes![0]).toBe('حفصة');
   });
 
-  it('shows the boxes in between: every other box is a name the reader sees', () => {
+  it('shows every father but the asked one, and its line reads them in order with the answer put back (owner, 2026-12-04)', () => {
     for (const question of questions) {
       const boxes = question.boxes!;
-      for (let i = 0; i + 1 < boxes.length; i += 1) {
-        const blank = (box: string) => box === BOX_ASKED || box === BOX_BLANK;
-        expect(blank(boxes[i]) && blank(boxes[i + 1]), question.key).toBe(false);
-      }
+      expect(boxes.filter(box => box === BOX_ASKED), question.key).toHaveLength(1);
+      const { before, after } = question.nasabLine!;
+      const whole = [before, afterBin(question.correctAnswer), after].join(' ').trim();
+      const said = boxes.map(box => (box === BOX_ASKED ? question.correctAnswer : box)).map((name, i) => (i === 0 ? name : afterBin(name)));
+      expect(whole.split(/\s+(?:بن|بنت)\s+/u), question.key).toEqual(said);
     }
+    const daughter = questions.find(q => personOf(q.key).sex === 'FEMALE');
+    expect(daughter?.nasabLine?.before.split(' ').slice(0, 3).join(' ')).toMatch(/ بنت/u);
   });
 
   it('never gives the answer away: not in the person\'s name, its nisba or another box, nor told by the choices\' look', () => {

@@ -1,13 +1,12 @@
 import forty from '../../shared/data/hadith/forty.json';
 import units from '../../shared/data/hadith/units.json';
+import { bookUrl } from '../../shared/books';
+import { termNamed, verseOf } from '../../shared/hadith/bayquniyya';
 import { expect, open, tab, test } from './fixtures';
 
 const CHAIN_START = 30;
 
-const fortyChain = (n: number, number: number) => {
-  const record = forty.entries.find(entry => entry.n === n)!.records.find(each => each.number === number)!;
-  return record.text.slice(0, record.isnadEnd);
-};
+const fortyChain = (n: number, number: number) => forty.entries.find(entry => entry.n === n)!.records.find(record => record.number === number)!.text.slice(0, CHAIN_START);
 const unitChain = (id: string) => (units.units as { id: string; reports: { fullText?: string }[] }[]).find(unit => unit.id === id)!.reports.find(report => report.fullText)!.fullText!.slice(0, CHAIN_START);
 
 // The hadith tab (owner, 2026-11-18): al-Nawawi's Forty, each opening with his text and the Sahihayn records he names
@@ -22,19 +21,22 @@ test('the hadith tab lists the Forty, and one opens with its chain drawn or its 
   await page.getByRole('link', { name: 'الحديث الخامس عشر، عن أبي هريرة' }).click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
   await expect(page.getByRole('heading', { name: 'في صحيح البخاري' })).toBeVisible();
-  // «من أخرجه» (owner, 2026-11-19): each book with its number, al-Nawawi's own marked.
-  await expect(page.getByLabel('البخاري ٦٠١٨، سمّاه النووي؛ مسلم ٤٧، سمّاه النووي')).toBeVisible();
+  // «من أخرجه» (owner, 2026-12-02): a list of the books al-Nawawi names, each «book number», no note of ours; a Sahih row
+  // opens that hadith.
+  await expect(page.getByRole('link', { name: 'البخاري ٦٠١٨', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'مسلم ٤٧', exact: true })).toBeVisible();
+  // On release-2 the chain is drawn (#1327); the text view is the printed isnad whole before the words (owner, 2026-12-02),
+  // never a last-narrator line.
   await expect(page.getByLabel(/^الإسناد: البخاري، قُتَيْبَةُ/)).toBeVisible();
-  // Owner, 2026-12-02: the text view is the printed isnad whole before the words, never a last-narrator line.
   await page.getByRole('tab', { name: 'النص', exact: true }).click();
   await expect(page.getByLabel(/^الإسناد: البخاري/)).toHaveCount(0);
   await expect(page.getByText(fortyChain(15, 6018), { exact: false })).toBeVisible();
-  // The hadith button tapped on a hadith goes back to the list it was opened from.
+  // The hadith button tapped on a hadith goes back to the hadith tab's first page (owner, 2026-12-03, as iOS does).
   await tab(page, 'الحديث').click();
-  await expect(page).toHaveURL(/\/hadith-book\?book=forty$/);
+  await expect(page).toHaveURL(/\/hadith$/);
 });
 
-// Ibn Rajab's eight (Jami' al-'Ulum wal-Hikam, chapters 43–50) under the Forty: his text, and the books he names marked as his.
+// Ibn Rajab's eight (Jami' al-'Ulum wal-Hikam, chapters 43–50) under the Forty: his text, and the books he names.
 test('the eight hadith Ibn Rajab added added hadith are a book of their own, each opening on his text and the books he names', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'الحديث').click();
@@ -44,8 +46,8 @@ test('the eight hadith Ibn Rajab added added hadith are a book of their own, eac
   await expect(page.getByRole('link', { name: /^الحديث الأول،/ })).toHaveCount(0);
   await page.getByRole('link', { name: /^الحديث السابع والأربعون، عن المقدام/ }).click();
   await expect(page).toHaveURL(/\/hadith-forty\?n=47/);
-  await expect(page.getByLabel(/^الترمذي ٢٣٨٠، سمّاه ابن رجب؛/)).toBeVisible();
-  await expect(page.getByText('سمّاه النووي')).toHaveCount(0);
+  await expect(page.getByText('الترمذي ٢٣٨٠', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'في سنن الترمذي' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'ما قاله العلماء في درجته' })).toBeVisible();
 });
 
@@ -145,34 +147,55 @@ test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens 
   await expect(page).toHaveURL(/\/quran$/);
 });
 
+// Owner, 2026-12-02: on a Sahih hadith «من أخرجه» is a list; the hadith itself is marked and does not open itself, the
+// other books open theirs, and the Forty is named like every book, «الأربعين النووية ١». No line over the list (owner, 2026-12-03) and nothing of ours, such as «بعضه».
+test.describe('with al-Bukhari downloaded', () => {
+  test.use({ seed: { 'books-saved': ['bukhari'] } });
+
+  test('a Sahih hadith lists the books al-Nawawi names, its own row marked', async ({ page }) => {
+    await page.route(bookUrl('bukhari'), route => route.fulfill({ path: 'data/hadith/sahih/bukhari.json' }));
+    await open(page, '/hadith-sahih?book=bukhari&n=1');
+    await expect(page.getByText('هذا الحديث', { exact: true })).toBeVisible();
+    await expect(page.getByText(/ذكرها النووي|كما ذكر/)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^البخاري ١(،|$)/ })).toHaveCount(0);
+    await expect(page.getByText('بعضه')).toHaveCount(0);
+    await page.getByRole('link', { name: 'البخاري ٥٤', exact: true }).click();
+    await expect(page).toHaveURL(/hadith-sahih\?book=bukhari&n=54/);
+    await page.goBack();
+    await page.getByRole('button', { name: 'افتح الأربعين النووية ١' }).click();
+    await expect(page).toHaveURL(/hadith-forty\?n=1/);
+  });
+});
+
 test.describe('the «من أخرجه» card', () => {
   test.use({ seed: { bookmarks: [{ id: 'card:recorded:15', text: '', href: '', savedAt: Date.now() }] } });
 
-  // Owner, 2026-11-19: the card draws the page's own view, and its head opens the hadith's page.
-  test('a saved card draws the books and opens its hadith', async ({ page }) => {
+  // Owner, 2026-12-06: the card shows the hadith as each collector wrote it, isnad included, and none of al-Nawawi's text;
+  // its open button goes to the hadith's page.
+  test('a saved card shows each collector\'s own wording and opens its hadith', async ({ page }) => {
     await open(page, '/library');
-    await expect(page.getByLabel('البخاري ٦٠١٨، سمّاه النووي؛ مسلم ٤٧، سمّاه النووي')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'صحيح البخاري ٦٠١٨' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'صحيح مسلم ٤٧' })).toBeVisible();
+    await expect(page.getByText(/^٦٠١٨ - .*فَلْيَقُلْ خَيْرًا/).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText(/رواه البخاري ومسلم/)).toHaveCount(0);
     await page.getByRole('button', { name: 'افتح الحديث الخامس عشر' }).first().click();
     await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
   });
 });
 
-test.describe('the «من الإسناد» card', () => {
-  test.use({ seed: { bookmarks: [{ id: 'card:isnad:15', text: '', href: '', savedAt: Date.now() }] } });
-
-  // Owner, 2026-11-19: al-Bukhari's chain drawn as on the hadith's page, and its head opens that page.
-  test('a saved card draws al-Bukhari\'s chain and opens its hadith', async ({ page }) => {
-    await open(page, '/library');
-    await expect(page.getByLabel(/^الإسناد: البخاري، قُتَيْبَةُ/)).toBeVisible();
-    await page.getByRole('button', { name: 'افتح الحديث الخامس عشر' }).first().click();
-    await expect(page).toHaveURL(/\/hadith-forty\?n=15/);
-  });
-});
-
-// Owner, 2026-11-24 (sketch hadith-design/sketch4): the line carries the narrators only; the Prophet ﷺ named before his
-// words heads the saying, not the drawing.
-test('a drawn chain names the narrators, and the Prophet ﷺ heads his words under it', async ({ page }) => {
-  await open(page, '/hadith-forty?n=1');
-  await expect(page.getByLabel(/^الإسناد: البخاري، عَبْدُ اللهِ بْنُ مَسْلَمَةَ، مَالِكٌ/).first()).toBeVisible();
-  await expect(page.getByText('رَسُولَ اللهِ ﷺ قَالَ:').first()).toBeVisible();
+// منظومة البيقوني (owner, 2026-12-04): the whole poem on one page, and a card for each term under its name; a verse of the
+// poem opens the cards at its term, and the terms page finds a term by its name.
+test('a verse of the Bayquniyya opens the terms cards at its term, and the terms search finds one', async ({ page }) => {
+  await open(page, '/');
+  await tab(page, 'الحديث').click();
+  await page.getByRole('button', { name: 'المنظومة كاملة' }).click();
+  await expect(page).toHaveURL(/\/bayquniyya$/);
+  const muadal = verseOf(termNamed('المعضل')!.verses[0]);
+  await page.getByRole('link').filter({ hasText: muadal.halves[0] }).click();
+  await expect(page).toHaveURL(/\/hadith-terms/);
+  const name = page.getByRole('heading', { name: 'المعضل', exact: true });
+  await expect(name).toBeInViewport();
+  await page.getByRole('textbox', { name: 'ابحث عن مصطلح' }).filter({ visible: true }).fill('المرسل');
+  await expect(page.getByRole('heading', { name: 'المرسل', exact: true })).toBeVisible();
+  await expect(name).toHaveCount(0);
 });

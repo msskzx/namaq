@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GEONAMES, LANDMARKS, PLACES, placeSayer } from './places';
+import { GEONAMES, LANDMARKS, PLACES, quotedPlace } from './places';
 
 describe('the places on the battle maps', () => {
   const shown = Object.keys(PLACES);
@@ -28,10 +28,10 @@ describe('the places on the battle maps', () => {
   });
 });
 
-describe('placeSayer', () => {
-  it('names the sayer of every quoted place', () => {
+describe('quotedPlace', () => {
+  it('knows the book of every quoted place', () => {
     const quoted = Object.values(PLACES).flatMap(place => place.refs).filter(ref => ref.text);
     expect(quoted.length).toBeGreaterThan(0);
-    for (const ref of quoted) expect(placeSayer(ref.cite), ref.cite).toBeDefined();
+    for (const ref of quoted) expect(quotedPlace(ref.cite), ref.cite).toBe(true);
   });
 });

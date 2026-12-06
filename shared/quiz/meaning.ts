@@ -11,7 +11,7 @@ import { givesAway } from './giveaway';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 
 export const MEANING = 'MEANING';
-export const MEANING_NAME = 'ما معنى؟';
+export const MEANING_NAME = 'ما المعنى؟';
 
 let ayat: Map<string, BranchAyah> | undefined;
 const ayatByKey = () => (ayat ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));

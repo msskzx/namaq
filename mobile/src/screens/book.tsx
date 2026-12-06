@@ -22,17 +22,19 @@ import { BookList } from '@/components/Books';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { surahNames } from '@/lib/branches';
 import { useReaderBook, type ReaderBook } from '@/lib/readerBook';
-import { setIntent } from '@/lib/intent';
-import { toTab } from '@/lib/ways';
+import { openMushaf } from '@/lib/ways';
 import { buzz } from '@/lib/haptics';
 import { usePalette, washOf, type Palette } from '@/lib/theme';
-import IconButton from '@/ui/IconButton';
+import IconButton, { StandardButton } from '@/ui/IconButton';
 import Tabs from '@/ui/Tabs';
 import { SearchField } from '@/ui/Field';
 import Empty from '@/ui/Empty';
 import { useDebounced } from '@/lib/hooks/useDebounced';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { hereRow } from '@/ui/hereRow';
+import { useRecentSearches } from '@/lib/recentSearches';
+import RecentSearches from '@/components/RecentSearches';
 
 // see docs/plans/book-reader.md
 export default function BookScreen() {
@@ -45,7 +47,7 @@ export default function BookScreen() {
       {book ? <BookReader key={id} id={id} book={book} palette={palette} entry={params.entry} at={params.at} ayah={params.ayah} printed={params.printed} />
         : (
           <>
-            <TopBar shelf middle={<BookName id={id} />} />
+            <TopBar pinned shelf middle={<BookName id={id} />} />
             {book === null ? <LoadingDots fill /> : (
               <View style={{ padding: 16, gap: 12 }}>
                 <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>هذا الكتاب ليس على هاتفك. نزّله ليُقرأ هنا بلا اتصال.</Text>
@@ -118,8 +120,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
     setSheet(null);
   };
   const openAyah = useCallback((surah: number, ayah: number) => {
-    setIntent({ tab: 'read', at: `${surah}:${ayah}` });
-    toTab('/read');
+    openMushaf(`${surah}:${ayah}`);
   }, []);
   const onLong = useCallback((spot: Spot, y: number) => {
     if (Date.now() - moved.current < 350) return;
@@ -165,10 +166,10 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
       </ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
         <TopBar pinned shelf middle={<BookName id={id} />}>
-          <IconButton Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="accent"
+          <IconButton name="الفاصلة" Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="accent"
             render={icon => <FasilaIcon size={icon.size} color={icon.color} filled={onFasila} />} />
-          <IconButton Icon={Search} label="ابحث في الكتاب" onPress={() => setSheet('search')} />
-          <IconButton Icon={List} label="فهرس الكتاب ومحفوظاته" onPress={() => setSheet('contents')} />
+          <StandardButton kind="search" label="ابحث في الكتاب" onPress={() => setSheet('search')} />
+          <IconButton name="الفهرس" Icon={List} label="فهرس الكتاب ومحفوظاته" onPress={() => setSheet('contents')} />
         </TopBar>
       </View>
       {fasila && fasilaPage !== page && !actions && (
@@ -234,7 +235,7 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
                   {saved.has(key) && <View style={{ position: 'absolute', right: -MARGIN + 4, top: 6 }}><FasilaRibbon color={palette.root} height={16} width={8} /></View>}
                   <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl' }}>
                     {runsIn(entry.text, at, end).map((run, i) => (run.quran
-                      ? <Text key={i} onPress={entry.surah ? () => onAyah(entry.surah, ayah) : undefined}><QuranWords style={{ color: palette.accent }}>{run.text}</QuranWords></Text>
+                      ? <Text key={i} onPress={entry.surah ? () => onAyah(entry.surah, ayah) : undefined}><QuranWords style={{ color: palette.quote }}>{run.text}</QuranWords></Text>
                       : run.text))}
                   </Text>
                 </Pressable>
@@ -251,7 +252,7 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
 const TABS = [
   { tab: 'contents', label: 'الفهرس', Icon: List },
   { tab: 'saved', label: 'المحفوظات', Icon: Bookmark },
-  { tab: 'search', label: 'البحث في الكتاب', Icon: Search },
+  { tab: 'search', label: 'البحث', Icon: Search },
 ] as const;
 
 function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, saved, onGo }: {
@@ -269,21 +270,23 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
   const here = pages[page]?.slices[0]?.entry ?? 0;
   const hereSurah = entries[here]?.surah;
   const [query, setQuery] = useState('');
+  const recent = useRecentSearches(`book:${id}`);
   const settled = useDebounced(query, 250);
   const found = useMemo(() => ({ ...searchBook(entries, pages, settled), query: settled }), [settled, entries, pages]);
   const row = { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: `${palette.rule}66` } as const;
   return (
     <Sheet open={!!open} onClose={onClose} palette={palette} tall>
       <View style={{ paddingBottom: 10 }}>
-        <Tabs options={TABS.map(({ tab, label, Icon }) => ({ key: tab, label, Icon }))} value={kept} onChange={onTab} palette={palette} iconOnly />
+        <Tabs options={TABS.map(({ tab, label, Icon }) => ({ key: tab, label, Icon }))} value={kept} onChange={onTab} palette={palette} fill />
       </View>
       {kept === 'contents' && (
         <FlatList data={surahs} keyExtractor={([surah]) => String(surah)} style={{ flex: 1 }} initialNumToRender={40}
           renderItem={({ item: [surah, spot] }) => {
             const at = pages[pageOfSpot(pages, spot)];
+            const mark = hereRow(palette, surah === hereSurah, { padding: 16, label: `${nameOf(surah)}، ${pageName(id, at.part, at.page)}` });
             return (
-              <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={`${nameOf(surah)}، ${pageName(id, at.part, at.page)}`}
-                style={[{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }, surah === hereSurah ? { backgroundColor: palette.paperDeep } : null]}>
+              <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
+                style={[{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
                 <Text style={{ width: 30, color: palette.accent, fontSize: 13 }}>{surah ? num(surah) : ''}</Text>
                 <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{nameOf(surah)}</Text>
                 <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
@@ -303,19 +306,24 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
       )}
       {kept === 'search' && (
         <View style={{ flex: 1 }}>
-          <SearchField value={query} onChangeText={setQuery} placeholder="كلمة أو عبارة في الكتاب" label="ابحث في الكتاب" palette={palette} style={{ marginHorizontal: 16, marginBottom: 6 }} />
+          <SearchField value={query} onChangeText={setQuery} onSubmitEditing={() => recent.remember(query)} placeholder="كلمة أو عبارة في الكتاب" label="ابحث في الكتاب" palette={palette} style={{ marginHorizontal: 16, marginBottom: 6 }} />
           {found.query === query && query.trim() && (
             <Text style={{ color: palette.muted, fontSize: 13, paddingHorizontal: 16, textAlign: 'right' }}>
               {found.hits.length ? `${found.more ? 'أول ' : ''}${num(found.hits.length)} موضعًا` : 'لا يوجد هذا في الكتاب.'}
             </Text>
           )}
           <FlatList data={found.query === query ? found.hits : []} keyExtractor={hit => `${hit.entry}:${hit.at}`} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+            ListHeaderComponent={query.trim() ? undefined : (
+              <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+                <RecentSearches title="بحثت في هذا الكتاب" searches={recent.searches} onPick={setQuery} onForget={recent.forget} onForgetAll={recent.forgetAll} palette={palette} />
+              </View>
+            )}
             renderItem={({ item: hit }) => {
               const at = pages[hit.page];
               const slice = at.slices.find(item => item.entry === hit.entry);
               const paragraph = Math.max(entries[hit.entry].text.lastIndexOf('\n', hit.at) + 1, slice?.from ?? 0);
               return (
-                <Pressable onPress={() => onGo({ entry: hit.entry, at: paragraph }, true)} accessibilityRole="link" style={row}>
+                <Pressable onPress={() => { recent.remember(query); onGo({ entry: hit.entry, at: paragraph }, true); }} accessibilityRole="link" style={row}>
                   <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
                     {hit.before}<Text style={{ color: palette.accent }}>{hit.match}</Text>{hit.after}
                   </Text>

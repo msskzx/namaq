@@ -1,16 +1,15 @@
-import { useContext, useMemo, useState } from 'react';
-import { ScrollView, View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { CARD_CAP_SHARE } from '@shared/homeFeed';
 import { CARD, type Palette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
-import OpenButton from '@/ui/OpenButton';
-import Sheet from '@/ui/Sheet';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
-import { InsideCard, RowSlot, type Slot } from '@/ui/cardContext';
+import { FadeEdge } from '@/ui/FadeCut';
+import { InsideCard, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
+import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
 
 export { OutsideCard, useCardRow, useInsideCard } from '@/ui/cardContext';
@@ -27,11 +26,9 @@ function useLifted() {
   return [lifted, slot] as const;
 }
 
-const NO_SOURCES = { set: () => {} };
-
 const FADE = 72;
 
-export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, bar, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
+export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
   lead?: React.ReactNode;
   row?: React.ReactNode;
   menu?: MoreItem[];
@@ -39,29 +36,26 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   whole?: React.ReactNode;
   source?: Source[];
   sourceLine?: (named: Source[], all: Source[]) => React.ReactNode;
-  bar?: React.ReactNode; children: React.ReactNode }) {
+  children: React.ReactNode }) {
   const [lifted, slot] = useLifted();
-  const [liftedWhole, slotWhole] = useLifted();
-  const [handed, setHanded] = useState<[string, Source | null][]>([]);
-  const sourceSlot = useMemo(() => ({ set: (id: string, given: Source | null) => setHanded(now => keyed(now, id, given)) }), []);
-  const inner = handed.map(([, given]) => given).filter((given): given is Source => !!given);
+  const [handed, setHanded] = useState<[string, Source[]][]>([]);
+  const sourceSlot = useMemo(() => ({ set: (id: string, given: Source[] | null) => setHanded(now => keyed(now, id, given)) }), []);
+  const inner = handed.flatMap(([, given]) => given);
   const own = source ?? [];
   const { height: screen } = useWindowDimensions();
   const most = Math.round(screen * CARD_CAP_SHARE);
   const [tall, setTall] = useState(0);
-  const capped = cap && tall > most;
-  const [whole, setWhole] = useState(false);
+  const capped = cap && (!!lead || !!cut) && tall > most;
   const { palette } = card;
   const inside = useContext(InsideCard);
-  const buttonRow = (handedUp: [string, React.ReactNode][], more?: MoreItem[], first: React.ReactNode = lead) => (bar || first || row || handedUp.length > 0 || !!more?.length) && (<>
-    {bar && <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 4 }}>{bar}</View>}
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
+  const buttonRow = (handedUp: [string, React.ReactNode][], more?: MoreItem[], first: React.ReactNode = lead) => (first || row || handedUp.length > 0 || !!more?.length) && (<>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
       {first}{handedUp.map(([id, node]) => <View key={id} style={{ flexDirection: 'row', alignItems: 'center' }}>{node}</View>)}{row}
       {more?.length ? <><View style={{ flex: 1 }} /><MoreMenu items={more} /></> : null}
     </View>
   </>);
   const named = own.length ? own : inner;
-  if (inside) return <>{children}{(lead || row) && <UnderCard>{lead}{row}</UnderCard>}{own.map(given => <Reference key={given.line} title={given.line} quotes={given.quotes} links={given.links} places={given.places} editions={given.editions} palette={palette} />)}</>;
+  if (inside) return <>{children}{(lead || row) && <UnderCard>{lead}{row}</UnderCard>}<Reference sources={own} palette={palette} /></>;
   const sources = own.length + inner.length > 0 && (sourceLine ? sourceLine(named, [...own, ...inner]) : <SourceLine named={named} sources={[...own, ...inner]} palette={palette} />);
   return (
     <View style={{ gap: 4 }}>
@@ -71,26 +65,14 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
             {cap ? (
               <View style={{ maxHeight: most, overflow: 'hidden' }}>
                 <View style={{ gap: card.gap }} onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
-                {capped && <Svg pointerEvents="none" width="100%" height={FADE} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-                  <Defs><LinearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={palette.card} stopOpacity={0} /><Stop offset="1" stopColor={palette.card} stopOpacity={1} /></LinearGradient></Defs>
-                  <Rect width="100%" height={FADE} fill="url(#cap)" />
-                </Svg>}
+                {capped && <FadeEdge height={FADE} palette={palette} />}
               </View>
             ) : children}
           </Card>
         </RowSlot.Provider>
       </SourceSlotContext.Provider>
-      {buttonRow(lifted, menu, capped && !lead ? cut ?? <OpenButton label="اقرأ البطاقة كاملة" onPress={() => setWhole(true)} /> : lead)}
+      {buttonRow(lifted, menu, capped && !lead ? cut : lead)}
       {sources}
-      {(capped || whole) && !cut && <Sheet open={whole} onClose={() => setWhole(false)} palette={palette}>
-        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 12, gap: 4 }}>
-          <SourceSlotContext.Provider value={NO_SOURCES}>
-            <RowSlot.Provider value={slotWhole}><Card palette={palette} pad={card.pad} gap={card.gap} clip={card.clip}>{children}</Card></RowSlot.Provider>
-          </SourceSlotContext.Provider>
-          {buttonRow(liftedWhole)}
-          {sources}
-        </ScrollView>
-      </Sheet>}
     </View>
   );
 }
@@ -105,7 +87,7 @@ function keyed<T>(now: [string, T][], id: string, value: T | null): [string, T][
 export const CARD_PAD = 14;
 
 export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, style, children, testID,
-  onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityState }: {
+  onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState }: {
   palette: Palette;
   pad?: number | [number, number];
   picked?: boolean;
@@ -125,11 +107,29 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   ref?: React.ComponentProps<typeof View>['ref'];
   accessibilityRole?: AccessibilityRole;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
   accessibilityState?: { selected?: boolean; disabled?: boolean; expanded?: boolean };
 }) {
   const inside = useContext(InsideCard);
-  const look: ViewStyle = inside && !node ? {
-    borderTopWidth: 1, borderColor: palette.rule, gap,
+  const outer = useContext(OuterCardContext);
+  const own = useRef<ComponentRef<typeof View>>(null);
+  const [laidOut, setLaidOut] = useState(0);
+  const [atTop, setAtTop] = useState(false);
+  const nested = inside && !node;
+  const measure = () => {
+    if (!nested || !outer?.node.current || !own.current) return;
+    own.current.measureLayout(outer.node.current, (_x, y) => setAtTop(y <= outer.contentTop + 0.5), () => {});
+  };
+  useOnChange([outer?.laidOut], measure);
+  const padTop = typeof pad === 'number' ? pad : pad[0];
+  const context = useMemo<OuterCard | null>(() => (nested ? outer : { node: own, contentTop: 1 + padTop, laidOut }), [nested, outer, padTop, laidOut]);
+  const laid = (event: LayoutChangeEvent) => {
+    if (nested) measure();
+    else setLaidOut(count => count + 1);
+    onLayout?.(event);
+  };
+  const look: ViewStyle = nested ? {
+    borderTopWidth: atTop ? 0 : 1, borderColor: palette.rule, gap,
     ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
     ...(clip ? { overflow: 'hidden' } : null),
   } : {
@@ -137,11 +137,16 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
     ...(spine ? { borderStartWidth: 5 } : null), ...(dashed ? { borderStyle: 'dashed' } : null), ...(clip ? { overflow: 'hidden' } : null),
   };
-  const a11y = { accessibilityRole, accessibilityLabel, accessibilityState, onLayout, testID };
-  const inner = <InsideCard.Provider value>{children}</InsideCard.Provider>;
-  if (!onPress && !onLongPress) return <View ref={ref} {...a11y} style={[look, style, { opacity: faded ? 0.55 : 1 }]}>{inner}</View>;
+  const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card') };
+  const both = (view: ComponentRef<typeof View> | null) => {
+    own.current = view;
+    if (typeof ref === 'function') ref(view);
+    else if (ref) ref.current = view;
+  };
+  const inner = <InsideCard.Provider value><OuterCardContext.Provider value={context}>{children}</OuterCardContext.Provider></InsideCard.Provider>;
+  if (!onPress && !onLongPress) return <View ref={both} {...a11y} style={[look, style, { opacity: faded ? 0.55 : 1 }]}>{inner}</View>;
   return (
-    <Tap ref={ref} {...a11y} accessibilityRole={accessibilityRole ?? 'button'} onPress={onPress} onLongPress={onLongPress}
+    <Tap ref={both} {...a11y} accessibilityRole={accessibilityRole ?? 'button'} onPress={onPress} onLongPress={onLongPress}
       style={({ pressed }) => [look, style, { opacity: (faded ? 0.55 : 1) * (pressed ? 0.75 : 1) }]}>
       {inner}
     </Tap>

@@ -1,37 +1,44 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import { atlasPins, battlesAt, layerBattles, layerOf, LAYERS, lifeYears, screenBox, type AtlasLayer } from '@shared/battles/atlas';
-import { battleTimeline, UNDATED_TITLE } from '@shared/battles/timeline';
-import { placeRefs, searchBattles, type AppBattle } from '@shared/battles/battle';
-import { placeSayer } from '@shared/battles/places';
-import { atlasSources } from '@shared/drawingCards';
+import Svg, { Circle } from 'react-native-svg';
+import { useLocalSearchParams } from 'expo-router';
+import { atlasStops, atStop, battlesAt, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
+import { dotKind, yearTitle, type DotKind } from '@shared/battles/timeline';
+import { courseLine, searchBattles, type AppBattle } from '@shared/battles/battle';
+import { quotedPlace } from '@shared/battles/places';
+import { yearPlaceSources } from '@shared/drawingCards';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
 import Empty from '@/ui/Empty';
-import Tabs from '@/ui/Tabs';
-import Sheet from '@/ui/Sheet';
 import TapRow from '@/ui/TapRow';
-import OpenButton from '@/ui/OpenButton';
 import QuoteBar from '@/ui/QuoteBar';
 import EdgeBar from '@/ui/EdgeBar';
-import DrawerSheet from '@/ui/DrawerSheet';
+import DrawerSheet, { type DrawerRest, type DrawerSpot } from '@/ui/DrawerSheet';
+import { HERE_SAID, hereRow } from '@/ui/hereRow';
+import Reference from '@/ui/Reference';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
-import SourceLine, { sourcesOf } from '@/ui/SourceLine';
+import { sourcesOf } from '@/ui/SourceLine';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { useTabRetap } from '@/lib/tabRetap';
-import { back } from '@/lib/ways';
+import { back, goTo } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
 import BattleMap from '@/components/battles/BattleMap';
-import { BattleYears } from '@/components/battles/BattleTimeline';
-import { battleLine, Refs } from '@/components/battles/BattleParts';
+import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
+import { ArmyNumbers, isBigBattle, KindDot, Legend as KindLegend } from '@/components/battles/BattleTimeline';
 
 const PIN_ROOM = 12;
+const PEEK = 96;
+const LEGEND = 28;
+const DRAWER_PAD = 16;
+const KINDS = (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind) => BATTLES.some(battle => dotKind(battle.kind?.value) === kind));
 
-const openBattle = (slug: string) => router.push({ pathname: '/battle', params: { slug } });
+type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
+
+const openBattle = (slug: string) => goTo({ pathname: '/battle', params: { slug } });
+const yearLine = (battle: Pick<AppBattle, 'year'>) => (battle.year ? `${yearTitle(battle.year.value)} للهجرة` : '');
+const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.year?.value === 'number' ? battle.year.value : 'undated');
 
 function BattleRow({ battle, onPress, palette }: { battle: AppBattle; onPress?: () => void; palette: Palette }) {
   return (
@@ -39,53 +46,46 @@ function BattleRow({ battle, onPress, palette }: { battle: AppBattle; onPress?: 
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
       <View style={{ flexShrink: 1 }}>
         <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
-        {battleLine(battle) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{battleLine(battle)}</Text> : null}
+        {yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
       </View>
       {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>لا موضع</Text>}
     </TapRow>
   );
 }
 
-function AtlasBattle({ battle, palette }: { battle: AppBattle; palette: Palette }) {
-  const said = battle.place?.refs.find(ref => ref.text && placeSayer(ref.cite));
+function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; here: boolean; onSpot: (y: number) => void; palette: Palette }) {
+  const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
+  const mark = hereRow(palette, here, { padding: DRAWER_PAD, label: battle.name });
   return (
+    <View style={[mark.style, { marginHorizontal: -DRAWER_PAD, paddingVertical: here ? 8 : 0 }]} onLayout={event => onSpot(event.nativeEvent.layout.y)}>
     <EdgeBar tone={battle.place ? palette.accent : palette.rule} width={2} gap={4}>
-      {battle.kind ? <Text style={{ color: palette.accent, fontSize: 13, textAlign: 'right' }}>{battle.kind.value}</Text> : null}
-      <Text style={{ color: palette.ink, fontSize: 21, textAlign: 'right' }}>{battle.name}</Text>
-      {said ? <QuoteBar by={placeSayer(said.cite)} pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
-      {!battle.place && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضعها، فلا دبوس لها</Text>}
-      {placeRefs(battle).map(refs => <Refs key={refs[0]?.cite} refs={refs} palette={palette} />)}
-      <View style={{ alignItems: 'flex-start' }}>
-        <OpenButton label={`افتح ${battle.name}`} onPress={() => openBattle(battle.slug)} palette={palette} />
-      </View>
+      <TapRow hint={here ? `${HERE_SAID}، يفتح المعركة` : 'يفتح المعركة'} onPress={() => openBattle(battle.slug)} style={{ flexDirection: 'column', gap: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <KindDot battle={battle} palette={palette} />
+          <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
+        </View>
+        {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
+        {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
+        {!battle.place && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضعها، فلا دبوس لها</Text>}
+      </TapRow>
+      <ArmyNumbers battle={battle} palette={palette} />
+      <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
     </EdgeBar>
+    </View>
   );
 }
 
-function PlaceSheet({ battles, onClose, palette }: { battles: AppBattle[]; onClose: () => void; palette: Palette }) {
-  const places = [...new Map(battles.map(battle => [battle.place!.name, battle] as const)).values()];
+function Legend({ palette }: { palette: Palette }) {
+  const dot = (color: string) => <Svg width={9} height={9}><Circle cx={4.5} cy={4.5} r={4.5} fill={color} /></Svg>;
   return (
-    <Sheet open={battles.length > 0} onClose={onClose} palette={palette}>
-      {battles.length ? (
-        <View style={{ gap: 12, paddingHorizontal: 16, paddingBottom: 24 }}>
-          {places.map(first => (
-            <View key={first.place!.name} style={{ gap: 6 }}>
-              <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, textAlign: 'right' }}>{first.place!.name}</Text>
-              {placeRefs(first).map(refs => <Refs key={refs[0]?.cite} refs={refs} palette={palette} />)}
-            </View>
-          ))}
-          {battles.map(battle => (
-            <View key={battle.slug} style={{ gap: 6 }}>
-              <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
-              {battleLine(battle) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{battleLine(battle)}</Text> : null}
-              <View style={{ alignItems: 'flex-start' }}>
-                <OpenButton label={`افتح ${battle.name}`} onPress={() => { onClose(); openBattle(battle.slug); }} palette={palette} />
-              </View>
-            </View>
-          ))}
+    <View accessible={false} style={{ flexDirection: 'row', gap: 16, paddingHorizontal: 16 }}>
+      {[[palette.accent, 'مواضع السنة المختارة'], [palette.muted, 'مواضع أخرى']].map(([color, text]) => (
+        <View key={text} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {dot(color)}
+          <Text style={{ color: palette.muted, fontSize: 13 }}>{text}</Text>
         </View>
-      ) : <View />}
-    </Sheet>
+      ))}
+    </View>
   );
 }
 
@@ -94,29 +94,21 @@ export default function AtlasScreen() {
   const bottom = useTabBarSpace();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [barsEnd, setBarsEnd] = useState(0);
-  const [lower, setLower] = useState(0);
-  useTabRetap('atlas', () => setLower(n => n + 1));
-  const params = useLocalSearchParams<{ layer?: string; year?: string; place?: string; at?: string }>();
-  const years = useMemo(() => lifeYears(BATTLES), []);
-  const [layer, setLayer] = useState<AtlasLayer>('life');
-  const [year, setYear] = useState(years[0]);
+  const params = useLocalSearchParams<{ year?: string; place?: string; at?: string }>();
+  const stops = useMemo(() => atlasStops(BATTLES), []);
+  const marks = useMemo(() => rulerMarks(stops), [stops]);
+  const [stop, setStop] = useState<AtlasStop>(stops[0]);
   const [query, setQuery] = useState('');
-  const [sheet, setSheet] = useState<AppBattle[]>([]);
-  useAdjustOn([params.layer, params.year, params.place, params.at, years], () => {
-    setQuery('');
-    const at = params.place ? BATTLES.find(battle => battle.place?.name === params.place) : undefined;
-    const toLayer = at ? layerOf(at) : params.layer === 'after' ? 'after' : params.year ? 'life' : undefined;
-    if (toLayer) setLayer(toLayer);
-    const toYear = at && toLayer === 'life' ? at.year!.value : params.year ? Number(params.year) : undefined;
-    if (toYear && years.includes(toYear)) setYear(toYear);
-    if (at) setSheet(battlesAt(BATTLES, layerOf(at), [at.place!.name], toYear));
-  });
+  const [found, setFound] = useState<Found>();
+  const [spot, setSpot] = useState<DrawerSpot>();
+  const [rest, setRest] = useState<DrawerRest>('half');
   const low = Math.round(size.height * 0.56);
-  const box = useMemo(() => (size.width && barsEnd ? screenBox(BATTLES, layer, { width: size.width, height: size.height, top: barsEnd, bottom: low - PIN_ROOM }) : undefined),
-    [layer, size.width, size.height, barsEnd, low]);
-  const pins = useMemo(() => atlasPins(BATTLES, layer, year), [layer, year]);
-  const madinah = useMemo(() => battleTimeline(layerBattles(BATTLES, 'life')).madinah, []);
-  const found = useMemo(() => searchBattles(BATTLES, query), [query]);
+  const floor = size.height - bottom - PEEK;
+  const mapEnd = (rest === 'down' ? floor : low) - LEGEND;
+  const box = useMemo(() => (size.width && barsEnd ? screenBox(BATTLES, { width: size.width, height: size.height, top: barsEnd, bottom: mapEnd - PIN_ROOM }) : undefined),
+    [size.width, size.height, barsEnd, mapEnd]);
+  const pins = useMemo(() => stopPins(BATTLES, stop), [stop]);
+  const matches = useMemo(() => searchBattles(BATTLES, query), [query]);
   const foundPlaces = useMemo(() => {
     const typed = query.trim();
     if (!typed) return [];
@@ -126,63 +118,74 @@ export default function AtlasScreen() {
   }, [query]);
   const foundYear = useMemo(() => {
     const typed = Number(query.trim().replace(/^السنة\s*/, '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)));
-    return query.trim() && years.includes(typed) ? typed : undefined;
-  }, [query, years]);
-  const battles = layer === 'life' ? BATTLES.filter(battle => layerOf(battle) === 'life' && battle.year!.value === year) : layerBattles(BATTLES, 'after');
-  const dated = battles.filter(battle => battle.year);
-  const undated = battles.filter(battle => !battle.year);
-  const sources = sourcesOf(atlasSources(BATTLES, layer, year));
-  const showPlace = (names: string[]) => setSheet(battlesAt(BATTLES, layer, names, year));
-  const pickFound = (battle: AppBattle) => {
+    return query.trim() && stops.includes(typed) ? typed : undefined;
+  }, [query, stops]);
+  const battles = BATTLES.filter(battle => atStop(battle, stop));
+  const unplaced = stop !== 'undated' && battles.every(battle => !battle.place);
+  const pickStop = (to: AtlasStop) => { setStop(to); setFound(undefined); };
+  const spots = useRef(new Map<string, number>());
+  const find = (to: AtlasStop, here: AppBattle[]) => {
     setQuery('');
-    if (!battle.place) return openBattle(battle.slug);
-    const to = layerOf(battle);
-    setLayer(to);
-    if (to === 'life') setYear(battle.year!.value);
-    setSheet(battlesAt(BATTLES, to, [battle.place.name], battle.year?.value));
+    setStop(to);
+    const y = to === stop && here.length ? (here[0] === battles[0] ? 0 : spots.current.get(here[0].slug)) : undefined;
+    if (y !== undefined) setSpot({ y });
+    setFound({ stop: to, slugs: here.map(battle => battle.slug), places: [...new Set(here.flatMap(battle => (battle.place ? [battle.place.name] : [])))] });
   };
+  const findPlaces = (names: string[]) => {
+    const to = stopOf(battlesAt(BATTLES, names, stop)[0]);
+    find(to, battlesAt(BATTLES, names, to).filter(battle => atStop(battle, to)));
+  };
+  const pickFound = (battle: AppBattle) => find(stopOf(battle), [battle]);
+  const shown = found?.stop === stop ? found : undefined;
+  const lookedUp = useMemo(() => pins.map(pin => (shown?.places.includes(pin.name) ? { ...pin, look: 'found' as const } : pin)), [pins, shown]);
+  const firstFound = battles.find(battle => shown?.slugs.includes(battle.slug));
+  useAdjustOn([params.year, params.place, params.at, stops], () => {
+    setQuery('');
+    const at = params.place ? BATTLES.find(battle => battle.place?.name === params.place) : undefined;
+    const to = at ? stopOf(at) : params.year && stops.includes(Number(params.year)) ? Number(params.year) : undefined;
+    if (at) findPlaces([at.place!.name]);
+    else if (to !== undefined) pickStop(to);
+  });
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper, overflow: 'hidden' }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
       {box && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
-        <BattleMap places={pins} box={box} palette={palette} onPin={showPlace} />
+        <BattleMap places={lookedUp} box={box} room={{ top: barsEnd, bottom: mapEnd }} palette={palette} onPin={findPlaces} />
       </View>}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }} onLayout={event => setBarsEnd(Math.round(event.nativeEvent.layout.height))}>
-        <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأطلس', label: 'ابحث في الأطلس' }} />
-        <View style={{ paddingHorizontal: 16, paddingTop: 4 }}>
-          <Tabs label="الطبقة" options={LAYERS.map(each => ({ key: each.key, label: each.name }))} value={layer} onChange={setLayer} palette={palette} fill />
-        </View>
+      {barsEnd > 0 && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: mapEnd }}>
+        <Legend palette={palette} />
+      </View>}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: palette.paper }} onLayout={event => setBarsEnd(Math.round(event.nativeEvent.layout.height))}>
+        <TopBar pinned back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
       </View>
       {size.height > 0 && barsEnd > 0 && (
-        <DrawerSheet low={low} high={barsEnd} bottom={bottom} lower={lower} raised={query.trim() !== ''} palette={palette}>
+        <DrawerSheet low={low} high={barsEnd} floor={floor} bottom={bottom} raised={query.trim() !== ''} keep={spot} onRest={setRest} palette={palette}>
           {query.trim() ? (
-            found.length || foundPlaces.length || foundYear
+            matches.length || foundPlaces.length || foundYear
               ? <View style={{ gap: 6 }}>
-                {foundYear ? <TapRow role="button" label={`السنة ${num(foundYear)} للهجرة`} onPress={() => { setQuery(''); setLayer('life'); setYear(foundYear); }}>
+                {foundYear ? <TapRow role="button" label={`السنة ${num(foundYear)} للهجرة`} onPress={() => { setQuery(''); pickStop(foundYear); }}>
                   <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{`السنة ${num(foundYear)}`}<Text style={{ color: palette.muted, fontSize: 14 }}> للهجرة</Text></Text>
                 </TapRow> : null}
                 {foundPlaces.length > 0 && <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>المواضع</Text>}
                 {foundPlaces.map(battle => (
-                  <TapRow key={battle.place!.name} role="button" label={battle.place!.name} onPress={() => pickFound(battle)}>
+                  <TapRow key={battle.place!.name} role="button" label={battle.place!.name} onPress={() => findPlaces([battle.place!.name])}>
                     <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.place!.name}</Text>
                   </TapRow>
                 ))}
-                {found.length > 0 && <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>الغزوات والمعارك</Text>}
-                {found.map(battle => <BattleRow key={battle.slug} battle={battle} onPress={() => pickFound(battle)} palette={palette} />)}
+                {matches.length > 0 && <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>الغزوات والمعارك</Text>}
+                {matches.map(battle => <BattleRow key={battle.slug} battle={battle} onPress={() => pickFound(battle)} palette={palette} />)}
               </View>
               : <Empty text="لا سنة ولا موضع ولا غزوة بهذا الاسم" palette={palette} />
           ) : <>
-            {layer === 'life' && <>
-              <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{`السنة ${num(year)}`}<Text style={{ color: palette.muted, fontSize: 15 }}> للهجرة</Text></Text>
-              <BattleYears columns={madinah} lit={year} width={Math.max(madinah.length * 44, size.width - 32)} palette={palette} onYear={setYear} />
-            </>}
-            {dated.map(battle => <AtlasBattle key={battle.slug} battle={battle} palette={palette} />)}
-            {undated.length > 0 && <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14, textAlign: 'right', paddingTop: 10 }}>{UNDATED_TITLE}</Text>}
-            {undated.map(battle => <AtlasBattle key={battle.slug} battle={battle} palette={palette} />)}
-            <SourceLine sources={sources} palette={palette} />
+            <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>
+              {stopTitle(stop)}{stop !== 'undated' && <Text style={{ color: palette.muted, fontSize: 15 }}> للهجرة</Text>}
+            </Text>
+            <YearRuler marks={marks} picked={stop} onPick={pickStop} palette={palette} />
+            <KindLegend kinds={KINDS} palette={palette} />
+            {unplaced && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text>}
+            {battles.map(battle => <AtlasBattle key={battle.slug} battle={battle} here={!!shown?.slugs.includes(battle.slug)} onSpot={y => { spots.current.set(battle.slug, y); if (battle === firstFound) setSpot({ y: battle === battles[0] ? 0 : y }); }} palette={palette} />)}
           </>}
         </DrawerSheet>
       )}
-      <PlaceSheet battles={sheet} onClose={() => setSheet([])} palette={palette} />
     </View>
   );
 }

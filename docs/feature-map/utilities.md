@@ -1,6 +1,6 @@
 # الأدوات والأذكار
 
-`mobile/src/app/(tabs)/(home)/utilities.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/utilities.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -8,7 +8,8 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["الذكر"]) --> me
+  in2(["البحث"]) --> me
+  in3(["الذكر"]) --> me
   me -- "…" --> out0["الذكر"]
   me -- "اقرأ جزء اليوم: ‹›" --> out1["المصحف"]
   me -.-> sheet0{{"PlaceSheet"}}
@@ -18,15 +19,16 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
 - [الذكر](dhikr.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DhikrRow` | ‹›‹› | [الذكر](dhikr.md) | [components/Adhkar.tsx:107](../../mobile/src/components/Adhkar.tsx#L107) |
-| `Month` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:376](../../mobile/src/components/Utilities.tsx#L376) |
-| `Calendar` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:406](../../mobile/src/components/Utilities.tsx#L406) |
+| `DhikrRow` | ‹›‹› | [الذكر](dhikr.md) | [components/Adhkar.tsx:91](../../mobile/src/components/Adhkar.tsx#L91) |
+| `Month` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:383](../../mobile/src/components/Utilities.tsx#L383) |
+| `Calendar` | اقرأ جزء اليوم: ‹› | [المصحف](read.md) | [components/Utilities.tsx:413](../../mobile/src/components/Utilities.tsx#L413) |
 
 ## Sheets
 

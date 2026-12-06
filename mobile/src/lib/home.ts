@@ -6,6 +6,7 @@ import { cardsFor, compareTargetsFor, compareTargetsOfAyah, type CompareTarget }
 import { ayahOf, treeList } from './branches';
 import type { Intent } from './intent';
 import { quranText } from './quranText';
+import { ayahBookmarkOf } from '@shared/ayahBookmarks';
 
 export type Reference = { surah: number; ayat: number[]; range?: boolean };
 export type SavedCard = { id: string; text: string; kind: BookmarkKind; references: Reference[]; open: Intent | null };
@@ -34,7 +35,7 @@ export function savedCard(item: Bookmark): SavedCard {
   const kind = bookmarkKind(item);
   if (kind === 'card') return { id: item.id, text: item.text, kind, references: [], open: null };
   if (kind === 'ayah') {
-    const key = item.id.slice('ayah:'.length);
+    const key = ayahBookmarkOf(item.id)?.ayah ?? '';
     const [surah, ayah] = split(key);
     return { id: item.id, text: item.text, kind, references: surah && ayah ? [{ surah, ayat: [ayah] }] : [], open: surah && ayah ? { tab: 'read', at: key } : null };
   }
@@ -64,7 +65,7 @@ export function cardWays(item: Bookmark): CardWay[] {
   const kind = bookmarkKind(item);
   if (kind === 'card') return [];
   if (kind === 'ayah') {
-    const key = item.id.slice('ayah:'.length);
+    const key = ayahBookmarkOf(item.id)?.ayah ?? '';
     const [surah, ayah] = split(key);
     if (!surah || !ayah) return [];
     const targets = compareTargetsOfAyah(key);

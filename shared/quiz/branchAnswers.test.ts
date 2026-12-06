@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { leadingWords, matchBranches, matchedWords, matchTreeAnswers, rightWords, typedMarks } from './branchAnswers';
+import { gradeTreeAnswers, matchedWords, rightWords, typedMarks } from './branchAnswers';
 
-const one = (...branches: string[][]) => branches.map((words) => [words]);
-const heavens = one(['ٱلسَّمَـٰوَٰتِ', 'وَٱلْأَرْضَ'], ['ٱلْأَرْضِ', 'جَمِيعًۭا']);
-const servants = one(['غِلْمَانٌۭ', 'لَّهُمْ', 'كَأَنَّهُمْ'], ['وِلْدَٰنٌۭ', 'مُّخَلَّدُونَ']);
-
-it('grades ten reordered leaves and keeps given leaves fixed', () => {
-  const words = ['واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
-  const tree = { words: ['قال'], ayat: [], children: words.map((word, index) => ({ words: [word], ayat: [`1:${index + 1}`], children: [] })) };
-  expect(matchTreeAnswers(tree, [...words].reverse()).every(match => match?.correct)).toBe(true);
-  expect(matchTreeAnswers(tree, [words[0], ...words.slice(1).reverse()], new Set([0])).every(match => match?.correct)).toBe(true);
-  expect(matchTreeAnswers(tree, [...words].reverse(), new Set([0]))[0]?.correct).toBe(false);
+it('grades each answer against its own ayat, so a right answer typed under another ayah is wrong', () => {
+  const fath = { words: ['وَكَانَ', 'ٱللَّهُ'], ayat: [], children: [
+    { words: ['عَلِيمًا', 'حَكِيمًۭا'], ayat: ['48:4'], children: [] },
+    { words: ['عَزِيزًا', 'حَكِيمًۭا'], ayat: ['48:7', '48:19'], children: [] },
+  ] };
+  expect(gradeTreeAnswers(fath, ['عليما حكيما', 'عزيزا حكيما'])).toEqual([true, true]);
+  expect(gradeTreeAnswers(fath, ['غفورا رحيما', 'عليما حكيما'])).toEqual([false, false]);
+  expect(gradeTreeAnswers(fath, ['عزيزا حكيما', 'عليما حكيما'])).toEqual([false, false]);
 });
 
 describe('matchedWords', () => {
@@ -60,22 +58,6 @@ describe('matchedWords', () => {
   });
 });
 
-describe('matchBranches', () => {
-  it('pairs answers with branches in any order', () => {
-    expect(matchBranches(['السماوات', 'الأرض'], heavens)).toEqual([{ branch: 0, words: 1 }, { branch: 1, words: 1 }]);
-    expect(matchBranches(['ولدان مخلدون', 'غلمان'], servants)).toEqual([{ branch: 1, words: 2 }, { branch: 0, words: 1 }]);
-    expect(matchBranches(['غلمان مخلدون', 'ولدان'], servants)).toEqual([null, { branch: 1, words: 1 }]);
-  });
-
-  it('gives one branch to one answer only', () => {
-    expect(matchBranches(['غلمان', 'غلمان'], servants).filter(Boolean)).toHaveLength(1);
-  });
-
-  it('follows an answer past the next fork into any ayah of the branch', () => {
-    expect(matchBranches(['لا تقاتلون', 'ألا'], [[['لَا', 'تُقَـٰتِلُونَ'], ['لَا', 'تُؤْمِنُونَ']], [['أَلَّا', 'تَأْكُلُوا۟']]])).toEqual([{ branch: 0, words: 2 }, { branch: 1, words: 1 }]);
-  });
-});
-
 describe('keyboard spelling variants', () => {
   it('accepts common hamza seat keyboard substitutions without changing other consonants', () => {
     expect(matchedWords('علي كل شي شهيد', ['عَلَىٰ', 'كُلِّ', 'شَىْءٍ', 'شَهِيدٌ'])).toBe(4);
@@ -86,7 +68,7 @@ describe('keyboard spelling variants', () => {
   });
 });
 
-describe('matchTreeAnswers', () => {
+describe('gradeTreeAnswers', () => {
   const prophet = {
     words: ['يَـٰٓأَيُّهَا', 'ٱلنَّبِىُّ'], ayat: [], children: [
       { words: 'لِمَ تُحَرِّمُ مَآ أَحَلَّ ٱللَّهُ لَكَ تَبْتَغِى مَرْضَاتَ أَزْوَٰجِكَ وَٱللَّهُ غَفُورٌۭ رَّحِيمٌۭ'.split(' '), ayat: ['66:1'], children: [] },
@@ -94,23 +76,19 @@ describe('matchTreeAnswers', () => {
       { words: ['قُل'], ayat: ['33:28'], children: [] },
     ],
   };
-  const results = (typed: string[]) => matchTreeAnswers(prophet, typed).map((hit) => [hit?.node.ayat[0], hit?.correct]);
+  const results = (typed: string[]) => gradeTreeAnswers(prophet, typed);
 
   it('accepts a leaf from its first two words when every word typed is right', () => {
-    expect(results(['لم تحرم', 'جاهد الكفار', 'قل'])).toEqual([['66:1', true], ['66:9', true], ['33:28', true]]);
-    expect(results(['لم تحرم ما أحل الله لك تبتغي مرضات ازواجك', 'جاهد الكفار و المنافقين و اغلظ', 'قل'])).toEqual([['66:1', true], ['66:9', true], ['33:28', true]]);
+    expect(results(['لم تحرم', 'جاهد الكفار', 'قل'])).toEqual([true, true, true]);
+    expect(results(['لم تحرم ما أحل الله لك تبتغي مرضات ازواجك', 'جاهد الكفار و المنافقين و اغلظ', 'قل'])).toEqual([true, true, true]);
   });
 
   it('rejects a leaf with a wrong or missing word after the first two', () => {
-    expect(results(['لم تحرم ما أحل الله لك تبتغي ممرضات', 'جاهد الكفار و اغلظ', 'قل لهم'])).toEqual([['66:1', false], ['66:9', false], ['33:28', false]]);
+    expect(results(['لم تحرم ما أحل الله لك تبتغي ممرضات', 'جاهد الكفار و اغلظ', 'قل لهم'])).toEqual([false, false, false]);
   });
 
   it('rejects a leaf with fewer than two correct opening words', () => {
-    expect(results(['لم', 'جاهد الكافرين', 'قال'])).toEqual([['66:1', false], ['66:9', false], ['33:28', false]]);
-  });
-
-  it('shows each answer beside the leaf it starts like, even when it is wrong', () => {
-    expect(results(['جاهد', 'لم', ''])).toEqual([['66:9', false], ['66:1', false], ['33:28', false]]);
+    expect(results(['لم', 'جاهد الكافرين', 'قال'])).toEqual([false, false, false]);
   });
 
   it('still requires every word at a node that splits again', () => {
@@ -121,14 +99,14 @@ describe('matchTreeAnswers', () => {
         { words: ['إِذَا', 'رَأَيْتَهُمْ'], ayat: ['76:19'], children: [] },
       ] },
     ] };
-    expect(matchTreeAnswers(tree, ['غلمان لهم', 'ولدان', 'بأكواب', 'إذا رأيتهم']).map((hit) => hit?.correct)).toEqual([true, false, true, true]);
-    expect(matchTreeAnswers(tree, ['غلمان لهم', 'ولدان مخلدون', 'بأكواب', 'إذا رأيتهم']).every((hit) => hit?.correct)).toBe(true);
+    expect(gradeTreeAnswers(tree, ['غلمان لهم', 'ولدان', 'بأكواب', 'إذا رأيتهم'])).toEqual([true, false, true, true]);
+    expect(gradeTreeAnswers(tree, ['غلمان لهم', 'ولدان مخلدون', 'بأكواب', 'إذا رأيتهم']).every(Boolean)).toBe(true);
   });
 
   it('forgives typing the last word of the node before again, when it is spelled right', () => {
-    expect(results(['النبي لم تحرم', 'النبي جاهد الكفار', 'النبي قل'])).toEqual([['66:1', true], ['66:9', true], ['33:28', true]]);
-    expect(results(['يا أيها النبي لم تحرم', 'جاهد الكفار', 'قل'])[0]).toEqual(['66:1', false]);
-    expect(results(['النبى لم تحرم', 'الكفار جاهد الكفار', 'نبي قل'])).toEqual([['66:1', true], ['66:9', false], ['33:28', false]]);
+    expect(results(['النبي لم تحرم', 'النبي جاهد الكفار', 'النبي قل'])).toEqual([true, true, true]);
+    expect(results(['يا أيها النبي لم تحرم', 'جاهد الكفار', 'قل'])[0]).toBe(false);
+    expect(results(['النبى لم تحرم', 'الكفار جاهد الكفار', 'نبي قل'])).toEqual([true, false, false]);
   });
 
   it('keeps a node\'s own first word when it is the same as the word before', () => {
@@ -136,18 +114,8 @@ describe('matchTreeAnswers', () => {
       { words: ['إِن', 'كُنتَ'], ayat: ['1:1'], children: [] },
       { words: ['هَـٰذَآ', 'إِلَّا'], ayat: ['1:2'], children: [] },
     ] };
-    expect(matchTreeAnswers(tree, ['إن كنت', 'هذا إلا']).every((hit) => hit?.correct)).toBe(true);
-    expect(matchTreeAnswers(tree, ['إن إن كنت', 'إن هذا إلا']).every((hit) => hit?.correct)).toBe(true);
-  });
-});
-
-describe('leadingWords', () => {
-  it('counts the words an answer gets right from the start, up to its first mistake', () => {
-    const words = 'لِمَ تُحَرِّمُ مَآ أَحَلَّ ٱللَّهُ'.split(' ');
-    expect(leadingWords('لم تحرم ما احل الله', words)).toBe(5);
-    expect(leadingWords('لم تحرم ما احل الرب', words)).toBe(4);
-    expect(leadingWords('لن تحرم', words)).toBe(0);
-    expect(leadingWords('', words)).toBe(0);
+    expect(gradeTreeAnswers(tree, ['إن كنت', 'هذا إلا']).every(Boolean)).toBe(true);
+    expect(gradeTreeAnswers(tree, ['إن إن كنت', 'إن هذا إلا']).every(Boolean)).toBe(true);
   });
 });
 

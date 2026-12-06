@@ -8,21 +8,26 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight, LayoutGrid, LibraryBig, Settings, CircleHelp } from 'lucide-react-native';
 import { SearchField, SearchOpener } from '@/ui/Field';
 import IconButton from '@/ui/IconButton';
-import Logo from '@/components/Logo';
-import SettingsSheet from '@/components/SettingsSheet';
+import Logo from './Logo';
 import { usePalette } from '@/lib/theme';
 import { useCompact } from '@/lib/chrome';
-import { toHub, toShelf, toTab } from '@/lib/ways';
+import { useSegments } from 'expo-router';
+import { back as goBack, toHub, toShelf, goTo } from '@/lib/ways';
 
 const HEIGHT = 52;
 export const TOP_BAR = HEIGHT;
 export const TOP_BAR_SEARCH_MAX = 480;
-const SIDE = 54;
 
-export default function TopBar({ children, middle, away: putAway = false, settings: withSettings = false, pinned = false, center = false, help, back, hub = false, shelf = false, search }: { children?: React.ReactNode;
+export function useTopBarSpace() {
+  return useSafeAreaInsets().top + HEIGHT;
+}
+const SIDE = 54;
+const NAMED_SIDE = 64;
+
+export default function TopBar({ children, middle, away: putAway = false, onSettings, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search }: { children?: React.ReactNode;
   away?: boolean;
   middle?: React.ReactNode;
-  settings?: boolean; pinned?: boolean; center?: boolean;
+  onSettings?: () => void; pinned?: boolean; center?: boolean;
   hub?: boolean;
   shelf?: boolean;
   search?: (() => void) | Omit<React.ComponentProps<typeof SearchField>, 'palette' | 'style'>;
@@ -30,46 +35,49 @@ export default function TopBar({ children, middle, away: putAway = false, settin
   help?: () => void;
 }) {
   const palette = usePalette();
-  const side = Math.max(SIDE, 12 + ((back || hub || shelf) ? 42 : 0) + [withSettings].filter(Boolean).length * 44);
+  const withSettings = !!onSettings;
+  const segments: readonly string[] = useSegments();
+  const [tab] = useState(() => segments[1]);
+  const back = backTo ?? ((hub && tab !== '(quran)') || (shelf && tab !== '(library)') ? goBack : undefined);
+  const side = Math.max(SIDE, 12 + (back ? 42 : (hub || shelf) ? NAMED_SIDE : 0) + (withSettings ? NAMED_SIDE + 8 : 0));
   const insets = useSafeAreaInsets();
-  const [settings, setSettings] = useState(false);
   const folded = useCompact() && !pinned;
   const row = useSlideAway(folded, 'top', HEIGHT);
   const bar = useSlideAway(putAway, 'top', insets.top + HEIGHT);
+  const glass = <>
+    <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
+  </>;
+  // see R0077
   return (
-    <Animated.View {...hiddenProps(putAway)} style={[{ paddingTop: insets.top, overflow: 'hidden' }, bar.content]}>
-      <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
-      <Animated.View {...hiddenProps(folded)} style={[{ overflow: 'hidden' }, row.frame]}>
-      <Animated.View style={[{ height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }, row.content]}>
+    <Animated.View {...hiddenProps(putAway, 'box-none')} style={[pinned ? { height: insets.top + HEIGHT } : [StyleSheet.absoluteFill, { bottom: undefined, height: insets.top + HEIGHT, zIndex: 2 }], bar.content]}>
+      <Animated.View {...hiddenProps(folded)} style={[{ position: 'absolute', top: insets.top, left: 0, right: 0, height: HEIGHT }, row.content]}>
+      {glass}
+      <View style={{ height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
         {back && <Tap onPress={back} accessibilityRole="button" accessibilityLabel="رجوع" hitSlop={10} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
           <ChevronRight size={28} color={palette.ink} />
         </Tap>}
-        {!back && hub && <Tap onPress={toHub} accessibilityRole="button" accessibilityLabel="أدوات القرآن" hitSlop={8} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-          <LayoutGrid size={24} color={palette.ink} />
-        </Tap>}
-        {!back && shelf && <Tap onPress={toShelf} accessibilityRole="button" accessibilityLabel="المكتبة" hitSlop={8} style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-          <LibraryBig size={24} color={palette.ink} />
-        </Tap>}
+        {!back && hub && <IconButton Icon={LayoutGrid} name="الأدوات" label="أدوات القرآن" tone="ink" onPress={toHub} />}
+        {!back && shelf && <IconButton Icon={LibraryBig} name="المكتبة" label="المكتبة" tone="ink" onPress={toShelf} />}
         {middle && <View style={{ flex: 1, minWidth: 0 }}>{middle}</View>}
         {center && <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, left: side, right: side, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>{children}</View>}
         <View pointerEvents="box-none" style={[{ flexGrow: middle ? 0 : 1, flexShrink: 0, minWidth: 0, flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: 4 },
           search ? { flexGrow: 1, flexShrink: 1, flexBasis: 0 } : null]}>
-          {withSettings && <IconButton Icon={Settings} label="الإعدادات" onPress={() => setSettings(true)} />}
+          {withSettings && <IconButton name="الإعدادات" Icon={Settings} label="الإعدادات" onPress={onSettings} />}
           {search && <View style={{ flex: 1, minWidth: 0, maxWidth: TOP_BAR_SEARCH_MAX }}>
             {typeof search === 'function'
-              ? <SearchOpener palette={palette} label="البحث" onPress={search} />
+              ? <SearchOpener palette={palette} label="البحث" hint="ابحث في كل شيء" onPress={search} />
               : <SearchField {...search} palette={palette} style={{ height: 40 }} />}
           </View>}
           {center ? null : children}
         </View>
-        {help && <IconButton Icon={CircleHelp} label="مساعدة" onPress={help} />}
-        {withSettings && <Tap onPress={() => toTab('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
+        {help && <IconButton name="مساعدة" Icon={CircleHelp} label="مساعدة" onPress={help} />}
+        {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
           <Logo size={34} />
         </Tap>}
+      </View>
       </Animated.View>
-      </Animated.View>
-      {withSettings && <SettingsSheet open={settings} onClose={() => setSettings(false)} palette={palette} />}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top }}>{glass}</View>
     </Animated.View>
   );
 }

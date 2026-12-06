@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
@@ -12,8 +12,12 @@ import { indexRows, placesCount, surahCounts, type IndexRow } from '@shared/qura
 import { TAGS } from '@shared/quran/mutashabih/types';
 import type { Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
+import Pager from '@/ui/Pager';
+import UnderBar from '@/ui/UnderBar';
+import { useTopBarSpace } from '@/ui/TopBar';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 
+const STRIP = 70;
 const words = new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words]));
 const placeName = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
 const booksLine = (names: string[]) => (names.length > 2 ? `${num(names.length)} كتب` : names.join(' و'));
@@ -30,7 +34,7 @@ function Row({ row, palette, onOpen }: { row: IndexRow; palette: Palette; onOpen
       <Text style={{ width: 34, color: palette.muted, fontSize: 14, paddingTop: 8, textAlign: 'right' }}>{num(Number(place.key.split(':')[1]))}</Text>
       <View style={{ flex: 1, gap: 4 }}>
         <AyahFlow color={palette.ink} menu={place.key} lines={2}>
-          {shown.map((word, at) => <AyahWords key={at} look={lit.includes(place.start + at) ? { color: palette.accent } : undefined}>{`${word} `}</AyahWords>)}
+          {shown.map((word, at) => <AyahWords key={at} lit={lit.includes(place.start + at)}>{`${word} `}</AyahWords>)}
         </AyahFlow>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           {others ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`ونظيرها ${others}`}</Text> : null}
@@ -42,24 +46,36 @@ function Row({ row, palette, onOpen }: { row: IndexRow; palette: Palette; onOpen
   );
 }
 
-export default function MutashabihIndex({ pieces, start, onOpen, palette, bottom }: {
-  pieces: BranchPiece[]; start?: number; onOpen: (piece: BranchPiece, surah: number) => void; palette: Palette; bottom: number;
+function SurahPage({ pieces, surah, palette, top, bottom, onOpen }: {
+  pieces: BranchPiece[]; surah: number; palette: Palette; top: number; bottom: number; onOpen: (piece: BranchPiece, surah: number) => void;
 }) {
-  const counts = useMemo(() => surahCounts(pieces), [pieces]);
-  const first = counts.findIndex(Boolean) + 1;
-  const [picked, setPicked] = useState(start && counts[start - 1] ? start : first);
-  const rows = useMemo(() => indexRows(pieces, picked), [pieces, picked]);
+  const rows = useMemo(() => indexRows(pieces, surah), [pieces, surah]);
   const onScroll = useShrinkOnScroll();
   return (
-    <FlatList data={rows} keyExtractor={row => `${row.piece.id}:${row.place.key}:${row.place.start}`} initialNumToRender={12} windowSize={7} onScroll={onScroll} scrollEventThrottle={16}
-      contentContainerStyle={{ paddingBottom: bottom }}
-      ListHeaderComponent={<View style={{ paddingHorizontal: 16, paddingBottom: 6, gap: 8 }}>
-        <BarStrip counts={counts} picked={picked - 1} onPick={at => setPicked(at + 1)} name={at => surahName(at + 1)} height={64} label="مواضع المتشابه في كل سورة" palette={palette} />
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20 }}>{surahName(picked)}</Text>
-          <Text style={{ color: palette.muted, fontSize: 14 }}>{placesCount(rows.length)}</Text>
-        </View>
+    <FlatList data={rows} keyExtractor={row => `${row.piece.id}:${row.place.key}:${row.place.start}`} initialNumToRender={8} windowSize={7} onScroll={onScroll} scrollEventThrottle={16}
+      contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}
+      ListHeaderComponent={<View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 6 }}>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20 }}>{surahName(surah)}</Text>
+        <Text style={{ color: palette.muted, fontSize: 14 }}>{placesCount(rows.length)}</Text>
       </View>}
-      renderItem={({ item }) => <Row row={item} palette={palette} onOpen={() => onOpen(item.piece, picked)} />} />
+      renderItem={({ item }) => <Row row={item} palette={palette} onOpen={() => onOpen(item.piece, surah)} />} />
+  );
+}
+
+export default function MutashabihIndex({ pieces, surah, onSurah, onOpen, palette, top, bottom }: {
+  pieces: BranchPiece[]; surah: number; onSurah: (surah: number) => void; onOpen: (piece: BranchPiece, surah: number) => void; palette: Palette; top: number; bottom: number;
+}) {
+  const counts = useMemo(() => surahCounts(pieces), [pieces]);
+  const surahs = useMemo(() => counts.flatMap((count, at) => (count ? [at + 1] : [])), [counts]);
+  const page = Math.max(0, surahs.indexOf(surah));
+  const under = top - useTopBarSpace();
+  return (
+    <View style={{ flex: 1 }}>
+      <UnderBar leaves at={under} style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
+        <BarStrip counts={counts} picked={surahs[page] - 1} onPick={at => onSurah(at + 1)} name={at => surahName(at + 1)} pill={false} height={STRIP - 6} label="مواضع المتشابه في كل سورة" palette={palette} />
+      </UnderBar>
+      <Pager data={surahs} index={page} onIndex={at => onSurah(surahs[at])} keyOf={String}
+        renderPage={each => <SurahPage pieces={pieces} surah={each} palette={palette} top={top + STRIP} bottom={bottom} onOpen={onOpen} />} />
+    </View>
   );
 }

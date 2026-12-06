@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { BookMarked } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import ExternalLink from '@/ui/ExternalLink';
 import Sheet from '@/ui/Sheet';
 import { Tap } from '@/ui/Tap';
+import OpenInBook from '@/ui/OpenInBook';
 import type { Palette } from '@/lib/theme';
-import type { Source } from '@/ui/sourceSlot';
+import type { Quote, Source } from '@/ui/sourceSlot';
 import { fitted, REST } from '@/ui/sourceFit';
-import { mergeSources, sourceEntries, type QuizSource } from '@shared/quiz/sources';
+import { mergeSources, notesOf, sourceEntries, type QuizSource } from '@shared/quiz/sources';
 
 export const sourcesOf = (sources: QuizSource[]): Source[] => sourceEntries(sources);
 
@@ -21,7 +22,7 @@ export default function SourceLine({ named, sources, palette, label, small = fal
   const [room, setRoom] = useState(0);
   const [widths, setWidths] = useState<Record<string, number>>({});
   if (!sources.length) return null;
-  const names = label ? [label] : [...new Set((named ?? sources).map(source => source.line))];
+  const names = label ? [label] : [...new Set((named ?? sources).flatMap(source => source.fit ?? [source.line]))];
   const line = names.join('، ');
   const fit = fitted(names, room, widths);
   const books = mergeSources(sources);
@@ -41,26 +42,43 @@ export default function SourceLine({ named, sources, palette, label, small = fal
           </View>
         </View>
       </Tap>
-      <Sheet open={open} onClose={() => setOpen(false)} palette={palette}>
-        <View style={{ gap: 14, paddingHorizontal: 16, paddingBottom: 24 }}>
-          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right' }}>المصدر</Text>
-          {shown.map((source, at) => (
-            <View key={`${at}:${source.line}`} style={{ gap: 4 }}>
-              <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '600', textAlign: 'right' }}>{source.line}</Text>
-              {source.quotes.map((quote, i) => {
-                const style = { color: palette.muted, fontSize: 14, lineHeight: 24, textAlign: 'right' as const };
-                return quote.url
-                  ? <View key={i} style={{ gap: 2 }}>
-                      {quote.text ? <Text style={style}>{`«${quote.text}»`}</Text> : null}
-                      <ExternalLink url={quote.url} color={palette.muted} size={13}>{quote.cite}</ExternalLink>
-                    </View>
-                  : <Text key={i} style={style}>{quote.text}{quote.cite ? ` ${quote.cite}` : ''}</Text>;
-              })}
-              {(source.links ?? []).map(link => <ExternalLink key={link.url} url={link.url} color={palette.accent} size={14} style={{ textAlign: 'right' }}>{link.label}</ExternalLink>)}
-            </View>
+      <Sheet open={open} onClose={() => setOpen(false)} palette={palette} title="المصادر">
+        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}>
+          {shown.map((source, at) => <Book key={`${at}:${source.line}`} source={source} first={at === 0} onClose={() => setOpen(false)} palette={palette} />)}
+          {notesOf(books).map(note => (
+            <Text key={note} style={{ ...DETAIL(palette), paddingTop: 12, marginTop: 12, borderTopWidth: 1, borderColor: palette.rule }}>{note}</Text>
           ))}
-        </View>
+        </ScrollView>
       </Sheet>
     </>
+  );
+}
+
+const QUOTE = (palette: Palette) => ({ color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' as const });
+const DETAIL = (palette: Palette) => ({ color: palette.muted, fontSize: 13, lineHeight: 21, textAlign: 'right' as const });
+
+function Book({ source, first, onClose, palette }: { source: Source; first: boolean; onClose: () => void; palette: Palette }) {
+  const editions = source.editions ?? [];
+  const quotes = source.quotes.filter(quote => quote.url || quote.cite || !editions.some(edition => quote.text === edition || quote.text.endsWith(`، ${edition}`)));
+  return (
+    <View style={{ gap: 4, paddingTop: first ? 4 : 12, marginTop: first ? 0 : 12, borderTopWidth: first ? 0 : 1, borderColor: palette.rule }}>
+      <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', textAlign: 'right' }}>{source.line}</Text>
+      {editions.map(edition => <Text key={edition} style={DETAIL(palette)}>{edition}</Text>)}
+      {quotes.map((quote, i) => <Cited key={`${i}:${quote.text}`} quote={quote} onClose={onClose} palette={palette} />)}
+      {(source.links ?? []).map(link => <ExternalLink key={link.url} url={link.url} color={palette.accent} size={14} style={{ textAlign: 'right' }}>{link.label}</ExternalLink>)}
+    </View>
+  );
+}
+
+function Cited({ quote, onClose, palette }: { quote: Quote; onClose: () => void; palette: Palette }) {
+  if (!quote.url) return <Text style={quote.text.startsWith('«') ? QUOTE(palette) : DETAIL(palette)}>{quote.text}{quote.cite ? ` ${quote.cite}` : ''}</Text>;
+  return (
+    <View style={{ gap: 2 }}>
+      {quote.text ? <Text style={QUOTE(palette)}>{`«${quote.text}»`}</Text> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <ExternalLink url={quote.url} color={palette.accent} size={14} style={{ textAlign: 'right', paddingVertical: 4 }}>{quote.cite}</ExternalLink>
+        {quote.read && <OpenInBook book={quote.read.book} printed={quote.read.printed} onClose={onClose} palette={palette} />}
+      </View>
+    </View>
   );
 }

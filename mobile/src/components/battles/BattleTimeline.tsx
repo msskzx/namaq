@@ -1,17 +1,21 @@
 import { View } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { num } from '@shared/quran/arabicNumber';
-import { DOT_NAMES, legendKinds, MADINAH_YEARS, yearLabel, type DotKind, type TimelineYear } from '@shared/battles/timeline';
+import { dotKind, DOT_NAMES, legendKinds, MADINAH_YEARS, yearLabel, type DotKind, type TimelineYear } from '@shared/battles/timeline';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import RowScroll from '@/ui/RowScroll';
 import { MIN_TAP } from '@/ui/tapSize';
+import SplitBar from '@/ui/SplitBar';
+import type { AppBattle } from '@shared/battles/battle';
 import type { Palette } from '@/lib/theme';
 
 const DOT = 8;
 const STEP = DOT + 3;
 const ABOVE_AXIS = 6;
 const SKIP = 28;
+const NAME_DOT = 12;
+const BIG_DOT = 20;
 
 export function DotShape({ kind, palette, cx, cy, size = DOT }: { kind: DotKind; palette: Palette; cx: number; cy: number; size?: number }) {
   const color = kind === 'battle' ? palette.muted : palette.accent;
@@ -76,6 +80,30 @@ export function BattleYears({ columns, lit, width, palette, onYear }: { columns:
       {lit > MADINAH_YEARS && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>بعد السنة {num(MADINAH_YEARS)}</Text>}
       <Axis columns={columns} width={Math.floor((width - skips(columns) * SKIP) / columns.length)} lit={lit} palette={palette} onYear={onYear} />
       <Legend kinds={legendKinds(columns)} palette={palette} />
+    </View>
+  );
+}
+
+export const isBigBattle = (battle: AppBattle) => !!(battle.moments.length || (battle.counts.muslims && battle.counts.others));
+
+export function KindDot({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  const size = isBigBattle(battle) ? BIG_DOT : NAME_DOT;
+  return (
+    <Svg width={size} height={size}>
+      <DotShape kind={dotKind(battle.kind?.value)} palette={palette} cx={size / 2} cy={size / 2} size={size} />
+    </Svg>
+  );
+}
+
+export function ArmyNumbers({ battle, palette }: { battle: AppBattle; palette: Palette }) {
+  const { muslims, others } = battle.counts;
+  if (!muslims || !others) return null;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+      accessibilityLabel={`المسلمون ${num(muslims.value)}، ${battle.kind?.value === 'معركة' ? 'العدو' : 'المشركون'} ${num(others.value)}`}>
+      <Text style={{ color: palette.ink, fontSize: 15 }}>{num(muslims.value)}</Text>
+      <SplitBar first={muslims.value} second={others.value} palette={palette} />
+      <Text style={{ color: palette.muted, fontSize: 15 }}>{num(others.value)}</Text>
     </View>
   );
 }

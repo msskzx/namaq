@@ -2,8 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
 import { OATHS } from '@shared/quran/oaths';
 import { OPENING_CARDS } from '@shared/quran/openingKinds';
-import { surahTopicsOf } from '@shared/quran/surahTopics';
-import { ayahSections, ORDER, sectionNames, type AyahSection } from './ayahPage';
+import { ayahSections, ORDER, type AyahSection } from './ayahPage';
 import { STORIES as SIRA_STORIES } from './stories';
 import { PEOPLE } from './tarajim';
 import { inAyat } from './links';
@@ -21,6 +20,10 @@ vi.mock('./books', () => ({ bookState: () => 'on' }));
 const has = (key: string, test: (section: AyahSection) => boolean) => ayahSections(key).some(test);
 
 describe("an ayah's page (owner, 2026-11-22)", () => {
+  it('has a mutashabih section wherever the long-press menu offers «المتشابهات», pondering trees too (عبس ٣٢)', () => {
+    expect(has('80:32', section => section.id === 'trees')).toBe(true);
+  });
+
   it('keeps the agreed order of sections on every ayah of a surah', () => {
     for (let ayah = 1; ayah <= 286; ayah++) {
       const at = ayahSections(`2:${ayah}`).map(section => ORDER.indexOf(section.id));
@@ -82,18 +85,6 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
     for (const { slug, key } of tied) expect(named(key, slug) && own(key, slug), `${slug} ${key} twice`).toBe(false);
   });
 
-  it('names the part of a divided section, not the whole section', () => {
-    for (let surah = 1; surah <= 114; surah++) {
-      for (const [index, top] of (surahTopicsOf(surah)?.sections ?? []).entries()) {
-        for (const part of top.parts ?? []) {
-          if (part.from === undefined) continue;
-          const topic = ayahSections(`${surah}:${part.from}`).find(section => section.id === 'topic');
-          expect(topic, `${surah}:${part.from}`).toMatchObject({ section: index, title: part.title });
-        }
-      }
-    }
-  });
-
   it("shows the words' meanings from both books the word sheet reads, al-Raghib's too (owner, al-Zukhruf 79)", () => {
     const zukhruf = ayahSections('43:79').find(section => section.id === 'gharib');
     expect(zukhruf?.id === 'gharib' && zukhruf.articles.map(article => article[0].replace(/[\u064B-\u0652]/g, ''))).toContain('برم');
@@ -104,15 +95,6 @@ describe("an ayah's page (owner, 2026-11-22)", () => {
       expect(shown?.articles.map(article => article.at).sort() ?? [], key).toEqual([...new Set(sheet)].sort());
       expect(shown?.entries.map(entry => entry.at) ?? [], key).toEqual(gharibAt(gharib, key).map(entry => entry.at));
     }
-  });
-
-  it("names each kind of section once on a saved ayah's line, in page order", () => {
-    const key = Object.values(PROPHET_STORIES).flatMap(story => story.events).flatMap(event => event.segments)
-      .map(segment => `${segment.surah}:${segment.range[0]}`).find(each => ayahSections(each).filter(section => section.id === 'prophet').length > 1);
-    expect(key).toBeDefined();
-    const names = sectionNames(ayahSections(key!));
-    expect(names).toEqual([...new Set(names)]);
-    expect(names.filter(name => name === 'قصة')).toHaveLength(1);
   });
 });
 

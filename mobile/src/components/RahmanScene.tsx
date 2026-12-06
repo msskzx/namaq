@@ -2,10 +2,13 @@ import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, Send } from 'lucide-react-native';
+import { Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { sharePages } from '@shared/sharePages';
-import { RAHMAN_KEY, rahmanSections, sadiOpening, SADI_OPENING, type RahmanBlock, type RahmanSection } from '@shared/quran/scenes/rahman';
+import { RAHMAN_KEY, rahmanSections, SADI_OPENING, type RahmanBlock, type RahmanSection } from '@shared/quran/scenes/rahman';
+import { rahmanTeaserWords, sadiOpeningQuote } from '@shared/quran/scenes/rahmanText';
+import type { Passage } from '@shared/bookText';
+import Preserved from '@/ui/Preserved';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
@@ -13,10 +16,10 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card from '@/ui/Card';
-import IconButton from '@/ui/IconButton';
+import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
 import LoadingDots from '@/ui/LoadingDots';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { dark, ForcePalette, RAHMAN_ART, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, HADITH_SIZES, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RAHMAN_NAME, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
@@ -49,9 +52,9 @@ function layOut(heights: Record<string, number>): Laid[] | null {
   return laid;
 }
 
-const MeasuredBlock = memo(function MeasuredBlock({ block, size, onLayout }: { block: RahmanBlock; size: number; onLayout: (event: LayoutChangeEvent) => void }) {
+const MeasuredBlock = memo(function MeasuredBlock({ id, block, size, onHeight }: { id: string; block: RahmanBlock; size: number; onHeight: (id: string, height: number) => void }) {
   return (
-    <View collapsable={false} style={{ position: 'absolute', top: 0, width: BLOCK_W }} onLayout={onLayout}>
+    <View collapsable={false} style={{ position: 'absolute', top: 0, width: BLOCK_W }} onLayout={(event: LayoutChangeEvent) => onHeight(id, event.nativeEvent.layout.height)}>
       <RahmanBlockView block={block} size={size} live={false} />
     </View>
   );
@@ -71,14 +74,7 @@ export default function RahmanScene() {
   const settle = useLater();
   useOnChange([heights], () => settle.after(SETTLE_MS, () => setSettled(heights)));
   const pages = useMemo(() => (settled ? layOut(settled) : null), [settled]);
-  const handlers = useRef(new Map<string, (event: { nativeEvent: { layout: { height: number } } }) => void>());
-  const measured = (key: string) => {
-    if (!handlers.current.has(key)) handlers.current.set(key, event => {
-      const h = event.nativeEvent.layout.height;
-      setHeights(now => (now[key] === h ? now : { ...now, [key]: h }));
-    });
-    return handlers.current.get(key)!;
-  };
+  const measured = useCallback((key: string, h: number) => setHeights(now => (now[key] === h ? now : { ...now, [key]: h })), []);
   const [listHeight, setListHeight] = useState(height);
   const BAR = 56;
   const scale = Math.min((width - 24) / PAGE_W, (height - insets.top - insets.bottom - BAR * 2) / PAGE_H);
@@ -100,7 +96,7 @@ export default function RahmanScene() {
           <>
             <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: BLOCK_W, opacity: 0 }}>
               {SECTIONS().flatMap((section, s) => section.blocks.flatMap((block, i) => (block.kind === 'hadith' ? sizesOf(s) : HADITH_SIZES.slice(0, 1)).map(size => (
-                <MeasuredBlock key={measureKey(s, i, size)} block={block} size={size} onLayout={measured(measureKey(s, i, size))} />
+                <MeasuredBlock key={measureKey(s, i, size)} id={measureKey(s, i, size)} block={block} size={size} onHeight={measured} />
               ))))}
             </View>
             <LoadingDots fill label={`جارٍ تجهيز مشهد ${RAHMAN_NAME}`} />
@@ -118,9 +114,9 @@ export default function RahmanScene() {
         )}
         <ForcePalette value={dark}>
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <IconButton Icon={ChevronRight} label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : toTab('/scenes'))} />
+          <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
           <View style={{ flex: 1 }} />
-          <IconButton Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
+          <IconButton name="شارك" Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
         </View>
         </ForcePalette>
         {pages ? (
@@ -135,14 +131,9 @@ export default function RahmanScene() {
 
 export const RahmanCover = ({ width }: { width: number }) => <ScaledPage width={width}>{pageOf({ section: 0, blocks: SECTIONS()[0].blocks.map((_, i) => i), size: HADITH_SIZES[0] }, false)}</ScaledPage>;
 
-export function rahmanTeaser(): { by: string; text: string; source: string } | null {
-  const passage = tafsirSadiOf(SADI_OPENING.key);
-  if (!passage) return null;
-  const opening = sadiOpening(passage.text);
-  const from = opening.indexOf('افتتحها');
-  const to = opening.indexOf('سعة رحمته');
-  if (from < 0 || to < 0) throw new Error('al-Sa\'di\'s line under the cover is not in his passage');
-  return { by: 'السعدي', text: opening.slice(from, to + 'سعة رحمته'.length), source: `تيسير الكريم الرحمن ص ${num(passage.pages[0])}` };
+export function rahmanTeaser(): { by: string; words: Passage; source: string } | null {
+  const teaser = rahmanTeaserWords();
+  return teaser ? { by: 'السعدي', words: teaser.words, source: `تيسير الكريم الرحمن ص ${num(teaser.page)}` } : null;
 }
 
 export function RahmanCard({ palette, width, onPress, sources = false }: { palette: Palette; width: number; onPress?: () => void;
@@ -153,7 +144,7 @@ export function RahmanCard({ palette, width, onPress, sources = false }: { palet
       <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip><RahmanCover width={width} /></Card></View>
       {teaser ? (
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-          <Text style={{ color: palette.accent }}>{teaser.by}: </Text>«{teaser.text}»
+          <Text style={{ color: palette.accent }}>{teaser.by}: </Text>«<Preserved passage={teaser.words} quran={palette.quote} selectable={false} />»
           <Text style={{ color: palette.muted, fontSize: 14 }}> {teaser.source}</Text>
         </Text>
       ) : null}
@@ -165,11 +156,12 @@ export function RahmanCard({ palette, width, onPress, sources = false }: { palet
 
 export function rahmanSources(): QuizSource[] {
   const passage = tafsirSadiOf(SADI_OPENING.key);
+  const quote = sadiOpeningQuote();
   return [
     { book: MUSHAF_BOOK },
     { book: 'صحيح البخاري', author: 'البخاري', edition: 'الطبعة السلطانية' },
     { book: 'صحيح مسلم', author: 'مسلم', edition: 'تحقيق محمد فؤاد عبد الباقي' },
-    ...(passage ? [{ book: 'تيسير الكريم الرحمن', author: 'السعدي', at: `ص ${num(passage.pages[0])}`, url: tafsirSadiPage(passage), quote: sadiOpening(passage.text) }] : []),
+    ...(passage ? [{ book: 'تيسير الكريم الرحمن', author: 'السعدي', at: `ص ${num(passage.pages[0])}`, url: tafsirSadiPage(passage), ...(quote ? { quote } : {}) }] : []),
     { book: 'المدونة القرآنية العربية', edition: 'التحليل الصرفي، الإصدار ٠٫٤', url: 'https://corpus.quran.com' },
   ];
 }
@@ -180,6 +172,6 @@ export const shareRahman = () => shareCard({ content: () => null, paged: () => (
 export function RahmanActions({ only }: { only?: 'open' | 'share' }) {
   return <>
     {only !== 'share' && <OpenButton label={`افتح مشهد ${RAHMAN_NAME}`} onPress={openRahman} />}
-    {only !== 'open' && <IconButton Icon={Send} label={`شارك مشهد ${RAHMAN_NAME}`} onPress={shareRahman} />}
+    {only !== 'open' && <IconButton name="شارك" Icon={Send} label={`شارك مشهد ${RAHMAN_NAME}`} onPress={shareRahman} />}
   </>;
 }

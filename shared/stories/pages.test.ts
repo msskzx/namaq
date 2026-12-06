@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../data/events/stories.json';
 import type { AppStory } from './story';
-import { storyChapters, storyPages } from './pages';
+import { storyChapters, storyOrder, storyPages } from './pages';
 
 const stories = data as AppStory[];
 const pages = storyPages(stories);
@@ -31,5 +31,10 @@ describe('the year pages of the sira stories', () => {
     const chapters = storyChapters(stories);
     expect(chapters.map(chapter => chapter.name)).toEqual([...new Set(stories.map(story => story.chapter))]);
     expect(chapters.flatMap(chapter => chapter.stories)).toHaveLength(stories.length);
+  });
+
+  it('swipes through every story exactly once (owner, 2026-12-04)', () => {
+    const order = storyOrder(pages);
+    expect([...order].sort((a, b) => a.slug.localeCompare(b.slug))).toEqual([...stories].sort((a, b) => a.slug.localeCompare(b.slug)));
   });
 });

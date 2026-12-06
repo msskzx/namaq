@@ -44,6 +44,8 @@ export const TOPIC_LABELS: Record<QuizTopic, { en: string; ar: string }> = {
   SAHIH_KITAB: { en: "Which kitab?", ar: "في أيّ كتاب؟" },
   ADHKAR_COMPLETE: { en: "Complete the dhikr", ar: "أكمل الذكر" },
   ATLAS_WHERE: { en: "Where was it?", ar: "أين كانت؟" },
+  LEXICON_ROOT: { en: "Which dictionary entry?", ar: "في أي مادة؟" },
+  BAYQUNIYYA_COMPLETE: { en: "al-Bayquniyya: complete the verse", ar: "البيقونية: أكمل البيت" },
 };
 
 export const TOPIC_GROUPS: { en: string; ar: string; topics: QuizTopic[] }[] = [

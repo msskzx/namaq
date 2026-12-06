@@ -1,12 +1,12 @@
 import { useCallback, useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
-import { openBab, openBook, openKitab, openSahih } from '@/lib/ways';
+import { useFocusEffect } from 'expo-router';
+import { openBab, openBook, openKitab, openSahih, goTo } from '@/lib/ways';
 import { searchForty } from '@shared/hadith';
 import { placeOf, searchSahih, type SahihHit } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Card, { CardWithRow } from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
 import Empty from '@/ui/Empty';
@@ -17,7 +17,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { ADDED_TITLE, FORTY } from '@/lib/hadith';
 import { SAHIH, SAHIH_SLUGS, lastRead, useSahihTexts, type LastRead } from '@/lib/sahih';
-import { bookState, useBooks } from '@/lib/books';
+import { useBooks } from '@/lib/books';
 import { findHadith } from '@shared/sahih';
 import { SahihDownload, SahihShape, opening } from '@/components/Sahih';
 import OpenButton from '@/ui/OpenButton';
@@ -25,6 +25,9 @@ import QuoteBar from '@/ui/QuoteBar';
 import TapRow from '@/ui/TapRow';
 import NumberGrid from '@/ui/NumberGrid';
 import { FortyCard } from '@/components/FortyCard';
+import Button from '@/ui/Button';
+import { Library, ScrollText } from 'lucide-react-native';
+import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
 
 function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
   const book = SAHIH[read.slug];
@@ -49,7 +52,22 @@ function FortyShape({ title, by, numbers, onOpenBook, tone, palette }: { title: 
         </View>
       </TapRow>
       <NumberGrid numbers={numbers} tone={tone} label={n => FORTY.entries.find(entry => entry.n === n)?.heading ?? num(n)} palette={palette}
-        onOpen={n => router.push({ pathname: '/hadith-forty', params: { n: String(n) } })} />
+        onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} />
+    </Card>
+  );
+}
+
+function BayquniyyaShape({ palette }: { palette: Palette }) {
+  return (
+    <Card palette={palette} gap={12}>
+      <View style={{ gap: 2 }}>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{BAYQUNIYYA.title}</Text>
+        <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${BAYQUNIYYA.author}، ${num(BAYQUNIYYA.verses.length)} بيتًا`}</Text>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button grow pill Icon={ScrollText} label="المنظومة كاملة" onPress={() => goTo('/bayquniyya')} />
+        <Button grow pill Icon={Library} label="المصطلحات" onPress={() => goTo('/hadith-terms')} />
+      </View>
     </Card>
   );
 }
@@ -76,14 +94,15 @@ export default function HadithScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   useTabRetap('hadith', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
   useBooks();
-  const { texts, reading } = useSahihTexts(!!typed);
+  const { texts, states, reading } = useSahihTexts(!!typed);
   const found = useMemo(() => (typed ? searchSahih(SAHIH_SLUGS.map(slug => ({ index: SAHIH[slug], text: texts[slug] })), typed, Infinity) : null), [typed, texts]);
-  const missing = SAHIH_SLUGS.filter(slug => bookState(slug) !== 'on');
+  const missing = SAHIH_SLUGS.filter(slug => states[slug] !== 'on');
   const forty = useMemo(() => (/[ء-ي]/.test(typed) ? searchForty(FORTY.entries, typed) : []), [typed]);
   const [picked, setPicked] = useState<{ typed: string; key: Found } | null>(null);
   const lists = found ? ([
@@ -106,14 +125,14 @@ export default function HadithScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الأبواب والأحاديث', label: 'ابحث في الصحيحين' }} />
-      <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+      <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
         {found ? <>
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}
           {list === 'babs' && found.babs.slice(0, count).map(hit => {
             const kitab = SAHIH[hit.book].kitabs.find(each => each.n === hit.kitab);
             return <Hit key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} line={kitab?.babs[hit.bab ?? 0]?.title ?? ''} palette={palette} />;
           })}
-          {list === 'forty' && forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => router.push({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
+          {list === 'forty' && forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
           {list === 'hadith' && <>
             {found.hadith.slice(0, count).map(hit => {
               const hadith = texts[hit.book] && findHadith(texts[hit.book]!, hit.n)?.hadith;
@@ -121,7 +140,7 @@ export default function HadithScreen() {
             })}
             {reading ? <LoadingDots label="يقرأ نص الصحيحين" />
               : !found.hadith.length && missing.length < SAHIH_SLUGS.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
-            {missing.map(slug => <SahihDownload key={slug} slug={slug} state={bookState(slug)} palette={palette} />)}
+            {missing.map(slug => <SahihDownload key={slug} slug={slug} state={states[slug]} palette={palette} />)}
           </>}
         </> : <>
           {read && <ContinueCard read={read} palette={palette} />}
@@ -134,6 +153,7 @@ export default function HadithScreen() {
             numbers={FORTY.entries.filter(entry => !entry.source).map(entry => entry.n)} onOpenBook={() => openBook('forty')} palette={palette} />
           <FortyShape title={ADDED_TITLE} by={`ابن رجب الحنبلي (ت ${num(795)}هـ)، في ${FORTY.books.ibnrajab.title}، ${num(ADDED_COUNT)} أحاديث`}
             numbers={FORTY.entries.filter(entry => entry.source === 'ibnrajab').map(entry => entry.n)} onOpenBook={() => openBook('added')} tone={palette.green} palette={palette} />
+          <BayquniyyaShape palette={palette} />
         </>}
       </ScrollView>
     </View>

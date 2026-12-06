@@ -36,40 +36,40 @@ export default function FloatingBar({ id, label, Icon, screen, clear, start, pal
   const from = useSharedValue({ x: 0, y: 0 });
   const dragging = useSharedValue(false);
   useOnChange([saved?.x, saved?.y, screen.width, screen.height, start.x, start.y], () => {
-    if (dragging.value) return;
-    cx.value = saved ? saved.x * screen.width : start.x;
-    cy.value = saved ? saved.y * screen.height : start.y;
+    if (dragging.get()) return;
+    cx.set(saved ? saved.x * screen.width : start.x);
+    cy.set(saved ? saved.y * screen.height : start.y);
   });
 
   const keep = (x: number, y: number, fold: boolean) => keepBarPlace(id, { x, y }, screen, fold);
-  const fold = (on: boolean) => keep(cx.value, cy.value, on);
+  const fold = (on: boolean) => keep(cx.get(), cy.get(), on);
 
   const { width, height } = screen;
   const edges = { top: clear.top, bottom: clear.bottom, side: SIDE };
   const box = () => {
     'worklet';
-    return clampBox({ x: cx.value, y: cy.value }, { width: w.value, height: h.value }, { width, height }, edges);
+    return clampBox({ x: cx.get(), y: cy.get() }, { width: w.get(), height: h.get() }, { width, height }, edges);
   };
   const pan = Gesture.Pan().activeOffsetX([-12, 12]).activeOffsetY([-12, 12])
-    .onBegin(event => { from.value = { x: cx.value - event.absoluteX, y: cy.value - event.absoluteY }; })
-    .onStart(() => { dragging.value = true; })
-    .onUpdate(event => { cx.value = from.value.x + event.absoluteX; cy.value = from.value.y + event.absoluteY; })
+    .onBegin(event => { from.set({ x: cx.get() - event.absoluteX, y: cy.get() - event.absoluteY }); })
+    .onStart(() => { dragging.set(true); })
+    .onUpdate(event => { cx.set(from.get().x + event.absoluteX); cy.set(from.get().y + event.absoluteY); })
     .onEnd(() => {
       const at = box();
-      cx.value = at.left + w.value / 2;
-      cy.value = at.top + h.value / 2;
-      dragging.value = false;
-      scheduleOnRN(keep, cx.value, cy.value, folded);
+      cx.set(at.left + w.get() / 2);
+      cy.set(at.top + h.get() / 2);
+      dragging.set(false);
+      scheduleOnRN(keep, cx.get(), cy.get(), folded);
     })
-    .onFinalize(() => { dragging.value = false; });
+    .onFinalize(() => { dragging.set(false); });
   const placed = useAnimatedStyle(() => {
-    const at = clampBox({ x: cx.value, y: cy.value }, { width: w.value, height: h.value }, { width, height }, edges);
+    const at = clampBox({ x: cx.get(), y: cy.get() }, { width: w.get(), height: h.get() }, { width, height }, edges);
     return { transform: [{ translateX: at.left }, { translateY: at.top }] };
   });
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, maxWidth: width - SIDE * 2 }, placed]}
-        onLayout={event => { w.value = event.nativeEvent.layout.width; h.value = event.nativeEvent.layout.height; }}>
+        onLayout={event => { w.set(event.nativeEvent.layout.width); h.set(event.nativeEvent.layout.height); }}>
         {folded ? (
           <GlassBar label={label} style={styles.circle} plain>
             <Tap onPress={() => fold(false)} accessibilityRole="button" accessibilityLabel={`افتح ${label}`} style={styles.fill}>

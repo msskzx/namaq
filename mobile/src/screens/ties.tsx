@@ -4,7 +4,7 @@ import { usePageWidth } from '@/ui/column';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Tie } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import Chip from '@/ui/Chip';
@@ -14,7 +14,7 @@ import { CardWithRow } from '@/ui/Card';
 import { Milestone, Link2, Network } from 'lucide-react-native';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
 import { findPerson, personName, unvowelled } from '@/lib/tarajim';
 import TiesRing, { TieSheet, tiesOf } from '@/components/TiesRing';
@@ -23,6 +23,7 @@ import { Credit } from '@/components/Credit';
 export default function TiesScreen() {
   const palette = usePalette();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const onScroll = useShrinkOnScroll();
   const width = usePageWidth();
   const { slug = '' } = useLocalSearchParams<{ slug?: string }>();
@@ -31,9 +32,9 @@ export default function TiesScreen() {
   const at = trail[trail.length - 1];
   const person = at ? findPerson(at) : undefined;
   const groups = useMemo(() => (at ? tiesOf(at) : []), [at]);
-  const back = () => (trail.length > 1 ? setTrail(trail.slice(0, -1)) : router.canGoBack() ? router.back() : toTab('/tarajim'));
+  const back = () => (trail.length > 1 ? setTrail(trail.slice(0, -1)) : router.canGoBack() ? router.back() : goTo('/tarajim'));
   const go = (to: string) => setTrail([...trail, to]);
-  if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /><View style={{ padding: 16 }}><PageTitle text="الصلات" /></View></View>;
+  if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /><View style={{ padding: 16, paddingTop: topSpace + 16 }}><PageTitle text="الصلات" /></View></View>;
 
   const drawW = Math.min(width - 32 - 30, 480);
   const battles = [...new Map(person.battles.map(b => [b.slug, b])).values()];
@@ -41,7 +42,7 @@ export default function TiesScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 12 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
         <PageTitle text="الصلات" />
         {trail.length > 1 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4 }}>
@@ -51,9 +52,9 @@ export default function TiesScreen() {
           </View>
         )}
         <CardWithRow palette={palette} gap={12} row={<>
-          <IconButton Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => router.push({ pathname: '/person', params: { slug: person.slug } })} />
-          <IconButton Icon={Network} label="النسب" onPress={() => router.push({ pathname: '/nasab', params: { slug: person.slug } })} />
-          <IconButton Icon={Link2} label={person.sex === 'FEMALE' ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => router.push({ pathname: '/between', params: { slugs: person.slug } })} />
+          <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => goTo({ pathname: '/person', params: { slug: person.slug } })} />
+          <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
+          <IconButton name="الصلة" Icon={Link2} label={person.sex === 'FEMALE' ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         <TiesRing slug={person.slug} width={drawW} palette={palette} onPick={go} onShow={setShown} />
         {battles.length > 0 && <>
@@ -61,7 +62,7 @@ export default function TiesScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {battles.map(b => (
               <Chip key={b.slug} label={unvowelled(b.name).replace(/^(?:غزوة|معركة|وقعة)\s+/u, '')} on={false} palette={palette}
-                onPress={battleOf(b.slug) ? () => toTab({ pathname: '/battle', params: { slug: b.slug } }) : undefined} />
+                onPress={battleOf(b.slug) ? () => goTo({ pathname: '/battle', params: { slug: b.slug } }) : undefined} />
             ))}
           </View>
         </>}
@@ -70,7 +71,7 @@ export default function TiesScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {person.titles.map(title => (
               <Chip key={title.title} label={title.name} on={false} palette={palette}
-                onPress={title.shared ? () => router.navigate({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
+                onPress={title.shared ? () => goTo({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
             ))}
           </View>
         </>}

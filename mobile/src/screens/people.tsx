@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { groupName } from '@shared/tarajimGroups';
 import { Text } from '@/ui/Text';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
 import { usePalette } from '@/lib/theme';
@@ -18,6 +18,7 @@ export default function PeopleScreen() {
   const palette = usePalette();
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const params = useLocalSearchParams<{ title?: string; at?: string }>();
   const [title, setTitle] = useState<string | undefined>(params.title);
   useAdjustOn([params.title, params.at], () => { if (params.title) setTitle(params.title); });
@@ -32,7 +33,7 @@ export default function PeopleScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: title ? 'ابحث في هذه المجموعة' : 'ابحث في التراجم', label: 'ابحث في التراجم' }} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 10 }}>
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 10 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{heading}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           <Chip label="الكل" on={!title} onPress={() => setTitle(undefined)} palette={palette} />
@@ -43,7 +44,7 @@ export default function PeopleScreen() {
         {parts.length === 0 && <Empty text="لا أحد بهذا الاسم في التراجم المضافة بعد" palette={palette} />}
         {parts.map(part => (
           <View key={part.heading} style={{ gap: 6 }}>
-            <Text accessibilityRole="header" style={{ color: palette.accent, fontSize: 16, textAlign: 'right', marginTop: 6 }}>{part.heading}</Text>
+            <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: 6 }}>{part.heading}</Text>
             <PersonRows people={part.people} palette={palette} line={line} />
           </View>
         ))}

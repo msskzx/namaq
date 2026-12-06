@@ -1,6 +1,6 @@
 # الغزوة
 
-`mobile/src/app/(tabs)/(tarajim)/battle.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -12,16 +12,16 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
-- [الاختبارات](quizzes.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [حياتهم جنبًا إلى جنب](life.md)
+- [الترجمة](person.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [الترجمة](person.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
-- [الغزوات والمعارك](battles.md)
-- [الأطلس](atlas.md)
+- [الغزوات والمعارك](atlas.md)
 - [قصص السيرة](stories.md)
 - [الصلات](ties.md)
 
@@ -29,7 +29,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:113](../../mobile/src/components/battles/BattleParts.tsx#L113) |
+| `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:116](../../mobile/src/components/battles/BattleParts.tsx#L116) |
 
 ## Sheets
 

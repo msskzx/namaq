@@ -21,12 +21,14 @@ const SHOWN: Record<string, string> = {
   quran: 'the Quran words shown under the prompt',
   number: 'the ayah number shown after its words',
   page: 'how the mushaf page is drawn; it names no surah',
+  ways: 'the readings of the asked word and which one is asked; the ayah\'s place, which would look the readers up, comes only at the reveal',
   reveal: 'a recited snippet\'s rest, which the reader opens and grades himself',
   map: 'which of the atlas\'s layers the pins are drawn on; it names no place',
   marked: 'the word the question asks about, marked on screen',
   look: 'the look-up view, its mark removed',
   passage: 'the book text the question asks about',
-  boxes: 'the chain shown over the choices, the asked box «؟» and the other blanks «…»',
+  boxes: 'the chain shown over the choices, the asked box «؟»',
+  nasabLine: 'the nasab read as a line, the words before and after the asked box, never the box itself',
   quranChoices: 'how the choices are drawn',
   terms: 'the term each choice names, for every choice alike',
   compare: 'KNOWN: asked words include the blanks',
@@ -64,6 +66,8 @@ describe('a party phone gets nothing that answers the question before the reveal
         if (view.correctAnswers) expect(view.correctAnswers).toEqual([]);
         expect(view.key).not.toBe(question.key);
         expect((view.look as { mark?: unknown } | undefined)?.mark).toBeUndefined();
+        const ways = (view as { ways?: { key?: string; at?: number } }).ways;
+        if (ways) expect([ways.key, ways.at], question.key).toEqual([undefined, undefined]);
         if (view.ayahKey !== undefined) expect(view.write, question.key).toBeDefined();
         const label = (question.choices as { value: string; labelArabic: string }[] | undefined)?.find(choice => choice.value === question.correctAnswer)?.labelArabic;
         const unshown = JSON.stringify(UNSHOWN.map(field => (view as Record<string, unknown>)[field]));

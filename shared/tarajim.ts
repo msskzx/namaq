@@ -23,6 +23,8 @@ export interface PersonFact {
   legacy?: true;
   disputed?: true;
   anonymous?: true;
+  lead?: string;
+  sentences?: string[];
   value?: number | string;
   sahih?: SahihQuote[];
 }
@@ -84,34 +86,41 @@ export interface AppPerson {
 export const TITLE_SPEAKER_AUTHOR = 'الذهبي';
 
 export function kunyaName(text: string) {
-  return text.replace(/[ً-ْٰـ]/g, '').trim().replace(/^(?:أبا|أبي|ابا|ابي)(?=\s)/u, 'أبو').replace(/^(?:ذا|ذي)(?=\s)/u, 'ذو');
+  return text.replace(/[ً-ْٰـ]/g, '').replace(/(?:^|\s)-([^-]+)-(?=\s|$)/gu, ' $1').replace(/\s+/gu, ' ').trim().replace(/^(?:أبا|أبي|ابا|ابي)(?=\s)/u, 'أبو').replace(/^(?:ذا|ذي)(?=\s)/u, 'ذو');
 }
 
-export function sayer(fact: PersonFact) {
-  return fact.by.length === 0 ? TITLE_SPEAKER_AUTHOR : fact.by.join('، ');
-}
 
 const WOMAN = /^(?:أم|امرأة)\s|\sبنت\s|^(?:عائشة|أسماء|فاطمة|حفصة|زينب|صفية|خديجة|ميمونة|سودة|جويرية|رملة|سمية)(?:\s|$)/u;
 
-export function saidBy(fact: PersonFact) {
-  if (fact.anonymous) return 'قيل:';
+declare const SAYER: unique symbol;
+export type Sayer = string & { readonly [SAYER]: true };
+const said = (text: string) => text as Sayer;
+export const SAID_UNNAMED = said('قيل:');
+export const UNNAMED = said('قيل');
+export const PROPHET_SAYS = said('قال النبي ﷺ:');
+export const awaitingOwner = (label: string) => said(label);
+
+export function saidBy(fact: PersonFact): Sayer | undefined {
+  if (fact.anonymous) return SAID_UNNAMED;
   if (fact.by.length === 0) return undefined;
   const names = fact.by.map(name => (name === PROPHET_NAME ? 'النبي ﷺ' : name.replace(/^(?:أبي|أبا)(?= )/u, 'أبو').replace(/^رجلا(?= )/u, 'رجل')));
-  return `${WOMAN.test(names[0].replace(/[ً-ْٰـ]/g, '')) ? 'قالت' : 'قال'} ${names.join('، ')}:`;
+  return said(`${WOMAN.test(names[0].replace(/[ً-ْٰـ]/g, '')) ? 'قالت' : 'قال'} ${names.join('، ')}:`);
 }
+
+export const speakers = (fact: PersonFact): Sayer | undefined => (fact.anonymous || fact.by.length === 0 ? undefined : said(fact.by.join('، ')));
 const PROPHET_NAME = 'محمد ﷺ';
 
 export function virtueGroups(facts: readonly PersonFact[]) {
   const names = facts.flatMap(fact => fact.by);
   const whole = (name: string) => names.filter(other => other.startsWith(`${name} بن `)).sort((a, b) => b.length - a.length)[0] ?? name;
-  const groups: { by?: string; items: { fact: PersonFact; at: number }[] }[] = [];
+  const groups: { by?: Sayer; items: { fact: PersonFact; at: number }[] }[] = [];
   facts.forEach((fact, at) => {
     const named = { ...fact, by: fact.by.map(whole) };
     const by = saidBy(named);
     const group = groups.find(g => g.by === by) ?? groups[groups.push({ by, items: [] }) - 1];
     group.items.push({ fact: named, at });
   });
-  const rank = (by?: string) => (by === undefined ? 0 : by === 'قال النبي ﷺ:' ? 1 : by === 'قيل:' ? 3 : 2);
+  const rank = (by?: Sayer) => (by === undefined ? 0 : by === PROPHET_SAYS ? 1 : by === SAID_UNNAMED ? 3 : 2);
   return groups.map((g, i) => ({ g, i })).sort((a, b) => rank(a.g.by) - rank(b.g.by) || a.i - b.i).map(({ g }) => g);
 }
 
@@ -134,10 +143,6 @@ export function namePieces(text: string, names: readonly string[]): { text: stri
   }
   if (at < text.length) out.push({ text: text.slice(at), name: false });
   return out;
-}
-
-export function sayerAt(fact: PersonFact) {
-  return `عند ${sayer(fact).split('، ').map(name => name.replace(/^(?:أبو|أبا)(?= )/u, 'أبي')).join('، ')}`;
 }
 
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';

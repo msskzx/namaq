@@ -187,3 +187,11 @@ counts for neither.
 | [R0072](R0072-a-page-wider-for-its-height-is-held-by-its-line-height.md) | A mushaf page wider for its height is held by its line height | challenge | solved |
 | [R0073](R0073-a-page-many-tabs-open-lives-in-every-tab.md) | A page many tabs open lives in every tab | challenge | solved |
 | [R0074](R0074-a-row-that-grows-inside-a-spread-line-needs-its-own-basis.md) | A row that grows inside a spread line needs its own basis | challenge | solved |
+| [R0075](R0075-a-basmala-on-its-own-line-opens-the-next-section.md) | A basmala on its own line opens the next section | challenge | solved |
+| [R0076](R0076-a-line-that-fits-its-box-is-measured-unbounded.md) | A line that fits its box is measured unbounded | challenge | solved |
+| [R0077](R0077-a-bar-that-hides-on-scroll-floats-over-the-page.md) | A bar that hides on scroll floats over the page | challenge | solved |
+| [R0078](R0078-a-pager-keeps-its-neighbours-mounted.md) | A pager keeps its neighbours mounted | challenge | open |
+| [R0079](R0079-a-check-file-can-drop-the-words-shown-elsewhere.md) | A check file can drop the words another view draws | obstacle | solved |
+| [R0080](R0080-bayquniyya-edition.md) | The Bayquniyya comes from al-Qasim's critical edition | challenge | solved |
+| [R0081](R0081-a-host-page-is-not-a-dictionary-entry.md) | A host page is not a dictionary entry | challenge | solved |
+| [R0082](R0082-a-host-heading-mark-is-not-a-heading.md) | A host heading mark is not a heading | challenge | solved |

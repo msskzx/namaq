@@ -22,7 +22,7 @@ const occasions = [
 ] as const;
 const noop = () => {};
 const digits = (value: number) => String(value).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
-const SHORT: Record<AdhkarCitation['source'], string> = { 'adhkar-nawawi': 'الأذكار', 'nataij-afkar': 'نتائج الأفكار' };
+const SHORT: Record<AdhkarCitation['source'], string> = { 'adhkar-nawawi': 'الأذكار', 'nataij-afkar': 'نتائج الأفكار', 'adhkar-nawawi-mustu': 'الأذكار، تحقيق مستو' };
 const book = (citation: AdhkarCitation) => SHORT[citation.source];
 const cite = (citation: AdhkarCitation) =>
   `${book(citation)} ${citation.volume > 1 ? `${digits(citation.volume)}/` : ''}${digits(citation.page)}${citation.report ? ` ح${digits(citation.report)}` : ''}`;
@@ -85,7 +85,7 @@ export default function AdhkarSketch() {
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1 }}><Tabs label="وقت الذكر" options={occasions} value={occasion} onChange={setOccasion} palette={dark} fill /></View>
-          {(occasion === 'morning' || occasion === 'evening') && <IconButton Icon={Bell} label="تذكير بعد الفجر والعصر" onPress={noop} />}
+          {(occasion === 'morning' || occasion === 'evening') && <IconButton Icon={Bell} name="ذكّرني" label="تذكير بعد الفجر والعصر" onPress={noop} />}
         </View>
         {items.map(item => (
           <Card key={item.id} palette={dark} pad={18} gap={14}>
@@ -94,7 +94,7 @@ export default function AdhkarSketch() {
               : <QuranPage page={pageOfAyah(`${item.content.ranges[0].surah}:${item.content.ranges[0].from}`)!} />}
             {item.virtueQuote && <Text style={{ color: dark.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>«{item.virtueQuote}»</Text>}
             {item.repeat && <Counter count={item.repeat.count} />}
-            <Reference title={`${cite(item.citation)} · ${item.collections.join('، ')}`} palette={dark} quotes={quotes(item)} />
+            <Reference sources={[{ line: `${cite(item.citation)} · ${item.collections.join("، ")}`, quotes: quotes(item) }]} palette={dark} />
           </Card>
         ))}
       </ScrollView>

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, type Dhikr } from './adhkar';
+import { ADHKAR, ADHKAR_OCCASIONS, adhkarFor, dhikrById, dhikrReport, dhikrTarget, REPORT_NUMBER, stepAt, type Dhikr } from './adhkar';
+import { bookText } from './bookText';
+import { tafsirRuns } from './quran/tafsirSadi';
 import witness from './adhkar/author-excerpts.json';
 import { SOURCES } from './sources';
 
@@ -45,13 +47,36 @@ describe('the al-Adhkar selection', () => {
       for (const part of printed(item)) expect(report).toContain(part);
       expect(report).toContain(item.occasionQuote);
       if (item.noteQuote) expect(report).toContain(item.noteQuote);
-      if (item.fullReport) expect(report).toBe(`${report.split(' - ')[0]} - ${item.fullReport}`);
       if (item.virtueQuote) expect(report).toContain(item.virtueQuote);
       if (item.instructionQuote) expect(report).toContain(item.instructionQuote);
       for (const collection of item.collections) expect(report).toContain(collection);
       expect(item.citation.volume).toBe(1);
       expect(item.citation.url).toBe(`https://shamela.ws/book/1956/${item.citation.page - 2}`);
       expect(SOURCES.find(source => source.id === item.citation.source)?.edition).toContain('١٤١٤');
+    }
+  });
+
+  it("shows each report whole as al-Nawawi wrote it: only the edition's report number is cut, and only a cited fix changes a word", () => {
+    for (const item of ADHKAR) {
+      const report = authorReport(item.citation.report);
+      let shown = bookText(dhikrReport(item).text);
+      for (const fix of [...(item.fixes ?? []), ...(item.reportFixes ?? [])]) expect(report.split(fix.printed), `${item.id}: «${fix.printed}» once in the report`).toHaveLength(2);
+      for (const fix of [...(item.fixes ?? []), ...(item.reportFixes ?? [])].reverse()) {
+        expect(shown.split(fix.reads), `${item.id}: «${fix.reads}» once in the report`).toHaveLength(2);
+        shown = shown.replace(fix.reads, fix.printed);
+      }
+      expect(`${report.match(REPORT_NUMBER)?.[0]}${shown}`, item.id).toBe(report);
+    }
+  });
+
+  it('takes a report fix only from the second edition, for words outside the dhikr itself', () => {
+    for (const item of ADHKAR) {
+      for (const fix of item.reportFixes ?? []) {
+        expect(fix.citation.source).toBe('adhkar-nawawi-mustu');
+        if (item.content.kind === 'text') expect(item.content.text).not.toContain(fix.reads);
+        const plain = (text: string) => text.replace(/[\u064B-\u0652\u0670]/g, '');
+        expect(plain(fix.quote), `${item.id}: the second edition reads «${fix.reads}»`).toContain(plain(fix.reads));
+      }
     }
   });
 
@@ -70,6 +95,17 @@ describe('the al-Adhkar selection', () => {
       expect(item.content.text).toBe(shown);
     }
     expect(ADHKAR.flatMap(item => (item.fixes ?? []).map(fix => fix.citation.report))).toEqual([29, 214, 174, 225]);
+  });
+
+  it('bands the said words in the whole report, and each step\'s words in what is said', () => {
+    for (const item of ADHKAR) {
+      if (item.content.kind !== 'text') continue;
+      const prose = tafsirRuns(bookText(dhikrReport(item).text)).filter(run => !run.quran).map(run => run.text);
+      for (const phrase of item.content.parts ?? [item.content.text]) {
+        expect(prose.some(run => run.includes(phrase)), `${item.id}: «${phrase}» inside one stretch of the report's prose`).toBe(true);
+      }
+      for (const step of item.steps ?? []) expect(item.content.text, `${item.id}: step «${step.quote}»`).toContain(step.quote);
+    }
   });
 
   it('has only attributed sahih/hasan judgments, quoted within their source context', () => {
@@ -122,6 +158,24 @@ describe('the al-Adhkar selection', () => {
     expect(dhikrById('prayer-peace')?.repeat).toBeUndefined();
     expect(dhikrById('sleep-side')?.repeat).toBeUndefined();
     expect(dhikrById('waking-life')?.repeat).toBeUndefined();
+  });
+
+  it('splits a counter into steps only where the hadith names each step and its count', () => {
+    const plain = (text: string) => text.replace(/[ً-ْٰ]/g, '').replace(/[أإآ]/g, 'ا');
+    const said: Record<number, string> = { 10: 'عشرا', 33: 'ثلاثا وثلاثين', 34: 'اربعا وثلاثين' };
+    const stepped = ADHKAR.filter(item => item.steps);
+    expect(stepped.length).toBeGreaterThan(0);
+    for (const item of stepped) {
+      expect(item.repeat, item.id).toBeUndefined();
+      expect(item.content.kind === 'text' && item.content.text).toBe(item.steps!.map(step => step.quote).join('، '));
+      for (const step of item.steps!) expect(plain(step.quote), `${item.id}: ${step.quote}`).toContain(said[step.count]);
+    }
+    const item = stepped[0];
+    const [first, second] = item.steps!;
+    expect(stepAt(item, first.count - 1)).toMatchObject({ index: 0, said: first.count - 1 });
+    expect(stepAt(item, first.count)).toMatchObject({ index: 1, said: 0 });
+    expect(stepAt(item, first.count + second.count)?.index).toBe(2);
+    expect(stepAt(item, dhikrTarget(item))).toMatchObject({ index: item.steps!.length - 1, said: item.steps!.at(-1)!.count });
   });
 
   it('preserves both printed variants without manufacturing an evening substitution', () => {

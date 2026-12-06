@@ -5,11 +5,12 @@ export type SahihSlug = 'bukhari' | 'muslim';
 
 export interface SahihBab {
   title: string;
+  opening?: string;
   from: number;
   to: number;
 }
 
-export interface SahihKitab { n: number; title: string; from: number; to: number; babs: SahihBab[] }
+export interface SahihKitab { n: number; title: string; opening?: string; from: number; to: number; babs: SahihBab[] }
 
 export interface SahihBook {
   slug: SahihSlug;
@@ -21,7 +22,7 @@ export interface SahihBook {
   headingsBy: 'author' | 'nawawi';
 }
 
-export interface SahihIndex extends SahihBook { kitabs: SahihKitab[] }
+export interface SahihIndex extends SahihBook { text: string; kitabs: SahihKitab[] }
 
 export interface SahihRoute {
   route?: string;
@@ -42,14 +43,15 @@ export interface SahihHadith {
 
 export interface SahihKitabFile { n: number; said: string[]; hadith: SahihHadith[] }
 
-export interface SahihText { kitabs: SahihKitabFile[] }
+export interface SahihText { stamp?: string; kitabs: SahihKitabFile[] }
 
 export const kitabOf = (index: SahihIndex, n: number) => index.kitabs.find(kitab => n >= kitab.from && n <= kitab.to);
 
 export function placeOf(index: SahihIndex, n: number): { kitab: SahihKitab; bab?: SahihBab } | undefined {
   const kitab = kitabOf(index, n);
   if (!kitab) return undefined;
-  return { kitab, bab: kitab.babs.find(bab => bab.from && n >= bab.from && n <= bab.to) };
+  const holding = kitab.babs.filter(bab => bab.from && n >= bab.from && n <= bab.to);
+  return { kitab, bab: holding.reduce<SahihBab | undefined>((best, bab) => (!best || bab.to - bab.from < best.to - best.from ? bab : best), undefined) };
 }
 
 export function findHadith(text: SahihText, n: number): { file: SahihKitabFile; hadith: SahihHadith } | undefined {

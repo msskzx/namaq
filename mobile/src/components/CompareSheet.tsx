@@ -16,6 +16,8 @@ import IconButton from '@/ui/IconButton';
 import { SearchField } from '@/ui/Field';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
+import { hereRow } from '@/ui/hereRow';
+import { wineFill } from '@/ui/wineFill';
 
 const SORT_KEY = 'compare-pairs-sort';
 
@@ -88,7 +90,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
   const otherOf = (pair: SurahPair, n: number) => (pair.a === n ? pair.b : pair.a);
 
 
-  const sortButton = (active: boolean) => ({ flex: 1, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, paddingVertical: 8, borderRadius: 8, backgroundColor: active ? palette.accent : 'transparent' });
+  const sortButton = (active: boolean) => ({ flex: 1, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, paddingVertical: 8, borderRadius: 8, ...wineFill(palette, active) });
 
   const renderRow = ({ item }: { item: Row }) => {
     if (item.kind === 'heading') return <Text style={{ color: palette.muted, fontSize: 14, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4 }}>{item.text}</Text>;
@@ -104,9 +106,10 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
     const from = item.kind === 'pair' ? item.lead : pair.a;
     const current = isCurrent(pair, from);
     const label = item.kind === 'story' ? item.name : pair.a === pair.b ? (item.nested ? 'مع نفسها' : `${surahName(pair.a)} مع نفسها`) : item.nested ? surahName(otherOf(pair, from)) : `${surahName(pair.a)} · ${surahName(pair.b)}`;
+    const mark = hereRow(palette, current, { padding: 12, label: item.kind === 'story' ? `${label}، ${surahName(pair.a)} · ${surahName(pair.b)}، ${num(pair.count)}` : `${label}، ${num(pair.count)}` });
     return (
-      <Pressable onPress={() => onPick(from, otherOf(pair, from))} accessibilityRole="button" accessibilityState={{ selected: current }}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, marginRight: item.kind === 'pair' && item.nested ? 22 : 0, borderRightWidth: 2, borderColor: current ? palette.accent : item.kind === 'pair' && item.nested ? palette.rule : 'transparent', backgroundColor: current ? palette.paperDeep : 'transparent', borderRadius: 6 }}>
+      <Pressable onPress={() => onPick(from, otherOf(pair, from))} accessibilityRole="button" accessibilityState={{ selected: current }} accessibilityLabel={mark.accessibilityLabel}
+        style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, marginRight: item.kind === 'pair' && item.nested ? 22 : 0 }, mark.style, !current && item.kind === 'pair' && item.nested ? { borderRightColor: palette.rule } : null]}>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 16, color: palette.ink, textAlign: 'right' }}>{label}</Text>
           {item.kind === 'story' && <Text style={{ fontSize: 12, color: palette.muted, textAlign: 'right' }}>{surahName(pair.a)} · {surahName(pair.b)}</Text>}
@@ -135,7 +138,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
               <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, color: filtered ? palette.accent : palette.ink, textAlign: 'right' }}>{scopeText(filter, memorized)}</Text>
               <View style={{ transform: [{ rotate: filtering ? '180deg' : '0deg' }] }}><ChevronDown size={16} color={palette.muted} /></View>
             </Pressable>
-            {filtered && <IconButton Icon={RotateCcw} label="إعادة ضبط" onPress={() => { onFilter({}); setDraftState(draftOf(listOfFilter({}))); }} tone="ink" />}
+            {filtered && <IconButton name="أعِد" Icon={RotateCcw} label="إعادة ضبط" onPress={() => { onFilter({}); setDraftState(draftOf(listOfFilter({}))); }} tone="ink" />}
           </View>
           {filtering
             ? <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 4, paddingVertical: 8, gap: 18 }} keyboardShouldPersistTaps="handled">
@@ -145,7 +148,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
                 </View>}
                 <FilterFields compare draft={draft} setDraft={setDraft} palette={palette} />
                 <Pressable onPress={() => setFiltering(false)} accessibilityRole="button"
-                  style={{ alignSelf: 'center', paddingHorizontal: 20, height: 44, justifyContent: 'center', borderRadius: 22, backgroundColor: palette.accent }}>
+                  style={{ alignSelf: 'center', paddingHorizontal: 20, height: 44, justifyContent: 'center', borderRadius: 22, ...wineFill(palette, true) }}>
                   <Text style={{ color: palette.onAccent, fontSize: 15 }}>{pairs.length ? `عرض ${num(pairs.length)} زوجًا` : 'لا صفحات بهذه التصفية'}</Text>
                 </Pressable>
               </ScrollView>

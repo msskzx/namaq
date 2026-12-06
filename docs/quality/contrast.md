@@ -16,10 +16,24 @@ checks, from the role of each token in `ROLE` (`mobile/src/lib/palette.ts`):
 - the text tokens each `WASHES` entry names, on that see-through wash laid over paper and card (a picked chip,
   a marked reading, a selected paragraph). `LINE_WASHES` hold lines only and are not checked as backgrounds;
 - the ink on every `band` (`bands.*` and `marks.*`). A see-through band is laid over each surface first;
-- `onAccent` on every text token used as a fill (buttons, tag chips);
-- `onHighlight` on `highlight`.
+- each fill with the text drawn on it (`ON_FILL` in `palette.ts`): `onAccent` on `accentFill`, `onHighlight` on `highlight`;
+- `onTint` on every text token, for a chip filled with a content colour (a kind of tie in «بين عدة أشخاص»).
 
 There is no exception list. A colour that falls short is changed.
+
+## The accent (owner, 2026-12-05)
+
+The pale rose in dark mode was doing six jobs at once, and it filled buttons with dark text. Apple's guidance is to keep
+one colour for things you can tap and not to give one colour several meanings, so:
+
+- A filled control (button, round icon button, selected tab or chip, toggle, picker row) uses `accentFill`, the deep wine of light mode,
+  with `onAccent` white text in both themes. A toggle's knob is `onAccent` too, as on iOS. Every wine fill, chosen
+  item or action, has a 1pt `accent` edge (owner, 2026-12-05), through `wineFill` (`mobile/src/ui/wineFill.ts`) or the
+  shared control itself: the wine is 2.2:1 on the dark page, and WCAG 1.4.11 asks 3:1 for a state. The test checks that edge.
+- `accent` stays for text and thin lines that are tappable or selected (an open chip, a link, the current prayer) and for
+  small icons. Deep wine text on the dark page is 2.2:1, so dark mode keeps the pale rose here.
+- Headings are ink; their size and weight mark them.
+- Quran words quoted inside a book's text use `quote`: cream in dark mode, a warm brown in light mode.
 
 ## Marked words are bands
 
@@ -32,10 +46,11 @@ A word is never told apart by its text colour (WCAG technique G183 asks for a se
 | `marks.exact` blue | the same word in the other ayat |
 | `marks.written` olive | the same word, spelled differently |
 | `marks.root` purple | a word from the same root, in all ayat or some |
-| `bands.mark` yellow | the selected ayah, highlighted or explained words |
+| `bands.mark` yellow | the selected ayah, highlighted or explained words, and words a page points to: the sworn word in the oaths, words two ayat share, search hits, a quiz's marked words (owner, 2026-12-05: not rose text). The `marks.*` tones stay for the mutashabih marks in the tree, the matrix and compare cards |
 | `bands.word` deeper yellow | the pressed word, the chosen word in «كلماتها» |
 | `bands.forgot` rose | a forgotten ayah, only that |
-| `bands.saved` | the circle behind a bookmarked ayah's number |
+| `bands.saved` green | a saved ayah or saved words («احفظ» takes a word, a few words or the ayah, as «نسيت» does): a band over them in the mushaf, the circle behind its number elsewhere; lowest of the mushaf bands (playing, selected and forgotten cover it) |
+| `bands.here` pale rose | the row where the reader is in a list, with an accent edge (`hereRow`); never behind words |
 
 Light bands are soft so the black ink reads; dark bands are deep so the white ink reads. Any text on a band is
 drawn in ink: `AyahFlow` sets it whenever a run has a background, and the tree, the balagha runs and ayah
@@ -48,6 +63,11 @@ Adjacent words of one tone share one band (owner, 2026-12-01: "these words shoul
 
 The band against the card it sits on (1.4.11, 3:1) is not checked: in light mode it forces bands too dark for
 black ink, which the owner rejected.
+
+The row where the reader is in a list (owner, 2026-12-02: a soft accent band, app-wide) is the one place 1.4.11 is
+checked. A pale band can't reach 3:1 from the page, so `hereRow` (`mobile/src/ui/hereRow.ts`) adds an accent edge on
+the row's right side, and `palette.test.ts` checks that edge at 3:1 from every opaque surface (paper, deep paper, card, the tints) and the row's ink, muted and
+accent text at 4.5:1 on the band (`hereTones` in `mobile/src/lib/marks.ts`).
 
 ## The lint rule
 

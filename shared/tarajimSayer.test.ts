@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { namePieces, saidBy, sayerAt, virtueGroups, type PersonFact } from './tarajim';
+import { namePieces, saidBy, virtueGroups, type PersonFact } from './tarajim';
 
 const fact = (by: string[], more: Partial<PersonFact> = {}) => ({ id: 'x', text: 'x', refs: [], by, ...more }) as PersonFact;
 
 describe('sayer lines', () => {
-  it('names who says it before the quote, a kunya after «قال» in the nominative and after «عند» in the genitive', () => {
+  it('names who says it before the quote, a kunya after «قال» in the nominative', () => {
     expect(saidBy(fact(['أبي هريرة']))).toBe('قال أبو هريرة:');
     expect(saidBy(fact(['محمد ﷺ']))).toBe('قال النبي ﷺ:');
-    expect(sayerAt(fact(['أبو نعيم الأصبهاني']))).toBe('عند أبي نعيم الأصبهاني');
-    expect(sayerAt(fact(['أبو عبيد', 'شباب']))).toBe('عند أبي عبيد، شباب');
   });
 
-  it('says «قالت» for a woman, «قيل» for an unnamed view, and nothing for the author\'s own words', () => {
+  it('says «قالت» for a woman, «قيل» for an unnamed view, and nothing for the author\'s own words: no «قال الذهبي» of ours (owner, 2026-12-04)', () => {
     expect(saidBy(fact(['عائشة']))).toBe('قالت عائشة:');
     expect(saidBy(fact(['أم سلمة']))).toBe('قالت أم سلمة:');
     expect(saidBy(fact(['أم خالد بنت خالد بن سعيد']))).toBe('قالت أم خالد بنت خالد بن سعيد:');

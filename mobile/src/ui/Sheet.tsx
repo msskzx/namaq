@@ -7,19 +7,39 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X } from 'lucide-react-native';
 import { SHADE, type Palette } from '@/lib/theme';
 import { Text } from '@/ui/Text';
 import { SourceSlotContext } from '@/ui/sourceSlot';
 import { AyahMenuContext } from './ayahMenuContext';
-import IconButton from '@/ui/IconButton';
+import { StandardButton } from '@/ui/IconButton';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useCloseOnLeave } from '@/lib/routeLeaf';
+import ModalBar, { useLeave, type ModalEnd } from './ModalBar';
+
+function CloseOnLeave({ onClose }: { onClose: () => void }) {
+  useCloseOnLeave(onClose);
+  return null;
+}
 
 const OPEN_MS = 260;
 export const CLOSE_MS = 220;
 
-export default function Sheet({ open, onClose, palette, tall, full, title, onDismiss, children }: { open: boolean; onClose: () => void; palette: Palette; tall?: boolean;
-  full?: boolean; title?: string; onDismiss?: () => void; children: React.ReactNode }) {
+type Task = { end: ModalEnd; loses: string | null };
+
+export function FullScreen({ open, onClose, title, end, loses = null, onDismiss, palette, children }: { open: boolean; onClose: () => void; title: string; end: ModalEnd;
+  loses?: string | null; onDismiss?: () => void; palette: Palette; children: React.ReactNode }) {
+  return <Presented open={open} onClose={onClose} title={title} task={{ end, loses }} onDismiss={onDismiss} palette={palette}>{children}</Presented>;
+}
+
+export default function Sheet({ open, onClose, palette, tall, title, onDismiss, children }: { open: boolean; onClose: () => void; palette: Palette; tall?: boolean;
+  title?: string; onDismiss?: () => void; children: React.ReactNode }) {
+  return <Presented open={open} onClose={onClose} palette={palette} tall={tall} title={title} onDismiss={onDismiss}>{children}</Presented>;
+}
+
+function Presented({ open, onClose, palette, tall, task, title, onDismiss, children }: { open: boolean; onClose: () => void; palette: Palette; tall?: boolean;
+  task?: Task; title?: string; onDismiss?: () => void; children: React.ReactNode }) {
+  const full = !!task;
+  const leaving = useLeave(onClose, task?.loses ?? null);
   const insets = useSafeAreaInsets();
   const { height: screen } = useWindowDimensions();
   const [shown, setShown] = useState(open);
@@ -29,38 +49,41 @@ export default function Sheet({ open, onClose, palette, tall, full, title, onDis
   useOnChange([open], () => {
     if (open) {
       setShown(true);
-      drag.value = withTiming(0, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) });
+      drag.set(withTiming(0, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
     } else {
-      drag.value = withTiming(screen, { duration: CLOSE_MS, easing: Easing.in(Easing.quad) }, done => { if (done) scheduleOnRN(setShown, false); });
+      drag.set(withTiming(screen, { duration: CLOSE_MS, easing: Easing.in(Easing.quad) }, done => { if (done) scheduleOnRN(setShown, false); }));
     }
   });
 
   const swipe = Gesture.Pan()
     .activeOffsetY(10)
-    .onUpdate(event => { drag.value = Math.max(0, event.translationY); })
+    .onUpdate(event => { drag.set(Math.max(0, event.translationY)); })
     .onEnd(event => {
       if (event.translationY > 100 || event.velocityY > 800) scheduleOnRN(onClose);
-      else drag.value = withTiming(0, { duration: 180 });
+      else drag.set(withTiming(0, { duration: 180 }));
     });
-  const moved = useAnimatedStyle(() => ({ transform: [{ translateY: drag.value }] }));
-  const dim = useAnimatedStyle(() => ({ opacity: interpolate(drag.value, [0, screen * 0.6], [1, 0], 'clamp') }));
-  const handle = (
+  const moved = useAnimatedStyle(() => ({ transform: [{ translateY: drag.get() }] }));
+  const dim = useAnimatedStyle(() => ({ opacity: interpolate(drag.get(), [0, screen * 0.6], [1, 0], 'clamp') }));
+  const handle = task ? <ModalBar title={title} end={task.end} onEnd={leaving.ask} /> : (
     <GestureDetector gesture={swipe}>
-      {full
-        ? <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 }}>
-          <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '600', paddingHorizontal: 8 }}>{title}</Text>
-          <IconButton label="إغلاق" onPress={onClose} Icon={X} tone="ink" />
-        </View>
-        : <View style={{ alignItems: 'center', paddingVertical: 10 }}>
+      <View>
+        <View style={{ alignItems: 'center', paddingVertical: 10 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: palette.rule }} />
+        </View>
+        {title && <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 }}>
+          <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '600', paddingHorizontal: 8 }}>{title}</Text>
+          <StandardButton label="إغلاق" onPress={onClose} kind="close" tone="ink" />
         </View>}
+      </View>
     </GestureDetector>
   );
-  const size = full ? { flex: 1, paddingTop: insets.top }
+  const size = full ? { flex: 1 }
     : tall ? { height: Math.round((screen - keyboard) * 0.85) } : { maxHeight: '85%' as const };
   const edge = full ? {} : { borderTopWidth: 1, borderColor: palette.rule, borderTopLeftRadius: 16, borderTopRightRadius: 16, width: '100%' as const, maxWidth: COLUMN, alignSelf: 'center' as const };
   return (
-    <Modal visible={shown} transparent animationType="none" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent>
+    <>
+    {open && <CloseOnLeave onClose={onClose} />}
+    <Modal visible={shown} transparent animationType="none" onRequestClose={full ? leaving.ask : onClose} onDismiss={onDismiss} statusBarTranslucent>
       <SourceSlotContext.Provider value={null}>
       <AyahMenuContext.Provider value={null}>
       <GestureHandlerRootView style={{ flex: 1, paddingBottom: keyboard }}>
@@ -72,9 +95,11 @@ export default function Sheet({ open, onClose, palette, tall, full, title, onDis
           {handle}
           <PageWidthProvider value={null}><OutsideCard>{children}</OutsideCard></PageWidthProvider>
         </Animated.View>
+        {leaving.prompt}
       </GestureHandlerRootView>
       </AyahMenuContext.Provider>
       </SourceSlotContext.Provider>
     </Modal>
+    </>
   );
 }

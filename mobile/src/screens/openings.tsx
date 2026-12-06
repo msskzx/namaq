@@ -6,12 +6,11 @@ import { ITQAN_KIND_NOTES, ITQAN_QUOTES, OPENING_KINDS, inKind, openingFound, so
 import { Text } from '@/ui/Text';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { ayahOf, surahNames } from '@/lib/branches';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { shareCard } from '@/lib/shareImage';
-import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import Card, { CardWithRow } from '@/ui/Card';
@@ -31,9 +30,9 @@ function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Pale
     <View style={{ marginBottom: 20, gap: 2 }} onLayout={onLayout && (e => onLayout(e.nativeEvent.layout.y))}>
       {!soleCard(card) && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingHorizontal: 4, paddingBottom: 4 }}>{card.title}</Text>}
       <CardWithRow palette={palette} pad={[9, 16]} row={<>
-        <IconButton Icon={Send} label={`شارك ${card.title}`} onPress={share} />
+        <IconButton name="شارك" Icon={Send} label={`شارك ${card.title}`} onPress={share} />
       </>}>
-        {card.refs && !soleCard(card) && <Reference title={card.refs[0].cite!} quotes={card.refs} palette={palette} />}
+        {card.refs && !soleCard(card) && <Reference sources={[{ line: card.refs[0].cite!, quotes: card.refs }]} palette={palette} />}
         <OpeningRows card={card} palette={palette} conditions />
       </CardWithRow>
     </View>
@@ -44,9 +43,9 @@ export default function OpeningsScreen() {
   const palette = usePalette();
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [kind, setKind] = useState<OpeningKindId | null>(null);
-  useTabRetap('openings', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   const cards = useMemo(() => openingCards(ayahOf), []);
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query.trim());
@@ -61,12 +60,12 @@ export default function OpeningsScreen() {
     const { kind: top, card, done } = place.current;
     if (done || top === undefined || card === undefined) return;
     place.current.done = true;
-    later.nextFrame(() => appScroll(() => scroll.current?.scrollTo({ y: top + card, animated: false }), false));
+    later.nextFrame(() => appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, top + card - topSpace), animated: false }), false));
   };
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'اسم سورة أو كلمة من فاتحتها', label: 'ابحث في فواتح السور' }} />
-      <ScrollView ref={scroll} onScroll={shrink} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: bottom }}>
+      <ScrollView ref={scroll} onScroll={shrink} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 4, paddingBottom: bottom }}>
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4, paddingBottom: 8 }}>
           {OPENING_KINDS.map(k => {
             const on = kind === k.id;

@@ -1,6 +1,6 @@
 # القراءات
 
-`mobile/src/app/(tabs)/(quran)/qiraat.tsx` · [the whole map](../feature-map.md)
+`mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/qiraat.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
@@ -8,13 +8,15 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["القرآن"]) --> me
+  in2(["صفحة الآية"]) --> me
+  in3(["القرآن"]) --> me
 ```
 
 ## Ways in
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [صفحة الآية](ayah.md)
 - [القرآن](quran.md)
 
 ## What it opens

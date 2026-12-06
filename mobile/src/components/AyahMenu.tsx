@@ -7,6 +7,7 @@ import { hasTrees } from '@/lib/branchList';
 import { compareTargetsOfAyah } from '@/lib/compare';
 import type { Palette } from '@/lib/theme';
 import ActButton, { type ButtonBox } from '@/ui/ActButton';
+import FloatingMenu from '@/ui/FloatingMenu';
 import Chip from '@/ui/Chip';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
@@ -20,12 +21,34 @@ export function useAyahMenuFacts(key: string | null | undefined) {
 
 type Act = () => void;
 
+export type PartKind = 'forgot' | 'save';
+export type PartBubble = { box: ButtonBox; kind: PartKind };
+
+const PART_LOOK = {
+  forgot: { title: 'ما نسيت', ayah: (on: boolean) => (on ? 'تذكّرت الآية' : 'نسيت الآية'), part: (on: boolean, part: string) => `${on ? 'تذكّرت' : 'نسيت'} «${part}»` },
+  save: { title: 'ما تحفظه', ayah: (on: boolean) => (on ? 'أزلها من المحفوظات' : 'احفظ الآية'), part: (on: boolean, part: string) => (on ? `أزل «${part}» من المحفوظات` : `احفظ «${part}»`) },
+};
+
+export function PartChoice({ bubble, ayahOn, partOn, part, onAyah, onPart, onClose, top, overlay = false, palette }: { bubble: PartBubble; ayahOn: boolean; partOn: boolean; part: string;
+  onAyah: Act; onPart: Act; onClose: Act; top?: number; overlay?: boolean; palette: Palette }) {
+  const { box, kind } = bubble;
+  const look = PART_LOOK[kind];
+  const icon = (on: boolean) => (kind === 'save' ? Bookmark : on ? LightbulbOff : Lightbulb);
+  const tint = kind === 'save' ? { tint: palette.green, filled: true } : {};
+  return (
+    <FloatingMenu bubble overlay={overlay} at={{ x: box.x + box.width / 2, y: box.y }} span={box.height} label={look.title} onClose={onClose} top={top} palette={palette}>
+      <ActButton wide Icon={icon(ayahOn)} label={look.ayah(ayahOn)} name="الآية" palette={palette} on={ayahOn} onPress={onAyah} {...tint} />
+      <ActButton wide Icon={icon(partOn)} label={look.part(partOn, part)} quran name={part} palette={palette} on={partOn} onPress={onPart} {...tint} />
+    </FloatingMenu>
+  );
+}
+
 export type AyahMenuActions = {
   ayat?: { keys: readonly string[]; picked: string; onPick: (key: string) => void };
   page?: Act; mushaf?: Act;
   listen?: Act; recite?: Act;
   forgot: { on: boolean; label?: string; onPress?: Act; onPressAt?: (box: ButtonBox) => void; expanded?: boolean };
-  save: { on: boolean; onPress: Act };
+  save: { on: boolean; label?: string; onPress?: Act; onPressAt?: (box: ButtonBox) => void; expanded?: boolean };
   note: { on: boolean; onPress: Act };
   tafsir: Act; balagha: Act; readings: Act; trees: Act; compare: Act; topics?: Act;
   irab?: Act; meaning?: Act; places?: { label: string; onPress: Act };
@@ -47,7 +70,8 @@ export function ayahMenuGroups(facts: ReturnType<typeof useAyahMenuFacts>, act: 
       {act.recite && <ActButton Icon={EyeOff} label="سمّع من هذه الآية" name="سمّع" palette={palette} onPress={act.recite} />}
       <ActButton Icon={forgot.on ? LightbulbOff : Lightbulb} label={forgot.label ?? (forgot.on ? 'تذكّرتها' : 'نسيت الآية')} name="نسيت" palette={palette} on={forgot.on}
         expanded={forgot.expanded} onPress={forgot.onPress} onPressAt={forgot.onPressAt} />
-      <ActButton Icon={Bookmark} label={act.save.on ? 'أزلها من المحفوظات' : 'احفظ الآية'} name="احفظ" palette={palette} on={act.save.on} tint={palette.root} filled onPress={act.save.onPress} />
+      <ActButton Icon={Bookmark} label={act.save.label ?? (act.save.on ? 'أزلها من المحفوظات' : 'احفظ الآية')} name="احفظ" palette={palette} on={act.save.on} tint={palette.green} filled
+        expanded={act.save.expanded} onPress={act.save.onPress} onPressAt={act.save.onPressAt} />
       <ActButton Icon={NotebookPen} label={act.note.on ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} name={NOTE_NAME} palette={palette} on={act.note.on} onPress={act.note.onPress} />
       <ActButton Icon={Copy} label="انسخ الآية" name="نسخ" palette={palette} onPress={act.copy} />
       <ActButton Icon={Send} label="مشاركة" name="مشاركة" palette={palette} onPress={act.share} />

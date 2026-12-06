@@ -3,6 +3,9 @@ import type { MushafPage } from '../readerPage';
 export type AyahWords = Record<string, string[]>;
 
 export const HIZB = '۞';
+export const SAJDA = '۩';
+
+export const keptSign = (word: string) => (word.endsWith(SAJDA) ? { word: word.slice(0, -SAJDA.length), sign: SAJDA } : { word, sign: '' });
 
 export type AyahWordsOf = (key: string) => readonly string[] | undefined;
 

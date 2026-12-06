@@ -5,6 +5,7 @@ export type AppLifeEntry = {
   slug: string;
   name: string;
   year?: AppCited<number>;
+  before?: true;
   role?: 'شهدها' | 'استشهد فيها';
   refs: AppCite[];
 };

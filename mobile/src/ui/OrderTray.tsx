@@ -3,11 +3,13 @@ import { ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { measure, useAnimatedProps, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, type MeasuredDimensions, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { BookSearch, Check } from 'lucide-react-native';
+import { BookSearch, Check, GripVertical } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
 import Button from '@/ui/Button';
 import { SearchField } from '@/ui/Field';
+import { useHoldPager } from '@/ui/Pager';
+import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { num } from '@shared/quran/arabicNumber';
 import { boxNumbers, dropOn, emptyTray, inTray, put, sentTray, takeOut, tapBox, trayFinds, trayOf, trayResults, type Tray } from '@shared/quiz/orderTray';
 import { sentOrder } from '@shared/quiz/orderAnswer';
@@ -16,6 +18,9 @@ import { CARD, type Palette } from '@/lib/theme';
 type Choice = { value: string; labelArabic: string };
 type Lift = { value: string; from: 'list' | 'box' };
 const BOX = 44;
+const GRIP = 16;
+const GRIP_AT = 10;
+const GRIP_ROOM = GRIP_AT + GRIP + 6;
 const GAP = 6;
 const STEP = BOX + GAP;
 const SPLIT = 10;
@@ -30,11 +35,12 @@ const over = (frame: MeasuredDimensions | null, x: number, y: number) => {
   return frame && x >= frame.pageX && x <= frame.pageX + frame.width && y >= frame.pageY && y <= frame.pageY + frame.height ? frame : null;
 };
 
-function Draggable({ id, from, open, lifted, target, at, palette, onTap, grab, follow, release, label, accessibilityLabel, style, children }: {
+function Draggable({ id, from, open, lifted, target, at, palette, onTap, grab, follow, release, abandon, label, accessibilityLabel, style, children }: {
   id: number; from: Lift['from']; open: boolean; lifted: SharedValue<number>; target: SharedValue<number>; at?: number; palette: Palette; onTap: () => void;
   grab: (id: number, from: Lift['from'], x: number, y: number) => void; follow: (id: number, x: number, y: number) => void; release: (id: number) => void;
-  label: string; accessibilityLabel?: string; style: object; children: React.ReactNode;
+  abandon: (id: number) => void; label: string; accessibilityLabel?: string; style: object; children: React.ReactNode;
 }) {
+  useOnLeave(() => abandon(id));
   const lift = Gesture.Pan().enabled(open).activateAfterLongPress(LIFT_AFTER)
     .onStart(event => { 'worklet'; grab(id, from, event.absoluteX, event.absoluteY); })
     .onUpdate(event => { 'worklet'; follow(id, event.absoluteX, event.absoluteY); })
@@ -52,6 +58,10 @@ function Draggable({ id, from, open, lifted, target, at, palette, onTap, grab, f
       </Animated.View>
     </GestureDetector>
   );
+}
+
+function Grip({ palette }: { palette: Palette }) {
+  return <View pointerEvents="none" style={{ position: 'absolute', left: GRIP_AT, top: 0, bottom: 0, justifyContent: 'center' }}><GripVertical size={GRIP} color={palette.muted} /></View>;
 }
 
 function EmptyBox({ at, n, lit, target, palette, onPress }: { at: number; n: number; lit: boolean; target: SharedValue<number>; palette: Palette; onPress?: () => void }) {
@@ -89,6 +99,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const [typed, setTyped] = useState('');
   const [room, setRoom] = useState(0);
   const [held, setHeld] = useState<Lift | null>(null);
+  const holdPager = useHoldPager();
   const root = useAnimatedRef<Animated.View>();
   const boxesRef = useAnimatedRef<Animated.ScrollView>();
   const listRef = useAnimatedRef<Animated.View>();
@@ -148,6 +159,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
 
   const lift = (id: number, from: Lift['from']) => {
     setHeld({ value: values[id], from });
+    holdPager(true);
     autoScroll.setActive(true);
   };
   const grab = (id: number, from: Lift['from'], x: number, y: number) => {
@@ -166,6 +178,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const drop = (id: number, at: number) => {
     autoScroll.setActive(false);
     setHeld(null);
+    holdPager(false);
     if (at >= 0) change(now => dropOn(now, values[id], at));
     if (at === TO_LIST) change(now => takeOut(now, values[id]));
   };
@@ -176,6 +189,12 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     lifted.set(NONE);
     target.set(NONE);
     scheduleOnRN(drop, id, dropped);
+  };
+  const abandon = (id: number) => {
+    if (lifted.get() !== id) return;
+    lifted.set(NONE);
+    target.set(NONE);
+    drop(id, NONE);
   };
 
   const ghost = useAnimatedStyle(() => {
@@ -231,11 +250,12 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     if (!value) return <EmptyBox key={n} at={i} n={n} lit={tray.at === i} target={target} palette={palette} onPress={open ? () => change(now => tapBox(now, i)) : undefined} />;
     return (
       <Draggable key={n} id={values.indexOf(value)} from="box" open={open} at={i} lifted={lifted} target={target} palette={palette}
-        onTap={() => open && change(now => tapBox(now, i))} grab={grab} follow={follow} release={release} label={label(value)}
+        onTap={() => open && change(now => tapBox(now, i))} grab={grab} follow={follow} release={release} abandon={abandon} label={label(value)}
         accessibilityLabel={`${num(n)}، ${label(value)}، اضغط لإرجاعها`}
-        style={{ height: BOX, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, borderWidth: 1, backgroundColor: palette.card, ...CARD }}>
+        style={{ height: BOX, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingLeft: open ? GRIP_ROOM : 10, borderWidth: 1, backgroundColor: palette.card, ...CARD }}>
         <Text style={{ color: palette.muted, fontSize: 15 }}>{num(n)}</Text>
         <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, flexShrink: 1 }}>{label(value)}</Text>
+        {open && <Grip palette={palette} />}
       </Draggable>
     );
   };
@@ -245,9 +265,10 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const shown = searchable ? left.filter(value => trayFinds(label(value), typed)) : left;
   const pill = (value: string) => (
     <Draggable key={value} id={values.indexOf(value)} from="list" open={open} lifted={lifted} target={target} palette={palette}
-      onTap={() => open && change(now => put(now, value))} grab={grab} follow={follow} release={release} label={label(value)}
-      style={{ height: BOX, borderRadius: BOX / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }}>
+      onTap={() => open && change(now => put(now, value))} grab={grab} follow={follow} release={release} abandon={abandon} label={label(value)}
+      style={{ height: BOX, borderRadius: BOX / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: open ? GRIP_ROOM : 10 }}>
       <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17 }}>{label(value)}</Text>
+      {open && <Grip palette={palette} />}
     </Draggable>
   );
   const measured = (event: LayoutChangeEvent) => setRoom(event.nativeEvent.layout.height);

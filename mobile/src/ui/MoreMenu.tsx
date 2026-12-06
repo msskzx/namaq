@@ -17,7 +17,7 @@ export default function MoreMenu({ items, label = 'خيارات البطاقة' 
   const close = () => setAt(null);
   return (
     <>
-      <View ref={box} collapsable={false}><IconButton Icon={Ellipsis} label={label} onPress={open} expanded={!!at} /></View>
+      <View ref={box} collapsable={false}><IconButton name="المزيد" Icon={Ellipsis} label={label} onPress={open} expanded={!!at} /></View>
       <FloatingMenu overlay at={at} label={label} onClose={close} palette={palette}>
         {items.map(item => <ActButton key={item.name} wide Icon={item.Icon} name={item.name} label={item.label} palette={palette} onPress={() => { close(); item.onPress(); }} />)}
       </FloatingMenu>

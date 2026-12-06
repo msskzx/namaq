@@ -15,4 +15,6 @@ Rules:
 On `release-2` so far:
 
 - Ibn Rajab's eight hadith added to the Forty («زوائد ابن رجب»), which #1216 hid on `main`.
-- The chain drawing (owner 2026-12-02, #1318 hid it on `main`): the «الرسم/النص» isnad toggle on the Sahih and Forty pages (text view = the whole printed isnad, never a last-narrator line), the «من الإسناد» feed card and the «من حدّث به؟» quiz. `mobile/src/lib/later.ts` lists nothing here. Still to rebuild from data records, not text parsing (release plan); the hadith-unit pages keep the printed isnad.
+- «من أخرجه؟» quiz (owner 2026-12-06), which #1461 took off `main`.
+- The chain drawing (#1327; #1318 hid it on `main`): the «الرسم/النص» isnad toggle on the Sahih and Forty pages (text view = the whole printed isnad, never a last-narrator line), the «من الإسناد» feed card and the «من حدّث به؟» quiz. Rebuilt on main's Preserved text in the 2026-12-06 sync (readers `routeChain`/`recordChain` in `shared/hadith/reportText.ts`). `mobile/src/lib/later.ts` lists nothing here.
+- Syncing (owner 2026-12-06): on conflicts main's code wins, then the features above are rebuilt on it; sync PRs merge with a merge commit, never squash.

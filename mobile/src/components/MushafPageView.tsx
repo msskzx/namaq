@@ -1,4 +1,5 @@
-import { bandRuns } from '@shared/quran/quranText/bands';
+import { bandRuns, mushafBand, type MushafBand } from '@shared/quran/quranText/bands';
+import { keptSign } from '@shared/quran/quranText/ayahWords';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { bandTone } from '@/lib/marks';
 import Svg, { Ellipse } from 'react-native-svg';
@@ -16,8 +17,8 @@ import { breakLines, FLOW_LINE, flowSize } from '@/lib/pageZoom';
 import { WORD_GAP } from '@shared/quran/quranText/flow';
 import { QuranLine } from './quran/text/QuranLines';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import SavedCircle from '@/ui/SavedCircle';
-import { forgotWord } from '@shared/ayahMarks';
+import { forgotWord, wordMarkKey } from '@shared/ayahMarks';
+import { RevealVeil } from '@/ui/Reveal';
 
 const BASMALA = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 const BASE = 40;
@@ -49,6 +50,7 @@ type Props = {
   recite?: Recite | null;
   forgot: Readonly<Record<string, unknown>>;
   saved: ReadonlySet<string>;
+  savedWords?: ReadonlySet<string>;
   onTouch: (touch: Touch, key: string | null, x: number, y: number, word?: number) => void;
   onSelect?: (key: string, anchor: number, now: number, x: number, y: number, done: boolean) => void;
   write?: Write | null;
@@ -68,9 +70,13 @@ export type Checked = { key: string; right: number[]; wrong: number[]; typed: Re
 
 const HOLD = { top: 4000, bottom: 4000, left: 4000, right: 4000 };
 
-function Word({ press, onLayout, hold, children }: { press?: object; onLayout?: (event: LayoutChangeEvent) => void; hold?: (view: ComponentRef<typeof View> | null) => void; children: React.ReactNode }) {
-  return press ? <Pressable ref={hold} {...press} onLayout={onLayout}>{children}</Pressable> : <View onLayout={onLayout}>{children}</View>;
+function Word({ press, onLayout, hold, over, children }: { press?: object; onLayout?: (event: LayoutChangeEvent) => void; hold?: (view: ComponentRef<typeof View> | null) => void; over?: React.ReactNode; children: React.ReactNode }) {
+  return <View onLayout={onLayout}>{press ? <Pressable ref={hold} {...press}>{children}</Pressable> : children}{over}</View>;
 }
+
+const veilLook = (look: string, text: string, size: number, palette: Palette) => (look.startsWith('box:')
+  ? <WriteBox text={text} size={size} palette={palette} typed={look.slice(4)} active={false} onPress={() => {}} />
+  : <Veil text={text} size={size} palette={palette} faint={look === 'faint'} next={look === 'next'} />);
 
 type Box = { x: number; y: number; w: number; h: number };
 type Body = { width: number; height: number; of?: string };
@@ -82,7 +88,8 @@ const bodyOf = (width: number, height: number): Body => ({
   width: width * (1 - 0.04 - 0.025) - 8,
   height: height - width * (0.03 + 0.02 + 0.015) - headerOf(width) - footerOf(width) - 8,
 });
-type Band = 'playing' | 'mark' | 'forgot' | null;
+type Band = MushafBand | null;
+const NO_WORDS: ReadonlySet<string> = new Set();
 type Cell = { band: Band; word?: boolean };
 
 const groupText = (word: string, marks: number[]) => `${word}${marks.map(end => `${word ? ' ' : ''}${num(end)}`).join('')}`;
@@ -98,7 +105,7 @@ function SurahNumber({ surah, ring, palette }: { surah: number; ring: number; pa
   );
 }
 
-function MushafPageView({ page, data, model, palette, width, height, top, names, mark, playing = null, markWords = null, recite, forgot, saved, onTouch, onSelect, write, checked, zoom = 1, onHeight, focus, onFocus, slice, anonymous = false }: Props) {
+function MushafPageView({ page, data, model, palette, width, height, top, names, mark, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, onHeight, focus, onFocus, slice, anonymous = false }: Props) {
   const flowing = zoom > 1;
   // see R0058
   const [bodies, setBodies] = useState<{ page?: Body; flow?: Body }>({});
@@ -279,7 +286,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
     // see R0058
     <View key={flowing ? 'flow' : 'page'} onLayout={onHeight ? event => onHeight(page, event.nativeEvent.layout.height) : undefined}
       style={slice ? { width } : { width, ...(flowing ? { minHeight: height } : { height }), backgroundColor: palette.card, paddingTop: width * 0.03, paddingHorizontal: width * 0.02, paddingBottom: width * 0.02 }}>
-      {!slice && <View style={{ height: headerOf(width), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: width * 0.025, paddingBottom: 4, gap: 6 }}>
+      {!slice && <View style={{ height: headerOf(width), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: width * 0.05, paddingBottom: 4, gap: 6 }}>
         <Text style={{ color: palette.muted, fontSize: small }}>{anonymous ? '' : `الجزء ${juzName(data.juz)}`}</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, flexShrink: 1 }}>
           {!anonymous && badges.map(label => (
@@ -347,7 +354,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 const rel = word - (group.ayah === 1 && group.surah !== undefined ? titled?.get(group.surah) ?? 0 : 0);
                 const lit = mark === key && !!markWords && at !== undefined && at >= markWords.from && at <= markWords.to;
                 const graded = checked?.key === key && (checked.right.includes(rel) || checked.wrong.includes(rel));
-                const band: Band = wordHidden || graded ? null : playing === key ? 'playing' : mark === key ? 'mark' : forgotWord(forgot, key, at) ? 'forgot' : null;
+                const band = mushafBand({ hidden: wordHidden, graded, ayah: playing === key ? 'playing' : mark === key ? 'mark' : null, forgot: forgotWord(forgot, key, at), saved: saved.has(key) || (at !== undefined && savedWords.has(wordMarkKey(key, at))) });
                 return { group, key, wordHidden, rel, at, band, word: band === 'mark' && lit };
               });
               const holdsFocus = flowing && !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);
@@ -358,37 +365,31 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                     {bands(row.id, cells)}
                     {cells.map(({ group, key, wordHidden, rel, at: wordAt, band }, at) => {
                       const endHidden = (end: number) => !!hidden?.(`${group.surah}:${end}`, Number.MAX_SAFE_INTEGER);
-                      const isSaved = (end: number) => saved.has(`${group.surah}:${end}`) && !endHidden(end);
                       const tone = (end: number) => (band ? palette.ink : !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.accent : palette.muted);
-                      const loose = !group.marks.some(isSaved);
                       const writing = !!group.word && wordHidden && write?.key === key;
                       const graded = !wordHidden && checked?.key === key ? (checked.right.includes(rel) ? palette.green : checked.wrong.includes(rel) ? palette.amber : null) : null;
                       const mistyped = graded === palette.amber && group.word ? checked!.typed[rel] : '';
+                      const boxed = writing && write.targets.includes(rel);
+                      const veilNext = next === key && !(group.ayah === 1 && group.surah !== undefined && firstHidden(group.surah));
+                      const kept = keptSign(group.word ?? '');
+                      const look = boxed ? `box:${write.typed[rel] ?? ''}` : writing ? 'faint' : veilNext ? 'next' : 'plain';
                       return (
-                        <Word key={at} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}>
+                        <Word key={group.word ? `${key}:${rel}` : `${row.id}:${at}`} press={wordHidden ? undefined : press(key, wordAt)} hold={wordHidden || wordAt === undefined ? undefined : holdWord(key, wordAt)} onLayout={place(`${row.id}:${at}`)}
+                          over={recite && group.word ? <RevealVeil hidden={wordHidden} start={recite.start} look={look} under={palette.card} draw={was => veilLook(was, kept.word, size, palette)} /> : null}>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        {writing && write.targets.includes(rel)
-                          ? <WriteBox text={group.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
-                          : wordHidden && group.word ? <Veil text={group.word} size={size} palette={palette} faint={writing} next={next === key && !(group.ayah === 1 && group.surah !== undefined && firstHidden(group.surah))} /> : null}
+                        {boxed
+                          ? <WriteBox text={kept.word} size={size} palette={palette} typed={write.typed[rel] ?? ''} active={write.current === rel} onPress={() => write.onBox(rel)} onActive={write.onActive} />
+                          : wordHidden && group.word ? <Veil text={kept.word} size={size} palette={palette} faint={writing} next={veilNext} /> : null}
                         {mistyped ? <Mistyped text={mistyped} size={size} palette={palette} /> : null}
                         <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: graded ?? palette.ink }}>
-                          {wordHidden ? '' : group.word}
-                          {loose ? group.marks.map(end => (
+                          {wordHidden ? kept.sign : group.word}
+                          {group.marks.map(end => (
                             <Text key={end}>
                               {group.word ? ' ' : ''}
                               <Text style={{ color: tone(end) }}>{endHidden(end) ? EMPTY_END : num(end)}</Text>
                             </Text>
-                          )) : null}
+                          ))}
                         </Text>
-                        {loose ? null : group.marks.map(end => (
-                          <View key={end} style={{ flexDirection: 'row', alignItems: 'center' }}>
-                            {group.word ? <Text style={{ fontFamily: QURAN_FONT, fontSize: size }}>{' '}</Text> : null}
-                            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-                              {isSaved(end) ? <SavedCircle size={size} palette={palette} /> : null}
-                              <Text style={{ fontFamily: QURAN_FONT, fontSize: size, color: isSaved(end) ? palette.ink : tone(end) }}>{endHidden(end) ? EMPTY_END : num(end)}</Text>
-                            </View>
-                          </View>
-                        ))}
                         </View>
                         </Word>
                       );

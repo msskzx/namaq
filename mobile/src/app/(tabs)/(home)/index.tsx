@@ -3,20 +3,21 @@ import { RefreshControl, useWindowDimensions, View, type NativeScrollEvent, type
 import { ScrollView } from 'react-native-gesture-handler';
 import { newVisit } from '@shared/feedSeen';
 import { interestsAsked } from '@shared/interests';
-import TopBar from '@/ui/TopBar';
+import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import Tour from '@/components/Tour';
 import { ContinueReading, Feed } from '@/components/HomeFeed';
 import HomeButtons from '@/components/HomeButtons';
 import { MemorizedPrompt } from '@/components/Memorized';
 import { InterestChips, InterestsWelcome, onlyOf, usePicked } from '@/components/Interests';
-import { toTab } from '@/lib/ways';
+import { goTo } from '@/lib/ways';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { tourSeen } from '@/lib/settings';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { COLUMN_GAP, isWide, WIDE_COLUMN } from '@/ui/column';
 import { useLater } from '@/lib/hooks/useLater';
+import SettingsSheet from '@/components/SettingsSheet';
 
 const NEAR_END = 1200;
 const KEPT_FEEDS = 3;
@@ -45,11 +46,13 @@ export default function HomeScreen() {
     check(contentSize.height);
   };
   const bottom = useTabBarSpace();
+  const topSpace = useTopBarSpace();
   const [seen, setSeen] = tourSeen.use();
   const asked = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
   const screenBottom = useCallback(() => seenTo.current.y + seenTo.current.height, []);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [settings, setSettings] = useState(false);
   const later = useLater();
   const refresh = () => { setRefreshing(true); askedAt.current = 0; newVisit(); later.after(400, () => setRefreshing(false)); };
   useTabRetap('index', () => scroll.current?.scrollTo({ y: 0, animated: true }));
@@ -58,11 +61,12 @@ export default function HomeScreen() {
   const lead = useMemo(() => <ContinueReading palette={palette} />, [palette]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar settings search={() => toTab('/search')} />
+      <TopBar onSettings={() => setSettings(true)} search={() => goTo('/search')} />
+      <SettingsSheet open={settings} onClose={() => setSettings(false)} palette={palette} />
       <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { seenTo.current.height = event.nativeEvent.layout.height; }}
         onContentSizeChange={(_w, h) => check(h)} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottom, gap: 20 }}>
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} progressViewOffset={topSpace} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 20 }}>
         <HomeButtons palette={palette} />
         <InterestChips only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (

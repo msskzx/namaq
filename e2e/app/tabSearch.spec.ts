@@ -3,7 +3,7 @@ import { expect, open, tab, test } from './fixtures';
 // A tab's search sits in the top bar, never in the scrolling page, and the tab has no page title (owner, 2026-11-22:
 // Hadith and Tarajim had the box under a big title).
 for (const [name, field, typed, found] of [
-  ['الحديث', 'ابحث في الصحيحين', 'إنما الأعمال', /كتاب الإمارة/],
+  ['الحديث', 'ابحث في الصحيحين', 'إنما الأعمال', new RegExp('كتاب الإمارة'.split('').join('[\\u064B-\\u0652]*'))],
   ['التراجم', 'ابحث في التراجم', 'الزبير', /^الزبير بن العوام/],
   ['القرآن', 'ابحث في علوم القرآن', 'يوسف', /^يُوسُفْ$/],
 ] as const) {
