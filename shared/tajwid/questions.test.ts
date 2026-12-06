@@ -66,8 +66,15 @@ describe('Tuhfa questions', () => {
 
   it('completes a verse with its own second half', () => {
     const question = completeQuestions(seeded()).find(item => item.key === 'tuhfa:complete:14')!;
-    expect(question.promptArabic).toContain(verses[13].first);
     expect(question.correctAnswer).toBe(verses[13].second);
+  });
+
+  it("shows the poem's words with no words of ours and a colon before them (owner, 2026-12-04)", () => {
+    const complete = completeQuestions(seeded()).find(item => item.key === 'tuhfa:complete:14')!;
+    expect(complete.promptArabic).toBe(`${verses[13].first} …`);
+    const next = nextQuestions(seeded()).find(item => item.key === 'tuhfa:next:14')!;
+    expect(next.promptArabic).not.toContain(verses[13].first);
+    expect(next.passage).toBe(`${verses[13].first} ۞ ${verses[13].second}`);
   });
 
   it('cites the verse that names the letter', () => {

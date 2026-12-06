@@ -17,7 +17,7 @@ export function bayquniyyaQuestions(random: Random): ChoiceQuestion[] {
   return ASKED.map(({ number, first, second }) => ({
     key: `bayquniyya:complete:${number}`,
     family: BAYQUNIYYA_COMPLETE,
-    promptArabic: `أَكْمِلِ الْبَيْتَ: ${first} …`,
+    promptArabic: `${first} …`,
     choices: halfChoices(CHOICE_POOL, second, number, 'second', number, random),
     correctAnswer: second,
     note: { label: `البيت ${num(number)}`, text: `${first} ۞ ${second}` },

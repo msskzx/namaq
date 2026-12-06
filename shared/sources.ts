@@ -49,7 +49,7 @@ const USE = {
   balagha: { ar: 'البلاغة في المصحف', en: 'rhetoric (balagha) in the mushaf reader', href: '/quran/read' },
   balaghaTerms: { ar: 'مصطلحات البلاغة في تطبيق الهاتف', en: 'balagha terms in the phone app' },
   meaning: { ar: 'معنى الكلمة في المصحف', en: 'word meanings in the mushaf reader', href: '/quran/read' },
-  meaningQuiz: { ar: 'اختبار «ما معنى؟»', en: 'the «what does it mean?» quiz', href: '/quizzes' },
+  meaningQuiz: { ar: 'اختبار «ما المعنى؟»', en: 'the «what does it mean?» quiz', href: '/quizzes' },
   tafsirQuiz: { ar: 'اختبار «لأي آية هذا التفسير؟»', en: 'the «which ayah is this tafsir on?» quiz', href: '/quizzes' },
   balaghaQuiz: { ar: 'اختبار «ما الأسلوب؟»', en: 'the «which style?» quiz', href: '/quizzes' },
   irabQuiz: { ar: 'اختبار «ما إعرابها؟»', en: 'the «what is its i‘rab?» quiz', href: '/quizzes' },
@@ -497,7 +497,7 @@ export const SOURCES: Source[] = [
     title: { ar: 'تفسير غريب القرآن', en: 'Tafsir Gharib al-Quran' }, author: { ar: 'ابن قتيبة الدينوري', en: 'Ibn Qutaybah' },
     edition: 'تحقيق السيد أحمد صقر، دار الكتب العلمية، ١٣٩٨هـ/١٩٧٨م', link: shamela(3259),
     licence: {
-      ar: 'توفي المؤلف سنة ٢٧٦هـ، فنصه في الملك العام. نعرض كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. كل خيار في اختبار «ما معنى؟» من كلامه.',
+      ar: 'توفي المؤلف سنة ٢٧٦هـ، فنصه في الملك العام. نعرض كلامه وحده بلا حواشي المحقق، من نسخة المكتبة الشاملة التي نشرها موقع تراث، مع رقم الصفحة ورابطها. كل خيار في اختبار «ما المعنى؟» من كلامه.',
       en: 'The author died in 889, so his text is in the public domain. We show his words alone, without the editor’s notes, from the Shamela copy published by Turath, with the page number and a link. Every choice in the «what does it mean?» quiz is his own wording.',
     },
     uses: [USE.meaning, USE.meaningQuiz],

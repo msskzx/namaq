@@ -9,7 +9,7 @@ const events: StoryEvent[] = [
   { phase: 1, title: 'عصيانهم ومكرهم وأصنامهم', segments: [seg(71, 21, 24)] },
   { phase: 2, title: 'دعاؤه على قومه', segments: [seg(71, 26, 28), seg(23, 26), seg(26, 117, 118), seg(54, 10), seg(21, 76), seg(37, 75)] },
   { phase: 2, title: 'صنع السفينة وسخرية قومه', segments: [seg(11, 36, 39)] },
-  { phase: 2, title: 'فار التنور: احمل فيها', segments: [seg(11, 40, 41), seg(23, 27, 29)] },
+  { phase: 2, title: 'فوران التنور والحمل في الفلك', segments: [seg(11, 40, 41), seg(23, 27, 29)] },
   { phase: 3, title: 'الطوفان والجري في الموج', segments: [seg(54, 11, 14), seg(69, 11, 12)] },
   { phase: 3, title: 'ابنه والموج', segments: [seg(11, 42, 43)] },
   {

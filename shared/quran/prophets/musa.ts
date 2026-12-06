@@ -3,7 +3,7 @@ import { seg, type Story, type StoryEvent } from './story';
 const events: StoryEvent[] = [
   { phase: 0, title: 'أم موسى والتابوت في اليم', segments: [seg(28, 3, 13), seg(20, 37, 40), seg(66, 11)] },
   { phase: 0, title: 'قتل المصري والخروج من مصر', segments: [seg(28, 14, 21)] },
-  { phase: 0, title: 'مدين: بنتا الشيخ والأجل', segments: [seg(28, 22, 28)] },
+  { phase: 0, title: 'بنتا الشيخ والأجل في مدين', segments: [seg(28, 22, 28)] },
   { phase: 1, title: 'النداء من جانب الطور', segments: [seg(28, 29, 35), seg(20, 9, 36), seg(27, 7, 12), seg(26, 10, 17), seg(19, 51, 53), seg(79, 15, 19)] },
   { phase: 1, title: 'الذهاب إلى فرعون والآيات', segments: [seg(20, 41, 55), seg(26, 18, 33), seg(79, 20, 24), seg(7, 103, 108), seg(10, 75), seg(14, 5, 8), seg(11, 96, 99), seg(23, 45, 48), seg(27, 13, 14), seg(28, 36, 42), seg(40, 23, 24), seg(43, 46, 48), seg(51, 38, 39), seg(73, 15, 16), seg(17, 101, 102)] },
   { phase: 1, title: 'السحرة يؤمنون', segments: [seg(7, 109, 126), seg(10, 76, 82), seg(20, 56, 76), seg(26, 34, 51)] },
@@ -12,7 +12,7 @@ const events: StoryEvent[] = [
   { phase: 2, title: 'إيمان الذرية والدعاء على فرعون', segments: [seg(10, 83, 89)] },
   { phase: 2, title: 'إغراق فرعون وجنوده', segments: [seg(20, 77, 79), seg(26, 52, 68), seg(10, 90, 92), seg(2, 49, 50), seg(7, 136, 137), seg(17, 103), seg(43, 55, 56), seg(44, 17, 33), seg(51, 40), seg(54, 41, 42), seg(69, 9, 10), seg(79, 25, 26)] },
   { phase: 2, title: 'فرعون وآله بين الأمم المكذبة', segments: [seg(3, 11), seg(8, 52), seg(8, 54), seg(38, 12), seg(50, 13), seg(85, 17, 18), seg(89, 10)] },
-  { phase: 3, title: 'بعد النجاة: طلب إله', segments: [seg(7, 138, 141), seg(20, 80, 82), seg(10, 93), seg(17, 104)] },
+  { phase: 3, title: 'طلبهم إلهًا بعد النجاة', segments: [seg(7, 138, 141), seg(20, 80, 82), seg(10, 93), seg(17, 104)] },
   { phase: 3, title: 'نعمة الله على بني إسرائيل وميثاقه', segments: [seg(2, 40), seg(2, 47), seg(2, 83), seg(2, 122), seg(2, 211), seg(5, 12), seg(5, 32), seg(5, 70), seg(45, 16, 17)] },
   { phase: 3, title: 'المن والسلوى والماء', segments: [seg(2, 57), seg(2, 60, 61), seg(7, 159, 160)] },
   { phase: 3, title: 'ميقات ربه وطلب الرؤية', segments: [seg(7, 142, 147), seg(20, 83, 84)] },

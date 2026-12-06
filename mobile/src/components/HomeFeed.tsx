@@ -1237,7 +1237,6 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
         <FadeCut lines={TERM_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={termPassage(quote)} palette={palette} size={TERM_SIZE} /></FadeCut>
         {example && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
-          <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>من أمثلته</Text>
           <ExampleAyat example={example} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayatName(example.ayat)}</Text>
         </>}
@@ -1331,9 +1330,10 @@ function TuhfaPost({ id, palette }: { id: string; palette: Palette }) {
       source={sourcesOf([{ book: TUHFA.title, author: TUHFA.by, at: passage.verses.length > 1 ? `الأبيات ${num(first)}–${num(passage.verses.at(-1)!.number)}` : `البيت ${num(first)}` }])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
         {passage.verses.map(verse => <TuhfaVerse key={verse.number} verse={verse} marked={false} palette={palette} />)}
-        {passage.letters && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingTop: 10 }}>
-          {'حروفه: '}<Text style={{ color: palette.accent, fontSize: 20, letterSpacing: 6 }}>{[...passage.letters].join(' ')}</Text>
-        </Text>}
+        {passage.letters && <>
+          <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 10 }} />
+          <Text accessibilityLabel={`حروف الحكم: ${[...passage.letters].join('، ')}`} style={{ color: palette.ink, fontSize: 20, letterSpacing: 6, textAlign: 'right' }}>{[...passage.letters].join(' ')}</Text>
+        </>}
       </View>
     </Post>
   );

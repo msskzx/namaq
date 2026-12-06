@@ -10,7 +10,7 @@ import { SURAH_NAMES } from './surahNames';
 // see docs/plans/quran-order-sources.md
 export type Book = 'nazm' | 'masaid' | 'tanasuq' | 'burhan';
 export type Cite = { book: Book; vol?: number; page: number; to?: number; sh: number };
-export type Aim = { text: string; src: Cite };
+export type Aim = { text: string; src: Cite; typos?: [ours: string, copy: string][] };
 export type Link = { text: string; src: Cite; pairs: [string, string][] };
 
 export const BOOKS: Record<Book, { title: string; short: string; by: string; shamela: number }> = {
@@ -43,9 +43,9 @@ export const ORDER_AIMS: Record<number, Aim> = {
   17: { text: "مقصودها: الإقبال على الله وحده، وخلع كل ما سواه، لأنه وحده المالك لتفاصيل الأمور، وتفضيل بعض الخلق على بعض.", src: {"book": "masaid", "vol": 2, "page": 230, "sh": 604} },
   18: { text: 'مقصودها وصف الكتاب بأنه قيم، لكونه زاجرًا عن الشريك… وقاصًّا بالحق أخبار قوم قد فضلوا في أزمانهم', src: { book: 'nazm', vol: 12, page: 1, sh: 5619 } },
   19: { text: 'مقصودها بيان اتصافه سبحانه بشمول الرحمة بإفاضة النعم على جميع خلقه', src: { book: 'nazm', vol: 12, page: 156, sh: 5796 } },
-  20: { text: "مقصودها الإعلام بإمهال المدعوين والحلم عنهم والترفق بهم إلى أن يكونوا أكثر الأمم…", src: {"book": "nazm", "vol": 12, "page": 255, "sh": 5909} },
+  20: { text: 'مقصودها الإعلام بإمهال المدعوين والحلم عنهم والترفق بهم إلى أن يكونوا أكثر الأمم، زيادة في الشرف داعيهم ﷺ', src: { book: 'nazm', vol: 12, page: 255, sh: 5909 } },
   21: { text: 'مقصودها الاستدلال على تحقق الساعة وقربها ولو بالموت، ووقوع الحساب فيها على الجليل والحقير', src: { book: 'nazm', vol: 12, page: 378, sh: 6051 } },
-  22: { text: 'مقصودها الحث على التقوى المعلية عن دركة الاستحقاق للحكم بالعدل…', src: { book: 'nazm', vol: 13, page: 1, sh: 6206 } },
+  22: { text: 'مقصودها الحث على التقوى المعلية عن دركة الاستحقاق للحكم بالعدل إلى درجة استئهال الإنعام بالفضل، في يوم الجمع للفصل، وأنسب ما فيها لذلك الحج وهو ظاهر', src: { book: 'nazm', vol: 13, page: 1, sh: 6206 }, typos: [['استئهال', 'استئال']] },
   23: { text: 'مقصودها اختصاص المؤمنين بالفلاح', src: { book: 'nazm', vol: 13, page: 105, sh: 6328 } },
   24: { text: 'مقصودها مدلول اسمها المودع قلبها المراد منه أنه تعالى شامل العلم، اللازم منه تمام القدرة، اللازم منه إثبات الأمور على غاية الحكمة', src: { book: 'nazm', vol: 13, page: 200, sh: 6446 } },
   25: { text: 'مقصودها إنذار عامة المكلفين بما له سبحانه من القدرة الشاملة، المستلزم للعلم التام، المدلول عليه بهذا القرآن المبين', src: { book: 'nazm', vol: 13, page: 329, sh: 6594 } },
