@@ -103,8 +103,7 @@ describe('the «ملتقى نسبيهما» cards', () => {
     }
   });
 
-  // Owner, 2026-12-06: a pair gets the card only when the books tie them (marriage, cousins, companionship), so the card
-  // says why the two are drawn together. Parent, child and sibling are left out: where their lines meet is plain.
+  // see docs/feed-cards.md
   it('give a pair a card only for a recorded tie that is not parent, child or sibling', () => {
     const asked: [string, string][] = [['aban-ibn-said', 'al-hasan-ibn-ali'], ['prophet-muhammad', 'abu-bakr-as-siddiq'], ['ali-ibn-abi-talib', 'al-hasan-ibn-ali']];
     const items = meetItems(people, asked, graph);
