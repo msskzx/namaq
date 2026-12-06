@@ -146,8 +146,10 @@ function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Pal
     }
     case 'qiraat':
       return (
-        <TapRow role="link" label={`${hit.word}، ${ayahLabel(hit.key)}`} style={row} onPress={act(() => goTo({ pathname: '/qiraat', params: { ayah: hit.key } }))}>
-          <QuranWord look={{ color: palette.ink }} place={{ flex: 1, textAlign: 'right' }}>{hit.word}</QuranWord>
+        <TapRow role="link" label={`${hit.words.map(word => word.text).join(' ')}، ${ayahLabel(hit.key)}`} style={row} onPress={act(() => goTo({ pathname: '/qiraat', params: { ayah: hit.key } }))}>
+          <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {hit.words.map((word, i) => <QuranWord key={i} look={{ color: word.hafs ? palette.ink : palette.accent }}>{word.text}</QuranWord>)}
+          </View>
           <Text style={{ color: palette.muted, fontSize: 13 }}>{ayahLabel(hit.key)}</Text>
         </TapRow>
       );
