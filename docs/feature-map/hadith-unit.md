@@ -22,8 +22,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HadithUnitScreen` | (back) | [الحديث](hadith.md) | [screens/hadithUnit.tsx:63](../../mobile/src/screens/hadithUnit.tsx#L63) |
-|  | (open) | [رواية الصحيح](hadith-unit.md) | [screens/hadithUnit.tsx:67](../../mobile/src/screens/hadithUnit.tsx#L67) |
+| `HadithUnitScreen` | (back) | [الحديث](hadith.md) | [screens/hadithUnit.tsx:64](../../mobile/src/screens/hadithUnit.tsx#L64) |
+|  | (open) | [رواية الصحيح](hadith-unit.md) | [screens/hadithUnit.tsx:69](../../mobile/src/screens/hadithUnit.tsx#L69) |
 
 ## Sheets
 
