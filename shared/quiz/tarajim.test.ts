@@ -130,6 +130,13 @@ describe('ما اللقب؟ and ما الكنية؟', () => {
     }
   });
 
+  it('shows a name as a name, without the edition dashes around «تعالى» (Khalid «سيف الله -تعالى-»)', () => {
+    const labels = [...kinds.flatMap(([family]) => nameQuestions(family, people, seededRandom(1))), ...prophetNameQuestions(people, seededRandom(3), 30)]
+      .flatMap(q => q.choices.map(c => c.labelArabic));
+    expect(labels.some(label => bareName(label) === bareName('سيف الله تعالى'))).toBe(true);
+    for (const label of labels) expect(label, label).not.toMatch(/(?:^|\s)-|-(?:\s|$)/u);
+  });
+
   it('does not ask a kunya the name already shows, nor a laqab the sources do not give to one person alone', () => {
     const kunya = nameQuestions(TARAJIM_KUNYA, people, seededRandom(1)).map(q => q.key.split(':')[1]);
     expect(kunya).not.toContain('ukkashah-ibn-mihsan');

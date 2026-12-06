@@ -21,7 +21,7 @@ import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 export type AyahQuizzes = {
   tafsir: [string, string, string, number[]][];
   balagha: { labels: string[]; questions: [string, number, number, number, number, number][] };
-  irab: { roles: string[]; questions: [string, number, number, number, number][] };
+  irab: { roles: string[]; questions: [string, number, number, number, number, number][] };
   qiraat: [string, number, number][];
 };
 
