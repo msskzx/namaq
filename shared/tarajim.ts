@@ -59,6 +59,7 @@ export interface PersonTitle extends PersonFact {
 export interface AppPerson {
   slug: string;
   name: string;
+  vowelled?: string;
   sex?: 'MALE' | 'FEMALE';
   entry: { unit: string; number?: string; volume: number; from: string; to: string; toVolume?: number };
   fullName?: PersonFact;

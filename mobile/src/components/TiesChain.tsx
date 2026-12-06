@@ -9,7 +9,7 @@ import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
 import TieSheet from './TieSheet';
 import type { Palette } from '@/lib/theme';
-import { GRAPH, personName } from '@/lib/tarajim';
+import { GRAPH, personName, sentenceName } from '@/lib/tarajim';
 import { useLinked } from '@/lib/linksOff';
 import { arrange } from '@/lib/tiesLayout';
 
@@ -51,7 +51,7 @@ export const DoubtKey = ({ palette }: { palette: Palette }) => (
   </View>
 );
 
-const firstName = (node: GraphNode) => personName(node).split(/\s+بنت?\s+/u)[0];
+const firstName = (node: GraphNode) => sentenceName(node).split(/\s+بنت?\s+/u)[0];
 
 type Place = { x: number; y: number; w: number; h: number };
 
