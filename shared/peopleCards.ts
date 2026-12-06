@@ -87,7 +87,9 @@ export const CALIPHS_MEET = ['prophet-muhammad', 'abu-bakr-as-siddiq', 'umar-ibn
 const MEET_TIES: readonly TieKind[] = ['spouse', 'cousin', 'companion', 'accompanied'];
 
 export const meetTies = (graph: PeopleGraph, a: string, b: string): Step[] =>
-  (graph.ties.get(a) ?? []).filter(tie => tie.to === b && MEET_TIES.includes(tie.kind)).map(tie => ({ from: a, to: b, kind: tie.kind, link: tie.link, kin: tie.kin }));
+  (graph.ties.get(a) ?? []).filter(tie => tie.to === b && MEET_TIES.includes(tie.kind))
+    .sort((x, y) => MEET_TIES.indexOf(x.kind) - MEET_TIES.indexOf(y.kind)).slice(0, 1)
+    .map(tie => ({ from: a, to: b, kind: tie.kind, link: tie.link, kin: tie.kin }));
 
 export function meetItems(people: readonly AppPerson[], asked: readonly (readonly [string, string])[], graph: PeopleGraph): string[] {
   const line = (slug: string) => { const person = people.find(each => each.slug === slug); return person ? lineOf(person, people) : []; };
