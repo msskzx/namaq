@@ -238,13 +238,13 @@ const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
 
 export function PersonNames({ person, palette, others = true }: { person: AppPerson; palette: Palette; others?: boolean }) {
   const otherNames = [...new Map([...(person.otherNames ?? []), ...person.nameVariants].map(fact => [bareName(fact.text), fact.text])).values()];
-  const line = { color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' } as const;
+  const line = { color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' } as const;
   return (
     <View style={{ gap: 2 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{personName(person)}</Text>
       {person.fullName && <Text style={line}>{person.fullName.text}</Text>}
       {others && otherNames.map(name => (
-        <Text key={name} style={line}>{BOOK_SAYS.test(unvowelled(name)) ? name : <><Text style={{ fontSize: 14 }}>وقيل </Text>{name}</>}</Text>
+        <Text key={name} style={line}>{BOOK_SAYS.test(unvowelled(name)) ? name : <><Text style={{ color: palette.muted, fontSize: 14 }}>وقيل </Text>{name}</>}</Text>
       ))}
     </View>
   );
