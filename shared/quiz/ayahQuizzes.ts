@@ -69,6 +69,7 @@ export const tafsirQuiz = bankKind(TAFSIR_QUIZ, () => data.tafsir, ([key, ...res
     family: TAFSIR_QUIZ,
     promptArabic: AYAH_QUIZ_NAMES[TAFSIR_QUIZ],
     passage: hideQuotes(withoutOpeningQuote(passage.text), hidden),
+    ...(hidden.length ? { wholePassage: withoutOpeningQuote(passage.text) } : {}),
     choices: keys.map(value => ({ value, labelArabic: `${wordsOf(value).join(' ')} ${num(Number(value.split(':')[1]))}` })),
     quranChoices: true,
     whereOf: Object.fromEntries(keys.map(value => [value, where(value)])),

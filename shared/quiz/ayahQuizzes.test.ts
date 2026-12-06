@@ -33,9 +33,14 @@ describe('the four ayah quizzes', () => {
     }
   });
 
-  it('«لأي آية هذا التفسير؟» shows the passage with the ayah hidden and three whole ayat, each naming its place once answered', () => {
-    for (const question of tafsirQuiz.questions(whole, 'medium', seeded(2), 40)) {
+  it('«لأي آية هذا التفسير؟» shows the passage with the ayah hidden, al-Sa\'di\'s whole text once answered (owner, 2026-12-06), and three whole ayat, each naming its place once answered', () => {
+    const questions = tafsirQuiz.questions(whole, 'medium', seeded(2));
+    expect(questions.some(question => question.wholePassage)).toBe(true);
+    for (const question of questions) {
       expect(question.passage).toBeTruthy();
+      const hidden = data.tafsir.find(row => row[0] === question.ayahKey)![3];
+      if (question.wholePassage) expect(hideQuotes(question.wholePassage, hidden), question.key).toBe(question.passage);
+      else expect(hidden, question.key).toEqual([]);
       expect(question.quran).toBeUndefined();
       expect(question.quranChoices).toBe(true);
       expect(question.choices).toHaveLength(3);

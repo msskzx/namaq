@@ -73,7 +73,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] A weak question gets new wrong choices first. Drop it only if that fails. (owner 11-18)
 - [ ] Wrong choices are plainly wrong but plausible: from the same book, the same sex for a virtue, the same rhyme for a verse. Never a broad term that covers the answer, and never another companion who also narrates it.
 - [ ] Meaning quizzes: no wrong choice from the question's own ayah, and pointer meanings («يعني: القرآن») are never wrong choices. A meaning given for a non-Hafs reading, or followed by «ويقال» or «وقيل», is not asked. (owner 11-18)
-- [ ] Tafsir quiz: short, whole tafsir entries only, with no snipping. The ayah's own words are hidden, the choices are whole ayat, and no wrong choice says what the passage says. (owner 11-18)
+- [ ] Tafsir quiz: short, whole tafsir entries only, with no snipping. The ayah's own words are hidden until the answer and filled back in after it (owner 12-06), the choices are whole ayat, and no wrong choice says what the passage says. (owner 11-18)
 - [ ] A disputed point is asked only when the right answer holds every valid opinion («٤ أو ٥ هـ») and the wrong choices are far from all of them. (AGENTS)
 - [ ] Big refrains (an ayah repeated many times in one surah) are not asked. Kunya questions are never asked first.
 - [ ] Question banks are built once by a script into a data file (places and ids only), never generated at runtime. (owner 11-18)
