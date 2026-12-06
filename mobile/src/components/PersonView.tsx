@@ -174,7 +174,7 @@ export function PersonBrief({ person, palette }: { person: AppPerson; palette: P
   const names = namesOf(person);
   return (
     <View>
-      <TitleCells title={personName(person)} line={person.fullName?.text} cells={cells} palette={palette} />
+      <TitleCells title={personName(person)} line={nameLine(person)} cells={cells} palette={palette} />
       {person.virtues.length > 0 && (
         <View style={{ padding: 16, paddingTop: 14, gap: 14 }}>
           {virtueGroups(person.virtues).flatMap(group => group.items.map(({ fact, at }) => (fact.sahih
@@ -187,6 +187,7 @@ export function PersonBrief({ person, palette }: { person: AppPerson; palette: P
     </View>
   );
 }
+export const nameLine = (person: AppPerson) => (person.fullName && bareName(person.fullName.text) !== bareName(personName(person)) ? person.fullName.text : undefined);
 export const briefFacts = (person: AppPerson) => [...(person.fullName ? [person.fullName] : []), ...person.virtues, ...person.died.year, ...person.died.place, ...person.died.age];
 
 function Line({ label, palette, children }: { label: string; palette: Palette; children: React.ReactNode }) {
@@ -241,7 +242,7 @@ export function PersonNames({ person, palette, others = true }: { person: AppPer
   return (
     <View style={{ gap: 2 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{personName(person)}</Text>
-      {person.fullName && <Text style={line}>{person.fullName.text}</Text>}
+      {nameLine(person) && <Text style={line}>{nameLine(person)}</Text>}
       {others && otherNames.map(name => (
         <Text key={name} style={line}>{BOOK_SAYS.test(unvowelled(name)) ? name : <><Text style={{ color: palette.muted, fontSize: 14 }}>وقيل </Text>{name}</>}</Text>
       ))}
