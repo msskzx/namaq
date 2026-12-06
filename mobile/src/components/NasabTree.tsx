@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { CARD_CAP_SHARE } from '@shared/homeFeed';
 import { chainOf, foldTop, lineOf, meetingOf, NASAB_NOTE, nasabTree, type NasabNode } from '@shared/tarajimLine';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { Text } from '@/ui/Text';
@@ -13,33 +14,23 @@ import { useLinked } from '@/lib/linksOff';
 
 const LINE = 1.5;
 const MIN_SCALE = 0.5;
+const CARD_ROOM_TAKEN = 110;
 
 function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palette; linked: boolean; scale: number }) {
   const slug = node.people[0];
   const name = node.name + (slug === PROPHET ? ' ﷺ' : '');
   const known = slug ? knownAs(slug) : undefined;
-  const color = slug ? palette.accent : palette.ink;
+  const color = palette.ink;
   return (
     <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug ? [name, known].filter(Boolean).join('، ') : undefined}
       onPress={slug && linked ? () => goTo({ pathname: '/person', params: { slug } }) : undefined}>
       <Text numberOfLines={1} style={{ color, fontSize: 16 * scale, textAlign: 'center' }}>{name}</Text>
-      {known && <Text numberOfLines={1} style={{ color, fontSize: 13 * scale, textAlign: 'center' }}>({known})</Text>}
+      {known && <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13 * scale, textAlign: 'center' }}>({known})</Text>}
     </Card>
   );
 }
 
-type Tree = { palette: Palette; linked: boolean; scale: number; fold: boolean; opened: readonly string[]; open: (key: string) => void };
-
-const KEEP_BELOW = 2;
-
-function Hidden({ count, below, tree, onPress }: { count: number; below: string; tree: Tree; onPress: () => void }) {
-  const { palette, scale } = tree;
-  return (
-    <Card palette={palette} node pad={[6 * scale, 12 * scale]} accessibilityRole="button" accessibilityLabel={`أظهر الآباء فوق ${below}: ${count}`} onPress={onPress}>
-      <Text style={{ color: palette.muted, fontSize: 16 * scale, textAlign: 'center' }}>…</Text>
-    </Card>
-  );
-}
+type Tree = { palette: Palette; linked: boolean; scale: number };
 
 function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tree }) {
   const { palette, scale } = tree;
@@ -48,19 +39,13 @@ function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tre
   while (run[run.length - 1].children.length === 1) run.push(run[run.length - 1].children[0]);
   const last = run[run.length - 1];
   const at = (i: number) => [path, ...run.slice(1, i + 1).map(n => n.key)].join('/');
-  const hidden = tree.fold && last.children.length === 0 && !tree.opened.includes(path) ? run.length - 1 - KEEP_BELOW : 0;
-  const shown = hidden > 1 ? [run[0], ...run.slice(run.length - KEEP_BELOW)] : run;
   return (
     <View style={{ alignItems: 'center' }}>
-      {shown.map((father, i) => (
+      {run.map((father, i) => (
         <View key={`${i}:${father.key}`} style={{ alignItems: 'center' }}>
           <Box node={father} palette={palette} linked={tree.linked} scale={scale} />
           {father.children.length > 0 && <View style={stem} />}
           {father.children.length === 1 && <View style={{ ...stem, height: stem.height + LINE }} />}
-          {hidden > 1 && i === 0 && <>
-            <Hidden count={hidden} below={shown[1].name} tree={tree} onPress={() => tree.open(path)} />
-            <View style={{ ...stem, height: stem.height * 2 + LINE }} />
-          </>}
         </View>
       ))}
       {last.children.length > 1 && (
@@ -81,15 +66,18 @@ function Branch({ node, path, tree }: { node: NasabNode; path: string; tree: Tre
   );
 }
 
-function Fitted({ children }: { children: (scale: number) => React.ReactNode }) {
+function Fitted({ tallest, children }: { tallest?: number; children: (scale: number) => React.ReactNode }) {
   const [room, setRoom] = useState(0);
-  const [natural, setNatural] = useState(0);
-  const scale = room && natural > room ? Math.max(MIN_SCALE, room / (natural * 1.02)) : 1;
+  const [natural, setNatural] = useState({ width: 0, height: 0 });
+  const wide = room && natural.width > room ? room / (natural.width * 1.02) : 1;
+  const tall = tallest && natural.height > tallest ? tallest / natural.height : 1;
+  const scale = Math.max(MIN_SCALE, Math.min(wide, tall));
   return (
     <ScrollView horizontal onLayout={e => setRoom(e.nativeEvent.layout.width)} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}>
       <View onLayout={e => {
-        const full = e.nativeEvent.layout.width / scale;
-        if (full > natural * 1.02) setNatural(full);
+        const width = e.nativeEvent.layout.width / scale;
+        const height = e.nativeEvent.layout.height / scale;
+        if (width > natural.width * 1.02 || height > natural.height * 1.02) setNatural({ width: Math.max(width, natural.width), height: Math.max(height, natural.height) });
       }}>{children(scale)}</View>
     </ScrollView>
   );
@@ -106,6 +94,8 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   const shown: DrawingOrText = single ? 'text' : picked;
   const [opened, setOpened] = useState<string[]>([]);
   const inside = useInsideCard();
+  const { height: screen } = useWindowDimensions();
+  const cardRoom = screen * CARD_CAP_SHARE - CARD_ROOM_TAKEN;
   const lines = useMemo(() => slugs.filter(s => findPerson(s)).map(s => ({ slug: s, line: lineOf(findPerson(s)!, PEOPLE) })), [slugs]);
   const roots = useMemo(() => nasabTree(lines), [lines]);
   if (lines.length === 0) return null;
@@ -116,14 +106,14 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   }) : [];
   const chain = (slug: string, line: Parameters<typeof chainOf>[1], to: number) => chainOf(findPerson(slug)!, line, to);
   const sources = [...new Set(lines.flatMap(({ line }) => line.map(n => n.from)))].map(s => findPerson(s)?.fullName).filter(f => !!f);
-  const tree = (scale: number): Tree => ({ palette, linked, scale, fold: inCard, opened, open: key => setOpened([...opened, key]) });
+  const tree = (scale: number): Tree => ({ palette, linked, scale });
   const bodyText = { color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const };
   const body = <>
     {shown === 'drawing' || (!withText && !single) ? roots.map((root, r) => {
       const { above, start: top } = lines.length > 1 && !opened.includes(root.key) ? foldTop(root) : { above: [], start: root };
       const id = `${r}:${root.key}`;
       return (
-        <Fitted key={`${slugs.join(',')}|${id}`}>{scale => (
+        <Fitted key={`${slugs.join(',')}|${id}`} tallest={inCard ? cardRoom : undefined}>{scale => (
           <View style={{ alignItems: 'center' }}>
             {above.length > 0 && <>
               <Card palette={palette} node pad={[6 * scale, 12 * scale]} accessibilityRole="button" accessibilityLabel={`أظهر الآباء فوق ${top.name}: ${above.length}`}
