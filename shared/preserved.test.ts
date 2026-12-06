@@ -38,7 +38,7 @@ import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith 
 import { kirmaniLines, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
-import { ENTRY_NUMBER, laqabFacts, laqabPassages } from './tarajimNames';
+import { ENTRY_NUMBER, kunyaFacts, laqabFacts, namePassages } from './tarajimNames';
 import { BALAGHA_DEVICES, kashshafAt, kashshafSentences, type KashshafData } from './quran/kashshaf';
 
 const ROOT = join(__dirname, '..');
@@ -90,13 +90,16 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(using(/\b(?:splitRoute|opening)\(|\broute\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_ROUTE_STRINGS);
   });
 
-  it("draws on every laqab card al-Dhahabi's sentences that hold the laqab, as stored, cut only of the entry's number", () => {
+  it("draws on every laqab and kunya card al-Dhahabi's sentences that hold the name, as stored, cut only of the entry's number", () => {
     const laqabs = laqabFacts(people as unknown as AppPerson[]);
+    const kunyas = kunyaFacts(people as unknown as AppPerson[]);
     expect(laqabs.length).toBeGreaterThan(0);
+    expect(kunyas.length).toBeGreaterThan(0);
     expect(laqabs.some(({ fact }) => fact.sentences?.some(one => ENTRY_NUMBER.test(one)))).toBe(true);
-    for (const { person, fact } of laqabs) {
-      const said = laqabPassages(fact).map(one => bookText(one.text));
-      expect(said.length, person.slug).toBeGreaterThan(0);
+    expect(kunyas.some(({ fact }) => namePassages(fact).length)).toBe(true);
+    for (const { person, fact } of [...laqabs, ...kunyas]) {
+      const said = namePassages(fact).map(one => bookText(one.text));
+      if (laqabs.some(laqab => laqab.fact === fact)) expect(said.length, person.slug).toBeGreaterThan(0);
       for (const one of said) {
         expect(fact.sentences!.some(stored => stored.endsWith(one)) && !ENTRY_NUMBER.test(one), `${person.slug}: «${one}»`).toBe(true);
         expect(one, person.slug).toContain(fact.text);
