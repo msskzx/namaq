@@ -67,6 +67,19 @@ test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and
   await expect(page.getByText(/^عفان/).first()).toBeVisible();
 });
 
+// Under the tree each drawn person's recorded ties (spouse, cousin, companionship) whose lines meet his; a tap draws that pair
+// in place of the drawing, two at a time, never adding (owner, 2026-12-06). A father and his child are one line, so not offered.
+test('the nasab page offers a drawn person\'s ties, and a tap draws that pair instead', async ({ page }) => {
+  await open(page, '/nasab?slug=prophet-muhammad,abu-bakr-as-siddiq');
+  await expect(page.getByRole('button', { name: /^ارسم نسب أبو بكر/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'ارسم نسب محمد ﷺ والزبير بن العوام' }).click();
+  await expect(page).toHaveURL(/\/nasab/);
+  await expect(page.getByText('الصلة', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^الزبير بن العوام ابنُ عمةِ رسول الله ﷺ/)).toBeVisible();
+  await expect(page.getByText(/^أبو قحافة/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^ارسم نسب الزبير بن العوام وأسماء بنت أبي بكر/ })).toBeVisible();
+});
+
 // A relative the entry names who has no page looks like everyone else (owner, 2026-11-22): a tap opens the sentence
 // that names him, with its page, on the ring and in the text view alike.
 test('a relative with no page opens the sentence that names him', async ({ page }) => {
@@ -233,7 +246,7 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
   await page.getByRole('button', { name: 'أضف' }).click();
   // The list comes first and the keyboard only when the field is tapped (owner, 2026-12-05).
-  await expect(page.getByRole('button', { name: 'محمد ﷺ' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'محمد ﷺ' })).toBeVisible();
   await expect(page.getByPlaceholder('ابحث باسم أو كنية أو لقب')).not.toBeFocused();
   await page.goBack();
   // The top bar holds only «رجوع» (owner, 2026-12-06); the ties row opens his tree, with no search over it (owner, 2026-12-04).

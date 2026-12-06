@@ -10,6 +10,7 @@ import { type Palette } from '@/lib/theme';
 import { goTo } from '@/lib/ways';
 import { findPerson, knownAs, PEOPLE, personName, PROPHET } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
+import type { QuizSource } from '@shared/quiz/sources';
 import { useLinked } from '@/lib/linksOff';
 
 const LINE = 1.5;
@@ -84,9 +85,10 @@ function Fitted({ tallest, palette, children }: { tallest?: number; palette: Pal
   );
 }
 
-export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false, tallest }: { slugs: string[]; palette: Palette; meetings?: boolean;
+export function NasabTree({ slugs, palette, meetings: showMeetings = true, linked: asked, text: withText = true, start = 'drawing', inCard = false, tallest, credit }: { slugs: string[]; palette: Palette; meetings?: boolean;
   inCard?: boolean;
   tallest?: number;
+  credit?: QuizSource[];
   linked?: boolean;
   text?: boolean;
   start?: DrawingOrText }) {
@@ -144,7 +146,7 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
         {lines.map(({ slug, line }) => <Text key={slug} style={bodyText}>{chain(slug, line, line.length - 1)}</Text>)}
       </Card>)
     )}
-    {!inCard && <Credit facts={sources} note={NASAB_NOTE} palette={palette} />}
+    {!inCard && <Credit facts={sources} first={credit} note={NASAB_NOTE} palette={palette} />}
   </>;
   return <>
     {withText && !single && <Tabs palette={palette} label="كيف يُعرض النسب" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
