@@ -359,7 +359,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       // The book's other readings of the name («وقيل: …», each with its sayer), shown after the heading's.
       ...(facts('name.full').length > 1 && { otherNames: facts('name.full').slice(1).map((fact) => ({ ...fact, text: nominativeName(fact.text) })) }),
       nasab: fullName ? nasabOf(fullName.text) : [],
-      kunya: facts('name.kunya'),
+      kunya: of('name.kunya').map(told),
       laqab: of('name.laqab').map(told),
       nameVariants: facts('name.variant'),
       titles,

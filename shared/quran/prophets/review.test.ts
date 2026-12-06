@@ -45,7 +45,7 @@ describe('hiding dropped dots', () => {
   });
 
   it('cuts the built story the same way, recounting ayat and numbering events again', () => {
-    const line = (ayah: number) => ({ ayah, text: '', words: [], norm: [] });
+    const line = (ayah: number) => ({ ayah, text: '', words: [] });
     const view = (surah: number, lo: number, hi = lo) => ({ surah, name: '', range: [lo, hi] as [number, number], lines: Array.from({ length: hi - lo + 1 }, (_, k) => line(lo + k)) });
     const built: EventView[] = [
       { n: 1, title: 'gone', phase: 0, segments: [view(9, 70)], count: 1 },

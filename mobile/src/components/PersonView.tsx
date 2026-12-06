@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { CalendarDays, ChevronLeft, Link2, MapPin, Network, Waypoints } from 'lucide-react-native';
-import { factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, SAID_UNNAMED, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink, type Sayer } from '@shared/tarajim';
+import { factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
 import { surahName } from '@shared/quran/surahNames';
 import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
@@ -103,7 +103,7 @@ function VirtueList({ person, palette, marked }: { person: AppPerson; palette: P
           <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={his ? palette.amber : undefined} marked={at === marked} />
         ))}
         {groups.filter(group => group !== prophet).flatMap(group => group.items.map(({ fact, at }) => (
-          <QuoteBar key={at} by={group.by ?? (fact.anonymous ? SAID_UNNAMED : undefined)} pieces={namePieces(fact.text, names)} palette={palette}
+          <QuoteBar key={at} pieces={namePieces(fact.text, names)} palette={palette}
             marked={at === marked} foot={<PageOf fact={fact} palette={palette} />} />
         )))}
       </View>
@@ -172,7 +172,6 @@ function personCells(person: AppPerson, islam = false): FactCell[] {
 export function PersonBrief({ person, palette }: { person: AppPerson; palette: Palette }) {
   const cells = personCells(person);
   const names = namesOf(person);
-  const sayer = (fact: PersonFact, by?: Sayer) => by ?? (fact.anonymous ? SAID_UNNAMED : undefined);
   return (
     <View>
       <TitleCells title={personName(person)} line={person.fullName?.text} cells={cells} palette={palette} />
@@ -180,7 +179,7 @@ export function PersonBrief({ person, palette }: { person: AppPerson; palette: P
         <View style={{ padding: 16, paddingTop: 14, gap: 14 }}>
           {virtueGroups(person.virtues).flatMap(group => group.items.map(({ fact, at }) => (fact.sahih
             ? <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={group.by === PROPHET_SAYS ? palette.amber : undefined} />
-            : <QuoteBar key={at} pieces={namePieces(fact.text, names)} palette={palette} by={sayer(fact, group.by)}
+            : <QuoteBar key={at} pieces={namePieces(fact.text, names)} palette={palette}
               tone={group.by === PROPHET_SAYS ? palette.amber : undefined} />
           )))}
         </View>
