@@ -2485,7 +2485,7 @@
  },
  {
   "file": "mobile/src/components/MutashabihFace.tsx",
-  "line": 85,
+  "line": 102,
   "owner": "BookAnswers",
   "key": "onPress",
   "label": "اقرأ كلام ‹› كاملًا في ‹›",

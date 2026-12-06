@@ -11,16 +11,12 @@ import answers from '@shared/data/quran/mutashabihAnswers';
 import { cardAnswers, type CardAnswer } from '@shared/quran/mutashabih/bookAnswer';
 import { TAGS, type Group, type Tag } from '@shared/quran/mutashabih/types';
 import { connectionTone } from '@shared/quran/mutashabih/connections';
-import { Tap } from '@/ui/Tap';
-import { MIN_TAP } from '@/ui/tapSize';
-import { Check } from 'lucide-react-native';
-import { hereTones } from '@/lib/marks';
-import { HERE_EDGE } from '@/ui/hereRow';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { openBookPage } from '@/lib/ways';
 import { toneColor, washOf, type Palette } from '@/lib/theme';
 import DifferenceWords from './quran/text/DifferenceWords';
 import Preserved from '@/ui/Preserved';
+import CheckRow from '@/ui/CheckRow';
 import { FEATURE_ICON } from './featureIcons';
 import { useLinked } from '@/lib/linksOff';
 
@@ -40,22 +36,15 @@ function KindRows({ group, kinds, palette }: { group: Group; kinds: KindSwitch; 
       {group.tags.map((tag, at) => {
         const on = kinds.selected.includes(tag);
         const words = wordsOf(group, tag);
-        const tone = toneColor(palette, connectionTone(tag));
         return (
-          <Tap key={tag} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`اربط مواضع ${TAGS[tag].ar}`} onPress={() => kinds.onToggle(tag)}
-            style={({ pressed }) => ({ flexDirection: 'row', minHeight: MIN_TAP, opacity: pressed ? 0.7 : 1, alignItems: 'center', gap: 12, paddingVertical: 6, paddingLeft: 12, paddingRight: 12 - HERE_EDGE, borderRightWidth: HERE_EDGE,
-              borderRightColor: on ? tone : 'transparent', backgroundColor: on ? hereTones(palette).band : 'transparent',
-              borderTopWidth: at ? 1 : 0, borderTopColor: washOf(palette, 'rule') })}>
+          <CheckRow key={tag} on={on} onToggle={() => kinds.onToggle(tag)} label={`اربط مواضع ${TAGS[tag].ar}`} tint={toneColor(palette, connectionTone(tag))} rule={at > 0} palette={palette}>
             <Text style={{ width: 112, color: on ? palette.ink : palette.muted, fontSize: 16, textAlign: 'right' }}>{TAGS[tag].ar}</Text>
             <View style={{ flex: 1, alignItems: 'center' }}>
               {!words ? <Text style={{ color: palette.accent, fontSize: 17 }}>—</Text>
                 : typeof words === 'string' ? <Text style={{ color: palette.accent, fontSize: 17, textAlign: 'center' }}>{words}</Text>
                 : <DifferenceWords words={words} color={palette.accent} fontSize={20} />}
             </View>
-            <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? tone : palette.muted, backgroundColor: on ? tone : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-              {on && <Check size={14} strokeWidth={3} color={palette.onTint} />}
-            </View>
-          </Tap>
+          </CheckRow>
         );
       })}
     </View>
