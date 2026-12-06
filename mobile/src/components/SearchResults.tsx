@@ -1,9 +1,12 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
+import { router } from 'expo-router';
 import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, History, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
+import { mukhtarHead } from '@shared/lexicon/mukhtar';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
+import Preserved from '@/ui/Preserved';
 import Card from '@/ui/Card';
 import TapRow from '@/ui/TapRow';
 import TreeIcon from '@/components/TreeIcon';
@@ -14,6 +17,7 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import { surahName } from '@/lib/compare';
 import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
 import { openDhikr } from '@/lib/adhkar';
+import { bookState, useBooks } from '@/lib/books';
 import { openIntent as go, openMushaf, openProphetStory, goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
@@ -35,6 +39,13 @@ export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucidePro
   tuhfa: { title: 'تحفة الأطفال', Icon: ScrollText },
   adhkar: { title: 'الأذكار', Icon: HandHeart },
   note: { title: 'تأملاتي', Icon: NotebookPen },
+  balagha: { title: 'مصطلحات البلاغة', Icon: FEATURE_ICON.balagha },
+  mustalah: { title: 'مصطلحات الحديث', Icon: FEATURE_ICON.mustalah },
+  qiraat: { title: 'القراءات', Icon: FEATURE_ICON.qiraat },
+  opening: { title: 'فواتح السور', Icon: FEATURE_ICON.openings },
+  oath: { title: 'الأقسام', Icon: FEATURE_ICON.oaths },
+  scene: { title: 'مشاهد', Icon: FEATURE_ICON.scenes },
+  lexicon: { title: 'المعجم', Icon: FEATURE_ICON.lexicon },
 };
 
 const ayahLabel = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
@@ -120,6 +131,34 @@ function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Pal
           <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{hit.text}</Text>
         </Card>
       );
+    case 'balagha': case 'mustalah': case 'opening': case 'oath': case 'scene': {
+      const [title, line, open] = hit.kind === 'balagha' ? [hit.title, '', () => goTo({ pathname: '/term', params: { name: hit.name } })]
+        : hit.kind === 'mustalah' ? [hit.name, '', () => goTo({ pathname: '/hadith-terms', params: { term: hit.name } })]
+          : hit.kind === 'opening' ? [hit.title, hit.label, () => goTo({ pathname: '/openings', params: { at: hit.id } })]
+            : hit.kind === 'oath' ? [hit.place, hit.by, () => goTo({ pathname: '/oaths', params: { at: hit.id } })]
+              : [hit.name, '', () => router.push({ pathname: '/scene', params: { id: hit.id } })];
+      return (
+        <TapRow role="link" label={title} style={row} onPress={act(open)}>
+          <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{title}</Text>
+          {line ? <Text numberOfLines={1} style={{ flexShrink: 1, maxWidth: '50%', color: palette.muted, fontSize: 13, textAlign: 'left' }}>{line}</Text> : null}
+        </TapRow>
+      );
+    }
+    case 'qiraat':
+      return (
+        <TapRow role="link" label={`${hit.word}، ${ayahLabel(hit.key)}`} style={row} onPress={act(() => goTo({ pathname: '/qiraat', params: { ayah: hit.key } }))}>
+          <QuranWord look={{ color: palette.ink }} place={{ flex: 1, textAlign: 'right' }}>{hit.word}</QuranWord>
+          <Text style={{ color: palette.muted, fontSize: 13 }}>{ayahLabel(hit.key)}</Text>
+        </TapRow>
+      );
+    case 'lexicon':
+      return (
+        <TapRow role="link" style={row} onPress={act(() => goTo({ pathname: '/lexicon-entry', params: { at: String(hit.at) } }))}>
+          <View style={{ flex: 1 }}>
+            <Preserved passage={mukhtarHead(hit.at)} quran={palette.quote} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right', writingDirection: 'rtl' }} />
+          </View>
+        </TapRow>
+      );
     case 'note':
       return (
         <Pressable onPress={act(() => openMushaf(hit.key))} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
@@ -146,19 +185,27 @@ const hitKey = (hit: SearchHit) => {
     case 'person': return `p${hit.slug}`;
     case 'battle': return `b${hit.slug}`;
     case 'hadith': return `h${hit.book}${hit.n}:${hit.kitab ?? ''}:${hit.title}`;
+    case 'balagha': return `g${hit.name}`;
+    case 'mustalah': return `m${hit.name}`;
+    case 'qiraat': return `r${hit.key}`;
+    case 'opening': return `o${hit.id}`;
+    case 'oath': return `a${hit.id}`;
+    case 'scene': return `x${hit.id}`;
+    case 'lexicon': return `l${hit.at}`;
   }
 };
 
 export function useAppSearch(query: string, keep?: (kind: SearchKind) => boolean) {
   useAfter(400, warmSearch);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
+  useBooks();
+  const lexicon = bookState('mukhtar') === 'on';
   const typed = query.trim();
   const settled = useDebounced(typed, 150);
   const found = useMemo<{ query: string; groups: SearchGroup[]; notes: typeof notes }>(() => {
     if (!settled) return { query: '', groups: [], notes };
-    const groups = searchApp(settled);
-    return { query: settled, groups: keep ? groups.filter(group => keep(group.kind)) : groups, notes };
-  }, [settled, keep, notes]);
+    return { query: settled, groups: searchApp(settled, kind => (kind !== 'lexicon' || lexicon) && (!keep || keep(kind))), notes };
+  }, [settled, keep, notes, lexicon]);
   if (!typed) return { found: { query: '', groups: [], notes }, waiting: false };
   return { found, waiting: typed !== found.query };
 }

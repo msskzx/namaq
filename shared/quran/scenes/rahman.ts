@@ -4,6 +4,7 @@ import mutashabihFile from '../../data/quran/mutashabih.json';
 import { dataOf } from '../../appData';
 
 export const RAHMAN_KEY = 'rahman';
+export const RAHMAN_NAME = 'الرحمن';
 
 export const RAHMAN_LEMMA = 'رَّحۡمَٰن';
 

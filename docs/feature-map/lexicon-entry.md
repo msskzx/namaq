@@ -6,14 +6,6 @@
 flowchart RL
   me["مادة المعجم"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["مدونتي"]) --> me
-  in2(["الترجمة"]) --> me
-  in3(["عادت إليك"]) --> me
-  in4(["غرفة الاختبار الجماعي"]) --> me
-  in5(["الاختبار"]) --> me
-  in6(["العلم"]) --> me
-  in7(["المعجم"]) --> me
   me -- "…" --> out0["الكلمة"]
 ```
 
@@ -26,6 +18,8 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
+- [البحث](search.md)
+- [القرآن](quran.md)
 - [المعجم](lexicon.md)
 
 ## What it opens
