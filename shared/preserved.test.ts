@@ -32,7 +32,7 @@ import { drawnReport, type AppStory } from './stories/story';
 import type { AppForty, AppHadith, RajabChapter } from './hadith';
 import forty from './data/hadith/forty.json';
 import rajab from './data/hadith/ibnRajab.json';
-import { compiledWords, gradeWords, rajabPieces, recordWords } from './hadith/fortyText';
+import { compiledWords, fortyOpening, gradeWords, rajabPieces, recordWords } from './hadith/fortyText';
 import rahmanBuilt from './data/quran/rahmanHadith.json';
 import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith } from './quran/scenes/rahman';
 import { kirmaniLines, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
@@ -382,6 +382,9 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) {
       expect(bookText(compiledWords(entry).text), `${entry.n}`).toBe(entry.text);
+      const opening = bookText(fortyOpening(entry).text);
+      expect(opening.length, `${entry.n}`).toBeGreaterThan(0);
+      expect(entry.text.endsWith(opening), `${entry.n}`).toBe(true);
       for (const record of entry.records) {
         const { chain, saying } = recordWords(record);
         expect(joinsBack(record.text, chain ? [chain, saying] : [saying], /$^/), `${entry.n} ${record.book} ${record.number}`).toBe('');

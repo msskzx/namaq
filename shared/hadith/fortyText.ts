@@ -1,5 +1,5 @@
 import { passage, type Passage } from '../bookText';
-import { compilerOf, type FortyEntry, type FortyGrade, type FortyRecord, type RajabParagraph } from '../hadith';
+import { compilerOf, sayingStart, type FortyEntry, type FortyGrade, type FortyRecord, type RajabParagraph } from '../hadith';
 
 export function recordWords(record: FortyRecord): { chain?: Passage; saying: Passage } {
   const end = record.isnadEnd ?? 0;
@@ -18,3 +18,5 @@ export function rajabPieces(paragraph: RajabParagraph): { page: number; words: P
     words: passage('ibnrajab', paragraph.shamela, paragraph.text.slice(turn.at, turns[i]?.at ?? paragraph.text.length).trim(), turns.length > 0),
   }));
 }
+
+export const fortyOpening = (entry: FortyEntry): Passage => passage(compilerOf(entry).book, entry.shamela, sayingStart(entry.text), true);
