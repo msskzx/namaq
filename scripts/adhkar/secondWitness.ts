@@ -27,10 +27,13 @@ export function gramIndex(book: string[]): Map<string, number[]> {
 }
 
 function starts(ours: string[], grams: Map<string, number[]>): [number, number][] {
-  const votes = new Map<number, number>();
+  const votes = new Map<number, { count: number; first: number }>();
   for (let at = 0; at + 5 <= ours.length; at++)
-    for (const word of grams.get(ours.slice(at, at + 5).join(' ')) ?? []) votes.set(word - at, (votes.get(word - at) ?? 0) + 1);
-  return [...votes].filter(([word, count]) => word >= 0 && count >= 3).sort((a, b) => b[1] - a[1]);
+    for (const word of grams.get(ours.slice(at, at + 5).join(' ')) ?? []) {
+      const vote = votes.get(word - at);
+      votes.set(word - at, { count: (vote?.count ?? 0) + 1, first: Math.min(vote?.first ?? word, word) });
+    }
+  return [...votes].filter(([offset, vote]) => offset + vote.first - offset >= 0 && vote.count >= 3).map(([, vote]): [number, number] => [vote.first, vote.count]).sort((a, b) => b[1] - a[1]);
 }
 
 function diff(a: string[], b: string[]): Difference[] {
