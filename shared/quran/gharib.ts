@@ -1,5 +1,6 @@
 import { num } from './arabicNumber';
 import { passage, type Passage } from '../bookText';
+import { lemmasAtMushafWord, type WordsData } from './words';
 
 // see docs/plans/alfaz-al-quran.md
 
@@ -96,6 +97,21 @@ export function explainedBy(data: GharibData, marks: GharibWordsData, at: number
   const places = data.entries[at][4];
   if (places.length === 1 && places[0][1] === places[0][2]) return [[places[0][0], places[0][1]]];
   return marks.words[at] ?? [];
+}
+
+export type GharibWordRow = { lemma: number; at: number; surah: number };
+
+export function gharibWordList(data: GharibData, marks: GharibWordsData, words: WordsData): GharibWordRow[] {
+  const rows: GharibWordRow[] = [];
+  const seen = new Set<number>();
+  data.entries.forEach(([surah], at) => {
+    for (const [ayah, word] of explainedBy(data, marks, at)) for (const lemma of lemmasAtMushafWord(words, `${surah}:${ayah}`, word)) {
+      if (seen.has(lemma)) continue;
+      seen.add(lemma);
+      rows.push({ lemma, at, surah });
+    }
+  });
+  return rows;
 }
 
 export function gharibOfPlaces(data: GharibData, marks: GharibWordsData, places: { key: string; words: number[] }[]): GharibPlaced[] {

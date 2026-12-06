@@ -4894,8 +4894,8 @@
  },
  {
   "file": "mobile/src/screens/words.tsx",
-  "line": 49,
-  "owner": "WordsScreen",
+  "line": 75,
+  "owner": "WordRow",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
   "how": "goTo",

@@ -437,6 +437,17 @@ test('a prophet story dot shows its ayat, which open in the mushaf', async ({ pa
   await mushafAt(page, '2', 8);
 });
 
+test("the words page opens on the words Ibn Qutaybah explains, in his book's order, each with his words (owner, 2026-12-06)", async ({ page }) => {
+  await open(page, '/words');
+  await expect(page.getByText(`سورة ${S(1)}`)).toBeVisible();
+  const first = page.getByRole('button', { name: /، .* مرة$/ }).first();
+  await expect(first).toHaveAccessibleName(/^عَٰلَمِين، /);
+  await expect(first).toContainText('أصناف الخلق');
+  await expect(page.getByRole('button', { name: /^مِن، / })).toHaveCount(0);
+  await first.click();
+  await expect(page.getByRole('button', { name: /^افتح .* في المصحف$/ }).first()).toBeVisible();
+});
+
 test('the words page finds a word and lists its places', async ({ page }) => {
   await open(page, '/words');
   await page.getByLabel('ابحث عن كلمة في القرآن').fill('رحم');
@@ -541,7 +552,7 @@ test('the words page shows its source and how it counts in the page, collapsed',
   await open(page, '/words');
   await expect(page.getByRole('button', { name: 'المصادر' })).toHaveCount(0);
   await expect(page.getByText(/تُعدّ الكلمة بمدخلها المعجمي/)).toHaveCount(0);
-  await page.getByRole('button', { name: /المصدر: المدوّنة القرآنية العربية/ }).click();
+  await page.getByRole('button', { name: /^المصدر: .*المدوّنة القرآنية العربية/ }).click();
   await expect(page.getByText(/تُعدّ الكلمة بمدخلها المعجمي/)).toBeVisible();
   await page.evaluate(() => { window.open = url => { (window as unknown as { externalUrl: string }).externalUrl = String(url); return null; }; });
   await page.getByRole('link', { name: 'المصادر والتراخيص' }).click();

@@ -4,8 +4,8 @@ import mufradat from '../data/quran/mufradat';
 import corpus from './quranText/corpus';
 import words from '../data/quran/words.json';
 import gharibWordsJson from '../data/quran/gharibWords.json';
-import { mushafPlacesOf, type WordsData } from './words';
-import { ayahWordMeanings, gharibAt, gharibCredit, gharibOfPlaces, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatAt, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry, type GharibWordsData } from './gharib';
+import { lemmasAtMushafWord, mushafPlacesOf, type WordsData } from './words';
+import { ayahWordMeanings, gharibAt, gharibCredit, gharibOfPlaces, gharibWordList, explainedBy, mufradatOfPlaces, gharibOfWord, gharibPage, mufradatAt, mufradatCredit, mufradatOf, mufradatPage, wordsOf, type GharibEntry, type GharibWordsData } from './gharib';
 
 const marks = gharibWordsJson as unknown as GharibWordsData;
 
@@ -156,5 +156,26 @@ describe("a word's meanings on the words page", () => {
     expect(mufradatOfPlaces(mufradat, placesOfWord('سَمِيع')).map(article => article[0].replace(/[\u064B-\u0652]/g, ''))).toEqual(['سمع']);
     expect(mufradatOfPlaces(mufradat, placesOfWord('نَخۡل')).map(article => article[0].replace(/[\u064B-\u0652]/g, ''))).toEqual(['نخل']);
     expect(mufradatOfPlaces(mufradat, placesOfWord('نَّخِيل')).map(article => article[0].replace(/[\u064B-\u0652]/g, ''))).toEqual(['نخل']);
+  });
+});
+
+describe("the words page list: the words Ibn Qutaybah explains, in his book's order (owner, 2026-12-06)", () => {
+  const list = gharibWordList(gharib, marks, words as unknown as WordsData);
+  const lemmas = (words as unknown as WordsData).lemmas;
+
+  it('opens on the words of al-Fatiha he explains', () => {
+    expect(list.slice(0, 4).map(row => lemmas[row.lemma][0])).toEqual(['عَٰلَمِين', 'دِين', 'صِرَٰط', 'ضَآلّ']);
+  });
+
+  it('lists each word once, at his first entry on it, following his book', () => {
+    expect(new Set(list.map(row => row.lemma)).size).toBe(list.length);
+    for (let i = 1; i < list.length; i++) expect(list[i].at).toBeGreaterThanOrEqual(list[i - 1].at);
+  });
+
+  it("gives each word an entry that explains it, under that entry's surah", () => {
+    for (const { lemma, at, surah } of list) {
+      expect(gharib.entries[at][0]).toBe(surah);
+      expect(explainedBy(gharib, marks, at).some(([ayah, word]) => lemmasAtMushafWord(words as unknown as WordsData, `${surah}:${ayah}`, word).includes(lemma))).toBe(true);
+    }
   });
 });
