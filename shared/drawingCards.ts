@@ -8,7 +8,7 @@ import type { OathView } from './quran/oaths';
 import { OATH_QUOTES } from './quran/oathSources';
 import type { OpeningCard } from './quran/openingKinds';
 import type { StoryEvent } from './quran/prophets/story';
-import { storySource } from './quran/pieceSources';
+import { storySources } from './quran/pieceSources';
 import { citeSource, uniqueSources, type QuizSource } from './quiz/sources';
 import { pageSources, type AppPerson } from './tarajim';
 import { tieGroups, type PeopleGraph, type TieGroup } from './tarajimGraph';
@@ -82,7 +82,7 @@ export const oathItems = (oaths: readonly Pick<OathView, 'id'>[]) => oaths.filte
 const toldInPlaces = (event: StoryEvent) => new Set(event.segments.map(segment => segment.surah)).size > 1;
 export const eventItems = (stories: Record<string, { events: StoryEvent[] }>) =>
   Object.entries(stories).flatMap(([slug, story]) => story.events.flatMap((event, at) => (toldInPlaces(event) ? [eventItem(slug, at)] : [])));
-export const eventSources = (event: StoryEvent): QuizSource[] => [storySource([event], event.phase)];
+export const eventSources = (event: StoryEvent): QuizSource[] => storySources([event], event.phase);
 export function eventOf(stories: Record<string, { events: StoryEvent[] }>, item: string) {
   const split = lastNumber(item);
   const event = split ? stories[split.head]?.events[split.n] : undefined;

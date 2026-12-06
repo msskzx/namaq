@@ -170,7 +170,7 @@ import type { Source } from '@/ui/sourceSlot';
 import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type QuizSource } from '@shared/quiz/sources';
 import { NASAB_NOTE } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
-import { storySource } from '@shared/quran/pieceSources';
+import { storySources } from '@shared/quran/pieceSources';
 import { SURAH_NAMES } from '@shared/quran/surahNames';
 import { METHODS } from '@shared/prayer';
 import Button from '@/ui/Button';
@@ -973,7 +973,7 @@ const StoryPost = memo(function StoryPost({ slug, phase, palette }: { slug: stri
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.prophets} title={prophet.title} sub={prophet.story.phases[phase]} open={topic('/prophets', 'افتح قصص الأنبياء')} palette={palette} />}
       open={<OpenButton label="افتح القصة" onPress={() => open()} palette={palette} />}
-      source={sourcesOf([storySource(prophet.events, phase)])}>
+      source={sourcesOf(storySources(prophet.events, phase))}>
       <View style={{ paddingVertical: 8 }}>
         <StoryMap map={map} events={prophet.events} phases={prophet.story.phases} at={phase} palette={palette} onPick={open} onTitle={open} />
       </View>
