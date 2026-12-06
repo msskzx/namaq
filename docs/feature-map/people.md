@@ -18,6 +18,7 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
+- [البحث](search.md)
 - [التراجم](tarajim.md)
 - [الصلات](ties.md)
 
