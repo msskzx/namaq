@@ -130,3 +130,5 @@ export function unitSharh(unit: HadithUnitView, bookOfUnit: (id: string) => stri
     }),
   };
 }
+
+export const babWords = (book: 'bukhari' | 'muslim', kitab: number, title: string): Passage => passage(book, kitab, title, true);

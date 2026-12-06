@@ -4,7 +4,10 @@ import { ADHKAR_ITEMS, bundledSources, GROUP_MAX } from '@shared/quran/searchSou
 import { battleLine, searchBattles } from '@shared/battles/battle';
 import { searchSahih, type SahihSlug, type SahihIndex } from '@shared/sahih';
 
-import { sayingStart, searchForty } from '@shared/hadith';
+import { searchForty } from '@shared/hadith';
+import { fortyOpening } from '@shared/hadith/fortyText';
+import { babWords } from '@shared/hadith/reportText';
+import type { Passage } from '@shared/bookText';
 import { listedPairs } from './compare';
 import { STORIES, STORY_CHAPTERS } from './stories';
 import { personLine, personName, searchPeople } from './tarajim';
@@ -42,7 +45,7 @@ export function appSources(): SearchSources {
 export type AppHit = SearchHit
   | { kind: 'person'; slug: string; name: string; line: string }
   | { kind: 'battle'; slug: string; name: string; line: string }
-  | { kind: 'hadith'; book: SahihSlug | 'forty'; n: number; kitab?: number; title: string; place: string }
+  | { kind: 'hadith'; book: SahihSlug | 'forty'; n: number; kitab?: number; bab?: number; title?: Passage; place: string }
   | { kind: 'balagha'; name: string; title: string }
   | { kind: 'mustalah'; name: string }
   | { kind: 'qiraat'; key: string; words: { text: string; hafs: boolean }[] }
@@ -67,11 +70,12 @@ const SAHIH_SLUGS: SahihSlug[] = ['bukhari', 'muslim'];
 
 function hadithHits(query: string): Extract<AppHit, { kind: 'hadith' }>[] {
   const forty = (/[ء-ي]/.test(query) ? searchForty(FORTY.entries, query) : [])
-    .map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: sayingStart(entry.text), place: `${FORTY.books.nawawi.title}، ${entry.heading}` }));
+    .map(entry => ({ kind: 'hadith' as const, book: 'forty' as const, n: entry.n, title: fortyOpening(entry), place: `${FORTY.books.nawawi.title}، ${entry.heading}` }));
   const babs = SAHIH_SLUGS.flatMap(slug => searchSahih([{ index: SAHIH[slug] }], query, FIND).babs).map(hit => {
     const book = SAHIH[hit.book];
     const kitab = book.kitabs.find(each => each.n === hit.kitab);
-    return { kind: 'hadith' as const, book: hit.book, n: hit.n, kitab: hit.kitab, title: kitab?.babs[hit.bab ?? 0]?.title ?? '', place: `${book.title}، ${kitab?.title ?? ''}` };
+    const title = kitab?.babs[hit.bab ?? 0]?.title;
+    return { kind: 'hadith' as const, book: hit.book, n: hit.n, kitab: hit.kitab, bab: hit.bab ?? 0, ...(title ? { title: babWords(hit.book, hit.kitab, title) } : {}), place: `${book.title}، ${kitab?.title ?? ''}` };
   });
   return [...forty, ...babs];
 }

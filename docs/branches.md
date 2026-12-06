@@ -15,3 +15,4 @@ Rules:
 On `release-2` so far:
 
 - Ibn Rajab's eight hadith added to the Forty («زوائد ابن رجب»), which #1216 hid on `main`.
+- The Fath al-Bari sharh pilot (owner 2026-12-06): Ibn Hajar's pages on the Jibril hadith (unit `fath-iman-50`, reader `unitSharh` in `shared/hadith/reportText.ts`, last changed in #1465), the «ما قاله ابن حجر عن هذا الحديث» section on al-Bukhari's Jibril page, and the «الواقعة نفسها» sections that quote Fath al-Bari. It was a pilot on one hadith and is not done for all hadith, so `main` hides it through `LATER_BOOKS` in `mobile/src/lib/later.ts`. On `release-2` that list stays empty: the first sync after this change must set it to `[]` (git takes main's filled list without a conflict, because release-2 has no such line yet) and add an "on release-2" test that the Fath unit reaches the phone.

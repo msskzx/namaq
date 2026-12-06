@@ -2923,7 +2923,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 60,
+  "line": 61,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›:1",
@@ -2937,7 +2937,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 67,
+  "line": 68,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2951,7 +2951,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2965,7 +2965,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 87,
+  "line": 88,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2979,7 +2979,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 94,
+  "line": 95,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2993,7 +2993,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 95,
+  "line": 96,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3007,7 +3007,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 95,
+  "line": 96,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3021,7 +3021,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 102,
+  "line": 103,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3035,7 +3035,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 102,
+  "line": 103,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3049,7 +3049,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 109,
+  "line": 110,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3063,7 +3063,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 109,
+  "line": 110,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3077,7 +3077,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 109,
+  "line": 110,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3091,7 +3091,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 120,
+  "line": 121,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3105,7 +3105,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 130,
+  "line": 132,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3119,7 +3119,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 135,
+  "line": 138,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3133,7 +3133,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 136,
+  "line": 139,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3147,7 +3147,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 137,
+  "line": 140,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3161,7 +3161,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 138,
+  "line": 141,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3175,7 +3175,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 139,
+  "line": 142,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3189,7 +3189,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 149,
+  "line": 152,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -3203,7 +3203,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 158,
+  "line": 161,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3217,7 +3217,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 166,
+  "line": 169,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
