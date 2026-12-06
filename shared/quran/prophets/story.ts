@@ -14,7 +14,7 @@ export type StoryText = { ayah: (key: string) => string | undefined };
 export type StoryData = { ayat: Record<string, string> };
 export const storedText = ({ ayat }: StoryData): StoryText => ({ ayah: key => ayat[key] });
 
-export type StoryLine = { ayah: number; text: string; words: string[] };
+export type StoryLine = { ayah: number; text: string; words: string[]; norm: string[] };
 export type SegmentView = { surah: number; name: string; range: Range; lines: StoryLine[] };
 export type EventView = { n: number; title: string; phase: number; segments: SegmentView[]; count: number };
 
@@ -30,8 +30,8 @@ export function buildStory(events: StoryEvent[], { ayah }: StoryText): EventView
       lines: Array.from({ length: hi - lo + 1 }, (_, k) => {
         const text = ayah(`${surah}:${lo + k}`);
         if (text === undefined) throw new Error(`${surah}:${lo + k} is missing from the data`);
-        const { display } = ayahWords(text, false);
-        return { ayah: lo + k, text: display.join(' '), words: display };
+        const { display, norm } = ayahWords(text, false);
+        return { ayah: lo + k, text: display.join(' '), words: display, norm };
       }),
     }));
     return { n: i + 1, title, phase, segments: views, count: views.reduce((t, v) => t + v.lines.length, 0) };
@@ -71,6 +71,14 @@ export const placeIn = (map: StoryMap, event: number, surah: number) => map.plac
 
 export const dotSize = (count: number, most: number, smallest: number, largest: number) =>
   Math.round(smallest + (largest - smallest) * Math.sqrt(Math.max(0, count - 1) / Math.max(1, most - 1)));
+
+export function sharedWords(places: Place[]): boolean[][][][] {
+  const pairs = places.map(p => new Set(p.segments.flatMap(g => g.lines.flatMap(({ norm }) => norm.slice(1).map((w, k) => `${norm[k]} ${w}`)))));
+  return places.map((p, i) => p.segments.map(g => g.lines.map(({ norm }) => {
+    const inOther = (k: number) => k >= 0 && k + 1 < norm.length && pairs.some((other, j) => j !== i && other.has(`${norm[k]} ${norm[k + 1]}`));
+    return norm.map((_, k) => inOther(k - 1) || inOther(k));
+  })));
+}
 
 export const rangeText = ([lo, hi]: Range) => (hi > lo ? `${num(lo)}–${num(hi)}` : num(lo));
 

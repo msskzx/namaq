@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MUSA } from './musa';
 import { quranStoryText } from './storyText';
-import { buildStory, dotSize, phasePlaces, placeIn, placesOf, rangeText, seg, storedText, storyMap } from './story';
+import { buildStory, dotSize, phasePlaces, placeIn, placesOf, rangeText, seg, sharedWords, storedText, storyMap } from './story';
 import { STORIES } from './stories';
 
 const events = [
@@ -59,6 +59,16 @@ describe('dotSize', () => {
     expect(dotSize(1, 28, 7, 28)).toBe(7);
     expect(dotSize(28, 28, 7, 28)).toBe(28);
     expect(dotSize(7, 28, 7, 28)).toBeGreaterThan(dotSize(4, 28, 7, 28));
+  });
+});
+
+describe('sharedWords', () => {
+  it('marks words in a run of two another surah\'s place also has, not lone words', () => {
+    const shared = storedText({ ayat: { '7:109': 'قَالَ ٱلۡمَلَأُ إِنَّ هَـٰذَا لَسَـٰحِرٌ عَلِیمࣱ', '26:34': 'قَالَ لِلۡمَلَإِ إِنَّ هَـٰذَا لَسَـٰحِرٌ' } });
+    const [event] = buildStory([{ phase: 0, title: 'a', segments: [seg(7, 109), seg(26, 34)] }], shared);
+    const [[[a]], [[b]]] = sharedWords(placesOf(event));
+    expect(a).toEqual([false, false, true, true, true, false]);
+    expect(b).toEqual([false, false, true, true, true]);
   });
 });
 
