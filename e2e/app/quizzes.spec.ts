@@ -372,16 +372,27 @@ test('a hint shows the person without links, and so does «الجواب في م�
   await expect(page.getByRole('link')).toHaveCount(0);
 });
 
+// «رتّب السور» mixes 4-surah runs with one whole-juz question per juz (owner, 2026-12-07); a test turns the pages to the one it needs.
+async function turnTo(page: Page, prompt: string) {
+  await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
+  const run = await stored<{ questions: { promptArabic: string }[] }>(page, 'quiz-solo-run');
+  const at = run!.questions.findIndex(question => question.promptArabic === prompt);
+  expect(at).toBeGreaterThanOrEqual(0);
+  if (at > 0) await swipePager(page, at);
+  await expect.poll(async () => (await stored<{ current: number }>(page, 'quiz-solo-run'))!.current).toBe(at);
+  return at;
+}
+
 test.describe('«رتّب السور»', () => {
   test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
 
   test('a surah dragged onto its number lands there, a tapped one fills the lit box, and each in its place earns its share', async ({ page }) => {
     await open(page, '/quiz/solo');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+    const at = await turnTo(page, 'رتّب هذه السور كما في المصحف');
     await expect(page.getByText('اسحب السورة إلى رقمها', { exact: false }).and(page.locator(':not([aria-hidden="true"] *)'))).toBeVisible();
-    await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
     const run = await stored<{ questions: { choices: { value: string; labelArabic: string }[]; order: string[] }[] }>(page, 'quiz-solo-run');
-    const { choices, order } = run!.questions[0];
+    const { choices, order } = run!.questions[at];
     const name = (value: string) => choices.find(choice => choice.value === value)!.labelArabic;
     // The boxes carry each surah's own number (owner, 2026-11-28); the last surah is dragged onto the last box.
     const last = order[order.length - 1];
@@ -404,7 +415,7 @@ test.describe('«رتّب السور»', () => {
     await drag(page, lastBox, await middle(firstBox));
     await drag(page, page.getByLabel(name(last), { exact: true }), await middle(lastBox));
     await page.getByRole('button', { name: 'تحقق' }).click();
-    const answer = async () => (await stored<{ typed: (string | undefined)[][] }>(page, 'quiz-solo-run'))!.typed[0][0];
+    const answer = async () => (await stored<{ typed: (string | undefined)[][] }>(page, 'quiz-solo-run'))!.typed[at][0];
     await expect.poll(answer).toBeDefined();
     const given = (await answer())!.split('\u001f');
     expect(given[0]).toBe(order[0]);
@@ -417,13 +428,14 @@ test.describe('«رتّب السور»', () => {
 // Juz 30's 37 surahs (owner, 2026-11-28): the list is longer than the screen, so it gets a search by a name's first letters,
 // never by number (the boxes ask the numbers); a name held at the boxes' bottom edge scrolls them down to the last box.
 test.describe('«رتّب سور الجزء» in a long juz', () => {
-  test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER_JUZ'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
+  test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 50 } } });
 
   test('finds a surah by its first letters and drags it down to a box below the screen', async ({ page }) => {
     await open(page, '/quiz/solo');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+    await turnTo(page, `رتّب سور الجزء ${num(30)}`);
     const juz = Array.from({ length: 114 - 78 + 1 }, (_, i) => 78 + i);
-    const listed = async () => (await page.locator('[role=button][aria-label]').evaluateAll(els => els.map(e => e.getAttribute('aria-label')!)))
+    const listed = async () => (await page.locator('[role=button][aria-label]:not([aria-hidden="true"] *)').evaluateAll(els => els.map(e => e.getAttribute('aria-label')!)))
       .flatMap(label => juz.filter(surah => S(surah) === label));
     const search = page.getByLabel('ابحث عن سورة');
     await search.fill('ب');

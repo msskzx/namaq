@@ -156,13 +156,15 @@ function shownName(name: string) {
   return { own: headName(words), father: at > 0 ? headName(words.slice(at + 1)) : '', kunya: /^(?:ابو|ام) /u.test(headName(words)) ? headName(words).split(' ')[1] : '' };
 }
 
+const fatherOf = (father: string) => father.replace(/^ابو /u, '');
+
 export function tieTold(a: string, b: string): TieKind | undefined {
   const [x, y] = [shownName(a), shownName(b)];
   if (x.father && x.father === y.own) return 'child';
   if (y.father && y.father === x.own) return 'parent';
   if (x.kunya && x.kunya === y.own) return 'parent';
   if (y.kunya && y.kunya === x.own) return 'child';
-  if (x.father && x.father === y.father) return 'sibling';
+  if (x.father && fatherOf(x.father) === fatherOf(y.father)) return 'sibling';
   if (x.kunya && x.kunya === y.kunya && x.own !== y.own) return 'spouse';
   if (x.kunya && y.father === `ابو ${x.kunya}`) return 'parent';
   if (y.kunya && x.father === `ابو ${y.kunya}`) return 'child';
@@ -239,24 +241,38 @@ function nameSet(family: NameFamily, people: AppPerson[]): NameSet {
   return found;
 }
 
-function otherNames(family: NameFamily, { facts, ownNames, his }: NameSet, k: number): NameFact[] {
+const CHILD_OF = /(?:^| )(?:بن|بنت|ابن) (.+)$/u;
+
+function parentsWords(person: AppPerson, people: AppPerson[]): Set<string> {
+  const parents = person.parents.flatMap(link => [link.name, ...(people.find(p => p.slug === link.slug)?.laqab.map(fact => fact.text) ?? [])]);
+  return new Set(parents.flatMap(nameWords));
+}
+
+const saysChildOf = (name: string, parents: Set<string>) => {
+  const of = bareName(name).match(CHILD_OF)?.[1];
+  return !!of && nameWords(of).every(word => parents.has(word));
+};
+
+function otherNames(family: NameFamily, { facts, ownNames, his }: NameSet, k: number, people: AppPerson[]): NameFact[] {
   const { person } = facts[k];
   const words = new Set(nameWords(person.name));
   const own = ownNames.get(person.slug)!;
+  const parents = parentsWords(person, people);
   return facts.filter(other => other.person.sex === person.sex && other.person.slug !== person.slug
-    && !own.has(bareName(other.name)) && !his.has(bareName(other.name)) && !(family === TARAJIM_KUNYA && nameWords(other.name).slice(1).some(word => words.has(word))))
+    && !own.has(bareName(other.name)) && !his.has(bareName(other.name)) && !(family === TARAJIM_KUNYA && nameWords(other.name).slice(1).some(word => words.has(word)))
+    && !saysChildOf(other.name, parents))
     .filter((other, i, all) => all.findIndex(each => bareName(each.name) === bareName(other.name)) === i);
 }
 
 export const nameIds = (family: NameFamily, people: AppPerson[] = PEOPLE): number[] => {
   const set = nameSet(family, people);
-  return set.facts.flatMap((_, k) => (otherNames(family, set, k).length >= 3 ? [k] : []));
+  return set.facts.flatMap((_, k) => (otherNames(family, set, k, people).length >= 3 ? [k] : []));
 };
 
 export function nameQuestion(family: NameFamily, k: number, people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion {
   const set = nameSet(family, people);
   const { person, name, fact } = set.facts[k];
-  const others = shuffle(otherNames(family, set, k), random).slice(0, 3);
+  const others = shuffle(otherNames(family, set, k, people), random).slice(0, 3);
   const female = person.sex === 'FEMALE';
   const promptArabic = family === TARAJIM_KUNYA ? `ما كنية ${genitive(nameOf(person))}؟` : `بمَ ${female ? 'لُقّبت' : 'لُقّب'} ${nameOf(person)}؟`;
   const wrong = others.map(other => ({ name: other.name, ...set.bearer(other.name) }));
@@ -283,7 +299,7 @@ export function prophetNames(people: AppPerson[] = PEOPLE) {
     && ` ${bareName(title.text).split(' ').map(word => word.replace(/^[وف](?=\S{2})/u, '')).join(' ')} `.includes(` ${bareName(title.name)} `));
 }
 
-const RIGHT_COUNTS = [1, 2, 2, 3, 3, 1, 2, 3, 4];
+const RIGHT_COUNTS = [1, 2, 2, 3, 3, 1, 2, 3];
 
 export function prophetNameQuestions(people: AppPerson[] = PEOPLE, random: Random = Math.random, count = 30): ChoiceQuestion[] {
   const names = prophetNames(people);

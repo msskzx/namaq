@@ -424,7 +424,7 @@ export function feedRun(kind: QuizTopic, seed: number, memorized: Memorized | nu
   const id = `${kind}|${seed}|${memorized ? JSON.stringify(memorized) : ''}`;
   if (feedRuns.has(id)) return feedRuns.get(id)!;
   const base = memorized ? { ...DEFAULT_LIST, filters: withMemorizedScope(DEFAULT_LIST.filters, memorized) } : DEFAULT_LIST;
-  const list = kind === 'ORDER_JUZ' ? { ...base, filters: { ...base.filters, run: '1' } } : base;
+  const list = kind === 'ORDER' ? { ...base, filters: { ...base.filters, run: '1' } } : base;
   const started = startSolo({ ...DEFAULT_SOLO, kinds: [kind], length: 1, list }, seededRandom(seed));
   if (feedRuns.size > 300) feedRuns.delete(feedRuns.keys().next().value!);
   feedRuns.set(id, started.questions.length ? started : null);

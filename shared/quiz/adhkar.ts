@@ -49,7 +49,7 @@ export function completeDhikrQuestions(random: Random): ChoiceQuestion[] {
   });
   return shuffle(all.flatMap(({ item, text, start, end }) => {
     const seen = new Set([bare(end)]);
-    const wrong = shuffle(all.filter(other => other.item !== item && !bare(text).includes(bare(other.end))), random)
+    const wrong = shuffle(all.filter(other => other.item !== item && !bare(text).includes(bare(other.end)) && !bare(other.text).startsWith(bare(start))), random)
       .filter(other => !seen.has(bare(other.end)) && seen.add(bare(other.end))).slice(0, CHOICES - 1);
     if (wrong.length < CHOICES - 1) return [];
     const choices = shuffle([{ label: end, of: null as Dhikr | null }, ...wrong.map(other => ({ label: other.end, of: other.item }))], random);

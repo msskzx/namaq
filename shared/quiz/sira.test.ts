@@ -44,6 +44,17 @@ describe('the sira and battles quiz', () => {
     expect(questions.some(question => question.key.startsWith('SIRA:next:badr'))).toBe(false);
   });
 
+  it('asks the moment directly after, since a later moment offered as a wrong choice also «came after»', () => {
+    const next = questions.filter(question => question.key.startsWith('SIRA:next:'));
+    expect(next.length).toBeGreaterThan(0);
+    for (const question of next) expect(question.promptArabic, question.key).toContain('ما الذي جاء مباشرة بعد');
+  });
+
+  it('never doubles the quote marks of a title that already quotes the book, and never quotes a title that is our own label', () => {
+    for (const question of questions) expect(question.promptArabic, question.key).not.toMatch(/««|»»/u);
+    expect(byKey('next:utbah-offers-and-hears-fussilat:0').promptArabic).toMatch(/بعد: [^«]/u);
+  });
+
   it('words the question for the name', () => {
     expect(byKey('year:fath-makkah').promptArabic).toBe('في أي سنة كان فتح مكة؟');
     expect(byKey('year:badr').promptArabic).toBe('في أي سنة كانت غزوة بدر؟');
