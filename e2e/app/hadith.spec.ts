@@ -170,7 +170,7 @@ test.describe('with al-Bukhari downloaded', () => {
 
 // Owner, 2026-12-07 (release plan, «ناقص أو فارغ»): a hadith the app links to opened as a page holding only the download
 // card. Every linked hadith now ships with the app (shared/data/hadith/sahihLinked.json), so its page shows it in full with
-// the download offer under it; a hadith nothing links to still asks for the book.
+// the download offer above it (owner chose, 2026-12-07); a hadith nothing links to still asks for the book.
 test('a linked Sahih hadith opens in full before its book is downloaded', async ({ page }) => {
   await page.route(bookUrl('bukhari'), route => route.abort());
   await open(page, '/hadith-sahih?book=bukhari&n=3693');

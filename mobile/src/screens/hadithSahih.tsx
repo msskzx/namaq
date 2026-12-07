@@ -28,7 +28,7 @@ import { compilerOf, recordedIn } from '@shared/hadith';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-function SahihPage({ book, hadith, width, below, palette }: { book: SahihIndex; hadith: SahihHadith; width?: number; below?: ReactNode; palette: Palette }) {
+function SahihPage({ book, hadith, width, above, palette }: { book: SahihIndex; hadith: SahihHadith; width?: number; above?: ReactNode; palette: Palette }) {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
@@ -37,6 +37,7 @@ function SahihPage({ book, hadith, width, below, palette }: { book: SahihIndex; 
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
   return (
     <ScrollView style={width ? { width, direction: 'rtl' } : { flex: 1, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
+      {above}
       <SahihHead book={book} n={hadith.n} also={hadith.also} palette={palette} />
       <SharedCard palette={palette} shareLabel={`شارك ${book.title} ${num(hadith.n)}`}
         shareHead={<ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />}>
@@ -56,7 +57,6 @@ function SahihPage({ book, hadith, width, below, palette }: { book: SahihIndex; 
           ))}
         </View>
       )}
-      {below}
     </ScrollView>
   );
 }
@@ -113,7 +113,7 @@ export default function HadithSahihScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
       {!book ? null
-        : linked.hadith ? <SahihPage book={book} hadith={linked.hadith} below={<SahihDownload slug={book.slug} state={state} around palette={palette} />} palette={palette} />
+        : linked.hadith ? <SahihPage book={book} hadith={linked.hadith} above={<SahihDownload slug={book.slug} state={state} around palette={palette} />} palette={palette} />
         : linked.reading ? <LoadingDots fill />
         : state !== 'on' ? <View style={{ padding: 16, paddingTop: topSpace + 16 }}><SahihDownload slug={book.slug} state={state} palette={palette} /></View>
         : !text ? <LoadingDots fill />
