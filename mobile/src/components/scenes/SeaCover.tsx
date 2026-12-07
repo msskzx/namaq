@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { CirclePlay } from 'lucide-react-native';
@@ -11,14 +11,16 @@ import SeaArt from './SeaArt';
 import { useSceneWords } from './SeaThumb';
 
 const COVER_LOOK = 4;
+const MOST_OF_SCREEN = 0.6;
 
 export default function SeaCover({ place }: { place: string }) {
   const words = useSceneWords('night');
   const look = useSharedValue(COVER_LOOK);
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const { height: screen } = useWindowDimensions();
   return (
     <View onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize(was => (Math.round(was.width) === Math.round(width) && Math.round(was.height) === Math.round(height) ? was : { width, height })); }}
-      style={{ aspectRatio: 4 / 5, width: '100%', overflow: 'hidden', backgroundColor: SEA_ART.black }}>
+      style={{ aspectRatio: 4 / 5, width: '100%', maxHeight: screen * MOST_OF_SCREEN, overflow: 'hidden', backgroundColor: SEA_ART.black }}>
       {size.width > 0 && <SeaArt key={`${size.width}x${size.height}`} look={look} width={size.width} height={size.height} still />}
       <Svg width={size.width} height={size.height} style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
