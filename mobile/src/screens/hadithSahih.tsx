@@ -21,7 +21,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { openAyahPage, goTo } from '@/lib/ways';
 import { SAHIH, fortyOf, isSahihSlug, rememberOpened, useSahihText } from '@/lib/sahih';
-import { SahihDownload, SahihHadithView, SahihHead, opening } from '@/components/Sahih';
+import { SahihDownload, SahihHadithView, SahihHead } from '@/components/Sahih';
 import HadithBooks, { recordRoute } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
 import { compilerOf, recordedIn } from '@shared/hadith';
@@ -95,7 +95,7 @@ export default function HadithSahihScreen() {
   const [index, setIndex] = useState(-1);
   const shown = index >= 0 ? index : start;
   const hadith = all[shown];
-  useOnChange([book, hadith], () => { if (book && hadith) rememberOpened(book.slug, hadith.n, opening(hadith)); });
+  useOnChange([book, hadith], () => { if (book && hadith) rememberOpened(book.slug, hadith.n); });
   const [width, setWidth] = useState(0);
   const list = useRef<FlatList<SahihHadith>>(null);
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
