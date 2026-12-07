@@ -2,6 +2,7 @@
 import data from '../data/lexicon/mukhtar';
 import { MUKHTAR_BOOK, mukhtarFold, mukhtarPage, mukhtarPlace, mukhtarStretch, type MukhtarEntry } from '../lexicon/mukhtar';
 import { markless } from '../quran/normalize';
+import { POOLS } from './poolData';
 import { shuffle, type Random } from './random';
 import { spelledIn } from './lexiconRoot';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
@@ -15,26 +16,36 @@ const WRONG = 3;
 
 export type Pair = { at: number; word: string; other: string; said: string; quote: string; by?: string };
 
-type Make = (printed: (group: number) => string, stretch: string, at: number) => Pair;
+type Span = [number, number];
+export type StoredPair = { at: number; word: Span; other: Span; said: Span; quote: Span; by?: Span };
 
-function scan(entry: MukhtarEntry, at: number, pattern: RegExp, make: Make): Pair[] {
-  const { bare, printed: printedSpan } = markless(entry[4]);
-  const found: Pair[] = [];
+type Make = (place: (group: number) => Span, stretch: Span, at: number) => StoredPair;
+
+function scan(entry: MukhtarEntry, at: number, pattern: RegExp, make: Make): StoredPair[] {
+  const { bare, place: placeOf } = markless(entry[4]);
+  const found: StoredPair[] = [];
   for (const match of bare.matchAll(pattern)) {
     const groupAt = (group: number) => {
       let from = 0;
       for (let earlier = 1; earlier < group; earlier++) from = match[0].indexOf(match[earlier], from) + match[earlier].length;
       return match.index + match[0].indexOf(match[group], from);
     };
-    const printed = (group: number) => printedSpan(groupAt(group), groupAt(group) + match[group].length);
+    const place = (group: number) => placeOf(groupAt(group), groupAt(group) + match[group].length);
     const before = bare.slice(0, match.index);
     const after = bare.slice(match.index + match[0].length);
     if (/\)\s+و$/u.test(before) && /^\s+وال/u.test(after)) continue;
     const by = before.match(/(?:و?قال)\s+(ال[^\s:]+):\s*$/u);
-    const pair = make(printed, printedSpan(match.index, match.index + match[0].length), at);
-    found.push(by ? { ...pair, by: printedSpan(before.length - by[0].length + by[0].indexOf(by[1]), before.length - by[0].length + by[0].indexOf(by[1]) + by[1].length) } : pair);
+    const pair = make(place, placeOf(match.index, match.index + match[0].length), at);
+    const byAt = by ? before.length - by[0].length + by[0].indexOf(by[1]) : 0;
+    found.push(by ? { ...pair, by: placeOf(byAt, byAt + by[1].length) } : pair);
   }
   return found;
+}
+
+export function unstore(stored: StoredPair): Pair {
+  const text = data.entries[stored.at][4];
+  const cut = ([from, to]: Span) => text.slice(from, to);
+  return { at: stored.at, word: cut(stored.word), other: cut(stored.other), said: cut(stored.said), quote: cut(stored.quote), ...(stored.by && { by: cut(stored.by) }) };
 }
 
 const OPPOSITE = /\((ال[^()\s]{2,12})\)\s+(ضد)\s+(ال[^\s.,،()]+)/gu;
@@ -44,10 +55,10 @@ const THING = new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+((?:ولد|صوت|مأو
 const every = (pattern: RegExp, make: Make) => data.entries.flatMap((entry, at) => scan(entry, at, pattern, make));
 
 let opposites: Pair[] | undefined;
-export const oppositePairs = () => (opposites ??= every(OPPOSITE, (printed, quote, at) => ({ at, word: printed(1), other: printed(3), said: printed(2), quote })));
+export const oppositePairs = () => (opposites ??= POOLS.lexicon.opposite.map(unstore));
 
 let things: Pair[] | undefined;
-export const thingPairs = () => (things ??= every(THING, (printed, quote, at) => ({ at, word: printed(1), other: printed(1), said: printed(2), quote })));
+export const thingPairs = () => (things ??= POOLS.lexicon.thing.map(unstore));
 
 export const bareWord = (word: string) => mukhtarFold(word).replace(/^ال/u, '');
 
@@ -76,13 +87,13 @@ const source = (pair: Pair) => [{ book: MUKHTAR_BOOK, author: 'الرازي', at
 const SHAPES: [string, RegExp][] = [['است', /^است/u], ['ت', /^ت.{3,}/u], ['م', /^م.{4,}/u], ['ا', /^ا.{4,}/u], ['ي', /^...[يا]$/u]];
 const shapeOf = (word: string) => SHAPES.find(([, pattern]) => pattern.test(bareWord(word)))?.[0] ?? '';
 
-function oppositeWrong(asked: Pair, random: Random | null): string[] {
+function oppositeWrong(asked: Pair, random: Random | null, pairs = oppositePairs()): string[] {
   const own = new Set([sideOf(asked.word), sideOf(asked.other)]);
-  const tied = new Set(oppositePairs().filter(pair => own.has(sideOf(pair.word)) || own.has(sideOf(pair.other))).flatMap(pair => [sideOf(pair.word), sideOf(pair.other)]));
+  const tied = new Set(pairs.filter(pair => own.has(sideOf(pair.word)) || own.has(sideOf(pair.other))).flatMap(pair => [sideOf(pair.word), sideOf(pair.other)]));
   const shape = shapeOf(asked.other);
   const picked: string[] = [];
   const used = new Set(tied);
-  for (const pair of random ? shuffle(oppositePairs(), random) : oppositePairs()) {
+  for (const pair of random ? shuffle(pairs, random) : pairs) {
     if (picked.length === WRONG) break;
     const side = sideOf(pair.other);
     if (used.has(side) || left(pair) || shapeOf(pair.other) !== shape) continue;
@@ -92,16 +103,29 @@ function oppositeWrong(asked: Pair, random: Random | null): string[] {
   return picked;
 }
 
-let asked: Pair[] | undefined;
-function oppositeAsked() {
+function askedOf(pairs: Pair[]): number[] {
   const seen = new Set<string>();
-  return (asked ??= oppositePairs().filter(pair => {
+  return pairs.flatMap((pair, index) => {
     const key = `${bareWord(pair.word)}|${bareWord(pair.other)}`;
-    if (left(pair) || seen.has(key) || oppositeWrong(pair, null).length < WRONG) return false;
+    if (left(pair) || seen.has(key) || oppositeWrong(pair, null, pairs).length < WRONG) return [];
     seen.add(key);
-    return true;
-  }));
+    return [index];
+  });
 }
+
+export type LexiconPools = { opposite: StoredPair[]; oppositeAsked: number[]; thing: StoredPair[] };
+
+export function lexiconPools(): LexiconPools {
+  const opposite = every(OPPOSITE, (place, quote, at) => ({ at, word: place(1), other: place(3), said: place(2), quote }));
+  return {
+    opposite,
+    oppositeAsked: askedOf(opposite.map(unstore)),
+    thing: every(THING, (place, quote, at) => ({ at, word: place(1), other: place(1), said: place(2), quote })),
+  };
+}
+
+let asked: Pair[] | undefined;
+const oppositeAsked = () => (asked ??= POOLS.lexicon.oppositeAsked.map(index => oppositePairs()[index]));
 
 function oppositeQuestion(pair: Pair, random: Random): ChoiceQuestion {
   const choices = shuffle([pair.other, ...oppositeWrong(pair, random)], random);
