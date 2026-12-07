@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { CalendarDays, ChevronLeft, Link2, MapPin, Network, Waypoints } from 'lucide-react-native';
-import { factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
+import { ayatByQuote, factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
 import { surahName } from '@shared/quran/surahNames';
 import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
@@ -363,8 +363,8 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     {(ayat.length > 0 || told.length > 0) && (
       <Part head={head} n={++n} palette={palette} source={[...factSources(ayat, true), ...told.flatMap(({ ayat: set }) => set.refs.map(citeSource))]}
         title={allRevealed ? (f ? 'آيات نزلت فيها' : 'آيات نزلت فيه') : (f ? 'آيات فيها' : 'آيات فيه')}>
-        {groupBySentence(ayat).map(({ facts, keys }) => (
-          <View key={keys[0]} style={{ gap: 8 }}>
+        {ayatByQuote(ayat).map(({ facts, keys }) => (
+          <View key={keys.join(' ')} style={{ gap: 8 }}>
             <LitAyat ayat={keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
             <AyahPageLink keys={keys} label={`${ayatName(keys)}${facts.some(fact => fact.kind === 'REVEALED_ABOUT') && !allRevealed ? (f ? ' · نزلت فيها' : ' · نزلت فيه') : ''}`} linked={linked} palette={palette} />
             {facts.map(fact => (fact.sahih
@@ -413,20 +413,6 @@ const placesSources = (places: AppBattle[], person: AppPerson, life: ReturnType<
   ...lifeSources(life.filter(item => places.some(battle => battle.slug === item.open?.slug))),
   ...placeSources(places),
 ];
-
-function groupBySentence(ayat: AppPerson['ayat']) {
-  const groups: { facts: AppPerson['ayat']; keys: string[] }[] = [];
-  for (const fact of ayat) {
-    const last = groups[groups.length - 1];
-    const head = last?.facts[0];
-    const [surah, ayah] = (fact.value as string).split(':').map(Number);
-    const [lastSurah, lastAyah] = (last?.keys[last.keys.length - 1] ?? '').split(':').map(Number);
-    if (head && last.facts.length === 1 && head.text === fact.text && head.kind === fact.kind && surah === lastSurah && ayah === lastAyah + 1) last.keys.push(fact.value as string);
-    else if (last?.keys.includes(fact.value as string)) last.facts.push(fact);
-    else groups.push({ facts: [fact], keys: [fact.value as string] });
-  }
-  return groups;
-}
 
 function ayatName(keys: string[]) {
   const runs: [number, number, number][] = [];

@@ -143,8 +143,9 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
  * two pages; only the Siyar's quotes, since a page ref with no `work` is the Siyar's. One still owed its evidence
  * («legacy-unreviewed») waits for the data week.
  */
-export function catalogAyat(person: CatalogPerson | undefined, claims: Map<string, Claim>): AppPerson['ayat'] {
-  return (person?.ayat ?? []).flatMap((link) => {
+export function catalogAyat(person: CatalogPerson | undefined, claims: Map<string, Claim>, others: readonly CatalogPerson[] = []): AppPerson['ayat'] {
+  const named = person ? others.flatMap((other) => (other.ayat ?? []).filter((link) => link.revealedAbout?.with?.includes(person.slug))) : [];
+  const facts = [...(person?.ayat ?? []), ...named].flatMap((link) => {
     const cites = link.claims === legacyUnreviewed ? [] : link.claims.flatMap((key) => claims.get(key)?.citations ?? [])
       .filter((cite) => cite.excerptArabic && cite.sourceSlug === 'siyar-alam-al-nubala-risalah');
     const quotes = [...new Set(cites.map((cite) => cite.excerptArabic!))];
@@ -158,6 +159,8 @@ export function catalogAyat(person: CatalogPerson | undefined, claims: Map<strin
         value: `${link.surah}:${link.ayah}`, kind: link.kind === 'REVEALED_ABOUT' ? 'REVEALED_ABOUT' as const : 'ABOUT' as const }];
     });
   });
+  const same = (fact: AppPerson['ayat'][number]) => JSON.stringify([fact.value, fact.kind, fact.text, fact.refs]);
+  return facts.filter((fact, index) => facts.findIndex((other) => same(other) === same(fact)) === index);
 }
 
 /**
@@ -425,7 +428,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       companionOf: merge(links('COMPANION_OF')),
       ...attendance(merge(links('PARTICIPATED_IN')),
         merge(of('ABSENT_FROM').flatMap((entry) => entry.object ? [{ ...fact(entry), text: sentence(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: false }] : []))),
-      ayat: mergeAyat(catalogAyat(people.get(slug), claims), [
+      ayat: mergeAyat(catalogAyat(people.get(slug), claims, catalog.people), [
         ...facts('REVEALED_ABOUT').map((fact) => ({ ...fact, kind: 'REVEALED_ABOUT' as const })),
         ...facts('ABOUT_AYAH').map((fact) => ({ ...fact, kind: 'ABOUT' as const })),
       ]),
