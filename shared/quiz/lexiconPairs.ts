@@ -1,6 +1,6 @@
 // see docs/plans/language-quizzes.md
 import data from '../data/lexicon/mukhtar';
-import { MUKHTAR_BOOK, mukhtarFold, mukhtarPage, mukhtarPlace, type MukhtarEntry } from '../lexicon/mukhtar';
+import { MUKHTAR_BOOK, mukhtarFold, mukhtarPage, mukhtarPlace, mukhtarStretch, type MukhtarEntry } from '../lexicon/mukhtar';
 import { markless } from '../quran/normalize';
 import { shuffle, type Random } from './random';
 import { spelledIn } from './lexiconRoot';
@@ -15,7 +15,7 @@ const WRONG = 3;
 
 export type Pair = { at: number; word: string; other: string; said: string; quote: string; by?: string };
 
-type Make = (printed: (group: number) => string, quote: string, at: number) => Pair;
+type Make = (printed: (group: number) => string, stretch: string, at: number) => Pair;
 
 function scan(entry: MukhtarEntry, at: number, pattern: RegExp, make: Make): Pair[] {
   const { bare, printed: printedSpan } = markless(entry[4]);
@@ -71,7 +71,7 @@ export const sideOf = (word: string) => SIDE.get(bareWord(word)) ?? bareWord(wor
 const NOT_ASKED = new Set(['جبر', 'قدر', 'حقيقه', 'قبل', 'جهل', 'سوقه']);
 const left = (pair: Pair) => NOT_ASKED.has(bareWord(pair.word)) || NOT_ASKED.has(bareWord(pair.other));
 
-const source = (pair: Pair) => [{ book: MUKHTAR_BOOK, author: 'الرازي', at: mukhtarPlace(data.entries[pair.at]), quote: pair.quote, ...(pair.by && { by: pair.by }), url: mukhtarPage(data.entries[pair.at]) }];
+const source = (pair: Pair) => [{ book: MUKHTAR_BOOK, author: 'الرازي', at: mukhtarPlace(data.entries[pair.at]), quote: pair.quote, words: mukhtarStretch(pair.at, pair.quote), ...(pair.by && { by: pair.by }), url: mukhtarPage(data.entries[pair.at]) }];
 
 const SHAPES: [string, RegExp][] = [['است', /^است/u], ['ت', /^ت.{3,}/u], ['م', /^م.{4,}/u], ['ا', /^ا.{4,}/u], ['ي', /^...[يا]$/u]];
 const shapeOf = (word: string) => SHAPES.find(([, pattern]) => pattern.test(bareWord(word)))?.[0] ?? '';

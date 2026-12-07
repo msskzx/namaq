@@ -13,7 +13,7 @@ samples in `/mnt/project-files/language-quiz/samples.md` and asked for all seven
 
 A quote is one unbroken stretch of the entry (owner, 2026-12-07: «المسكن: المنزل والبيت» out of
 «بكسر الكاف المنزل والبيت وأهل الحجاز…» is a cut, not a deletion). Joining two pieces across a gap is
-never done. A gloss runs to the end of its clause: it stops at «،», «.», a new bracketed word, or the
+never done. The source line carries the stretch as a `Passage` too (`mukhtarStretch` in `shared/lexicon/mukhtar.ts`, which throws on anything that is not one stretch of the entry), so `Preserved` draws it. A gloss runs to the end of its clause: it stops at «،», «.», a new bracketed word, or the
 words al-Razi uses to start a new remark (وقد، والجمع، وكذا، يقال، بفتح…), so «وَلَدُ النَّاقَةِ إِذَا فُصِلَ عَنْ أُمِّهِ» keeps its condition.
 
 ## Wrong choices
