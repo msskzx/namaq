@@ -17,6 +17,8 @@ import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET } from '@shared/
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
 import InTurn from '@/ui/InTurn';
 import peoplePairs from '@shared/peoplePairs.json';
+import feedItemLists from '@shared/feedLists.json';
+import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, CARD_CAP_SHARE, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
@@ -132,7 +134,7 @@ import { prophetStory } from '@/lib/prophets';
 import gharib from '@shared/data/quran/gharib';
 import { gharibPassage, wordsOf as gharibWordsOf } from '@shared/quran/gharib';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
-import { mukhtarHeading, mukhtarOfRoot } from '@shared/lexicon/mukhtar';
+import { mukhtarHeading } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
 import { mukhtarSource } from './MukhtarCard';
 import Preserved from '@/ui/Preserved';
@@ -1259,14 +1261,6 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
   );
 }
 
-const GHARIB_WORDS = 3;
-const GHARIB_CHARS = 240;
-const GHARIB_AYAH = 30;
-const gharibItems = () => gharib.entries.flatMap((entry, at) => {
-  const [[ayah, from, to], ...more] = entry[4];
-  return !more.length && to - from < GHARIB_WORDS && entry[3].length <= GHARIB_CHARS && ayahMushafWords(`${entry[0]}:${ayah}`).length <= GHARIB_AYAH ? [String(at)] : [];
-});
-
 function GharibPost({ id, palette }: { id: string; palette: Palette }) {
   const entry = gharib.entries[Number(id)];
   if (!entry) return null;
@@ -1287,25 +1281,6 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
     </Post>
   );
 }
-
-const LEXICON_AYAH = GHARIB_AYAH;
-const lexiconEntryOf = (text: string) => {
-  const roots = [...new Set(text.split('+').map(lemma => wordCounts.lemmas[Number(lemma)]?.[2]).filter(Boolean))];
-  return roots.length === 1 ? mukhtarOfRoot(roots[0]) : null;
-};
-
-const lexiconItems = () => {
-  const seen = new Set<number>();
-  return wordCounts.ayat.flatMap((ayat, s) => ayat.flatMap((text, a) => {
-    const key = `${s + 1}:${a + 1}`;
-    if (ayahMushafWords(key).length > LEXICON_AYAH) return [];
-    const word = text.split(' ').findIndex(entry => {
-      const found = lexiconEntryOf(entry);
-      return !!found && !seen.has(found.at) && !!seen.add(found.at);
-    });
-    return word < 0 ? [] : [`${key}:${word}`];
-  }));
-};
 
 const spanOf = (at: number[]): [number, number] => [Math.min(...at), Math.max(...at)];
 
@@ -1508,8 +1483,8 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   lives: () => peoplePairs.lives,
   meet: () => peoplePairs.meet,
   ring: () => ringList_().map(ring => ring.id),
-  gharib: gharibItems,
-  lexicon: lexiconItems,
+  gharib: () => feedItemLists.gharib,
+  lexicon: () => feedItemLists.lexicon,
   tuhfa: () => TUHFA_PASSAGES.map(passage => passage.id),
   adhkar: () => ADHKAR.map(item => item.id),
   'hadith-term': () => HADITH_TERMS.map(term => term.name),

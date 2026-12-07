@@ -65,9 +65,27 @@ export function pageGroups(items: (ReaderItem | MushafItem)[], top?: number): (W
 }
 
 
+const pageAyat = new WeakMap<MushafItem[], Map<number | undefined, Map<string, string[]>>>();
+
+function ayatOfPage(items: MushafItem[], top?: number): Map<string, string[]> {
+  const tops = pageAyat.get(items) ?? new Map<number | undefined, Map<string, string[]>>();
+  pageAyat.set(items, tops);
+  let ayat = tops.get(top);
+  if (!ayat) {
+    ayat = new Map();
+    for (const line of pageGroups(items, top)) for (const group of line ?? []) {
+      if (!group.word) continue;
+      const key = `${group.surah}:${group.ayah}`;
+      ayat.set(key, [...ayat.get(key) ?? [], group.word]);
+    }
+    tops.set(top, ayat);
+  }
+  return ayat;
+}
+
 export function ayahWords(key: string, page: { items: MushafItem[] }, top?: number): string[] {
   const [surah, ayah] = key.split(':').map(Number);
-  return pageGroups(page.items, top).flatMap(line => line?.filter(group => group.word && group.surah === surah && group.ayah === ayah).map(group => group.word) ?? []);
+  return [...ayatOfPage(page.items, top).get(`${surah}:${ayah}`) ?? []];
 }
 
 export async function pageOfAyah(
