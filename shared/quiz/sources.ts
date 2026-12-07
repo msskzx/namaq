@@ -5,6 +5,7 @@ import { SURAH_NAMES } from '../quran/surahNames';
 import { citationInBook } from '../readerBooks';
 import type { ReaderBookId } from '../bookReader';
 import type { Passage } from '../bookText';
+import { SOURCES } from '../sources';
 
 export type InBook = { book: ReaderBookId; printed: string };
 
@@ -66,6 +67,18 @@ export type ReferenceLine = { text: string; words?: Passage | readonly Passage[]
 
 export const MUSHAF_LINE = 'المصحف';
 
+export function listedEdition(book: string, url?: string): string | undefined {
+  const books = SOURCES.filter(source => source.group === 'books');
+  const named = books.filter(source => source.title.ar === book);
+  const home = (source: (typeof SOURCES)[number]) => source.link.url.replace(/\/index\.html$/, '');
+  const linked = url ? books.filter(source => url === source.link.url || url.startsWith(`${home(source)}/`)) : [];
+  const listed = named.length === 1 ? named : linked;
+  return listed.length === 1 ? listed[0].edition : undefined;
+}
+
+export const editionsOf = (quotes: readonly { url?: string }[]) =>
+  [...new Set(quotes.flatMap(quote => (quote.url ? [listedEdition('', quote.url) ?? ''] : [])).filter(Boolean))];
+
 export function referenceGroups(sources: QuizSource[]): { title: string; lines: ReferenceLine[]; places: string[]; editions: string[]; fit?: string[] }[] {
   const groups = new Map<string, ReferenceLine[]>();
   const placesOf = new Map<string, string[]>();
@@ -94,7 +107,8 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
     else lines.push({ text: source.quote ? `«${source.quote}»${at ? `، ${at}` : ''}` : at, ...words, ...((words.words || words.cited) && at ? { cite: at } : {}) });
     groups.set(title, lines);
     const printed = editions.get(title) ?? [];
-    if (source.edition && !printed.includes(source.edition)) editions.set(title, [...printed, source.edition]);
+    const edition = source.edition ?? listedEdition(source.book, source.url);
+    if (edition && !printed.includes(edition)) editions.set(title, [...printed, edition]);
   }
   return [...groups].map(([title, lines]) => ({
     title, places: placesOf.get(title) ?? [], editions: editions.get(title) ?? [], ...(fits.has(title) && { fit: fits.get(title) }),

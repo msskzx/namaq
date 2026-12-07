@@ -7,7 +7,6 @@ import { ArrowLeftRight, Bookmark, GalleryHorizontal, RotateCwSquare, Send, Unfo
 import TreeIcon from './TreeIcon';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
-import { branchesHref } from '@shared/quran/branches';
 import { matrixOnly } from '@shared/quran/branchVerdicts';
 import TreeCard, { type Lane } from './TreeCard';
 import type { NodeActions } from './BranchTree';
@@ -20,7 +19,6 @@ import PageProgress, { PAGE_PROGRESS } from './PageProgress';
 import { useTopBarSpace } from '@/ui/TopBar';
 import { StudioButton, StudioControls, StudioProgress } from './Studio';
 import { aroundOf, cardOf, evidenceOf, growthParts, isSaved, matrixReading, toggleSaved, withPathReading } from '@/lib/branches';
-import { WEBSITE } from '@/lib/website';
 import { compareTargetsFor, type CompareTarget } from '@/lib/compare';
 import { setIntent } from '@/lib/intent';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
@@ -283,14 +281,13 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   };
 
   const share = (at: BranchPiece) => {
-    const link = `${at.text}\n${WEBSITE}${branchesHref(at.id)}`;
     if (modeOf(at) === 'matrix') {
       const { presentation } = cardOf(at, list);
-      shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} />, link });
+      shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} /> });
       return;
     }
     const draw = shareRef.current;
-    if (draw) shareCard({ content: () => draw(), link, onVideo: embedded ? undefined : () => void openVideo() });
+    if (draw) shareCard({ content: () => draw(), onVideo: embedded ? undefined : () => void openVideo() });
   };
 
   const track = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));

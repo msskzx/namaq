@@ -287,18 +287,18 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PreviewBody` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:74](../mobile/src/components/AyahPreviewSheet.tsx#L74) |
 | `Itqan` | افتح ‹› ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/BalaghaSheet.tsx:92](../mobile/src/components/BalaghaSheet.tsx#L92) |
 | `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:108](../mobile/src/components/BalaghaSheet.tsx#L108) |
-| `SideHead` | (onPress) | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:96](../mobile/src/components/CompareCard.tsx#L96) |
-| `SideHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:97](../mobile/src/components/CompareCard.tsx#L97) |
-| `LaneHead` | اقرأ ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:108](../mobile/src/components/CompareCard.tsx#L108) |
-| `LaneHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:109](../mobile/src/components/CompareCard.tsx#L109) |
-| `CompareCard` | افتح في المتشابهات | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:331](../mobile/src/components/CompareCard.tsx#L331) |
+| `SideHead` | (onPress) | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:87](../mobile/src/components/CompareCard.tsx#L87) |
+| `SideHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:88](../mobile/src/components/CompareCard.tsx#L88) |
+| `LaneHead` | اقرأ ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:99](../mobile/src/components/CompareCard.tsx#L99) |
+| `LaneHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:100](../mobile/src/components/CompareCard.tsx#L100) |
+| `CompareCard` | افتح في المتشابهات | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:322](../mobile/src/components/CompareCard.tsx#L322) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
 | `Cell` | قراءة ‹› ‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/MatrixCard.tsx:154](../mobile/src/components/MatrixCard.tsx#L154) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:103](../mobile/src/components/MutashabihFace.tsx#L103) |
 | `PairPost` | (compare) | [مقارنة السور](feature-map/compare.md) | [components/PairPost.tsx:18](../mobile/src/components/PairPost.tsx#L18) |
 | `PathAyat` | قارن ‹› | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:71](../mobile/src/components/PathAyat.tsx#L71) |
 | `PathAyat` | (onPick) | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:74](../mobile/src/components/PathAyat.tsx#L74) |
-| `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:186](../mobile/src/components/TreePager.tsx#L186) |
+| `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:184](../mobile/src/components/TreePager.tsx#L184) |
 | `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:127](../mobile/src/components/WordSheet.tsx#L127) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:12](../mobile/src/ui/OpenInBook.tsx#L12) |
 | `TopBar` | أدوات القرآن | [القرآن](feature-map/quran.md) | [ui/TopBar.tsx:60](../mobile/src/ui/TopBar.tsx#L60) |
@@ -311,13 +311,13 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahMenuHost` |  | sheet `AyahSheet` | [components/AyahMenuHost.tsx:125](../mobile/src/components/AyahMenuHost.tsx#L125) |
 | `AyahMenuHost` |  | sheet `NoteSheet` | [components/AyahMenuHost.tsx:126](../mobile/src/components/AyahMenuHost.tsx#L126) |
 | `AyahMenuHost` |  | sheet `TopicSheet` | [components/AyahMenuHost.tsx:127](../mobile/src/components/AyahMenuHost.tsx#L127) |
-| `CompareCard` |  | sheet `ChoiceSheet` | [components/CompareCard.tsx:364](../mobile/src/components/CompareCard.tsx#L364) |
-| `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:365](../mobile/src/components/CompareCard.tsx#L365) |
+| `CompareCard` |  | sheet `ChoiceSheet` | [components/CompareCard.tsx:355](../mobile/src/components/CompareCard.tsx#L355) |
+| `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:356](../mobile/src/components/CompareCard.tsx#L356) |
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
 | `MarkLegend` |  | sheet `HelpSheet` | [components/MarkLegend.tsx:17](../mobile/src/components/MarkLegend.tsx#L17) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:74](../mobile/src/components/PathAyat.tsx#L74) |
-| `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:354](../mobile/src/components/TreePager.tsx#L354) |
-| `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:355](../mobile/src/components/TreePager.tsx#L355) |
+| `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:351](../mobile/src/components/TreePager.tsx#L351) |
+| `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:352](../mobile/src/components/TreePager.tsx#L352) |
 | `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:55](../mobile/src/ui/Card.tsx#L55) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
 

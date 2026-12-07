@@ -14,7 +14,6 @@ import MatrixCard, { MatrixShare } from './MatrixCard';
 import { shareCard } from '@/lib/shareImage';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { ayahOf, isSaved, matrixOf, toggleSaved, type Presentation } from '@/lib/branches';
-import { WEBSITE } from '@/lib/website';
 import { EMPTY_LIST, listShowing } from '@/lib/branchList';
 import type { Size } from '@/lib/camera';
 import { around as aroundSetting } from '@/lib/settings';
@@ -205,7 +204,7 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   const hosted = useCardRow();
   const piece = useTreePiece(question.phrase);
   const text = question.tree.words.join(' ');
-  const share = () => shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} />, link: `${text}\n${WEBSITE}${branchesHref(piece?.id ?? question.phrase ?? text)}` });
+  const share = () => shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} /> });
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>

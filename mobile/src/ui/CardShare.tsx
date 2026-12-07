@@ -43,7 +43,7 @@ export function PictureRefs({ sources, palette }: { sources: Source[]; palette: 
   const unnamed = (place: string, book: string) => (place.startsWith(`${book}، `) ? place.slice(book.length + 2)
     : /^ [٠-٩]/.test(place.slice(book.length)) && place.startsWith(book) ? `رقم${place.slice(book.length)}`
     : /^[٠-٩، ]+$/.test(place) ? `ص ${place}` : place);
-  const printing = (edition: string, book: string) => unnamed(edition, book).split(/\. (?=النص|الفقرة|المادة)/)[0];
+  const printing = (edition: string, book: string) => unnamed(edition, book).split(/\. (?=النص|الفقرة|المادة)|؛ (?=من نسخة)/)[0];
   const placed = new Set(merged.filter(book => book.places?.length).map(book => bookOf(book.line)));
   const dropped = merged.filter(book => !book.places?.length && placed.has(bookOf(book.line)));
   const books = merged.filter(book => !dropped.includes(book)).map(book => {

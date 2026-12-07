@@ -217,7 +217,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 96,
+  "line": 87,
   "owner": "SideHead",
   "key": "onPress",
   "label": null,
@@ -228,7 +228,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 97,
+  "line": 88,
   "owner": "SideHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -239,7 +239,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 108,
+  "line": 99,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "اقرأ ‹› في المصحف",
@@ -250,7 +250,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 109,
+  "line": 100,
   "owner": "LaneHead",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -261,7 +261,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 331,
+  "line": 322,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في المتشابهات",
@@ -2776,7 +2776,7 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 221,
+  "line": 220,
   "owner": "QuizFeedback",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -3353,7 +3353,7 @@
  },
  {
   "file": "mobile/src/components/TreePager.tsx",
-  "line": 186,
+  "line": 184,
   "owner": "TreePager",
   "key": "openCompare",
   "label": null,
@@ -3454,7 +3454,7 @@
  },
  {
   "file": "mobile/src/components/stories/StoryParts.tsx",
-  "line": 91,
+  "line": 87,
   "owner": "StoryLinkRow",
   "key": "onPress",
   "label": null,
@@ -4440,7 +4440,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 59,
+  "line": 52,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -5038,7 +5038,7 @@
  },
  {
   "file": "mobile/src/screens/words.tsx",
-  "line": 77,
+  "line": 76,
   "owner": "WordRow",
   "key": "onPress",
   "label": "‹›، ‹› مرة",

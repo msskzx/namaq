@@ -24,7 +24,6 @@ export const WORDS_SHOWN = 40;
 
 // see docs/plans/word-counts-app.md
 const source = sourceById(WORDS_SOURCE);
-const WEBSITE = 'https://namaq.vercel.app';
 
 type Row = { kind: 'surah'; surah: number } | { kind: 'word'; lemma: number; at?: number };
 
@@ -50,7 +49,7 @@ export default function WordsScreen() {
   }, [query, gharibOn]);
   const books = [{ line: GHARIB_BOOK, quotes: [{ text: `${GHARIB_BOOK}، ${GHARIB_EDITION}.` }] }, { line: MUFRADAT_BOOK, quotes: [{ text: `${MUFRADAT_BOOK}، ${MUFRADAT_EDITION}.` }] }];
   const counts = source ? [{ line: source.title.ar, quotes: WORDS_COUNTING.map(text => ({ text })),
-    links: [{ label: source.link.label, url: source.link.url }, { label: 'المصادر والتراخيص', url: `${WEBSITE}/attributions#${WORDS_SOURCE}` }] }] : [];
+    links: [{ label: source.link.label, url: source.link.url }] }] : [];
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ألفاظ القرآن', label: 'ابحث عن كلمة في القرآن' }} />

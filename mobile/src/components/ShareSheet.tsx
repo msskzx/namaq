@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Image, Platform, ScrollView, Share, View } from 'react-native';
+import { Image, Platform, ScrollView, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { captureRef } from 'react-native-view-shot';
-import { Clapperboard, ImageDown, Link, ListVideo, Send } from 'lucide-react-native';
+import { Clapperboard, ImageDown, ListVideo, Send } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import LoadingDots from '@/ui/LoadingDots';
 import { CLOSE_MS, FullScreen } from '@/ui/Sheet';
@@ -75,7 +75,6 @@ export default function ShareSheet() {
     else afterClose.after(MODAL_GAP + CLOSE_MS, onVideo);
   };
   const dismissed = () => { const next = pending.current; pending.current = null; next?.(); };
-  const link = () => { if (request?.link) void Share.share({ message: request.link }); };
   const paged = request?.paged;
   const pictures = useMemo(() => paged?.(cardWidth), [paged, cardWidth]);
   const shownShot = shots ? shots[shown] : shot;
@@ -128,7 +127,6 @@ export default function ShareSheet() {
           {paged && <IconButton centre={roundCentre(true)} name="احفظ" Icon={ImageDown} label="احفظ الصور في الجهاز" onPress={saveAll} tone="ink" disabled={!shots || saved === 'saving'} />}
           {request?.onVideo && <IconButton centre={roundCentre(true)} name="فيديو" label="مشاركة كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
           {request?.onPageVideo && <IconButton centre={roundCentre(true)} name="فيديو الصفحة" label="مشاركة الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}
-          {request?.link && <IconButton centre={roundCentre(true)} name="الرابط" label="مشاركة الرابط" onPress={link} Icon={Link} tone="ink" />}
         </View>
       </View>
     </FullScreen>

@@ -3,9 +3,10 @@ import { CHOICE_KINDS } from './kinds';
 import { seededRandom } from './feedQuiz';
 import { branchQuestions } from './branchQuestions';
 import { quizTrees } from './treeScope';
-import { ayahPlace, citeSource, mergeSources, mushafSource, MUSHAF_BOOK, notesOf, referenceGroups, sourceEntries, withNote, type QuizSource } from './sources';
+import { ayahPlace, citeSource, editionsOf, mergeSources, mushafSource, MUSHAF_BOOK, notesOf, referenceGroups, sourceEntries, withNote, type QuizSource } from './sources';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
+import { SOURCES } from '../sources';
 
 const ALL = { range: null, filters: {} };
 const findable = (source: QuizSource) => !!source.book.trim() && !!source.at?.trim();
@@ -48,8 +49,25 @@ describe('how a reference is written', () => {
   });
 
   it('names who says the words before them (owner, 2026-11-20)', () => {
-    const [group] = referenceGroups([{ book: 'سير أعلام النبلاء', at: '١/٤١', quote: 'إن لكل نبي حواريًا', by: 'قال النبي ﷺ:' }]);
-    expect(group.lines.map(line => line.text)).toEqual(['قال النبي ﷺ:', '«إن لكل نبي حواريًا»، ١/٤١']);
+    const [group] = referenceGroups([{ book: 'سير أعلام النبلاء', at: '١/٤١', quote: 'إن لكل نبي حواريًا', by: 'قال النبي ﷺ:', edition: 'مؤسسة الرسالة' }]);
+    expect(group.lines.map(line => line.text)).toEqual(['قال النبي ﷺ:', '«إن لكل نبي حواريًا»، ١/٤١', 'مؤسسة الرسالة']);
+  });
+
+  it('gives a book cited without its printing the one edition shared/sources.ts lists for it, found by name or by link, and none to a data set (owner, 2026-12-07: share with the full reference)', () => {
+    const siyar = SOURCES.find(source => source.id === 'siyar')!;
+    expect(referenceGroups([citeSource({ text: '', cite: 'سير أعلام النبلاء، السيرة ١، ص ٢٩٧' })])[0].editions).toEqual([siyar.edition]);
+    const listed = SOURCES.filter(source => source.group === 'books' && source.link.url.startsWith('https://shamela.ws/book/'));
+    expect(listed.length).toBeGreaterThan(0);
+    for (const source of listed)
+      expect(referenceGroups([{ book: 'اسم مختصر', at: 'ص ١', url: `${source.link.url}/1` }])[0].editions).toEqual(source.edition ? [source.edition] : []);
+    const twice = [...new Set(SOURCES.map(source => source.title.ar))].filter(title => SOURCES.filter(source => source.title.ar === title).length > 1);
+    expect(twice.length).toBeGreaterThan(0);
+    for (const title of twice) expect(referenceGroups([{ book: title, at: 'ص ١' }])[0].editions).toEqual([]);
+    const tibyan = SOURCES.find(source => source.id === 'tibyan-ayman')!;
+    expect(editionsOf([{ url: tibyan.link.url.replace('index.html', 's7.html#p73') }, { url: tibyan.link.url }])).toEqual([tibyan.edition]);
+    const data = SOURCES.filter(source => source.group !== 'books' && source.edition);
+    expect(data.length).toBeGreaterThan(0);
+    for (const source of data) expect(referenceGroups([{ book: source.title.ar, at: '١' }])[0].editions).toEqual([]);
   });
 
   it('writes out where in each book and its printing, each once, for a share picture that cannot be opened', () => {
