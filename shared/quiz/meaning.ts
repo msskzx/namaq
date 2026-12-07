@@ -3,7 +3,7 @@ import gharib from '../data/quran/gharib';
 import corpus from '../quran/quranText/corpus';
 import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
-import { GHARIB_BOOK, gharibPage, type GharibEntry } from '../quran/gharib';
+import { GHARIB_BOOK, gharibMeaning, gharibPage, type GharibEntry } from '../quran/gharib';
 import { num } from '../quran/arabicNumber';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { shuffle, type Random } from './random';
@@ -43,7 +43,7 @@ function question(asked: number, others: number[], random: Random): ChoiceQuesti
     ayahKey: place.key,
     look: { view: 'word', key: place.key, word: place.from },
     explains,
-    sources: [{ book: GHARIB_BOOK, author: 'ابن قتيبة', at: `ص ${num(entry[1])}`, quote: gharib.meanings[asked], url: gharibPage({ id: entry[2] }) }],
+    sources: [{ book: GHARIB_BOOK, author: 'ابن قتيبة', at: `ص ${num(entry[1])}`, quote: gharib.meanings[asked], words: gharibMeaning(gharib, asked), url: gharibPage({ id: entry[2] }) }],
     evidence: { claimKeys: [] },
   };
 }
