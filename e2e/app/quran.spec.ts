@@ -429,12 +429,21 @@ test.describe('a long story compare', () => {
 
 test('a prophet story dot shows its ayat, which open in the mushaf', async ({ page }) => {
   await open(page, '/prophets');
-  await expect(page.getByRole('button', { name: /^اختر نبيًّا:/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'موسى عليه السلام' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('button', { name: new RegExp(`^إغراق فرعون وجنوده، ${S(2)}`) }).click();
   const read = page.getByRole('button', { name: new RegExp(`^افتح ${S(2)}`) }).first();
   await expect(read).toBeVisible();
   await read.click();
   await mushafAt(page, '2', 8);
+});
+
+// The prophets page searches in its top bar, with no title (owner, 2026-11-23 top bar rule; layout ب١ 2026-12-06).
+test('the prophets page finds an event of another prophet and opens it there', async ({ page }) => {
+  await open(page, '/prophets');
+  await page.getByLabel('ابحث في قصص الأنبياء').fill('السفينة');
+  await page.getByRole('link', { name: /، نوح عليه السلام$/ }).first().click();
+  await expect(page.getByRole('tab', { name: 'نوح عليه السلام' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: /^افتح / }).first()).toBeVisible();
 });
 
 test("the words page opens on the words Ibn Qutaybah explains, in his book's order, each with his words (owner, 2026-12-06)", async ({ page }) => {
