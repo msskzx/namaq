@@ -34,11 +34,11 @@ export function citedPages(cite: string): CitedPages {
   return { volume, pages };
 }
 
-const WORD = /[\p{L}\p{M}\p{N}]/u;
+const EDGE = /^$|[\s\p{P}\p{S}]/u;
 
 export function holdsWhole(page: string, piece: string): boolean {
   for (let at = page.indexOf(piece); at >= 0; at = page.indexOf(piece, at + 1)) {
-    if (!WORD.test(page[at - 1] ?? '') && !WORD.test(page[at + piece.length] ?? '')) return true;
+    if (EDGE.test(page[at - 1] ?? '') && EDGE.test(page[at + piece.length] ?? '')) return true;
   }
   return false;
 }
