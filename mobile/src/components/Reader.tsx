@@ -38,6 +38,7 @@ import RecitePill, { RECITE_BAR } from './recite/RecitePill';
 import FloatingBar from '@/ui/FloatingBar';
 import IconButton from '@/ui/IconButton';
 import { useRecite } from './recite/useRecite';
+import { useVoiceRecite } from './recite/useVoiceRecite';
 import { listen, readListening, useListening } from '@/lib/listen';
 import { firstAyahOfPage, PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
 import { spreadOf } from '@shared/quran/readerPage';
@@ -168,6 +169,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       if (reviewing) { if (reviewNext) jump({ page: pageOfAyah(markAyah(reviewNext)) ?? page, key: reviewNext, mark: false }, 'review'); }
       else if (page < PAGES) turnTo(page + 1);
     } });
+  const voice = useVoiceRecite({ model, position: reviewing ? null : position, setPosition, onPastEnd: () => { if (page < PAGES) turnTo(page + 1); } });
   const { view, boxes, checked, setChecked } = recite;
   const writeKey = recite.write?.key ?? null;
   const keyboard = useKeyboardHeight(reciting && writing);
@@ -496,7 +498,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
         <FloatingBar id="recite" label="أدوات التسميع" Icon={EyeOff} screen={size} clear={barClear} palette={palette}
           start={{ x: size.width / 2, y: size.height - barClear.bottom - RECITE_BAR / 2 }}>
           {fold => (
-            <RecitePill recite={recite} writing={writing} onWriting={toggleWriting} onClose={stopRecite} onRestart={reviewing ? undefined : restartPage} palette={palette} onFold={fold}
+            <RecitePill recite={recite} voice={reviewing ? undefined : voice} writing={writing} onWriting={toggleWriting} onClose={stopRecite} onRestart={reviewing ? undefined : restartPage} palette={palette} onFold={fold}
               more={reviewing ? !!reviewNext : page < PAGES} after={reviewing ? { Icon: ArrowLeft, label: 'الآية المنسية التالية', name: 'آية منسية' } : undefined}
               lead={reviewing ? (
                 <View accessible accessibilityLabel={`مراجعة ${num(reviewAt)} من ${num(reviewTotal)}`} style={{ alignItems: 'center', paddingHorizontal: 4, flexShrink: 0 }}>

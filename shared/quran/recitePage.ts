@@ -11,6 +11,7 @@ export type PageModel = {
 };
 
 const isSign = (word: string) => word === HIZB;
+const TITLE_STEPS_WITH_BASMALA = 2;
 
 export function pageModel(data: MushafPage, top?: number): PageModel {
   const lines = pageGroups(data.items, top);
@@ -26,10 +27,12 @@ export function pageModel(data: MushafPage, top?: number): PageModel {
   }));
   const titles = new Map<number, number>();
   data.items.forEach((item, at) => {
-    if ('surah' in item) titles.set(item.surah, data.items[at + 1] && 'basmala' in data.items[at + 1] ? 2 : 1);
+    if ('surah' in item) titles.set(item.surah, data.items[at + 1] && 'basmala' in data.items[at + 1] ? TITLE_STEPS_WITH_BASMALA : 1);
   });
   return { lines, order, words, signs, titles };
 }
+
+export type SpokenStep = { key: string; place: number | null; words: string[] };
 
 export function reciteView(model: PageModel, position: RecitePosition) {
   const titled: ReadonlyMap<number, number> = new Map([...model.titles].filter(([surah]) => `${surah}:1` !== position.start));
@@ -77,6 +80,20 @@ export function reciteView(model: PageModel, position: RecitePosition) {
     },
     nextWord: (): RecitePosition | null => (upcoming ? reveal(upcoming) : null),
   };
+}
+
+export function spokenSteps(model: PageModel, position: RecitePosition, basmala: readonly string[]): SpokenStep[] {
+  const { titled, upcoming } = reciteView(model, position);
+  if (position.gaps || !upcoming) return [];
+  return model.order.slice(model.order.indexOf(upcoming)).flatMap(key => {
+    const lead = key.endsWith(':1') ? titled.get(Number(key.split(':')[0])) ?? 0 : 0;
+    const texts = model.lines.flatMap(line => line?.filter(group => group.word && `${group.surah}:${group.ayah}` === key).map(group => group.word!) ?? []);
+    const after = key === upcoming ? position.words : 0;
+    const titleSteps: SpokenStep[] = Array.from({ length: lead }, (_, at) => ({ key, place: null, words: at + 1 === TITLE_STEPS_WITH_BASMALA ? [...basmala] : [] }))
+      .filter((_, at) => at + 1 > after);
+    const wordSteps = texts.flatMap((word, at): SpokenStep[] => (isSign(word) || lead + at + 1 <= after ? [] : [{ key, place: texts.slice(0, at).filter(text => !isSign(text)).length, words: [word] }]));
+    return [...titleSteps, ...wordSteps];
+  });
 }
 
 export function joinModels(models: PageModel[]): PageModel {

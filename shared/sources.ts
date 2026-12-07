@@ -68,6 +68,7 @@ const USE = {
   mustalah: { ar: 'منظومة البيقوني ومصطلحات الحديث، في تطبيق الهاتف', en: 'al-Bayquniyya and the hadith terms, in the phone app' },
   forty: { ar: 'الأربعون النووية ورواياتها في كتب الحديث، في تطبيق الهاتف', en: 'al-Nawawi’s Forty and their records in the hadith books, in the phone app' },
   sahih: { ar: 'الصحيحان كاملين: الكتب والأبواب والأحاديث', en: 'the two Sahihs whole: their kitabs, babs and hadith', href: '/hadith' },
+  voice: { ar: 'التسميع بالصوت في تطبيق الهاتف', en: 'voice recite mode in the phone app' },
   everywhere: { ar: 'كل الصفحات', en: 'every page' },
 } satisfies Record<string, SourceUse>;
 
@@ -440,7 +441,24 @@ export const SOURCES: Source[] = [
     id: 'expo-audio', group: 'code',
     title: { ar: 'expo-audio', en: 'expo-audio' }, author: { ar: 'Expo', en: 'Expo' },
     link: { url: 'https://docs.expo.dev/versions/latest/sdk/audio/', label: 'docs.expo.dev' },
-    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.listen],
+    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.listen, USE.voice],
+  },
+  {
+    id: 'tajweed-v2', group: 'data',
+    title: { ar: 'نموذج HisnLabs Tajweed v2 لسماع التلاوة', en: 'HisnLabs Tajweed v2 recitation model' },
+    author: { ar: 'HisnLabs', en: 'HisnLabs' },
+    link: { url: 'https://huggingface.co/Hisnlabs/tajweed-v2', label: 'huggingface.co' },
+    licence: {
+      ar: 'Apache-2.0. يُنزَّل مرة واحدة ويعمل على الجهاز فقط.',
+      en: 'Apache-2.0. Downloaded once; it runs on the device only.',
+    },
+    uses: [USE.voice],
+  },
+  {
+    id: 'onnxruntime-react-native', group: 'code',
+    title: { ar: 'ONNX Runtime React Native', en: 'ONNX Runtime React Native' }, author: { ar: 'Microsoft', en: 'Microsoft' },
+    link: { url: 'https://onnxruntime.ai', label: 'onnxruntime.ai' },
+    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.voice],
   },
   {
     id: 'tanzil', group: 'quran',

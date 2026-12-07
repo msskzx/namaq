@@ -66,6 +66,7 @@
     },
     "plugins": [
       "expo-router",
+      "onnxruntime-react-native",
       "expo-font",
       "expo-sqlite",
       "expo-sharing",
@@ -112,8 +113,8 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false,
-          "recordAudioAndroid": false,
+          "microphonePermission": "يستمع نمق إلى تلاوتك ليتابعها كلمةً كلمة في التسميع، ويجري ذلك على جهازك فقط ولا يُرسل الصوت إلى أي مكان.",
+          "recordAudioAndroid": true,
           "enableBackgroundPlayback": true
         }
       ],
