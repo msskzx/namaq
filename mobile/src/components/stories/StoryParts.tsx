@@ -4,7 +4,7 @@ import { DrawnReport, scenePictures } from '@/components/HadithScene';
 import { SahihWords } from '@/components/Sahih';
 import { reportWords } from '@shared/hadith/reportText';
 import { BookMarked, ChevronLeft, Send } from 'lucide-react-native';
-import { goTo } from '@/lib/ways';
+import { openStory } from '@/lib/ways';
 import TapRow from '@/ui/TapRow';
 import IconButton from '@/ui/IconButton';
 import { shareCard, type SharePaged } from '@/lib/shareImage';
@@ -88,7 +88,7 @@ export function StoryLinkRow({ story, palette, first = false }: { story: AppStor
     </View>
   );
   return (
-    <TapRow onPress={() => goTo({ pathname: '/story', params: { slug: story.slug } })} role="link" label={story.name}
+    <TapRow onPress={() => openStory(story.slug)} role="link" label={story.name}
       style={{ alignItems: 'center', gap: 8, paddingVertical: 8, ...(first ? {} : { borderTopWidth: 1, borderColor: `${palette.rule}70` }) }}>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{story.name}</Text>

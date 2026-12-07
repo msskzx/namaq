@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Line, Polygon } from 'react-native-svg';
-import { goTo } from '@/lib/ways';
+import { openPerson } from '@/lib/ways';
 import { stepClause, tieName, turned, type GraphNode, type JoinStep as Step, type StepKind, type Tie } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import Pickable from '@/ui/Pickable';
@@ -178,7 +178,7 @@ export default function TiesChain({ nodes, steps, first, picked, width, palette,
       {nodes.map(slug => {
         const node = GRAPH.nodes.get(slug)!;
         const at = place.get(slug)!;
-        const open = onFocus ? () => toggle([slug]) : node.inApp && linked ? () => goTo({ pathname: '/ties', params: { slug } }) : () => setShown(sentenceOf(slug));
+        const open = onFocus ? () => toggle([slug]) : node.inApp && linked ? () => openPerson(slug) : () => setShown(sentenceOf(slug));
         return (
           <View key={slug} onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); if (h !== at.h && (h > NODE_H || tall[slug])) setTall(t => ({ ...t, [slug]: h })); }}
             style={{ position: 'absolute', left: at.x - at.w / 2, top: at.y - at.h / 2, width: at.w, minHeight: NODE_H, justifyContent: 'center', alignItems: inCard ? 'center' : 'stretch', opacity: focus.length && !focus.includes(slug) && !steps.some(step => lit(step) && (step.from === slug || step.to === slug)) ? DIM : 1 }}>

@@ -13,7 +13,7 @@ import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
 import LitAyat from '@/components/quran/text/LitAyat';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { openAyahPage, goTo } from '@/lib/ways';
+import { openAyahPage, goTo, openBattle } from '@/lib/ways';
 import { placeSources } from '@shared/drawingCards';
 import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
@@ -233,7 +233,6 @@ function ties(person: AppPerson) {
   ].filter(tie => tie.links.length > 0);
 }
 
-
 const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
 
 export function PersonNames({ person, palette, others = true }: { person: AppPerson; palette: Palette; others?: boolean }) {
@@ -288,7 +287,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const width = usePageWidth();
   const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
   const showLink = (link: PersonLink) => setTie({ to: link.slug, link });
-  const showBattle = (link: PersonLink) => (linked && battleOf(link.slug) ? goTo({ pathname: '/battle', params: { slug: link.slug } }) : showLink(link));
+  const showBattle = (link: PersonLink) => (linked && battleOf(link.slug) ? openBattle(link.slug) : showLink(link));
   const [tiesView, setTiesView] = useState<DrawingOrText>('drawing');
   const [allStories, setAllStories] = useState(false);
   const lifeItems = useMemo(() => personLife(person), [person]);
@@ -392,8 +391,6 @@ function AyahPageLink({ keys, label, linked, palette }: { keys: string[]; label:
     ? <Button variant="plain" label={label} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
     : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{label}</Text>;
 }
-
-const openBattle = (slug: string) => goTo({ pathname: '/battle', params: { slug } });
 
 function heroSources(person: AppPerson) {
   const { book, part } = volumeLabel(person.entry.volume);

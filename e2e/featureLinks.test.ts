@@ -39,12 +39,17 @@ export default function One() {
   </>;
 }
 `);
+write('components/Routes.tsx', `
+export const here = path => path === '/person' || path !== '/battle';
+export const kind = path => { switch (path) { case '/story': return 1; default: return 0; } };
+export const odd = (s, slug) => [s ?? '/person?slug=x', slug && '/battle', '/story?slug=' + slug];
+`);
 write('app/_layout.tsx', `export default function Layout() { return null; }\n`);
 write('app/one.tsx', `import { lazyScreen } from '@/lib/lazy';\nexport default lazyScreen(() => require('@/screens/one'));\n`);
 write('app/two.tsx', `export default function Two() { return null; }\n`);
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
-const { links, sheets } = extractLinks(root);
+const { links, sheets, routes } = extractLinks(root);
 const found = (route: string) => links.filter(link => link.route === route);
 
 describe('finding links in the code', () => {
@@ -68,6 +73,11 @@ describe('finding links in the code', () => {
   it('keeps for each route the way its own call opens it', () => {
     expect(found('/battle').find(link => link.file === 'screens/one.tsx')).toMatchObject({ how: 'goTo' });
     expect(found('/person')).toMatchObject([{ how: 'push' }]);
+  });
+
+  it('lists every route written in the code, except where a route is only compared', () => {
+    const written = routes.filter(item => item.file === 'components/Routes.tsx').map(item => item.route).sort();
+    expect(written).toEqual(['/battle', '/person', '/story']);
   });
 
   it('follows a screen loaded by require and a component re-exported from another file', () => {

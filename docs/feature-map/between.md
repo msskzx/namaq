@@ -6,9 +6,8 @@
 flowchart RL
   me["بين عدة أشخاص"]
   style me stroke-width:3px
-  me -- "…" --> out0["الصلات"]
+  me -- "افتح ترجمة ‹›" --> out0["الترجمة"]
   me -- "…" --> out1["التراجم"]
-  me -- "افتح ترجمة ‹›" --> out2["الترجمة"]
   me -.-> sheet0{{"PersonPickerSheet"}}
   me -.-> sheet1{{"TieSheet"}}
 ```
@@ -29,7 +28,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TiesChain` | (open) | [الصلات](ties.md) | [components/TiesChain.tsx:181](../../mobile/src/components/TiesChain.tsx#L181) |
+| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:181](../../mobile/src/components/TiesChain.tsx#L181) |
 | `BetweenScreen` | (back) | [التراجم](tarajim.md) | [screens/between.tsx:73](../../mobile/src/screens/between.tsx#L73) |
 |  | افتح ترجمة ‹› | [الترجمة](person.md) | [screens/between.tsx:102](../../mobile/src/screens/between.tsx#L102) |
 

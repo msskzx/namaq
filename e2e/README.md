@@ -53,6 +53,7 @@ export DATABASE_URL=... DATABASE_URL_UNPOOLED=...
 - `app/party.spec.ts`: a host and a guest play a whole party quiz against `app/partyServer.ts`, which runs the worker's rules from `shared/party/rules.ts` in the test.
 - `app/utilities.spec.ts`: prayer times for a picked city, the qibla and the Hijri month.
 - `app/journeys.spec.ts`: every walk saved in `journeys/` with `npm run phone -- save`.
+- `app/featureCrawl.spec.ts`: every screen of the feature map, its names of people, battles and stories tapped: each opens its page (docs/feature-map.md, "Rules"). One test per screen, 3 to 16 seconds each; on its own (`E2E_ONLY=app npm run test:ui -- featureCrawl`) about 2.5 minutes in a cloud container, export included, and about 1.5 minutes of that is the walk.
 - `web/pages.spec.ts`: the same areas on the website, a smoke test per page.
 
 Every test fails on an uncaught page error or a console error (`errors` in each `fixtures.ts`).

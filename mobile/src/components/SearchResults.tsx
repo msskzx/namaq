@@ -20,7 +20,7 @@ import { openDhikr } from '@/lib/adhkar';
 import { bookState, useBooks } from '@/lib/books';
 import { dhikrById, dhikrSaying } from '@shared/adhkar';
 import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
-import { openIntent as go, openMushaf, openProphetStory, goTo } from '@/lib/ways';
+import { openIntent as go, openMushaf, openProphetStory, goTo, openPerson, openBattle, openStory, openSahih } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useDebounced } from '@/lib/hooks/useDebounced';
@@ -94,23 +94,23 @@ function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Pal
       return (
         <Pressable accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]} onPress={act(() => (hit.kind === 'event'
           ? openProphetStory(hit.slug, hit.event)
-          : goTo(hit.slug ? { pathname: '/story', params: { slug: hit.slug } } : { pathname: '/stories', params: { chapter: hit.chapter! } })))}>
+          : hit.slug ? openStory(hit.slug) : goTo({ pathname: '/stories', params: { chapter: hit.chapter! } })))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 13 }}>{hit.kind === 'event' ? hit.prophet : hit.chapter ? 'باب' : ''}</Text>
         </Pressable>
       );
     case 'person': case 'battle':
       return (
-        <TapRow role="link" label={hit.name} style={row} onPress={act(() => goTo({ pathname: hit.kind === 'person' ? '/person' : '/battle', params: { slug: hit.slug } }))}>
+        <TapRow role="link" label={hit.name} style={row} onPress={act(() => (hit.kind === 'person' ? openPerson(hit.slug) : openBattle(hit.slug)))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{hit.name}</Text>
           {hit.line ? <Text numberOfLines={1} style={{ flexShrink: 1, maxWidth: '50%', color: palette.muted, fontSize: 13, textAlign: 'left' }}>{hit.line}</Text> : null}
         </TapRow>
       );
     case 'hadith':
       return (
-        <TapRow role="link" style={row} onPress={act(() => goTo(hit.book === 'forty'
-          ? { pathname: '/hadith-forty', params: { n: String(hit.n) } }
-          : hit.n ? { pathname: '/hadith-sahih', params: { book: hit.book, n: String(hit.n) } } : { pathname: '/hadith-kitab', params: { book: hit.book, kitab: String(hit.kitab) } }))}>
+        <TapRow role="link" style={row} onPress={act(() => (hit.book === 'forty'
+          ? goTo({ pathname: '/hadith-forty', params: { n: String(hit.n) } })
+          : hit.n ? openSahih(hit.book, hit.n) : goTo({ pathname: '/hadith-kitab', params: { book: hit.book, kitab: String(hit.kitab) } })))}>
           <View style={{ flex: 1, gap: 2 }}>
             {hit.title ? <Preserved passage={hit.title} quran={palette.quote} lines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} /> : null}
             <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{hit.place}</Text>

@@ -40,7 +40,7 @@ import { drawnReport, reportHadith, revealedIn } from '@shared/stories/story';
 import { factSources } from '@shared/tarajim';
 import { bookState } from '@/lib/books';
 import { ayahCounts, ayahMushafWords, ayahText, pageOfAyah } from '@/lib/mushaf';
-import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, goTo } from '@/lib/ways';
+import { openBookAt, openIntent, openMushaf, openProphetStory, openSahih, openTreesOf, goTo, openPerson, openStory } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
@@ -210,14 +210,14 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
     case 'sira': {
       const told = section.ayat;
       const story = section.story.reports[0];
-      const openStory = () => goTo({ pathname: '/story', params: { slug: section.story.slug } });
+      const openTold = () => openStory(section.story.slug);
       const entry = told.about && findPerson(told.about.slug)?.ayat.filter(fact => fact.value === ayah);
       const source = sourcesOf([...told.refs.map(citeSource), ...(entry?.length ? factSources(entry, true) : [])]);
       if (revealedIn(told)) {
         const ref = told.refs[0];
         const hadith = ref && reportHadith(ref);
         return (
-          <Part {...common} Icon={ScrollText} title="فيمن نزلت" sub={section.story.name} label={`افتح ${section.story.name}`} open={openStory} source={source}>
+          <Part {...common} Icon={ScrollText} title="فيمن نزلت" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold} source={source}>
             {ref ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`«${ref.text}»`}</Text> : null}
             {hadith ? <Button variant="plain" Icon={FEATURE_ICON.hadith} label={ref.cite} onPress={() => openSahih(hadith.book, hadith.n)} /> : null}
             <People people={told.about ? [told.about] : section.story.people} palette={palette} />
@@ -225,7 +225,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         );
       }
       return (
-        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openStory}
+        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold}
           source={[...sourcesOf(entry?.length ? factSources(entry, true) : []), ...(story ? reportSource(story, drawnReport(story)) : [])]}>
           <SiraBody story={section.story} palette={palette} inset={0} />
         </Part>
@@ -237,7 +237,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       if (!person || !facts.length) return null;
       return (
         <Part {...common} Icon={FEATURE_ICON.person} title={section.kind === 'REVEALED_ABOUT' ? 'فيمن نزلت' : 'في التراجم'} sub={personName(person)}
-          label={`افتح ${sentenceName(person)}`} open={() => goTo({ pathname: '/person', params: { slug: person.slug } })} source={sourcesOf(factSources(facts, true))}>
+          label={`افتح ${sentenceName(person)}`} open={() => openPerson(person.slug)} source={sourcesOf(factSources(facts, true))}>
           {facts.map(fact => (
             <QuoteBar key={fact.text} palette={palette}>
               <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{fact.text}</Text>

@@ -371,6 +371,24 @@
   ]
  },
  {
+  "file": "mobile/src/components/FortyHadith.tsx",
+  "line": 116,
+  "owner": "FortyHadith",
+  "key": "onOpen",
+  "label": null,
+  "how": "goTo",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "الرئيسية",
+   "حديث الأربعين",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
   "file": "mobile/src/components/HomeButtons.tsx",
   "line": 9,
   "owner": "BUTTONS",
@@ -2177,7 +2195,7 @@
   "file": "mobile/src/components/HomeFeed.tsx",
   "line": 1340,
   "owner": "MomentPost",
-  "key": "open",
+  "key": "onPress",
   "label": "افتح ‹›",
   "how": "goTo",
   "route": "/battle",
@@ -2544,7 +2562,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 255,
+  "line": 254,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2562,7 +2580,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 272,
+  "line": 271,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2580,7 +2598,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 291,
+  "line": 290,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -2598,7 +2616,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 324,
+  "line": 323,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -2616,7 +2634,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 335,
+  "line": 334,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -2634,7 +2652,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 337,
+  "line": 336,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -2652,7 +2670,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 346,
+  "line": 345,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -2670,7 +2688,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 347,
+  "line": 346,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -2688,7 +2706,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 348,
+  "line": 347,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -2706,7 +2724,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 392,
+  "line": 391,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -3064,7 +3082,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 111,
+  "line": 112,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3078,7 +3096,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 111,
+  "line": 113,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3092,7 +3110,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 111,
+  "line": 113,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3325,8 +3343,8 @@
   "key": "open",
   "label": null,
   "how": "goTo",
-  "route": "/ties",
-  "opens": "الصلات",
+  "route": "/person",
+  "opens": "الترجمة",
   "on": [
    "الرئيسية",
    "بين عدة أشخاص",
@@ -3469,7 +3487,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 45,
+  "line": 44,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3482,7 +3500,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 62,
+  "line": 61,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -3627,7 +3645,7 @@
   "file": "mobile/src/screens/ayah.tsx",
   "line": 213,
   "owner": "SectionPart",
-  "key": "openStory",
+  "key": "openTold",
   "label": "افتح ‹›",
   "how": "goTo",
   "route": "/story",
@@ -4167,6 +4185,19 @@
   "opens": "الحديث",
   "on": [
    "أبواب الكتاب"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/hadithSahih.tsx",
+  "line": 52,
+  "owner": "SahihPage",
+  "key": "onOpen",
+  "label": null,
+  "how": "goTo",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "حديث الصحيح"
   ]
  },
  {
@@ -4812,7 +4843,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 35,
+  "line": 33,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -4825,7 +4856,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 44,
+  "line": 42,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -4838,7 +4869,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 63,
+  "line": 61,
   "owner": "ChapterCard",
   "key": "onPress",
   "label": null,

@@ -113,3 +113,7 @@ export const openBook = (book: SahihSlug | 'forty') => openInTab('/hadith-book',
 export const openKitab = (book: SahihSlug, kitab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab) });
 export const openBab = (book: SahihSlug, kitab: number, bab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab), bab: String(bab) });
 export const openSahih = (book: SahihSlug, n: number) => goTo({ pathname: '/hadith-sahih', params: { book, n: String(n) } });
+
+export const openPerson = (slug: string) => goTo({ pathname: '/person', params: { slug } });
+export const openBattle = (slug: string) => goTo({ pathname: '/battle', params: { slug } });
+export const openStory = (slug: string) => goTo({ pathname: '/story', params: { slug } });

@@ -32,9 +32,9 @@ flowchart RL
 |  | (onPress) | [قصص السيرة](stories.md) | [components/SearchResults.tsx:97](../../mobile/src/components/SearchResults.tsx#L97) |
 |  | (onPress) | [الترجمة](person.md) | [components/SearchResults.tsx:104](../../mobile/src/components/SearchResults.tsx#L104) |
 |  | (onPress) | [الغزوة](battle.md) | [components/SearchResults.tsx:104](../../mobile/src/components/SearchResults.tsx#L104) |
-|  | (onPress) | [حديث الأربعين](hadith-forty.md) | [components/SearchResults.tsx:111](../../mobile/src/components/SearchResults.tsx#L111) |
-|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/SearchResults.tsx:111](../../mobile/src/components/SearchResults.tsx#L111) |
-|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/SearchResults.tsx:111](../../mobile/src/components/SearchResults.tsx#L111) |
+|  | (onPress) | [حديث الأربعين](hadith-forty.md) | [components/SearchResults.tsx:112](../../mobile/src/components/SearchResults.tsx#L112) |
+|  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [components/SearchResults.tsx:113](../../mobile/src/components/SearchResults.tsx#L113) |
+|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/SearchResults.tsx:113](../../mobile/src/components/SearchResults.tsx#L113) |
 |  | (onPress) | [تحفة الأطفال](tuhfa.md) | [components/SearchResults.tsx:125](../../mobile/src/components/SearchResults.tsx#L125) |
 |  | (onPress) | [الذكر](dhikr.md) | [components/SearchResults.tsx:137](../../mobile/src/components/SearchResults.tsx#L137) |
 |  | ([title, line, open]) | [المصطلح](term.md) | [components/SearchResults.tsx:143](../../mobile/src/components/SearchResults.tsx#L143) |

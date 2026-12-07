@@ -22,7 +22,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { openAyahPage, goTo } from '@/lib/ways';
 import { SAHIH, fortyOf, isSahihSlug, rememberOpened, useSahihText } from '@/lib/sahih';
 import { SahihDownload, SahihHadithView, SahihHead } from '@/components/Sahih';
-import HadithBooks, { recordRoute } from '@/components/HadithBooks';
+import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
 import { compilerOf, recordedIn } from '@shared/hadith';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
@@ -49,7 +49,7 @@ function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith:
           {forty.map(entry => (
             <View key={entry.n} style={{ gap: 10 }}>
               <Card palette={palette} pad={[4, 14]}>
-                <HadithBooks boxes={recordedIn(entry)} here={[hadith.n, ...(hadith.also ?? [])].map(each => `${book.slug}:${each}`)} onOpen={box => { const to = recordRoute(box); if (to) goTo(to); }} palette={palette} />
+                <HadithBooks boxes={recordedIn(entry)} here={[hadith.n, ...(hadith.also ?? [])].map(each => `${book.slug}:${each}`)} onOpen={openRecord} palette={palette} />
               </Card>
               <OpenButton what={`${compilerOf(entry).title} ${num(entry.n)}`} label={`افتح ${compilerOf(entry).title} ${num(entry.n)}`} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} palette={palette} />
             </View>

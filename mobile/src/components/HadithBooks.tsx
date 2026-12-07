@@ -7,10 +7,11 @@ import TapRow from '@/ui/TapRow';
 import { MIN_TAP } from '@/ui/tapSize';
 import type { Palette } from '@/lib/theme';
 import { isSahihSlug } from '@/lib/sahih';
+import { openSahih } from '@/lib/ways';
 
-export const recordRoute = (box: BookBox) => {
+export const openRecord = (box: BookBox) => {
   const [book, n] = box.key.split(':');
-  return isSahihSlug(book) && n ? { pathname: '/hadith-sahih' as const, params: { book, n } } : undefined;
+  if (isSahihSlug(book) && n) openSahih(book, Number(n));
 };
 
 export const bookPlace = (box: Pick<BookBox, 'name' | 'number'>) => (box.number ? `${box.name} ${num(box.number)}` : box.name);

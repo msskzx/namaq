@@ -1,6 +1,6 @@
 import { PROPHET_AGENT, PROPHET_LABEL } from '@shared/hadith';
 import { View } from 'react-native';
-import { goTo } from '@/lib/ways';
+import { openPerson } from '@/lib/ways';
 import { findPerson } from '@/lib/tarajim';
 import { UNIT_WORDS, unitFor, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '@shared/battles/battle';
 import { num } from '@shared/quran/arabicNumber';
@@ -113,7 +113,7 @@ export function People({ people, palette, tints, more = [], roster = false }: { 
         const tint = tints?.get(person.slug);
         const page = linked && !!findPerson(person.slug);
         return <Chip key={person.slug} label={person.slug === PROPHET_AGENT ? PROPHET_LABEL : person.name} on={!!tint} lit={!!tint} tint={tint} small grow={roster} palette={palette}
-          role={page ? 'button' : 'text'} onPress={page ? () => goTo({ pathname: '/person', params: { slug: person.slug } }) : undefined} />;
+          role={page ? 'button' : 'text'} onPress={page ? () => openPerson(person.slug) : undefined} />;
       })}
       {more.map(one => <Chip key={one.name} label={one.name} on lit tint={one.tint} role="text" small palette={palette} />)}
     </View>

@@ -22,7 +22,7 @@ import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { sourcesOf } from '@/ui/SourceLine';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { back, goTo } from '@/lib/ways';
+import { back, openBattle } from '@/lib/ways';
 import { BATTLES } from '@/lib/battles';
 import BattleMap from '@/components/battles/BattleMap';
 import YearRuler, { stopTitle } from '@/components/battles/YearRuler';
@@ -36,7 +36,6 @@ const KINDS = (['ghazwah', 'sariyyah', 'battle'] as const).filter((kind: DotKind
 
 type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 
-const openBattle = (slug: string) => goTo({ pathname: '/battle', params: { slug } });
 const yearLine = (battle: Pick<AppBattle, 'year'>) => (battle.year ? `${yearTitle(battle.year.value)} للهجرة` : '');
 const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.year?.value === 'number' ? battle.year.value : 'undated');
 

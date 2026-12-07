@@ -23,3 +23,18 @@ describe('the rules of the feature map', () => {
     });
   }
 });
+
+describe('a page of one thing opens through its helper', () => {
+  const ONE_WAY = 'A page of one thing opens through its one helper in lib/ways.ts (openPerson, openBattle, openStory, openSahih, openAyahPage, openProphetStory)';
+  const person = { name: 'الترجمة' };
+  const broke = (routes: { file: string; route: string; target: { name: string } | null }[]) =>
+    brokenRules({ links: [], sheets: [], shared: () => false, uses: () => false, unresolved: [], routes })[ONE_WAY];
+
+  it('holds for its route written in lib/ways.ts and for routes of other pages', () => {
+    expect(broke([{ file: 'lib/ways.ts', route: '/person', target: person }, { file: 'screens/a.tsx', route: '/people', target: { name: 'كل التراجم' } }])).toEqual([]);
+  });
+
+  it('breaks where the route is written anywhere else', () => {
+    expect(broke([{ file: 'screens/a.tsx', route: '/person', target: person }])).toEqual(['الترجمة: screens/a.tsx']);
+  });
+});
