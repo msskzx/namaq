@@ -54,9 +54,9 @@ export const isChapter = (index: number) => !data.entries[index][0] && /^(?:بَ
 const fold = (text: string) => normalizeWord(text).replace(/[ؤئء]/g, 'ا');
 export const mukhtarPointsAt = (index: number): number[] => data.points[index] ?? [];
 
-let folded: string[] | null = null;
+const foldedAt: string[] = [];
 export const mukhtarFold = fold;
-export const mukhtarFolded = (index: number) => (folded ??= data.entries.map(entry => fold(entry[4])))[index];
+export const mukhtarFolded = (index: number) => (foldedAt[index] ??= fold(data.entries[index][4]));
 
 const HEADING = /^[ء-ي]+(?: [ء-يـ]+){1,4}(?=:)/;
 export const mukhtarHeading = (index: number): string | null => (data.entries[index][0] ? data.entries[index][4].match(HEADING)?.[0] ?? null : null);
@@ -67,7 +67,7 @@ export const spelledHeading = (heading: string) => headingLetters(heading).join(
 export function mukhtarSearch(query: string): number[] {
   const typed = fold(query.trim());
   if (!typed) return data.entries.map((_, index) => index);
-  folded ??= data.entries.map(entry => fold(entry[4]));
+  const folded = data.entries.map((_, index) => mukhtarFolded(index));
   const root = typed.replace(/\s/g, '');
   const roots = data.entries.flatMap(([key], index) => (key && fold(key) === root ? [index] : []));
   const taken = new Set(roots);

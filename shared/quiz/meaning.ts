@@ -9,6 +9,7 @@ import { SURAH_NAMES } from '../quran/surahNames';
 import { shuffle, type Random } from './random';
 import { givesAway } from './giveaway';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
+import { POOLS } from './poolData';
 
 export const MEANING = 'MEANING';
 export const MEANING_NAME = 'ما المعنى؟';
@@ -53,18 +54,14 @@ function candidates(scope: ChoiceScope, random: Random) {
   return shuffle(gharib.questions.filter(question => question.every(at => inScope.has(placeOf(gharib.entries[at]).key))), random);
 }
 
-const told = new Map<number, boolean>();
-const tellsItself = (row: number[]) => {
-  let found = told.get(row[0]);
-  if (found === undefined) told.set(row[0], (found = !!givesAway(question(row[0], row.slice(1), () => 0))));
-  return found;
-};
+export const meaningAsks = () => gharib.questions.filter(row => !givesAway(question(row[0], row.slice(1), () => 0))).map(row => row[0]);
+const ASKS = new Set(POOLS.meaning);
 
 export const meaningQuiz: ChoiceKind = {
   id: MEANING,
   name: MEANING_NAME,
   party: true,
   questions: (scope, _difficulty, random, limit = Infinity) =>
-    candidates(scope, random).filter(row => !tellsItself(row)).slice(0, limit).map(([asked, ...others]) => question(asked, others, random)),
-  count: scope => candidates(scope, Math.random).filter(row => !tellsItself(row)).length,
+    candidates(scope, random).filter(row => ASKS.has(row[0])).slice(0, limit).map(([asked, ...others]) => question(asked, others, random)),
+  count: scope => candidates(scope, Math.random).filter(row => ASKS.has(row[0])).length,
 };

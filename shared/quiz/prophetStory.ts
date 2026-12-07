@@ -7,6 +7,7 @@ import { STORIES } from '../quran/prophets/stories';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { mushafSource } from './sources';
+import { POOLS } from './poolData';
 
 export const PROPHET_STORY = 'PROPHET_STORY';
 export const PROPHET_STORY_NAME = 'في قصة مَن هذه الآية؟';
@@ -98,9 +99,17 @@ function question(item: ProphetAyah, random: Random): ChoiceQuestion {
   };
 }
 
+export type StoredProphetAyah = Omit<ProphetAyah, 'passage'> & { passage: [from: number, to: number] };
+export const storedProphetAyat = (): StoredProphetAyah[] => prophetAyat().map(item => ({ ...item, passage: [Number(item.passage[0].split(':')[1]), Number(item.passage.at(-1)!.split(':')[1])] }));
+let asked: ProphetAyah[] | undefined;
+const askedAyat = () => (asked ??= POOLS.prophetStory.map(({ passage: [from, to], ...item }) => {
+  const surah = item.key.split(':')[0];
+  return { ...item, passage: Array.from({ length: to - from + 1 }, (_, k) => `${surah}:${from + k}`) };
+}));
+
 const candidates = (scope: ChoiceScope) => {
   const inScope = filteredAyat(ayatByKey(), scope.filters, scope.range);
-  return prophetAyat().filter(item => inScope.has(item.key));
+  return askedAyat().filter(item => inScope.has(item.key));
 };
 
 export const prophetStoryQuiz: ChoiceKind = {

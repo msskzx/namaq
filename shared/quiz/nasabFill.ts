@@ -5,6 +5,7 @@ import { shuffle, type Random } from './random';
 import { uniqueSources } from './sources';
 import { BOX_ASKED as ASKED, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { dataOf } from '../appData';
+import { POOLS } from './poolData';
 
 const peopleJson = dataOf(peopleJsonFile);
 
@@ -50,60 +51,92 @@ function fathersOf(lines: Map<string, LineName[]>) {
   return [...all.values()];
 }
 
-export function nasabFillQuestions(people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion[] {
-  const bySlug = new Map(people.map(person => [person.slug, person]));
-  const lines = new Map(people.map(person => [person.slug, lineOf(person, people)]));
-  const fathers = fathersOf(lines);
-  const bareLines = new Map([...lines].map(([slug, line]) => [slug, line.map(father => bareName(boxName(father.name)))]));
-  return people.flatMap(person => {
-    const line = lines.get(person.slug)!.slice(0, BOXES);
-    if (line.length < FEWEST) return [];
-    const shown = nameOf(person);
-    const names = line.map((father, i) => (i === 0 ? ownName(shown) : boxName(father.name)));
-    const asked = names.flatMap((name, k) => (k > 0 && !told(shown, name) && !names.some((other, i) => i !== k && same(bareName(other), bareName(name))) ? [k] : []));
-    const sources = uniqueSources([...new Set(line.map(father => father.from))].flatMap(slug => {
-      const entry = bySlug.get(slug)?.fullName;
-      return entry ? pageSources(entry.refs, { text: entry.text }) : [];
-    }));
-    if (sources.length === 0) return [];
-    const whole = bareLines.get(person.slug)!;
-    const bares = whole.slice(0, BOXES);
-    const otherLines = [...bareLines].filter(([slug]) => slug !== person.slug).map(([, other]) => other);
-    const shownWords = new Set(bareName(boxName(shown)).split(' '));
-    const others = fathers.filter(father => !whole.some(own => same(own, father.bare)) && !told(shown, father.name)
-      && !(/^ابو /u.test(father.bare) && father.bare.split(' ').slice(1).some(word => shownWords.has(word))));
-    return asked.flatMap(k => {
-      const answer = names[k];
-      if (!agreed(bares, k, otherLines)) return [];
-      const ranked = shuffle(others.filter(father => shape(father.name) === shape(answer)), random)
-        .map(father => ({ name: father.name, near: Math.min(...father.depths.map(depth => Math.abs(depth - k))) }))
-        .sort((a, b) => a.near - b.near);
-      const wrong: string[] = [];
-      for (const { name } of ranked) if (wrong.length < CHOICES - 1 && !wrong.some(other => same(bareName(other), bareName(name)))) wrong.push(name);
-      if (wrong.length < CHOICES - 1) return [];
-      return [{
-        key: `${TARAJIM_NASAB_FILL}:${person.slug}:${k}`,
-        family: TARAJIM_NASAB_FILL,
-        promptArabic: TARAJIM_NASAB_FILL_NAME,
-        boxes: names.map((name, i) => (i === k ? ASKED : name)),
-        nasabLine: gapLine(person.sex, names, k),
-        choices: shuffle([answer, ...wrong], random).map(name => ({ value: name, labelArabic: name })),
-        correctAnswer: answer,
-        sources,
-        look: { view: 'person' as const, slug: person.slug },
-        evidence: { claimKeys: [] },
-      }];
-    });
+type Lines = { bySlug: Map<string, AppPerson>; lines: Map<string, LineName[]>; fathers: ReturnType<typeof fathersOf> };
+const linesFor = new WeakMap<AppPerson[], Lines>();
+function linesOf(people: AppPerson[]): Lines {
+  let found = linesFor.get(people);
+  if (!found) {
+    const lines = new Map(people.map(person => [person.slug, lineOf(person, people)]));
+    found = {
+      bySlug: new Map(people.map(person => [person.slug, person])),
+      lines,
+      fathers: fathersOf(lines),
+    };
+    linesFor.set(people, found);
+  }
+  return found;
+}
+
+type Fill = { person: AppPerson; names: string[]; asked: number[]; sources: ReturnType<typeof uniqueSources>; whole: string[]; others: ReturnType<typeof fathersOf> };
+function fillOf(person: AppPerson, people: AppPerson[]): Fill | null {
+  const { bySlug, lines, fathers } = linesOf(people);
+  const line = lines.get(person.slug)!.slice(0, BOXES);
+  if (line.length < FEWEST) return null;
+  const shown = nameOf(person);
+  const names = line.map((father, i) => (i === 0 ? ownName(shown) : boxName(father.name)));
+  const asked = names.flatMap((name, k) => (k > 0 && !told(shown, name) && !names.some((other, i) => i !== k && same(bareName(other), bareName(name))) ? [k] : []));
+  const sources = uniqueSources([...new Set(line.map(father => father.from))].flatMap(slug => {
+    const entry = bySlug.get(slug)?.fullName;
+    return entry ? pageSources(entry.refs, { text: entry.text }) : [];
+  }));
+  if (sources.length === 0) return null;
+  const whole = lines.get(person.slug)!.map(father => bareName(boxName(father.name)));
+  const shownWords = new Set(bareName(boxName(shown)).split(' '));
+  const others = fathers.filter(father => !whole.some(own => same(own, father.bare)) && !told(shown, father.name)
+    && !(/^ابو /u.test(father.bare) && father.bare.split(' ').slice(1).some(word => shownWords.has(word))));
+  return { person, names, asked, sources, whole, others };
+}
+
+function wrongOf({ names, others }: Fill, k: number) {
+  const answer = names[k];
+  const ranked = others.filter(father => shape(father.name) === shape(answer))
+    .map(father => ({ name: father.name, near: Math.min(...father.depths.map(depth => Math.abs(depth - k))) }))
+    .sort((a, b) => a.near - b.near);
+  const distinct: typeof ranked = [];
+  for (const each of ranked) if (!distinct.some(other => same(bareName(other.name), bareName(each.name)))) distinct.push(each);
+  return distinct;
+}
+
+export function nasabFillIds(people: AppPerson[] = PEOPLE): string[] {
+  const fills = people.flatMap(person => fillOf(person, people) ?? []);
+  const bares = new Map(fills.map(fill => [fill.person.slug, fill.whole]));
+  const allLines = new Map(people.map(person => [person.slug, bares.get(person.slug) ?? lineOf(person, people).map(father => bareName(boxName(father.name)))]));
+  return fills.flatMap(fill => {
+    const otherLines = [...allLines].filter(([slug]) => slug !== fill.person.slug).map(([, other]) => other);
+    return fill.asked.filter(k => agreed(fill.whole.slice(0, BOXES), k, otherLines) && wrongOf(fill, k).length >= CHOICES - 1).map(k => `${fill.person.slug}:${k}`);
   });
 }
 
-let built: ChoiceQuestion[] | undefined;
-const all = () => (built ??= nasabFillQuestions());
+export function nasabFillQuestion(id: string, people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion {
+  const [slug, at] = id.split(':');
+  const k = Number(at);
+  const fill = fillOf(linesOf(people).bySlug.get(slug)!, people)!;
+  const answer = fill.names[k];
+  const distinct = wrongOf(fill, k);
+  const nears = [...new Set(distinct.map(each => each.near))];
+  const wrong = nears.flatMap(near => shuffle(distinct.filter(each => each.near === near), random)).slice(0, CHOICES - 1).map(each => each.name);
+  return {
+    key: `${TARAJIM_NASAB_FILL}:${slug}:${k}`,
+    family: TARAJIM_NASAB_FILL,
+    promptArabic: TARAJIM_NASAB_FILL_NAME,
+    boxes: fill.names.map((name, i) => (i === k ? ASKED : name)),
+    nasabLine: gapLine(fill.person.sex, fill.names, k),
+    choices: shuffle([answer, ...wrong], random).map(name => ({ value: name, labelArabic: name })),
+    correctAnswer: answer,
+    sources: fill.sources,
+    look: { view: 'person' as const, slug },
+    evidence: { claimKeys: [] },
+  };
+}
+
+export function nasabFillQuestions(people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion[] {
+  return nasabFillIds(people).map(id => nasabFillQuestion(id, people, random));
+}
 
 export const tarajimNasabFill: ChoiceKind = {
   id: TARAJIM_NASAB_FILL,
   name: TARAJIM_NASAB_FILL_NAME,
   party: true,
-  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(all(), random).slice(0, limit).map(q => ({ ...q, choices: shuffle(q.choices, random) })),
-  count: () => all().length,
+  questions: (_scope, _difficulty, random, limit = Infinity) => shuffle(POOLS.nasabFill, random).slice(0, limit).map(id => nasabFillQuestion(id, PEOPLE, random)),
+  count: () => POOLS.nasabFill.length,
 };
