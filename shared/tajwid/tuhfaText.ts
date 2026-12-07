@@ -1,5 +1,6 @@
 import poemData from './tuhfat-al-atfal.json';
 import { passage, piecesOf, type BookPiece, type Passage } from '../bookText';
+import { num } from '../quran/arabicNumber';
 import { numberVerses, type NumberedVerse, type Poem } from './poem';
 
 export const TUHFA = poemData as Poem;
@@ -15,3 +16,5 @@ export const tuhfaPieces = (verse: NumberedVerse): BookPiece[] =>
 
 export const tuhfaHalves = (verse: NumberedVerse): [Passage, Passage] =>
   [passage('tuhfa', verse.number * 2 - 2, verse.first), passage('tuhfa', verse.number * 2 - 1, verse.second)];
+
+export const tuhfaLabel = (verse: NumberedVerse): string => `${num(verse.number)}: ${verse.first}، ${verse.second}`;

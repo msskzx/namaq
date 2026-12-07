@@ -151,6 +151,12 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     for (const { path, line } of labels) expect(line, path).toMatch(/[lL]abel=\{[^>]*\bdhikrLabel\(/);
   });
 
+  it("gives a verse of Tuhfat al-Atfal as a string only for its spoken label", () => {
+    const labels = code.filter(file => file.path.startsWith('mobile/src/')).flatMap(file => file.text.split('\n').filter(line => /\btuhfaLabel\(/.test(line)).map(line => ({ path: file.path, line: line.trim() })));
+    expect(labels.length).toBeGreaterThan(0);
+    for (const { path, line } of labels) expect(line, path).toMatch(/[lL]abel=\{[^>]*\btuhfaLabel\(/);
+  });
+
   it("names the cut of a dhikr's saying: each part is one unbroken stretch of its report, word for word, and says when it is cut", () => {
     const sayings = ADHKAR.map(item => ({ item, parts: dhikrSaying(item) })).filter(({ parts }) => parts.length);
     expect(sayings.length).toBeGreaterThan(0);

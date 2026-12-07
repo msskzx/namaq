@@ -98,12 +98,19 @@ test('the hadith of Jibril opens its scenes in al-Bukhari and in Muslim', async 
   await page.getByRole('tab', { name: 'النص', exact: true }).click();
   await expect(page.getByText('رسول الله ﷺ', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'تعليق المصنف' })).toBeVisible();
-  // Where else the same event is: Muslim's hadith opens over it, and back comes back.
-  await page.getByRole('button', { name: 'اقرأ الحديث في صحيح مسلم' }).click();
-  await expect(page).toHaveURL(/unit=muslim-jibril/);
-  await expect(page.getByLabel(/^الإسناد: /)).toHaveCount(0);
+  // Owner, 2026-12-06 (#1478): Ibn Hajar's Fath al-Bari waits for release 2, so neither his words nor «الواقعة نفسها»,
+  // whose basis is his, show; Muslim's report, drawn the same way, opens from the Forty page instead.
+  await expect(page.getByRole('heading', { name: /^الواقعة نفسها في |^ما قاله ابن حجر/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'رجوع' }).last().click();
-  await expect(page).toHaveURL(/unit=bukhari-jibril/);
+  await expect(page).toHaveURL(/\/hadith-forty\?n=2/);
+  await page.getByRole('button', { name: 'المشاهد في صحيح مسلم' }).click();
+  await expect(page).toHaveURL(/unit=muslim-jibril/);
+  await expect(page.getByText(unitChain('muslim-jibril'), { exact: false }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText('رسول الله ﷺ', { exact: true }).first()).toBeVisible();
+  await expect(page.getByLabel(/^الإسناد: /)).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /^الواقعة نفسها في / })).toHaveCount(0);
+  await page.getByRole('button', { name: 'رجوع' }).last().click();
+  await expect(page).toHaveURL(/\/hadith-forty\?n=2/);
 });
 
 test('the library opens from home and goes back to it', async ({ page }) => {
