@@ -46,4 +46,5 @@ failed). The numbers are in [metrics.md](metrics.md), the pull requests and open
   notes. No batch recounts.
 - A main that fails is fixed before anything else merges: tests, the generated feature map and the Expo publish alike.
   Making CI a required check, on pull requests and on pushes to main, is on the owner's list (2026-12-01).
-- `npm run quality:count` should print every count the metrics table uses, so a recount is one command (not built).
+- `npm run quality:count` prints every count the metrics table uses, so a recount is one command (built 2026-12-07). A
+  new shrink-only list goes in a `.allow.ts` or baseline file that the guard and the count both read, never inside a test.
