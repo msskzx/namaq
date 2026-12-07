@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import gharib from './data/quran/gharib';
 import mufradat from './data/quran/mufradat';
 import { bookText, type Passage } from './bookText';
-import { AYAH_NUMBER, gharibPassage, mufradatPassage } from './quran/gharib';
+import { AYAH_NUMBER, gharibMeaning, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
 import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
@@ -68,8 +68,8 @@ const STILL_RUNS: Record<string, readonly string[]> = {
   runsIn: [],
 };
 const STILL_TEXT_READS = ['mobile/src/ui/SourceLine.tsx'];
-const STILL_QUOTE_STRINGS = ['shared/drawingCards.ts', 'shared/peopleCards.ts', 'shared/quiz/meaning.ts', 'shared/quiz/sources.ts', 'shared/quran/scenes/darkSea.ts', 'shared/quran/tanasubCards.ts', 'shared/tarajim.ts'];
-const QUOTE_STRING = /^(?!.*\bwords: ).*(?:[{,]|^)\s*quote: [a-z][\w.?]*(?:\[[^\]]*\])?\s*[,}]/m;
+const STILL_QUOTE_STRINGS = ['shared/drawingCards.ts', 'shared/peopleCards.ts', 'shared/quiz/sources.ts', 'shared/quran/scenes/darkSea.ts', 'shared/quran/tanasubCards.ts', 'shared/tarajim.ts'];
+const QUOTE_STRING = /^(?!.*\b(?:words|where): ).*(?:[{,]|^)\s*quote: [a-z][\w.?]*(?:\[[^\]]*\])?\s*[,}]/m;
 const STILL_IMPORT_BOOKS = [
   'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
   'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
@@ -518,5 +518,16 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(lines.map(line => bookText(line.words!.text)).sort(), item.id).toEqual([...new Set(item.grades.map(grade => grade.quote))].sort());
     }
     expect(graded).toBeGreaterThan(0);
+  });
+
+  it("names the cut of Ibn Qutaybah's meaning in a quiz's sources: one unbroken stretch of the entry it explains, word for word", () => {
+    const asked = Object.keys(gharib.meanings).map(Number);
+    expect(asked.length).toBeGreaterThan(0);
+    for (const at of asked) {
+      const words = gharibMeaning(gharib, at);
+      expect(words.at).toBe(gharibPassage(gharib, at).at);
+      expect(words.cut).toBe(true);
+      expect(bookText(gharibPassage(gharib, at).text), `${at}`).toContain(bookText(words.text));
+    }
   });
 });

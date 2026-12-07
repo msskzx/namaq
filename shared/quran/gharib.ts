@@ -18,6 +18,8 @@ export const AYAH_NUMBER = /^[٠-٩]+(?:\s*-\s*[٠-٩]+)*(?:\s*-)?\s*/;
 
 export const gharibPassage = (data: GharibData, at: number): Passage => passage('gharib', at, data.entries[at][3].replace(AYAH_NUMBER, ''));
 
+export const gharibMeaning = (data: GharibData, at: number): Passage => passage('gharib', at, data.meanings[at], true);
+
 const indexes = new WeakMap<GharibData, Map<string, number[]>>();
 
 function indexOf(data: GharibData) {
