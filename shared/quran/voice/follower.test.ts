@@ -12,7 +12,8 @@ const hearsNothing: Listen = async (_, frames) => {
 const hum = (seconds: number) => Float32Array.from({ length: seconds * SAMPLE_RATE }, (_, at) => 0.2 * Math.sin(2 * Math.PI * 150 * at / SAMPLE_RATE));
 
 async function play(sound: Float32Array) {
-  const follower = createFollower({ words: ['بِسۡمِ'], listen: hearsNothing, symbols: SYMBOLS });
+  const follower = createFollower({ listen: hearsNothing, symbols: SYMBOLS });
+  follower.follow(['بِسۡمِ'], { fresh: false });
   const events: { at: number; event: WordEvent }[] = [];
   const step = SAMPLE_RATE / 4;
   for (let at = 0; at < sound.length; at += step) {

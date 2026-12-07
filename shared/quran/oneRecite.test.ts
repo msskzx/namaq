@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '../..');
 const SIDES = ['src', 'mobile/src'];
-const ENTRY = ['src', 'mobile/src'].flatMap(side => ['useRecite.ts', 'RecitePill.tsx', 'PenSetting.tsx'].map(name => `${side}/components/recite/${name}`));
+const ENTRY = [...['src', 'mobile/src'].flatMap(side => ['useRecite.ts', 'RecitePill.tsx', 'PenSetting.tsx'].map(name => `${side}/components/recite/${name}`)), 'mobile/src/components/recite/useVoiceRecite.ts'];
 const PARTS = ['src/app/quran/read/useWriteBoxes.tsx', 'mobile/src/lib/useWriteBoxes.tsx'];
 const ALLOWED: Record<string, string> = {
   'src/components/homepage/Tour.tsx': 'the first-launch tour plays a recitation by itself, no controls',

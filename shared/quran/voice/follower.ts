@@ -16,7 +16,8 @@ const VOICE_SHARE = 0.1;
 const LOUDEST_FADE = 0.999;
 const SILENCE_LEVEL = 0.003;
 
-export function createFollower({ words, listen, symbols }: { words: readonly string[]; listen: Listen; symbols: readonly string[] }) {
+export function createFollower({ listen, symbols }: { listen: Listen; symbols: readonly string[] }) {
+  let words: readonly string[] = [];
   const stream = new MelStream();
   stream.push(new Float32Array(LEAD_SECONDS * SAMPLE_RATE));
   let next = 0;
@@ -62,17 +63,16 @@ export function createFollower({ words, listen, symbols }: { words: readonly str
     stream.forget(from);
     return events;
   };
-  const moveTo = (word: number) => {
-    next = word;
+  const follow = (upcoming: readonly string[], { fresh }: { fresh: boolean }) => {
+    words = upcoming;
+    next = 0;
+    if (!fresh) return;
     from = stream.seconds;
     stream.forget(from);
   };
   return {
     hear,
     step,
-    moveTo,
-    get next() {
-      return next;
-    },
+    follow,
   };
 }

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from './readerPage';
 import type { RecitePosition } from './recite';
-import { joinModels, pageModel, reciteView } from './recitePage';
+import { joinModels, pageModel, reciteView, spokenSteps } from './recitePage';
 
 const page = (n: number): MushafPage => JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${n}.json`), 'utf8'));
 
@@ -149,5 +149,32 @@ describe('a spread keeps each sign at its place in the ayah', () => {
     const right = pageModel({ juz: 1, items: [{ surah: 2 }, { line: ['أ', 'ب'] }] });
     const left = pageModel({ juz: 1, items: [{ line: ['۞', 'ج', 1] }] }, 2);
     expect(joinModels([right, left]).signs['2:1']).toEqual([2]);
+  });
+});
+
+describe('the words a reciter says at each step', () => {
+  const BASMALA = ['بِسۡمِ', 'ٱللَّهِ', 'ٱلرَّحۡمَٰنِ', 'ٱلرَّحِيمِ'];
+
+  it('names, for every step of every page, the word that step reveals', () => {
+    let top: number | undefined;
+    for (let n = 1; n <= 604; n++) {
+      const data = page(n);
+      const model = pageModel(data, top);
+      top = data.items.flatMap(item => ('surah' in item ? [item.surah] : [])).at(-1) ?? top;
+      let at: RecitePosition = { start: model.order[0], shown: null, words: 0 };
+      const spoken = spokenSteps(model, at, BASMALA);
+      expect(spoken.length, `page ${n}`).toBeGreaterThan(0);
+      for (const step of spoken) {
+        const view = reciteView(model, at);
+        const next = view.nextWord()!;
+        const lead = step.key.endsWith(':1') ? view.titled.get(Number(step.key.split(':')[0])) ?? 0 : 0;
+        const words = model.lines.flatMap(line => line?.filter(group => group.word && `${group.surah}:${group.ayah}` === step.key).map(group => group.word!) ?? []);
+        const shown = words.flatMap((word, index) => (view.hidden(step.key, lead + index) && !reciteView(model, next).hidden(step.key, lead + index) ? [word] : []));
+        if (step.place === null) expect(shown, `page ${n} ${step.key}`).toEqual([]);
+        else expect(shown, `page ${n} ${step.key}`).toEqual([...step.words, ...shown.slice(1).filter(word => word === '۞')]);
+        at = next;
+      }
+      expect(reciteView(model, at).upcoming, `page ${n}`).toBeNull();
+    }
   });
 });
