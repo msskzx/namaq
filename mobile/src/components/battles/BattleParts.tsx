@@ -2,7 +2,7 @@ import { PROPHET_AGENT, PROPHET_LABEL } from '@shared/hadith';
 import { View } from 'react-native';
 import { openPerson } from '@/lib/ways';
 import { findPerson } from '@/lib/tarajim';
-import { UNIT_WORDS, unitFor, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '@shared/battles/battle';
+import { UNIT_WORDS, sideNames, unitFor, type AppBattle, type AppCite, type AppCited, type AppPersonLink } from '@shared/battles/battle';
 import { num } from '@shared/quran/arabicNumber';
 import { bukhariOrder } from '@shared/battles/roster';
 import { Text } from '@/ui/Text';
@@ -37,10 +37,11 @@ export function Readings({ values, palette }: { values: readonly (AppCited<unkno
 }
 
 export function SidesHead({ battle, palette }: { battle: Pick<AppBattle, 'kind'>; palette: Palette }) {
+  const [ours, theirs] = sideNames(battle);
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      <Text style={{ color: palette.muted, fontSize: 14 }}>المسلمون</Text>
-      <Text style={{ color: palette.muted, fontSize: 14 }}>{battle.kind?.value === 'معركة' ? 'العدو' : 'المشركون'}</Text>
+      <Text style={{ color: palette.muted, fontSize: 14 }}>{ours}</Text>
+      <Text style={{ color: palette.muted, fontSize: 14 }}>{theirs}</Text>
     </View>
   );
 }
@@ -75,9 +76,8 @@ function Side({ name, value, unit, color, palette }: { name: string; value?: num
 
 export function Counts({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const { muslims, others, muslimsKilled, othersKilled } = battle.counts;
-  const them = battle.kind?.value === 'معركة' ? 'العدو' : 'المشركون';
   const rows = [
-    { label: 'في الميدان', ours: muslims?.value, theirs: others?.value, names: ['المسلمون', them] },
+    { label: 'في الميدان', ours: muslims?.value, theirs: others?.value, names: sideNames(battle) },
     { label: 'القتلى', ours: muslimsKilled?.value, theirs: othersKilled?.value, names: ['استشهد', 'قُتل'] },
   ].filter(row => row.ours !== undefined || row.theirs !== undefined);
   if (!rows.length) return null;

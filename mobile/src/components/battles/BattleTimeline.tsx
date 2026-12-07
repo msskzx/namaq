@@ -7,7 +7,8 @@ import TapRow from '@/ui/TapRow';
 import RowScroll from '@/ui/RowScroll';
 import { MIN_TAP } from '@/ui/tapSize';
 import SplitBar from '@/ui/SplitBar';
-import type { AppBattle } from '@shared/battles/battle';
+import { sideNames, type AppBattle } from '@shared/battles/battle';
+import { SidesHead } from './BattleParts';
 import type { Palette } from '@/lib/theme';
 
 const DOT = 8;
@@ -98,12 +99,15 @@ export function KindDot({ battle, palette }: { battle: AppBattle; palette: Palet
 export function ArmyNumbers({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const { muslims, others } = battle.counts;
   if (!muslims || !others) return null;
+  const [ours, theirs] = sideNames(battle);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
-      accessibilityLabel={`المسلمون ${num(muslims.value)}، ${battle.kind?.value === 'معركة' ? 'العدو' : 'المشركون'} ${num(others.value)}`}>
-      <Text style={{ color: palette.ink, fontSize: 15 }}>{num(muslims.value)}</Text>
-      <SplitBar first={muslims.value} second={others.value} palette={palette} />
-      <Text style={{ color: palette.muted, fontSize: 15 }}>{num(others.value)}</Text>
+    <View accessible style={{ gap: 2 }} accessibilityLabel={`${ours} ${num(muslims.value)}، ${theirs} ${num(others.value)}`}>
+      <SidesHead battle={battle} palette={palette} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text style={{ color: palette.ink, fontSize: 15 }}>{num(muslims.value)}</Text>
+        <SplitBar first={muslims.value} second={others.value} palette={palette} />
+        <Text style={{ color: palette.muted, fontSize: 15 }}>{num(others.value)}</Text>
+      </View>
     </View>
   );
 }
