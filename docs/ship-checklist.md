@@ -76,7 +76,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Tafsir quiz: short, whole tafsir entries only, with no snipping. The ayah's own words are hidden until the answer and filled back in after it (owner 12-06), the choices are whole ayat, and no wrong choice says what the passage says. (owner 11-18)
 - [ ] A disputed point is asked only when the right answer holds every valid opinion («٤ أو ٥ هـ») and the wrong choices are far from all of them. (AGENTS)
 - [ ] Big refrains (an ayah repeated many times in one surah) are not asked. Kunya questions are never asked first.
-- [ ] Question banks are built once by a script into a data file (places and ids only), never generated at runtime. (owner 11-18)
+- [ ] Question banks are built once by a script into a data file (places and ids only), never generated at runtime. (owner 11-18) A new kind's scans go in `quizPools()`; `shared/quiz/firstQuestion.test.ts` fails one that reads a whole book for its first question. (owner 12-07)
 - [ ] Kinds mix as chips inside solo and party, never as separate quizzes. Quizzes show trees in the matrix view only. (owner 11-13, 11-17)
 - [ ] Every typed Quran answer (recite, write, tree leaves, compare blanks) uses the recite-mode write boxes, in the same colour. No quiz builds its own writing field. (owner 11-17, 11-19)
 - [ ] A tree question's prompt is not bigger than the tree. Corrections sit inside each asked node.
