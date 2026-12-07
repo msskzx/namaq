@@ -8,7 +8,7 @@ const where = item => `${item.file}#${item.owner}`;
 
 export const ITEM_PAGES = ['الترجمة', 'الغزوة', 'القصة', 'حديث الصحيح', 'صفحة الآية', 'قصة النبي'];
 
-export function brokenRules({ links, sheets, shared, uses, unresolved }) {
+export function brokenRules({ links, sheets, shared, uses, unresolved, routes }) {
   const own = screen => item => !shared(item) && item.in.includes(screen);
   const ayahPage = named('صفحة الآية');
   const longPressMenu = screen => uses(screen.file, 'ui/AyahMenuPress.tsx', 'AyahMenuPress');
@@ -39,6 +39,9 @@ export function brokenRules({ links, sheets, shared, uses, unresolved }) {
     .map(item => `${item.target.name}: ${where(item)}`)
     .concat(unresolved.map(at => `a router call whose route the map cannot read: ${at}`));
 
+  const oneWay = routes.filter(item => ITEM_PAGES.includes(item.target?.name) && item.file !== 'lib/ways.ts')
+    .map(item => `${item.target.name}: ${item.file}`);
+
   return {
     'The ayah menu offers «صفحة الآية» wherever it shows': ayahMenu,
     'A page\'s search stays on the page (only home opens the search page)': searchStays,
@@ -46,5 +49,6 @@ export function brokenRules({ links, sheets, shared, uses, unresolved }) {
     'Pages of single things link both ways': bothWays,
     'A screen in another tab opens through goTo, so the tab\'s first page sits under it': intoOtherTab,
     'A page in every tab opens in the tab you are in (goTo or openInTab, never a bare router call)': outOfTab,
+    'A page of one thing opens through its one helper in lib/ways.ts (openPerson, openBattle, openStory, openSahih, openAyahPage, openProphetStory)': oneWay,
   };
 }

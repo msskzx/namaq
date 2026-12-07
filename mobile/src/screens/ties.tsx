@@ -14,7 +14,7 @@ import { CardWithRow } from '@/ui/Card';
 import { Milestone, Link2, Network } from 'lucide-react-native';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { goTo } from '@/lib/ways';
+import { goTo, openPerson, openBattle } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
 import { findPerson, personName, unvowelled } from '@/lib/tarajim';
 import TiesRing, { TieSheet, tiesOf } from '@/components/TiesRing';
@@ -52,7 +52,7 @@ export default function TiesScreen() {
           </View>
         )}
         <CardWithRow palette={palette} gap={12} row={<>
-          <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => goTo({ pathname: '/person', params: { slug: person.slug } })} />
+          <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => openPerson(person.slug)} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
           <IconButton name="الصلة" Icon={Link2} label={person.sex === 'FEMALE' ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
@@ -62,7 +62,7 @@ export default function TiesScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {battles.map(b => (
               <Chip key={b.slug} label={unvowelled(b.name).replace(/^(?:غزوة|معركة|وقعة)\s+/u, '')} on={false} palette={palette}
-                onPress={battleOf(b.slug) ? () => goTo({ pathname: '/battle', params: { slug: b.slug } }) : undefined} />
+                onPress={battleOf(b.slug) ? () => openBattle(b.slug) : undefined} />
             ))}
           </View>
         </>}

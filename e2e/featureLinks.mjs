@@ -311,8 +311,14 @@ export function extractLinks(src = APP_SRC) {
   const links = [];
   const sheets = [];
   const unresolved = [];
+  const routes = [];
   const lineOf = (p, n) => p.source.getLineAndCharacterOfPosition(n.getStart()).line + 1;
   for (const p of parsed.values()) {
+    const literal = n => {
+      if ((isText(n) || ts.isTemplateExpression(n)) && !ts.isBinaryExpression(n.parent)) for (const route of routesIn(n)) routes.push({ file: rel(p.file), line: lineOf(p, n), route });
+      else ts.forEachChild(n, literal);
+    };
+    literal(p.source);
     const visit = n => {
       const owner = topLevelOwner(n);
       const inHelper = isHelperName(owner) && p.helpers.has(owner);
@@ -385,5 +391,5 @@ export function extractLinks(src = APP_SRC) {
     item.screens = [...screens].filter(([, seen]) => seen.has(symbol(item))).map(([screen]) => screen);
   }
   const uses = (screen, file, name) => screens.get(screen)?.has(`${path.join(src, file)}#${name}`) ?? false;
-  return { links, sheets, uses, unresolved };
+  return { links, sheets, uses, unresolved, routes };
 }

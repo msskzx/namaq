@@ -325,9 +325,9 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 
 The owner agreed these on 2026-11-28. `e2e/featureRules.test.ts` checks them against the links found in the code
 (`e2e/featureRules.mjs`). What breaks a rule today is listed in `e2e/featureRules.baseline.json`, which may only
-shrink: a new break fails the test, and a fixed one must leave the list. Two more rules wait on a walk through the
-running app: a person's name opens their page wherever it shows, and no place builds its own page for something that
-has one.
+shrink: a new break fails the test, and a fixed one must leave the list. A page of one thing (a person, a battle, a
+story, a Sahih hadith, an ayah, a prophet's story) opens only through its helper in `mobile/src/lib/ways.ts`, so the
+same thing opens the same way from every place.
 
 ### The ayah menu offers «صفحة الآية» wherever it shows
 
@@ -352,6 +352,25 @@ Holds everywhere today.
 ### A page in every tab opens in the tab you are in (goTo or openInTab, never a bare router call)
 
 Holds everywhere today.
+
+### A page of one thing opens through its one helper in lib/ways.ts (openPerson, openBattle, openStory, openSahih, openAyahPage, openProphetStory)
+
+Holds everywhere today.
+
+Two rules only the running app can show. `e2e/app/featureCrawl.spec.ts` (part of `npm run test:ui`) opens every
+screen above with its sample, on a fixed day, scrolls it, finds each text that is a whole name of a person, a battle or
+a sira story (`e2e/featureCrawl.mjs`), and taps it, or the control in its card that names it (a card's
+«افتح ترجمة …»). Breaks known today are in `e2e/featureCrawl.baseline.json`, which only shrinks.
+
+- A person's name opens their page wherever it shows.
+- A battle or a story opens its own page, never a sheet or a page built for the place.
+
+Out of both: a choice in a question (picking it answers), a name picked into a field (the chip with «إزالة»), a name
+inside a line of text (a book's words, where a marked name stays part of the text), a button whose label only mentions
+a name («ارسم نسب …»), and the drawings that pick a person on a tap and open the page from «ترجمته» (`PICKS`:
+الصلات, بين عدة أشخاص). Sheets and the home feed on other days are not walked by the test; `npm run feature-crawl`
+walks the same screens from `mobile/dist-phone` (built by `npm run phone -- start`), and `DAYS=14 npm run
+feature-crawl -- الرئيسية` walks the feed on fourteen days.
 
 ## How the links are found
 

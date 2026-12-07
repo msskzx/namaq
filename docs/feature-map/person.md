@@ -32,13 +32,13 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
+- [بين عدة أشخاص](between.md)
 - [صفحة الآية](ayah.md)
 - [الغزوة](battle.md)
 - [حديث الصحيح](hadith-sahih.md)
 - [القصة](story.md)
 - [كل التراجم](people.md)
 - [التراجم](tarajim.md)
-- [بين عدة أشخاص](between.md)
 - [الصلات](ties.md)
 
 ## What it opens

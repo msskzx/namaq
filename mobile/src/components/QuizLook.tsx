@@ -27,7 +27,7 @@ import { FORTY, fortyEntry } from '@/lib/hadith';
 import { FortyHadith } from '@/components/FortyHadith';
 import { NasabTree } from '@/components/NasabTree';
 import { PersonPage } from '@/components/PersonView';
-import { goTo } from '@/lib/ways';
+import { openPerson } from '@/lib/ways';
 import { StoryView } from '@/components/StoryView';
 import { BattleView } from '@/components/BattleView';
 import { storyOf } from '@/lib/stories';
@@ -185,7 +185,7 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     case 'ayat': return <AyatLook keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'page': return <PageTop page={look.page} whole mark={shown ? look.mark : undefined} palette={palette} />;
     case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} /></View>;
-    case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} marked={shown ? look.mark : undefined} onPerson={slug => goTo({ pathname: '/person', params: { slug } })} /></View> : null; }
+    case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} marked={shown ? look.mark : undefined} onPerson={slug => openPerson(slug)} /></View> : null; }
     case 'dhikr': { const item = ADHKAR.find(each => each.id === look.id); return item ? <DhikrCard item={item} occasion={ADHKAR_TABS.find(tab => item.occasions.includes(tab))!} palette={palette} /> : null; }
     case 'own': return null;
   }

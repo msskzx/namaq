@@ -19,7 +19,7 @@ import Reference from '@/ui/Reference';
 import { usePalette, type Palette } from '@/lib/theme';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { back, goTo } from '@/lib/ways';
+import { back, openBattle, openStory } from '@/lib/ways';
 import { STORIES, STORY_CHAPTERS, STORY_PAGES } from '@/lib/stories';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
@@ -28,7 +28,6 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type Scroller = ComponentRef<typeof ScrollView>;
 
-const openStory = (slug: string) => goTo({ pathname: '/story', params: { slug } });
 
 function StoryRow({ name, slug, palette, onLeave, top = true }: { name: string; slug: string; palette: Palette; onLeave?: () => void; top?: boolean }) {
   return (
@@ -41,7 +40,7 @@ function StoryRow({ name, slug, palette, onLeave, top = true }: { name: string; 
 
 function BattleLink({ slug, palette, onLeave, row = false }: { slug: string; palette: Palette; onLeave?: () => void; row?: boolean }) {
   return (
-    <TapRow onPress={() => { onLeave?.(); goTo({ pathname: '/battle', params: { slug } }); }} role="link" label="صفحة الغزوة"
+    <TapRow onPress={() => { onLeave?.(); openBattle(slug); }} role="link" label="صفحة الغزوة"
       style={[{ alignItems: 'center', gap: 6 }, row ? { borderTopWidth: 1, borderColor: `${palette.rule}70` } : null]}>
       <FEATURE_ICON.battles size={18} color={palette.accent} />
       <Text style={{ flex: row ? 1 : undefined, color: palette.accent, fontSize: 15, textAlign: 'right' }}>صفحة الغزوة</Text>
@@ -60,7 +59,7 @@ function ChapterCard({ chapter, palette }: { chapter: StoryChapter; palette: Pal
   return (
     <Card palette={palette} pad={[4, 14]} gap={0}>
       {battle ? (
-        <TapRow onPress={() => goTo({ pathname: '/battle', params: { slug: battle } })} role="link" label={chapter.name} hint="صفحة الغزوة" style={{ alignItems: 'center', gap: 6 }}>
+        <TapRow onPress={() => openBattle(battle)} role="link" label={chapter.name} hint="صفحة الغزوة" style={{ alignItems: 'center', gap: 6 }}>
           <FEATURE_ICON.battles size={18} color={palette.accent} />
           <Text accessibilityRole="header" style={{ flex: 1, color: palette.accent, fontSize: 16, textAlign: 'right' }}>{chapter.name}</Text>
           <ChevronLeft size={16} color={palette.accent} />

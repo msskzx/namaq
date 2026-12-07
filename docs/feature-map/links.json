@@ -371,6 +371,24 @@
   ]
  },
  {
+  "file": "mobile/src/components/FortyHadith.tsx",
+  "line": 116,
+  "owner": "FortyHadith",
+  "key": "onOpen",
+  "label": null,
+  "how": "goTo",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "الرئيسية",
+   "حديث الأربعين",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
   "file": "mobile/src/components/HomeButtons.tsx",
   "line": 9,
   "owner": "BUTTONS",
@@ -2162,7 +2180,7 @@
   "file": "mobile/src/components/HomeFeed.tsx",
   "line": 1364,
   "owner": "MomentPost",
-  "key": "open",
+  "key": "onPress",
   "label": "افتح ‹›",
   "how": "goTo",
   "route": "/battle",
@@ -3049,7 +3067,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 111,
+  "line": 112,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3063,7 +3081,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 111,
+  "line": 113,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3077,7 +3095,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 111,
+  "line": 113,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3310,8 +3328,8 @@
   "key": "open",
   "label": null,
   "how": "goTo",
-  "route": "/ties",
-  "opens": "الصلات",
+  "route": "/person",
+  "opens": "الترجمة",
   "on": [
    "الرئيسية",
    "بين عدة أشخاص",
@@ -3454,7 +3472,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 45,
+  "line": 44,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3467,7 +3485,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 62,
+  "line": 61,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -3612,7 +3630,7 @@
   "file": "mobile/src/screens/ayah.tsx",
   "line": 213,
   "owner": "SectionPart",
-  "key": "openStory",
+  "key": "openTold",
   "label": "افتح ‹›",
   "how": "goTo",
   "route": "/story",
@@ -4152,6 +4170,19 @@
   "opens": "الحديث",
   "on": [
    "أبواب الكتاب"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/hadithSahih.tsx",
+  "line": 52,
+  "owner": "SahihPage",
+  "key": "onOpen",
+  "label": null,
+  "how": "goTo",
+  "route": "/hadith-sahih",
+  "opens": "حديث الصحيح",
+  "on": [
+   "حديث الصحيح"
   ]
  },
  {
@@ -4797,7 +4828,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 35,
+  "line": 34,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -4810,7 +4841,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 44,
+  "line": 43,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -4823,7 +4854,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 63,
+  "line": 62,
   "owner": "ChapterCard",
   "key": "onPress",
   "label": null,

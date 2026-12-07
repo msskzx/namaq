@@ -112,7 +112,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys, sideLabel } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, PAGES, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory } from '@/lib/ways';
+import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih } from '@/lib/ways';
 import OpenButton from '@/ui/OpenButton';
 import { FEATURE_ICON, QUIZ_ICON } from './featureIcons';
 import { juzLabel, openJuz } from '@/lib/juz';
@@ -259,7 +259,7 @@ function NotMineMenu() {
 const sourceLine = (palette: Palette) => function SourceLineOf(named: Source[], all: Source[]) { return <SourceLine named={named} sources={all} palette={palette} />; };
 
 const topic = (href: Href, label: string) => ({ onPress: () => goTo(href), label });
-const personTopic = (slug: string) => ({ onPress: () => goTo({ pathname: '/person', params: { slug } }), label: `افتح ترجمة ${sentenceName(GRAPH.nodes.get(slug)!)}` });
+const personTopic = (slug: string) => ({ onPress: () => openPerson(slug), label: `افتح ترجمة ${sentenceName(GRAPH.nodes.get(slug)!)}` });
 const fortyTopic = () => topic({ pathname: '/hadith-book', params: { book: 'forty' } }, 'افتح الأربعين النووية');
 
 const placesOf = (keys: string[]) => ayahPlaces(keys, shortNames);
@@ -379,7 +379,7 @@ function Recall({ ayah, gaps, shows = 0, title, Icon, head, sub, writing, onWrit
 }
 
 function openAnswer(question: SoloQuestion) {
-  const person = (slug: string) => goTo({ pathname: '/person', params: { slug } });
+  const person = (slug: string) => openPerson(slug);
   if (isTree(question)) return openTreesOf(questionAyat(question)[0]);
   if (isCompare(question)) {
     const [a, b] = [question.compare.shown.key, question.compare.asked.key];
@@ -394,8 +394,8 @@ function openAnswer(question: SoloQuestion) {
     case 'terms': return goTo({ pathname: '/term', params: { name: look.mark ?? look.names[0] } });
     case 'hadith': return goTo(look.mark ? { pathname: '/hadith-forty', params: { n: String(look.mark) } } : { pathname: '/hadith-book', params: { book: 'forty' } });
     case 'sahih': return look.mark ? goTo({ pathname: '/hadith-kitab', params: { book: look.book, kitab: String(look.mark) } }) : goTo('/hadith');
-    case 'story': return goTo({ pathname: '/story', params: { slug: look.slug } });
-    case 'battle': return goTo({ pathname: '/battle', params: { slug: look.slug } });
+    case 'story': return openStory(look.slug);
+    case 'battle': return openBattle(look.slug);
     case 'tafsir': return readAyah(look.mark ?? look.keys[0]);
     case 'word': case 'balagha': case 'irab': case 'qiraat': return readAyah(look.key);
     case 'tuhfa': return goTo(look.mark ? { pathname: '/tuhfa', params: { verse: String(look.mark) } } : '/tuhfa');
@@ -501,7 +501,7 @@ function OpeningPost({ seed, palette }: { seed: number; palette: Palette }) {
 function TarajimPost({ id, palette }: { id: string; palette: Palette }) {
   const pick = virtueOf(id);
   if (!pick) return null;
-  const open = () => goTo({ pathname: '/person', params: { slug: pick.person.slug } });
+  const open = () => openPerson(pick.person.slug);
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`افتح ترجمة ${sentenceName(pick.person)}`} onPress={open} palette={palette} />}
@@ -549,7 +549,7 @@ function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; 
   const names = card.of(person);
   const { name, fact } = names.find(each => nameId(each) === shown) ?? pick;
   const who = sentenceName(person);
-  const open = () => goTo({ pathname: '/person', params: { slug: person.slug } });
+  const open = () => openPerson(person.slug);
   const many = names.length > 1;
   const passages = namePassages(fact);
   return (
@@ -582,7 +582,7 @@ function LifePost({ slug, palette }: { slug: string; palette: Palette }) {
   if (!person) return null;
   const items = personLife(person);
   const she = person.sex === 'FEMALE';
-  const open = () => goTo({ pathname: '/person', params: { slug } });
+  const open = () => openPerson(slug);
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.life} title={she ? 'من حياتها' : 'من حياته'} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
       open={<OpenButton label={`افتح ترجمة ${sentenceName(person)}`} onPress={open} palette={palette} />}
@@ -621,7 +621,7 @@ function TiesPost({ slug, palette }: { slug: string; palette: Palette }) {
       open={<OpenButton label={`افتح ${title}: ${sentenceName(person)}`} onPress={open} palette={palette} />}
       source={sourcesOf(tiesSources(GRAPH, slug))}>
       <View style={{ padding: 14 }}>
-        <TiesRing slug={slug} width={Math.min(width - 60, 480)} palette={palette} onPick={to => goTo({ pathname: '/person', params: { slug: to } })} onShow={setTie} />
+        <TiesRing slug={slug} width={Math.min(width - 60, 480)} palette={palette} onPick={to => openPerson(to)} onShow={setTie} />
       </View>
       <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
     </Post>
@@ -712,7 +712,7 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
   const [doubtedOpen, setDoubtedOpen] = useState(false);
   const ring = ringList_().find(each => each.id === id);
   if (!ring) return null;
-  const go = (slug: string) => goTo({ pathname: '/person', params: { slug } });
+  const go = (slug: string) => openPerson(slug);
   const drawW = Math.min(width - 60, 480);
   const kin = ring.by === 'kin' ? kinOf(GRAPH, ring.slug, ring.kind) : undefined;
   const nodes = ring.people.map(slug => {
@@ -730,7 +730,7 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
     : <PostHead Icon={Users} title={title} sub={ring.by === 'hadith' ? `الحديث ${num(ring.n)}` : 'كما جمعهم العلماء'} open={ring.by === 'hadith' ? topic({ pathname: '/hadith-book', params: { book: ring.book } }, `افتح ${SAHIH_NAMES[ring.book].book}`) : topic('/tarajim', 'افتح التراجم')} palette={palette} />;
   const open = ring.by === 'kin' ? () => goTo({ pathname: '/ties', params: { slug: ring.slug } })
     : ring.by === 'title' ? () => goTo({ pathname: '/people', params: { title: ring.title } })
-    : () => goTo({ pathname: '/hadith-sahih', params: { book: ring.book, n: String(ring.n) } });
+    : () => openSahih(ring.book, ring.n);
   const source = ring.by === 'hadith'
     ? [ring, ...(ring.also ? [ring.also] : [])].map(each => ({ ...SAHIH_NAMES[each.book], at: num(each.n) }))
     : ring.sources;
@@ -753,7 +753,7 @@ function BattlePost({ slug, palette }: { slug: string; palette: Palette }) {
   const found = battleOf(slug);
   if (!found) return null;
   const battle = battleOnCard(found);
-  const open = () => goTo({ pathname: '/battle', params: { slug } });
+  const open = () => openBattle(slug);
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} title={battle.name} sub={battleLine(battle)} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
       open={<OpenButton label={`افتح ${battle.name}`} onPress={open} palette={palette} />}
@@ -786,7 +786,7 @@ function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
         </> : null}
         {slice.battles.map(battle => (
           <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}
-            onPress={() => goTo({ pathname: '/battle', params: { slug: battle.slug } })}>
+            onPress={() => openBattle(battle.slug)}>
             <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
             <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{battleLine(battle)}</Text>
             <Readings values={[battle.year]} palette={palette} />
@@ -813,7 +813,7 @@ function ArmiesPost({ id, palette }: { id: string; palette: Palette }) {
           const [ours, theirs] = armiesSides(battle, tab);
           return (
             <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}
-              onPress={() => goTo({ pathname: '/battle', params: { slug: battle.slug } })}>
+              onPress={() => openBattle(battle.slug)}>
               <CountRow label={[battle.name, battle.year && yearTitle(battle.year.value)].filter(Boolean).join(' · ')} ours={ours?.value} theirs={theirs?.value} palette={palette} />
               <Readings values={[ours, theirs]} palette={palette} />
             </TapRow>
@@ -1121,7 +1121,7 @@ function SiraPost({ id, palette }: { id: string; palette: Palette }) {
   if (!story?.reports[0]) return null;
   const report = story.reports[0];
   const drawn = drawnReport(report);
-  const open = () => { continueAfter('sira', id); goTo({ pathname: '/story', params: { slug: story.slug } }); };
+  const open = () => { continueAfter('sira', id); openStory(story.slug); };
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} title="من قصص السيرة" sub={story.name} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
       open={<OpenButton label={`افتح ${story.name}`} onPress={open} palette={palette} />}
@@ -1192,7 +1192,7 @@ function SahihPost({ slug, id, palette }: { slug: SahihSlug; id: string; palette
   const found = text ? findHadith(text, Number(id)) : undefined;
   const place = placeOf(book, Number(id));
   if (!found || !place) return null;
-  const open = () => goTo({ pathname: '/hadith-sahih', params: { book: slug, n: id } });
+  const open = () => openSahih(slug, Number(id));
   const where = `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}${book.headingsBy === 'nawawi' && place.bab?.title ? ' (تبويب النووي)' : ''}`;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.hadith} title={`من ${book.title}`} sub={where} open={topic({ pathname: '/hadith-book', params: { book: slug } }, `افتح ${book.title}`)} palette={palette} />}
@@ -1359,9 +1359,9 @@ function MomentPost({ id, palette }: { id: string; palette: Palette }) {
   const item = MOMENTS.find(each => momentId(each) === id);
   if (!item) return null;
   const { battle, moment } = item;
-  const open = () => { continueAfter('moment', id); goTo({ pathname: '/battle', params: { slug: battle.slug } }); };
+  const open = () => { continueAfter('moment', id); openBattle(battle.slug); };
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} title={`من ${battle.name}`} open={topic({ pathname: '/battle', params: { slug: battle.slug } }, `افتح ${battle.name}`)} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} title={`من ${battle.name}`} open={{ onPress: () => openBattle(battle.slug), label: `افتح ${battle.name}` }} palette={palette} />}
       open={<OpenButton label={`افتح ${battle.name}`} onPress={open} palette={palette} />}
       source={sourcesOf([citeSource({ text: '', cite: moment.cite, url: moment.url })])}>
       <FactCells palette={palette}
