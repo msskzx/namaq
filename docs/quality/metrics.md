@@ -134,7 +134,6 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-12-05 | views out of screens | app | imports of a screen from outside app/ | 10 | 0 | the feed and quiz cards' views moved to components/: PersonView, NasabTree, BookShelf, TuhfaVerse, FortyHadith, StoryView, BattleView |
 | 2026-12-05 | views out of screens | app | ui/ imports of features or pages | 3 | 0 | the logo moved to ui/; TopBar takes `onSettings` and the home page holds the settings sheet |
 | 2026-12-05 | views out of screens | app | entries on the shrink-only list (`mobile/eslint-suppressions.json`) | 13 | 0 | the list is empty: every lint rule in the app now holds everywhere |
-
 | 2026-12-07 | recount | app | lint errors / warnings | 0 / 0 | 0 / 0 | 528 files checked (`src` and `scripts` in `mobile/`) |
 | 2026-12-07 | recount | app | React Compiler findings | 0 | 0 | |
 | 2026-12-07 | recount | app | entries on the shrink-only list (`mobile/eslint-suppressions.json`) | 0 | 0 | still empty two days later |
@@ -152,3 +151,4 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-12-07 | recount | app | files whose «قال فلان:» waits for the owner | 3 | 3 | |
 | 2026-12-07 | recount | app + shared | Quran text drawn outside the Quran module (`oneQuranText.baseline.json`) | | 8 | 15 with the frozen website; unchanged since at least 2026-12-05 |
 | 2026-12-07 | recount | app + shared | test files | 282 | 287 | the website's left out; 2026-12-05 against today |
+| 2026-12-07 | recount | website | comment lines | 4443 | 4492 | the website is frozen, yet 49 comment lines came in with shared changes since 2026-11-28 |
