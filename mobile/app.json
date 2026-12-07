@@ -117,6 +117,12 @@
           "recordAudioAndroid": true,
           "enableBackgroundPlayback": true
         }
+      ],
+      [
+        "./plugins/withHomeName",
+        {
+          "name": "نمق"
+        }
       ]
     ],
     "experiments": {

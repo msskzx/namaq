@@ -53,9 +53,11 @@ export function placeOf(index: SahihIndex, n: number): { kitab: SahihKitab; bab?
   return { kitab, bab: holding.reduce<SahihBab | undefined>((best, bab) => (!best || bab.to - bab.from < best.to - best.from ? bab : best), undefined) };
 }
 
+export const holdsNumber = (hadith: Pick<SahihHadith, 'n' | 'also'>, n: number) => hadith.n === n || !!hadith.also?.includes(n);
+
 export function findHadith(text: SahihText, n: number): { file: SahihKitabFile; hadith: SahihHadith } | undefined {
   for (const file of text.kitabs) {
-    const hadith = file.hadith.find(item => item.n === n || item.also?.includes(n));
+    const hadith = file.hadith.find(item => holdsNumber(item, n));
     if (hadith) return { file, hadith };
   }
   return undefined;

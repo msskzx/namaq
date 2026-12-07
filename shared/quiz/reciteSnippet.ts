@@ -6,19 +6,16 @@ import type { Difficulty } from './difficulty';
 import { shuffle } from './random';
 import { FORGOT, RECITE_SNIPPET, RECITED, type ChoiceKind, type ChoiceQuestion, type ChoiceScope } from './choiceKinds';
 import { mushafSource } from './sources';
+import { POOLS } from './poolData';
 
 const MIN_SHOWN = 3;
 const MIN_LEFT = 3;
 const EXTRA: Record<Difficulty, number> = { easy: 2, medium: 1, hard: 0 };
 
 
-type Index = { ayat: Map<string, BranchAyah>; opening: Map<string, number> };
-let built: Index | undefined;
-
-function index(): Index {
-  if (built) return built;
+export function reciteOpenings(): number[] {
   const all = corpus.ayat as BranchAyah[];
-  const norm = all.map(ayah => ({ key: ayah.key, words: ayah.words.map(normalizeWord) }));
+  const norm = all.map((ayah, at) => ({ at, words: ayah.words.map(normalizeWord) }));
   const compare = (a: string[], b: string[]) => {
     for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
     return a.length - b.length;
@@ -29,12 +26,20 @@ function index(): Index {
     return n;
   };
   norm.sort((a, b) => compare(a.words, b.words));
-  const opening = new Map<string, number>();
-  norm.forEach(({ key, words }, i) => {
+  const opening = all.map(() => 0);
+  norm.forEach(({ at, words }, i) => {
     const n = Math.max(MIN_SHOWN, shared(norm[i - 1]?.words, words) + 1, shared(norm[i + 1]?.words, words) + 1);
-    if (n <= words.length - MIN_LEFT) opening.set(key, n);
+    if (n <= words.length - MIN_LEFT) opening[at] = n;
   });
-  return (built = { ayat: new Map(all.map(ayah => [ayah.key, ayah])), opening });
+  return opening;
+}
+
+type Index = { ayat: Map<string, BranchAyah>; opening: Map<string, number> };
+let built: Index | undefined;
+
+function index(): Index {
+  const all = corpus.ayat as BranchAyah[];
+  return (built ??= { ayat: new Map(all.map(ayah => [ayah.key, ayah])), opening: new Map(POOLS.recite.flatMap((n, at) => n ? [[all[at].key, n]] : [])) });
 }
 
 const inScope = (scope: ChoiceScope) => {
