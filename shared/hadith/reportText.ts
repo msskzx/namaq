@@ -2,7 +2,7 @@ import { passage, type BookId, type Passage } from '../bookText';
 import { printedIsnad, splitLead, type HadithUnitView, type ReportView, type SceneLine } from '../hadith';
 import { reportLines, type AppReport } from '../stories/story';
 import { prophetSaying, type AppMoment } from '../battles/battle';
-import type { SahihRoute } from '../sahih';
+import type { SahihHadith, SahihRoute } from '../sahih';
 import { namePieces, type SahihQuote } from '../tarajim';
 
 export type Place = { book: BookId; at: number };
@@ -78,6 +78,15 @@ export function unitWords(told: UnitReport): { frame?: Passage; words: Passage[]
 export function routeWords(book: 'bukhari' | 'muslim', n: number, route: SahihRoute): { chain: Passage; words: Passage } {
   const end = route.isnadEnd ?? 0;
   return { chain: passage(book, n, route.text.slice(0, end), true), words: passage(book, n, route.text.slice(end), end > 0) };
+}
+
+export function openingWords(book: 'bukhari' | 'muslim', hadith: Pick<SahihHadith, 'n' | 'routes'>): Passage {
+  const route = hadith.routes[0];
+  const end = route.isnadEnd ?? 0;
+  const words = route.text.slice(end);
+  const from = end + words.length - words.trimStart().length;
+  const to = route.text.trimEnd().length;
+  return passage(book, hadith.n, route.text.slice(from, to), from > 0 || to < route.text.length);
 }
 
 export type MomentWords = { isnad?: Passage } & ({ whole: Passage } | { lead: Passage; saying: Passage; mark?: Passage; rest?: Passage });

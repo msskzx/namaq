@@ -16,10 +16,13 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { FORTY } from '@/lib/hadith';
-import { SAHIH, SAHIH_SLUGS, lastRead, useSahihTexts, type LastRead } from '@/lib/sahih';
+import { SAHIH, SAHIH_SLUGS, lastRead, sahihInMemory, useSahihTexts, type LastRead } from '@/lib/sahih';
 import { useBooks } from '@/lib/books';
 import { findHadith } from '@shared/sahih';
-import { SahihDownload, SahihShape, opening } from '@/components/Sahih';
+import { SahihDownload, SahihShape } from '@/components/Sahih';
+import { babWords, openingWords } from '@shared/hadith/reportText';
+import type { Passage } from '@shared/bookText';
+import Preserved from '@/ui/Preserved';
 import OpenButton from '@/ui/OpenButton';
 import QuoteBar from '@/ui/QuoteBar';
 import TapRow from '@/ui/TapRow';
@@ -31,13 +34,17 @@ import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
 
 function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
   const book = SAHIH[read.slug];
+  const text = sahihInMemory(read.slug);
+  const hadith = text && findHadith(text, read.n)?.hadith;
   const kitab = placeOf(book, read.n)?.kitab;
   const name = `${book.title} ${num(read.n)}`;
   return (
     <CardWithRow palette={palette} gap={6} lead={<OpenButton label={`افتح ${name}`} onPress={() => openSahih(read.slug, read.n)} />}
       source={[{ line: `${name}${kitab ? `، ${kitab.title}` : ''}`, quotes: [{ text: `${book.title}، ${book.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${book.shamela}` }] }]}>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تابع من حيث وقفت</Text>
-      <QuoteBar pieces={[{ text: read.words.trim() }]} lines={3} palette={palette} />
+      {hadith ? <QuoteBar palette={palette}>
+        <Preserved passage={openingWords(read.slug, hadith)} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }} />
+      </QuoteBar> : null}
     </CardWithRow>
   );
 }
@@ -78,13 +85,13 @@ type Found = 'hadith' | 'babs' | 'forty';
 
 const SEARCH_STEP = 40;
 
-function Hit({ hit, line, palette }: { hit: SahihHit; line: string; palette: Palette }) {
+function Hit({ hit, words, palette }: { hit: SahihHit; words?: Passage; palette: Palette }) {
   const book = SAHIH[hit.book];
   const place = placeOf(book, hit.n);
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" onPress={() => (hit.n ? openSahih(hit.book, hit.n) : hit.bab !== undefined ? openBab(hit.book, hit.kitab, hit.bab) : openKitab(hit.book, hit.kitab))}>
       <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{hit.n ? `${book.title} ${num(hit.n)}، ${place?.kitab.title ?? ''}` : `${book.title}، ${book.kitabs.find(each => each.n === hit.kitab)?.title ?? ''}`}</Text>
-      <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{line}</Text>
+      {words ? <Preserved passage={words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} /> : null}
     </Card>
   );
 }
@@ -128,14 +135,14 @@ export default function HadithScreen() {
         {found ? <>
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}
           {list === 'babs' && found.babs.slice(0, count).map(hit => {
-            const kitab = SAHIH[hit.book].kitabs.find(each => each.n === hit.kitab);
-            return <Hit key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} line={kitab?.babs[hit.bab ?? 0]?.title ?? ''} palette={palette} />;
+            const title = SAHIH[hit.book].kitabs.find(each => each.n === hit.kitab)?.babs[hit.bab ?? 0]?.title;
+            return <Hit key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} words={title ? babWords(hit.book, hit.kitab, title) : undefined} palette={palette} />;
           })}
           {list === 'forty' && forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
           {list === 'hadith' && <>
             {found.hadith.slice(0, count).map(hit => {
               const hadith = texts[hit.book] && findHadith(texts[hit.book]!, hit.n)?.hadith;
-              return hadith ? <Hit key={`h-${hit.book}-${hit.n}`} hit={hit} line={opening(hadith)} palette={palette} /> : null;
+              return hadith ? <Hit key={`h-${hit.book}-${hit.n}`} hit={hit} words={openingWords(hit.book, hadith)} palette={palette} /> : null;
             })}
             {reading ? <LoadingDots label="يقرأ نص الصحيحين" />
               : !found.hadith.length && missing.length < SAHIH_SLUGS.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}

@@ -35,7 +35,7 @@ import type { UkbariData } from './quran/irab';
 import units from './data/hadith/units.json';
 import stories from './data/events/stories.json';
 import moments from './data/battles/moments.json';
-import { momentWords, reportWords, routeWords, sahihQuoteWords, sceneText, unitSharh, unitWords, type SceneText } from './hadith/reportText';
+import { momentWords, openingWords, reportWords, routeWords, sahihQuoteWords, sceneText, unitSharh, unitWords, type SceneText } from './hadith/reportText';
 import people from './data/tarajim/people.json';
 import type { AppPerson, SahihQuote } from './tarajim';
 import { drawnReport, type AppStory } from './stories/story';
@@ -80,7 +80,7 @@ const STILL_IMPORT_BOOKS = [
   'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
 ];
 const STILL_REPORT_READS = ['mobile/src/screens/stories.tsx'];
-const STILL_ROUTE_STRINGS = ['mobile/src/components/Sahih.tsx', 'mobile/src/screens/hadith.tsx', 'mobile/src/screens/hadithSahih.tsx'];
+const STILL_ROUTE_STRINGS: string[] = [];
 const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
 const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|rahmanHadith)|hadith\/)|from '@shared\/tajwid\/tuhfat-al-atfal/;
 
@@ -325,13 +325,20 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     }
   });
 
-  it("draws every route of the two Sahihs whole: its isnad and its words join back to the printed route", () => {
+  it("draws every route of the two Sahihs whole: its isnad and its words join back to the printed route, and a hadith's opening is its first route's words with only the spaces around them left out", () => {
     for (const book of ['bukhari', 'muslim'] as const) {
       const routes = readSahih(book).kitabs.flatMap(kitab => kitab.hadith.flatMap(hadith => hadith.routes.map(route => ({ n: hadith.n, route }))));
       expect(routes.length, book).toBeGreaterThan(0);
       for (const { n, route } of routes) {
         const { chain, words } = routeWords(book, n, route);
         expect(bookText(chain.text) + bookText(words.text), `${book} ${n}`).toBe(route.text);
+      }
+      for (const hadith of readSahih(book).kitabs.flatMap(kitab => kitab.hadith)) {
+        const words = bookText(openingWords(book, hadith).text);
+        const route = hadith.routes[0].text;
+        const at = route.indexOf(words, hadith.routes[0].isnadEnd ?? 0);
+        expect(at, `${book} ${hadith.n}`).toBeGreaterThanOrEqual(0);
+        expect(route.slice(hadith.routes[0].isnadEnd ?? 0, at).trim() + route.slice(at + words.length).trim(), `${book} ${hadith.n}`).toBe('');
       }
     }
   });
