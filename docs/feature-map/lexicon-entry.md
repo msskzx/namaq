@@ -12,12 +12,12 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [الترجمة](person.md)
-- [عادت إليك](quiz-missed.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
-- [العلم](quiz-science.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [المعجم](lexicon.md)

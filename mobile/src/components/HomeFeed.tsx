@@ -401,6 +401,7 @@ function openAnswer(question: SoloQuestion) {
     case 'tuhfa': return goTo(look.mark ? { pathname: '/tuhfa', params: { verse: String(look.mark) } } : '/tuhfa');
     case 'bayquniyya': { const term = look.mark ? termsOfVerse(look.mark)[0] : undefined; return goTo(term ? { pathname: '/hadith-terms', params: { term: term.name } } : '/bayquniyya'); }
     case 'ayat': return readAyah(look.mark ?? look.keys[0]);
+    case 'lexicon': return goTo({ pathname: '/lexicon-entry', params: { at: String(look.at) } });
   }
   const dhikr = askedDhikr(question.key);
   if (dhikr) return openDhikrCard(dhikr);
