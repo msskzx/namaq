@@ -6,6 +6,7 @@ import ExternalLink from '@/ui/ExternalLink';
 import Sheet from '@/ui/Sheet';
 import { Tap } from '@/ui/Tap';
 import OpenInBook from '@/ui/OpenInBook';
+import Preserved from '@/ui/Preserved';
 import type { Palette } from '@/lib/theme';
 import type { Quote, Source } from '@/ui/sourceSlot';
 import { fitted, REST } from '@/ui/sourceFit';
@@ -71,10 +72,13 @@ function Book({ source, first, onClose, palette }: { source: Source; first: bool
 }
 
 function Cited({ quote, onClose, palette }: { quote: Quote; onClose: () => void; palette: Palette }) {
-  if (!quote.url) return <Text style={quote.text.startsWith('«') ? QUOTE(palette) : DETAIL(palette)}>{quote.text}{quote.cite ? ` ${quote.cite}` : ''}</Text>;
+  const said = quote.words
+    ? <Text style={QUOTE(palette)}>«<Preserved passage={quote.words} quran={palette.quote} selectable={false} style={QUOTE(palette)} />»{!quote.url && quote.cite ? `، ${quote.cite}` : ''}</Text>
+    : null;
+  if (!quote.url) return said ?? <Text style={quote.text.startsWith('«') ? QUOTE(palette) : DETAIL(palette)}>{quote.text}{quote.cite ? ` ${quote.cite}` : ''}</Text>;
   return (
     <View style={{ gap: 2 }}>
-      {quote.text ? <Text style={QUOTE(palette)}>{`«${quote.text}»`}</Text> : null}
+      {said ?? (quote.text ? <Text style={QUOTE(palette)}>{`«${quote.text}»`}</Text> : null)}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <ExternalLink url={quote.url} color={palette.accent} size={14} style={{ textAlign: 'right', paddingVertical: 4 }}>{quote.cite}</ExternalLink>
         {quote.read && <OpenInBook book={quote.read.book} printed={quote.read.printed} onClose={onClose} palette={palette} />}
