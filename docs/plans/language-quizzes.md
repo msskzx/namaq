@@ -51,7 +51,7 @@ Al-Razi often gives a common word a second sense in one word («(الْيَدُ)
 question says «من معاني «X» في مختار الصحاح:», never «ما معنى X؟», which would make the gloss its only meaning.
 A one-word gloss may follow al-Razi's vowelling («بِالْكَسْرِ», «بِفَتْحِ الْخَاءِ وَالدَّالِ», «بِوَزْنِ …»). Not read as a gloss: a
 word in the genitive («وَأَصْلُ (النُّضُوبِ) الْبُعْدُ»), a verb after «قد» («وَقَدِ (الْتَحَى) الْغُلَامُ»), a word al-Razi
-glosses with a word of its own root, and grammar words («الاسم», «المصدر», «الذي», letter names).
+glosses with a word of its own root, grammar words («الاسم», «المصدر», «الذي», letter names), and «الْمَعْرُوفُ» («(الْخُرْجُ) الْمَعْرُوفُ»: the well-known thing, not a meaning). «بمعنى واحد» asks «أيّ هذه يأتي بمعنى …؟» for the same reason as «من معاني».
 
 Wrong meanings stay two steps away from the asked word and the answer in the graph of al-Razi's one-word
 glosses (word to gloss, either way) and the opposite pairs' `SAME_SIDE` groups, so «الرعب» is never offered
@@ -60,4 +60,4 @@ question shows its own line after the answer (`whereOf`).
 
 «لا واحد له من لفظه» leaves out «وَقِيلَ: هُوَ جَمْعٌ لَا وَاحِدَ لَهُ…» (a reported view) and al-Razi's general rule
 «أسماء الجموع التي لا واحد لها من لفظها». A wrong choice is a word he calls «جمع» of a singular that spells
-the same root («(السَّفِينُ) جَمْعُ سَفِينَةٍ»); «(النِّسْوَانُ) جَمْعُ امْرَأَةٍ» is left out, since its singular is of another word.
+the same root («(السَّفِينُ) جَمْعُ سَفِينَةٍ»); «(النِّسْوَانُ) جَمْعُ امْرَأَةٍ» is left out, since its singular is of another word, and so is «(الْوُلْدُ) جَمْعُ وَلَدٍ», spelled as its singular. The line may carry his vowelling or «أيضا» before «جمع» («(الطِّوَالُ) بِالْكَسْرِ جَمْعُ طَوِيلٍ»).

@@ -13,7 +13,9 @@ export const LEXICON_NO_SINGULAR = 'LEXICON_NO_SINGULAR';
 export const LEXICON_NO_SINGULAR_NAME = 'لا واحد له من لفظه';
 
 const NONE = /\(([^()\s]{2,12})\)([^.()]*?)لا واحد (?:لها|له) من (?:لفظها|لفظه)/gu;
-const PLURAL = /\((ال[^()\s]{2,12})\)\s+(جمع\s+(?!لا\s|ال|مقلوب)[^\s.,،()]+)/gu;
+const WORD = '[^\\s.,،()]+';
+const SAID = `(?:(?:أيضا|بالفتح|بالكسر|بالضم|بفتحتين|بضمتين|ب(?:فتح|كسر|ضم)\\s+ال${WORD}(?:\\s+(?:وال${WORD}|و(?:فتحها|كسرها|ضمها|سكونها)))?|بوزن\\s+${WORD})\\s+)*`;
+const PLURAL = new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+${SAID}(جمع\\s+(?!لا\\s|ال|مقلوب)${WORD})`, 'gu');
 
 function found(pattern: RegExp, keep: (match: RegExpMatchArray) => boolean): StoredPair[] {
   return data.entries.flatMap((entry, at) => {
@@ -35,7 +37,8 @@ export function singularScan(): { none: StoredPair[]; plural: StoredPair[] } {
   const noneWords = new Set(none.map(stored => bareWord(unstore(stored).word)));
   const plural = found(PLURAL, () => true).filter(stored => {
     const pair = unstore(stored);
-    return spelledIn(mukhtarFold(data.entries[pair.at][0]), bareWord(pair.said.split(/\s+/u)[1])) && !noneWords.has(bareWord(pair.word));
+    const singular = bareWord(pair.said.split(/\s+/u)[1]);
+    return spelledIn(mukhtarFold(data.entries[pair.at][0]), singular) && singular !== bareWord(pair.word) && !noneWords.has(bareWord(pair.word));
   });
   return { none, plural };
 }

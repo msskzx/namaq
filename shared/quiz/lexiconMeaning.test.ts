@@ -28,6 +28,7 @@ describe('meaning questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
       const text = data.entries[pair.at][4];
       expect(/قد\s*$/u.test(markless(text.slice(0, text.indexOf(pair.quote))).bare), pair.quote).toBe(false);
       expect(spelledIn(mukhtarFold(data.entries[pair.at][0]), bareWord(pair.other)), pair.quote).toBe(false);
+      expect(bareWord(pair.other), `${pair.quote}: «(الْخُرْجُ) الْمَعْرُوفُ» names the thing as well known, it is no meaning`).not.toBe('معروف');
     }
   });
 
@@ -53,6 +54,7 @@ describe('meaning questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
       const right = new Set(group.pairs.map(pair => pair.word));
       expect(question.choices).toHaveLength(4);
       expect(question.correctAnswers!.length).toBeGreaterThanOrEqual(2);
+      expect(question.promptArabic, `${question.key}: «(الْبَرْدُ) النَّوْمُ» is a second sense, so the prompt says «يأتي بمعنى», not «معناها»`).toContain('يأتي بمعنى «');
       for (const choice of question.choices) {
         expect(right.has(choice.value), `${question.key} ${choice.value}`).toBe(question.correctAnswers!.includes(choice.value));
         const glosses = glossPairs().filter(pair => bareWord(pair.word) === bareWord(choice.value)).map(meaningOf);
@@ -71,6 +73,7 @@ describe('meaning questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
     for (const pair of pluralsOfSingular()) {
       const singular = markless(pair.said).bare.split(/\s+/u)[1];
       expect(spelledIn(mukhtarFold(data.entries[pair.at][0]), bareWord(singular)), pair.quote).toBe(true);
+      expect(bareWord(singular), `${pair.quote}: «(الْوُلْدُ) جَمْعُ وَلَدٍ» is spelled as its singular, so it reads as one`).not.toBe(bareWord(pair.word));
     }
     const right = new Set(noSingular().map(pair => pair.word));
     for (const question of single) for (const choice of question.choices) expect(right.has(choice.value), `${question.key} ${choice.value}`).toBe(question.correctAnswers!.includes(choice.value));

@@ -18,7 +18,7 @@ const WORD = '[^\\s.,،()]+';
 const VOWELLED = `(?:(?:بال(?:فتح|كسر|ضم)|ب(?:فتح|كسر|ضم)\\s+ال${WORD}(?:\\s+(?:وال${WORD}|و(?:فتحها|كسرها|ضمها)))?|بوزن\\s+${WORD})\\s+)?`;
 const GLOSS = new RegExp(`(?<!قد\\s+)\\((ال[^()\\s]{2,12})\\)\\s+${VOWELLED}(ال${WORD})${STOP.replace('و?\\(', 'و\\(')}`, 'gu');
 
-const NOT_MEANING = new Set(['اسم', 'مصدر', 'جمع', 'واحده', 'واحد', 'مثله', 'لغه', 'ذي', 'تي', 'الف', 'باا', 'تاا', 'ثاا', 'جيم', 'حاا', 'خاا', 'دال', 'ذال', 'راا', 'زاي', 'زاا', 'سين', 'شين', 'صاد', 'ضاد', 'طاا', 'ظاا', 'عين', 'غين', 'فاا', 'قاف', 'كاف', 'لام', 'ميم', 'نون', 'هاا', 'واو', 'ياا', 'همزه']);
+const NOT_MEANING = new Set(['اسم', 'مصدر', 'جمع', 'واحده', 'واحد', 'مثله', 'لغه', 'معروف', 'ذي', 'تي', 'الف', 'باا', 'تاا', 'ثاا', 'جيم', 'حاا', 'خاا', 'دال', 'ذال', 'راا', 'زاي', 'زاا', 'سين', 'شين', 'صاد', 'ضاد', 'طاا', 'ظاا', 'عين', 'غين', 'فاا', 'قاف', 'كاف', 'لام', 'ميم', 'نون', 'هاا', 'واو', 'ياا', 'همزه']);
 
 export const meaningOf = (pair: Pair) => unended(pair.other);
 
@@ -120,7 +120,7 @@ function sameQuestion(group: Group, random: Random): ChoiceQuestion {
   return {
     key: `${LEXICON_SAME}:${group.meaning}:${shown.map(pair => bareWord(pair.word)).sort().join('|')}`,
     family: LEXICON_SAME,
-    promptArabic: `أيّ هذه معناها «${group.pairs[0].other}» في مختار الصحاح؟ اختر كل ما يصح.`,
+    promptArabic: `أيّ هذه يأتي بمعنى «${group.pairs[0].other}» في مختار الصحاح؟ اختر كل ما يصح.`,
     choices: shown.map(pair => ({ value: pair.word, labelArabic: pair.word })),
     correctAnswer: correctAnswers.join(PICKS),
     correctAnswers,
