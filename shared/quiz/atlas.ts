@@ -35,7 +35,7 @@ export function atlasQuestions(random: Random): ChoiceQuestion[] {
 export const atlasWhereQuiz: ChoiceKind = {
   id: ATLAS_WHERE,
   name: ATLAS_WHERE_NAME,
-  party: false,
+  party: true,
   questions: (_scope, _difficulty, random, limit = Infinity) => atlasQuestions(random).slice(0, limit),
   count: () => atlasQuestions(Math.random).length,
 };

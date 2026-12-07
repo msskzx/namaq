@@ -6,7 +6,7 @@ import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { shownBookmarks } from '@/lib/home';
 import { isCompareBookmark } from '@shared/compareBookmarks';
 import { num } from '@shared/quran/arabicNumber';
-import { JUZ_STARTS } from '@shared/quran/juz';
+import { JUZ_STARTS, juzEnd } from '@shared/quran/juz';
 import { SORTS, toggleFilter, type GroupFilters } from '@shared/quran/mutashabih/browse';
 import { PAGE_DEFAULT_KIND } from '@shared/quran/branchSearch';
 import { SUPPORTED_TAGS } from '@shared/quran/mutashabih/evidence';
@@ -38,9 +38,9 @@ export function Group({ title, children, palette }: { title: string; children: R
   );
 }
 
-function nameOf(unit: FilterUnit, n: number) {
+function nameOf(unit: FilterUnit, n: number, end = false) {
   if (unit === 'surah') return surahNames[n] ?? '';
-  if (unit === 'juz') { const [surah, ayah] = JUZ_STARTS[n - 1].split(':').map(Number); return `${surahNames[surah]} ${num(ayah)}`; }
+  if (unit === 'juz') { const [surah, ayah] = end ? juzEnd(n) : JUZ_STARTS[n - 1].split(':').map(Number); return `${surahNames[surah]} ${num(ayah)}`; }
   if (unit === 'page') { const surah = surahRows.findLast(row => row.page != null && row.page <= n)?.number; return surah ? surahNames[surah] ?? '' : ''; }
   return '';
 }
@@ -68,6 +68,7 @@ export function FilterFields({ draft, setDraft, palette, compare = false, sort =
         const max = UNIT_MAX[draft.unit];
         const from = toNumber(draft.from, 1), to = toNumber(draft.to, max);
         const name = (n: number) => nameOf(draft.unit, n);
+        const endName = (n: number) => nameOf(draft.unit, n, true);
         const pickFrom = (n: number) => setDraft({ ...draft, from: String(n), to: String(Math.max(n, to)) });
         const pickTo = (n: number) => setDraft({ ...draft, to: String(n), from: String(Math.min(n, from)) });
         return <View style={{ gap: 6 }}>
@@ -75,10 +76,10 @@ export function FilterFields({ draft, setDraft, palette, compare = false, sort =
             <NumberPicker key={`from-${draft.unit}`} value={from} max={max} label="من" nameOf={name} palette={palette} onChange={pickFrom}
               open={openEnd === 'from'} onOpen={shown => setOpenEnd(shown ? 'from' : null)} />
             <Text style={{ color: palette.muted, lineHeight: 44 }}>إلى</Text>
-            <NumberPicker key={`to-${draft.unit}`} value={to} max={max} label="إلى" nameOf={name} palette={palette} onChange={pickTo}
+            <NumberPicker key={`to-${draft.unit}`} value={to} max={max} label="إلى" nameOf={endName} palette={palette} onChange={pickTo}
               open={openEnd === 'to'} onOpen={shown => setOpenEnd(shown ? 'to' : null)} />
           </View>
-          {openEnd && <NumberList key={openEnd} value={openEnd === 'from' ? from : to} max={max} nameOf={name} palette={palette} shown={8}
+          {openEnd && <NumberList key={openEnd} value={openEnd === 'from' ? from : to} max={max} nameOf={openEnd === 'to' ? endName : name} palette={palette} shown={8}
             onPick={n => { (openEnd === 'from' ? pickFrom : pickTo)(n); setOpenEnd(null); }} />}
         </View>;
       })()}
