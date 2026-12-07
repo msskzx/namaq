@@ -36,6 +36,9 @@ export const KIND_NAMES: Record<string, string> = { GHAZWAH: 'غزوة', SARIYYA
 
 export type AppMomentBattle = Pick<AppBattle, 'slug' | 'name' | 'kind' | 'year' | 'moments'>;
 
+export const sideNames = (battle: Pick<AppBattle, 'kind'>): readonly [string, string] =>
+  ['المسلمون', battle.kind?.value === 'معركة' ? 'العدو' : 'المشركون'];
+
 export const courseTitle = (kind?: string): string => ({ 'غزوة': 'مجرى الغزوة', 'سرية': 'مجرى السرية' } as Record<string, string>)[kind ?? ''] ?? 'مجرى المعركة';
 
 export const battleLine = (battle: Pick<AppBattle, 'kind' | 'year'>) =>
