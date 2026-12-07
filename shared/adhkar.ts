@@ -2444,8 +2444,17 @@ function reportOf(item: Dhikr): number {
   return report;
 }
 
-const CITED_BOOK = { 'adhkar-nawawi': 'adhkar', 'adhkar-nawawi-mustu': 'adhkar', 'nataij-afkar': 'nataij' } as const;
-export const citedWords = (citation: AdhkarCitation, text: string): Passage => passage(CITED_BOOK[citation.source], citation.page, text);
+export const shamelaPage = (url: string): number => {
+  const page = /^https:\/\/shamela\.ws\/book\/\d+\/(\d+)$/.exec(url);
+  if (!page) throw new Error(`${url} is not a Shamela page`);
+  return Number(page[1]);
+};
+
+export function citedWords(citation: AdhkarCitation, text: string): Passage {
+  if (citation.source === 'nataij-afkar') return passage('nataij', shamelaPage(citation.url), text);
+  if (citation.report === undefined) throw new Error(`${citation.url} names no al-Adhkar report`);
+  return passage(citation.source === 'adhkar-nawawi' ? 'adhkar' : 'mustu', citation.report, text);
+}
 export const dhikrGradeWords = (grade: DhikrGrade): Passage => citedWords(grade.citation, grade.quote);
 
 const reportWords = (item: Dhikr): string =>

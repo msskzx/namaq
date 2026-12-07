@@ -10,7 +10,7 @@ import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
-import { ADHKAR, dhikrGradeWords, dhikrPromise, dhikrReport, dhikrSaying } from './adhkar';
+import { ADHKAR, citedWords, dhikrGradeWords, dhikrPromise, shamelaPage, dhikrReport, dhikrSaying } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
 import itqan from './data/quran/itqanBalagha';
 import balaghaTerms from './data/quran/balaghaTerms';
@@ -499,7 +499,8 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(places.size).toBe(verses.length * 2);
   });
 
-  it("draws every quote of al-Nawawi and every grade in a dhikr's sources as the book's own words, the place beside them and not inside", () => {
+  const CITED = { 'adhkar-nawawi': 'adhkar', 'adhkar-nawawi-mustu': 'mustu', 'nataij-afkar': 'nataij' } as const;
+  it("draws every quote of al-Nawawi and every grade in a dhikr's sources as the book's own words, each naming its own edition and place (al-Adhkar's report, Nata'ij's Shamela page), the place beside them and not inside", () => {
     let graded = 0;
     for (const item of ADHKAR) {
       for (const grade of item.grades) {
@@ -507,6 +508,12 @@ describe("a book's words reach the screen only through Preserved, as the book ha
         expect(bookText(dhikrGradeWords(grade).text), item.id).toBe(grade.quote);
       }
       for (const line of adhkarQuotes(item)) expect(bookText(line.words.text), item.id).toBe(line.text);
+      for (const citation of [item.citation, ...item.grades.map(grade => grade.citation), ...[...(item.fixes ?? []), ...(item.reportFixes ?? [])].map(fix => fix.citation)]) {
+        const words = citedWords(citation, item.occasionQuote);
+        expect(words.book, citation.url).toBe(CITED[citation.source]);
+        expect(words.at, citation.url).toBe(citation.source === 'nataij-afkar' ? shamelaPage(citation.url) : citation.report);
+      }
+      expect(citedWords(item.citation, item.occasionQuote).at, item.id).toBe(dhikrReport(item).at);
       const lines = referenceGroups(dhikrSources(item)).flatMap(group => group.lines).filter(line => line.words);
       expect(lines.map(line => bookText(line.words!.text)).sort(), item.id).toEqual([...new Set(item.grades.map(grade => grade.quote))].sort());
     }
