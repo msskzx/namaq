@@ -19,6 +19,10 @@ import { examplesOf, termPassage } from './quran/balaghaTerms';
 import answers from './data/quran/mutashabihAnswers';
 import quotes from './data/quran/mutashabihQuotes';
 import { cardAnswers, citationAt } from './quran/mutashabih/bookAnswer';
+import { siyarQuote } from './hadith/reportText';
+import { citedPages, flat, holdsWhole, pageId } from './siyarCites';
+import { appCites, siyarHeld, siyarPage } from '../scripts/books/buildSiyarCites';
+import siyarHeldFile from './data/siyarQuotes.json';
 import { mutashabihQuote } from './quran/mutashabih/quoteText';
 import { quotePlaces } from './quran/mutashabih/quotePlaces';
 import { citationSource } from './quiz/sources';
@@ -216,6 +220,30 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     }
     for (const answer of Object.keys(answers).flatMap(id => cardAnswers([{ id }], answers, quotes.cited))) expect(answer.passage.at, answer.id).toBe(citationAt(quotes.cited, answer.id));
     expect(quotes.cited.filter(id => !quotes.places[id])).toEqual(STILL_UNPLACED_QUOTES);
+  });
+
+  it("draws a Siyar quote in a source line as al-Dhahabi's words only where its own cited page holds every piece, word for word", () => {
+    const held = siyarHeld();
+    expect(held, 'run npm run siyar:cites').toEqual(siyarHeldFile);
+    let drawn = 0;
+    for (const { text, url, cite } of appCites()) {
+      const words = siyarQuote(text, url, held);
+      if (!held[pageId(url)]?.includes(text)) { expect(words, text).toBeUndefined(); continue; }
+      drawn++;
+      expect(words!.map(each => flat(bookText(each.text))).join(' … '), text).toBe(text.split('…').map(flat).filter(Boolean).join(' … '));
+      const { volume, pages } = citedPages(cite);
+      const near = flat([...pages, pages[pages.length - 1] + 1].map(page => siyarPage(volume, page) ?? '').join(' '));
+      for (const each of words!) expect(holdsWhole(near, flat(bookText(each.text))), `${cite}: ${text}`).toBe(true);
+    }
+    expect(drawn).toBeGreaterThan(0);
+    const [id, [text]] = Object.entries(held)[0];
+    expect(siyarQuote(text, `https://shamela.ws/book/10906/${Number(id) + 1}`, held)).toBeUndefined();
+    expect(siyarQuote('', `https://shamela.ws/book/10906/${id}`, { [id]: [''] })).toBeUndefined();
+    expect(holdsWhole('وَكَانَ فِيْمَنْ قَتَلَ', 'كَانَ فِيْمَنْ قَتَلَ')).toBe(false);
+    expect(holdsWhole('وَكَانَ فِيْمَنْ قَتَلَ', 'وَكَانَ فِيْمَنْ')).toBe(true);
+    expect(holdsWhole('شَهِدَ بَدْراً', 'شَهِدَ بَدْر')).toBe(false);
+    expect(citedPages('سير أعلام النبلاء، ج ١، ص ٣٢٥')).toEqual({ volume: 4, pages: [325] });
+    expect(citedPages('سير أعلام النبلاء، السيرة ٢، ص ٢٨–٣٠, ٣٢')).toEqual({ volume: 2, pages: [28, 29, 30, 32] });
   });
 
   it("draws al-Sa'di on every ayah and al-Ukbari on every entry whole: the passages join back to the stored text", () => {

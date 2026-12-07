@@ -12,6 +12,7 @@ import type { Quote, Source } from '@/ui/sourceSlot';
 import { fitted, REST } from '@/ui/sourceFit';
 import { mergeSources, notesOf, sourceEntries, type QuizSource } from '@shared/quiz/sources';
 import { mutashabihQuote } from '@shared/quran/mutashabih/quoteText';
+import { siyarQuote } from '@shared/hadith/siyarQuoteText';
 
 export const sourcesOf = (sources: QuizSource[]): Source[] => sourceEntries(sources);
 
@@ -73,7 +74,7 @@ function Book({ source, first, onClose, palette }: { source: Source; first: bool
 }
 
 function Cited({ quote, onClose, palette }: { quote: Quote; onClose: () => void; palette: Palette }) {
-  const words = quote.words ?? (quote.cited ? mutashabihQuote(quote.cited) : undefined);
+  const words = quote.words ?? (quote.cited ? mutashabihQuote(quote.cited) : quote.url ? siyarQuote(quote.text, quote.url) : undefined);
   const said = words
     ? <Text style={QUOTE(palette)}>«<Preserved passage={words} between=" … " quran={palette.quote} selectable={false} style={QUOTE(palette)} />»{!quote.url && quote.cite ? `، ${quote.cite}` : ''}</Text>
     : null;
