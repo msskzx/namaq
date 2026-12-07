@@ -78,3 +78,7 @@ export function markless(text: string): { bare: string; place: (from: number, to
   };
   return { bare, place, printed: (from, to) => text.slice(...place(from, to)) };
 }
+
+const ENDING = new RegExp(`${MARK.source}+$`, 'u');
+export const unended = (word: string) => word.replace(ENDING, '');
+export const isGenitive = (word: string) => /ِ/u.test(word.slice(unended(word).length));

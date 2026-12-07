@@ -6,8 +6,13 @@ Mukhtar al-Sihah, quoted as printed; the hint is the word's entry (`MukhtarCard`
 samples in `/mnt/project-files/language-quiz/samples.md` and asked for all seven kinds, built in three parts:
 
 1. «ما ضدّها؟» (opposites, «(X) ضِدُّ Y») and «ما اسمه؟» (a young animal, a sound, a place: «(X) وَلَدُ / صَوْتُ / مَوْضِعُ / مَأْوَى …»). `shared/quiz/lexiconPairs.ts`.
-2. Meanings and synonyms (one-word glosses; pick-all for a thing's names) and «لا واحد له من لفظه».
+2. «من معانيها» (a word and one gloss al-Razi gives it in one word, «(الضَّيْغَمُ) الْأَسَدُ»), «بمعنى واحد» (pick every word
+   he glosses with the same word, as printed with its vowels, so «الْخَلْقُ» and «الْخُلُقُ» stay apart) and «لا واحد له من
+   لفظه» (pick every word he says it of, among words he calls «جمع» of a singular that spells the same root).
+   `shared/quiz/lexiconMeaning.ts`, `shared/quiz/lexiconSingular.ts`.
 3. Definitions, vowelling and plurals.
+
+The scans run at build time (`npm run model:quiz-pools`): `shared/quiz/pools.json` holds each line as places in its entry, never a copy of its words, and `pools.test.ts` keeps it equal to the scan.
 
 ## Cuts
 
@@ -39,3 +44,20 @@ vocabulary), «القبل/الدبر», «(الْجَهْلُ) ضِدُّ الْ
 print (owner's open question, 2026-12-07), and «(السُّوقَةُ) ضِدُّ الْمَلِكَ» until its fatha after «ضِدُّ» is
 checked the same way. The «فُعْلَى» words share the sides of their meanings: «الْحُسْنَى، النُّعْمَى، الْيُسْرَى» are
 never offered against one another, nor «السُّوءَى، الْبُؤْسَى، الْعُسْرَى».
+
+## Meanings
+
+Al-Razi often gives a common word a second sense in one word («(الْيَدُ) الْقُوَّةُ», «(الْحِجْرُ) الْعَقْلُ»), so the
+question says «من معاني «X» في مختار الصحاح:», never «ما معنى X؟», which would make the gloss its only meaning.
+A one-word gloss may follow al-Razi's vowelling («بِالْكَسْرِ», «بِفَتْحِ الْخَاءِ وَالدَّالِ», «بِوَزْنِ …»). Not read as a gloss: a
+word in the genitive («وَأَصْلُ (النُّضُوبِ) الْبُعْدُ»), a verb after «قد» («وَقَدِ (الْتَحَى) الْغُلَامُ»), a word al-Razi
+glosses with a word of its own root, and grammar words («الاسم», «المصدر», «الذي», letter names).
+
+Wrong meanings stay two steps away from the asked word and the answer in the graph of al-Razi's one-word
+glosses (word to gloss, either way) and the opposite pairs' `SAME_SIDE` groups, so «الرعب» is never offered
+when the answer is «الخوف», since al-Razi glosses «الْفَرَقُ» and «الْوَجَلُ» with it too. Every choice in a pick-all
+question shows its own line after the answer (`whereOf`).
+
+«لا واحد له من لفظه» leaves out «وَقِيلَ: هُوَ جَمْعٌ لَا وَاحِدَ لَهُ…» (a reported view) and al-Razi's general rule
+«أسماء الجموع التي لا واحد لها من لفظها». A wrong choice is a word he calls «جمع» of a singular that spells
+the same root («(السَّفِينُ) جَمْعُ سَفِينَةٍ»); «(النِّسْوَانُ) جَمْعُ امْرَأَةٍ» is left out, since its singular is of another word.

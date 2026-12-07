@@ -47,6 +47,9 @@ export const TOPIC_LABELS: Record<QuizTopic, { en: string; ar: string }> = {
   BAYQUNIYYA_COMPLETE: { en: "al-Bayquniyya: complete the verse", ar: "البيقونية: أكمل البيت" },
   LEXICON_OPPOSITE: { en: "What is its opposite?", ar: "ما ضدّها؟" },
   LEXICON_THING: { en: "What is it called?", ar: "ما اسمه؟" },
+  LEXICON_MEANING: { en: "One of its meanings", ar: "من معانيها" },
+  LEXICON_SAME: { en: "Same meaning", ar: "بمعنى واحد" },
+  LEXICON_NO_SINGULAR: { en: "No singular of its own word", ar: "لا واحد له من لفظه" },
 };
 
 export const TOPIC_GROUPS: { en: string; ar: string; topics: QuizTopic[] }[] = [
