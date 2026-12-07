@@ -1,3 +1,4 @@
+import type { BookPiece } from '../bookText';
 import type { JuzRange } from '../quran/juz';
 import { normalizeWord } from '../quran/normalize';
 import { wordDiff } from '../quran/wordDiff';
@@ -49,6 +50,8 @@ export type ChoiceQuestion = {
   nasabLine?: { before: string; after: string };
   passage?: string;
   wholePassage?: string;
+  passageWords?: readonly BookPiece[];
+  wholeWords?: readonly BookPiece[];
   ways?: { texts: string[]; asked: number; key?: string; at?: number };
   quranChoices?: boolean;
   whereOf?: Record<string, string>;

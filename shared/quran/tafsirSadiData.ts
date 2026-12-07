@@ -1,7 +1,7 @@
 import dataFile from '../data/quran/tafsirSadi.json';
 import type { TafsirPassage } from './tafsirSadi';
 import { dataOf } from '../appData';
-import { passage, type Passage } from '../bookText';
+import { passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';
 
 const data = dataOf(dataFile);
 
@@ -26,6 +26,9 @@ export function tafsirSadiOf(key: string): TafsirPassage | null {
 }
 
 export const sadiPassages = (key: string): readonly Passage[] => (byAyah.get(key) ?? []).map(index => passage('sadi', index, rows[index][5]));
+
+export const sadiPieces = (key: string, from = 0, hidden: readonly Hidden[] = []): BookPiece[] =>
+  piecesOf((byAyah.get(key) ?? []).map(index => ({ book: 'sadi' as const, at: index, text: rows[index][5] })), '\n', from, hidden);
 
 const MARK = /[\p{M}\u0640]/gu;
 const skeleton = (text: string) => text.replace(MARK, '').replace(/[^ء-ي]/g, '').replace(/[اأإآىيوؤئءةهت]/g, '').replace(/(.)\1+/g, '$1');

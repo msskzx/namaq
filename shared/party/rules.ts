@@ -292,7 +292,8 @@ export const lookCounts = (view: Pick<PartyView, 'phase' | 'answer' | 'looked'>)
 // see docs/adr/0032-a-party-s-questions-are-fixed-when-the-host-starts-it.md
 export function viewFor(state: PartyState, playerId: string, now: number): PartyView {
   const revealed = state.phase === 'reveal';
-  const question = state.phase === 'question' || revealed ? state.questions[state.current] : null;
+  const stored = state.phase === 'question' || revealed ? state.questions[state.current] : null;
+  const question: PartyQuestion | null = stored && { ...stored, passageWords: undefined, wholeWords: undefined };
   const written = question?.write as { asked: number[] } | undefined;
   const ways = question?.ways as { texts: string[]; asked: number } | undefined;
   const hidden = question && !revealed ? { ...question, key: `q${state.current}`, correctAnswer: '', ...(question.correctAnswers ? { correctAnswers: [] } : {}), ...(question.order ? { order: [] } : {}), evidence: undefined, ayahKey: written ? question.ayahKey : undefined, alike: undefined, wholePassage: undefined, explains: undefined, whereOf: undefined, note: undefined, witness: undefined, sources: undefined, sourceAhead: undefined, look: unmarked(question.look as QuizLook | undefined),

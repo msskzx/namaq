@@ -25,6 +25,9 @@ import sadiFile from './data/quran/tafsirSadi.json';
 import { TUHFA_CHAPTERS, tuhfaHalves, tuhfaVerse } from './tajwid/tuhfaText';
 import { dhikrSources } from './quiz/adhkar';
 import { referenceGroups } from './quiz/sources';
+import { CHOICE_KINDS } from './quiz/kinds';
+import { seededRandom } from './quiz/feedQuiz';
+import type { BookPiece } from './bookText';
 import { adhkarQuotes } from './adhkarCite';
 import { paragraphsOf, paragraphWords, runsIn, type BookEntry } from './bookReader';
 import { kashshafEntries, mutashabihEntries, READER_BOOKS, sadiEntries, ukbariEntries, type MutashabihBookData } from './readerBooks';
@@ -528,6 +531,18 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(words.at).toBe(gharibPassage(gharib, at).at);
       expect(words.cut).toBe(true);
       expect(bookText(gharibPassage(gharib, at).text), `${at}`).toContain(bookText(words.text));
+    }
+  });
+
+  it("draws a quiz's book passage as cuts of the book with our «…» or joining mark between them, never a changed word (owner, 2026-12-07)", () => {
+    const drawn = (pieces: readonly BookPiece[]) => pieces.map(piece => ('words' in piece ? bookText(piece.words.text) : piece.mark)).join('');
+    const asked = CHOICE_KINDS.flatMap(kind => kind.questions({ range: null, filters: {} }, 'medium', seededRandom(5))).filter(question => question.passage);
+    expect(asked.length).toBeGreaterThan(0);
+    for (const question of asked) {
+      expect(question.passageWords, question.key).toBeDefined();
+      expect(drawn(question.passageWords!), question.key).toBe(question.passage);
+      expect(question.passageWords!.some(piece => 'words' in piece && !bookText(piece.words.text)), question.key).toBe(false);
+      if (question.wholePassage) expect(drawn(question.wholeWords ?? []), question.key).toBe(question.wholePassage);
     }
   });
 });

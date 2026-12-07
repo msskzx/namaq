@@ -5,7 +5,7 @@ import type { BranchAyah } from '../quran/branches';
 import { filteredAyat } from '../quran/mutashabih/browse';
 import { num } from '../quran/arabicNumber';
 import { SURAH_NAMES } from '../quran/surahNames';
-import { tafsirSadiOf } from '../quran/tafsirSadiData';
+import { sadiPieces, tafsirSadiOf } from '../quran/tafsirSadiData';
 import { withoutOpeningQuote } from '../quran/ayahNotes';
 import itqan from '../data/quran/itqanBalagha';
 import type { ItqanData } from '../quran/itqanBalagha';
@@ -14,7 +14,7 @@ import { corpusWords } from '../quran/words';
 import { qiraatOf } from '../quran/qiraatData';
 import { READERS, RIWAYAT, wholeReaders, whoReads } from '../quran/qiraat';
 import { irabSources, itqanSource, qiraatSources, sadiSource } from './bookSources';
-import { hideQuotes } from './ayahQuizText';
+import { hideQuotes, quoteSpans } from './ayahQuizText';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 
@@ -63,6 +63,7 @@ function bankKind<T extends [string, ...unknown[]]>(id: keyof typeof AYAH_QUIZ_N
 export const tafsirQuiz = bankKind(TAFSIR_QUIZ, () => data.tafsir, ([key, ...rest], random): ChoiceQuestion => {
   const [first, second, hidden] = rest as [string, string, number[]];
   const passage = tafsirSadiOf(key)!;
+  const opening = passage.text.length - withoutOpeningQuote(passage.text).length;
   const keys = shuffle([key, first, second], random);
   return {
     key: `${TAFSIR_QUIZ}:${key}`,
@@ -70,6 +71,8 @@ export const tafsirQuiz = bankKind(TAFSIR_QUIZ, () => data.tafsir, ([key, ...res
     promptArabic: AYAH_QUIZ_NAMES[TAFSIR_QUIZ],
     passage: hideQuotes(withoutOpeningQuote(passage.text), hidden),
     ...(hidden.length ? { wholePassage: withoutOpeningQuote(passage.text) } : {}),
+    passageWords: sadiPieces(key, opening, quoteSpans(withoutOpeningQuote(passage.text), hidden, opening)),
+    ...(hidden.length ? { wholeWords: sadiPieces(key, opening) } : {}),
     choices: keys.map(value => ({ value, labelArabic: `${wordsOf(value).join(' ')} ${num(Number(value.split(':')[1]))}` })),
     quranChoices: true,
     whereOf: Object.fromEntries(keys.map(value => [value, where(value)])),
