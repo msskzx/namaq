@@ -51,7 +51,6 @@ export function orderQuestion(surahs: number[], random: Random, kind: string = S
     key: `${kind}:${order.join(',')}`,
     family: kind,
     promptArabic: prompt,
-    ...(kind === SURAH_ORDER_JUZ && { tray: true }),
     choices: shown.map(n => ({ value: String(n), labelArabic: SURAH_NAMES[n] })),
     look: { view: 'own' },
     correctAnswer: right.join(PICKS),
@@ -62,16 +61,6 @@ export function orderQuestion(surahs: number[], random: Random, kind: string = S
   };
 }
 
-export const surahOrderQuiz: ChoiceKind = {
-  id: SURAH_ORDER,
-  name: 'رتّب السور',
-  party: true,
-  questions: (scope, _difficulty, random, limit = Infinity) =>
-    shuffle(sets(inScope(scope), !!scope.filters.apart, random), random).slice(0, limit).map(surahs => orderQuestion(surahs, random)),
-  count: scope => sets(inScope(scope), !!scope.filters.apart, Math.random).length,
-};
-
-export const SURAH_ORDER_JUZ = 'ORDER_JUZ';
 const RUN = 6;
 const lastAyah = (surah: number) => surahRows.find(row => row.number === surah)!.numberOfAyat;
 
@@ -85,12 +74,25 @@ function juzSets(inside: number[], run: boolean): { surahs: number[]; juz: numbe
     : Array.from({ length: set.surahs.length - RUN + 1 }, (_, i) => ({ juz: set.juz, surahs: set.surahs.slice(i, i + RUN) })));
 }
 
-export const surahOrderJuzQuiz: ChoiceKind = {
-  id: SURAH_ORDER_JUZ,
-  name: 'رتّب سور الجزء',
+const JUZ_LEAST = 3;
+
+function orderSets(scope: ChoiceScope, random: Random): { surahs: number[]; prompt?: string }[] {
+  const inside = inScope(scope);
+  const runs = sets(inside, !!scope.filters.apart, random).map(surahs => ({ surahs }));
+  const juzs = juzSets(inside, !!scope.filters.run).filter(set => set.surahs.length >= JUZ_LEAST)
+    .map(set => ({ surahs: set.surahs, prompt: `رتّب سور الجزء ${num(set.juz)}` }));
+  const seen = new Set<string>();
+  return [...juzs, ...runs].filter(set => {
+    const id = [...set.surahs].sort((a, b) => a - b).join(',');
+    return !seen.has(id) && !!seen.add(id);
+  });
+}
+
+export const surahOrderQuiz: ChoiceKind = {
+  id: SURAH_ORDER,
+  name: 'رتّب السور',
   party: true,
   questions: (scope, _difficulty, random, limit = Infinity) =>
-    shuffle(juzSets(inScope(scope), !!scope.filters.run), random).slice(0, limit)
-      .map(set => orderQuestion(set.surahs, random, SURAH_ORDER_JUZ, `رتّب سور الجزء ${num(set.juz)}`)),
-  count: scope => juzSets(inScope(scope), !!scope.filters.run).length,
+    shuffle(orderSets(scope, random), random).slice(0, limit).map(set => orderQuestion(set.surahs, random, SURAH_ORDER, set.prompt)),
+  count: scope => orderSets(scope, Math.random).length,
 };

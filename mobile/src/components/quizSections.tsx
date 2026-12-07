@@ -15,7 +15,7 @@ import { forPhone } from '@/lib/later';
 
 export type Asked = { kind: FeedQuizKind; seed: number };
 
-const TALL: readonly FeedQuizKind[] = [...PAGE_TOPICS, 'BRANCHES', 'COMPARE', 'ORDER_JUZ'];
+const TALL: readonly FeedQuizKind[] = [...PAGE_TOPICS, 'BRANCHES', 'COMPARE', 'ORDER'];
 
 export const freshSeed = () => Math.floor(Math.random() * 2 ** 31);
 export const sectionOf = (kind: FeedQuizKind): SectionId => interestOf(kind)?.section ?? 'quran';

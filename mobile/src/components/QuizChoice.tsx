@@ -208,7 +208,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
                 <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices
                     ? <AyahFlow color={color} menu={false}><AyahWords>{choice.labelArabic}</AyahWords></AyahFlow>
-                    : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · فاتك' : ''}</Text>}
+                    : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · لم تخترها' : ''}</Text>}
                   {answered && !chipped && question.whereOf?.[choice.value] && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.whereOf[choice.value]}</Text>}
                   {answered && question.explains?.[choice.value] && (
                     <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>

@@ -8,6 +8,7 @@ import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 import { citeSource, uniqueSources, type QuizSource } from './sources';
 import { dataOf } from '../appData';
+import { storyNamed } from './quoted';
 
 const peopleJson = dataOf(peopleJsonFile);
 const lifeData = dataOf(lifeDataFile);
@@ -20,11 +21,11 @@ const PEOPLE = peopleJson as AppPerson[];
 const LIFE = lifeData as AppLife;
 const nameOf = (person: AppPerson) => (person.slug === 'prophet-muhammad' && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
 
-export type Dated = { key: string; name: string; years: number[]; sources: QuizSource[]; slug: string; mark: string };
+export type Dated = { key: string; name: string; story?: true; years: number[]; sources: QuizSource[]; slug: string; mark: string };
 
 export function yearsName(years: number[]): string {
   const sorted = [...new Set(years)].sort((a, b) => a - b);
-  if (sorted.every(year => year < 1)) return `${sorted.map(year => num(-year)).join(' أو ')} قبل الهجرة`;
+  if (sorted.every(year => year < 1)) return `السنة ${sorted.map(year => num(-year)).join(' أو ')} قبل الهجرة`;
   if (sorted.every(year => year >= 1)) return `السنة ${sorted.map(num).join(' أو ')} للهجرة`;
   return sorted.map(year => yearsName([year])).join(' أو ');
 }
@@ -38,7 +39,7 @@ export function datedThings(people: AppPerson[] = PEOPLE, life: AppLife = LIFE):
       const key = `${entry.kind}:${entry.slug}`;
       if (entry.kind === 'battle' || !entry.year || entry.year.others?.length || things.has(key)) continue;
       const { name } = entry;
-      things.set(key, { key, name, years: [entry.year.value], sources: entry.year.refs.map(citeSource), slug: person.slug, mark: key });
+      things.set(key, { key, name, ...(entry.kind === 'story' && { story: true as const }), years: [entry.year.value], sources: entry.year.refs.map(citeSource), slug: person.slug, mark: key });
     }
     const deaths = person.died.year.filter((fact): fact is PersonFact & { value: number } => typeof fact.value === 'number');
     if (deaths.length) {
@@ -72,7 +73,7 @@ export function yearQuestion(thing: Dated, pool: number[], random: Random): Choi
   return {
     key: `${TARAJIM_LIFE}:${thing.key}`,
     family: TARAJIM_LIFE,
-    promptArabic: `في أي سنة ${was(thing.name)} ${thing.name}؟`,
+    promptArabic: thing.story ? `في أي سنة كانت ${storyNamed(thing.name)}؟` : `في أي سنة ${was(thing.name)} ${thing.name}؟`,
     choices: choices.map((label, i) => ({ value: String(i), labelArabic: label })),
     correctAnswer: String(choices.indexOf(right)),
     sources: uniqueSources(thing.sources),

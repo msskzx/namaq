@@ -21,8 +21,18 @@ describe('«في أي سنة كان؟»', () => {
   it('names a year, every year where the sources differ, and years before the hijra', () => {
     expect(yearsName([5])).toBe('السنة ٥ للهجرة');
     expect(yearsName([6, 5, 5])).toBe('السنة ٥ أو ٦ للهجرة');
-    expect(yearsName([-3])).toBe('٣ قبل الهجرة');
+    expect(yearsName([-3])).toBe('السنة ٣ قبل الهجرة');
     expect(yearsOf(yearsName([12, 14]))).toEqual([12, 14]);
+  });
+
+  it('writes every year choice the same way, so a year before the hijra does not stand out', () => {
+    for (const q of questions) for (const choice of q.choices) expect(choice.labelArabic, q.key).toMatch(/^السنة /u);
+  });
+
+  it('asks a story\'s year as the year of the story, since a story\'s title is not a thing that «كان»', () => {
+    const stories = things.filter(thing => thing.key.startsWith('story:'));
+    expect(stories.length).toBeGreaterThan(0);
+    for (const thing of stories) expect(questions.find(q => q.key.endsWith(`:${thing.key}`))?.promptArabic ?? 'في أي سنة كانت قصة «', thing.key).toMatch(/^في أي سنة كانت قصة «/u);
   });
 
   it('asks each thing once, never a battle (the sira quiz asks those), and never one dated only in words', () => {
