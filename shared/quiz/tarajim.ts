@@ -106,9 +106,14 @@ function namesOf(person: AppPerson, line: LineName[]) {
     ...[...person.kunya, ...person.laqab].flatMap(k => forms(k.text))].map(bareName);
 }
 
+const keysFor = new WeakMap<AppPerson[], Record<string, string>>();
 export function fatherKeys(people: AppPerson[] = PEOPLE): Record<string, string> {
+  const known = keysFor.get(people);
+  if (known) return known;
   const lines = linesOf(people);
-  return Object.fromEntries(people.map(p => [p.slug, p.parents.find(parent => parent.sex === 'MALE')?.slug ?? lines.get(p.slug)!.slice(1, 3).map(n => n.bare).join('/')]));
+  const keys: Record<string, string> = Object.fromEntries(people.map(p => [p.slug, p.parents.find(parent => parent.sex === 'MALE')?.slug ?? lines.get(p.slug)!.slice(1, 3).map(n => n.bare).join('/')]));
+  keysFor.set(people, keys);
+  return keys;
 }
 
 type VirtueAsk = { person: AppPerson; k: number; others: AppPerson[] };

@@ -59,7 +59,12 @@ function bySlugOf(people: AppPerson[]) {
   return found;
 }
 
-export const nasabFathers = (people: AppPerson[] = PEOPLE) => fathersOf(new Map(people.map(person => [person.slug, lineOf(person, people)])));
+const fathersFor = new WeakMap<AppPerson[], Father[]>();
+export function nasabFathers(people: AppPerson[] = PEOPLE): Father[] {
+  let found = fathersFor.get(people);
+  if (!found) fathersFor.set(people, (found = fathersOf(new Map(people.map(person => [person.slug, lineOf(person, people)])))));
+  return found;
+}
 
 type Fill = { person: AppPerson; names: string[]; asked: number[]; sources: ReturnType<typeof uniqueSources>; whole: string[]; others: Father[] };
 function fillOf(person: AppPerson, people: AppPerson[], fathers: Father[]): Fill | null {
