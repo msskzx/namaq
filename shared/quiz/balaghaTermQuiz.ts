@@ -1,8 +1,9 @@
 import terms from '../data/quran/balaghaTerms';
-import { BROAD_ITNAB, BROAD_TERMS, plainName, termSource, type BalaghaTerm } from '../quran/balaghaTerms';
+import { BROAD_ITNAB, BROAD_TERMS, plainName, termPieces, termSource, type BalaghaTerm } from '../quran/balaghaTerms';
 import { uniqueSources } from './sources';
 import { normalizeWord } from '../quran/normalize';
-import { stem } from './ayahQuizText';
+import { hideSpans, stem } from './ayahQuizText';
+import type { Hidden } from '../bookText';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 
@@ -54,20 +55,26 @@ const names = (word: string, marks: ReturnType<typeof nameMarks>) => {
   return marks.stems.has(stemmed) || [...marks.stems].some(name => name.length >= 3 && bare.startsWith(name)) || letters.some(core => marks.cores.has(core));
 };
 
-export function hideName(text: string, name: string): string {
+export function nameSpans(text: string, name: string): Hidden[] {
   const marks = nameMarks(name);
-  const words = text.split(/(\s+)/);
+  const spans: Hidden[] = [];
   let afterNaming = false;
-  return words.map(word => {
-    if (/^\s+$/.test(word)) return word;
+  let start = 0;
+  for (const word of text.split(/(\s+)/)) {
+    const at = start;
+    start += word.length;
+    if (/^\s+$/.test(word) || !word) continue;
     const bare = normalizeWord(word).replace(/[^ء-ي]/g, '');
-    if (afterNaming && (bare === 'له' || bare === 'ايضا')) return word;
+    if (afterNaming && (bare === 'له' || bare === 'ايضا')) continue;
     const hide = afterNaming || names(word, marks);
     afterNaming = NAMING.has(bare);
-    if (hide) return word.replace(/[ء-يً-ٰٟ]+/g, '…').replace(/…+/g, '…');
-    return word;
-  }).join('');
+    if (!hide) continue;
+    for (const letters of word.matchAll(/[ء-يً-ٰٟ]+/g)) spans.push([at + letters.index, at + letters.index + letters[0].length, '…']);
+  }
+  return spans;
 }
+
+export const hideName = (text: string, name: string): string => hideSpans(text, nameSpans(text, name));
 
 const textsRead = new Map<string, { stems: Set<string>; bares: string[]; cores: Set<string> }>();
 export function namedIn(term: string, text: string) {
@@ -118,6 +125,7 @@ function question(right: BalaghaTerm, random: Random): ChoiceQuestion | null {
     family: TERM_QUIZ,
     promptArabic: 'أي مصطلح عُرِّف بهذا؟',
     passage: hideName(text, right.name),
+    passageWords: termPieces(quotes, nameSpans(text, right.name)),
     choices: offered.map(term => ({ value: term.name, labelArabic: plainName(term.name) })),
     correctAnswer: right.name,
     terms: Object.fromEntries(offered.map(term => [term.name, term.name])),

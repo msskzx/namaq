@@ -14,6 +14,7 @@ import Chip from '@/ui/Chip';
 import QuizPage from './QuizPage';
 import QuranWords from './quran/text/QuranWords';
 import BookRuns from './quran/text/BookRuns';
+import Preserved from '@/ui/Preserved';
 import TermChips from './TermSheet';
 import QuizSources from './QuizSources';
 import { booksOnly } from '@shared/quiz/sources';
@@ -30,6 +31,7 @@ import { QiraatWord } from './QiraatPlace';
 import { qiraatOf } from '@shared/quran/qiraatData';
 
 const AYAH_NUMBER = /^[٠-٩]+$/;
+const PASSAGE = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' as const });
 
 function QuizWays({ ways, named, palette }: { ways: NonNullable<ChoiceQuestion['ways']>; named: boolean; palette: Palette }) {
   const word = ways.key !== undefined && ways.at !== undefined ? qiraatOf(ways.key)[ways.at] : { at: [0, 0] as [number, number], readings: ways.texts.map(text => ({ text, rawis: [] })) };
@@ -108,6 +110,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   };
   const picks = several && answered ? picksOf(picked) : [];
   const passage = answered && question.wholePassage ? question.wholePassage : question.passage;
+  const pieces = answered && question.wholeWords ? question.wholeWords : question.passageWords;
   const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
   const stripped = !answered && !!onPick && (several || single || lookable(question.look));
   const pairable = single && !question.quranChoices && !question.explains;
@@ -136,7 +139,11 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
       {passage && (
         <View style={{ paddingHorizontal: 16 }}>
           <Fold long={passage.length > FOLD_OVER} palette={palette}>
-            {lines => <BookRuns text={passage} quran={palette.quote} lines={lines} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' }} />}
+            {lines => (!pieces ? <BookRuns text={passage} quran={palette.quote} lines={lines} style={PASSAGE(palette)} /> : (
+              <Text numberOfLines={lines} style={PASSAGE(palette)}>
+                {pieces.map((piece, i) => ('words' in piece ? <Preserved key={i} passage={piece.words} quran={palette.quote} selectable={false} style={PASSAGE(palette)} /> : piece.mark))}
+              </Text>
+            ))}
           </Fold>
         </View>
       )}
