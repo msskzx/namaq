@@ -13,12 +13,18 @@ import { byDifficulty, levelOf, treeScore, type Difficulty } from './difficulty'
 import { COMPARE_QUIZ, compareLabel, type CompareAsk, type CompareLine, type Tone } from './compareAnswers';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { shuffle, type Random } from './random';
-import { citationSource, mushafSource, uniqueSources, type QuizSource } from './sources';
+import { citationSource, mushafSource, uniqueSources } from './sources';
 import type { Citation } from '../quran/mutashabih/types';
+import { POOLS } from './poolData';
 
 
-type Asked = { card: PairCard; ask: CompareAsk; level: Difficulty; sources: QuizSource[] };
-let built: { ayat: Map<string, BranchAyah>; asks: Asked[] } | undefined;
+export type CompareEntry = [pair: number, card: string, side: 0 | 1, shown: string, asked: string, level: Difficulty];
+
+const stored = generated as unknown as StoredCards;
+let ayatMap: Map<string, BranchAyah> | undefined;
+const ayatOf = () => (ayatMap ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));
+const wordsOf = (key: string) => ayatOf().get(key)?.words;
+const quizPieces = () => branchInventory({ categories: QUIZ_CATEGORIES }, null);
 
 function lines(card: PairCard, strands: BraidStrand[]): [CompareLine, CompareLine] {
   const written = writtenLinks(card);
@@ -43,46 +49,48 @@ function blanksOf(strands: BraidStrand[], side: 0 | 1): [number, number][] {
   return blanks;
 }
 
-function index() {
-  if (built) return built;
-  const stored = generated as unknown as StoredCards;
-  const ayat = new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah]));
-  const words = (key: string) => ayat.get(key)?.words;
-  const asks: Asked[] = [];
-  const together = new Set(branchInventory({ categories: QUIZ_CATEGORIES }, null).flatMap(piece => piece.keys.flatMap(a => piece.keys.map(b => `${a}|${b}`))));
-  const cited = new Map<string, Citation[]>();
-  for (const piece of branchInventory({ categories: QUIZ_CATEGORIES }, null)) {
+function citedFor(a: string, b: string): Citation[] {
+  return quizPieces().filter(piece => piece.keys.includes(a) && piece.keys.includes(b)).flatMap(piece => {
     const all = piece.group?.citations ?? [];
-    for (const a of piece.keys) for (const b of piece.keys) {
-      const both = all.filter(citation => citation.places.includes(a) && citation.places.includes(b));
-      cited.set(`${a}|${b}`, [...cited.get(`${a}|${b}`) ?? [], ...(both.length ? both : all)]);
-    }
-  }
-  for (const pair of stored.listed) for (const card of shownCards(stored, words, pair.a, pair.b)) {
-    if (card.sides.some(side => side.ayat.length !== 1) || !together.has(`${card.sides[0].surah}:${card.sides[0].ayat[0].number}|${card.sides[1].surah}:${card.sides[1].ayat[0].number}`)) continue;
-    if (card.many || card.pairs) continue;
-    const strands = braidOf(card.sides);
-    const [a, b] = lines(card, strands);
-    const level = levelOf(treeScore([a.words, b.words]));
-    const books = uniqueSources((cited.get(`${a.key}|${b.key}`) ?? []).map(citationSource));
-    ([0, 1] as const).forEach(side => {
-      const blanks = blanksOf(strands, side);
-      const asked = side ? b : a;
-      if (blanks.length) asks.push({ card, level, sources: [mushafSource(asked.key, ayat.get(asked.key)?.page), ...books], ask: { card: card.id, shown: side ? a : b, asked, blanks } });
-    });
-  }
-  return (built = { ayat, asks });
+    const both = all.filter(citation => citation.places.includes(a) && citation.places.includes(b));
+    return both.length ? both : all;
+  });
 }
 
-function candidates(scope: ChoiceScope, random: Random): Asked[] {
-  const { ayat, asks } = index();
-  const inScope = filteredAyat(ayat, scope.filters, scope.range);
-  const byCard = new Map<string, Asked[]>();
-  for (const asked of asks) if (inScope.has(asked.ask.shown.key) && inScope.has(asked.ask.asked.key)) byCard.set(asked.card.id, [...byCard.get(asked.card.id) ?? [], asked]);
+export function compareEntries(): CompareEntry[] {
+  const entries: CompareEntry[] = [];
+  const together = new Set(quizPieces().flatMap(piece => piece.keys.flatMap(a => piece.keys.map(b => `${a}|${b}`))));
+  stored.listed.forEach((pair, at) => {
+    for (const card of shownCards(stored, wordsOf, pair.a, pair.b)) {
+      if (card.sides.some(side => side.ayat.length !== 1) || !together.has(`${card.sides[0].surah}:${card.sides[0].ayat[0].number}|${card.sides[1].surah}:${card.sides[1].ayat[0].number}`)) continue;
+      if (card.many || card.pairs) continue;
+      const strands = braidOf(card.sides);
+      const [a, b] = lines(card, strands);
+      const level = levelOf(treeScore([a.words, b.words]));
+      ([0, 1] as const).forEach(side => {
+        if (blanksOf(strands, side).length) entries.push([at, card.id, side, (side ? a : b).key, (side ? b : a).key, level]);
+      });
+    }
+  });
+  return entries;
+}
+
+const ENTRIES = POOLS.compare;
+
+function candidates(scope: ChoiceScope, random: Random): CompareEntry[] {
+  const inScope = filteredAyat(ayatOf(), scope.filters, scope.range);
+  const byCard = new Map<string, CompareEntry[]>();
+  for (const entry of ENTRIES) if (inScope.has(entry[3]) && inScope.has(entry[4])) byCard.set(entry[1], [...byCard.get(entry[1]) ?? [], entry]);
   return shuffle([...byCard.values()], random).map(ways => ways[Math.floor(random() * ways.length)]);
 }
 
-function question({ ask, sources }: Asked): ChoiceQuestion {
+function question([at, id, side]: CompareEntry): ChoiceQuestion {
+  const pair = stored.listed[at];
+  const card = shownCards(stored, wordsOf, pair.a, pair.b).find(each => each.id === id)!;
+  const strands = braidOf(card.sides);
+  const [a, b] = lines(card, strands);
+  const asked = side ? b : a;
+  const ask: CompareAsk = { card: card.id, shown: side ? a : b, asked, blanks: blanksOf(strands, side) };
   return {
     key: `${COMPARE_QUIZ}:${ask.card}:${ask.asked.key}`,
     family: COMPARE_QUIZ,
@@ -91,7 +99,7 @@ function question({ ask, sources }: Asked): ChoiceQuestion {
     correctAnswer: ask.blanks.map(([from, to]) => ask.asked.words.slice(from, to).join(' ')).join(' … '),
     compare: ask,
     look: { view: 'own' },
-    sources,
+    sources: [mushafSource(asked.key, ayatOf().get(asked.key)?.page), ...uniqueSources(citedFor(a.key, b.key).map(citationSource))],
     evidence: { claimKeys: [] },
   };
 }
@@ -101,6 +109,6 @@ export const compareQuiz: ChoiceKind = {
   name: 'قارن الموضعين',
   party: true,
   questions: (scope, difficulty, random, limit = Infinity) =>
-    byDifficulty(candidates(scope, random), difficulty, asked => asked.level).slice(0, limit).map(question),
+    byDifficulty(candidates(scope, random), difficulty, entry => entry[5]).slice(0, limit).map(question),
   count: scope => candidates(scope, () => 0).length,
 };

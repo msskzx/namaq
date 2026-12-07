@@ -7,7 +7,7 @@ import { bookText, type Passage } from './bookText';
 import { AYAH_NUMBER, gharibMeaning, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
 import { tafsirRuns } from './quran/tafsirSadi';
-import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
+import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize, mukhtarStretch } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
 import { ADHKAR, citedWords, dhikrGradeWords, dhikrPromise, shamelaPage, dhikrReport, dhikrSaying } from './adhkar';
@@ -215,6 +215,18 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(bookText(one.text), `mukhtar ${at}`).toBe(entry[4]);
       expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `mukhtar ${at}`).toBe(entry[4]);
     }
+  });
+
+  it("names the cut of a Mukhtar stretch in a language quiz's sources: one unbroken stretch of the entry, word for word, and nothing else", () => {
+    const lines = CHOICE_KINDS.filter(kind => kind.id.startsWith('LEXICON_')).flatMap(kind => kind.questions({ range: null, filters: {} }, 'medium', seededRandom(5)))
+      .flatMap(question => question.sources).filter(source => source.book === 'مختار الصحاح' && source.quote);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      expect(line.words, line.quote).toBeDefined();
+      expect(bookText(line.words!.text), line.quote).toBe(line.quote);
+      expect(mukhtarEntry(line.words!.at).entry[4].includes(line.quote!), line.quote).toBe(true);
+    }
+    expect(() => mukhtarStretch(0, 'ليس في المدخل')).toThrow();
   });
 
   it("draws every entry of Maqayis al-Lugha whole, with none of the editor's footnotes or their marks", () => {

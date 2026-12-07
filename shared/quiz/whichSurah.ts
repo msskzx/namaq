@@ -9,6 +9,7 @@ import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
 import { mushafSource } from './sources';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { SURAHS } from '../quran/words';
+import { POOLS } from './poolData';
 
 export const WHICH_SURAH = 'SURAH';
 const CHOICES = 4;
@@ -20,11 +21,9 @@ const names = SURAH_NAMES;
 const surahOf = (key: string) => Number(key.split(':')[0]);
 
 type Alike = { key: string; share: number };
-type Index = { ayat: Map<string, BranchAyah>; answerable: (ayah: BranchAyah) => boolean; alike: Map<string, Alike[]> };
-let built: Index | undefined;
+export type WhichSurahPool = { asked: string[]; alike: Record<string, [key: string, share: number][]> };
 
-function index(): Index {
-  if (built) return built;
+export function whichSurahPool(): WhichSurahPool {
   const all = corpus.ayat as BranchAyah[];
   const ayat = new Map(all.map(ayah => [ayah.key, ayah]));
   const text = (ayah: BranchAyah) => ayah.words.map(normalizeWord).join(' ');
@@ -50,11 +49,22 @@ function index(): Index {
       add(keys[j], keys[i], share);
     }
   }
-  alike.forEach(list => list.sort((a, b) => b.share - a.share));
-  return (built = { ayat, answerable, alike });
+  return {
+    asked: all.filter(ayah => answerable(ayah) && !namesItsSurah(ayah)).map(ayah => ayah.key),
+    alike: Object.fromEntries([...alike].map(([key, list]) => [key, [...list].sort((a, b) => b.share - a.share).map(item => [item.key, item.share] as [string, number])])),
+  };
 }
 
-const levelOf = (alike: Alike[] | undefined): Difficulty => !alike?.length ? 'easy' : alike[0].share >= HARD_FROM ? 'hard' : 'medium';
+const POOL = POOLS.whichSurah;
+let ayatMap: Map<string, BranchAyah> | undefined;
+const ayatOf = () => (ayatMap ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));
+const alikeOf = (key: string): Alike[] => (POOL.alike[key] ?? []).map(([other, share]) => ({ key: other, share }));
+const ASKED = new Set(POOL.asked);
+
+const levelOf = (key: string): Difficulty => {
+  const nearest = POOL.alike[key]?.[0];
+  return !nearest ? 'easy' : nearest[1] >= HARD_FROM ? 'hard' : 'medium';
+};
 
 function wrongSurahs(surah: number, alike: Alike[], difficulty: Difficulty, random: Random, allowed: Set<number>): number[] {
   const picked: number[] = [];
@@ -91,7 +101,7 @@ function question(ayah: BranchAyah, alike: Alike[], difficulty: Difficulty, rand
   const wrong = wrongSurahs(surah, alike, difficulty, random, allowed);
   const closest = Object.fromEntries(wrong.flatMap(n => {
     const found = alike.find(item => surahOf(item.key) === n);
-    return found ? [[String(n), { key: found.key, words: index().ayat.get(found.key)!.words }]] : [];
+    return found ? [[String(n), { key: found.key, words: ayatOf().get(found.key)!.words }]] : [];
   }));
   return {
     key: `${WHICH_SURAH}:${ayah.key}`,
@@ -131,15 +141,13 @@ function inScope(scope: ChoiceScope) {
 const scopes = new Map<string, ReturnType<typeof scopedAyat>>();
 
 function scopedAyat(scope: ChoiceScope) {
-  const { ayat, answerable } = index();
-  const scoped = [...filteredAyat(ayat, scope.filters, scope.range).values()];
+  const scoped = [...filteredAyat(ayatOf(), scope.filters, scope.range).values()];
   const allowed = new Set(scoped.map(ayah => surahOf(ayah.key)));
-  return { allowed, asked: allowed.size < 2 ? [] : scoped.filter(ayah => answerable(ayah) && !namesItsSurah(ayah)) };
+  return { allowed, asked: allowed.size < 2 ? [] : scoped.filter(ayah => ASKED.has(ayah.key)) };
 }
 
 function candidates(asked: BranchAyah[], difficulty: Difficulty, random: Random) {
-  const { alike } = index();
-  return byDifficulty(shuffle(asked, random), difficulty, ayah => levelOf(alike.get(ayah.key)));
+  return byDifficulty(shuffle(asked, random), difficulty, ayah => levelOf(ayah.key));
 }
 
 export const whichSurah: ChoiceKind = {
@@ -148,7 +156,7 @@ export const whichSurah: ChoiceKind = {
   party: true,
   questions: (scope, difficulty, random, limit = Infinity) => {
     const { allowed, asked } = inScope(scope);
-    return candidates(asked, difficulty, random).slice(0, limit).map(ayah => question(ayah, index().alike.get(ayah.key) ?? [], difficulty, random, allowed));
+    return candidates(asked, difficulty, random).slice(0, limit).map(ayah => question(ayah, alikeOf(ayah.key), difficulty, random, allowed));
   },
   count: scope => inScope(scope).asked.length,
 };
