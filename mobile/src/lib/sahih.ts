@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import bukhari from '@shared/data/hadith/bukhari.json';
 import muslim from '@shared/data/hadith/muslim.json';
 import type { SahihIndex, SahihSlug, SahihText } from '@shared/sahih';
-import { bookState, readBook, useBooks, type BookState } from './books';
+import { bookInMemory, bookState, readBook, useBooks, type BookState } from './books';
 import { readJson, writeJson } from './storage';
 import { FORTY } from './hadith';
 import { useLoaded } from './hooks/useLoaded';
@@ -19,6 +19,11 @@ export function useSahihText(slug: SahihSlug | undefined, wanted = true): { stat
   const text = useLoaded(slug && state === 'on' && wanted ? slug : null, asked => readBook<SahihText>(asked as SahihSlug));
   const stale = !!slug && !!text && text.stamp !== SAHIH[slug].text;
   return { state: stale ? 'stale' : state, text: stale ? null : text };
+}
+
+export function sahihInMemory(slug: SahihSlug): SahihText | undefined {
+  const text = bookInMemory<SahihText>(slug);
+  return text?.stamp === SAHIH[slug].text ? text : undefined;
 }
 
 export function useSahihTexts(wanted: boolean): { texts: Partial<Record<SahihSlug, SahihText>>; states: Record<SahihSlug, SahihState>; reading: boolean } {

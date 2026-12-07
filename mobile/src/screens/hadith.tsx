@@ -16,7 +16,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { FORTY } from '@/lib/hadith';
-import { SAHIH, SAHIH_SLUGS, lastRead, useSahihText, useSahihTexts, type LastRead } from '@/lib/sahih';
+import { SAHIH, SAHIH_SLUGS, lastRead, sahihInMemory, useSahihTexts, type LastRead } from '@/lib/sahih';
 import { useBooks } from '@/lib/books';
 import { findHadith } from '@shared/sahih';
 import { SahihDownload, SahihShape } from '@/components/Sahih';
@@ -34,18 +34,17 @@ import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
 
 function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
   const book = SAHIH[read.slug];
-  const { text } = useSahihText(read.slug);
-  const hadith = text ? findHadith(text, read.n)?.hadith : undefined;
-  if (!hadith) return null;
+  const text = sahihInMemory(read.slug);
+  const hadith = text && findHadith(text, read.n)?.hadith;
   const kitab = placeOf(book, read.n)?.kitab;
   const name = `${book.title} ${num(read.n)}`;
   return (
     <CardWithRow palette={palette} gap={6} lead={<OpenButton label={`افتح ${name}`} onPress={() => openSahih(read.slug, read.n)} />}
       source={[{ line: `${name}${kitab ? `، ${kitab.title}` : ''}`, quotes: [{ text: `${book.title}، ${book.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${book.shamela}` }] }]}>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تابع من حيث وقفت</Text>
-      <QuoteBar palette={palette}>
+      {hadith ? <QuoteBar palette={palette}>
         <Preserved passage={openingWords(read.slug, hadith)} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }} />
-      </QuoteBar>
+      </QuoteBar> : null}
     </CardWithRow>
   );
 }

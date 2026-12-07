@@ -184,7 +184,7 @@ export function SahihKitabList({ book, onOpen, onOpenBab, mark, open, found, her
                 ? <TapRow key={at} role="link" label={kitab.babs[at].title} onPress={() => onOpenBab(kitab.n, at)} style={{ paddingRight: 38 }}>
                   <Preserved passage={babWords(book.slug, kitab.n, kitab.babs[at].title)} quran={palette.quote} selectable={false} style={{ flex: 1, color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' }} />
                 </TapRow>
-                : <Preserved key={at} passage={babWords(book.slug, kitab.n, kitab.babs[at].title)} quran={palette.quote} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right', paddingBottom: 6, paddingRight: 38 }} />)}
+                : <Preserved key={at} passage={babWords(book.slug, kitab.n, kitab.babs[at].title)} quran={palette.quote} selectable={false} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right', paddingBottom: 6, paddingRight: 38 }} />)}
             </View>
           );
         })}
@@ -206,7 +206,7 @@ export function SahihLook({ book, mark, palette }: { book: SahihIndex; mark?: nu
           return (
             <Card key={`${hit.kitab}-${hit.bab}`} palette={palette} pad={[10, 14]} gap={4}>
               <Text style={{ color: hit.kitab === mark ? palette.green : palette.muted, fontSize: 13, textAlign: 'right' }}>{kitab.title}</Text>
-              <Preserved passage={babWords(book.slug, kitab.n, kitab.babs[hit.bab ?? 0].title)} quran={palette.quote} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} />
+              <Preserved passage={babWords(book.slug, kitab.n, kitab.babs[hit.bab ?? 0].title)} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} />
             </Card>
           );
         }) : <Empty text="لا باب فيه هذه الكلمات." palette={palette} />

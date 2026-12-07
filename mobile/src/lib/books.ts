@@ -106,6 +106,8 @@ export function removeBook(id: BookId) {
   changed();
 }
 
+export const bookInMemory = <T>(id: BookId): T | undefined => (bookState(id) === 'on' ? loaded.get(id) as T | undefined : undefined);
+
 const reading = new Map<BookId, Promise<unknown>>();
 export async function readBook<T>(id: BookId): Promise<T | null> {
   if (bookState(id) !== 'on' || bookOf(id).builtIn) return null;

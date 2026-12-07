@@ -85,7 +85,8 @@ export function openingWords(book: 'bukhari' | 'muslim', hadith: Pick<SahihHadit
   const end = route.isnadEnd ?? 0;
   const words = route.text.slice(end);
   const from = end + words.length - words.trimStart().length;
-  return passage(book, hadith.n, route.text.slice(from, route.text.trimEnd().length), true);
+  const to = route.text.trimEnd().length;
+  return passage(book, hadith.n, route.text.slice(from, to), from > 0 || to < route.text.length);
 }
 
 export type MomentWords = { isnad?: Passage } & ({ whole: Passage } | { lead: Passage; saying: Passage; mark?: Passage; rest?: Passage });
