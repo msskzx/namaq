@@ -73,7 +73,7 @@ function Book({ source, first, onClose, palette }: { source: Source; first: bool
 
 function Cited({ quote, onClose, palette }: { quote: Quote; onClose: () => void; palette: Palette }) {
   const said = quote.words
-    ? <Text style={QUOTE(palette)}>«<Preserved passage={quote.words} quran={palette.quote} selectable={false} style={QUOTE(palette)} />»{!quote.url && quote.cite ? `، ${quote.cite}` : ''}</Text>
+    ? <Text style={QUOTE(palette)}>«<Preserved passage={quote.words} between=" … " quran={palette.quote} selectable={false} style={QUOTE(palette)} />»{!quote.url && quote.cite ? `، ${quote.cite}` : ''}</Text>
     : null;
   if (!quote.url) return said ?? <Text style={quote.text.startsWith('«') ? QUOTE(palette) : DETAIL(palette)}>{quote.text}{quote.cite ? ` ${quote.cite}` : ''}</Text>;
   return (

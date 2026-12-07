@@ -101,5 +101,5 @@ export function CompareBody({ ayah, palette, onClose }: { ayah: string; palette:
 }
 
 function SadiText({ ayah, palette }: { ayah: string; palette: Palette }) {
-  return <Preserved passage={sadiPassages(ayah)} apart quran={palette.quote} style={{ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 2 }} />;
+  return <Preserved passage={sadiPassages(ayah)} between={'\n'} quran={palette.quote} style={{ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 2 }} />;
 }

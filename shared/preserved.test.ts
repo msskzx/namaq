@@ -17,7 +17,13 @@ import balaghaTerms from './data/quran/balaghaTerms';
 import { itqanPassage } from './quran/itqanBalagha';
 import { examplesOf, termPassage } from './quran/balaghaTerms';
 import answers from './data/quran/mutashabihAnswers';
-import { cardAnswers } from './quran/mutashabih/bookAnswer';
+import quotes from './data/quran/mutashabihQuotes';
+import { cardAnswers, quoteWords } from './quran/mutashabih/bookAnswer';
+import { citationSource } from './quiz/sources';
+import mutashabihGroups from './data/quran/mutashabih.json';
+import kirmaniBook from './data/quran/mutashabihKirmani';
+import iskafiBook from './data/quran/mutashabihIskafi';
+import zubayrBook from './data/quran/mutashabihZubayr';
 import ukbari from './data/quran/irabUkbari';
 import { ukbariAt, ukbariPassage } from './quran/irab';
 import { sadiPassages, tafsirSadiOf } from './quran/tafsirSadiData';
@@ -79,10 +85,11 @@ const STILL_IMPORT_BOOKS = [
   'mobile/src/components/WordSheet.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
   'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
 ];
+const STILL_UNPLACED_QUOTES = ['I01', 'K07', 'K09', 'G-228', 'I-208', 'K-400', 'G-336', 'G-346', 'G-360', 'G-376', 'K-586', 'K-587'];
 const STILL_REPORT_READS = ['mobile/src/screens/stories.tsx'];
 const STILL_ROUTE_STRINGS: string[] = [];
 const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
-const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|rahmanHadith)|hadith\/)|from '@shared\/tajwid\/tuhfat-al-atfal/;
+const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|mutashabihQuotes|rahmanHadith)|hadith\/)|from '@shared\/tajwid\/tuhfat-al-atfal/;
 
 describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
   it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
@@ -172,7 +179,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   });
 
   it("draws every answer of the mutashabih books as stored, named as a cut of its book's section", () => {
-    const shown = Object.keys(answers).flatMap(id => cardAnswers([{ id }], answers));
+    const shown = Object.keys(answers).flatMap(id => cardAnswers([{ id }], answers, quotes.cited));
     expect(shown.length).toBe(Object.keys(answers).length);
     expect(new Set(shown.map(answer => `${answer.passage.book} ${answer.passage.at}`)).size).toBe(shown.length);
     for (const answer of shown) {
@@ -180,6 +187,21 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(bookText(answer.passage.text), answer.id).toBe(answers[answer.id][0]);
       expect(tafsirRuns(bookText(answer.passage.text)).map(run => run.text).join(''), answer.id).toBe(answers[answer.id][0]);
     }
+  });
+
+  it("draws a mutashabih book's quote in a source line from the book: each part is the book's own words where they stand", () => {
+    const books: Record<string, { entries: [number, string][] }> = { K: kirmaniBook, I: iskafiBook, G: zubayrBook };
+    const cited = new Map((mutashabihGroups as { citations?: { id: string; book: string; locator: string; quote: string; url: string }[] }[]).flatMap(group => group.citations ?? []).map(citation => [citation.id, citation]));
+    expect(Object.keys(quotes.places).length).toBeGreaterThan(0);
+    for (const [id, [entry, parts]] of Object.entries(quotes.places)) {
+      const text = books[id[0]].entries[entry][1];
+      for (const [from, part] of parts) expect(text.slice(from, from + part.length), id).toBe(part);
+      parts.slice(1).forEach(([from], i) => expect(from, id).toBeGreaterThan(parts[i][0] + parts[i][1].length));
+      const words = citationSource(cited.get(id)!).words as readonly Passage[];
+      expect(words.map(each => bookText(each.text)), id).toEqual(parts.map(([, part]) => part));
+    }
+    expect(quotes.cited.filter(id => !quotes.places[id])).toEqual(STILL_UNPLACED_QUOTES);
+    expect(quoteWords('Z-001', quotes)).toBeUndefined();
   });
 
   it("draws al-Sa'di on every ayah and al-Ukbari on every entry whole: the passages join back to the stored text", () => {
@@ -537,7 +559,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       }
       expect(citedWords(item.citation, item.occasionQuote).at, item.id).toBe(dhikrReport(item).at);
       const lines = referenceGroups(dhikrSources(item)).flatMap(group => group.lines).filter(line => line.words);
-      expect(lines.map(line => bookText(line.words!.text)).sort(), item.id).toEqual([...new Set(item.grades.map(grade => grade.quote))].sort());
+      expect(lines.map(line => bookText((line.words as Passage).text)).sort(), item.id).toEqual([...new Set(item.grades.map(grade => grade.quote))].sort());
     }
     expect(graded).toBeGreaterThan(0);
   });
