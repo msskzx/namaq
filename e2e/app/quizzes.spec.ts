@@ -71,7 +71,7 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
   await expect.poll(async () => Object.keys(await stored<Record<string, unknown>>(page, 'ayah-forgot') ?? {}).length).toBe(1);
 });
 
-test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered gives al-Nawawi\'s line as «الشاهد», and one «افتح» to the place', async ({ page }) => {
+test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered gives al-Bukhari\'s own isnad words as «الشاهد», and one «افتح» to the place', async ({ page }) => {
   await open(page, '/quiz/science?id=hadith');
   await page.getByRole('radio', { name: 'من راوي الحديث؟', exact: true }).click();
   // The hadith opens folded, «النص كاملًا» under it (owner, 2026-11-24: sketch question-look design أ).
@@ -85,8 +85,10 @@ test('«من راوي الحديث؟» folds the hadith, asks by chips, and once
     if (box && box.y > headAt && box.y < stop) { await choices.nth(i).click(); break; }
   }
   await page.getByRole('button', { name: 'تحقق' }).filter({ visible: true }).first().click();
-  await expect(page.getByText('الشاهد', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^النووي، /).filter({ visible: true }).first()).toBeVisible();
+  // Owner, 2026-12-06: a hadith asked as al-Bukhari's is quoted in his words, never al-Nawawi's; a record whose isnad is not drawn has no «الشاهد».
+  await expect(page.getByRole('button', { name: 'افتح ما يشرح الجواب' })).toBeVisible();
+  if (await page.getByText('الشاهد', { exact: true }).count()) await expect(page.getByText(/^صحيح البخاري [٠-٩]+$/).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/^النووي، /)).toHaveCount(0);
   await expect(page.getByText(/^قال النووي/)).toHaveCount(0);
   // Answered, the card stays within the screen (it ran to nearly three screens with the whole view under it).
   const screen = page.viewportSize()!.height;
