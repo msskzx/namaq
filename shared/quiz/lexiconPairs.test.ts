@@ -45,6 +45,10 @@ describe('language questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => {
     }
   });
 
+  it('asks no «ضِدُّ» line whose answer lacks the genitive after «ضِدُّ» («(السُّوقَةُ) ضِدُّ الْمَلِكَ» in our copy), a copy slip to check against the print first', () => {
+    for (const question of opposite) expect(/[\u0650][\u0651]?$|[\u0651][\u0650]$|[ىي][\u064B-\u0652]*$/u.test(question.correctAnswer), question.key).toBe(true);
+  });
+
   it('«ما اسمه؟» never offers a second right answer (al-Razi calls both «العجل» and «الفرقد» «ولد البقرة»), nor asks a word whose root the gloss spells («المخرج: موضع الخروج»)', () => {
     expect(thing.length).toBeGreaterThan(0);
     for (const question of thing) {

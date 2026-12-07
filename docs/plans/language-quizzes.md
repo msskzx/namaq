@@ -35,5 +35,7 @@ of one half would pair the wrong words, so those lines are not asked. A gloss al
 name («وَقَالَ الْأَصْمَعِيُّ: (الْوَكْنُ) مَأْوَى الطَّائِرِ…») cites that name with the source.
 
 Not asked: «الجبر/القدر» and «الحقيقة/المجاز» (a theological and a theoretical point, not beginner
-vocabulary), «القبل/الدبر», and «(الْجَهْلُ) ضِدُّ الْعَلَمِ» until our copy's «الْعَلَمِ» is checked against the
-print (owner's open question, 2026-12-07).
+vocabulary), «القبل/الدبر», «(الْجَهْلُ) ضِدُّ الْعَلَمِ» until our copy's «الْعَلَمِ» is checked against the
+print (owner's open question, 2026-12-07), and «(السُّوقَةُ) ضِدُّ الْمَلِكَ» until its fatha after «ضِدُّ» is
+checked the same way. The «فُعْلَى» words share the sides of their meanings: «الْحُسْنَى، النُّعْمَى، الْيُسْرَى» are
+never offered against one another, nor «السُّوءَى، الْبُؤْسَى، الْعُسْرَى».
