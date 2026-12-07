@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
@@ -133,8 +134,13 @@ if (main) {
   const { neededSrc, websiteTests, appSrcTests } = appScope(root);
   const srcToCheck = [...neededSrc.filter(file => CODE.test(file)), ...appSrcTests];
   const what = process.argv[2];
-  if (what === 'lint-args') console.log(srcToCheck.map(file => `--file ${file}`).join(' '));
-  else if (what === 'typecheck-config') console.log(relative(root, writeTypecheckConfig(root, srcToCheck)));
+  const run = (command, args) => {
+    const { status, error } = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
+    if (error) throw error;
+    process.exit(status ?? 1);
+  };
+  if (what === 'lint') run('npx', ['next', 'lint', '--dir', 'shared', '--dir', 'scripts', ...srcToCheck.flatMap(file => ['--file', file])]);
+  else if (what === 'typecheck') run('npx', ['tsc', '--noEmit', '-p', writeTypecheckConfig(root, srcToCheck)]);
   else if (what === 'website-tests') console.log(websiteTests.join('\n'));
   else console.log(`src files the app and data pipeline need: ${neededSrc.length}\nsrc test files kept for the app: ${appSrcTests.length}\nwebsite-only test files: ${websiteTests.length}`);
 }

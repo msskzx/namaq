@@ -172,8 +172,8 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-12-07 | function complexity | app / shared / scripts | functions measured | | 6206 / 4443 / 1401 | test files left out. Measured only; a limit is the owner's call |
 | 2026-12-07 | function complexity | app / shared / scripts | functions over cyclomatic 20 (ESLint default) | | 57 / 9 / 13 | highest: `Reader.tsx:95` 139, `QuizChoice.tsx:80` 120, `shared/party/rules.ts:164` 73 |
 | 2026-12-07 | function complexity | app / shared / scripts | functions over cognitive 15 (Sonar default) | | 62 / 32 / 38 | highest: `scripts/data/projectCatalog.ts:228` 92, `shared/party/rules.ts:164` 84, `screens/quiz/party/code.tsx:329` 81 |
-| 2026-12-07 | website tests off main | all | test files `main`'s CI runs | 599 | 350 | the 249 left out run on `release-2`; `node scripts/ci/testScope.mjs` recounts |
-| 2026-12-07 | website tests off main | all | tests `main`'s CI runs | 7255 | 5408 | 1847 website tests left out; 1 skipped in both |
-| 2026-12-07 | website tests off main | all | test run time, cloud container with 4 cores (s) | 322 | 178 | `npm test` against `npm run test:app`; GitHub's `npm test` step took 243 to 433 s on 2026-12-07 |
+| 2026-12-07 | website tests off main | all | test files `main`'s CI runs | 607 | 358 | the 249 left out run on `release-2`; `node scripts/ci/testScope.mjs` recounts |
+| 2026-12-07 | website tests off main | all | tests `main`'s CI runs | 7299 | 5488 | 1811 website tests left out, after 36 cases that checked only shared code moved next to it in `shared/` (plus one new `shared/infoPages.test.ts`); 1 skipped in both |
+| 2026-12-07 | website tests off main | all | test run time, cloud container with 4 cores (s) | 330 | 207 | `npm test` against `npm run test:app`; GitHub's `npm test` step took 243 to 433 s on 2026-12-07 |
 | 2026-12-07 | website tests off main | all | type check time, same container (s) | 58 | 42 | `npx tsc --noEmit` against `npm run typecheck:app`, which checks the 59 `src/` tests `main` still runs |
 | 2026-12-07 | website tests off main | all | lint time without cache, same container (s) | 23 | 15 | `npm run lint` against `npm run lint:app`; the 79 `src/` files the app and data pipeline import, and the 59 `src/` tests `main` still runs, stay linted |
