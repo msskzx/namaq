@@ -23,7 +23,7 @@ import LoadingDots from '@/ui/LoadingDots';
 import QuestionDots from '@/components/QuestionDots';
 import QrCode from '@/components/QrCode';
 import QuizExplainer from '@/components/QuizExplainer';
-import { DifficultyPicker, LeavesPicker, Section } from '@/components/QuizForm';
+import { DifficultyPicker, KindPicker, LeavesPicker, Section, usesDifficulty } from '@/components/QuizForm';
 import { DEFAULT_DIFFICULTY, DIFFICULTY_NAMES } from '@shared/quiz/difficulty';
 import { FilterFields } from '@/components/FilterFields';
 import { applyDraft, draftOf, EMPTY_LIST, type FilterDraft } from '@/lib/branchList';
@@ -165,11 +165,12 @@ function PartyFilters({ settings, change, palette }: { settings: PartySettings; 
   return <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} savedOnly={false} trees={settings.topics.includes('BRANCHES')} />;
 }
 
-const PARTY_KINDS: { id: QuizTopic; name: string }[] = [{ id: 'BRANCHES', name: 'متشابهات القرآن' }, ...CHOICE_KINDS.filter(kind => kind.party && nowQuiz(kind.id))];
+const PARTY_KINDS: QuizTopic[] = ['BRANCHES', ...CHOICE_KINDS.filter(kind => kind.party && nowQuiz(kind.id)).map(kind => kind.id as QuizTopic)];
 
 const isAyahChoice = (question: Question): question is Question & ChoiceQuestion => Array.isArray((question as { quran?: unknown }).quran) || !!(question as { page?: unknown }).page
   || typeof (question as { passage?: unknown }).passage === 'string'
   || !!(question as { nasabLine?: unknown }).nasabLine
+  || !!(question as { map?: unknown }).map
   || Array.isArray((question as { correctAnswers?: unknown }).correctAnswers)
   || Array.isArray((question as { order?: unknown }).order);
 
@@ -185,7 +186,8 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
   if (!editable) {
     const rows: [string, string][] = [
       ['عدد الأسئلة', num(settings.length)],
-      ...(ranged ? [[branches ? 'الأشجار' : 'النطاق', scopeSummary(settings, true, branches)], ['الصعوبة', DIFFICULTY_NAMES[settings.difficulty ?? DEFAULT_DIFFICULTY]]] as [string, string][] : []),
+      ...(ranged ? [[branches ? 'الأشجار' : 'النطاق', scopeSummary(settings, true, branches)]] as [string, string][] : []),
+      ...(usesDifficulty(settings.topics) ? [['الصعوبة', DIFFICULTY_NAMES[settings.difficulty ?? DEFAULT_DIFFICULTY]]] as [string, string][] : []),
       ...(branches ? [['الإجابات في كل سؤال', num(settings.leaves)]] as [string, string][] : []),
       ...(written ? [['الكتابة بالقلم', PEN_NAMES[settings.pen ?? 'whole']]] as [string, string][] : []),
       ...(typed.length ? [[typedLabel, duration(settings.treeSeconds)]] as [string, string][] : []),
@@ -195,7 +197,7 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
       <Section title="إعدادات الاختبار" palette={palette}>
         <Label palette={palette} muted>يختارها المضيف.</Label>
         <Label palette={palette}>أنواع الأسئلة</Label>
-        <Row>{PARTY_KINDS.filter(kind => settings.topics.includes(kind.id)).map(kind => <Button key={kind.id} label={kind.name} active />)}</Row>
+        <KindPicker kinds={PARTY_KINDS.filter(kind => settings.topics.includes(kind))} chosen={settings.topics} palette={palette} />
         {rows.map(([label, value]) => (
           <View key={label} style={{ flexDirection: 'row', gap: 12 }}>
             <Text style={{ color: palette.muted, fontSize: 15, minWidth: 130, textAlign: 'right' }}>{label}</Text>
@@ -209,11 +211,11 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
   return (
     <Section title="إعدادات الاختبار" palette={palette}>
       <Label palette={palette}>أنواع الأسئلة</Label>
-      <Row>{PARTY_KINDS.map(kind => <Button key={kind.id} label={kind.name} active={settings.topics.includes(kind.id)}
-        onPress={() => change({ topics: settings.topics.includes(kind.id) ? settings.topics.filter(topic => topic !== kind.id) : [...settings.topics, kind.id] })} />)}</Row>
-      {ranged && (
+      <KindPicker kinds={PARTY_KINDS} chosen={settings.topics} palette={palette}
+        onToggle={kind => change({ topics: settings.topics.includes(kind) ? settings.topics.filter(topic => topic !== kind) : [...settings.topics, kind] })} />
+      {ranged && <PartyFilters settings={settings} change={change} palette={palette} />}
+      {usesDifficulty(settings.topics) && (
         <>
-          <PartyFilters settings={settings} change={change} palette={palette} />
           <Label palette={palette}>الصعوبة</Label>
           <DifficultyPicker value={settings.difficulty ?? DEFAULT_DIFFICULTY} onChange={difficulty => change({ difficulty })} palette={palette} kinds={settings.topics} />
         </>
@@ -295,7 +297,7 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
       ) : (
         <Row gap={12}>
           <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" disabled={!view.settings.topics.length} onPress={() => begin()} />
-          <Label palette={palette} muted>{`استعد ${num(readyCount)} من ${num(others.length)}`}</Label>
+          <Label palette={palette} muted>{others.length ? `استعد ${num(readyCount)} من ${num(others.length)}` : 'في انتظار اللاعبين'}</Label>
         </Row>
       )) : (
         <Row gap={12}>
