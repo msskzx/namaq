@@ -10,6 +10,7 @@ import { glossScan } from './lexiconMeaning';
 import { singularScan } from './lexiconSingular';
 import { reciteOpenings } from './reciteSnippet';
 import { rootHeads } from './lexiconRoot';
+import { chainAsks } from './hadith';
 import type { QuizPools } from './poolData';
 
 export const quizPools = (): QuizPools => ({
@@ -20,6 +21,7 @@ export const quizPools = (): QuizPools => ({
   sahihKitab: sahihKitabAsks(),
   compare: compareEntries(),
   recite: reciteOpenings(),
+  hadithChain: chainAsks(),
   whichSurah: whichSurahPool(),
   meaning: meaningAsks(),
   prophetStory: storedProphetAyat(),
