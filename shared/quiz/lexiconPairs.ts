@@ -4,7 +4,7 @@ import { MUKHTAR_BOOK, mukhtarFold, mukhtarPage, mukhtarPlace, mukhtarStretch, t
 import { markless } from '../quran/normalize';
 import { POOLS } from './poolData';
 import { shuffle, type Random } from './random';
-import { spelledIn } from './lexiconRoot';
+import { spelledIn, type StoredHead } from './lexiconRoot';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 
 export const LEXICON_OPPOSITE = 'LEXICON_OPPOSITE';
@@ -113,9 +113,9 @@ function askedOf(pairs: Pair[]): number[] {
   });
 }
 
-export type LexiconPools = { opposite: StoredPair[]; oppositeAsked: number[]; thing: StoredPair[]; gloss: StoredPair[]; none: StoredPair[]; plural: StoredPair[] };
+export type LexiconPools = { opposite: StoredPair[]; oppositeAsked: number[]; thing: StoredPair[]; gloss: StoredPair[]; none: StoredPair[]; plural: StoredPair[]; roots: StoredHead[] };
 
-export function lexiconPools(): Omit<LexiconPools, 'gloss' | 'none' | 'plural'> {
+export function lexiconPools(): Omit<LexiconPools, 'gloss' | 'none' | 'plural' | 'roots'> {
   const opposite = every(OPPOSITE, (place, quote, at) => ({ at, word: place(1), other: place(3), said: place(2), quote }));
   return {
     opposite,

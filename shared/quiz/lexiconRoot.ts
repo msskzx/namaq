@@ -8,6 +8,7 @@ import { affixForms, daggerAsAlif, rootLetters } from '../quran/normalize';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, spelledHeading, mukhtarOfRoot, mukhtarPage, mukhtarPlace, mukhtarSize, mukhtarFold, mukhtarFolded } from '../lexicon/mukhtar';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
+import { POOLS } from './poolData';
 
 export const LEXICON_ROOT = 'LEXICON_ROOT';
 export const LEXICON_ROOT_NAME = 'في أي مادة؟';
@@ -19,24 +20,26 @@ const WEAK = new Set(['ا', 'و', 'ي', 'ء']);
 let ayat: Map<string, BranchAyah> | undefined;
 const ayatByKey = () => (ayat ??= new Map((corpus.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah])));
 
-type Heading = { at: number; text: string; letters: string };
-let headings: Heading[] | undefined;
+type Heading = { at: number; letters: string };
+export type StoredHead = [at: number, letters: string];
 let byPair: Map<string, Heading[]> | undefined;
 const pairKey = (a: string, b: string) => (a < b ? a + b : b + a);
 
+export const rootHeads = (): StoredHead[] => Array.from({ length: mukhtarSize() }, (_, at) => {
+  const text = mukhtarHeading(at);
+  return text ? [[at, rootLetters(text)] as StoredHead] : [];
+}).flat();
+
 function heads() {
-  if (!headings) {
-    headings = Array.from({ length: mukhtarSize() }, (_, at) => {
-      const text = mukhtarHeading(at);
-      return text ? [{ at, text, letters: rootLetters(text) }] : [];
-    }).flat();
+  if (!byPair) {
     byPair = new Map();
-    for (const heading of headings) {
-      const set = [...new Set(heading.letters)];
+    for (const [at, letters] of POOLS.lexicon.roots) {
+      const heading = { at, letters };
+      const set = [...new Set(letters)];
       set.forEach((a, i) => set.slice(i + 1).forEach(b => byPair!.set(pairKey(a, b), [...(byPair!.get(pairKey(a, b)) ?? []), heading])));
     }
   }
-  return { headings, byPair: byPair! };
+  return byPair;
 }
 
 const shared = (a: string, b: string) => {
@@ -59,8 +62,8 @@ const nearAnswer = new Map<number, Heading[]>();
 function nearOf(answer: number): Heading[] {
   let found = nearAnswer.get(answer);
   if (!found) {
-    const { headings: all, byPair: index } = heads();
-    const right = all.find(heading => heading.at === answer)!;
+    const index = heads();
+    const right = { at: answer, letters: rootLetters(mukhtarHeading(answer)!) };
     const near = new Map<number, Heading>();
     const set = [...new Set(right.letters)];
     set.forEach((a, i) => set.slice(i + 1).forEach(b => index.get(pairKey(a, b))?.forEach(heading => near.set(heading.at, heading))));
@@ -82,8 +85,9 @@ function wrongOf(word: string, lemma: string, answer: number, random: Random | n
   const picked: number[] = [];
   for (const heading of random ? shuffle(near, random) : near) {
     if (picked.length === WRONG) break;
-    if (shown.has(heading.text) || forms.some(form => mukhtarFolded(heading.at).includes(form))) continue;
-    shown.add(heading.text);
+    const text = mukhtarHeading(heading.at);
+    if (shown.has(text) || forms.some(form => mukhtarFolded(heading.at).includes(form))) continue;
+    shown.add(text);
     picked.push(heading.at);
   }
   return picked;

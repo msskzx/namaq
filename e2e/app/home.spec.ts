@@ -547,6 +547,13 @@ test.describe('a new user', () => {
   }
 });
 
+// The juz bars only point at what was kept in the mushaf (release plan, phase 1 ب): with nothing kept there is no strip.
+test('an empty «مدونتي» shows its empty message with no juz bars over it', async ({ page }) => {
+  await open(page, '/library');
+  await expect(page.getByText(/^لا شيء في مدونتك بعد\./)).toBeVisible();
+  await expect(page.getByLabel(/^الأجزاء،/)).toHaveCount(0);
+});
+
 test.describe('a returning user', () => {
   test.use({ seed: returningUser() });
 
