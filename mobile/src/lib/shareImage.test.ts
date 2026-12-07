@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MODAL_GAP, closeShare, readShare, shareCard, shareCardLater } from './shareImage';
 
-const request = { content: () => null, link: 'https://namaq.vercel.app/quran/branches', onVideo: () => {} };
+const request = { content: () => null, onVideo: () => {} };
 
 describe('share as image', () => {
   afterEach(() => { closeShare(); vi.useRealTimers(); });

@@ -324,7 +324,7 @@
  },
  {
   "file": "mobile/src/components/EventPlaces.tsx",
-  "line": 91,
+  "line": 93,
   "owner": "EventPlaces",
   "key": "onPress",
   "label": "‹›:‹›",
@@ -340,7 +340,7 @@
  },
  {
   "file": "mobile/src/components/EventPlaces.tsx",
-  "line": 105,
+  "line": 107,
   "owner": "EventPlaces",
   "key": "onPick",
   "label": null,
@@ -356,7 +356,7 @@
  },
  {
   "file": "mobile/src/components/EventPlaces.tsx",
-  "line": 115,
+  "line": 117,
   "owner": "CompareButton",
   "key": "onPress",
   "label": "قارن ‹›",

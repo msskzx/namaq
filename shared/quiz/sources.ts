@@ -72,7 +72,7 @@ export function listedEdition(book: string, url?: string): string | undefined {
   const named = books.filter(source => source.title.ar === book);
   const home = (source: (typeof SOURCES)[number]) => source.link.url.replace(/\/index\.html$/, '');
   const linked = url ? books.filter(source => url === source.link.url || url.startsWith(`${home(source)}/`)) : [];
-  const listed = named.length === 1 ? named : linked;
+  const listed = linked.length === 1 ? linked : named;
   return listed.length === 1 ? listed[0].edition : undefined;
 }
 

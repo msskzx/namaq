@@ -17,7 +17,8 @@ import { groupColor } from './StoryMap';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { goTo } from '@/lib/ways';
 import IconButton from '@/ui/IconButton';
-import Card, { CardWithRow } from '@/ui/Card';
+import { CARD_PAD, CardWithRow } from '@/ui/Card';
+import { CardPicture } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
 import { storySources } from '@shared/quran/pieceSources';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -61,8 +62,9 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
       x.set(withTiming(0, { duration: 200 }));
       if (far && (forward ? hasNext : hasPrev)) scheduleOnRN(step, forward);
     });
+  const placeSources = (place: Place) => sourcesOf(storySources([{ phase: 0, segments: place.segments.map(g => ({ surah: place.surah, range: g.range })) }], 0));
   const share = (place: Place) => shareCard({ content: width => (
-    <Card palette={palette} gap={4} style={{ width }}>
+    <CardPicture palette={palette} gap={4} pad={CARD_PAD} width={width} sources={placeSources(place)}>
       <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{phase}</Text>
       <Text style={{ color: palette.ink, fontSize: 19, fontWeight: '700', lineHeight: 30 }}>{event.title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -70,7 +72,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
         <Text style={{ flex: 1, color: palette.muted, fontSize: 13 }}>{place.segments.map(g => rangeText(g.range)).join('، ')}</Text>
       </View>
       <PlaceText place={place} palette={palette} />
-    </Card>
+    </CardPicture>
   ) });
   const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
   return (
@@ -87,7 +89,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
       {places.map(place => (
         <View key={place.surah} style={{ gap: 4 }} onLayout={e => onLayoutPlace(place.surah, e.nativeEvent.layout.y)}>
           <CardWithRow palette={palette} gap={4} picked={focus === place.surah}
-            source={sourcesOf(storySources([{ phase: 0, segments: place.segments.map(g => ({ surah: place.surah, range: g.range })) }], 0))}
+            source={placeSources(place)}
             lead={readable && <IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place.name} في المصحف`} onPress={() => readAyah(`${place.surah}:${place.segments[0].range[0]}`)} />}
             row={readable && <>
               <CompareButton place={place} targets={targets.filter(t => t.lead !== t.other && (t.lead === place.surah || t.other === place.surah))} onChoose={setChoosing} palette={palette} />
