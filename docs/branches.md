@@ -19,3 +19,12 @@ On `release-2` so far:
 - «من أخرجه؟» quiz (owner 2026-12-06), which #1461 took off `main`.
 - The chain drawing (#1327; #1318 hid it on `main`): the «الرسم/النص» isnad toggle on the Sahih and Forty pages, the «من الإسناد» feed card and the «من حدّث به؟» quiz, rebuilt on main's Preserved text in the 2026-12-06 sync (#1466).
 - Syncing (owner 2026-12-06): on conflicts main's code wins, then the features above are rebuilt on it; sync PRs merge with a merge commit, never squash.
+
+## CI
+
+The `checks` job in `.github/workflows/ci.yml` picks its scope from the branch a pull request targets (owner, 2026-12-07: the website is release 2):
+
+- A pull request into `main` runs the app scope: `npm run lint:app`, `npm run typecheck:app` and `npm run test:app`. These leave out website-only code and tests.
+- A pull request into any other branch, `release-2` and the main-to-release-2 sync PRs included, runs everything: `npm run lint`, `npx tsc --noEmit` and `npm test`.
+
+`scripts/ci/testScope.mjs` decides what is website-only from the imports, read with the TypeScript parser, so there is no list to keep. It follows every import from `shared/`, `scripts/`, `mobile/`, `e2e/`, `data/` and `party/` into `src/`. A file counts as website code when it imports Next, React DOM, Prisma or Neo4j (type-only imports aside), or imports a file that does. A test is website-only when it is website code or imports a `src/` file that the walk never reached. `node scripts/ci/testScope.mjs website-tests` lists them. A test of `shared/` code belongs in `shared/`, so `main` keeps running it; a website test that also checks shared code splits that part out. The app lint and type check also cover the `src/` files the walk reached and the `src/` tests `main` still runs. The workflow file is the same on both branches, so a sync never drops the website tests from `release-2`.

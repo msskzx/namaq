@@ -6,7 +6,7 @@ import { cleanup, fireEvent, render as renderUI, screen } from '@testing-library
 import { NavSlotElement } from '@/components/common/NavBar';
 import { BranchFeedback, BranchInputs, BranchPreview } from './BranchAnswers';
 import { firstBoxes, writeBlank as write } from './writeBlankTesting';
-import { branchesCorrect, emptyBranchAnswers } from '@shared/quiz/score';
+import { emptyBranchAnswers } from '@shared/quiz/score';
 import { branchNodes } from '@shared/quiz/branchAnswers';
 import { readBookmarks } from '@shared/bookmarks';
 import { branchesHref } from '@shared/quran/branches';
@@ -113,22 +113,6 @@ describe('complete branch tree answers', () => {
     expect(document.querySelector('[data-differs]')).toBeNull();
     expect(screen.queryByRole('link')).toBeNull();
     expect(firstBoxes('العقدة \\S+')).toHaveLength(own.tree.children.length);
-  });
-
-  it('requires intermediate nodes and every leaf, with every word in each node', () => {
-    expect(emptyBranchAnswers(question)).toEqual(['', '', '', '']);
-    expect(branchesCorrect(question, typed)).toBe(true);
-    expect(branchesCorrect(question, ['غلمان لهم', 'ولدان مخلدون'])).toBe(false);
-    expect(branchesCorrect(question, ['', ...typed.slice(1)])).toBe(false);
-    expect(branchesCorrect(question, [typed[0], typed[1], '', typed[3]])).toBe(false);
-    expect(branchesCorrect(question, ['غلمان', ...typed.slice(1)])).toBe(false);
-    expect(branchesCorrect(question, [])).toBe(false);
-    expect(branchesCorrect(question, [...typed, 'extra'])).toBe(false);
-  });
-
-  it('grades each leaf against its own ayah, so swapped sibling answers are wrong (owner, 2026-12-05)', () => {
-    expect(branchesCorrect(question, typed)).toBe(true);
-    expect(branchesCorrect(question, [typed[0], typed[1], typed[3], typed[2]])).toBe(false);
   });
 
   it('shows recite-mode boxes at every non-root node without showing their text or citations', () => {
