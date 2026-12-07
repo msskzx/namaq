@@ -26,10 +26,10 @@ export const isString = (value: unknown): value is string => typeof value === 's
 export const isNumberIn = (min: number, max: number) => (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
 export const arrayOf = <T>(check: Check<T>) => (value: unknown): value is T[] => Array.isArray(value) && value.every(check);
 
-export function readJson<T>(key: string, check: Check<T>): T | undefined {
+export function readJson<T>(key: string, check: Check<T>, revive?: (key: string, value: unknown) => unknown): T | undefined {
   try {
     const raw = device.getItem(key);
-    const value: unknown = raw ? JSON.parse(raw) : undefined;
+    const value: unknown = raw ? JSON.parse(raw, revive) : undefined;
     return check(value) ? value : undefined;
   } catch {
     return undefined;

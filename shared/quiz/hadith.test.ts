@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { bookText } from '../bookText';
 import fortyData from '../data/hadith/forty.json';
 import rajabData from '../data/hadith/ibnRajab.json';
 import { rajabFeedPassages, rajabOpening, recordName, sayingStart, type AppForty, type RajabChapter } from '../hadith';
@@ -215,18 +216,27 @@ describe('the words on an isnad line', () => {
 });
 
 describe('«الشاهد» of «من راوي الحديث؟»', () => {
-  it('is al-Nawawi\'s own opening of the entry, up to the Companion\'s «رضي الله عنه», his name in it', () => {
-    const fourth = FORTY.entries.find(entry => entry.n === 4)!;
-    const witness = narratorWitness(fourth)!;
-    expect(fourth.text).toContain(witness.text);
-    expect(witness.text).toBe('عن أبي عبد الرحمن عبد الله بن مسعود رضي الله عنه');
-    expect(witness.text).toContain(witness.lit!);
+  it('is al-Bukhari\'s own words, never al-Nawawi\'s copy: from the word before the Companion\'s name in his isnad through «رضي الله عنهما»', () => {
+    const record = FORTY.entries.find(entry => entry.n === 3)!.records.find(each => each.book === 'bukhari' && each.number === 8)!;
+    const witness = narratorWitness(record)!;
+    expect(witness.text).toBe('عَنِ ابْنِ عُمَرَ  رضي الله عنهما');
+    expect(witness.lit).toBe('ابْنِ عُمَرَ');
+    expect(witness.source).toBe('صحيح البخاري ٨');
   });
 
-  it('is given for every narrator question, and stops before the saying', () => {
-    for (const question of narrator) {
-      expect(question.witness).toBeDefined();
-      expect(question.witness!.text).toMatch(/رضي الله (تعالى )?عن(ه|ها|هما)$/);
+  it('is a cut of the record\'s isnad, held as a book passage, for every narrator question with a drawn isnad', () => {
+    const records = new Map(FORTY.entries.flatMap(entry => entry.records).filter(record => record.book === 'bukhari').map(record => [String(record.number), record]));
+    const witnessed = narrator.filter(question => question.witness);
+    for (const question of witnessed) {
+      const record = records.get(question.key.split(':')[1])!;
+      const { text, lit, words } = question.witness!;
+      expect(record.text.slice(0, record.isnadEnd)).toContain(text);
+      expect(bookText(words!.text)).toBe(text);
+      expect(text).toContain(lit!);
+      expect(record.isnad!.nodes.at(-1)!.label).toBe(lit);
     }
+    const unwitnessed = narrator.filter(question => !question.witness).map(question => records.get(question.key.split(':')[1])!);
+    expect(unwitnessed.every(record => !record.isnad?.nodes.length)).toBe(true);
+    expect(witnessed.length).toBeGreaterThan(unwitnessed.length);
   });
 });

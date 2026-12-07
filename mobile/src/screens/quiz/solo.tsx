@@ -14,20 +14,17 @@ import QuizExplainer from '@/components/QuizExplainer';
 import Toggle from '@/ui/Toggle';
 import { QuizPenSetting } from '@/components/recite/PenSetting';
 import { quizPageBefore } from '@/lib/settings';
-import { DifficultyPicker, LeavesPicker, Section } from '@/components/QuizForm';
+import { DifficultyPicker, KindPicker, LeavesPicker, Section, usesDifficulty } from '@/components/QuizForm';
 import { FilterFields } from '@/components/FilterFields';
 import { applyDraft, draftOf, EMPTY_LIST, type FilterDraft } from '@/lib/branchList';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { memorizedQuestions, readMemorized, withMemorizedScope } from '@shared/memorized';
 import { availability, cleanSolo, SOLO_KINDS, startSolo, type SoloSettings } from '@/lib/quiz';
-import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import { PAGE_TOPICS, QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { readSettings, setRun, useRun, writeSettings } from '@/lib/soloStore';
 import { usePalette } from '@/lib/theme';
 import Card from '@/ui/Card';
 import { useLater } from '@/lib/hooks/useLater';
-
-const KIND_NAMES = { BRANCHES: 'متشابهات القرآن', ...Object.fromEntries(CHOICE_KINDS.map(kind => [kind.id, kind.name])) } as Record<QuizTopic, string>;
 
 export default function SoloSetup() {
   const palette = usePalette();
@@ -90,15 +87,15 @@ export default function SoloSetup() {
           </Card>
         )}
         <Section title="أنواع الأسئلة" palette={palette}>
-          <Row>{SOLO_KINDS.map(kind => <Button key={kind} label={KIND_NAMES[kind]} active={settings.kinds.includes(kind)} onPress={() => toggleKind(kind)} />)}</Row>
+          <KindPicker kinds={SOLO_KINDS} chosen={settings.kinds} onToggle={toggleKind} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>اختر نوعًا أو أكثر، فتأتي أسئلتها مخلوطة في اختبار واحد.</Text>
         </Section>
         {ranged && <Section title={trees ? 'الأشجار' : 'النطاق'} palette={palette}>
           <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} trees={trees} />
         </Section>}
-        <Section title="الصعوبة" palette={palette}>
+        {usesDifficulty(settings.kinds) && <Section title="الصعوبة" palette={palette}>
           <DifficultyPicker value={settings.difficulty} onChange={difficulty => change({ difficulty })} palette={palette} kinds={settings.kinds} />
-        </Section>
+        </Section>}
         {trees && <Section title="متشابهات" palette={palette}>
           <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />
           <QuizExplainer leaves={settings.leaves} palette={palette} />

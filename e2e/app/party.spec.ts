@@ -216,3 +216,40 @@ test('a party player may send no answer, and the reveal says so', async ({ page,
   await expect(guest.getByText('لم تجب.')).toBeVisible();
   await guestContext.close();
 });
+
+// Owner, 2026-12-07: every kind in every mode; «أين كانت؟» in a party is answered by the tapped place, sent as a choice.
+test('a party asks «أين كانت؟» on the map: the host alone waits for players, and a tapped place is the answer', async ({ page, browser, errors }) => {
+  test.setTimeout(90_000);
+  const server = new PartyServer('atlas');
+  await server.attach(page.context());
+  await open(page, '/quiz/party');
+  await page.getByLabel('اسمك').fill('المضيف');
+  await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/quiz/party/${server.code}`));
+  await expect(page.getByText('في انتظار اللاعبين')).toBeVisible();
+  await expect(page.getByText(/^استعد /)).toHaveCount(0);
+  await page.getByRole('button', { name: 'أين كانت؟', exact: true }).click();
+  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await expect.poll(() => server.state?.settings.topics).toEqual(['ATLAS_WHERE']);
+
+  const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });
+  await guestContext.addInitScript(() => localStorage.setItem('tour-seen', 'true'));
+  await server.attach(guestContext);
+  const guest = await guestContext.newPage();
+  guest.on('pageerror', error => errors.push(`guest pageerror: ${error.message}`));
+  await open(guest, `/quiz/party/${server.code}`);
+  await expect(guest.getByLabel('اسمك').last()).toBeFocused();
+  await guest.keyboard.type('الضيف');
+  await guest.keyboard.press('Enter');
+  await guest.getByRole('button', { name: 'أنا مستعد' }).click();
+  await expect(page.getByText(/^استعد ١ من ١/)).toBeVisible();
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+
+  const pins = guest.getByRole('button', { name: /^موضع [٠-٩]+$/ });
+  await expect(pins.first()).toBeVisible();
+  await pins.first().click();
+  await guest.getByRole('button', { name: 'تحقق', exact: true }).click();
+  const places = (server.question!.choices as { value: string }[]).map(choice => choice.value);
+  await expect.poll(() => Object.values(server.state?.answers ?? {}).map(answer => String(answer))).toEqual([expect.stringMatching(new RegExp(`^(${places.join('|')})$`))]);
+  await guestContext.close();
+});

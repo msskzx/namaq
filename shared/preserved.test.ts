@@ -56,6 +56,7 @@ import forty from './data/hadith/forty.json';
 import rajab from './data/hadith/ibnRajab.json';
 import { compiledWords, fortyOpening, gradeWords, rajabPieces, recordWords } from './hadith/fortyText';
 import rahmanBuilt from './data/quran/rahmanHadith.json';
+import { STILL_IMPORT_BOOKS, STILL_QUOTE_STRINGS, STILL_REPORT_READS, STILL_ROUTE_STRINGS, STILL_RUNS, STILL_STRINGS, STILL_TEXT_READS, STILL_UNPLACED_QUOTES } from './preserved.allow';
 import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith } from './quran/scenes/rahman';
 import { kirmaniLines, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
 import type { AppMomentBattle } from './battles/battle';
@@ -74,32 +75,16 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 const READERS = ['shared/adhkar.ts', 'shared/bookReader.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
   'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tajwid/tuhfaText.ts', 'shared/tarajimNames.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
-const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
-const STILL_RUNS: Record<string, readonly string[]> = {
-  tafsirRuns: ['mobile/src/components/quran/text/BookRuns.tsx'],
-  kashshafRuns: [],
-  nameRuns: [],
-  quoteRuns: [],
-  runsIn: [],
-};
-const STILL_TEXT_READS = ['mobile/src/ui/SourceLine.tsx'];
-const STILL_QUOTE_STRINGS = ['shared/drawingCards.ts', 'shared/peopleCards.ts', 'shared/quiz/sources.ts', 'shared/quran/scenes/darkSea.ts', 'shared/quran/tanasubCards.ts', 'shared/tarajim.ts'];
+const KEEPERS = ['mobile/src/lib/soloStore.ts'];
 const QUOTE_STRING = /^(?!.*\b(?:words|where): ).*(?:[{,]|^)\s*quote: [a-z][\w.?]*(?:\[[^\]]*\])?\s*[,}]/m;
-const STILL_IMPORT_BOOKS = [
-  'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
-  'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
-  'mobile/src/components/WordSheet.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
-  'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
-];
-const STILL_UNPLACED_QUOTES = ['I01', 'K07', 'K09', 'G-228', 'I-208', 'K-400', 'K-586', 'K-587'];
-const STILL_REPORT_READS = ['mobile/src/screens/stories.tsx'];
-const STILL_ROUTE_STRINGS: string[] = [];
 const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
 const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|mutashabihQuotes|rahmanHadith)|hadith\/)|from '@shared\/tajwid\/tuhfat-al-atfal/;
 
 describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
   it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
-    expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS].sort());
+    expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS, ...KEEPERS].sort());
+    expect(using(/import\s+\{\s*savedBookText\s*\}\s*from\s*'[./@a-z]*bookText'/)).toEqual(KEEPERS);
+    expect(using(/\bsavedBookText\b/)).toEqual(KEEPERS);
     expect(using(/\bbookText\(/)).toEqual(DRAWERS);
     expect(using(/\bas\s+(?:unknown\s+as\s+)?(?:BookText|Passage)\b|<(?:BookText|Passage)>/)).toEqual([]);
   });
