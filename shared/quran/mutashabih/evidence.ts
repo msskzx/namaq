@@ -4,10 +4,16 @@ import { TAGS, type Group, type Place, type Position, type Tag } from './types';
 export const SUPPORTED_TAGS = Object.fromEntries(Object.entries(TAGS).filter(([tag]) =>
   source.cases.some(citation => (citation.tags as string[]).includes(tag))));
 
-const position = (key: string, index: number) => {
-  const [surah, ayah] = key.split(':').map(Number);
-  return (surah * 1000 + ayah) * 1000 + index;
+const ayahNumbers = new Map<string, number>();
+const ayahNumber = (key: string) => {
+  let found = ayahNumbers.get(key);
+  if (found === undefined) {
+    const [surah, ayah] = key.split(':').map(Number);
+    ayahNumbers.set(key, (found = surah * 1000 + ayah));
+  }
+  return found;
 };
+const position = (key: string, index: number) => ayahNumber(key) * 1000 + index;
 const start = (place: Place) => position(place.key, place.start);
 const end = (place: Place) => position(place.through ?? place.key, place.end);
 const contains = (place: Place, word: Position) => start(place) <= position(word.key, word.index) && position(word.key, word.index) < end(place);
