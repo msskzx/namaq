@@ -28,7 +28,6 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type Scroller = ComponentRef<typeof ScrollView>;
 
-
 function StoryRow({ name, slug, palette, onLeave, top = true }: { name: string; slug: string; palette: Palette; onLeave?: () => void; top?: boolean }) {
   return (
     <TapRow onPress={() => { onLeave?.(); openStory(slug); }} role="link" label={name} style={{ alignItems: 'center', gap: 6, borderTopWidth: top ? 1 : 0, borderColor: `${palette.rule}70` }}>

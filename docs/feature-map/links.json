@@ -2562,7 +2562,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 255,
+  "line": 254,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2580,7 +2580,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 272,
+  "line": 271,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2598,7 +2598,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 291,
+  "line": 290,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -2616,7 +2616,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 324,
+  "line": 323,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -2634,7 +2634,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 335,
+  "line": 334,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -2652,7 +2652,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 337,
+  "line": 336,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -2670,7 +2670,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 346,
+  "line": 345,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -2688,7 +2688,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 347,
+  "line": 346,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -2706,7 +2706,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 348,
+  "line": 347,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -2724,7 +2724,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 392,
+  "line": 391,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -4843,7 +4843,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 34,
+  "line": 33,
   "owner": "StoryRow",
   "key": "onPress",
   "label": null,
@@ -4856,7 +4856,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 43,
+  "line": 42,
   "owner": "BattleLink",
   "key": "onPress",
   "label": "صفحة الغزوة",
@@ -4869,7 +4869,7 @@
  },
  {
   "file": "mobile/src/screens/stories.tsx",
-  "line": 62,
+  "line": 61,
   "owner": "ChapterCard",
   "key": "onPress",
   "label": null,

@@ -5,12 +5,18 @@ import { CRAWLED, broken, crawlScreen, itemNames } from '../featureCrawl.mjs';
 
 // The two rules of docs/feature-map.md that only the running app can show: every screen is opened with its sample, every
 // name of a person, battle or story on it is found and tapped. Breaks known today are in featureCrawl.baseline.json, which
-// only shrinks (UPDATE_BASELINE=1 E2E_ONLY=app npm run test:ui -- featureCrawl).
+// only shrinks: a fixed break leaves it (UPDATE_BASELINE=1 E2E_ONLY=app npm run test:ui -- featureCrawl), a new one never
+// goes in.
 const BASELINE = path.join(__dirname, '../featureCrawl.baseline.json');
 const known: Record<string, string[]> = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 const names = itemNames(path.join(__dirname, '../..'));
 
 test.describe.configure({ timeout: 180_000, mode: process.env.UPDATE_BASELINE ? 'serial' : 'parallel' });
+
+test('the list of known breaks names only screens the walk visits', () => {
+  const visited = CRAWLED.map(screen => `${screen.name}: `);
+  expect(Object.values(known).flat().filter(line => !visited.some(start => line.startsWith(start)))).toEqual([]);
+});
 
 for (const screen of CRAWLED) {
   test(`names open their pages on ${screen.name}`, async ({ page }) => {

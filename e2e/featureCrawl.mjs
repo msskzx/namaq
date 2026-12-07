@@ -51,6 +51,12 @@ const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
   const wanted = new Set(list);
   const TAPPABLE = '[role="button"], [role="link"], [role="tab"], a[href], button';
   const labelOf = el => bareOf((el.getAttribute('aria-label') ?? el.innerText ?? ''));
+  const owns = (label, key) => {
+    const at = label.indexOf(key);
+    if (at === -1) return false;
+    const before = label.slice(0, at).trim();
+    return !before || /^افتح( ترجمة)?$/.test(before) || before.split(' ').length <= 2;
+  };
   let next = Number(document.body.dataset.crawlNext ?? 0);
   const mark = el => {
     el.dataset.crawl ??= String(next++);
@@ -73,15 +79,15 @@ const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
     if (tap) {
       const label = labelOf(tap);
       if (tap.hasAttribute('aria-selected') || tap.hasAttribute('aria-checked')) item.choice = true;
-      else if (!label.startsWith(key)) item.action = label;
+      else if (!owns(label, key)) item.action = label;
       found.push({ ...item, id: mark(tap), shape: `${tap.getAttribute('role')}|${tap.className}` });
       continue;
     }
     const field = el.parentElement && [...el.parentElement.querySelectorAll(TAPPABLE)].some(control => labelOf(control) === bareOf(`إزالة ${el.textContent}`));
     if (field) continue;
     let via = null;
-    for (let up = el.parentElement, depth = 0; up && up.id !== 'root' && depth < 10 && !via; up = up.parentElement, depth++) {
-      via = [...up.querySelectorAll(TAPPABLE)].find(control => !control.closest('[aria-hidden="true"]') && labelOf(control).includes(key)) ?? null;
+    for (let up = el.parentElement, depth = 0; up && up.id !== 'root' && depth < 6 && !via; up = up.parentElement, depth++) {
+      via = [...up.querySelectorAll(TAPPABLE)].find(control => !control.closest('[aria-hidden="true"]') && owns(labelOf(control), key)) ?? null;
     }
     found.push({ ...item, id: via ? mark(via) : null, via: !!via, shape: `${via ? `via|${via.className}` : 'text'}|${el.className}` });
   }
@@ -124,8 +130,8 @@ async function tapAndSee(page, id) {
   try {
     await target.scrollIntoViewIfNeeded({ timeout: 3000 });
     await target.click({ timeout: 3000 });
-  } catch (error) {
-    return { stuck: error.message.split('\n')[0] };
+  } catch {
+    return { stuck: true };
   }
   await settle(page);
   if (page.url() !== before) {
@@ -153,13 +159,15 @@ export async function crawlScreen(page, screen, { names, day = DAY }) {
     const shape = `${things[0].kind}|${item.shape}`;
     if ((tries.get(shape) ?? 0) >= TRIES_PER_SHAPE) continue;
     tries.set(shape, (tries.get(shape) ?? 0) + 1);
-    let again = null;
-    for (let attempt = 0; attempt < 2 && !again; attempt++) {
+    let went = { stuck: true };
+    for (let attempt = 0; attempt < 2 && went.stuck; attempt++) {
       await openScreen(page, url);
       if (attempt) await page.waitForTimeout(1500);
+      let again = null;
       for await (const found of scrolled(page, keys)) if ((again = found.find(each => each.key === item.key && each.shape === item.shape && each.id))) break;
+      if (again) went = await tapAndSee(page, again.id);
     }
-    findings.push({ ...item, things, went: again ? await tapAndSee(page, again.id) : { stuck: 'gone after reopening the screen' } });
+    findings.push({ ...item, things, went });
   }
   return findings;
 }
@@ -174,7 +182,7 @@ export function broken(screenName, findings) {
     const rule = things[0].kind === 'person' ? RULE_PERSON : RULE_PAGE;
     const said = `${screenName}: «${key}»`;
     if (!went) out[rule].push(`${said} is plain text`);
-    else if (went.stuck) out[rule].push(`${said} could not be tapped (${went.stuck})`);
+    else if (went.stuck) out[rule].push(`${said} could not be found again and tapped`);
     else if (went.path) {
       if (!things.some(thing => PAGE_OF[thing.kind] === went.path && thing.slug === went.slug)) out[rule].push(`${said} opens ${screenAt(went.path)}`);
     } else if (went.sheet) out[rule].push(`${said} opens a sheet of its own`);

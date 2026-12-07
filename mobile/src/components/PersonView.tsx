@@ -233,7 +233,6 @@ function ties(person: AppPerson) {
   ].filter(tie => tie.links.length > 0);
 }
 
-
 const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
 
 export function PersonNames({ person, palette, others = true }: { person: AppPerson; palette: Palette; others?: boolean }) {
@@ -392,7 +391,6 @@ function AyahPageLink({ keys, label, linked, palette }: { keys: string[]; label:
     ? <Button variant="plain" label={label} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
     : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{label}</Text>;
 }
-
 
 function heroSources(person: AppPerson) {
   const { book, part } = volumeLabel(person.entry.volume);
