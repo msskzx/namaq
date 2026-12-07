@@ -166,13 +166,29 @@ describe('the phone app people', () => {
     }
   }, 30_000);
 
+  it('gives a person every ayah another record names him in', async () => {
+    const catalog = await loadCatalog();
+    const claims = batchClaims();
+    const people = new Map(appPeople(catalog, undefined, undefined, claims).map((person) => [person.slug, person]));
+    const named = catalog.people.flatMap((owner) => (owner.ayat ?? []).filter((link) => link.claims !== 'legacy-unreviewed')
+      .flatMap((link) => (link.revealedAbout?.with ?? []).map((slug) => ({ owner, link, slug }))));
+    expect(named.length).toBeGreaterThan(0);
+    for (const { owner, link, slug } of named) {
+      const key = `${link.surah}:${link.ayah}`;
+      const quotes = catalogAyat({ ...owner, ayat: [link] }, claims).map((fact) => fact.text);
+      expect(quotes.length, `${owner.slug} ${key}`).toBeGreaterThan(0);
+      const shown = people.get(slug)?.ayat.filter((fact) => fact.value === key && fact.kind === 'REVEALED_ABOUT') ?? [];
+      for (const quote of quotes) expect(shown.some((fact) => quote.includes(fact.text)), `${slug} ${key}: ${quote}`).toBe(true);
+    }
+  }, 30_000);
+
   // The other way: a tie only the converted entry states, with no catalog claim yet. These wait for their batches
   // (/mnt/project-files/data-plan/step3/revealed-about-table.md, part أ); the list only shrinks.
   it('keeps no tie to an ayah outside the catalog but those waiting for their batch', async () => {
     const catalog = await loadCatalog();
     // A tie is in the catalog on the person's record, or on a story that names him as the one its ayat were revealed about.
     const inCatalog = new Set([
-      ...catalog.people.flatMap((person) => (person.ayat ?? []).map((link) => `${person.slug} ${link.surah}:${link.ayah}`)),
+      ...catalog.people.flatMap((person) => (person.ayat ?? []).flatMap((link) => [person.slug, ...(link.revealedAbout?.with ?? [])].map((slug) => `${slug} ${link.surah}:${link.ayah}`))),
       ...catalog.events.flatMap((event) => (event.ayat ?? []).flatMap((ayat) => (ayat.about ? ayatOf(ayat.from, ayat.to).map((key) => `${ayat.about} ${key}`) : []))),
     ]);
     const outside = appPeople(catalog).flatMap((person) => person.ayat.map((fact) => `${person.slug} ${fact.value}`)).filter((tie) => !inCatalog.has(tie));

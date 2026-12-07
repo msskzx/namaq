@@ -3,13 +3,51 @@
     "name": "Namaq",
     "slug": "namaq",
     "scheme": "namaq",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.namaq"
+      "bundleIdentifier": "app.namaq",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ar",
+        "NSLocalNetworkUsageDescription": "يستعمل بناء التطوير من نمق الشبكة المحلية للاتصال بخادم التطوير على حاسوبك."
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "35F9.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "E174.1"
+            ]
+          }
+        ]
+      }
     },
     "android": {
       "package": "app.namaq",
@@ -18,7 +56,10 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": true
+      "predictiveBackGestureEnabled": true,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -32,15 +73,25 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "يستعمل نمق موقعك لحساب مواقيت الصلاة واتجاه القبلة على جهازك فقط."
+          "locationWhenInUsePermission": "يستعمل نمق موقعك لحساب مواقيت الصلاة واتجاه القبلة على جهازك فقط.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false
         }
       ],
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#783d49"
+        }
+      ],
       [
         "expo-media-library",
         {
           "photosPermission": false,
-          "savePhotosPermission": "يحفظ نمق صور المشاركة في مكتبة الصور عند طلبك.",
+          "savePhotosPermission": "يحفظ نمق في مكتبة الصور ما تطلب حفظه من صور المشاركة ومقاطعها.",
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": []
         }
@@ -64,6 +115,12 @@
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": true
+        }
+      ],
+      [
+        "./plugins/withHomeName",
+        {
+          "name": "نمق"
         }
       ]
     ],

@@ -33,6 +33,14 @@ async function read(id: (typeof FILES)[number]): Promise<string> {
   throw failure;
 }
 
+const lazy = new Map<unknown, Promise<unknown>>();
+
+export function lazyData<T>(imported: unknown): Promise<T> {
+  if (typeof imported === 'object' && imported !== null && !('uri' in imported)) return Promise.resolve(imported as T);
+  if (!lazy.has(imported)) lazy.set(imported, read(imported as (typeof FILES)[number]).then(text => JSON.parse(text), error => { lazy.delete(imported); throw error; }));
+  return lazy.get(imported) as Promise<T>;
+}
+
 export async function loadAppData() {
   for (const id of FILES) provideAppData(id, JSON.parse(await read(id)));
 }

@@ -155,6 +155,25 @@ export function volumeLabel(volume: number) {
   return { book: 'سير أعلام النبلاء', part: volume - 3 };
 }
 
+const ayahOrder = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
+
+export function ayatByQuote(ayat: AppPerson['ayat']): { facts: AppPerson['ayat']; keys: string[] }[] {
+  const byQuote = new Map<string, { facts: AppPerson['ayat']; keys: string[] }>();
+  for (const fact of ayat) {
+    const quote = `${fact.kind} ${fact.text}`;
+    const group = byQuote.get(quote) ?? byQuote.set(quote, { facts: [fact], keys: [] }).get(quote)!;
+    if (!group.keys.includes(fact.value as string)) group.keys.push(fact.value as string);
+  }
+  const byKeys = new Map<string, { facts: AppPerson['ayat']; keys: string[] }>();
+  for (const group of byQuote.values()) {
+    group.keys.sort((a, b) => ayahOrder(a) - ayahOrder(b));
+    const same = byKeys.get(group.keys.join(' '));
+    if (same) same.facts.push(...group.facts);
+    else byKeys.set(group.keys.join(' '), group);
+  }
+  return [...byKeys.values()].sort((a, b) => ayahOrder(a.keys[0]) - ayahOrder(b.keys[0]));
+}
+
 export function factSources(facts: PersonFact[], quotes = false): QuizSource[] {
   if (!quotes) return pageSources(facts.flatMap(fact => fact.refs));
   return facts.flatMap(fact => pageSources(fact.refs, fact.text ? { text: fact.text, by: saidBy(fact) } : undefined));

@@ -1,8 +1,21 @@
 # Quality metrics
 
-The numbers each quality step started from and ended at. `npm run quality:count` recounts the code counts
-(`-- --lint` adds the app's lint results). Each step appends rows. Leave old rows as they are, so the table
+The numbers each quality step started from and ended at. Each step appends rows. Leave old rows as they are, so the table
 shows how the numbers changed over time.
+
+`npm run quality:count` prints every count this table uses, so a recount is one command:
+
+- code counts per area (product files, test files, comment lines, useEffect, timers, empty catches), with the app's
+  `lib/` shown apart;
+- the shrink-only lists and baselines, read from the files the guards themselves read (`shared/preserved.allow.ts`,
+  `shared/onePager.allow.ts`, `shared/ownLabels.allow.ts`, `shared/sharedFirst.baseline.json`,
+  `shared/quran/oneQuranText.baseline.json`, `e2e/featureCrawl.baseline.json`, `mobile/eslint-suppressions.json`);
+- the feature map's counts and its rule breaks, from the same code that writes docs/feature-map.md.
+
+`-- --lint` adds the app's lint results, `-- --complexity` the function complexity, `-- --all` both. Complexity is
+measured, not enforced: cyclomatic is ESLint's own `complexity` rule, counted over its default limit of 20; cognitive is
+SonarSource's `cognitive-complexity` (eslint-plugin-sonarjs), counted over Sonar's default of 15. Each lists the ten
+highest functions.
 
 The dashboard https://claude.ai/artifact/FzwNL6mmrNTBwbKqbkJy2S draws this table and the tables in [work.md](work.md).
 What the pass taught, kept and failed: [lessons.md](lessons.md).
@@ -152,3 +165,10 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-12-07 | recount | app + shared | Quran text drawn outside the Quran module (`oneQuranText.baseline.json`) | | 8 | 15 with the frozen website; unchanged since at least 2026-12-05 |
 | 2026-12-07 | recount | app + shared | test files | 282 | 287 | the website's left out; 2026-12-05 against today |
 | 2026-12-07 | recount | website | comment lines | 4443 | 4492 | the website is frozen, yet 49 comment lines came in with shared changes since 2026-11-28 |
+| 2026-12-07 | one recount command | all | sources of counts in this table read by hand (lists, baselines, the feature map) | 7 | 0 | `quality:count` now prints them; the lists moved out of `preserved.test.ts` and `ownLabels.test.ts` into `.allow.ts` files that the tests and the count both read |
+| 2026-12-07 | one recount command | app | screens with a name on the feature map | 52 | 60 | 52 was 2026-11-28; every route file is on the map |
+| 2026-12-07 | one recount command | app | ways into a screen found in the code / screen-to-screen pairs | 339 / 563 | 371 / 572 | 2026-11-28 against today |
+| 2026-12-07 | one recount command | app | sheets and menus found | 62 | 61 | 27 kinds, as before |
+| 2026-12-07 | function complexity | app / shared / scripts | functions measured | | 6206 / 4443 / 1401 | test files left out. Measured only; a limit is the owner's call |
+| 2026-12-07 | function complexity | app / shared / scripts | functions over cyclomatic 20 (ESLint default) | | 57 / 9 / 13 | highest: `Reader.tsx:95` 139, `QuizChoice.tsx:80` 120, `shared/party/rules.ts:164` 73 |
+| 2026-12-07 | function complexity | app / shared / scripts | functions over cognitive 15 (Sonar default) | | 62 / 32 / 38 | highest: `scripts/data/projectCatalog.ts:228` 92, `shared/party/rules.ts:164` 84, `screens/quiz/party/code.tsx:329` 81 |

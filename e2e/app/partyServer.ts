@@ -6,6 +6,7 @@ import { branchQuestionPool, branchQuiz } from '../../shared/quiz/branchQuestion
 import { ayahEnds } from '../../shared/quiz/pageKinds';
 import { writeAsk } from '../../shared/quiz/writeAsk';
 import { tieQuestions } from '../../shared/quiz/tarajim';
+import { atlasQuestions } from '../../shared/quiz/atlas';
 
 /** The party worker's address in the test build (EXPO_PUBLIC_PARTY_URL in e2e/playwright.config.ts). */
 const HOST = 'http://127.0.0.1:8787';
@@ -29,7 +30,7 @@ export class PartyServer {
    * `trees` asks tree questions; `recite` asks the ayat of al-Ikhlas written with the pen, as /api/quiz sends them; `ties`
    * asks «ما صفية بنت عبد المطلب من الزبير بن العوام؟», which can be looked up.
    */
-  constructor(private readonly kind: 'trees' | 'recite' | 'ties' = 'trees') {}
+  constructor(private readonly kind: 'trees' | 'recite' | 'ties' | 'atlas' = 'trees') {}
 
   async attach(context: BrowserContext) {
     await context.route(`${HOST}/parties`, async route => {
@@ -83,7 +84,8 @@ export class PartyServer {
     }
     if (state.phase !== 'loading' && result.state.phase === 'loading') {
       const { settings } = result.state;
-      const questions = this.kind === 'ties'
+      const questions = this.kind === 'atlas' ? atlasQuestions(random).slice(0, 1)
+        : this.kind === 'ties'
         ? tieQuestions().filter(question => question.key === 'TARAJIM_TIE:safiyyah-bint-abd-al-muttalib:az-zubayr-ibn-al-awwam')
         : this.kind === 'recite'
         ? ayahEnds.questions({ range: null, filters: { surahs: '112' } }, 'easy', random).slice(0, 2)

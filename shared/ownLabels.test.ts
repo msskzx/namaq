@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { AWAITING } from './ownLabels.allow';
 
 const ROOT = join(__dirname, '..');
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
@@ -10,7 +11,6 @@ const code = [...files(join(ROOT, 'mobile/src')), ...files(join(ROOT, 'shared'))
 // see docs/release-plan.md
 const NAME_NOT_SENTENCE = 40;
 const SPEAKER_LABEL = new RegExp(`(?:[\`'">]|^\\s*)قالت? [^\`'"«<\\n]{1,${NAME_NOT_SENTENCE}}:`, 'mu');
-const AWAITING = ['mobile/src/components/DarkSea.tsx', 'mobile/src/components/HomeFeed.tsx', 'mobile/src/components/OrderSurah.tsx'];
 
 describe("no words of ours over a book's words (owner, 2026-12-03 and 2026-12-04)", () => {
   it('makes a quote\'s speaker line only from the speaker the source names: nothing but shared/tarajim.ts casts to `Sayer`', () => {

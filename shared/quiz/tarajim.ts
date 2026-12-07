@@ -106,14 +106,23 @@ function namesOf(person: AppPerson, line: LineName[]) {
     ...[...person.kunya, ...person.laqab].flatMap(k => forms(k.text))].map(bareName);
 }
 
-type VirtueAsk = { person: AppPerson; k: number; others: AppPerson[] };
-function virtueAsk(person: AppPerson, k: number, people: AppPerson[]): VirtueAsk | null {
+const keysFor = new WeakMap<AppPerson[], Record<string, string>>();
+export function fatherKeys(people: AppPerson[] = PEOPLE): Record<string, string> {
+  const known = keysFor.get(people);
+  if (known) return known;
   const lines = linesOf(people);
-  const fatherKey = (p: AppPerson) => p.parents.find(parent => parent.sex === 'MALE')?.slug ?? lines.get(p.slug)!.slice(1, 3).map(n => n.bare).join('/');
+  const keys: Record<string, string> = Object.fromEntries(people.map(p => [p.slug, p.parents.find(parent => parent.sex === 'MALE')?.slug ?? lines.get(p.slug)!.slice(1, 3).map(n => n.bare).join('/')]));
+  keysFor.set(people, keys);
+  return keys;
+}
+
+type VirtueAsk = { person: AppPerson; k: number; others: AppPerson[] };
+function virtueAsk(person: AppPerson, k: number, people: AppPerson[], keys: Record<string, string>): VirtueAsk | null {
+  const fatherKey = (p: AppPerson) => keys[p.slug];
   const virtue = person.virtues[k];
   if (virtue.sahih) return null;
   const quote = virtue.text;
-  const names = namesOf(person, lines.get(person.slug)!);
+  const names = namesOf(person, lineOf(person, people));
   if (names.some(name => mentions(quote, name) || virtue.by.some(by => mentions(by, name)))) return null;
   if (/^(?:هذا|هذه)\s/u.test(bareName(quote)) || (virtue.id && SKIP[virtue.id]) || virtue.disputed || virtue.anonymous) return null;
   const others = people.filter(p => p.slug !== person.slug && p.slug !== 'prophet-muhammad' && p.sex === person.sex
@@ -124,12 +133,13 @@ function virtueAsk(person: AppPerson, k: number, people: AppPerson[]): VirtueAsk
 }
 
 export function virtueIds(people: AppPerson[] = PEOPLE): string[] {
-  return people.flatMap(person => person.virtues.flatMap((_, k) => (virtueAsk(person, k, people) ? [`${person.slug}:${k}`] : [])));
+  const keys = fatherKeys(people);
+  return people.flatMap(person => person.virtues.flatMap((_, k) => (virtueAsk(person, k, people, keys) ? [`${person.slug}:${k}`] : [])));
 }
 
 export function virtueQuestion(id: string, people: AppPerson[] = PEOPLE, random: Random = Math.random): ChoiceQuestion {
   const [slug, at] = id.split(':');
-  const { person, k, others } = virtueAsk(people.find(p => p.slug === slug)!, Number(at), people)!;
+  const { person, k, others } = virtueAsk(people.find(p => p.slug === slug)!, Number(at), people, people === PEOPLE ? POOLS.fatherKeys : fatherKeys(people))!;
   const virtue = person.virtues[k];
   return {
     key: `${TARAJIM_VIRTUE}:${person.slug}:${k}`,

@@ -16,9 +16,11 @@ import { shuffle, type Random } from './random';
 import { citationSource, mushafSource, uniqueSources } from './sources';
 import type { Citation } from '../quran/mutashabih/types';
 import { POOLS } from './poolData';
+import { groups } from '../quran/mutashabih/data';
 
 
-export type CompareEntry = [pair: number, card: string, side: 0 | 1, shown: string, asked: string, level: Difficulty];
+export type CitedIn = [group: number, citation: string];
+export type CompareEntry = [pair: number, card: string, side: 0 | 1, shown: string, asked: string, level: Difficulty, cited: CitedIn[]];
 
 const stored = generated as unknown as StoredCards;
 let ayatMap: Map<string, BranchAyah> | undefined;
@@ -49,16 +51,19 @@ function blanksOf(strands: BraidStrand[], side: 0 | 1): [number, number][] {
   return blanks;
 }
 
-function citedFor(a: string, b: string): Citation[] {
-  return quizPieces().filter(piece => piece.keys.includes(a) && piece.keys.includes(b)).flatMap(piece => {
-    const all = piece.group?.citations ?? [];
+function citedFor(a: string, b: string, groupAt: Map<string, number>): CitedIn[] {
+  return quizPieces().filter(piece => piece.keys.includes(a) && piece.keys.includes(b) && piece.group).flatMap(piece => {
+    const all = piece.group!.citations;
     const both = all.filter(citation => citation.places.includes(a) && citation.places.includes(b));
-    return both.length ? both : all;
+    return (both.length ? both : all).map(citation => [groupAt.get(piece.group!.id)!, citation.id] as CitedIn);
   });
 }
 
+const citationsOf = (cited: CitedIn[]): Citation[] => cited.map(([group, id]) => groups[group].citations.find(citation => citation.id === id)!);
+
 export function compareEntries(): CompareEntry[] {
   const entries: CompareEntry[] = [];
+  const groupAt = new Map(groups.map((group, at) => [group.id, at]));
   const together = new Set(quizPieces().flatMap(piece => piece.keys.flatMap(a => piece.keys.map(b => `${a}|${b}`))));
   stored.listed.forEach((pair, at) => {
     for (const card of shownCards(stored, wordsOf, pair.a, pair.b)) {
@@ -67,8 +72,9 @@ export function compareEntries(): CompareEntry[] {
       const strands = braidOf(card.sides);
       const [a, b] = lines(card, strands);
       const level = levelOf(treeScore([a.words, b.words]));
+      const cited = citedFor(a.key, b.key, groupAt);
       ([0, 1] as const).forEach(side => {
-        if (blanksOf(strands, side).length) entries.push([at, card.id, side, (side ? a : b).key, (side ? b : a).key, level]);
+        if (blanksOf(strands, side).length) entries.push([at, card.id, side, (side ? a : b).key, (side ? b : a).key, level, cited]);
       });
     }
   });
@@ -84,7 +90,7 @@ function candidates(scope: ChoiceScope, random: Random): CompareEntry[] {
   return shuffle([...byCard.values()], random).map(ways => ways[Math.floor(random() * ways.length)]);
 }
 
-function question([at, id, side]: CompareEntry): ChoiceQuestion {
+function question([at, id, side, , , , cited]: CompareEntry): ChoiceQuestion {
   const pair = stored.listed[at];
   const card = shownCards(stored, wordsOf, pair.a, pair.b).find(each => each.id === id)!;
   const strands = braidOf(card.sides);
@@ -99,7 +105,7 @@ function question([at, id, side]: CompareEntry): ChoiceQuestion {
     correctAnswer: ask.blanks.map(([from, to]) => ask.asked.words.slice(from, to).join(' ')).join(' … '),
     compare: ask,
     look: { view: 'own' },
-    sources: [mushafSource(asked.key, ayatOf().get(asked.key)?.page), ...uniqueSources(citedFor(a.key, b.key).map(citationSource))],
+    sources: [mushafSource(asked.key, ayatOf().get(asked.key)?.page), ...uniqueSources(citationsOf(cited).map(citationSource))],
     evidence: { claimKeys: [] },
   };
 }

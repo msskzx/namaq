@@ -49,12 +49,16 @@ function Action({ book, state, editing }: { book: Book; state: BookState; editin
 }
 
 const BOOK_SHAPE = 1.2;
+const SHELF_GAP = 12;
+const PHONE_SHELF = 200;
 
 type Foot = { text: string; accent: boolean; fasila?: boolean } | null;
 
 export function Shelf({ palette, label, onPress, kind, title, by, foot = null, action, faded = false, width }: { palette: Palette; label: string; onPress?: () => void;
   kind: string; title: string; by: string; foot?: Foot; action?: React.ReactNode; faded?: boolean; width?: number }) {
-  const shelf = (usePageWidth() - 32 - 12) / 2;
+  const room = usePageWidth() - 32;
+  const across = Math.max(2, Math.floor((room + SHELF_GAP) / (PHONE_SHELF + SHELF_GAP)));
+  const shelf = (room - SHELF_GAP * (across - 1)) / across;
   const side = width ?? shelf;
   return (
     <Card palette={palette} gap={8} faded={faded} onPress={onPress} accessibilityRole={onPress ? 'link' : undefined} accessibilityLabel={onPress ? label : undefined}

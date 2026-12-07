@@ -9,11 +9,12 @@ config.resolver.nodeModulesPaths = [path.resolve(__dirname, 'node_modules')];
 
 // The largest data files ship as assets beside the code, not inside it, so an update downloads only the files that
 // changed (shared/appData.ts). Each is copied to .appdata/ as a .jdata asset, and importing the JSON gives that asset's
-// number, which mobile/src/lib/appData.ts reads before the app starts. Restart Metro after rebuilding one of them.
+// number, which mobile/src/lib/appData.ts reads before the app starts. Files in shared/lazyDataFiles.json ship the same
+// way but are read only when a page first asks for them (lazyData). Restart Metro after rebuilding one of them.
 const out = path.resolve(__dirname, '.appdata');
 fs.mkdirSync(out, { recursive: true });
 const stubs = new Map();
-for (const name of require('../shared/appDataFiles.json')) {
+for (const name of [...require('../shared/appDataFiles.json'), ...require('../shared/lazyDataFiles.json')]) {
   const source = path.resolve(__dirname, '../shared/data', `${name}.json`);
   const flat = name.replace(/\//g, '__');
   const text = fs.readFileSync(source);
