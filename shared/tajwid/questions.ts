@@ -4,6 +4,7 @@ import type { QuizSource } from '../quiz/sources';
 import { shuffle, type Random } from '../quiz/random';
 import { numberVerses, type NumberedVerse, type Poem } from './poem';
 import poemData from './tuhfat-al-atfal.json';
+import { TUHFA_JOIN, tuhfaPieces } from './tuhfaText';
 
 export const TUHFA_COMPLETE = 'TUHFA_COMPLETE';
 export const TUHFA_NEXT = 'TUHFA_NEXT';
@@ -11,7 +12,7 @@ export const TUHFA_RULE = 'TUHFA_RULE';
 
 export const verses: NumberedVerse[] = numberVerses(poemData as Poem).flatMap(chapter => chapter.verses);
 const verse = (number: number) => verses[number - 1];
-const whole = (number: number) => `${verse(number).first} ۞ ${verse(number).second}`;
+const whole = (number: number) => `${verse(number).first}${TUHFA_JOIN}${verse(number).second}`;
 const noteOf = (number: number) => ({ label: `البيت ${num(number)}`, text: whole(number) });
 const sourcesOf = (number: number): QuizSource[] => [{ book: 'تحفة الأطفال', author: 'سليمان الجمزوري', at: `البيت ${num(number)}` }];
 
@@ -67,6 +68,7 @@ export function nextQuestions(random: Random): ChoiceQuestion[] {
     family: TUHFA_NEXT,
     promptArabic: 'مَا الْبَيْتُ الَّذِي بَعْدَهُ؟',
     passage: whole(number),
+    passageWords: tuhfaPieces(verse(number)),
     choices: halfChoices(verses, verse(number + 1).first, number + 1, 'first', number, random),
     correctAnswer: verse(number + 1).first,
     note: noteOf(number + 1),

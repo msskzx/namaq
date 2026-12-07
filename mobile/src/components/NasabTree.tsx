@@ -7,7 +7,7 @@ import { Text } from '@/ui/Text';
 import Card, { CARD_FADE, CardWithRow, useInsideCard } from '@/ui/Card';
 import Tabs from '@/ui/Tabs';
 import { type Palette } from '@/lib/theme';
-import { goTo } from '@/lib/ways';
+import { openPerson } from '@/lib/ways';
 import { findPerson, knownAs, PEOPLE, personName, PROPHET } from '@/lib/tarajim';
 import { Credit } from '@/components/Credit';
 import type { QuizSource } from '@shared/quiz/sources';
@@ -23,7 +23,7 @@ function Box({ node, palette, linked, scale }: { node: NasabNode; palette: Palet
   const color = palette.ink;
   return (
     <Card palette={palette} node pad={[6 * scale, 12 * scale]} picked={!!slug} accessibilityRole={slug && linked ? 'link' : undefined} accessibilityLabel={slug ? [name, known].filter(Boolean).join('، ') : undefined}
-      onPress={slug && linked ? () => goTo({ pathname: '/person', params: { slug } }) : undefined}>
+      onPress={slug && linked ? () => openPerson(slug) : undefined}>
       <Text numberOfLines={1} style={{ color, fontSize: 16 * scale, textAlign: 'center' }}>{name}</Text>
       {known && <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13 * scale, textAlign: 'center' }}>({known})</Text>}
     </Card>

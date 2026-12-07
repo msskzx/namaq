@@ -1,8 +1,24 @@
 # Quality metrics
 
-The numbers each quality step started from and ended at. `npm run quality:count` recounts the code counts
-(`-- --lint` adds the app's lint results). Each step appends rows. Leave old rows as they are, so the table
+The numbers each quality step started from and ended at. Each step appends rows. Leave old rows as they are, so the table
 shows how the numbers changed over time.
+
+`npm run quality:count` prints every count this table uses, so a recount is one command:
+
+- code counts per area (product files, test files, comment lines, useEffect, timers, empty catches), with the app's
+  `lib/` shown apart;
+- the shrink-only lists and baselines, read from the files the guards themselves read (`shared/preserved.allow.ts`,
+  `shared/onePager.allow.ts`, `shared/ownLabels.allow.ts`, `shared/sharedFirst.baseline.json`,
+  `shared/quran/oneQuranText.baseline.json`, `e2e/featureCrawl.baseline.json`, `mobile/eslint-suppressions.json`);
+- the feature map's counts and its rule breaks, from the same code that writes docs/feature-map.md.
+
+`-- --lint` adds the app's lint results, `-- --complexity` the function complexity, `-- --all` both. Complexity is
+measured, not enforced: cyclomatic is ESLint's own `complexity` rule, counted over its default limit of 20; cognitive is
+SonarSource's `cognitive-complexity` (eslint-plugin-sonarjs), counted over Sonar's default of 15. Each lists the ten
+highest functions.
+
+The dashboard https://claude.ai/artifact/FzwNL6mmrNTBwbKqbkJy2S draws this table and the tables in [work.md](work.md).
+What the pass taught, kept and failed: [lessons.md](lessons.md).
 
 Counts are of product code: test files are left out. "Empty catch blocks" counts both `catch {}` and `.catch(() => {})`. "Comments" excludes lint and TypeScript directives
 (`eslint-disable`, `@ts-expect-error`). At the 2026-11-28 baseline, all four parts held 13,461 comment lines in 8,656 comments.
@@ -131,4 +147,28 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-12-05 | views out of screens | app | imports of a screen from outside app/ | 10 | 0 | the feed and quiz cards' views moved to components/: PersonView, NasabTree, BookShelf, TuhfaVerse, FortyHadith, StoryView, BattleView |
 | 2026-12-05 | views out of screens | app | ui/ imports of features or pages | 3 | 0 | the logo moved to ui/; TopBar takes `onSettings` and the home page holds the settings sheet |
 | 2026-12-05 | views out of screens | app | entries on the shrink-only list (`mobile/eslint-suppressions.json`) | 13 | 0 | the list is empty: every lint rule in the app now holds everywhere |
-
+| 2026-12-07 | recount | app | lint errors / warnings | 0 / 0 | 0 / 0 | 528 files checked (`src` and `scripts` in `mobile/`) |
+| 2026-12-07 | recount | app | React Compiler findings | 0 | 0 | |
+| 2026-12-07 | recount | app | entries on the shrink-only list (`mobile/eslint-suppressions.json`) | 0 | 0 | still empty two days later |
+| 2026-12-07 | recount | app (outside lib/) | useEffect / timers | 0 / 0 | 0 / 0 | the 35 useEffect and 32 timers `quality:count` reports for the app all sit in lib/ |
+| 2026-12-07 | recount | app | comment lines | 35 | 35 | all "see docs/… / R00xx" pointers |
+| 2026-12-07 | recount | shared | comment lines | 74 | 75 | one more pointer |
+| 2026-12-07 | recount | scripts | comment lines | 71 | 71 | |
+| 2026-12-07 | recount | app / shared / scripts | product files | 454 / 279 / 115 | 482 / 288 / 116 | for scale |
+| 2026-12-07 | recount | app | controls drawn outside `ui/` (`sharedFirst.baseline.json`) | 92 | 89 | in 35 files; boxes stay 64 in 27 files. Baseline of 2026-12-05 against today's |
+| 2026-12-07 | Preserved, stages to #1485 | app | screens still drawing a book's words from a plain string | 4 | 1 | `QuizChoice`; 4 was the 2026-12-04 count |
+| 2026-12-07 | Preserved, stages to #1485 | app | files still reading a book's data file directly | 18 | 16 | |
+| 2026-12-07 | Preserved, stages to #1485 | app | files drawing a Sahih route from a string | 3 | 0 | `components/Sahih.tsx`, `screens/hadith.tsx` and `screens/hadithSahih.tsx` (#1477 to #1485) |
+| 2026-12-07 | Preserved, stages to #1485 | shared | files passing a book's quote on as a plain string | | 6 | a check added in these stages; its list only shrinks |
+| 2026-12-07 | recount | app | hand-made page-to-page swipes left to move to `ui/Pager` | 7 | 7 | none moved since 2026-12-04 |
+| 2026-12-07 | recount | app | files whose «قال فلان:» waits for the owner | 3 | 3 | |
+| 2026-12-07 | recount | app + shared | Quran text drawn outside the Quran module (`oneQuranText.baseline.json`) | | 8 | 15 with the frozen website; unchanged since at least 2026-12-05 |
+| 2026-12-07 | recount | app + shared | test files | 282 | 287 | the website's left out; 2026-12-05 against today |
+| 2026-12-07 | recount | website | comment lines | 4443 | 4492 | the website is frozen, yet 49 comment lines came in with shared changes since 2026-11-28 |
+| 2026-12-07 | one recount command | all | sources of counts in this table read by hand (lists, baselines, the feature map) | 7 | 0 | `quality:count` now prints them; the lists moved out of `preserved.test.ts` and `ownLabels.test.ts` into `.allow.ts` files that the tests and the count both read |
+| 2026-12-07 | one recount command | app | screens with a name on the feature map | 52 | 60 | 52 was 2026-11-28; every route file is on the map |
+| 2026-12-07 | one recount command | app | ways into a screen found in the code / screen-to-screen pairs | 339 / 563 | 371 / 572 | 2026-11-28 against today |
+| 2026-12-07 | one recount command | app | sheets and menus found | 62 | 61 | 27 kinds, as before |
+| 2026-12-07 | function complexity | app / shared / scripts | functions measured | | 6206 / 4443 / 1401 | test files left out. Measured only; a limit is the owner's call |
+| 2026-12-07 | function complexity | app / shared / scripts | functions over cyclomatic 20 (ESLint default) | | 57 / 9 / 13 | highest: `Reader.tsx:95` 139, `QuizChoice.tsx:80` 120, `shared/party/rules.ts:164` 73 |
+| 2026-12-07 | function complexity | app / shared / scripts | functions over cognitive 15 (Sonar default) | | 62 / 32 / 38 | highest: `scripts/data/projectCatalog.ts:228` 92, `shared/party/rules.ts:164` 84, `screens/quiz/party/code.tsx:329` 81 |

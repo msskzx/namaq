@@ -1,6 +1,6 @@
 import { num } from './arabicNumber';
 import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanPage, itqanPassage, type ItqanData } from './itqanBalagha';
-import { passage, type Passage } from '../bookText';
+import { passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';
 import type { QuizSource } from '../quiz/sources';
 
 
@@ -43,6 +43,9 @@ export const termSource = (quote: TermQuote): QuizSource => {
     : { book: 'تلخيص المفتاح', author: 'القزويني', at: `في عروس الأفراح ${at}`, url: termPage(quote), edition: TERM_EDITION.talkhis };
 };
 export const termPassage = (quote: Pick<TermQuote, 'book' | 'id' | 'text'>): Passage => passage(quote.book, quote.id, quote.text, quote.book === 'talkhis');
+
+export const termPieces = (quotes: readonly Pick<TermQuote, 'book' | 'id' | 'text'>[], hidden: readonly Hidden[] = []): BookPiece[] =>
+  piecesOf(quotes.map(quote => ({ book: quote.book, at: quote.id, text: quote.text, cut: quote.book === 'talkhis' })), ' ', 0, hidden);
 
 export const examplePassage = (example: Pick<TermExample, 'id' | 'text'>): Passage => itqanPassage(example);
 

@@ -4,36 +4,59 @@ import { describe, expect, it } from 'vitest';
 import gharib from './data/quran/gharib';
 import mufradat from './data/quran/mufradat';
 import { bookText, type Passage } from './bookText';
-import { AYAH_NUMBER, gharibPassage, mufradatPassage } from './quran/gharib';
+import { AYAH_NUMBER, gharibMeaning, gharibPassage, mufradatPassage } from './quran/gharib';
 import { raghibOpeningPassage } from './quran/wordFace';
 import { tafsirRuns } from './quran/tafsirSadi';
-import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
+import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize, mukhtarStretch } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
-import { ADHKAR, dhikrPromise, dhikrReport, dhikrSaying } from './adhkar';
+import { ADHKAR, citedWords, dhikrGradeWords, dhikrPromise, shamelaPage, dhikrReport, dhikrSaying } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
 import itqan from './data/quran/itqanBalagha';
 import balaghaTerms from './data/quran/balaghaTerms';
 import { itqanPassage } from './quran/itqanBalagha';
 import { examplesOf, termPassage } from './quran/balaghaTerms';
 import answers from './data/quran/mutashabihAnswers';
-import { cardAnswers } from './quran/mutashabih/bookAnswer';
+import quotes from './data/quran/mutashabihQuotes';
+import { cardAnswers, citationAt } from './quran/mutashabih/bookAnswer';
+import { siyarQuote } from './hadith/reportText';
+import { citedPages, flat, holdsWhole, pageId } from './siyarCites';
+import { appCites, siyarHeld, siyarPage } from '../scripts/books/buildSiyarCites';
+import siyarHeldFile from './data/siyarQuotes.json';
+import { mutashabihQuote } from './quran/mutashabih/quoteText';
+import { quotePlaces } from './quran/mutashabih/quotePlaces';
+import { citationSource } from './quiz/sources';
+import mutashabihGroups from './data/quran/mutashabih.json';
+import kirmaniBook from './data/quran/mutashabihKirmani';
+import iskafiBook from './data/quran/mutashabihIskafi';
+import zubayrBook from './data/quran/mutashabihZubayr';
 import ukbari from './data/quran/irabUkbari';
 import { ukbariAt, ukbariPassage } from './quran/irab';
 import { sadiPassages, tafsirSadiOf } from './quran/tafsirSadiData';
 import sadiFile from './data/quran/tafsirSadi.json';
+import { TUHFA_CHAPTERS, tuhfaHalves, tuhfaVerse } from './tajwid/tuhfaText';
+import { dhikrSources } from './quiz/adhkar';
+import { referenceGroups } from './quiz/sources';
+import { CHOICE_KINDS } from './quiz/kinds';
+import { seededRandom } from './quiz/feedQuiz';
+import { piecesOf as bookPieces, type BookPiece } from './bookText';
+import { adhkarQuotes } from './adhkarCite';
+import { paragraphsOf, paragraphWords, runsIn, type BookEntry } from './bookReader';
+import { kashshafEntries, mutashabihEntries, READER_BOOKS, sadiEntries, ukbariEntries, type MutashabihBookData } from './readerBooks';
+import type { UkbariData } from './quran/irab';
 import units from './data/hadith/units.json';
 import stories from './data/events/stories.json';
 import moments from './data/battles/moments.json';
-import { momentWords, reportWords, routeWords, sahihQuoteWords, sceneText, unitSharh, unitWords, type SceneText } from './hadith/reportText';
+import { momentWords, openingWords, reportWords, routeWords, sahihQuoteWords, sceneText, unitSharh, unitWords, type SceneText } from './hadith/reportText';
 import people from './data/tarajim/people.json';
 import type { AppPerson, SahihQuote } from './tarajim';
 import { drawnReport, type AppStory } from './stories/story';
 import type { AppForty, AppHadith, RajabChapter } from './hadith';
 import forty from './data/hadith/forty.json';
 import rajab from './data/hadith/ibnRajab.json';
-import { compiledWords, gradeWords, rajabPieces, recordWords } from './hadith/fortyText';
+import { compiledWords, fortyOpening, gradeWords, rajabPieces, recordWords } from './hadith/fortyText';
 import rahmanBuilt from './data/quran/rahmanHadith.json';
+import { STILL_IMPORT_BOOKS, STILL_QUOTE_STRINGS, STILL_REPORT_READS, STILL_ROUTE_STRINGS, STILL_RUNS, STILL_STRINGS, STILL_TEXT_READS, STILL_UNPLACED_QUOTES } from './preserved.allow';
 import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith } from './quran/scenes/rahman';
 import { kirmaniLines, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
 import type { AppMomentBattle } from './battles/battle';
@@ -49,32 +72,19 @@ const code = ['mobile/src', 'shared', 'src'].flatMap(dir => files(join(ROOT, dir
 const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/bookText.ts' && pattern.test(file.text)).map(file => file.path).sort();
 
 // see docs/release-plan.md
-const READERS = ['shared/adhkar.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tarajimNames.ts'];
+const READERS = ['shared/adhkar.ts', 'shared/bookReader.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
+  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tajwid/tuhfaText.ts', 'shared/tarajimNames.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
-const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
-const STILL_RUNS: Record<string, readonly string[]> = {
-  tafsirRuns: ['mobile/src/components/quran/text/BookRuns.tsx'],
-  kashshafRuns: [],
-  nameRuns: [],
-  quoteRuns: [],
-  runsIn: ['mobile/src/screens/book.tsx'],
-};
-const STILL_TEXT_READS = ['mobile/src/ui/SourceLine.tsx'];
-const STILL_IMPORT_BOOKS = [
-  'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
-  'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
-  'mobile/src/components/WordSheet.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
-  'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
-];
-const STILL_REPORT_READS = ['mobile/src/screens/stories.tsx'];
-const STILL_ROUTE_STRINGS = ['mobile/src/components/Sahih.tsx', 'mobile/src/screens/hadith.tsx', 'mobile/src/screens/hadithSahih.tsx'];
+const KEEPERS = ['mobile/src/lib/soloStore.ts'];
+const QUOTE_STRING = /^(?!.*\b(?:words|where): ).*(?:[{,]|^)\s*quote: [a-z][\w.?]*(?:\[[^\]]*\])?\s*[,}]/m;
 const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
-const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|rahmanHadith)|hadith\/)/;
+const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|mutashabihQuotes|rahmanHadith)|hadith\/)|from '@shared\/tajwid\/tuhfat-al-atfal/;
 
 describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
   it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
-    expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS].sort());
+    expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS, ...KEEPERS].sort());
+    expect(using(/import\s+\{\s*savedBookText\s*\}\s*from\s*'[./@a-z]*bookText'/)).toEqual(KEEPERS);
+    expect(using(/\bsavedBookText\b/)).toEqual(KEEPERS);
     expect(using(/\bbookText\(/)).toEqual(DRAWERS);
     expect(using(/\bas\s+(?:unknown\s+as\s+)?(?:BookText|Passage)\b|<(?:BookText|Passage)>/)).toEqual([]);
   });
@@ -87,6 +97,8 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     }
     expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer|passage)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
     expect(using(REPORT_READ).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_REPORT_READS);
+    expect(using(QUOTE_STRING).filter(path => path.startsWith('shared/'))).toEqual(STILL_QUOTE_STRINGS);
+    expect(using(/\b(?:verse|hit)\.(?:first|second)\b/).filter(path => path.startsWith('mobile/src/'))).toEqual([]);
     expect(using(/\b(?:splitRoute|opening)\(|\broute\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_ROUTE_STRINGS);
   });
 
@@ -128,6 +140,12 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     for (const { path, line } of labels) expect(line, path).toMatch(/[lL]abel=\{[^>]*\bdhikrLabel\(/);
   });
 
+  it("gives a verse of Tuhfat al-Atfal as a string only for its spoken label", () => {
+    const labels = code.filter(file => file.path.startsWith('mobile/src/')).flatMap(file => file.text.split('\n').filter(line => /\btuhfaLabel\(/.test(line)).map(line => ({ path: file.path, line: line.trim() })));
+    expect(labels.length).toBeGreaterThan(0);
+    for (const { path, line } of labels) expect(line, path).toMatch(/[lL]abel=\{[^>]*\btuhfaLabel\(/);
+  });
+
   it("names the cut of a dhikr's saying: each part is one unbroken stretch of its report, word for word, and says when it is cut", () => {
     const sayings = ADHKAR.map(item => ({ item, parts: dhikrSaying(item) })).filter(({ parts }) => parts.length);
     expect(sayings.length).toBeGreaterThan(0);
@@ -158,7 +176,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   });
 
   it("draws every answer of the mutashabih books as stored, named as a cut of its book's section", () => {
-    const shown = Object.keys(answers).flatMap(id => cardAnswers([{ id }], answers));
+    const shown = Object.keys(answers).flatMap(id => cardAnswers([{ id }], answers, quotes.cited));
     expect(shown.length).toBe(Object.keys(answers).length);
     expect(new Set(shown.map(answer => `${answer.passage.book} ${answer.passage.at}`)).size).toBe(shown.length);
     for (const answer of shown) {
@@ -166,6 +184,51 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(bookText(answer.passage.text), answer.id).toBe(answers[answer.id][0]);
       expect(tafsirRuns(bookText(answer.passage.text)).map(run => run.text).join(''), answer.id).toBe(answers[answer.id][0]);
     }
+  });
+
+  it("draws a mutashabih book's quote in a source line from the book: each part is the book's own words where they stand, found again from the stored quotes", () => {
+    const books = { K: kirmaniBook, I: iskafiBook, G: zubayrBook };
+    const cited = new Map((mutashabihGroups as { citations?: { id: string; book: string; locator: string; quote: string; url: string }[] }[]).flatMap(group => group.citations ?? []).map(citation => [citation.id, citation]));
+    expect(quotePlaces([...cited.values()], books)).toEqual(quotes);
+    expect(Object.keys(quotes.places).length).toBeGreaterThan(0);
+    for (const [id, [entry, parts]] of Object.entries(quotes.places)) {
+      const text = books[id[0] as 'K' | 'I' | 'G'].entries[entry][1];
+      for (const [from, part] of parts) {
+        expect(text.slice(from, from + part.length), id).toBe(part);
+        expect(tafsirRuns(part).filter(run => !run.quran).some(run => /[﴿﴾]/.test(run.text)), `${id}: a part keeps the Quran it quotes whole`).toBe(false);
+      }
+      parts.slice(1).forEach(([from], i) => expect(from, id).toBeGreaterThan(parts[i][0] + parts[i][1].length));
+      expect(citationSource(cited.get(id)!).cited, id).toBe(id);
+      const words = mutashabihQuote(id)!;
+      expect(words.map(each => bookText(each.text)), id).toEqual(parts.map(([, part]) => part));
+      expect(words.every(each => each.at === citationAt(quotes.cited, id)), id).toBe(true);
+    }
+    for (const answer of Object.keys(answers).flatMap(id => cardAnswers([{ id }], answers, quotes.cited))) expect(answer.passage.at, answer.id).toBe(citationAt(quotes.cited, answer.id));
+    expect(quotes.cited.filter(id => !quotes.places[id])).toEqual(STILL_UNPLACED_QUOTES);
+  });
+
+  it("draws a Siyar quote in a source line as al-Dhahabi's words only where its own cited page holds every piece, word for word", () => {
+    const held = siyarHeld();
+    expect(held, 'run npm run siyar:cites').toEqual(siyarHeldFile);
+    let drawn = 0;
+    for (const { text, url, cite } of appCites()) {
+      const words = siyarQuote(text, url, held);
+      if (!held[pageId(url)]?.includes(text)) { expect(words, text).toBeUndefined(); continue; }
+      drawn++;
+      expect(words!.map(each => flat(bookText(each.text))).join(' … '), text).toBe(text.split('…').map(flat).filter(Boolean).join(' … '));
+      const { volume, pages } = citedPages(cite);
+      const near = flat([...pages, pages[pages.length - 1] + 1].map(page => siyarPage(volume, page) ?? '').join(' '));
+      for (const each of words!) expect(holdsWhole(near, flat(bookText(each.text))), `${cite}: ${text}`).toBe(true);
+    }
+    expect(drawn).toBeGreaterThan(0);
+    const [id, [text]] = Object.entries(held)[0];
+    expect(siyarQuote(text, `https://shamela.ws/book/10906/${Number(id) + 1}`, held)).toBeUndefined();
+    expect(siyarQuote('', `https://shamela.ws/book/10906/${id}`, { [id]: [''] })).toBeUndefined();
+    expect(holdsWhole('وَكَانَ فِيْمَنْ قَتَلَ', 'كَانَ فِيْمَنْ قَتَلَ')).toBe(false);
+    expect(holdsWhole('وَكَانَ فِيْمَنْ قَتَلَ', 'وَكَانَ فِيْمَنْ')).toBe(true);
+    expect(holdsWhole('شَهِدَ بَدْراً', 'شَهِدَ بَدْر')).toBe(false);
+    expect(citedPages('سير أعلام النبلاء، ج ١، ص ٣٢٥')).toEqual({ volume: 4, pages: [325] });
+    expect(citedPages('سير أعلام النبلاء، السيرة ٢، ص ٢٨–٣٠, ٣٢')).toEqual({ volume: 2, pages: [28, 29, 30, 32] });
   });
 
   it("draws al-Sa'di on every ayah and al-Ukbari on every entry whole: the passages join back to the stored text", () => {
@@ -201,6 +264,18 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(bookText(one.text), `mukhtar ${at}`).toBe(entry[4]);
       expect(tafsirRuns(bookText(one.text)).map(run => run.text).join(''), `mukhtar ${at}`).toBe(entry[4]);
     }
+  });
+
+  it("names the cut of a Mukhtar stretch in a language quiz's sources: one unbroken stretch of the entry, word for word, and nothing else", () => {
+    const lines = CHOICE_KINDS.filter(kind => kind.id.startsWith('LEXICON_')).flatMap(kind => kind.questions({ range: null, filters: {} }, 'medium', seededRandom(5)))
+      .flatMap(question => question.sources).filter(source => source.book === 'مختار الصحاح' && source.quote);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      expect(line.words, line.quote).toBeDefined();
+      expect(bookText((line.words as Passage).text), line.quote).toBe(line.quote);
+      expect(mukhtarEntry((line.words as Passage).at).entry[4].includes(line.quote!), line.quote).toBe(true);
+    }
+    expect(() => mukhtarStretch(0, 'ليس في المدخل')).toThrow();
   });
 
   it("draws every entry of Maqayis al-Lugha whole, with none of the editor's footnotes or their marks", () => {
@@ -311,13 +386,20 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     }
   });
 
-  it("draws every route of the two Sahihs whole: its isnad and its words join back to the printed route", () => {
+  it("draws every route of the two Sahihs whole: its isnad and its words join back to the printed route, and a hadith's opening is its first route's words with only the spaces around them left out", () => {
     for (const book of ['bukhari', 'muslim'] as const) {
       const routes = readSahih(book).kitabs.flatMap(kitab => kitab.hadith.flatMap(hadith => hadith.routes.map(route => ({ n: hadith.n, route }))));
       expect(routes.length, book).toBeGreaterThan(0);
       for (const { n, route } of routes) {
         const { chain, words } = routeWords(book, n, route);
         expect(bookText(chain.text) + bookText(words.text), `${book} ${n}`).toBe(route.text);
+      }
+      for (const hadith of readSahih(book).kitabs.flatMap(kitab => kitab.hadith)) {
+        const words = bookText(openingWords(book, hadith).text);
+        const route = hadith.routes[0].text;
+        const at = route.indexOf(words, hadith.routes[0].isnadEnd ?? 0);
+        expect(at, `${book} ${hadith.n}`).toBeGreaterThanOrEqual(0);
+        expect(route.slice(hadith.routes[0].isnadEnd ?? 0, at).trim() + route.slice(at + words.length).trim(), `${book} ${hadith.n}`).toBe('');
       }
     }
   });
@@ -382,6 +464,9 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) {
       expect(bookText(compiledWords(entry).text), `${entry.n}`).toBe(entry.text);
+      const opening = bookText(fortyOpening(entry).text);
+      expect(opening.length, `${entry.n}`).toBeGreaterThan(0);
+      expect(entry.text.endsWith(opening), `${entry.n}`).toBe(true);
       for (const record of entry.records) {
         const { chain, saying } = recordWords(record);
         expect(joinsBack(record.text, chain ? [chain, saying] : [saying], /$^/), `${entry.n} ${record.book} ${record.number}`).toBe('');
@@ -436,5 +521,104 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       }
     });
     expect(named).toBeGreaterThan(0);
+  });
+
+  it("draws every page of the book reader whole: each paragraph is a cut of its entry, they join back to it, and its ayat are drawn as Quran as the page had them", () => {
+    const book = <T,>(id: string) => JSON.parse(readFileSync(join(ROOT, `data/books/${id}.json`), 'utf8')) as T;
+    const entriesOf: Record<string, () => BookEntry[]> = {
+      sadi: () => sadiEntries((sadiFile as unknown as { passages: unknown[] }).passages),
+      kashshaf: () => kashshafEntries(book<KashshafData>('kashshaf')),
+      ukbari: () => ukbariEntries(book<UkbariData>('ukbari')),
+      kirmani: () => mutashabihEntries(book<MutashabihBookData>('kirmani')),
+      iskafi: () => mutashabihEntries(book<MutashabihBookData>('iskafi')),
+      zubayr: () => mutashabihEntries(book<MutashabihBookData>('zubayr')),
+    };
+    expect(Object.keys(entriesOf).sort()).toEqual([...READER_BOOKS].sort());
+    for (const id of READER_BOOKS) {
+      const entries = entriesOf[id]();
+      expect(entries.length, id).toBeGreaterThan(0);
+      entries.forEach((entry, at) => {
+        const paragraphs = paragraphsOf(entry.text, { entry: at, from: 0, to: entry.text.length });
+        const pieces = paragraphs.map(one => paragraphWords(id, entries, at, one.at, one.end));
+        const gaps = [0, ...paragraphs.map(one => one.end)].map((from, i) => entry.text.slice(from, paragraphs[i]?.at ?? entry.text.length));
+        expect(gaps.join('').trim(), `${id} ${at}`).toBe('');
+        expect(pieces.map((piece, i) => gaps[i] + bookText(piece.words.text)).join('') + gaps[pieces.length], `${id} ${at}`).toBe(entry.text);
+        pieces.forEach((piece, i) => {
+          expect(piece.words.book).toBe(id);
+          expect(piece.words.at).toBe(at);
+          expect(piece.words.cut === true, `${id} ${at}`).toBe(bookText(piece.words.text) !== entry.text);
+          expect(tafsirRuns(bookText(piece.words.text), piece.open), `${id} ${at}`).toEqual(runsIn(entry.text, paragraphs[i].at, paragraphs[i].end));
+        });
+      });
+    }
+  });
+
+  it("draws every verse of Tuhfat al-Atfal whole: its two halves as the poem has them, each its own passage", () => {
+    const verses = TUHFA_CHAPTERS.flatMap(chapter => chapter.verses);
+    expect(verses.length).toBeGreaterThan(0);
+    const places = new Set<number>();
+    verses.forEach((verse, i) => {
+      expect(tuhfaVerse(i + 1)).toBe(verse);
+      const halves = tuhfaHalves(verse);
+      expect(halves.map(half => bookText(half.text)), `${verse.number}`).toEqual([verse.first, verse.second]);
+      for (const half of halves) {
+        expect(half.book).toBe('tuhfa');
+        expect(half.cut).toBeUndefined();
+        places.add(half.at);
+      }
+    });
+    expect(places.size).toBe(verses.length * 2);
+  });
+
+  const CITED = { 'adhkar-nawawi': 'adhkar', 'adhkar-nawawi-mustu': 'mustu', 'nataij-afkar': 'nataij' } as const;
+  it("draws every quote of al-Nawawi and every grade in a dhikr's sources as the book's own words, each naming its own edition and place (al-Adhkar's report, Nata'ij's Shamela page), the place beside them and not inside", () => {
+    let graded = 0;
+    for (const item of ADHKAR) {
+      for (const grade of item.grades) {
+        graded++;
+        expect(bookText(dhikrGradeWords(grade).text), item.id).toBe(grade.quote);
+      }
+      for (const line of adhkarQuotes(item)) expect(bookText(line.words.text), item.id).toBe(line.text);
+      for (const citation of [item.citation, ...item.grades.map(grade => grade.citation), ...[...(item.fixes ?? []), ...(item.reportFixes ?? [])].map(fix => fix.citation)]) {
+        const words = citedWords(citation, item.occasionQuote);
+        expect(words.book, citation.url).toBe(CITED[citation.source]);
+        expect(words.at, citation.url).toBe(citation.source === 'nataij-afkar' ? shamelaPage(citation.url) : citation.report);
+      }
+      expect(citedWords(item.citation, item.occasionQuote).at, item.id).toBe(dhikrReport(item).at);
+      const lines = referenceGroups(dhikrSources(item)).flatMap(group => group.lines).filter(line => line.words);
+      expect(lines.map(line => bookText((line.words as Passage).text)).sort(), item.id).toEqual([...new Set(item.grades.map(grade => grade.quote))].sort());
+    }
+    expect(graded).toBeGreaterThan(0);
+  });
+
+  it("names the cut of Ibn Qutaybah's meaning in a quiz's sources: one unbroken stretch of the entry it explains, word for word", () => {
+    const asked = Object.keys(gharib.meanings).map(Number);
+    expect(asked.length).toBeGreaterThan(0);
+    for (const at of asked) {
+      const words = gharibMeaning(gharib, at);
+      expect(words.at).toBe(gharibPassage(gharib, at).at);
+      expect(words.cut).toBe(true);
+      expect(bookText(gharibPassage(gharib, at).text), `${at}`).toContain(bookText(words.text));
+    }
+  });
+
+  it("draws a quiz's book passage as cuts of the book with our «…» or joining mark between them, never a changed word (owner, 2026-12-07)", () => {
+    const drawn = (pieces: readonly BookPiece[]) => pieces.map(piece => ('words' in piece ? bookText(piece.words.text) : piece.mark)).join('');
+    const asked = CHOICE_KINDS.flatMap(kind => kind.questions({ range: null, filters: {} }, 'medium', seededRandom(5))).filter(question => question.passage);
+    expect(asked.length).toBeGreaterThan(0);
+    for (const question of asked) {
+      expect(question.passageWords, question.key).toBeDefined();
+      expect(drawn(question.passageWords!), question.key).toBe(question.passage);
+      expect(question.passageWords!.some(piece => 'words' in piece && !bookText(piece.words.text)), question.key).toBe(false);
+      if (question.wholePassage) expect(drawn(question.wholeWords ?? []), question.key).toBe(question.wholePassage);
+    }
+  });
+
+  it("refuses to hide words across two of a book's parts or outside the shown text, so no cut is left unnamed", () => {
+    const parts = [{ book: 'sadi' as const, at: 0, text: 'أول' }, { book: 'sadi' as const, at: 1, text: 'ثان' }];
+    expect(() => bookPieces(parts, '\n', 0, [[2, 5, '…']])).toThrow();
+    expect(() => bookPieces(parts, '\n', 2, [[0, 1, '…']])).toThrow();
+    const pieces = bookPieces(parts, '\n', 0, [[4, 5, '…']]);
+    expect(pieces.map(piece => ('words' in piece ? [bookText(piece.words.text), piece.words.at, !!piece.words.cut] : piece.mark))).toEqual([['أول', 0, false], '\n', '…', ['ان', 1, true]]);
   });
 });

@@ -15,8 +15,8 @@ import { useTopBarSpace } from '@/ui/TopBar';
 import { useStuckLine } from '@/ui/UnderBar';
 import { useLater } from '@/lib/hooks/useLater';
 
-export default function ProphetStory({ slug, header, inTab = false, startEvent, startSurah }: { slug: string; header: (help: () => void) => React.ReactNode; inTab?: boolean;
-  startEvent?: number; startSurah?: number }) {
+export default function ProphetStory({ slug, header, inTab = false, startEvent, startSurah, top }: { slug: string; header: (help: () => void) => React.ReactNode; inTab?: boolean;
+  startEvent?: number; startSurah?: number; top?: number }) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
@@ -30,14 +30,15 @@ export default function ProphetStory({ slug, header, inTab = false, startEvent, 
   const placeY = useRef<Record<number, number>>({});
   const pending = useRef<number | undefined>(open?.surah);
   const onScroll = useShrinkOnScroll();
-  const topSpace = useTopBarSpace();
+  const barSpace = useTopBarSpace();
+  const topSpace = top ?? barSpace;
   const line = useStuckLine();
   const later = useLater();
 
   if (!prophet || !map) return <View style={{ flex: 1, backgroundColor: palette.paper }}>{header(() => setHelp(true))}</View>;
 
   const { title, story, events } = prophet;
-  const scrollTo = (y: number) => later.nextFrame(() => appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, y - line), animated: true }), true));
+  const scrollTo = (y: number) => later.nextFrame(() => appScroll(() => scroll.current?.scrollTo({ y: Math.max(0, y - line - (topSpace - barSpace)), animated: true }), true));
   const read = (event: number, surah?: number) => {
     pending.current = undefined;
     if (surah === undefined) scrollTo(detailY.current);
@@ -50,7 +51,7 @@ export default function ProphetStory({ slug, header, inTab = false, startEvent, 
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       {header(() => setHelp(true))}
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingVertical: 20, paddingTop: topSpace + 20, paddingBottom: inTab ? tabBarSpace : insets.bottom + 32, gap: 20 }}>
-        <View style={{ paddingHorizontal: 16 }}><PageTitle text={title} /></View>
+        {!inTab && <View style={{ paddingHorizontal: 16 }}><PageTitle text={title} /></View>}
         <StoryMap map={map} events={events} phases={story.phases} picked={open} palette={palette}
           onPick={(event, surah) => read(event, surah)} onTitle={event => read(event)} />
         <View onLayout={e => { detailY.current = e.nativeEvent.layout.y; if (toDetail.current) { toDetail.current = false; scrollTo(detailY.current); } }}>

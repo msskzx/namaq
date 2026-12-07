@@ -187,9 +187,18 @@ describe('once answered, each choice says whose name it is (owner, 2026-11-22)',
   });
 });
 
+describe('a laqab that fits the asked person by its words', () => {
+  it('is never a wrong choice: «الصديقة بنت الصديق» is Aisha\'s, but Asma\' is the daughter of al-Siddiq too', () => {
+    const people = peopleJson as AppPerson[];
+    const asma = Array.from({ length: 40 }, (_, seed) => nameQuestions(TARAJIM_LAQAB, people, seededRandom(seed))).flat().filter(q => q.key.includes(':asma-bint-abi-bakr:'));
+    expect(asma.length).toBeGreaterThan(0);
+    for (const q of asma) expect(q.choices.map(c => c.labelArabic)).not.toContain('الصديقة بنت الصديق');
+  });
+});
+
 describe('أسماء النبي ﷺ (several right choices)', () => {
   const people = peopleJson as AppPerson[];
-  it('offers four choices, one to four of them his names as the hadith gives them, the rest Companions’ laqabs', () => {
+  it('offers four choices, one to three of them his names as the hadith gives them, and at least one Companion’s laqab, so a reader cannot tick every choice and be right', () => {
     const names = new Set(prophetNames(people).map(title => title.name));
     expect(names.has('نبي')).toBe(false);
     expect(names.has('نبي التوبة')).toBe(true);
@@ -200,6 +209,7 @@ describe('أسماء النبي ﷺ (several right choices)', () => {
       expect(q.choices).toHaveLength(4);
       const right = q.correctAnswers!;
       expect(right.length).toBeGreaterThanOrEqual(1);
+      expect(right.length).toBeLessThan(q.choices.length);
       expect(right.every(name => names.has(name))).toBe(true);
       expect(q.choices.filter(c => !right.includes(c.value)).every(c => !names.has(c.value))).toBe(true);
     }

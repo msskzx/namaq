@@ -27,7 +27,7 @@ import { FORTY, fortyEntry } from '@/lib/hadith';
 import { FortyHadith } from '@/components/FortyHadith';
 import { NasabTree } from '@/components/NasabTree';
 import { PersonPage } from '@/components/PersonView';
-import { goTo } from '@/lib/ways';
+import { openPerson } from '@/lib/ways';
 import { StoryView } from '@/components/StoryView';
 import { BattleView } from '@/components/BattleView';
 import { storyOf } from '@/lib/stories';
@@ -43,8 +43,7 @@ import { bookState, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
 import { QIRAAT_SOURCE } from '@shared/quran/qiraat';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
-import { numberVerses, type Poem } from '@shared/tajwid/poem';
-import poemData from '@shared/tajwid/tuhfat-al-atfal.json';
+import { TUHFA_CHAPTERS as TUHFA } from '@shared/tajwid/tuhfaText';
 import { TuhfaVerse } from '@/components/TuhfaVerse';
 import { TermQuotes } from './BalaghaTerm';
 import LitAyat from './quran/text/LitAyat';
@@ -56,6 +55,8 @@ import { DhikrCard } from './Adhkar';
 import { ADHKAR_TABS } from '@shared/adhkarCite';
 import { ADHKAR } from '@shared/adhkar';
 import { PageTop } from './AyahLines';
+import MukhtarCard from './MukhtarCard';
+import { mukhtarEntry } from '@shared/lexicon/mukhtar';
 import { AyahMenuContext } from '@/ui/ayahMenuContext';
 import { LinksOff } from '@/lib/linksOff';
 
@@ -129,7 +130,6 @@ function AyatLook({ keys, mark, palette }: { keys: string[]; mark?: string; pale
   );
 }
 
-const TUHFA = numberVerses(poemData as Poem);
 
 function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
   const chapters = mark === undefined ? TUHFA : TUHFA.filter(chapter => chapter.verses.some(verse => verse.number === mark));
@@ -153,7 +153,7 @@ function BayquniyyaLook({ mark, palette }: { mark?: number; palette: Palette }) 
 
 const DRAWN: Record<Exclude<QuizLook['view'], 'own'>, true> = {
   nasab: true, terms: true, hadith: true, sahih: true, story: true, battle: true, word: true,
-  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, bayquniyya: true, ayat: true, page: true, order: true, person: true, dhikr: true,
+  tafsir: true, balagha: true, irab: true, qiraat: true, tuhfa: true, bayquniyya: true, ayat: true, page: true, order: true, person: true, dhikr: true, lexicon: true,
 };
 
 export const lookable = (look: QuizLook | undefined): look is QuizLook => !!look && Object.hasOwn(DRAWN, look.view);
@@ -184,10 +184,11 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
     case 'tafsir': return <TafsirLook key={`${look.keys.join()}/${look.mark ?? ''}`} keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'tuhfa': return <TuhfaLook mark={shown ? look.mark : undefined} palette={palette} />;
     case 'bayquniyya': return <BayquniyyaLook mark={shown ? look.mark : undefined} palette={palette} />;
+    case 'lexicon': return <MukhtarCard found={mukhtarEntry(look.at)} palette={palette} />;
     case 'ayat': return <AyatLook keys={look.keys} mark={shown ? look.mark : undefined} palette={palette} />;
     case 'page': return <PageTop page={look.page} whole mark={shown ? look.mark : undefined} palette={palette} />;
     case 'order': return <View style={{ gap: 10 }}><OrderList shown={orderInJuz(orderSurahList(), look.juz)} palette={palette} /></View>;
-    case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} marked={shown ? look.mark : undefined} onPerson={slug => goTo({ pathname: '/person', params: { slug } })} /></View> : null; }
+    case 'person': { const person = findPerson(look.slug); return person ? <View style={{ gap: 18 }}><PersonPage person={person} palette={palette} marked={shown ? look.mark : undefined} onPerson={slug => openPerson(slug)} /></View> : null; }
     case 'dhikr': { const item = ADHKAR.find(each => each.id === look.id); return item ? <DhikrCard item={item} occasion={ADHKAR_TABS.find(tab => item.occasions.includes(tab))!} palette={palette} /> : null; }
     case 'own': return null;
   }

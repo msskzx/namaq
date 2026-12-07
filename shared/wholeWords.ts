@@ -4,15 +4,15 @@ export type Run = { text: string; quran: boolean };
 
 const pieces = (text: string) => text.split(/(\s+)/).filter(Boolean);
 
-export const textRuns = (texts: readonly string[]): Run[][] => texts.map(tafsirRuns);
+export const textRuns = (texts: readonly string[], open = false): Run[][] => texts.map((text, at) => tafsirRuns(text, open && at === 0));
 
-export const wordCount = (texts: readonly string[]) =>
-  textRuns(texts).flat().reduce((sum, run) => sum + pieces(run.text).filter(piece => piece.trim()).length, 0);
+export const wordCount = (texts: readonly string[], open = false) =>
+  textRuns(texts, open).flat().reduce((sum, run) => sum + pieces(run.text).filter(piece => piece.trim()).length, 0);
 
-export function keepRuns(texts: readonly string[], keep: number): Run[][] {
+export function keepRuns(texts: readonly string[], keep: number, open = false): Run[][] {
   let left = keep;
   const kept: Run[][] = [];
-  for (const runs of textRuns(texts)) {
+  for (const runs of textRuns(texts, open)) {
     if (left <= 0) break;
     const shown: Run[] = [];
     for (const run of runs) {

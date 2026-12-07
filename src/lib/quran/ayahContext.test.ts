@@ -123,8 +123,9 @@ describe('sharedByAll', () => {
 
   it('marks words written differently as written (docs/adr/0037), and every word exact when all ayat agree', async () => {
     const all = await loadReaderAyat();
-    // يُسۡرًا and يُسۡرٗا differ in the tanween's shape, which the tree draws apart too (docs/adr/0035).
-    expect(sharedByAll(ayahContexts(all, ['94:5', '94:6'])).map(pick)).toEqual([{ exact: [1, 2], written: [3], rooted: [0] }, { exact: [1, 2], written: [3], rooted: [0] }]);
+    // يُسۡرًا and يُسۡرٗا differ only in the tanween's joining sign, so they are one word (docs/adr/0037, owner 2026-12-07).
+    expect(sharedByAll(ayahContexts(all, ['94:5', '94:6'])).map(pick)).toEqual([{ exact: [1, 2, 3], rooted: [0] }, { exact: [1, 2, 3], rooted: [0] }]);
+    expect(sharedByAll(ayahContexts(all, ['2:161', '3:87']))[0].match?.written?.length).toBeGreaterThan(0);
     expect(sharedByAll(ayahContexts(all, ['23:26', '23:39', '29:30'])).map(context => context.match?.exact)).toEqual([[0, 1, 2], [0, 1, 2], [0, 1, 2]]);
   });
 

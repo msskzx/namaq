@@ -76,3 +76,17 @@ describe('a party phone gets nothing that answers the question before the reveal
     });
   }
 });
+
+const passages = (value: unknown): number => (Array.isArray(value) ? value.reduce((n: number, each) => n + passages(each), 0)
+  : value && typeof value === 'object' ? ('book' in value && 'at' in value && 'text' in value ? 1 : Object.values(value).reduce((n: number, each) => n + passages(each), 0)) : 0);
+
+describe("a party phone gets no book passage, whose words JSON would empty (the phone draws the stored strings)", () => {
+  for (const { name, questions } of kinds) {
+    it(name, () => {
+      for (const question of questions as unknown as PartyQuestion[]) {
+        const state = asked(question);
+        for (const phase of ['question', 'reveal'] as const) expect(passages(viewFor({ ...state, phase }, 'p1', 0).question), `${question.key} ${phase}`).toBe(0);
+      }
+    });
+  }
+});

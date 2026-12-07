@@ -1,3 +1,4 @@
+import type { BookPiece, Passage } from '../bookText';
 import type { JuzRange } from '../quran/juz';
 import { normalizeWord } from '../quran/normalize';
 import { wordDiff } from '../quran/wordDiff';
@@ -49,6 +50,8 @@ export type ChoiceQuestion = {
   nasabLine?: { before: string; after: string };
   passage?: string;
   wholePassage?: string;
+  passageWords?: readonly BookPiece[];
+  wholeWords?: readonly BookPiece[];
   ways?: { texts: string[]; asked: number; key?: string; at?: number };
   quranChoices?: boolean;
   whereOf?: Record<string, string>;
@@ -57,7 +60,7 @@ export type ChoiceQuestion = {
   map?: { layer: 'life' | 'after' };
   compare?: CompareAsk;
   look: QuizLook;
-  witness?: { source: string; text: string; lit?: string };
+  witness?: { source: string; text: string; lit?: string; words?: Passage };
   sources: QuizSource[];
   sourceAhead?: true;
   evidence: { claimKeys: string[] };
@@ -77,6 +80,7 @@ export type QuizLook =
   | { view: 'qiraat'; key: string; mark?: undefined }
   | { view: 'tuhfa'; mark?: number }
   | { view: 'bayquniyya'; mark?: number }
+  | { view: 'lexicon'; at: number; mark?: undefined }
   | { view: 'ayat'; keys: string[]; mark?: string }
   | { view: 'page'; page: number; mark?: string }
   | { view: 'order'; juz: number[]; mark?: undefined }

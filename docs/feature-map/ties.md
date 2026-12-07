@@ -13,7 +13,6 @@ flowchart RL
   in4(["غرفة الاختبار الجماعي"]) --> me
   in5(["الاختبار"]) --> me
   in6(["العلم"]) --> me
-  in7(["بين عدة أشخاص"]) --> me
   me -- "…" --> out0["التراجم"]
   me -- "ترجمته" --> out1["الترجمة"]
   me -- "النسب" --> out2["النسب"]
@@ -32,7 +31,6 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
-- [بين عدة أشخاص](between.md)
 
 ## What it opens
 

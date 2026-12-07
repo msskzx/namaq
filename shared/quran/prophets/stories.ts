@@ -17,6 +17,8 @@ import { SALIH } from './salih';
 import { SHUAYB } from './shuayb';
 import { SULAYMAN } from './sulayman';
 import type { Story } from './story';
+import { PROPHETS, prophetName } from './index';
+import type { EventItem } from '../searchAll';
 import { YUNUS } from './yunus';
 import { YAHYA } from './yahya';
 import { YAQUB } from './yaqub';
@@ -24,3 +26,5 @@ import { YUSUF } from './yusuf';
 import { ZAKARIYYA } from './zakariyya';
 
 export const STORIES: Record<string, Story> = { hud: HUD, yaqub: YAQUB, yusuf: YUSUF, adam: ADAM, idris: IDRIS, nuh: NUH, ibrahim: IBRAHIM, ayyub: AYYUB, salih: SALIH, lut: LUT, shuayb: SHUAYB, musa: MUSA, harun: HARUN, 'dhul-kifl': DHUL_KIFL, dawud: DAWUD, sulayman: SULAYMAN, ilyas: ILYAS, alyasa: ALYASA, zakariyya: ZAKARIYYA, yahya: YAHYA, yunus: YUNUS, isa: ISA, muhammad: MUHAMMAD };
+
+export const STORY_EVENTS: EventItem[] = PROPHETS.flatMap(prophet => (STORIES[prophet.slug]?.events ?? []).map((event, i) => ({ slug: prophet.slug, event: i, title: event.title, prophet: prophetName(prophet) })));

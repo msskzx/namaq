@@ -1,4 +1,5 @@
-import type { AdhkarCitation, AdhkarOccasion, Dhikr } from './adhkar';
+import { citedWords, dhikrGradeWords, type AdhkarCitation, type AdhkarOccasion, type Dhikr } from './adhkar';
+import type { Passage } from './bookText';
 import { num } from './quran/arabicNumber';
 import { sourceById } from './sources';
 import type { SourceEntry } from './quiz/sources';
@@ -15,20 +16,23 @@ export const ADHKAR_TITLES: Record<AdhkarOccasion, string> = { morning: 'الص�
 
 export const adhkarTitle = (item: Dhikr) => `${adhkarCite(item.citation)} · ${item.collections.join('، ')}`;
 
-export function adhkarQuotes(item: Dhikr): { text: string; cite: string; url: string }[] {
+export function adhkarQuotes(item: Dhikr): { text: string; words: Passage; cite: string; url: string }[] {
   const at = { cite: adhkarCite(item.citation), url: item.citation.url };
+  const own = (text: string) => ({ text, words: citedWords(item.citation, text), ...at });
   return [
-    { text: item.occasionQuote, ...at },
-    ...(item.repeat ? [{ text: item.repeat.quote, ...at }] : []),
-    ...(item.instructionQuote ? [{ text: item.instructionQuote, ...at }] : []),
-    ...(item.noteQuote ? [{ text: item.noteQuote, ...at }] : []),
+    own(item.occasionQuote),
+    ...(item.repeat ? [own(item.repeat.quote)] : []),
+    ...(item.instructionQuote ? [own(item.instructionQuote)] : []),
+    ...(item.noteQuote ? [own(item.noteQuote)] : []),
     ...[...(item.fixes ?? []).map(fix => ({ fix, copy: 'في المطبوع' })), ...(item.reportFixes ?? []).map(fix => ({ fix, copy: 'في نسختنا' }))].map(({ fix, copy }) => ({
       text: fix.quote,
+      words: citedWords(fix.citation, fix.quote),
       cite: `${copy} «${fix.printed}»، والصواب «${fix.reads}» كما هنا: ${adhkarCite(fix.citation)}`,
       url: fix.citation.url,
     })),
     ...item.grades.map(grade => ({
       text: grade.quote,
+      words: dhikrGradeWords(grade),
       cite: `${grade.scholar}${grade.reportedBy ? `، نقله ${grade.reportedBy}` : ''}، ${adhkarCite(grade.citation)}`,
       url: grade.citation.url,
     })),

@@ -6,8 +6,7 @@ import { corpusIndex as ayahIndex, warmCorpusIndex } from './corpusIndex';
 import { branchInventory, distinctBranchPieces } from './branchInventory';
 import { searchSharedPhrases } from './branchSearch';
 import { curatedFor } from './curatedComparisons';
-import { PROPHETS, prophetName } from './prophets';
-import { STORIES } from './prophets/stories';
+import { STORY_EVENTS } from './prophets/stories';
 import { searchWords, type WordsData } from './words';
 import { numberVerses, type Poem } from '../tajwid/poem';
 import { holdsTerms, type AdhkarItem, type CompareItem, type EventItem, type SearchSources, type TuhfaItem } from './searchAll';
@@ -30,7 +29,7 @@ function staticLists(pairs: { a: number; b: number }[]) {
       const story = curatedFor(a, b);
       return { a, b, title: story ? `${story.name.ar}: ${pairName(a, b)}` : pairName(a, b) };
     }),
-    events: PROPHETS.flatMap(prophet => (STORIES[prophet.slug]?.events ?? []).map((event, i) => ({ slug: prophet.slug, event: i, title: event.title, prophet: prophetName(prophet) }))),
+    events: STORY_EVENTS,
     tuhfa: numberVerses(poemData as Poem).flatMap((chapter, i) => chapter.verses.map(verse => ({ chapter: i, verse: verse.number, first: verse.first, second: verse.second }))),
   });
 }

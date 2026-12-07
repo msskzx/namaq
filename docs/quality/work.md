@@ -12,7 +12,7 @@ over all review cycles of the PR. Optional notes are not counted.
 |---|---|---|---|---|---|---|
 | 1247 | 2026-11-28 | 5 feature map | Every app screen by name and the tap that opens it | merged | 6 | 2 |
 | 1248 | 2026-11-28 | 1 lint for the app | Lint for the phone app, and the quality numbers | merged | 3 | 1 |
-| 1249 | 2026-11-28 | 3 every-word tests | Every word of the Quran, the Forty, the sira stories and the books, tested | waiting for the owner | 10 | 2 |
+| 1249 | 2026-11-28 | 3 every-word tests | Every word of the Quran, the Forty, the sira stories and the books, tested | merged | 10 | 2 |
 | 1250 | 2026-11-28 | 2 errors show their cause | Every caught error keeps its reason; the crash screen shows the root cause | merged | 8 | 1 |
 | 1251 | 2026-11-28 | 4 no comments | Comments removed from the app and shared code, new ones banned | merged | 2 | 1 |
 | 1252 | 2026-11-28 | 5 feature map | Every link and sheet found in the code, and the owner's navigation rules | merged | 11 | 2 |
@@ -23,6 +23,7 @@ over all review cycles of the PR. Optional notes are not counted.
 | 1412 | 2026-12-05 | metrics | Metrics recount and the guards merged since 2026-11-30 | merged | 0 | 1 |
 | 1414 | 2026-12-05 | compiler findings | Animated values through get() and set() | merged | 0 | 1 |
 | 1416 | 2026-12-05 | compiler findings | No ref read or written while rendering | merged | 1 | 1 |
+| 1503 | 2026-12-07 | metrics | One command prints every quality count, with function complexity | open | 0 | 0 |
 
 ## Bugs found
 
@@ -46,11 +47,15 @@ Bugs a person using the app would meet, found by the quality work. "Found by" na
 
 ## Still open
 
+Rewritten 2026-12-07: the effects, timers, compiler findings and views in screen files reached 0, and #1249 merged.
+
 | item | why | owner |
 |---|---|---|
-| Every-word tests (#1249) | waiting for the owner's look before merging | owner |
 | Bombadil property tests | on hold (owner, 2026-11-28) | owner |
-| 138 useEffect, 40 timers, 166 React Compiler findings | frozen; being removed screen by screen | thread «Remove leftover effects and timers» |
-| 11 feed and quiz views kept in screen files | frozen by the import rules; each view moves to components/ | not started |
-| Website: 4,443 comment lines, 44 empty catches, 220 useEffect, 61 timers | the website is frozen | after the website returns |
+| Feature map rules 6 and 8 | a person's name opens their page; no place builds its own page for something that has one. Both need a walk through the running app | thread «Add the last feature map rules» |
+| 26 files on the Preserved lists | book words still drawn or passed on as plain strings; the lists only shrink | thread «Move remaining books to Preserved text» |
+| 7 hand-made swipes | each moves to `ui/Pager` | not started |
+| 8 Quran text breaks in the app and shared code | drawn outside the Quran module | not started |
+| Slow start-up, the slices left | feed questions and lists built on the first screen | thread «Finish speeding up app start-up» |
+| Website: 4,492 comment lines, 44 empty catches, 220 useEffect, 61 timers | the website is frozen | after the website returns |
 | Two text differences found by the every-word tests | need a named source | data week |

@@ -2,7 +2,7 @@ import { passage, type BookId, type Passage } from '../bookText';
 import { printedIsnad, splitLead, type HadithUnitView, type ReportView, type SceneLine } from '../hadith';
 import { reportLines, type AppReport } from '../stories/story';
 import { prophetSaying, type AppMoment } from '../battles/battle';
-import type { SahihRoute } from '../sahih';
+import type { SahihHadith, SahihRoute } from '../sahih';
 import { namePieces, type SahihQuote } from '../tarajim';
 
 export type Place = { book: BookId; at: number };
@@ -26,6 +26,13 @@ export function citedPlace(url: string): Place {
   const siyar = SIYAR.exec(url);
   if (siyar) return { book: 'siyar', at: Number(siyar[1]) };
   throw new Error(`no book for ${url}`);
+}
+
+export function siyarQuote(text: string, url: string, held: Readonly<Record<string, readonly string[]>>): Passage[] | undefined {
+  const page = SIYAR.exec(url);
+  if (!page || !held[page[1]]?.includes(text)) return undefined;
+  const pieces = text.split('…').map(piece => piece.trim()).filter(Boolean);
+  return pieces.length ? pieces.map(piece => passage('siyar', Number(page[1]), piece, true)) : undefined;
 }
 
 export const unitBook = (title: string): BookId => {
@@ -80,6 +87,15 @@ export function routeWords(book: 'bukhari' | 'muslim', n: number, route: SahihRo
   return { chain: passage(book, n, route.text.slice(0, end), true), words: passage(book, n, route.text.slice(end), end > 0) };
 }
 
+export function openingWords(book: 'bukhari' | 'muslim', hadith: Pick<SahihHadith, 'n' | 'routes'>): Passage {
+  const route = hadith.routes[0];
+  const end = route.isnadEnd ?? 0;
+  const words = route.text.slice(end);
+  const from = end + words.length - words.trimStart().length;
+  const to = route.text.trimEnd().length;
+  return passage(book, hadith.n, route.text.slice(from, to), from > 0 || to < route.text.length);
+}
+
 export type MomentWords = { isnad?: Passage } & ({ whole: Passage } | { lead: Passage; saying: Passage; mark?: Passage; rest?: Passage });
 
 export function momentWords(moment: Pick<AppMoment, 'isnad' | 'quote' | 'url'>): MomentWords {
@@ -130,3 +146,5 @@ export function unitSharh(unit: HadithUnitView, bookOfUnit: (id: string) => stri
     }),
   };
 }
+
+export const babWords = (book: 'bukhari' | 'muslim', kitab: number, title: string): Passage => passage(book, kitab, title, true);

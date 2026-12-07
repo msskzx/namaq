@@ -1,7 +1,8 @@
 // see docs/adr/0031-a-live-party-runs-in-one-durable-object.md
+import type { QuizSource } from '../quiz/sources';
 import { partyPoints, questionPoints, share, type QuestionAnswer, type ScoredQuestion } from '../quiz/score';
 import { unmarked, type QuizLook } from '../quiz/choiceKinds';
-import { QUIZ_LEAVES, QUIZ_LENGTHS, QUIZ_TOPICS, RANGED_TOPICS, WRITTEN_TOPICS, type QuizTopic } from '../quiz/settings';
+import { currentTopics, QUIZ_LEAVES, QUIZ_LENGTHS, QUIZ_TOPICS, RANGED_TOPICS, WRITTEN_TOPICS, type QuizTopic } from '../quiz/settings';
 import { isPenRule, type PenRule } from '../quran/writeAyah';
 import { DEFAULT_DIFFICULTY, DIFFICULTIES, type Difficulty } from '../quiz/difficulty';
 import { QUIZ_CATEGORIES, quizFilters, treeScopeParams, type ScopeFilters } from '../quiz/scopeParams';
@@ -89,7 +90,7 @@ const pick = <T,>(options: readonly T[], value: unknown, fallback: T) => options
 const juz = (value: unknown, fallback: number) => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 30 ? value as number : fallback;
 
 export function cleanSettings(settings: Partial<PartySettings>, base: PartySettings = DEFAULT_SETTINGS): PartySettings {
-  const topics = Array.isArray(settings.topics) ? [...new Set(settings.topics.filter(topic => QUIZ_TOPICS.includes(topic)))] : base.topics;
+  const topics = Array.isArray(settings.topics) ? currentTopics(settings.topics.filter(topic => QUIZ_TOPICS.includes(topic))) : base.topics;
   const from = juz(settings.juzFrom, base.juzFrom);
   const to = juz(settings.juzTo, base.juzTo);
   return {
@@ -292,7 +293,8 @@ export const lookCounts = (view: Pick<PartyView, 'phase' | 'answer' | 'looked'>)
 // see docs/adr/0032-a-party-s-questions-are-fixed-when-the-host-starts-it.md
 export function viewFor(state: PartyState, playerId: string, now: number): PartyView {
   const revealed = state.phase === 'reveal';
-  const question = state.phase === 'question' || revealed ? state.questions[state.current] : null;
+  const stored = state.phase === 'question' || revealed ? state.questions[state.current] : null;
+  const question: PartyQuestion | null = stored && { ...stored, passageWords: undefined, wholeWords: undefined, ...(typeof stored.witness === 'object' && stored.witness !== null ? { witness: { ...stored.witness, words: undefined } } : {}), ...(Array.isArray(stored.sources) && { sources: (stored.sources as QuizSource[]).map(({ words: _words, ...source }) => source) }) };
   const written = question?.write as { asked: number[] } | undefined;
   const ways = question?.ways as { texts: string[]; asked: number } | undefined;
   const hidden = question && !revealed ? { ...question, key: `q${state.current}`, correctAnswer: '', ...(question.correctAnswers ? { correctAnswers: [] } : {}), ...(question.order ? { order: [] } : {}), evidence: undefined, ayahKey: written ? question.ayahKey : undefined, alike: undefined, wholePassage: undefined, explains: undefined, whereOf: undefined, note: undefined, witness: undefined, sources: undefined, sourceAhead: undefined, look: unmarked(question.look as QuizLook | undefined),

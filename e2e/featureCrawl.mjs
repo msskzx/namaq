@@ -1,0 +1,194 @@
+// See docs/feature-map.md, "Rules".
+import fs from 'node:fs';
+import path from 'node:path';
+import { SCREENS, urlNamed } from './featureMap.mjs';
+
+const json = (repo, file) => {
+  const data = JSON.parse(fs.readFileSync(path.join(repo, file), 'utf8'));
+  return Array.isArray(data) ? data : Object.values(data);
+};
+
+export const DAY = '2026-12-01T08:00:00+02:00';
+const TRIES_PER_SHAPE = 2;
+
+export const RULE_PERSON = 'A person\'s name opens their page wherever it shows';
+export const RULE_PAGE = 'A battle or a story opens its own page, never a sheet or a page built for the place';
+
+/** Screens whose drawing picks a person on a tap and opens their page from «ترجمته» instead (owner, 2026-12-04, relations page). */
+export const PICKS = new Map([
+  ['الصلات', 'a tap walks the ring to that person; «ترجمته» under the drawing opens the page'],
+  ['بين عدة أشخاص', 'a tap lights the person\'s ties (owner, 2026-12-04); «ترجمته» under the drawing opens the page'],
+]);
+
+const PAGE_OF = { person: '/person', battle: '/battle', story: '/story' };
+
+export const bare = text => text.replace(/[ً-ٰٟـ]/g, '').replace(/ﷺ|عليهما? السلام|رضي الله عنهما?/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/[«»():،.]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Every name the app shows for a thing that has its own page: a person (two words at least), a battle, a sira story. */
+export function itemNames(repo) {
+  const names = new Map();
+  const add = (kind, slug, ...shown) => {
+    for (const name of shown.filter(Boolean)) {
+      const key = bare(name);
+      if (kind === 'person' && key.split(' ').length < 2) continue;
+      if (!names.has(key)) names.set(key, []);
+      names.get(key).push({ kind, slug });
+    }
+  };
+  for (const person of json(repo, 'shared/data/tarajim/people.json')) add('person', person.slug, person.name, person.vowelled);
+  for (const battle of json(repo, 'shared/data/battles/battles.json')) add('battle', battle.slug, battle.name);
+  for (const story of json(repo, 'shared/data/events/stories.json')) add('story', story.slug, story.name);
+  return names;
+}
+
+/**
+ * The texts on the screen that are a whole name, each with what a finger can do about it: the control it sits in, or the
+ * control nearby that names it (a card's «افتح ترجمة …»). A choice in a question and a picked name in a field are marked.
+ */
+const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
+  const bareOf = new Function(`return ${bareSource}`)();
+  const wanted = new Set(list);
+  const TAPPABLE = '[role="button"], [role="link"], [role="tab"], a[href], button';
+  const labelOf = el => bareOf((el.getAttribute('aria-label') ?? el.innerText ?? ''));
+  const owns = (label, key) => {
+    const at = label.indexOf(key);
+    if (at === -1) return false;
+    const before = label.slice(0, at).trim();
+    return !before || /^افتح( ترجمة)?$/.test(before) || before.split(' ').length <= 2;
+  };
+  let next = Number(document.body.dataset.crawlNext ?? 0);
+  const mark = el => {
+    el.dataset.crawl ??= String(next++);
+    return el.dataset.crawl;
+  };
+  const found = [];
+  for (const el of document.querySelectorAll('#root div, #root span, #root text, #root tspan')) {
+    if (el.closest('[aria-hidden="true"]') || [...el.children].some(child => child.textContent.trim())) continue;
+    const key = bareOf(el.textContent);
+    if (!key || !wanted.has(key)) continue;
+    const box = el.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    let line = el;
+    while (line.tagName === 'SPAN' && line.parentElement) line = line.parentElement;
+    if (line !== el && line.textContent.trim() !== el.textContent.trim()) continue;
+    let around = el;
+    while (around.parentElement && around.innerText.length < 80) around = around.parentElement;
+    const item = { key, text: el.textContent.trim(), around: around.innerText.replace(/\s+/g, ' ').slice(0, 160) };
+    const tap = el.closest(TAPPABLE);
+    if (tap) {
+      const label = labelOf(tap);
+      if (tap.hasAttribute('aria-selected') || tap.hasAttribute('aria-checked')) item.choice = true;
+      else if (!owns(label, key)) item.action = label;
+      found.push({ ...item, id: mark(tap), shape: `${tap.getAttribute('role')}|${tap.className}` });
+      continue;
+    }
+    const field = el.parentElement && [...el.parentElement.querySelectorAll(TAPPABLE)].some(control => labelOf(control) === bareOf(`إزالة ${el.textContent}`));
+    if (field) continue;
+    let via = null;
+    for (let up = el.parentElement, depth = 0; up && up.id !== 'root' && depth < 6 && !via; up = up.parentElement, depth++) {
+      via = [...up.querySelectorAll(TAPPABLE)].find(control => !control.closest('[aria-hidden="true"]') && owns(labelOf(control), key)) ?? null;
+    }
+    found.push({ ...item, id: via ? mark(via) : null, via: !!via, shape: `${via ? `via|${via.className}` : 'text'}|${el.className}` });
+  }
+  document.body.dataset.crawlNext = String(next);
+  return found;
+}, { list: keys, bareSource: bare.toString() });
+
+const settle = async page => {
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.waitForTimeout(400);
+};
+
+async function openScreen(page, url) {
+  await page.goto(url);
+  await page.locator('#root > *').first().waitFor();
+  await settle(page);
+}
+
+async function* scrolled(page, keys) {
+  for (let scroll = 0; scroll < 15; scroll++) {
+    yield await namesOnScreen(page, keys);
+    const moved = await page.evaluate(() => {
+      const scrollers = [...document.querySelectorAll('#root div')].filter(el => !el.closest('[aria-hidden="true"]')
+        && el.scrollHeight > el.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowY));
+      const main = scrollers.sort((a, b) => b.clientHeight - a.clientHeight)[0];
+      if (!main) return false;
+      const top = main.scrollTop;
+      main.scrollTop += main.clientHeight * 0.8;
+      return main.scrollTop !== top;
+    });
+    if (!moved) return;
+    await page.waitForTimeout(250);
+  }
+}
+
+/** Where a tap on it went: a screen with its slug, a sheet, or nowhere. */
+async function tapAndSee(page, id) {
+  const before = page.url();
+  const target = page.locator(`[data-crawl="${id}"]`).first();
+  try {
+    await target.scrollIntoViewIfNeeded({ timeout: 3000 });
+    await target.click({ timeout: 3000 });
+  } catch {
+    return { stuck: true };
+  }
+  await settle(page);
+  if (page.url() !== before) {
+    const after = new URL(page.url());
+    return { path: after.pathname.replace(/\/\([^)]+\)/g, ''), slug: after.searchParams.get('slug') };
+  }
+  return { sheet: await page.evaluate(() => !!document.querySelector('[role="dialog"]:not([aria-hidden="true"] *), [aria-modal="true"]')) };
+}
+
+/** Opens one screen of the map with its sample on the given day, finds every name of a thing with a page, and taps them. */
+export async function crawlScreen(page, screen, { names, day = DAY }) {
+  const keys = [...names.keys()];
+  const url = urlNamed(screen.name);
+  await page.clock.setFixedTime(new Date(day));
+  await openScreen(page, url);
+  const own = new URL(page.url()).searchParams.get('slug');
+  const seen = new Map();
+  for await (const found of scrolled(page, keys)) for (const item of found) seen.set(`${item.key}|${item.id ?? item.shape}`, item);
+  const findings = [];
+  const tries = new Map();
+  for (const item of seen.values()) {
+    const things = names.get(item.key);
+    if (item.choice || item.action || things.some(thing => thing.slug === own)) continue;
+    if (!item.id) { findings.push({ ...item, things, went: null }); continue; }
+    const shape = `${things[0].kind}|${item.shape}`;
+    if ((tries.get(shape) ?? 0) >= TRIES_PER_SHAPE) continue;
+    tries.set(shape, (tries.get(shape) ?? 0) + 1);
+    let went = { stuck: true };
+    for (let attempt = 0; attempt < 2 && went.stuck; attempt++) {
+      await openScreen(page, url);
+      if (attempt) await page.waitForTimeout(1500);
+      let again = null;
+      for await (const found of scrolled(page, keys)) if ((again = found.find(each => each.key === item.key && each.shape === item.shape && each.id))) break;
+      if (again) went = await tapAndSee(page, again.id);
+    }
+    findings.push({ ...item, things, went });
+  }
+  return findings;
+}
+
+const SCREEN_AT = new Map(SCREENS.map(screen => [screen.file.replace(/^\(tabs\)\/\([^)]+\)\//, ''), screen.name]));
+const screenAt = pathname => SCREEN_AT.get(pathname.replace(/^\//, '')) ?? SCREEN_AT.get(pathname.replace(/^\//, '').replace(/\/[^/]+$/, '/[slug]')) ?? pathname;
+
+/** What the findings on one screen break, by rule: «screen: name, what a tap on it does». */
+export function broken(screenName, findings) {
+  const out = { [RULE_PERSON]: [], [RULE_PAGE]: [] };
+  for (const { key, things, went, via } of findings) {
+    const rule = things[0].kind === 'person' ? RULE_PERSON : RULE_PAGE;
+    const said = `${screenName}: «${key}»`;
+    if (!went) out[rule].push(`${said} is plain text`);
+    else if (went.stuck) out[rule].push(`${said} could not be found again and tapped`);
+    else if (went.path) {
+      if (!things.some(thing => PAGE_OF[thing.kind] === went.path && thing.slug === went.slug)) out[rule].push(`${said} opens ${screenAt(went.path)}`);
+    } else if (went.sheet) out[rule].push(`${said} opens a sheet of its own`);
+    else if (!PICKS.has(screenName)) out[rule].push(via ? `${said} is plain text, and the control that names it opens nothing` : `${said} opens nothing`);
+  }
+  return out;
+}
+
+export const CRAWLED = SCREENS.filter(screen => !screen.covers && !screen.unlinked && !urlNamed(screen.name).includes('['));

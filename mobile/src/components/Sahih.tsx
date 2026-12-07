@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Check, Download } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
-import { placeOf, sahihName, searchSahih, splitRoute, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
+import { placeOf, sahihName, searchSahih, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
 import type { Passage } from '@shared/bookText';
-import { routeWords } from '@shared/hadith/reportText';
+import { babWords, routeWords } from '@shared/hadith/reportText';
 import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
 import Card, { CardWithRow } from '@/ui/Card';
@@ -32,8 +32,6 @@ const body = (palette: Palette, big = false) => ({ color: palette.ink, fontSize:
 const pagesName = (pages: number[]) => (pages.length > 1 ? `ص ${num(pages[0])}–${num(pages[pages.length - 1])}` : `ص ${num(pages[0])}`);
 
 export const sahihPage = (book: SahihIndex, shamela: number) => `https://shamela.ws/book/${book.shamela}/${shamela}`;
-
-export const opening = (hadith: SahihHadith) => splitRoute(hadith.routes[0]).words.trim();
 
 export function SahihRouteView({ book, n, route, palette, big }: { book: SahihIndex; n: number; route: SahihRoute; palette: Palette; big?: boolean }) {
   const { chain, words } = routeWords(book.slug, n, route);
@@ -184,9 +182,9 @@ export function SahihKitabList({ book, onOpen, onOpenBab, mark, open, found, her
               </TapRow>
               {(open === kitab.n ? kitab.babs.map((_, at) => at) : found?.get(kitab.n) ?? []).filter(at => kitab.babs[at].title).map(at => onOpenBab
                 ? <TapRow key={at} role="link" label={kitab.babs[at].title} onPress={() => onOpenBab(kitab.n, at)} style={{ paddingRight: 38 }}>
-                  <Text style={{ flex: 1, color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>{kitab.babs[at].title}</Text>
+                  <Preserved passage={babWords(book.slug, kitab.n, kitab.babs[at].title)} quran={palette.quote} selectable={false} style={{ flex: 1, color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' }} />
                 </TapRow>
-                : <Text key={at} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right', paddingBottom: 6, paddingRight: 38 }}>{kitab.babs[at].title}</Text>)}
+                : <Preserved key={at} passage={babWords(book.slug, kitab.n, kitab.babs[at].title)} quran={palette.quote} selectable={false} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right', paddingBottom: 6, paddingRight: 38 }} />)}
             </View>
           );
         })}
@@ -208,7 +206,7 @@ export function SahihLook({ book, mark, palette }: { book: SahihIndex; mark?: nu
           return (
             <Card key={`${hit.kitab}-${hit.bab}`} palette={palette} pad={[10, 14]} gap={4}>
               <Text style={{ color: hit.kitab === mark ? palette.green : palette.muted, fontSize: 13, textAlign: 'right' }}>{kitab.title}</Text>
-              <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{kitab.babs[hit.bab ?? 0].title}</Text>
+              <Preserved passage={babWords(book.slug, kitab.n, kitab.babs[hit.bab ?? 0].title)} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} />
             </Card>
           );
         }) : <Empty text="لا باب فيه هذه الكلمات." palette={palette} />

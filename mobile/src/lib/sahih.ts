@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import bukhari from '@shared/data/hadith/bukhari.json';
 import muslim from '@shared/data/hadith/muslim.json';
 import type { SahihIndex, SahihSlug, SahihText } from '@shared/sahih';
-import { bookState, readBook, useBooks, type BookState } from './books';
+import { bookInMemory, bookState, readBook, useBooks, type BookState } from './books';
 import { readJson, writeJson } from './storage';
 import { FORTY } from './hadith';
 import { useLoaded } from './hooks/useLoaded';
@@ -21,6 +21,11 @@ export function useSahihText(slug: SahihSlug | undefined, wanted = true): { stat
   return { state: stale ? 'stale' : state, text: stale ? null : text };
 }
 
+export function sahihInMemory(slug: SahihSlug): SahihText | undefined {
+  const text = bookInMemory<SahihText>(slug);
+  return text?.stamp === SAHIH[slug].text ? text : undefined;
+}
+
 export function useSahihTexts(wanted: boolean): { texts: Partial<Record<SahihSlug, SahihText>>; states: Record<SahihSlug, SahihState>; reading: boolean } {
   const b = useSahihText('bukhari', wanted);
   const m = useSahihText('muslim', wanted);
@@ -31,13 +36,13 @@ export function useSahihTexts(wanted: boolean): { texts: Partial<Record<SahihSlu
 const LAST = 'sahih-last';
 const isLast = (value: unknown): value is Partial<Record<SahihSlug, number>> => !!value && typeof value === 'object';
 export const lastOpened = (slug: SahihSlug) => readJson(LAST, isLast)?.[slug];
-export type LastRead = { slug: SahihSlug; n: number; words: string };
+export type LastRead = { slug: SahihSlug; n: number };
 const READ = 'sahih-last-read';
-const isRead = (value: unknown): value is LastRead => !!value && typeof value === 'object' && isSahihSlug((value as LastRead).slug) && typeof (value as LastRead).words === 'string';
+const isRead = (value: unknown): value is LastRead => !!value && typeof value === 'object' && isSahihSlug((value as LastRead).slug) && typeof (value as LastRead).n === 'number';
 export const lastRead = () => readJson(READ, isRead);
-export const rememberOpened = (slug: SahihSlug, n: number, words: string) => {
+export const rememberOpened = (slug: SahihSlug, n: number) => {
   writeJson(LAST, { ...readJson(LAST, isLast), [slug]: n });
-  writeJson(READ, { slug, n, words });
+  writeJson(READ, { slug, n });
 };
 
 export const fortyOf = (slug: SahihSlug, n: number) => FORTY.entries.filter(entry => entry.records.some(record => record.book === slug && record.number === n));

@@ -19,12 +19,13 @@ function withWords(stored: Stored[]): BranchAyah[] {
 }
 
 const ayat = withWords(data.ayat as Stored[]);
-const byKey = new Map(grown(ayat).map(ayah => [ayah.key, ayah]));
+let grownByKey: Map<string, BranchAyah> | undefined;
+const byKey = () => (grownByKey ??= new Map(grown(ayat).map(ayah => [ayah.key, ayah])));
 const after = new Map(ayat.slice(0, -1).map((ayah, i) => [ayah.key, ayat[i + 1]]));
 const basmala = ayat.find(ayah => ayah.key === '1:1');
 
 function runningWords(key: string, start: number, length: number): string[] {
-  const words = byKey.get(key)!.words.slice(start);
+  const words = byKey().get(key)!.words.slice(start);
   for (let from = key; words.length < length && after.has(from);) {
     const next = after.get(from)!;
     words.push('۝', ...runOn(from, next, basmala).words);
@@ -34,25 +35,36 @@ function runningWords(key: string, start: number, length: number): string[] {
 }
 
 function titleAt(key: string, start: number, end: number) {
-  const ayah = byKey.get(key)!;
+  const ayah = byKey().get(key)!;
   const words = ayah.words.slice(start, end);
   words[0] = withoutConjunction(words[0], ayah.conjs?.[start]);
   return words.join(' ');
 }
 
-const trees: TreeGroup[] = (data.trees as Omit<TreeGroup, 'text'>[]).map(tree => {
-  if ('text' in tree && typeof tree.text === 'string') return tree as TreeGroup;
-  const { key, start, end } = tree.occurrences[0];
-  return { ...tree, text: titleAt(key, start, end) };
-});
+function treesWithText(): TreeGroup[] {
+  return (data.trees as Omit<TreeGroup, 'text'>[]).map(tree => {
+    if ('text' in tree && typeof tree.text === 'string') return tree as TreeGroup;
+    const { key, start, end } = tree.occurrences[0];
+    return { ...tree, text: titleAt(key, start, end) };
+  });
+}
 
-const treeById = new Map(trees.map(tree => [tree.id, tree]));
-const subtrees: Subtree[] = (data.subtrees as (Omit<Subtree, 'text'> & { length: number })[]).map(({ length, ...subtree }) => {
-  const { start } = treeById.get(subtree.parent)!.occurrences.find(occurrence => occurrence.key === subtree.keys[0])!;
-  const words = runningWords(subtree.keys[0], start, length);
-  words[0] = withoutConjunction(words[0], byKey.get(subtree.keys[0])!.conjs?.[start]);
-  return { ...subtree, text: words.join(' ') };
-});
+function subtreesWithText(trees: TreeGroup[]): Subtree[] {
+  const treeById = new Map(trees.map(tree => [tree.id, tree]));
+  return (data.subtrees as (Omit<Subtree, 'text'> & { length: number })[]).map(({ length, ...subtree }) => {
+    const { start } = treeById.get(subtree.parent)!.occurrences.find(occurrence => occurrence.key === subtree.keys[0])!;
+    const words = runningWords(subtree.keys[0], start, length);
+    words[0] = withoutConjunction(words[0], byKey().get(subtree.keys[0])!.conjs?.[start]);
+    return { ...subtree, text: words.join(' ') };
+  });
+}
 
-const corpus: Omit<typeof data, 'ayat' | 'trees' | 'subtrees'> & { ayat: BranchAyah[]; trees: TreeGroup[]; subtrees: Subtree[] } = { ...data, ayat, trees, subtrees };
+let trees: TreeGroup[] | undefined;
+let subtrees: Subtree[] | undefined;
+const corpus: Omit<typeof data, 'ayat' | 'trees' | 'subtrees'> & { ayat: BranchAyah[]; readonly trees: TreeGroup[]; readonly subtrees: Subtree[] } = {
+  ...data,
+  ayat,
+  get trees() { return (trees ??= treesWithText()); },
+  get subtrees() { return (subtrees ??= subtreesWithText(this.trees)); },
+};
 export default corpus;

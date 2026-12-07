@@ -11,6 +11,7 @@ import gharib from '../data/quran/gharib';
 const READ: Record<string, string> = {
   'QIRAAT:7:43:1': 'the ayah has another «ما» before «لنهتدي»; Ibn Amir\'s «ما كنا» (no و) is not told by it',
   'QIRAAT:5:110:2': '«طيرا» later in the ayah is another word; how «الطير» is read is not told by it',
+  'LEXICON_MEANING:2104:طول:من': '«من» in the prompt\'s «من معاني» is the preposition, not the answer «الْمَنُّ» (favour)',
   'SURAH_AIM:47': 'al-Biqa\'i\'s «حتى يلزموهم الصغار، أو يبطلوا ضلالهم» is one aim\'s two outcomes of the jihad, not a second reading of it',
 };
 
@@ -39,6 +40,7 @@ describe('no question gives its answer away', () => {
     expect(tieTold('أم سلمة', 'أبو سلمة بن عبد الأسد')).toBe('spouse');
     expect(tieTold('أم سلمة', 'عمر بن أبي سلمة')).toBe('parent');
     expect(tieTold('زينب بنت محمد', 'محمد ﷺ')).toBe('child');
+    expect(tieTold('إياس بن أبي البكير', 'عاقل بن البكير')).toBe('sibling');
     expect(tieTold('صفية بنت عبد المطلب', 'الزبير بن العوام')).toBeUndefined();
     const ties = tieQuestions();
     for (const question of ties) expect(question.promptArabic, question.promptArabic).toMatch(/^ما صلة .+ ب.+؟$/u);

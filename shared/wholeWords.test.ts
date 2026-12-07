@@ -24,4 +24,13 @@ describe('a clamp keeps whole words only', () => {
       expect(joined(keepRuns(some, wordCount(some)))).toBe(some.join(' '));
     }
   });
+
+  it('draws only the first piece as opening inside a quote, and keeps its words drawn as Quran', () => {
+    const open = ['اللَّهُ أَحَدٌ﴾ قال', 'ثم ﴿الم﴾'];
+    expect(wordCount(open, true)).toBe(wordCount(open));
+    expect(textRuns(open, true)[0]).toEqual([{ text: 'اللَّهُ أَحَدٌ﴾', quran: true }, { text: ' قال', quran: false }]);
+    expect(textRuns(open, true)[1]).toEqual(textRuns(open)[1]);
+    expect(keepRuns(open, 1, true)).toEqual([[{ text: 'اللَّهُ', quran: true }]]);
+  });
 });
+

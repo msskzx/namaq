@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { bookRecords, compilerOf, fromCompanion, recordName, recordedIn, type BookBox, type FortyEntry, type FortyGrade, type FortyRecord } from '@shared/hadith';
+import { bookRecords, compilerOf, fromCompanion, recordName, recordedIn, type FortyEntry, type FortyGrade, type FortyRecord } from '@shared/hadith';
 import { num } from '@shared/quran/arabicNumber';
 import { compiledWords, gradeWords, recordWords } from '@shared/hadith/fortyText';
 import { Text } from '@/ui/Text';
@@ -10,10 +10,9 @@ import Button from '@/ui/Button';
 import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
 import { type Palette } from '@/lib/theme';
-import { goTo } from '@/lib/ways';
 import { FORTY, RAJAB, shamelaPage } from '@/lib/hadith';
 import IbnRajab from '@/components/IbnRajab';
-import HadithBooks, { recordRoute } from '@/components/HadithBooks';
+import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import Card from '@/ui/Card';
 import { useLinked } from '@/lib/linksOff';
 
@@ -114,7 +113,7 @@ export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; pal
     <Compiled entry={entry} head={head} palette={palette} />
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>من أخرجه</Text>
     <Card palette={palette} pad={[4, 14]}>
-      <HadithBooks boxes={recordedIn(entry)} {...(linked ? { onOpen: (box: BookBox) => { const to = recordRoute(box); if (to) goTo(to); } } : {})} palette={palette} />
+      <HadithBooks boxes={recordedIn(entry)} {...(linked ? { onOpen: openRecord } : {})} palette={palette} />
     </Card>
     {jibril}
     {entry.grades && <Grades grades={entry.grades} head={head} palette={palette} />}

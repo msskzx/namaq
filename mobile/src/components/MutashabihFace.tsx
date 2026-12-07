@@ -8,6 +8,7 @@ import FactCells from '@/ui/FactCells';
 import { CardWithRow } from '@/ui/Card';
 import type { Source } from '@/ui/sourceSlot';
 import answers from '@shared/data/quran/mutashabihAnswers';
+import quotes from '@shared/data/quran/mutashabihQuotes';
 import { cardAnswers, type CardAnswer } from '@shared/quran/mutashabih/bookAnswer';
 import { TAGS, type Group, type Tag } from '@shared/quran/mutashabih/types';
 import { connectionTone } from '@shared/quran/mutashabih/connections';
@@ -86,7 +87,7 @@ export function MutashabihKinds({ group, kinds, palette }: { group: Group; kinds
 
 export function BookAnswers({ group, palette }: { group: Group; palette: Palette }) {
   const linked = useLinked();
-  const shown = useMemo(() => cardAnswers(group.citations, answers), [group]);
+  const shown = useMemo(() => cardAnswers(group.citations, answers, quotes.cited), [group]);
   if (!shown.length) return null;
   const source: Source[] = shown.map(answer => ({ line: answer.title, quotes: [{ text: '', cite: pageName(answer) }] }));
   return (

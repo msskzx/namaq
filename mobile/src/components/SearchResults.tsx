@@ -18,7 +18,9 @@ import { surahName } from '@/lib/compare';
 import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type AppHit as SearchHit, type AppKind as SearchKind } from '@/lib/searchAll';
 import { openDhikr } from '@/lib/adhkar';
 import { bookState, useBooks } from '@/lib/books';
-import { openIntent as go, openMushaf, openProphetStory, goTo } from '@/lib/ways';
+import { dhikrById, dhikrSaying } from '@shared/adhkar';
+import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
+import { openIntent as go, openMushaf, openProphetStory, goTo, openPerson, openBattle, openStory, openSahih } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
 import { useDebounced } from '@/lib/hooks/useDebounced';
@@ -92,45 +94,51 @@ function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Pal
       return (
         <Pressable accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]} onPress={act(() => (hit.kind === 'event'
           ? openProphetStory(hit.slug, hit.event)
-          : goTo(hit.slug ? { pathname: '/story', params: { slug: hit.slug } } : { pathname: '/stories', params: { chapter: hit.chapter! } })))}>
+          : hit.slug ? openStory(hit.slug) : goTo({ pathname: '/stories', params: { chapter: hit.chapter! } })))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{hit.title}</Text>
           <Text style={{ color: palette.muted, fontSize: 13 }}>{hit.kind === 'event' ? hit.prophet : hit.chapter ? 'باب' : ''}</Text>
         </Pressable>
       );
     case 'person': case 'battle':
       return (
-        <TapRow role="link" label={hit.name} style={row} onPress={act(() => goTo({ pathname: hit.kind === 'person' ? '/person' : '/battle', params: { slug: hit.slug } }))}>
+        <TapRow role="link" label={hit.name} style={row} onPress={act(() => (hit.kind === 'person' ? openPerson(hit.slug) : openBattle(hit.slug)))}>
           <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{hit.name}</Text>
           {hit.line ? <Text numberOfLines={1} style={{ flexShrink: 1, maxWidth: '50%', color: palette.muted, fontSize: 13, textAlign: 'left' }}>{hit.line}</Text> : null}
         </TapRow>
       );
     case 'hadith':
       return (
-        <TapRow role="link" label={hit.title} style={row} onPress={act(() => goTo(hit.book === 'forty'
-          ? { pathname: '/hadith-forty', params: { n: String(hit.n) } }
-          : hit.n ? { pathname: '/hadith-sahih', params: { book: hit.book, n: String(hit.n) } } : { pathname: '/hadith-kitab', params: { book: hit.book, kitab: String(hit.kitab) } }))}>
+        <TapRow role="link" style={row} onPress={act(() => (hit.book === 'forty'
+          ? goTo({ pathname: '/hadith-forty', params: { n: String(hit.n) } })
+          : hit.n ? openSahih(hit.book, hit.n) : goTo({ pathname: '/hadith-kitab', params: { book: hit.book, kitab: String(hit.kitab) } })))}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{hit.title}</Text>
+            {hit.title ? <Preserved passage={hit.title} quran={palette.quote} lines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} /> : null}
             <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{hit.place}</Text>
           </View>
         </TapRow>
       );
-    case 'tuhfa':
+    case 'tuhfa': {
+      const verse = tuhfaVerse(hit.verse);
+      if (!verse) return null;
+      const [first, second] = tuhfaHalves(verse);
       return (
         <Pressable onPress={act(() => goTo({ pathname: '/tuhfa', params: { verse: String(hit.verse) } }))} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
           <Text style={{ width: 22, color: palette.muted, fontSize: 13, textAlign: 'right' }}>{num(hit.verse)}</Text>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{hit.first}</Text>
-            <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'left' }}>{hit.second}</Text>
+            <Preserved passage={first} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} />
+            <Preserved passage={second} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'left' }} />
           </View>
         </Pressable>
       );
-    case 'adhkar':
-      return (
-        <Card palette={palette} pad={[8, 12]} onPress={act(() => openDhikr(hit.occasion, hit.id))} accessibilityRole="link" accessibilityLabel={hit.text} style={{ marginBottom: 8 }}>
-          <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{hit.text}</Text>
+    }
+    case 'adhkar': {
+      const dhikr = dhikrById(hit.id);
+      return dhikr ? (
+        <Card palette={palette} pad={[8, 12]} onPress={act(() => openDhikr(hit.occasion, hit.id))} accessibilityRole="link" style={{ marginBottom: 8 }}>
+          <Preserved passage={dhikrSaying(dhikr)} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }} />
         </Card>
-      );
+      ) : null;
+    }
     case 'balagha': case 'mustalah': case 'opening': case 'oath': case 'scene': {
       const [title, line, open] = hit.kind === 'balagha' ? [hit.title, '', () => goTo({ pathname: '/term', params: { name: hit.name } })]
         : hit.kind === 'mustalah' ? [hit.name, '', () => goTo({ pathname: '/hadith-terms', params: { term: hit.name } })]
@@ -186,7 +194,7 @@ const hitKey = (hit: SearchHit) => {
     case 'adhkar': return `d${hit.id}`;
     case 'person': return `p${hit.slug}`;
     case 'battle': return `b${hit.slug}`;
-    case 'hadith': return `h${hit.book}${hit.n}:${hit.kitab ?? ''}:${hit.title}`;
+    case 'hadith': return `h${hit.book}${hit.n}:${hit.kitab ?? ''}:${hit.bab ?? ''}`;
     case 'balagha': return `g${hit.name}`;
     case 'mustalah': return `m${hit.name}`;
     case 'qiraat': return `r${hit.key}`;

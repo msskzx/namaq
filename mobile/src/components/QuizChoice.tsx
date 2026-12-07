@@ -14,6 +14,8 @@ import Chip from '@/ui/Chip';
 import QuizPage from './QuizPage';
 import QuranWords from './quran/text/QuranWords';
 import BookRuns from './quran/text/BookRuns';
+import Preserved from '@/ui/Preserved';
+import { bandTone } from '@/lib/marks';
 import TermChips from './TermSheet';
 import QuizSources from './QuizSources';
 import { booksOnly } from '@shared/quiz/sources';
@@ -30,6 +32,7 @@ import { QiraatWord } from './QiraatPlace';
 import { qiraatOf } from '@shared/quran/qiraatData';
 
 const AYAH_NUMBER = /^[٠-٩]+$/;
+const PASSAGE = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' as const });
 
 function QuizWays({ ways, named, palette }: { ways: NonNullable<ChoiceQuestion['ways']>; named: boolean; palette: Palette }) {
   const word = ways.key !== undefined && ways.at !== undefined ? qiraatOf(ways.key)[ways.at] : { at: [0, 0] as [number, number], readings: ways.texts.map(text => ({ text, rawis: [] })) };
@@ -108,6 +111,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   };
   const picks = several && answered ? picksOf(picked) : [];
   const passage = answered && question.wholePassage ? question.wholePassage : question.passage;
+  const pieces = answered && question.wholeWords ? question.wholeWords : question.passageWords;
   const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
   const stripped = !answered && !!onPick && (several || single || lookable(question.look));
   const pairable = single && !question.quranChoices && !question.explains;
@@ -136,7 +140,11 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
       {passage && (
         <View style={{ paddingHorizontal: 16 }}>
           <Fold long={passage.length > FOLD_OVER} palette={palette}>
-            {lines => <BookRuns text={passage} quran={palette.quote} lines={lines} style={{ color: palette.ink, fontSize: 17, lineHeight: 31, textAlign: 'right' }} />}
+            {lines => (!pieces ? <BookRuns text={passage} quran={palette.quote} lines={lines} style={PASSAGE(palette)} /> : (
+              <Text numberOfLines={lines} style={PASSAGE(palette)}>
+                {pieces.map((piece, i) => ('words' in piece ? <Preserved key={i} passage={piece.words} quran={palette.quote} selectable={false} style={PASSAGE(palette)} /> : piece.mark))}
+              </Text>
+            ))}
           </Fold>
         </View>
       )}
@@ -195,13 +203,13 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
               <Pressable key={choice.value} disabled={answered || !onPick}
                 onPress={() => (several ? toggle(choice.value) : single ? select(choice.value) : onPick?.(choice.value))} accessibilityRole="button" accessibilityLabel={answered && question.explains?.[choice.value] ? `${choice.labelArabic} معنى ${question.explains[choice.value].quote}، ${question.explains[choice.value].where}`
                 : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : choice.labelArabic}
-                accessibilityState={several ? { checked: chosen, disabled: answered } : { selected: chosen || selected, disabled: answered }}
+                aria-checked={several ? chosen : undefined} aria-selected={several ? undefined : chosen || selected} aria-disabled={answered}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: right || wrong || missed ? color : selected ? palette.accent : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
                   ...(chipped ? { ...CARD, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: pressed || selected ? palette.paperDeep : 'transparent' })}>
                 <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices
                     ? <AyahFlow color={color} menu={false}><AyahWords>{choice.labelArabic}</AyahWords></AyahFlow>
-                    : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · فاتك' : ''}</Text>}
+                    : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · لم تخترها' : ''}</Text>}
                   {answered && !chipped && question.whereOf?.[choice.value] && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.whereOf[choice.value]}</Text>}
                   {answered && question.explains?.[choice.value] && (
                     <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
@@ -230,7 +238,10 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
         <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderColor: `${palette.rule}66`, paddingTop: 10, gap: 6 }}>
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>الشاهد</Text>
           <QuoteBar pieces={witnessPieces(question.witness.text, question.witness.lit)} size={16} palette={palette}
-            foot={<Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.witness.source}</Text>} />
+            foot={<Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.witness.source}</Text>}>
+            {question.witness.words ? <Preserved passage={question.witness.words} quran={palette.quote} lit={question.witness.lit ? [question.witness.lit] : []}
+              band={bandTone(palette, 'mark')} style={{ color: palette.ink, fontSize: 16, lineHeight: 16 * 1.7, textAlign: 'right' }} /> : undefined}
+          </QuoteBar>
         </View>
       )}
       {(several || single) && !answered && onPick && !inRow && (
