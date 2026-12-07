@@ -63,6 +63,7 @@ function JuzStrip({ rows, onJuz, palette }: { rows: readonly JournalRow[]; onJuz
   const [picked, setPicked] = useState<number | null>(null);
   const counts = JUZ_STARTS.map(() => 0);
   for (const row of rows) if (row.row === 'entry' && row.juz) counts[row.juz - 1]++;
+  if (counts.every(count => count === 0)) return null;
   return (
     <BarStrip counts={counts} tone={palette.amber} picked={picked} onPick={setPicked} onLift={i => { setPicked(null); onJuz(i + 1); }} height={56} holdScroll={false}
       name={i => `الجزء ${dayDigits(i + 1)}`} ends={['الجزء ١', 'الجزء ٣٠']} label="الأجزاء، المس واسحب ثم ارفع إصبعك" palette={palette} />
