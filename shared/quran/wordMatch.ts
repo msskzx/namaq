@@ -4,7 +4,8 @@ import { bare } from './quranText/ayahWords';
 // see docs/adr/0037-one-rule-colours-words-the-ayat-share.md
 export type Likeness = 'exact' | 'written' | 'root';
 
-const writing = (word: string) => bare(word).replace(/[ـ⁠]/g, '').normalize('NFC');
+const JOINED_TANWEEN: Record<string, string> = { '\u0657': '\u064B', '\u065E': '\u064C', '\u0656': '\u064D' };
+const writing = (word: string) => bare(word).replace(/[ـ⁠]/g, '').replace(/[\u0656\u0657\u065E]/g, sign => JOINED_TANWEEN[sign]).normalize('NFC');
 
 export function likeness(words: string[]): Likeness {
   const written = words.map(writing);

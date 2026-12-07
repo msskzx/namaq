@@ -25,6 +25,16 @@ describe('one rule for words the ayat share', () => {
     expect(baqara.match!.links![at(baqara)]).toMatchObject({ kind: 'written', exact: false });
   });
 
+  it('counts «حكيمًا» in al-Fath 4 and 7 as one word: the tanween differs only by the mushaf\'s sign for how it joins what follows (owner, 2026-12-07)', () => {
+    const [four, seven] = matched('48:4', '48:7');
+    const last = (context: typeof four) => context.ayah.words.length - 1;
+    expect(four.ayah.words[last(four)]).not.toBe(seven.ayah.words[last(seven)]);
+    expect(four.match!.exact).toContain(last(four));
+    expect(seven.match!.exact).toContain(last(seven));
+    expect(likeness(['عَلِيمٌ', 'عَلِيمٞ'])).toBe('exact');
+    expect(likeness(['رَحِيمٍ', 'رَحِيمٖ'])).toBe('exact');
+  });
+
   it('colours by kind, with one colour, or not at all', () => {
     const tones = { exact: 'e', written: 'w', root: 'r' };
     expect(markTones('kinds', tones)).toEqual(tones);
