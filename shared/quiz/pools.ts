@@ -9,6 +9,7 @@ import { lexiconPools } from './lexiconPairs';
 import { glossScan } from './lexiconMeaning';
 import { singularScan } from './lexiconSingular';
 import { reciteOpenings } from './reciteSnippet';
+import { rootHeads } from './lexiconRoot';
 import type { QuizPools } from './poolData';
 
 export const quizPools = (): QuizPools => ({
@@ -22,5 +23,5 @@ export const quizPools = (): QuizPools => ({
   prophetStory: storedProphetAyat(),
   kunya: nameIds(TARAJIM_KUNYA),
   laqab: nameIds(TARAJIM_LAQAB),
-  lexicon: { ...lexiconPools(), gloss: glossScan(), ...singularScan() },
+  lexicon: { ...lexiconPools(), gloss: glossScan(), ...singularScan(), roots: rootHeads() },
 });
