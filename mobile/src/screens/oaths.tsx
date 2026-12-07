@@ -1,27 +1,24 @@
 import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { FlatList, Share, View } from 'react-native';
-import { Send } from 'lucide-react-native';
-import { ayahHref } from '@shared/ayahMarks';
+import { FlatList, View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { BY_QUOTES, OATH_BY, OATH_QUOTES, citesOf, kindQuotes, oathSections, sectionQuotes, type OathBy } from '@shared/quran/oathSources';
-import { buildOaths, oathPlace, oathSearchText, oathShareText, type OathKind, type OathView } from '@shared/quran/oaths';
+import { buildOaths, oathPlace, oathSearchText, type OathKind, type OathView } from '@shared/quran/oaths';
 import { Text } from '@/ui/Text';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
-import { mushafSource } from '@shared/quiz/sources';
+import { editionsOf, mushafSource } from '@shared/quiz/sources';
 import TopBar from '@/ui/TopBar';
 import UnderBar, { useUnderBarSpace } from '@/ui/UnderBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { WEBSITE } from '@/lib/website';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { readAyah } from '@/lib/openReader';
 import { usePalette, type Palette } from '@/lib/theme';
 import OathWords from '@/components/OathWords';
 import IconButton from '@/ui/IconButton';
-import { CardWithRow } from '@/ui/Card';
+import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Tabs from '@/ui/Tabs';
 import Chip from '@/ui/Chip';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -42,10 +39,6 @@ const rowsOf = (kind: OathKind, by: OathBy | null, query = ''): Row[] => {
   });
 };
 
-function shareOath(oath: OathView) {
-  void Share.share({ message: `${oathShareText(oath, num)}\n${WEBSITE}${ayahHref(oath.id)}` });
-}
-
 function OathCard({ oath, palette }: { oath: OathView; palette: Palette }) {
   const place = oathPlace(oath, num);
   const quotes = OATH_QUOTES[oath.id];
@@ -55,11 +48,11 @@ function OathCard({ oath, palette }: { oath: OathView; palette: Palette }) {
         <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700', color: palette.ink }}>{place}</Text>
         {oath.who && <Text style={{ color: palette.muted, fontSize: 14 }}>{oath.who}</Text>}
       </View>
-      <CardWithRow palette={palette} pad={[6, 14]} source={[...(quotes ? [{ line: citesOf(quotes), quotes }] : []), ...sourcesOf([mushafSource(oath.id)])]}
+      <SharedCard palette={palette} pad={[6, 14]} source={[...(quotes ? [{ line: citesOf(quotes), quotes, editions: editionsOf(quotes) }] : []), ...sourcesOf([mushafSource(oath.id)])]}
         lead={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
-        row={<IconButton name="شارك" Icon={Send} label={`شارك ${place}`} onPress={() => shareOath(oath)} />}>
+        shareHead={<ShareHead title={place} sub={oath.who} palette={palette} />} shareLabel={`شارك ${place}`}>
         <OathWords oath={oath} palette={palette} />
-      </CardWithRow>
+      </SharedCard>
     </View>
   );
 }

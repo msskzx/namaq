@@ -555,15 +555,13 @@ test("a word's page holds Ibn Qutaybah's note on a phrase that explains it, and 
   await expect(page.getByText('أي طوالا', { exact: false })).toHaveCount(0);
 });
 
-test('the words page shows its source and how it counts in the page, collapsed', async ({ page }) => {
+test('the words page shows its source and how it counts in the page, collapsed, with no link to the website (owner, 2026-12-07: the website is R2)', async ({ page }) => {
   await open(page, '/words');
   await expect(page.getByRole('button', { name: 'المصادر' })).toHaveCount(0);
   await expect(page.getByText(/تُعدّ الكلمة بمدخلها المعجمي/)).toHaveCount(0);
   await page.getByRole('button', { name: /^المصدر: .*المدوّنة القرآنية العربية/ }).click();
   await expect(page.getByText(/تُعدّ الكلمة بمدخلها المعجمي/)).toBeVisible();
-  await page.evaluate(() => { window.open = url => { (window as unknown as { externalUrl: string }).externalUrl = String(url); return null; }; });
-  await page.getByRole('link', { name: 'المصادر والتراخيص' }).click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { externalUrl: string }).externalUrl)).toBe('https://namaq.vercel.app/attributions#quranic-arabic-corpus');
+  await expect(page.getByRole('link', { name: 'المصادر والتراخيص' })).toHaveCount(0);
 });
 
 test('the balagha terms list finds a term, opens its definition and examples, and an example opens the reader', async ({ page }) => {

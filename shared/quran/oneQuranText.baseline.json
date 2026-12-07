@@ -2,7 +2,6 @@
   "font": [],
   "convert": [
     "mobile/src/components/BranchTree.tsx",
-    "mobile/src/components/CompareCard.tsx",
     "mobile/src/components/ReaderSheets.tsx",
     "mobile/src/lib/quranText.ts",
     "mobile/src/lib/treeVideo.ts",

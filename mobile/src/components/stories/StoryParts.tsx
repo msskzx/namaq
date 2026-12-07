@@ -3,7 +3,7 @@ import { rangeName, whenName, type AppReport, type AppStory, type AppStoryAyat }
 import { DrawnReport, scenePictures } from '@/components/HadithScene';
 import { SahihWords } from '@/components/Sahih';
 import { reportWords } from '@shared/hadith/reportText';
-import { BookMarked, ChevronLeft, Send } from 'lucide-react-native';
+import { ChevronLeft, Send } from 'lucide-react-native';
 import { openStory } from '@/lib/ways';
 import TapRow from '@/ui/TapRow';
 import IconButton from '@/ui/IconButton';
@@ -15,6 +15,7 @@ import Folded from '@/ui/Folded';
 import { AyatRange } from '@/components/AyahLines';
 import { Readings, Refs } from '@/components/battles/BattleParts';
 import { sourcesOf } from '@/ui/SourceLine';
+import { PictureRefs } from '@/ui/CardShare';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
@@ -64,12 +65,7 @@ function storyPictures(story: AppStory, report: AppReport, palette: Palette): Sh
     report,
     palette,
     head: <Text style={{ color: palette.ink, fontSize: 22, fontFamily: UI_FONT_BOLD, lineHeight: 36, textAlign: 'right' }}>{story.name}</Text>,
-    foot: (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <BookMarked size={15} color={palette.muted} />
-        <Text style={{ color: palette.muted, fontSize: 14 }}>{report.cite}</Text>
-      </View>
-    ),
+    foot: <PictureRefs sources={reportSource(report, true)} palette={palette} />,
   });
 }
 

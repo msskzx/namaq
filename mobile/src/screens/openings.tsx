@@ -13,7 +13,10 @@ import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { shareCard } from '@/lib/shareImage';
 import { usePalette, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
-import Card, { CardWithRow } from '@/ui/Card';
+import { CARD_PAD, CardWithRow } from '@/ui/Card';
+import { CardPicture } from '@/ui/CardShare';
+import type { Quote, Source } from '@/ui/sourceSlot';
+import { editionsOf } from '@shared/quiz/sources';
 import Chip from '@/ui/Chip';
 import Empty from '@/ui/Empty';
 import { useLater } from '@/lib/hooks/useLater';
@@ -22,12 +25,16 @@ import InTurn from '@/ui/InTurn';
 
 const FIRST_CARDS = 3;
 
+const quoted = (quotes: readonly Quote[]): Source[] => quotes.map(quote => ({ line: quote.cite ?? '', quotes: [quote], editions: editionsOf([quote]) }));
+
 function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Palette; onLayout?: (y: number) => void }) {
-  const share = () => shareCard({ link: `https://namaq.vercel.app/quran/openings?kind=${card.kind}#${card.id}`, content: width => (
-    <Card palette={palette} style={{ width }}>
+  const kindQuote = ITQAN_QUOTES.find(quote => quote.kind === card.kind);
+  const sources = quoted([...(kindQuote ? [kindQuote] : []), ...(card.refs ?? [])]);
+  const share = () => shareCard({ content: width => (
+    <CardPicture width={width} palette={palette} pad={CARD_PAD} sources={sources}>
       <Text style={{ color: palette.accent, fontSize: 19, textAlign: 'right' }}>{card.title}</Text>
       <OpeningRows card={card} palette={palette} still />
-    </Card>
+    </CardPicture>
   ) });
   return (
     <View style={{ marginBottom: 20, gap: 2 }} onLayout={onLayout && (e => onLayout(e.nativeEvent.layout.y))}>
