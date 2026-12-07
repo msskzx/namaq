@@ -102,6 +102,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
   it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
     expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS, ...KEEPERS].sort());
     expect(using(/import\s+\{\s*savedBookText\s*\}\s*from\s*'[./@a-z]*bookText'/)).toEqual(KEEPERS);
+    expect(using(/\bsavedBookText\b/)).toEqual(KEEPERS);
     expect(using(/\bbookText\(/)).toEqual(DRAWERS);
     expect(using(/\bas\s+(?:unknown\s+as\s+)?(?:BookText|Passage)\b|<(?:BookText|Passage)>/)).toEqual([]);
   });
