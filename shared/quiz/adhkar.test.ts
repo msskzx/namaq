@@ -31,6 +31,17 @@ describe('«أكمل الذكر»', () => {
     }
   });
 
+  it('never offers the ending of another dhikr that starts with the same shown words, since that ending is also right after them', () => {
+    const shown = (question: { promptArabic: string }) => bare(question.promptArabic.replace(/ …$/u, ''));
+    const all = Array.from({ length: 20 }, (_, seed) => completeDhikrQuestions(seededRandom(seed))).flat();
+    for (const question of all) {
+      for (const choice of question.choices.filter(each => each.value !== question.correctAnswer)) {
+        const sharing = ADHKAR.filter(item => item.content.kind === 'text' && bare(item.content.text).startsWith(shown(question)) && bare(item.content.text).endsWith(bare(choice.labelArabic)));
+        expect(sharing, `${question.key}: ${choice.labelArabic}`).toEqual([]);
+      }
+    }
+  });
+
   it('cites al-Adhkar at the asked dhikr and the scholar who grades it', () => {
     for (const question of questions) {
       const item = askedDhikr(question.key)!;

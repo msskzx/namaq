@@ -16,7 +16,7 @@ import { mixQuestions, questionAyat, type ChoiceQuestion, type ChoiceScope } fro
 import { kunyaNotFirst } from '@shared/quiz/tarajim';
 import { emptyCompareAnswers, type CompareAsk } from '@shared/quiz/compareAnswers';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
-import { CHOICE_TOPICS, WRITTEN_TOPICS, type QuizTopic } from '@shared/quiz/settings';
+import { CHOICE_TOPICS, currentTopics, WRITTEN_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { quizQuery, type PartyQuestion, type PartySettings } from '@shared/party/rules';
 import { parseJuzRange } from '@shared/quran/juz';
 import { shuffle } from '@shared/quiz/random';
@@ -45,7 +45,7 @@ function cleanList(settings: Partial<SoloSettings> & { juzFrom?: number; juzTo?:
 }
 
 export function cleanSolo(settings: Partial<SoloSettings> & { juzFrom?: number; juzTo?: number } | undefined): SoloSettings {
-  const kinds = Array.isArray(settings?.kinds) ? SOLO_KINDS.filter(kind => settings!.kinds!.includes(kind)) : [];
+  const kinds = Array.isArray(settings?.kinds) ? SOLO_KINDS.filter(kind => currentTopics(settings!.kinds!).includes(kind)) : [];
   return {
     kinds: kinds.length ? kinds : DEFAULT_SOLO.kinds,
     list: cleanList(settings),
