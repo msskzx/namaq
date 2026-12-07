@@ -4,10 +4,11 @@ import { num } from '../quran/arabicNumber';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { citationInBook } from '../readerBooks';
 import type { ReaderBookId } from '../bookReader';
+import type { Passage } from '../bookText';
 
 export type InBook = { book: ReaderBookId; printed: string };
 
-export type QuizSource = { book: string; author?: string; at?: string; quote?: string; by?: string; url?: string; edition?: string; read?: InBook };
+export type QuizSource = { book: string; author?: string; at?: string; quote?: string; words?: Passage; by?: string; url?: string; edition?: string; read?: InBook };
 
 export const booksOnly = (sources: QuizSource[]): QuizSource[] => sources.map(({ book, author, edition }) => ({ book, ...(author && { author }), ...(edition && { edition }) }));
 
@@ -60,7 +61,7 @@ export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator
   };
 }
 
-export type ReferenceLine = { text: string; cite?: string; url?: string; read?: InBook };
+export type ReferenceLine = { text: string; words?: Passage; cite?: string; url?: string; read?: InBook };
 
 export const MUSHAF_LINE = 'المصحف';
 
@@ -87,8 +88,9 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
     if (at && !cited.includes(at)) cited.push(at);
     placesOf.set(title, cited);
     if (source.by) lines.push({ text: source.by });
-    if (source.url) lines.push({ text: source.quote ?? '', cite: at, url: source.url, ...(source.read && { read: source.read }) });
-    else lines.push({ text: source.quote ? `«${source.quote}»${at ? `، ${at}` : ''}` : at });
+    const words = source.quote && source.words ? { words: source.words } : {};
+    if (source.url) lines.push({ text: source.quote ?? '', ...words, cite: at, url: source.url, ...(source.read && { read: source.read }) });
+    else lines.push({ text: source.quote ? `«${source.quote}»${at ? `، ${at}` : ''}` : at, ...words, ...(words.words && at ? { cite: at } : {}) });
     groups.set(title, lines);
     const printed = editions.get(title) ?? [];
     if (source.edition && !printed.includes(source.edition)) editions.set(title, [...printed, source.edition]);

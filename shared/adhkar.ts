@@ -2444,6 +2444,10 @@ function reportOf(item: Dhikr): number {
   return report;
 }
 
+const CITED_BOOK = { 'adhkar-nawawi': 'adhkar', 'adhkar-nawawi-mustu': 'adhkar', 'nataij-afkar': 'nataij' } as const;
+export const citedWords = (citation: AdhkarCitation, text: string): Passage => passage(CITED_BOOK[citation.source], citation.page, text);
+export const dhikrGradeWords = (grade: DhikrGrade): Passage => citedWords(grade.citation, grade.quote);
+
 const reportWords = (item: Dhikr): string =>
   [...(item.fixes ?? []), ...(item.reportFixes ?? [])].reduce((words, fix) => words.replace(fix.printed, fix.reads), reportText(reportOf(item)).replace(REPORT_NUMBER, ''));
 

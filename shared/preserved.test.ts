@@ -10,7 +10,7 @@ import { tafsirRuns } from './quran/tafsirSadi';
 import { mukhtarEntry, mukhtarHead, mukhtarOfHeading, mukhtarSentence, mukhtarSize } from './lexicon/mukhtar';
 import { TRAIT_HEADINGS } from './tarajimTraits';
 import maqayis from './data/lexicon/maqayis';
-import { ADHKAR, dhikrPromise, dhikrReport, dhikrSaying } from './adhkar';
+import { ADHKAR, dhikrGradeWords, dhikrPromise, dhikrReport, dhikrSaying } from './adhkar';
 import { maqayisEntry } from './lexicon/maqayis';
 import itqan from './data/quran/itqanBalagha';
 import balaghaTerms from './data/quran/balaghaTerms';
@@ -23,6 +23,9 @@ import { ukbariAt, ukbariPassage } from './quran/irab';
 import { sadiPassages, tafsirSadiOf } from './quran/tafsirSadiData';
 import sadiFile from './data/quran/tafsirSadi.json';
 import { TUHFA_CHAPTERS, tuhfaHalves, tuhfaVerse } from './tajwid/tuhfaText';
+import { dhikrSources } from './quiz/adhkar';
+import { referenceGroups } from './quiz/sources';
+import { adhkarQuotes } from './adhkarCite';
 import { paragraphsOf, paragraphWords, runsIn, type BookEntry } from './bookReader';
 import { kashshafEntries, mutashabihEntries, READER_BOOKS, sadiEntries, ukbariEntries, type MutashabihBookData } from './readerBooks';
 import type { UkbariData } from './quran/irab';
@@ -65,6 +68,8 @@ const STILL_RUNS: Record<string, readonly string[]> = {
   runsIn: [],
 };
 const STILL_TEXT_READS = ['mobile/src/ui/SourceLine.tsx'];
+const STILL_QUOTE_STRINGS = ['shared/drawingCards.ts', 'shared/peopleCards.ts', 'shared/quiz/meaning.ts', 'shared/quiz/sources.ts', 'shared/quran/scenes/darkSea.ts', 'shared/quran/tanasubCards.ts', 'shared/tarajim.ts'];
+const QUOTE_STRING = /^(?!.*\bwords: ).*(?:[{,]|^)\s*quote: [a-z][\w.?]*(?:\[[^\]]*\])?\s*[,}]/m;
 const STILL_IMPORT_BOOKS = [
   'mobile/src/components/BalaghaSheet.tsx', 'mobile/src/components/BalaghaTerm.tsx', 'mobile/src/components/GharibSheet.tsx', 'mobile/src/components/HomeFeed.tsx',
   'mobile/src/components/MutashabihFace.tsx', 'mobile/src/components/QuizLook.tsx', 'mobile/src/components/TermSheet.tsx', 'mobile/src/components/WordFace.tsx',
@@ -91,6 +96,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     }
     expect(using(/\b(?:quote|quotes\[\d+\]|example|paragraph|answer|passage)\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_TEXT_READS);
     expect(using(REPORT_READ).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_REPORT_READS);
+    expect(using(QUOTE_STRING).filter(path => path.startsWith('shared/'))).toEqual(STILL_QUOTE_STRINGS);
     expect(using(/\b(?:verse|hit)\.(?:first|second)\b/).filter(path => path.startsWith('mobile/src/'))).toEqual([]);
     expect(using(/\b(?:splitRoute|opening)\(|\broute\.text\b/).filter(path => path.startsWith('mobile/src/'))).toEqual(STILL_ROUTE_STRINGS);
   });
@@ -491,5 +497,19 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       }
     });
     expect(places.size).toBe(verses.length * 2);
+  });
+
+  it("draws every quote of al-Nawawi and every grade in a dhikr's sources as the book's own words, the place beside them and not inside", () => {
+    let graded = 0;
+    for (const item of ADHKAR) {
+      for (const grade of item.grades) {
+        graded++;
+        expect(bookText(dhikrGradeWords(grade).text), item.id).toBe(grade.quote);
+      }
+      for (const line of adhkarQuotes(item)) expect(bookText(line.words.text), item.id).toBe(line.text);
+      const lines = referenceGroups(dhikrSources(item)).flatMap(group => group.lines).filter(line => line.words);
+      expect(lines.map(line => bookText(line.words!.text)).sort(), item.id).toEqual([...new Set(item.grades.map(grade => grade.quote))].sort());
+    }
+    expect(graded).toBeGreaterThan(0);
   });
 });

@@ -1,4 +1,4 @@
-import { ADHKAR, type AdhkarCitation, type AdhkarOccasion, type Dhikr } from '../adhkar';
+import { ADHKAR, dhikrGradeWords, type AdhkarCitation, type AdhkarOccasion, type Dhikr } from '../adhkar';
 import { num } from '../quran/arabicNumber';
 import { plainText } from '../sahih';
 import { shuffle, type Random } from './random';
@@ -26,7 +26,7 @@ const BOOKS: Record<AdhkarCitation['source'], { book: string; author: string }> 
 export function dhikrSources(item: Dhikr): QuizSource[] {
   return uniqueSources([
     { ...BOOKS[item.citation.source], at: at(item.citation), url: item.citation.url },
-    ...item.grades.map(grade => ({ ...BOOKS[grade.citation.source], at: at(grade.citation), quote: grade.quote, by: grade.scholar, url: grade.citation.url })),
+    ...item.grades.map(grade => ({ ...BOOKS[grade.citation.source], at: at(grade.citation), quote: grade.quote, words: dhikrGradeWords(grade), by: grade.scholar, url: grade.citation.url })),
   ]);
 }
 

@@ -3,6 +3,7 @@ import muslim from '../data/hadith/muslim.json';
 import { normalizeWord } from '../quran/normalize';
 import { num } from '../quran/arabicNumber';
 import type { SahihIndex, SahihKitab } from '../sahih';
+import { babWords } from '../hadith/reportText';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 
@@ -62,7 +63,7 @@ export function sahihKitabQuestions(random: Random, limit = Infinity): ChoiceQue
       promptArabic: `${bab.title}\n${ask}`,
       choices: choices.map((each, at) => ({ value: String(at), labelArabic: label(each) })),
       correctAnswer: String(choices.indexOf(kitab)),
-      sources: [{ book: book.title, at: `${kitab.title}، الحديث ${num(bab.from)}`, quote: bab.title, ...(book.headingsBy === 'nawawi' && { by: 'تبويب النووي' }) }],
+      sources: [{ book: book.title, at: `${kitab.title}، الحديث ${num(bab.from)}`, quote: bab.title, words: babWords(book.slug, kitab.n, bab.title), ...(book.headingsBy === 'nawawi' && { by: 'تبويب النووي' }) }],
       look: { view: 'sahih', book: book.slug, mark: kitab.n },
       evidence: { claimKeys: [] },
     } satisfies ChoiceQuestion;
