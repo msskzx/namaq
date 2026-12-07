@@ -28,6 +28,13 @@ export function citedPlace(url: string): Place {
   throw new Error(`no book for ${url}`);
 }
 
+export function siyarQuote(text: string, url: string, held: Readonly<Record<string, readonly string[]>>): Passage[] | undefined {
+  const page = SIYAR.exec(url);
+  if (!page || !held[page[1]]?.includes(text)) return undefined;
+  const pieces = text.split('…').map(piece => piece.trim()).filter(Boolean);
+  return pieces.length ? pieces.map(piece => passage('siyar', Number(page[1]), piece, true)) : undefined;
+}
+
 export const unitBook = (title: string): BookId => {
   const book = UNIT_BOOKS[title];
   if (!book) throw new Error(`no book for ${title}`);
