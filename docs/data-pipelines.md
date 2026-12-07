@@ -446,6 +446,13 @@ The first builder on it is the forty (`npm run hadith:forty`, owner 2026-12-01: 
 Its three files did not change when it moved, and a rebuild takes about 4 seconds once its books are cached. Other
 builders move one per pull request when they are next touched, after the pilot is judged.
 
+Three files the app reads at start-up are worked out from other data so the phone does not do it on opening:
+`shared/peoplePairs.json` (`npm run model:people-pairs`), `shared/quiz/pools.json` (each quiz kind's askable ids)
+and `shared/feedLists.json` (the gharib and lexicon feed lists), the last two from `npm run model:quiz-pools`. Each has
+a test that rebuilds it and fails when it lags. `model:app-people` and `hadith:sahihayn` rebuild them; after changing
+compare cards, mutashabih trees, gharib, words or the Mukhtar, run `npm run model:quiz-pools`. They are not on the
+builder pipeline yet.
+
 ## The Sahihayn text
 
 `npm run hadith:sahihayn` builds `data/hadith/sahih/{bukhari,muslim}.json`
