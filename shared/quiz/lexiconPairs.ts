@@ -12,14 +12,14 @@ export const LEXICON_OPPOSITE_NAME = 'ما ضدّها؟';
 export const LEXICON_THING = 'LEXICON_THING';
 export const LEXICON_THING_NAME = 'ما اسمه؟';
 
-const WRONG = 3;
+export const WRONG = 3;
 
 export type Pair = { at: number; word: string; other: string; said: string; quote: string; by?: string };
 
 type Span = [number, number];
 export type StoredPair = { at: number; word: Span; other: Span; said: Span; quote: Span; by?: Span };
 
-type Make = (place: (group: number) => Span, stretch: Span, at: number) => StoredPair;
+export type Make = (place: (group: number) => Span, stretch: Span, at: number) => StoredPair;
 
 function scan(entry: MukhtarEntry, at: number, pattern: RegExp, make: Make): StoredPair[] {
   const { bare, place: placeOf } = markless(entry[4]);
@@ -49,10 +49,10 @@ export function unstore(stored: StoredPair): Pair {
 }
 
 const OPPOSITE = /\((ال[^()\s]{2,12})\)\s+(ضد)\s+(ال[^\s.,،()]+)/gu;
-const STOP = '(?=\\s*[.،:]|\\s+(?:وقد|وقيل|والجمع|وجمعه|وكذا|ومنه|يقال|تقول|عن أبي|بفتح|بضم|بكسر|يذكر)(?=[\\s:]|$)|\\s+و?\\(|$)';
+export const STOP = '(?=\\s*[.،:]|\\s+(?:وقد|وقيل|والجمع|وجمعه|وكذا|ومنه|يقال|تقول|عن أبي|بفتح|بضم|بكسر|يذكر)(?=[\\s:]|$)|\\s+و?\\(|$)';
 const THING = new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+((?:ولد|صوت|مأوى|موضع)\\s+ال[^\\s.,،()]+(?:\\s+[^\\s.,،()]+)*?)${STOP}`, 'gu');
 
-const every = (pattern: RegExp, make: Make) => data.entries.flatMap((entry, at) => scan(entry, at, pattern, make));
+export const every = (pattern: RegExp, make: Make) => data.entries.flatMap((entry, at) => scan(entry, at, pattern, make));
 
 let opposites: Pair[] | undefined;
 export const oppositePairs = () => (opposites ??= POOLS.lexicon.opposite.map(unstore));
@@ -82,7 +82,7 @@ export const sideOf = (word: string) => SIDE.get(bareWord(word)) ?? bareWord(wor
 const NOT_ASKED = new Set(['جبر', 'قدر', 'حقيقه', 'قبل', 'جهل', 'سوقه']);
 const left = (pair: Pair) => NOT_ASKED.has(bareWord(pair.word)) || NOT_ASKED.has(bareWord(pair.other));
 
-const source = (pair: Pair) => [{ book: MUKHTAR_BOOK, author: 'الرازي', at: mukhtarPlace(data.entries[pair.at]), quote: pair.quote, words: mukhtarStretch(pair.at, pair.quote), ...(pair.by && { by: pair.by }), url: mukhtarPage(data.entries[pair.at]) }];
+export const source = (pair: Pair) => [{ book: MUKHTAR_BOOK, author: 'الرازي', at: mukhtarPlace(data.entries[pair.at]), quote: pair.quote, words: mukhtarStretch(pair.at, pair.quote), ...(pair.by && { by: pair.by }), url: mukhtarPage(data.entries[pair.at]) }];
 
 const SHAPES: [string, RegExp][] = [['است', /^است/u], ['ت', /^ت.{3,}/u], ['م', /^م.{4,}/u], ['ا', /^ا.{4,}/u], ['ي', /^...[يا]$/u]];
 const shapeOf = (word: string) => SHAPES.find(([, pattern]) => pattern.test(bareWord(word)))?.[0] ?? '';
@@ -113,9 +113,9 @@ function askedOf(pairs: Pair[]): number[] {
   });
 }
 
-export type LexiconPools = { opposite: StoredPair[]; oppositeAsked: number[]; thing: StoredPair[] };
+export type LexiconPools = { opposite: StoredPair[]; oppositeAsked: number[]; thing: StoredPair[]; gloss: StoredPair[]; none: StoredPair[]; plural: StoredPair[] };
 
-export function lexiconPools(): LexiconPools {
+export function lexiconPools(): Omit<LexiconPools, 'gloss' | 'none' | 'plural'> {
   const opposite = every(OPPOSITE, (place, quote, at) => ({ at, word: place(1), other: place(3), said: place(2), quote }));
   return {
     opposite,
