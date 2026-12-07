@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ChoiceKind } from './choiceKinds';
 
 // see docs/plans/quiz-pools.md
-const SLOW_KINDS = ['RECITE', 'LEXICON_ROOT', 'TARAJIM_NASAB_FILL', 'TARAJIM_VIRTUE'];
+const SLOW_KINDS = ['LEXICON_ROOT', 'TARAJIM_NASAB_FILL', 'TARAJIM_VIRTUE'];
 
 const WHOLE = 0.9;
 const BIG = 500;

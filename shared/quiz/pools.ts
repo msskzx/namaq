@@ -8,6 +8,7 @@ import { nameIds, TARAJIM_KUNYA, virtueIds, TARAJIM_LAQAB } from './tarajim';
 import { lexiconPools } from './lexiconPairs';
 import { glossScan } from './lexiconMeaning';
 import { singularScan } from './lexiconSingular';
+import { reciteOpenings } from './reciteSnippet';
 import type { QuizPools } from './poolData';
 
 export const quizPools = (): QuizPools => ({
@@ -15,6 +16,7 @@ export const quizPools = (): QuizPools => ({
   virtue: virtueIds(),
   sahihKitab: sahihKitabAsks(),
   compare: compareEntries(),
+  recite: reciteOpenings(),
   whichSurah: whichSurahPool(),
   meaning: meaningAsks(),
   prophetStory: storedProphetAyat(),

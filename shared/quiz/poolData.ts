@@ -5,6 +5,6 @@ import type { WhichSurahPool } from './whichSurah';
 import type { StoredProphetAyah } from './prophetStory';
 import type { LexiconPools } from './lexiconPairs';
 
-export type QuizPools = { nasabFill: string[]; virtue: string[]; sahihKitab: Record<string, SahihAsk[]>; compare: CompareEntry[]; whichSurah: WhichSurahPool; meaning: number[]; prophetStory: StoredProphetAyah[]; kunya: number[]; laqab: number[]; lexicon: LexiconPools };
+export type QuizPools = { nasabFill: string[]; virtue: string[]; sahihKitab: Record<string, SahihAsk[]>; compare: CompareEntry[]; recite: number[]; whichSurah: WhichSurahPool; meaning: number[]; prophetStory: StoredProphetAyah[]; kunya: number[]; laqab: number[]; lexicon: LexiconPools };
 
 export const POOLS = poolsJson as unknown as QuizPools;
