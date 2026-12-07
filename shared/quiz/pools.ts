@@ -5,6 +5,7 @@ import { whichSurahPool } from './whichSurah';
 import { meaningAsks } from './meaning';
 import { storedProphetAyat } from './prophetStory';
 import { nameIds, TARAJIM_KUNYA, virtueIds, TARAJIM_LAQAB } from './tarajim';
+import { lexiconPools } from './lexiconPairs';
 import type { QuizPools } from './poolData';
 
 export const quizPools = (): QuizPools => ({
@@ -17,4 +18,5 @@ export const quizPools = (): QuizPools => ({
   prophetStory: storedProphetAyat(),
   kunya: nameIds(TARAJIM_KUNYA),
   laqab: nameIds(TARAJIM_LAQAB),
+  lexicon: lexiconPools(),
 });
