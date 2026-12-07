@@ -232,6 +232,9 @@ the sources disagree on as settled.
   its own. A kind whose books give nothing away sets `sourceAhead`, and the app shows those books, without places, before
   the answer too (owner, 2026-12-05, «في أي مادة؟»). `shared/quiz/sources.test.ts` runs every registered kind and the trees.
 
+- **A kind reads no whole book to ask one question** (owner, 2026-12-07): data-only work goes in
+  `quizPools()` at build time; `shared/quiz/firstQuestion.test.ts` holds it ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)).
+
 - Quiz candidates and review decisions are authored under `data/quiz/` and
   projected into PostgreSQL. Whenever an agent generates or changes the bank,
   it must follow [docs/quiz-question-review.md](docs/quiz-question-review.md),
@@ -434,6 +437,7 @@ waiting for the owner, unless a real open question remains.
 | Page-to-page swipe (owner, 2026-12-04: the quiz's hand-made swipe left a question half off the screen) | `ui/Pager` (the native paging list); a drag inside a page holds it with `useHoldPager()`, a page whose own drawing swipes sets `locked` | `shared/onePager.test.ts`: every paging list, pan, fling and PanResponder in `mobile/src` is listed in `shared/onePager.allow.ts` with its reason (`STAYS`), or in `TO_MOVE`, which only shrinks; the hand-made pagers keep today's importers only; no pager package |
 | A page of one thing: person, battle, story, Sahih hadith, ayah, prophet's story (feature map rules 6 and 8: a name opens its page, and the same thing opens the same way everywhere) | `openPerson`, `openBattle`, `openStory`, `openSahih`, `openAyahPage`, `openProphetStory` in `mobile/src/lib/ways.ts` | `e2e/featureRules.test.ts` (no route to these pages outside `ways.ts`); `e2e/app/featureCrawl.spec.ts` (every name on every screen, tapped) |
 | A book's words (owner, 2026-12-04: never add or drop a word of a book, and none of ours inside it; the Quran keeps its own module) | a `Passage` (`shared/bookText.ts`: its text is an opaque `BookText`, not a string) made only by the named readers, drawn only by `Preserved` (`mobile/src/ui/Preserved.tsx`); a cut is a named rule in its reader with a test; the book's name, the speaker, «» and the reference sit beside it in the parent | `shared/preserved.test.ts` (readers and drawers named, no casts, screens still on strings or importing book data only shrink, every passage's runs join back to the stored text) |
+| Work a quiz kind does before its first question (owner, 2026-12-07: a kind never reads a whole book to ask one question) | `quizPools()` in `shared/quiz/pools.ts`, written to `shared/quiz/pools.json` by `npm run model:quiz-pools`; kinds read `POOLS` and build only the questions they draw ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)) | `shared/quiz/firstQuestion.test.ts` (counts what one question reads from Mukhtar, the corpus, mutashabih groups and people; `SLOW_KINDS` only shrinks) |
 
 ### Quran text
 
