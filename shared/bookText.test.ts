@@ -9,7 +9,7 @@ describe('a book passage kept on the phone', () => {
     expect(back.questions[0].witness.words).toMatchObject({ book: 'bukhari', at: 8, cut: true });
   });
 
-  it('leaves no book words in plain view once saved', () => {
+  it('never writes a BookText as a bare string', () => {
     expect(JSON.stringify(passage('adhkar', 1, 'سبحان الله').text)).not.toMatch(/"text"|^"/);
   });
 });

@@ -4323,7 +4323,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 86,
+  "line": 87,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4336,7 +4336,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 86,
+  "line": 87,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4349,7 +4349,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 86,
+  "line": 87,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4362,7 +4362,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 86,
+  "line": 87,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4375,7 +4375,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 86,
+  "line": 87,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4388,7 +4388,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 129,
+  "line": 130,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -4401,7 +4401,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 147,
+  "line": 148,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -4557,7 +4557,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 71,
+  "line": 68,
   "owner": "SoloSetup",
   "key": "start",
   "label": "ابدأ الاختبار",
@@ -4570,7 +4570,7 @@
  },
  {
   "file": "mobile/src/screens/quiz/solo.tsx",
-  "line": 87,
+  "line": 84,
   "owner": "SoloSetup",
   "key": "onPress",
   "label": "أكمله",
