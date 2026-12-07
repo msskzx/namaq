@@ -19,6 +19,7 @@ import { GROUP_MAX, searchApp, warmSearch, type AppGroup as SearchGroup, type Ap
 import { openDhikr } from '@/lib/adhkar';
 import { bookState, useBooks } from '@/lib/books';
 import { dhikrById, dhikrSaying } from '@shared/adhkar';
+import { tuhfaHalves, tuhfaVerse } from '@shared/tajwid/tuhfaText';
 import { openIntent as go, openMushaf, openProphetStory, goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { useAfter } from '@/lib/hooks/useAfter';
@@ -116,16 +117,20 @@ function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Pal
           </View>
         </TapRow>
       );
-    case 'tuhfa':
+    case 'tuhfa': {
+      const verse = tuhfaVerse(hit.verse);
+      if (!verse) return null;
+      const [first, second] = tuhfaHalves(verse);
       return (
         <Pressable onPress={act(() => goTo({ pathname: '/tuhfa', params: { verse: String(hit.verse) } }))} accessibilityRole="link" style={({ pressed: on }) => [row, pressed(on)]}>
           <Text style={{ width: 22, color: palette.muted, fontSize: 13, textAlign: 'right' }}>{num(hit.verse)}</Text>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{hit.first}</Text>
-            <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'left' }}>{hit.second}</Text>
+            <Preserved passage={first} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }} />
+            <Preserved passage={second} quran={palette.quote} selectable={false} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'left' }} />
           </View>
         </Pressable>
       );
+    }
     case 'adhkar': {
       const dhikr = dhikrById(hit.id);
       return dhikr ? (

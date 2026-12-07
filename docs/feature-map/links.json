@@ -2726,7 +2726,7 @@
  },
  {
   "file": "mobile/src/components/QuizLook.tsx",
-  "line": 190,
+  "line": 188,
   "owner": "LookViewOf",
   "key": "onPerson",
   "label": null,
@@ -2923,7 +2923,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 61,
+  "line": 62,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›:1",
@@ -2937,7 +2937,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 68,
+  "line": 69,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2951,7 +2951,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 82,
+  "line": 83,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2965,7 +2965,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 88,
+  "line": 89,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2979,7 +2979,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 95,
+  "line": 96,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -2993,7 +2993,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 96,
+  "line": 97,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3007,7 +3007,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 96,
+  "line": 97,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3021,7 +3021,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 103,
+  "line": 104,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3035,7 +3035,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 103,
+  "line": 104,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3049,7 +3049,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 110,
+  "line": 111,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3063,7 +3063,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 110,
+  "line": 111,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3077,7 +3077,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 110,
+  "line": 111,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3091,7 +3091,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 121,
+  "line": 125,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3105,7 +3105,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 132,
+  "line": 137,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3119,7 +3119,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 138,
+  "line": 143,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3133,7 +3133,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 139,
+  "line": 144,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3147,7 +3147,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 140,
+  "line": 145,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3161,7 +3161,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 141,
+  "line": 146,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3175,7 +3175,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 142,
+  "line": 147,
   "owner": "HitRow",
   "key": "[title, line, open]",
   "label": null,
@@ -3189,7 +3189,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 152,
+  "line": 157,
   "owner": "HitRow",
   "key": "onPress",
   "label": "‹›، ‹›",
@@ -3203,7 +3203,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 161,
+  "line": 166,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
@@ -3217,7 +3217,7 @@
  },
  {
   "file": "mobile/src/components/SearchResults.tsx",
-  "line": 169,
+  "line": 174,
   "owner": "HitRow",
   "key": "onPress",
   "label": null,
