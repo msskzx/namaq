@@ -4,6 +4,9 @@ The numbers each quality step started from and ended at. `npm run quality:count`
 (`-- --lint` adds the app's lint results). Each step appends rows. Leave old rows as they are, so the table
 shows how the numbers changed over time.
 
+The dashboard https://claude.ai/artifact/FzwNL6mmrNTBwbKqbkJy2S draws this table and the tables in [work.md](work.md).
+What the pass taught, kept and failed: [lessons.md](lessons.md).
+
 Counts are of product code: test files are left out. "Empty catch blocks" counts both `catch {}` and `.catch(() => {})`. "Comments" excludes lint and TypeScript directives
 (`eslint-disable`, `@ts-expect-error`). At the 2026-11-28 baseline, all four parts held 13,461 comment lines in 8,656 comments.
 
@@ -132,3 +135,20 @@ Counts are of product code: test files are left out. "Empty catch blocks" counts
 | 2026-12-05 | views out of screens | app | ui/ imports of features or pages | 3 | 0 | the logo moved to ui/; TopBar takes `onSettings` and the home page holds the settings sheet |
 | 2026-12-05 | views out of screens | app | entries on the shrink-only list (`mobile/eslint-suppressions.json`) | 13 | 0 | the list is empty: every lint rule in the app now holds everywhere |
 
+| 2026-12-07 | recount | app | lint errors / warnings | 0 / 0 | 0 / 0 | 528 files checked (`src` and `scripts` in `mobile/`) |
+| 2026-12-07 | recount | app | React Compiler findings | 0 | 0 | |
+| 2026-12-07 | recount | app | entries on the shrink-only list (`mobile/eslint-suppressions.json`) | 0 | 0 | still empty two days later |
+| 2026-12-07 | recount | app (outside lib/) | useEffect / timers | 0 / 0 | 0 / 0 | the 35 useEffect and 32 timers `quality:count` reports for the app all sit in lib/ |
+| 2026-12-07 | recount | app | comment lines | 35 | 35 | all "see docs/… / R00xx" pointers |
+| 2026-12-07 | recount | shared | comment lines | 74 | 75 | one more pointer |
+| 2026-12-07 | recount | scripts | comment lines | 71 | 71 | |
+| 2026-12-07 | recount | app / shared / scripts | product files | 454 / 279 / 115 | 482 / 288 / 116 | for scale |
+| 2026-12-07 | recount | app | controls drawn outside `ui/` (`sharedFirst.baseline.json`) | 92 | 89 | in 35 files; boxes stay 64 in 27 files. Baseline of 2026-12-05 against today's |
+| 2026-12-07 | Preserved, stages to #1485 | app | screens still drawing a book's words from a plain string | 4 | 1 | `QuizChoice`; 4 was the 2026-12-04 count |
+| 2026-12-07 | Preserved, stages to #1485 | app | files still reading a book's data file directly | 18 | 16 | |
+| 2026-12-07 | Preserved, stages to #1485 | app | files drawing a Sahih route from a string | 3 | 0 | `components/Sahih.tsx`, `screens/hadith.tsx` and `screens/hadithSahih.tsx` (#1477 to #1485) |
+| 2026-12-07 | Preserved, stages to #1485 | shared | files passing a book's quote on as a plain string | | 6 | a check added in these stages; its list only shrinks |
+| 2026-12-07 | recount | app | hand-made page-to-page swipes left to move to `ui/Pager` | 7 | 7 | none moved since 2026-12-04 |
+| 2026-12-07 | recount | app | files whose «قال فلان:» waits for the owner | 3 | 3 | |
+| 2026-12-07 | recount | app + shared | Quran text drawn outside the Quran module (`oneQuranText.baseline.json`) | | 8 | 15 with the frozen website; unchanged since at least 2026-12-05 |
+| 2026-12-07 | recount | app + shared | test files | 282 | 287 | the website's left out; 2026-12-05 against today |
