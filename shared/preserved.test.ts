@@ -18,7 +18,9 @@ import { itqanPassage } from './quran/itqanBalagha';
 import { examplesOf, termPassage } from './quran/balaghaTerms';
 import answers from './data/quran/mutashabihAnswers';
 import quotes from './data/quran/mutashabihQuotes';
-import { cardAnswers, quoteWords } from './quran/mutashabih/bookAnswer';
+import { cardAnswers, citationAt } from './quran/mutashabih/bookAnswer';
+import { mutashabihQuote } from './quran/mutashabih/quoteText';
+import { quotePlaces } from './quran/mutashabih/quotePlaces';
 import { citationSource } from './quiz/sources';
 import mutashabihGroups from './data/quran/mutashabih.json';
 import kirmaniBook from './data/quran/mutashabihKirmani';
@@ -85,7 +87,7 @@ const STILL_IMPORT_BOOKS = [
   'mobile/src/components/WordSheet.tsx', 'mobile/src/lib/ayahPage.ts', 'mobile/src/lib/hadith.ts', 'mobile/src/lib/readerBook.ts',
   'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
 ];
-const STILL_UNPLACED_QUOTES = ['I01', 'K07', 'K09', 'G-228', 'I-208', 'K-400', 'G-336', 'G-346', 'G-360', 'G-376', 'K-586', 'K-587'];
+const STILL_UNPLACED_QUOTES = ['I01', 'K07', 'K09', 'G-228', 'I-208', 'K-400', 'K-586', 'K-587'];
 const STILL_REPORT_READS = ['mobile/src/screens/stories.tsx'];
 const STILL_ROUTE_STRINGS: string[] = [];
 const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
@@ -189,19 +191,25 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     }
   });
 
-  it("draws a mutashabih book's quote in a source line from the book: each part is the book's own words where they stand", () => {
-    const books: Record<string, { entries: [number, string][] }> = { K: kirmaniBook, I: iskafiBook, G: zubayrBook };
+  it("draws a mutashabih book's quote in a source line from the book: each part is the book's own words where they stand, found again from the stored quotes", () => {
+    const books = { K: kirmaniBook, I: iskafiBook, G: zubayrBook };
     const cited = new Map((mutashabihGroups as { citations?: { id: string; book: string; locator: string; quote: string; url: string }[] }[]).flatMap(group => group.citations ?? []).map(citation => [citation.id, citation]));
+    expect(quotePlaces([...cited.values()], books)).toEqual(quotes);
     expect(Object.keys(quotes.places).length).toBeGreaterThan(0);
     for (const [id, [entry, parts]] of Object.entries(quotes.places)) {
-      const text = books[id[0]].entries[entry][1];
-      for (const [from, part] of parts) expect(text.slice(from, from + part.length), id).toBe(part);
+      const text = books[id[0] as 'K' | 'I' | 'G'].entries[entry][1];
+      for (const [from, part] of parts) {
+        expect(text.slice(from, from + part.length), id).toBe(part);
+        expect(tafsirRuns(part).filter(run => !run.quran).some(run => /[﴿﴾]/.test(run.text)), `${id}: a part keeps the Quran it quotes whole`).toBe(false);
+      }
       parts.slice(1).forEach(([from], i) => expect(from, id).toBeGreaterThan(parts[i][0] + parts[i][1].length));
-      const words = citationSource(cited.get(id)!).words as readonly Passage[];
+      expect(citationSource(cited.get(id)!).cited, id).toBe(id);
+      const words = mutashabihQuote(id)!;
       expect(words.map(each => bookText(each.text)), id).toEqual(parts.map(([, part]) => part));
+      expect(words.every(each => each.at === citationAt(quotes.cited, id)), id).toBe(true);
     }
+    for (const answer of Object.keys(answers).flatMap(id => cardAnswers([{ id }], answers, quotes.cited))) expect(answer.passage.at, answer.id).toBe(citationAt(quotes.cited, answer.id));
     expect(quotes.cited.filter(id => !quotes.places[id])).toEqual(STILL_UNPLACED_QUOTES);
-    expect(quoteWords('Z-001', quotes)).toBeUndefined();
   });
 
   it("draws al-Sa'di on every ayah and al-Ukbari on every entry whole: the passages join back to the stored text", () => {

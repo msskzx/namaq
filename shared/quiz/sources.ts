@@ -5,12 +5,10 @@ import { SURAH_NAMES } from '../quran/surahNames';
 import { citationInBook } from '../readerBooks';
 import type { ReaderBookId } from '../bookReader';
 import type { Passage } from '../bookText';
-import { quoteWords } from '../quran/mutashabih/bookAnswer';
-import quotes from '../data/quran/mutashabihQuotes';
 
 export type InBook = { book: ReaderBookId; printed: string };
 
-export type QuizSource = { book: string; author?: string; at?: string; quote?: string; words?: Passage | readonly Passage[]; by?: string; url?: string; edition?: string; read?: InBook };
+export type QuizSource = { book: string; author?: string; at?: string; quote?: string; words?: Passage | readonly Passage[]; cited?: string; by?: string; url?: string; edition?: string; read?: InBook };
 
 export const booksOnly = (sources: QuizSource[]): QuizSource[] => sources.map(({ book, author, edition }) => ({ book, ...(author && { author }), ...(edition && { edition }) }));
 
@@ -52,20 +50,19 @@ export function citationSource(citation: Pick<Citation, 'id' | 'book' | 'locator
   const comma = citation.book.indexOf('، ');
   const title = comma < 0 ? citation.book : citation.book.slice(comma + 2);
   const read = citationInBook(citation);
-  const words = quoteWords(citation.id, quotes);
   return {
     book: MUTASHABIH_SHORT[citation.id[0]] ?? title,
     ...(comma >= 0 && { author: citation.book.slice(0, comma) }),
     at: digits(citation.locator.replace(/^§\s*/, '')),
     quote: citation.quote,
-    ...(words && { words }),
+    cited: citation.id,
     url: citation.url,
     ...(citation.edition && { edition: citation.edition }),
     ...(read && { read }),
   };
 }
 
-export type ReferenceLine = { text: string; words?: Passage | readonly Passage[]; cite?: string; url?: string; read?: InBook };
+export type ReferenceLine = { text: string; words?: Passage | readonly Passage[]; cited?: string; cite?: string; url?: string; read?: InBook };
 
 export const MUSHAF_LINE = 'المصحف';
 
@@ -92,9 +89,9 @@ export function referenceGroups(sources: QuizSource[]): { title: string; lines: 
     if (at && !cited.includes(at)) cited.push(at);
     placesOf.set(title, cited);
     if (source.by) lines.push({ text: source.by });
-    const words = source.quote && source.words ? { words: source.words } : {};
+    const words = source.quote && (source.words || source.cited) ? { ...(source.words && { words: source.words }), ...(source.cited && { cited: source.cited }) } : {};
     if (source.url) lines.push({ text: source.quote ?? '', ...words, cite: at, url: source.url, ...(source.read && { read: source.read }) });
-    else lines.push({ text: source.quote ? `«${source.quote}»${at ? `، ${at}` : ''}` : at, ...words, ...(words.words && at ? { cite: at } : {}) });
+    else lines.push({ text: source.quote ? `«${source.quote}»${at ? `، ${at}` : ''}` : at, ...words, ...((words.words || words.cited) && at ? { cite: at } : {}) });
     groups.set(title, lines);
     const printed = editions.get(title) ?? [];
     if (source.edition && !printed.includes(source.edition)) editions.set(title, [...printed, source.edition]);
