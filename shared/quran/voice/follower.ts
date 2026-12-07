@@ -1,6 +1,6 @@
 import { bestPath, FRAME_SECONDS } from './ctc';
 import { followRecitation } from './follow';
-import { MelStream, SAMPLE_RATE } from './logMel';
+import { MAX_FRAMES, MelStream, SAMPLE_RATE } from './logMel';
 
 export type Listen = (mel: Float32Array, frames: number) => Promise<{ logprobs: Float32Array; frames: number }>;
 export type WordVerdict = 'right' | 'wrong' | 'skipped' | 'forgotten';
@@ -35,11 +35,18 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
       if (level > loudest * VOICE_SHARE && level > SILENCE_LEVEL) lastVoice = heardSeconds;
     }
   };
+  let generation = 0;
   const step = async (): Promise<WordEvent[]> => {
-    if (next >= words.length) return [];
+    if (next >= words.length) {
+      from = stream.seconds;
+      stream.forget(from);
+      return [];
+    }
     const window = stream.since(from);
     if (window.frames * FRAME_SECONDS / 2 < SHORTEST_SECONDS) return [];
+    const asked = generation;
     const output = await listen(window.mel, window.frames);
+    if (asked !== generation) return [];
     const heard = bestPath(output.logprobs, output.frames, symbols);
     const now = stream.seconds;
     const quiet = now - Math.max(lastVoice, from);
@@ -55,8 +62,8 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
     if (events.length) {
       const until = Math.max(...followed.slice(0, done).map(word => word.until));
       from = until >= 0 ? window.start + heard.times[until] + FRAME_SECONDS : now;
-    } else if (quiet >= FORGET_SECONDS) {
-      events.push({ word: next, heard: 'forgotten' });
+    } else if (quiet >= FORGET_SECONDS || window.frames >= MAX_FRAMES) {
+      events.push({ word: next, heard: quiet >= FORGET_SECONDS ? 'forgotten' : 'wrong' });
       from = now;
     }
     next += events.length;
@@ -66,6 +73,7 @@ export function createFollower({ listen, symbols }: { listen: Listen; symbols: r
   const follow = (upcoming: readonly string[], { fresh }: { fresh: boolean }) => {
     words = upcoming;
     next = 0;
+    generation++;
     if (!fresh) return;
     from = stream.seconds;
     stream.forget(from);

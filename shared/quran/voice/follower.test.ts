@@ -34,3 +34,17 @@ describe('a word the reciter does not say', () => {
     expect(await play(hum(FORGET_SECONDS + 1))).toEqual([]);
   });
 });
+
+describe('a new place to follow from', () => {
+  it('drops what the model was hearing for the old place', async () => {
+    let release: () => void = () => {};
+    const waiting: Listen = (mel, frames) => new Promise(resolve => { release = () => resolve(hearsNothing(mel, frames)); });
+    const follower = createFollower({ listen: waiting, symbols: SYMBOLS });
+    follower.follow(['بِسۡمِ'], { fresh: false });
+    follower.hear(new Float32Array((FORGET_SECONDS + 1) * SAMPLE_RATE));
+    const heard = follower.step();
+    follower.follow(['ٱللَّهِ'], { fresh: true });
+    release();
+    expect(await heard).toEqual([]);
+  });
+});

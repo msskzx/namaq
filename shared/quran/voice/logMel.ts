@@ -138,7 +138,7 @@ export class MelStream {
   }
 
   forget(seconds: number) {
-    const drop = Math.min(this.frames - 1, Math.round(seconds * SAMPLE_RATE / HOP) - this.dropped - WINDOW / HOP);
+    const drop = Math.min(this.frames - 1, Math.round(seconds * SAMPLE_RATE / HOP) - this.dropped - Math.ceil(WINDOW / HOP));
     if (drop <= 0) return;
     this.samples.copyWithin(0, drop * HOP, this.length);
     this.length -= drop * HOP;

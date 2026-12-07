@@ -173,6 +173,7 @@ describe('the words a reciter says at each step', () => {
         if (step.place === null) expect(shown, `page ${n} ${step.key}`).toEqual([]);
         else expect(shown, `page ${n} ${step.key}`).toEqual([...step.words, ...shown.slice(1).filter(word => word === '۞')]);
         at = next;
+        expect(spokenSteps(model, at, BASMALA), `page ${n}`).toEqual(spoken.slice(spoken.indexOf(step) + 1));
       }
       expect(reciteView(model, at).upcoming, `page ${n}`).toBeNull();
     }

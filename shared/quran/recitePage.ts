@@ -88,9 +88,11 @@ export function spokenSteps(model: PageModel, position: RecitePosition, basmala:
   return model.order.slice(model.order.indexOf(upcoming)).flatMap(key => {
     const lead = key.endsWith(':1') ? titled.get(Number(key.split(':')[0])) ?? 0 : 0;
     const texts = model.lines.flatMap(line => line?.filter(group => group.word && `${group.surah}:${group.ayah}` === key).map(group => group.word!) ?? []);
-    const titleSteps: SpokenStep[] = Array.from({ length: lead }, (_, at) => ({ key, place: null, words: at + 1 === TITLE_STEPS_WITH_BASMALA ? [...basmala] : [] }));
-    const wordSteps = texts.flatMap((word, at): SpokenStep[] => (isSign(word) ? [] : [{ key, place: texts.slice(0, at).filter(text => !isSign(text)).length, words: [word] }]));
-    return [...titleSteps, ...wordSteps].slice(key === upcoming ? position.words : 0);
+    const after = key === upcoming ? position.words : 0;
+    const titleSteps: SpokenStep[] = Array.from({ length: lead }, (_, at) => ({ key, place: null, words: at + 1 === TITLE_STEPS_WITH_BASMALA ? [...basmala] : [] }))
+      .filter((_, at) => at + 1 > after);
+    const wordSteps = texts.flatMap((word, at): SpokenStep[] => (isSign(word) || lead + at + 1 <= after ? [] : [{ key, place: texts.slice(0, at).filter(text => !isSign(text)).length, words: [word] }]));
+    return [...titleSteps, ...wordSteps];
   });
 }
 

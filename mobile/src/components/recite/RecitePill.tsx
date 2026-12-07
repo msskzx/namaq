@@ -17,7 +17,7 @@ const VOICE_LABEL = {
   denied: 'اسمح لنمق بالميكروفون من إعدادات الهاتف',
   ready: 'سمّع بصوتك وتظهر الكلمات كلما قرأتها',
   missing: 'سمّع بصوتك: يُنزَّل نموذج الاستماع مرة واحدة (٢٣ ميغابايت)',
-  downloading: 'يُنزَّل نموذج الاستماع',
+  downloading: 'يُنزَّل نموذج الاستماع، المس للإلغاء',
   failed: 'تعذّر تنزيل نموذج الاستماع، المس للمحاولة مرة أخرى',
   unavailable: '',
 } as const;
@@ -46,7 +46,7 @@ export default function RecitePill({ recite, voice, writing, onWriting, onClose,
     {lead}
     <Control {...look} Icon={ChevronLeft} label="أظهر الكلمة التالية" name="كلمة" disabled={recite.done} onPress={recite.nextWord} />
     {!recite.party && <Control {...look} Icon={next.Icon} label={next.label} name={next.name} disabled={ended && !more} onPress={recite.nextAyah} />}
-    {voice?.available && <Control {...look} Icon={Mic} label={VOICE_LABEL[voice.on ? 'on' : voice.denied ? 'denied' : voice.state]} name="صوت" on={voice.on} disabled={writing || voice.state === 'downloading' || !!recite.view?.gap} onPress={voice.toggle} />}
+    {voice?.available && <Control {...look} Icon={Mic} label={VOICE_LABEL[voice.on ? 'on' : voice.starting ? (voice.state === 'downloading' ? 'downloading' : 'on') : voice.denied ? 'denied' : voice.state]} name="صوت" on={voice.on || voice.starting} disabled={writing || !!recite.view?.gap} onPress={voice.toggle} />}
     <Control {...look} Icon={PenLine} label={writing ? 'أوقف الكتابة' : recite.pen === 'whole' ? 'اكتب كل آية كاملة' : 'اكتب أول كل آية وآخرها'} name="اكتب" on={writing} disabled={recite.party || !!voice?.on} onPress={onWriting} />
     <Control {...look} Icon={Undo2} label="ارجع خطوة" name="تراجع" disabled={recite.atStart} onPress={recite.back} />
     {onRestart && <Control {...look} Icon={RotateCcw} label="أخفِ الصفحة وسمّع من أولها" name="أعد الصفحة" onPress={onRestart} />}
