@@ -2,8 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ChoiceKind } from './choiceKinds';
 
 // see docs/plans/quiz-pools.md
-const SLOW_KINDS = ['COMPARE', 'RECITE', 'LEXICON_ROOT', 'TARAJIM_NASAB_FILL', 'TARAJIM_VIRTUE'];
-
 const WHOLE = 0.9;
 const BIG = 500;
 const READS_PER_PERSON = 300;
@@ -88,21 +86,14 @@ async function scans(id: string): Promise<string[]> {
 
 describe('a quiz kind reads no whole book to ask one question; data-only work goes in quizPools() (owner, 2026-12-07)', async () => {
   const { kinds, onLoad } = await freshKinds();
-  const ids = kinds.map(kind => kind.id);
 
   it('loading the quiz kinds reads no whole book', () => {
     expect(onLoad, 'a module of a quiz kind scans a book at load: build this in quizPools() (shared/quiz/pools.ts)').toEqual([]);
   });
 
-  it('knows every slow kind it excuses', () => {
-    for (const id of SLOW_KINDS) expect(ids, id).toContain(id);
-  });
-
-  for (const id of ids) {
+  for (const { id } of kinds) {
     it(id, async () => {
-      const found = await scans(id);
-      if (SLOW_KINDS.includes(id)) expect(found, `${id} no longer scans a whole book on one question: take it off SLOW_KINDS`).not.toEqual([]);
-      else expect(found, `${id}: build this in quizPools() (shared/quiz/pools.ts), then draw from POOLS`).toEqual([]);
+      expect(await scans(id), `${id}: build this in quizPools() (shared/quiz/pools.ts), then draw from POOLS`).toEqual([]);
     }, 60_000);
   }
 });

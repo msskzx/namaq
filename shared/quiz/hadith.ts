@@ -6,6 +6,7 @@ import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
 import { narratorWords } from '../hadith/fortyText';
 import { uniqueSources, type QuizSource } from './sources';
+import { POOLS } from './poolData';
 
 export const HADITH_NARRATOR = 'HADITH_NARRATOR';
 export const HADITH_NARRATOR_NAME = 'من راوي الحديث؟';
@@ -133,32 +134,46 @@ const chainOf = (record: FortyRecord) => {
   return nodes.map(node => ({ name: node.label, by: record.isnad!.edges.find(edge => edge.from === node.id)?.label ?? '' }));
 };
 
-export function chainQuestions(random: Random): ChoiceQuestion[] {
-  const chains = bukhari().flatMap(({ entry, record }) => (record.isnad ? [{ entry, record, chain: chainOf(record) }] : []));
-  return shuffle(chains.flatMap(({ entry, record, chain }) => {
+type Chain = { entry: FortyEntry; record: FortyRecord; chain: ReturnType<typeof chainOf> };
+let chainList: Chain[] | undefined;
+const chains = () => (chainList ??= bukhari().flatMap(({ entry, record }) => (record.isnad ? [{ entry, record, chain: chainOf(record) }] : [])));
+
+export type ChainAsk = [chain: number, at: number, wrong: string[]];
+
+export function chainAsks(): ChainAsk[] {
+  const all = chains();
+  return all.flatMap(({ entry, record, chain }, which) => {
     const told = bare(entry.records.map(each => each.text).join(' ')).replace(/[أإآٱ]/g, 'ا');
     return chain.slice(1, -1).flatMap((link, k) => {
       const at = k + 1;
       if (ownFather(link.name)) return [];
-      const near = (spread: number) => chains.filter(other => other.record !== record)
+      const near = (spread: number) => all.filter(other => other.record !== record)
         .flatMap(other => other.chain.slice(Math.max(1, at - spread), Math.min(other.chain.length - 1, at + spread + 1)).map(each => each.name))
         .filter(name => !ownFather(name) && !chain.some(own => maySame(own.name, name)) && !told.includes(nameKey(name)));
       const pool = near(1).length >= CHOICES - 1 ? near(1) : near(chain.length);
       const wrong = pool.filter((name, i) => pool.findIndex(other => maySame(other, name)) === i).map(shownName);
-      const shown = chain.map((each, i) => `${plain(each.by)} ${i === at ? '…' : plain(each.name)}`).join('، ');
-      const question = choose(`${record.number}:${at}`, HADITH_CHAIN, `${recordName(record, num)}:\n${shown}\nمن حدّث به في موضع «…»؟`, shownName(link.name), wrong,
-        { sources: sources(entry, record) }, entry, random);
-      return question ? [question] : [];
+      const right = bare(shownName(link.name));
+      return new Set(wrong.map(bare).filter(label => label !== right)).size >= CHOICES - 1 ? [[which, at, wrong] as ChainAsk] : [];
     });
-  }), random);
+  });
 }
+
+function chainQuestion([which, at, wrong]: ChainAsk, random: Random): ChoiceQuestion {
+  const { entry, record, chain } = chains()[which];
+  const shown = chain.map((each, i) => `${plain(each.by)} ${i === at ? '…' : plain(each.name)}`).join('، ');
+  return choose(`${record.number}:${at}`, HADITH_CHAIN, `${recordName(record, num)}:\n${shown}\nمن حدّث به في موضع «…»؟`, shownName(chain[at].name), wrong,
+    { sources: sources(entry, record) }, entry, random)!;
+}
+
+export const chainQuestions = (random: Random, limit = Infinity): ChoiceQuestion[] =>
+  shuffle(POOLS.hadithChain, random).slice(0, limit).map(ask => chainQuestion(ask, random));
 
 export const hadithChainQuiz: ChoiceKind = {
   id: HADITH_CHAIN,
   name: HADITH_CHAIN_NAME,
   party: true,
-  questions: (_scope, _difficulty, random, limit = Infinity) => chainQuestions(random).slice(0, limit),
-  count: () => chainQuestions(Math.random).length,
+  questions: (_scope, _difficulty, random, limit = Infinity) => chainQuestions(random, limit),
+  count: () => POOLS.hadithChain.length,
 };
 
 export function unitSource(unit: Pick<HadithUnitView, 'book' | 'compiler' | 'kitab' | 'bab'>): QuizSource {

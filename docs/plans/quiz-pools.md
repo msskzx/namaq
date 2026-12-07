@@ -39,16 +39,16 @@ is small enough to read whole.
 It passes or fails on read counts, not on time, so a slow machine does not
 change the verdict (it can only hit the 60 s limit per kind).
 
-`SLOW_KINDS` lists the kinds that still scan today. The list only shrinks: a
-kind leaves it in the PR that moves its scan into `quizPools()`, and the test
-fails if a listed kind stops scanning without being taken off. Adding a kind
-to it is refused in review, as with the repo's other shrink-only lists.
+When the guard came in, five kinds still scanned (COMPARE, RECITE,
+LEXICON_ROOT, TARAJIM_NASAB_FILL, TARAJIM_VIRTUE). They were moved to
+`quizPools()` right after, so every kind must now pass.
 
 The second seed catches a scan that only some draws reach; most scans are
 cached after the first call.
 
 ## Not caught
 
-`HADITH_CHAIN` builds every chain question on each call (60 to 109 ms) by
-comparing chains in pairs. Its data is small, so no read count shows it. It is
-moved to `quizPools()` with the slow kinds, by hand.
+A kind that does slow work on small data shows no read count. `HADITH_CHAIN`
+was one: it compared all chains in pairs on every call (60 to 109 ms). It was
+moved to `quizPools()` by hand (`chainAsks`). Such a kind is found by
+measuring first-question time, as the start-up work did (PR #1488).
