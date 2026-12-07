@@ -43,8 +43,8 @@ flowchart RL
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:91](../../mobile/src/components/stories/StoryParts.tsx#L91) |
 | `SahihPage` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:52](../../mobile/src/screens/hadithSahih.tsx#L52) |
 |  | افتح ‹› ‹› | [حديث الأربعين](hadith-forty.md) | [screens/hadithSahih.tsx:54](../../mobile/src/screens/hadithSahih.tsx#L54) |
-| `InHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:77](../../mobile/src/screens/hadithSahih.tsx#L77) |
-| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:108](../../mobile/src/screens/hadithSahih.tsx#L108) |
+| `InHadith` | ‹› · ‹› | [صفحة الآية](ayah.md) | [screens/hadithSahih.tsx:78](../../mobile/src/screens/hadithSahih.tsx#L78) |
+| `HadithSahihScreen` | (back) | [الحديث](hadith.md) | [screens/hadithSahih.tsx:110](../../mobile/src/screens/hadithSahih.tsx#L110) |
 
 ## Sheets
 

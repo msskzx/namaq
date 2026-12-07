@@ -4215,7 +4215,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 77,
+  "line": 78,
   "owner": "InHadith",
   "key": "onPress",
   "label": "‹› · ‹›",
@@ -4228,7 +4228,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 108,
+  "line": 110,
   "owner": "HadithSahihScreen",
   "key": "back",
   "label": null,

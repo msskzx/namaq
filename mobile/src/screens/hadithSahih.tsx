@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FlatList, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
@@ -20,7 +20,7 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { openAyahPage, goTo } from '@/lib/ways';
-import { SAHIH, fortyOf, isSahihSlug, rememberOpened, useSahihText } from '@/lib/sahih';
+import { SAHIH, fortyOf, isSahihSlug, rememberOpened, useLinkedHadith, useSahihText } from '@/lib/sahih';
 import { SahihDownload, SahihHadithView, SahihHead } from '@/components/Sahih';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
@@ -28,7 +28,7 @@ import { compilerOf, recordedIn } from '@shared/hadith';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith: SahihHadith; width: number; palette: Palette }) {
+function SahihPage({ book, hadith, width, below, palette }: { book: SahihIndex; hadith: SahihHadith; width?: number; below?: ReactNode; palette: Palette }) {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
@@ -36,7 +36,7 @@ function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith:
   const forty = fortyOf(book.slug, hadith.n);
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(each => num(each)).join(' - ');
   return (
-    <ScrollView style={{ width, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
+    <ScrollView style={width ? { width, direction: 'rtl' } : { flex: 1, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
       <SahihHead book={book} n={hadith.n} also={hadith.also} palette={palette} />
       <SharedCard palette={palette} shareLabel={`شارك ${book.title} ${num(hadith.n)}`}
         shareHead={<ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />}>
@@ -56,6 +56,7 @@ function SahihPage({ book, hadith, width, palette }: { book: SahihIndex; hadith:
           ))}
         </View>
       )}
+      {below}
     </ScrollView>
   );
 }
@@ -87,6 +88,7 @@ export default function HadithSahihScreen() {
   const { book: slug = '', n: at = '' } = useLocalSearchParams<{ book?: string; n?: string }>();
   const book = isSahihSlug(slug) ? SAHIH[slug] : undefined;
   const { state, text } = useSahihText(book?.slug);
+  const linked = useLinkedHadith(book?.slug, Number(at), state !== 'on');
   const all = useMemo(() => text?.kitabs.flatMap(file => file.hadith) ?? [], [text]);
   const start = useMemo(() => {
     const found = text ? findHadith(text, Number(at)) : undefined;
@@ -94,7 +96,7 @@ export default function HadithSahihScreen() {
   }, [text, all, at]);
   const [index, setIndex] = useState(-1);
   const shown = index >= 0 ? index : start;
-  const hadith = all[shown];
+  const hadith = all[shown] ?? linked.hadith;
   useOnChange([book, hadith], () => { if (book && hadith) rememberOpened(book.slug, hadith.n); });
   const [width, setWidth] = useState(0);
   const list = useRef<FlatList<SahihHadith>>(null);
@@ -111,6 +113,8 @@ export default function HadithSahihScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
       {!book ? null
+        : linked.hadith ? <SahihPage book={book} hadith={linked.hadith} below={<SahihDownload slug={book.slug} state={state} around palette={palette} />} palette={palette} />
+        : linked.reading ? <LoadingDots fill />
         : state !== 'on' ? <View style={{ padding: 16, paddingTop: topSpace + 16 }}><SahihDownload slug={book.slug} state={state} palette={palette} /></View>
         : !text ? <LoadingDots fill />
         : start < 0 ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'center', padding: 16, paddingTop: topSpace + 16 }}>{`ليس في ${book.title} المطبوع حديث بهذا الرقم.`}</Text>
