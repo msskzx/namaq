@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import source from './evidence.json';
 import answers from '../../data/quran/mutashabihAnswers';
+import quotes from '../../data/quran/mutashabihQuotes';
 import kirmani from '../../data/quran/mutashabihKirmani';
 import iskafi from '../../data/quran/mutashabihIskafi';
 import zubayr from '../../data/quran/mutashabihZubayr';
@@ -67,7 +68,7 @@ describe('cardAnswers', () => {
     const order = ['I', 'K', 'G'];
     let twice = 0;
     for (const citations of groups.values()) {
-      const shown = cardAnswers(citations, shipped);
+      const shown = cardAnswers(citations, shipped, quotes.cited);
       expect(shown.map(answer => order.indexOf(answer.book))).toEqual([...shown.map(answer => order.indexOf(answer.book))].sort());
       expect(new Set(shown.map(answer => answer.book)).size).toBe(shown.length);
       for (const answer of shown) {

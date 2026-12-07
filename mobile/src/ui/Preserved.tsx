@@ -14,8 +14,8 @@ type Search = { key: string; width: number; cap: number; fits: number; over: num
 // see docs/release-plan.md
 export type Marks = { runs: (text: string) => readonly { text: string; mark?: string }[]; looks: Readonly<Record<string, TextStyle>> };
 
-export default function Preserved({ passage, quran, style, lines, lit = [], band, selectable = !lines, apart = false, marks, quranOpen = false, onQuran }: { passage: Passage | readonly Passage[]; quran: string;
-  style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; apart?: boolean; marks?: Marks;
+export default function Preserved({ passage, quran, style, lines, lit = [], band, selectable = !lines, between = ' ', marks, quranOpen = false, onQuran }: { passage: Passage | readonly Passage[]; quran: string;
+  style?: TextStyle; lines?: number; lit?: readonly string[]; band?: string; selectable?: boolean; between?: string; marks?: Marks;
   quranOpen?: boolean; onQuran?: () => void }) {
   const pieces: readonly Passage[] = 'book' in passage ? [passage] : passage;
   const marked = (text: string) => {
@@ -27,7 +27,7 @@ export default function Preserved({ passage, quran, style, lines, lit = [], band
   const texts = pieces.map(piece => bookText(piece.text));
   const body = (shown: readonly (readonly Run[])[], cut: boolean) => shown.map((runs, at) => (
     <Text key={at}>
-      {at > 0 ? (apart ? '\n' : ' ') : ''}
+      {at > 0 ? between : ''}
       {runs.map((run, i) => (run.quran
         ? (onQuran ? <Text key={i} onPress={onQuran}><QuranWords style={{ color: quran }}>{marked(run.text)}</QuranWords></Text> : <QuranWords key={i} style={{ color: quran }}>{marked(run.text)}</QuranWords>)
         : litRuns(run.text, lit).map((part, j) => <Text key={`${i}-${j}`} style={part.lit && band ? { backgroundColor: band } : undefined}>{marked(part.text)}</Text>)))}

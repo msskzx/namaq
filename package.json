@@ -32,6 +32,7 @@
     "quran:book-pages": "tsx scripts/quran/buildBookPages.ts",
     "quran:mutashabih-books": "tsx scripts/quran/buildMutashabihBooks.ts",
     "quran:mutashabih-answers": "tsx scripts/quran/buildMutashabihAnswers.ts",
+    "quran:mutashabih-quotes": "tsx scripts/quran/buildMutashabihQuotes.ts",
     "quran:itqan-balagha": "tsx scripts/quran/buildItqanBalagha.ts",
     "quran:balagha-terms": "tsx scripts/quran/buildBalaghaTerms.ts",
     "lexicon:maqayis": "tsx scripts/lexicon/buildMaqayis.ts",

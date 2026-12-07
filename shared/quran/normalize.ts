@@ -66,17 +66,15 @@ export const affixForms = (folded: string) => {
 };
 
 const MARK = /[ً-ْٰ]/u;
-export function markless(text: string): { bare: string; printed: (from: number, to: number) => string } {
+export function markless(text: string): { bare: string; place: (from: number, to: number) => [number, number]; printed: (from: number, to: number) => string } {
   const at: number[] = [];
   let bare = '';
   for (let i = 0; i < text.length; i++) if (!MARK.test(text[i])) { at.push(i); bare += text[i]; }
   at.push(text.length);
-  return {
-    bare,
-    printed: (from, to) => {
-      let end = at[to];
-      while (end < text.length && MARK.test(text[end])) end++;
-      return text.slice(at[from], end);
-    },
+  const place = (from: number, to: number): [number, number] => {
+    let end = at[to];
+    while (end < text.length && MARK.test(text[end])) end++;
+    return [at[from], end];
   };
+  return { bare, place, printed: (from, to) => text.slice(...place(from, to)) };
 }
