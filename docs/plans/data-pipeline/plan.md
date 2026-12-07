@@ -143,6 +143,7 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 - `concurrency` with `cancel-in-progress`, so a new push cancels the old run.
 - `data:check` and the stale-file test join when they exist.
 - Visible but not required until main is green; then required.
+- Since 2026-12-07 a pull request into `main` skips website-only lint, type checks and tests; `release-2` runs them all (docs/branches.md, "CI").
 
 ## Order of work
 

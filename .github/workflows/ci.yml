@@ -1,4 +1,4 @@
-# see docs/plans/data-pipeline/plan.md, "CI"
+# see docs/plans/data-pipeline/plan.md, "CI"; which checks run per branch: docs/branches.md, "CI"
 name: CI
 
 on:
@@ -12,6 +12,8 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      SCOPE: ${{ (github.base_ref || github.ref_name) == 'main' && 'app' || 'full' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,10 +39,20 @@ jobs:
         with:
           path: .cache/inputs
           key: pinned-inputs-${{ hashFiles('data/inputs.lock.json') }}
-      - run: npx prisma generate
-      - run: npm run lint
-      - run: npx tsc --noEmit
-      - run: npm test
+      - if: env.SCOPE == 'full'
+        run: npx prisma generate
+      - if: env.SCOPE == 'full'
+        run: npm run lint
+      - if: env.SCOPE == 'full'
+        run: npx tsc --noEmit
+      - if: env.SCOPE == 'full'
+        run: npm test
+      - if: env.SCOPE == 'app'
+        run: npm run lint:app
+      - if: env.SCOPE == 'app'
+        run: npm run typecheck:app
+      - if: env.SCOPE == 'app'
+        run: npm run test:app
 
   mobile:
     runs-on: ubuntu-latest
