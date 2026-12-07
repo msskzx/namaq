@@ -29,9 +29,10 @@ describe('appScope', () => {
       'src/components/Page.tsx': "import Link from 'next/link';\nexport const Page = Link;\n",
       'src/components/Page.test.tsx': "import { Page } from './Page';\n",
     });
-    expect(appScope(root)).toEqual({
+    expect(appScope(root)).toMatchObject({
       neededSrc: ['src/lib/model/check.ts'],
       websiteTests: ['src/components/Page.test.tsx'],
+      appSrcTests: ['src/lib/model/check.test.ts'],
     });
   });
 
@@ -53,6 +54,24 @@ describe('appScope', () => {
       'mobile/src/lib/theme.test.ts': "import { theme } from '@/lib/theme';\n",
     });
     expect(appScope(root).websiteTests).toEqual([]);
+  });
+
+  it('reads imports as code, so type-only names, comments and import-like text in strings decide nothing', () => {
+    const root = repo({
+      'scripts/build.ts': [
+        "import { type PrismaClient } from '@prisma/client';",
+        'import {',
+        "  rows, // don't drop this edge",
+        "} from '../src/lib/rows';",
+        "export const sample = `",
+        "import Link from 'next/link';",
+        '`;',
+        '',
+      ].join('\n'),
+      'src/lib/rows.ts': 'export const rows = 1;\n',
+      'src/lib/rows.test.ts': "import { rows } from './rows';\n",
+    });
+    expect(appScope(root)).toMatchObject({ neededSrc: ['src/lib/rows.ts'], websiteTests: [] });
   });
 
   it('keeps the data pipeline tests of this repository in the app scope', () => {

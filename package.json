@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "next lint --dir src --dir shared --dir scripts",
     "lint:app": "next lint --dir shared --dir scripts $(node scripts/ci/testScope.mjs lint-args)",
-    "typecheck:app": "tsc --noEmit -p tsconfig.app.json",
+    "typecheck:app": "tsc --noEmit -p $(node scripts/ci/testScope.mjs typecheck-config)",
     "test": "vitest run",
     "test:app": "TEST_SCOPE=app vitest run",
     "test:watch": "vitest",

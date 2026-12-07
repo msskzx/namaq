@@ -1,16 +1,16 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 export const APP_ROOTS = ['shared', 'scripts', 'mobile', 'e2e', 'data', 'party'];
+const APP_TYPECHECK = ['shared/**/*.ts', 'shared/**/*.tsx', 'scripts/**/*.ts', 'scripts/**/*.mts', 'e2e/**/*.ts', 'data/**/*.ts'];
 const WEBSITE_ONLY_FILES = ['next.config.ts'];
 const WEBSITE_PACKAGES = /^(next|next\/.*|@prisma\/.*|neo4j-driver|@neo4j-nvl\/.*|react-dom|@testing-library\/(react|dom|user-event|jest-dom))$/;
 const CODE = /\.(m?ts|tsx|mjs|js)$/;
 const TEST = /\.test\.tsx?$/;
 const LIVE_TEST = /\.live\.test\.ts$/;
 const RESOLVE_AS = ['', '.ts', '.tsx', '.mts', '.mjs', '.js', '.json', '/index.ts', '/index.tsx'];
-const TYPE_ONLY = /^\s*(?:import|export)\s+type\b[^;'"=]*\bfrom\s*['"][^'"]+['"]/gm;
-const SPECIFIER = /^\s*(?:import|export)\b[^;'"=]*?\bfrom\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]|\b(?:import|require|vi\.mock)\s*\(\s*['"]([^'"]+)['"]/gm;
 
 function walk(root, dir) {
   if (!existsSync(join(root, dir))) return [];
@@ -36,15 +36,45 @@ function resolveLocal(root, from, specifier) {
   return RESOLVE_AS.map(ending => base + ending).find(path => existsSync(join(root, path)) && statSync(join(root, path)).isFile()) ?? null;
 }
 
+const DYNAMIC = new Set(['require', 'mock']);
+
+function typeOnly(node) {
+  if (ts.isImportDeclaration(node)) {
+    const clause = node.importClause;
+    if (!clause) return false;
+    if (clause.isTypeOnly) return true;
+    const named = clause.namedBindings;
+    return !clause.name && named !== undefined && ts.isNamedImports(named) && named.elements.length > 0 && named.elements.every(element => element.isTypeOnly);
+  }
+  if (node.isTypeOnly) return true;
+  const named = node.exportClause;
+  return named !== undefined && ts.isNamedExports(named) && named.elements.length > 0 && named.elements.every(element => element.isTypeOnly);
+}
+
+function specifiersOf(file, text) {
+  const found = [];
+  const visit = node => {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      found.push({ specifier: node.moduleSpecifier.text, value: !typeOnly(node) });
+    } else if (ts.isCallExpression(node) && node.arguments.length > 0 && ts.isStringLiteralLike(node.arguments[0])) {
+      const callee = node.expression;
+      const name = callee.kind === ts.SyntaxKind.ImportKeyword ? 'import' : ts.isIdentifier(callee) ? callee.text : ts.isPropertyAccessExpression(callee) ? callee.name.text : '';
+      if (name === 'import' || DYNAMIC.has(name)) found.push({ specifier: node.arguments[0].text, value: true });
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS));
+  return found;
+}
+
 function readImports(root, file) {
-  const text = readFileSync(join(root, file), 'utf8');
-  const specifiersIn = code => [...code.matchAll(SPECIFIER)].map(match => match[1] ?? match[2] ?? match[3]);
-  const local = specifiers => specifiers.map(specifier => resolveLocal(root, file, specifier)).filter(path => path !== null);
-  const valueSpecifiers = specifiersIn(text.replace(TYPE_ONLY, ''));
+  const found = specifiersOf(file, readFileSync(join(root, file), 'utf8'));
+  const local = list => list.map(({ specifier }) => resolveLocal(root, file, specifier)).filter(path => path !== null);
+  const values = found.filter(({ value }) => value);
   return {
-    files: local(specifiersIn(text)),
-    valueFiles: local(valueSpecifiers),
-    websitePackage: valueSpecifiers.some(specifier => WEBSITE_PACKAGES.test(specifier) || aliasBase(file, specifier)?.startsWith('src/generated/')),
+    files: local(found),
+    valueFiles: local(values),
+    websitePackage: values.some(({ specifier }) => WEBSITE_PACKAGES.test(specifier) || aliasBase(file, specifier)?.startsWith('src/generated/')),
   };
 }
 
@@ -80,15 +110,31 @@ export function appScope(root) {
     if (websiteOnly(test)) return true;
     return importsOf(test).files.some(file => !file.startsWith('mobile/') && !file.startsWith('shared/') && !reached.has(file) && !TEST.test(file));
   }).sort();
-  return { neededSrc, websiteTests };
+  const appSrcTests = allTests.filter(test => test.startsWith('src/') && !websiteTests.includes(test)).sort();
+  return { neededSrc, websiteTests, appSrcTests };
+}
+
+function writeTypecheckConfig(root, files) {
+  const dir = join(root, '.cache');
+  mkdirSync(dir, { recursive: true });
+  const path = join(dir, 'tsconfig.app.json');
+  const config = {
+    extends: '../tsconfig.json',
+    compilerOptions: { tsBuildInfoFile: './tsconfig.app.tsbuildinfo' },
+    include: [...APP_TYPECHECK.map(glob => `../${glob}`), ...files.map(file => `../${file}`)],
+  };
+  writeFileSync(path, JSON.stringify(config, null, 2));
+  return path;
 }
 
 const main = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (main) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-  const { neededSrc, websiteTests } = appScope(root);
+  const { neededSrc, websiteTests, appSrcTests } = appScope(root);
+  const srcToCheck = [...neededSrc.filter(file => CODE.test(file)), ...appSrcTests];
   const what = process.argv[2];
-  if (what === 'lint-args') console.log(neededSrc.filter(file => CODE.test(file)).map(file => `--file ${file}`).join(' '));
+  if (what === 'lint-args') console.log(srcToCheck.map(file => `--file ${file}`).join(' '));
+  else if (what === 'typecheck-config') console.log(relative(root, writeTypecheckConfig(root, srcToCheck)));
   else if (what === 'website-tests') console.log(websiteTests.join('\n'));
-  else console.log(`src files the app and data pipeline need: ${neededSrc.length}\nwebsite-only test files: ${websiteTests.length}`);
+  else console.log(`src files the app and data pipeline need: ${neededSrc.length}\nsrc test files kept for the app: ${appSrcTests.length}\nwebsite-only test files: ${websiteTests.length}`);
 }
