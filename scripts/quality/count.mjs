@@ -2,17 +2,24 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
+import { complexityTables, measureComplexity, STANDARD } from './complexity.mjs';
+import { featureMapCounts } from './featureMap.mjs';
+import { shrinkOnlyLists } from './lists.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
 const AREAS = { app: 'mobile/src', shared: 'shared', website: 'src', scripts: 'scripts' };
+const LINTED = { app: 'mobile/src', shared: 'shared', scripts: 'scripts' };
+const APP_LIB = join(root, 'mobile/src/lib');
+const wants = flag => process.argv.includes(flag) || process.argv.includes('--all');
 const SKIP = new Set(['node_modules', 'generated', '.next', '.expo']);
 
-const filesUnder = dir => readdirSync(dir).flatMap(name => {
+const codeUnder = dir => readdirSync(dir).flatMap(name => {
   if (SKIP.has(name)) return [];
   const path = join(dir, name);
-  if (statSync(path).isDirectory()) return filesUnder(path);
-  return /\.(ts|tsx|mjs|js)$/.test(name) && !/\.test\.(ts|tsx)$/.test(name) ? [path] : [];
+  if (statSync(path).isDirectory()) return codeUnder(path);
+  return /\.(ts|tsx|mjs|js)$/.test(name) ? [path] : [];
 });
+const isTest = path => /\.test\.(ts|tsx)$/.test(path);
 
 const commentsOf = (file, text) => {
   const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : file.endsWith('.ts') ? ts.ScriptKind.TS : ts.ScriptKind.JS;
@@ -40,9 +47,9 @@ const commentsOf = (file, text) => {
 
 const count = (text, pattern) => (text.match(pattern) ?? []).length;
 
-const rows = Object.entries(AREAS).map(([area, dir]) => {
-  const files = filesUnder(join(root, dir));
-  const total = { area, files: files.length, commentLines: 0, comments: 0, lintDirectives: 0, useEffect: 0, setTimeout: 0, emptyCatch: 0 };
+const tally = (area, all) => {
+  const files = all.filter(path => !isTest(path));
+  const total = { area, files: files.length, testFiles: all.length - files.length, commentLines: 0, comments: 0, lintDirectives: 0, useEffect: 0, setTimeout: 0, emptyCatch: 0 };
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
     const found = commentsOf(file, text);
@@ -54,11 +61,22 @@ const rows = Object.entries(AREAS).map(([area, dir]) => {
     total.emptyCatch += count(text, /catch\s*(\([^)]*\))?\s*\{\s*\}/g) + count(text, /\.catch\(\s*(\(\s*\w*\s*\)|\w+)\s*=>\s*(\{\s*\}|undefined|null)\s*\)|\.catch\(function\s*\(\w*\)\s*\{\s*\}\)/g);
   }
   return total;
+};
+
+const rows = Object.entries(AREAS).flatMap(([area, dir]) => {
+  const all = codeUnder(join(root, dir));
+  const row = tally(area, all);
+  return area === 'app' ? [row, tally('app (outside lib/)', all.filter(path => !path.startsWith(`${APP_LIB}/`)))] : [row];
 });
 
+console.log('Code counts (files and the counts after them leave tests out)');
 console.table(rows);
+console.log('Shrink-only lists and baselines');
+console.table(shrinkOnlyLists(root));
+console.log('Feature map (docs/feature-map.md)');
+console.table(featureMapCounts());
 
-if (process.argv.includes('--lint')) {
+if (wants('--lint')) {
   const run = (cwd, args) => {
     try { return execFileSync('npx', ['eslint', ...args, '-f', 'json'], { cwd, maxBuffer: 1 << 28 }).toString(); }
     catch (error) { if (error.stdout?.length) return error.stdout.toString(); throw error; }
@@ -73,4 +91,15 @@ if (process.argv.includes('--lint')) {
   const app = tally(run(join(root, 'mobile'), ['src', 'scripts']));
   console.log(`app lint: ${app.errors} errors, ${app.warnings} warnings`);
   console.table(Object.entries(app.byRule).sort((a, b) => b[1] - a[1]).map(([rule, n]) => ({ rule, n })));
+}
+
+if (wants('--complexity')) {
+  const { byArea, worst } = complexityTables(await measureComplexity(root, LINTED), LINTED);
+  const standards = Object.entries(STANDARD).map(([measure, { rule, over }]) => `${measure} = ESLint \`${rule}\`, over ${over}`).join('; ');
+  console.log(`Function complexity (${standards}); measured, not enforced`);
+  console.table(byArea);
+  for (const [measure, list] of Object.entries(worst)) {
+    console.log(`Most complex functions, ${measure}`);
+    console.table(list);
+  }
 }
