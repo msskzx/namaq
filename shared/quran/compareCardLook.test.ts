@@ -61,6 +61,7 @@ describe('written differently', () => {
   it('colours a pair the sides write differently in the written colour, under every colour setting', () => {
     const side = (word: string) => ({ ayat: [{ number: 1, words: [word, 'ٱللَّهِ'], marks: { 0: { kind: 'exact' as const, link: '1' }, 1: { kind: 'exact' as const, link: '2' } } }] });
     expect([...writtenLinks({ sides: [{ surah: 2, ayah: 1, ...side('لَعْنَةُ') }, { surah: 3, ayah: 1, ...side('لَعْنَةَ') }] })]).toEqual(['1']);
+    expect([...writtenLinks({ sides: [{ surah: 48, ayah: 4, ...side('حَكِيمٗا') }, { surah: 48, ayah: 7, ...side('حَكِيمًا') }] })]).toEqual([]);
     const many = { side: 1 as const, options: [
       { id: 'a', ayah: side('ٱللَّهِ').ayat[0], shared: side('ٱللَّهِ').ayat[0] },
       { id: 'b', ayah: { number: 2, words: ['مَآ'], marks: { 0: { kind: 'exact' as const, link: '7' } } }, shared: { number: 1, words: ['مَا'], marks: { 0: { kind: 'exact' as const, link: '7' } } } },

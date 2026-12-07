@@ -2,7 +2,6 @@ import { num } from './arabicNumber';
 import { letters, sharedDisplay } from './phraseTrees';
 import { END, type Branch } from './branches';
 import { likeness } from './wordMatch';
-import { bare } from './quranText/ayahWords';
 import { writtenForms } from './writtenForms';
 import type { CardAyah, CardMark, CardSide } from './compareCards';
 
@@ -51,7 +50,7 @@ const flat = (ayat: CardAyah[]): BraidWord[] => ayat.flatMap(ayah => ayah.words.
 })));
 
 const apart = (a: BraidWord, b: BraidWord) => likeness([a.text, b.text]) !== 'exact';
-const signsApart = (a: BraidWord, b: BraidWord) => a.text !== b.text && bare(a.text) === bare(b.text);
+const signsApart = (a: BraidWord, b: BraidWord) => a.text !== b.text && likeness([a.text, b.text]) === 'exact';
 
 export function foldStrands(strands: BraidStrand[]): BraidStrand[] {
   const out = strands.map(strand => ({ kind: strand.kind, a: [...strand.a], b: [...strand.b] }));

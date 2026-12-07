@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { savedBookText } from '@shared/bookText';
 import { cleanSolo, type SoloRun, type SoloSettings } from './quiz';
 import { arrayOf, isBoolean, isNumberIn, isRecord, onLeave, readJson, writeJson } from './storage';
 
@@ -17,7 +18,7 @@ const isRun = (value: unknown): value is SoloRun => {
 const listeners = new Set<() => void>();
 
 export function getRun(): SoloRun | null {
-  if (run === undefined) run = readJson(RUN, isRun) ?? null;
+  if (run === undefined) run = readJson(RUN, isRun, savedBookText) ?? null;
   return run;
 }
 

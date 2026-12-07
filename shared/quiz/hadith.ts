@@ -4,6 +4,7 @@ import { SOURCES } from '../sources';
 import { num } from '../quran/arabicNumber';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
+import { narratorWords } from '../hadith/fortyText';
 import { uniqueSources, type QuizSource } from './sources';
 
 export const HADITH_NARRATOR = 'HADITH_NARRATOR';
@@ -66,15 +67,13 @@ export function narratorQuestions(random: Random): ChoiceQuestion[] {
     const also = new Set([entry.companion, ...(entry.alsoFrom ?? [])].map(bare));
     const wrong = all.map(other => other.entry.companion).filter(name => !also.has(bare(name)));
     const question = choose(`${record.number}`, HADITH_NARRATOR, `${saying}\nعن أي صحابي روى البخاري هذا الحديث؟`, entry.companion, wrong, { sources: sources(entry, record), whose: narrates }, entry, random);
-    return question ? [{ ...question, witness: narratorWitness(entry) }] : [];
+    return question ? [{ ...question, witness: narratorWitness(record) }] : [];
   }), random);
 }
 
-export function narratorWitness(entry: FortyEntry): ChoiceQuestion['witness'] {
-  const lead = entry.text.replace(/^«/, '').match(/^.*?رضي الله (?:تعالى )?(?:عنهما|عنها|عنه)/)?.[0];
-  if (!lead) return undefined;
-  const { name, book } = compilerOf(entry);
-  return { source: `${name}، ${FORTY.books[book].title}`, text: lead, lit: entry.companion };
+export function narratorWitness(record: FortyRecord): ChoiceQuestion['witness'] {
+  const cut = narratorWords(record);
+  return cut && { source: recordName(record, num), ...cut };
 }
 
 function ending(record: FortyRecord) {

@@ -4,8 +4,8 @@ The tree, the matrix and the compare cards each decided on their own whether two
 
 The owner chose (2026-11-14) one rule for every view, in `likeness` in `shared/quran/wordMatch.ts`:
 
-- `exact`: the words are written alike, tatweel aside.
-- `written`: the same letters after `normalizeWord`, written differently. This covers a case ending, the hamza of an alif (`normalizeWord` folds أ, إ, آ and ٱ, not ؤ or ئ), an idgham shadda and a tanween's shape, the marks 0035 already counts.
+- `exact`: the words are written alike, tatweel aside. A tanween written with the mushaf's sign for how it joins the next word (U+0657, U+065E, U+0656) counts as the plain tanween (U+064B, U+064C, U+064D): the owner chose (2026-12-07) that حَكِيمًا in al-Fath 4 and حَكِيمٗا in al-Fath 7 are the same word, since only what follows changes the sign. Each ayah still shows its own sign.
+- `written`: the same letters after `normalizeWord`, written differently. This covers a case ending, the hamza of an alif (`normalizeWord` folds أ, إ, آ and ٱ, not ؤ or ئ), an idgham shadda and a tanween of another kind, the marks 0035 already counts.
 - `root`: shared by root or lemma only.
 
 `sharedByAll` returns `written` beside `exact` and `rooted`, and each link carries its `kind`. Compare cards keep their stored marks and find written pairs when they draw, with `writtenLinks`, partners of a one-to-many card included, so `compareCards.js` is not regenerated.
