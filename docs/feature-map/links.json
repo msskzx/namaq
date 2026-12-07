@@ -4189,7 +4189,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 52,
+  "line": 53,
   "owner": "SahihPage",
   "key": "onOpen",
   "label": null,
@@ -4202,7 +4202,7 @@
  },
  {
   "file": "mobile/src/screens/hadithSahih.tsx",
-  "line": 54,
+  "line": 55,
   "owner": "SahihPage",
   "key": "onPress",
   "label": "افتح ‹› ‹›",
