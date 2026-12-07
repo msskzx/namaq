@@ -80,6 +80,7 @@ export type QuizLook =
   | { view: 'qiraat'; key: string; mark?: undefined }
   | { view: 'tuhfa'; mark?: number }
   | { view: 'bayquniyya'; mark?: number }
+  | { view: 'lexicon'; at: number; mark?: undefined }
   | { view: 'ayat'; keys: string[]; mark?: string }
   | { view: 'page'; page: number; mark?: string }
   | { view: 'order'; juz: number[]; mark?: undefined }

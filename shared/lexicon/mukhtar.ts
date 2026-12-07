@@ -49,6 +49,12 @@ export function mukhtarSentence(index: number, holding: string): Passage | null 
   return sentence ? passage('mukhtar', index, sentence, sentence !== text) : null;
 }
 
+export function mukhtarStretch(index: number, stretch: string): Passage {
+  const text = data.entries[index][4];
+  if (!stretch || !text.includes(stretch)) throw new Error(`mukhtar ${index}: «${stretch}» is not one stretch of the entry`);
+  return passage('mukhtar', index, stretch, stretch !== text);
+}
+
 export const isChapter = (index: number) => !data.entries[index][0] && /^(?:بَابُ|حَرْفُ) /.test(data.entries[index][4]);
 
 const fold = (text: string) => normalizeWord(text).replace(/[ؤئء]/g, 'ا');
