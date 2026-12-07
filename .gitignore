@@ -54,6 +54,7 @@ next-env.d.ts
 
 # end-to-end tests (e2e/)
 /e2e/test-results/
+/test-results/
 /e2e/look/
 /.card-review-log.*
 

@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import bukhari from '@shared/data/hadith/bukhari.json';
 import muslim from '@shared/data/hadith/muslim.json';
-import type { SahihIndex, SahihSlug, SahihText } from '@shared/sahih';
+import linkedFile from '@shared/data/hadith/sahihLinked.json';
+import { holdsNumber, type SahihHadith, type SahihIndex, type SahihSlug, type SahihText } from '@shared/sahih';
+import { lazyData } from './appData';
+import { reportError } from '@shared/errors';
 import { bookInMemory, bookState, readBook, useBooks, type BookState } from './books';
 import { readJson, writeJson } from './storage';
 import { FORTY } from './hadith';
@@ -31,6 +34,18 @@ export function useSahihTexts(wanted: boolean): { texts: Partial<Record<SahihSlu
   const m = useSahihText('muslim', wanted);
   const texts = useMemo(() => ({ ...(b.text && { bukhari: b.text }), ...(m.text && { muslim: m.text }) }), [b.text, m.text]);
   return { texts, states: { bukhari: b.state, muslim: m.state }, reading: wanted && ((b.state === 'on' && !b.text) || (m.state === 'on' && !m.text)) };
+}
+
+type Linked = Record<SahihSlug, { hadith: SahihHadith[] }>;
+
+export const linkedHadith = async (slug: SahihSlug, n: number) => (await lazyData<Linked>(linkedFile))[slug].hadith.find(hadith => holdsNumber(hadith, n));
+
+export function useLinkedHadith(slug: SahihSlug | undefined, n: number, wanted: boolean): { hadith: SahihHadith | undefined; reading: boolean } {
+  const found = useLoaded(slug && wanted ? `${slug}:${n}` : null, () => linkedHadith(slug!, n).then(hadith => ({ hadith }), (error: unknown) => {
+    reportError('sahih: read linked hadith', error);
+    return { hadith: undefined };
+  }));
+  return { hadith: found?.hadith, reading: wanted && !!slug && !found };
 }
 
 const LAST = 'sahih-last';

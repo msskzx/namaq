@@ -93,12 +93,15 @@ export function SahihHadithCard({ book, hadith, palette, onPress }: { book: Sahi
   );
 }
 
-export function SahihDownload({ slug, state, palette }: { slug: SahihIndex['slug']; state: SahihState; palette: Palette }) {
+export function SahihDownload({ slug, state, around = false, palette }: { slug: SahihIndex['slug']; state: SahihState; around?: boolean; palette: Palette }) {
   const book = bookOf(slug);
   if (state === 'downloading') return <LoadingDots label={`ينزل ${book.title}`} />;
+  const size = `${num(book.megabytes)} م.ب`;
   return (
     <Card palette={palette} gap={8}>
-      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{state === 'stale' ? `نسخة ${book.title} التي على جهازك أقدم من التطبيق، فنزّل النسخة الجديدة (${num(book.megabytes)} م.ب).` : `نص ${book.title} يُنزَّل مرة واحدة (${num(book.megabytes)} م.ب)، ثم يُقرأ بلا إنترنت.`}</Text>
+      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{state === 'stale' ? `نسخة ${book.title} التي على جهازك أقدم من التطبيق، فنزّل النسخة الجديدة (${size}).`
+        : around ? `لتقرأ ما قبل هذا الحديث وما بعده نزّل ${book.title} مرة واحدة (${size})، ثم يُقرأ بلا إنترنت.`
+        : `نص ${book.title} يُنزَّل مرة واحدة (${size})، ثم يُقرأ بلا إنترنت.`}</Text>
       {state === 'failed' && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يكتمل التنزيل، فأعد المحاولة.</Text>}
       <View style={{ flexDirection: 'row' }}><Button Icon={Download} variant="primary" label="نزّل الكتاب" onPress={() => { void addBook(slug); }} /></View>
     </Card>
