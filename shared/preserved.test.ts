@@ -253,8 +253,8 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) {
       expect(line.words, line.quote).toBeDefined();
-      expect(bookText(line.words!.text), line.quote).toBe(line.quote);
-      expect(mukhtarEntry(line.words!.at).entry[4].includes(line.quote!), line.quote).toBe(true);
+      expect(bookText((line.words as Passage).text), line.quote).toBe(line.quote);
+      expect(mukhtarEntry((line.words as Passage).at).entry[4].includes(line.quote!), line.quote).toBe(true);
     }
     expect(() => mukhtarStretch(0, 'ليس في المدخل')).toThrow();
   });
