@@ -1,6 +1,7 @@
 import type { MutashabihBookData } from '../../readerBooks';
 import { beforeComma, leading, OPENING, unbalancedAt } from '../opening';
 import { passage, type Passage } from '../../bookText';
+import type { QuotePlaces } from './quotePlaces';
 
 
 export type AnswerBook = 'K' | 'I' | 'G';
@@ -144,19 +145,30 @@ export const ANSWER_BOOKS: { book: AnswerBook; name: string; title: string; read
 
 export type CardAnswer = (typeof ANSWER_BOOKS)[number] & { id: string; passage: Passage; cut: boolean; page: string };
 
-const places = new WeakMap<AnswersData, Map<string, number>>();
-const placeOf = (answers: AnswersData, id: string): number => {
-  let index = places.get(answers);
-  if (!index) { index = new Map(Object.keys(answers).map((key, at) => [key, at])); places.set(answers, index); }
-  return index.get(id)!;
-};
+const orders = new WeakMap<readonly string[], Map<string, number>>();
+export function citationAt(cited: readonly string[], id: string): number {
+  let index = orders.get(cited);
+  if (!index) { index = new Map(cited.map((key, at) => [key, at])); orders.set(cited, index); }
+  const at = index.get(id);
+  if (at === undefined) throw new Error(`${id} is not a citation of the mutashabih books`);
+  return at;
+}
 
-export function cardAnswers(citations: { id: string }[], answers: AnswersData): CardAnswer[] {
+export function cardAnswers(citations: { id: string }[], answers: AnswersData, cited: readonly string[]): CardAnswer[] {
   return ANSWER_BOOKS.flatMap(each => {
     const own = citations.filter(citation => answerBookOf(citation.id) === each.book && answers[citation.id]);
     const best = own.sort((a, b) => answers[b.id][0].length - answers[a.id][0].length)[0];
     if (!best) return [];
     const [text, cut, page] = answers[best.id];
-    return [{ ...each, id: best.id, passage: passage(each.reader, placeOf(answers, best.id), text, true), cut: !!cut, page }];
+    return [{ ...each, id: best.id, passage: passage(each.reader, citationAt(cited, best.id), text, true), cut: !!cut, page }];
   });
+}
+
+export function quoteWords(id: string, quotes: QuotePlaces): Passage[] | undefined {
+  const book = answerBookOf(id);
+  const place = quotes.places[id];
+  if (!book || !place) return undefined;
+  const at = citationAt(quotes.cited, id);
+  const { reader } = ANSWER_BOOKS.find(each => each.book === book)!;
+  return place[1].map(([, text]) => passage(reader, at, text, true));
 }
