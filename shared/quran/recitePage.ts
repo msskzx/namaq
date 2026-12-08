@@ -82,16 +82,33 @@ export function reciteView(model: PageModel, position: RecitePosition) {
   };
 }
 
+export function ayahTexts(model: PageModel): ReadonlyMap<string, string[]> {
+  const texts = new Map<string, string[]>();
+  model.lines.forEach(line => line?.forEach(group => {
+    if (!group.word) return;
+    const key = `${group.surah}:${group.ayah}`;
+    const words = texts.get(key);
+    if (words) words.push(group.word);
+    else texts.set(key, [group.word]);
+  }));
+  return texts;
+}
+
 export function spokenSteps(model: PageModel, position: RecitePosition, basmala: readonly string[]): SpokenStep[] {
   const { titled, upcoming } = reciteView(model, position);
   if (position.gaps || !upcoming) return [];
+  const texts = ayahTexts(model);
   return model.order.slice(model.order.indexOf(upcoming)).flatMap(key => {
     const lead = key.endsWith(':1') ? titled.get(Number(key.split(':')[0])) ?? 0 : 0;
-    const texts = model.lines.flatMap(line => line?.filter(group => group.word && `${group.surah}:${group.ayah}` === key).map(group => group.word!) ?? []);
     const after = key === upcoming ? position.words : 0;
     const titleSteps: SpokenStep[] = Array.from({ length: lead }, (_, at) => ({ key, place: null, words: at + 1 === TITLE_STEPS_WITH_BASMALA ? [...basmala] : [] }))
       .filter((_, at) => at + 1 > after);
-    const wordSteps = texts.flatMap((word, at): SpokenStep[] => (isSign(word) || lead + at + 1 <= after ? [] : [{ key, place: texts.slice(0, at).filter(text => !isSign(text)).length, words: [word] }]));
+    let place = 0;
+    const wordSteps = (texts.get(key) ?? []).flatMap((word, at): SpokenStep[] => {
+      if (isSign(word)) return [];
+      place += 1;
+      return lead + at + 1 <= after ? [] : [{ key, place: place - 1, words: [word] }];
+    });
     return [...titleSteps, ...wordSteps];
   });
 }
