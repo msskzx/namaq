@@ -82,3 +82,16 @@ export function markless(text: string): { bare: string; place: (from: number, to
 const ENDING = new RegExp(`${MARK.source}+$`, 'u');
 export const unended = (word: string) => word.replace(ENDING, '');
 export const isGenitive = (word: string) => /ِ/u.test(word.slice(unended(word).length));
+
+const VOWEL_NAMES: Record<string, 'فتح' | 'كسر' | 'ضم'> = { 'َ': 'فتح', 'ِ': 'كسر', 'ُ': 'ضم' };
+export function vowelOf(printed: string, letter: number): 'فتح' | 'كسر' | 'ضم' | null {
+  let seen = -1;
+  for (let i = 0; i < printed.length; i++) {
+    if (MARK.test(printed[i])) {
+      if (seen === letter && VOWEL_NAMES[printed[i]]) return VOWEL_NAMES[printed[i]];
+      continue;
+    }
+    if (++seen > letter) return null;
+  }
+  return null;
+}
