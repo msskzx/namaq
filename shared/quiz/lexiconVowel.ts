@@ -18,11 +18,15 @@ const LETTER_NAMES: Record<string, string> = {
 };
 const V = '(فتح|كسر|ضم)';
 const SAID = `(?:بال${V}(?:\\s+وال${V})?|ب${V}\\s+(ال\\S+)(?:\\s+و${V}ها)?)(?:\\s+وال(?:تشديد|مد|قصر))?`;
-const VOWELLED = () => new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+(${SAID})\\s+(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:()\\s][^.,،:()]*?)(?=\\s+(?:وبابه|وأصله|ويقال|والعامة|وربما|وفي\\s+الحديث)(?:\\s|$)|${STOP.slice(3, -1)})`, 'gdu');
+export const MEANING = `(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:;؛()\\s][^.,،:;؛()]*?)(?=\\s*[;؛]|\\s+(?:وبابه|وأصله|ويقال|والعامة|وربما|وفي|وقرئ|وقوله|وبجمعه|ولك|وجمع|وجمعه|من\\s+قولهم|وهو\\s+(?:في|فعليل|فعيل|مولد)|وب(?:سكون|فتح|كسر|ضم)ها)(?=[\\s.,،:]|$)|${STOP.slice(3, -1)})`;
+const VOWELLED = () => new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+(${SAID})\\s+${MEANING}`, 'gdu');
 const NOTE = /(?:^|\s)(?:قال\s|معروفة?$|مشدد|مخفف|و?ال(?:فتح|كسر|ضم)|و?بال(?:فتح|كسر|ضم|[حخبتثرطظفيه]اء|جيم|دال|ذال|زاي|سين|شين|صاد|ضاد|عين|غين|قاف|كاف|لام|ميم|نون|واو|همز|تشديد|تخفيف|مد|قصر)|و?ب(?:فتح|كسر|ضم)\s)/u;
 const ANOTHER = /(?:^|\s)(?:منه|منها)(?:\s|$)|^[^\s]+[^ة\s]ه(?:\s|$)/u;
 const HAMZA = /^[أإآءؤئ]/u;
 const LONGEST = 8;
+
+export const plainMeaning = (meaning: string, own: string, after: string) =>
+  meaning.split(/\s+/u).length <= LONGEST && !/(?:^|\s)(?:الذي|التي|الذين|من|في|على|عن|إلى|قولهم|تعالى)$/u.test(meaning) && !/^و/u.test(meaning) && !/^\s+و?\(/u.test(after) && !meaning.includes(own) && !NOTE.test(meaning) && !ANOTHER.test(meaning);
 
 export const vowelsSaid = (said: string): Vowel[] => VOWELS.filter(vowel => said.includes(vowel));
 
@@ -35,7 +39,7 @@ export function vowelScan(): StoredPair[] {
       const own = word.slice(2);
       const named = match[5] && match[6];
       const after = bare.slice(match.index + match[0].length);
-      if (HAMZA.test(own) || meaning.split(/\s+/u).length > LONGEST || /^و/u.test(meaning) || /^\s+و?\(/u.test(after) || meaning.includes(own) || NOTE.test(meaning) || ANOTHER.test(meaning)) return [];
+      if (HAMZA.test(own) || !plainMeaning(meaning, own, after)) return [];
       if (named && (LETTER_NAMES[named] !== own[0] || own.split(own[0]).length > 2)) return [];
       const [wordFrom, wordTo] = match.indices![1];
       const printed = text.slice(...place(wordFrom, wordTo));

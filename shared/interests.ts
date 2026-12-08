@@ -39,7 +39,7 @@ export const INTERESTS: readonly Interest[] = [
   { id: 'tajwid', name: 'التجويد', section: 'quran', ours: true, cards: ['tuhfa'], quizzes: ['TUHFA_COMPLETE', 'TUHFA_NEXT', 'TUHFA_RULE'] },
   { id: 'irab', name: 'الإعراب', section: 'lisan', cards: ['note-irab'], quizzes: ['IRAB'] },
   { id: 'balagha', name: 'البلاغة', section: 'lisan', cards: ['note-balagha', 'term', 'scene'], quizzes: ['BALAGHA', 'TERM'] },
-  { id: 'lexicon', name: 'المعجم', section: 'lisan', ours: true, cards: ['lexicon'], quizzes: ['LEXICON_ROOT', 'LEXICON_OPPOSITE', 'LEXICON_THING', 'LEXICON_MEANING', 'LEXICON_SAME', 'LEXICON_NO_SINGULAR', 'LEXICON_VOWEL', 'LEXICON_PLURAL'] },
+  { id: 'lexicon', name: 'المعجم', section: 'lisan', ours: true, cards: ['lexicon'], quizzes: ['LEXICON_ROOT', 'LEXICON_OPPOSITE', 'LEXICON_THING', 'LEXICON_MEANING', 'LEXICON_SAME', 'LEXICON_NO_SINGULAR', 'LEXICON_VOWEL', 'LEXICON_PLURAL', 'LEXICON_DEFINITION'] },
   { id: 'hadith', name: 'الحديث', section: 'hadith', cards: ['hadith', 'rajab', 'recorded', 'isnad', 'bukhari', 'muslim', 'hadith-scene'], quizzes: ['HADITH_NARRATOR', 'HADITH_COMPLETE', 'HADITH_CHAIN', 'SAHIH_KITAB'] },
   { id: 'adhkar', name: 'الأذكار', section: 'hadith', cards: ['adhkar'], quizzes: ['ADHKAR_COMPLETE'] },
   { id: 'mustalah', name: 'مصطلح الحديث', section: 'hadith', cards: ['hadith-term'], quizzes: ['BAYQUNIYYA_COMPLETE'] },

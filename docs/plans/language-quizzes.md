@@ -10,7 +10,9 @@ samples in `/mnt/project-files/language-quiz/samples.md` and asked for all seven
    he glosses with the same word, as printed with its vowels, so «الْخَلْقُ» and «الْخُلُقُ» stay apart) and «لا واحد له من
    لفظه» (pick every word he says it of, among words he calls «جمع» of a singular that spells the same root).
    `shared/quiz/lexiconMeaning.ts`, `shared/quiz/lexiconSingular.ts`.
-3. Definitions, vowelling and plurals.
+3. «كيف يُضبط؟» (the vowel al-Razi gives a word's first letter), «ما جمعها؟» (the plurals he gives a word) and «ما معناها؟»
+   (a definition of two words or more, asked both ways). `shared/quiz/lexiconVowel.ts`, `shared/quiz/lexiconPlural.ts`,
+   `shared/quiz/lexiconDefinition.ts`.
 
 The scans run at build time (`npm run model:quiz-pools`): `shared/quiz/pools.json` holds each line as places in its entry, never a copy of its words, and `pools.test.ts` keeps it equal to the scan.
 
@@ -61,3 +63,26 @@ question shows its own line after the answer (`whereOf`).
 «لا واحد له من لفظه» leaves out «وَقِيلَ: هُوَ جَمْعٌ لَا وَاحِدَ لَهُ…» (a reported view) and al-Razi's general rule
 «أسماء الجموع التي لا واحد لها من لفظها». A wrong choice is a word he calls «جمع» of a singular that spells
 the same root («(السَّفِينُ) جَمْعُ سَفِينَةٍ»); «(النِّسْوَانُ) جَمْعُ امْرَأَةٍ» is left out, since its singular is of another word, and so is «(الْوُلْدُ) جَمْعُ وَلَدٍ», spelled as its singular. The line may carry his vowelling or «أيضا» before «جمع» («(الطِّوَالُ) بِالْكَسْرِ جَمْعُ طَوِيلٍ»).
+
+## Vowelling, plurals and definitions
+
+The three kinds share one rule for the text after the word (`MEANING` and `plainMeaning` in `lexiconVowel.ts`): it is one
+clause, cut before what al-Razi adds after it («وَبَابُهُ», «وَقُرِئَ», «وَقَوْلُهُ تَعَالَى», «وَفِي الْحَدِيثِ», «وَلَكَ أَنْ تُشَدِّدَ»,
+a second vowelling «وَبِسُكُونِهَا»), never before a bracketed word that continues it, never ending on «الَّذِي» or «مِنْ», never
+holding a vowelling or spelling note («بِالْحَاءِ»), «مِنْهُ» pointing back, or the asked word itself.
+
+«كيف يُضبط؟» shows the word bare, with the meaning from the same line so two words spelled alike stay apart
+(«(الْجِزْعُ) بِالْكَسْرِ مُنْعَطَفُ الْوَادِي» and «الْجَزَعُ» against patience). The choices are always «بالفتح، بالكسر، بالضم», pick all:
+where al-Razi gives two («بِفَتْحِ الْجِيمِ وَكَسْرِهَا») both are right. Only the first letter is asked: «بِكَسْرِ الْمِيمِ» counts only when
+the named letter is the first and the only one of its kind in the word. A word whose printed vowel disagrees with
+al-Razi's words is not asked, nor a word starting with a hamza letter (إ shows its kasra), nor a genitive word.
+
+«ما جمعها؟» reads only «وَالْجَمْعُ / وَجَمْعُهُ (X) وَ(Y)» after the word with no other bracketed word between; «(X) جَمْعُ Y» says X is
+the plural, so it is the other way round and is not read. Both the word and its plurals must spell the entry's root.
+Right answers are all the plurals al-Razi lists (three at most shown); wrong ones are plurals he lists for other words,
+so the root shows the answer, which the owner accepted (2026-12-07). Each choice shows its own line after the answer.
+
+«ما معناها؟» takes a definition of two to eight words that opens with a noun («ال…», «مَا», «ضَرْبٌ», «شَجَرٌ», «نَبْتٌ»…), so
+fragments that lean on the line before («لِلشَّاةِ وَغَيْرِهَا», «فَإِنْ قُلْتَ») are left out. Definitions starting with «ضد», «ولد»,
+«صوت», «موضع» stay with their own kinds. The word-to-meaning question says «من معاني» as «من معانيها» does. A wrong
+choice shares no content word with the answer's definition, and neither word appears in the other's definition.

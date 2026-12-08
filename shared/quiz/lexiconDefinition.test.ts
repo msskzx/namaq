@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import data from '../data/lexicon/mukhtar';
+import { seededRandom } from './feedQuiz';
+import { contentWords, definitionPairs, lexiconDefinitionQuiz } from './lexiconDefinition';
+
+const ALL = { range: null, filters: {} };
+const asked = [1, 2, 3].flatMap(seed => lexiconDefinitionQuiz.questions(ALL, 'medium', seededRandom(seed)));
+
+describe('definition questions from Mukhtar al-Sihah (owner, 2026-12-07: a contiguous cut of al-Razi\'s line)', () => {
+  it("quotes one unbroken piece of al-Razi's entry, from the word to the end of its definition, and cuts before what follows it («وَقُرِئَ», «وَقَوْلُهُ تَعَالَى», «وَبَابُهُ»)", () => {
+    for (const pair of definitionPairs()) {
+      expect(data.entries[pair.at][4].includes(pair.quote), pair.quote).toBe(true);
+      expect(pair.quote.startsWith(`(${pair.word})`), pair.quote).toBe(true);
+      expect(pair.quote.endsWith(pair.other), pair.quote).toBe(true);
+      expect(/\s(?:وَقُرِئَ|وَقَوْلُهُ|وَبَابُهُ|الَّذِي|مِنْ|فِي)$/u.test(pair.other), pair.quote).toBe(false);
+    }
+  });
+
+  it('asks both ways, says «من معاني» since a word may have more senses, and offers no wrong choice that shares a content word with the answer', () => {
+    expect(asked.some(question => question.promptArabic.startsWith('من معاني «'))).toBe(true);
+    expect(asked.some(question => question.promptArabic.startsWith('أيّ كلمة'))).toBe(true);
+    for (const question of asked) {
+      const lines = question.choices.map(choice => question.whereOf![choice.value]);
+      const right = definitionPairs().find(pair => question.whereOf![question.correctAnswer] === pair.quote)!;
+      for (const line of lines.filter(each => each !== right.quote)) {
+        const other = definitionPairs().find(pair => pair.quote === line)!;
+        expect([...contentWords(right.other)].some(word => contentWords(other.other).has(word)), `${question.key}: ${other.other}`).toBe(false);
+      }
+    }
+  });
+});
