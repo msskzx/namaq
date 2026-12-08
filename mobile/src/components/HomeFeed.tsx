@@ -1,6 +1,6 @@
 import { createContext, isValidElement, memo, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
-import { COLUMN_GAP, PageWidthProvider, usePageWidth } from '@/ui/column';
+import { usePageWidth } from '@/ui/column';
 import { useFocusEffect, type Href } from 'expo-router';
 import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, Users, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
@@ -1600,11 +1600,9 @@ function RemovedLine({ interest, onUndo, palette }: { interest: string; onUndo: 
 const STEP_CARDS = INTERESTS.length;
 const FIRST_CARDS = 3;
 
-export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = null, column = null, lead, shown = true }: { palette: Palette; nearEnd: number;
+export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = null, shown = true }: { palette: Palette; nearEnd: number;
   screenBottom: () => number;
   only?: string | null;
-  column?: number | null;
-  lead?: React.ReactNode;
   shown?: boolean }) {
   const { day, juz } = useToday();
   const now = useMinute();
@@ -1776,29 +1774,9 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     const post = <View key={keys[i]} onLayout={event => { tops.current.set(keys[i], event.nativeEvent.layout.y); }}>{posts[i]}</View>;
     return <InTurn key={keys[i]} now={i < FIRST_CARDS} group={turns}>{post}</InTurn>;
   };
-  if (column) {
-    let turn = -1;
-    const prayers = new Set(cards.map(card => `pr${card.key}`));
-    const sides = keys.map(key => (prayers.has(key) ? Math.max(turn, 0) % 2 : ++turn % 2));
-    return (
-      <FeedMemorized.Provider value={memorized}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: COLUMN_GAP }} onLayout={event => { top.current = event.nativeEvent.layout.y; }}>
-        {[0, 1].map(side => (
-          <PageWidthProvider key={side} value={column + 32}>
-            <View style={{ width: column, gap: 14 }}>
-              {side === 0 && lead}
-              {posts.map((_post, i) => (sides[i] === side ? placed(i) : null))}
-            </View>
-          </PageWidthProvider>
-        ))}
-      </View>
-      </FeedMemorized.Provider>
-    );
-  }
   return (
     <FeedMemorized.Provider value={memorized}>
       <View style={{ gap: 14 }} onLayout={event => { top.current = event.nativeEvent.layout.y; }}>
-        {lead}
         {posts.map((_post, i) => placed(i))}
       </View>
     </FeedMemorized.Provider>
