@@ -72,8 +72,8 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
 - Before considering a change finished, run the checks of the branch it targets. A PR into
   `main` passes `npm run lint:app`, `npm run typecheck:app` and `npm run test:app`, plus
   `npm run lint` and `npm run typecheck` in `mobile/`. A PR into `release-2` passes the full
-  `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`, since only that branch
-  changes the website; `npm run build` catches Next.js's page-export-shape errors (a `page.tsx`
+  `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`, plus the `mobile/` checks,
+  since only that branch changes the website; `npm run build` catches Next.js's page-export-shape errors (a `page.tsx`
   may only export `default`, `metadata` and the other names Next recognizes) that the other three
   miss. CI runs the same split ([docs/branches.md](docs/branches.md), "CI").
 - [docs/feature-map.md](docs/feature-map.md) names every screen of the phone app and the tap that opens it. Use those
