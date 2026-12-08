@@ -18,7 +18,7 @@ const LETTER_NAMES: Record<string, string> = {
 };
 const V = '(فتح|كسر|ضم)';
 const SAID = `(?:بال${V}(?:\\s+وال${V})?|ب${V}\\s+(ال\\S+)(?:\\s+و${V}ها)?)(?:\\s+وال(?:تشديد|مد|قصر))?`;
-const VOWELLED = new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+(${SAID})\\s+(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:()\\s][^.,،:()]*?)(?=\\s+(?:وبابه|وأصله|ويقال|والعامة|وربما|وفي\\s+الحديث)(?:\\s|$)|${STOP.slice(3, -1)})`, 'gdu');
+const VOWELLED = () => new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+(${SAID})\\s+(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:()\\s][^.,،:()]*?)(?=\\s+(?:وبابه|وأصله|ويقال|والعامة|وربما|وفي\\s+الحديث)(?:\\s|$)|${STOP.slice(3, -1)})`, 'gdu');
 const NOTE = /(?:^|\s)(?:قال\s|معروفة?$|مشدد|مخفف|و?ال(?:فتح|كسر|ضم)|و?بال(?:فتح|كسر|ضم|[حخبتثرطظفيه]اء|جيم|دال|ذال|زاي|سين|شين|صاد|ضاد|عين|غين|قاف|كاف|لام|ميم|نون|واو|همز|تشديد|تخفيف|مد|قصر)|و?ب(?:فتح|كسر|ضم)\s)/u;
 const ANOTHER = /(?:^|\s)(?:منه|منها)(?:\s|$)|^[^\s]+[^ة\s]ه(?:\s|$)/u;
 const HAMZA = /^[أإآءؤئ]/u;
@@ -30,7 +30,7 @@ export function vowelScan(): StoredPair[] {
   return data.entries.flatMap((entry, at) => {
     const text = entry[4];
     const { bare, place } = markless(text);
-    return [...bare.matchAll(VOWELLED)].flatMap(match => {
+    return [...bare.matchAll(VOWELLED())].flatMap(match => {
       const [word, said, meaning] = [match[1], match[2], match[8]];
       const own = word.slice(2);
       const named = match[5] && match[6];

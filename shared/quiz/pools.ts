@@ -12,6 +12,7 @@ import { reciteOpenings } from './reciteSnippet';
 import { rootHeads } from './lexiconRoot';
 import { chainAsks } from './hadith';
 import { vowelScan } from './lexiconVowel';
+import { pluralScan } from './lexiconPlural';
 import type { QuizPools } from './poolData';
 
 export const quizPools = (): QuizPools => ({
@@ -28,5 +29,5 @@ export const quizPools = (): QuizPools => ({
   prophetStory: storedProphetAyat(),
   kunya: nameIds(TARAJIM_KUNYA),
   laqab: nameIds(TARAJIM_LAQAB),
-  lexicon: { ...lexiconPools(), gloss: glossScan(), ...singularScan(), roots: rootHeads(), vowel: vowelScan() },
+  lexicon: { ...lexiconPools(), gloss: glossScan(), ...singularScan(), roots: rootHeads(), vowel: vowelScan(), pluralOf: pluralScan() },
 });
