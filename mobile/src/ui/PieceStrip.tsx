@@ -29,7 +29,7 @@ export default function PieceStrip({ pieces, count, at, palette, onPick }: { pie
             backgroundColor: piece.on ? here.band : washOf(palette, 'ink'), borderWidth: piece.on ? 1.5 : 0, borderColor: here.edge,
             alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
           }}>
-            {wide >= piece.label.length * DIGIT + 6 && <Text style={{ fontSize: LABEL, color: piece.on ? palette.accent : palette.ink }}>{piece.label}</Text>}
+            {wide >= piece.label.length * DIGIT + 6 && <Text style={{ fontSize: LABEL, color: palette.ink, fontWeight: piece.on ? '700' : 'normal' }}>{piece.label}</Text>}
           </Box>
         );
       })}

@@ -274,7 +274,7 @@ function Box({ id, ayahKeys, leaf, shared, muted, text, tools, width, children }
         </Pressable>
         {tools && <View pointerEvents={asked ? 'none' : 'auto'} style={{ opacity: asked ? 0 : 1 }}>{tools}</View>}
         {asked && <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, alignItems: 'center', justifyContent: 'center' }}>
-          {asked.seconds ? <Hourglass left={asked.left} seconds={asked.seconds} color={palette.accent} /> : <Text style={{ color: palette.accent, fontSize: 22, fontWeight: '700' }}>؟</Text>}
+          {asked.seconds ? <Hourglass left={asked.left} seconds={asked.seconds} color={palette.accent} /> : <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700' }}>؟</Text>}
         </View>}
       </View>
     </Fade>

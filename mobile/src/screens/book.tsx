@@ -285,7 +285,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
             return (
               <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
                 style={[{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
-                <Text style={{ width: 30, color: palette.accent, fontSize: 13 }}>{surah ? num(surah) : ''}</Text>
+                <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{surah ? num(surah) : ''}</Text>
                 <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{nameOf(surah)}</Text>
                 <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
               </Pressable>
@@ -323,7 +323,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
               return (
                 <Pressable onPress={() => { recent.remember(query); onGo({ entry: hit.entry, at: paragraph }, true); }} accessibilityRole="link" style={row}>
                   <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-                    {hit.before}<Text style={{ color: palette.accent }}>{hit.match}</Text>{hit.after}
+                    {hit.before}<Text style={{ color: palette.ink, fontWeight: '700' }}>{hit.match}</Text>{hit.after}
                   </Text>
                   <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${entryLabel(entries[hit.entry], nameOf(entries[hit.entry].surah))}`}</Text>
                 </Pressable>

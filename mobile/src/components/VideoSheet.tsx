@@ -57,7 +57,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
           {open && font !== null && <VideoFrame ref={frame} key={own} html={page ? page(font) : recorderPage(input!, font)} onMessage={data => message(own, data)} />}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 64 }}>
-          {failed ? <Text style={{ color: palette.accent }}>لا يمكن تسجيل الفيديو على هذا الجهاز.</Text>
+          {failed ? <Text style={{ color: palette.miss }}>لا يمكن تسجيل الفيديو على هذا الجهاز.</Text>
             : video ? <>
               <IconButton centre={roundCentre(true)} name="أعِد" label="إعادة" onPress={again} Icon={RotateCcw} tone="ink" />
               <IconButton name="شارك" Icon={Send} label="مشاركة الفيديو" onPress={() => { if (!sharing) share(video); }} round big />
@@ -66,7 +66,7 @@ export default function VideoSheet({ input, page, onClose, palette, part, onNext
                 <Text style={{ color: palette.ink, fontSize: 15 }}>الجزء التالي</Text>
                 <ChevronLeft size={20} color={palette.ink} />
               </Pressable>}
-              {shareFailed && <Text style={{ color: palette.accent }}>تعذّرت المشاركة.</Text>}
+              {shareFailed && <Text style={{ color: palette.miss }}>تعذّرت المشاركة.</Text>}
             </> : <>
               {font !== null && <IconButton name={paused ? 'تابع' : 'أوقف'} label={paused ? 'متابعة' : 'إيقاف مؤقت'} onPress={toggle} Icon={paused ? Play : Pause} tone="ink" />}
               <LoadingDots label="جارٍ تجهيز الفيديو" />

@@ -19,7 +19,7 @@ function Route({ quote, names, palette, size, tone, marked }: { quote: SahihQuot
       <EdgeBar tone={tone ?? palette.accent}>
         <Text style={{ color: marked ? palette.green : palette.ink, fontSize: size, lineHeight: size * 1.7, textAlign: 'right' }}>
           {lead ? <Preserved passage={lead} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}
-          {words.map((piece, i) => <Preserved key={i} passage={piece.passage} quran={palette.quote} style={piece.name ? { color: palette.accent } : undefined} selectable={false} />)}
+          {words.map((piece, i) => <Preserved key={i} passage={piece.passage} quran={palette.quote} style={piece.name ? { fontWeight: '700' } : undefined} selectable={false} />)}
         </Text>
       </EdgeBar>
     </View>

@@ -58,7 +58,7 @@ export default function StoryMap({ map, events, phases, picked, onPick, onTitle,
               {g.events.map(({ e, i }) => (
                 <Tap key={e.n} onPress={() => onTitle(i)} accessibilityRole="button" accessibilityLabel={e.title}
                   style={[{ height: ROW, justifyContent: 'center', paddingStart: 8, paddingEnd: 4 }, rule]}>
-                  <Text numberOfLines={2} style={{ color: picked?.event === i ? palette.accent : palette.ink, fontSize: 15, lineHeight: 20, textAlign: 'right' }}>{e.title}</Text>
+                  <Text numberOfLines={2} style={{ color: palette.ink, fontWeight: picked?.event === i ? '700' : 'normal', fontSize: 15, lineHeight: 20, textAlign: 'right' }}>{e.title}</Text>
                 </Tap>
               ))}
             </View>

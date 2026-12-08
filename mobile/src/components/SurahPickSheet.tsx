@@ -31,7 +31,7 @@ export default function SurahPickSheet({ open, counts, picked, onPick, onClose, 
                 accessibilityRole="button" accessibilityState={{ selected: on, disabled: empty }}
                 accessibilityLabel={`${num(item.surah)} سورة ${surahName(item.surah)}، ${empty ? 'لا مواضع' : placesCount(item.count)}`}
                 style={{ height: CELL, alignItems: 'center', justifyContent: 'center' }}>
-                <Text numberOfLines={1} style={{ color: on ? palette.accent : palette.ink, fontSize: 16 }}>
+                <Text numberOfLines={1} style={{ color: palette.ink, fontWeight: on ? '700' : 'normal', fontSize: 16 }}>
                   <Text style={{ color: palette.muted, fontSize: 12 }}>{`${num(item.surah)} `}</Text>{surahName(item.surah)}
                 </Text>
                 <Text style={{ color: palette.muted, fontSize: 12 }}>{empty ? 'لا مواضع' : placesCount(item.count)}</Text>

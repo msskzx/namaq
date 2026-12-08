@@ -78,8 +78,8 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
         <Circle cx={x} cy={y} r={DOT.right} fill={palette.green} stroke={palette.paper} strokeWidth={DOT_EDGE} />
       </G>;
       case 'wrong': return <G>
-        <Circle cx={x} cy={y} r={15} fill="none" stroke={palette.accent} strokeWidth={1.5} strokeDasharray="4 4" />
-        <Circle cx={x} cy={y} r={DOT[look]} fill={palette.accent} stroke={palette.paper} strokeWidth={DOT_EDGE} />
+        <Circle cx={x} cy={y} r={15} fill="none" stroke={palette.miss} strokeWidth={1.5} strokeDasharray="4 4" />
+        <Circle cx={x} cy={y} r={DOT[look]} fill={palette.miss} stroke={palette.paper} strokeWidth={DOT_EDGE} />
       </G>;
       case 'found': return <G>
         <Circle cx={x} cy={y} r={MAP_MARK.litGlow} fill={palette.accent} fillOpacity={0.2} />

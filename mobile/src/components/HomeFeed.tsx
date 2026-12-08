@@ -340,7 +340,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   };
   const grades = <CardStrip>
     <StripHalf Icon={done?.did === 'remembered' ? CircleCheck : Check} name="تذكّرتها" label="تذكّرتها" color={palette.green} on={done?.did === 'remembered'} onPress={() => mark('remembered')} />
-    {!forgotten && <StripHalf rule Icon={LightbulbOff} name="نسيتها" label="نسيتها" color={palette.muted} on={done?.did === 'forgot'} onColor={palette.accent} onPress={() => mark('forgot')} />}
+    {!forgotten && <StripHalf rule Icon={LightbulbOff} name="نسيتها" label="نسيتها" color={palette.muted} on={done?.did === 'forgot'} onColor={palette.miss} onPress={() => mark('forgot')} />}
   </CardStrip>;
   const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
   const open = <OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />;
@@ -1043,11 +1043,10 @@ function PrayerPost({ prayer, times, palette }: { prayer: Exclude<PrayerKey, 'su
       source={[{ line: `طريقة الحساب · ${method}`, quotes: [{ text: `حُسبت المواقيت بطريقة ${method}${settings.hanafi ? '، والعصر على مذهب الحنفية' : ''}، وتُغيَّر من مواقيت الصلاة.` }] }]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12 }}>
         {FIVE.map(key => {
-          const color = key === prayer ? palette.accent : palette.ink;
           return (
             <View key={key} accessible accessibilityLabel={`${PRAYER_NAMES[key]} ${clock(times[key], true)}`} style={{ alignItems: 'center', gap: 2 }}>
-              <Text style={{ color: key === prayer ? palette.accent : palette.muted, fontSize: 13 }}>{PRAYER_NAMES[key]}</Text>
-              <Text style={{ color, fontSize: 16 }}>{clock(times[key])}</Text>
+              <Text style={{ color: key === prayer ? palette.ink : palette.muted, fontSize: 13 }}>{PRAYER_NAMES[key]}</Text>
+              <Text style={{ color: palette.ink, fontWeight: key === prayer ? '700' : 'normal', fontSize: 16 }}>{clock(times[key])}</Text>
             </View>
           );
         })}

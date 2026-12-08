@@ -87,7 +87,7 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
             {label ? <Text style={{ color: palette.muted, fontSize: 13 }}>{label}</Text> : null}
             <AyahFlow row color={palette.ink} menu={false}>
               {before.length > 0 && <AyahWords>{before.join(' ')}</AyahWords>}
-              <AyahWords look={{ color: palette.accent, fontWeight: '700' }}>{givenAnswer(question.tree)}</AyahWords>
+              <AyahWords look={{ color: palette.ink, fontWeight: '700' }}>{givenAnswer(question.tree)}</AyahWords>
               {path.map(index => {
                 const at = blanks.findIndex(blank => blank.id === index);
                 return at < 0
@@ -133,8 +133,8 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
 
 function Badge({ row, palette }: { row: Correction; palette: Palette }) {
   return (
-    <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: row.correct ? 'transparent' : palette.accentFill, borderWidth: 1.5, borderColor: row.correct ? palette.green : palette.accent }}>
-      <Text style={{ fontSize: 13, fontWeight: '700', color: row.correct ? palette.green : palette.onAccent }}>{num(row.number)}</Text>
+    <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: row.correct ? palette.green : palette.miss }}>
+      <Text style={{ fontSize: 13, fontWeight: '700', color: row.correct ? palette.green : palette.miss }}>{num(row.number)}</Text>
     </View>
   );
 }
@@ -145,7 +145,7 @@ function Typed({ row, palette }: { row: Correction; palette: Palette }) {
     <Text style={{ fontSize: 15, color: palette.muted, textAlign: 'right' }}>
       {'كتبتَ: '}
       {typed.length === 0 ? 'لا شيء' : <Text style={{ fontSize: 17 }}>{typed.map((word, i) => (
-        <Text key={i} style={row.marks[i] ? { color: palette.green } : { color: palette.accent, textDecorationLine: 'line-through' }}>{i > 0 ? ' ' : ''}{word}</Text>
+        <Text key={i} style={row.marks[i] ? { color: palette.green } : { color: palette.miss, textDecorationLine: 'line-through' }}>{i > 0 ? ' ' : ''}{word}</Text>
       ))}</Text>}
     </Text>
   );

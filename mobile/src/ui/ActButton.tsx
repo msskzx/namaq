@@ -27,8 +27,8 @@ export default function ActButton({ Icon, label, name, onPress, onPressAt, expan
       style={{ ...(wide ? { minWidth: ACT_WIDTH, paddingHorizontal: 8 } : { width: ACT_WIDTH }), ...(shrink ? { flexShrink: 1, minWidth: MIN_TAP } : {}), height: ACT_HEIGHT, alignItems: 'center', gap: 3, paddingTop: 7, paddingBottom: 5, borderRadius: 10, opacity: disabled ? 0.4 : 1 }}>
       <Icon size={22} color={on ? onColor : color ?? palette.ink} fill={on && filled ? onColor : 'none'} strokeWidth={on ? 2.25 : 2} />
       {quran
-        ? <QuranWords style={{ fontSize: 15, color: on ? onColor : palette.muted }}>{name}</QuranWords>
-        : <Text numberOfLines={1} style={{ fontSize: 11, color: on ? onColor : palette.muted }}>{name}</Text>}
+        ? <QuranWords style={{ fontSize: 15, color: on ? palette.ink : palette.muted }}>{name}</QuranWords>
+        : <Text numberOfLines={1} style={{ fontSize: 11, color: on ? palette.ink : palette.muted }}>{name}</Text>}
     </Tap>
   );
 }

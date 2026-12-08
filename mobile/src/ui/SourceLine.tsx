@@ -68,7 +68,7 @@ function Book({ source, first, onClose, palette }: { source: Source; first: bool
       <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', textAlign: 'right' }}>{source.line}</Text>
       {editions.map(edition => <Text key={edition} style={DETAIL(palette)}>{edition}</Text>)}
       {quotes.map((quote, i) => <Cited key={`${i}:${quote.text}`} quote={quote} onClose={onClose} palette={palette} />)}
-      {(source.links ?? []).map(link => <ExternalLink key={link.url} url={link.url} color={palette.accent} size={14} style={{ textAlign: 'right' }}>{link.label}</ExternalLink>)}
+      {(source.links ?? []).map(link => <ExternalLink key={link.url} url={link.url} color={palette.ink} size={14} style={{ textAlign: 'right' }}>{link.label}</ExternalLink>)}
     </View>
   );
 }
@@ -83,7 +83,7 @@ function Cited({ quote, onClose, palette }: { quote: Quote; onClose: () => void;
     <View style={{ gap: 2 }}>
       {said ?? (quote.text ? <Text style={QUOTE(palette)}>{`«${quote.text}»`}</Text> : null)}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <ExternalLink url={quote.url} color={palette.accent} size={14} style={{ textAlign: 'right', paddingVertical: 4 }}>{quote.cite}</ExternalLink>
+        <ExternalLink url={quote.url} color={palette.ink} size={14} style={{ textAlign: 'right', paddingVertical: 4 }}>{quote.cite}</ExternalLink>
         {quote.read && <OpenInBook book={quote.read.book} printed={quote.read.printed} onClose={onClose} palette={palette} />}
       </View>
     </View>
