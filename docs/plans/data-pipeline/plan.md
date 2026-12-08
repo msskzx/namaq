@@ -94,6 +94,7 @@ Every error names the file, the record kind, the record and the rule. Each rule 
 6. **Review and publish are two gates** (see "Review and publish").
 7. **Nothing reads a source outside its adapter.**
 8. **No floating inputs:** no `/tmp`, no moving tags, no command-line folders. Known-disagreement lists may only shrink.
+9. **Facts once.** `data/` holds each fact once; reverse ties, indirect ties, groupings and counts are built in L5 and L6 (see "Facts once, everything else built").
 
 ## Reading the data
 
@@ -129,9 +130,36 @@ Every guard (owner, 2026-12-01):
 2. Only if the skeptic agrees it is needed, a second reviewer checks that the idea is correct and reaches agreement with the agent that proposed it.
 3. Then it merges. Guards no longer wait for the owner: [guard-proposals.md](../guard-proposals.md), [docs/quality/examples.md](../../quality/examples.md) and R0006 (a guard that blocked clear readings) are the base to judge by.
 
+## Facts once, everything else built
+
+Agreed with the owner on 2026-12-08. The JSON files in `data/` hold facts only, and each fact is written once. Anything that can be worked out from other facts is computed by SQLite at the end of the pipeline (L5) and written into the app's files by the build (L6). It is never written by hand in `data/`.
+
+**Written in `data/`:**
+
+- An **entity**: one thing the app names (a person, a title, a battle, an event, a place, an ayah), with a stable key and its name from the book.
+- A **tie between two entities**: the keys of both ends and its span in the book, written once, in `assertions`.
+- The book's own words and the records that point at them (spans, mentions, identifications, fixes, decisions).
+
+**Not written in `data/` (derived):**
+
+- The reverse of a tie.
+- A tie between two entities through a third.
+- Groupings, counts and orderings built from ties, such as «من شهد الغزوة» from each person's tie to the battle.
+- Any copy of a fact kept in a second file so that a reader finds it faster.
+
+**Why:** nothing is stored twice, so two copies can never disagree; the database answers the questions, so we do not write a query engine of our own; and the same tables check integrity (L5) and feed the build (L6). The cost is that a question across several files has an answer only after the build. This is accepted because the build and `data:check` run on every pull request.
+
+**What it means for each layer:**
+
+- L2 records a tie once, from the side of the person or book that states it.
+- L5 holds the rules that derive facts, as SQL queries (views), next to the integrity rules. A derived row names the rule and the stated row it comes from.
+- L6 writes the derived rows into the app's files. The files the app reads do not change because of where a fact is stored.
+
+**Existing files** that still store a tie twice or in both directions move into `assertions` one family at a time during the data pass, each move byte-identical in what the app reads unless the owner agrees to a change. The list of these files is shown to the owner before any data moves.
+
 ## Reverse ties
 
-A reverse tie is kept and marked as derived, not stated: it names the rule and the sentence it comes from, and the app shows it with that sentence («من ترجمة الآخر», as `mobile/src/components/TieSheet.tsx` does today). This follows Wikidata's "based on heuristic: inferred from inverse property" and PROV-O `wasDerivedFrom`. The inverse table (ابن عم ↔ ابن عم, ابن عمة ↔ ابن خال, أب ↔ ابن/بنت) is approved once, not item by item.
+A reverse tie is built in L5 from the stated tie, never written in `data/`. It is marked as derived: it names the rule and the sentence it comes from, and the app shows it with that sentence («من ترجمة الآخر», as `mobile/src/components/TieSheet.tsx` does today). This follows Wikidata's "based on heuristic: inferred from inverse property" and PROV-O `wasDerivedFrom`. The inverse table (ابن عم ↔ ابن عم, ابن عمة ↔ ابن خال, أب ↔ ابن/بنت) is approved once, not item by item.
 
 Never reversed: مولى (two senses), «من رهطه». Kept when reversed: لأبيه/لأمه, من الرضاعة. Flagged: a reverse that needs the other person's sex when it is unknown, and «ابن فلان» in a nasab where it may mean descendant.
 
@@ -171,6 +199,7 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 - zod may be added. New libraries are fine when they serve an agreed plan; agents still do not add libraries on their own.
 - Approval: two gates, everything published while building.
 - Reverse ties: keep, marked as derived.
+- Facts once (2026-12-08): `data/` holds facts only, each once; everything derived is built by SQLite and the build.
 - The remaining decisions are in [open-points.md](open-points.md) (titled "Owner decisions").
 
 ## Reviews
