@@ -50,6 +50,9 @@ export const TOPIC_LABELS: Record<QuizTopic, { en: string; ar: string }> = {
   LEXICON_MEANING: { en: "One of its meanings", ar: "من معانيها" },
   LEXICON_SAME: { en: "Same meaning", ar: "بمعنى واحد" },
   LEXICON_NO_SINGULAR: { en: "No singular of its own word", ar: "لا واحد له من لفظه" },
+  LEXICON_VOWEL: { en: "How is it vowelled?", ar: "كيف يُضبط؟" },
+  LEXICON_PLURAL: { en: "Its plural", ar: "ما جمعها؟" },
+  LEXICON_DEFINITION: { en: "What it means", ar: "ما معناها؟" },
 };
 
 export const TOPIC_GROUPS: { en: string; ar: string; topics: QuizTopic[] }[] = [

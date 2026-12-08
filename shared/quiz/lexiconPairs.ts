@@ -113,9 +113,9 @@ function askedOf(pairs: Pair[]): number[] {
   });
 }
 
-export type LexiconPools = { opposite: StoredPair[]; oppositeAsked: number[]; thing: StoredPair[]; gloss: StoredPair[]; none: StoredPair[]; plural: StoredPair[]; roots: StoredHead[] };
+export type LexiconPools = { opposite: StoredPair[]; oppositeAsked: number[]; thing: StoredPair[]; gloss: StoredPair[]; none: StoredPair[]; plural: StoredPair[]; roots: StoredHead[]; vowel: StoredPair[]; pluralOf: StoredPair[]; definition: StoredPair[] };
 
-export function lexiconPools(): Omit<LexiconPools, 'gloss' | 'none' | 'plural' | 'roots'> {
+export function lexiconPools(): Omit<LexiconPools, 'gloss' | 'none' | 'plural' | 'roots' | 'vowel' | 'pluralOf' | 'definition'> {
   const opposite = every(OPPOSITE, (place, quote, at) => ({ at, word: place(1), other: place(3), said: place(2), quote }));
   return {
     opposite,
