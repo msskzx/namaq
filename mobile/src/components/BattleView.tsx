@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
+import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
 import QuoteBar from '@/ui/QuoteBar';
 import PullQuote from '@/ui/PullQuote';
@@ -77,10 +78,19 @@ function SceneBody({ moment, palette }: { moment: AppMoment; palette: Palette })
   );
 }
 
+const LYING_STRIP = 0.4;
+
+function useMapAspect() {
+  const { width, height } = useWindowDimensions();
+  const page = usePageWidth();
+  return width > height ? Math.min(MAP_ASPECT, (height * LYING_STRIP) / page) : MAP_ASPECT;
+}
+
 export function BattleView({ battle, palette, page = false }: { battle: AppBattle; palette: Palette; page?: boolean }) {
   const head = <ShareHead title={battle.name} palette={palette} />;
+  const aspect = useMapAspect();
   return <>
-    {battle.place ? <View style={page ? { marginHorizontal: -16, marginTop: -16, aspectRatio: 1 / MAP_ASPECT } : { aspectRatio: 1 / MAP_ASPECT }}><BattleMap places={[battle.place]} palette={palette} /></View> : null}
+    {battle.place ? <View style={page ? { marginHorizontal: -16, marginTop: -16, aspectRatio: 1 / aspect } : { aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} /></View> : null}
     <Head battle={battle} palette={palette} />
     {battle.moments.length ? <>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right', marginTop: 10 }}>{courseTitle(battle.kind?.value)}</Text>
