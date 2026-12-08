@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { MushafPage } from './readerPage';
 import type { RecitePosition } from './recite';
-import { joinModels, pageModel, reciteView, spokenSteps } from './recitePage';
+import { ayahTexts, joinModels, pageModel, reciteView, spokenSteps, type SpokenStep } from './recitePage';
 
 const page = (n: number): MushafPage => JSON.parse(readFileSync(join(__dirname, '../data/quran/mushaf', `${n}.json`), 'utf8'));
 
@@ -164,17 +164,21 @@ describe('the words a reciter says at each step', () => {
       let at: RecitePosition = { start: model.order[0], shown: null, words: 0 };
       const spoken = spokenSteps(model, at, BASMALA);
       expect(spoken.length, `page ${n}`).toBeGreaterThan(0);
-      for (const step of spoken) {
+      const said = (steps: SpokenStep[]) => steps.map(step => `${step.key} ${step.place} ${step.words.join(' ')}`);
+      const lines = said(spoken);
+      const texts = ayahTexts(model);
+      spoken.forEach((step, index) => {
         const view = reciteView(model, at);
         const next = view.nextWord()!;
+        const after = reciteView(model, next);
         const lead = step.key.endsWith(':1') ? view.titled.get(Number(step.key.split(':')[0])) ?? 0 : 0;
-        const words = model.lines.flatMap(line => line?.filter(group => group.word && `${group.surah}:${group.ayah}` === step.key).map(group => group.word!) ?? []);
-        const shown = words.flatMap((word, index) => (view.hidden(step.key, lead + index) && !reciteView(model, next).hidden(step.key, lead + index) ? [word] : []));
+        const words = texts.get(step.key) ?? [];
+        const shown = words.flatMap((word, place) => (view.hidden(step.key, lead + place) && !after.hidden(step.key, lead + place) ? [word] : []));
         if (step.place === null) expect(shown, `page ${n} ${step.key}`).toEqual([]);
         else expect(shown, `page ${n} ${step.key}`).toEqual([...step.words, ...shown.slice(1).filter(word => word === '۞')]);
         at = next;
-        expect(spokenSteps(model, at, BASMALA), `page ${n}`).toEqual(spoken.slice(spoken.indexOf(step) + 1));
-      }
+        expect(said(spokenSteps(model, at, BASMALA)).join('\n'), `page ${n}`).toBe(lines.slice(index + 1).join('\n'));
+      });
       expect(reciteView(model, at).upcoming, `page ${n}`).toBeNull();
     }
   });

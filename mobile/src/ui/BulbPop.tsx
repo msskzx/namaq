@@ -55,15 +55,15 @@ export default function BulbPop({ pop, palette }: { pop: Pop | null; palette: Pa
   const before = useAnimatedStyle(() => ({ opacity: 1 - turned.get() }));
   const after = useAnimatedStyle(() => ({ opacity: turned.get() }));
   if (!pop || reduced) return null;
-  const mark = pop.kind === 'fasila' ? { path: FASILA, color: palette.accent } : { path: BOOKMARK, color: palette.root };
+  const mark = pop.kind === 'fasila' ? { path: FASILA, tone: palette.accent } : { path: BOOKMARK, tone: palette.root };
   return (
     <Animated.View pointerEvents="none" style={[styles.pop, { left: pop.x - SIZE / 2, top: pop.y - SIZE / 2 }, box]}>
       {pop.kind === 'forgot' ? <>
         <Animated.View style={[StyleSheet.absoluteFill, lit]}><Bulb color={palette.highlight} drawn={drawn} glow /></Animated.View>
-        <Animated.View style={[StyleSheet.absoluteFill, struck]}><Bulb color={palette.accent} drawn={drawn} glow={false} /></Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, struck]}><Bulb color={palette.miss} drawn={drawn} glow={false} /></Animated.View>
       </> : <>
-        <Animated.View style={[StyleSheet.absoluteFill, before]}><Mark path={mark.path} color={mark.color} filled={!pop.on} /></Animated.View>
-        <Animated.View style={[StyleSheet.absoluteFill, after]}><Mark path={mark.path} color={mark.color} filled={pop.on} /></Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, before]}><Mark path={mark.path} color={mark.tone} filled={!pop.on} /></Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, after]}><Mark path={mark.path} color={mark.tone} filled={pop.on} /></Animated.View>
       </>}
     </Animated.View>
   );

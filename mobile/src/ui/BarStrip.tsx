@@ -69,7 +69,7 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
         )}
         {under && !sliding && picked !== null && width > 0 && (
           <View pointerEvents="none" style={{ position: 'absolute', top: height + top + 1, width: 120, right: Math.min(width - 120, Math.max(0, centre(picked) - 60)) }}>
-            <Text numberOfLines={1} style={{ textAlign: 'center', color: palette.accent, fontSize: 13 }}>{name(picked)}</Text>
+            <Text numberOfLines={1} style={{ textAlign: 'center', color: palette.ink, fontSize: 13 }}>{name(picked)}</Text>
           </View>
         )}
       </View>

@@ -42,7 +42,7 @@ function BattleLink({ slug, palette, onLeave, row = false }: { slug: string; pal
     <TapRow onPress={() => { onLeave?.(); openBattle(slug); }} role="link" label="صفحة الغزوة"
       style={[{ alignItems: 'center', gap: 6 }, row ? { borderTopWidth: 1, borderColor: `${palette.rule}70` } : null]}>
       <FEATURE_ICON.battles size={18} color={palette.accent} />
-      <Text style={{ flex: row ? 1 : undefined, color: palette.accent, fontSize: 15, textAlign: 'right' }}>صفحة الغزوة</Text>
+      <Text style={{ flex: row ? 1 : undefined, color: palette.ink, fontSize: 15, textAlign: 'right' }}>صفحة الغزوة</Text>
       {row ? <ChevronLeft size={16} color={palette.accent} /> : null}
     </TapRow>
   );
@@ -60,7 +60,7 @@ function ChapterCard({ chapter, palette }: { chapter: StoryChapter; palette: Pal
       {battle ? (
         <TapRow onPress={() => openBattle(battle)} role="link" label={chapter.name} hint="صفحة الغزوة" style={{ alignItems: 'center', gap: 6 }}>
           <FEATURE_ICON.battles size={18} color={palette.accent} />
-          <Text accessibilityRole="header" style={{ flex: 1, color: palette.accent, fontSize: 16, textAlign: 'right' }}>{chapter.name}</Text>
+          <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 16, textAlign: 'right' }}>{chapter.name}</Text>
           <ChevronLeft size={16} color={palette.accent} />
         </TapRow>
       ) : named ? (

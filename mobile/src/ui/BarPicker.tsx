@@ -17,7 +17,7 @@ export default function BarPicker({ text, label, onPress, Icon, count }: {
       style={({ pressed }) => ({ maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 7, opacity: pressed ? 0.6 : 1 })}>
       {Icon && <Icon size={16} color={palette.ink} />}
       <Text numberOfLines={1} style={{ flexShrink: 1, color: palette.ink, fontSize: 16 }}>{text}</Text>
-      {count !== undefined && <Text style={{ color: palette.accent, fontSize: 14 }}>{count}</Text>}
+      {count !== undefined && <Text style={{ color: palette.muted, fontSize: 14 }}>{count}</Text>}
       <ChevronDown size={16} color={palette.ink} />
     </Tap>
   );

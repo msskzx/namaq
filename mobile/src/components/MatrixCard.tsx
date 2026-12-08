@@ -281,7 +281,7 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
               ))}
             </Svg>}
             {asked && <View pointerEvents="none" style={{ position: 'absolute', left: asked.to.x - 22, top: asked.to.y - 52, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, borderWidth: 1, borderColor: palette.accent }}>
-              {growth!.ask!.seconds ? <Hourglass left={growth!.ask!.left} seconds={growth!.ask!.seconds} color={palette.accent} /> : <Text style={{ color: palette.accent, fontSize: 22, fontWeight: '700' }}>؟</Text>}
+              {growth!.ask!.seconds ? <Hourglass left={growth!.ask!.left} seconds={growth!.ask!.seconds} color={palette.accent} /> : <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700' }}>؟</Text>}
             </View>}
           </Animated.View>
           </Words.Provider>

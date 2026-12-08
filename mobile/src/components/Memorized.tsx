@@ -14,7 +14,7 @@ import Card from '@/ui/Card';
 import SettingRow from '@/ui/SettingRow';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
-import { wineFill } from '@/ui/wineFill';
+import { fillStyle } from '@/ui/fillStyle';
 
 const useMemorized = () => useSyncExternalStore(subscribeMemorized, readMemorized);
 
@@ -63,7 +63,7 @@ export function MemorizedPicker({ palette }: { palette: Palette }) {
             const on = unit === value;
             return (
               <Tap key={value} onPress={() => setUnit(value)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-                style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, ...wineFill(palette, on) }}>
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 8, ...fillStyle(palette, on) }}>
                 <Text style={{ color: on ? palette.onAccent : palette.ink, fontSize: 15 }}>{value === 'juz' ? 'الأجزاء' : 'السور'}</Text>
               </Tap>
             );
@@ -134,7 +134,7 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
         </View>
         <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 23, textAlign: 'right' }}>اختر ما تحفظه، لتأتيك الأسئلة منه، ويتقدّم في التأمل. تجده في الإعدادات أيضًا.</Text>
         <Tap onPress={() => setPicking(true)} accessibilityRole="button" accessibilityLabel="اختر ما تحفظه"
-          style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 10, ...wineFill(palette, true), opacity: pressed ? 0.8 : 1 })}>
+          style={({ pressed }) => ({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 10, ...fillStyle(palette, true), opacity: pressed ? 0.8 : 1 })}>
           <Check size={18} color={palette.onAccent} />
           <Text style={{ color: palette.onAccent, fontSize: 16 }}>اختر</Text>
         </Tap>
@@ -144,7 +144,7 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>ما أحفظه</Text>
             <Tap onPress={() => { setPicking(false); setMemorizedAsked(); }} accessibilityRole="button" accessibilityLabel="تم"
-              style={{ paddingHorizontal: 16, minHeight: 38, justifyContent: 'center', borderRadius: 10, ...wineFill(palette, true) }}>
+              style={{ paddingHorizontal: 16, minHeight: 38, justifyContent: 'center', borderRadius: 10, ...fillStyle(palette, true) }}>
               <Text style={{ color: palette.onAccent, fontSize: 16 }}>تم</Text>
             </Tap>
           </View>
