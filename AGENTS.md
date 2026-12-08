@@ -5,8 +5,10 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
 ## Release plan
 
 - [docs/release-plan.md](docs/release-plan.md) holds everything the owner agreed for release 1,
-  release 2 and later, and his answers to open questions. Read it before starting work, decide
-  which release the work belongs to, and add new agreements there.
+  release 2 and later, and his answers to open questions. Read it before starting work, and add
+  new agreements there. Fixes, polish and search go to release 1 (`main`); new features and
+  deferred work go to release 2 (`release-2`), see [docs/branches.md](docs/branches.md). For
+  researched or new work the owner decides the release: say which you would suggest and why.
 
 ## Writing
 
@@ -31,16 +33,13 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
 - Import boundaries (owner, 2026-11-28): `shared/` imports only `shared/`; the app never imports the website;
   `mobile/src/ui/` imports no feature or page; only `app/` routes import a screen. `quality/import-boundaries`
   enforces them, from the list in `shared/lint/importZones.mjs`. See docs/quality/imports.md.
-- Invoke the `ponytail` skill before writing or reviewing code: reuse what the
-  codebase already has, reach for stdlib and native platform features before a
-  dependency, and stop at the shortest diff that works. It is not vendored
-  here (https://github.com/dietrichgebert/ponytail); fetch it if a session
-  doesn't already have it loaded. Its `ponytail:` shortcut-marker comments
-  don't apply here — this repo's no-comment rule above still governs.
 
 ## Website, phone app and shared code
 
 - The website is in `src/`. The phone app (Expo) is in `mobile/`; see `mobile/README.md`.
+- Release 1 is the phone app alone: it works offline, needs no login and never depends on the
+  website. The website code in `src/` is frozen until release 2; on `main`, change it only when
+  the app's own code needs a fix there.
 - Pure logic and data that both use live in `shared/` and are imported as `@shared/...`.
   Code in `shared/` imports no packages, no React and no database, and uses relative
   imports, so the app's bundler can read it.
@@ -66,22 +65,17 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   `events/stories.test.ts`. After a catalog change, run `npm run battles:app`
   and `npm run model:app-people`: the phone reads those files, and a test
   fails when they lag the catalog.
-- New functionality must be covered by automated tests. **Search and graph
-  features are the highest priority**
+- New functionality must be covered by automated tests.
 - Colocate tests next to the code they cover, named `<file>.test.ts(x)`
   (see `src/lib/subjectSearch.test.ts`, `src/lib/canonicalPeople.test.ts`).
   Run with `npm test` (Vitest).
-- Component tests that touch `next/navigation` need a reactive mock —
-  `useSearchParams()` must return a stable reference per unique search
-  string (memoize it), or dependency-array-based effects will misbehave
-  in ways that look like real bugs but aren't. See
-  `src/components/graph/GraphSearch.test.tsx` for a working pattern.
-- Before considering a change finished: `npm run lint`, `npx tsc --noEmit`,
-  `npm test` and `npm run build` should all pass. `npm run build` catches
-  what the other three don't — Next.js's own page-export-shape checks (a
-  `page.tsx` may only export `default`, `metadata`, and the other names
-  Next recognizes; anything else, like a helper function, fails only here)
-  — run it before every PR, not just when something feels risky.
+- Before considering a change finished, run the checks of the branch it targets. A PR into
+  `main` passes `npm run lint:app`, `npm run typecheck:app` and `npm run test:app`, plus
+  `npm run lint` and `npm run typecheck` in `mobile/`. A PR into `release-2` passes the full
+  `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`, plus the `mobile/` checks,
+  since only that branch changes the website; `npm run build` catches Next.js's page-export-shape errors (a `page.tsx`
+  may only export `default`, `metadata` and the other names Next recognizes) that the other three
+  miss. CI runs the same split ([docs/branches.md](docs/branches.md), "CI").
 - [docs/feature-map.md](docs/feature-map.md) names every screen of the phone app and the tap that opens it. Use those
   names when writing about the app; a new screen gets an entry in `e2e/featureMap.mjs` (its test fails until it does).
 - A change to the phone app is used before it merges (owner, 2026-11-21): run
@@ -103,18 +97,15 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   tick the sections your change touches and paste them under `## Checks` in
   the PR body. It holds the owner's standing feedback; rules a test could
   check are proposed in [docs/plans/guard-proposals.md](docs/plans/guard-proposals.md).
-- A subagent reviews the diff before any PR is opened, and it is not the agent
-  that wrote the code or the tests under review. Run one review cycle: the
-  reviewer reads the diff and reports defects, and you fix or answer each one.
-  Run a second cycle only when the first reported a defect that needed a code or
-  test change. A docs-only change, a rename or a typo fix needs the one cycle.
-  Never run a third.
-- Opening the PR means the work is finished: `npm run lint`, `npx tsc --noEmit`,
-  `npm test` and `npm run build` pass (the same checks as "Before considering a
-  change finished"), the review findings are fixed or answered in the PR body, and the
-  PR can merge once those checks pass (plus `npm run lint` and `npm run typecheck` in `mobile/` for
-  app changes) unless the owner comments on it. GitHub CI is off for now (manual
-  run only), so the local run is the gate. A migration the
+- Review then merge (owner, 2026-11-28 and 2026-12-02). After the writer opens a pull request,
+  a reviewer who did not write it reviews the PR on GitHub with fresh context. Two independent
+  reviewers when the PR touches source text, the text pipelines (AyahFlow, hadith and isnad
+  display) or guard tests. The writer fixes the notes. Once the reviewers approve, every check run
+  on the PR head has finished green and no open question remains for the owner, the last reviewer
+  to approve merges. The writer never merges its own PR.
+- Opening the PR means the work is finished: the checks under "Before considering a change
+  finished" pass. CI runs on every pull request; which checks run on which branch is in
+  [docs/branches.md](docs/branches.md), "CI". A migration the
   owner applies is not a reason to hold the merge: write the change so the app
   works before the migration is applied. Do not open a PR to ask whether the
   work is right; ask before, in the plan.
@@ -122,9 +113,6 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   commit (`.github/workflows/expo-update.yml`) succeeded: it is how the owner's Expo Go gets the change, and
   it failed silently from #1253 to #1268. A failed run is fixed before anything else merges. Its typecheck
   installs only `mobile/`, so code under `mobile/` (tests included) must not need the root `node_modules`.
-- The skills `pr-cycle`, `blind-test-brief`, `review-brief` and
-  `expand-contract-migration` (kept in the distillate repo under `skill/`) carry the
-  steps and the subagent briefs for this cycle.
 - Records of past challenges live in [docs/records](docs/records/README.md).
   Records carry judgment a test cannot check (how to read a source, what a
   citation allows). A mistake that can happen again is not fixed by a record:
@@ -170,8 +158,9 @@ the sources disagree on as settled.
   authentic: a report in al-Bukhari or Muslim, or one a named scholar graded
   sahih. Those whose wording, line order or speaker differ between reports wait.
 - A disputed point is not dropped (owner, 2026-11-18). It shows, or is asked,
-  attributed: «قيل فيه كذا، عند فلان», each opinion with its reference, as one
-  answer. A question can ask who said it («من قال: فيّ نزلت؟») when that is
+  attributed: each opinion named by who holds it, with its reference
+  («عند فلان: كذا، وعند فلان: كذا»), as one answer. Never «قيل» for a valid
+  opinion. A question can ask who said it («من قال: فيّ نزلت؟») when that is
   exactly what the source holds.
 - When more than one source states the same fact and we have found them, cite
   them all.
@@ -192,9 +181,12 @@ the sources disagree on as settled.
 - A feature without a card is named in the PR with the reason.
   [docs/feed-cards.md](docs/feed-cards.md) lists the cards, the quiz kinds and the
   named exceptions; the PR updates it.
-- No box in a feed card and no button in it (owner, 2026-11-19): the post's card is
-  the only box, and the feature's own buttons (hint, check, save, share, look up,
-  recite bar) sit in the row under it. The shared pieces do it for you: a `Card`
+- No box inside a feed card (owner, 2026-11-19): the post's card is the only box.
+  Actions on the post (open, save, share, «⋯») sit in the row under the card. Tools
+  that change the card itself go in its `CardStrip`, inside the card: the quiz card's
+  «تلميح» | «تحقق» (owner, 2026-12-05), «هل تذكرها؟»'s recite buttons (2026-12-04),
+  the compare card's tools (2026-12-06); `mobile/src/ui/README.md` lists which card
+  uses which. The shared pieces do it for you: a `Card`
   inside a card draws flat (app `ui/Card`, website `common/Card` with `Card.css`), and a
   button row wrapped in `UnderCard` joins the row under the card (app `ui/Card`,
   website `common/UnderCard`). A piece that frames itself asks `useInsideCard()` (app).
@@ -292,20 +284,23 @@ the sources disagree on as settled.
   matching existing history.
 - PR descriptions must include a summary of what changed and why, not
   just a list of touched files.
-- Target `main` from the start. Stack a PR on another branch only when it needs
+- Target `main` for release-1 work (fixes, polish, search) and `release-2` for new
+  features and deferred work ([docs/branches.md](docs/branches.md)). Never merge
+  `release-2` into `main`. Stack a PR on another branch only when it needs
   that branch's unmerged commits, and expect it to conflict once the base is
   squash-merged, because the squash rewrites the base's history.
 - An agent that is merging a conflicting PR rebases it without waiting for the
   author. For a stacked PR whose base was squash-merged, run
   `git rebase --onto main <old-base-branch>` so the commits the squash already took
-  drop out, re-run `npm run lint`, `npx tsc --noEmit`, `npm test` and `npm run build`, and push with
+  drop out, re-run the checks under "Before considering a change finished", and push with
   `--force-with-lease`. Stop and report when two PRs changed the same lines, when
   the work's `summary.md` coverage counts disagree after the rebase, or when the
   resolution changes any line outside the conflicted hunks. That last case goes
-  back through a review cycle, counted under the two-cycle cap above.
-- After a PR merges, delete its branch on both remote and local, and remove
-  its worktree if it has one (`git worktree remove <path>` before
-  `git branch -D`, since a worktree checkout blocks the branch delete).
+  back to a reviewer.
+- After a PR merges, delete its local branch and remove its worktree if it has
+  one (`git worktree remove <path>` before `git branch -D`, since a worktree
+  checkout blocks the branch delete). Delete the remote branch where the session
+  is allowed to; cloud sessions are not, and that is fine.
 
 ## Shared first
 
@@ -348,46 +343,6 @@ pieces. Plan and inventory: `docs/plans/shared-first.md`.
   sharedFirst`). Never raise a count to let a new copy in. Tree drawings, the
   mushaf page, videos and theme swatches are exempt from the box count.
 
-## Shared components
-
-- Every action button goes through `src/components/common/Button.tsx` rather
-  than repeating Tailwind classes inline. Pick `variant` (`primary` for the
-  filled terracotta call to action, `outline` for everything else), `size`
-  (`sm`/`md`/`icon`), and `active` for a control that stays pressed; pass
-  `href` to render a `next/link` that looks identical, so a link and a button
-  sitting side by side match. Reach for `className` only for layout
-  (`shrink-0`, width), never to restyle the button itself.
-- This covers controls that read as buttons. Switches (`Toggle`, `SlideSwitch`, the
-  analytics pill), the icon switchers for theme and language, the cookie
-  banner, and the slider's dot indicators are deliberately separate: they are
-  different controls with their own semantics and design language, and folding
-  them in would change how they look and what they announce.
-- Rows in a suggestion or node list are buttons for the keyboard, not controls
-  that read as buttons: they stack multiple lines, fill their row, and carry no
-  border. The existing ones stay plain `button` elements, counted in the
-  guard's baseline; a new list gets a shared row piece (see "Shared first").
-- Every button carries an icon beside its label, from `lucide-react`. Pick one that names the action rather than decorating it, and reuse the
-  icon an action already has elsewhere (Start over and Reset share the rotate
-  arrow, View profile shares the person). A horizontal arrow has to be mirrored
-  by writing direction, so that back points the way the reader came in Arabic as
-  well as English (see `src/components/common/Pagination.tsx`); a vertical arrow
-  needs no such care.
-  A picker whose buttons are short codes, such as the ayah references on the qira'at
-  page (`36:35`), carries no icon: the code is the label.
-- Every link that leaves Namaq (a Shamela citation, a source on /sources or
-  /attributions, Quranpedia, archive.org) goes through `ExternalLink`:
-  `src/components/common/ExternalLink.tsx` on the website,
-  `mobile/src/ui/ExternalLink.tsx` in the app (or its `openExternal`
-  for a settings row that draws the same mark itself). It ends the text with a
-  small out-of-site mark (lucide `SquareArrowOutUpLeft`, mirrored in English) in
-  the link's own colour, so a reader knows before tapping that the link leaves
-  the app. Internal links stay plain `next/link` or app navigation, with no mark.
-  `ExternalLink.test.tsx` fails on a raw `target="_blank"`, `href="http…"` or
-  `Linking.openURL` anywhere else.
-- Titles and other short labelled chips use `src/components/common/Badge.tsx`
-  (`size="sm"` inside dense panels), so a title looks the same on a profile
-  page and in the graph panel.
-
 ## One entry for each shared thing
 
 Features drift when a new place draws an existing thing its own way: the tree
@@ -410,7 +365,7 @@ reasoning, review it in turn (owner, 2026-12-01):
 
 1. A skeptic judges whether the guard is needed at all or is a bad idea. If it
    is not needed, drop it.
-2. If the skeptic agrees it is needed, an idea reviewer checks that the idea is
+2. If the skeptic agrees it is needed, a second reviewer checks that the idea is
    correct: it looks for a caller the pipeline misses and shows that the guard
    fails when the old path is put back. You and the reviewer settle on one form.
 
@@ -419,7 +374,7 @@ waiting for the owner, unless a real open question remains.
 
 | Thing | Entry | Guard |
 | --- | --- | --- |
-| Quran text | the Quran module (being built: `shared/quran/quranText/`, `src/components/quran/text/`, `mobile/src/components/quran/text/`) | `shared/quran/oneQuranText.test.ts` |
+| Quran text | the Quran module (`shared/quran/quranText/`, `mobile/src/components/quran/text/`, website `src/components/quran/text/`) | `shared/quran/oneQuranText.test.ts` |
 | Tree | builders in `shared/quran` (`createTreePresenter`, `compareTree`), drawn by each platform's `BranchTree` | `shared/quran/oneTree.test.ts` |
 | Link out of Namaq | `ExternalLink` (web and app) | `src/components/common/ExternalLink.test.tsx` |
 | Recite mode (تسميع) | `useRecite` (state) + `RecitePill` (bar) in `src/components/recite/` and `mobile/src/components/recite/`; the pen rule is a setting (`PenSetting`) | `shared/quran/oneRecite.test.ts` |
@@ -671,12 +626,19 @@ fails a size given to Quran words outside the module.
 
 ## UI
 
-- This app is Arabic-first and bilingual. New user-facing text needs both
-  `en` and `ar` variants — either add both to
-  `src/components/language/translations.ts` or follow the existing
-  `language === 'ar' ? ... : ...` pattern used inline.
-- New UI should support both light and dark themes (Tailwind `dark:`
-  variants), matching the rest of the app.
+- The app is Arabic only.
+- New app UI works in light and dark through the palette tokens in
+  `mobile/src/lib/palette.ts`.
+- Every link that leaves Namaq (a Shamela citation, a source on /sources or
+  /attributions, Quranpedia, archive.org) goes through `ExternalLink`:
+  `src/components/common/ExternalLink.tsx` on the website,
+  `mobile/src/ui/ExternalLink.tsx` in the app (or its `openExternal`
+  for a settings row that draws the same mark itself). It ends the text with a
+  small out-of-site mark (lucide `SquareArrowOutUpLeft`, mirrored in English) in
+  the link's own colour, so a reader knows before tapping that the link leaves
+  the app. Internal links stay plain `next/link` or app navigation, with no mark.
+  `ExternalLink.test.tsx` fails on a raw `target="_blank"`, `href="http…"` or
+  `Linking.openURL` anywhere else.
 - Use a shared button component with optional icon support; extend the existing
   component, or add one if none exists. Add recognizable icons when they clarify
   an action at a glance. Keep text labels for clarity, give icon-only buttons
@@ -690,13 +652,57 @@ fails a size given to Quran words outside the module.
   for it, it goes wherever it is dragged and stays there, and it folds into a
   circle (owner, 2026-11-19).
 
+## Website (release 2)
+
+These rules are for the website in `src/`, frozen until release 2. The app's pieces
+are in `mobile/src/ui/README.md`.
+
+- Every action button goes through `src/components/common/Button.tsx` rather
+  than repeating Tailwind classes inline. Pick `variant` (`primary` for the
+  filled terracotta call to action, `outline` for everything else), `size`
+  (`sm`/`md`/`icon`), and `active` for a control that stays pressed; pass
+  `href` to render a `next/link` that looks identical, so a link and a button
+  sitting side by side match. Reach for `className` only for layout
+  (`shrink-0`, width), never to restyle the button itself.
+- This covers controls that read as buttons. Switches (`Toggle`, `SlideSwitch`, the
+  analytics pill), the icon switchers for theme and language, the cookie
+  banner, and the slider's dot indicators are deliberately separate: they are
+  different controls with their own semantics and design language, and folding
+  them in would change how they look and what they announce.
+- Rows in a suggestion or node list are buttons for the keyboard, not controls
+  that read as buttons: they stack multiple lines, fill their row, and carry no
+  border. The existing ones stay plain `button` elements, counted in the
+  guard's baseline; a new list gets a shared row piece (see "Shared first").
+- Every button carries an icon beside its label, from `lucide-react`. Pick one that names the action rather than decorating it, and reuse the
+  icon an action already has elsewhere (Start over and Reset share the rotate
+  arrow, View profile shares the person). A horizontal arrow has to be mirrored
+  by writing direction, so that back points the way the reader came in Arabic as
+  well as English (see `src/components/common/Pagination.tsx`); a vertical arrow
+  needs no such care.
+  A picker whose buttons are short codes, such as the ayah references on the qira'at
+  page (`36:35`), carries no icon: the code is the label.
+- Titles and other short labelled chips use `src/components/common/Badge.tsx`
+  (`size="sm"` inside dense panels), so a title looks the same on a profile
+  page and in the graph panel.
+- New user-facing text needs both `en` and `ar` variants — either add both to
+  `src/components/language/translations.ts` or follow the existing
+  `language === 'ar' ? ... : ...` pattern used inline.
+- New UI should support both light and dark themes (Tailwind `dark:`
+  variants), matching the rest of the site.
+- Component tests that touch `next/navigation` need a reactive mock —
+  `useSearchParams()` must return a stable reference per unique search
+  string (memoize it), or dependency-array-based effects will misbehave
+  in ways that look like real bugs but aren't. See
+  `src/components/graph/GraphSearch.test.tsx` for a working pattern.
+
 ## Documentation
 
 - Code owns implementation details. Keep ADRs and decisions, provenance, and
   necessary operational instructions. Give each rule one authoritative home
   and link to it. Remove stale or duplicated narration when changing an area.
 - Read [docs/palette.md](docs/palette.md) before changing the theme or UI.
-  Palette values belong only in `src/app/theme.css`.
+  App colours live only in `mobile/src/lib/palette.ts` (see Writing); website colours
+  only in `src/app/theme.css`.
 - Put records of engineering challenges in [docs/records](docs/records/README.md). Keep Namaq
   decisions needed by contributors in ADRs and docs in this repository.
 - Audit affected frontend tests as keep, rewrite or remove. Protect important
