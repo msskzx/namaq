@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { bareName } from '@shared/tarajimLine';
 import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { batchClaims, citationVolume, type Claim } from '../catalog/appBattles';
-import { identityRoot, loadIdentities } from '../catalog/identity';
+import { identityRoot, loadIdentities, loadTitles, titleRoot } from '../catalog/identity';
 import { legacyUnreviewed, type Catalog, type CatalogPerson } from '../catalog/types';
 import { loadModel } from './load';
 import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
@@ -182,7 +182,7 @@ export function cousinSide(entry: ProfileEntry, own: boolean): Pick<PersonLink, 
   return { kin: ofLinked || base === 'amm' ? base : 'khal' };
 }
 
-export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', claims: Map<string, Claim> = batchClaims(), identities = loadIdentities(join(root, identityRoot))): AppPerson[] {
+export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', claims: Map<string, Claim> = batchClaims(), identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot))): AppPerson[] {
   const profiles = profilesFromModel(folders, root);
   const spans = new Map(folders.flatMap((folder) => folder.units.flatMap((file) => file.spans.map((span) => [span.id + '@' + file.unit.id, span] as const))));
   const units = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
@@ -216,7 +216,6 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
   const people = new Map(catalog.people.map((person) => [person.slug, person]));
   const battles = new Map(catalog.battles.map((battle) => [battle.slug, battle.name]));
   const events = new Map(catalog.events.map((event) => [event.slug, event.name]));
-  const titleNames = new Map(catalog.people.flatMap((person) => person.titles.map((title) => [title.title, title.name] as const)));
   // How many people the catalog gives each title: «الفاروق» is one man's, «العشرة المبشرون بالجنة» a group's.
   const holders = new Map<string, number>();
   for (const person of catalog.people) for (const key of new Set(person.titles.map((title) => title.title))) holders.set(key, (holders.get(key) ?? 0) + 1);
@@ -376,7 +375,9 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     // A title two passages give («الصادق» from Ibn Mas'ud, «الأمين» from al-Dhahabi) is one chip with both pages and sayers.
     const titles: PersonTitle[] = [];
     for (const entry of of('title')) {
-      const title: PersonTitle = { ...told(entry), title: entry.classified ?? '', name: titleNames.get(entry.classified ?? '') ?? entry.text };
+      const entity = titleEntities.get(entry.classified ?? '');
+      if (!entity) throw new Error(`${slug}: the title «${entry.classified}» has no entity in ${titleRoot} (docs/person-identity.md)`);
+      const title: PersonTitle = { ...told(entry), title: entity.slug, name: entity.name };
       const seen = titles.findIndex((other) => other.title === title.title);
       if (seen < 0) { titles.push(title); continue; }
       const kept = titles[seen];

@@ -20,7 +20,7 @@ flowchart TB
   end
 
   subgraph SILVER["Checked: what we read from it"]
-    L2["<b>L2 Extraction</b> (today, extended)<br/>data/works/*/units: spans, mentions,<br/>identifications, assertions<br/>data/agents/people: identity records<br/>status: LEGACY | REVIEWED, run that produced it"]
+    L2["<b>L2 Extraction</b> (today, extended)<br/>data/works/*/units: spans, mentions,<br/>identifications, assertions<br/>data/entities/people: identity records<br/>status: LEGACY | REVIEWED, run that produced it"]
     L3[["<b>L3 Shape</b> (planned)<br/>one zod schema per record kind in shared/<br/>→ TS types, load-time validation, JSON Schema"]]
     L4[["<b>L4 Text fidelity</b><br/>today: model:check, text tests; planned:<br/>span resolves, exact quote, whole-word occurrence<br/>pieces rebuild the entry + coverage<br/>speaker turns, grade speaker<br/>second-witness diff: Prophetic words, grades, quiz text"]]
     L5[["<b>L5 Integrity and meaning</b> (planned)<br/>fresh SQLite file per run (node:sqlite)<br/>FKs, unique keys, allowed values<br/>collect every refusal, PRAGMA foreign_key_check<br/>rule queries return failing rows; LEGACY count only falls"]]
@@ -65,7 +65,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  files["repo files<br/>data/works, data/agents, data/books, data/history"] --> parse["parse with L3 schemas"]
+  files["repo files<br/>data/works, data/entities, data/books, data/history"] --> parse["parse with L3 schemas"]
   parse --> load["insert every record into a new SQLite file<br/>keep going on refusal, record it"]
   load --> fk["PRAGMA foreign_key_check<br/>(every broken link at once)"]
   load --> uq["unique / allowed-value refusals"]

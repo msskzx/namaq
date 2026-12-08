@@ -1,7 +1,7 @@
 # One identity record for each person
 
 Owner, 2026-11-30 (data plan step 5): a person's name and sex live in one place,
-`data/agents/people/<slug>.json`. Every place that names a person reads them from there.
+`data/entities/people/<slug>.json`. Every place that names a person reads them from there.
 
 ```json
 {
@@ -36,12 +36,38 @@ no record yet. The name follows the app's earlier rule: the person's name and th
 added when another record already holds that name. Read the name it writes before the PR, and correct the file by hand
 if it reads wrong.
 
-## Not yet in a record
+## A person named only inside another entry
 
-The record does not yet cover two groups:
+Owner, 2026-12-08: every person the book names has a record, also a son or a wife the book names only inside someone
+else's entry. `npm run people:identity` writes these too. The name is the fullest form a mention of them prints,
+read in the nominative: «أبي سعيد» is «أبو سعيد» and «عَوْناً» is «عون», because a case ending is the word's place in the
+sentence, not another word. A list's «و» is left out («وَحَمْزَةُ» is «حمزة») unless the slug shows that the name
+opens with it («وَهْبٍ», wahb). Marks are left out, as in every record. `nameFrom` names the mention:
 
-- People who are named only inside someone else's entry, with no file of their own (a son or a wife). A tie names them
-  in the words of the sentence that mentions them.
-- Titles. Their records are the next step.
+```json
+{
+  "slug": "awn-ibn-jaafar",
+  "name": "عون بن جعفر بن أبي طالب",
+  "nameFrom": { "unit": "siyar-v6-114-umm-kulthum-bint-ali", "mention": "m_ku_awn" }
+}
+```
 
-`src/lib/catalog/identity.test.ts` guards this.
+The app still names such a person in a tie by the words of the sentence that mentions them. The record name is the
+key and the name a later screen can show (data plan, PR 3).
+
+## Titles
+
+A title the app shows as a chip is an entity too, `data/entities/titles/<slug>.json`, with the chip's name:
+
+```json
+{ "slug": "mother-of-believers", "name": "أم المؤمنين" }
+```
+
+A person holds a title through a `title` assertion in the book's words whose `classified` value is the title's slug.
+The chip shows the entity's name, and a tap shows the book's sentence.
+
+## The check
+
+`npm run data:check` loads the records into the throwaway database beside the units. An identification names a person
+record, a title assertion names a title entity, and `nameFrom` names a mention that exists. Each is a foreign key, and
+`data/known-failures.json` is empty. `src/lib/catalog/identity.test.ts` guards the catalog side.

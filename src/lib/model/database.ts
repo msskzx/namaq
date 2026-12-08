@@ -9,6 +9,7 @@ const inUnit = (column: string, table: string) => `FOREIGN KEY (unit, ${column})
 const TABLES = `
 CREATE TABLE agent (slug TEXT PRIMARY KEY);
 CREATE TABLE event (slug TEXT PRIMARY KEY);
+CREATE TABLE title (slug TEXT PRIMARY KEY);
 CREATE TABLE work (slug TEXT PRIMARY KEY, genre TEXT NOT NULL ${among('genre', genres)});
 CREATE TABLE edition (slug TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work, UNIQUE (work, slug));
 CREATE TABLE witness (slug TEXT PRIMARY KEY, edition TEXT NOT NULL UNIQUE REFERENCES edition);
@@ -39,6 +40,8 @@ CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT N
 CREATE TABLE assertion (unit TEXT NOT NULL, id TEXT NOT NULL, subject TEXT NOT NULL, predicate TEXT NOT NULL ${among('predicate', predicates)},
   object TEXT, status TEXT NOT NULL ${among('status', assertionStatuses)}, PRIMARY KEY (unit, id),
   ${inUnit('subject', 'mention')}, ${inUnit('object', 'mention')});
+CREATE TABLE title_holding (unit TEXT NOT NULL, assertion TEXT NOT NULL, title TEXT NOT NULL REFERENCES title, ${inUnit('assertion', 'assertion')});
+CREATE TABLE agent_name (agent TEXT NOT NULL REFERENCES agent, unit TEXT NOT NULL, mention TEXT NOT NULL, ${inUnit('mention', 'mention')});
 CREATE TABLE assertion_span (unit TEXT NOT NULL, assertion TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('assertion', 'assertion')}, ${inUnit('span', 'span')});
 CREATE TABLE rests_on (unit TEXT NOT NULL, assertion TEXT NOT NULL, statement TEXT NOT NULL, UNIQUE (unit, assertion, statement),
   ${inUnit('assertion', 'assertion')}, ${inUnit('statement', 'statement')});
@@ -59,11 +62,23 @@ function chainParts(chain: Chain): { spans: string[]; narrators: string[] } {
   return { spans: parts.flatMap((part) => part.spans), narrators: parts.flatMap((part) => part.narrators) };
 }
 
-function rowsOf(folders: WorkFolder[], agents: Iterable<string>, events: Iterable<string>) {
+// see docs/person-identity.md
+export interface Entities {
+  readonly agents: Iterable<{ readonly slug: string; readonly nameFrom?: { readonly unit: string; readonly mention: string } }>;
+  readonly events: Iterable<string>;
+  readonly titles: Iterable<string>;
+}
+
+function rowsOf(folders: WorkFolder[], { agents, events, titles }: Entities) {
   const rows: [table: string, row: Row][] = [];
   const add = (table: string, row: Row) => rows.push([table, row]);
-  for (const slug of agents) add('agent', { slug });
+  const named: Row[] = [];
+  for (const { slug, nameFrom } of agents) {
+    add('agent', { slug });
+    if (nameFrom) named.push({ agent: slug, unit: nameFrom.unit, mention: nameFrom.mention });
+  }
   for (const slug of events) add('event', { slug });
+  for (const slug of titles) add('title', { slug });
   for (const { work, editions, witnesses, units } of folders) {
     add('work', { slug: work.slug, genre: work.genre });
     for (const edition of editions) add('edition', { slug: edition.slug, work: edition.work });
@@ -108,6 +123,7 @@ function rowsOf(folders: WorkFolder[], agents: Iterable<string>, events: Iterabl
         const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
+        if (predicate === 'title' && 'classified' in value && value.classified) add('title_holding', { unit, assertion: id, title: value.classified });
       }
       for (const link of file.sharhLinks ?? []) {
         add('sharh_link', { unit, id: link.id, explains: link.explains });
@@ -120,18 +136,19 @@ function rowsOf(folders: WorkFolder[], agents: Iterable<string>, events: Iterabl
       }
     }
   }
+  for (const row of named) add('agent_name', row);
   return rows;
 }
 
 const named = (row: Row, keys: string[]) => keys.filter((key) => row[key] !== undefined && row[key] !== null).map((key) => `${key}=${String(row[key])}`).join(' ');
 const described = (table: string, row: Row) => `${table} ${named(row, 'id' in row ? ['unit', 'id', 'slug'] : Object.keys(row))}`;
 
-export function checkDatabase(folders: WorkFolder[], agents: Iterable<string>, events: Iterable<string>): string[] {
+export function checkDatabase(folders: WorkFolder[], entities: Entities): string[] {
   const db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
   db.exec(TABLES);
   const problems: string[] = [];
   const inserts = new Map<string, ReturnType<DatabaseSync['prepare']>>();
-  for (const [table, row] of rowsOf(folders, agents, events)) {
+  for (const [table, row] of rowsOf(folders, entities)) {
     const columns = Object.keys(row);
     const key = `${table}(${columns.join(',')})`;
     if (!inserts.has(key)) inserts.set(key, db.prepare(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`));

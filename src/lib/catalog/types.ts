@@ -109,6 +109,13 @@ export interface PersonIdentity {
   readonly name: string;
   readonly nameTransliterated?: string;
   readonly sex?: Cited<Sex>;
+  readonly nameFrom?: { readonly unit: string; readonly mention: string };
+}
+
+// see docs/person-identity.md
+export interface TitleEntity {
+  readonly slug: string;
+  readonly name: string;
 }
 
 export type CatalogPersonFile = Omit<CatalogPerson, 'name' | 'nameTransliterated' | 'fields'> & {

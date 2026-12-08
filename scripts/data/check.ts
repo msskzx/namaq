@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { eventSlugs } from '../../src/lib/catalog/loadCatalog';
-import { loadIdentities } from '../../src/lib/catalog/identity';
+import { loadIdentities, loadTitles } from '../../src/lib/catalog/identity';
 import { againstKnown, checkDatabase, knownFailuresFile } from '../../src/lib/model/database';
 import { loadModel, ModelShapeError } from '../../src/lib/model/load';
 
@@ -15,7 +15,7 @@ async function main() {
     for (const problem of error.problems) console.error(`FAIL ${problem}`);
     process.exit(1);
   }
-  const failing = checkDatabase(folders, loadIdentities().keys(), await eventSlugs());
+  const failing = checkDatabase(folders, { agents: loadIdentities().values(), events: await eventSlugs(), titles: loadTitles().keys() });
   const known = JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[];
   const { fresh, fixed } = againstKnown(failing, known);
   if (process.argv.includes('--shrink')) {

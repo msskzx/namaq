@@ -401,7 +401,7 @@ becomes a node or an edge.
 `npm run data:check` reads the model files (`data/works`) through their schema (`src/lib/model/types.ts`), then loads
 every record into a fresh SQLite database in memory (`src/lib/model/database.ts`, Node's built-in `node:sqlite`, so
 Node 22 or later). The tables give each record kind its key, its allowed values and a foreign key for each link: a
-mention to its span, an identification to its mention and to a person record (`data/agents/people`) or a catalog event,
+mention to its span, an identification to its mention and to a person record (`data/entities/people`) or a catalog event,
 an assertion to its subject, object and statements, a report to its voice basis and to the narrators and spans of its
 chain, a basis in another unit by its `unit#span` reference, and so on. Every id is unique within its unit across all
 record kinds, and a span's edition must belong to the unit's work.
