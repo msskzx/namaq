@@ -164,8 +164,8 @@ owner 2026-11-19). These lines check it.
 - [ ] Tests read Quran text and surah names from shared data (`surahName`), never hand-typed.
 - [ ] Where a rule must hold for all the data, the test walks every item, not a sample.
 - [ ] A guard counts only if it fails when the old bug is put back. Try that once before keeping it. (AGENTS)
-- [ ] You ran lint, `tsc --noEmit`, `npm test` and `npm run build` yourself, plus `npm run typecheck` in `mobile/` for app changes. A subagent's "green" is not enough. (AGENTS, R0010)
-- [ ] No new guard written alone. A proposal gets a second agent's vote, then the owner's sign-off. (AGENTS)
+- [ ] You ran the checks of the branch you target yourself (AGENTS, "Before considering a change finished"). A subagent's "green" is not enough. (AGENTS, R0010)
+- [ ] No new guard written alone. A proposal goes to a skeptic reviewer, then, if the skeptic agrees it is needed, to an idea reviewer. (AGENTS)
 
 What counts as a meaningful test (proposal for the owner):
 
@@ -183,7 +183,7 @@ What counts as a meaningful test (proposal for the owner):
 
 - [ ] Plan and sketch first. Visual changes get a sketch in one theme (dark) and wait for the owner's go. Ask before the PR, not through it. Discuss before building a new system, and do not invent a redesign the owner has not settled (for example, do not propose merging the branches and compare pages). (owner 11-11, 11-13, 11-17, AGENTS)
 - [ ] You searched [records](records/README.md) before starting and again after a first fix failed. The PR ends with `Records used: R00xx` (or `none`). (AGENTS)
-- [ ] One review cycle by a subagent that did not write the code. A second only if the first needed a code or test change. Never a third. (AGENTS)
+- [ ] A reviewer who did not write the PR reviews it on GitHub (two for source text, text pipelines or guard tests); the last one to approve merges, never the writer. (AGENTS)
 - [ ] For a bug that came back: say why it happened and what stops it recurring. If the fix would repeat in another feature, bring a one-entry proposal, not a new record. Tell the coordinator about similar places. (R0054, AGENTS)
 - [ ] Before resolving: every piece of the approved sketch you handed to another thread was built, and every data piece you built reaches its screen. (owner 11-19)
 - [ ] Merge your own PR once the checks and review pass, unless a real open question remains or the owner said he wants to review it. Post dark, phone-size screenshots with the result (`npm run phone` takes them). (owner 11-10, 11-16, 11-17)
