@@ -35,7 +35,7 @@ one colour for things you can tap and not to give one colour several meanings, s
   checks that edge.
 - `accent` stays for text and thin lines that are tappable or selected (an open chip, a link, the current prayer) and for
   small icons. Dark mode uses a pale sundus here, since the deep one is too dark on the dark page.
-- A right answer is `green`, the accent's own green, with its ✓.
+- A right answer stays `green`, the olive of a bookmark, with its ✓, apart from the sundus of a chosen choice.
 - `miss` is the rose: a wrong answer (with its ✗), a forgotten ayah's number and «نسيتها», and an error message. Before
   the green accent these used `accent`, so a wrong answer was drawn in the colour of a button.
 - A bookmarked ayah keeps its olive band (`bands.saved`, owner 2026-12-08), apart from the sundus of the buttons.
@@ -57,7 +57,7 @@ A word is never told apart by its text colour (WCAG technique G183 asks for a se
 | `bands.word` deeper yellow | the pressed word, the chosen word in «كلماتها» |
 | `bands.forgot` rose | a forgotten ayah, only that |
 | `bands.saved` green | a saved ayah or saved words («احفظ» takes a word, a few words or the ayah, as «نسيت» does): a band over them in the mushaf, the circle behind its number elsewhere; lowest of the mushaf bands (playing, selected and forgotten cover it) |
-| `bands.here` pale rose | the row where the reader is in a list, with an accent edge (`hereRow`); never behind words |
+| `bands.here` pale green | the row where the reader is in a list, with an accent edge (`hereRow`); never behind words |
 
 Light bands are soft so the black ink reads; dark bands are deep so the white ink reads. Any text on a band is
 drawn in ink: `AyahFlow` sets it whenever a run has a background, and the tree, the balagha runs and ayah

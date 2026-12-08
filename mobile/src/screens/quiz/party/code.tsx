@@ -318,7 +318,7 @@ function Choices({ question, answer, revealed, onPick, palette }: { question: Qu
         const wrong = revealed && given && !right;
         return (
           <Pressable key={choice.value} onPress={() => { if (answer === null && !revealed) onPick(choice.value); }} accessibilityRole="button" accessibilityState={{ selected: given }}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: right ? 2 : 1, borderColor: right ? palette.green : given ? palette.accent : palette.rule }}>
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: right ? 2 : 1, borderColor: right ? palette.green : wrong ? palette.miss : given ? palette.accent : palette.rule }}>
             {right ? <CircleCheck size={20} color={palette.green} /> : wrong ? <X size={20} color={palette.miss} /> : given ? <Check size={20} color={palette.accent} /> : <Circle size={20} color={palette.rule} />}
             <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{choice.labelArabic}</Text>
           </Pressable>

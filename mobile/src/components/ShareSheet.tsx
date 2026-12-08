@@ -110,7 +110,7 @@ export default function ShareSheet() {
               ))}
             </ScrollView>
           ) : shot && fit ? <Image source={{ uri: shot.uri }} accessibilityLabel="الصورة" style={{ width: shot.width * fit, height: shot.height * fit }} />
-            : failed ? <Text style={{ color: palette.accent }}>تعذّر تجهيز الصورة.</Text>
+            : failed ? <Text style={{ color: palette.miss }}>تعذّر تجهيز الصورة.</Text>
             : <LoadingDots label="جارٍ تجهيز الصورة" />}
         </View>
         {shots && shots.length > 1 ? (
