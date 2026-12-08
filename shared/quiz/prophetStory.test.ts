@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import corpus from '../quran/quranText/corpus';
+import { normalizeWord } from '../quran/normalize';
 import { STORIES } from '../quran/prophets/stories';
 import { prophetAyat, prophetStoryQuiz } from './prophetStory';
 
@@ -24,6 +26,13 @@ describe('«في قصة مَن هذه الآية؟»', () => {
       }
     }
     expect(items.filter(item => told.get(item.key)!.size > 1)).toEqual([]);
+  });
+
+  it('never asks an ayah whose words another prophet\'s story also says, however short, so no wrong choice says it too', () => {
+    const plain = new Map((corpus.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ` ${ayah.words.map(word => normalizeWord(word).replace(/[^ء-ي]/g, '')).join(' ')} `]));
+    const told = Object.entries(STORIES).flatMap(([slug, story]) => story.events.flatMap(event => event.segments.flatMap(({ surah, range: [lo, hi] }) =>
+      Array.from({ length: hi - lo + 1 }, (_, k) => ({ slug, text: plain.get(`${surah}:${lo + k}`)! })))));
+    expect(items.filter(item => told.some(other => other.slug !== item.slug && other.text.includes(plain.get(item.key)!))).map(item => item.key)).toEqual([]);
   });
 
   it('never offers as wrong a prophet whose story holds the ayat around it, nor Harun for Musa', () => {

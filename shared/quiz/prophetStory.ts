@@ -48,9 +48,9 @@ function storyAyat() {
   })));
 }
 
-const runsOf = (key: string) => {
+const runsOf = (key: string, size: number) => {
   const words = wordsOf(key).map(bare);
-  return new Set(words.slice(0, words.length - ALIKE_RUN + 1).map((_, i) => words.slice(i, i + ALIKE_RUN).join(' ')));
+  return new Set(words.slice(0, words.length - size + 1).map((_, i) => words.slice(i, i + size).join(' ')));
 };
 
 let built: ProphetAyah[] | undefined;
@@ -59,15 +59,24 @@ export function prophetAyat(): ProphetAyah[] {
   const all = storyAyat();
   const stories = new Map<string, Set<string>>();
   for (const item of all) stories.set(item.key, (stories.get(item.key) ?? new Set()).add(item.slug));
-  const runsBySlug = new Map<string, Set<string>>();
-  for (const item of all) for (const run of runsOf(item.key)) runsBySlug.set(run, (runsBySlug.get(run) ?? new Set()).add(item.slug));
+  const runsBySize = new Map<number, Map<string, Set<string>>>();
+  const tellers = (run: string, size: number) => {
+    let runs = runsBySize.get(size);
+    if (!runs) {
+      runs = new Map();
+      for (const item of all) for (const each of runsOf(item.key, size)) runs.set(each, (runs.get(each) ?? new Set()).add(item.slug));
+      runsBySize.set(size, runs);
+    }
+    return runs.get(run)!;
+  };
   const seen = new Set<string>();
   built = all.flatMap(item => {
     if (seen.has(item.key) || stories.get(item.key)!.size > 1 || SPOKEN_TO_HIM.has(item.key)) return [];
     seen.add(item.key);
     const words = wordsOf(item.key);
     if (!words.length || words.length > MOST_WORDS || namesAny(item.key)) return [];
-    if ([...runsOf(item.key)].some(run => runsBySlug.get(run)!.size > 1)) return [];
+    const size = Math.min(ALIKE_RUN, words.length);
+    if ([...runsOf(item.key, size)].some(run => tellers(run, size).size > 1)) return [];
     const named = [...item.passage].sort((a, b) => Math.abs(item.passage.indexOf(a) - item.passage.indexOf(item.key)) - Math.abs(item.passage.indexOf(b) - item.passage.indexOf(item.key)))
       .find(key => wordsOf(key).some(word => names(word, item.slug)));
     if (!named || Math.abs(item.passage.indexOf(named) - item.passage.indexOf(item.key)) > NEAR) return [];
