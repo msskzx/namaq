@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import data from '../data/lexicon/mukhtar';
 import { markless, vowelOf } from '../quran/normalize';
 import { seededRandom } from './feedQuiz';
-import { lexiconVowelQuiz, vowelPairs, vowelsSaid } from './lexiconVowel';
+import { mukhtarFold } from '../lexicon/mukhtar';
+import { lexiconVowelQuiz, spellsRoot, vowelPairs, vowelsSaid } from './lexiconVowel';
 
 const ALL = { range: null, filters: {} };
 const asked = [1, 2, 3].flatMap(seed => lexiconVowelQuiz.questions(ALL, 'medium', seededRandom(seed)));
@@ -31,10 +32,27 @@ describe('vowelling questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => 
     }
   });
 
-  it('takes every reading al-Razi gives as right: «بِفَتْحِ الْجِيمِ وَكَسْرِهَا» asks for both', () => {
+  it('takes every reading al-Razi gives as right: «بِفَتْحِ الْجِيمِ وَكَسْرِهَا» asks for both, in the fixed order فتح، كسر، ضم', () => {
     const two = vowelPairs().filter(pair => vowelsSaid(markless(pair.said).bare).length === 2);
     expect(two.length).toBeGreaterThan(0);
-    const question = lexiconVowelQuiz.questions(ALL, 'medium', seededRandom(1)).find(each => each.correctAnswers!.length === 2) ?? asked.find(each => each.correctAnswers!.length === 2);
-    expect(question?.choices.map(choice => choice.value)).toEqual(['بالفتح', 'بالكسر', 'بالضم']);
+    const everything = lexiconVowelQuiz.questions(ALL, 'medium', seededRandom(1));
+    for (const pair of two) {
+      const question = everything.find(each => each.key === `LEXICON_VOWEL:${pair.at}:${pair.word}:${pair.other}`)!;
+      expect(question.correctAnswers, pair.quote).toEqual(vowelsSaid(markless(pair.said).bare).map(vowel => `بال${vowel}`));
+      expect(question.choices.map(choice => choice.value)).toEqual(['بالفتح', 'بالكسر', 'بالضم']);
+    }
+  });
+
+  it('gives every question its own key', () => {
+    const keys = lexiconVowelQuiz.questions(ALL, 'medium', seededRandom(1)).map(question => question.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("never shows a meaning that spells the entry's root (al-Razi's «الْجِدُّ ضِدُّ الْهَزْلِ» under جدد would hand over the word), nor a note of his («لُغَةٌ», «اسْمُ جِنْسٍ», «قَالَ»)", () => {
+    for (const pair of vowelPairs()) {
+      const meaning = markless(pair.other).bare;
+      expect(spellsRoot(meaning, mukhtarFold(data.entries[pair.at][0])), pair.quote).toBe(false);
+      expect(/(?:^|\s)(?:لغة|اسم\s+جنس|و?قال)(?:\s|$)/u.test(meaning), pair.quote).toBe(false);
+    }
   });
 });

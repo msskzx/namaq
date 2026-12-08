@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ayahWords, normalizeWord } from './normalize';
+import { ayahWords, normalizeWord, vowelOf } from './normalize';
 
 describe('normalizeWord', () => {
   it('drops vowels and Quranic marks and folds letter variants', () => {
@@ -31,5 +31,15 @@ describe('ayahWords', () => {
     const words = ayahWords('ذَ ٰ⁠لِكَ ۖ ٱلۡكِتَـٰبُ', false);
     expect(words.display).toHaveLength(2);
     expect(words.norm).toEqual(['ذلك', 'الكتب']);
+  });
+});
+
+describe('vowelOf', () => {
+  it('names the vowel on the nth letter as printed, after any shadda, and nothing for a sukun or a bare letter', () => {
+    expect(vowelOf('الْجِدُّ', 2)).toBe('كسر');
+    expect(vowelOf('الْجُدُّ', 3)).toBe('ضم');
+    expect(vowelOf('الشَّمْسُ', 2)).toBe('فتح');
+    expect(vowelOf('الشَّمْسُ', 3)).toBeNull();
+    expect(vowelOf('الجد', 2)).toBeNull();
   });
 });

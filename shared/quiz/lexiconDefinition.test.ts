@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import data from '../data/lexicon/mukhtar';
+import { mukhtarFold } from '../lexicon/mukhtar';
+import { markless } from '../quran/normalize';
 import { seededRandom } from './feedQuiz';
+import { spellsRoot } from './lexiconVowel';
 import { contentWords, definitionPairs, lexiconDefinitionQuiz } from './lexiconDefinition';
 
 const ALL = { range: null, filters: {} };
@@ -25,7 +28,22 @@ describe('definition questions from Mukhtar al-Sihah (owner, 2026-12-07: a conti
       for (const line of lines.filter(each => each !== right.quote)) {
         const other = definitionPairs().find(pair => pair.quote === line)!;
         expect([...contentWords(right.other)].some(word => contentWords(other.other).has(word)), `${question.key}: ${other.other}`).toBe(false);
+        expect(contentWords(right.other).has(markless(other.word).bare.slice(2)), `${question.key}: ${other.word}`).toBe(false);
+        expect(contentWords(other.other).has(markless(right.word).bare.slice(2)), `${question.key}: ${other.word}`).toBe(false);
       }
     }
+  });
+
+  it("never shows a definition that spells the entry's root or carries a note of al-Razi's («لُغَةٌ», «اسْمُ جِنْسٍ», «قَالَ»)", () => {
+    for (const pair of definitionPairs()) {
+      const meaning = markless(pair.other).bare;
+      expect(spellsRoot(meaning, mukhtarFold(data.entries[pair.at][0])), pair.quote).toBe(false);
+      expect(/(?:^|\s)(?:لغة|اسم\s+جنس|و?قال)(?:\s|$)/u.test(meaning), pair.quote).toBe(false);
+    }
+  });
+
+  it('gives every question its own key', () => {
+    const keys = lexiconDefinitionQuiz.questions(ALL, 'medium', seededRandom(1)).map(question => question.key);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

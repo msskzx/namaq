@@ -1,6 +1,8 @@
 // see docs/plans/language-quizzes.md
 import data from '../data/lexicon/mukhtar';
-import { isGenitive, markless, vowelOf } from '../quran/normalize';
+import { isAccusative, isGenitive, markless, vowelOf } from '../quran/normalize';
+import { mukhtarFold } from '../lexicon/mukhtar';
+import { spelledIn } from './lexiconRoot';
 import { shuffle, type Random } from './random';
 import { source, STOP, unstore, type Pair, type StoredPair } from './lexiconPairs';
 import { POOLS } from './poolData';
@@ -18,15 +20,24 @@ const LETTER_NAMES: Record<string, string> = {
 };
 const V = '(فتح|كسر|ضم)';
 const SAID = `(?:بال${V}(?:\\s+وال${V})?|ب${V}\\s+(ال\\S+)(?:\\s+و${V}ها)?)(?:\\s+وال(?:تشديد|مد|قصر))?`;
-export const MEANING = `(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:;؛()\\s][^.,،:;؛()]*?)(?=\\s*[;؛]|\\s+(?:وبابه|وأصله|ويقال|والعامة|وربما|وفي|وقرئ|وقوله|وبجمعه|ولك|وجمع|وجمعه|من\\s+قولهم|وهو\\s+(?:في|فعليل|فعيل|مولد)|وب(?:سكون|فتح|كسر|ضم)ها)(?=[\\s.,،:]|$)|${STOP.slice(3, -1)})`;
+export const MEANING = `(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|لغتان|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:;؛()\\s][^.,،:;؛()]*?)(?=\\s*[;؛]|\\s+(?:وبابه|وأصله|ويقال|والعامة|وربما|وفي|وقرئ|وقوله|وبجمعه|ولك|وجمع|وجمعه|من\\s+قولهم|وهو\\s+(?:في|فعليل|فعيل|مولد)|وب(?:سكون|فتح|كسر|ضم)ها)(?=[\\s.,،:]|$)|${STOP.slice(3, -1)})`;
 const VOWELLED = () => new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+(${SAID})\\s+${MEANING}`, 'gdu');
-const NOTE = /(?:^|\s)(?:قال\s|معروفة?$|مشدد|مخفف|و?ال(?:فتح|كسر|ضم)|و?بال(?:فتح|كسر|ضم|[حخبتثرطظفيه]اء|جيم|دال|ذال|زاي|سين|شين|صاد|ضاد|عين|غين|قاف|كاف|لام|ميم|نون|واو|همز|تشديد|تخفيف|مد|قصر)|و?ب(?:فتح|كسر|ضم)\s)/u;
+const NOTE = /(?:^|\s)(?:و?قال(?:\s|$)|لغة|لغتان|كما\s+مر|الهمز|اسم\s+جنس|و?(?:فتح|كسر|ضم)(?:ها|ه)?(?:\s|$)|معروفة?$|مشدد|مخفف|و?ال(?:فتح|كسر|ضم)|و?بال(?:فتح|كسر|ضم|[حخبتثرطظفيه]اء|جيم|دال|ذال|زاي|سين|شين|صاد|ضاد|عين|غين|قاف|كاف|لام|ميم|نون|واو|همز|تشديد|تخفيف|مد|قصر)|و?ب(?:فتح|كسر|ضم)\s)/u;
 const ANOTHER = /(?:^|\s)(?:منه|منها)(?:\s|$)|^[^\s]+[^ة\s]ه(?:\s|$)|(?:^|\s)(?!(?:به|بها|فيه|فيها|عليه|عليها|له|لها|عنه|عنها|إليه|إليها)$)\S+[^ة\s]ه(?:ا|م|ما)?$/u;
 const HAMZA = /^[أإآءؤئ]/u;
 const LONGEST = 8;
 
-export const plainMeaning = (meaning: string, own: string, after: string) =>
-  meaning.split(/\s+/u).length <= LONGEST && !/(?:^|\s)(?:الذي|التي|الذين|من|في|على|عن|إلى|قولهم|تعالى|ولا|لا|أو|ما|إذا|كما|مثل|وهو|وهي)$/u.test(meaning) && !/^و/u.test(meaning) && !/^\s+و?\(/u.test(after) && !meaning.includes(own) && !NOTE.test(meaning) && !ANOTHER.test(meaning);
+const SPELLING_ROOM = 3;
+export const spellsRoot = (meaning: string, root: string) => meaning.split(/\s+/u).map(word => mukhtarFold(word).replace(/^(?:وال|بال|كال|فال|لل|ال|و)/u, '')).some(word => word.length <= root.length + SPELLING_ROOM && spelledIn(root, word));
+
+export const opensClause = (bare: string, at: number) => {
+  const lead = bare.slice(0, at).replace(/\s+$/u, '');
+  return !lead || /[.،:؛]$/u.test(lead) || (/(?:^|\s)و$/u.test(lead) && !/\)\s*و$/u.test(lead));
+};
+export const plainWord = (printed: string) => !isGenitive(printed) && !isAccusative(printed);
+
+export const plainMeaning = (meaning: string, own: string, after: string, root: string) =>
+  !spellsRoot(meaning, root) && meaning.split(/\s+/u).length <= LONGEST && !/(?:^|\s)(?:الذي|التي|الذين|من|في|على|عن|إلى|قولهم|تعالى|ولا|لا|أو|ما|إذا|كما|مثل|وهو|وهي)$/u.test(meaning) && !/^و/u.test(meaning) && !/^\s+و?\(/u.test(after) && !meaning.includes(own) && !NOTE.test(meaning) && !ANOTHER.test(meaning);
 
 export const vowelsSaid = (said: string): Vowel[] => VOWELS.filter(vowel => said.includes(vowel));
 
@@ -39,13 +50,13 @@ export function vowelScan(): StoredPair[] {
       const own = word.slice(2);
       const named = match[5] && match[6];
       const after = bare.slice(match.index + match[0].length);
-      if (HAMZA.test(own) || !plainMeaning(meaning, own, after)) return [];
+      if (HAMZA.test(own) || !opensClause(bare, match.index) || !plainMeaning(meaning, own, after, mukhtarFold(entry[0]))) return [];
       if (named && (LETTER_NAMES[named] !== own[0] || own.split(own[0]).length > 2)) return [];
       const [wordFrom, wordTo] = match.indices![1] as [number, number];
       const printed = text.slice(...place(wordFrom, wordTo));
       const answers = vowelsSaid(said);
       const shown = vowelOf(printed, 2);
-      if (isGenitive(printed) || !answers.length || !shown || !answers.includes(shown)) return [];
+      if (!plainWord(printed) || !answers.length || !shown || !answers.includes(shown)) return [];
       const span = (group: number) => place(...(match.indices![group] as [number, number]));
       return [{ at, word: span(1), said: span(2), other: span(8), quote: place(match.index, match.index + match[0].length) }];
     });
@@ -60,7 +71,7 @@ const ownOf = (pair: Pair) => markless(pair.word).bare.slice(2);
 function question(pair: Pair): ChoiceQuestion {
   const correctAnswers = vowelsSaid(markless(pair.said).bare).map(vowel => LABEL[vowel]);
   return {
-    key: `${LEXICON_VOWEL}:${pair.at}:${ownOf(pair)}`,
+    key: `${LEXICON_VOWEL}:${pair.at}:${pair.word}:${pair.other}`,
     family: LEXICON_VOWEL,
     promptArabic: `كيف يُضبط أوّل «${ownOf(pair)}» بمعنى «${pair.other}» في مختار الصحاح؟ اختر كل ما يصح.`,
     choices: VOWELS.map(vowel => ({ value: LABEL[vowel], labelArabic: LABEL[vowel] })),

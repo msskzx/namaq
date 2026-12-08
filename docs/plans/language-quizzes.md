@@ -69,7 +69,11 @@ the same root («(السَّفِينُ) جَمْعُ سَفِينَةٍ»); «(�
 The three kinds share one rule for the text after the word (`MEANING` and `plainMeaning` in `lexiconVowel.ts`): it is one
 clause, cut before what al-Razi adds after it («وَبَابُهُ», «وَقُرِئَ», «وَقَوْلُهُ تَعَالَى», «وَفِي الْحَدِيثِ», «وَلَكَ أَنْ تُشَدِّدَ»,
 a second vowelling «وَبِسُكُونِهَا»), never before a bracketed word that continues it, never ending on «الَّذِي» or «مِنْ», never
-holding a vowelling or spelling note («بِالْحَاءِ»), «مِنْهُ» pointing back, or the asked word itself.
+holding a vowelling or spelling note («بِالْحَاءِ»), a note of his («لُغَةٌ», «لُغَتَانِ», «اسْمُ جِنْسٍ», «قَالَ»), «مِنْهُ» pointing back,
+or the asked word itself. The text must not spell the entry's root, which would hand over the word («الْجِدُّ ضِدُّ الْهَزْلِ»
+under جدد). The asked word must open a clause (start of the line, after a stop or after «وَ» not closing a bracket) and
+be neither genitive nor accusative, so a word that is the object or the second part of another phrase is not read as
+a headword.
 
 «كيف يُضبط؟» shows the word bare, with the meaning from the same line so two words spelled alike stay apart
 («(الْجِزْعُ) بِالْكَسْرِ مُنْعَطَفُ الْوَادِي» and «الْجَزَعُ» against patience). The choices are always «بالفتح، بالكسر، بالضم», pick all:
@@ -80,7 +84,9 @@ al-Razi's words is not asked, nor a word starting with a hamza letter (إ shows 
 «ما جمعها؟» reads only «وَالْجَمْعُ / وَجَمْعُهُ (X) وَ(Y)» after the word with no other bracketed word between; «(X) جَمْعُ Y» says X is
 the plural, so it is the other way round and is not read. Both the word and its plurals must spell the entry's root.
 Right answers are all the plurals al-Razi lists (three at most shown); wrong ones are plurals he lists for other words,
-so the root shows the answer, which the owner accepted (2026-12-07). Each choice shows its own line after the answer.
+so the root shows the answer, which the owner accepted (2026-12-07); a wrong plural that spells the asked word's root
+is never offered. The plurals stop at the first word of another kind, so a headword after them («وَ(الْ…)») is not
+swallowed. Each choice shows its own line after the answer.
 
 «ما معناها؟» takes a definition of two to eight words that opens with a noun («ال…», «مَا», «ضَرْبٌ», «شَجَرٌ», «نَبْتٌ»…), so
 fragments that lean on the line before («لِلشَّاةِ وَغَيْرِهَا», «فَإِنْ قُلْتَ») are left out. Definitions starting with «ضد», «ولد»,

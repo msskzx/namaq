@@ -8,12 +8,13 @@ import { bareWord, source, unstore, type Pair, type StoredPair } from './lexicon
 import { spelledIn } from './lexiconRoot';
 import { POOLS } from './poolData';
 import { PICKS, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
+import { opensClause, plainWord } from './lexiconVowel';
 
 export const LEXICON_PLURAL = 'LEXICON_PLURAL';
 export const LEXICON_PLURAL_NAME = 'ما جمعها؟';
 
-const PLURALS = '\\((ال[^()\\s]{2,12})\\)([^().]{0,90}?)\\s+(و?جمع(?:ه|ها)|والجمع)\\s+(\\([^()\\s]+\\)(?:\\s+(?:و|أو)\\s*\\([^()\\s]+\\))*)';
-const CHOICES = 4;
+const PLURALS = '\\((ال[^()\\s]{2,12})\\)([^().]{0,90}?)\\s+(و?جمع(?:ه|ها)|والجمع)\\s+(\\((?!ال)[^()\\s]+\\)(?:\\s+(?:و|أو)\\s*\\((?!ال)[^()\\s]+\\))*|\\(ال[^()\\s]+\\)(?:\\s+(?:و|أو)\\s*\\(ال[^()\\s]+\\))*)';
+export const CHOICES = 4;
 
 export function pluralScan(): StoredPair[] {
   return data.entries.flatMap((entry, at) => {
@@ -21,11 +22,11 @@ export function pluralScan(): StoredPair[] {
     const root = mukhtarFold(entry[0]);
     const { bare, place } = markless(text);
     return [...bare.matchAll(new RegExp(PLURALS, 'dgu'))].flatMap(match => {
-      if (!root || /جمع|واحد/u.test(match[2])) return [];
+      if (!root || /جمع|واحد|تأنيث|فإن|أردت/u.test(match[2]) || !opensClause(bare, match.index)) return [];
       const plurals = [...match[4].matchAll(/\(([^()]+)\)/gu)].map(each => each[1]);
       const listAt = (match.indices![4] as [number, number])[0] + 1;
       const printed = [...match[4].matchAll(/\(([^()]+)\)/gu)].map(each => text.slice(...place(each.index + listAt, each.index + listAt + each[1].length)));
-      if (printed.some(isGenitive) || ![match[1], ...plurals].every(word => spelledIn(root, mukhtarFold(word))) || plurals.some(plural => bareWord(plural) === bareWord(match[1]))) return [];
+      if (!plainWord(text.slice(...place(...(match.indices![1] as [number, number])))) || printed.some(isGenitive) || ![match[1], ...plurals].every(word => spelledIn(root, mukhtarFold(word))) || plurals.some(plural => bareWord(plural) === bareWord(match[1]))) return [];
       const span = (group: number) => place(...(match.indices![group] as [number, number]));
       return [{ at, word: span(1), said: span(3), other: span(4), quote: place(match.index, match.index + match[0].length) }];
     });
@@ -43,9 +44,9 @@ function question(pair: Pair, random: Random): ChoiceQuestion {
   const wrong: [string, Pair][] = [];
   for (const other of shuffle(pluralPairs(), random)) {
     if (wrong.length === CHOICES - right.length) break;
-    if (taken.has(bareWord(other.word))) continue;
+    if (other.at === pair.at || taken.has(bareWord(other.word))) continue;
     const plural = shuffle(pluralsIn(other), random)[0];
-    if (taken.has(bareWord(plural))) continue;
+    if (taken.has(bareWord(plural)) || spelledIn(mukhtarFold(data.entries[pair.at][0]), mukhtarFold(plural))) continue;
     taken.add(bareWord(other.word));
     taken.add(bareWord(plural));
     wrong.push([plural, other]);
@@ -56,7 +57,7 @@ function question(pair: Pair, random: Random): ChoiceQuestion {
     family: LEXICON_PLURAL,
     promptArabic: `ما جمع «${pair.word}» في مختار الصحاح؟ اختر كل ما يصح.`,
     choices: shown.map(([plural]) => ({ value: plural, labelArabic: plural })),
-    correctAnswer: right.join(PICKS),
+    correctAnswer: shown.filter(([, owner]) => owner === pair).map(([plural]) => plural).join(PICKS),
     correctAnswers: shown.filter(([, owner]) => owner === pair).map(([plural]) => plural),
     look: { view: 'lexicon', at: pair.at },
     whereOf: Object.fromEntries(shown.map(([plural, owner]) => [plural, owner.quote])),
