@@ -165,7 +165,7 @@ owner 2026-11-19). These lines check it.
 - [ ] Where a rule must hold for all the data, the test walks every item, not a sample.
 - [ ] A guard counts only if it fails when the old bug is put back. Try that once before keeping it. (AGENTS)
 - [ ] You ran the checks of the branch you target yourself (AGENTS, "Before considering a change finished"). A subagent's "green" is not enough. (AGENTS, R0010)
-- [ ] No new guard written alone. A proposal goes to a skeptic reviewer, then, if the skeptic agrees it is needed, to an idea reviewer. (AGENTS)
+- [ ] No new guard written alone. A proposal goes to a skeptic reviewer, then, if the skeptic agrees it is needed, to a second reviewer who checks the guard is correct. (AGENTS)
 
 What counts as a meaningful test (proposal for the owner):
 
@@ -186,7 +186,7 @@ What counts as a meaningful test (proposal for the owner):
 - [ ] A reviewer who did not write the PR reviews it on GitHub (two for source text, text pipelines or guard tests); the last one to approve merges, never the writer. (AGENTS)
 - [ ] For a bug that came back: say why it happened and what stops it recurring. If the fix would repeat in another feature, bring a one-entry proposal, not a new record. Tell the coordinator about similar places. (R0054, AGENTS)
 - [ ] Before resolving: every piece of the approved sketch you handed to another thread was built, and every data piece you built reaches its screen. (owner 11-19)
-- [ ] Merge your own PR once the checks and review pass, unless a real open question remains or the owner said he wants to review it. Post dark, phone-size screenshots with the result (`npm run phone` takes them). (owner 11-10, 11-16, 11-17)
+- [ ] Never merge your own PR: the last reviewer to approve merges once every check has finished green and no real open question remains for the owner. Post dark, phone-size screenshots with the result (`npm run phone` takes them). (owner 11-10, 11-16, 11-17, 12-02)
 - [ ] After a squash merge, confirm origin/main has the change. Check `git status` before `git add -A`.
 - [ ] Open questions go to `/mnt/project-files/compare-refine/open-questions.md`, data doubts to `/mnt/project-files/data-review/review-list.md`, and only the doubtful cases go to the owner. Clear bugs are fixed without asking, and a thread with no open question goes on to its next agreed step. (owner 11-17, 11-18)
 - [ ] Owner-facing messages: plain English. Arabic goes in its own line or inline code, never mid-sentence. Surah names inside an English sentence may be transliterated; Quran words in verdicts and reasons are always in Arabic script. Refs are numbers (56:74). If the owner says "still broken" on the phone, ask him to fully reopen Expo Go first. (owner 11-07, 11-08, 11-18)

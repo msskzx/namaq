@@ -33,12 +33,6 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
 - Import boundaries (owner, 2026-11-28): `shared/` imports only `shared/`; the app never imports the website;
   `mobile/src/ui/` imports no feature or page; only `app/` routes import a screen. `quality/import-boundaries`
   enforces them, from the list in `shared/lint/importZones.mjs`. See docs/quality/imports.md.
-- Invoke the `ponytail` skill before writing or reviewing code: reuse what the
-  codebase already has, reach for stdlib and native platform features before a
-  dependency, and stop at the shortest diff that works. It lives in
-  `.claude/skills/ponytail/`, vendored like `unslop`. Its `shortcut:` comments
-  and one-line "why" comments don't apply here: this repo's no-comment rule above
-  still governs.
 
 ## Website, phone app and shared code
 
@@ -371,7 +365,7 @@ reasoning, review it in turn (owner, 2026-12-01):
 
 1. A skeptic judges whether the guard is needed at all or is a bad idea. If it
    is not needed, drop it.
-2. If the skeptic agrees it is needed, an idea reviewer checks that the idea is
+2. If the skeptic agrees it is needed, a second reviewer checks that the idea is
    correct: it looks for a caller the pipeline misses and shows that the guard
    fails when the old path is put back. You and the reviewer settle on one form.
 
