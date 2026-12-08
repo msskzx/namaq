@@ -17,7 +17,7 @@ export type InfoPage = 'about' | 'privacy' | 'attributions';
 export const INFO_TITLES: Record<InfoPage, string> = { about: 'عن نمق', attributions: 'المصادر والتراخيص', privacy: 'سياسة الخصوصية' };
 
 const paragraph = (palette: Palette, muted = false) => ({ color: muted ? palette.muted : palette.ink, fontSize: muted ? 15 : 17, lineHeight: muted ? 26 : 30, textAlign: 'right' as const });
-const heading = (palette: Palette) => ({ color: palette.accent, fontSize: 20, textAlign: 'right' as const, marginTop: 8 });
+const heading = (palette: Palette) => ({ color: palette.ink, fontSize: 20, textAlign: 'right' as const, marginTop: 8 });
 
 function About({ palette }: { palette: Palette }) {
   const name = NAMAQ_NAME.ar;
@@ -26,7 +26,7 @@ function About({ palette }: { palette: Palette }) {
       <Text style={paragraph(palette)}>{ABOUT_INTRO.ar}</Text>
       <Text accessibilityRole="header" style={heading(palette)}>ما فيه</Text>
       {ABOUT_CONTENTS.map(({ title, body }) => (
-        <Text key={title.ar} style={paragraph(palette)}><Text style={{ color: palette.accent }}>{title.ar}: </Text>{body.ar}</Text>
+        <Text key={title.ar} style={paragraph(palette)}><Text style={{ color: palette.ink, fontWeight: '700' }}>{title.ar}: </Text>{body.ar}</Text>
       ))}
       <Text accessibilityRole="header" style={heading(palette)}>منهجه ومراجعه</Text>
       {ABOUT_REFERENCES.map(text => <Text key={text.ar} style={paragraph(palette)}>{text.ar}</Text>)}
@@ -68,14 +68,14 @@ function SourceCard({ source, palette }: { source: Source; palette: Palette }) {
       {source.edition && <Line label="الطبعة: " palette={palette}>{source.edition}</Line>}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <Text style={[paragraph(palette), { color: palette.muted }]}>المصدر:</Text>
-        <ExternalLink url={source.link.url} color={palette.accent} size={17}>{source.link.label}</ExternalLink>
+        <ExternalLink url={source.link.url} color={palette.ink} size={17}>{source.link.label}</ExternalLink>
       </View>
       <Line label="الترخيص: " palette={palette}>{source.licence.ar}</Line>
       <Line label="يُستعمل في: " palette={palette}>{source.uses.map(use => appUse(use.ar)).join('، ')}</Line>
       {extra?.links?.flat().map(link => (
         <View key={link.url} style={{ alignItems: 'flex-start' }}>
           {link.prefix.ar ? <Text style={paragraph(palette, true)}>{link.prefix.ar}</Text> : null}
-          <ExternalLink url={link.url} color={palette.accent} size={17}>{link.label.ar}</ExternalLink>
+          <ExternalLink url={link.url} color={palette.ink} size={17}>{link.label.ar}</ExternalLink>
         </View>
       ))}
       {extra?.notes.map(note => <Text key={note.ar} style={[paragraph(palette, true), { marginTop: 4 }]}>{note.ar}</Text>)}

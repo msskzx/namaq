@@ -9,6 +9,7 @@ import { hasQiraat } from '@shared/quran/qiraatData';
 import { irabWordsAt } from '@shared/quran/irabData';
 import { ukbariAt, type BookPassage, type UkbariData } from '@shared/quran/irab';
 import { OATHS, type OathKind } from '@shared/quran/oaths';
+import { nowPage } from './later';
 import { openingKeys, openingLike, OPENING_CARDS } from '@shared/quran/openingKinds';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
 import { STORIES as PROPHET_STORIES } from '@shared/quran/prophets/stories';
@@ -91,7 +92,7 @@ function scan(key: string): AyahSection[] {
       if (holds(surah, ayah, oath)) sections.push({ id: 'oath', oath: `${oath.surah}:${oath.range[0]}`, kind, by: oath.by, range: oath.range });
     }
   }
-  for (const [slug, story] of Object.entries(PROPHET_STORIES)) {
+  for (const [slug, story] of nowPage('/prophets') ? Object.entries(PROPHET_STORIES) : []) {
     story.events.forEach((event, at) => {
       if (event.segments.some(segment => holds(surah, ayah, segment))) sections.push({ id: 'prophet', slug, at, event });
     });

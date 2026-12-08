@@ -61,7 +61,7 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick, chi
       {ukbariOn && ukbari && passages.map((passage, i) => <Passage key={i} passage={passage} onWord={passage.from >= 0} palette={palette} onClose={onClose} />)}
       {none && !inline && <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>لم تبقِ كتابًا للإعراب على هاتفك. اختر ما تريد، ويعمل بلا اتصال.</Text>}
       {ukbariOn && ukbari === false && (
-        <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>تعذّرت قراءة كتاب العكبري على هاتفك. احذفه ونزّله مرة أخرى.</Text>
+        <Text style={{ color: palette.miss, fontSize: 15, textAlign: 'right' }}>تعذّرت قراءة كتاب العكبري على هاتفك. احذفه ونزّله مرة أخرى.</Text>
       )}
       {!inline && (none || !ukbariOn || ukbari === false) && <BookList kind="irab" palette={palette} />}
     </>

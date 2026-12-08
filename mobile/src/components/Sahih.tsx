@@ -86,7 +86,7 @@ export function SahihHadithCard({ book, hadith, palette, onPress }: { book: Sahi
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ');
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityLabel={`الحديث ${numbers}`} onPress={onPress}>
-      <Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
+      <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
       <Preserved passage={routeWords(book, hadith.n, hadith.routes[0]).words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }} />
       {hadith.routes.length > 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${num(hadith.routes.length)} طرق`}</Text>}
     </Card>
@@ -169,12 +169,12 @@ export function SahihKitabList({ book, onOpen, onOpenBab, mark, open, found, her
                 style={{ gap: 10, paddingVertical: 8 }}>
                 <View style={{ marginTop: 4 }}>
                   <Ring tone={tone} palette={palette}>
-                    {answer ? <Check size={15} color={palette.green} /> : <Text style={{ color: here ? palette.accent : palette.muted, fontSize: 13 }}>{num(kitab.n)}</Text>}
+                    {answer ? <Check size={15} color={palette.green} /> : <Text style={{ color: here ? palette.ink : palette.muted, fontSize: 13 }}>{num(kitab.n)}</Text>}
                   </Ring>
                 </View>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>
-                    {kitab.title}{here ? <Text style={{ color: palette.accent, fontSize: 14 }}>{'  · وقفت هنا'}</Text> : null}
+                    {kitab.title}{here ? <Text style={{ color: palette.ink, fontSize: 14 }}>{'  · وقفت هنا'}</Text> : null}
                   </Text>
                   {sizeOf(kitab) > 0 && <ShareBar share={sizeOf(kitab) / longest} colour={tone} />}
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

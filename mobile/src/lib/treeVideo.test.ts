@@ -24,12 +24,12 @@ describe('the ayat a tree video shows under the tree', () => {
     }
   });
 
-  it('colours the words as the matrix card does, with one accent number after each ayah', () => {
+  it('colours the words as the matrix card does, with one muted number after each ayah', () => {
     const ayat = videoAyat(beats, presentation, palette);
     const row = matrixOf(presentation, false).rows[0].ayah!.ayat;
     const words = ayat.find(ayah => ayah.key === presentation.ayat[0].key)!.words;
     expect(words).toHaveLength(row.reduce((sum, ayah) => sum + ayah.words.length + 1, 0));
-    expect(words.filter(word => /^[٠-٩]+$/.test(word.text)).every(word => word.color === palette.accent)).toBe(true);
-    expect(words.some(word => Object.values(palette.marks).includes(word.color))).toBe(true);
+    expect(words.filter(word => /^[٠-٩]+$/.test(word.text)).every(word => word.color === palette.muted)).toBe(true);
+    expect(words.some(word => Object.values(palette.marks).includes((word as { band?: string }).band))).toBe(true);
   });
 });

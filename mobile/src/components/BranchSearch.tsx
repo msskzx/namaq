@@ -53,14 +53,14 @@ export default function BranchSearch({ state, bookmarks, palette, onClose, onApp
           <Pressable key={`s${surah.number}`} onPress={() => apply({ query: '', surah: surah.number })} accessibilityRole="button" style={row}>
             <Text style={{ color: palette.muted, width: 28 }}>{num(surah.number)}</Text>
             <Text style={{ flex: 1, color: palette.ink, fontSize: 16 }}>{surahName(surah.number)}</Text>
-            <Text style={{ color: palette.accent }}>{num(surah.count)}</Text>
+            <Text style={{ color: palette.muted }}>{num(surah.count)}</Text>
           </Pressable>
         ))}
         {found.surahs.length > 0 && found.phrases.length > 0 && <Text style={{ color: palette.muted, fontSize: 12, paddingHorizontal: 16, paddingTop: 10 }}>العبارات</Text>}
         {found.phrases.map(piece => (
           <Pressable key={piece.id} onPress={() => apply({ query: piece.text }, { id: piece.id, query: piece.text })} accessibilityRole="button" style={row}>
             <QuranWord look={{ color: palette.ink }} place={{ flex: 1, textAlign: 'right' }}>{piece.text}</QuranWord>
-            <Text style={{ color: palette.accent }}>{num(piece.count)}</Text>
+            <Text style={{ color: palette.muted }}>{num(piece.count)}</Text>
           </Pressable>
         ))}
         {found.outside.length > 0 && <Text style={{ color: palette.muted, fontSize: 12, paddingHorizontal: 16, paddingTop: 10 }}>خارج التصفية الحالية، فتحها يمسح التصفية</Text>}

@@ -42,8 +42,8 @@ function KindRows({ group, kinds, palette }: { group: Group; kinds: KindSwitch; 
             <Text style={{ width: 112, color: on ? palette.ink : palette.muted, fontSize: 16, textAlign: 'right' }}>{TAGS[tag].ar}</Text>
             <View style={{ flex: 1, alignItems: 'center' }}>
               {!words ? null
-                : typeof words === 'string' ? <Text style={{ color: palette.accent, fontSize: 17, textAlign: 'center' }}>{words}</Text>
-                : <DifferenceWords words={words} color={palette.accent} fontSize={20} />}
+                : typeof words === 'string' ? <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{words}</Text>
+                : <DifferenceWords words={words} color={palette.ink} fontSize={20} />}
             </View>
           </CheckRow>
         );
@@ -56,8 +56,8 @@ function Differences({ group, palette }: { group: Group; palette: Palette }) {
   const shown = group.tags.flatMap(tag => {
     const words = group.words?.[tag];
     const example = group.examples?.[tag] ?? (group.tags.length === 1 && !words ? group.detail : undefined);
-    return words ? [<DifferenceWords key={tag} words={words} color={palette.accent} fontSize={20} />]
-      : example ? [<Text key={tag} style={{ color: palette.accent, fontSize: 17 }}>{example}</Text>] : [];
+    return words ? [<DifferenceWords key={tag} words={words} color={palette.ink} fontSize={20} />]
+      : example ? [<Text key={tag} style={{ color: palette.ink, fontSize: 17 }}>{example}</Text>] : [];
   });
   if (!shown.length) return null;
   return <View style={{ alignItems: 'center', gap: 4 }}>{shown}</View>;

@@ -72,7 +72,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
               <Pickable key={`${each.key}/${each.at}`} picked={picked === i} onPick={() => setPicked(i)} label={`${placeOf(each.key)}: ${each.meaning}`}>
                 <View style={{ gap: 2, borderTopWidth: i ? 1 : 0, borderTopColor: palette.rule, paddingTop: i ? 10 : 0 }}>
                   <LitAyat ayat={[{ key: each.key, words: ayahMushafWords(each.key), lit: each.words }]} menu={each.key} palette={palette} />
-                  <Text style={{ color: picked === i ? palette.accent : palette.muted, fontSize: 15, textAlign: 'right' }}>{`${placeOf(each.key)} · معناها: ${each.meaning}`}</Text>
+                  <Text style={{ color: picked === i ? palette.ink : palette.muted, fontSize: 15, textAlign: 'right' }}>{`${placeOf(each.key)} · معناها: ${each.meaning}`}</Text>
                 </View>
               </Pickable>
             ))}

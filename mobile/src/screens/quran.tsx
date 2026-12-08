@@ -9,6 +9,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { goTo } from '@/lib/ways';
+import { nowPage } from '@/lib/later';
 import { usePalette, type Palette } from '@/lib/theme';
 import IconTile from '@/ui/IconTile';
 import Empty from '@/ui/Empty';
@@ -30,7 +31,7 @@ export const QURAN_TILES: { route: string; label: string; Icon: (props: LucidePr
   { route: '/prophets', label: 'قصص الأنبياء', Icon: FEATURE_ICON.prophets },
   { route: '/oaths', label: 'الأقسام', Icon: FEATURE_ICON.oaths },
   { route: '/tuhfa', label: 'تحفة الأطفال', Icon: FEATURE_ICON.tuhfa },
-];
+].filter(tile => nowPage(tile.route));
 
 const ToolTile = ({ tile: { route, label, Icon }, palette }: { tile: (typeof QURAN_TILES)[number]; palette: Palette }) => (
   <IconTile label={label} Icon={Icon} palette={palette} onPress={() => goTo(route as Parameters<typeof goTo>[0])} />

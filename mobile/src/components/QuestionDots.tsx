@@ -15,7 +15,7 @@ export default function QuestionDots({ states, current, onPick, palette, inBar }
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: inBar ? 6 : 8, paddingHorizontal: inBar ? 4 : 12, paddingVertical: inBar ? 0 : 8, alignItems: 'center' }}>
       {states.map((state, i) => {
         const active = i === current;
-        const color = state === 'correct' ? palette.green : state === 'partial' ? palette.amber : state === 'incorrect' ? palette.accent : palette.muted;
+        const color = state === 'correct' ? palette.green : state === 'partial' ? palette.amber : state === 'incorrect' ? palette.miss : palette.muted;
         return (
           <Tap key={i} onPress={() => onPick(i)} accessibilityRole="button" accessibilityState={{ selected: active }}
             accessibilityLabel={`السؤال ${num(i + 1)} - ${LABELS[state]}`}
