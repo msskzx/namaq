@@ -722,7 +722,7 @@
     {
       "id": "i_qa_abdullah",
       "mention": "m_qa_abdullah",
-      "agent": "abdullah-ibn-al-abbas",
+      "agent": "abdullah-ibn-abbas",
       "basis": [
         {
           "span": "sp_qa_brothers_b",
