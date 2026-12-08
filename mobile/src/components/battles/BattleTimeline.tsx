@@ -30,7 +30,7 @@ function Year({ column, height, width, lit, palette, onYear }: { column: Timelin
         <Line x1={0} x2={width} y1={height - 0.5} y2={height - 0.5} stroke={lit ? palette.accent : palette.rule} strokeWidth={lit ? 2 : 1} />
         {column.dots.map((dot, i) => <DotShape key={dot.slug} kind={dot.kind} palette={palette} cx={width / 2} cy={height - ABOVE_AXIS - DOT / 2 - i * STEP} />)}
       </Svg>
-      <Text style={{ color: lit ? palette.accent : palette.muted, fontSize: lit ? 15 : 12, fontWeight: lit ? '700' : '400', textAlign: 'center', marginTop: 4 }}>{num(column.year)}</Text>
+      <Text style={{ color: lit ? palette.ink : palette.muted, fontSize: lit ? 15 : 12, fontWeight: lit ? '700' : '400', textAlign: 'center', marginTop: 4 }}>{num(column.year)}</Text>
     </>
   );
   return column.dots.length

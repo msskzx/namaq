@@ -1,7 +1,7 @@
 # Namaq
 
-Namaq helps learners understand people in Islamic history through their recorded
-relationships and historical context.
+Namaq is a framework on the great sources for students of knowledge (Quran, hadith,
+sira and tarajim), with visuals and tools, every fact with its reference.
 
 ## Language
 

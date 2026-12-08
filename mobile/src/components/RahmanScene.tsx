@@ -146,7 +146,7 @@ export function RahmanCard({ palette, width, onPress, sources = false }: { palet
       <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip><RahmanCover width={width} /></Card></View>
       {teaser ? (
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-          <Text style={{ color: palette.accent }}>{teaser.by}: </Text>«<Preserved passage={teaser.words} quran={palette.quote} selectable={false} />»
+          <Text style={{ color: palette.ink }}>{teaser.by}: </Text>«<Preserved passage={teaser.words} quran={palette.quote} selectable={false} />»
           <Text style={{ color: palette.muted, fontSize: 14 }}> {teaser.source}</Text>
         </Text>
       ) : null}

@@ -45,12 +45,12 @@ export function DayDial({ times, now, next, palette }: { times: PrayerDay; now: 
               const color = on ? palette.accent : palette.ink;
               return [
                 <Circle key={`${key}-dot`} cx={x} cy={y} r={on ? 8 : 5} fill={color} stroke={palette.card} strokeWidth={3} />,
-                <SvgText key={`${key}-name`} x={lx} y={ly + 5} fontSize={15} fill={color} textAnchor="middle" fontFamily="Amiri">{PRAYER_NAMES[key]}</SvgText>,
+                <SvgText key={`${key}-name`} x={lx} y={ly + 5} fontSize={15} fill={palette.ink} textAnchor="middle" fontFamily="Amiri">{PRAYER_NAMES[key]}</SvgText>,
               ];
             })}
           </Svg>
           <View accessible accessibilityLabel={nextLabel(next)} style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: palette.accent, fontSize: 22, lineHeight: 30 }}>{PRAYER_NAMES[next.key]}</Text>
+            <Text style={{ color: palette.ink, fontSize: 22, lineHeight: 30 }}>{PRAYER_NAMES[next.key]}</Text>
             <Text style={{ color: palette.ink, fontSize: 34, lineHeight: 44 }}>{clock(next.at, true)}</Text>
             <Text style={{ color: palette.muted, fontSize: 15 }}>{inMinutes(next.left)}</Text>
           </View>
@@ -73,12 +73,11 @@ export function TimeCells({ times, next, palette, bell }: { times: PrayerDay; ne
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {ALL.map(key => {
         const on = key === next.key;
-        const color = on ? palette.accent : palette.ink;
         return (
           <View key={key} style={{ flexBasis: '31%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 4 }}>
             <View accessible accessibilityState={{ selected: on }} accessibilityLabel={`${PRAYER_NAMES[key]} ${clock(times[key], true)}${on ? '، التالية' : ''}`} style={{ flex: 1 }}>
-              <Text style={{ color: on ? palette.accent : palette.muted, fontSize: 14 }}>{PRAYER_NAMES[key]}</Text>
-              <Text style={{ color, fontSize: 17 }}>{clock(times[key], true)}</Text>
+              <Text style={{ color: on ? palette.ink : palette.muted, fontSize: 14 }}>{PRAYER_NAMES[key]}</Text>
+              <Text style={{ color: palette.ink, fontWeight: on ? '700' : 'normal', fontSize: 17 }}>{clock(times[key], true)}</Text>
             </View>
             {bell(key)}
           </View>
@@ -111,20 +110,20 @@ export function DayLine({ times, now, next, palette, bell }: { times: PrayerDay;
       <View style={{ flex: 1 }}>
         {keys.map((key, i) => {
           const on = key === next.key;
-          const color = on ? palette.accent : palette.ink;
+          const weight = on ? '700' : 'normal';
           return (
             <View key={key} style={{ position: 'absolute', top: rows[i], left: 0, right: 0, height: ROW, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <View accessible accessibilityState={{ selected: on }} accessibilityLabel={`${PRAYER_NAMES[key]} ${clock(times[key], true)}${on ? '، التالية' : ''}`}
                 style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ color, fontSize: 18 }}>{PRAYER_NAMES[key]}</Text>
-                <Text style={{ color, fontSize: 18 }}>{clock(times[key], true)}</Text>
+                <Text style={{ color: palette.ink, fontWeight: weight, fontSize: 18 }}>{PRAYER_NAMES[key]}</Text>
+                <Text style={{ color: palette.ink, fontWeight: weight, fontSize: 18 }}>{clock(times[key], true)}</Text>
               </View>
               {bell(key)}
             </View>
           );
         })}
         <View accessible accessibilityLabel={nextLabel(next)} style={{ position: 'absolute', top: nowY, left: 0, right: -36, borderTopWidth: 2, borderStyle: 'dashed', borderColor: palette.accent }}>
-          <Text style={{ position: 'absolute', top: -1, right: 36, backgroundColor: palette.card, paddingHorizontal: 4, color: palette.accent, fontSize: 13 }}>
+          <Text style={{ position: 'absolute', top: -1, right: 36, backgroundColor: palette.card, paddingHorizontal: 4, color: palette.ink, fontSize: 13 }}>
             الآن · {PRAYER_NAMES[next.key]} {inMinutes(next.left)}
           </Text>
         </View>
@@ -145,7 +144,7 @@ export function MonthMoons({ days, today, palette }: { days: number; today: numb
               <Circle r={R} fill={palette.paperDeep} stroke={on ? palette.accent : 'none'} strokeWidth={2} />
               <Path d={moonPath(day, R - (on ? 1 : 0))} fill={palette.amber} />
             </Svg>
-            <Text style={{ color: on ? palette.accent : palette.muted, fontSize: on ? 13 : 11 }}>{dayDigits(day)}</Text>
+            <Text style={{ color: on ? palette.ink : palette.muted, fontSize: on ? 13 : 11 }}>{dayDigits(day)}</Text>
           </View>
         );
       })}

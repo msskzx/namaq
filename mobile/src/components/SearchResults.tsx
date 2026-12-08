@@ -75,7 +75,7 @@ function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Pal
       return (
         <Pressable onPress={act(() => onWord(hit.id))} accessibilityRole="button" accessibilityLabel={`${hit.name}، ${num(hit.count)} مرة`} style={({ pressed: on }) => [row, pressed(on)]}>
           <QuranWord look={{ color: palette.ink }} place={{ flex: 1, textAlign: 'right' }}>{hit.name}</QuranWord>
-          <Text style={{ color: palette.accent, fontSize: 16 }}>{num(hit.count)}</Text>
+          <Text style={{ color: palette.muted, fontSize: 16 }}>{num(hit.count)}</Text>
         </Pressable>
       );
     case 'tree':
@@ -156,7 +156,7 @@ function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Pal
       return (
         <TapRow role="link" label={`${hit.words.map(word => word.text).join(' ')}، ${ayahLabel(hit.key)}`} style={row} onPress={act(() => goTo({ pathname: '/qiraat', params: { ayah: hit.key } }))}>
           <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            {hit.words.map((word, i) => <QuranWord key={i} look={{ color: word.hafs ? palette.ink : palette.accent }}>{word.text}</QuranWord>)}
+            {hit.words.map((word, i) => <QuranWord key={i} look={{ color: word.hafs ? palette.ink : palette.quote }}>{word.text}</QuranWord>)}
           </View>
           <Text style={{ color: palette.muted, fontSize: 13 }}>{ayahLabel(hit.key)}</Text>
         </TapRow>
