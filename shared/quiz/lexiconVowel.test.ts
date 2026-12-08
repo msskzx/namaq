@@ -48,6 +48,13 @@ describe('vowelling questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => 
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  it("knows a meaning spells the root also when the root doubles its last letter or starts with «و»", () => {
+    expect(spellsRoot('الْحُبُّ', mukhtarFold('حبب'))).toBe(true);
+    expect(spellsRoot('ضِدُّ الْجِدِّ', mukhtarFold('جدد'))).toBe(true);
+    expect(spellsRoot('وَجَدَ الشَّيْءَ', mukhtarFold('وجد'))).toBe(true);
+    expect(spellsRoot('مُنْعَطَفُ الْوَادِي', mukhtarFold('جزع'))).toBe(false);
+  });
+
   it("never shows a meaning that spells the entry's root (al-Razi's «الْجِدُّ ضِدُّ الْهَزْلِ» under جدد would hand over the word), nor a note of his («لُغَةٌ», «اسْمُ جِنْسٍ», «قَالَ»)", () => {
     for (const pair of vowelPairs()) {
       const meaning = markless(pair.other).bare;

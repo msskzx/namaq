@@ -71,7 +71,7 @@ clause, cut before what al-Razi adds after it («وَبَابُهُ», «وَق�
 a second vowelling «وَبِسُكُونِهَا»), never before a bracketed word that continues it, never ending on «الَّذِي» or «مِنْ», never
 holding a vowelling or spelling note («بِالْحَاءِ»), a note of his («لُغَةٌ», «لُغَتَانِ», «اسْمُ جِنْسٍ», «قَالَ»), «مِنْهُ» pointing back,
 or the asked word itself. The text must not spell the entry's root, which would hand over the word («الْجِدُّ ضِدُّ الْهَزْلِ»
-under جدد). The asked word must open a clause (start of the line, after a stop or after «وَ» not closing a bracket) and
+under جدد; a root that doubles its last letter is also matched with one copy, «الْحُبُّ» under حبب). The asked word must open a clause (start of the line, after a stop or after «وَ» not closing a bracket) and
 be neither genitive nor accusative, so a word that is the object or the second part of another phrase is not read as
 a headword.
 

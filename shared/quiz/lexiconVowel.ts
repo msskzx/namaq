@@ -28,7 +28,10 @@ const HAMZA = /^[أإآءؤئ]/u;
 const LONGEST = 8;
 
 const SPELLING_ROOM = 3;
-export const spellsRoot = (meaning: string, root: string) => meaning.split(/\s+/u).map(word => mukhtarFold(word).replace(/^(?:وال|بال|كال|فال|لل|ال|و)/u, '')).some(word => word.length <= root.length + SPELLING_ROOM && spelledIn(root, word));
+const PREFIX = /^(?:وال|بال|كال|فال|لل|ال|و)/u;
+const spellings = (root: string) => [...new Set([root, root.replace(/(.)\1$/u, '$1')])];
+export const spellsRoot = (meaning: string, root: string) =>
+  meaning.split(/\s+/u).map(mukhtarFold).flatMap(word => [word, word.replace(PREFIX, '')]).some(word => spellings(root).some(each => word.length <= each.length + SPELLING_ROOM && spelledIn(each, word)));
 
 export const opensClause = (bare: string, at: number) => {
   const lead = bare.slice(0, at).replace(/\s+$/u, '');
