@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.namaq",
+      "bundleIdentifier": "com.namariq.namaq",
       "config": {
         "usesNonExemptEncryption": false
       },
@@ -50,7 +50,7 @@
       }
     },
     "android": {
-      "package": "app.namaq",
+      "package": "com.namariq.namaq",
       "adaptiveIcon": {
         "backgroundColor": "#f8f6f0",
         "foregroundImage": "./assets/android-icon-foreground.png",
