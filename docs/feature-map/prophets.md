@@ -7,9 +7,11 @@ flowchart RL
   me["قصص الأنبياء"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  in1(["مدونتي"]) --> me
-  in2(["قصة النبي"]) --> me
-  in3(["القرآن"]) --> me
+  in1(["عادت إليك"]) --> me
+  in2(["العلم"]) --> me
+  in3(["مدونتي"]) --> me
+  in4(["قصة النبي"]) --> me
+  in5(["القرآن"]) --> me
   me -- "…" --> out0["المصحف عند آية"]
   me -- "قارن ‹›" --> out1["مقارنة السور"]
   me -.-> sheet0{{"CompareTargetsSheet"}}
@@ -19,6 +21,8 @@ flowchart RL
 ## Ways in
 
 - [الرئيسية](home.md)
+- [عادت إليك](quiz-missed.md)
+- [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [قصة النبي](prophets-slug.md)
 - [القرآن](quran.md)

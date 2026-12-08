@@ -89,7 +89,7 @@ import { atlasPins, layerBox, layerOf } from '@shared/battles/atlas';
 import { BATTLES, battleOf } from '@/lib/battles';
 import { DrawnReport } from './HadithScene';
 import IsnadText from '@/ui/IsnadText';
-import { forPhone, nowQuiz } from '@/lib/later';
+import { forPhone, nowPage, nowQuiz } from '@/lib/later';
 import { treeList, surahNames as shortNames } from '@/lib/branches';
 import OathWords from './OathWords';
 import { oathPlace } from '@shared/quran/oaths';
@@ -388,7 +388,7 @@ function openAnswer(question: SoloQuestion) {
     return openIntent({ tab: 'compare', lead: Number(a.split(':')[0]), other: Number(b.split(':')[0]), ayat: [a, b] });
   }
   if (question.map) return goTo({ pathname: '/atlas', params: { place: question.correctAnswer, at: String(Date.now()) } });
-  if (question.family === PROPHET_STORY) return openProphetStory(question.correctAnswer);
+  if (question.family === PROPHET_STORY && nowPage('/prophets')) return openProphetStory(question.correctAnswer);
   const look = question.look;
   switch (look?.view) {
     case 'person': return person(look.slug);

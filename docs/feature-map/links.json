@@ -1015,6 +1015,21 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 470,
+  "owner": "QuizPost",
+  "key": "onPress",
+  "label": "افتح ما يشرح الجواب",
+  "how": "goTo+inTab",
+  "route": "/prophets",
+  "opens": "قصص الأنبياء",
+  "on": [
+   "الرئيسية",
+   "عادت إليك",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
   "line": 507,
   "owner": "TarajimPost",
   "key": "open",
@@ -4648,7 +4663,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 20,
+  "line": 21,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "المصحف",
@@ -4661,7 +4676,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 21,
+  "line": 22,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "الآيات",
@@ -4674,7 +4689,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 22,
+  "line": 23,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "ترتيب السور",
@@ -4687,7 +4702,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 23,
+  "line": 24,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "فواتح السور",
@@ -4700,7 +4715,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 24,
+  "line": 25,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "متشابهات القرآن",
@@ -4713,7 +4728,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 25,
+  "line": 26,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "مقارنة السور",
@@ -4726,7 +4741,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 26,
+  "line": 27,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "ألفاظ القرآن",
@@ -4739,7 +4754,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 27,
+  "line": 28,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "المعجم",
@@ -4752,7 +4767,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 28,
+  "line": 29,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "مصطلحات البلاغة",
@@ -4765,7 +4780,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 29,
+  "line": 30,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "القراءات",
@@ -4778,7 +4793,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 30,
+  "line": 31,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "قصص الأنبياء",
@@ -4791,7 +4806,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 31,
+  "line": 32,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "الأقسام",
@@ -4804,7 +4819,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 32,
+  "line": 33,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "تحفة الأطفال",

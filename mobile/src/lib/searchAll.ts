@@ -14,6 +14,7 @@ import { personLine, personName, searchPeople } from './tarajim';
 import { BATTLES } from './battles';
 import { FORTY } from './hadith';
 import { ayahOf, surahNames } from './branches';
+import { nowPage } from './later';
 import bukhari from '@shared/data/hadith/bukhari.json';
 import balaghaTerms from '@shared/data/quran/balaghaTerms';
 import { plainName, searchTerms } from '@shared/quran/balaghaTerms';
@@ -109,7 +110,7 @@ const MORE: { kind: AppKind; find: (query: string) => AppHit[] }[] = [
 export function searchApp(query: string, keep: (kind: AppKind) => boolean = () => true): AppGroup[] {
   const typed = query.trim();
   if (!typed) return [];
-  const groups: AppGroup[] = searchAll(appSources(), typed).filter(group => keep(group.kind));
+  const groups: AppGroup[] = searchAll(appSources(), typed).filter(group => keep(group.kind) && (group.kind !== 'event' || nowPage('/prophets')));
   const more = MORE.filter(each => keep(each.kind)).map(each => ({ kind: each.kind, hits: each.find(typed) }));
   return [...groups, ...more.filter(group => group.hits.length)].sort((a, b) => APP_ORDER.indexOf(a.kind) - APP_ORDER.indexOf(b.kind));
 }
