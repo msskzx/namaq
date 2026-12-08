@@ -23,9 +23,10 @@ export function pluralScan(): StoredPair[] {
     return [...bare.matchAll(new RegExp(PLURALS, 'dgu'))].flatMap(match => {
       if (!root || /جمع|واحد/u.test(match[2])) return [];
       const plurals = [...match[4].matchAll(/\(([^()]+)\)/gu)].map(each => each[1]);
-      const printed = [...match[4].matchAll(/\(([^()]+)\)/gu)].map(each => text.slice(...place(each.index + match.indices![4][0] + 1, each.index + match.indices![4][0] + 1 + each[1].length)));
+      const listAt = (match.indices![4] as [number, number])[0] + 1;
+      const printed = [...match[4].matchAll(/\(([^()]+)\)/gu)].map(each => text.slice(...place(each.index + listAt, each.index + listAt + each[1].length)));
       if (printed.some(isGenitive) || ![match[1], ...plurals].every(word => spelledIn(root, mukhtarFold(word))) || plurals.some(plural => bareWord(plural) === bareWord(match[1]))) return [];
-      const span = (group: number) => place(...match.indices![group]);
+      const span = (group: number) => place(...(match.indices![group] as [number, number]));
       return [{ at, word: span(1), said: span(3), other: span(4), quote: place(match.index, match.index + match[0].length) }];
     });
   });

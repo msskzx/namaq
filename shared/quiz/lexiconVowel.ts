@@ -21,12 +21,12 @@ const SAID = `(?:بال${V}(?:\\s+وال${V})?|ب${V}\\s+(ال\\S+)(?:\\s+و${V}
 export const MEANING = `(?!(?:أيضا|مثل|جمع|واحد|فيهما|فيه|في|من|أي|وهو|وهي|فهو|فهي|لغة|مصدر|مثله|مخففة|مخفف|مشددة|مشدد|ممدود|مقصور)(?=[\\s.,،:]|$))([^.,،:;؛()\\s][^.,،:;؛()]*?)(?=\\s*[;؛]|\\s+(?:وبابه|وأصله|ويقال|والعامة|وربما|وفي|وقرئ|وقوله|وبجمعه|ولك|وجمع|وجمعه|من\\s+قولهم|وهو\\s+(?:في|فعليل|فعيل|مولد)|وب(?:سكون|فتح|كسر|ضم)ها)(?=[\\s.,،:]|$)|${STOP.slice(3, -1)})`;
 const VOWELLED = () => new RegExp(`\\((ال[^()\\s]{2,12})\\)\\s+(${SAID})\\s+${MEANING}`, 'gdu');
 const NOTE = /(?:^|\s)(?:قال\s|معروفة?$|مشدد|مخفف|و?ال(?:فتح|كسر|ضم)|و?بال(?:فتح|كسر|ضم|[حخبتثرطظفيه]اء|جيم|دال|ذال|زاي|سين|شين|صاد|ضاد|عين|غين|قاف|كاف|لام|ميم|نون|واو|همز|تشديد|تخفيف|مد|قصر)|و?ب(?:فتح|كسر|ضم)\s)/u;
-const ANOTHER = /(?:^|\s)(?:منه|منها)(?:\s|$)|^[^\s]+[^ة\s]ه(?:\s|$)/u;
+const ANOTHER = /(?:^|\s)(?:منه|منها)(?:\s|$)|^[^\s]+[^ة\s]ه(?:\s|$)|(?:^|\s)(?!(?:به|بها|فيه|فيها|عليه|عليها|له|لها|عنه|عنها|إليه|إليها)$)\S+[^ة\s]ه(?:ا|م|ما)?$/u;
 const HAMZA = /^[أإآءؤئ]/u;
 const LONGEST = 8;
 
 export const plainMeaning = (meaning: string, own: string, after: string) =>
-  meaning.split(/\s+/u).length <= LONGEST && !/(?:^|\s)(?:الذي|التي|الذين|من|في|على|عن|إلى|قولهم|تعالى)$/u.test(meaning) && !/^و/u.test(meaning) && !/^\s+و?\(/u.test(after) && !meaning.includes(own) && !NOTE.test(meaning) && !ANOTHER.test(meaning);
+  meaning.split(/\s+/u).length <= LONGEST && !/(?:^|\s)(?:الذي|التي|الذين|من|في|على|عن|إلى|قولهم|تعالى|ولا|لا|أو|ما|إذا|كما|مثل|وهو|وهي)$/u.test(meaning) && !/^و/u.test(meaning) && !/^\s+و?\(/u.test(after) && !meaning.includes(own) && !NOTE.test(meaning) && !ANOTHER.test(meaning);
 
 export const vowelsSaid = (said: string): Vowel[] => VOWELS.filter(vowel => said.includes(vowel));
 
@@ -41,12 +41,12 @@ export function vowelScan(): StoredPair[] {
       const after = bare.slice(match.index + match[0].length);
       if (HAMZA.test(own) || !plainMeaning(meaning, own, after)) return [];
       if (named && (LETTER_NAMES[named] !== own[0] || own.split(own[0]).length > 2)) return [];
-      const [wordFrom, wordTo] = match.indices![1];
+      const [wordFrom, wordTo] = match.indices![1] as [number, number];
       const printed = text.slice(...place(wordFrom, wordTo));
       const answers = vowelsSaid(said);
       const shown = vowelOf(printed, 2);
       if (isGenitive(printed) || !answers.length || !shown || !answers.includes(shown)) return [];
-      const span = (group: number) => place(...match.indices![group]);
+      const span = (group: number) => place(...(match.indices![group] as [number, number]));
       return [{ at, word: span(1), said: span(2), other: span(8), quote: place(match.index, match.index + match[0].length) }];
     });
   });
