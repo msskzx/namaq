@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { eventSlugs } from '../catalog/loadCatalog';
-import { loadIdentities } from '../catalog/identity';
+import { loadIdentities, loadTitles } from '../catalog/identity';
 import { againstKnown, checkDatabase, knownFailuresFile } from './database';
 import { loadModel } from './load';
 import type { UnitFile, WorkFolder } from './types';
@@ -25,7 +25,7 @@ function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
   }];
 }
 
-const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), ['umar'], []);
+const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), { agents: [{ slug: 'umar' }], events: [], titles: [] });
 
 describe('the throwaway database', () => {
   it('accepts a unit whose every link names a row', () => {
@@ -82,6 +82,28 @@ describe('the throwaway database', () => {
     expect(check((file) => (file.mentions[0].id = 's1')).join()).toMatch(/^record unit=u1 id=s1: UNIQUE constraint failed/);
   });
 
+  it('refuses a title no entity holds, and a name read from a mention that is not there', () => {
+    const unit = folder((file) => (file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { classified: 'al-farouq', spans: ['s1'] } }));
+    const entities = (titles: string[], mention: string) => ({ agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention } }], events: [], titles });
+    expect(checkDatabase(unit, entities(['al-farouq'], 'm1'))).toEqual([]);
+    expect(checkDatabase(unit, entities([], 'gone')).toSorted()).toEqual([
+      expect.stringMatching(/^agent_name .*: no mention row for unit=u1 mention=gone$/),
+      expect.stringMatching(/^agent_name .*: the mention is not identified as umar$/),
+      expect.stringMatching(/^title_holding .*: no title row for title=al-farouq$/),
+    ]);
+  });
+
+  it('refuses a title assertion that names no title, and a name read from a mention identified as someone else', () => {
+    const unit = folder((file) => {
+      file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { spans: ['s1'] } };
+      file.identifications[0].agent = 'abu-bakr';
+    });
+    expect(checkDatabase(unit, { agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention: 'm1' } }, { slug: 'abu-bakr' }], events: [], titles: [] }).toSorted()).toEqual([
+      'agent_name agent=umar unit=u1 mention=m1: the mention is not identified as umar',
+      expect.stringMatching(/^title_holding .*: NOT NULL constraint failed: title_holding.title$/),
+    ]);
+  });
+
   it("refuses a span in another work's edition and a report naming another unit", () => {
     const failing = check((file) => {
       file.spans[0].edition = 'elsewhere';
@@ -103,7 +125,7 @@ describe('the known failures', () => {
 
 describe('the repo data', () => {
   it('fails only the rows the known list holds, and the list holds no fixed row', async () => {
-    const failing = checkDatabase(loadModel('.'), loadIdentities().keys(), await eventSlugs());
+    const failing = checkDatabase(loadModel('.'), { agents: loadIdentities().values(), events: await eventSlugs(), titles: loadTitles().keys() });
     const known = JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[];
     expect(againstKnown(failing, known)).toEqual({ fresh: [], fixed: [] });
   });

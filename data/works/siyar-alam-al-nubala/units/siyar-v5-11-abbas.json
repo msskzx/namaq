@@ -869,7 +869,7 @@
     {
       "id": "i_ab_c_abd",
       "mention": "m_ab_c_abd",
-      "agent": "abdullah-ibn-al-abbas",
+      "agent": "abdullah-ibn-abbas",
       "basis": [
         {
           "span": "sp_ab_sons_list",

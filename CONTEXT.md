@@ -39,12 +39,12 @@ original spelling in the group.
 ### Graph exploration
 
 **Exploration**:
-A learner's growing view of historical subjects and their recorded
+A learner's growing view of entities and their recorded
 relationships, built by following connections between them.
 _Avoid_: Current graph (the panel's UI label for this same concept)
 
 **Graph map**:
-The shared arrangement of all historical subjects and their recorded
+The shared arrangement of all entities and their recorded
 relationships. Each exploration reveals a subset of this map, with subjects
 occupying the same positions regardless of how they are reached.
 
@@ -62,15 +62,15 @@ The person whose relationships the learner is currently inspecting or choosing
 to expand.
 _Avoid_: Starting person (the selection can change during an exploration)
 
-**Historical subject**:
-A person, title, battle, or event recorded in the relationship graph, whether
-or not any exploration has revealed it. This is the set that search looks
-through.
-_Avoid_: Node, entity (both name the storage representation rather than the
-thing recorded)
+**Entity**:
+One thing the app shows or links: a person, a title, a battle, an event, a place, a story, an ayah. It has one
+stable key (a person's slug, an ayah's surah:ayah) and one row in its own table, and every relation to another
+entity points at that key, so nothing is written twice (owner, 2026-12-08). People and titles are files under
+`data/entities/`; an ayah's row is its place in the mushaf. Search looks through the entities.
+_Avoid_: Entry (one biography in a book), node, record (in new writing, for the thing itself)
 
 **Exploration subject**:
-A historical subject an exploration has revealed, whose recorded connections
+An entity an exploration has revealed, whose recorded connections
 the learner can inspect and expand. A selected person is a person chosen as
 the current subject.
 
@@ -124,7 +124,7 @@ to an exploration. Subjects independently searched, expanded, or introduced
 through another expansion or filter remain.
 
 **Node type**:
-The kind of historical subject represented in the graph: person, title, battle,
+The kind of entity represented in the graph: person, title, battle,
 or event.
 _Avoid_: Relationship type (which describes a connection between subjects)
 
@@ -188,7 +188,7 @@ recorded parentage.
 ### Historical evidence
 
 **Historical source**:
-A historical work used as evidence for information about a historical subject,
+A historical work used as evidence for information about an entity,
 including the edition consulted.
 
 **Digital host**:
@@ -196,7 +196,7 @@ A website that makes a historical source available to read. Shamela is the only
 one this project extracts from.
 
 **Historical claim**:
-An assertion about a historical subject or a recorded relationship that can be
+An assertion about an entity or a recorded relationship that can be
 supported or challenged by evidence.
 
 **Citation**:
@@ -205,7 +205,7 @@ the exact source location used. Formatting boundaries such as a page turn do not
 make separate citations, while genuinely distinct or competing evidence does.
 
 **Source account**:
-The complete entry about a historical subject in a particular work and edition,
+The complete entry about an entity in a particular work and edition,
 recorded as the span of pages it runs over. Different works can provide separate
 source accounts of the same subject.
 _Avoid_: Entry text, subject pages
@@ -256,7 +256,7 @@ the edition itself never printed.
 _Avoid_: Gap, missing pages
 
 **Focal subject**:
-The historical subject whose source account defines the scope of a review batch.
+The entity whose source account defines the scope of a review batch.
 Supporting subjects and relationships may be included when its account requires
 them.
 

@@ -1,19 +1,23 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CatalogPerson, CatalogPersonFile, PersonIdentity } from './types';
+import type { CatalogPerson, CatalogPersonFile, PersonIdentity, TitleEntity } from './types';
 
 // see docs/person-identity.md
-export const identityRoot = 'data/agents/people';
+export const identityRoot = 'data/entities/people';
+export const titleRoot = 'data/entities/titles';
 
-export function loadIdentities(root = identityRoot): Map<string, PersonIdentity> {
-  const identities = new Map<string, PersonIdentity>();
+function loadEntities<T extends { slug: string }>(root: string): Map<string, T> {
+  const entities = new Map<string, T>();
   for (const file of readdirSync(root).filter((name) => name.endsWith('.json')).sort()) {
-    const identity = JSON.parse(readFileSync(join(root, file), 'utf8')) as PersonIdentity;
-    if (`${identity.slug}.json` !== file) throw new Error(`${root}/${file} holds "${identity.slug}"`);
-    identities.set(identity.slug, identity);
+    const entity = JSON.parse(readFileSync(join(root, file), 'utf8')) as T;
+    if (`${entity.slug}.json` !== file) throw new Error(`${root}/${file} holds "${entity.slug}"`);
+    entities.set(entity.slug, entity);
   }
-  return identities;
+  return entities;
 }
+
+export const loadIdentities = (root = identityRoot) => loadEntities<PersonIdentity>(root);
+export const loadTitles = (root = titleRoot) => loadEntities<TitleEntity>(root);
 
 export function withIdentity(file: CatalogPersonFile, identities: ReadonlyMap<string, PersonIdentity>): CatalogPerson {
   const identity = identities.get(file.slug);
