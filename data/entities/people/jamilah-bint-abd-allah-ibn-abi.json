@@ -1,6 +1,10 @@
 {
   "slug": "jamilah-bint-abd-allah-ibn-abi",
-  "name": "جَمِيْلَةَ بِنْتِ عَبْدِ اللهِ بنِ أُبَيِّ",
+  "name": "جميلة بنت عبد الله بن أبي ابن سلول",
+  "nameFrom": {
+    "unit": "siyar-v6-49-ibn-hanzalah",
+    "mention": "m_ah21"
+  },
   "nameTransliterated": "Jamilah bint Abdullah ibn Abi",
   "sex": {
     "value": "FEMALE",
