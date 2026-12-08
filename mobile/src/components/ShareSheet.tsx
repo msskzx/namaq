@@ -118,7 +118,7 @@ export default function ShareSheet() {
             onPick={i => { setShown(i); pager.current?.scrollTo({ x: i * pageWidth, animated: true }); }} /></View>
         ) : null}
         {saved ? (
-          <Text accessibilityLiveRegion="polite" style={{ color: saved === 'saved' || saved === 'saving' ? palette.muted : palette.accent, fontSize: 15, textAlign: 'center', paddingTop: 8 }}>
+          <Text accessibilityLiveRegion="polite" style={{ color: saved === 'saved' || saved === 'saving' ? palette.muted : palette.ink, fontSize: 15, textAlign: 'center', paddingTop: 8 }}>
             {saved === 'saving' ? 'جارٍ حفظ الصور' : saved === 'saved' ? `حُفظت الصور في الجهاز (${num(shots?.length ?? 0)})` : saved === 'denied' ? 'لم يُسمح بحفظ الصور.' : 'تعذّر حفظ الصور.'}
           </Text>
         ) : null}

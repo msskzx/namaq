@@ -1043,11 +1043,10 @@ function PrayerPost({ prayer, times, palette }: { prayer: Exclude<PrayerKey, 'su
       source={[{ line: `طريقة الحساب · ${method}`, quotes: [{ text: `حُسبت المواقيت بطريقة ${method}${settings.hanafi ? '، والعصر على مذهب الحنفية' : ''}، وتُغيَّر من مواقيت الصلاة.` }] }]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12 }}>
         {FIVE.map(key => {
-          const color = key === prayer ? palette.accent : palette.ink;
           return (
             <View key={key} accessible accessibilityLabel={`${PRAYER_NAMES[key]} ${clock(times[key], true)}`} style={{ alignItems: 'center', gap: 2 }}>
-              <Text style={{ color: key === prayer ? palette.accent : palette.muted, fontSize: 13 }}>{PRAYER_NAMES[key]}</Text>
-              <Text style={{ color, fontSize: 16 }}>{clock(times[key])}</Text>
+              <Text style={{ color: key === prayer ? palette.ink : palette.muted, fontSize: 13 }}>{PRAYER_NAMES[key]}</Text>
+              <Text style={{ color: palette.ink, fontWeight: key === prayer ? '700' : 'normal', fontSize: 16 }}>{clock(times[key])}</Text>
             </View>
           );
         })}

@@ -33,11 +33,11 @@ export function ThreadRow({ number, title, end, on, surface, palette, onPress }:
         ? <View style={{ position: 'absolute', right: SIDE + DOT / 2 - KNOT / 2 - HERE_EDGE, width: KNOT, height: KNOT, borderRadius: KNOT / 2, borderWidth: 1.5, borderColor: ring, backgroundColor: on ? palette.accent : surface }} />
         : (
           <View style={{ width: DOT, height: DOT, borderRadius: DOT / 2, borderWidth: 1.5, borderColor: ring, backgroundColor: surface, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 14, color: on ? palette.accent : palette.muted }}>{num(number)}</Text>
+            <Text style={{ fontSize: 14, color: on ? palette.ink : palette.muted }}>{num(number)}</Text>
           </View>
         )}
-      <Text style={{ flex: 1, textAlign: 'right', fontSize: small ? 15 : 17, lineHeight: small ? 24 : 28, color: on ? palette.accent : small ? palette.muted : palette.ink }}>{title}</Text>
-      <Text style={{ fontSize: 14, lineHeight: 24, color: on ? palette.accent : palette.muted }}>{end}</Text>
+      <Text style={{ flex: 1, textAlign: 'right', fontSize: small ? 15 : 17, lineHeight: small ? 24 : 28, color: on ? palette.ink : small ? palette.muted : palette.ink }}>{title}</Text>
+      <Text style={{ fontSize: 14, lineHeight: 24, color: on ? palette.ink : palette.muted }}>{end}</Text>
     </>
   );
   return onPress

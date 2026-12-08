@@ -36,6 +36,7 @@ import { scopeSummary } from '@shared/quiz/scopeSummary';
 import { partyUrl, playerId, saveName, savedName, usePartySocket, type PartyStatus } from '@/lib/party';
 import { partyQuiz, type QuestionState } from '@/lib/quiz';
 import { useBackButton } from '@/lib/hooks/useBackButton';
+import { bandTone } from '@/lib/marks';
 import { usePalette, type Palette } from '@/lib/theme';
 import Field from '@/ui/Field';
 import { reportError } from '@shared/errors';
@@ -318,8 +319,8 @@ function Choices({ question, answer, revealed, onPick, palette }: { question: Qu
         const wrong = revealed && given && !right;
         return (
           <Pressable key={choice.value} onPress={() => { if (answer === null && !revealed) onPick(choice.value); }} accessibilityRole="button" accessibilityState={{ selected: given }}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: right ? 2 : 1, borderColor: right ? palette.green : wrong ? palette.miss : given ? palette.accent : palette.rule }}>
-            {right ? <CircleCheck size={20} color={palette.green} /> : wrong ? <X size={20} color={palette.miss} /> : given ? <Check size={20} color={palette.accent} /> : <Circle size={20} color={palette.rule} />}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: right ? 2 : 1, borderColor: right ? palette.green : wrong ? palette.miss : given ? bandTone(palette, 'mark') : palette.rule, backgroundColor: given && !revealed ? bandTone(palette, 'mark') : 'transparent' }}>
+            {right ? <CircleCheck size={20} color={palette.green} /> : wrong ? <X size={20} color={palette.miss} /> : given ? <Check size={20} color={palette.ink} /> : <Circle size={20} color={palette.rule} />}
             <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{choice.labelArabic}</Text>
           </Pressable>
         );

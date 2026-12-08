@@ -75,7 +75,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
                 <Icon size={24} color={lit ? palette.accent : palette.muted} strokeWidth={lit ? 2.25 : 1.75} />
               </Animated.View>
               <Animated.View style={[{ overflow: 'hidden', marginTop: 3 }, name]}>
-                <Text numberOfLines={1} style={{ color: lit ? palette.accent : palette.muted, fontSize: 11, lineHeight: LABEL }}>{label}</Text>
+                <Text numberOfLines={1} style={{ color: lit ? palette.ink : palette.muted, fontSize: 11, lineHeight: LABEL }}>{label}</Text>
               </Animated.View>
             </Tap>
           );

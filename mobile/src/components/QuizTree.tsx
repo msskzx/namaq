@@ -87,7 +87,7 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
             {label ? <Text style={{ color: palette.muted, fontSize: 13 }}>{label}</Text> : null}
             <AyahFlow row color={palette.ink} menu={false}>
               {before.length > 0 && <AyahWords>{before.join(' ')}</AyahWords>}
-              <AyahWords look={{ color: palette.accent, fontWeight: '700' }}>{givenAnswer(question.tree)}</AyahWords>
+              <AyahWords look={{ color: palette.ink, fontWeight: '700' }}>{givenAnswer(question.tree)}</AyahWords>
               {path.map(index => {
                 const at = blanks.findIndex(blank => blank.id === index);
                 return at < 0

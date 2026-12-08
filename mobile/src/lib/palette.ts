@@ -123,12 +123,12 @@ export type TokenRole = 'surface' | 'text' | 'onTone' | 'fill' | 'onFill' | 'ban
 
 export const ROLE = {
   paper: 'surface', paperDeep: 'surface', card: 'surface', glass: 'surface',
-  ink: 'text', muted: 'text', accent: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', ties: 'text',
+  ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', ties: 'text',
   onTint: 'onTone',
   accentFill: 'fill', onAccent: 'onFill',
   highlight: 'fill', onHighlight: 'onFill',
   bands: 'band', marks: 'band',
-  rule: 'line', glassEdge: 'line',
+  rule: 'line', glassEdge: 'line', accent: 'line',
   scheme: 'scheme',
 } as const satisfies Record<keyof Palette, TokenRole>;
 

@@ -48,7 +48,7 @@ export default function IconButton({ Icon, name, label = name, onPress, size = '
   const lit = on ? (tone === 'green' ? palette.green : palette.accent) : off;
   const color = round ? palette.onAccent : lit;
   const filled = !round && on && fill ? palette.accent : 'none';
-  const nameColor = on ? lit : palette.muted;
+  const nameColor = on ? palette.ink : palette.muted;
   const glyph = render ? render({ size: dims.icon, color, fill: round ? color : filled }) : <Icon size={dims.icon} color={color} fill={round ? color : filled} strokeWidth={on ? 2.25 : 2} />;
   const small = !round && size === 'small';
   return (

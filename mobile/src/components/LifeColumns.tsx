@@ -34,7 +34,7 @@ export default function LifeColumns({ slugs, palette, show }: { slugs: readonly 
       </View>
       {places.map(place => place.rows.map((row, i) => (
         <View key={`${place.key}:${row.key}`} style={{ flexDirection: 'row', alignItems: 'stretch' }}>
-          <Text style={{ width: 48, marginEnd: 8, color: palette.accent, fontSize: 14, textAlign: 'center', alignSelf: 'center' }}>{i === 0 ? placeLabel(place) : ''}</Text>
+          <Text style={{ width: 48, marginEnd: 8, color: palette.ink, fontSize: 14, textAlign: 'center', alignSelf: 'center' }}>{i === 0 ? placeLabel(place) : ''}</Text>
           {row.cells.map((cell, c) => (
             <View key={c} style={{ flex: 1, flexDirection: 'row' }}>
               {c > 0 && (row.shared && cell && row.cells[c - 1] ? <View style={join} /> : <View style={{ width: 8 }} />)}

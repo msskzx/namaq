@@ -9,7 +9,7 @@ export function FortyCard({ entry, palette, onPress }: { entry: FortyEntry; pale
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityLabel={`${entry.heading}، ${fromCompanion(entry.companion)}`} onPress={onPress}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={{ color: palette.accent, fontSize: 15 }}>{entry.heading}</Text>
+        <Text style={{ color: palette.ink, fontSize: 15 }}>{entry.heading}</Text>
         <Text style={{ flexShrink: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{entry.companion}</Text>
       </View>
       <Text numberOfLines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{sayingStart(entry.text)}</Text>

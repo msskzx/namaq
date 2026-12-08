@@ -198,7 +198,7 @@ export function DarkSeaCard({ palette, onPress, cover = false }: { palette: Pale
       <View style={{ gap: 4 }}>
         <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-          <Text style={{ color: palette.accent }}>{DARK_SEA_TEASER.by}: </Text>«{DARK_SEA_TEASER.text}»
+          <Text style={{ color: palette.ink }}>{DARK_SEA_TEASER.by}: </Text>«{DARK_SEA_TEASER.text}»
           <Text style={{ color: palette.muted, fontSize: 14 }}> {DARK_SEA_TEASER.source.book} {DARK_SEA_TEASER.source.at}</Text>
         </Text>
       </View>

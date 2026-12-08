@@ -28,6 +28,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   const filled = on && !lit;
   const banded = on && !!band;
   const color = filled ? (tint ? palette.onTint : palette.onAccent) : banded ? palette.ink : on ? accent : muted ? palette.muted : palette.ink;
+  const words = on && !filled && !banded ? palette.ink : color;
   if (onClear) return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32, paddingStart: 12, paddingEnd: 4, flexShrink: 1, borderRadius: 999, borderWidth: 1, borderColor: palette.rule }}>
       <Text numberOfLines={1} style={{ flexShrink: 1, color: palette.ink, fontSize: 14 }}>{label}</Text>
@@ -42,8 +43,8 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
         backgroundColor: filled ? (tint ?? palette.accentFill) : banded ? band : on ? palette.paperDeep : 'transparent', opacity: pressed ? 0.6 : 1 })}>
       {check && on && <Check size={13} color={color} />}
       {Icon && <Icon size={15} color={color} />}
-      {quran ? <QuranWord look={{ color }}>{label}</QuranWord> : <Text style={{ flexShrink: 1, fontSize: small ? 14 : 15, color, textAlign: 'center' }}>{label}</Text>}
-      {count !== undefined && <Text style={{ color: on ? accent : palette.muted, fontSize: 11 }}>{num(count)}</Text>}
+      {quran ? <QuranWord look={{ color: words }}>{label}</QuranWord> : <Text style={{ flexShrink: 1, fontSize: small ? 14 : 15, color: words, textAlign: 'center' }}>{label}</Text>}
+      {count !== undefined && <Text style={{ color: on ? palette.ink : palette.muted, fontSize: 11 }}>{num(count)}</Text>}
     </Tap>
   );
 }

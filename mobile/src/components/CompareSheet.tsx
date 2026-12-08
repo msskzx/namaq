@@ -98,7 +98,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
       <Pressable onPress={() => setExpanded(current => { const next = new Set(current); if (next.has(item.surah)) next.delete(item.surah); else next.add(item.surah); return next; })}
         accessibilityRole="button" accessibilityState={{ expanded: item.open }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 }}>
         <View style={{ transform: [{ rotate: item.open ? '0deg' : '90deg' }] }}><ChevronDown size={16} color={palette.muted} /></View>
-        <Text style={{ flex: 1, fontSize: 16, color: item.current ? palette.accent : palette.ink, textAlign: 'right' }}>{surahName(item.surah)}</Text>
+        <Text style={{ flex: 1, fontSize: 16, color: palette.ink, fontWeight: item.current ? '700' : 'normal', textAlign: 'right' }}>{surahName(item.surah)}</Text>
         <Text style={{ fontSize: 13, color: palette.muted }}>{num(item.count)}</Text>
       </Pressable>
     );
@@ -114,7 +114,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
           <Text style={{ fontSize: 16, color: palette.ink, textAlign: 'right' }}>{label}</Text>
           {item.kind === 'story' && <Text style={{ fontSize: 12, color: palette.muted, textAlign: 'right' }}>{surahName(pair.a)} · {surahName(pair.b)}</Text>}
         </View>
-        <Text style={{ fontSize: 14, color: palette.accent }}>{num(pair.count)}</Text>
+        <Text style={{ fontSize: 14, color: palette.muted }}>{num(pair.count)}</Text>
       </Pressable>
     );
   };
@@ -135,7 +135,7 @@ export default function CompareSheet({ open, onClose, pairs, filter, onFilter, l
             <Pressable onPress={() => setFiltering(!filtering)} accessibilityRole="button" accessibilityLabel={`تصفية: ${scopeText(filter, memorized)}`} accessibilityState={{ expanded: filtering }}
               style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, height: 44, borderWidth: 1, borderColor: filtering || filtered ? palette.accent : palette.rule, borderRadius: 10 }}>
               <Funnel size={16} color={filtered ? palette.accent : palette.muted} />
-              <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, color: filtered ? palette.accent : palette.ink, textAlign: 'right' }}>{scopeText(filter, memorized)}</Text>
+              <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, color: palette.ink, fontWeight: filtered ? '700' : 'normal', textAlign: 'right' }}>{scopeText(filter, memorized)}</Text>
               <View style={{ transform: [{ rotate: filtering ? '180deg' : '0deg' }] }}><ChevronDown size={16} color={palette.muted} /></View>
             </Pressable>
             {filtered && <IconButton name="أعِد" Icon={RotateCcw} label="إعادة ضبط" onPress={() => { onFilter({}); setDraftState(draftOf(listOfFilter({}))); }} tone="ink" />}

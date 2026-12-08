@@ -111,7 +111,7 @@ export function LifeSheet({ item, onClose, palette }: { item?: LifeItem; onClose
           {item.refs.map((ref, i) => (
             <View key={i} style={{ gap: 2 }}>
               <Text numberOfLines={8} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>«{ref.text}»</Text>
-              {ref.url ? <ExternalLink url={ref.url} color={palette.accent} size={13} style={{ textAlign: 'right' }}>{ref.cite}</ExternalLink>
+              {ref.url ? <ExternalLink url={ref.url} color={palette.ink} size={13} style={{ textAlign: 'right' }}>{ref.cite}</ExternalLink>
                 : <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ref.cite}</Text>}
             </View>
           ))}
@@ -177,7 +177,7 @@ export default function LifeTimeline({ items, palette, inCard = false, compact =
       <View>
         {rail.map((place, p) => (
           <View key={place.key} style={{ flexDirection: 'row' }}>
-            <Text style={{ width: 52, color: place.year === undefined ? palette.muted : palette.accent, fontSize: 15, lineHeight: 20, paddingTop: 12, textAlign: 'center' }}>{placeLabel(place)}</Text>
+            <Text style={{ width: 52, color: place.year === undefined ? palette.muted : palette.ink, fontSize: 15, lineHeight: 20, paddingTop: 12, textAlign: 'center' }}>{placeLabel(place)}</Text>
             <View style={{ flex: 1 }}><Line items={place.items} palette={palette} last={p === rail.length - 1} /></View>
           </View>
         ))}

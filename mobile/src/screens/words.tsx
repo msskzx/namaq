@@ -78,7 +78,7 @@ function WordRow({ lemma, at, palette }: { lemma: number; at?: number; palette: 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <QuranWord look={{ color: palette.ink }}>{name}</QuranWord>
         <Text style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'right' }}>{book ? '' : root}</Text>
-        <Text style={{ color: palette.accent, fontSize: 16 }}>{num(count)}</Text>
+        <Text style={{ color: palette.muted, fontSize: 16 }}>{num(count)}</Text>
       </View>
       {book && <Preserved passage={gharibWordPassage(at)} lines={2} quran={palette.quote} style={{ color: palette.ink, fontSize: 16.5, lineHeight: 28, textAlign: 'right', writingDirection: 'rtl' }} />}
     </TapRow>

@@ -142,7 +142,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
               const words = blankWords(ask, piece.blank);
               const cut = neededCut(words, row.needed);
               return [<RowItem key={`b${i}`}><Badge row={row} palette={palette} /></RowItem>, ...words.map((word, at) => (
-                <AyahWords key={`${i}:${at}`} look={at < cut ? { textDecorationLine: 'underline', textDecorationColor: palette.accent } : undefined}>{word}</AyahWords>
+                <AyahWords key={`${i}:${at}`} look={at < cut ? { textDecorationLine: 'underline', textDecorationColor: palette.ink } : undefined}>{word}</AyahWords>
               ))];
             })}
           </Line>

@@ -33,9 +33,14 @@ one colour for things you can tap and not to give one colour several meanings, s
   chosen item or action, has a 1pt `accent` edge (owner, 2026-12-05), through `fillStyle` (`mobile/src/ui/fillStyle.ts`)
   or the shared control itself: the fill is 2.4:1 on the dark page, and WCAG 1.4.11 asks 3:1 for a state. The test
   checks that edge.
-- `accent` stays for text and thin lines that are tappable or selected (an open chip, a link, the current prayer) and for
-  small icons. Dark mode uses a pale sundus here, since the deep one is too dark on the dark page.
-- A right answer stays `green`, the olive of a bookmark, with its ✓, apart from the sundus of a chosen choice.
+- `accent` is a line colour, never text (owner, 2026-12-08: no green text): edges, thin bars, rings, dots
+  and small icons of what is tappable or selected. Its words are ink: a selected tab, chip or row says so by its fill,
+  its edge, its icon or a bolder weight. Links are ink, with the out-of-app mark where they leave the app. Its role in
+  `ROLE` is `line`, so `quality/palette-colours` rejects it as a text colour.
+- A picked quiz choice, before «تحقق», is filled with the selection yellow (`bands.mark`) under ink, as a selected ayah
+  is (owner, 2026-12-08): yellow means what you picked now.
+- Apart from Quran quotes, the only coloured words are a right answer, `green` (the olive of a bookmark) with its ✓, and
+  a wrong one or an error, `miss`, a wrong answer with its ✗.
 - `miss` is the rose: a wrong answer (with its ✗), a forgotten ayah's number and «نسيتها», and an error message. Before
   the green accent these used `accent`, so a wrong answer was drawn in the colour of a button.
 - A bookmarked ayah keeps its olive band (`bands.saved`, owner 2026-12-08), apart from the sundus of the buttons.
