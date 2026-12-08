@@ -88,7 +88,19 @@ describe('the throwaway database', () => {
     expect(checkDatabase(unit, entities(['al-farouq'], 'm1'))).toEqual([]);
     expect(checkDatabase(unit, entities([], 'gone')).toSorted()).toEqual([
       expect.stringMatching(/^agent_name .*: no mention row for unit=u1 mention=gone$/),
+      expect.stringMatching(/^agent_name .*: the mention is not identified as umar$/),
       expect.stringMatching(/^title_holding .*: no title row for title=al-farouq$/),
+    ]);
+  });
+
+  it('refuses a title assertion that names no title, and a name read from a mention identified as someone else', () => {
+    const unit = folder((file) => {
+      file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { spans: ['s1'] } };
+      file.identifications[0].agent = 'abu-bakr';
+    });
+    expect(checkDatabase(unit, { agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention: 'm1' } }, { slug: 'abu-bakr' }], events: [], titles: [] }).toSorted()).toEqual([
+      'agent_name agent=umar unit=u1 mention=m1: the mention is not identified as umar',
+      expect.stringMatching(/^title_holding .*: NOT NULL constraint failed: title_holding.title$/),
     ]);
   });
 

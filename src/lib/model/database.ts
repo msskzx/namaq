@@ -123,7 +123,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles }: Entities) {
         const spans = 'spans' in value ? [...value.spans, ...('decadeFrom' in value && value.decadeFrom ? [value.decadeFrom] : [])] : value.word ? [value.word.span] : [];
         for (const span of spans) add('assertion_span', { unit, assertion: id, span });
         for (const statement of assertion.restsOn) add('rests_on', { unit, assertion: id, statement });
-        if (predicate === 'title' && 'classified' in value && value.classified) add('title_holding', { unit, assertion: id, title: value.classified });
+        if (predicate === 'title') add('title_holding', { unit, assertion: id, title: 'classified' in value ? value.classified : undefined });
       }
       for (const link of file.sharhLinks ?? []) {
         add('sharh_link', { unit, id: link.id, explains: link.explains });
@@ -158,6 +158,9 @@ export function checkDatabase(folders: WorkFolder[], entities: Entities): string
       problems.push(`${described(table, row)}: ${(error as Error).message}`);
     }
   }
+  const unnamed = db.prepare(`SELECT * FROM agent_name n WHERE NOT EXISTS (SELECT 1 FROM identification i
+    WHERE i.unit = n.unit AND i.mention = n.mention AND i.agent = n.agent AND i.status <> 'REJECTED')`).all() as Row[];
+  for (const row of unnamed) problems.push(`${described('agent_name', row)}: the mention is not identified as ${String(row.agent)}`);
   const failed = db.prepare('PRAGMA foreign_key_check').all() as { table: string; rowid: number; parent: string; fkid: number }[];
   for (const { table, rowid, parent, fkid } of failed) {
     const key = (db.prepare(`PRAGMA foreign_key_list(${table})`).all() as { id: number; from: string }[]).filter((each) => each.id === fkid).map((each) => each.from);
