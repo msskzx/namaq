@@ -3,7 +3,7 @@ import data from '../data/lexicon/mukhtar';
 import { markless, vowelOf } from '../quran/normalize';
 import { seededRandom } from './feedQuiz';
 import { mukhtarFold } from '../lexicon/mukhtar';
-import { lexiconVowelQuiz, spellsRoot, vowelPairs, vowelsSaid } from './lexiconVowel';
+import { lexiconVowelQuiz, otherReading, spellsRoot, vowelPairs, vowelsSaid } from './lexiconVowel';
 
 const ALL = { range: null, filters: {} };
 const asked = [1, 2, 3].flatMap(seed => lexiconVowelQuiz.questions(ALL, 'medium', seededRandom(seed)));
@@ -61,5 +61,19 @@ describe('vowelling questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => 
       expect(spellsRoot(meaning, mukhtarFold(data.entries[pair.at][0])), pair.quote).toBe(false);
       expect(/(?:^|\s)(?:لغة|اسم\s+جنس|و?قال)(?:\s|$)/u.test(meaning), pair.quote).toBe(false);
     }
+  });
+
+  it("stops a meaning before a report or a verse («قِيلَ», «وَحَكَى», «وَرَوَى», «وَأَنْشَدَ», «فَإِذَا»)", () => {
+    for (const pair of vowelPairs()) expect(/(?:^|\s)(?:و?قيل|وحكى|وروى|وأنشد|فإذا|وإذا)$/u.test(markless(pair.other).bare), pair.quote).toBe(false);
+  });
+
+  it('does not ask a word when al-Razi gives it another vowel in the same sense elsewhere in the entry', () => {
+    const asks = (line: string, word: string, answers: ('فتح' | 'كسر' | 'ضم')[]) => !otherReading(line, word, line.slice(line.indexOf(')') + 1), answers);
+    expect(asks('(الدف) بالضم الذي يضرب به، والفتح لغة فيه.', 'الدف', ['ضم'])).toBe(false);
+    expect(asks('(السحر) بالضم الرئة والجمع (أسحار) كبرد وأبراد وكذا (السحر) بالفتح', 'السحر', ['ضم'])).toBe(false);
+    expect(asks('(المهنة) بالفتح الخدمة وحكى أبو زيد والكسائي: المهنة بالكسر وأنكره الأصمعي.', 'المهنة', ['فتح'])).toBe(false);
+    expect(asks('(السدى) بالضم المهمل. وبعضهم يقول: (سدى) بالفتح.', 'السدى', ['ضم'])).toBe(false);
+    expect(asks('(الرحب) بالضم السعة. و(الرحب) بالفتح الواسع', 'الرحب', ['ضم'])).toBe(true);
+    expect(asks('(الرصاص) بالفتح معروف والعامة تقوله بالكسر.', 'الرصاص', ['فتح'])).toBe(true);
   });
 });

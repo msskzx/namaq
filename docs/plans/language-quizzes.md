@@ -67,7 +67,7 @@ the same root («(السَّفِينُ) جَمْعُ سَفِينَةٍ»); «(�
 ## Vowelling, plurals and definitions
 
 The three kinds share one rule for the text after the word (`MEANING` and `plainMeaning` in `lexiconVowel.ts`): it is one
-clause, cut before what al-Razi adds after it («وَبَابُهُ», «وَقُرِئَ», «وَقَوْلُهُ تَعَالَى», «وَفِي الْحَدِيثِ», «وَلَكَ أَنْ تُشَدِّدَ»,
+clause, cut before what al-Razi adds after it («وَبَابُهُ», «وَقُرِئَ», «قِيلَ», «وَحَكَى», «فَإِذَا», «وَقَوْلُهُ تَعَالَى», «وَفِي الْحَدِيثِ», «وَلَكَ أَنْ تُشَدِّدَ»,
 a second vowelling «وَبِسُكُونِهَا»), never before a bracketed word that continues it, never ending on «الَّذِي» or «مِنْ», never
 holding a vowelling or spelling note («بِالْحَاءِ»), a note of his («لُغَةٌ», «لُغَتَانِ», «اسْمُ جِنْسٍ», «قَالَ»), «مِنْهُ» pointing back,
 or the asked word itself. The text must not spell the entry's root, which would hand over the word («الْجِدُّ ضِدُّ الْهَزْلِ»
@@ -78,7 +78,9 @@ a headword.
 «كيف يُضبط؟» shows the word bare, with the meaning from the same line so two words spelled alike stay apart
 («(الْجِزْعُ) بِالْكَسْرِ مُنْعَطَفُ الْوَادِي» and «الْجَزَعُ» against patience). The choices are always «بالفتح، بالكسر، بالضم», pick all:
 where al-Razi gives two («بِفَتْحِ الْجِيمِ وَكَسْرِهَا») both are right. Only the first letter is asked: «بِكَسْرِ الْمِيمِ» counts only when
-the named letter is the first and the only one of its kind in the word. A word whose printed vowel disagrees with
+the named letter is the first and the only one of its kind in the word. A word is not asked when the same entry gives it another vowel in the same
+sense: «وَالْفَتْحُ لُغَةٌ فِيهِ», «وَكَذَا (X) بِالْفَتْحِ», «بَعْضُهُمْ يَقُولُ: (X) بِالْفَتْحِ», «حَكَى …: X بِالْكَسْرِ» (`otherReading`). Al-Razi's
+«وَالْعَامَّةُ تَقُولُهُ بِالْكَسْرِ» rejects that reading, so it does not count. A word whose printed vowel disagrees with
 al-Razi's words is not asked, nor a word starting with a hamza letter (إ shows its kasra), nor a genitive word.
 
 «ما جمعها؟» reads only «وَالْجَمْعُ / وَجَمْعُهُ (X) وَ(Y)» after the word with no other bracketed word between; «(X) جَمْعُ Y» says X is

@@ -27,7 +27,7 @@ export function definitionScan(): StoredPair[] {
     return [...bare.matchAll(DEFINED())].flatMap(match => {
       const [word, meaning] = [match[1], match[2]];
       const after = bare.slice(match.index + match[0].length);
-      if (meaning.split(/\s+/u).length < SHORTEST || !OPENS.test(meaning) || /^(?:ضد|خلاف|ولد|صوت|مأوى|موضع|بمعنى)\s/u.test(meaning) || !opensClause(bare, match.index) || !plainMeaning(meaning, word.slice(2), after, mukhtarFold(entry[0]))) return [];
+      if (meaning.split(/\s+/u).length < SHORTEST || !OPENS.test(meaning) || /^(?:ضد|خلاف|ولد|صوت|مأوى|موضع|بمعنى)\s|^(?:الذي|التي)\s+في\s/u.test(meaning) || !opensClause(bare, match.index) || !plainMeaning(meaning, word.slice(2), after, mukhtarFold(entry[0]))) return [];
       const span = (group: number) => place(...(match.indices![group] as [number, number]));
       if (!plainWord(text.slice(...span(1)))) return [];
       return [{ at, word: span(1), said: span(2), other: span(2), quote: place(match.index, match.index + match[0].length) }];
