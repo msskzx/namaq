@@ -75,7 +75,7 @@ describe('text colours against what they sit on (WCAG 1.4.3)', () => {
     expect(Object.values(ON_FILL).sort()).toEqual(tokensWith('onFill').sort());
   });
 
-  it(`edges every wine fill at ${WCAG_1_4_11_NON_TEXT_MINIMUM}:1 or more from every surface it sits on (WCAG 1.4.11)`, () => {
+  it(`edges every accent fill at ${WCAG_1_4_11_NON_TEXT_MINIMUM}:1 or more from every surface it sits on (WCAG 1.4.11)`, () => {
     const faint = PALETTES.flatMap(({ name, palette }) => surfacesOf(palette).filter(surface => surface.name !== 'glass')
       .filter(surface => contrastRatio(palette[FILL_EDGE], surface.colour) < WCAG_1_4_11_NON_TEXT_MINIMUM)
       .map(surface => `${name}: ${FILL_EDGE} on ${surface.name}`));

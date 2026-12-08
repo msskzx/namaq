@@ -365,7 +365,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                     {bands(row.id, cells)}
                     {cells.map(({ group, key, wordHidden, rel, at: wordAt, band }, at) => {
                       const endHidden = (end: number) => !!hidden?.(`${group.surah}:${end}`, Number.MAX_SAFE_INTEGER);
-                      const tone = (end: number) => (band ? palette.ink : !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.accent : palette.muted);
+                      const tone = (end: number) => (band ? palette.ink : !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.miss : palette.muted);
                       const writing = !!group.word && wordHidden && write?.key === key;
                       const graded = !wordHidden && checked?.key === key ? (checked.right.includes(rel) ? palette.green : checked.wrong.includes(rel) ? palette.amber : null) : null;
                       const mistyped = graded === palette.amber && group.word ? checked!.typed[rel] : '';

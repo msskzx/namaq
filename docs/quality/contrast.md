@@ -21,17 +21,24 @@ checks, from the role of each token in `ROLE` (`mobile/src/lib/palette.ts`):
 
 There is no exception list. A colour that falls short is changed.
 
-## The accent (owner, 2026-12-05)
+## The accent (owner, 2026-12-05; green since 2026-12-08)
 
 The pale rose in dark mode was doing six jobs at once, and it filled buttons with dark text. Apple's guidance is to keep
 one colour for things you can tap and not to give one colour several meanings, so:
 
-- A filled control (button, round icon button, selected tab or chip, toggle, picker row) uses `accentFill`, the deep wine of light mode,
-  with `onAccent` white text in both themes. A toggle's knob is `onAccent` too, as on iOS. Every wine fill, chosen
-  item or action, has a 1pt `accent` edge (owner, 2026-12-05), through `wineFill` (`mobile/src/ui/wineFill.ts`) or the
-  shared control itself: the wine is 2.2:1 on the dark page, and WCAG 1.4.11 asks 3:1 for a state. The test checks that edge.
+- The accent is the green of sundus («عَٰلِيَهُمۡ ثِيَابُ سُندُسٍ خُضۡرٞ», al-Insan 21; owner, 2026-12-08), in place of the
+  wine and rose.
+- A filled control (button, round icon button, selected tab or chip, toggle, picker row) uses `accentFill`, the deep
+  sundus green, with `onAccent` white text in both themes. A toggle's knob is `onAccent` too, as on iOS. Every fill,
+  chosen item or action, has a 1pt `accent` edge (owner, 2026-12-05), through `fillStyle` (`mobile/src/ui/fillStyle.ts`)
+  or the shared control itself: the fill is 2.4:1 on the dark page, and WCAG 1.4.11 asks 3:1 for a state. The test
+  checks that edge.
 - `accent` stays for text and thin lines that are tappable or selected (an open chip, a link, the current prayer) and for
-  small icons. Deep wine text on the dark page is 2.2:1, so dark mode keeps the pale rose here.
+  small icons. Dark mode uses a pale sundus here, since the deep one is too dark on the dark page.
+- A right answer is `green`, the accent's own green, with its ✓.
+- `miss` is the rose: a wrong answer (with its ✗), a forgotten ayah's number and «نسيتها», and an error message. Before
+  the green accent these used `accent`, so a wrong answer was drawn in the colour of a button.
+- A bookmarked ayah keeps its olive band (`bands.saved`, owner 2026-12-08), apart from the sundus of the buttons.
 - Headings are ink; their size and weight mark them.
 - Quran words quoted inside a book's text use `quote`: cream in dark mode, a warm brown in light mode.
 

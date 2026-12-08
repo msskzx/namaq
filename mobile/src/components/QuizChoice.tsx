@@ -197,7 +197,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
             const right = isRight && (!several || chosen);
             const wrong = answered && chosen && !isRight;
             const missed = several && isRight && !chosen;
-            const color = right ? palette.green : wrong ? palette.accent : missed ? palette.amber : palette.ink;
+            const color = right ? palette.green : wrong ? palette.miss : missed ? palette.amber : palette.ink;
             const Box = chosen ? SquareCheck : Square;
             return (
               <Pressable key={choice.value} disabled={answered || !onPick}

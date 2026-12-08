@@ -84,7 +84,7 @@ function NameForm({ initial, error, onSubmit, palette }: { initial: string; erro
     <View style={{ padding: 16 }}>
       <Section title="اسمك" palette={palette}>
         <Field value={name} onChangeText={setName} onSubmitEditing={submit} maxLength={NAME_MAX} autoFocus label="اسمك" palette={palette} />
-        {error && name.trim() === sent ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right' }}>{error}</Text> : null}
+        {error && name.trim() === sent ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right' }}>{error}</Text> : null}
         <View style={{ alignItems: 'flex-start' }}><Button variant="primary" label="انضم" disabled={!name.trim()} onPress={submit} /></View>
       </Section>
     </View>
@@ -285,7 +285,7 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
         ))}
       </Section>
       <Settings settings={view.settings} editable={isHost} send={send} palette={palette} />
-      {problem ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right' }}>{problem === 'short' ? 'لا توجد أسئلة كافية لهذه الإعدادات.' : 'تعذر إنشاء الاختبار.'}</Text> : null}
+      {problem ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right' }}>{problem === 'short' ? 'لا توجد أسئلة كافية لهذه الإعدادات.' : 'تعذر إنشاء الاختبار.'}</Text> : null}
       {isHost ? (confirming ? (
         <Section title="تأكيد البدء" palette={palette}>
           <Label palette={palette}>{`استعد ${num(readyCount)} من ${num(others.length)}. أتبدأ الآن؟`}</Label>
@@ -319,7 +319,7 @@ function Choices({ question, answer, revealed, onPick, palette }: { question: Qu
         return (
           <Pressable key={choice.value} onPress={() => { if (answer === null && !revealed) onPick(choice.value); }} accessibilityRole="button" accessibilityState={{ selected: given }}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: right ? 2 : 1, borderColor: right ? palette.green : given ? palette.accent : palette.rule }}>
-            {right ? <CircleCheck size={20} color={palette.green} /> : wrong ? <X size={20} color={palette.accent} /> : given ? <Check size={20} color={palette.accent} /> : <Circle size={20} color={palette.rule} />}
+            {right ? <CircleCheck size={20} color={palette.green} /> : wrong ? <X size={20} color={palette.miss} /> : given ? <Check size={20} color={palette.accent} /> : <Circle size={20} color={palette.rule} />}
             <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{choice.labelArabic}</Text>
           </Pressable>
         );
@@ -498,7 +498,7 @@ export default function PartyRoom() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: palette.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ModalBar title={progress ? undefined : 'اختبار جماعي'} end={joined ? 'إنهاء' : 'إلغاء'} onEnd={leaving.ask}
         middle={progress || reconnecting ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{reconnecting ? 'يعيد الاتصال…' : progress}</Text> : undefined} />
-      {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.accent, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
+      {joined && error && !['not-ready', 'name-taken', 'name-empty'].includes(error) ? <Text accessibilityRole="alert" style={{ color: palette.miss, textAlign: 'right', padding: 12 }}>{ERRORS[error]}</Text> : null}
       {body}
       <PageSheet sheet={mushaf} palette={palette} />
       {leaving.prompt}
