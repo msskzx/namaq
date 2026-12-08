@@ -2,8 +2,6 @@ import { createContext, useContext } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 
 export const COLUMN = 680;
-export const WIDE_COLUMN = 1240;
-export const COLUMN_GAP = 16;
 const WIDE = 900;
 
 export function isTablet(width: number, height: number) {
@@ -17,11 +15,6 @@ export const columnSide = (width: number, column = COLUMN) => Math.max(0, Math.r
 
 export function useColumnSide(column = COLUMN) {
   return columnSide(useWindowDimensions().width, column);
-}
-
-export function useWide() {
-  const { width, height } = useWindowDimensions();
-  return isWide(width, height);
 }
 
 const PageWidth = createContext<number | null>(null);

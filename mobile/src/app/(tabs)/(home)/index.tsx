@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
-import { RefreshControl, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useCallback, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
+import { RefreshControl, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { newVisit } from '@shared/feedSeen';
 import { interestsAsked } from '@shared/interests';
@@ -15,7 +15,6 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { tourSeen } from '@/lib/settings';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
-import { COLUMN_GAP, isWide, WIDE_COLUMN } from '@/ui/column';
 import { useLater } from '@/lib/hooks/useLater';
 import SettingsSheet from '@/components/SettingsSheet';
 
@@ -59,9 +58,6 @@ export default function HomeScreen() {
   const later = useLater();
   const refresh = () => { setRefreshing(true); askedAt.current = 0; newVisit(); later.after(400, () => setRefreshing(false)); };
   useTabRetap('index', () => scroll.current?.scrollTo({ y: 0, animated: true }));
-  const { width, height } = useWindowDimensions();
-  const column = isWide(width, height) ? (Math.min(width, WIDE_COLUMN) - 32 - COLUMN_GAP) / 2 : null;
-  const lead = useMemo(() => <ContinueReading palette={palette} />, [palette]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar onSettings={() => setSettings(true)} search={() => goTo('/search')} />
@@ -74,9 +70,9 @@ export default function HomeScreen() {
         <InterestChips only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
           <View key={view ?? ''} style={view === only ? { gap: 20 } : { display: 'none' }}>
-            {!view && !column && <ContinueReading palette={palette} />}
+            {!view && <ContinueReading palette={palette} />}
             {!view && <MemorizedPrompt palette={palette} />}
-            <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only} column={column} lead={column && !view ? lead : null}
+            <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only}
               screenBottom={screenBottom} />
           </View>
         ))}
