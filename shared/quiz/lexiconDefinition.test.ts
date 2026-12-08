@@ -16,7 +16,7 @@ describe('definition questions from Mukhtar al-Sihah (owner, 2026-12-07: a conti
       expect(pair.quote.startsWith(`(${pair.word})`), pair.quote).toBe(true);
       expect(pair.quote.endsWith(pair.other), pair.quote).toBe(true);
       expect(/\s(?:وَقُرِئَ|وَقَوْلُهُ|وَبَابُهُ|الَّذِي|مِنْ|فِي)$/u.test(pair.other), pair.quote).toBe(false);
-      expect(/(?:^|\s)(?:و?قيل|وحكى|وروى|وأنشد|فإذا|وإذا)$/u.test(markless(pair.other).bare), pair.quote).toBe(false);
+      expect(/(?:^|\s)(?:و?قيل|قالوا|حتى|أي|أيضا|وحكى|وروى|وأنشد|فإذا|وإذا)$/u.test(markless(pair.other).bare), pair.quote).toBe(false);
     }
   });
 

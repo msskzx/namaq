@@ -30,6 +30,7 @@ describe('plural questions from Mukhtar al-Sihah (owner, 2026-12-07: kept althou
         expect(own.has(choice.value), `${question.key}: ${choice.value}`).toBe(question.correctAnswers!.includes(choice.value));
         expect(question.whereOf![choice.value].includes(`(${choice.value})`), `${question.key}: ${choice.value}`).toBe(true);
       }
+      expect(new Set(question.choices.map(choice => /^ال/u.test(markless(choice.value).bare))).size, `${question.key}: the article never singles out the answer`).toBe(1);
     }
   });
 

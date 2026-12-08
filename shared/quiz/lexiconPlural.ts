@@ -37,6 +37,8 @@ let pairs: Pair[] | undefined;
 export const pluralPairs = () => (pairs ??= POOLS.lexicon.pluralOf.map(unstore));
 export const pluralsIn = (pair: Pair) => [...pair.other.matchAll(/\(([^()]+)\)/gu)].map(each => each[1]);
 
+const definite = (pair: Pair) => /^ال/u.test(markless(pluralsIn(pair)[0]).bare);
+
 function question(pair: Pair, random: Random): ChoiceQuestion {
   const own = pluralsIn(pair);
   const right = shuffle(own, random).slice(0, CHOICES - 1);
@@ -44,7 +46,7 @@ function question(pair: Pair, random: Random): ChoiceQuestion {
   const wrong: [string, Pair][] = [];
   for (const other of shuffle(pluralPairs(), random)) {
     if (wrong.length === CHOICES - right.length) break;
-    if (other.at === pair.at || taken.has(bareWord(other.word))) continue;
+    if (other.at === pair.at || taken.has(bareWord(other.word)) || definite(other) !== definite(pair)) continue;
     const plural = shuffle(pluralsIn(other), random)[0];
     if (taken.has(bareWord(plural)) || spelledIn(mukhtarFold(data.entries[pair.at][0]), mukhtarFold(plural))) continue;
     taken.add(bareWord(other.word));

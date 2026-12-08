@@ -40,7 +40,7 @@ export const opensClause = (bare: string, at: number) => {
 export const plainWord = (printed: string) => !isGenitive(printed) && !isAccusative(printed);
 
 export const plainMeaning = (meaning: string, own: string, after: string, root: string) =>
-  !spellsRoot(meaning, root) && meaning.split(/\s+/u).length <= LONGEST && !/(?:^|\s)(?:الذي|التي|الذين|من|في|على|عن|إلى|قولهم|تعالى|ولا|لا|أو|ما|إذا|كما|مثل|وهو|وهي)$/u.test(meaning) && !/^و/u.test(meaning) && !/^\s+و?\(/u.test(after) && !meaning.includes(own) && !NOTE.test(meaning) && !ANOTHER.test(meaning);
+  !spellsRoot(meaning, root) && meaning.split(/\s+/u).length <= LONGEST && !/(?:^|\s)(?:الذي|التي|الذين|من|في|على|عن|إلى|قولهم|تعالى|ولا|لا|أو|ما|إذا|كما|مثل|وهو|وهي|أي|قيل|قالوا|حتى|أيضا)$/u.test(meaning) && !/^و/u.test(meaning) && !/^\s+و?\(/u.test(after) && !meaning.includes(own) && !NOTE.test(meaning) && !ANOTHER.test(meaning);
 
 const nextHeadword = (after: string, word: string) => {
   const next = [...after.matchAll(/\(([^()]+)\)/gu)].find(each => each[1] !== word);

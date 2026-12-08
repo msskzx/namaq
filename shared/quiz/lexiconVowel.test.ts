@@ -64,7 +64,7 @@ describe('vowelling questions from Mukhtar al-Sihah (owner, 2026-12-07)', () => 
   });
 
   it("stops a meaning before a report or a verse («قِيلَ», «وَحَكَى», «وَرَوَى», «وَأَنْشَدَ», «فَإِذَا»)", () => {
-    for (const pair of vowelPairs()) expect(/(?:^|\s)(?:و?قيل|وحكى|وروى|وأنشد|فإذا|وإذا)$/u.test(markless(pair.other).bare), pair.quote).toBe(false);
+    for (const pair of vowelPairs()) expect(/(?:^|\s)(?:و?قيل|قالوا|حتى|أي|أيضا|وحكى|وروى|وأنشد|فإذا|وإذا)$/u.test(markless(pair.other).bare), pair.quote).toBe(false);
   });
 
   it('does not ask a word when al-Razi gives it another vowel in the same sense elsewhere in the entry', () => {
