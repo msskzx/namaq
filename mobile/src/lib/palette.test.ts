@@ -8,7 +8,7 @@ import { ON_FILL, FILL_EDGE, paletteOf, RAHMAN_PAPER, ROLE, TEXT_TOKENS, TINTS, 
 
 const WCAG_1_4_3_TEXT_MINIMUM = 4.5;
 const WCAG_1_4_11_NON_TEXT_MINIMUM = 3;
-const HERE_ROW_TEXT = ['ink', 'muted', 'accent'] as const;
+const HERE_ROW_TEXT = ['ink', 'muted'] as const;
 
 type Tone = { name: string; colour: string };
 type Named = { name: string; label: string; palette: Palette };
@@ -75,7 +75,7 @@ describe('text colours against what they sit on (WCAG 1.4.3)', () => {
     expect(Object.values(ON_FILL).sort()).toEqual(tokensWith('onFill').sort());
   });
 
-  it(`edges every wine fill at ${WCAG_1_4_11_NON_TEXT_MINIMUM}:1 or more from every surface it sits on (WCAG 1.4.11)`, () => {
+  it(`edges every accent fill at ${WCAG_1_4_11_NON_TEXT_MINIMUM}:1 or more from every surface it sits on (WCAG 1.4.11)`, () => {
     const faint = PALETTES.flatMap(({ name, palette }) => surfacesOf(palette).filter(surface => surface.name !== 'glass')
       .filter(surface => contrastRatio(palette[FILL_EDGE], surface.colour) < WCAG_1_4_11_NON_TEXT_MINIMUM)
       .map(surface => `${name}: ${FILL_EDGE} on ${surface.name}`));
@@ -98,7 +98,7 @@ describe('the row where the reader is (WCAG 1.4.11 and 1.4.3)', () => {
     expect(faint).toEqual([]);
   });
 
-  it(`keeps the row's ink, muted and accent text at ${WCAG_1_4_3_TEXT_MINIMUM}:1 on its band`, () => {
+  it(`keeps the row's ink and muted text at ${WCAG_1_4_3_TEXT_MINIMUM}:1 on its band`, () => {
     const faint = rows.flatMap(({ named, tones }) => HERE_ROW_TEXT
       .filter(token => contrastRatio(named.palette[token], tones.band) < WCAG_1_4_3_TEXT_MINIMUM)
       .map(token => `${named.name}: ${token} on ${tones.band}`));

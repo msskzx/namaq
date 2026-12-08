@@ -9,7 +9,7 @@ import { modeTones } from '@/lib/marks';
 import Card from '@/ui/Card';
 import { MiniQuran } from './quran/text/AyahFlow';
 import { SAMPLE_AYAH, TILE_SHARE } from '@shared/viewPreview';
-import { wineFill } from '@/ui/wineFill';
+import { fillStyle } from '@/ui/fillStyle';
 
 function Mini({ mode, tint, small }: { mode: CardMode; tint: string; small?: boolean }) {
   const colours = MODE_PREVIEW[mode];
@@ -31,7 +31,7 @@ function Tile({ name, on, onPress, palette, children }: { name: string; on: bool
       style={({ pressed }) => ({ width: '31%', gap: 5, alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
       <View style={{ width: '100%', aspectRatio: 3 / 2, borderRadius: 12, borderWidth: 2, borderColor: on ? palette.accent : 'transparent', padding: 2 }}>
         <View style={{ flex: 1, flexDirection: 'row', borderRadius: 9, borderWidth: 1, borderColor: palette.rule, overflow: 'hidden' }}>{children}</View>
-        {on && <View style={{ position: 'absolute', top: 6, right: 6, width: 16, height: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center', ...wineFill(palette, true) }}>
+        {on && <View style={{ position: 'absolute', top: 6, right: 6, width: 16, height: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center', ...fillStyle(palette, true) }}>
           <Check size={10} strokeWidth={3} color={palette.onAccent} />
         </View>}
       </View>
@@ -96,7 +96,7 @@ export function LookPreview({ palette }: { palette: Palette }) {
   return (
     <Card palette={palette} pad={[10, 14]} gap={4} node>
       <Text style={{ color: palette.muted, fontSize: 13 }}>هكذا تبدو البطاقات الآن</Text>
-      <MiniQuran share={0.9} look={{ color: palette.ink }}>{SAMPLE_AYAH.start} {SAMPLE_AYAH.end} <Text style={{ color: palette.accent }}>{SAMPLE_AYAH.ending}</Text></MiniQuran>
+      <MiniQuran share={0.9} look={{ color: palette.ink }}>{SAMPLE_AYAH.start} {SAMPLE_AYAH.end} <Text style={{ color: palette.ink }}>{SAMPLE_AYAH.ending}</Text></MiniQuran>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14 }}>
         {words.map(item => <MiniQuran key={item.kind} share={0.6} look={{ color: palette.ink, backgroundColor: shown[item.kind] }}>{item.word}</MiniQuran>)}
       </View>

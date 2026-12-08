@@ -69,7 +69,7 @@ function Part({ n, title, palette, children, above, row, source, head, pad, gap 
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
       {above}
       <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} row={row} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`}
-        shareHead={<>{head}<Text style={{ color: palette.accent, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
+        shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
 }
@@ -132,7 +132,7 @@ function Looks({ person, palette }: { person: AppPerson; palette: Palette }) {
     <View style={{ padding: 16, gap: 14 }}>
       {person.appearance.map((fact, i) => (
         <Text key={i} style={{ ...body(palette), fontSize: 18, lineHeight: 34, paddingTop: i ? 14 : 0, borderTopWidth: i ? 1 : 0, borderColor: washOf(palette, 'rule') }}>
-          {namePieces(fact.lead ? `${fact.lead} ${fact.text}` : fact.text, names).map((piece, at) => (piece.name ? <Text key={at} style={{ color: palette.accent }}>{piece.text}</Text> : piece.text))}
+          {namePieces(fact.lead ? `${fact.lead} ${fact.text}` : fact.text, names).map((piece, at) => (piece.name ? <Text key={at} style={{ color: palette.ink, fontWeight: '700' }}>{piece.text}</Text> : piece.text))}
         </Text>
       ))}
       {words.length > 0 && <View style={{ gap: 8, paddingTop: 14, borderTopWidth: 1, borderColor: washOf(palette, 'rule') }}>

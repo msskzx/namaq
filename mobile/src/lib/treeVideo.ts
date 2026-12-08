@@ -21,7 +21,7 @@ export function videoAyat(beats: Beat[], presentation: Presentation | undefined,
       ...ayah.words.map((word, i) => {
         return { text: mushafText(word), color: palette.ink, band: sharedTone(palette, ayah, i), id: readId(r, ayah.key, i) };
       }),
-      { text: num(Number(ayah.key.split(':')[1])), color: palette.accent, end: true },
+      { text: num(Number(ayah.key.split(':')[1])), color: palette.muted, end: true },
     ]);
     const [lastSurah, last] = row[row.length - 1].key.split(':').map(Number);
     const name = surahNames[surah] ?? num(surah);

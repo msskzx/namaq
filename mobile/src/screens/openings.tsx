@@ -32,7 +32,7 @@ function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Pale
   const sources = quoted([...(kindQuote ? [kindQuote] : []), ...(card.refs ?? [])]);
   const share = () => shareCard({ content: width => (
     <CardPicture width={width} palette={palette} pad={CARD_PAD} sources={sources}>
-      <Text style={{ color: palette.accent, fontSize: 19, textAlign: 'right' }}>{card.title}</Text>
+      <Text style={{ color: palette.ink, fontSize: 19, textAlign: 'right' }}>{card.title}</Text>
       <OpeningRows card={card} palette={palette} still />
     </CardPicture>
   ) });

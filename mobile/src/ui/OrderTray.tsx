@@ -72,7 +72,7 @@ function EmptyBox({ at, n, lit, target, palette, onPress }: { at: number; n: num
   return (
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={`${num(n)}، ${lit ? 'المربع التالي' : 'فارغ، اضغط ليكون التالي'}`}>
       <Animated.View style={[{ height: BOX, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, borderWidth: 1.5, ...CARD }, look]}>
-        <Text style={{ color: lit ? palette.accent : palette.muted, fontSize: 15 }}>{num(n)}</Text>
+        <Text style={{ color: lit ? palette.ink : palette.muted, fontSize: 15 }}>{num(n)}</Text>
       </Animated.View>
     </Tap>
   );
@@ -207,7 +207,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
   const result = (n: number, i: number) => {
     const all = trayResults(question.order!, picked);
     const each = all[i];
-    const color = each.state === 'right' ? palette.green : each.state === 'wrong' ? palette.accent : palette.rule;
+    const color = each.state === 'right' ? palette.green : each.state === 'wrong' ? palette.miss : palette.rule;
     const name = label(each.right);
     return (
       <Tap key={n} onPress={onBox ? () => onBox(n) : undefined} accessibilityRole={onBox ? 'button' : undefined}
@@ -228,7 +228,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
     const body = (
       <>
         {header}
-        <Text style={{ color: missed ? palette.accent : palette.green, fontSize: 16, textAlign: 'right' }}>
+        <Text style={{ color: missed ? palette.miss : palette.green, fontSize: 16, textAlign: 'right' }}>
           {missed ? `${num(all.length - missed)} من ${num(all.length)} في مكانها.` : 'كلها في مكانها.'}
         </Text>
         {onBox && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>اضغط أي سورة لترى بطاقتها.</Text>}

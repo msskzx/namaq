@@ -88,7 +88,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
         {reference && (
           <Pressable style={[button, { alignSelf: 'flex-start' }]} accessibilityRole="button"
             onPress={() => go({ page: pageOfAyah(`${reference.surah.number}:${reference.ayah}`) ?? 1, key: `${reference.surah.number}:${reference.ayah}`, mark: true })}>
-            <Text style={{ color: palette.accent, fontSize: 16 }}>افتح {name(reference.surah)} {num(reference.ayah)}</Text>
+            <Text style={{ color: palette.ink, fontSize: 16 }}>افتح {name(reference.surah)} {num(reference.ayah)}</Text>
           </Pressable>
         )}
         {query.trim() && rows.length === 0 && (!words || found) && <Empty text="لا توجد سورة ولا آية بهذا النص." palette={palette} />}
@@ -102,7 +102,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
           if (row.kind === 'juz') return (
             <Pressable onPress={() => go({ page: row.page, key: row.key, mark: false })} accessibilityRole="link"
               style={{ height: JUZ_ROW, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', borderBottomWidth: 1, borderColor: palette.rule, paddingHorizontal: 16, paddingBottom: 4 }}>
-              <Text style={{ color: palette.accent, fontSize: 19 }}>الجزء {num(row.juz)}</Text>
+              <Text style={{ color: palette.ink, fontSize: 19 }}>الجزء {num(row.juz)}</Text>
               <Text style={{ color: palette.muted, fontSize: 13 }}>ص {num(row.page)}</Text>
             </Pressable>
           );
@@ -111,7 +111,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
             return (
             <Pressable onPress={() => go({ page: row.page, key: `${row.number}:${row.from}`, mark: false })} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
               style={[{ height: SURAH_ROW, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
-              <Text style={{ width: 30, color: palette.accent, fontSize: 13 }}>{num(row.number)}</Text>
+              <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{num(row.number)}</Text>
               <Text style={{ color: palette.ink, fontSize: 17 }}>{surahName(row.number)}</Text>
               {row.from > 1 && <Text style={{ color: palette.muted, fontSize: 13 }}>من الآية {num(row.from)}</Text>}
               <View style={{ flex: 1 }} />
@@ -123,7 +123,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
           return (
             <Pressable onPress={() => go({ page: row.page, key: row.key, mark: true })} accessibilityRole="link"
               style={{ paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderColor: palette.rule, gap: 2 }}>
-              <Text style={{ color: palette.accent, fontSize: 13 }}>{name(surahs[surah - 1])} {num(ayah)}</Text>
+              <Text style={{ color: palette.ink, fontSize: 13 }}>{name(surahs[surah - 1])} {num(ayah)}</Text>
               <AyahFlow color={palette.ink} menu={false}>
                 <AyahWords>{join(row.words.slice(0, row.from))}</AyahWords>
                 <AyahWords lit>{join(row.words.slice(row.from, row.to + 1))}</AyahWords>

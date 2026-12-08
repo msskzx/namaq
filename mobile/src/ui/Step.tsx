@@ -7,7 +7,7 @@ export default function Step({ n, palette, children }: { n: number; palette: Pal
   return (
     <View style={{ flexDirection: 'row', gap: 12 }}>
       <View style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: palette.accent, alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
-        <Text style={{ color: palette.accent, fontSize: 15 }}>{num(n)}</Text>
+        <Text style={{ color: palette.ink, fontSize: 15 }}>{num(n)}</Text>
       </View>
       <View style={{ flex: 1, gap: 4 }}>{children}</View>
     </View>

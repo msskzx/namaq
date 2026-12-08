@@ -281,7 +281,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside }: { card: Pair
         <Tap key={item.id} onPress={() => setPicked(row)} accessibilityRole="button" accessibilityState={{ selected: row === selected }}
           accessibilityLabel={`${surahName(card.sides[card.many!.side].surah)} ${num(item.ayah.number)}`}
           style={{ minWidth: 44, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: row === selected ? palette.accent : palette.rule, paddingHorizontal: 8 }}>
-          <Text style={{ color: row === selected ? palette.accent : palette.muted, fontSize: 14 }}>{num(item.ayah.number)}</Text>
+          <Text style={{ color: row === selected ? palette.ink : palette.muted, fontSize: 14 }}>{num(item.ayah.number)}</Text>
         </Tap>
       ))}
     </View>

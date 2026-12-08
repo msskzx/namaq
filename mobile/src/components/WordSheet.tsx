@@ -156,7 +156,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
             : <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>}
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
             {`ترد في القرآن ${num(count)} مرة في ${num(places.length)} آية${root ? `، وجذرها «${root}»` : ''}`}
-            {showing === 'places' && surah !== null && <Text style={{ color: palette.accent, fontSize: 15 }}>{`، منها ${num(counts[surah])} في ${surahNames[surah + 1]}`}</Text>}
+            {showing === 'places' && surah !== null && <Text style={{ color: palette.ink, fontSize: 15 }}>{`، منها ${num(counts[surah])} في ${surahNames[surah + 1]}`}</Text>}
           </Text>
           {sectionTabs}
           {strip}
@@ -175,7 +175,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
         </View>}
         {full && charted && <View onLayout={event => { stuck.current = event.nativeEvent.layout.height; }} style={{ backgroundColor: palette.paper, paddingBottom: 4 }}>
           {strip}
-          <Text style={{ color: palette.accent, fontSize: 15, lineHeight: 24, minHeight: 24, textAlign: 'right' }}>{surah !== null ? `منها ${num(counts[surah])} في ${surahNames[surah + 1]}` : ''}</Text>
+          <Text style={{ color: palette.ink, fontSize: 15, lineHeight: 24, minHeight: 24, textAlign: 'right' }}>{surah !== null ? `منها ${num(counts[surah])} في ${surahNames[surah + 1]}` : ''}</Text>
         </View>}
         {showing === 'places' && places.slice(0, shown).map(({ key, words: marked }) => {
           const [s, number] = key.split(':').map(Number);
