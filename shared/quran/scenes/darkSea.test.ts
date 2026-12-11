@@ -3,7 +3,7 @@ import sadi from '../../data/quran/tafsirSadi.json';
 import kashshaf from '../../data/quran/kashshaf.js';
 import mufradat from '../../data/quran/mufradat.js';
 import corpus from '../quranText/corpus';
-import { DARK_SEA_READINGS, DARK_SEA_STEPS, darkSeaWords, shotOf, wordsPage } from './darkSea';
+import { DARK_SEA_READINGS, DARK_SEA_STEPS, darkSeaWords } from './darkSea';
 
 const pageWords = new Map(corpus.ayat.map(ayah => [ayah.key, ayah.words]));
 const sayings = DARK_SEA_STEPS.flatMap(step => step.sayings);
@@ -18,9 +18,9 @@ describe('the dark sea scene (an-Nur 40)', () => {
     expect(DARK_SEA_STEPS[steps[steps.length - 1]].layer).toBe('end');
   });
 
-  it('keeps a page that goes on with its shot\'s dot', () => {
-    DARK_SEA_STEPS.forEach((step, page) => { if (step.more) expect(shotOf(page)).toBe(shotOf(page - 1)); });
-    expect(DARK_SEA_STEPS[wordsPage(DARK_SEA_STEPS.length - 1)].layer).toBe('end');
+  it('gives every part of the ayah one stop of its own', () => {
+    const named = DARK_SEA_STEPS.filter(step => step.phrase).map(step => step.layer);
+    expect(new Set(named).size).toBe(named.length);
   });
 
   it('splits a saying only into its own words, in order', () => {

@@ -28,10 +28,8 @@ const said = (by: keyof typeof book, place: keyof typeof at, text: string): Scen
 
 export const DARK_SEA_TEASER = said('tabari', 'tabari', 'وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ');
 
-export type Layer = 'surface' | 'sea' | 'wave' | 'wave2' | 'cloud' | 'night' | 'hand' | 'end';
-export type SceneStep = { layer: Layer; name: string; phrase: string; sayings: SceneSaying[]; more?: boolean;
-  head?: string;
-  parts?: string[] };
+export type Layer = 'surface' | 'sea' | 'wave' | 'wave2' | 'cloud' | 'night' | 'hand' | 'end' | 'meaning';
+export type SceneStep = { layer: Layer; name: string; phrase: string; sayings: SceneSaying[]; parts?: string[] };
 
 export const DARK_SEA_KEY = '24:40';
 
@@ -43,36 +41,34 @@ export const DARK_SEA_READINGS: SceneSaying[] = [
 ];
 
 const SADI_DARK = said('sadi', 'sadi', 'ظلمة البحر اللجي، ثم فوقه ظلمة الأمواج المتراكمة، ثم فوق ذلك، ظلمة السحب المدلهمة، ثم فوق ذلك ظلمة الليل البهيم، فاشتدت الظلمة جدا');
-const WHAT = 'ما هذه الظلمات؟';
 export const DARK_SEA_STEPS: SceneStep[] = [
   { layer: 'surface', name: 'الآية', phrase: '', sayings: [] },
-  { layer: 'sea', name: 'بحر لجي', phrase: 'او كظلمت في بحر لجي', sayings: [said('tabari', 'tabari', 'عميقٌ كثيرُ الماءِ، ولُجَّةُ البحرِ مُعْظَمُه')] },
-  { layer: 'sea', name: 'بحر لجي', phrase: '', more: true, sayings: [
+  { layer: 'sea', name: 'بحر لجي', phrase: 'او كظلمت في بحر لجي', sayings: [
+    said('tabari', 'tabari', 'عميقٌ كثيرُ الماءِ، ولُجَّةُ البحرِ مُعْظَمُه'),
     said('sadi', 'sadi', 'بعيد قعره، طويل مداه'),
     said('ibnQayyim', 'ibnQayyim17', 'في بحر لجي لا ساحل له'),
   ] },
   { layer: 'wave', name: 'موج', phrase: 'يغشيه موج', sayings: [said('tabari', 'tabari', 'يَغْشَى البحرَ موجٌ')] },
-  { layer: 'wave2', name: 'موج فوقه', phrase: 'من فوقه موج', sayings: [said('tabari', 'tabari', 'مِن فوقِ الموجِ موجٌ آخرُ يَغْشاه')] },
-  { layer: 'wave2', name: 'موج فوقه', phrase: '', more: true, sayings: [said('raghib', 'raghib', 'ولُجَّةُ البحر بالضّم: تردّد أمواجه')] },
+  { layer: 'wave2', name: 'موج فوقه', phrase: 'من فوقه موج', sayings: [
+    said('tabari', 'tabari', 'مِن فوقِ الموجِ موجٌ آخرُ يَغْشاه'),
+    said('raghib', 'raghib', 'ولُجَّةُ البحر بالضّم: تردّد أمواجه'),
+  ] },
   { layer: 'cloud', name: 'سحاب', phrase: 'من فوقه سحاب', sayings: [said('tabari', 'tabari', 'مِن فوقِ الموجِ الثاني الذي يَغْشَى الموجَ الأَوَّلَ، سَحابٌ')] },
   { layer: 'night', name: 'ظلمات بعضها فوق بعض', phrase: 'ظلمت بعضها فوق بعض', sayings: [SADI_DARK],
     parts: ['ظلمة البحر اللجي،', 'ثم فوقه ظلمة الأمواج المتراكمة،', 'ثم فوق ذلك، ظلمة السحب المدلهمة،', 'ثم فوق ذلك ظلمة الليل البهيم، فاشتدت الظلمة جدا'] },
-  { layer: 'hand', name: 'لم يكد يراها', phrase: 'اذا اخرج يده لم يكد يريها', more: true, sayings: [said('ibnKathir', 'ibnKathir', 'لم يقارب رؤيتها من شدة الظلام')] },
-  { layer: 'hand', name: 'لم يكد يراها', phrase: '', more: true, sayings: [
+  { layer: 'hand', name: 'لم يكد يراها', phrase: 'اذا اخرج يده لم يكد يريها', sayings: [
+    said('ibnKathir', 'ibnKathir', 'لم يقارب رؤيتها من شدة الظلام'),
     said('kashshaf', 'kashshaf', 'لم يقرب أن يراها، فضلا عن أن يراها'),
     said('sadi', 'sadi', 'مع قربها إليه، فكيف بغيرها'),
   ] },
   { layer: 'end', name: 'فما له من نور', phrase: 'ومن لم يجعل الله له نورا فما له من نور', sayings: [] },
-  { layer: 'end', name: WHAT, phrase: '', more: true, head: WHAT, sayings: [
+  { layer: 'meaning', name: 'معنى المثل', phrase: '', sayings: [
     DARK_SEA_TEASER,
     said('tabari', 'tabariCore', 'فجعَل الظُّلُماتِ مَثَلًا لأعمالِهم، والبحرَ اللُّجِّيَّ مثَلًا لقلبِ الكافِرِ'),
     DARK_SEA_READINGS[0],
   ] },
-  { layer: 'end', name: WHAT, phrase: '', more: true, head: WHAT, sayings: DARK_SEA_READINGS.slice(1) },
+  { layer: 'meaning', name: 'بقية المعنى', phrase: '', sayings: DARK_SEA_READINGS.slice(1) },
 ];
-
-export const darkSeaShots = () => DARK_SEA_STEPS.flatMap((step, page) => (step.more ? [] : [{ ...step, page }]));
-export const shotOf = (page: number) => DARK_SEA_STEPS.slice(0, page + 1).filter(step => !step.more).length - 1;
 
 export const darkSeaSources = (): QuizSource[] => {
   const seen = new Set<string>();
@@ -100,4 +96,3 @@ export function darkSeaWords(of: AyahWordsOf): SceneWord[] {
   return words.map((text, i) => ({ text, step: step[i] }));
 }
 
-export const wordsPage = (page: number) => { let at = page; while (at > 0 && !DARK_SEA_STEPS[at].phrase) at--; return at; };
