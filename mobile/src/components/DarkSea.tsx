@@ -177,7 +177,7 @@ export default function DarkSea() {
       night.set(withSequence(withDelay(500, step(1)), withDelay(700, step(2)), withDelay(700, step(3)), withDelay(700, step(4))));
     }
     if (now < END) end.set(0);
-    else if (now === END && before !== null) end.set(reduced ? 1 : withDelay(2400, withTiming(1, { duration: 2600 })));
+    else if (now === END && before !== null) end.set(reduced ? 1 : withSequence(withTiming(0, { duration: 0 }), withDelay(2400, withTiming(1, { duration: 2600 }))));
     else if (now > END) end.set(1);
   });
 
