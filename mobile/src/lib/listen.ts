@@ -23,6 +23,13 @@ const subscribe = (listener: () => void) => { listeners.add(listener); return ()
 export const readListening = () => state;
 export const useListening = () => useSyncExternalStore(subscribe, readListening, readListening);
 
+let heard = 0;
+const heardListeners = new Set<() => void>();
+const setHeard = (share: number) => { if (share === heard) return; heard = share; heardListeners.forEach(listener => listener()); };
+const subscribeHeard = (listener: () => void) => { heardListeners.add(listener); return () => { heardListeners.delete(listener); }; };
+const readHeard = () => heard;
+export const useHeardShare = () => useSyncExternalStore(subscribeHeard, readHeard, readHeard);
+
 let player: AudioPlayer | null = null;
 let quietTimer: ReturnType<typeof setTimeout> | null = null;
 let loadTimer: ReturnType<typeof setTimeout> | null = null;
@@ -69,6 +76,7 @@ function onStatus(status: AudioStatus) {
   if (status.error) { fail(); return; }
   if (!status.didJustFinish) {
     if (!current.started) { if (!status.isLoaded || status.currentTime < 1) current.started = true; return; }
+    if (status.isLoaded && status.duration > 0) setHeard(Math.min(1, status.currentTime / status.duration));
     if (status.playing && status.isLoaded && current.started && !current.heard) {
       current.heard = true;
       clearLoad();
@@ -103,6 +111,7 @@ function go(step: Step, playing = true, tries = 0) {
   p.replace({ uri: sourceOf(state.reciter, key) });
   p.setPlaybackRate(plan.speed, 'high');
   current = { key, started: false, heard: false, tries };
+  setHeard(0);
   if (playing) { p.play(); loadTimer = setTimeout(() => { loadTimer = null; if (current && !current.heard) fail(); }, LOAD_LIMIT); }
   p.setActiveForLockScreen(true, { title: title(key), artist: reciterName(reciterOf(state.reciter)) });
   emit({ ...state, step, key, playing, quiet: false, loading: playing, failed: false });
@@ -149,5 +158,6 @@ export function stopListening() {
   clearRetry();
   current = null;
   if (player) { player.pause(); player.clearLockScreenControls(); }
+  setHeard(0);
   emit(null);
 }

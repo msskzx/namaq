@@ -133,7 +133,7 @@ const bandOf = (piece: Piece<Run>) => {
 };
 const unbanded = (run: Run, piece: Piece<Run>) => (bandOf(piece) ? { ...run.look, backgroundColor: undefined } : run.look);
 
-export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationLine' | 'textDecorationColor'>;
+export type WordLook = Pick<TextStyle, 'color' | 'fontWeight' | 'textDecorationLine' | 'textDecorationColor' | 'textShadowColor' | 'textShadowRadius'>;
 export type SwatchLook = WordLook & { backgroundColor?: string };
 type Shown = SwatchLook;
 

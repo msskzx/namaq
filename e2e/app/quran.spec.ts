@@ -56,31 +56,51 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
 });
 
 // The list (owner, 2026-11-24): a tall cover from the scene itself, and under it the ayah's opening and one scholar's line with its book.
-test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it opens full screen and walks an-Nur 40, each saying with who says it, never «قيل»', async ({ page }) => {
+// The scene (owner, 2026-12-11): a scroll down through one stop per part of the ayah; each saying alone with «who · book page»
+// under it, never «قال فلان» over it, and never «قيل»; no «شغّل» and no «ما هذه الظلمات؟» heading.
+test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it opens full screen and scrolls down an-Nur 40, each saying with who said it under it', async ({ page }) => {
   await open(page, '/scenes');
   await expect(page.getByText(/وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ.*جامع البيان ١٧\/٣٢٩/)).toBeVisible();
   await page.getByRole('link', { name: /^افتح مشهد (?!الرحمن)/ }).click();
   await expect(page).toHaveURL(/\/scene/);
-  for (const shot of ['بحر لجي', 'موج', 'موج فوقه', 'سحاب', 'ظلمات بعضها فوق بعض']) {
+  await expect(page.getByRole('button', { name: /^استمع إلى/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'شغّل' })).toHaveCount(0);
+  // A stop is the one on screen when every box around its saying is opaque; the saying's own stop holds its «who · book» line.
+  // Marks are left out of the match: the app's Text puts a shadda and its vowel in the order the font draws best.
+  const stopOf = (text: string) => page.evaluate(said => {
+    const bare = (value: string) => value.replace(/[\u064B-\u0652]/g, '');
+    const element = [...document.querySelectorAll('div')].find(each => each.childElementCount === 0 && bare(each.textContent ?? '') === bare(said));
+    if (!element) return { opacity: 0, around: '' };
+    let opacity = 1;
+    for (let at: Element | null = element; at; at = at.parentElement) opacity *= Number(getComputedStyle(at).opacity);
+    return { opacity, around: element.parentElement?.parentElement?.textContent ?? '' };
+  }, text);
+  await page.getByRole('button', { name: /^استمع إلى/ }).click({ trial: true });
+  const stops: [string, string, string][] = [
+    ['بحر لجي', 'بعيد قعره، طويل مداه', 'السعدي · تيسير الكريم الرحمن ص ٥٦٩'],
+    ['موج', 'يَغْشَى البحرَ موجٌ', 'الطبري · جامع البيان ١٧/٣٢٩'],
+    ['موج فوقه', 'مِن فوقِ الموجِ موجٌ آخرُ يَغْشاه', 'الطبري · جامع البيان ١٧/٣٢٩'],
+    ['سحاب', 'مِن فوقِ الموجِ الثاني الذي يَغْشَى الموجَ الأَوَّلَ، سَحابٌ', 'الطبري · جامع البيان ١٧/٣٢٩'],
+    ['لم يكد يراها', 'لم يقرب أن يراها، فضلا عن أن يراها', 'الزمخشري · الكشاف ٣/٢٤٤'],
+  ];
+  for (const [shot, saying, under] of stops) {
     await page.getByRole('tab', { name: shot, exact: true }).click();
     await expect(page.getByRole('tab', { name: shot, exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByText(/^قال /).first()).toBeVisible();
+    await expect.poll(async () => (await stopOf(saying)).opacity, { message: shot }).toBeGreaterThan(0.9);
+    expect((await stopOf(saying)).around).toContain(under);
+    await expect(page.getByText(/^قال /)).toHaveCount(0);
     await expect(page.getByText(/(^|[\s«(])[وف]?قيل/)).toHaveCount(0);
   }
-  // The finger drives the scene: up past the last words opens the readings, down comes back.
   await page.getByRole('tab', { name: 'فما له من نور', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'فما له من نور', exact: true })).toHaveAttribute('aria-selected', 'true');
-  await page.waitForTimeout(800); // the glide there ends; a finger mid-glide catches the scene where it is
-  const drag = async (from: number, to: number) => {
-    await page.mouse.move(220, from);
-    await page.mouse.down();
-    for (let y = from; Math.abs(y - to) > 1; y += Math.sign(to - from) * 20) await page.mouse.move(220, y);
-    await page.mouse.up();
-  };
-  await drag(700, 200);
-  await expect(page.getByText('ما هذه الظلمات؟')).toBeVisible();
-  await drag(200, 700);
-  await expect(page.getByText('ما هذه الظلمات؟')).toBeHidden();
+  await page.waitForTimeout(800); // the glide to the stop ends; a wheel mid-glide is lost to it
+  await page.mouse.move(220, 480);
+  await page.mouse.wheel(0, 600);
+  await expect(page.getByRole('tab', { name: 'معنى المثل', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('ما هذه الظلمات؟')).toHaveCount(0);
+  await page.waitForTimeout(800); // the snap to the meaning page ends first, as above
+  await page.mouse.wheel(0, -600);
+  await expect(page.getByRole('tab', { name: 'فما له من نور', exact: true })).toHaveAttribute('aria-selected', 'true');
 });
 
 // «الرحمن» (owner, 2026-11-24): still pages, the first with the name and its counts, the hadith pages each naming it; the
