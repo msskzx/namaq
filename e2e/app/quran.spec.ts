@@ -65,10 +65,29 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
   await expect(page).toHaveURL(/\/scene/);
   await expect(page.getByRole('button', { name: /^استمع إلى/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'شغّل' })).toHaveCount(0);
-  for (const shot of ['بحر لجي', 'موج', 'موج فوقه', 'سحاب', 'ظلمات بعضها فوق بعض', 'لم يكد يراها']) {
+  // A stop is the one on screen when every box around its saying is opaque; the saying's own stop holds its «who · book» line.
+  // Marks are left out of the match: the app's Text puts a shadda and its vowel in the order the font draws best.
+  const stopOf = (text: string) => page.evaluate(said => {
+    const bare = (value: string) => value.replace(/[\u064B-\u0652]/g, '');
+    const element = [...document.querySelectorAll('div')].find(each => each.childElementCount === 0 && bare(each.textContent ?? '') === bare(said));
+    if (!element) return { opacity: 0, around: '' };
+    let opacity = 1;
+    for (let at: Element | null = element; at; at = at.parentElement) opacity *= Number(getComputedStyle(at).opacity);
+    return { opacity, around: element.parentElement?.parentElement?.textContent ?? '' };
+  }, text);
+  await page.getByRole('button', { name: /^استمع إلى/ }).click({ trial: true });
+  const stops: [string, string, string][] = [
+    ['بحر لجي', 'بعيد قعره، طويل مداه', 'السعدي · تيسير الكريم الرحمن ص ٥٦٩'],
+    ['موج', 'يَغْشَى البحرَ موجٌ', 'الطبري · جامع البيان ١٧/٣٢٩'],
+    ['موج فوقه', 'مِن فوقِ الموجِ موجٌ آخرُ يَغْشاه', 'الطبري · جامع البيان ١٧/٣٢٩'],
+    ['سحاب', 'مِن فوقِ الموجِ الثاني الذي يَغْشَى الموجَ الأَوَّلَ، سَحابٌ', 'الطبري · جامع البيان ١٧/٣٢٩'],
+    ['لم يكد يراها', 'لم يقرب أن يراها، فضلا عن أن يراها', 'الزمخشري · الكشاف ٣/٢٤٤'],
+  ];
+  for (const [shot, saying, under] of stops) {
     await page.getByRole('tab', { name: shot, exact: true }).click();
     await expect(page.getByRole('tab', { name: shot, exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByText(/^(الطبري|السعدي|ابن كثير|الزمخشري|الراغب الأصفهاني|ابن القيم) · /).first()).toBeVisible();
+    await expect.poll(async () => (await stopOf(saying)).opacity, { message: shot }).toBeGreaterThan(0.9);
+    expect((await stopOf(saying)).around).toContain(under);
     await expect(page.getByText(/^قال /)).toHaveCount(0);
     await expect(page.getByText(/(^|[\s«(])[وف]?قيل/)).toHaveCount(0);
   }
@@ -79,7 +98,7 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
   await page.mouse.wheel(0, 600);
   await expect(page.getByRole('tab', { name: 'معنى المثل', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText('ما هذه الظلمات؟')).toHaveCount(0);
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(800); // the snap to the meaning page ends first, as above
   await page.mouse.wheel(0, -600);
   await expect(page.getByRole('tab', { name: 'فما له من نور', exact: true })).toHaveAttribute('aria-selected', 'true');
 });

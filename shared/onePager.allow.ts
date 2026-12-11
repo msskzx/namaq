@@ -20,7 +20,7 @@ export const STAYS: Record<string, Allowed> = {
   'mobile/src/components/ReaderPager.tsx': { counts: { 'Gesture.Pan(': 3 }, reason: 'the mushaf: page turn with pinch, zoom and the pull for the index in one gesture set (R0058)' },
   'mobile/src/components/TreeCard.tsx': { counts: { 'Gesture.Pan(': 2, onResponderRelease: 1 }, reason: 'pans a zoomed tree, and a tap on its empty part clears the pick; its lane swipe serves TreePager only (see LANE)' },
   'mobile/src/components/MatrixCard.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'slides a matrix\'s columns; its lane swipe serves TreePager only (see LANE)' },
-  'mobile/src/components/DarkSea.tsx': { counts: { snapToOffsets: 1 }, reason: 'the an-Nur sea scene scrolls down through its stops of darkness, each a full screen, then on into the page below; not a sideways page turn' },
+  'mobile/src/components/DarkSea.tsx': { counts: { snapToOffsets: 1 }, reason: 'the an-Nur sea scene scrolls down through its stops of darkness, each a full screen; not a sideways page turn' },
   'mobile/src/ui/Sheet.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a swipe down closes the sheet' },
   'mobile/src/ui/FloatingBar.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a floating bar to where the reader wants it' },
   'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'lifts a surah and drops it on its number' },

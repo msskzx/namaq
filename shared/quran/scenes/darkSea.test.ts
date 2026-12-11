@@ -19,8 +19,10 @@ describe('the dark sea scene (an-Nur 40)', () => {
   });
 
   it('gives every part of the ayah one stop of its own', () => {
-    const named = DARK_SEA_STEPS.filter(step => step.phrase).map(step => step.layer);
-    expect(new Set(named).size).toBe(named.length);
+    const ayah = DARK_SEA_STEPS.filter(step => step.layer !== 'surface' && step.layer !== 'meaning');
+    expect(ayah.length).toBeGreaterThan(0);
+    expect(ayah.every(step => step.phrase)).toBe(true);
+    expect(new Set(ayah.map(step => step.layer)).size).toBe(ayah.length);
   });
 
   it('splits a saying only into its own words, in order', () => {

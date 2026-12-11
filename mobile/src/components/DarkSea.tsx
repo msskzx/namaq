@@ -47,11 +47,15 @@ export const openDarkSea = () => router.push({ pathname: '/scene', params: { id:
 const clamp = (v: number) => { 'worklet'; return Math.max(0, Math.min(1, v)); };
 const lookAt = (i: number, night: number) => { 'worklet'; return i === NIGHT ? LOOKS[i] + night : LOOKS[i]; };
 
+const attribution = (saying: SceneSaying) => `${saying.by} · ${saying.source.book} ${saying.source.at}`;
+const recitingHere = (listening: ReturnType<typeof useListening>) =>
+  listening?.key === DARK_SEA_KEY && listening.range.from === DARK_SEA_KEY && listening.range.to === DARK_SEA_KEY;
+
 function Quote({ saying, ink }: { saying: SceneSaying; ink: string }) {
   return (
     <View style={{ alignItems: 'center', gap: 2 }}>
       <Text style={{ color: ink, fontSize: 20, lineHeight: 34, textAlign: 'center', ...SHADOW }}>{saying.text}</Text>
-      <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{`${saying.by} · ${saying.source.book} ${saying.source.at}`}</Text>
+      <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{attribution(saying)}</Text>
     </View>
   );
 }
@@ -73,18 +77,25 @@ function Words({ words, glow }: { words: SceneWord[]; glow: boolean }) {
   );
 }
 
-function Pinned({ index, scroll, height, children }: { index: number; scroll: SharedValue<number>; height: number; children: React.ReactNode }) {
+function Pinned({ index, here, scroll, height, children }: { index: number; here: boolean; scroll: SharedValue<number>; height: number;
+  children: React.ReactNode }) {
   const style = useAnimatedStyle(() => {
     const at = Math.min(scroll.get(), LAST * height);
     return { transform: [{ translateY: at - index * height }], opacity: clamp(1 - Math.abs(at / height - index) * 1.8) };
   });
-  return <View style={{ height }}><Animated.View style={[{ height }, style]}>{children}</Animated.View></View>;
+  return (
+    <View style={{ height }}>
+      <Animated.View style={[{ height }, style]} pointerEvents={here ? 'box-none' : 'none'} aria-hidden={!here}
+        accessibilityElementsHidden={!here} importantForAccessibility={here ? 'auto' : 'no-hide-descendants'}>
+        {children}
+      </Animated.View>
+    </View>
+  );
 }
 
 function Overview({ words, name, height }: { words: SceneWord[]; name: string; height: number }) {
   const listening = useListening();
-  const ours = listening?.key === DARK_SEA_KEY && listening.range.from === DARK_SEA_KEY && listening.range.to === DARK_SEA_KEY;
-  const playing = ours && listening.playing;
+  const playing = recitingHere(listening) && !!listening?.playing;
   return (
     <View style={{ flex: 1, paddingTop: height * 0.14, paddingHorizontal: 44, alignItems: 'center', gap: 10 }}>
       <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} center style={{ alignSelf: 'stretch' }}>
@@ -122,7 +133,7 @@ function Stop({ index, words, height, night, end }: { index: number; words: Scen
         {step.parts
           ? <View style={{ alignItems: 'center', gap: 2 }}>
               {step.parts.map((part, i, all) => <Part key={i} text={part} index={i} count={all.length} night={night} />)}
-              <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{`${step.sayings[0].by} · ${step.sayings[0].source.book} ${step.sayings[0].source.at}`}</Text>
+              <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{attribution(step.sayings[0])}</Text>
             </View>
           : step.sayings.map((saying, i) => <Quote key={i} saying={saying} ink={ink} />)}
       </View>
@@ -130,11 +141,19 @@ function Stop({ index, words, height, night, end }: { index: number; words: Scen
   );
 }
 
+function FollowRecitation({ overview }: { overview: SharedValue<number> }) {
+  const reciting = recitingHere(useListening());
+  const heard = useHeardShare();
+  useOnChange([reciting, heard], () => overview.set(withTiming(reciting ? heard * OVERVIEW_LOOK : 0, { duration: reciting ? 400 : 1500 })));
+  return null;
+}
+
 export default function DarkSea() {
   const palette = dark;
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height: screen } = useWindowDimensions();
+  const [height, setHeight] = useState(screen);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const scroll = useScrollOffset(ref);
   const night = useSharedValue(0);
@@ -142,10 +161,6 @@ export default function DarkSea() {
   const overview = useSharedValue(0);
   const [page, setPage] = useState(0);
   const words = useMemo(() => darkSeaWords(ayahMushafWords), []);
-  const listening = useListening();
-  const heard = useHeardShare();
-  const reciting = listening?.key === DARK_SEA_KEY && listening.range.to === DARK_SEA_KEY;
-  useOnChange([reciting, heard], () => overview.set(withTiming(reciting ? heard * OVERVIEW_LOOK : 0, { duration: reciting ? 400 : 1500 })));
   const pos = useDerivedValue(() => Math.max(0, Math.min(LAST, scroll.get() / height)));
   const look = useDerivedValue(() => {
     const p = pos.get(), i = Math.min(LAST - 1, Math.floor(p)), f = clamp(p - i), n = night.get();
@@ -162,7 +177,7 @@ export default function DarkSea() {
       night.set(withSequence(withDelay(500, step(1)), withDelay(700, step(2)), withDelay(700, step(3)), withDelay(700, step(4))));
     }
     if (now < END) end.set(0);
-    else if (now === END && before !== null && before < END) end.set(reduced ? 1 : withDelay(2400, withTiming(1, { duration: 2600 })));
+    else if (now === END && before !== null) end.set(reduced ? 1 : withDelay(2400, withTiming(1, { duration: 2600 })));
     else if (now > END) end.set(1);
   });
 
@@ -172,12 +187,13 @@ export default function DarkSea() {
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: SEA_ART.black }} accessibilityLabel={`${name}: ${PAGES[page].name}`}>
         <SeaArt look={look} width={width} height={height} />
-        <Animated.ScrollView ref={ref} style={{ flex: 1 }} showsVerticalScrollIndicator={false} decelerationRate="fast"
+        <FollowRecitation overview={overview} />
+        <Animated.ScrollView ref={ref} style={{ flex: 1 }} onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }} showsVerticalScrollIndicator={false} decelerationRate="fast"
           snapToOffsets={PAGES.map((_, i) => i * height)} snapToEnd={false}>
           {PAGES.map((step, i) => {
             const own = step.phrase ? words.filter(word => word.step === i) : [];
             return (
-              <Pinned key={i} index={i} scroll={scroll} height={height}>
+              <Pinned key={i} index={i} here={i === page} scroll={scroll} height={height}>
                 {i === 0 ? <Overview words={words} name={name} height={height} /> : <Stop index={i} words={own} height={height} night={night} end={end} />}
               </Pinned>
             );

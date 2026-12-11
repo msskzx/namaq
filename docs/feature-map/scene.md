@@ -27,7 +27,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:187](../../mobile/src/components/DarkSea.tsx#L187) |
+| `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:203](../../mobile/src/components/DarkSea.tsx#L203) |
 | `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:119](../../mobile/src/components/RahmanScene.tsx#L119) |
 | `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:114](../../mobile/src/components/scenes/RahmanPage.tsx#L114) |
 
