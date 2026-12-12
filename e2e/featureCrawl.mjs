@@ -98,19 +98,25 @@ const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
   return found;
 }, { list: keys, bareSource: bare.toString() });
 
+/** What #root holds, and how many loaders show (`LoadingDots` is labelled «جارٍ التحميل»). */
 const drawn = page => page.evaluate(() => {
   const root = document.querySelector('#root');
-  return `${root?.innerText.length ?? 0}|${root?.querySelectorAll('*').length ?? 0}|${document.querySelectorAll('[role="progressbar"]').length}`;
+  const loaders = document.querySelectorAll('[role="progressbar"], [aria-label="جارٍ التحميل"]').length;
+  return `${root?.innerText.length ?? 0}|${root?.querySelectorAll('*').length ?? 0}|${loaders}`;
 });
 
-/** Waits until the screen has stopped drawing: the network is idle and what #root holds is the same twice running, with no loader. */
+/** A screen still opening (the splash, then a first frame) can hold still for half a second, so a settled one holds for a full second. */
+const STILL_READS = 4;
+
+/** Waits until the screen has stopped drawing: the network is idle, no loader shows, and #root is the same for a second. */
 const settle = async page => {
   await page.waitForLoadState('networkidle').catch(() => {});
   let last = '';
-  for (let look = 0; look < 40; look++) {
+  let still = 0;
+  for (let look = 0; look < 40 && still < STILL_READS; look++) {
     await page.waitForTimeout(250);
     const now = await drawn(page);
-    if (now === last && now.endsWith('|0')) return;
+    still = now === last && now.endsWith('|0') ? still + 1 : 0;
     last = now;
   }
 };
