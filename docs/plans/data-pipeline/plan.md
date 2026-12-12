@@ -183,6 +183,8 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 6. One field at a time out of the catalog. (ADR 0023 archives the whole catalog at once at a `pre-model` tag; this plan moves it field by field instead, so it needs a new ADR, open point 6.)
 7. Builders move when touched, one per PR, byte-identical. Pilot (owner 2026-12-01: a few files only): the forty moved onto `data/build-manifest.json` and its stale-file test (docs/data-pipelines.md, "Built files"), its outputs unchanged. The rest waits until the pilot is judged.
 8. Phone SQLite pilot for tarajim, measured.
+9. Speed (owner, 2026-12-12): performance work is part of this pipeline, or starts as soon as it is finished; it is not a separate fix before it. Each slow page is fixed when it reads from the pipeline's end. Known slow pages:
+   - «ترتيب السور» (`mobile/src/screens/order.tsx`): owner reports it takes ages to open on the iPhone. Measured 2026-12-12 on a web export of main (468f997, 440×956, CPU 4× slower): opening `/order` cold takes about 23 s until the first card shows. The page mounts all 114 surah blocks at once in one ScrollView (about 30,000 elements, about 105,000 px tall), with no list that draws only what is on screen. Each block draws its ayat word by word (AyahFlow) and its two quotes, and `orderSurahs` builds every surah's quote runs from hand-typed excerpts in `shared/quran/surahOrder.ts` on first use. Opened from a warm home, the same web build settled in about 1 s, so the phone cost is likely the native drawing of those word-level elements; no iPhone profile yet.
 
 | Old system | Goes when | Measure |
 | --- | --- | --- |
