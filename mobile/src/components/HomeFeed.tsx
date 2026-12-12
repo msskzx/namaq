@@ -1747,7 +1747,8 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     if (kind === 'card') return [...shownIds].some(id => { const at = id.indexOf(':'); return at > 0 && cardMenuSaveId(id.slice(0, at), id.slice(at + 1)) === item.id; });
     if (kind === 'tree') return shownIds.has(item.id) || treeList().some(piece => shownIds.has(piece.id) && aliasesOf(piece).includes(item.id));
     if (kind === 'compare') return [...shownIds].some(id => savedAs(id, [item]).length > 0);
-    return false;
+    const ayah = ayahBookmarkOf(item.id)?.ayah;
+    return !!ayah && [...shownIds].some(id => id.startsWith('note-') && id.slice(id.indexOf(':') + 1) === ayah);
   };
   const savedLater = only ? [] : savedSince(shownBookmarks(savedNow), savedAtVisit, inFeed);
   const wanted: Late[] = [...(soon ? [{ key: `pr${soon.key}`, soon }] : []), ...savedLater.map(item => ({ key: `ns${item.id}`, item }))];

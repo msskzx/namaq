@@ -1,4 +1,4 @@
-import { expect, longPress, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test } from './fixtures';
+import { expect, longPress, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, type Seed } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import * as adhan from 'adhan';
@@ -597,6 +597,28 @@ test('an empty «مدونتي» shows its empty message with no juz bars over it
   await open(page, '/library');
   await expect(page.getByText(/^لا شيء في مدونتك بعد\./)).toBeVisible();
   await expect(page.getByLabel(/^الأجزاء،/)).toHaveCount(0);
+});
+
+// «مدونتي» (owner 2026-12-12, option أ): one list, newest first, and a chip for each kind kept; «آيات» brings back the
+// mushaf's order and the juz bars.
+test.describe('«مدونتي» with more than ayat', () => {
+  test.use({ seed: { bookmarks: [
+    { id: 'ayah:2:255', text: '', href: '', savedAt: Date.UTC(2026, 11, 9) },
+    { id: 'event:badr', text: 'غزوة بدر', href: '', savedAt: Date.UTC(2026, 11, 11) },
+    { id: 'hadith:bukhari:1', text: '', href: '', savedAt: Date.UTC(2026, 11, 12) },
+  ] } satisfies Seed });
+
+  test('lists newest first under kind chips, and «آيات» shows the ayat in the mushaf\'s order', async ({ page }) => {
+    await open(page, '/library');
+    await expect(page.getByRole('radio')).toHaveText(['الكل', 'آيات', 'أحاديث', 'غزوات']);
+    await expect(page.getByText(/ · محفوظة? /)).toHaveText([/^حديث · محفوظ /, /^غزوة · محفوظة /, /^آية · محفوظة /]);
+    await expect(page.getByLabel(/^الأجزاء،/)).toHaveCount(0);
+    await page.getByRole('radio', { name: 'آيات', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /^سورة / })).toHaveText([`سورة ${S(2)}`]);
+    await expect(page.getByLabel(/^الأجزاء،/)).toBeVisible();
+    await page.getByRole('radio', { name: 'غزوات', exact: true }).click();
+    await expect(page.getByText(/ · محفوظة? /)).toHaveText([/^غزوة · محفوظة /]);
+  });
 });
 
 test.describe('a returning user', () => {
