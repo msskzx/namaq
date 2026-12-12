@@ -7,7 +7,7 @@ import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
-import { FadeEdge } from '@/ui/FadeCut';
+import { CutWindow } from '@/ui/FadeCut';
 import { InsideCard, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
@@ -46,7 +46,8 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   const { height: screen } = useWindowDimensions();
   const most = Math.round(screen * CARD_CAP_SHARE);
   const [tall, setTall] = useState(0);
-  const capped = cap && (!!lead || !!cut) && tall > most;
+  const cuts = cap && (!!lead || !!cut);
+  const capped = cuts && tall > most + 1;
   const { palette } = card;
   const inside = useContext(InsideCard);
   const buttonRow = (handedUp: [string, React.ReactNode][], more?: MoreItem[], first: React.ReactNode = lead) => (first || row || handedUp.length > 0 || !!more?.length) && (<>
@@ -63,11 +64,8 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
       <SourceSlotContext.Provider value={sourceSlot}>
         <RowSlot.Provider value={slot}>
           <Card testID="feed-card" {...card}>
-            {cap ? (
-              <View style={{ maxHeight: most, overflow: 'hidden' }}>
-                <View style={{ gap: card.gap }} onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
-                {capped && <FadeEdge height={CARD_FADE} palette={palette} />}
-              </View>
+            {cuts ? (
+              <CutWindow most={most} fade={CARD_FADE} palette={palette} gap={card.gap} onTall={setTall}>{children}</CutWindow>
             ) : children}
             {foot}
           </Card>
