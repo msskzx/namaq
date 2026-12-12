@@ -35,31 +35,6 @@ resolve `@prisma/client`.
 npm install
 npm run db:generate
 npm run db:push
-
-# Seed PostgreSQL content. People, titles, battles and events have no seed
-# files of their own any more — catalog:project creates or updates every one
-# of them from data/catalog/ outright.
-npm run catalog:project -- --apply
-
-# Create Neo4j nodes for any Postgres-only profiles before writing the
-# relationship graph, which reads them by slug.
-npm run people:sync -- --apply
-
-# Write every catalog person's node and relations into Neo4j.
-npm run catalog:project-graph -- --apply
-# Create Neo4j :Battle/:Title/:Event nodes and their relationships from the
-# PostgreSQL rosters.
-npm run battles:sync -- --apply
-npm run titles:sync -- --apply
-npm run events:sync -- --apply
-
-# Compute cross-type rank, Louvain clusters, and a precomputed layout over
-# the unified Person+Battle+Title+Event graph. All four are stored on
-# Postgres; graphRank and the layout coordinates are also written to every
-# Neo4j subject, which is what /graphs actually reads. Rerun after any
-# relationship-changing data update.
-npm run graph:layout -- --apply
-
 npm run dev
 ```
 
@@ -73,10 +48,10 @@ site's `/api/quiz`. To use your local app instead, run
 
 Open [http://localhost:3000](http://localhost:3000). Use `npm run build` for a production build and `npx tsc --noEmit` for a TypeScript check.
 
-The graph has no seed files of its own; every Person node and relation comes
-from `data/catalog/` via `catalog:project-graph`, and `neo4j/` holds the sync
-and drift-checking scripts that keep Neo4j matching PostgreSQL and the
-catalog.
+The repository no longer fills PostgreSQL or Neo4j from `data/` (owner,
+2026-12-12); the website pages that read them are frozen until release 2. The
+last version of the seed, projection, sync and layout scripts is at commit
+`2e85fa70`.
 
 ## Git worktrees
 
