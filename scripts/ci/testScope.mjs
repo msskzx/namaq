@@ -79,6 +79,18 @@ function readImports(root, file) {
   };
 }
 
+export function appImports(root) {
+  const reached = new Set();
+  const stack = walk(root, 'mobile/src').filter(file => !TEST.test(file));
+  while (stack.length) {
+    const file = stack.pop();
+    if (reached.has(file)) continue;
+    reached.add(file);
+    if (!file.endsWith('.json')) stack.push(...readImports(root, file).files.filter(next => !TEST.test(next)));
+  }
+  return reached;
+}
+
 export function appScope(root) {
   const imports = new Map();
   const importsOf = file => {
