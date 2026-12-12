@@ -29,6 +29,17 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
   await expect(page.getByRole('heading', { name: /مناقبه/ })).toBeVisible();
 });
 
+// «ترجمته» (owner, 2026-12-12): al-Dhahabi's whole entry at the end of the page, its opening in the card, all of it behind «افتح».
+test("a person's page ends with al-Dhahabi's entry, and «افتح ترجمته» opens it whole", async ({ page }) => {
+  await open(page, '/person?slug=abdullah-ibn-as-saib');
+  await expect(page.getByRole('heading', { name: /ترجمته/ })).toBeVisible();
+  await expect(page.getByText(loose(/^عبد الله بن السائب القرشي \(بخ، م، ٤\)/)).first()).toBeVisible();
+  await page.getByRole('button', { name: 'افتح ترجمته' }).click();
+  await expect(page).toHaveURL(/\/tarjama\?slug=abdullah-ibn-as-saib/);
+  await expect(page.getByText(loose(/فدعا له/))).toBeVisible();
+  await expect(page.getByText('سير أعلام النبلاء ٣/٣٩٠', { exact: true }).last()).toBeVisible();
+});
+
 test('the nasab tree shows where two lines meet', async ({ page }) => {
   await open(page, '/nasab?slug=al-abbas-ibn-abd-al-muttalib');
   // One person's line is his nasab as text, never drawn (owner, 2026-11-23); the tree comes with a second.
