@@ -109,7 +109,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const flowing = zoom > 1;
   // see R0058
   const [bodies, setBodies] = useState<{ page?: Body; flow?: Body }>({});
-  const estimate = slice ? null : bodyOf(width, height);
+  const estimate = slice ? { width, height, of: `${width}x${height}` } : bodyOf(width, height);
   const fresh = (one?: Body) => (one && one.of === `${width}x${height}` && (!estimate || Math.abs(one.width - estimate.width) < 2) ? one : undefined);
   const laid = (flowing ? fresh(bodies.flow) ?? fresh(bodies.page) : fresh(bodies.page)) ?? estimate ?? bodies.page ?? null;
   const body = useMemo(() => (laid && slice ? { width: laid.width, height } : laid), [laid, slice, height]);
@@ -164,7 +164,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
     return Math.min(body.width, (size * Math.max(typical, Math.max(1, ...widths) * SQUEEZE)) / BASE);
   }, [body, measured, size, flowing, oval, slice, lineAt]);
   const inBlock = block < (body?.width ?? 0) - 0.5 ? { width: block, alignSelf: 'center' as const } : null;
-  const sliceLine = (size || rowHeight * 0.72) * SLICE_LINE;
+  const sliceLine = rowHeight * 0.72 * SLICE_LINE;
   const lineHeight = slice ? sliceLine : pageLine;
   const titleLine = flowing ? size * FLOW_LINE : slice ? sliceLine : oneLine;
   const sliceHeight = slice ? data.items.slice(slice.from, slice.to + 1).reduce((sum, item) => sum + ('line' in item ? lineHeight : titleLine), 0) : 0;

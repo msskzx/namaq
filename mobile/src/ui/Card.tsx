@@ -1,7 +1,7 @@
 import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { CARD_CAP_SHARE } from '@shared/homeFeed';
-import { CARD, type Palette } from '@/lib/theme';
+import { CARD, PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
@@ -88,7 +88,7 @@ function keyed<T>(now: [string, T][], id: string, value: T | null): [string, T][
 
 export const CARD_PAD = 14;
 
-export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, style, children, testID,
+export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, bleed = false, style, children, testID,
   onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState }: {
   palette: Palette;
   pad?: number | [number, number];
@@ -100,6 +100,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   faded?: boolean;
   clip?: boolean;
   node?: boolean;
+  bleed?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
   testID?: string;
@@ -132,6 +133,10 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   };
   const look: ViewStyle = nested ? {
     borderTopWidth: atTop ? 0 : 1, borderColor: palette.rule, gap,
+    ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
+    ...(clip ? { overflow: 'hidden' } : null),
+  } : bleed ? {
+    marginHorizontal: -PAGE_GUTTER, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.rule, backgroundColor: palette.card, gap,
     ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
     ...(clip ? { overflow: 'hidden' } : null),
   } : {
