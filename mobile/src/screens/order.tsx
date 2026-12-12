@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
@@ -11,12 +11,15 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
 import Chip from '@/ui/Chip';
-import { OrderList, orderSurahList } from '@/components/OrderSurah';
+import { SurahSeam, orderSurahList } from '@/components/OrderSurah';
+import type { OrderSurah } from '@shared/quran/surahOrder';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
 const PAGE_SIDE = 16;
 const SURAH_GAP = 28;
 const CHIPS_GAP = 10;
+
+const Gap = () => <View style={{ height: SURAH_GAP }} />;
 
 // see docs/plans/quran-order-sources.md
 export default function OrderScreen() {
@@ -24,8 +27,7 @@ export default function OrderScreen() {
   const shrink = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const top = useRef(0);
+  const scroll = useRef<ComponentRef<typeof FlatList<OrderSurah>>>(null);
   const asked = Number(useLocalSearchParams<{ juz?: string }>().juz);
   const opened = ORDER_JUZ.includes(asked) ? asked : null;
   const [juz, setJuz] = useState<readonly number[]>(opened ? [opened] : []);
@@ -39,10 +41,10 @@ export default function OrderScreen() {
     const number = Number(typed.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)));
     return inJuz.filter(s => (Number.isInteger(number) ? s.surah === number : holdsTerms(s.name, typed)));
   }, [juz, typed]);
-  const pick = (value: number | null) => { setJuz(value === null ? [] : toggledJuz(juz, value)); scroll.current?.scrollTo({ y: 0, animated: false }); };
+  const pick = (value: number | null) => { setJuz(value === null ? [] : toggledJuz(juz, value)); scroll.current?.scrollToOffset({ offset: 0, animated: false }); };
   const chip = (label: string, value: number | null) => <Chip key={label} label={label} on={value === null ? !juz.length : juz.includes(value)} onPress={() => pick(value)} palette={palette} />;
   const juzChips = (
-    <View style={{ direction: 'ltr', marginHorizontal: -PAGE_SIDE, marginBottom: CHIPS_GAP - SURAH_GAP }}>
+    <View style={{ direction: 'ltr', marginHorizontal: -PAGE_SIDE, marginBottom: CHIPS_GAP }}>
       <FlatList data={[null, ...ORDER_JUZ]} horizontal inverted showsHorizontalScrollIndicator={false} keyExtractor={value => String(value)}
         extraData={juz} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingVertical: CHIPS_GAP, gap: 6 }}
         renderItem={({ item }) => chip(item === null ? 'الكل' : num(item), item)} />
@@ -53,12 +55,11 @@ export default function OrderScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar hub help={() => setHelp(true)}
         search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ترتيب السور', label: 'ابحث في ترتيب السور' }} />
-      <ScrollView ref={scroll} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
-        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingTop: topSpace, paddingBottom: bottom, gap: SURAH_GAP }}>
-        {juzChips}
-        {!shown.length && <Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
-        <OrderList shown={shown} palette={palette} />
-      </ScrollView>
+      <FlatList ref={scroll} data={shown} keyExtractor={s => String(s.surah)} initialNumToRender={2} windowSize={5}
+        renderItem={({ item }) => <SurahSeam s={item} palette={palette} />} ItemSeparatorComponent={Gap}
+        ListHeaderComponent={juzChips} ListEmptyComponent={<Empty text="لا سورة بهذا الاسم في ما اخترت" palette={palette} />}
+        onScroll={shrink} scrollEventThrottle={16}
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: PAGE_SIDE, paddingTop: topSpace, paddingBottom: bottom }} />
       <HelpSheet topic={help ? 'order' : null} onClose={() => setHelp(false)} palette={palette} />
     </View>
   );
