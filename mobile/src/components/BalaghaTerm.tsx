@@ -53,7 +53,8 @@ export function ExampleAyat({ example, palette }: { example: Pick<TermExample, '
 export function TermExampleCard({ example, head, palette }: { example: TermExample & { inDefinition?: boolean }; head?: React.ReactNode; palette: Palette }) {
   const linked = useLinked();
   return (
-    <SharedCard palette={palette} pad={[10, 14]} gap={6} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`} row={
+    <SharedCard palette={palette} pad={[10, 14]} gap={6} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`}
+      saves={{ kind: 'itqan', item: String(example.entry), text: `مثال من الإتقان: ${ayatName(example.ayat)}` }} row={
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 4 }}>
         {example.ayat.map(key => {
           const [surah, number] = key.split(':').map(Number);

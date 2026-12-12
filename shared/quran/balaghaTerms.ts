@@ -60,20 +60,26 @@ export const chapterTitle = (itqan: ItqanData, kind: number) => plainName(itqan.
 
 export type TermExample = { entry: number; text: string; part: number; pages: [number, number]; id: number; ayat: string[] };
 
+export function itqanExample(itqan: ItqanData, entry: number): (TermExample & { term: string }) | undefined {
+  const found = itqan.entries[entry];
+  if (!found) return undefined;
+  const [kind, heading, part, first, last, id, text, places] = found;
+  const term = termOf(kind, heading);
+  const ayat = [...new Set(places.filter(place => place[4] === 1).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([surah, ayah]) => `${surah}:${ayah}`))];
+  return term && ayat.length ? { term, entry, text, part, pages: [first, last], id, ayat } : undefined;
+}
+
 const examples = new WeakMap<ItqanData, Map<string, TermExample[]>>();
 
 export function termExamples(itqan: ItqanData, name: string): TermExample[] {
   let index = examples.get(itqan);
   if (!index) {
     index = new Map();
-    itqan.entries.forEach(([kind, heading, part, first, last, id, text, places], entry) => {
-      const term = termOf(kind, heading);
-      if (!term) return;
-      const ayat = [...new Set(places.filter(place => place[4] === 1).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([surah, ayah]) => `${surah}:${ayah}`))];
-      if (!ayat.length) return;
-      const list = index!.get(term) ?? [];
-      list.push({ entry, text, part, pages: [first, last], id, ayat });
-      index!.set(term, list);
+    itqan.entries.forEach((_, entry) => {
+      const found = itqanExample(itqan, entry);
+      if (!found) return;
+      const { term, ...example } = found;
+      index!.set(term, [...(index!.get(term) ?? []), example]);
     });
     examples.set(itqan, index);
   }
