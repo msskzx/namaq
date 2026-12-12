@@ -387,7 +387,11 @@ under `data/` or `shared/data/`) that it does not name, walking its script's imp
 app's (`importsFrom` in `scripts/ci/testScope.mjs`); when a builder reads a file that a builder at or after it in the list
 makes; when it reads an app file whose builder is not on the manifest yet; when a builder writes an app file that
 `appFiles.ts` gives to another builder; and when an `appFiles.ts` entry names a builder on the manifest that writes none
-of its files. A file read with `readFileSync` and not named is still not seen; the rebuild catches any change it makes.
+of its files. Every file a builder reads through `fs.readFileSync` or `fs.readdirSync` while it builds is recorded
+(`readsOf` in `manifest.ts`; the pinned inputs and `data/inputs.lock.json` are recorded on their own), and a read it does
+not name fails `writeBuild` before anything is written, and fails the rebuild test. A file a module read and cached
+before the builder ran is not seen in the test, which runs every builder in one process; `writeBuild` runs each builder
+in a fresh process and sees it.
 
 `quran:similar` records only `shared/data/quran/wordKeys.json`. The same command also writes the website's
 `src/app/quran/compare/similar.json`, which takes about 95 seconds and is left off the manifest while the website is

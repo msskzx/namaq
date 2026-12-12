@@ -138,7 +138,8 @@
   "pinned": {},
   "files": {
    "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
-   "scripts/quran/madinaSpelling.json": "bebab1830d4cec0acde707be4a0bf9a565b130ce2aa6eb905cc851321f2adb12"
+   "scripts/quran/madinaSpelling.json": "bebab1830d4cec0acde707be4a0bf9a565b130ce2aa6eb905cc851321f2adb12",
+   "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55"
   },
   "outputs": {
    "shared/data/quran/words.json": "f75e6d4b72b4a295a9db0e625fe420c7c973af70dc43d32e3bb21bb9ef05aed1",

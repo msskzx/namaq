@@ -1,10 +1,12 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import fs, { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { dirname, join, relative } from 'node:path';
 import { readInputs, readLock, sha256 } from '../inputs/pinned';
 
 // see docs/data-pipelines.md
 
 export const MANIFEST = 'data/build-manifest.json';
+const LOCK_FILE = 'data/inputs.lock.json';
 const ROOT = join(__dirname, '../..');
 
 export interface Build {
@@ -27,9 +29,34 @@ const sorted = <T>(entries: [string, T][]) => Object.fromEntries(entries.sort(([
 
 export const readManifest = (): Record<string, Build> => (existsSync(join(ROOT, MANIFEST)) ? JSON.parse(readFileSync(join(ROOT, MANIFEST), 'utf8')) : {});
 
+export function readsOf<T>(run: () => T): { result: T; reads: string[] } {
+  const reads = new Set<string>();
+  const seen = (path: unknown) => {
+    const inRepo = typeof path === 'string' ? relative(ROOT, path) : '';
+    if (inRepo && !inRepo.startsWith('..') && !/^(\.cache|node_modules)\//.test(inRepo) && inRepo !== LOCK_FILE) reads.add(inRepo);
+  };
+  const { readFileSync: readFile, readdirSync: readDir } = fs;
+  fs.readFileSync = ((path: unknown, ...rest: unknown[]) => (seen(path), (readFile as (...args: unknown[]) => unknown)(path, ...rest))) as typeof readFile;
+  fs.readdirSync = ((path: unknown, ...rest: unknown[]) => (seen(path), (readDir as (...args: unknown[]) => unknown)(path, ...rest))) as typeof readDir;
+  syncBuiltinESMExports();
+  try {
+    return { result: run(), reads: [...reads].sort() };
+  } finally {
+    fs.readFileSync = readFile;
+    fs.readdirSync = readDir;
+    syncBuiltinESMExports();
+  }
+}
+
+export function unnamedReads(named: string[], outputs: string[], reads: string[]): string[] {
+  return reads.filter(path => !named.some(file => path === file || path.startsWith(`${file}/`)) && !outputs.includes(path));
+}
+
 export function writeBuild(name: string, files: string[], build: () => Outputs) {
   readInputs.clear();
-  const outputs = build();
+  const { result: outputs, reads } = readsOf(build);
+  const unnamed = unnamedReads(files, Object.keys(outputs), reads);
+  if (unnamed.length) throw new Error(`${name} reads files it does not name; add them to its writeBuild list:\n${unnamed.join('\n')}`);
   for (const [path, text] of Object.entries(outputs)) {
     mkdirSync(dirname(join(ROOT, path)), { recursive: true });
     writeFileSync(join(ROOT, path), text);

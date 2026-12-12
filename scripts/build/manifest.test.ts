@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { importsFrom } from '../ci/testScope.mjs';
 import { APP_FILES, entryFor } from './appFiles';
 import { BUILDERS } from './builders';
-import { filesIn, readManifest, rebuilt } from './manifest';
+import { filesIn, readManifest, readsOf, rebuilt, unnamedReads } from './manifest';
 
 const manifest = readManifest();
 const names = Object.keys(BUILDERS);
@@ -26,8 +26,10 @@ describe('the built files', () => {
     expect(Object.keys(manifest).sort()).toEqual([...names].sort());
   });
 
-  it.each(Object.entries(manifest))('%s: a rebuild gives the committed files, byte for byte', (name, build) => {
-    expect(rebuilt(name, build, BUILDERS[name]())).toEqual([]);
+  it.each(Object.entries(manifest))('%s: a rebuild gives the committed files, byte for byte, reading only the files it names', (name, build) => {
+    const { result, reads } = readsOf(BUILDERS[name]);
+    expect(rebuilt(name, build, result)).toEqual([]);
+    expect(unnamedReads(Object.keys(build.files), Object.keys(build.outputs), reads).map(path => `${name} reads ${path} without naming it`)).toEqual([]);
   }, 120_000);
 
   it('names what changed and the command that rebuilds it', () => {
