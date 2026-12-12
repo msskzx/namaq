@@ -136,7 +136,7 @@ function Found({ query, palette }: { query: string; palette: Palette }) {
     <>
       {chapters.map(chapter => <ChapterCard key={chapter.name} chapter={chapter} palette={palette} />)}
       {stories.length > 0 && <Card palette={palette} pad={[4, 14]} gap={0}>
-        {stories.map(story => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} />)}
+        {stories.map((story, i) => <StoryRow key={story.slug} name={story.name} slug={story.slug} palette={palette} top={i > 0} />)}
       </Card>}
     </>
   );
