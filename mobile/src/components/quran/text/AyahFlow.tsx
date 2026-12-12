@@ -13,7 +13,7 @@ import { HeldAyahContext } from '@/ui/ayahMenuContext';
 import type { WordAddress } from '@/lib/hooks/useWordViews';
 import { useWordViews } from '@/lib/hooks/useWordViews';
 import QuranLines, { type Piece } from './QuranLines';
-import { flowPieces, signsOnly } from '@shared/quran/quranText/flowPieces';
+import { ayahNumberIn, flowPieces, signsOnly } from '@shared/quran/quranText/flowPieces';
 import { bandJoins, type BandJoin } from '@shared/quran/quranText/bands';
 
 const FlowSize = createContext({ size: 0, color: '', row: false });
@@ -127,7 +127,7 @@ function FlowText({ children, size, color, center, lines, guess, holds }: { chil
 
 const runBand = (run: Run) => run.look?.backgroundColor as string | undefined;
 const bandOf = (piece: Piece<Run>) => {
-  const runs = piece.words.filter(run => !signsOnly(run.text));
+  const runs = piece.words.filter(run => !signsOnly(run.text) || ayahNumberIn(run.text));
   const tone = runs.length ? runBand(runs[0]) : undefined;
   return tone && runs.every(run => runBand(run) === tone) ? tone : undefined;
 };

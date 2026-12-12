@@ -38,7 +38,7 @@ export function PartChoice({ bubble, ayahOn, partOn, part, onAyah, onPart, onClo
   return (
     <FloatingMenu bubble overlay={overlay} at={{ x: box.x + box.width / 2, y: box.y }} span={box.height} label={look.title} onClose={onClose} top={top} palette={palette}>
       <ActButton wide Icon={icon(ayahOn)} label={look.ayah(ayahOn)} name="الآية" palette={palette} on={ayahOn} onPress={onAyah} {...tint} />
-      <ActButton wide Icon={icon(partOn)} label={look.part(partOn, part)} quran name={part} palette={palette} on={partOn} onPress={onPart} {...tint} />
+      <ActButton wide Icon={icon(partOn)} label={look.part(partOn, part)} name={part.trim().includes(' ') ? 'الكلمات المختارة' : 'الكلمة المختارة'} palette={palette} on={partOn} onPress={onPart} {...tint} />
     </FloatingMenu>
   );
 }

@@ -58,9 +58,9 @@ const NAMED: Record<string, { words: string[]; also?: string[]; elsewhere?: Reco
 };
 
 describe('PROPHETS', () => {
-  it('names each prophet with «عليه السلام», and the Prophet Muhammad with ﷺ', () => {
+  it('names each prophet with «عليه السلام», and the Prophet as «رسول الله ﷺ»', () => {
     expect(PROPHETS.map(prophetName)[0]).toBe('آدم عليه السلام');
-    expect(prophetName(PROPHETS[PROPHETS.length - 1])).toBe('محمد ﷺ');
+    expect(prophetName(PROPHETS[PROPHETS.length - 1])).toBe('رسول الله ﷺ');
   });
 });
 

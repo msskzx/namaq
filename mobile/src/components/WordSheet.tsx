@@ -37,6 +37,7 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import PostHead from '@/ui/PostHead';
 import WordFace from './WordFace';
 import { useLater } from '@/lib/hooks/useLater';
+import { useSheetHead } from '@/ui/SheetHead';
 import { gharibAtPlaces, mufradatAtPlaces } from '@shared/quran/wordBooks';
 
 export const PLACES_STEP = 20;
@@ -80,6 +81,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
   full?: boolean; palette: Palette;
 }) {
   useBooks();
+  const sheetHead = useSheetHead();
   const [picked, setPicked] = useState(0);
   const [section, setSection] = useState<Section>('places');
   const [shown, setShown] = useState(PLACES_STEP);
@@ -149,6 +151,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
     <View style={{ flexShrink: 1, flexGrow: 1 }}>
       {!full && <Animated.View {...hiddenProps(away)} style={[{ overflow: 'hidden' }, top ? slide.frame : null]}>
         <Animated.View onLayout={event => setTop(event.nativeEvent.layout.height)} style={[{ position: top ? 'absolute' : 'relative', left: 0, right: 0, paddingHorizontal: 18, paddingBottom: 10, gap: 6 }, slide.content]}>
+          {sheetHead}
           {lemmas.length > 1
             ? lemmaTabs
             : <QuranWord header look={{ color: palette.ink }} place={{ textAlign: 'right' }}>{name}</QuranWord>}

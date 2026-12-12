@@ -1,6 +1,5 @@
 import { useColorScheme } from 'react-native';
 import { createContext, useContext, useMemo } from 'react';
-import type { ConnectionTone } from '@shared/quran/mutashabih/connections';
 import { paletteOf, type Palette } from './palette';
 import { cardTints, markMode, themeChoice } from './settings';
 
@@ -27,8 +26,3 @@ export function usePalette(): Palette {
 export const toneOf = (palette: Palette, conj: string | undefined) => conj === 'و' ? palette.green : conj === 'ف' ? palette.root : palette.ink;
 
 export { blend } from '@shared/quran/compareCardLook';
-
-export function toneColor(palette: Palette, tone: ConnectionTone) {
-  if (tone === 'root' || tone === 'green' || tone === 'muted') return palette[tone];
-  return palette.slots[Number(tone.slice(4)) - 1];
-}
