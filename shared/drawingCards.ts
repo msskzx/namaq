@@ -63,6 +63,10 @@ export function sceneOf<U extends HadithUnitView>(units: readonly U[], item: str
   const found = unit ? scenesOf(unit)[split!.n - 1] : undefined;
   return unit && found && isChat(found.scene) && sceneSources(unit).length ? { unit, ...found } : null;
 }
+export const reportSceneItem = (units: readonly HadithUnitView[], unit: string, report: string) => sceneItems(units).find(item => {
+  const found = sceneOf(units, item);
+  return found?.unit.id === unit && found.report.id === report;
+});
 
 export function authorCiteSource({ text, cite, url }: { text: string; cite: string; url?: string }): QuizSource {
   const comma = cite.indexOf('، ');

@@ -1,4 +1,4 @@
-import { expect, longPress, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, type Seed } from './fixtures';
+import { expect, longPress, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import * as adhan from 'adhan';
@@ -664,12 +664,13 @@ test.describe('a returning user', () => {
     await mushafAt(page, '2:255', 42);
   });
 
+  // The first saved card comes after two batches of the feed (hasSavedCard in shared/feedSeen.ts), so the test scrolls to
+  // the end for each batch rather than a screen at a time.
   test('a saved ayah comes up in the feed as its mushaf lines', async ({ page }) => {
     await open(page, '/');
-    await page.mouse.move(380, 500);
     const saved = page.getByRole('heading', { name: 'من المحفوظات', exact: true });
     await expect(async () => {
-      await page.mouse.wheel(0, 3000);
+      await wheelToEnd(page);
       await expect(saved).toBeAttached({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
     await expect(page.getByText(`${S(2)} ٢٥٥`, { exact: true }).first()).toBeAttached();
