@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { CardWithRow } from '@/ui/Card';
@@ -11,13 +11,13 @@ import type { AppReport, AppStory } from '@shared/stories/story';
 import { People } from '@/components/battles/BattleParts';
 import PostHead from '@/ui/PostHead';
 import { Layers } from 'lucide-react-native';
-import { Report, ReportScene, reportSource, StoryAyat, StoryShare } from '@/components/stories/StoryParts';
+import { Report, ReportScene, reportSource, StoryAyat, StoryAyatOthers, StoryShare } from '@/components/stories/StoryParts';
 import Tabs from '@/ui/Tabs';
-import { drawnReport, reportHadith, reportLines, reportSlots } from '@shared/stories/story';
+import { drawnReport, reportHadith, reportLines, reportSlots, speakerChip } from '@shared/stories/story';
 import OpenButton from '@/ui/OpenButton';
 import { SahihHead } from '@/components/Sahih';
 import { SAHIH } from '@/lib/sahih';
-import { DRAW_MODES, speakerLabel, type DrawMode } from '@shared/hadith';
+import { DRAW_MODES, type DrawMode } from '@shared/hadith';
 
 export function StoryView({ story, palette, textOnly }: { story: AppStory; palette: Palette; textOnly?: boolean }) {
   const [main, ...rest] = story.reports;
@@ -29,7 +29,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const colour = (speaker: string) => palette.slots[slots.get(speaker) ?? 0];
   const tints = new Map(lines.flatMap(line => (line.agent && line.speaker ? [[line.agent, colour(line.speaker)] as const] : [])));
   const more = [...new Set(lines.flatMap(line => (line.kind === 'turn' && line.speaker && !line.agent ? [line.speaker] : [])))]
-    .map(name => ({ name: speakerLabel(name), tint: colour(name) }));
+    .map(name => ({ name: speakerChip(main, name), tint: colour(name) }));
   const drawing = drawn && mode === 'drawing';
   const hadith = main ? reportHadith(main) : undefined;
   const card = main && (drawn ? (
@@ -51,7 +51,12 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
       {drawn ? <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} /> : null}
     </View>
     {hadith ? <View style={{ gap: 14, marginTop: 10 }}><SahihHead book={SAHIH[hadith.book]} n={hadith.n} palette={palette} />{card}</View> : card}
-    {story.ayat.map(ayat => <CardWithRow key={ayat.from} palette={palette}><StoryAyat ayat={ayat} palette={palette} /></CardWithRow>)}
+    {story.ayat.map(ayat => (
+      <Fragment key={ayat.from}>
+        <CardWithRow palette={palette}><StoryAyat ayat={ayat} palette={palette} alone /></CardWithRow>
+        <StoryAyatOthers ayat={ayat} palette={palette} />
+      </Fragment>
+    ))}
     {rest.length ? (
       <View style={{ gap: 10 }}>
         <PostHead Icon={Layers} title={rest.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب'} palette={palette} />

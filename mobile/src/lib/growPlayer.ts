@@ -3,7 +3,7 @@ import { grownIds, type Beat } from './growth';
 
 export type GrowMode = 'watch' | 'ask';
 export type Status = 'idle' | 'playing' | 'paused' | 'done';
-export type StudioKind = 'tree' | 'matrix' | 'read';
+export type StudioKind = 'tree' | 'read';
 export type Prefs = { mode: GrowMode; speed: number; timer: number };
 export const SPEEDS = [1, 1.5, 2, 0.5];
 export const TIMERS = [3, 5, 10, 0, 1];

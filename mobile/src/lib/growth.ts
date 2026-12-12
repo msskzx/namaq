@@ -73,11 +73,3 @@ export function growthBeats(tree: Branch, { starts = [], afters = {}, ask = fals
 }
 
 export const grownIds = (beats: Beat[]) => new Set(beats.flatMap(beat => beat.reveal));
-
-export function connectionBeats(count: number, ask = false): Beat[] {
-  return Array.from({ length: count }, (_, i) => [
-    ...(ask ? [{ step: i, key: '', ms: 0, reveal: [], now: [], ask: `r${i}` }] : []),
-    { step: i, key: '', ms: 700, reveal: [`r${i}`], now: [`r${i}`] },
-    { step: i, key: '', ms: 500, reveal: [], now: [] },
-  ]).flat();
-}

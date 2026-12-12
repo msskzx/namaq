@@ -17,6 +17,7 @@ import { BookList } from './Books';
 import Card from '@/ui/Card';
 import WordChips from '@/ui/WordChips';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
+import { useSheetHead } from '@/ui/SheetHead';
 import { useLoaded } from '@/lib/hooks/useLoaded';
 
 export type IrabTarget = { key: string; word: number };
@@ -38,9 +39,10 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick, chi
   const ukbari = useLoaded(ukbariOn ? 'ukbari' : null, () => readBook<UkbariData>('ukbari').then(data => data ?? false));
   const passages = ukbari ? ukbariOf(ukbari, key, corpus) : [];
   const headChip = irabHeadWord(key, picked);
+  const sheetHead = useSheetHead();
   const none = !shortOn && !ukbariOn;
   const sources = shortOn && (
-    <View style={{ marginHorizontal: 16, marginTop: 6, marginBottom: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {IRAB_SOURCES.map(source => <ExternalLink key={source.url} url={source.url} color={palette.muted} size={13}>{source.name}</ExternalLink>)}
     </View>
   );
@@ -73,8 +75,7 @@ export function IrabBody({ target, palette, onClose, inline = false, onPick, chi
         <ListTree size={20} color={palette.muted} />
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(ayah)}`}</Text>
       </View>}
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>{body}</ScrollView>
-      {sources}
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>{sheetHead}{body}{sources}</ScrollView>
     </View>
   );
 }

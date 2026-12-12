@@ -1,4 +1,4 @@
-import { Fragment, createContext, useCallback, useContext, useMemo, useRef, useState, type ComponentRef, type RefObject } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Text } from '@/ui/Text';
 import { readAyah } from '@/lib/openReader';
@@ -11,12 +11,8 @@ import type { Lane } from './TreeCard';
 import { matrixOf, readId, surahNames, type MatrixAyah, type MatrixCell, type Presentation } from '@/lib/branches';
 import { sharedMark } from '@/lib/marks';
 import type { Size } from '@/lib/camera';
-import { toneColor, type Palette, CARD } from '@/lib/theme';
+import { type Palette, CARD } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
-import Hourglass from '@/ui/Hourglass';
-import Svg, { Circle, Path } from 'react-native-svg';
-import { connectionTone, wordConnections, type ConnectionEnd } from '@shared/quran/mutashabih/connections';
-import type { Group, Tag } from '@shared/quran/mutashabih/types';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import IconButton from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
@@ -24,8 +20,6 @@ import { useInsideCard } from '@/ui/Card';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
-import { useLater } from '@/lib/hooks/useLater';
-import { useLatestRun } from '@/lib/hooks/useLatestRun';
 import { useTabSwipeHold } from '@/ui/TabSwipe';
 
 type Props = {
@@ -35,8 +29,7 @@ type Props = {
   pinFooter?: boolean;
   top?: number;
   bottom?: number;
-  connections?: { group: Group; tags: Tag[] };
-  growth?: { hidden: Set<string>; now: Set<string>; ask?: { id: string; left: number; seconds: number } };
+  growth?: { now: Set<string> };
   reading?: boolean;
   onColumn?: () => void;
   alongside?: GestureType;
@@ -47,9 +40,6 @@ type Props = {
   after?: React.ReactNode;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void };
 
-type Host = ComponentRef<typeof View>;
-const Words = createContext<{ words: Map<string, Host>; measure: () => void } | null>(null);
-type Route = { id: string; tag: Tag; d: string; from: { x: number; y: number }; to: { x: number; y: number } };
 
 const SHARE = 0.86;
 const GAP = 8;
@@ -69,25 +59,6 @@ function isLit(ayah: MatrixAyah, i: number, light?: Light, read?: Read) {
 }
 
 const UNSEEN = { color: 'transparent' } as const;
-type WordViews = NonNullable<React.ContextType<typeof Words>>;
-
-function measuredWords({ ayah, palette, light, read, shown = Infinity, registry }: { ayah: MatrixAyah; palette: Palette; light?: Light; read?: Read; shown?: number; registry: WordViews }) {
-  const [, number] = ayah.key.split(':').map(Number);
-  const press = (i: number) => {
-    const link = light && ayah.links?.get(i)?.link;
-    return link ? () => light.onWord(link) : undefined;
-  };
-  const box = (i: number) => function Measured(word: React.ReactElement) {
-    return <View ref={view => { if (view) registry.words.set(`${ayah.key}:${i}`, view); else registry.words.delete(`${ayah.key}:${i}`); }} onLayout={registry.measure} collapsable={false}>{word}</View>;
-  };
-  return [
-    ...ayah.words.map((word, i) => (i >= shown
-      ? <AyahWords key={`${ayah.key}:${i}`} look={UNSEEN} box={box(i)}>{word}</AyahWords>
-      : <AyahWords key={`${ayah.key}:${i}`} lit={isLit(ayah, i, light, read)} mark={sharedMark(ayah, i)} box={box(i)} onPress={press(i)}>{word}</AyahWords>)),
-    <AyahWords key={`${ayah.key}#`} look={{ color: palette.muted, ...(ayah.words.length > shown ? UNSEEN : null) }}>{num(number)}</AyahWords>,
-  ];
-}
-
 function ayahRuns({ ayah, palette, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; light?: Light; read?: Read; shown?: number }) {
   const [, number] = ayah.key.split(':').map(Number);
   return [
@@ -106,7 +77,6 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
   stacked?: boolean;
   onPress?: () => void; light?: Light; note?: Props['note']; badge?: Props['badge']; still?: boolean; read?: Read;
   tools?: React.ReactNode }) {
-  const registry = useContext(Words);
   const [head, setHead] = useState(26);
   if (!cell) return <View style={{ width }} />;
   const own = cell.ayat[0];
@@ -144,9 +114,7 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
           {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, light: tapped, read, shown: shownOf(index) }), ' '])}
           {aroundOf(around.after, 'after')}
         </AyahFlow>
-      : registry && !muted
-        ? <AyahFlow row center color={palette.ink} menu={false}>{cell.ayat.flatMap((ayah, index) => measuredWords({ ayah, palette, light: tapped, read, shown: shownOf(index), registry }))}</AyahFlow>
-        : <AyahFlow center color={muted ? palette.muted : palette.ink} menu={false}>
+      : <AyahFlow center color={muted ? palette.muted : palette.ink} menu={false}>
           {cell.ayat.flatMap((ayah, index) => [...ayahRuns({ ayah, palette, light: tapped, read: muted ? undefined : read, shown: shownOf(index) }), ' '])}
         </AyahFlow>}
       {at === 'before' && basmala}
@@ -169,7 +137,7 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
   );
 }
 
-export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, connections, growth, reading, onColumn, alongside, note, badge, below, head, after, onScroll, top = 0, bottom = 0 }: Props) {
+export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, alongside, note, badge, below, head, after, onScroll, top = 0, bottom = 0 }: Props) {
   const matrix = useMemo(() => matrixOf(presentation, around), [presentation, around]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
@@ -238,10 +206,6 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
     });
 
   const lanes = useAnimatedStyle(() => ({ transform: [{ translateX: shift.get() }] }));
-  const middle = matrix.columns.indexOf('ayah');
-  const frame = useRef<Host>(null);
-  const lines = useConnectionLines(connections, column === middle, palette, frame);
-  const asked = growth?.ask && lines.routes.find(route => route.id === growth.ask!.id);
   const keysOf = (cell: MatrixCell) => cell?.ayat.map(ayah => ayah.key) ?? [];
   const [lit, setLit] = useState<string | null>(null);
   useAdjustOn([presentation], () => setLit(null));
@@ -255,8 +219,7 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
         <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD } : { flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           {head}
-          <Words.Provider value={connections ? lines.registry : null}>
-          <Animated.View ref={frame} onLayout={lines.measure} collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
+          <Animated.View collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (
               <Fragment key={r}>
               {r > 0 && <RowRule dashed={surahOf(row.ayah) === surahOf(matrix.rows[r - 1].ayah)} color={palette.rule} />}
@@ -275,20 +238,7 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
                 {matrix.columns.map(name => <View key={name} style={{ width }}>{name === 'ayah' ? below : null}</View>)}
               </View>
             </>}
-            {lines.routes.length > 0 && <Svg pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: count * step - GAP + 2 * PAD, height: '100%' }}>
-              {lines.routes.filter(route => !growth?.hidden.has(route.id)).map(route => (
-                <Fragment key={route.id}>
-                  <Path d={route.d} stroke={toneColor(palette, connectionTone(route.tag))} strokeWidth={1.25} fill="none" />
-                  <Circle cx={route.from.x} cy={route.from.y} r={2} fill={palette.paperDeep} stroke={toneColor(palette, connectionTone(route.tag))} strokeWidth={1.25} />
-                  <Circle cx={route.to.x} cy={route.to.y} r={2} fill={palette.paperDeep} stroke={toneColor(palette, connectionTone(route.tag))} strokeWidth={1.25} />
-                </Fragment>
-              ))}
-            </Svg>}
-            {asked && <View pointerEvents="none" style={{ position: 'absolute', left: asked.to.x - 22, top: asked.to.y - 52, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, borderWidth: 1, borderColor: palette.accent }}>
-              {growth!.ask!.seconds ? <Hourglass left={growth!.ask!.left} seconds={growth!.ask!.seconds} color={palette.accent} /> : <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700' }}>؟</Text>}
-            </View>}
           </Animated.View>
-          </Words.Provider>
           {!pinFooter && footer}
           {!pinFooter && after}
         </ScrollView>
@@ -303,55 +253,4 @@ const surahOf = (cell: MatrixCell) => cell?.ayat[0]?.key.split(':')[0];
 function RowRule({ dashed, color }: { dashed: boolean; color: string }) {
   if (!dashed) return <View style={{ height: 1, backgroundColor: color }} />;
   return <View style={{ height: 1, overflow: 'hidden' }}><View style={{ height: 3, borderWidth: 1, borderColor: color, borderStyle: 'dashed' }} /></View>;
-}
-
-type Box = { left: number; right: number; top: number; bottom: number };
-
-function useConnectionLines(connections: Props['connections'], shown: boolean, palette: Palette, frame: RefObject<Host | null>) {
-  const [words] = useState(() => new Map<string, Host>());
-  const [routes, setRoutes] = useState<Route[]>([]);
-  const [layout, setLayout] = useState(0);
-  const pending = useRef(false);
-  const frameLater = useLater();
-  const measure = useCallback(() => {
-    if (pending.current) return;
-    pending.current = true;
-    frameLater.nextFrame(() => { pending.current = false; setLayout(value => value + 1); });
-  }, [frameLater]);
-  const begin = useLatestRun();
-  const registry = useMemo(() => ({ words, measure }), [words, measure]);
-  const group = connections?.group;
-  const tags = connections?.tags.join(' ') ?? '';
-  useOnChange([group, tags, shown, layout, words, palette], () => {
-    const live = begin();
-    const root = frame.current;
-    if (!root || !group || !tags || !shown) { setRoutes([]); return; }
-    const links = tags.split(' ').flatMap(tag => wordConnections(group, tag as Tag).map(link => ({ ...link, tag: tag as Tag })));
-    const place = (key: string) => new Promise<Box | null>(resolve => {
-      const view = words.get(key);
-      if (!view) { resolve(null); return; }
-      try { view.measureLayout(root, (x, y, w, h) => resolve({ left: x, right: x + w, top: y, bottom: y + h }), () => resolve(null)); } catch { resolve(null); }
-    });
-    const end = async (side: ConnectionEnd): Promise<Box | null> => {
-      if ('gap' in side) {
-        const box = await place(`${side.gap.key}:${side.gap.index}`);
-        if (!box) return null;
-        const x = side.edge === 'after' ? box.left - 4 : box.right + 4;
-        return { left: x, right: x, top: box.top, bottom: box.bottom };
-      }
-      const boxes = await Promise.all(side.words.map(word => place(`${word.key}:${word.index}`)));
-      if (boxes.some(box => !box)) return null;
-      const all = boxes as Box[];
-      return { left: Math.min(...all.map(box => box.left)), right: Math.max(...all.map(box => box.right)), top: Math.min(...all.map(box => box.top)), bottom: Math.max(...all.map(box => box.bottom)) };
-    };
-    void Promise.all(links.map(async (link, index) => {
-      const [a, b] = await Promise.all([end(link.from), end(link.to)]);
-      if (!a || !b) return [];
-      const from = { x: (a.left + a.right) / 2, y: a.bottom + 2 };
-      const to = { x: (b.left + b.right) / 2, y: b.top - 2 };
-      const mid = (from.y + to.y) / 2;
-      return [{ id: `r${index}`, tag: link.tag, from, to, d: `M ${from.x} ${from.y} C ${from.x} ${mid}, ${to.x} ${mid}, ${to.x} ${to.y}` }];
-    })).then(found => { if (live()) setRoutes(found.flat()); });
-  });
-  return { registry, routes, measure };
 }
