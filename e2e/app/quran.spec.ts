@@ -3,13 +3,16 @@ import { closeSource, expect, mushafAt, onScreen, open, openSource, swipePager, 
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
+import { nowPage } from '../../mobile/src/lib/later';
 
+// «قصص الأنبياء» waits for release 2 (owner, 2026-12-08, #1518): its tile shows only on the branch that ships the page.
 test('the Quran hub links to every tool', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'القرآن').click();
-  for (const name of ['متشابهات القرآن', 'مقارنة السور', 'قصص الأنبياء', 'تحفة الأطفال', 'ألفاظ القرآن']) {
+  for (const name of ['متشابهات القرآن', 'مقارنة السور', 'تحفة الأطفال', 'ألفاظ القرآن']) {
     await expect(page.getByRole('link', { name })).toBeVisible();
   }
+  await expect(page.getByRole('link', { name: 'قصص الأنبياء' })).toHaveCount(nowPage('/prophets') ? 1 : 0);
   await page.getByRole('link', { name: 'تحفة الأطفال' }).click();
   await expect(page.getByRole('button', { name: /^اختر بابًا:/ })).toBeVisible();
   await page.getByRole('button', { name: 'أدوات القرآن' }).click();

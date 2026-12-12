@@ -44,7 +44,8 @@ export function itemNames(repo) {
 
 /**
  * The texts on the screen that are a whole name, each with what a finger can do about it: the control it sits in, or the
- * control nearby that names it (a card's «افتح ترجمة …»). A choice in a question and a picked name in a field are marked.
+ * control nearby that names it: within six levels up, or anywhere in the name's card and the row under that card (a feed
+ * card's «افتح ترجمة …», however deep the card draws the name). A choice in a question and a picked name in a field are marked.
  */
 const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
   const bareOf = new Function(`return ${bareSource}`)();
@@ -86,7 +87,9 @@ const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
     const field = el.parentElement && [...el.parentElement.querySelectorAll(TAPPABLE)].some(control => labelOf(control) === bareOf(`إزالة ${el.textContent}`));
     if (field) continue;
     let via = null;
-    for (let up = el.parentElement, depth = 0; up && up.id !== 'root' && depth < 6 && !via; up = up.parentElement, depth++) {
+    const post = el.closest('[data-testid="card"], [data-testid="feed-card"], [data-testid="inner-card"]')?.parentElement;
+    const near = (up, depth) => depth < 6 || (post?.contains(up) ?? false);
+    for (let up = el.parentElement, depth = 0; up && up.id !== 'root' && near(up, depth) && !via; up = up.parentElement, depth++) {
       via = [...up.querySelectorAll(TAPPABLE)].find(control => !control.closest('[aria-hidden="true"]') && owns(labelOf(control), key)) ?? null;
     }
     found.push({ ...item, id: via ? mark(via) : null, via: !!via, shape: `${via ? `via|${via.className}` : 'text'}|${el.className}` });
@@ -95,9 +98,27 @@ const namesOnScreen = (page, keys) => page.evaluate(({ list, bareSource }) => {
   return found;
 }, { list: keys, bareSource: bare.toString() });
 
+/** What #root holds, and how many loaders show (`LoadingDots` is labelled «جارٍ التحميل»). */
+const drawn = page => page.evaluate(() => {
+  const root = document.querySelector('#root');
+  const loaders = document.querySelectorAll('[role="progressbar"], [aria-label="جارٍ التحميل"]').length;
+  return `${root?.innerText.length ?? 0}|${root?.querySelectorAll('*').length ?? 0}|${loaders}`;
+});
+
+/** A screen still opening (the splash, then a first frame) can hold still for half a second, so a settled one holds for a full second. */
+const STILL_READS = 4;
+
+/** Waits until the screen has stopped drawing: the network is idle, no loader shows, and #root is the same for a second. */
 const settle = async page => {
   await page.waitForLoadState('networkidle').catch(() => {});
-  await page.waitForTimeout(400);
+  let last = '';
+  let still = 0;
+  for (let look = 0; look < 40 && still < STILL_READS; look++) {
+    await page.waitForTimeout(250);
+    const now = await drawn(page);
+    still = now === last && now.endsWith('|0') ? still + 1 : 0;
+    last = now;
+  }
 };
 
 async function openScreen(page, url) {

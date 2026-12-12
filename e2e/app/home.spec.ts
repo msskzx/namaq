@@ -5,6 +5,7 @@ import * as adhan from 'adhan';
 import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/prayer';
 import { ABOUT_INTRO, ATTRIBUTIONS_INTRO } from '../../shared/infoPages';
 import { HADITH_TERMS } from '../../shared/hadith/bayquniyya';
+import { LATER_CARDS } from '../../mobile/src/lib/later';
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
@@ -533,11 +534,24 @@ test.describe('a new user', () => {
   test.describe('with the prophets picked', () => {
     test.use({ seed: { interests: '["prophets"]', 'interests-surprise': '0' } });
 
-    test('the prophets card lists its group\'s events across, a cell per surah with its ayat, and opens the story at its top', async ({ page }) => {
+    // Each cell is labelled by its event, its surah and its ayat (home feed audit, 2026-12-06: no sideways titles, no empty surah rows).
+    const cellsOf = (page: Page) => page.getByLabel(/^[^،]+، [^،]+، [^،]*آي[^،]*$/);
+
+    // The prophets card waits for release 2 with its page (owner, 2026-12-08, #1518); the interest keeps its quiz on main.
+    test('the prophets card lists its group\'s events across, a cell per surah with its ayat, and opens the story at its top, where the stories page ships', async ({ page }) => {
+      const shipped = !LATER_CARDS.includes('prophets');
       await open(page, '/');
       await page.mouse.move(380, 500);
-      // Each cell is labelled by its event, its surah and its ayat (home feed audit, 2026-12-06: no sideways titles, no empty surah rows).
-      const cells = page.getByLabel(/^[^،]+، [^،]+، [^،]*آي[^،]*$/);
+      if (!shipped) {
+        const quiz = page.getByRole('heading', { name: 'في قصة مَن هذه الآية؟' }).first();
+        await expect(async () => {
+          await page.mouse.wheel(0, 3000);
+          await expect(quiz).toBeAttached({ timeout: 1000 });
+        }).toPass({ timeout: 20_000 });
+        await expect(cellsOf(page)).toHaveCount(0);
+        return;
+      }
+      const cells = cellsOf(page);
       await expect(async () => {
         await page.mouse.wheel(0, 3000);
         await expect(cells.first()).toBeAttached({ timeout: 1000 });

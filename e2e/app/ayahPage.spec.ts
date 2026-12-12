@@ -1,5 +1,6 @@
 import { expect, open, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
+import { nowPage } from '../../mobile/src/lib/later';
 import { bookUrl } from '../../shared/books';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
@@ -118,12 +119,23 @@ test('the i\'rab section switches words in place, and the balagha section shows 
 });
 
 // Sections that open another page draw that feature's own card view (owner, 2026-11-30): the oath's ayat, the story's map.
-test('the oath and prophet-story sections draw their feed views', async ({ page }) => {
+test('the oath section draws its feed view', async ({ page }) => {
   await open(page, '/ayah?key=91:1&at=oath');
   await expect(page.getByText(/^المُقسَم به/)).toHaveCount(0);
   await expect.poll(() => page.locator('body').ariaSnapshot()).toContain('وَٱلۡقَمَرِ إِذَا تَلَىٰهَا ٢');
+});
+
+// The prophet-story section shows only where the stories page ships (owner, 2026-12-08, #1518): on main a link to the story
+// from Yusuf 4 would open a page main does not have.
+test('the prophet-story section draws the story\'s map and opens the story, where the stories page ships', async ({ page }) => {
   await open(page, '/ayah?key=12:4&at=prophet');
-  await page.getByText('كيد إخوته', { exact: true }).click();
+  const event = page.getByText('كيد إخوته', { exact: true });
+  if (!nowPage('/prophets')) {
+    await expect(page.getByRole('button', { name: `افتح ${S(12)} ٤ في المصحف` })).toBeVisible();
+    await expect(event).toHaveCount(0);
+    return;
+  }
+  await event.click();
   await expect(page).toHaveURL(/\/prophets\//);
 });
 
