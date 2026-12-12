@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasSavedCard, savedOfSlot, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, visitStart } from './feedSeen';
+import { hasSavedCard, savedOfSlot, savedSince, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, visitStart } from './feedSeen';
 
 describe('feed seen', () => {
   const items = ['a', 'b', 'c', 'd', 'e'];
@@ -79,5 +79,12 @@ describe('saved cards in the feed', () => {
   it('take each saved item once, newest first, starting further on each day', () => {
     expect([2, 4, 6, 8].map(slot => savedOfSlot(items, 0, slot)?.id)).toEqual(['b', 'c', 'a', undefined]);
     expect([2, 4, 6].map(slot => savedOfSlot(items, 1, slot)?.id)).toEqual(['c', 'a', 'b']);
+  });
+  it('show what was saved during the visit, unless the feed already shows it', () => {
+    const now = [{ id: 'd', savedAt: 5 }, { id: 'e', savedAt: 4 }, ...items];
+    const atVisit = new Set(items.map(item => item.id));
+    expect(savedSince(now, atVisit, () => false).map(item => item.id)).toEqual(['d', 'e']);
+    expect(savedSince(now, atVisit, item => item.id === 'e').map(item => item.id)).toEqual(['d']);
+    expect(savedSince(items, atVisit, () => false)).toEqual([]);
   });
 });
