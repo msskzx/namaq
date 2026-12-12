@@ -182,6 +182,11 @@ export interface CatalogTurn {
     readonly person?: string;
     /** As the lead-in or the witness calls him; what a tap on his icon shows. */
     readonly name: string;
+    /**
+     * Who a word that names the speaker only from the narrator's side is («أمّنا», «أمي»), shown beside it on the
+     * speaker's chip, outside the text (owner, 2026-12-12): read from the text itself or from a source the catalog cites.
+     */
+    readonly who?: string;
   };
   /** The source's words that bring the speech in, the start of `text` («قَالَ فَقَالَ:»). */
   readonly lead?: string;

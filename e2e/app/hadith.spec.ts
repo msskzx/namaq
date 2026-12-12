@@ -186,7 +186,7 @@ test('a linked Sahih hadith opens in full before its book is downloaded', async 
 });
 
 test.describe('the «من أخرجه» card', () => {
-  test.use({ seed: { bookmarks: [{ id: 'card:recorded:15', text: '', href: '', savedAt: Date.now() }] } });
+  test.use({ seed: { bookmarks: [{ id: 'hadith:nawawi:15#recorded', text: '', href: '', savedAt: Date.now() }] } });
 
   // Owner, 2026-12-06: the card shows the hadith as each collector wrote it, isnad included, and none of al-Nawawi's text;
   // its open button goes to the hadith's page.

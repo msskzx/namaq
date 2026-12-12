@@ -1,4 +1,4 @@
-import { inAppOrder, type AppPerson, type PersonFact } from '@shared/tarajim';
+import { inAppOrder, type AppPerson, type PersonFact, type PersonTitle } from '@shared/tarajim';
 import { byVolume, heldGroups as heldIn, kunyaLine, personLine, unvowelled } from '@shared/tarajimGroups';
 import { bareName, matchesQuery, namesHay } from '@shared/tarajimLine';
 import { chainBetween, peopleGraph } from '@shared/tarajimGraph';
@@ -51,6 +51,11 @@ export function knownAs(slug: string): string | undefined {
   if (slug !== PROPHET) return person.name;
   return [...person.kunya, ...person.laqab, ...person.titles].some(fact => fact.id === PROPHET_TITLE.fact) ? PROPHET_TITLE.said : undefined;
 }
+
+export const titleLabel = (title: PersonTitle) => (title.disputed ? `${title.name} (على خلاف)` : title.name);
+
+export const titleLine = (key: string) => (person: AppPerson) =>
+  [kunyaLine(person), person.titles.some(t => t.title === key && t.disputed) ? 'على خلاف' : ''].filter(Boolean).join('، ');
 
 export function titleFilters(people: AppPerson[] = PEOPLE) {
   const seen = new Map<string, string>();

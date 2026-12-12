@@ -1,8 +1,8 @@
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import Preserved from '@/ui/Preserved';
 import { router, useLocalSearchParams } from 'expo-router';
-import { FlatList, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { FlatList, Pressable, ScrollView, Share, View } from 'react-native';
+import { useShrinkOnScroll } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, BookOpenText, List, Search, Send } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
@@ -65,8 +65,9 @@ const nameOf = (surah: number | undefined) => (surah ? surahNames[surah] ?? num(
 
 function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: ReaderBookId; book: ReaderBook; palette: Palette; entry?: string; at?: string; ayah?: string; printed?: string }) {
   const { entries, pages } = book;
+  const shrink = useShrinkOnScroll();
   const insets = useSafeAreaInsets();
-  const bottom = useTabBarSpace() + 52;
+  const bottom = useTabBarSpace();
   const asked = (): Spot | null => {
     if (entry !== undefined && Number.isInteger(Number(entry))) return { entry: Math.min(entries.length - 1, Math.max(0, Number(entry))), at: Number(at) || 0 };
     const [surah, number] = (ayah ?? '').split(':').map(Number);
@@ -159,28 +160,20 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
   const actionsAt = actions ? { x: (size?.width ?? 300) / 2, y: actions.y } : null;
   return (
     <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-      <ScrollView ref={scroller} showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScrollBeginDrag={() => setActions(null)} style={{ flex: 1 }}>
+      <ScrollView ref={scroller} showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScroll={shrink} onScrollBeginDrag={() => setActions(null)} style={{ flex: 1 }}>
         {size && height > 0 && (
           <ReaderPager page={page + 1} count={pages.length} width={size.width} height={pagerHeight} onPage={turnTo} onMove={onMove} render={render} backEdge />
         )}
       </ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-        <TopBar pinned shelf middle={<BookName id={id} />}>
+        <TopBar shelf middle={<BookName id={id} />}>
           <IconButton name="الفاصلة" Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="accent"
             render={icon => <FasilaIcon size={icon.size} color={icon.color} filled={onFasila} />} />
+          {fasila && !onFasila && <IconButton name="عُد إليها" Icon={FasilaIcon} render={icon => <FasilaIcon size={icon.size} color={palette.accent} filled />} label={`عد إلى فاصلتك، ${pageName(id, fasila.part, fasila.page)}`} onPress={() => goTo(fasila, false)} tone="ink" />}
           <StandardButton kind="search" label="ابحث في الكتاب" onPress={() => setSheet('search')} />
           <IconButton name="الفهرس" Icon={List} label="فهرس الكتاب ومحفوظاته" onPress={() => setSheet('contents')} />
         </TopBar>
       </View>
-      {fasila && fasilaPage !== page && !actions && (
-        <Pressable onPress={() => goTo(fasila, false)} accessibilityRole="button" accessibilityLabel={`عد إلى فاصلتك، ${pageName(id, fasila.part, fasila.page)}`}
-          style={{ position: 'absolute', alignSelf: 'center', bottom: bottom - 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 40, borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }}>
-          <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
-          <View><FasilaIcon size={18} color={palette.accent} /></View>
-          <Text style={{ color: palette.ink, fontSize: 15 }}>{`عُد إلى فاصلتك · ${pageName(id, fasila.part, fasila.page)}`}</Text>
-        </Pressable>
-      )}
       {actions && spot && (
         <FloatingMenu at={actionsAt} label="أزرار الفقرة" onClose={() => setActions(null)} top={insets.top + 52} palette={palette}>
           <ActButton Icon={Bookmark} label={isSaved ? 'أزلها من المحفوظات' : 'احفظ الفقرة'} name="احفظ" palette={palette} on={isSaved} tint={palette.root} filled

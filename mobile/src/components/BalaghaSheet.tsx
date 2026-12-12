@@ -25,6 +25,7 @@ import { openMushaf, goTo } from '@/lib/ways';
 import { plainName } from '@shared/quran/balaghaTerms';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLoaded } from '@/lib/hooks/useLoaded';
+import { useSheetHead } from '@/ui/SheetHead';
 import { itqanParagraphTerm, itqanParagraphsAt } from '@shared/quran/balaghaBooks';
 
 // see docs/plans/balagha.md
@@ -36,6 +37,7 @@ const BOOK_NAMES: Record<Book, string> = { itqan: 'الإتقان للسيوطي
 
 export function BalaghaBody({ ayah, palette, onClose, inline = false, both = true, head = true, onShown }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; both?: boolean; head?: boolean; onShown?: (book: Book) => void }) {
   useBooks();
+  const sheetHead = useSheetHead();
   const itqanOn = bookState('itqan') === 'on';
   const kashshafOn = bookState('kashshaf') === 'on';
   const paragraphs = useMemo(() => (itqanOn ? [...itqanParagraphsAt(ayah)].sort((a, b) => Number(b.places === 1) - Number(a.places === 1)) : []), [ayah, itqanOn]);
@@ -63,7 +65,7 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
         <Sparkles size={20} color={palette.muted} />
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(number)}`}</Text>
       </View>}
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>{body}</ScrollView>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>{sheetHead}{body}</ScrollView>
     </View>
   );
 }

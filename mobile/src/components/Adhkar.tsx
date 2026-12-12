@@ -31,12 +31,12 @@ const REMINDER: Partial<Record<AdhkarOccasion, { time: AdhkarTime; label: string
   evening: { time: 'evening', label: 'تذكير بأذكار المساء بعد العصر' },
 };
 
-function QuranPage({ item, palette, onTap }: { item: Dhikr; palette: Palette; onTap?: () => void }) {
+function QuranPage({ item, palette }: { item: Dhikr; palette: Palette }) {
   if (item.content.kind !== 'quran') return null;
   return (
-    <View>
+    <View style={{ gap: 10 }}>
       {item.content.ranges.map(range => (
-        <AyatRange key={range.surah} from={`${range.surah}:${range.from}`} to={`${range.surah}:${range.to}`} palette={palette} onTap={onTap} />
+        <AyatRange key={range.surah} from={`${range.surah}:${range.from}`} to={`${range.surah}:${range.to}`} palette={palette} />
       ))}
     </View>
   );
@@ -49,7 +49,7 @@ export function DhikrBody({ item, palette, lit, virtue = true, onTap }: { item: 
     {saying.length
       ? <Preserved passage={saying} quran={palette.quote} lit={lit ? [lit] : []} band={bandTone(palette, 'mark')} selectable={!onTap}
           style={{ color: palette.ink, fontSize: 21, lineHeight: 40, textAlign: 'right' }} />
-      : <QuranPage item={item} palette={palette} onTap={onTap} />}
+      : <QuranPage item={item} palette={palette} />}
     {promise && item.content.kind === 'quran' && (
       <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
         «<Preserved passage={promise} quran={palette.quote} selectable={false} />»

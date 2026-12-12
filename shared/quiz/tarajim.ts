@@ -30,6 +30,7 @@ const PEOPLE = peopleJson as AppPerson[];
 const plain = (text: string) => text.replace(/[ً-ْٰـ]/g, '');
 const SKIP: Record<string, string> = virtueSkip.skip;
 const nameOf = (person: AppPerson) => (person.slug === 'prophet-muhammad' && !person.name.includes('ﷺ') ? `${person.name} ﷺ` : person.name);
+const ownName = (person: AppPerson) => (person.slug === 'prophet-muhammad' && person.fullName ? plain(person.fullName.text).split(' ')[0] : nameOf(person));
 
 const lineCache = new WeakMap<AppPerson[], Map<string, LineName[]>>();
 function linesOf(people: AppPerson[]) {
@@ -199,7 +200,7 @@ export function tieQuestions(people: AppPerson[] = PEOPLE): ChoiceQuestion[] {
       const kinds = new Set(ties.map(t => t.kind));
       const answer = TIE_KINDS.find(kind => kinds.has(kind))!;
       if (answer === 'accompanied') continue;
-      if (tieTold(nameOf(a), nameOf(b)) === answer) continue;
+      if (tieTold(ownName(a), ownName(b)) === answer) continue;
       if (answer === 'companion' && (a.slug === 'prophet-muhammad' || b.slug === 'prophet-muhammad')) continue;
       const kin = ties.find(t => t.kind === 'cousin')?.kin;
       const word = (kind: TieKind) => tieWord(kind, a.sex, b.sex, kin);

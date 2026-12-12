@@ -1,9 +1,10 @@
 import { memo, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
-import { ayahSlice, pageEnd, pageTop, rangeSlice, READING_LINES } from '@shared/quran/ayahSlice';
+import { ayahSlice, pageEnd, pageTop, READING_LINES } from '@shared/quran/ayahSlice';
 import MushafPageView, { type Checked, type Touch, type Write } from './MushafPageView';
-import { pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
+import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
+import LitAyat from './quran/text/LitAyat';
 import type { Palette } from '@/lib/theme';
 import { SURAH_TITLES } from '@shared/quran/surahNames';
 import { AyahMenuPress, type AyahMenuKeys } from '@/ui/AyahMenuPress';
@@ -74,33 +75,15 @@ export const PageTop = memo(function PageTop({ page, palette, lines = READING_LI
   );
 });
 
-export const AyatRange = memo(function AyatRange({ from, to, palette, onTap }: { from: string; to: string; palette: Palette; onTap?: () => void }) {
-  const [width, setWidth] = useState(0);
-  const parts = useMemo(() => {
-    const first = pageOfAyah(from);
-    const last = pageOfAyah(to);
-    if (!first || !last) return [];
-    return Array.from({ length: last - first + 1 }, (_, i) => first + i).flatMap(page => {
-      const data = pageData(page);
-      const model = pageModel(data, surahBefore(page));
-      const slice = rangeSlice(model.lines, data.items, from, to);
-      return slice ? [{ page, data, model, slice }] : [];
-    });
-  }, [from, to]);
-  const keys = useMemo(() => {
+export const AyatRange = memo(function AyatRange({ from, to, palette }: { from: string; to: string; palette: Palette }) {
+  const ayat = useMemo(() => {
     const [surah, first] = from.split(':').map(Number);
     const last = Number(to.split(':')[1]);
-    return Array.from({ length: last - first + 1 }, (_, i) => `${surah}:${first + i}`);
+    return Array.from({ length: last - first + 1 }, (_, i) => {
+      const key = `${surah}:${first + i}`;
+      return { key, words: ayahMushafWords(key), lit: [], number: first + i };
+    });
   }, [from, to]);
-  const touch = useMemo(() => (onTap ? (kind: Touch) => { if (kind === 'tap') onTap(); } : noTouch), [onTap]);
-  return (
-    <AyahMenuPress menu={keys}>
-    <View onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-      {width > 0 && parts.map(part => (
-        <MushafPageView key={part.page} page={part.page} data={part.data} model={part.model} palette={palette} width={width} height={width * PAGE_TEXT_RATIO}
-          top={surahBefore(part.page)} names={SURAH_TITLES} forgot={NONE} saved={NO_SAVES} onTouch={touch} slice={part.slice} />
-      ))}
-    </View>
-    </AyahMenuPress>
-  );
+  const keys = useMemo(() => ayat.map(ayah => ayah.key), [ayat]);
+  return <LitAyat ayat={ayat} menu={keys} palette={palette} />;
 });

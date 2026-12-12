@@ -135,12 +135,11 @@ import { mukhtarHeading } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
 import { mukhtarSource } from './MukhtarCard';
 import Preserved from '@/ui/Preserved';
-import { bandTone } from '@/lib/marks';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource } from './GharibSheet';
 import LitAyat from './quran/text/LitAyat';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
-import { TuhfaVerse } from '@/components/TuhfaVerse';
+import { TuhfaVerses } from '@/components/TuhfaVerse';
 import { PROPHET_STORY } from '@shared/quiz/prophetStory';
 import PhaseChart from './PhaseChart';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
@@ -336,7 +335,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     onMark?.(did);
   };
   const grades = <CardStrip>
-    <StripHalf Icon={done?.did === 'remembered' ? CircleCheck : Check} name="تذكّرتها" label="تذكّرتها" color={palette.green} on={done?.did === 'remembered'} onPress={() => mark('remembered')} />
+    <StripHalf Icon={Check} name="تذكّرتها" label="تذكّرتها" color={palette.green} on={done?.did === 'remembered'} onPress={() => mark('remembered')} />
     {!forgotten && <StripHalf rule Icon={LightbulbOff} name="نسيتها" label="نسيتها" color={palette.muted} on={done?.did === 'forgot'} onColor={palette.miss} onPress={() => mark('forgot')} />}
   </CardStrip>;
   const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
@@ -567,7 +566,7 @@ function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; 
         {passages.length > 0 && (
           <View style={{ borderTopWidth: 1, borderColor: `${palette.rule}55`, paddingTop: 12, gap: 10 }}>
             {passages.map((said, at) => (
-              <Preserved key={at} passage={said} quran={palette.quote} lit={[fact.text]} band={bandTone(palette, 'mark')}
+              <Preserved key={at} passage={said} quran={palette.quote}
                 style={{ color: palette.ink, fontSize: 19, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
             ))}
           </View>
@@ -1309,7 +1308,7 @@ function TuhfaPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label="افتح المنظومة" onPress={read} palette={palette} />}
       source={sourcesOf([{ book: TUHFA.title, author: TUHFA.by, at: passage.verses.length > 1 ? `الأبيات ${num(first)}–${num(passage.verses.at(-1)!.number)}` : `البيت ${num(first)}` }])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
-        {passage.verses.map(verse => <TuhfaVerse key={verse.number} verse={verse} marked={false} palette={palette} />)}
+        <TuhfaVerses verses={passage.verses} palette={palette} />
         {passage.letters && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 10 }} />
           <Text accessibilityLabel={`حروف الحكم: ${[...passage.letters].join('، ')}`} style={{ color: palette.ink, fontSize: 20, letterSpacing: 6, textAlign: 'right' }}>{[...passage.letters].join(' ')}</Text>
@@ -1749,7 +1748,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const shownIds = new Set(rendered);
   const inFeed = (item: SavedItem) => {
     const kind = bookmarkKind(item);
-    if (kind === 'card') { const card = cardOfBookmark(item.id); return !!card && shownIds.has(`${card.kind}:${card.item}`); }
+    if (kind === 'card') return [...shownIds].some(id => { const at = id.indexOf(':'); return at > 0 && cardMenuSaveId(id.slice(0, at), id.slice(at + 1)) === item.id; });
     if (kind === 'tree') return shownIds.has(item.id) || treeList().some(piece => shownIds.has(piece.id) && aliasesOf(piece).includes(item.id));
     if (kind === 'compare') return [...shownIds].some(id => savedAs(id, [item]).length > 0);
     return false;

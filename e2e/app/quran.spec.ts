@@ -98,6 +98,21 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
     await expect(page.getByText(/^قال /)).toHaveCount(0);
     await expect(page.getByText(/(^|[\s«(])[وف]?قيل/)).toHaveCount(0);
   }
+  // Owner, 2026-12-12: al-Sa'di's «who · book» line under the darknesses shows only once all his words have come.
+  const darkness = () => page.evaluate(last => {
+    const bare = (value: string) => value.replace(/[\u064B-\u0652]/g, '');
+    const seen = (element: Element | null) => { let opacity = 1; for (let at = element; at; at = at.parentElement) opacity *= Number(getComputedStyle(at).opacity); return opacity; };
+    const lastPart = [...document.querySelectorAll('div')].find(each => each.childElementCount === 0 && bare(each.textContent ?? '') === bare(last));
+    const source = lastPart?.parentElement?.parentElement?.lastElementChild ?? null;
+    return { last: seen(lastPart ?? null), source: seen(source) };
+  }, 'ثم فوق ذلك ظلمة الليل البهيم، فاشتدت الظلمة جدا');
+  await page.getByRole('tab', { name: 'سحاب', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'سحاب', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'ظلمات بعضها فوق بعض', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'ظلمات بعضها فوق بعض', exact: true })).toHaveAttribute('aria-selected', 'true');
+  expect((await darkness()).source).toBeLessThan(0.5);
+  await expect.poll(async () => (await darkness()).source, { timeout: 10_000 }).toBeGreaterThan(0.9);
+  expect((await darkness()).last).toBeGreaterThan(0.9);
   await page.getByRole('tab', { name: 'فما له من نور', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'فما له من نور', exact: true })).toHaveAttribute('aria-selected', 'true');
   await page.waitForTimeout(800); // the glide to the stop ends; a wheel mid-glide is lost to it

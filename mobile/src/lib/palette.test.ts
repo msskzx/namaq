@@ -82,6 +82,13 @@ describe('text colours against what they sit on (WCAG 1.4.3)', () => {
     expect(faint).toEqual([]);
   });
 
+  it(`edges a picked choice at ${WCAG_1_4_11_NON_TEXT_MINIMUM}:1 or more from every surface it sits on (owner 2026-12-12, WCAG 1.4.11)`, () => {
+    const faint = PALETTES.flatMap(({ name, palette }) => surfacesOf(palette).filter(surface => surface.name !== 'glass')
+      .filter(surface => contrastRatio(palette.markEdge, surface.colour) < WCAG_1_4_11_NON_TEXT_MINIMUM)
+      .map(surface => `${name}: markEdge on ${surface.name}`));
+    expect(faint).toEqual([]);
+  });
+
   it(`keeps every text colour at ${WCAG_1_4_3_TEXT_MINIMUM}:1 or more on every surface, and the ink on every band`, () => {
     expect([...new Set(PALETTES.flatMap(failing))]).toEqual([]);
   });

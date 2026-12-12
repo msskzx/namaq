@@ -30,7 +30,6 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `OpeningRows` | ‹›:1 | [المصحف عند آية](mushaf.md) | [components/OpeningRows.tsx:68](../../mobile/src/components/OpeningRows.tsx#L68) |
-| `TreePost` | (open) | [متشابهات القرآن](branches.md) | [components/TreePost.tsx:26](../../mobile/src/components/TreePost.tsx#L26) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:116](../../mobile/src/components/battles/BattleParts.tsx#L116) |
 | `AyahScreen` | (back) | [الرئيسية](home.md) | [screens/ayah.tsx:76](../../mobile/src/screens/ayah.tsx#L76) |
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:83](../../mobile/src/screens/ayah.tsx#L83) |

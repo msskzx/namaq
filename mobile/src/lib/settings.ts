@@ -38,6 +38,8 @@ export const mushafSpread = setting('mushaf-spread', true, isBoolean);
 
 export const haptics = setting('haptics', true, isBoolean);
 
+export const sceneSounds = setting('scene-sounds', true, isBoolean);
+
 export const quizPageBefore = setting('quiz-page-before', false, isBoolean);
 
 export const penRule = setting<PenRule>('pen-rule', 'whole', isPenRule);
@@ -52,7 +54,6 @@ export type BranchView = 'tree' | 'matrix';
 
 export const markMode = setting<MarkMode>('word-marks', 'kinds', isMarkMode);
 
-export const connectors = setting('branches-connectors', false, isBoolean);
 
 export const besideLayout = setting('compare-beside', false, isBoolean);
 

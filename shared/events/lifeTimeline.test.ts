@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { AppLifeEntry } from './life';
-import { lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, stripLabels } from './lifeTimeline';
+import type { AppLife, AppLifeEntry } from './life';
+import { lifeColumns, lifeFilters, lifeItems, lifeRail, lifeStrip, personLifeItems, stripLabels } from './lifeTimeline';
+import type { AppBattle } from '../battles/battle';
+import type { AppPerson } from '../tarajim';
 import data from '../data/events/life.json';
+import battlesData from '../data/battles/battles.json';
+import peopleData from '../data/tarajim/people.json';
 
 const entry = (slug: string, kind: AppLifeEntry['kind'], year?: number): AppLifeEntry =>
   ({ kind, slug, name: slug, year: year === undefined ? undefined : { value: year, refs: [] }, refs: [] });
@@ -60,5 +64,50 @@ describe('a life on the timeline', () => {
     const twice = lifeItems([{ ...entry('uhud', 'battle', 3), refs: [{ text: 'أ', cite: '١' }] }, { ...entry('uhud', 'battle', 3), refs: [{ text: 'ب', cite: '٢' }] }], slug => kinds[slug]);
     expect(twice).toHaveLength(1);
     expect(twice[0].refs.map(ref => ref.text)).toEqual(['أ', 'ب']);
+  });
+});
+
+describe("the battles a person's own entry says he attended", () => {
+  const battles = (peopleData as AppPerson[]).filter(person => person.battles.length);
+  const byslug = new Map((battlesData as AppBattle[]).map(battle => [battle.slug, battle]));
+  const life = (person: AppPerson) => personLifeItems(person, (data as AppLife)[person.slug] ?? [], slug => byslug.get(slug));
+
+  it('draws every one whose battle page gives a cited year, in that year, so «شهد» and the timeline never disagree', () => {
+    for (const person of battles) {
+      const items = life(person);
+      for (const link of person.battles) {
+        const year = byslug.get(link.slug)?.year;
+        const item = items.find(each => each.key === `battle:${link.slug}`);
+        if (!year) continue;
+        expect(item?.year, `${person.slug} ${link.slug}`).toBe(year.value);
+        expect(item!.refs.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('keeps a disputed attendance marked on the timeline, as the «شهد» line marks it', () => {
+    const najjari = (peopleData as AppPerson[]).find(person => person.slug === 'abdullah-ibn-zayd-al-najjari')!;
+    const items = life(najjari);
+    const badr = items.find(item => item.key === 'battle:badr')!;
+    const uhud = items.find(item => item.key === 'battle:uhud')!;
+    expect([badr.year, badr.disputed]).toEqual([byslug.get('badr')!.year!.value, true]);
+    expect([uhud.year, uhud.disputed]).toEqual([byslug.get('uhud')!.year!.value, undefined]);
+    expect(uhud.refs[0].text).toContain('أحدي');
+    for (const person of battles) {
+      for (const link of person.battles.filter(each => each.disputed && byslug.get(each.slug)?.year)) {
+        expect(life(person).find(item => item.key === `battle:${link.slug}`)?.disputed, `${person.slug} ${link.slug}`).toBe(true);
+      }
+    }
+  });
+
+  it('leaves off a battle with no cited year, and adds the entry\'s sentence to a battle the battle page already lists him in', () => {
+    const person = { ...(peopleData as AppPerson[])[0], battles: [
+      { id: 'x', text: 'شهد بدرا', refs: [{ volume: 1, page: '1' }], by: [], slug: 'badr', name: 'بدر', inApp: false },
+      { id: 'y', text: 'شهد القادسية', refs: [{ volume: 1, page: '2' }], by: [], slug: 'nowhen', name: 'لا سنة', inApp: false },
+    ], died: { year: [], month: [], age: [], place: [] } } as AppPerson;
+    const badrPage = { name: 'غزوة بدر', kind: { value: 'غزوة', refs: [] }, year: { value: 2, refs: [] } };
+    const items = personLifeItems(person, [{ ...entry('badr', 'battle', 2), refs: [{ text: 'من الكتالوج', cite: '١' }] }], slug => (slug === 'badr' ? badrPage : { name: 'لا سنة' }));
+    expect(items.map(item => [item.key, item.kind, item.year])).toEqual([['battle:badr', 'ghazwah', 2]]);
+    expect(items[0].refs.map(ref => ref.text)).toEqual(['من الكتالوج', 'شهد بدرا']);
   });
 });

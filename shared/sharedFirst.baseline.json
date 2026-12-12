@@ -32,7 +32,7 @@
     "mobile/src/components/quran/text/AyahFlow.tsx": 1,
     "mobile/src/components/quran/text/WriteBoxes.tsx": 1,
     "mobile/src/lib/useWriteBoxes.tsx": 1,
-    "mobile/src/screens/book.tsx": 8,
+    "mobile/src/screens/book.tsx": 6,
     "mobile/src/screens/quiz/party/code.tsx": 1,
     "mobile/src/screens/tuhfa.tsx": 1
   },
@@ -45,7 +45,7 @@
     "mobile/src/components/CrashScreen.tsx": 1,
     "mobile/src/components/ListenBar.tsx": 1,
     "mobile/src/components/ListenSheet.tsx": 4,
-    "mobile/src/components/MatrixCard.tsx": 4,
+    "mobile/src/components/MatrixCard.tsx": 3,
     "mobile/src/components/Memorized.tsx": 7,
     "mobile/src/components/PageVideo.tsx": 1,
     "mobile/src/components/QuestionDots.tsx": 1,
@@ -62,7 +62,7 @@
     "mobile/src/components/VideoSheet.tsx": 2,
     "mobile/src/components/WordSheet.tsx": 1,
     "mobile/src/lib/theme.ts": 1,
-    "mobile/src/screens/book.tsx": 3,
+    "mobile/src/screens/book.tsx": 2,
     "mobile/src/screens/quiz/party/code.tsx": 5
   },
   "webControls": {

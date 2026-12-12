@@ -133,7 +133,7 @@ const theIfk = {
             { text: sahih('bukhari', 4141, 9094, 9155), speaker: { person: "aisha-bint-abi-bakr", name: "عائشة" }, lead: sahih('bukhari', 4141, 9094, 9111), teller: true },
             { text: sahih('bukhari', 4141, 9156, 9221), speaker: { person: "abu-bakr-as-siddiq", name: "أبي" }, lead: sahih('bukhari', 4141, 9156, 9170) },
             { text: sahih('bukhari', 4141, 9222, 9278), speaker: { person: "aisha-bint-abi-bakr", name: "عائشة" }, lead: sahih('bukhari', 4141, 9222, 9239), teller: true },
-            { text: sahih('bukhari', 4141, 9279, 9345), speaker: { name: "أمي" }, lead: sahih('bukhari', 4141, 9279, 9294) },
+            { text: sahih('bukhari', 4141, 9279, 9345), speaker: { name: "أمي", who: "أم رومان" }, lead: sahih('bukhari', 4141, 9279, 9294) },
           ] },
         { title: "«فصبر جميل والله المستعان على ما تصفون»", text: sahih('bukhari', 4141, 9346, 10247), people: ['aisha-bint-abi-bakr'],
           turns: [
@@ -147,7 +147,7 @@ const theIfk = {
         { title: "«أما الله فقد برأك»", text: sahih('bukhari', 4141, 10560, 10985), people: ['prophet-muhammad', 'aisha-bint-abi-bakr'],
           turns: [
             { text: sahih('bukhari', 4141, 10560, 10717), speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: sahih('bukhari', 4141, 10560, 10671) },
-            { text: sahih('bukhari', 4141, 10718, 10765), speaker: { name: "أمي" }, lead: sahih('bukhari', 4141, 10718, 10748) },
+            { text: sahih('bukhari', 4141, 10718, 10765), speaker: { name: "أمي", who: "أم رومان" }, lead: sahih('bukhari', 4141, 10718, 10748) },
             { text: sahih('bukhari', 4141, 10766, 10848), speaker: { person: "aisha-bint-abi-bakr", name: "عائشة" }, lead: sahih('bukhari', 4141, 10766, 10775), teller: true },
             { text: sahih('bukhari', 4141, 10849, 10985) },
           ] },

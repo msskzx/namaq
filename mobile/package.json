@@ -1,8 +1,9 @@
 {
   "name": "namaq-app",
   "version": "0.1.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
+    "@expo/metro-runtime": "~58.0.19",
     "@shopify/react-native-skia": "2.14.0",
     "adhan": "^4.4.6",
     "d3-force": "^3.0.1",

@@ -27,6 +27,14 @@ test('a book opens from the shelf, its فاصلة stays on its page while the re
     await expect(page.getByRole('toolbar', { name: 'أزرار الفقرة' })).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
   await expect(page.getByRole('toolbar', { name: 'أزرار الفقرة' }).getByRole('button', { name: /الفاصلة/ })).toHaveCount(0);
+
+  // A saved paragraph goes into the one list of saved things, which «مدونتي» reads (owner, 2026-12-12).
+  await page.getByRole('toolbar', { name: 'أزرار الفقرة' }).getByRole('button', { name: 'احفظ الفقرة' }).click();
+  await expect.poll(async () => (await stored<{ id: string }[]>(page, 'bookmarks'))?.map(item => item.id)).toEqual([expect.stringMatching(/^text:sadi:p\d+\.\d+$/)]);
+  await expect(async () => {
+    await longPress(page, paragraph);
+    await expect(page.getByRole('toolbar', { name: 'أزرار الفقرة' }).getByRole('button', { name: 'أزلها من المحفوظات' })).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
 });
 
 test('the search finds a word in the book whatever its vowel marks, and opens its page', async ({ page }) => {

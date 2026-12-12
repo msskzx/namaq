@@ -1,4 +1,4 @@
-export type Prophet = { slug: string; name: string; nameEn: string; of?: string; title?: string; honor?: string };
+export type Prophet = { slug: string; name: string; nameEn: string; of?: string; title?: string; honor?: string; shown?: string };
 
 export const PROPHETS: Prophet[] = [
   { slug: 'adam', name: 'آدم', nameEn: 'Adam' },
@@ -23,10 +23,10 @@ export const PROPHETS: Prophet[] = [
   { slug: 'zakariyya', name: 'زكريا', nameEn: 'Zakariyya' },
   { slug: 'yahya', name: 'يحيى', nameEn: 'Yahya' },
   { slug: 'isa', name: 'عيسى', nameEn: 'Isa' },
-  { slug: 'muhammad', name: 'محمد', honor: 'ﷺ', nameEn: 'Muhammad', title: 'سيرة النبي ﷺ في القرآن' },
+  { slug: 'muhammad', name: 'محمد', honor: 'ﷺ', shown: 'رسول الله ﷺ', nameEn: 'Muhammad', title: 'سيرة النبي ﷺ في القرآن' },
 ];
 
-export const prophetName = (prophet: Prophet) => `${prophet.name} ${prophet.honor ?? 'عليه السلام'}`;
+export const prophetName = (prophet: Prophet) => prophet.shown ?? `${prophet.name} ${prophet.honor ?? 'عليه السلام'}`;
 
 export const findProphet = (slug: string) => PROPHETS.find(p => p.slug === slug);
 

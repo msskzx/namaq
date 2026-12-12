@@ -225,8 +225,8 @@ export function tarajimCardOf(kind: string, item: string): TarajimCard | null {
 }
 
 /** A person's «حياته» rows (shared/events/lifeTimeline.ts), as the app's lib/life.ts reads them. */
-export const personLife = (person: AppPerson): LifeItem[] => personLifeItems(person, (lifeData as AppLife)[person.slug] ?? [], slug => battleKinds.get(slug));
-const battleKinds = new Map((battlesData as AppBattle[]).map(battle => [battle.slug, battle.kind?.value]));
+export const personLife = (person: AppPerson): LifeItem[] => personLifeItems(person, (lifeData as AppLife)[person.slug] ?? [], slug => battlesBySlug.get(slug));
+const battlesBySlug = new Map((battlesData as AppBattle[]).map(battle => [battle.slug, battle]));
 
 /** What the person page draws for someone whose entry is converted: his name as the book writes it, his nasab tree, his life and his ties. */
 export type DrawingsView = PersonHead & { fullName?: string; nasab: NasabView; life: LifeItem[]; ties?: TiesView };

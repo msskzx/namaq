@@ -320,6 +320,19 @@ describe('checkModel', () => {
     expect(issuesFor(office({})).join()).toMatch(/office needs a classified kind/);
   });
 
+  it('accepts a tie to an ayah of the mushaf and fails one that names no ayah', () => {
+    const tie = (predicate: 'REVEALED_ABOUT' | 'ABOUT_AYAH', value: object) => (f: UnitFile) => {
+      f.assertions.push({ id: 'a2', subject: 'm1', predicate, value: { spans: ['sp1'], ...value } as never, restsOn: ['st1'], status: 'PROPOSED' });
+    };
+    expect(issuesFor(tie('REVEALED_ABOUT', { classified: '33:37' }))).toEqual([]);
+    expect(issuesFor(tie('ABOUT_AYAH', { classified: '114:6' }))).toEqual([]);
+    expect(issuesFor(tie('ABOUT_AYAH', { classified: '114:7' })).join()).toMatch(/114:7 is not an ayah of the mushaf/);
+    expect(issuesFor(tie('REVEALED_ABOUT', { classified: '115:1' })).join()).toMatch(/115:1 is not an ayah/);
+    expect(issuesFor(tie('REVEALED_ABOUT', { classified: '2:0' })).join()).toMatch(/2:0 is not an ayah/);
+    expect(issuesFor(tie('REVEALED_ABOUT', { classified: 'al-ahzab 37' })).join()).toMatch(/is not an ayah/);
+    expect(issuesFor(tie('ABOUT_AYAH', {})).join()).toMatch(/ABOUT_AYAH needs its ayah as classified surah:ayah/);
+  });
+
   it('takes an event identification for the object of a participation and checks its slug', () => {
     const participation = (identification: object) => (f: UnitFile) => {
       f.mentions.push({ id: 'm2', parent: 'sp1', exact: 'العَوَّامِ', occurrence: 1, role: 'REFERENT' });

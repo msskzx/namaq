@@ -22,6 +22,7 @@ import WordChips from '@/ui/WordChips';
 import { SheetWord } from './WordSheet';
 import { FEATURE_ICON } from './featureIcons';
 import Pager from '@/ui/Pager';
+import { SheetHead } from '@/ui/SheetHead';
 
 export type AyahPart = 'tafsir' | 'irab' | 'meaning' | 'balagha' | 'readings' | 'trees' | 'compare' | 'places';
 export type AyahSheetOpen = { key: string; part: AyahPart; word?: number };
@@ -64,20 +65,22 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
   const [surah, ayah] = key.split(':').map(Number);
   useBooks();
   const sadi = bookState('sadi') === 'on';
-  const run = useMemo(() => (part === 'tafsir' && sadi ? tafsirSadiOf(key) : null), [part, sadi, key]);
+  const run = useMemo(() => (sadi ? tafsirSadiOf(key) : null), [sadi, key]);
+  const headOf = (page: AyahPart) => (
+    <>
+      <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16, paddingHorizontal: 2, paddingTop: 8, textAlign: 'right' }}>
+        {`${surahNames[surah] ?? num(surah)} ${page === 'tafsir' && run && run.from !== run.to ? `${num(run.from)}–${num(run.to)}` : num(ayah)}`}
+      </Text>
+      {WORD_PARTS.has(page) && words.length > 0 && (
+        <WordChips words={words} picked={word} onPick={setWord} dashed={page === 'irab' ? irabHeadWord(key, word) : undefined} palette={palette} />
+      )}
+    </>
+  );
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>
       <StripTabs labels={parts.map(each => each.name)} icons={parts.map(each => each.Icon)} at={at} onPick={i => setPart(parts[i].part)} palette={palette} />
-      <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16, paddingHorizontal: 18, paddingTop: 8, paddingBottom: 6, textAlign: 'right' }}>
-        {`${surahNames[surah] ?? num(surah)} ${run && run.from !== run.to ? `${num(run.from)}–${num(run.to)}` : num(ayah)}`}
-      </Text>
-      {WORD_PARTS.has(part) && words.length > 0 && (
-        <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
-          <WordChips words={words} picked={word} onPick={setWord} dashed={part === 'irab' ? irabHeadWord(key, word) : undefined} palette={palette} />
-        </View>
-      )}
       <Pager data={parts} index={at} onIndex={i => setPart(parts[i].part)} keyOf={each => each.part} locked={part === 'trees'}
-        renderPage={each => <PartBody part={each.part} ayahKey={key} word={word} onWord={setWord} onClose={onClose} palette={palette} />} />
+        renderPage={each => <SheetHead.Provider value={headOf(each.part)}><PartBody part={each.part} ayahKey={key} word={word} onWord={setWord} onClose={onClose} palette={palette} /></SheetHead.Provider>} />
     </View>
   );
 }
@@ -85,7 +88,7 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
 function PartBody({ part, ayahKey: key, word, onWord, onClose, palette }: { part: AyahPart; ayahKey: string; word: number; onWord: (word: number) => void; onClose: () => void; palette: Palette }) {
   switch (part) {
     case 'tafsir': case 'readings': case 'trees': case 'compare':
-      return <PreviewBody key={part} preview={{ kind: part === 'readings' ? 'readings' : part, key }} onClose={onClose} head={false} palette={palette} />;
+      return <PreviewBody key={part} preview={{ kind: part === 'readings' ? 'readings' : part, key }} onClose={onClose} palette={palette} />;
     case 'irab':
       return <IrabBody target={{ key, word }} onPick={onWord} chips={false} head={false} onClose={onClose} palette={palette} />;
     case 'meaning':

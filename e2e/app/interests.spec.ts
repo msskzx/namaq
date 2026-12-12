@@ -1,4 +1,5 @@
 import { expect, open, test } from './fixtures';
+import { isCardBookmark } from '../../shared/bookmarkKind';
 
 const stored = (page: import('@playwright/test').Page, key: string) => page.evaluate(name => localStorage.getItem(name), key);
 
@@ -45,7 +46,8 @@ test.describe('with balagha and the sira picked', () => {
     await save.scrollIntoViewIfNeeded();
     await save.click();
     const bookmarks = await stored(page, 'bookmarks');
-    expect(bookmarks).toContain('card:');
+    const ids = (JSON.parse(bookmarks ?? '[]') as { id: string }[]).map(b => b.id);
+    expect(ids.some(isCardBookmark)).toBe(true);
     await page.getByRole('radio', { name: 'لك', exact: true }).click();
     const more = page.getByRole('button', { name: 'خيارات البطاقة' }).first();
     await more.scrollIntoViewIfNeeded();
