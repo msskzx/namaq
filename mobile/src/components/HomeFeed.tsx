@@ -1395,9 +1395,10 @@ const AyahNotePost = memo(function AyahNotePost({ kind, id, day, palette }: { ki
     <Post palette={palette} head={<PostHead Icon={head.Icon} title={head.title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={NOTE_TOPICS[kind]} palette={palette} />}
         open={<OpenButton label={`افتح صفحة الآية، ${head.open}`} onPress={show} palette={palette} />}
         source={tafsir ? tafsirSources(tafsir) : kind === 'balagha' ? undefined : sourcesOf(note.sources)}>
-        {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} named={false} bare palette={palette} /></View> : <View style={{ paddingVertical: 10, paddingHorizontal: 14, gap: 10 }}>
-          {kind === 'balagha' ? <BalaghaBody inline both={false} ayah={note.key} palette={palette} />
-            : 'word' in note ? <IrabBody inline target={{ key: note.key, word: note.word }} palette={palette} />
+        {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} named={false} bare palette={palette} /></View>
+          : kind === 'balagha' ? <View style={{ paddingHorizontal: 14 }}><BalaghaBody inline both={false} ayah={note.key} palette={palette} /></View>
+          : <View style={{ paddingVertical: 10, paddingHorizontal: 14, gap: 10 }}>
+          {'word' in note ? <IrabBody inline target={{ key: note.key, word: note.word }} palette={palette} />
             : tafsir ? <>
               {!sadiQuotesWhole(note.key, ayahMushafWords(note.key)) && (
                 <View style={{ borderBottomWidth: 1, borderBottomColor: palette.rule, paddingBottom: 10 }}>

@@ -2292,7 +2292,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1425,
+  "line": 1426,
   "owner": "HadithTermPost",
   "key": "open",
   "label": "افتح مصطلحات الحديث",
@@ -2306,7 +2306,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1426,
+  "line": 1427,
   "owner": "HadithTermPost",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -2320,7 +2320,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1440,
+  "line": 1441,
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الأذكار",
@@ -2334,7 +2334,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1441,
+  "line": 1442,
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الذكر في الأذكار",
@@ -2348,7 +2348,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1694,
+  "line": 1695,
   "owner": "Feed",
   "key": "review",
   "label": null,

@@ -1,4 +1,5 @@
 import { expect, open, test } from './fixtures';
+import { nowPage } from '../../mobile/src/lib/later';
 
 test.use({ seed: { 'tour-seen': null } });
 
@@ -11,10 +12,14 @@ test('the first launch tour steps through to the home page', async ({ page }) =>
   const next = page.getByRole('button', { name: 'التالي', exact: true });
   await next.click();
   await expect(page.getByText('اسحب الشجرة واضغط غصنًا')).toBeVisible();
-  // No step asks for a default view any more (owner, 2026-11-23): the tree is followed by a prophet's story.
+  // No step asks for a default view any more (owner, 2026-11-23): the tree is followed by a prophet's story where the
+  // stories page ships, and by recite mode on main, which keeps the page for release 2 (owner, 2026-12-08, #1518).
+  if (nowPage('/prophets')) {
+    await next.click();
+    await expect(page.getByText('اضغط نقطة لترى آياتها')).toBeVisible();
+  }
   await next.click();
-  await expect(page.getByText('اضغط نقطة لترى آياتها')).toBeVisible();
-  await next.click();
+  await expect(page.getByText('اضغط لتظهر الآية التالية')).toBeVisible();
   const home = page.getByRole('button', { name: 'إلى الرئيسية', exact: true });
   await home.click();
   await expect(page.getByRole('button', { name: 'الإعدادات' })).toBeVisible();
