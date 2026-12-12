@@ -3,7 +3,7 @@
 import { HADITH_BOOKS, ID_KINDS, kindOf, LINK_TYPES, type Link, type LinkIndex } from '@shared/links';
 import { MUSHAF } from '@shared/data/quran/mushaf';
 import { ayahWordsOf } from '@shared/quran/quranText/ayahWords';
-import { UNPROFILED_PEOPLE } from './unprofiled';
+import { loadIdentities } from './identity';
 import { isHadithSource, legacyUnreviewed, type Catalog, type CatalogReportSource, type CatalogStoryEvidence, type Provenance } from './types';
 
 /** A link as written on one record: from that record to another, with what says so. */
@@ -22,7 +22,6 @@ export interface LinkProblem {
 }
 
 /** Relatives with no record of their own stay a plain name on the page that names them: the links leave them out. */
-const UNPROFILED: ReadonlySet<string> = new Set([...UNPROFILED_PEOPLE].map(slug => `person:${slug}`));
 
 /** Every ayah id in mushaf order, read from the Madina pages (the one Quran text). */
 const AYAH_IDS = Object.keys(ayahWordsOf(MUSHAF)).map(key => `ayah:${key}`);
@@ -57,17 +56,6 @@ const evidenceSrc = (evidence: CatalogStoryEvidence) =>
 function writtenLinks(catalog: Catalog, problems: LinkProblem[]): Written[] {
   const links: Written[] = [];
   const cross = (from: string, t: string, to: string, src: readonly string[], at?: string) => links.push({ from, t, to, src, at });
-
-  // see docs/person-ties.md
-  for (const person of catalog.people) {
-    const id = `person:${person.slug}`;
-    for (const ayah of person.ayat ?? []) {
-      const key = `ayah:${ayah.surah}:${ayah.ayah}`;
-      cross(id, ayah.kind, key, claimsSrc(ayah.claims));
-      // The others the source names with him (revealedAbout.with) are tied to the ayah on his record.
-      for (const other of ayah.revealedAbout?.with ?? []) cross(`person:${other}`, ayah.kind, key, claimsSrc(ayah.claims), id);
-    }
-  }
 
   const places = new Map((catalog.places ?? []).map(place => [place.slug, place]));
   for (const battle of catalog.battles) {
@@ -119,9 +107,9 @@ function writtenLinks(catalog: Catalog, problems: LinkProblem[]): Written[] {
 }
 
 /** What the build refuses: an end that names nothing, a type nobody defined, a link with no source. */
-function problemsOf(links: readonly Written[], catalog: Catalog, unprofiled: ReadonlySet<string>): LinkProblem[] {
+function problemsOf(links: readonly Written[], catalog: Catalog, people: ReadonlySet<string>): LinkProblem[] {
   const known = new Set([
-    ...catalog.people.map(person => `person:${person.slug}`),
+    ...[...people].map(slug => `person:${slug}`),
     ...catalog.battles.map(battle => `battle:${battle.slug}`),
     ...catalog.events.map(event => `event:${event.slug}`),
     ...catalog.utterances.map(utterance => `utterance:${utterance.slug}`),
@@ -134,9 +122,7 @@ function problemsOf(links: readonly Written[], catalog: Catalog, unprofiled: Rea
     return kindOf(id) === 'hadith' ? books.has(book) && /^[1-9]\d*$/.test(number ?? '') : known.has(id);
   };
   const problems: LinkProblem[] = [];
-  for (const id of unprofiled) if (known.has(id)) problems.push({ at: id, message: 'has a record now: take it off UNPROFILED_PEOPLE' });
   for (const link of links) {
-    if (unprofiled.has(link.from) || unprofiled.has(link.to)) continue;
     const at = `${link.from} ${link.t} ${link.to}`;
     for (const end of [link.from, link.to]) {
       if (!(ID_KINDS as readonly string[]).includes(kindOf(end))) problems.push({ at, message: `${end} has no known kind` });
@@ -152,11 +138,10 @@ function problemsOf(links: readonly Written[], catalog: Catalog, unprofiled: Rea
  * Every record's links both ways, sorted so each build writes the same file. The same link written twice (two records,
  * or two reports of one story) is kept once with every source behind it.
  */
-export function appLinks(catalog: Catalog, unprofiled: ReadonlySet<string> = UNPROFILED): { links: LinkIndex; problems: LinkProblem[] } {
+export function appLinks(catalog: Catalog, people: ReadonlySet<string> = new Set(loadIdentities().keys())): { links: LinkIndex; problems: LinkProblem[] } {
   const problems: LinkProblem[] = [];
   const all = writtenLinks(catalog, problems);
-  problems.push(...problemsOf(all, catalog, unprofiled));
-  const written = all.filter(link => !unprofiled.has(link.from) && !unprofiled.has(link.to));
+  problems.push(...problemsOf(all, catalog, people));
   const byEnd = new Map<string, Map<string, { t: string; to: string; src: Set<string>; at: Set<string> }>>();
   const add = (end: string, t: string, to: string, src: readonly string[], at: string) => {
     const links = byEnd.get(end) ?? byEnd.set(end, new Map()).get(end)!;
@@ -165,7 +150,7 @@ export function appLinks(catalog: Catalog, unprofiled: ReadonlySet<string> = UNP
     src.forEach(each => link.src.add(each));
     link.at.add(at);
   };
-  for (const link of written) {
+  for (const link of all) {
     add(link.from, link.t, link.to, link.src, link.at ?? link.from);
     add(link.to, link.t, link.from, link.src, link.at ?? link.from);
   }

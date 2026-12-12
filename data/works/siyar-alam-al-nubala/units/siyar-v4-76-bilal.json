@@ -1388,6 +1388,18 @@
         }
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "i_bl_saad2",
+      "mention": "m_bl_saad2",
+      "agent": "saad-ibn-abi-waqqas",
+      "basis": [
+        {
+          "span": "siyar-v4-5-saad-ibn-abi-waqqas#sp_sd_anam_isnad",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
     }
   ],
   "assertions": [

@@ -35,8 +35,8 @@ describe('battle moments', () => {
     expect(moment.grading).toMatch(/البخاري|مسلم/);
   });
 
-  it('names only people the catalog has', () => {
-    const people = new Set(readdirSync('data/catalog/people').map(file => file.replace(/\.ts$/, '')));
+  it('names only people with a record (docs/person-identity.md)', () => {
+    const people = new Set(readdirSync('data/entities/people').map(file => file.replace(/\.json$/, '')));
     expect(moments.flatMap(moment => moment.people).filter(slug => !people.has(slug))).toEqual([]);
   });
 });

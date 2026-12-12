@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '@/lib/catalog/loadCatalog';
 import { validateCatalog } from '@/lib/catalog/validateCatalog';
+import { loadIdentities } from '@/lib/catalog/identity';
 import { legacyUnreviewed, UTTERANCE_KINDS, type CatalogUtterance, type Provenance } from '@/lib/catalog/types';
 
 type Claim = { key: string; field?: string; citations: { excerptArabic: string }[] };
@@ -33,7 +34,7 @@ const base: CatalogUtterance = {
   fields: {},
 };
 const only = (utterance: CatalogUtterance) =>
-  validateCatalog({ people: [], battles: [], events: [], utterances: [utterance] }, known);
+  validateCatalog({ battles: [], events: [], utterances: [utterance] }, known);
 
 describe('the utterance catalog', () => {
   it('has both kinds in use', () => {
@@ -94,10 +95,10 @@ describe('the utterance catalog', () => {
   });
 
   // A poet with no subject is the common case in the sira's verse, and keeping
-  // him out of the people catalog is the point of speakerName.
+  // him out of the person records is the point of speakerName.
   it('keeps the unnamed poets as text rather than as subjects', () => {
     const byName = utterances.filter((utterance) => utterance.fields.speakerName);
-    const authored = new Set(catalog.people.map((person) => person.slug));
+    const authored = new Set(loadIdentities().keys());
 
     expect(byName.length).toBeGreaterThan(0);
     for (const utterance of byName) {

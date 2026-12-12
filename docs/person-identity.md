@@ -15,17 +15,18 @@ Owner, 2026-11-30 (data plan step 5): a person's name and sex live in one place,
 - `name` is the name the app shows. Today's names were carried over word for word when the records were made, so nothing a
   reader sees changed. Choosing each name from a place in the book is a later step, and the owner sees every name that
   would change first.
-- `sex` is in the record of every catalog person, moved from the catalog file as it was. It keeps its claims from a
-  history batch, or `legacy-unreviewed` when no source is cited yet. A person who has an entry of their own and no catalog
-  file has no `sex` in the record, because the entry states it. Where an entry and a record both give a sex, the entry is
+- `sex` is in the record of every person the old catalog held, moved from its file as it was. It keeps its claims from
+  a history batch, or `legacy-unreviewed` when no source is cited yet. Other people have no `sex` in the record: their
+  entry or the words around their mentions state it. Where an entry and a record both give a sex, the entry is
   read first, and the two never disagree (the test fails when they do).
 
 ## Who reads it
 
-- `loadCatalog` gives each catalog person the record's name and sex (`withIdentity` in `src/lib/catalog/identity.ts`).
-  That is why a file under `data/catalog/people/` carries no `name`, `nameTransliterated` or `fields.sex`, and why its
-  type, `CatalogPersonFile`, forbids them. Every catalog reader therefore gets the name from the record: the app's
-  battles and stories, the quiz bank, and the validators and projectors.
+- The catalog has no person files since 2026-12-12 (the last version is at commit `2e85fa70`, tag `pre-model`). Its
+  battles, stories and utterances name people by slug, and `catalog:validate` and `data:check` refuse a slug with no
+  record. The app's battles and stories take the name from the record.
+- What the old person files said and the model does not yet is listed for the data pass in
+  [docs/data-pass/catalog-person-values.md](data-pass/catalog-person-values.md).
 - `appPeople` (`npm run model:app-people`) names each person who has an entry of their own from that person's record.
   It fails when a record is missing.
 
@@ -79,4 +80,4 @@ The chip shows the entity's name, and a tap shows the book's sentence.
 
 `npm run data:check` loads the records into the throwaway database beside the units. An identification names a person
 record, a title assertion names a title entity, and `nameFrom` names a mention that exists. Each is a foreign key, and
-`data/known-failures.json` is empty. `src/lib/catalog/identity.test.ts` guards the catalog side.
+`data/known-failures.json` is empty. `src/lib/catalog/identity.test.ts` guards the names and sexes in the records.

@@ -1,4 +1,3 @@
-import { RECIPROCAL_INVERSES } from '@/lib/relationship/categories';
 import { SOURCES } from '@shared/sources';
 import { orderingProblems } from './ordering';
 import {
@@ -8,7 +7,6 @@ import {
   type CatalogDateParts,
   type Provenance,
   ENGAGEMENTS,
-  SEXES,
   UTTERANCE_KINDS,
 } from './types';
 
@@ -17,8 +15,9 @@ export interface CatalogIssue {
   readonly message: string;
 }
 
-/** Slugs a catalog module may point at that this repository does not author. */
+/** Slugs a catalog module may point at. */
 export interface KnownSlugs {
+  /** Every person with a record in data/entities/people (docs/person-identity.md). */
   readonly people: ReadonlySet<string>;
   /** Claim keys from every approved batch. */
   readonly claims: ReadonlySet<string>;
@@ -62,73 +61,11 @@ function checkProvenance(claims: Provenance, known: KnownSlugs, path: string, is
 /** Reports every problem in one pass; an empty result means the catalog is projectable. */
 export function validateCatalog(catalog: Catalog, known: KnownSlugs): CatalogIssue[] {
   const issues: CatalogIssue[] = [];
-  const authored = new Set(catalog.people.map((person) => person.slug));
-  const person = (slug: string) => authored.has(slug) || known.people.has(slug);
-  // A title has no module of its own: its name travels with every assignment,
-  // so two people declaring the same title slug must agree on what it says —
-  // a mismatch means one of them misspelled or mistranslated it.
-  const titleNames = new Map<string, { name: string; nameTransliterated: string; at: string }>();
-
-  catalog.people.forEach((subject) => {
-    const at = `people/${subject.slug}`;
-    Object.entries(subject.fields).forEach(([field, cited]) => {
-      if (cited) checkProvenance(cited.claims, known, `${at}.${field}`, issues);
-    });
-    if (!subject.fields.sex) {
-      issues.push({ path: `${at}.sex`, message: 'missing sex' });
-    } else if (!SEXES.includes(subject.fields.sex.value)) {
-      issues.push({ path: `${at}.sex`, message: `unknown sex ${subject.fields.sex.value}` });
-    }
-    subject.titles.forEach((title) => {
-      checkProvenance(title.claims, known, `${at}.titles.${title.title}`, issues);
-      const seen = titleNames.get(title.title);
-      if (!seen) {
-        titleNames.set(title.title, { name: title.name, nameTransliterated: title.nameTransliterated, at });
-      } else if (seen.name !== title.name || seen.nameTransliterated !== title.nameTransliterated) {
-        issues.push({
-          path: `${at}.titles.${title.title}`,
-          message: `disagrees with ${seen.at} on the name of title ${title.title}`,
-        });
-      }
-    });
-    (subject.ayat ?? []).forEach((ayah) => {
-      const at_ = `${at}.ayat.${ayah.surah}:${ayah.ayah}`;
-      checkProvenance(ayah.claims, known, at_, issues);
-      if (ayah.surah < 1 || ayah.surah > 114) issues.push({ path: at_, message: `no surah ${ayah.surah}` });
-      if (ayah.ayah < 1) issues.push({ path: at_, message: `no ayah ${ayah.ayah}` });
-      if (ayah.revealedAbout && ayah.claims === legacyUnreviewed) issues.push({ path: at_, message: 'revealedAbout needs cited claims' });
-      if ((ayah.kind === 'REVEALED_ABOUT') !== !!ayah.revealedAbout) issues.push({ path: at_, message: 'revealedAbout goes with kind REVEALED_ABOUT, and only with it' });
-      (ayah.revealedAbout?.with ?? []).forEach((slug) => {
-        if (!person(slug)) issues.push({ path: at_, message: `unknown person ${slug}` });
-      });
-    });
-    (subject.virtues ?? []).forEach((virtue, index) => {
-      const where = `${at}.virtues[${index}]`;
-      checkProvenance(virtue.claims, known, where, issues);
-      if (virtue.speaker?.slug && !person(virtue.speaker.slug)) {
-        issues.push({ path: where, message: `unknown person ${virtue.speaker.slug}` });
-      }
-    });
-    subject.relations.forEach((relation) => {
-      const to = `${at}.relations.${relation.type}`;
-      checkProvenance(relation.claims, known, to, issues);
-      if (!person(relation.to)) issues.push({ path: to, message: `unknown person ${relation.to}` });
-      const reciprocals = RECIPROCAL_INVERSES[relation.type];
-      if (!reciprocals) {
-        issues.push({ path: to, message: `${relation.type} has no reciprocal` });
-      } else if (relation.inverse && !reciprocals.includes(relation.inverse)) {
-        issues.push({ path: to, message: `${relation.inverse} is not a reciprocal of ${relation.type}` });
-      } else if (!relation.inverse && reciprocals.length > 1) {
-        // The projector writes both directions, so an ambiguous reciprocal has
-        // to be chosen by whoever read the source, not guessed here.
-        issues.push({ path: to, message: `${relation.type} needs inverse: one of ${reciprocals.join(', ')}` });
-      }
-    });
-  });
+  const person = (slug: string) => known.people.has(slug);
 
   catalog.battles.forEach((battle) => {
     const at = `battles/${battle.slug}`;
-    // No unknown-slug check, unlike titles and people. The catalog creates a
+    // No unknown-slug check, unlike people. The catalog creates a
     // Battle row when none exists, the way it already creates Events, so a slug
     // the seed does not know is a new record rather than a typo. What catches a
     // typo is the projector's dry run, which prints every create before writing.

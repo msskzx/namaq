@@ -7,6 +7,7 @@ import { bukhariPlaces, type RosterPlace } from '@shared/battles/roster';
 import { appPlaces } from './appPlaces';
 import type { Catalog, Cited } from './types';
 import { legacyUnreviewed } from './types';
+import { loadIdentities } from './identity';
 
 type Citation = { volume?: string; pageReference?: string; excerptArabic?: string; extractionUrl?: string; sourceSlug?: string; passageAnchor?: string;
   /** The edition's volume, from the account the batch read (batchClaims): see citationVolume. */
@@ -99,9 +100,8 @@ export function badrPlaces(others: readonly { slug: string; name: string }[] = [
   return bukhariPlaces(chapter, [...entries, ...others.filter(other => !known.has(other.slug))]);
 }
 
-export function appBattles(catalog: Catalog, claims = batchClaims(), badr = badrPlaces(catalog.people)): AppBattle[] {
-  const people = new Map(catalog.people.map(person => [person.slug, person.name]));
-  const link = (slug: string): AppPersonLink => ({ slug, name: people.get(slug) ?? slug });
+export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()])): AppBattle[] {
+  const link = (slug: string): AppPersonLink => ({ slug, name: identities.get(slug)?.name ?? slug });
   const named = (slug: string): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}) });
   const { cited, refs } = citing(claims);
   const places = appPlaces(catalog);

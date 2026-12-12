@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CatalogPerson, CatalogPersonFile, PersonIdentity, TitleEntity } from './types';
+import type { PersonIdentity, TitleEntity } from './types';
 
 // see docs/person-identity.md
 export const identityRoot = 'data/entities/people';
@@ -18,11 +18,3 @@ function loadEntities<T extends { slug: string }>(root: string): Map<string, T> 
 
 export const loadIdentities = (root = identityRoot) => loadEntities<PersonIdentity>(root);
 export const loadTitles = (root = titleRoot) => loadEntities<TitleEntity>(root);
-
-export function withIdentity(file: CatalogPersonFile, identities: ReadonlyMap<string, PersonIdentity>): CatalogPerson {
-  const identity = identities.get(file.slug);
-  if (!identity) throw new Error(`${file.slug} has no identity record in ${identityRoot}`);
-  if (!identity.sex) throw new Error(`${identityRoot}/${file.slug}.json gives no sex, and the catalog needs one`);
-  const { name, nameTransliterated, sex } = identity;
-  return { ...file, name, ...(nameTransliterated ? { nameTransliterated } : {}), fields: { ...file.fields, sex } };
-}

@@ -61,8 +61,7 @@ export interface AccountRecord {
   /**
    * Extraction-checklist items (docs/extraction-checklist.md) the agent
    * looked for in this account and confirmed the source does not state.
-   * Distinguishes "checked, genuinely absent" from "nobody checked yet" —
-   * `catalog:checklist` treats an item here as settled rather than a warning.
+   * Distinguishes "checked, genuinely absent" from "nobody checked yet".
    */
   notInSource?: ChecklistContentItem[];
 }
@@ -333,15 +332,14 @@ export function validateBatch(
  * ran docs/extraction-checklist.md's walkthrough against — `history:validate`
  * can't tell which, since that requires reading the source pages a human (or
  * agent) already read. Surfacing it here means the reminder shows up on every
- * validate run rather than only when someone remembers to run
- * `catalog:checklist` separately.
+ * validate run.
  */
 export function checklistReminders(batch: HistoryBatch): string[] {
   return batch.accounts
     .filter((account) => account.subjectKind === 'PERSON' && !account.notInSource?.length)
     .map(
       (account) =>
-        `${account.subjectSlug}: no notInSource items declared — run npm run catalog:checklist -- ${account.subjectSlug} before approving`,
+        `${account.subjectSlug}: no notInSource items declared — walk docs/extraction-checklist.md before approving`,
     );
 }
 
