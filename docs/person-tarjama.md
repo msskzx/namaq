@@ -10,10 +10,19 @@ entry says is read here. The sketch is `/mnt/project-files/person-sections/tarja
   phone reads it only when a person page asks for it (`shared/lazyDataFiles.json`).
 - An entry runs from its heading to the next entry's heading: the next numbered heading in the Siyar's own volumes,
   and the next «[- …]» chapter heading in the caliphs' volume.
-- Left out are the editor's footnote marks «(١)», the «*» after a heading that points to his note, and the entry's
-  number, which is the editor's too (the laqab cards cut it the same way). The symbols after the name, such as
-  «(بَخ، م، ٤)», are al-Dhahabi's, so they stay. Bracketed ayah references stay as printed, as in the dictionaries
-  (owner, 2026-12-05).
+- Al-Dhahabi often leads into the next entry with a whole line before its heading, such as «وَأَخُوْهُ:» or
+  «وَمِنْ صِغَارِ الصَّحَابَةِ:». That line opens the next entry instead of trailing at the end of this one. A line that
+  only continues a sentence from the page before stays where it is. A short group line between entries, such as
+  «كِبَارُ التَّابِعِيْنَ», belongs to neither entry.
+- The copyists' notes at a volume's end («تَمَّ الجُزْءُ…», «نَجَزَ الجُزْءُ…», with the editor's line before them) are not
+  al-Dhahabi's entry, so the entry stops before them.
+- Left out are the editor's footnote marks «(١)», the «*» after a heading that points to his note, the entry's
+  number, and the editor's chapter headings in square brackets in the caliphs' volume. The entry number is the
+  editor's too, and the laqab cards cut it the same way. The symbols after the name, such as «(بَخ، م، ٤)», are
+  al-Dhahabi's, so they stay. Bracketed ayah references inside the text stay as printed, as in the dictionaries
+  (owner, 2026-12-05). A heading that our copy repeats, line for line, shows once.
+- A page missing from our copy stops the build, unless the edition's `source.json` lists it under
+  `skippedPrintedPages`.
 - The Prophet ﷺ has no «ترجمته»: his entry is the two sira volumes, a book of its own.
-- `src/lib/model/tarjama.test.ts` rebuilds the file, checks that every printed word is kept, and checks that no entry
-  runs into the next one.
+- `src/lib/model/tarjama.test.ts` rebuilds the file, checks that every printed word is kept in order, and checks where entries start and
+  stop.

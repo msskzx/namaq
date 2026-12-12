@@ -12,7 +12,7 @@
   "volumes": [
     { "number": 1, "name": "السيرة النبوية ج١", "firstPrintedPage": 29, "lastPrintedPage": 527, "skippedPrintedPages": [296, 442] },
     { "number": 2, "name": "السيرة النبوية ج٢", "firstPrintedPage": 5, "lastPrintedPage": 496, "skippedPrintedPages": [298] },
-    { "number": 3, "name": "سيرة الخلفاء الراشدين", "firstPrintedPage": 7, "lastPrintedPage": 290 },
+    { "number": 3, "name": "سيرة الخلفاء الراشدين", "firstPrintedPage": 7, "lastPrintedPage": 290, "skippedPrintedPages": [68, 69, 70, 146, 147, 148, 223, 224] },
     { "number": 4, "name": "سير أعلام النبلاء ج١", "firstPrintedPage": 5, "lastPrintedPage": 558 },
     { "number": 5, "name": "سير أعلام النبلاء ج٢", "firstPrintedPage": 5, "lastPrintedPage": 633 },
     { "number": 6, "name": "سير أعلام النبلاء ج٣", "firstPrintedPage": 5, "lastPrintedPage": 549, "skippedPrintedPages": [240] },
