@@ -82,9 +82,9 @@ phone only (`PHONE_ONLY_KINDS`), lists and rules in `shared/peopleCards.ts`:
   whose lines meet his; a tap draws that pair in place of the drawing, never adding, and the pair's tie stands above the
   tree with its source (owner 2026-12-06). Father and child are one line, so never offered.
 - Rings (`RingPost`, `RoundRing` in `TiesRing.tsx`): one kind of a person's ties that his full ring folds into a count
-  (the Prophet's ﷺ wives, children, cousins), a title whose holders the data holds whole («العشرة المبشرون بالجنة»), and
-  two hadith of the Sahihayn that name a group with the Prophet ﷺ in the middle (al-Bukhari 3693 / Muslim 2403, Muslim
-  2417). A tie the book holds in doubt is left off the drawing and named under it with «على خلاف», opening both
+  (the Prophet's ﷺ wives, children, cousins), and a title whose holders the data holds whole («العشرة المبشرون بالجنة»).
+  Every line in a ring is a tie or a title the book gives; a hadith that names several people is no ring (owner,
+  2026-12-12: the two hadith rings drew lines that stood for no relation, and he had not asked for them). A tie the book holds in doubt is left off the drawing and named under it with «على خلاف», opening both
   views. Where a scholar's words settle it (Ibn al-Qayyim: al-Tayyib and al-Tahir are two titles of Abdullah, Zad
   al-Ma'ad 1/101), those words go on that book's line in the references instead, so the card keeps the home layout
   (owner, 2026-11-22; `RING_NOTES`). A ring whose names do not fit the phone's width is not shown.

@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { SahihHadith, SahihSlug, SahihText } from '../../shared/sahih';
 import { reportHadith } from '../../shared/stories/story';
-import { HADITH_RINGS } from '../../shared/peopleCards';
 import { SCENE_HADITH_BY_ID } from '../../shared/quran/scenes/rahman';
 
 export const LINKED_FILE = 'shared/data/hadith/sahihLinked.json';
@@ -33,7 +32,6 @@ export function linkedNumbers(): Record<SahihSlug, Set<number>> {
   walk(json('shared/data/hadith/forty.json'), node => {
     if (Array.isArray(node.records)) for (const record of node.records as { book?: unknown; number?: unknown }[]) add(record.book, record.number);
   });
-  for (const ring of HADITH_RINGS) { add(ring.book, ring.n); if (ring.also) add(ring.also.book, ring.also.n); }
   for (const hadith of Object.values(SCENE_HADITH_BY_ID)) add(hadith.book, hadith.n);
   return linked;
 }

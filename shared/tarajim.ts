@@ -99,7 +99,6 @@ const said = (text: string) => text as Sayer;
 export const SAID_UNNAMED = said('قيل:');
 export const UNNAMED = said('قيل');
 export const PROPHET_SAYS = said('قال النبي ﷺ:');
-export const awaitingOwner = (label: string) => said(label);
 
 export function saidBy(fact: PersonFact): Sayer | undefined {
   if (fact.anonymous) return SAID_UNNAMED;

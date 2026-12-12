@@ -1,15 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import peopleJson from './data/tarajim/people.json';
 import battlesJson from './data/battles/battles.json';
 import storiesJson from './data/events/stories.json';
 import type { AppBattle } from './battles/battle';
-import type { SahihText } from './sahih';
 import type { AppPerson } from './tarajim';
 import { peopleGraph, type TieKind } from './tarajimGraph';
 import { lineOf, meetingOf } from './tarajimLine';
-import { CALIPHS_MEET, GROUP_MOST, HADITH_RINGS, groupItems, groupOf, groupSources, meetItems, meetSuggestions, meetTies, ringList, settledTies, spread, TITLE_COUNTS } from './peopleCards';
+import { CALIPHS_MEET, GROUP_MOST, groupItems, groupOf, groupSources, meetItems, meetSuggestions, meetTies, ringList, settledTies, spread, TITLE_COUNTS } from './peopleCards';
 
 const people = peopleJson as AppPerson[];
 const graph = peopleGraph(people);
@@ -80,15 +77,6 @@ describe('the ring cards', () => {
     const counted = rings.filter(ring => ring.by === 'title' && TITLE_COUNTS[ring.title] !== undefined);
     expect(counted.length).toBeGreaterThan(0);
     for (const ring of counted) if (ring.by === 'title') expect(ring.people, ring.id).toHaveLength(TITLE_COUNTS[ring.title]);
-  });
-
-  it('quote each hadith in the words of the route it names, and draw only people the app has', () => {
-    const hadith = (book: 'bukhari' | 'muslim', n: number) => (JSON.parse(readFileSync(join(__dirname, `../data/hadith/sahih/${book}.json`), 'utf8')) as SahihText)
-      .kitabs.flatMap(kitab => kitab.hadith).find(each => each.n === n)!;
-    for (const ring of HADITH_RINGS) {
-      expect(hadith(ring.book, ring.n).routes.some(route => route.text.normalize('NFC').includes(ring.quote.normalize('NFC'))), ring.id).toBe(true);
-      for (const slug of [ring.middle, ...ring.people]) expect(graph.nodes.has(slug), `${ring.id} ${slug}`).toBe(true);
-    }
   });
 });
 
