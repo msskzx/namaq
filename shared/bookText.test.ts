@@ -3,10 +3,10 @@ import { bookText, passage, savedBookText } from './bookText';
 
 describe('a book passage kept on the phone', () => {
   it('comes back with its words after a quiz run is saved as JSON and read again', () => {
-    const run = { questions: [{ witness: { words: passage('bukhari', 8, 'عَنِ ابْنِ عُمَرَ  رضي الله عنهما', true) } }] };
+    const run = { questions: [{ piece: { words: passage('bukhari', 8, 'عَنِ ابْنِ عُمَرَ  رضي الله عنهما', true) } }] };
     const back = JSON.parse(JSON.stringify(run), savedBookText) as typeof run;
-    expect(bookText(back.questions[0].witness.words.text)).toBe('عَنِ ابْنِ عُمَرَ  رضي الله عنهما');
-    expect(back.questions[0].witness.words).toMatchObject({ book: 'bukhari', at: 8, cut: true });
+    expect(bookText(back.questions[0].piece.words.text)).toBe('عَنِ ابْنِ عُمَرَ  رضي الله عنهما');
+    expect(back.questions[0].piece.words).toMatchObject({ book: 'bukhari', at: 8, cut: true });
   });
 
   it('never writes a BookText as a bare string', () => {
