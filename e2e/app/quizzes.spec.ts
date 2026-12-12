@@ -252,7 +252,7 @@ test('a quiz the app was pulled away from (reopened on home, an alert, a link) i
   await expect(page.getByRole('button', { name: 'عُد إلى الاختبار' })).toHaveCount(0);
 });
 
-test('a solo quiz of which surah and recite questions: pick, reveal, then the result', async ({ page }) => {
+test('a solo quiz of which surah and recite questions: pick, reveal, then the result, with one way to the mushaf', async ({ page }) => {
   await open(page, '/quiz/solo');
   await page.getByRole('checkbox', { name: 'في أي سورة؟' }).click();
   await page.getByRole('checkbox', { name: 'سمّع بقية الآية' }).click();
@@ -268,6 +268,7 @@ test('a solo quiz of which surah and recite questions: pick, reveal, then the re
       await page.getByRole('button', { name: 'حفظتها' }).click();
     } else await choose(page, question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic);
     await expect(page.getByRole('button', { name: 'في المصحف' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'الجواب في مصدره' }).filter({ visible: true })).toHaveCount(0);
     await page.getByRole('button', { name: index === run!.questions.length - 1 ? 'إرسال' : 'التالي' }).click();
   }
   await expect(page.getByText(/^النتيجة: ٥ من ٥/)).toBeVisible();
