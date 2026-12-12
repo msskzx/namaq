@@ -11,23 +11,28 @@ const BARE = /(?:^|[\s«(ب])محمد ﷺ/u;
 const identity = JSON.parse(readFileSync(join(ROOT, 'data/entities/people/prophet-muhammad.json'), 'utf8'));
 const appData = execSync('git ls-files "shared/*.json" "shared/**/*.json"', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
 
-function namesOfHim(value: unknown, found: string[] = []): string[] {
-  if (Array.isArray(value)) value.forEach(each => namesOfHim(each, found));
+const LABELS = new Set(['name', 'title', 'label', 'labelArabic', 'promptArabic', 'description']);
+
+function labels(value: unknown, found: string[] = []): string[] {
+  if (Array.isArray(value)) value.forEach(each => labels(each, found));
   else if (value && typeof value === 'object') {
-    const record = value as Record<string, unknown>;
-    if ((record.slug === 'prophet-muhammad' || record.person === 'prophet-muhammad') && typeof record.name === 'string') found.push(record.name);
-    Object.values(record).forEach(each => namesOfHim(each, found));
+    for (const [key, each] of Object.entries(value as Record<string, unknown>)) {
+      if (LABELS.has(key) && typeof each === 'string') found.push(each);
+      else labels(each, found);
+    }
   }
   return found;
 }
+
+const BOOK_TITLE = /«[^»]*»/gu;
 
 describe('the app names the Prophet «رسول الله ﷺ», never by his bare name (owner, 2026-12-12)', () => {
   it('takes the name from his one identity record', () => {
     expect(identity.name).toBe(SHOWN);
   });
 
-  it('never names him by his bare name in the built app data, where the book\'s own «النبي ﷺ» stays', () => {
-    const wrong = appData.flatMap(path => namesOfHim(JSON.parse(readFileSync(join(ROOT, path), 'utf8'))).filter(name => BARE.test(name) || name === 'محمد').map(name => `${path}: ${name}`));
+  it('never names him by his bare name in a name, title or label of the built app data; a quoted «…» book title stays as printed', () => {
+    const wrong = appData.flatMap(path => labels(JSON.parse(readFileSync(join(ROOT, path), 'utf8'))).filter(text => BARE.test(text.replace(BOOK_TITLE, ''))).map(text => `${path}: ${text}`));
     expect(wrong).toEqual([]);
   });
 
