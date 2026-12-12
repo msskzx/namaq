@@ -1,8 +1,6 @@
-import gharib from '@shared/data/quran/gharib';
-import mufradat from '@shared/data/quran/mufradat';
 import type { ItqanParagraph } from '@shared/quran/itqanBalagha';
 import { kashshafAt, type KashshafData, type KashshafPassage } from '@shared/quran/kashshaf';
-import { gharibAt, mufradatAt, type GharibAt, type MufradatAt } from '@shared/quran/gharib';
+import type { GharibAt, MufradatAt } from '@shared/quran/gharib';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { hasQiraat } from '@shared/quran/qiraatData';
 import { irabWordsAt } from '@shared/quran/irabData';
@@ -22,6 +20,7 @@ import { idKey, inAyat, linksOf } from './links';
 import { PEOPLE } from './tarajim';
 import { bookState } from './books';
 import { itqanParagraphsAt } from '@shared/quran/balaghaBooks';
+import { gharibOfAyah, mufradatOfAyah } from '@shared/quran/wordBooks';
 
 export type AyahSection =
   | { id: 'tafsir'; passage: NonNullable<ReturnType<typeof tafsirSadiOf>> }
@@ -72,8 +71,8 @@ function scan(key: string): AyahSection[] {
   const sections: AyahSection[] = [];
   const passage = tafsirSadiOf(key);
   if (passage) sections.push({ id: 'tafsir', passage });
-  const entries = gharibAt(gharib, key);
-  const articles = mufradatAt(mufradat, key);
+  const entries = gharibOfAyah(key);
+  const articles = mufradatOfAyah(key);
   if (entries.length || articles.length) sections.push({ id: 'gharib', entries, articles });
   if (irabWordsAt(key).some(word => word?.role)) sections.push({ id: 'irab', short: true, ukbari: [] });
   const paragraphs = itqanParagraphsAt(key);

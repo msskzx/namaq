@@ -129,8 +129,7 @@ import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
 import { prophetStory } from '@/lib/prophets';
-import gharib from '@shared/data/quran/gharib';
-import { gharibPassage, wordsOf as gharibWordsOf } from '@shared/quran/gharib';
+import { gharibPlace, gharibWordsAt } from '@shared/quran/wordBooks';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { mukhtarHeading } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
@@ -1254,9 +1253,9 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
 }
 
 function GharibPost({ id, palette }: { id: string; palette: Palette }) {
-  const entry = gharib.entries[Number(id)];
-  if (!entry) return null;
-  const [surah, page, shamelaId, , [[ayah, from, to]]] = entry;
+  const place = gharibPlace(Number(id));
+  if (!place) return null;
+  const { surah, page, id: shamelaId, ayah, from, to } = place;
   const key = `${surah}:${ayah}`;
   const words = ayahMushafWords(key);
   const lemmas = from === to ? lemmasAtMushafWord(wordCounts, key, from) : [];
@@ -1266,9 +1265,9 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={lemmas.length ? 'افتح صفحة الكلمة' : 'افتح صفحة الآية'} onPress={open} palette={palette} />}
       source={gharibSource({ page, id: shamelaId })}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
-        <LitAyat ayat={[{ key, words, lit: gharibWordsOf(entry, ayah), number: ayah }]} menu={key} palette={palette} />
+        <LitAyat ayat={[{ key, words, lit: place.lit(ayah), number: ayah }]} menu={key} palette={palette} />
         <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
-        <Preserved passage={gharibPassage(gharib, Number(id))} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={gharibWordsAt(Number(id))} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </View>
     </Post>
   );
