@@ -59,9 +59,9 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
   await expect(page.getByText(/^ما كنية /).filter({ visible: true }).first()).toBeVisible();
 
   await open(page, '/quiz/solo');
-  await page.getByRole('button', { name: 'سمّع الآية', exact: true }).click();
-  await page.getByRole('button', { name: 'أوائل السور' }).click();
-  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'سمّع الآية', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'أوائل السور' }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   // The ayah's words are boxes on its own page; the first is written into.
@@ -69,6 +69,22 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
   await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
   await page.getByRole('button', { name: 'نسيتها' }).click();
   await expect.poll(async () => Object.keys(await stored<Record<string, unknown>>(page, 'ayah-forgot') ?? {}).length).toBe(1);
+});
+
+test('the solo setup shows every kind in the full science tree, open at first, each science folding on its name', async ({ page }) => {
+  await open(page, '/quiz/solo');
+  const science = page.getByRole('button', { name: 'علوم القرآن', exact: true });
+  await expect(science).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('المتشابه اللفظي', { exact: true })).toBeVisible();
+  await expect(page.getByText('الكنى', { exact: true })).toBeVisible();
+  const kind = page.getByRole('checkbox', { name: 'قارن الموضعين', exact: true });
+  await kind.click();
+  await expect(kind).toBeChecked();
+  await science.click();
+  await expect(kind).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: 'ما الكنية؟', exact: true })).toBeVisible();
+  await science.click();
+  await expect(kind).toBeChecked();
 });
 
 test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered gives al-Bukhari\'s own isnad words as «الشاهد», and one «افتح» to the place', async ({ page }) => {
@@ -228,9 +244,9 @@ test('a quiz the app was pulled away from (reopened on home, an alert, a link) i
 
 test('a solo quiz of which surah and recite questions: pick, reveal, then the result', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('button', { name: 'في أي سورة؟' }).click();
-  await page.getByRole('button', { name: 'سمّع بقية الآية' }).click();
-  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'في أي سورة؟' }).click();
+  await page.getByRole('checkbox', { name: 'سمّع بقية الآية' }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
   await expect(page.getByText('عدد الإجابات')).toHaveCount(0);
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
@@ -249,8 +265,8 @@ test('a solo quiz of which surah and recite questions: pick, reveal, then the re
 
 test('a compare quiz: the matrix only, a right and a wrong blank, then the result', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('button', { name: 'قارن الموضعين' }).click();
-  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'قارن الموضعين' }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
@@ -286,8 +302,8 @@ test('a compare quiz: the matrix only, a right and a wrong blank, then the resul
 // «السيرة والغزوات» (owner, 2026-11-18): the sira stories and battles as a quiz kind, each answer with its source under it.
 test('a solo quiz of the sira and battles: pick the right answers, each shows its source collapsed to the book, then the result', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('button', { name: 'السيرة والغزوات' }).click();
-  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'السيرة والغزوات' }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
@@ -312,8 +328,8 @@ test('a solo quiz of the sira and battles: pick the right answers, each shows it
 
 test('a solo quiz looks an answer up in the poem, and after the answer shows the verse that gives it', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('button', { name: 'التحفة: أكمل البيت' }).click();
-  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'التحفة: أكمل البيت' }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
@@ -336,8 +352,8 @@ test('a solo quiz looks an answer up in the poem, and after the answer shows the
 
 test('a solo quiz of the year of a thing looks it up on the timeline, then names the book', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('button', { name: 'في أي سنة كان؟' }).click();
-  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'في أي سنة كان؟' }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
@@ -353,8 +369,8 @@ test('a solo quiz of the year of a thing looks it up on the timeline, then names
 
 test('a hint shows the person without links, and so does «الجواب في مصدره» after the answer', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('button', { name: 'صاحب المنقبة' }).click();
-  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'صاحب المنقبة' }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   const run = await stored<{ questions: { correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] }>(page, 'quiz-solo-run');

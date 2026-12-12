@@ -3,15 +3,13 @@ import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import type { Palette } from '@/lib/theme';
 import { feedRun, quizBookOn } from '@/components/HomeFeed';
-import { type TreeBranch } from '@/components/QuizKindTree';
-import { QUIZ_ICON } from '@/components/featureIcons';
-import { INTERESTS, interestOf, type SectionId } from '@shared/interests';
-import { FEED_QUIZ_NAMES, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
+import { branchesOf, type TreeBranch } from '@/components/QuizKindTree';
+import { interestOf, type SectionId } from '@shared/interests';
+import { FEED_QUIZ_NAMES, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import { readMissed, subscribeMissed } from '@shared/quiz/missedQuestions';
 import { memorizedQuestions, readMemorized, subscribeMemorized, withMemorizedScope, type Memorized } from '@shared/memorized';
 import { DEFAULT_LIST } from '@/lib/quiz';
 import { PAGE_TOPICS, type QuizTopic } from '@shared/quiz/settings';
-import { forPhone } from '@/lib/later';
 
 export type Asked = { kind: FeedQuizKind; seed: number };
 
@@ -19,10 +17,6 @@ const TALL: readonly FeedQuizKind[] = [...PAGE_TOPICS, 'BRANCHES', 'COMPARE', 'O
 
 export const freshSeed = () => Math.floor(Math.random() * 2 ** 31);
 export const sectionOf = (kind: FeedQuizKind): SectionId => interestOf(kind)?.section ?? 'quran';
-
-export const branchesOf = (section: SectionId): TreeBranch<FeedQuizKind>[] => INTERESTS.filter(interest => interest.section === section).map(forPhone)
-  .map(interest => ({ id: interest.id, name: interest.name, Icon: QUIZ_ICON[interest.quizzes[0] as FeedKind],
-    leaves: interest.quizzes.map(kind => ({ key: kind, name: FEED_QUIZ_NAMES[kind] })) }));
 
 export const shownBranches = (branches: TreeBranch<FeedQuizKind>[]) => branches
   .map(branch => ({ ...branch, leaves: branch.leaves.filter(leaf => quizBookOn(leaf.key)) })).filter(branch => branch.leaves.length);

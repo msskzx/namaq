@@ -9,7 +9,7 @@ import { QuranWord } from '@/components/quran/text/AyahFlow';
 
 export default function Chip({ label, on, onPress, palette, role = 'button', check = false, lit = false, tint, quran = false, dashed = false, small = false, count, onClear, Icon, accessibilityLabel, grow = false, muted = false, band }: {
   label: string; on: boolean; onPress?: () => void; palette: Palette;
-  role?: 'button' | 'radio' | 'tab' | 'text';
+  role?: 'button' | 'radio' | 'checkbox' | 'tab' | 'text';
   check?: boolean;
   lit?: boolean;
   tint?: string;
@@ -37,7 +37,7 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   );
   return (
     <Tap onPress={onPress} disabled={!onPress} hitSlop={small ? 6 : 4} accessibilityRole={role} accessibilityLabel={accessibilityLabel}
-      accessibilityState={role === 'radio' ? { checked: on } : role === 'text' ? undefined : { selected: on }} aria-selected={role === 'tab' ? on : undefined} aria-checked={role === 'radio' ? on : undefined}
+      accessibilityState={role === 'radio' || role === 'checkbox' ? { checked: on } : role === 'text' ? undefined : { selected: on }} aria-selected={role === 'tab' ? on : undefined} aria-checked={role === 'radio' || role === 'checkbox' ? on : undefined}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, ...(grow ? { flexGrow: 1, justifyContent: 'center' as const } : null), ...(small ? { height: 32 } : { minHeight: 36 }), paddingHorizontal: quran ? 14 : 12, borderRadius: 999,
         borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid', borderColor: banded ? band : filled ? (tint ?? palette.accent) : on || dashed ? accent : muted ? 'transparent' : palette.rule,
         backgroundColor: filled ? (tint ?? palette.accentFill) : banded ? band : on ? palette.paperDeep : 'transparent', opacity: pressed ? 0.6 : 1 })}>
