@@ -64,6 +64,8 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
 // The scene (owner, 2026-12-11): a scroll down through one stop per part of the ayah; each saying alone with «who · book page»
 // under it, never «قال فلان» over it, and never «قيل»; no «شغّل» and no «ما هذه الظلمات؟» heading.
 test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it opens full screen and scrolls down an-Nur 40, each saying with who said it under it', async ({ page }) => {
+  // The scene walks every stop of the ayah, as the «الرحمن» test below walks its scene, so it gets the same budget.
+  test.setTimeout(90_000);
   await open(page, '/scenes');
   await expect(page.getByText(/وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ.*جامع البيان ١٧\/٣٢٩/)).toBeVisible();
   await page.getByRole('link', { name: /^افتح مشهد (?!الرحمن)/ }).click();
