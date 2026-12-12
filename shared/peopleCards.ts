@@ -121,8 +121,7 @@ export const meetSources = (people: readonly AppPerson[], slugs: readonly string
 
 export type Ring = { id: string; people: string[]; doubted: Tie[]; sources: QuizSource[]; note?: RingNote } & (
   | { by: 'kin'; slug: string; kind: TieKind }
-  | { by: 'title'; title: string; name: string }
-  | { by: 'hadith'; quote: string; book: 'bukhari' | 'muslim'; n: number; also?: { book: 'bukhari' | 'muslim'; n: number }; middle: string });
+  | { by: 'title'; title: string; name: string });
 
 export type RingNote = { by: string; of: string; work: string; quote: string };
 
@@ -141,14 +140,6 @@ export function settledTies<T extends { to?: string; slug?: string; disputed?: t
 }
 
 export const TITLE_COUNTS: Record<string, number> = { 'the-ten-promised-paradise': 10, 'the-six-of-the-shura': 6, naqib: 12 };
-
-export const HADITH_RINGS: readonly Extract<Ring, { by: 'hadith' }>[] = [
-  { id: 'hadith:bukhari-3693', by: 'hadith', book: 'bukhari', n: 3693, also: { book: 'muslim', n: 2403 }, quote: 'افْتَحْ لَهُ وَبَشِّرْهُ بِالْجَنَّةِ',
-    middle: 'prophet-muhammad', people: ['abu-bakr-as-siddiq', 'umar-ibn-al-khattab', 'uthman-ibn-affan'], doubted: [], sources: [] },
-  { id: 'hadith:muslim-2417', by: 'hadith', book: 'muslim', n: 2417, quote: 'اسْكُنْ. حِرَاءُ! فَمَا عَلَيْكَ إِلَّا نَبِيٌّ أَوْ صِدِّيقٌ أَوْ شَهِيدٌ',
-    middle: 'prophet-muhammad', people: ['abu-bakr-as-siddiq', 'umar-ibn-al-khattab', 'uthman-ibn-affan', 'ali-ibn-abi-talib', 'talhah-ibn-ubaydullah', 'az-zubayr-ibn-al-awwam', 'saad-ibn-abi-waqqas'],
-    doubted: [], sources: [] },
-];
 
 function noted(id: string, sure: readonly Tie[], sources: QuizSource[]): { note?: RingNote; sources: QuizSource[] } {
   const note = RING_NOTES[id];
@@ -186,6 +177,5 @@ export function ringList(graph: PeopleGraph, people: readonly AppPerson[], folde
     && (TITLE_COUNTS[title] === undefined || TITLE_COUNTS[title] === held.length)
     && !kin.some(ring => same(ring.people, held)))
     .map(([title, { name, people: held, refs }]) => ({ id: `title:${title}`, by: 'title' as const, title, name, people: held, doubted: [], sources: pageSources(refs) }));
-  const hadith = HADITH_RINGS.filter(ring => [ring.middle, ...ring.people].every(slug => graph.nodes.has(slug)) && fits(ring.people));
-  return [...kin, ...titles, ...hadith];
+  return [...kin, ...titles];
 }
