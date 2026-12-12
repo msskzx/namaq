@@ -90,8 +90,18 @@ test('the solo setup shows every kind in the full science tree, open at first, e
 test('«من راوي الحديث؟» folds the hadith, asks by chips, and once answered gives al-Bukhari\'s own isnad words as «الشاهد», and one «افتح» to the place', async ({ page }) => {
   await open(page, '/quiz/science?id=hadith');
   await page.getByRole('radio', { name: 'من راوي الحديث؟', exact: true }).click();
-  // The hadith opens folded, «النص كاملًا» under it (owner, 2026-11-24: sketch question-look design أ).
-  await expect(page.getByRole('button', { name: 'النص كاملًا' })).toBeVisible();
+  // The hadith opens folded, «النص كاملًا» under it (owner, 2026-11-24: sketch question-look design أ),
+  // only when it runs past three lines, and the button opens and folds it (owner, 2026-12-12: it did nothing).
+  const ask = page.getByText('عن أي صحابي روى البخاري هذا الحديث؟');
+  for (let tries = 0; !(await page.getByRole('button', { name: 'النص كاملًا' }).count()); tries++) {
+    expect(tries).toBeLessThan(20);
+    await page.getByRole('button', { name: 'سؤال آخر' }).click();
+  }
+  const folded = (await ask.boundingBox())!.y;
+  await page.getByRole('button', { name: 'النص كاملًا' }).click();
+  await expect.poll(async () => (await ask.boundingBox())!.y).toBeGreaterThan(folded);
+  await page.getByRole('button', { name: 'اطوِ النص' }).click();
+  await expect.poll(async () => (await ask.boundingBox())!.y).toBe(folded);
   const head = page.getByRole('heading', { name: 'من راوي الحديث؟', exact: true });
   const choices = page.getByRole('button').filter({ hasText: /^(?!سؤال آخر|خمسة أسئلة منه|تحقق|تلميح|النص كاملًا|اختبار)/ });
   const headAt = (await head.boundingBox())!.y;
