@@ -8,7 +8,7 @@ import { momentItem } from '@shared/feedItems';
 import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { Section } from '@/components/QuizForm';
-import { type Palette } from '@/lib/theme';
+import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { battleLine, courseTitle, type AppBattle, type AppMoment } from '@shared/battles/battle';
 import { momentWords } from '@shared/hadith/reportText';
 import Preserved from '@/ui/Preserved';
@@ -94,7 +94,7 @@ export function BattleView({ battle, palette, page = false }: { battle: AppBattl
   const head = <ShareHead title={battle.name} palette={palette} />;
   const aspect = useMapAspect();
   return <>
-    {battle.place ? <View style={page ? { marginHorizontal: -16, marginTop: -16, aspectRatio: 1 / aspect } : { aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} /></View> : null}
+    {battle.place ? <View style={page ? { marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER, aspectRatio: 1 / aspect } : { aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} /></View> : null}
     <Head battle={battle} palette={palette} />
     {battle.moments.length ? <>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right', marginTop: 10 }}>{courseTitle(battle.kind?.value)}</Text>
