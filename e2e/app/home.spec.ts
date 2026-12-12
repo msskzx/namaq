@@ -206,6 +206,8 @@ test.describe('a new user', () => {
       return box.top > 120 && box.bottom < bottom - 120 ? [`${head.textContent}@${Math.round(box.top)}`] : [];
     }), height));
     await expect.poll(async () => (await onScreenHeads()).length).toBeGreaterThan(0);
+    // «ابدأ القراءة» grows once its mushaf page draws and pushes the cards under it down, so measure after it has drawn.
+    await expect(page.getByText('ٱلۡحَمۡدُ', { exact: true }).first()).toBeVisible();
     const before = await onScreenHeads();
     await expect(saved).toHaveCount(0);
     await page.getByRole('tab', { name: 'القرآن', exact: true }).click();
