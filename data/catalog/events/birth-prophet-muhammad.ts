@@ -12,7 +12,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 const birthProphetMuhammad = {
   kind: 'EVENT',
   slug: 'birth-prophet-muhammad',
-  name: 'مولد النبي محمد ﷺ',
+  name: 'مولد رسول الله ﷺ',
   nameTransliterated: 'Birth of the Prophet Muhammad (PBUH)',
   type: 'BIRTH',
   fields: {

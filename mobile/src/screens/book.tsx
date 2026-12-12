@@ -2,8 +2,9 @@ import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, typ
 import Preserved from '@/ui/Preserved';
 import { router, useLocalSearchParams } from 'expo-router';
 import { FlatList, Pressable, ScrollView, Share, View } from 'react-native';
+import { useShrinkOnScroll } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, BookOpenText, List, Search, Send, Undo2 } from 'lucide-react-native';
+import { Bookmark, BookOpenText, List, Search, Send } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
 import { entryLabel, entryOfAyah, pageOfPrinted, pageOfSpot, paragraphWords, paragraphsOf, searchBook, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -64,6 +65,7 @@ const nameOf = (surah: number | undefined) => (surah ? surahNames[surah] ?? num(
 
 function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: ReaderBookId; book: ReaderBook; palette: Palette; entry?: string; at?: string; ayah?: string; printed?: string }) {
   const { entries, pages } = book;
+  const shrink = useShrinkOnScroll();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();
   const asked = (): Spot | null => {
@@ -158,16 +160,16 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
   const actionsAt = actions ? { x: (size?.width ?? 300) / 2, y: actions.y } : null;
   return (
     <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-      <ScrollView ref={scroller} showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScrollBeginDrag={() => setActions(null)} style={{ flex: 1 }}>
+      <ScrollView ref={scroller} showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScroll={shrink} onScrollBeginDrag={() => setActions(null)} style={{ flex: 1 }}>
         {size && height > 0 && (
           <ReaderPager page={page + 1} count={pages.length} width={size.width} height={pagerHeight} onPage={turnTo} onMove={onMove} render={render} backEdge />
         )}
       </ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-        <TopBar pinned shelf middle={<BookName id={id} />}>
+        <TopBar shelf middle={<BookName id={id} />}>
           <IconButton name="الفاصلة" Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="accent"
             render={icon => <FasilaIcon size={icon.size} color={icon.color} filled={onFasila} />} />
-          {fasila && !onFasila && <IconButton name="عُد إليها" Icon={Undo2} label={`عد إلى فاصلتك، ${pageName(id, fasila.part, fasila.page)}`} onPress={() => goTo(fasila, false)} tone="ink" />}
+          {fasila && !onFasila && <IconButton name="عُد إليها" Icon={FasilaIcon} render={icon => <FasilaIcon size={icon.size} color={palette.accent} filled />} label={`عد إلى فاصلتك، ${pageName(id, fasila.part, fasila.page)}`} onPress={() => goTo(fasila, false)} tone="ink" />}
           <StandardButton kind="search" label="ابحث في الكتاب" onPress={() => setSheet('search')} />
           <IconButton name="الفهرس" Icon={List} label="فهرس الكتاب ومحفوظاته" onPress={() => setSheet('contents')} />
         </TopBar>

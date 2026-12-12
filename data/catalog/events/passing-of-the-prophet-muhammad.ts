@@ -15,13 +15,13 @@ import { legacyUnreviewed, type CatalogEvent } from '@/lib/catalog/types';
 const passingOfTheProphetMuhammad = {
   kind: 'EVENT',
   slug: 'passing-of-the-prophet-muhammad',
-  name: 'وفاة النبي محمد ﷺ',
+  name: 'وفاة رسول الله ﷺ',
   nameTransliterated: 'Passing of the Prophet Muhammad (PBUH)',
   type: 'DEATH',
   fields: {
     hijriYear: { value: 11, claims: legacyUnreviewed },
     location: { value: 'المدينة المنورة', claims: legacyUnreviewed },
-    description: { value: 'وفاة النبي محمد صلى الله عليه وسلم', claims: legacyUnreviewed },
+    description: { value: 'وفاة رسول الله صلى الله عليه وسلم', claims: legacyUnreviewed },
   },
   people: [
     { person: 'prophet-muhammad', claims: legacyUnreviewed },

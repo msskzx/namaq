@@ -21,6 +21,7 @@ import TreePost from './TreePost';
 import OpenInBook from '@/ui/OpenInBook';
 import { CardWithRow } from '@/ui/Card';
 import QuoteBar from '@/ui/QuoteBar';
+import { useSheetHead } from '@/ui/SheetHead';
 import QiraatPlace from './QiraatPlace';
 
 export type Preview = { kind: 'trees' | 'compare' | 'readings' | 'tafsir'; key: string };
@@ -33,6 +34,7 @@ export function PreviewBody({ preview, onClose, palette }: { preview: Preview; o
   const tafsir = useMemo(() => (preview.kind === 'tafsir' && sadi ? tafsirSadiOf(preview.key) : null), [preview, sadi]);
   const go = (open: () => void) => { onClose(); open(); };
   const [surah] = preview.key.split(':').map(Number);
+  const sheetHead = useSheetHead();
   const open = preview.kind === 'trees' || preview.kind === 'compare' ? (
     <Pressable onPress={() => go(() => (preview.kind === 'trees' ? openTreesOf(preview.key) : openIntent({ tab: 'compare', lead: surah })))} accessibilityRole="button"
       style={{ marginTop: 6, minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: palette.rule, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
@@ -43,6 +45,7 @@ export function PreviewBody({ preview, onClose, palette }: { preview: Preview; o
   ) : null;
   return (
     <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 12 }}>
+      {sheetHead}
       {preview.kind === 'tafsir' && !tafsir && <>
         <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }}>لم تبقِ تفسيرًا على هاتفك. اختر ما تريد، ويعمل بلا اتصال.</Text>
         <BookList kind="tafsir" palette={palette} />

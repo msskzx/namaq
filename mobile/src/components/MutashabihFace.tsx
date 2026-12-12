@@ -9,77 +9,25 @@ import { CardWithRow } from '@/ui/Card';
 import type { Source } from '@/ui/sourceSlot';
 import type { CardAnswer } from '@shared/quran/mutashabih/bookAnswer';
 import { mutashabihAnswers } from '@shared/quran/mutashabih/answerText';
-import { TAGS, type Group, type Tag } from '@shared/quran/mutashabih/types';
-import { connectionTone } from '@shared/quran/mutashabih/connections';
+import type { Group } from '@shared/quran/mutashabih/types';
 import { counted, num } from '@shared/quran/arabicNumber';
 import { openBookPage } from '@/lib/ways';
-import { toneColor, washOf, type Palette } from '@/lib/theme';
-import DifferenceWords from './quran/text/DifferenceWords';
+import { washOf, type Palette } from '@/lib/theme';
 import Preserved from '@/ui/Preserved';
-import CheckRow from '@/ui/CheckRow';
 import { FEATURE_ICON } from './featureIcons';
 import { useLinked } from '@/lib/linksOff';
 
 const booksCount = (count: number) => (count === 1 ? 'كتاب واحد' : counted(count, ['كتاب', 'كتابان', 'كتب', 'كتابًا']));
 const pageName = (answer: CardAnswer) => { const [part, page] = answer.page.split(':').map(Number); return answer.book === 'K' ? `ص ${num(page)}` : `ج ${num(part)} ص ${num(page)}`; };
 
-export type KindSwitch = { selected: Tag[]; onToggle: (tag: Tag) => void };
-
-function wordsOf(group: Group, tag: Tag) {
-  const words = group.words?.[tag];
-  return words ?? group.examples?.[tag] ?? (group.tags.length === 1 ? group.detail : undefined);
-}
-
-function KindRows({ group, kinds, palette }: { group: Group; kinds: KindSwitch; palette: Palette }) {
-  return (
-    <View>
-      {group.tags.map((tag, at) => {
-        const on = kinds.selected.includes(tag);
-        const words = wordsOf(group, tag);
-        return (
-          <CheckRow key={tag} on={on} onToggle={() => kinds.onToggle(tag)} label={`اربط مواضع ${TAGS[tag].ar}`} tint={toneColor(palette, connectionTone(tag))} rule={at > 0} palette={palette}>
-            <Text style={{ width: 112, color: on ? palette.ink : palette.muted, fontSize: 16, textAlign: 'right' }}>{TAGS[tag].ar}</Text>
-            <View style={{ flex: 1, alignItems: 'center' }}>
-              {!words ? null
-                : typeof words === 'string' ? <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{words}</Text>
-                : <DifferenceWords words={words} color={palette.ink} fontSize={20} />}
-            </View>
-          </CheckRow>
-        );
-      })}
-    </View>
-  );
-}
-
-function Differences({ group, palette }: { group: Group; palette: Palette }) {
-  const shown = group.tags.flatMap(tag => {
-    const words = group.words?.[tag];
-    const example = group.examples?.[tag] ?? (group.tags.length === 1 && !words ? group.detail : undefined);
-    return words ? [<DifferenceWords key={tag} words={words} color={palette.ink} fontSize={20} />]
-      : example ? [<Text key={tag} style={{ color: palette.ink, fontSize: 17 }}>{example}</Text>] : [];
-  });
-  if (!shown.length) return null;
-  return <View style={{ alignItems: 'center', gap: 4 }}>{shown}</View>;
-}
-
-export function MutashabihCells({ group, kinds, palette }: { group: Group; kinds?: KindSwitch; palette: Palette }) {
+export function MutashabihCells({ group, palette }: { group: Group; palette: Palette }) {
   const books = new Set(group.citations.map(citation => citation.book.split('،')[0])).size;
   return (
     <View style={{ direction: 'rtl', gap: 8 }}>
       <FactCells open palette={palette} cells={[
         { key: 'places', label: 'مواضعه', readings: [{ value: num(group.places.length) }] },
-        ...(group.tags.length && !kinds ? [{ key: 'kinds', label: 'الفرق', readings: group.tags.map(tag => ({ value: TAGS[tag].ar })) }] : []),
         { key: 'books', label: 'ذكرته', readings: [{ value: booksCount(books) }] },
       ]} />
-      {kinds ? <KindRows group={group} kinds={kinds} palette={palette} /> : <Differences group={group} palette={palette} />}
-    </View>
-  );
-}
-
-export function MutashabihKinds({ group, kinds, palette }: { group: Group; kinds: KindSwitch; palette: Palette }) {
-  return (
-    <View style={{ direction: 'rtl', paddingVertical: 8 }}>
-      <KindRows group={group} kinds={kinds} palette={palette} />
     </View>
   );
 }
