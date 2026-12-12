@@ -85,7 +85,7 @@ function AyahParts({ start, onClose, palette }: { start: AyahSheetOpen; onClose:
 function PartBody({ part, ayahKey: key, word, onWord, onClose, palette }: { part: AyahPart; ayahKey: string; word: number; onWord: (word: number) => void; onClose: () => void; palette: Palette }) {
   switch (part) {
     case 'tafsir': case 'readings': case 'trees': case 'compare':
-      return <PreviewBody key={part} preview={{ kind: part === 'readings' ? 'readings' : part, key }} onClose={onClose} head={false} palette={palette} />;
+      return <PreviewBody key={part} preview={{ kind: part === 'readings' ? 'readings' : part, key }} onClose={onClose} palette={palette} />;
     case 'irab':
       return <IrabBody target={{ key, word }} onPick={onWord} chips={false} head={false} onClose={onClose} palette={palette} />;
     case 'meaning':

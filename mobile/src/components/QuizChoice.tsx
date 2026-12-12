@@ -18,7 +18,7 @@ import { bandTone } from '@/lib/marks';
 import TermChips from './TermSheet';
 import QuizSources from './QuizSources';
 import { booksOnly } from '@shared/quiz/sources';
-import { inMushaf, lookable, LookButton, PlaceButton } from './QuizLook';
+import { inMushaf, lookable, LookButton, LookCost, PlaceButton } from './QuizLook';
 import type { WriteAsk } from '@shared/quiz/score';
 import type { BookPiece } from '@shared/bookText';
 import type { PenRule } from '@shared/quran/writeAyah';
@@ -219,7 +219,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
                 onPress={() => (several ? toggle(choice.value) : single ? select(choice.value) : onPick?.(choice.value))} accessibilityRole="button" accessibilityLabel={answered && question.explains?.[choice.value] ? `${choice.labelArabic} معنى ${question.explains[choice.value].quote}، ${question.explains[choice.value].where}`
                 : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : choice.labelArabic}
                 aria-checked={several ? chosen : undefined} aria-selected={several ? undefined : chosen || selected} aria-disabled={answered}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: right || wrong || missed ? color : selected ? bandTone(palette, 'mark') : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: right || wrong || missed ? color : selected ? palette.markEdge : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
                   ...(chipped ? { ...CARD, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: selected ? bandTone(palette, 'mark') : pressed ? palette.paperDeep : 'transparent' })}>
                 <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices
@@ -260,11 +260,12 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
         </View>
       )}
       {!answered && onPick && !inRow && (several || single || lookable(question.look)) && (
-        <View style={{ paddingHorizontal: 16 }}>
-          <Row>
+        <View style={{ paddingHorizontal: 16, gap: 4 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {lookable(question.look) && <LookButton look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
             {(several || single) && <Button variant="primary" Icon={Check} label="تحقق" onPress={submit} />}
-            {lookable(question.look) && <LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} />}
-          </Row>
+          </View>
+          {costs && lookable(question.look) && <LookCost palette={palette} />}
         </View>
       )}
       {answered && question.terms && <TermChips names={question.choices.map(choice => question.terms![choice.value]).filter(Boolean)} palette={palette} />}

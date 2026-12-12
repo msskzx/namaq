@@ -43,7 +43,7 @@ import { surahNames } from '@/lib/branches';
 import { QIRAAT_SOURCE } from '@shared/quran/qiraat';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { TUHFA_CHAPTERS as TUHFA } from '@shared/tajwid/tuhfaText';
-import { TuhfaVerse } from '@/components/TuhfaVerse';
+import { TuhfaVerses } from '@/components/TuhfaVerse';
 import { TermQuotes } from './BalaghaTerm';
 import LitAyat from './quran/text/LitAyat';
 import { ayahMushafWords, pageOfAyah } from '@/lib/mushaf';
@@ -138,7 +138,7 @@ function TuhfaLook({ mark, palette }: { mark?: number; palette: Palette }) {
       {chapters.map(chapter => (
         <View key={chapter.title}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 6 }}>{chapter.title}</Text>
-          {chapter.verses.map(verse => <TuhfaVerse key={verse.number} verse={verse} marked={verse.number === mark} palette={palette} />)}
+          <TuhfaVerses verses={chapter.verses} marked={mark} palette={palette} />
         </View>
       ))}
     </View>
@@ -198,6 +198,12 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
 }
 
 const PlaceStack = ({ children }: { children: React.ReactNode }) => <View style={{ alignItems: 'flex-start' }}>{children}</View>;
+export const LookCost = ({ palette }: { palette: Palette }) => (
+  <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', alignSelf: 'stretch' }}>
+    {`بعد البحث للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}.`}
+  </Text>
+);
+
 const LookStack = ({ children }: { children: React.ReactNode }) => <View style={{ gap: 4, alignItems: 'flex-start' }}>{children}</View>;
 
 export function LookButton({ look, onLook, costs = false, palette, top, half = false }: { look: QuizLook; onLook?: () => void; costs?: boolean; palette: Palette; top?: React.ReactNode;
@@ -211,9 +217,7 @@ export function LookButton({ look, onLook, costs = false, palette, top, half = f
     <Wrap>
       {half ? <StripHalf Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" color={palette.accent} on={false} onPress={press} />
         : inRow ? <UnderCard><IconButton Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" onPress={press} /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
-      {costs && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right', alignSelf: 'stretch' }}>
-        {`بعد البحث للإجابة الصحيحة ${num(LOOKED_POINTS)} نقاط بدل ${num(POINTS)}.`}
-      </Text>}
+      {costs && <LookCost palette={palette} />}
       <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall>
         {top && <View style={{ paddingTop: 8 }}>{top}</View>}
         <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">

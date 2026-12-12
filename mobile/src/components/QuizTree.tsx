@@ -122,11 +122,12 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
   return (
     <View style={{ flex: 1 }}>
       {write.field}
-      <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} names={names} /></ScrollView>
-      {!typing && (onCheck ? <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} />
-        : <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>
+      <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} names={names} />
+        {!typing && !onCheck && <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>
           <Bar name="تلميح" label="تلميح: حرف آخر من كل طرف فارغ" onPress={hint} Icon={BookSearch} palette={palette} />
-        </View></UnderCard>)}
+        </View></UnderCard>}
+      </ScrollView>
+      {!typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} />}
     </View>
   );
 }
@@ -205,23 +206,23 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
   const piece = useTreePiece(question.phrase);
   const text = question.tree.words.join(' ');
   const share = () => shareCard({ content: width => <MatrixShare presentation={presentation} palette={palette} width={width} /> });
-  return (
-    <View style={{ flex: 1 }}>
-      <View style={{ flex: 1 }}>
-        {header}
-        <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-          {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={onFit}
-            note={key => { const row = correctionOf(rows, key, drawn); return row ? <MatrixMark row={row} palette={palette} hinted={!!hints?.[row.index]} /> : null; }}
-            badge={key => { const row = slotOf(rows, key); return row ? <Badge row={row} palette={palette} /> : null; }} />}
-        </View>
-        {!!question.sources?.length && <View style={{ paddingHorizontal: 12, paddingTop: 8 }}><QuizSources sources={question.sources} palette={palette} /></View>}
-      </View>
+  const foot = (
+    <View style={{ direction: 'rtl' }}>
+      {!!question.sources?.length && <View style={{ paddingHorizontal: 12, paddingTop: 8 }}><QuizSources sources={question.sources} palette={palette} /></View>}
       <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 2 }}>
         {!hosted && piece && <OpenButton label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: piece.id } })} />}
         {question.phrase && <TreeSave phrase={question.phrase} piece={piece} text={text} />}
         <Bar name="ما حولها" label="الآيات المحيطة" onPress={() => setAround(!around)} Icon={UnfoldHorizontal} palette={palette} on={around} />
         {!hosted && <Bar name="شارك" label="مشاركة" onPress={share} Icon={Send} palette={palette} />}
       </View></UnderCard>
+    </View>
+  );
+  return (
+    <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
+      {size && <MatrixCard presentation={presentation} palette={palette} view={size} around={around} onTap={NO_SHEET} onMove={() => {}} onFit={onFit}
+        head={header ? <View style={{ direction: 'rtl' }}>{header}</View> : undefined} footer={foot}
+        note={key => { const row = correctionOf(rows, key, drawn); return row ? <MatrixMark row={row} palette={palette} hinted={!!hints?.[row.index]} /> : null; }}
+        badge={key => { const row = slotOf(rows, key); return row ? <Badge row={row} palette={palette} /> : null; }} />}
     </View>
   );
 }

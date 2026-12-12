@@ -5,7 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { ArrowLeft, EyeOff, LightbulbOff, History, List, Pointer } from 'lucide-react-native';
+import { ArrowLeft, EyeOff, LightbulbOff, History, List, Pointer, Undo2 } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
@@ -438,6 +438,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="accent"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { setFasilaHint(true); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
+            {!position && fasila && fasila.page !== page && <IconButton name="عُد إليها" Icon={Undo2} tone="ink" onPress={() => jump({ page: fasila.page, key: fasila.key, mark: false })}
+              label={`عد إلى فاصلتك، ${surahName(Number(fasila.key.split(':')[0]))} ${num(Number(fasila.key.split(':')[1]))}`} />}
             <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => (reciting ? stopRecite() : setReciteMenu({ x: (size?.width ?? 390) - 122, y: insets.top + 26 }))} />
           </TopBar>
       </View>
@@ -521,11 +523,6 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
         <GlassPill onPress={putFasilaBack} label={`أعد الفاصلة إلى ${plainSurah(undo.from.key)}`}
           icon={<FasilaIcon size={18} color={palette.accent} />} text={`أعِد الفاصلة إلى ${plainSurah(undo.from.key)}`}
           style={{ bottom: barClear.bottom + (reciting ? RECITE_BAR + 8 : 0) + (listening ? LISTEN_BAR + 8 : 0) }} />
-      )}
-      {!undo && tools && !position && fasila && fasila.page !== page && (
-        <GlassPill onPress={() => jump({ page: fasila.page, key: fasila.key, mark: false })}
-          label={`عد إلى فاصلتك، ${surahName(Number(fasila.key.split(':')[0]))} ${num(Number(fasila.key.split(':')[1]))}`}
-          icon={<FasilaIcon size={18} color={palette.accent} />} text={`عُد إلى فاصلتك · ${plainSurah(fasila.key)}`} style={{ bottom: tabBarTop(insets.bottom) + 10 }} />
       )}
       <ListenSheet open={listenOpen} start={listenFrom} onClose={() => setListenOpen(false)} palette={palette} />
       {boxes.field}

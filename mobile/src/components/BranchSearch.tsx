@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView } from 'react-native';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
 import type { Bookmark } from '@shared/bookmarks';
@@ -38,14 +38,12 @@ export default function BranchSearch({ state, bookmarks, palette, onClose, onApp
           onSubmitEditing: () => apply({}, { query: query.trim() }) }} />
       </Pressable>
       {!suggesting && <>
-        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ flexGrow: 1 }}>
-          <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ flexGrow: 1, padding: 16, gap: 18 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: typing ? 8 : tabBarSpace }}>
+          <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ padding: 16, gap: 18 }}>
             <FilterFields draft={draft} setDraft={setDraft} palette={palette} />
           </Pressable>
-        </ScrollView>
-        <View style={{ paddingBottom: typing ? 8 : tabBarSpace }}>
           <FilterActions onReset={() => { setDraft(draftOf(EMPTY_LIST)); setQuery(''); }} onApply={() => apply({}, { query: query.trim() })} valid={valid} palette={palette} />
-        </View>
+        </ScrollView>
       </>}
       {suggesting && <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ flexGrow: 1, paddingBottom: tabBarSpace }}>
         {found.surahs.length > 0 && <Text style={{ color: palette.muted, fontSize: 12, paddingHorizontal: 16, paddingTop: 10 }}>السور</Text>}

@@ -79,11 +79,11 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
               : <RowItem key={i}><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>)}
           </Line>
         </View>
-      </ScrollView>
-      {!typing && (onCheck ? <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} />
-        : <Buttons>
+        {!typing && !onCheck && <Buttons>
           <Bar name="تلميح" label="تلميح: حرف آخر من كل فراغ" onPress={hint} Icon={BookSearch} palette={palette} />
-        </Buttons>)}
+        </Buttons>}
+      </ScrollView>
+      {!typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} />}
     </View>
   );
 }
@@ -148,10 +148,10 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
           </Line>
           <QuizSources sources={question.sources} palette={palette} />
         </View>
+        {linked && !hosted && <Buttons>
+          <OpenButton label="افتح في مقارنة السور" onPress={open} />
+        </Buttons>}
       </ScrollView>
-      {linked && !hosted && <Buttons>
-        <OpenButton label="افتح في مقارنة السور" onPress={open} />
-      </Buttons>}
     </View>
   );
 }

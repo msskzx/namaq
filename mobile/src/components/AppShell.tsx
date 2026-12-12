@@ -8,7 +8,6 @@ import { syncPacks } from '@/lib/listenFiles';
 import { warmScreens } from '@/lib/lazyScreen';
 import ShareSheet from '@/components/ShareSheet';
 import SaveNotice from '@/components/SaveNotice';
-import BackToQuiz from '@/components/BackToQuiz';
 import AyahMenuHost from '@/components/AyahMenuHost';
 import ListenHost from '@/components/ListenHost';
 import { useStackOptions } from '@/lib/stackOptions';
@@ -45,7 +44,6 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
           </Stack>
           </AyahMenuHost>
           <ListenHost />
-          <BackToQuiz />
           <ShareSheet />
           <SaveNotice />
         </View>
