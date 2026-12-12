@@ -35,4 +35,4 @@ export function mukhtarOutputs(): Outputs {
   };
 }
 
-if (process.argv[1]?.endsWith('buildMukhtar.ts')) writeBuild('lexicon:mukhtar', ['scripts/lexicon/aliases.json'], mukhtarOutputs);
+if (process.argv[1]?.endsWith('buildMukhtar.ts')) writeBuild('lexicon:mukhtar', ['scripts/lexicon/aliases.json', 'shared/data/quran/words.json'], mukhtarOutputs);

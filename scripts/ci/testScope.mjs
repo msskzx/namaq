@@ -80,8 +80,12 @@ function readImports(root, file) {
 }
 
 export function appImports(root) {
+  return importsFrom(root, walk(root, 'mobile/src'));
+}
+
+export function importsFrom(root, starts) {
   const reached = new Set();
-  const stack = walk(root, 'mobile/src').filter(file => !TEST.test(file));
+  const stack = starts.filter(file => !TEST.test(file));
   while (stack.length) {
     const file = stack.pop();
     if (reached.has(file)) continue;

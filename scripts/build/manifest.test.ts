@@ -1,6 +1,7 @@
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { importsFrom } from '../ci/testScope.mjs';
 import { APP_FILES, entryFor } from './appFiles';
 import { BUILDERS } from './builders';
 import { filesIn, readManifest, rebuilt } from './manifest';
@@ -9,6 +10,10 @@ const manifest = readManifest();
 const names = Object.keys(BUILDERS);
 const ROOT = join(__dirname, '../..');
 const under = (path: string) => (statSync(join(ROOT, path)).isDirectory() ? filesIn(path) : [path]);
+const SCRIPTS: Record<string, string> = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).scripts;
+const scriptOf = (name: string) => /tsx (scripts\/\S+\.ts)/.exec(SCRIPTS[name])?.[1];
+const isData = (path: string) => path.endsWith('.json') || path.startsWith('shared/data/') || path.startsWith('data/');
+const declares = (name: string, path: string) => Object.keys(manifest[name].files).some(file => path === file || path.startsWith(`${file}/`));
 const builderOf = (path: string) => names.find(name => path in manifest[name].outputs);
 const madeBy = (path: string) => {
   const entry = entryFor(path);
@@ -50,11 +55,29 @@ describe('the built files', () => {
     expect(off).toEqual([]);
   });
 
+  it('names every data file its code imports among the files it reads', () => {
+    const undeclared = names.flatMap(name => {
+      const script = scriptOf(name);
+      if (!script) return [`${name}: no tsx script in package.json`];
+      const reached = [...(importsFrom(ROOT, [script]) as Set<string>)].filter(isData);
+      return reached.filter(path => !(path in manifest[name].outputs) && !declares(name, path)).map(path => `${name} imports ${path} without naming it`);
+    });
+    expect(undeclared).toEqual([]);
+  });
+
   it('builds the app files under the builder the app file list names', () => {
     const wrong = names.flatMap(name => Object.keys(manifest[name].outputs).flatMap(path => {
       const maker = madeBy(path);
       return maker && maker !== name ? [`${path}: built by ${name}, listed as ${maker}`] : [];
     }));
     expect(wrong).toEqual([]);
+  });
+
+  it('writes some file of every app file entry that names a builder on the manifest', () => {
+    const unwritten = Object.entries(APP_FILES).flatMap(([key, file]) =>
+      'built' in file && names.includes(file.built) && !Object.keys(manifest[file.built].outputs).some(path => entryFor(path) === key)
+        ? [`${key}: ${file.built} writes no file of it`]
+        : []);
+    expect(unwritten).toEqual([]);
   });
 });

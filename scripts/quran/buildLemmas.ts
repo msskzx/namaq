@@ -19,4 +19,4 @@ export function lemmasOutputs(): Outputs {
   return outputs;
 }
 
-if (process.argv[1]?.endsWith('buildLemmas.ts')) writeBuild('quran:lemmas', ['data/quran/quranic-corpus-morphology-0.4.txt'], lemmasOutputs);
+if (process.argv[1]?.endsWith('buildLemmas.ts')) writeBuild('quran:lemmas', ['data/quran/quranic-corpus-morphology-0.4.txt', 'scripts/quran/madinaSpelling.json'], lemmasOutputs);

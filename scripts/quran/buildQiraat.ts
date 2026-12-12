@@ -243,7 +243,7 @@ function buildQiraat(): { outputs: Outputs; report: string } {
 export const qiraatOutputs = (): Outputs => buildQiraat().outputs;
 
 if (process.argv[1]?.endsWith('buildQiraat.ts'))
-  writeBuild('quran:qiraat', ['scripts/quran/qiraatCorrections.json', 'scripts/quran/qiraatVowels.json', 'shared/data/quran/mushaf'], () => {
+  writeBuild('quran:qiraat', ['scripts/quran/madinaSpelling.json', 'scripts/quran/qiraatCorrections.json', 'scripts/quran/qiraatVowels.json', 'shared/data/quran/mushaf'], () => {
     const { outputs, report } = buildQiraat();
     writeFileSync(REVIEW, report);
     console.log(`review -> ${REVIEW}`);

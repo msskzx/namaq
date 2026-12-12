@@ -8,7 +8,6 @@ import { gharibOutputs } from '../quran/buildGharib';
 import { itqanBalaghaOutputs } from '../quran/buildItqanBalagha';
 import { lemmasOutputs } from '../quran/buildLemmas';
 import { mushafOutputs } from '../quran/buildMushaf';
-import { mutashabihOutputs } from '../quran/buildMutashabih';
 import { qiraatOutputs } from '../quran/buildQiraat';
 import { wordKeysOutputs } from '../quran/buildSimilar';
 import { surahTopicsOutputs } from '../quran/buildSurahTopics';
@@ -29,7 +28,6 @@ export const BUILDERS: Record<string, () => Outputs> = {
   'quran:tafsir': tafsirSadiOutputs,
   'quran:topics': surahTopicsOutputs,
   'quran:lemmas': lemmasOutputs,
-  'quran:mutashabih': mutashabihOutputs,
   'quran:similar': wordKeysOutputs,
   'lexicon:mukhtar': mukhtarOutputs,
   'lexicon:maqayis': maqayisOutputs,

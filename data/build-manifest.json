@@ -43,7 +43,9 @@
   "pinned": {
    "turath-21710": "ba83881ac4be98ffa67c0150d4bbd3247a38c163ec8468fbab550829f2e8df3f"
   },
-  "files": {},
+  "files": {
+   "shared/data/quran/words.json": "f75e6d4b72b4a295a9db0e625fe420c7c973af70dc43d32e3bb21bb9ef05aed1"
+  },
   "outputs": {
    "shared/data/lexicon/maqayis.d.ts": "1a890bedb97d0af0a468ca32344ab97aa78ee429a6eb2d2070f2860dfeee7b34",
    "shared/data/lexicon/maqayis.js": "2d7c6f983d2b841d8036daf898da3c1d51c9f1a709dd4dc44784f2782f0bae57"
@@ -55,7 +57,8 @@
    "turath-23193": "1fc4160c70a7c6c7561bc80da5161458fafbf18eb10eff4100d4bd265f501f0f"
   },
   "files": {
-   "scripts/lexicon/aliases.json": "1e38efa6dece7d41bbc1e36d2f1d2641df993871aa0bbb6e8c78eef13ba52ab9"
+   "scripts/lexicon/aliases.json": "1e38efa6dece7d41bbc1e36d2f1d2641df993871aa0bbb6e8c78eef13ba52ab9",
+   "shared/data/quran/words.json": "f75e6d4b72b4a295a9db0e625fe420c7c973af70dc43d32e3bb21bb9ef05aed1"
   },
   "outputs": {
    "shared/data/lexicon/mukhtar.d.ts": "d4f5c7ca4d3520e54b2b7f8e928a3bd079e9b0ed7e80a33a782832a3a50e860e",
@@ -134,7 +137,8 @@
   "command": "npm run quran:lemmas",
   "pinned": {},
   "files": {
-   "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46"
+   "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
+   "scripts/quran/madinaSpelling.json": "bebab1830d4cec0acde707be4a0bf9a565b130ce2aa6eb905cc851321f2adb12"
   },
   "outputs": {
    "shared/data/quran/words.json": "f75e6d4b72b4a295a9db0e625fe420c7c973af70dc43d32e3bb21bb9ef05aed1",
@@ -756,16 +760,6 @@
    "shared/data/quran/mushaf/99.json": "8809893152f74600d188f08e3770edeb1f6247b690e3436590af55701f8d8bad"
   }
  },
- "quran:mutashabih": {
-  "command": "npm run quran:mutashabih",
-  "pinned": {},
-  "files": {
-   "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46"
-  },
-  "outputs": {
-   "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e"
-  }
- },
  "quran:qiraat": {
   "command": "npm run quran:qiraat",
   "pinned": {
@@ -779,6 +773,7 @@
    "quranpedia-qiraat": "52e7f74b4166f3aed7659e92796fbafe300a88c85eccc0447c765244d1d9a891"
   },
   "files": {
+   "scripts/quran/madinaSpelling.json": "bebab1830d4cec0acde707be4a0bf9a565b130ce2aa6eb905cc851321f2adb12",
    "scripts/quran/qiraatCorrections.json": "b76817e79901d584b8567229e6cf75e22d75671ef4066573cbad864c12a0272e",
    "scripts/quran/qiraatVowels.json": "d31e58525435bb0e3684eca4bde9b34632b894636b31df59815d53a94e6fdbd3",
    "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55"
