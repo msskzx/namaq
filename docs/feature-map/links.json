@@ -3435,7 +3435,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 74,
+  "line": 72,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",
