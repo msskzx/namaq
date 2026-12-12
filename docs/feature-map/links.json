@@ -4295,7 +4295,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4308,7 +4308,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4321,7 +4321,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4334,7 +4334,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4347,7 +4347,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4360,7 +4360,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 130,
+  "line": 140,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -4373,7 +4373,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 148,
+  "line": 158,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
