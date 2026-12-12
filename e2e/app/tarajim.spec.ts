@@ -35,9 +35,9 @@ test('the nasab tree shows where two lines meet', async ({ page }) => {
   await expect(page.getByRole('tab', { name: 'الرسم' })).toHaveCount(0);
   await expect(page.getByText(loose(/^العباس بن عبد المطلب بن هاشم/))).toBeVisible();
   await page.getByRole('button', { name: 'أضف' }).click();
-  await page.getByRole('button', { name: 'محمد ﷺ' }).click();
+  await page.getByRole('button', { name: 'رسول الله ﷺ' }).click();
   // The drawing first (owner, 2026-11-20); where they meet is the text.
-  await expect(page.getByRole('link', { name: 'محمد ﷺ' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'رسول الله ﷺ' })).toBeVisible();
   await page.getByRole('tab', { name: 'النص' }).click();
   await expect(page.getByText('يلتقيان في: عبد المطلب')).toBeVisible();
   // How the names were gathered is said in the sources, not under the drawing (owner, 2026-12-05).
@@ -72,7 +72,7 @@ test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and
 test('the nasab page offers a drawn person\'s ties, and a tap draws that pair instead', async ({ page }) => {
   await open(page, '/nasab?slug=prophet-muhammad,abu-bakr-as-siddiq');
   await expect(page.getByRole('button', { name: /^ارسم نسب أبو بكر/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'ارسم نسب محمد ﷺ والزبير بن العوام' }).click();
+  await page.getByRole('button', { name: 'ارسم نسب رسول الله ﷺ والزبير بن العوام' }).click();
   await expect(page).toHaveURL(/\/nasab/);
   await expect(page.getByText('الصلة', { exact: true })).toBeVisible();
   await expect(page.getByText(/^الزبير بن العوام ابنُ عمةِ رسول الله ﷺ/)).toBeVisible();
@@ -180,7 +180,7 @@ test('between lights the person or the tie tapped in the drawing', async ({ page
 // sketch relations-page/filter-sheet-dark.png): with spouses hidden the Prophet ﷺ, there only as Aisha's husband, leaves.
 test('between filters the kinds of tie it draws', async ({ page }) => {
   await open(page, '/between?slugs=abu-bakr-as-siddiq,aisha-bint-abi-bakr,asma-bint-abi-bakr,az-zubayr-ibn-al-awwam,abdullah-ibn-az-zubayr');
-  const prophet = page.getByRole('button', { name: 'محمد ﷺ', exact: true });
+  const prophet = page.getByRole('button', { name: 'رسول الله ﷺ', exact: true });
   await expect(prophet).toHaveCount(1);
   const married = page.getByRole('button', { name: /زوج/ });
   await expect(married.first()).toBeVisible();
@@ -246,7 +246,7 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
   await page.getByRole('button', { name: 'أضف' }).click();
   // The list comes first and the keyboard only when the field is tapped (owner, 2026-12-05).
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'محمد ﷺ' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'رسول الله ﷺ' })).toBeVisible();
   await expect(page.getByPlaceholder('ابحث باسم أو كنية أو لقب')).not.toBeFocused();
   await page.goBack();
   // The top bar holds only «رجوع» (owner, 2026-12-06); the ties row opens his tree, with no search over it (owner, 2026-12-04).

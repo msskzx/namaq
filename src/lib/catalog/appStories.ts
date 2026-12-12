@@ -30,7 +30,7 @@ const WITNESS_BOOKS: Record<string, string> = { 'kawkab-wahhaj': 'الكوكب �
 const appTurn = (turn: CatalogTurn): AppTurn => ({
   ...(turn.lead ? { lead: turn.lead } : {}),
   text: turn.lead ? turn.text.slice(turn.lead.length).trimStart() : turn.text,
-  ...(turn.speaker ? { speaker: { name: turn.speaker.name, ...(turn.speaker.person ? { person: turn.speaker.person } : {}) } } : {}),
+  ...(turn.speaker ? { speaker: { name: turn.speaker.name, ...(turn.speaker.person ? { person: turn.speaker.person } : {}), ...(turn.speaker.who ? { who: turn.speaker.who } : {}) } } : {}),
   ...(turn.witness
     ? { witness: { text: turn.witness.quote, cite: digits(`${WITNESS_BOOKS[turn.witness.source] ?? turn.witness.source}، ج ${turn.witness.volume}، ص ${turn.witness.page}`), url: turn.witness.url } }
     : {}),
