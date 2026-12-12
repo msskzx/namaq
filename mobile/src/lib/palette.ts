@@ -66,13 +66,11 @@ export const dark: Palette = {
 export const DAY_SKY = { night: '#0c0f1a', glow: '#8a5a4a', day: '#dcc5a0', twilight: '#6d6a78' };
 
 export const SEA_ART = {
-  sky: ['#16222c', '#46606e', '#808f96'], glow: '#e1ecec', deep: ['#2c4654', '#0a161e', '#010203'], ray: '#96bece',
-  speck: '#aac8d4', crest: '#aac6d2', glint: '#f0ecdc', wave: ['#5c808c', '#304e5c', '#0e1e28', '#020507'], foam: '#e6f2f5',
-  cloud: ['#080c0f', '#1e282f', '#46585f'], underlight: '#bed2d7',
-  rim: ['#e1f0f4', '#ebf5f7', '#d7e6ea'],
+  sea: { horizon: '#edb885', zenith: '#334f6e', sunHalo: '#ffc98a', disc: '#fff0d4', cloudCrown: '#c7bdb3', cloudBelly: '#3d3d45',
+    stormCrown: '#5c616b', stormBelly: '#0d0f14', seaLit: '#8cd9f2', ray: '#a6deeb', film: '#9ebdcc', foam: '#dfedf2', seaDeep: '#052138',
+    lift: '#0a292b', layerTint: '#b8d1f2', layerBand: '#597380', waveNear: '#6b8c99', waveFar: '#1f3847' },
   gold: '#f0d29e', goldGlow: 'rgba(240,200,120,0.8)', ink: '#ece4d4', inkDim: '#d4cbb9', shade: 'rgba(0,0,0,0.9)', muted: '#9a948a', source: '#7d776e', dotRule: 'rgba(236,228,212,0.3)',
   black: '#000', backing: 'rgba(0,0,0,0.45)',
-  clear: '#00000000', vignette: '#0000008c',
   thumb: { sky: ['#05080b', '#14222c', '#1f3644', '#03070a'], haze: '#7fa3b5', cloud: ['#0a0e11', '#2b3a43'], mist: '#33454f',
     wave: ['#0e1b23', '#081218'], edge: ['#9fbccb', '#6d8a99'], badge: 'rgba(0,0,0,0.75)', badgeInk: '#fff' },
 } as const;

@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Pause, Play, Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
-import { DARK_SEA_KEY, DARK_SEA_STEPS, DARK_SEA_TEASER, darkSeaSources, darkSeaTitle, darkSeaWords, type Layer, type SceneSaying, type SceneWord } from '@shared/quran/scenes/darkSea';
+import { DARK_SEA_KEY, DARK_SEA_STEPS, DARK_SEA_TEASER, darkSeaSources, darkSeaTitle, darkSeaWords, type SceneSaying, type SceneWord } from '@shared/quran/scenes/darkSea';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card from '@/ui/Card';
@@ -24,6 +24,7 @@ import { listen, stopListening, useHeardShare, useListening } from '@/lib/listen
 import { dark, ForcePalette, SEA_ART, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, type WordLook } from './quran/text/AyahFlow';
 import SeaArt from './scenes/SeaArt';
+import { LOOK, NIGHT_STEP } from './scenes/seaShots';
 import SeaThumb, { useSceneWords } from './scenes/SeaThumb';
 import SeaCover from './scenes/SeaCover';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -34,7 +35,6 @@ const LAST = PAGES.length - 1;
 const NIGHT = PAGES.findIndex(page => page.parts);
 const END = PAGES.findIndex(page => page.layer === 'end');
 const HAND = PAGES.findIndex(page => page.layer === 'hand');
-const LOOK: Record<Layer, number> = { surface: 0, sea: 1, wave: 2, wave2: 3, cloud: 4, night: 4, hand: 6, end: 7, meaning: 7 };
 const LOOKS = PAGES.map(page => LOOK[page.layer]);
 const GLOW: WordLook = { textShadowColor: SEA_ART.goldGlow, textShadowRadius: 14 };
 const SHADOW = { textShadowColor: SEA_ART.shade, textShadowRadius: 10 };
@@ -44,7 +44,7 @@ export const darkSeaSourceList = () => sourcesOf(darkSeaSources());
 export const openDarkSea = () => router.push({ pathname: '/scene', params: { id: DARK_SEA_KEY } });
 
 const clamp = (v: number) => { 'worklet'; return Math.max(0, Math.min(1, v)); };
-const lookAt = (i: number, night: number) => { 'worklet'; return i === NIGHT ? LOOKS[i] + night : LOOKS[i]; };
+const lookAt = (i: number, night: number) => { 'worklet'; return i === NIGHT ? LOOKS[i] + night * NIGHT_STEP : LOOKS[i]; };
 
 const attribution = (saying: SceneSaying) => `${saying.by} · ${saying.source.book} ${saying.source.at}`;
 const recitingHere = (listening: ReturnType<typeof useListening>) =>
