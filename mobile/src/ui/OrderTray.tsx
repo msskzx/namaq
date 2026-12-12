@@ -14,6 +14,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { boxNumbers, dropOn, emptyTray, inTray, put, sentTray, takeOut, tapBox, trayFinds, trayOf, trayResults, type Tray } from '@shared/quiz/orderTray';
 import { sentOrder } from '@shared/quiz/orderAnswer';
 import { CARD, type Palette } from '@/lib/theme';
+import { holdTabSwipe } from '@/lib/tabSwipe';
 
 type Choice = { value: string; labelArabic: string };
 type Lift = { value: string; from: 'list' | 'box' };
@@ -42,9 +43,9 @@ function Draggable({ id, from, open, lifted, target, at, palette, onTap, grab, f
 }) {
   useOnLeave(() => abandon(id));
   const lift = Gesture.Pan().enabled(open).activateAfterLongPress(LIFT_AFTER)
-    .onStart(event => { 'worklet'; grab(id, from, event.absoluteX, event.absoluteY); })
+    .onStart(event => { 'worklet'; holdTabSwipe(true); grab(id, from, event.absoluteX, event.absoluteY); })
     .onUpdate(event => { 'worklet'; follow(id, event.absoluteX, event.absoluteY); })
-    .onFinalize(() => { 'worklet'; release(id); });
+    .onFinalize(() => { 'worklet'; holdTabSwipe(false); release(id); });
   const tap = Gesture.Tap().maxDistance(10).onEnd(() => { 'worklet'; scheduleOnRN(onTap); });
   const look = useAnimatedStyle(() => ({
     opacity: lifted.get() === id ? 0.3 : 1,

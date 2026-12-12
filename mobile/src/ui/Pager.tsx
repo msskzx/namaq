@@ -7,6 +7,11 @@ const Hold = createContext<(held: boolean) => void>(() => {});
 
 export const useHoldPager = () => useContext(Hold);
 
+export function HoldPagerWhileTouched({ children }: { children: ReactNode }) {
+  const hold = useHoldPager();
+  return <View onTouchStart={() => hold(true)} onTouchEnd={() => hold(false)} onTouchCancel={() => hold(false)}>{children}</View>;
+}
+
 export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, locked }: {
   data: readonly T[]; index: number; onIndex: (index: number) => void; keyOf: (item: T) => string; locked?: boolean;
   renderPage: (item: T, size: { width: number; height: number }) => ReactNode;

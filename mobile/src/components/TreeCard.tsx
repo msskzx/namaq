@@ -16,6 +16,7 @@ import PathAyat from './PathAyat';
 import SurahChips, { CHIPS_HEIGHT } from './SurahChips';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { useTabSwipeHold } from '@/ui/TabSwipe';
 
 export type Lane = {
   offset: SharedValue<number>;
@@ -67,6 +68,7 @@ const HIDDEN = { position: 'absolute', left: 0, top: 0, opacity: 0 } as const;
 
 export default function TreeCard({ piece, list, palette, view: full, lane, around, rotated = false, growth, sceneRef, shareRef, initialCamera, onCamera, onTap, onMove, onPull, footer, footHeight: rowHeight = 0, actions, chips = false, alongside, inScroll = false, fixed = false, lit, ayatRoom, framed = false, onFit }: Props) {
   const card = useMemo(() => cardOf(piece, list), [piece, list]);
+  const hold = useTabSwipeHold();
   const [pinned, setPinned] = useState(() => {
     const found = lit?.length ? lit : searchLit(card.presentation, list.query);
     return new Map<string, string[]>(found.length ? [['search', found]] : []);
@@ -231,14 +233,14 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   if (inScroll && !zoomed) pan.activeOffsetX([-10, 10]).failOffsetY([-10, 10]);
   else pan.minDistance(8);
   if (alongside) pan.simultaneousWithExternalGesture(alongside);
-  const gesture = Gesture.Simultaneous(pinch, pan);
+  const gesture = hold ? Gesture.Simultaneous(pinch, pan, hold) : Gesture.Simultaneous(pinch, pan);
   const foot = useAnimatedStyle(() => ({ transform: [{ translateY: head + camera.get().y + contentSize.get().height * camera.get().s }] }));
   const style = useAnimatedStyle(() => ({
     transform: [{ translateX: camera.get().x }, { translateY: camera.get().y }, { scale: camera.get().s }],
   }));
 
   const ayahCard = fixed && (
-    <GestureDetector gesture={cardSwipe} touchAction="pan-y">
+    <GestureDetector gesture={hold ? Gesture.Simultaneous(cardSwipe, hold) : cardSwipe} touchAction="pan-y">
     <View style={{ position: 'absolute', left: 0, right: 0, top: head + view.height + footHeight + AYAH_GAP, direction: 'ltr', opacity: content ? 1 : 0 }}>
       <PathAyat ayahKeys={readKeys} presentation={card.presentation} width={full.width} palette={palette} maxHeight={(ayatRoom?.height ?? room) - AYAH_GAP - 8} onContent={setAyatHeight} shown={shownWords} around={around} reading={touring ? growth!.now : undefined} />
     </View>

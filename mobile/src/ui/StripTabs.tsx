@@ -6,6 +6,7 @@ import { Tap } from '@/ui/Tap';
 import { MIN_TAP } from '@/ui/tapSize';
 import type { Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 export default function StripTabs({ labels, names, icons, at, onPick, palette }: {
   labels: string[];
@@ -23,20 +24,22 @@ export default function StripTabs({ labels, names, icons, at, onPick, palette }:
   useOnChange([at, width], () => show(at));
   return (
     <View accessibilityRole="tablist" style={{ direction: 'ltr', borderBottomWidth: 1, borderColor: palette.rule }} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-      <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', flexGrow: 1, paddingHorizontal: 8 }}>
-        {labels.map((label, i) => (
-          <Tap key={`${i}:${label}`} onPress={() => onPick(i)} accessibilityRole="tab" accessibilityState={{ selected: i === at }} aria-selected={i === at} accessibilityLabel={names?.[i] ?? label}
-            onLayout={event => {
-              centres.current[i] = event.nativeEvent.layout.x + event.nativeEvent.layout.width / 2;
-              if (i === at) show(i, false);
-            }}
-            style={{ minWidth: MIN_TAP, minHeight: MIN_TAP, paddingHorizontal: icons ? 6 : 8, paddingTop: icons ? 4 : 0, paddingBottom: icons ? 6 : 0, gap: 2,
-              alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderColor: i === at ? palette.accent : 'transparent' }}>
-            {icons?.[i] && <TabIcon Icon={icons[i]} color={i === at ? palette.accent : palette.muted} />}
-            <Text style={{ color: i === at ? palette.ink : palette.muted, fontSize: icons ? 13 : 16 }}>{label}</Text>
-          </Tap>
-        ))}
-      </ScrollView>
+      <HoldTabSwipe>
+        <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', flexGrow: 1, paddingHorizontal: 8 }}>
+          {labels.map((label, i) => (
+            <Tap key={`${i}:${label}`} onPress={() => onPick(i)} accessibilityRole="tab" accessibilityState={{ selected: i === at }} aria-selected={i === at} accessibilityLabel={names?.[i] ?? label}
+              onLayout={event => {
+                centres.current[i] = event.nativeEvent.layout.x + event.nativeEvent.layout.width / 2;
+                if (i === at) show(i, false);
+              }}
+              style={{ minWidth: MIN_TAP, minHeight: MIN_TAP, paddingHorizontal: icons ? 6 : 8, paddingTop: icons ? 4 : 0, paddingBottom: icons ? 6 : 0, gap: 2,
+                alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderColor: i === at ? palette.accent : 'transparent' }}>
+              {icons?.[i] && <TabIcon Icon={icons[i]} color={i === at ? palette.accent : palette.muted} />}
+              <Text style={{ color: i === at ? palette.ink : palette.muted, fontSize: icons ? 13 : 16 }}>{label}</Text>
+            </Tap>
+          ))}
+        </ScrollView>
+      </HoldTabSwipe>
     </View>
   );
 }

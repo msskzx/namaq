@@ -6,6 +6,7 @@ import { Tap } from '@/ui/Tap';
 import { counted } from '@shared/quran/arabicNumber';
 import { dotSize, type EventView, type StoryMap as StoryMapData } from '@shared/quran/prophets/story';
 import type { Palette } from '@/lib/theme';
+import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 export const groupColor = (palette: Palette, phase: number) => palette.phases[phase % palette.phases.length];
 
@@ -66,44 +67,46 @@ export default function StoryMap({ map, events, phases, picked, onPick, onTitle,
         ))}
       </View>
       <View style={{ flex: 1 }}>
-        <ScrollView ref={sideways} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, direction: 'ltr' }} scrollEventThrottle={32}
-          onLayout={e => { box.current = e.nativeEvent.layout.width; start(); }}
-          onContentSizeChange={() => { if (box.current) start(); }}
-          onScroll={e => setMore(e.nativeEvent.contentOffset.x > 4)}
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end' }}>
-          <View style={{ width: wide }}>
-            <View style={{ height: HEAD }}>
-              {surahs.map(({ surah, name }, k) => (
-                <View key={surah} style={{ position: 'absolute', right: k * COLUMN, width: COLUMN, bottom: 6, alignItems: 'center' }}>
-                  <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14 }}>{name}</Text>
-                </View>
-              ))}
-            </View>
-            {groups.map(g => (
-              <View key={g.name} style={{ paddingTop: PHASE }}>
-                {g.events.map(({ e, i }) => (
-                  <View key={e.n} style={[{ height: ROW }, rule]}>
-                    {map.places[i].map(here => {
-                      const k = column.get(here.surah);
-                      if (k === undefined) return null;
-                      const size = dotSize(here.count, map.most, SMALLEST, LARGEST);
-                      const on = picked?.event === i && picked.surah === here.surah;
-                      return (
-                        <Tap key={here.surah} onPress={() => onPick(i, here.surah)} accessibilityRole="button" accessibilityState={{ selected: on }}
-                          accessibilityLabel={`${e.title}، ${here.name}، ${counted(here.count, ['آية', 'آيتان', 'آيات'])}`}
-                          style={{ position: 'absolute', right: k * COLUMN, width: COLUMN, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-                          <View style={{ width: size + (on ? 8 : 0), height: size + (on ? 8 : 0), borderRadius: 99, borderWidth: on ? 2.5 : 0, borderColor: palette.ink, alignItems: 'center', justifyContent: 'center' }}>
-                            <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: groupColor(palette, g.phase) }} />
-                          </View>
-                        </Tap>
-                      );
-                    })}
+        <HoldTabSwipe style={{ flex: 1 }}>
+          <ScrollView ref={sideways} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, direction: 'ltr' }} scrollEventThrottle={32}
+            onLayout={e => { box.current = e.nativeEvent.layout.width; start(); }}
+            onContentSizeChange={() => { if (box.current) start(); }}
+            onScroll={e => setMore(e.nativeEvent.contentOffset.x > 4)}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end' }}>
+            <View style={{ width: wide }}>
+              <View style={{ height: HEAD }}>
+                {surahs.map(({ surah, name }, k) => (
+                  <View key={surah} style={{ position: 'absolute', right: k * COLUMN, width: COLUMN, bottom: 6, alignItems: 'center' }}>
+                    <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14 }}>{name}</Text>
                   </View>
                 ))}
               </View>
-            ))}
-          </View>
-        </ScrollView>
+              {groups.map(g => (
+                <View key={g.name} style={{ paddingTop: PHASE }}>
+                  {g.events.map(({ e, i }) => (
+                    <View key={e.n} style={[{ height: ROW }, rule]}>
+                      {map.places[i].map(here => {
+                        const k = column.get(here.surah);
+                        if (k === undefined) return null;
+                        const size = dotSize(here.count, map.most, SMALLEST, LARGEST);
+                        const on = picked?.event === i && picked.surah === here.surah;
+                        return (
+                          <Tap key={here.surah} onPress={() => onPick(i, here.surah)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                            accessibilityLabel={`${e.title}، ${here.name}، ${counted(here.count, ['آية', 'آيتان', 'آيات'])}`}
+                            style={{ position: 'absolute', right: k * COLUMN, width: COLUMN, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+                            <View style={{ width: size + (on ? 8 : 0), height: size + (on ? 8 : 0), borderRadius: 99, borderWidth: on ? 2.5 : 0, borderColor: palette.ink, alignItems: 'center', justifyContent: 'center' }}>
+                              <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: groupColor(palette, g.phase) }} />
+                            </View>
+                          </Tap>
+                        );
+                      })}
+                    </View>
+                  ))}
+                </View>
+              ))}
+            </View>
+          </ScrollView>
+        </HoldTabSwipe>
         {more && <Svg pointerEvents="none" width={36} height="100%" style={{ position: 'absolute', left: 0, top: 0, bottom: 0 }}>
           <Defs><LinearGradient id="more" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={palette.paper} stopOpacity={1} /><Stop offset="1" stopColor={palette.paper} stopOpacity={0} /></LinearGradient></Defs>
           <Rect x="0" y="0" width="36" height="100%" fill="url(#more)" />

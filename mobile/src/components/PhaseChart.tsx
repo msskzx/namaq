@@ -7,6 +7,7 @@ import { counted, num } from '@shared/quran/arabicNumber';
 import { phasePlaces, type EventView } from '@shared/quran/prophets/story';
 import type { Palette } from '@/lib/theme';
 import { groupColor } from './StoryMap';
+import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 const ROW = 48;
 const HEAD = 34;
@@ -35,31 +36,33 @@ export default function PhaseChart({ events, phase, palette }: { events: EventVi
         ))}
       </View>
       <View style={{ flex: 1 }}>
-      <ScrollView ref={sideways} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, direction: 'ltr' }} scrollEventThrottle={32}
-        onLayout={event => setBox(event.nativeEvent.layout.width)} onScroll={event => setSeenAll(event.nativeEvent.contentOffset.x <= 4)}
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end' }} onContentSizeChange={() => sideways.current?.scrollToEnd({ animated: false })}>
-        <View style={{ flexDirection: 'row-reverse' }}>
-          {surahs.map(({ surah, name }) => (
-            <View key={surah} style={{ width: column }}>
-              <View style={[{ height: HEAD, justifyContent: 'center' }, line]}>
-                <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 14, textAlign: 'center' }}>{name}</Text>
+      <HoldTabSwipe style={{ flex: 1 }}>
+        <ScrollView ref={sideways} horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, direction: 'ltr' }} scrollEventThrottle={32}
+          onLayout={event => setBox(event.nativeEvent.layout.width)} onScroll={event => setSeenAll(event.nativeEvent.contentOffset.x <= 4)}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end' }} onContentSizeChange={() => sideways.current?.scrollToEnd({ animated: false })}>
+          <View style={{ flexDirection: 'row-reverse' }}>
+            {surahs.map(({ surah, name }) => (
+              <View key={surah} style={{ width: column }}>
+                <View style={[{ height: HEAD, justifyContent: 'center' }, line]}>
+                  <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 14, textAlign: 'center' }}>{name}</Text>
+                </View>
+                {rows.map((row, r) => {
+                  const count = row.counts.get(surah);
+                  return (
+                    <View key={row.event.n} accessible={!!count} accessibilityLabel={count ? `${row.event.title}، ${name}، ${counted(count, ['آية', 'آيتان', 'آيات'])}` : undefined}
+                      style={[{ height: ROW, alignItems: 'center', justifyContent: 'center' }, r < rows.length - 1 && line]}>
+                      {count !== undefined && <>
+                        <Svg width={DOT} height={DOT} style={{ position: 'absolute' }}><Circle cx={DOT / 2} cy={DOT / 2} r={DOT / 2 - 1.5} stroke={tone} strokeWidth={2} fill="none" /></Svg>
+                        <Text style={{ color: palette.ink, fontSize: 15 }}>{num(count)}</Text>
+                      </>}
+                    </View>
+                  );
+                })}
               </View>
-              {rows.map((row, r) => {
-                const count = row.counts.get(surah);
-                return (
-                  <View key={row.event.n} accessible={!!count} accessibilityLabel={count ? `${row.event.title}، ${name}، ${counted(count, ['آية', 'آيتان', 'آيات'])}` : undefined}
-                    style={[{ height: ROW, alignItems: 'center', justifyContent: 'center' }, r < rows.length - 1 && line]}>
-                    {count !== undefined && <>
-                      <Svg width={DOT} height={DOT} style={{ position: 'absolute' }}><Circle cx={DOT / 2} cy={DOT / 2} r={DOT / 2 - 1.5} stroke={tone} strokeWidth={2} fill="none" /></Svg>
-                      <Text style={{ color: palette.ink, fontSize: 15 }}>{num(count)}</Text>
-                    </>}
-                  </View>
-                );
-              })}
-            </View>
-          ))}
-        </View>
-      </ScrollView>
+            ))}
+          </View>
+        </ScrollView>
+      </HoldTabSwipe>
       {overflows && !seenAll && <FadeEdge side="left" height={FADE} palette={palette} />}
       </View>
     </View>

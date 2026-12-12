@@ -12,6 +12,7 @@ import { findPerson, knownAs, PEOPLE, personName, PROPHET } from '@/lib/tarajim'
 import { Credit } from '@/components/Credit';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLinked } from '@/lib/linksOff';
+import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 const LINE = 1.5;
 const MIN_SCALE = 0.5;
@@ -73,13 +74,15 @@ function Fitted({ tallest, palette, children }: { tallest?: number; palette: Pal
   const cut = !!tallest && natural.height * scale > tallest;
   return (
     <View style={cut ? { height: tallest, overflow: 'hidden' } : undefined}>
-      <ScrollView horizontal onLayout={e => setRoom(e.nativeEvent.layout.width)} style={cut ? { position: 'absolute', left: 0, right: 0, bottom: 0 } : undefined} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <View onLayout={e => {
-          const width = e.nativeEvent.layout.width / scale;
-          const height = e.nativeEvent.layout.height / scale;
-          if (width > natural.width * 1.02 || height > natural.height * 1.02) setNatural({ width: Math.max(width, natural.width), height: Math.max(height, natural.height) });
-        }}>{children(scale)}</View>
-      </ScrollView>
+      <HoldTabSwipe style={cut ? { position: 'absolute', left: 0, right: 0, bottom: 0 } : undefined}>
+        <ScrollView horizontal onLayout={e => setRoom(e.nativeEvent.layout.width)} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <View onLayout={e => {
+            const width = e.nativeEvent.layout.width / scale;
+            const height = e.nativeEvent.layout.height / scale;
+            if (width > natural.width * 1.02 || height > natural.height * 1.02) setNatural({ width: Math.max(width, natural.width), height: Math.max(height, natural.height) });
+          }}>{children(scale)}</View>
+        </ScrollView>
+      </HoldTabSwipe>
       {cut && <FadeEdge side="top" height={CARD_FADE} palette={palette} />}
     </View>
   );
