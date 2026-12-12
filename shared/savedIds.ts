@@ -80,7 +80,7 @@ export const FEED_SAVES: Record<ListKind, Rule> = {
   lives: view('lives'),
   meet: view('meet'),
   ring: view('ring'),
-  gharib: view('gharib'),
+  gharib: whole('text', 'gharib:', INDEX),
   lexicon: view('lexicon'),
   tuhfa: whole('text', 'tuhfa:', INDEX),
   adhkar: whole('dhikr'),
@@ -99,7 +99,7 @@ export function feedCardOf(id: string): { kind: ListKind; item: string } | null 
   return null;
 }
 
-export const PAGE_KINDS = ['person', 'mukhtar', 'maqayis', 'paragraph'] as const;
+export const PAGE_KINDS = ['person', 'mukhtar', 'maqayis', 'paragraph', 'mufradat', 'itqan', 'tuhfa-part'] as const;
 export type PageKind = (typeof PAGE_KINDS)[number];
 export type SaveKind = ListKind | PageKind;
 export const SAVE_KINDS: readonly SaveKind[] = [...LIST_KINDS, ...PAGE_KINDS];
@@ -110,6 +110,9 @@ const PAGE_SAVES: Record<PageKind, Rule> = {
   mukhtar: whole('text', 'mukhtar:', INDEX),
   maqayis: whole('text', 'maqayis:', INDEX),
   paragraph: whole('text', '', /^[a-z]+:p\d+\.\d+$/),
+  mufradat: whole('text', 'mufradat:', INDEX),
+  itqan: whole('text', 'itqan:', INDEX),
+  'tuhfa-part': whole('text', 'tuhfa:', /^\d+-\d+$/),
 };
 const SAVE_RULES: Record<SaveKind, Rule> = { ...FEED_SAVES, ...PAGE_SAVES };
 

@@ -225,6 +225,7 @@ function GharibCard({ entry, onOpen, head, palette }: { entry: GharibPlaced; onO
   const ayah = useMemo(() => ayahMushafWords(entry.key), [entry.key]);
   return (
     <SharedCard palette={palette} pad={[10, 14]} source={gharibSource(entry)} shareHead={head} shareLabel={`شارك كلام ابن قتيبة في ${place}`}
+      saves={{ kind: 'gharib', item: String(entry.at), text: `ابن قتيبة في ${place}` }}
       lead={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => onOpen(entry.key)} />}
       row={<Text style={{ color: palette.muted, fontSize: 14, lineHeight: BUTTON_HEIGHT }}>{place}</Text>}>
       <LitAyat ayat={[{ words: ayah, lit: entry.words }]} menu={false} palette={palette} />
