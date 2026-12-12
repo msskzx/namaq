@@ -48,7 +48,7 @@ function Results({ run, palette, onOpen }: { run: SoloRun; palette: Palette; onO
           <QuizFeedback key={question.key} question={question} typed={run.checked[review] ? run.typed[review] : emptyBranchAnswers(question)} palette={palette} names={surahNames} hints={run.hints?.[review]} />
         </> : <View style={{ flex: 1 }}>
           <QuizChoice key={question.key} question={question} picked={run.typed[review][0] ?? ''} shown palette={palette} onOpen={onOpen}
-            header={<QuizPrompt text={question.promptArabic} palette={palette} />} />
+            header={<QuizPrompt question={question} palette={palette} />} />
         </View>}
         <View style={{ padding: 12, paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderColor: palette.rule }}>
           <Button label="العودة للنتيجة" onPress={() => setReview(null)} />
@@ -73,7 +73,7 @@ function QuestionPage({ run, at, palette, onOpen }: { run: SoloRun; at: number; 
   const question = run.questions[at];
   const checked = run.checked[at];
   const act = (step: (here: SoloRun) => SoloRun) => { const latest = getRun(); if (latest && !latest.submitted) setRun(step(goTo(latest, at))); };
-  const top = <QuizPrompt text={question.promptArabic} palette={palette} />;
+  const top = <QuizPrompt question={question} palette={palette} />;
   if (isCompare(question)) {
     return checked
       ? <CompareFeedback key={question.key} question={question} typed={run.typed[at]} palette={palette} header={top} hints={run.hints?.[at]} />

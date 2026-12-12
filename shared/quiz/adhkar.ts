@@ -1,8 +1,8 @@
-import { ADHKAR, dhikrGradeWords, type AdhkarCitation, type AdhkarOccasion, type Dhikr } from '../adhkar';
+import { ADHKAR, dhikrGradeWords, dhikrOpening, type AdhkarCitation, type AdhkarOccasion, type Dhikr } from '../adhkar';
 import { num } from '../quran/arabicNumber';
 import { plainText } from '../sahih';
 import { shuffle, type Random } from './random';
-import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
+import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { uniqueSources, type QuizSource } from './sources';
 
 export const ADHKAR_COMPLETE = 'ADHKAR_COMPLETE';
@@ -56,7 +56,8 @@ export function completeDhikrQuestions(random: Random): ChoiceQuestion[] {
     const question: ChoiceQuestion = {
       key: `${ADHKAR_COMPLETE}:${item.id}`,
       family: ADHKAR_COMPLETE,
-      promptArabic: `${start} …`,
+      promptArabic: `${start}${GOES_ON}`,
+      promptWords: [...dhikrOpening(item, start), { mark: GOES_ON }],
       choices: choices.map((choice, i) => ({ value: String(i), labelArabic: choice.label })),
       correctAnswer: String(choices.findIndex(choice => !choice.of)),
       look: { view: 'dhikr', id: item.id },

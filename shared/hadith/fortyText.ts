@@ -1,4 +1,4 @@
-import { passage, type Passage } from '../bookText';
+import { openingOf, passage, type Passage } from '../bookText';
 import { compilerOf, sayingStart, type FortyEntry, type FortyGrade, type FortyRecord, type RajabParagraph } from '../hadith';
 
 export function recordWords(record: FortyRecord): { chain?: Passage; saying: Passage } {
@@ -6,6 +6,8 @@ export function recordWords(record: FortyRecord): { chain?: Passage; saying: Pas
   const saying = passage(record.book, record.number, record.text.slice(end), end > 0);
   return end ? { chain: passage(record.book, record.number, record.text.slice(0, end), true), saying } : { saying };
 }
+
+export const sayingOpening = (record: FortyRecord, text: string): Passage => openingOf(recordWords(record).saying, text);
 
 const BLESSING = /^\s*رضي الله (?:تعالى )?عن(?:هما|ها|ه)/u;
 

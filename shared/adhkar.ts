@@ -1,7 +1,7 @@
 export const ADHKAR_OCCASIONS = ['morning', 'evening', 'waking', 'sleep', 'after-prayer', 'clothing', 'leaving-home', 'food', 'travel'] as const;
 export type AdhkarOccasion = typeof ADHKAR_OCCASIONS[number];
 
-import { passage, type Passage } from './bookText';
+import { openingOf, passage, type BookPiece, type Passage } from './bookText';
 import witness from './adhkar/author-excerpts.json';
 import { surahName } from './quran/surahNames';
 import { num } from './quran/arabicNumber';
@@ -2466,6 +2466,28 @@ export function dhikrSaying(item: Dhikr): readonly Passage[] {
   if (item.content.kind !== 'text') return [];
   const whole = reportWords(item);
   return (item.content.parts ?? [item.content.text]).map(part => passage('adhkar', reportOf(item), part, part !== whole));
+}
+
+export const SAYING_JOIN = ' ';
+
+export function dhikrOpening(item: Dhikr, text: string): BookPiece[] {
+  const parts = dhikrSayingParts(item);
+  const words = dhikrSaying(item);
+  const out: BookPiece[] = [];
+  let left = text;
+  for (const [i, part] of parts.entries()) {
+    if (!left) break;
+    if (i > 0) {
+      if (!left.startsWith(SAYING_JOIN)) throw new Error(`${item.id}: the opening leaves its part`);
+      out.push({ mark: SAYING_JOIN });
+      left = left.slice(SAYING_JOIN.length);
+    }
+    const take = left.length > part.length ? part : left;
+    out.push({ words: openingOf(words[i], take) });
+    left = left.slice(take.length);
+  }
+  if (left) throw new Error(`${item.id}: the opening runs past the saying`);
+  return out;
 }
 
 const NARRATOR_TURN = /(?:^|\s)[فو]?قال/u;

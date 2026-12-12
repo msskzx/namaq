@@ -1,10 +1,10 @@
 import { num } from '../quran/arabicNumber';
-import type { ChoiceQuestion } from '../quiz/choiceKinds';
+import { GOES_ON, type ChoiceQuestion } from '../quiz/choiceKinds';
 import type { QuizSource } from '../quiz/sources';
 import { shuffle, type Random } from '../quiz/random';
 import { numberVerses, type NumberedVerse, type Poem } from './poem';
 import poemData from './tuhfat-al-atfal.json';
-import { TUHFA_JOIN, tuhfaPieces } from './tuhfaText';
+import { TUHFA_JOIN, tuhfaHalves, tuhfaPieces } from './tuhfaText';
 
 export const TUHFA_COMPLETE = 'TUHFA_COMPLETE';
 export const TUHFA_NEXT = 'TUHFA_NEXT';
@@ -49,10 +49,11 @@ export function halfChoices(poem: readonly NumberedVerse[], right: string, near:
 }
 
 export function completeQuestions(random: Random): ChoiceQuestion[] {
-  return verses.map(({ number, first, second }) => ({
+  return verses.map(verse => ({ ...verse, opening: tuhfaHalves(verse)[0] })).map(({ number, first, second, opening }) => ({
     key: `tuhfa:complete:${number}`,
     family: TUHFA_COMPLETE,
-    promptArabic: `${first} …`,
+    promptArabic: `${first}${GOES_ON}`,
+    promptWords: [{ words: opening }, { mark: GOES_ON }],
     choices: halfChoices(verses, second, number, 'second', number, random),
     correctAnswer: second,
     note: noteOf(number),

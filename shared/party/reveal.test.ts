@@ -8,11 +8,13 @@ import type { BranchAyah } from '../quran/branches';
 import { branchQuestionPool, branchQuiz } from '../quiz/branchQuestions';
 import { ayahEnds } from '../quiz/pageKinds';
 import { writeAsk } from '../quiz/writeAsk';
+import { bookText, savedBookText, UNPLACED, type Passage } from '../bookText';
 
 const SHOWN: Record<string, string> = {
   key: 'replaced by the question\'s place in the party',
   family: 'the kind, named on the screen',
   promptArabic: 'the question itself (giveaway.test.ts checks it)',
+  promptWords: 'the book\'s own words the question opens with, the same words as promptArabic; sent without its place in the book (a bab\'s place is its kitab, the answer)',
   choices: 'the offered choices',
   correctAnswer: 'sent empty',
   correctAnswers: 'sent empty on a question with several right choices: it only tells the screen to draw ticks',
@@ -27,6 +29,7 @@ const SHOWN: Record<string, string> = {
   marked: 'the word the question asks about, marked on screen',
   look: 'the look-up view, its mark removed',
   passage: 'the book text the question asks about',
+  passageWords: 'the same book text as the book\'s own words, cut where the question hides a word; sent without its place in the book',
   boxes: 'the chain shown over the choices, the asked box «؟»',
   nasabLine: 'the nasab read as a line, the words before and after the asked box, never the box itself',
   quranChoices: 'how the choices are drawn',
@@ -72,20 +75,27 @@ describe('a party phone gets nothing that answers the question before the reveal
         const label = (question.choices as { value: string; labelArabic: string }[] | undefined)?.find(choice => choice.value === question.correctAnswer)?.labelArabic;
         const unshown = JSON.stringify(UNSHOWN.map(field => (view as Record<string, unknown>)[field]));
         if (label) expect(unshown.includes(label), `${question.key} names «${label}»`).toBe(false);
+        expect(passages(view).filter(each => each.at !== UNPLACED).map(each => `${each.book} ${each.at}`), `${question.key} sends a book place before the reveal`).toEqual([]);
       }
     });
   }
 });
 
-const passages = (value: unknown): number => (Array.isArray(value) ? value.reduce((n: number, each) => n + passages(each), 0)
-  : value && typeof value === 'object' ? ('book' in value && 'at' in value && 'text' in value ? 1 : Object.values(value).reduce((n: number, each) => n + passages(each), 0)) : 0);
+const passages = (value: unknown): Passage[] => (Array.isArray(value) ? value.flatMap(passages)
+  : value && typeof value === 'object' ? ('book' in value && 'at' in value && 'text' in value ? [value as Passage] : Object.values(value).flatMap(passages)) : []);
 
-describe("a party phone gets no book passage, whose words JSON would empty (the phone draws the stored strings)", () => {
+describe("a party phone gets the book's words as the host's phone built them, through the server's JSON", () => {
   for (const { name, questions } of kinds) {
     it(name, () => {
       for (const question of questions as unknown as PartyQuestion[]) {
-        const state = asked(question);
-        for (const phase of ['question', 'reveal'] as const) expect(passages(viewFor({ ...state, phase }, 'p1', 0).question), `${question.key} ${phase}`).toBe(0);
+        const state = JSON.parse(JSON.stringify(asked(question))) as PartyState;
+        for (const phase of ['question', 'reveal'] as const) {
+          const sent = viewFor({ ...state, phase }, 'p1', 0).question;
+          const here = viewFor({ ...asked(question), phase }, 'p1', 0).question;
+          const got = JSON.parse(JSON.stringify(sent), savedBookText);
+          expect(passages(got).map(each => [each.book, each.at, bookText(each.text), !!each.cut]), `${question.key} ${phase}`)
+            .toEqual(passages(here).map(each => [each.book, each.at, bookText(each.text), !!each.cut]));
+        }
       }
     });
   }

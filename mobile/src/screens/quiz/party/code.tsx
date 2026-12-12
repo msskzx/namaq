@@ -9,6 +9,7 @@ import { PEN_NAMES } from '@/components/recite/PenSetting';
 import { WRITTEN_TOPICS } from '@shared/quiz/settings';
 import type { PenRule } from '@shared/quran/writeAyah';
 import { leaderboard, NAME_MAX, QUESTION_SECONDS, TREE_SECONDS, type ActionError, type PartyQuestion, type PartySettings, type PartyView, type PlayerAction, type PlayerView } from '@shared/party/rules';
+import type { BookPiece } from '@shared/bookText';
 import { emptyBranchAnswers, type QuestionAnswer } from '@shared/quiz/score';
 import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settings';
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
@@ -56,7 +57,7 @@ function RoomChoice(props: Omit<React.ComponentProps<typeof QuizChoice>, 'onOpen
   return <QuizChoice {...props} onOpen={useContext(OpenAyah)} />;
 }
 
-type Question = PartyQuestion & { promptArabic?: string; choices?: QuestionChoice[]; look?: QuizLook };
+type Question = PartyQuestion & { promptArabic?: string; promptWords?: readonly BookPiece[]; choices?: QuestionChoice[]; look?: QuizLook };
 
 const ERRORS: Record<ActionError, string> = {
   'name-taken': 'في الفريق من يحمل هذا الاسم.',
@@ -333,7 +334,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
   const insets = useSafeAreaInsets();
   const typing = useKeyboardShown();
   const question = view.question as Question;
-  const prompt = question.promptArabic ? <QuizPrompt text={question.promptArabic} palette={palette} /> : null;
+  const prompt = question.promptArabic ? <QuizPrompt question={{ promptArabic: question.promptArabic, promptWords: question.promptWords }} palette={palette} /> : null;
   const revealed = view.phase === 'reveal';
   const [typed, setTyped] = useState<string[]>(() => question.compare ? emptyCompareAnswers(question) : emptyBranchAnswers(question));
   const draftTyped = (at: number, text: string) => {
@@ -365,7 +366,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
   );
   if (revealed) return (
     <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24, gap: 12 }}>
-      {question.promptArabic ? <QuizPrompt text={question.promptArabic} palette={palette} /> : null}
+      {question.promptArabic ? <QuizPrompt question={{ promptArabic: question.promptArabic, promptWords: question.promptWords }} palette={palette} /> : null}
       {isCompare(question)
         ? <View style={{ height: 420 }}><CompareFeedback key={question.key} question={question} typed={Array.isArray(view.answer) ? view.answer : []} palette={palette} /></View>
         : isTree(question)

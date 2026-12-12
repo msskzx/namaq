@@ -1,8 +1,8 @@
 import { num } from '../quran/arabicNumber';
-import { BAYQUNIYYA, termsOfVerse } from '../hadith/bayquniyya';
+import { BAYQUNIYYA, halfPassages, termsOfVerse, verseOf } from '../hadith/bayquniyya';
 import { halfChoices, rhyme } from '../tajwid/questions';
 import type { NumberedVerse } from '../tajwid/poem';
-import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
+import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { shuffle, type Random } from './random';
 
 export const BAYQUNIYYA_COMPLETE = 'BAYQUNIYYA_COMPLETE';
@@ -17,7 +17,8 @@ export function bayquniyyaQuestions(random: Random): ChoiceQuestion[] {
   return ASKED.map(({ number, first, second }) => ({
     key: `bayquniyya:complete:${number}`,
     family: BAYQUNIYYA_COMPLETE,
-    promptArabic: `${first} …`,
+    promptArabic: `${first}${GOES_ON}`,
+    promptWords: [{ words: halfPassages(verseOf(number))[0] }, { mark: GOES_ON }],
     choices: halfChoices(CHOICE_POOL, second, number, 'second', number, random),
     correctAnswer: second,
     note: { label: `البيت ${num(number)}`, text: `${first} ۞ ${second}` },

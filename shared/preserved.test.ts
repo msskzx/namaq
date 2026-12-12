@@ -39,7 +39,12 @@ import { dhikrSources } from './quiz/adhkar';
 import { referenceGroups } from './quiz/sources';
 import { CHOICE_KINDS } from './quiz/kinds';
 import { seededRandom } from './quiz/feedQuiz';
-import { piecesOf as bookPieces, type BookPiece } from './bookText';
+import { openingOf, passage, piecesOf as bookPieces, type BookPiece } from './bookText';
+import { TUHFA_COMPLETE } from './tajwid/questions';
+import { BAYQUNIYYA_COMPLETE } from './quiz/bayquniyya';
+import { ADHKAR_COMPLETE } from './quiz/adhkar';
+import { SAHIH_KITAB } from './quiz/sahih';
+import { HADITH_COMPLETE, HADITH_NARRATOR } from './quiz/hadith';
 import { adhkarQuotes } from './adhkarCite';
 import { paragraphsOf, paragraphWords, runsIn, type BookEntry } from './bookReader';
 import { kashshafEntries, mutashabihEntries, READER_BOOKS, sadiEntries, ukbariEntries, type MutashabihBookData } from './readerBooks';
@@ -75,14 +80,15 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 const READERS = ['shared/adhkar.ts', 'shared/bookReader.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
   'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tajwid/tuhfaText.ts', 'shared/tarajimNames.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
-const KEEPERS = ['mobile/src/lib/soloStore.ts'];
+const KEEPERS = ['mobile/src/lib/party.ts', 'mobile/src/lib/soloStore.ts'];
+const HIDERS = ['shared/party/rules.ts'];
 const QUOTE_STRING = /^(?!.*\b(?:words|where): ).*(?:[{,]|^)\s*quote: [a-z][\w.?]*(?:\[[^\]]*\])?\s*[,}]/m;
 const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
 const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|mutashabihQuotes|rahmanHadith)|hadith\/)|from '@shared\/tajwid\/tuhfat-al-atfal/;
 
 describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
   it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
-    expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS, ...KEEPERS].sort());
+    expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS, ...KEEPERS, ...HIDERS].sort());
     expect(using(/import\s+\{\s*savedBookText\s*\}\s*from\s*'[./@a-z]*bookText'/)).toEqual(KEEPERS);
     expect(using(/\bsavedBookText\b/)).toEqual(KEEPERS);
     expect(using(/\bbookText\(/)).toEqual(DRAWERS);
@@ -612,6 +618,28 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       expect(question.passageWords!.some(piece => 'words' in piece && !bookText(piece.words.text)), question.key).toBe(false);
       if (question.wholePassage) expect(drawn(question.wholeWords ?? []), question.key).toBe(question.wholePassage);
     }
+  });
+
+  it("draws a quiz prompt's book words as cuts of the book: they join back to the prompt above our own question line, in every kind that opens with a book's words", () => {
+    const drawn = (pieces: readonly BookPiece[]) => pieces.map(piece => ('words' in piece ? bookText(piece.words.text) : piece.mark)).join('');
+    const opening = [TUHFA_COMPLETE, BAYQUNIYYA_COMPLETE, ADHKAR_COMPLETE, SAHIH_KITAB, HADITH_NARRATOR, HADITH_COMPLETE];
+    const asked = CHOICE_KINDS.flatMap(kind => kind.questions({ range: null, filters: {} }, 'medium', seededRandom(5)));
+    expect(opening.filter(family => !asked.some(question => question.family === family))).toEqual([]);
+    for (const question of asked.filter(each => opening.includes(each.family))) expect(question.promptWords, question.key).toBeDefined();
+    for (const question of asked.filter(each => each.promptWords)) {
+      const cut = question.promptArabic.lastIndexOf('\n');
+      expect(drawn(question.promptWords!), question.key).toBe(cut > 0 ? question.promptArabic.slice(0, cut) : question.promptArabic);
+      expect(question.promptWords!.some(piece => 'words' in piece && !bookText(piece.words.text)), question.key).toBe(false);
+    }
+  });
+
+  it("cuts a passage's opening only where the passage opens with those very words", () => {
+    const whole = passage('tuhfa', 0, 'يقول راجي عفو');
+    expect(() => openingOf(whole, 'يقول راجى')).toThrow();
+    expect(() => openingOf(whole, 'راجي')).toThrow();
+    const cut = openingOf(whole, 'يقول راجي');
+    expect([bookText(cut.text), cut.at, cut.cut]).toEqual(['يقول راجي', 0, true]);
+    expect(openingOf(whole, 'يقول راجي عفو').cut).toBeFalsy();
   });
 
   it("refuses to hide words across two of a book's parts or outside the shown text, so no cut is left unnamed", () => {

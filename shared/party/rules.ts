@@ -1,6 +1,6 @@
 // see docs/adr/0031-a-live-party-runs-in-one-durable-object.md
-import type { QuizSource } from '../quiz/sources';
 import { partyPoints, questionPoints, share, type QuestionAnswer, type ScoredQuestion } from '../quiz/score';
+import { unplacedPieces, type BookPiece } from '../bookText';
 import { unmarked, type QuizLook } from '../quiz/choiceKinds';
 import { currentTopics, QUIZ_LEAVES, QUIZ_LENGTHS, QUIZ_TOPICS, RANGED_TOPICS, WRITTEN_TOPICS, type QuizTopic } from '../quiz/settings';
 import { isPenRule, type PenRule } from '../quran/writeAyah';
@@ -293,11 +293,10 @@ export const lookCounts = (view: Pick<PartyView, 'phase' | 'answer' | 'looked'>)
 // see docs/adr/0032-a-party-s-questions-are-fixed-when-the-host-starts-it.md
 export function viewFor(state: PartyState, playerId: string, now: number): PartyView {
   const revealed = state.phase === 'reveal';
-  const stored = state.phase === 'question' || revealed ? state.questions[state.current] : null;
-  const question: PartyQuestion | null = stored && { ...stored, passageWords: undefined, wholeWords: undefined, ...(typeof stored.witness === 'object' && stored.witness !== null ? { witness: { ...stored.witness, words: undefined } } : {}), ...(Array.isArray(stored.sources) && { sources: (stored.sources as QuizSource[]).map(({ words: _words, ...source }) => source) }) };
+  const question = state.phase === 'question' || revealed ? state.questions[state.current] : null;
   const written = question?.write as { asked: number[] } | undefined;
   const ways = question?.ways as { texts: string[]; asked: number } | undefined;
-  const hidden = question && !revealed ? { ...question, key: `q${state.current}`, correctAnswer: '', ...(question.correctAnswers ? { correctAnswers: [] } : {}), ...(question.order ? { order: [] } : {}), evidence: undefined, ayahKey: written ? question.ayahKey : undefined, alike: undefined, wholePassage: undefined, explains: undefined, whereOf: undefined, note: undefined, witness: undefined, sources: undefined, sourceAhead: undefined, look: unmarked(question.look as QuizLook | undefined),
+  const hidden = question && !revealed ? { ...question, key: `q${state.current}`, correctAnswer: '', ...(question.correctAnswers ? { correctAnswers: [] } : {}), ...(question.order ? { order: [] } : {}), evidence: undefined, ayahKey: written ? question.ayahKey : undefined, alike: undefined, wholePassage: undefined, wholeWords: undefined, promptWords: unplacedPieces(question.promptWords as BookPiece[] | undefined), passageWords: unplacedPieces(question.passageWords as BookPiece[] | undefined), explains: undefined, whereOf: undefined, note: undefined, witness: undefined, sources: undefined, sourceAhead: undefined, look: unmarked(question.look as QuizLook | undefined),
     ...(written ? { write: { asked: written.asked }, reveal: undefined } : {}), ...(ways ? { ways: { texts: ways.texts, asked: ways.asked } } : {}) } : question;
   return {
     code: state.code,
