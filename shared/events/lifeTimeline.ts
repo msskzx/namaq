@@ -57,7 +57,6 @@ export function lifeItems(entries: AppLifeEntry[], battleKind: (slug: string) =>
 
 const bareText = (text: string) => text.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
 
-/** The battles the person's own entry says he attended («شهد»), drawn where the battle's page gives it a cited year; a disputed one stays marked. */
 export function entryBattles(person: AppPerson, battleOf: (slug: string) => Pick<AppBattle, 'name' | 'year'> | undefined): AppLifeEntry[] {
   return person.battles.flatMap(link => {
     const battle = battleOf(link.slug);
