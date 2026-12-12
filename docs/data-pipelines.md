@@ -378,9 +378,32 @@ the pinned inputs from `.cache/inputs`; `npm run inputs:fetch` downloads every i
 as its own step before the tests, so a download failure is named as one, and keeps that folder between runs, keyed on
 `data/inputs.lock.json`, so the books are fetched again only when the lock changes.
 
-The first builder on it is the forty (`npm run hadith:forty`, owner 2026-12-01: a pilot of a few files, byte-identical).
-Its three files did not change when it moved, and a rebuild takes about 4 seconds once its books are cached. Other
-builders move one per pull request when they are next touched, after the pilot is judged.
+The first builder on it was the forty (`npm run hadith:forty`, owner 2026-12-01: a pilot of a few files,
+byte-identical). Step 1b of the data plan moves the rest family by family, each with its files unchanged; the Quran
+family came first. `BUILDERS` lists them in the order they run, and `npm run data:build` runs them all in that order, each
+as its own process. A builder names the repo files it reads, and a folder (the 604 mushaf pages) counts as one entry
+hashed over every file in it. `manifest.test.ts` also fails when a builder's code imports a data file (`.json`, or anything
+under `data/` or `shared/data/`) that it does not name, walking its script's imports the way `appFiles.test.ts` walks the
+app's (`importsFrom` in `scripts/ci/testScope.mjs`); when a builder reads a file that a builder at or after it in the list
+makes; when it reads an app file whose builder is not on the manifest yet; when a builder writes an app file that
+`appFiles.ts` gives to another builder; and when an `appFiles.ts` entry names a builder on the manifest that writes none
+of its files. Every file a builder reads through `fs.readFileSync` or `fs.readdirSync` while it builds is recorded
+(`readsOf` in `manifest.ts`; the pinned inputs and `data/inputs.lock.json` are recorded on their own), and a read it does
+not name fails `writeBuild` before anything is written, and fails the rebuild test. A module that caches a file after
+its first read is seen only on that read: the test runs every builder in one process and can miss it, while `writeBuild`
+runs each builder in a fresh process and sees it. A file read while a module loads, before the build starts, is not
+seen.
+
+`quran:similar` records only `shared/data/quran/wordKeys.json`. The same command also writes the website's
+`src/app/quran/compare/similar.json`, which takes about 95 seconds and is left off the manifest while the website is
+frozen.
+
+Not on it yet: `quran:irab` (Quranpedia now serves new morphology and syntax dumps, waiting for review), and the builders
+that read its files (`quran:ayah-quizzes`, `quran:book-pages`); `quran:compare-cards` (it reads its own earlier output
+while it runs); `quran:mutashabih` (its code imports `shared/quran/mutashabih/evidence.json`, which
+`quran:mutashabih-answers` makes); `quran:mutashabih-answers` and `quran:mutashabih-quotes` (they read the mutashabih books' files, which
+move with the books); `quran:recitation-sizes` (it asks the recitation server for every file's size); and the books,
+hadith, quiz, tarajim and battles families.
 
 Three files the app reads at start-up are worked out from other data so the phone does not do it on opening:
 `shared/peoplePairs.json` (`npm run model:people-pairs`), `shared/quiz/pools.json` (each quiz kind's askable ids)

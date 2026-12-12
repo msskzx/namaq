@@ -29,4 +29,4 @@ export function maqayisOutputs(): Outputs {
   };
 }
 
-if (process.argv[1]?.endsWith('buildMaqayis.ts')) writeBuild('lexicon:maqayis', [], maqayisOutputs);
+if (process.argv[1]?.endsWith('buildMaqayis.ts')) writeBuild('lexicon:maqayis', ['shared/data/quran/words.json'], maqayisOutputs);

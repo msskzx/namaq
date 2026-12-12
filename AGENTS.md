@@ -549,8 +549,8 @@ fails a size given to Quran words outside the module.
     this edition's volume 5.** Three batches recorded the label as the volume
     before this was written down.
   - Extraction proceeds in batches (currently batches of 10), following
-    the book's own ordering, and checks each name against existing
-    `prisma/personSeedData*.ts` slugs before treating it as new.
+    the book's own ordering, and checks each name against the person records
+    in `data/entities/people` before treating it as new.
 - الصحابة are the only subjects in scope. The Siyar's الطبقة الأولى is a death
   cohort rather than a category, so following the book's ordering runs past them
   into كبار التابعين twice. Skip those two runs, except a subject whose صحبة

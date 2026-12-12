@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { type Outputs, writeBuild } from '../build/manifest';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pinnedJson } from '../inputs/pinned';
 import { noteLines, parseSurahTopics, rangeGaps, type Section, type SurahTopics } from './surahTopicsParse';
@@ -6,10 +7,6 @@ import { noteLines, parseSurahTopics, rangeGaps, type Section, type SurahTopics 
 // see docs/plans/surah-topics.md
 const VERSION = '2026-11-28';
 const DATA = join(__dirname, '../../shared/data/quran');
-
-const dump = pinnedJson<{ license: { version: string }; data: { surah: number; information: { topics?: { value?: string | null } } }[] }>('quranpedia-surahs');
-if (dump.license.version !== VERSION) throw new Error(`dump version ${dump.license.version}, expected ${VERSION}`);
-const counts = JSON.parse(readFileSync(join(DATA, 'surahs.json'), 'utf8')) as { number: number; numberOfAyat: number }[];
 
 const PRINTED: Record<number, SurahTopics> = {
   1: { volume: 1, page: 12, sections: [
@@ -68,20 +65,29 @@ function impossible(number: number, numberOfAyat: number, list: Section[]): stri
   ]);
 }
 
-const surahs: Record<number, SurahTopics> = {};
-const errors: string[] = [];
-const report: string[] = [];
-for (const { number, numberOfAyat } of counts) {
-  const note = dump.data.find(row => row.surah === number)?.information.topics?.value ?? '';
-  const topics = parseSurahTopics(note) ?? PRINTED[number] ?? null;
-  if (topics && PRINTED[number] && topics !== PRINTED[number]) throw new Error(`${number}: the dump now has a list; drop the printed one`);
-  if (!topics) { report.push(`${number}: no Sharjah list${noteLines(note).length ? ' (the note cites another book)' : ' (empty note)'}`); continue; }
-  if (!topics.sections.length) throw new Error(`${number}: cites the book but no heading parsed`);
-  const fixed = correct(number, topics);
-  errors.push(...impossible(number, numberOfAyat, fixed.sections));
-  surahs[number] = fixed;
-  report.push(...rangeGaps(fixed.sections, 1, numberOfAyat).map(gap => `${number}: ${gap}`));
+export function surahTopicsOutputs(): Outputs {
+  const outputs: Outputs = {};
+  const dump = pinnedJson<{ license: { version: string }; data: { surah: number; information: { topics?: { value?: string | null } } }[] }>('quranpedia-surahs');
+  if (dump.license.version !== VERSION) throw new Error(`dump version ${dump.license.version}, expected ${VERSION}`);
+  const counts = JSON.parse(readFileSync(join(DATA, 'surahs.json'), 'utf8')) as { number: number; numberOfAyat: number }[];
+  const surahs: Record<number, SurahTopics> = {};
+  const errors: string[] = [];
+  const report: string[] = [];
+  for (const { number, numberOfAyat } of counts) {
+    const note = dump.data.find(row => row.surah === number)?.information.topics?.value ?? '';
+    const topics = parseSurahTopics(note) ?? PRINTED[number] ?? null;
+    if (topics && PRINTED[number] && topics !== PRINTED[number]) throw new Error(`${number}: the dump now has a list; drop the printed one`);
+    if (!topics) { report.push(`${number}: no Sharjah list${noteLines(note).length ? ' (the note cites another book)' : ' (empty note)'}`); continue; }
+    if (!topics.sections.length) throw new Error(`${number}: cites the book but no heading parsed`);
+    const fixed = correct(number, topics);
+    errors.push(...impossible(number, numberOfAyat, fixed.sections));
+    surahs[number] = fixed;
+    report.push(...rangeGaps(fixed.sections, 1, numberOfAyat).map(gap => `${number}: ${gap}`));
+  }
+  if (errors.length) throw new Error(`impossible ranges:\n${errors.join('\n')}`);
+  outputs['shared/data/quran/surahTopics.json'] = `${JSON.stringify({ version: dump.license.version, surahs })}\n`;
+  console.log(`Wrote ${Object.keys(surahs).length} surahs.\n${report.join('\n')}`);
+  return outputs;
 }
-if (errors.length) throw new Error(`impossible ranges:\n${errors.join('\n')}`);
-writeFileSync(join(DATA, 'surahTopics.json'), `${JSON.stringify({ version: dump.license.version, surahs })}\n`);
-console.log(`Wrote ${Object.keys(surahs).length} surahs.\n${report.join('\n')}`);
+
+if (process.argv[1]?.endsWith('buildSurahTopics.ts')) writeBuild('quran:topics', ['shared/data/quran/surahs.json'], surahTopicsOutputs);
