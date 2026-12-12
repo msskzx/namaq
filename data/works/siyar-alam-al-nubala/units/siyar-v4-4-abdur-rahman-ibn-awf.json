@@ -318,6 +318,14 @@
       "layer": "MAIN",
       "exact": "عَاشَ خَمْساً وَسَبْعِيْنَ سَنَةً",
       "prefix": "المُغِيْرَةِ: "
+    },
+    {
+      "id": "p2aw_q",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "80",
+      "layer": "MAIN",
+      "exact": "مَعْمَرٌ: عَنْ قَتَادَةَ: {الَّذِيْنَ يَلْمِزُوْنَ المُطَّوِّعِيْنَ} [التَّوْبَةُ: ٧٩] . قَالَ: تَصَدَّقَ عَبْدُ الرَّحْمَنِ بنُ عَوْفٍ بِشَطْرِ مَالِهِ، أَرْبَعَةِ آلاَفِ دِيْنَارٍ. فَقَالَ أُنَاسٌ مِنَ المُنَافِقِيْنَ: إِنَّ عَبْدَ الرَّحْمَنِ لَعَظِيْمُ الرِّيَاءِ"
     }
   ],
   "reports": [
@@ -437,6 +445,16 @@
       ],
       "origin": {
         "mention": "m_aw_mughirah"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "p2aw_r",
+      "unit": "siyar-v4-4-abdur-rahman-ibn-awf",
+      "ordinal": 11,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "p2aw_o"
       },
       "chainState": "DEFERRED"
     }
@@ -568,6 +586,14 @@
       "report": "r_aw_age",
       "spans": [
         "sp_aw_age"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "p2aw_st",
+      "report": "p2aw_r",
+      "spans": [
+        "p2aw_q"
       ],
       "role": "TRANSMITTED"
     }
@@ -768,6 +794,20 @@
       "exact": "يَعْقُوْبُ بنُ المُغِيْرَةِ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "p2aw_o",
+      "parent": "p2aw_q",
+      "exact": "قَتَادَةَ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "p2aw_s0",
+      "parent": "p2aw_q",
+      "exact": "عَبْدُ الرَّحْمَنِ بنُ عَوْفٍ",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -958,6 +998,18 @@
       "basis": [
         {
           "span": "sp_aw_badr_word",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2aw_i_s0",
+      "mention": "p2aw_s0",
+      "agent": "abdur-rahman-ibn-awf",
+      "basis": [
+        {
+          "span": "sp_aw_heading",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -1267,6 +1319,21 @@
       },
       "restsOn": [
         "st_aw_age"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2aw_a0_9_79",
+      "subject": "p2aw_s0",
+      "predicate": "ABOUT_AYAH",
+      "value": {
+        "classified": "9:79",
+        "spans": [
+          "p2aw_q"
+        ]
+      },
+      "restsOn": [
+        "p2aw_st"
       ],
       "status": "PROPOSED"
     }

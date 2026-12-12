@@ -1406,6 +1406,36 @@
         "st_t_lam"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "p2nb_a0_33_23",
+      "subject": "m_t_nahb",
+      "predicate": "ABOUT_AYAH",
+      "value": {
+        "classified": "33:23",
+        "spans": [
+          "sp_t_nahb"
+        ]
+      },
+      "restsOn": [
+        "st_t_nahb"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2nb_a1_33_23",
+      "subject": "m_t_nahb2",
+      "predicate": "ABOUT_AYAH",
+      "value": {
+        "classified": "33:23",
+        "spans": [
+          "sp_t_nahb2"
+        ]
+      },
+      "restsOn": [
+        "st_t_nahb2"
+      ],
+      "status": "PROPOSED"
     }
   ]
 }

@@ -1068,6 +1068,20 @@
       "exact": "بِلاَلٌ",
       "occurrence": 1,
       "role": "SUBJECT"
+    },
+    {
+      "id": "p2bl_s0",
+      "parent": "sp_bl_saad2_who",
+      "exact": "ابْنُ مَسْعُوْدٍ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "p2bl_s1",
+      "parent": "sp_bl_saad2_who",
+      "exact": "أَنَا",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -1346,6 +1360,30 @@
       "basis": [
         {
           "span": "sp_bl_badr_w",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2bl_i_s0",
+      "mention": "p2bl_s0",
+      "agent": "abdullah-ibn-masud",
+      "basis": [
+        {
+          "span": "siyar-v4-87-abdullah-ibn-masud#dq",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2bl_i_s1",
+      "mention": "p2bl_s1",
+      "agent": "saad-ibn-abi-waqqas",
+      "basis": [
+        {
+          "span": "sp_bl_saad2_isnad",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -1762,6 +1800,70 @@
       },
       "restsOn": [
         "st_bl_saad_name"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2bl_a0_6_52",
+      "subject": "p2bl_s0",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "6:52",
+        "spans": [
+          "sp_bl_saad2_who",
+          "sp_bl_saad2_nuzul"
+        ]
+      },
+      "restsOn": [
+        "st_bl_saad2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2bl_a0_6_53",
+      "subject": "p2bl_s0",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "6:53",
+        "spans": [
+          "sp_bl_saad2_who",
+          "sp_bl_saad2_nuzul"
+        ]
+      },
+      "restsOn": [
+        "st_bl_saad2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2bl_a1_6_52",
+      "subject": "p2bl_s1",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "6:52",
+        "spans": [
+          "sp_bl_saad2_who",
+          "sp_bl_saad2_nuzul"
+        ]
+      },
+      "restsOn": [
+        "st_bl_saad2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2bl_a1_6_53",
+      "subject": "p2bl_s1",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "6:53",
+        "spans": [
+          "sp_bl_saad2_who",
+          "sp_bl_saad2_nuzul"
+        ]
+      },
+      "restsOn": [
+        "st_bl_saad2"
       ],
       "status": "PROPOSED"
     }

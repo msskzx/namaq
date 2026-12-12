@@ -313,6 +313,62 @@
       "layer": "MAIN",
       "exact": "سِتٌّ وَثَمَانُوْنَ سَنَةً",
       "prefix": "وَلَهُ "
+    },
+    {
+      "id": "p2asr_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "82",
+      "layer": "MAIN",
+      "exact": "يُوْنُسُ بنُ بُكَيْرٍ: عَنِ ابْنِ إِسْحَاقَ، حَدَّثَنِي حُسَيْنُ بنُ عَبْدِ اللهِ بنِ عُبَيْدِ اللهِ بنِ العَبَّاسِ، عَنْ عِكْرِمَةَ، عَنِ ابْنِ عَبَّاسٍ"
+    },
+    {
+      "id": "p2asr_said",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "82",
+      "layer": "MAIN",
+      "exact": "وَقَالَ العَبَّاسُ: يَا رَسُوْلَ اللهِ، إِنِّي كُنْتُ مُسْلِماً."
+    },
+    {
+      "id": "p2asr_q",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "82",
+      "layer": "MAIN",
+      "exact": "إِلَى أَنْ قَالَ: وَأُنزِلَتْ: {يَا أَيُّهَا النَّبِيُّ قُلْ لِمَنْ فِي أَيْدِيْكُم مِنَ الأَسْرَى (٤) إِنْ يَعْلَمِ اللهُ فِي قُلُوْبِكُم خَيْراً يُؤتِكُم خَيْراً مِمَّا أُخِذَ مِنْكُم وَيَغْفِرْ لَكُم} [الأَنْفَالُ: ٧٠]"
+    },
+    {
+      "id": "p2asr2_frame",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "89",
+      "layer": "MAIN",
+      "exact": "فَجَعَلَ العَبَّاسُ يَقُوْلُ - وَهُوَ مُنْطَلِقٌ -:"
+    },
+    {
+      "id": "p2asr2_w1",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "89",
+      "layer": "MAIN",
+      "exact": "أَمَّا إِحْدَى اللَّتَيْنِ وَعَدَنَا اللهُ،"
+    },
+    {
+      "id": "p2asr2_w2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "90",
+      "layer": "MAIN",
+      "exact": "فَقَدْ أَنْجَزَهَا، يَعْنِي قَوْلَهُ: {قُلْ لِمَنْ فِي أَيْدِيْكُمْ مِنَ الأَسْرَى إِنْ يَعْلَمِ اللهُ فِي قُلُوْبِكُم خَيْراً يُؤْتِكُمْ خَيْراً مِمَّا أُخِذَ مِنْكُمْ وَيَغْفِرْ لَكُمْ} [الأَنْفَالُ: ٧٠] ."
+    },
+    {
+      "id": "p2asr2_w3",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "90",
+      "layer": "MAIN",
+      "exact": "فَهَذَا خَيْرٌ مِمَّا أُخِذَ مِنِّي، وَلاَ أَدْرِي مَا يُصْنَعُ فِي الآخِرَةِ"
     }
   ],
   "reports": [
@@ -414,6 +470,33 @@
       "isnadSpan": "sp_ab_father_isnad",
       "origin": {
         "mention": "m_ab_abunamlah"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "p2asr_r",
+      "unit": "siyar-v5-11-abbas",
+      "ordinal": 9,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "p2asr_isnad",
+        "p2asr_said"
+      ],
+      "origin": {
+        "mention": "p2asr_o"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "p2asr2_r",
+      "unit": "siyar-v5-11-abbas",
+      "ordinal": 10,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "p2asr2_frame"
+      ],
+      "origin": {
+        "mention": "p2asr2_o"
       },
       "chainState": "DEFERRED"
     }
@@ -547,6 +630,24 @@
         "sp_ab_age86"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "p2asr_st",
+      "report": "p2asr_r",
+      "spans": [
+        "p2asr_q"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "p2asr2_st",
+      "report": "p2asr2_r",
+      "spans": [
+        "p2asr2_w1",
+        "p2asr2_w2",
+        "p2asr2_w3"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -731,6 +832,27 @@
       "exact": "عَبْدِ المُطَّلِبِ",
       "occurrence": 1,
       "role": "REFERENT"
+    },
+    {
+      "id": "p2asr_o",
+      "parent": "p2asr_isnad",
+      "exact": "ابْنِ عَبَّاسٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "p2asr_s0",
+      "parent": "p2asr_said",
+      "exact": "العَبَّاسُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "p2asr2_o",
+      "parent": "p2asr2_frame",
+      "exact": "العَبَّاسُ",
+      "occurrence": 1,
+      "role": "SPEAKER"
     }
   ],
   "identifications": [
@@ -958,6 +1080,30 @@
         {
           "span": "sp_ab_father_name",
           "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2asr_i_s0",
+      "mention": "p2asr_s0",
+      "agent": "al-abbas-ibn-abd-al-muttalib",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2asr2_i_s0",
+      "mention": "p2asr2_o",
+      "agent": "al-abbas-ibn-abd-al-muttalib",
+      "basis": [
+        {
+          "span": "sp_ab_heading",
+          "role": "SAME_WORK_EXPLICIT"
         }
       ],
       "status": "PROPOSED"
@@ -1366,6 +1512,38 @@
       },
       "restsOn": [
         "st_ab_age86"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2asr_a0_8_70",
+      "subject": "p2asr_s0",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "8:70",
+        "spans": [
+          "p2asr_q"
+        ]
+      },
+      "restsOn": [
+        "p2asr_st"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2asr2_a0_8_70",
+      "subject": "p2asr2_o",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "8:70",
+        "spans": [
+          "p2asr2_w1",
+          "p2asr2_w2",
+          "p2asr2_w3"
+        ]
+      },
+      "restsOn": [
+        "p2asr2_st"
       ],
       "status": "PROPOSED"
     }
