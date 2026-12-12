@@ -11,6 +11,7 @@ import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import type { Palette } from '@/lib/theme';
 import { findPerson, GRAPH, nameCut, personName } from '@/lib/tarajim';
+import { unvowelled } from '@shared/tarajimGroups';
 import { arrowHead, DOUBT, DOUBT_DASH, DoubtKey, edge, kindColor } from './TiesChain';
 
 const NODE_H = 62;
@@ -19,12 +20,19 @@ const GAP = 10;
 const ROW = NODE_H + 46;
 const LABEL_H = 18;
 const LABEL_W = 70;
+const firstName = (name: string) => unvowelled(name.replace(/\s*ﷺ/u, '')).split(/\s+(?:بن|بنت)\s+/u)[0].trim().split(/\s+/u);
+const fatherNames = (slug: string) => {
+  const shown = GRAPH.nodes.get(slug)?.name;
+  const own = findPerson(slug)?.nasab?.[0];
+  return [shown, own].filter((name): name is string => !!name).map(firstName);
+};
 const nodeName = (node: GraphNode, middle?: string) => nameCut(personName(node), (name) => {
-  const father = middle && GRAPH.nodes.get(middle)?.name.replace(/\s*ﷺ/u, '').split(/\s+(?:بن|بنت)\s+/u)[0].trim().split(/\s+/u);
   const word = (w: string) => (/^أب[وياى]$/u.test(w) ? 'أب(?:و|ي|ا)' : w);
-  for (let n = father ? father.length : 0; father && n >= (/^أب[وي]$/u.test(father[0]) ? 2 : 1); n--) {
-    const own = name.replace(new RegExp(`\\s+(?:بن|بنت)\\s+${father.slice(0, n).map(word).join('\\s+')}$`, 'u'), '');
-    if (own !== name) return own;
+  for (const father of middle ? fatherNames(middle) : []) {
+    for (let n = father.length; n >= (/^أب[وي]$/u.test(father[0]) ? 2 : 1); n--) {
+      const own = name.replace(new RegExp(`\\s+(?:بن|بنت)\\s+${father.slice(0, n).map(word).join('\\s+')}$`, 'u'), '');
+      if (own !== name) return own;
+    }
   }
   return name.replace(/\s+بن\s+.*$/u, (rest) => (rest.length > 18 ? '' : rest));
 });

@@ -88,9 +88,11 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   name those in the PR for the owner's Expo Go check. See
   [e2e/README.md](e2e/README.md), "Using the app".
 - A change to the phone app, or to a website page the UI tests visit, also runs
-  `npm run test:ui` (Playwright, about 2.5 minutes; see [e2e/README.md](e2e/README.md)).
-  It is a local check, not a CI job. In a cloud container run `./e2e/cloud-db.sh`
-  first and export the two URLs it prints, or the database pages skip. A flow you add or change gets a test there.
+  `npm run test:ui` (Playwright, about 10 minutes for the app half; see [e2e/README.md](e2e/README.md)).
+  The app half is also the `app-ui` CI job on every pull request, a required check on `main` (owner, 2026-12-12,
+  after #1518 broke seven UI tests that no CI job ran). Run it before opening the PR anyway: CI is the backstop, not
+  the first run. In a cloud container run `./e2e/cloud-db.sh` first and export the two URLs it prints, or the
+  website's database pages skip. A flow you add or change gets a test there.
 
 ## Review before a PR
 

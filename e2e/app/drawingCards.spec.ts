@@ -99,7 +99,7 @@ test.describe('the Prophet\'s ﷺ children as a ring', () => {
     await page.getByRole('link', { name: named('فاطمة') }).click();
     await expect(page).toHaveURL(/\/person\?slug=fatimah-bint-muhammad/);
     await page.goBack();
-    await page.getByRole('button', { name: /^افتح صلات محمد/ }).click();
+    await page.getByRole('button', { name: /^افتح صلات رسول الله ﷺ/ }).click();
     await expect(page).toHaveURL(/\/ties\?slug=prophet-muhammad/);
   });
 });
