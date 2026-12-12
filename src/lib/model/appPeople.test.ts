@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '../catalog/loadCatalog';
 import { loadModel } from './load';
+import { loadStorePage } from '../history/sourceStore';
 import { locateSpanRecord } from './render';
 import { matchForm } from './span';
 import { appPeople, nasabOf, nominativeName, shortName } from './appPeople';
@@ -56,19 +57,23 @@ describe('the phone app people', () => {
     }
   }, 60_000);
 
-  it('shows a virtue\'s printed isnad above it, joined to the saying with no word of the page left out (owner, 2026-12-12)', async () => {
+  it('shows the whole report above a virtue, from its printed isnad, with no word of the pages left out (owner, 2026-12-12)', async () => {
     const folders = loadModel('.');
     const people = appPeople(await loadCatalog(), folders);
     const chained = people.flatMap((person) => person.virtues.filter((fact) => fact.isnad));
     expect(chained.length).toBeGreaterThan(0);
+    const flat = (text: string) => text.replace(/,/g, '،').replace(/[(«"]\s*/gu, '').replace(/\s+/gu, ' ').trim();
     for (const fact of chained) {
       const unit = (fact.id ?? '').split('#')[0];
       const folder = folders.find((one) => one.units.some((file) => file.unit.id === unit))!;
-      const pages = folder.units.find((file) => file.unit.id === unit)!.spans
-        .map((span) => matchForm(locateSpanRecord(folder, span, '.').body).replace(/,/g, '،').replace(/[(«"]\s*/gu, '').replace(/\s+/gu, ' '));
-      expect(fact.isnad!, fact.id).not.toMatch(/[.؟!]/u);
-      const run = `${fact.isnad!.replace(/\s+/gu, ' ')} ${fact.text.replace(/[(«"]\s*/gu, '').split(/\s+/u).slice(0, 2).join(' ')}`;
-      expect(pages.some((page) => page.includes(run)), `${fact.id}: ${run}`).toBe(true);
+      const spans = folder.units.find((file) => file.unit.id === unit)!.spans.filter((span) => span.layer === 'MAIN');
+      const witness = folder.witnesses.find((one) => one.edition === spans[0].edition)!.slug;
+      const numbers = spans.map((span) => Number(span.page));
+      const pages = Array.from({ length: Math.max(...numbers) - Math.min(...numbers) + 1 }, (_, i) => loadStorePage('.', witness, spans[0].volume, String(Math.min(...numbers) + i))?.body ?? '')
+        .map((body) => flat(matchForm(body)));
+      const joined = pages.map((_, i) => pages.slice(i, i + 3).join(' '));
+      const run = `${flat(fact.isnad!)} ${flat(fact.text).split(/\s+/u).slice(0, 2).join(' ')}`;
+      expect(joined.some((text) => text.includes(run)), `${fact.id}: ${run.slice(0, 80)}`).toBe(true);
     }
   }, 60_000);
 

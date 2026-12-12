@@ -10,7 +10,8 @@ import { loadModel } from './load';
 import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
 import { locateSpanRecord, renderSpanRecord } from './render';
 import { matchForm } from './span';
-import type { WorkFolder } from './types';
+import type { SpanRecord, WorkFolder } from './types';
+import { loadStorePage } from '../history/sourceStore';
 import { quoteOf, sahihOfFact } from './sahihNotes';
 import { sexesInText, type Sex } from './sexInText';
 
@@ -137,9 +138,8 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
   return {};
 }
 
-const LEAD_LIMIT = 70;
 const OPENING_MARK = /[\s(«"]+$/u;
-const BRINGS_IN = { test: (gap: string) => strip(gap).length <= LEAD_LIMIT && !/[.؟!]/u.test(gap) };
+const PAGES_A_LEAD_RUNS = 2;
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
 
 // see docs/person-ties.md
@@ -148,6 +148,19 @@ export function cousinSide(entry: ProfileEntry, own: boolean): Pick<PersonLink, 
   const base: CousinSide = entry.word.kind === 'IBN_AMMA' || entry.word.kind === 'BINT_AMMA' ? 'amma' : 'amm';
   const ofLinked = own === (entry.word.of === 'object');
   return { kin: ofLinked || base === 'amm' ? base : 'khal' };
+}
+
+type Located = ReturnType<typeof locateSpanRecord>;
+
+// see docs/person-tarjama.md
+function reportLead(root: string, folder: WorkFolder, chain: SpanRecord, first: SpanRecord, said: Located, told: Located): string | undefined {
+  if (said.key === told.key) return said.end <= told.start ? said.body.slice(said.start, told.start) : undefined;
+  const [fromPage, toPage] = [Number(chain.page), Number(first.page)];
+  if (!(toPage > fromPage && toPage - fromPage <= PAGES_A_LEAD_RUNS)) return undefined;
+  const witness = folder.witnesses.find((w) => w.edition === chain.edition)!;
+  const between = Array.from({ length: toPage - fromPage - 1 }, (_, i) => loadStorePage(root, witness.slug, chain.volume, String(fromPage + 1 + i))?.body);
+  if (between.some((body) => body == null)) return undefined;
+  return [said.body.slice(said.start), ...between, told.body.slice(0, told.start)].join(' ');
 }
 
 export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot))): AppPerson[] {
@@ -295,11 +308,11 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const chain = report?.isnadSpan ? from.spans.find((span) => span.id === report.isnadSpan) : undefined;
       const firstId = (entry.spanIds.length ? entry.spanIds : statement?.spans ?? [])[0];
       const first = firstId ? from.spans.find((span) => span.id === firstId) : undefined;
-      if (!chain || !first) return {};
+      if (!chain || !first || chain.layer !== 'MAIN' || first.layer !== 'MAIN' || chain.volume !== first.volume) return {};
       const folder = folderOf.get(entry.unit)!;
       const [said, told] = [locateSpanRecord(folder, chain, root), locateSpanRecord(folder, first, root)];
-      if (said.key !== told.key || said.end > told.start || !BRINGS_IN.test(said.body.slice(said.end, told.start))) return {};
-      return { isnad: arabicCommas(matchForm(said.body.slice(said.start, told.start)).replace(OPENING_MARK, '').trim()) };
+      const lead = reportLead(root, folder, chain, first, said, told);
+      return lead === undefined ? {} : { isnad: arabicCommas(matchForm(lead).replace(OPENING_MARK, '').trim()) };
     };
     // A report the Sahih gives, in its words (owner, 2026-11-25): virtues and what was revealed about him, the sayings
     // the page quotes; a name, a date or a tie stays al-Dhahabi's.
