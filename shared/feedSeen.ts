@@ -101,3 +101,6 @@ export function savedOfSlot<T extends { savedAt: number }>(items: readonly T[], 
   const newest = [...items].sort((a, b) => b.savedAt - a.savedAt);
   return newest[(((day + turn) % newest.length) + newest.length) % newest.length];
 }
+
+export const savedSince = <T extends { id: string }>(now: readonly T[], atVisit: ReadonlySet<string>, inFeed: (item: T) => boolean): T[] =>
+  now.filter(item => !atVisit.has(item.id) && !inFeed(item));

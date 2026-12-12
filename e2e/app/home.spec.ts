@@ -1,4 +1,4 @@
-import { expect, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test } from './fixtures';
+import { expect, longPress, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import * as adhan from 'adhan';
@@ -191,6 +191,37 @@ test.describe('a new user', () => {
         expect(await trees.count()).toBeGreaterThan(first);
       }).toPass({ timeout: 20_000 });
     });
+  });
+
+  // What is saved during a visit comes into the feed in it, below the screen edge, and nothing the reader sees moves (owner, 2026-12-12).
+  test('an ayah saved in the mushaf comes into the feed below the screen, and the cards on screen stay where they were', async ({ page }) => {
+    await open(page, '/');
+    const saved = page.getByRole('heading', { name: 'من المحفوظات', exact: true });
+    await page.mouse.move(220, 500);
+    await page.mouse.wheel(0, 1200);
+    const height = page.viewportSize()!.height;
+    const onScreenHeads = async () => (await page.getByRole('heading').evaluateAll((heads, bottom) => heads.flatMap(head => {
+      const box = head.getBoundingClientRect();
+      return box.top > 120 && box.bottom < bottom - 120 ? [`${head.textContent}@${Math.round(box.top)}`] : [];
+    }), height));
+    await expect.poll(async () => (await onScreenHeads()).length).toBeGreaterThan(0);
+    const before = await onScreenHeads();
+    await expect(saved).toHaveCount(0);
+    await page.getByRole('tab', { name: 'القرآن', exact: true }).click();
+    await page.getByRole('link', { name: 'المصحف', exact: true }).click();
+    const hamd = page.getByText('ٱلۡحَمۡدُ', { exact: true }).first();
+    await expect(async () => {
+      await longPress(page, hamd);
+      await expect(page.getByRole('toolbar')).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
+    await page.getByRole('button', { name: 'احفظ: الآية أو ما أضاءته', exact: true }).click();
+    await page.getByRole('button', { name: 'احفظ الآية', exact: true }).click();
+    await page.goBack();
+    await page.getByRole('tab', { name: 'الرئيسية', exact: true }).click();
+    await expect(saved).toHaveCount(1);
+    expect(await onScreenHeads()).toEqual(before);
+    expect((await saved.boundingBox())!.y).toBeGreaterThan(height);
+    await expect(page.getByText(`${S(1)} ٢`, { exact: true })).toBeAttached();
   });
 
   test('the home buttons open their pages', async ({ page }) => {
