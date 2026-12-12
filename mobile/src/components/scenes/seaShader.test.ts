@@ -12,14 +12,14 @@ const CanvasKitInit = require(kitFile) as (options: { locateFile: (file: string)
 }>;
 
 describe('the an-Nur sea shader', () => {
-  it('compiles, and takes exactly the size, the clock, every shot value and every sea colour as uniforms', async () => {
+  it('compiles, and takes exactly the size, the clock, the cloud drift, every shot value and every sea colour as uniforms', async () => {
     const kit = await CanvasKitInit({ locateFile: file => path.join(path.dirname(kitFile), file) });
     const errors: string[] = [];
     const effect = kit.RuntimeEffect.Make(SEA_SKSL, error => errors.push(error));
     expect(errors).toEqual([]);
     expect(effect).not.toBeNull();
     const names = Array.from({ length: effect!.getUniformCount() }, (_, i) => effect!.getUniformName(i));
-    expect(names.sort()).toEqual(['res', 'time', ...SHOT_KEYS, ...Object.keys(SEA_COLOURS)].sort());
+    expect(names.sort()).toEqual(['res', 'time', 'drift', ...SHOT_KEYS, ...Object.keys(SEA_COLOURS)].sort());
   });
 
   it('has a shot for every stop of the scene, the night stop\'s darkening included', () => {
