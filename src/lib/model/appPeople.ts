@@ -1,9 +1,10 @@
 // The phone app's people (owner, 2026-11-18): the app reads only the new model, so a person is in the app once the
 // entry is converted under data/works. Each value keeps the book's words, its pages and who says it.
 // scripts/model/buildAppPeople.ts writes shared/data/tarajim/people.json; shared/tarajim.ts has the shape.
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bareName } from '@shared/tarajimLine';
-import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
+import { OTHER_WORKS, PROPHET_NAME, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { identityRoot, loadIdentities, loadTitles, titleRoot } from '../catalog/identity';
 import type { Catalog } from '../catalog/types';
 import { loadModel } from './load';
@@ -12,7 +13,8 @@ import { locateSpanRecord, renderSpanRecord } from './render';
 import { matchForm } from './span';
 import type { SpanRecord, WorkFolder } from './types';
 import { loadStorePage } from '../history/sourceStore';
-import { quoteOf, sahihOfFact } from './sahihNotes';
+import { quoteOf, sahihByNumber, sahihOfFact } from './sahihNotes';
+import type { SahihBook } from '../catalog/sahihText';
 import { sexesInText, type Sex } from './sexInText';
 
 const IBN = /^(?:ابن|بن|بنت|ابنة)$/u;
@@ -138,6 +140,8 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
   return {};
 }
 
+export const VIRTUE_SAHIH_FILE = 'shared/data/tarajim/virtueSahih.json';
+const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number }> };
 const OPENING_MARK = /[\s(«"]+$/u;
 const PAGES_A_LEAD_RUNS = 2;
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
@@ -322,7 +326,11 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const ids = entry.spanIds.length ? entry.spanIds : from.statements.filter((s) => entry.statementIds.includes(s.id)).flatMap((s) => s.spans);
       const found = sahihOfFact(folderOf.get(entry.unit)!, ids.map((id) => from.spans.find((span) => span.id === id)!).filter(Boolean), entry.text, root)
         .find((one) => one.open);
-      return found?.open ? { sahih: [found.open, ...found.others].map(quoteOf) } : {};
+      if (found?.open) return { sahih: [found.open, ...found.others].map(quoteOf) };
+      const read = VIRTUE_SAHIH.sayings[`${entry.unit}#${entry.assertionId}`];
+      const quote = read && sahihByNumber(read.book, read.n, entry.text);
+      if (read && !quote) throw new Error(`${entry.unit}#${entry.assertionId}: ${read.book} ${read.n} does not hold its words (${VIRTUE_SAHIH_FILE})`);
+      return quote ? { sahih: [quote] } : {};
     }
     const of = (predicate: ProfileEntry['predicate']) => entries.filter((entry) => entry.predicate === predicate);
     const facts = (predicate: ProfileEntry['predicate']) => of(predicate).map(fact);
@@ -409,7 +417,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       nameVariants: facts('name.variant'),
       titles,
       appearance: of('appearance').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),
-      virtues: of('virtue').map((entry) => ({ ...fact(entry), ...isnadOf(entry) })),
+      virtues: of('virtue').map((entry) => ({ ...fact(entry), ...isnadOf(entry) })).filter((one) => !one.by.includes(PROPHET_NAME) || one.sahih),
       islamAge: facts('islam.age'),
       died: { year: facts('died.year'), month: facts('died.month'), age: facts('died.age'), place: facts('died.place') },
       parents: merge(links('CHILD_OF')).map((parent) => (parent.sex ? parent : { ...parent, ...parentSex(parent, fullName ? nasabOf(fullName.text) : []) })),

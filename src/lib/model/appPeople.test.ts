@@ -5,7 +5,8 @@ import { loadModel } from './load';
 import { loadStorePage } from '../history/sourceStore';
 import { locateSpanRecord } from './render';
 import { matchForm } from './span';
-import { appPeople, nasabOf, nominativeName, shortName } from './appPeople';
+import { appPeople, nasabOf, nominativeName, shortName, VIRTUE_SAHIH_FILE } from './appPeople';
+import { PROPHET_NAME } from '@shared/tarajim';
 import { bareName } from '@shared/tarajimLine';
 
 describe('the phone app people', () => {
@@ -75,6 +76,15 @@ describe('the phone app people', () => {
       const run = `${flat(fact.isnad!)} ${flat(fact.text).split(/\s+/u).slice(0, 2).join(' ')}`;
       expect(joined.some((text) => text.includes(run)), `${fact.id}: ${run.slice(0, 80)}`).toBe(true);
     }
+  }, 60_000);
+
+  it("shows a saying of the Prophet ﷺ on a person's page only in al-Bukhari's or Muslim's words (owner, 2026-12-12)", async () => {
+    const people = appPeople(await loadCatalog());
+    const sayings = people.flatMap((person) => person.virtues.filter((fact) => fact.by.includes(PROPHET_NAME)));
+    expect(sayings.length).toBeGreaterThan(0);
+    for (const fact of sayings) expect(fact.sahih?.length, fact.id).toBeGreaterThan(0);
+    const read = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, unknown> };
+    for (const id of Object.keys(read.sayings)) expect(sayings.some((fact) => fact.id === id), id).toBe(true);
   }, 60_000);
 
   it('marks a title «على خلاف» only while every passage that gives it is disputed', async () => {
