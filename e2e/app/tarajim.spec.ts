@@ -130,7 +130,7 @@ test('between opens on people, not on its search', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'ابحث في التراجم' })).toHaveCount(0);
 
   await open(page, '/between?slugs=az-zubayr-ibn-al-awwam');
-  await expect(page.getByRole('button', { name: /^محمد/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^رسول الله ﷺ/ }).first()).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'أضف' }).click();
   await expect(page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' })).toBeVisible();
@@ -148,7 +148,7 @@ test('between draws the ties among everyone added, whoever came first', async ({
   await expect(page.getByText(loose(/^لا قرابة معروفة بعد بين أبي بكر الصديق وسعد/))).toBeVisible();
   await page.getByRole('button', { name: 'اعرض ما يجمعهم من الصحبة' }).click();
   await expect(page.getByText(/^لا (قرابة|صلة) معروفة/)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^محمد/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^رسول الله ﷺ/ }).first()).toBeVisible();
 });
 
 // A tap on someone in the drawing keeps his ties lit and dims the rest, with his page under the card; a tap on a tie lights
@@ -351,4 +351,13 @@ test.describe('with the laqabs picked', () => {
       expect(await said()).not.toContain(opening(hidden));
     }
   });
+});
+
+// Owner, 2026-12-12: what a page saves «مدونتي» draws as its own card; a person's head card saves the person.
+test('a person saved from the head of his page comes up in «مدونتي» under «تراجم»', async ({ page }) => {
+  await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
+  await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
+  await open(page, '/library');
+  await expect(page.getByText(/^ترجمة · محفوظة /)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^افتح ترجمة الزبير/ })).toBeVisible();
 });

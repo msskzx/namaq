@@ -4,6 +4,7 @@ import { BookMarked, Send } from 'lucide-react-native';
 import Card, { CARD_PAD, CardWithRow } from '@/ui/Card';
 import { useInsideCard } from '@/ui/cardContext';
 import IconButton from '@/ui/IconButton';
+import SaveButton, { type Saves } from '@/ui/SaveButton';
 import { Text } from '@/ui/Text';
 import { RowSlot, type Slot } from '@/ui/cardContext';
 import { SourceSlotContext } from '@/ui/sourceSlot';
@@ -71,25 +72,34 @@ export function PictureRefs({ sources, palette }: { sources: Source[]; palette: 
 }
 
 export default function CardShare({ label = 'شارك البطاقة', head, sources, palette, pad, gap, children }: { label?: string; head?: React.ReactNode;
-  sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; children: React.ReactNode }) {
+  sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number;
+  children: React.ReactNode | ((inner: number) => React.ReactNode) }) {
+  const side = typeof pad === 'number' ? pad : Array.isArray(pad) ? pad[1] : 0;
   return <IconButton name="شارك" Icon={Send} label={label} onPress={() => shareCard({ content: width => (
-    <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap}>{children}</CardPicture>
+    <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap}>{typeof children === 'function' ? children(width - 2 * side) : children}</CardPicture>
   ) })} />;
 }
 
-export function SharedCard({ shareHead, shareLabel, row, children, ...card }: React.ComponentProps<typeof CardWithRow> & {
-  shareHead?: React.ReactNode; shareLabel?: string }) {
+export function SharedCard({ shareHead, shareLabel, saves, row, children, ...card }: React.ComponentProps<typeof CardWithRow> & {
+  shareHead?: React.ReactNode; shareLabel?: string; saves?: Saves }) {
   const inside = useInsideCard();
   const quiet = useContext(NoShare);
   const share = !inside && !quiet && <CardShare label={shareLabel} head={shareHead} sources={card.source} palette={card.palette}
     pad={card.pad ?? CARD_PAD} gap={card.gap}>{children}</CardShare>;
-  return <CardWithRow {...card} row={row || share ? <>{row}{share}</> : undefined}>{children}</CardWithRow>;
+  const save = !inside && !quiet && saves && <SaveButton saves={saves} />;
+  return <CardWithRow {...card} row={row || share || save ? <>{row}{save}{share}</> : undefined}>{children}</CardWithRow>;
 }
 
 export function PassageShare(props: React.ComponentProps<typeof CardShare>) {
   const inside = useInsideCard();
   const quiet = useContext(NoShare);
   return inside || quiet ? null : <CardShare pad={CARD_PAD} {...props} />;
+}
+
+export function PassageSave({ saves }: { saves: Saves }) {
+  const inside = useInsideCard();
+  const quiet = useContext(NoShare);
+  return inside || quiet ? null : <SaveButton saves={saves} />;
 }
 
 export const NoShare = createContext(false);

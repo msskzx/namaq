@@ -5,7 +5,7 @@ import { pinnedJson } from '../inputs/pinned';
 import { noteLines, parseSurahTopics, rangeGaps, type Section, type SurahTopics } from './surahTopicsParse';
 
 // see docs/plans/surah-topics.md
-const VERSION = '2026-11-28';
+const VERSION = '2026-12-12';
 const DATA = join(__dirname, '../../shared/data/quran');
 
 const PRINTED: Record<number, SurahTopics> = {

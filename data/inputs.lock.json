@@ -74,15 +74,15 @@
   },
   "quranpedia-qiraat": {
     "url": "https://quranpedia.net/dumps/qiraat.json.gz",
-    "sha256": "52e7f74b4166f3aed7659e92796fbafe300a88c85eccc0447c765244d1d9a891",
+    "sha256": "d570ed7ca5929957ac5a5b607ca26c759eeb25d5d49f726adc4c745c03903cda",
     "gzip": true,
-    "what": "qiraat, quranpedia dump"
+    "what": "qiraat, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12; rebuilt shared/data/quran/qiraat.json is the same apart from the version"
   },
   "quranpedia-surahs": {
     "url": "https://quranpedia.net/dumps/surahs.json.gz",
-    "sha256": "7e006e55e9956d9c3b1afb32ea34ba3765af56e22d79ff67f55b0e82f5c57229",
+    "sha256": "c1b444e469677798174d4f9c01137403a10fcd90258324d94f755c379771d1ad",
     "gzip": true,
-    "what": "surah data, quranpedia dump"
+    "what": "surah data, quranpedia dump. The host replaced the 2026-11-28 copy with 2026-12-12; rebuilt shared/data/quran/surahTopics.json is the same apart from the version"
   },
   "quranpedia-syntax": {
     "url": "https://quranpedia.net/dumps/syntax.json.gz",

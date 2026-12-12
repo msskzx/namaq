@@ -7,13 +7,14 @@ import type { Sayer } from '@shared/tarajim';
 
 export type QuotePiece = { text: string; name?: boolean; mark?: boolean };
 
-export default function QuoteBar({ pieces = [], by, tone, palette, size = 18, marked = false, quoted = false, foot, lines, children }: {
-  pieces?: QuotePiece[]; by?: Sayer; tone?: string; palette: Palette; size?: number;
+export default function QuoteBar({ pieces = [], by, isnad, tone, palette, size = 18, marked = false, quoted = false, foot, lines, children }: {
+  pieces?: QuotePiece[]; by?: Sayer; isnad?: string; tone?: string; palette: Palette; size?: number;
   marked?: boolean; quoted?: boolean; foot?: ReactNode;
   lines?: number;
   children?: ReactNode }) {
   const body = <>
     {by ? <Text style={{ color: tone ?? palette.muted, fontSize: 14, textAlign: 'right' }}>{by}</Text> : null}
+    {isnad ? <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text> : null}
     {children ?? <Text numberOfLines={lines} style={{ color: marked ? palette.green : palette.ink, fontSize: size, lineHeight: size * 1.7, textAlign: 'right' }}>
       {quoted ? <Text style={{ color: tone ?? palette.ink }}>« </Text> : null}
       {pieces.map((piece, i) => (piece.name ? <Text key={i} style={{ color: palette.ink, fontWeight: '700' }}>{piece.text}</Text>

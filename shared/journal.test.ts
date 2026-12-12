@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { journalRows, juzRow, keptJuz, type JournalEntry } from './journal';
+import { journalRows, juzRow, keptJuz, newestRows, type JournalEntry } from './journal';
 
 const kept: JournalEntry[] = [
   { id: 'hadith', kind: 'saved', at: 5 },
@@ -23,5 +23,11 @@ describe('the journal in the mushaf order', () => {
     expect(juzRow(rows, 30)).toBe(ids.indexOf('surah 112'));
     expect(juzRow(rows, 10)).toBe(-1);
     expect([...keptJuz(rows)].sort((a, b) => a - b)).toEqual([1, 3, 30]);
+  });
+});
+
+describe('the journal newest first (owner 2026-12-12, «مدونتي» option أ)', () => {
+  it('lists everything kept by when it was kept, latest first, with no surah heads', () => {
+    expect(newestRows(kept).map(row => (row.row === 'entry' ? row.entry.id : row.row))).toEqual(['2:255', 'battle', 'hadith', 'ayah:2:255', '112:2', '2:3']);
   });
 });

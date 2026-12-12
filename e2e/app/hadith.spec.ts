@@ -132,19 +132,26 @@ test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens 
   await page.getByRole('link', { name: 'المصحف', exact: true }).click();
   await expect(page).toHaveURL(/\/read/);
   await expect(tab(page, 'القرآن')).toHaveAttribute('aria-selected', 'true');
+  // The reader hides its bars soon after the page opens (they stay in place but take no taps), and a tap on the page brings
+  // them back. The hiding can come after the bar was seen, so whenever the Quran button cannot take a tap, the page is
+  // tapped and the button tried again.
+  const quranButton = () => expect(async () => {
+    try {
+      await tab(page, 'القرآن').click({ trial: true, timeout: 1500 });
+    } catch (hidden) {
+      await page.mouse.click(195, 400);
+      throw hidden;
+    }
+    await tab(page, 'القرآن').click({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
   // With a tool left open under the Quran button, the button on the mushaf still goes to the hub.
-  await tab(page, 'القرآن').click();
+  await quranButton();
   await page.getByRole('link', { name: 'الأقسام', exact: true }).click();
   await expect(page).toHaveURL(/\/oaths/);
   await tab(page, 'الرئيسية').click();
   await page.getByRole('button', { name: /^افتح المصحف حيث توقفت/ }).first().click();
   await expect(page).toHaveURL(/\/read/);
-  // A tap on the page brings the bars back.
-  await expect(async () => {
-    await page.mouse.click(195, 400);
-    await expect(tab(page, 'القرآن')).toBeInViewport({ timeout: 1500 });
-  }).toPass({ timeout: 15_000 });
-  await tab(page, 'القرآن').click();
+  await quranButton();
   await expect(page).toHaveURL(/\/quran$/);
 });
 
@@ -184,7 +191,7 @@ test('a linked Sahih hadith opens in full before its book is downloaded', async 
 });
 
 test.describe('the «من أخرجه» card', () => {
-  test.use({ seed: { bookmarks: [{ id: 'card:recorded:15', text: '', href: '', savedAt: Date.now() }] } });
+  test.use({ seed: { bookmarks: [{ id: 'hadith:nawawi:15#recorded', text: '', href: '', savedAt: Date.now() }] } });
 
   // Owner, 2026-12-06: the card shows the hadith as each collector wrote it, isnad included, and none of al-Nawawi's text;
   // its open button goes to the hadith's page.

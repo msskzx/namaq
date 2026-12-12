@@ -88,7 +88,7 @@ export function useHomeCards(palette: Palette) {
     const ways = card.kind === 'ayah' ? all.filter(way => way.to === 'mushaf') : all.filter(way => way.to !== card.kind);
     return [
       ...wayItems(ways),
-      { id: 'saved', Icon: Bookmark, name: 'احفظ', label: 'أزلها من المحفوظات', on: true, onPress: () => toggleBookmark(item) },
+      { id: 'saved', Icon: Bookmark, name: 'محفوظة', label: 'أزلها من المحفوظات', on: true, onPress: () => toggleBookmark(item) },
       ...(card.kind === 'ayah' ? [{ id: 'share', Icon: Send, name: 'شارك', label: 'مشاركة', onPress: () => shareAyah(ayahOfCard(card), palette) }] : []),
     ];
   };

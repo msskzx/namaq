@@ -24,6 +24,7 @@ export interface PersonFact {
   disputed?: true;
   anonymous?: true;
   lead?: string;
+  isnad?: string;
   sentences?: string[];
   value?: number | string;
   sahih?: SahihQuote[];
