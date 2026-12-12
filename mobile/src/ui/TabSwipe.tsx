@@ -59,9 +59,10 @@ export function TabSlide({ tab, open, children }: { tab: string; open: boolean; 
   const style = useAnimatedStyle(() => {
     const base = tabSlide.base.get();
     const drag = tabSlide.drag.get();
+    const shown = shownWhile(base, slot, drag);
     return {
-      display: shownWhile(base, slot, drag) ? 'flex' : 'none',
-      transform: [{ translateX: slideX(base, slot, drag, width) }],
+      opacity: shown ? 1 : 0,
+      transform: [{ translateX: shown ? slideX(base, slot, drag, width) : 0 }],
     };
   });
   return <Animated.View {...hiddenProps(!open)} style={[{ flex: 1 }, style]}>{children}</Animated.View>;

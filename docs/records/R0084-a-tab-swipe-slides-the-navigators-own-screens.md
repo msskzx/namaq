@@ -15,4 +15,4 @@ topics: ["mobile","ui-state"]
 buildsOn: ["namaq/R0078-a-pager-keeps-its-neighbours-mounted"]
 ---
 
-Only the open tab is drawn, and its two neighbours while a finger drags (`shownWhile`); every tab but the open one is hidden from VoiceOver. Keeping them all drawn off screen made Playwright and VoiceOver find other tabs' words. Tabs not in the bar (the mushaf and the library) cannot be swiped to or from.
+Only the open tab is seen, and its two neighbours while a finger drags (`shownWhile`); every tab but the open one is hidden from VoiceOver. A tab nobody drags stays where the navigator puts it, under the open tab, at opacity 0. Keeping them all drawn off screen made Playwright and VoiceOver find other tabs' words. `display: none` lost their layout instead: the home feed measured its card tops as zero while hidden and placed a new save on screen. Tabs not in the bar (the mushaf and the library) cannot be swiped to or from.
