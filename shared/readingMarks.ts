@@ -1,3 +1,5 @@
+import { isBookmarked, readBookmarks, replaceBookmarks, subscribeBookmarks, type Bookmark, type BookPlace } from './bookmarks';
+import { readerParagraphId } from './savedIds';
 import { keyStore } from './storage';
 import type { ReaderBookId, Spot } from './bookReader';
 
@@ -38,27 +40,29 @@ export function setBookFasila(book: ReaderBookId, fasila: BookFasila | null) {
 
 export type SavedParagraph = Spot & { book: ReaderBookId; part: number; page: number; text: string; savedAt: number };
 
-const savedStore = keyStore<SavedParagraph[]>('book-saved', raw => {
-  try {
-    const value = raw ? JSON.parse(raw) : [];
-    return Array.isArray(value) ? value.filter(item => isObject(item) && typeof item.book === 'string' && typeof item.entry === 'number' && typeof item.at === 'number') : [];
-  } catch { return []; }
-});
-export const readSavedParagraphs = savedStore.read;
-export const subscribeSavedParagraphs = savedStore.subscribe;
+const isPlace = (value: unknown): value is BookPlace => isObject(value) && typeof value.book === 'string'
+  && ['entry', 'at', 'part', 'page'].every(field => typeof value[field] === 'number');
+let paragraphs: { list: Bookmark[]; out: SavedParagraph[] } | null = null;
+export function readSavedParagraphs(): SavedParagraph[] {
+  const list = readBookmarks();
+  if (paragraphs?.list !== list) {
+    paragraphs = { list, out: list.flatMap(item => (isPlace(item.paragraph) ? [{ ...item.paragraph, book: item.paragraph.book as ReaderBookId, text: item.text, savedAt: item.savedAt }] : [])) };
+  }
+  return paragraphs.out;
+}
+export const subscribeSavedParagraphs = subscribeBookmarks;
 const NO_SAVED: SavedParagraph[] = [];
 export const serverSavedParagraphs = () => NO_SAVED;
 
-const same = (a: Spot & { book: string }, b: Spot & { book: string }) => a.book === b.book && a.entry === b.entry && a.at === b.at;
-export const isParagraphSaved = (book: ReaderBookId, spot: Spot) => readSavedParagraphs().some(item => same(item, { book, ...spot }));
+export const isParagraphSaved = (book: ReaderBookId, spot: Spot) => isBookmarked(readerParagraphId(book, spot.entry, spot.at));
 
-export function toggleSavedParagraph(item: Omit<SavedParagraph, 'savedAt'>): boolean {
-  const list = readSavedParagraphs();
-  if (list.some(saved => same(saved, item))) {
-    savedStore.write(JSON.stringify(list.filter(saved => !same(saved, item))));
+export function toggleSavedParagraph({ book, entry, at, part, page, text }: Omit<SavedParagraph, 'savedAt'>): boolean {
+  const id = readerParagraphId(book, entry, at);
+  if (isBookmarked(id)) {
+    replaceBookmarks(item => item.id === id);
     return false;
   }
-  savedStore.write(JSON.stringify([{ ...item, savedAt: Date.now() }, ...list]));
+  replaceBookmarks(() => false, { id, text, href: '', paragraph: { book, entry, at, part, page } });
   return true;
 }
 

@@ -151,7 +151,7 @@
  },
  {
   "file": "mobile/src/components/BalaghaTerm.tsx",
-  "line": 60,
+  "line": 61,
   "owner": "TermExampleCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -285,7 +285,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 286,
+  "line": 283,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -299,7 +299,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 287,
+  "line": 284,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -2309,7 +2309,91 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1686,
+  "line": 1564,
+  "owner": "SavedPersonPost",
+  "key": "open",
+  "label": "افتح التراجم",
+  "how": "goTo",
+  "route": "/tarajim",
+  "opens": "التراجم",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1565,
+  "owner": "SavedPersonPost",
+  "key": "onPress",
+  "label": "افتح ترجمة ‹›",
+  "how": "goTo",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1574,
+  "owner": "SavedMukhtarPost",
+  "key": "open",
+  "label": "افتح المعجم",
+  "how": "goTo",
+  "route": "/lexicon",
+  "opens": "المعجم",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1575,
+  "owner": "SavedMukhtarPost",
+  "key": "onPress",
+  "label": "افتح المادة",
+  "how": "goTo",
+  "route": "/lexicon-entry",
+  "opens": "مادة المعجم",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1585,
+  "owner": "SavedMaqayisPost",
+  "key": "open",
+  "label": "افتح المعجم",
+  "how": "goTo",
+  "route": "/lexicon",
+  "opens": "المعجم",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1599,
+  "owner": "SavedParagraphPost",
+  "key": "onPress",
+  "label": "افتح الفقرة في ‹›",
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1743,
   "owner": "Feed",
   "key": "review",
   "label": null,
@@ -2452,7 +2536,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 27,
+  "line": 28,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -2520,7 +2604,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 150,
+  "line": 151,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2538,7 +2622,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 254,
+  "line": 255,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2547,6 +2631,7 @@
   "opens": "النسب",
   "on": [
    "الرئيسية",
+   "مدونتي",
    "الترجمة",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
@@ -2556,7 +2641,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 271,
+  "line": 273,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2565,6 +2650,7 @@
   "opens": "كل التراجم",
   "on": [
    "الرئيسية",
+   "مدونتي",
    "الترجمة",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
@@ -2574,7 +2660,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 290,
+  "line": 292,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -2592,7 +2678,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 323,
+  "line": 326,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -2610,7 +2696,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 334,
+  "line": 337,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -2628,7 +2714,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 336,
+  "line": 339,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -2646,7 +2732,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 345,
+  "line": 348,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -2664,7 +2750,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 346,
+  "line": 349,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -2682,7 +2768,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 347,
+  "line": 350,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -2700,7 +2786,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 391,
+  "line": 394,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -2782,7 +2868,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 178,
+  "line": 176,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -3279,7 +3365,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 73,
+  "line": 74,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3758,7 +3844,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 73,
+  "line": 74,
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,
@@ -3771,7 +3857,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 102,
+  "line": 103,
   "owner": "BetweenScreen",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -4295,7 +4381,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4308,7 +4394,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4321,7 +4407,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4334,7 +4420,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4347,7 +4433,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 87,
+  "line": 93,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4360,7 +4446,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 130,
+  "line": 140,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -4373,7 +4459,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 148,
+  "line": 158,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
@@ -4932,7 +5018,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 35,
+  "line": 37,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -4945,7 +5031,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 55,
+  "line": 57,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -4958,7 +5044,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 56,
+  "line": 58,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -4971,7 +5057,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 57,
+  "line": 59,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -4984,7 +5070,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 65,
+  "line": 71,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
@@ -4997,7 +5083,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 74,
+  "line": 80,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
