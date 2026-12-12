@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
-import QuoteBar, { type QuotePiece } from '@/ui/QuoteBar';
 import Card, { useCardRow } from '@/ui/Card';
 import { Pressable, ScrollView, StyleSheet, View, type TextStyle } from 'react-native';
 import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
@@ -71,11 +70,6 @@ export function QuizPrompt({ question, palette, calm = false }: { question: { pr
       {words && !about ? <PromptWords words={words} quran={palette.quote} style={style} /> : <OwnWords text={ask} quran={palette.quote} style={style} />}
     </View>
   );
-}
-
-function witnessPieces(text: string, lit?: string): QuotePiece[] {
-  const at = lit ? text.indexOf(lit) : -1;
-  return at < 0 ? [{ text: `«${text}»` }] : [{ text: `«${text.slice(0, at)}` }, { text: lit!, name: true }, { text: `${text.slice(at + lit!.length)}»` }];
 }
 
 const PAIR_GAP = 8;
@@ -245,16 +239,6 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
               <Text style={{ color: isRightChoice(question, choice.value) ? palette.green : palette.ink }}>{choice.labelArabic}</Text>{`: ${question.whereOf![choice.value]}`}
             </Text>
           ))}
-        </View>
-      )}
-      {answered && question.witness && (
-        <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderColor: `${palette.rule}66`, paddingTop: 10, gap: 6 }}>
-          <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>الشاهد</Text>
-          <QuoteBar pieces={witnessPieces(question.witness.text, question.witness.lit)} size={16} palette={palette}
-            foot={<Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.witness.source}</Text>}>
-            {question.witness.words ? <Preserved passage={question.witness.words} quran={palette.quote} lit={question.witness.lit ? [question.witness.lit] : []}
-              band={bandTone(palette, 'mark')} style={{ color: palette.ink, fontSize: 16, lineHeight: 16 * 1.7, textAlign: 'right' }} /> : undefined}
-          </QuoteBar>
         </View>
       )}
       {(several || single) && !answered && onPick && !inRow && (

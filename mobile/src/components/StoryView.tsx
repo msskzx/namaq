@@ -9,7 +9,8 @@ import { type Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
 import type { AppReport, AppStory } from '@shared/stories/story';
 import { People } from '@/components/battles/BattleParts';
-import Folded from '@/ui/Folded';
+import PostHead from '@/ui/PostHead';
+import { Layers } from 'lucide-react-native';
 import { Report, ReportScene, reportSource, StoryAyat, StoryShare } from '@/components/stories/StoryParts';
 import Tabs from '@/ui/Tabs';
 import { drawnReport, reportHadith, reportLines, reportSlots } from '@shared/stories/story';
@@ -53,11 +54,8 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
     {story.ayat.map(ayat => <CardWithRow key={ayat.from} palette={palette}><StoryAyat ayat={ayat} palette={palette} /></CardWithRow>)}
     {rest.length ? (
       <View style={{ gap: 10 }}>
-        <Folded credit={rest.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب'} palette={palette}>
-          <View style={{ gap: 10 }}>
-            {rest.map((report, i) => <CardWithRow key={`${report.url} ${i}`} palette={palette} pad={16} gap={0} source={reportSource(report)} lead={<HadithOpen report={report} />}><Report report={report} palette={palette} plain /></CardWithRow>)}
-          </View>
-        </Folded>
+        <PostHead Icon={Layers} title={rest.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب'} palette={palette} />
+        {rest.map((report, i) => <CardWithRow key={`${report.url} ${i}`} palette={palette} pad={16} gap={0} source={reportSource(report)} lead={<HadithOpen report={report} />}><Report report={report} palette={palette} plain /></CardWithRow>)}
       </View>
     ) : null}
   </>;

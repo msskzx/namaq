@@ -4,7 +4,7 @@ import { SOURCES } from '../sources';
 import { num } from '../quran/arabicNumber';
 import { shuffle, type Random } from './random';
 import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
-import { narratorWords, sayingOpening } from '../hadith/fortyText';
+import { sayingOpening } from '../hadith/fortyText';
 import type { QuizSource } from './sources';
 import { POOLS } from './poolData';
 
@@ -61,13 +61,8 @@ export function narratorQuestions(random: Random): ChoiceQuestion[] {
     const also = new Set([entry.companion, ...(entry.alsoFrom ?? [])].map(bare));
     const wrong = all.map(other => other.entry.companion).filter(name => !also.has(bare(name)));
     const question = choose(`${record.number}`, HADITH_NARRATOR, `${saying}\nعن أي صحابي روى البخاري هذا الحديث؟`, entry.companion, wrong, sources(entry, record), entry, random);
-    return question ? [{ ...question, promptWords: [{ words: sayingOpening(record, saying) }], witness: narratorWitness(record) }] : [];
+    return question ? [{ ...question, promptWords: [{ words: sayingOpening(record, saying) }] }] : [];
   }), random);
-}
-
-export function narratorWitness(record: FortyRecord): ChoiceQuestion['witness'] {
-  const cut = narratorWords(record);
-  return cut && { source: recordName(record, num), ...cut };
 }
 
 function ending(record: FortyRecord) {
