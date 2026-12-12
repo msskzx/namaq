@@ -747,6 +747,21 @@
       "status": "PROPOSED"
     },
     {
+      "id": "a_ub_naqib",
+      "subject": "m_s8",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq"
+        ]
+      },
+      "restsOn": [
+        "st_7"
+      ],
+      "status": "PROPOSED"
+    },
+    {
       "id": "a_12",
       "subject": "m_s8",
       "predicate": "PARTICIPATED_IN",

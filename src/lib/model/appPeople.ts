@@ -339,7 +339,9 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const seen = titles.findIndex((other) => other.title === title.title);
       if (seen < 0) { titles.push(title); continue; }
       const kept = titles[seen];
-      titles[seen] = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
+      const merged: PersonTitle = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
+      const { disputed, ...settled } = merged;
+      titles[seen] = disputed && title.disputed ? merged : settled;
     }
     const fullName = facts('name.full')[0];
     // A parent no word round their mentions sexes is the father when the child's printed name runs on to him («عدي بن
