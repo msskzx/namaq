@@ -1,9 +1,10 @@
 import { closeSource, expect, open, openSource, test, type Seed, loose, named } from './fixtures';
 import { SURAH_NAMES } from '../../shared/quran/surahNames';
+import { cardBookmarkId } from '../../shared/bookmarkKind';
 
 // Owner, 2026-11-20 (sketch layout-cleanup panel 6): home draws the drawings built for their pages, each card the page's own
 // component, its open button opening that page at the item. Each card is saved, so the library draws it whatever the day.
-const saved = (kind: string, item: string): Seed => ({ bookmarks: [{ id: `card:${kind}:${item}`, text: '', href: '', savedAt: Date.now() }] });
+const saved = (kind: string, item: string): Seed => ({ bookmarks: [{ id: cardBookmarkId(kind, item), text: '', href: '', savedAt: Date.now() }] });
 
 test.describe('«صلاته»', () => {
   test.use({ seed: saved('ties', 'az-zubayr-ibn-al-awwam') });

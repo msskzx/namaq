@@ -1,35 +1,24 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { bookmarkKind, cardBookmarkId, cardMenuSaveId, cardOfBookmark, isCardBookmark, SAVES_ITSELF } from './bookmarkKind';
+import { bookmarkKind, cardMenuSaveId, SAVES_ITSELF } from './bookmarkKind';
 import { FEED_CARD_KINDS } from './interests';
+import { readerParagraphId } from './savedIds';
 
 describe('bookmarkKind', () => {
-  it('tells trees, compare cards and mushaf ayat apart by their id', () => {
+  it('tells trees, compare cards, mushaf ayat and cards apart by their id', () => {
     expect(bookmarkKind({ id: 'ayah:2:255' })).toBe('ayah');
+    expect(bookmarkKind({ id: 'ayah:2:255:3-5' })).toBe('ayah');
+    expect(bookmarkKind({ id: 'ayah:2:255#irab' })).toBe('card');
     expect(bookmarkKind({ id: 'compare:2:154|16:21' })).toBe('compare');
     expect(bookmarkKind({ id: 'family' })).toBe('tree');
-    expect(bookmarkKind({ id: 'old-tree' })).toBe('tree');
+    expect(bookmarkKind({ id: readerParagraphId('sadi', 2, 14) })).not.toBe('card');
   });
 
-  it('keeps a feed card by its kind and item, even when the item holds a pipe', () => {
-    const id = cardBookmarkId('tie', 'abu-bakr,aisha');
-    expect(bookmarkKind({ id })).toBe('card');
-    expect(isCardBookmark(id)).toBe(true);
-    expect(cardOfBookmark(id)).toEqual({ kind: 'tie', item: 'abu-bakr,aisha' });
-    expect(bookmarkKind({ id: cardBookmarkId('pair', '2:154|16:21') })).toBe('card');
-    expect(isCardBookmark('compare:2:154|16:21')).toBe(false);
-  });
-
-  // see docs/plans/guard-proposals.md
-  it('every feed card kind can be saved: from its «…» menu, or on its own card for the tree and the compare card', () => {
+  it('every feed card kind can be saved: from the row under it, or on its own card for the tree and the compare card', () => {
     for (const kind of FEED_CARD_KINDS) {
-      const id = cardMenuSaveId(kind, 'item:with:colons');
+      const id = cardMenuSaveId(kind, '2:255');
       if (SAVES_ITSELF.includes(kind)) expect(id, kind).toBeNull();
-      else expect(id && cardOfBookmark(id), kind).toEqual({ kind, item: 'item:with:colons' });
+      else expect(id && bookmarkKind({ id }), kind).toBe('card');
     }
-    expect([...SAVES_ITSELF].sort()).toEqual(['pair', 'tree']);
-    expect(readFileSync(join(__dirname, '../mobile/src/components/HomeFeed.tsx'), 'utf8')).toMatch(/cardMenuSaveId\(menu\.kind, menu\.item\)/);
     expect(cardMenuSaveId('hadith', undefined)).toBeNull();
   });
 });

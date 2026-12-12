@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { readBookmarks, setBookmarkStorage } from './bookmarks';
 import { setKeyStorage } from './storage';
-import { continuePage, isParagraphSaved, lastBookSpot, readFasilas, setBookFasila, setLastBookSpot, setQuranFasila, toggleSavedParagraph } from './readingMarks';
+import { continuePage, isParagraphSaved, readSavedParagraphs, lastBookSpot, readFasilas, setBookFasila, setLastBookSpot, setQuranFasila, toggleSavedParagraph } from './readingMarks';
 
 describe('reading marks', () => {
   beforeEach(() => {
     const data = new Map<string, string>();
-    setKeyStorage({ getItem: key => data.get(key) ?? null, setItem: (key, value) => void data.set(key, value) });
+    const store = { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => void data.set(key, value) };
+    setKeyStorage(store);
+    setBookmarkStorage(store);
   });
 
   it('keeps the فاصلة apart from the page last open', () => {
@@ -36,6 +39,8 @@ describe('reading marks', () => {
     expect(toggleSavedParagraph(item)).toBe(true);
     expect(isParagraphSaved('sadi', { entry: 2, at: 14 })).toBe(true);
     expect(isParagraphSaved('kashshaf', { entry: 2, at: 14 })).toBe(false);
+    expect(readBookmarks().map(saved => saved.text)).toEqual(['يخبر تعالى']);
+    expect(readSavedParagraphs()).toEqual([expect.objectContaining({ book: 'sadi', entry: 2, at: 14, part: 1, page: 41 })]);
     expect(toggleSavedParagraph(item)).toBe(false);
     expect(isParagraphSaved('sadi', { entry: 2, at: 14 })).toBe(false);
   });

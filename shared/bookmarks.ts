@@ -1,5 +1,6 @@
 import { reportError } from './errors';
-export type Bookmark = { id: string; text: string; href: string; savedAt: number };
+export type BookPlace = { book: string; entry: number; at: number; part: number; page: number };
+export type Bookmark = { id: string; text: string; href: string; savedAt: number; paragraph?: BookPlace };
 
 export type BookmarkStorage = {
   getItem(key: string): string | null;
