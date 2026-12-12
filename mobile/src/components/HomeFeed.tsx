@@ -35,8 +35,7 @@ import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
-import balaghaTerms from '@shared/data/quran/balaghaTerms';
-import { plainName, examplesOf, termPassage, termSource } from '@shared/quran/balaghaTerms';
+import { plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
 import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS } from '@shared/books';
@@ -146,9 +145,8 @@ import { TuhfaVerse } from '@/components/TuhfaVerse';
 import { PROPHET_STORY } from '@shared/quiz/prophetStory';
 import PhaseChart from './PhaseChart';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
-import itqan from '@shared/data/quran/itqanBalagha';
 import surahCounts from '@shared/data/quran/surahs.json';
-import { allAyat, itqanSureAyat, type AyahNote } from '@shared/quran/ayahNotes';
+import { allAyat, type AyahNote } from '@shared/quran/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
 import { qiraatAyat } from '@shared/quran/qiraatData';
 import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
@@ -193,6 +191,7 @@ import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useNow } from '@/lib/hooks/useNow';
 import { runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
 import { ayahBookmarkOf, savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
+import { balaghaExamples, balaghaTerms, itqanAyat } from '@shared/quran/balaghaBooks';
 
 
 type IconType = (props: LucideProps) => React.ReactNode;
@@ -1229,8 +1228,8 @@ const TERM_LINES = 5;
 const TERM_SIZE = 18;
 
 function TermPost({ id, day, palette }: { id: string; day: number; palette: Palette }) {
-  const term = balaghaTerms.terms.find(each => each.name === id);
-  const examples = useMemo(() => (term ? examplesOf(itqan, term) : []), [term]);
+  const term = balaghaTerms().find(each => each.name === id);
+  const examples = useMemo(() => (term ? balaghaExamples(term) : []), [term]);
   if (!term) return null;
   const name = plainName(term.name);
   const quote = term.quotes[0];
@@ -1358,7 +1357,7 @@ function MomentWords({ moment, palette }: { moment: AppMomentBattle['moments'][n
 }
 
 const noteLists: Partial<Record<AyahNote, string[]>> = {};
-const noteList = (kind: AyahNote) => (noteLists[kind] ??= kind === 'tafsir' ? singleAyahPassages() : kind === 'balagha' ? itqanSureAyat(itqan)
+const noteList = (kind: AyahNote) => (noteLists[kind] ??= kind === 'tafsir' ? singleAyahPassages() : kind === 'balagha' ? itqanAyat()
   : kind === 'qiraat' ? qiraatAyat() : allAyat(surahCounts.map(surah => surah.numberOfAyat)));
 const NOTE_HEADS: Record<AyahNote, { Icon: IconType; title: string; open: string }> = {
   tafsir: { Icon: FEATURE_ICON.tafsir, title: 'من التفسير', open: 'التفسير كاملًا' },
@@ -1444,7 +1443,7 @@ const NOTE_OF: Record<string, AyahNote> = { 'note-tafsir': 'tafsir', 'note-qiraa
 const itemLists: Partial<Record<ListKind, readonly string[]>> = {};
 const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'note-tafsir': () => noteList('tafsir'), 'note-qiraat': () => noteList('qiraat'), 'note-irab': () => noteList('irab'), 'note-balagha': () => noteList('balagha'),
-  term: () => balaghaTerms.terms.map(term => term.name),
+  term: () => balaghaTerms().map(term => term.name),
   scene: () => [],
   mashahid: () => [DARK_SEA_KEY, RAHMAN_KEY],
   hadith: () => FEED_FORTY.map(entry => String(entry.n)),
