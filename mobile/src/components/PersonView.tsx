@@ -54,7 +54,6 @@ import { useLinked } from '@/lib/linksOff';
 
 const siyar = sourceById('siyar')!;
 const STORIES_SHOWN = 3;
-const RING_ROOM = 32 + 30;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
@@ -341,7 +340,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {tieList.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
+      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
           <IconButton name="تنقّل" Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
@@ -349,7 +348,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
           <IconButton name="الصلة" Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'
-          ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
+          ? <TiesRing slug={person.slug} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
           : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onPerson={onPerson} onShow={showLink} /></Line>)}
         <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
       </Part>

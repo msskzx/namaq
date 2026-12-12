@@ -22,7 +22,7 @@ import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, savedSince, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
-import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
+import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import Chip from '@/ui/Chip';
 import { findPerson, GRAPH, PEOPLE, personName, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
@@ -134,7 +134,6 @@ import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarSize } from '@shared
 import RootLetters from '@/ui/RootLetters';
 import MukhtarCard, { mukhtarSource } from './MukhtarCard';
 import MaqayisCard from './MaqayisCard';
-import { PersonHero } from './PersonView';
 import { useMaqayis } from '@/lib/maqayis';
 import { MAQAYIS_BOOK, maqayisEntry } from '@shared/lexicon/maqayis';
 import { isPageKind, type PageKind } from '@shared/savedIds';
@@ -526,10 +525,10 @@ function TiePost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} title="صلة" sub={`${name(pair.a)} و${name(pair.b)}`} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label={`ارسم الصلة بين ${name(pair.a)} و${name(pair.b)}`} onPress={open} palette={palette} />}
       actions={<SwapButton options={DRAWING_OR_TEXT} value={shown} onChange={setShown} Icons={DRAWING_ICONS} />}
-      source={sourcesOf(pageSources(pair.steps.flatMap(step => step.link.refs)))}>
-      <View style={{ padding: 14, gap: 6 }}>
+      source={sourcesOf(pageSources(pair.steps.flatMap(step => step.link.refs)))} bleed={shown === 'drawing'}>
+      <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'
-          ? <TiesChain nodes={nodes} steps={pair.steps} first={pair.a} picked={[pair.a, pair.b]} width={Math.min(width - 60, 480)} palette={palette} inCard />
+          ? <TiesChain nodes={nodes} steps={pair.steps} first={pair.a} picked={[pair.a, pair.b]} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} inCard />
           : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, pair.steps, sentenceName)}.</Text>}
       </View>
     </Post>
@@ -604,8 +603,8 @@ function NasabPost({ slug, palette }: { slug: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={herOrHis(slug, 'نسبه', 'نسبها')} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
       open={<OpenButton label={`افتح نسب ${sentenceName(person)}`} onPress={open} palette={palette} />}
-      source={withNote(sourcesOf(nasabSources(person, PEOPLE)), NASAB_NOTE)}>
-      <View style={{ padding: 14, gap: 10 }}><NasabTree slugs={[slug]} palette={palette} meetings={false} text={false} inCard /></View>
+      source={withNote(sourcesOf(nasabSources(person, PEOPLE)), NASAB_NOTE)} bleed>
+      <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER, gap: 10 }}><NasabTree slugs={[slug]} palette={palette} meetings={false} text={false} inCard /></View>
     </Post>
   );
 }
@@ -620,9 +619,9 @@ function TiesPost({ slug, palette }: { slug: string; palette: Palette }) {
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} title={title} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
       open={<OpenButton label={`افتح ${title}: ${sentenceName(person)}`} onPress={open} palette={palette} />}
-      source={sourcesOf(tiesSources(GRAPH, slug))}>
-      <View style={{ padding: 14 }}>
-        <TiesRing slug={slug} width={Math.min(width - 60, 480)} palette={palette} onPick={to => openPerson(to)} onShow={setTie} />
+      source={sourcesOf(tiesSources(GRAPH, slug))} bleed>
+      <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER }}>
+        <TiesRing slug={slug} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onPick={to => openPerson(to)} onShow={setTie} />
       </View>
       <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
     </Post>
@@ -646,10 +645,10 @@ function GroupPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.ties} title={title} sub={sub} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="ارسم الصلة بينهم" onPress={open} palette={palette} />}
       actions={<SwapButton options={DRAWING_OR_TEXT} value={shown} onChange={setShown} Icons={DRAWING_ICONS} />}
-      source={sourcesOf(stepSources(group.steps))}>
-      <View style={{ padding: 14, gap: 6 }}>
+      source={sourcesOf(stepSources(group.steps))} bleed={shown === 'drawing'}>
+      <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'
-          ? <TiesChain nodes={group.nodes} steps={group.steps} first={group.nodes[0]} picked={group.id.startsWith('inlaws:') ? [group.nodes[0]] : picked} width={Math.min(width - 60, 480)} palette={palette} inCard />
+          ? <TiesChain nodes={group.nodes} steps={group.steps} first={group.nodes[0]} picked={group.id.startsWith('inlaws:') ? [group.nodes[0]] : picked} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} inCard />
           : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, group.steps, sentenceName)}.</Text>}
       </View>
     </Post>
@@ -690,8 +689,8 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.nasab} title={caliphs ? 'ملتقى نسبه ﷺ بأنساب الخلفاء الأربعة' : 'ملتقى نسبيهما'}
       sub={sub} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       open={<OpenButton label="افتح النسب" onPress={open} palette={palette} />}
-      source={withNote(sourcesOf(uniqueSources([...stepSources(ties), ...meetSources(PEOPLE, slugs)])), NASAB_NOTE)}>
-      <View style={{ padding: MEET_PAD, gap: MEET_GAP }}>
+      source={withNote(sourcesOf(uniqueSources([...stepSources(ties), ...meetSources(PEOPLE, slugs)])), NASAB_NOTE)} bleed>
+      <View style={{ paddingVertical: MEET_PAD, paddingHorizontal: PAGE_GUTTER, gap: MEET_GAP }}>
         <TieLine ties={ties} palette={palette} onLayout={event => setTieRow(event.nativeEvent.layout.height)} />
         <NasabTree slugs={slugs} palette={palette} meetings={false} text={false} inCard
           tallest={Math.round(screen * CARD_CAP_SHARE) - 2 * MEET_PAD - (ties.length > 0 ? tieRow + MEET_GAP : 0)} />
@@ -702,7 +701,7 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
 
 let rings: Ring[] | undefined;
 const ringList_ = () => (rings ??= (() => {
-  const width = Math.min(Dimensions.get('window').width - 60, 480);
+  const width = Math.min(Dimensions.get('window').width - 2 * PAGE_GUTTER, 480);
   return ringList(GRAPH, PEOPLE, slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug)), width) !== null);
 })());
 
@@ -713,7 +712,7 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
   const ring = ringList_().find(each => each.id === id);
   if (!ring) return null;
   const go = (slug: string) => openPerson(slug);
-  const drawW = Math.min(width - 60, 480);
+  const drawW = Math.min(width - 2 * PAGE_GUTTER, 480);
   const kin = ring.by === 'kin' ? kinOf(GRAPH, ring.slug, ring.kind) : undefined;
   const nodes = ring.people.map(slug => {
     const own = kin?.sure.find(each => each.to === slug);
@@ -734,8 +733,8 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={head}
       open={<OpenButton label={ring.by === 'kin' ? `افتح صلات ${middle}` : `افتح «${ring.name}»`} onPress={open} palette={palette} />}
       actions={doubted.length > 0 && <Button pill label="على خلاف" Icon={Scale} onPress={() => setDoubtedOpen(true)} />}
-      source={sourcesOf(ring.sources)}>
-      <View style={{ padding: 14, gap: 10 }}>
+      source={sourcesOf(ring.sources)} bleed>
+      <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER, gap: 10 }}>
         <RoundRing middle={middle} nodes={drawn} width={drawW} palette={palette} />
       </View>
       <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />

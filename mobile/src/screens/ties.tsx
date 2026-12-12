@@ -14,7 +14,7 @@ import { CardWithRow } from '@/ui/Card';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import SaveButton from '@/ui/SaveButton';
 import { Milestone, Link2, Network } from 'lucide-react-native';
-import { usePalette } from '@/lib/theme';
+import { PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson, openBattle } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
@@ -38,7 +38,7 @@ export default function TiesScreen() {
   const go = (to: string) => setTrail([...trail, to]);
   if (!person) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /><View style={{ padding: 16, paddingTop: topSpace + 16 }}><PageTitle text="الصلات" /></View></View>;
 
-  const drawW = Math.min(width - 32 - 30, 480);
+  const drawW = Math.min(width - 2 * PAGE_GUTTER, 480);
   const battles = [...new Map(person.battles.map(b => [b.slug, b])).values()];
 
   return (
@@ -53,7 +53,7 @@ export default function TiesScreen() {
               : <Text key={`${s}${i}`} style={{ color: palette.ink, fontSize: 15 }}>{personName(findPerson(s)!)}</Text>))}
           </View>
         )}
-        <CardWithRow palette={palette} gap={12} row={<>
+        <CardWithRow palette={palette} gap={12} bleed row={<>
           <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => openPerson(person.slug)} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
           <IconButton name="الصلة" Icon={Link2} label={person.sex === 'FEMALE' ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />

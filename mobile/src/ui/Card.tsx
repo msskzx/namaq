@@ -135,7 +135,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     ...(clip ? { overflow: 'hidden' } : null),
   } : bleed ? {
     marginHorizontal: -PAGE_GUTTER, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.rule, backgroundColor: palette.card, gap,
-    ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
+    paddingVertical: padTop, paddingHorizontal: (typeof pad === 'number' ? pad : pad[1]) > 0 ? PAGE_GUTTER : 0,
     ...(clip ? { overflow: 'hidden' } : null),
   } : {
     ...CARD, borderWidth: 1, borderColor: picked ? palette.ink : outline ?? palette.rule, backgroundColor: outline ? 'transparent' : palette.card, gap,
