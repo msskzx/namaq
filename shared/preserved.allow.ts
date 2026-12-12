@@ -15,5 +15,5 @@ export const STILL_IMPORT_BOOKS = [
   'mobile/src/lib/sahih.ts', 'mobile/src/lib/searchAll.ts', 'mobile/src/screens/balaghaTerm.tsx', 'mobile/src/screens/balaghaTerms.tsx',
 ];
 export const STILL_UNPLACED_QUOTES = ['I01', 'K07', 'K09', 'G-228', 'I-208', 'K-400', 'K-586', 'K-587'];
-export const STILL_REPORT_READS = ['mobile/src/screens/stories.tsx'];
+export const STILL_REPORT_READS: string[] = [];
 export const STILL_ROUTE_STRINGS: string[] = [];

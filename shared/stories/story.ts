@@ -37,6 +37,9 @@ export function rangeName(from: string, to: string): string {
   return `${surahName(surah)} ${num(first)}${last === first ? '' : `–${num(last)}`}`;
 }
 
+export const storySearchText = (story: AppStory) => [story.name, story.chapter, story.place?.value ?? '',
+  ...(story.reports[0]?.moments ?? []).flatMap(moment => [moment.title, moment.text])].join(' ');
+
 export const drawnReport = (report: AppReport) => report.moments.every(moment => moment.turns?.length);
 
 export const reportLines = (report: AppReport): SceneLine[] => report.moments.flatMap(moment => moment.turns ?? []).map(turn =>
