@@ -453,6 +453,18 @@ a test that rebuilds it and fails when it lags. `model:app-people` and `hadith:s
 compare cards, mutashabih trees, gharib, words or the Mukhtar, run `npm run model:quiz-pools`. They are not on the
 builder pipeline yet.
 
+### Every file the app reads
+
+`scripts/build/appFiles.ts` lists every data file the phone app reads and what makes it: a builder (`built`, the npm
+script), the owner's review presses applied by a script (`reviewed`; the press log stays local, so the committed file is
+the record), or a file kept by hand (`authored`, with the reason). A file counts when the app's own code reaches it
+through imports (`appImports` in `scripts/ci/testScope.mjs`), or when the app downloads it as a book (`data/books`,
+`data/hadith/sahih`, see `bookFile` in `shared/books.ts`). `scripts/build/appFiles.test.ts` fails on a file the app
+reads that the list does not name, on an entry that matches no file, and on a builder or review script that
+`package.json` lacks. Data written in TypeScript (`shared/adhkar.ts`, `shared/quran/surahOrder.ts`) is not covered:
+no rule tells it apart from code. This is step 1a of the data plan; step 1b puts each listed builder on the manifest
+above, family by family.
+
 ## The Sahihayn text
 
 `npm run hadith:sahihayn` builds `data/hadith/sahih/{bukhari,muslim}.json`
