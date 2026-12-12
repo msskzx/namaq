@@ -6,7 +6,7 @@ import stored from '@shared/data/tarajim/tarjama.json';
 import { SIYAR_PAGES } from '@shared/siyarCites';
 import { tarjamaOf, type TarjamaBook } from './tarjama';
 
-const book = stored as TarjamaBook;
+const book = stored as unknown as TarjamaBook;
 const pageOf = (volume: number, page: number) => {
   const path = join(SIYAR_PAGES, `v${volume}`, `${page}.md`);
   return existsSync(path) ? readFileSync(path, 'utf8') : undefined;
