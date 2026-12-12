@@ -21,7 +21,7 @@ export function SwipeTabs({ onSlot, onStart, children }: { onSlot: (slot: number
       .manualActivation(true)
       .onTouchesDown((event, state) => {
         const touch = event.allTouches[0];
-        if (!allowed.get() || !touch) { state.fail(); return; }
+        if (!allowed.get() || !touch || drag.get() !== 0) { state.fail(); return; }
         touchX.set(touch.absoluteX);
         touchY.set(touch.absoluteY);
       })
