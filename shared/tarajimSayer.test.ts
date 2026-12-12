@@ -6,7 +6,7 @@ const fact = (by: string[], more: Partial<PersonFact> = {}) => ({ id: 'x', text:
 describe('sayer lines', () => {
   it('names who says it before the quote, a kunya after «قال» in the nominative', () => {
     expect(saidBy(fact(['أبي هريرة']))).toBe('قال أبو هريرة:');
-    expect(saidBy(fact(['محمد ﷺ']))).toBe('قال النبي ﷺ:');
+    expect(saidBy(fact(['رسول الله ﷺ']))).toBe('قال النبي ﷺ:');
   });
 
   it('says «قالت» for a woman, «قيل» for an unnamed view, and nothing for the author\'s own words: no «قال الذهبي» of ours (owner, 2026-12-04)', () => {
@@ -24,9 +24,9 @@ describe('virtues by who says them', () => {
     const facts = [
       fact([], { text: 'أول من آمن من الرجال' }),
       fact(['عمر بن الخطاب'], { text: 'سيدنا' }),
-      fact(['محمد ﷺ'], { text: 'خليلا' }),
+      fact(['رسول الله ﷺ'], { text: 'خليلا' }),
       fact(['علي بن أبي طالب'], { text: 'خير هذه الأمة' }),
-      fact(['محمد ﷺ'], { text: 'صاحبي' }),
+      fact(['رسول الله ﷺ'], { text: 'صاحبي' }),
       fact(['علي'], { text: 'المصاحف' }),
     ];
     const groups = virtueGroups(facts);
