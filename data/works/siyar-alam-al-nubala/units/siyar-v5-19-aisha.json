@@ -215,6 +215,22 @@
       "page": "192",
       "layer": "MAIN",
       "exact": "سَنَةَ ثَمَانٍ وَخَمْسِيْنَ"
+    },
+    {
+      "id": "p2qr_q",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "177",
+      "layer": "MAIN",
+      "exact": "فَعَنْ عُمَارَةَ بنِ عُمَيْرٍ، عَمَّنْ سَمِعَ عَائِشَةَ إِذَا قَرَأَتْ: {وَقَرْنَ فِي بُيُوْتِكُنَّ} [الأَحْزَابُ: ٣٣] بَكَتْ حَتَّى تَبُلَّ خِمَارَهَا"
+    },
+    {
+      "id": "p2ifk_q",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "159",
+      "layer": "MAIN",
+      "exact": "كَانَ أَوَّلَ كَلِمَةٍ تَكَلَّمَ بِهَا: (يَا عَائِشَةُ، أَمَا -وَاللهِ (٢) - لَقَدْ بَرَّأَكِ اللهُ) ."
     }
   ],
   "reports": [
@@ -318,6 +334,16 @@
       ],
       "origin": {
         "mention": "m_a_abuubaydah"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "p2qr_r",
+      "unit": "siyar-v5-19-aisha",
+      "ordinal": 9,
+      "voice": "TRANSMITTED",
+      "origin": {
+        "mention": "p2qr_o"
       },
       "chainState": "DEFERRED"
     }
@@ -435,6 +461,23 @@
         "sp_a_d58_year"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "p2qr_st",
+      "report": "p2qr_r",
+      "spans": [
+        "p2qr_q"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "p2ifk_st",
+      "report": "r_a_ifk",
+      "spans": [
+        "p2ifk_q",
+        "sp_a_ifk"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -549,6 +592,27 @@
       "exact": "أَبُو عُبَيْدَةَ مَعْمَرُ بنُ المُثَنَّى",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "p2qr_o",
+      "parent": "p2qr_q",
+      "exact": "عُمَارَةَ بنِ عُمَيْرٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "p2qr_s0",
+      "parent": "p2qr_q",
+      "exact": "عَائِشَةَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "p2ifk_s0",
+      "parent": "p2ifk_q",
+      "exact": "عَائِشَةُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -644,6 +708,30 @@
         {
           "span": "sp_a_mother_nasab",
           "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2qr_i_s0",
+      "mention": "p2qr_s0",
+      "agent": "aisha-bint-abi-bakr",
+      "basis": [
+        {
+          "span": "sp_a_heading",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2ifk_i_s0",
+      "mention": "p2ifk_s0",
+      "agent": "aisha-bint-abi-bakr",
+      "basis": [
+        {
+          "span": "sp_a_heading",
+          "role": "SAME_WORK_EXPLICIT"
         }
       ],
       "status": "PROPOSED"
@@ -861,6 +949,37 @@
       "restsOn": [
         "st_a_d58",
         "st_a_d58_abu"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2qr_a0_33_33",
+      "subject": "p2qr_s0",
+      "predicate": "ABOUT_AYAH",
+      "value": {
+        "classified": "33:33",
+        "spans": [
+          "p2qr_q"
+        ]
+      },
+      "restsOn": [
+        "p2qr_st"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2ifk_a0_24_11",
+      "subject": "p2ifk_s0",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "24:11",
+        "spans": [
+          "p2ifk_q",
+          "sp_a_ifk"
+        ]
+      },
+      "restsOn": [
+        "p2ifk_st"
       ],
       "status": "PROPOSED"
     }

@@ -36,9 +36,11 @@ test('«الآيات» opens every ayah page: a surah, then its ayah, or a typed
 
 test('the surah order narrows to a juz and cites its books', async ({ page }) => {
   await open(page, '/order');
-  await expect(page.getByRole('heading', { name: `${S(1)}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `سورة ${S(1)}`, exact: true })).toBeVisible();
   await page.getByRole('button', { name: '١', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `${S(2)}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `سورة ${S(2)}`, exact: true })).toBeVisible();
+  // Our headings stand outside the book's quote, as the app's (owner, 2026-12-12).
+  await expect(page.getByRole('heading', { name: `الصلة بين ${S(1)} و${S(2)}` })).toBeVisible();
   // The ayah above a surah's name is the last of the surah before it, so its small head names that surah (owner, 2026-12-02).
   await expect(page.getByText('آية ٧', { exact: true })).toBeVisible();
   await page.evaluate(() => { window.open = url => { (window as unknown as { externalUrl: string }).externalUrl = String(url); return null; }; });
@@ -54,7 +56,7 @@ test('the surah order narrows to a juz and cites its books', async ({ page }) =>
     if (strip) strip.scrollLeft = strip.scrollWidth;
   });
   await page.getByRole('button', { name: '٣٠', exact: true }).click();
-  await expect(page.getByRole('heading', { name: drawn(S(78)) })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `سورة ${drawn(S(78))}`, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: البقاعي، نظم الدرر/ }).first()).toBeVisible();
 });
 

@@ -103,22 +103,6 @@ test.describe('the Prophet\'s ﷺ children as a ring', () => {
   });
 });
 
-test.describe('a hadith ring', () => {
-  test.use({ seed: saved('ring', 'hadith:muslim-2417') });
-  test('quotes the Prophet ﷺ over the people the hadith names, and opens the hadith', async ({ page }) => {
-    await open(page, '/library');
-    await expect(page.getByText(/اسْكُنْ\. حِرَاءُ/)).toBeVisible();
-    await expect(page.getByRole('link', { name: named('سعد بن أبي وقاص') })).toBeVisible();
-    await page.getByRole('button', { name: 'افتح الحديث' }).click();
-    await expect(page).toHaveURL(/hadith-sahih/);
-  });
-  test('its head opens the book it is from, the general topic (owner, 2026-11-22)', async ({ page }) => {
-    await open(page, '/library');
-    await page.getByRole('button', { name: 'افتح صحيح مسلم' }).click();
-    await expect(page).toHaveURL(/hadith-book\?book=muslim/);
-  });
-});
-
 test.describe('«أصهاره»', () => {
   test.use({ seed: saved('group', 'inlaws:prophet-muhammad') });
   test('draws his wives and their fathers, says it in words, and opens «بينه وبين…» with them', async ({ page }) => {

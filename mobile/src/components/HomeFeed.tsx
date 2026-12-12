@@ -22,10 +22,9 @@ import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, savedSince, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, CARD_CAP_SHARE, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
-import { awaitingOwner, factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
+import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
-import Saying from '@/ui/Saying';
 import Chip from '@/ui/Chip';
 import { findPerson, GRAPH, PEOPLE, personName, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
@@ -707,7 +706,6 @@ const ringList_ = () => (rings ??= (() => {
   const width = Math.min(Dimensions.get('window').width - 60, 480);
   return ringList(GRAPH, PEOPLE, slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug)), width) !== null);
 })());
-const SAHIH_NAMES = { bukhari: { book: 'صحيح البخاري', author: 'البخاري' }, muslim: { book: 'صحيح مسلم', author: 'مسلم' } } as const;
 
 function RingPost({ id, palette }: { id: string; palette: Palette }) {
   const width = usePageWidth();
@@ -725,25 +723,20 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
   const doubted = ring.note ? [] : ring.doubted;
   const withDoubted = [...nodes, ...doubted.map(each => ({ ...personNode(each.to, ring.by === 'kin' ? kindColor(palette, ring.kind) : palette.rule, go, () => setTie(each), ring.by === 'kin' ? ring.slug : undefined), dashed: true }))];
   const drawn = doubted.length && roundLayout(withDoubted.map(node => node.label), drawW) ? withDoubted : nodes;
-  const owner = ring.by === 'title' ? undefined : GRAPH.nodes.get(ring.by === 'kin' ? ring.slug : ring.middle)!;
+  const owner = ring.by === 'title' ? undefined : GRAPH.nodes.get(ring.slug)!;
   const middle = ring.by === 'title' ? ring.name : personName(owner!);
-  const title = ring.by === 'kin' ? groupWord(ring.kind, owner!.sex, ring.people.length, kin?.sure.map(each => each.kin)) : ring.by === 'title' ? ring.name : `من ${SAHIH_NAMES[ring.book].book}`;
+  const title = ring.by === 'kin' ? groupWord(ring.kind, owner!.sex, ring.people.length, kin?.sure.map(each => each.kin)) : ring.name;
   const head = ring.by === 'kin'
     ? <PostHead Icon={Users} title={`${title} ${ring.slug === 'prophet-muhammad' ? 'ﷺ' : ''}`.trim()} sub={middle} open={personTopic(ring.slug)} palette={palette} />
-    : <PostHead Icon={Users} title={title} sub={ring.by === 'hadith' ? `الحديث ${num(ring.n)}` : 'كما جمعهم العلماء'} open={ring.by === 'hadith' ? topic({ pathname: '/hadith-book', params: { book: ring.book } }, `افتح ${SAHIH_NAMES[ring.book].book}`) : topic('/tarajim', 'افتح التراجم')} palette={palette} />;
+    : <PostHead Icon={Users} title={title} sub="كما جمعهم العلماء" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />;
   const open = ring.by === 'kin' ? () => goTo({ pathname: '/ties', params: { slug: ring.slug } })
-    : ring.by === 'title' ? () => goTo({ pathname: '/people', params: { title: ring.title } })
-    : () => openSahih(ring.book, ring.n);
-  const source = ring.by === 'hadith'
-    ? [ring, ...(ring.also ? [ring.also] : [])].map(each => ({ ...SAHIH_NAMES[each.book], at: num(each.n) }))
-    : ring.sources;
+    : () => goTo({ pathname: '/people', params: { title: ring.title } });
   return (
     <Post palette={palette} head={head}
-      open={<OpenButton label={ring.by === 'kin' ? `افتح صلات ${middle}` : ring.by === 'title' ? `افتح «${ring.name}»` : 'افتح الحديث'} onPress={open} palette={palette} />}
+      open={<OpenButton label={ring.by === 'kin' ? `افتح صلات ${middle}` : `افتح «${ring.name}»`} onPress={open} palette={palette} />}
       actions={doubted.length > 0 && <Button pill label="على خلاف" Icon={Scale} onPress={() => setDoubtedOpen(true)} />}
-      source={sourcesOf(source)}>
+      source={sourcesOf(ring.sources)}>
       <View style={{ padding: 14, gap: 10 }}>
-        {ring.by === 'hadith' && <Saying by={awaitingOwner('قال رسول الله ﷺ')} palette={palette}><Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>«{ring.quote}»</Text></Saying>}
         <RoundRing middle={middle} nodes={drawn} width={drawW} palette={palette} />
       </View>
       <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />

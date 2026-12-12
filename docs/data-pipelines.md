@@ -1,73 +1,47 @@
 # How data reaches the app
 
-Historical data has two hand-authored paths today; two more are retired.
+Every fact is written by hand in a file under `data/`, once, and everything
+the app reads is built from those files. The plan behind this is
+[docs/plans/data-pipeline/plan.md](plans/data-pipeline/plan.md).
 
-**The catalog** under `data/catalog/` holds every subject — people, titles,
-battles, events, utterances — declaratively, with each field's evidence
-cited or marked `legacy-unreviewed`. **History batches** under
-`data/history/` hold the evidence about those subjects: source editions, the
-complete source accounts, claims and their citations. **Seed files** under
-`prisma/` once held the subjects themselves by hand, unevidenced; every one
-of them (people, titles, battles, events, and the Qur'an surah/ayah tables)
-is migrated into the catalog and deleted, leaving `prisma/` with nothing but
-`schema.prisma` and its migrations. **Graph seed files** under `neo4j/` once
-held a fourth path: graph-only people and person-to-person relationships.
-Both retired paths are gone outright, not stubbed — see
-[The graph seeds are retired](#the-graph-seeds-are-retired) below.
-
-The first two write into PostgreSQL. A catalog-owned person's Neo4j node and
-relations come from the catalog directly: `catalog:project-graph` merges the
-node whether or not the person has a PostgreSQL row, and writes every relation
-the catalog declares. The layout is computed from the graph and written back
-to both. The split authority this used to describe — profiles, titles,
-battles and events declared in `prisma/*SeedData*.ts` — is gone: no
-`prisma/` file authors any of them any more; see
-[Removing split authority](#removing-split-authority) below.
+**The model** under `data/works/` holds the books' own words cut into spans,
+with mentions, identifications and assertions pointing at them. **Entities**
+under `data/entities/` give each person and title a key and a name.
+**The catalog** under `data/catalog/` still holds battles, events, places and
+the person values not yet moved into the model. **History batches** under
+`data/history/` hold source editions and the stored printed pages.
 
 ```mermaid
 flowchart TB
   subgraph authoring["Authored by hand"]
-    batches["data/history/batches/<br/>sources, accounts, claims, citations"]
-    catalog["data/catalog/<br/>people, titles, battles, events, their relations"]
+    works["data/works/<br/>spans, mentions, assertions"]
+    entities["data/entities/<br/>people, titles"]
+    catalog["data/catalog/<br/>battles, events, places"]
+    history["data/history/<br/>sources, pages"]
   end
 
-  batches -->|"npm run history:import -- --apply"| pg
-  catalog -->|"catalog:project<br/>(fields, titles, participations)"| pg[("PostgreSQL")]
-  catalog -->|"catalog:project-graph<br/>(node + relations)"| neo
-
-  pg -->|"people:sync, titles:sync,<br/>battles:sync, events:sync"| neo[("Neo4j")]
-  neo -->|"npm run graph:layout -- --apply"| pg
-  neo -->|"graphRank, layoutX, layoutY"| neo
-
-  pg --> app["Profiles, search, evidence"]
-  neo --> workspace["Graph workspace"]
+  authoring --> checks["schemas, model:check,<br/>catalog:validate, history:validate"]
+  checks --> sqlite["npm run data:check<br/>(throwaway SQLite)"]
+  sqlite --> build["builders<br/>(data/build-manifest.json)"]
+  build --> app["files the app reads<br/>(scripts/build/appFiles.ts)"]
 ```
 
-## The catalog to PostgreSQL
+## The website databases
 
-The catalog owns every subject. [ADR 0010](adr/0010-author-historical-data-under-data.md) explains why stores and former seeds cannot supply historical evidence.
+Until 2026-12-12 scripts in this repository filled the website's PostgreSQL
+and Neo4j from the catalog and the batches (seeds, `catalog:project`,
+`history:import`, the `*:sync` scripts, `graph:layout`, the generated quiz
+bank). They are removed (owner, 2026-12-12): the app's pipeline is the only
+one, and the website will read its output when it comes back in release 2.
+The last version of those scripts is at commit `2e85fa70`. The Prisma schema
+and client stay so the frozen website pages still compile.
 
-### The files decide, subject by subject
+[ADR 0010](adr/0010-author-historical-data-under-data.md) explains why
+retired seeds cannot supply historical evidence: a value that was only in a
+seed is `legacy-unreviewed`, never evidence.
 
-Projection is total: the stores must match the catalog, including removal of a title, Quran link, participation or relation the catalog does not declare. Values without supporting evidence remain `legacy-unreviewed`; a value already present in a store is not evidence.
 
-### Three subjects were the first to leave the seeds entirely
-
-Abu Ubaydah, Talhah and al-Zubayr were the first catalog-owned subjects. They now follow the same authorship rule as everyone else.
-
-### Titles have no seed of their own
-
-A title is authored with the person who holds it. Keep its display name beside the assignment, rather than maintaining a second title roster. Validation rejects conflicting names for the same title slug; it cannot establish that a consistently misspelled new slug is correct.
-
-### Graph-only catalog people
-
-A source may name someone only inside a lineage, with too little information for a profile. `hasProfile: false` keeps that person in the graph without creating a PostgreSQL profile. Catalog projection authors the Neo4j node directly, so a graph relation does not require a profile for each endpoint. Existing profile rows are not evidence of profile eligibility and are not deleted merely by that flag.
-
-### The graph seeds are retired
-
-The former Prisma and Neo4j seed authoring paths are retired. Their supported values moved to cited catalog claims; unsupported values remain `legacy-unreviewed`. Do not recreate a seed path or infer evidence from a retired seed. Generic helpers whose names still contain “seed” are not authoring sources.
-
-## History batches to PostgreSQL
+## History batches
 
 The source text and a batch's own evidence are two separate authored trees
 now ([source-page-store.md](plans/source-page-store.md);
@@ -201,27 +175,22 @@ flowchart TB
   extracted --> validate["npm run history:validate"]
   byhand --> validate
   validate --> approval["approval recorded<br/>against the revision hash"]
-  approval -->|"npm run history:import -- --apply"| pg[("PostgreSQL")]
 ```
 
-### Validate, approve, import
+### Validate and approve
 
 `npm run history:validate` checks that every citation names a declared source,
 carries a working extraction link and an Arabic excerpt, and points at a passage
 some page declares. It reports every problem it finds rather than stopping at the
 first.
 
-`npm run history:import` dry-runs, and `-- --apply` writes, but only when the
-files still hash to the revision recorded as approved. Any edit after approval
-changes the hash and needs approving again. Approval permits publication and says
-nothing about whether the content was checked, which is what each claim's review
-status records ([review independent of visibility](adr/0008-separate-review-from-visibility.md)).
+`npm run history:approve` records the revision hash the batch was approved at.
+Any edit after approval changes the hash and needs approving again. Approval
+permits publication and says nothing about whether the content was checked,
+which is what each claim's review status records
+([review independent of visibility](adr/0008-separate-review-from-visibility.md)).
 
-Writes upsert on an authoring key, so a partly failed import can be retried
-without duplicating anything.
-
-Files are the source of truth here. The database holds a copy: change the files
-and re-import, never edit the evidence tables directly.
+Files are the source of truth.
 
 ### Authoring a claim
 
@@ -259,25 +228,23 @@ visibility gate ([review independent of visibility](adr/0008-separate-review-fro
 
 Publishing and reviewing are two separate actions and neither implies the
 other. Approving for publication (the previous section) records the current
-revision in the batch's approval block and permits import; it says nothing
+revision in the batch's approval block; it says nothing
 about whether anyone read the content. Marking reviewed sets a claim's
 review status, one claim at a time, after comparing the assertion against
 the passage it cites — only an explicit instruction to "mark this batch as
 reviewed" does this, via `npm run history:review -- <batch dir>` (dry run)
-and `-- --apply`. Reading the batch, discussing corrections, or approving and
-importing it does not imply that instruction. A published batch whose claims
+and `-- --apply`. Reading the batch, discussing corrections, or approving it
+does not imply that instruction. A published batch whose claims
 are all Not reviewed is an honest state.
 
 ### Where the existing seed data stands
 
-The people, battle and event seeds under `prisma/` and `neo4j/` were
+The people, battle and event seeds once under `prisma/` and `neo4j/` were
 extracted from Siyar A'lam al-Nubala' by an earlier agent, without citations,
 passage anchors or edition metadata. They are mostly correct and evidentially
 worthless: the values are probably what the book says, and nothing in the
-repository shows where. That makes them a checklist, not a source — an agent
-authoring a catalog entry reads the seed to learn which subjects exist and
-which fields a subject is claimed to have, then looks for each of them in
-the source.
+repository shows where. Their values moved into the catalog as
+`legacy-unreviewed`, and the seeds are gone.
 
 A value carried into the catalog that no batch supports yet is marked
 `legacy-unreviewed`: in use, with its evidence owed, which is a normal state
@@ -365,37 +332,6 @@ footnotes. A source is the work and edition, not the site hosting it — check
 a book's edition card before merging records on publisher alone; two
 printings of the same title can differ.
 
-## PostgreSQL to Neo4j
-
-The sync scripts are one-way and non-destructive. They `MERGE` by slug, update
-the properties PostgreSQL owns, and never delete a node, a relationship, or a
-graph-only property. Each runs as a report first and writes only with `--apply`.
-
-- `npm run people:sync` — shared person identity fields. PostgreSQL
-  `Person.slug` is the canonical identity for a person with a profile page,
-  and Neo4j `:Person.slug` is the same identity in the relationship graph.
-  The non-mutating report distinguishes profiles missing from Neo4j, property
-  mismatches (`name`, `fullName`, or `nameTransliterated` differing for the
-  same slug), and graph-only people — valid people such as ancestors with no
-  profile page yet, reported but never treated as errors or removed. `npm run
-  people:validate` runs the same checks in strict mode, failing CI on a
-  missing graph node, a conflicting shared field, or invalid slug/name data.
-  A `null` optional profile property is not used to clear an existing Neo4j
-  value, so importing incomplete profile data cannot erase graph enrichment.
-  The pipeline does not create PostgreSQL profiles for graph-only people,
-  resolve renamed slugs, or decide which historical spelling is correct —
-  those are editorial decisions to review before automating.
-- `npm run titles:sync` — `:Title` nodes and `HOLDS_TITLE`
-- `npm run battles:sync` — `:Battle` nodes and the roster relations
-  `PARTICIPATED_IN` and `ABSENT_FROM`, carrying each participant's status and
-  summary ([the model](battle-participation-model.md))
-- `npm run events:sync` — `:Event` nodes, `INVOLVED_IN`, and `PART_OF` to a
-  linked battle
-- `npm run people:sync-companions` — `COMPANION_OF` edges to the Prophet
-
-Evidence does not sync. Claims and citations stay in PostgreSQL and no citation
-becomes a node or an edge.
-
 ## The data check
 
 `npm run data:check` reads the model files (`data/works`) through their schema (`src/lib/model/types.ts`), then loads
@@ -452,6 +388,18 @@ and `shared/feedLists.json` (the gharib and lexicon feed lists), the last two fr
 a test that rebuilds it and fails when it lags. `model:app-people` and `hadith:sahihayn` rebuild them; after changing
 compare cards, mutashabih trees, gharib, words or the Mukhtar, run `npm run model:quiz-pools`. They are not on the
 builder pipeline yet.
+
+### Every file the app reads
+
+`scripts/build/appFiles.ts` lists every data file the phone app reads and what makes it: a builder (`built`, the npm
+script), the owner's review presses applied by a script (`reviewed`; the press log stays local, so the committed file is
+the record), or a file kept by hand (`authored`, with the reason). A file counts when the app's own code reaches it
+through imports (`appImports` in `scripts/ci/testScope.mjs`), or when the app downloads it as a book (`data/books`,
+`data/hadith/sahih`, see `bookFile` in `shared/books.ts`). `scripts/build/appFiles.test.ts` fails on a file the app
+reads that the list does not name, on an entry that matches no file, and on a builder or review script that
+`package.json` lacks. Data written in TypeScript (`shared/adhkar.ts`, `shared/quran/surahOrder.ts`) is not covered:
+no rule tells it apart from code. This is step 1a of the data plan; step 1b puts each listed builder on the manifest
+above, family by family.
 
 ## The Sahihayn text
 
@@ -602,35 +550,3 @@ corpus, combines them with the thirty cited cases in
 The branches page uses this artifact for its default swipe sequence.
 [Matching and browsing decisions](plans/quran-mutashabih.md) record the
 owner's grouping and evidence rules.
-
-## Layout
-
-`npm run graph:layout -- --apply` computes prominence, community and position
-over the whole unified graph and writes them to both stores. Any change to graph
-structure shifts them, so run it after seeding new subjects or relationships.
-Importing evidence alone does not change graph structure and does not require it.
-
-## Applying a canonical change today
-
-A change to a person's own fields, a title, a participation, a battle, or an
-event goes through the catalog, the only path there is now.
-
-1. Author the change in the subject's `data/catalog/` module (or a new one),
-   citing a batch claim where evidence supports it and `legacy-unreviewed`
-   otherwise.
-2. Run `catalog:validate`, then `catalog:project` and `catalog:project-graph`
-   as dry runs before `--apply`, to see exactly what will be written.
-3. Sync the affected kind to Neo4j if the change didn't already reach it via
-   `catalog:project-graph`, then re-run the layout if graph structure changed.
-4. If evidence supports the change, it belongs in a history batch, and the batch
-   is what a reader sees as the reason.
-
-## Removing split authority
-
-The catalog is the sole authoring source for historical subjects and relationships; history batches author their evidence. The stores and layout are projections. The remaining approved decisions must be checked against their implementations before treating them as available:
-
-- [ADR 0012](adr/0012-require-explicit-catalog-tombstones.md) requires explicit tombstones, distinguishing an approved removal from an accidentally missing module.
-- A hashed review workflow spanning evidence and catalog remains required.
-- [ADR 0011](adr/0011-classify-the-role-of-cited-evidence.md) requires one evidence role per citation.
-
-The current projection workflow does not by itself establish that these decisions have been implemented.

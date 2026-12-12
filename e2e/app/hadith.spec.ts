@@ -173,9 +173,9 @@ test.describe('with al-Bukhari downloaded', () => {
 // the download offer above it (owner chose, 2026-12-07); a hadith nothing links to still asks for the book.
 test('a linked Sahih hadith opens in full before its book is downloaded', async ({ page }) => {
   await page.route(bookUrl('bukhari'), route => route.abort());
-  await open(page, '/hadith-sahih?book=bukhari&n=3693');
-  await expect(page.getByRole('heading', { name: 'صحيح البخاري ٣٦٩٣' })).toBeVisible();
-  await expect(page.getByText(/فَإِذَا عُثْمَانُ/).filter({ visible: true }).first()).toBeVisible();
+  await open(page, '/hadith-sahih?book=bukhari&n=1149');
+  await expect(page.getByRole('heading', { name: 'صحيح البخاري ١١٤٩' })).toBeVisible();
+  await expect(page.getByText(/حَدِّثْنِي بِأَرْجَى/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/لتقرأ ما قبل هذا الحديث وما بعده/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'نزّل الكتاب' })).toBeVisible();
   await open(page, '/hadith-sahih?book=bukhari&n=2');
