@@ -137,10 +137,32 @@ describe('the phone app people', () => {
   });
 
   // see docs/person-identity.md: every tie to an ayah is a model assertion with the sentence it rests on.
+  it('shows an ayah quote only as words that stand together on its printed pages: a gap the statement leaves is a new quote', async () => {
+    const people = appPeople(await loadCatalog());
+    const words = (text: string) => ` ${text.replace(/[^\p{L}\s]|[\u064B-\u065F\u0670]/gu, '').split(/\s+/u).filter(Boolean).join(' ')} `;
+    const page = (volume: number, at: string) => readFileSync(`data/history/sources/siyar-alam-al-nubala-risalah/v${volume}/${at}.md`, 'utf8');
+    const quotes = people.flatMap((person) => person.ayat
+      .filter((fact) => fact.text && fact.refs.length && fact.refs.every((ref) => !ref.work))
+      .map((fact) => ({ slug: person.slug, fact })));
+    expect(quotes.length).toBeGreaterThan(0);
+    for (const { slug, fact } of quotes) {
+      const pages = words([...new Set(fact.refs.map((ref) => `${ref.volume}/${ref.page}`))].sort()
+        .map((at) => { const [volume, number] = at.split('/'); return page(Number(volume), number); }).join(' '));
+      for (const quote of fact.text!.split('» «')) expect(pages, `${slug} ${fact.id}: ${quote}`).toContain(words(quote));
+    }
+  }, 30_000);
+
   it('gives a person only ayat the book ties him to in a model assertion', async () => {
     const people = appPeople(await loadCatalog());
+    const units = new Map(loadModel('.').flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
     const ties = people.flatMap((person) => person.ayat.map((fact) => ({ slug: person.slug, fact })));
     expect(ties.length).toBeGreaterThan(0);
-    for (const { slug, fact } of ties) expect(fact.id, `${slug} ${fact.value}`).toMatch(/^[\w-]+#[\w-]+$/u);
+    for (const { slug, fact } of ties) {
+      const [unit, id] = fact.id!.split('#');
+      const assertion = units.get(unit)?.assertions.find((one) => one.id === id);
+      expect(assertion?.predicate, `${slug} ${fact.id}`).toBe(fact.kind === 'ABOUT' ? 'ABOUT_AYAH' : 'REVEALED_ABOUT');
+      expect(assertion && 'classified' in assertion.value ? assertion.value.classified : undefined, `${slug} ${fact.id}`).toBe(fact.value);
+      expect(units.get(unit)!.identifications.filter((one) => one.mention === assertion!.subject).map((one) => one.agent), `${slug} ${fact.id}`).toContain(slug);
+    }
   }, 30_000);
 });
