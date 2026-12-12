@@ -1,18 +1,43 @@
+import { useRef } from 'react';
 import { Tabs } from 'expo-router/js-tabs';
+import { useSegments } from 'expo-router';
 import TabBar from '@/ui/TabBar';
+import { SwipeTabs, TabSlide } from '@/ui/TabSwipe';
 import { noteTab } from '@/lib/ways';
+import { openPage } from '@/lib/tabGroups';
+import { SWIPE_ORDER, slotOf, swipesFrom, tabSlide } from '@/lib/tabSwipe';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+
+type TabsNavigation = { navigate: (name: string) => void; preload: (name: string) => void };
 
 export default function TabsLayout() {
+  const segments = useSegments();
+  const { tab, page } = openPage(segments);
+  const navigation = useRef<TabsNavigation | null>(null);
+  useOnChange([tab, page], () => { tabSlide.allowed.set(swipesFrom(tab, page)); });
+  const near = (slot: number) => {
+    for (const at of [slot - 1, slot + 1]) if (SWIPE_ORDER[at]) navigation.current?.preload(SWIPE_ORDER[at]);
+  };
+  const land = (slot: number) => { if (SWIPE_ORDER[slot]) navigation.current?.navigate(SWIPE_ORDER[slot]); };
   return (
-    <Tabs tabBar={props => <TabBar {...props} />} backBehavior="history" screenOptions={{ headerShown: false }}
-      screenListeners={({ route }) => ({ focus: () => noteTab(route.name) })}>
-      <Tabs.Screen name="(home)" />
-      <Tabs.Screen name="(read)" />
-      <Tabs.Screen name="(quizzes)" />
-      <Tabs.Screen name="(hadith)" />
-      <Tabs.Screen name="(tarajim)" />
-      <Tabs.Screen name="(library)" />
-      <Tabs.Screen name="(quran)" />
-    </Tabs>
+    <SwipeTabs onStart={near} onSlot={land}>
+      <Tabs tabBar={props => <TabBar {...props} />} backBehavior="history" detachInactiveScreens={false}
+        screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}
+        screenLayout={({ route, children }) => <TabSlide tab={route.name} open={route.name === tab}>{children}</TabSlide>}
+        screenListeners={({ route, navigation: tabs }) => ({ focus: () => {
+          navigation.current = tabs;
+          noteTab(route.name);
+          tabSlide.drag.set(0);
+          tabSlide.base.set(slotOf(route.name));
+        } })}>
+        <Tabs.Screen name="(home)" />
+        <Tabs.Screen name="(read)" />
+        <Tabs.Screen name="(quizzes)" />
+        <Tabs.Screen name="(hadith)" />
+        <Tabs.Screen name="(tarajim)" />
+        <Tabs.Screen name="(library)" />
+        <Tabs.Screen name="(quran)" />
+      </Tabs>
+    </SwipeTabs>
   );
 }

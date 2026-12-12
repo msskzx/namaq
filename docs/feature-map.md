@@ -293,7 +293,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `LaneHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:100](../mobile/src/components/CompareCard.tsx#L100) |
 | `CompareCard` | افتح في المتشابهات | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:322](../mobile/src/components/CompareCard.tsx#L322) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
-| `Cell` | قراءة ‹› ‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/MatrixCard.tsx:154](../mobile/src/components/MatrixCard.tsx#L154) |
+| `Cell` | قراءة ‹› ‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/MatrixCard.tsx:155](../mobile/src/components/MatrixCard.tsx#L155) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:103](../mobile/src/components/MutashabihFace.tsx#L103) |
 | `PairPost` | (compare) | [مقارنة السور](feature-map/compare.md) | [components/PairPost.tsx:18](../mobile/src/components/PairPost.tsx#L18) |
 | `PathAyat` | قارن ‹› | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:71](../mobile/src/components/PathAyat.tsx#L71) |

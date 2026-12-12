@@ -4,6 +4,7 @@ import { treeSurahs } from '@shared/quran/treeSurahs';
 import { surahNames } from '@/lib/branches';
 import type { Palette } from '@/lib/theme';
 import Chip from '@/ui/Chip';
+import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 export const CHIPS_HEIGHT = 40;
 
@@ -11,16 +12,18 @@ export default function SurahChips({ ayahKeys, palette, lit, onToggle }: { ayahK
   const surahs = treeSurahs(ayahKeys);
   return (
     <View style={{ height: CHIPS_HEIGHT, direction: 'rtl' }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 5, paddingHorizontal: 12, alignItems: 'center', flexDirection: 'row' }}>
-        {surahs.map(({ surah, ayahKeys: keys }) => {
-          const on = lit?.(surah, keys) ?? false;
-          const name = surahNames[surah] ?? num(surah);
-          return (
-            <Chip key={surah} small lit tint={palette.path} role={onToggle ? 'button' : 'text'} label={name} count={keys.length > 1 ? keys.length : undefined} on={on}
-              onPress={onToggle && (() => onToggle(surah, keys))} accessibilityLabel={`سورة ${name}`} palette={palette} />
-          );
-        })}
-      </ScrollView>
+      <HoldTabSwipe>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 5, paddingHorizontal: 12, alignItems: 'center', flexDirection: 'row' }}>
+          {surahs.map(({ surah, ayahKeys: keys }) => {
+            const on = lit?.(surah, keys) ?? false;
+            const name = surahNames[surah] ?? num(surah);
+            return (
+              <Chip key={surah} small lit tint={palette.path} role={onToggle ? 'button' : 'text'} label={name} count={keys.length > 1 ? keys.length : undefined} on={on}
+                onPress={onToggle && (() => onToggle(surah, keys))} accessibilityLabel={`سورة ${name}`} palette={palette} />
+            );
+          })}
+        </ScrollView>
+      </HoldTabSwipe>
     </View>
   );
 }

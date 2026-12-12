@@ -232,3 +232,6 @@ export const named = (text: string, whole = true) => {
   const source = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return loose(new RegExp(whole ? `^${source}$` : source));
 };
+
+/** Only what the shown page holds: a pager keeps the pages beside it drawn, hidden from VoiceOver (R0078). */
+export const shown = (target: Locator) => target.and(target.page().locator(':not([aria-hidden="true"] *)'));

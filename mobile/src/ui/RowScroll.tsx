@@ -1,6 +1,7 @@
 import { useRef, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 export type RowSpot = { from: number; width: number };
 
@@ -21,16 +22,18 @@ export default function RowScroll({ children, gap = 8, bleed = 16, contentStyle,
   useOnChange([keep?.from, keep?.width], () => { moved.current = false; show(true); });
   return (
     <View style={{ direction: 'ltr', marginHorizontal: -bleed }} onLayout={e => { sizes.current.view = e.nativeEvent.layout.width; if (!moved.current) show(false); }}>
-      <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} onScrollBeginDrag={() => { moved.current = true; }}
-        onContentSizeChange={width => {
-          sizes.current.content = width;
-          if (moved.current) return;
-          if (keep) show(false);
-          else row.current?.scrollToEnd({ animated: false });
-        }}
-        contentContainerStyle={[{ flexDirection: 'row-reverse', flexGrow: 1, justifyContent: 'flex-start', gap, paddingHorizontal: bleed }, contentStyle]}>
-        {children}
-      </ScrollView>
+      <HoldTabSwipe>
+        <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} onScrollBeginDrag={() => { moved.current = true; }}
+          onContentSizeChange={width => {
+            sizes.current.content = width;
+            if (moved.current) return;
+            if (keep) show(false);
+            else row.current?.scrollToEnd({ animated: false });
+          }}
+          contentContainerStyle={[{ flexDirection: 'row-reverse', flexGrow: 1, justifyContent: 'flex-start', gap, paddingHorizontal: bleed }, contentStyle]}>
+          {children}
+        </ScrollView>
+      </HoldTabSwipe>
     </View>
   );
 }

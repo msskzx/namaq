@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { hiddenProps, useHidden, useSlideAway } from '@/ui/motion';
@@ -16,6 +16,7 @@ import { Tap } from '@/ui/Tap';
 import { useColumnSide } from '@/ui/column';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { Text, UI_SCALE } from '@/ui/Text';
+import { AWAY_SLOT, nearness, slotOf, tabSlide } from '@/lib/tabSwipe';
 
 const BUTTONS: { key: BarTab; label: string; Icon: (props: LucideProps) => React.ReactNode }[] = [
   { key: '(quran)', label: 'القرآن', Icon: BookOpenText },
@@ -71,16 +72,39 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
           return (
             <Tap key={key} onPress={press} accessibilityRole="tab" accessibilityState={{ selected: lit }} aria-selected={lit} accessibilityLabel={label}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-              <Animated.View style={icon}>
-                <Icon size={24} color={lit ? palette.accent : palette.muted} strokeWidth={lit ? 2.25 : 1.75} />
-              </Animated.View>
-              <Animated.View style={[{ overflow: 'hidden', marginTop: 3 }, name]}>
-                <Text numberOfLines={1} style={{ color: lit ? palette.ink : palette.muted, fontSize: 11, lineHeight: LABEL }}>{label}</Text>
-              </Animated.View>
+              <Face Icon={Icon} label={label} lit={false} icon={icon} name={name} />
+              <Glow slot={slotOf(key)} lit={lit}>
+                <Face Icon={Icon} label={label} lit icon={icon} name={name} />
+              </Glow>
             </Tap>
           );
         })}
       </Animated.View>
     </Animated.View>
   );
+}
+
+type Shown = React.ComponentProps<typeof Animated.View>['style'];
+
+function Face({ Icon, label, lit, icon, name }: { Icon: (props: LucideProps) => React.ReactNode; label: string; lit: boolean; icon: Shown; name: Shown }) {
+  const palette = usePalette();
+  return (
+    <>
+      <Animated.View style={icon}>
+        <Icon size={24} color={lit ? palette.accent : palette.muted} strokeWidth={lit ? 2.25 : 1.75} />
+      </Animated.View>
+      <Animated.View style={[{ overflow: 'hidden', marginTop: 3 }, name]}>
+        <Text numberOfLines={1} style={{ color: lit ? palette.ink : palette.muted, fontSize: 11, lineHeight: LABEL }}>{label}</Text>
+      </Animated.View>
+    </>
+  );
+}
+
+function Glow({ slot, lit, children }: { slot: number; lit: boolean; children: React.ReactNode }) {
+  const { width } = useWindowDimensions();
+  const shown = useAnimatedStyle(() => {
+    const base = tabSlide.base.get();
+    return { opacity: base >= AWAY_SLOT ? (lit ? 1 : 0) : nearness(slot, base, tabSlide.drag.get(), width) };
+  });
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }, shown]}>{children}</Animated.View>;
 }

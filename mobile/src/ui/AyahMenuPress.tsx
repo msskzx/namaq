@@ -4,6 +4,7 @@ import { AyahMenuContext } from './ayahMenuContext';
 import type { WordAddress, WordBox } from '@/lib/hooks/useWordViews';
 import { wordAtPoint } from '@shared/quran/selection';
 import { buzz } from '@/lib/haptics';
+import { holdTabSwipe } from '@/lib/tabSwipe';
 
 export type AyahMenuKeys = string | readonly string[] | false;
 
@@ -38,6 +39,7 @@ export function AyahMenuPress({ menu, from, wordAt, boxesOf, children }: { menu:
     };
     const hold = Gesture.LongPress().minDuration(HOLD_MS).maxDistance(PAN_REACH).runOnJS(true)
       .onStart(event => {
+        holdTabSwipe(true);
         buzz();
         pressing.set({ down: true, session: null });
         const at = { x: event.absoluteX, y: event.absoluteY };
@@ -48,7 +50,7 @@ export function AyahMenuPress({ menu, from, wordAt, boxesOf, children }: { menu:
           if (word && boxesOf && down) pressing.set({ session: { key: word.key, anchor: word.word, now: word.word, boxes: [], measured: false } });
         });
       })
-      .onFinalize(event => { if (!pressing.get().panning) lift(event); });
+      .onFinalize(event => { holdTabSwipe(false); if (!pressing.get().panning) lift(event); });
     const across = Gesture.Pan().activateAfterLongPress(HOLD_MS).runOnJS(true)
       .onStart(() => pressing.set({ panning: true }))
       .onUpdate(event => {
