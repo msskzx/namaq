@@ -24,12 +24,14 @@ The web build does not show native gestures, haptics, the native fonts' exact sh
 Playwright clicks through the main flows of the phone app (its web export at iPhone 17 Pro Max size, 440×956) and the website. Run it before merging a change to the app or to the pages below:
 
 ```bash
-npm run test:ui                # both halves, about 2.5 minutes in a cloud container
-E2E_ONLY=app npm run test:ui   # the app only
+npm run test:ui                # both halves
+E2E_ONLY=app npm run test:ui   # the app only, about 10 minutes with 4 workers in a cloud container
 E2E_ONLY=web npm run test:ui   # the website only
 ```
 
 The command builds a fresh web export of the app into `mobile/dist-e2e` and starts `next dev` on port 3100. `E2E_REUSE=1` reuses servers already on ports 8082 and 3100 instead of exporting and starting again, which helps while writing a test; make sure they serve the current branch. A failing test leaves a screenshot in `e2e/test-results/`.
+
+CI runs the app half on every pull request as the `app-ui` job (`.github/workflows/ci.yml`, owner 2026-12-12), and `main` requires it. A failed run uploads `e2e/test-results/` as the `app-ui-test-results` artifact. In a cloud container, run `npm run inputs:fetch` once before the first export.
 
 On a new machine, Playwright needs its browser once: `npx playwright install chromium`. Cloud containers already have it.
 
