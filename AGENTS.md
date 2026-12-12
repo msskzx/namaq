@@ -67,7 +67,7 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
   fails when they lag the catalog.
 - New functionality must be covered by automated tests.
 - Colocate tests next to the code they cover, named `<file>.test.ts(x)`
-  (see `src/lib/subjectSearch.test.ts`, `src/lib/canonicalPeople.test.ts`).
+  (see `src/lib/subjectSearch.test.ts`, `src/lib/model/database.test.ts`).
   Run with `npm test` (Vitest).
 - Before considering a change finished, run the checks of the branch it targets. A PR into
   `main` passes `npm run lint:app`, `npm run typecheck:app` and `npm run test:app`, plus
@@ -195,10 +195,17 @@ the sources disagree on as settled.
 
 ## Quiz questions
 
+- **What a question must never do** (owner rules from the retired quiz bank's review page, which held
+  them until 2026-12-12; they bind every kind): ask who a named person's father or mother was; use
+  masculine wording for a woman or feminine wording for a man; let the shown names give away a sibling
+  tie (an obvious shared patronymic); show raw slugs, internal family names or cut-off text; offer a
+  wrong choice that is also true, ambiguous or indistinguishable from the answer, so exactly one choice
+  is true; ask from a virtue passage that names its subject, mixes unrelated material or is too vague
+  to point to one person; ask a battle question that only tests whether someone is on a roster. The
+  answer must be what the cited evidence says, exactly.
 - **No question gives its answer away** (owner, 2026-11-17 and again 2026-11-19). This holds for every
-  quiz kind, the ones built in code in `shared/quiz/` (`CHOICE_KINDS`) as much as the reviewed bank
-  below. Judge each kind by the reader's eye, not by a number: the answer must not be written in the
-  question (a raid asked "where" when its name is the place, «سرية أبي سلمة إلى قطن»; an ayah that says
+  quiz kind built in code in `shared/quiz/` (`CHOICE_KINDS`). Judge each kind by the reader's eye, not
+  by a number: the answer must not be written in the question (a raid asked "where" when its name is the place, «سرية أبي سلمة إلى قطن»; an ayah that says
   its own surah's name), told by the names (a father and son «X بن Y» asked how they are related; «أم
   سلمة» and «أبو سلمة»), already on the page (how 'Asim reads a word on a Hafs page), said beside the
   asked word (a meaning the ayah states next to it), or picked out by the choices' look (the only long
