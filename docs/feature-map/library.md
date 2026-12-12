@@ -26,8 +26,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `DarkSeaActions` | افتح مشهد ‹› | [المشهد](scene.md) | [components/DarkSea.tsx:256](../../mobile/src/components/DarkSea.tsx#L256) |
-|  | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/DarkSea.tsx:257](../../mobile/src/components/DarkSea.tsx#L257) |
+| `DarkSeaActions` | افتح مشهد ‹› | [المشهد](scene.md) | [components/DarkSea.tsx:254](../../mobile/src/components/DarkSea.tsx#L254) |
+|  | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [components/DarkSea.tsx:255](../../mobile/src/components/DarkSea.tsx#L255) |
 | `EventPlaces` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [components/EventPlaces.tsx:93](../../mobile/src/components/EventPlaces.tsx#L93) |
 |  | (onPick) | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:107](../../mobile/src/components/EventPlaces.tsx#L107) |
 | `CompareButton` | قارن ‹› | [مقارنة السور](compare.md) | [components/EventPlaces.tsx:117](../../mobile/src/components/EventPlaces.tsx#L117) |
