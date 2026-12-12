@@ -320,6 +320,15 @@ Legacy values had no source and are not listed one by one. The data pass reads t
 
 Four people carry the title «أحد النقباء ليلة العقبة» today: Asad ibn Zurarah, al-Bara' ibn Ma'rur, Sa'd ibn Khaythamah, Sa'd ibn Ubadah. The same page names the twelve by clan, so the others can take the title from it: Abdullah ibn Amr ibn Haram, al-Mundhir ibn Amr, Rafi' ibn Malik, Abdullah ibn Rawahah, Sa'd ibn al-Rabi', Ubadah ibn al-Samit (the page adds «وبعضهم جعل بدل عبادة بن الصامت خارجة بن زيد»), Usayd ibn Hudayr, Abu al-Haytham ibn al-Tayyihan. Page 1/254 adds that Ibn Ishaq counted Rifa'ah ibn Abd al-Mundhir in place of Abu al-Haytham. The dispute stays attributed, as the page gives it.
 
+Six of them now carry the title from Ka'b ibn Malik's list (PR #1551): Abdullah ibn Amr ibn Haram, al-Mundhir ibn Amr, Rafi' ibn Malik, Abdullah ibn Rawahah, Sa'd ibn al-Rabi', Usayd ibn Hudayr. Ubadah ibn al-Samit and Abu al-Haytham wait for the owner's choice on how a disputed title shows.
+
+## The ten cited titles other than «صحابي», read on 2026-12-12
+
+- Already in the model under another kind, from the person's own entry: «ذات النطاقين» (Asma', laqab, 5/52 entry), «أم المساكين» (Zaynab bint Khuzaymah, laqab), «أسد الله» (Hamzah, laqab, 4/172), «أول رامي» (Sa'd, virtue «وَإِنِّي لأَوَّلُ المُسْلِمِيْنَ رَمَى المُشْرِكِيْنَ بِسَهْمٍ»). Abu Bakr's «السابقون» is covered by his virtue «أول من آمن من الرجال».
+- Not said by the book as a title: «المصطفى» (السيرة 1/32 is the hadith «واصطفاني من بني هاشم») and «السابقون» for the Prophet ﷺ (السيرة 1/112 counts eight who first followed him).
+- «سيد الشهداء» (Hamzah, 4/173): both reports are marfu' hadiths; al-Dhahabi says of the second «هذا غريب», the first is from al-Hakim's Mustadrak with no grade from him. Left out until a named grade says it is sound.
+- «القرينان» (Abu Bakr and Talhah, السيرة 1/113): only at the end of al-Waqidi's report from Talhah. Left out until the owner says whether a nickname resting on al-Waqidi alone is shown.
+
 ## Children shown as «ولده» without son or daughter (111 ties)
 
 The book says «أولاد» or names the child with no word for sex. Each needs «ابن» or «بنت» from a named source.

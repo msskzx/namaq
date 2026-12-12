@@ -13,6 +13,7 @@ import Chip from '@/ui/Chip';
 import Sheet from '@/ui/Sheet';
 import Button, { Row } from '@/ui/Button';
 import ExternalLink from '@/ui/ExternalLink';
+import { DOUBT } from './TiesChain';
 import type { Palette } from '@/lib/theme';
 import { openBattle, openStory } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
@@ -78,6 +79,7 @@ function Item({ item, palette, show, last, linked, marked }: { item: LifeItem; p
           {item.name}
           {item.year !== undefined && item.year < 1 ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`  ${num(-item.year)} قبل الهجرة`}</Text> : null}
           {item.note ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`  ${item.note}`}</Text> : null}
+          {item.disputed ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`  (${DOUBT})`}</Text> : null}
           {item.others.length ? <Text style={{ color: palette.muted, fontSize: 13 }}>{'  وقيل غير ذلك'}</Text> : null}
         </Text>
       </View>

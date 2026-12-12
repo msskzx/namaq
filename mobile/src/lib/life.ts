@@ -11,4 +11,4 @@ const LIFE = data as AppLife;
 
 export const lifeOf = (slug: string): AppLifeEntry[] => LIFE[slug] ?? [];
 
-export const personLife = (person: AppPerson): LifeItem[] => personLifeItems(person, lifeOf(person.slug), slug => battleOf(slug)?.kind?.value);
+export const personLife = (person: AppPerson): LifeItem[] => personLifeItems(person, lifeOf(person.slug), battleOf);

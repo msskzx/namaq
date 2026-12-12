@@ -12,10 +12,10 @@ export function peoplePairs(people: AppPerson[], life: AppLife, battles: readonl
   const nasab: Record<string, string[]> = {};
   for (const [a, b] of nasabPairs(people)) (nasab[a] ??= []).push(b);
   const app = inAppOrder(people);
-  const battleKind = (slug: string) => battles.find(battle => battle.slug === slug)?.kind?.value;
+  const battleOf = (slug: string) => battles.find(battle => battle.slug === slug);
   return {
     nasab,
     meet: meetItems(app, nasabPairs(app), peopleGraph(people)),
-    lives: livesPairs(new Map(app.map(person => [person.slug, personLifeItems(person, life[person.slug] ?? [], battleKind)]))),
+    lives: livesPairs(new Map(app.map(person => [person.slug, personLifeItems(person, life[person.slug] ?? [], battleOf)]))),
   };
 }

@@ -32,7 +32,7 @@ export default function StripTabs({ labels, names, icons, at, onPick, palette }:
                 centres.current[i] = event.nativeEvent.layout.x + event.nativeEvent.layout.width / 2;
                 if (i === at) show(i, false);
               }}
-              style={{ minWidth: MIN_TAP, minHeight: MIN_TAP, paddingHorizontal: icons ? 6 : 8, paddingTop: icons ? 4 : 0, paddingBottom: icons ? 6 : 0, gap: 2,
+              style={{ flexGrow: 1, minWidth: MIN_TAP, minHeight: MIN_TAP, paddingHorizontal: icons ? 6 : 8, paddingTop: icons ? 4 : 0, paddingBottom: icons ? 6 : 0, gap: 2,
                 alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2, borderColor: i === at ? palette.accent : 'transparent' }}>
               {icons?.[i] && <TabIcon Icon={icons[i]} color={i === at ? palette.accent : palette.muted} />}
               <Text style={{ color: i === at ? palette.ink : palette.muted, fontSize: icons ? 13 : 16 }}>{label}</Text>

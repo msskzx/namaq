@@ -15,7 +15,7 @@ import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
-import { TuhfaVerse } from '@/components/TuhfaVerse';
+import { TuhfaVerses } from '@/components/TuhfaVerse';
 
 const count = chapters.reduce((sum, chapter) => sum + chapter.verses.length, 0);
 
@@ -81,11 +81,11 @@ export default function TuhfaScreen() {
                 head={<ShareHead title={poem.title} sub={part.title} palette={palette} />}
                 sources={[{ line: `${poem.title} · ${poem.author}`, quotes: [],
                   places: [part.verses.length === 1 ? `البيت ${num(part.verses[0].number)}` : `الأبيات ${num(part.verses[0].number)}–${num(part.verses[part.verses.length - 1].number)}`], editions: [`الضبط: ${poem.edition.name}`] }]}>
-                {part.verses.map(verse => <TuhfaVerse key={verse.number} verse={verse} marked={false} palette={palette} />)}
+                <TuhfaVerses verses={part.verses} palette={palette} />
               </CardShare>
             </View>
-            {part.verses.map(verse => <TuhfaVerse key={verse.number} verse={verse} marked={marked === verse.number} palette={palette}
-              onLayout={event => { verseY.current[verse.number] = event.nativeEvent.layout.y; }} />)}
+            <TuhfaVerses verses={part.verses} marked={marked ?? undefined} palette={palette}
+              onLayout={(verse, event) => { verseY.current[verse] = event.nativeEvent.layout.y; }} />
           </View>
         ))}
       </ScrollView>

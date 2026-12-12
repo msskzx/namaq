@@ -933,6 +933,72 @@
       "page": "466",
       "layer": "MAIN",
       "exact": "ثم تزوج بعدها بأيام يسيرة، بنت عمته أم الحكم؛ زينب بنت جحش بن رئاب الأسدي، وكان اسمها برة فسماها زينب. وكانت هي وإخوتها من المهاجرين، وأمهم أميمة بنت عبد المطلب، وهي التي نزلت هذه الآية فيها: {فَلَمَّا قَضَى زَيْدٌ مِنْهَا وَطَرًا زَوَّجْنَاكَهَا} [الأحزاب: ٣٧]"
+    },
+    {
+      "id": "nq_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "250",
+      "layer": "MAIN",
+      "exact": "وقال يونس بن بكير، عن ابن إسحاق: فحدثني معبد بن كعب بن مالك بن القين، عن أخيه عبيد الله، عن أبيه كعب رضي الله عنه قال:"
+    },
+    {
+      "id": "nq_salimah",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "ونقيب بني سلمة: البراء بن معرور، وعبد الله بن عمرو بن حرام"
+    },
+    {
+      "id": "nq_saidah",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "ونقيب بني ساعدة: سعد بن عبادة، والمنذر ابن عمرو"
+    },
+    {
+      "id": "nq_zurayq",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "ونقيب بني زريق: رافع بن مالك"
+    },
+    {
+      "id": "nq_harith",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "ونقيب بني الحارث بن الخزرج: عبد الله بن رواحة، وسعد بن الربيع"
+    },
+    {
+      "id": "nq_ashhal",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "ونقيب بني عبد الأشهل -وهم من الأوس- أسيد بن حضير، وأبو الهيثم بن التيهان"
+    },
+    {
+      "id": "nq_mundhir_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "المنذر ابن عمرو",
+      "prefix": "سعد بن عبادة، و"
+    },
+    {
+      "id": "nq_rafi_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "رافع بن مالك",
+      "prefix": "ونقيب بني زريق: "
     }
   ],
   "reports": [
@@ -1375,6 +1441,19 @@
         "workAuthor": true
       },
       "chainState": "COMPLETE"
+    },
+    {
+      "id": "nq_r",
+      "unit": "siyar-sira-prophet",
+      "ordinal": 36,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "nq_isnad"
+      ],
+      "origin": {
+        "mention": "nq_m_kaab"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -1740,6 +1819,46 @@
         "p2zj_q"
       ],
       "role": "AUTHOR_REPORT"
+    },
+    {
+      "id": "nq_st_salimah",
+      "report": "nq_r",
+      "spans": [
+        "nq_salimah"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "nq_st_saidah",
+      "report": "nq_r",
+      "spans": [
+        "nq_saidah"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "nq_st_zurayq",
+      "report": "nq_r",
+      "spans": [
+        "nq_zurayq"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "nq_st_harith",
+      "report": "nq_r",
+      "spans": [
+        "nq_harith"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "nq_st_ashhal",
+      "report": "nq_r",
+      "spans": [
+        "nq_ashhal"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -2412,6 +2531,55 @@
       "id": "p2zj_s0",
       "parent": "p2zj_q",
       "exact": "زينب بنت جحش",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m_kaab",
+      "parent": "nq_isnad",
+      "exact": "كعب",
+      "occurrence": 2,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "nq_m0",
+      "parent": "nq_salimah",
+      "exact": "عبد الله بن عمرو بن حرام",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m1",
+      "parent": "nq_saidah",
+      "exact": "المنذر ابن عمرو",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m2",
+      "parent": "nq_zurayq",
+      "exact": "رافع بن مالك",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m3",
+      "parent": "nq_harith",
+      "exact": "عبد الله بن رواحة",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m4",
+      "parent": "nq_harith",
+      "exact": "سعد بن الربيع",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m5",
+      "parent": "nq_ashhal",
+      "exact": "أسيد بن حضير",
       "occurrence": 1,
       "role": "SUBJECT"
     }
@@ -3216,6 +3384,90 @@
       "basis": [
         {
           "span": "siyar-v5-21-zaynab-bint-jahsh#sp_zj_heading",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i_kaab",
+      "mention": "nq_m_kaab",
+      "agent": "kaab-ibn-malik",
+      "basis": [
+        {
+          "span": "siyar-v5-107-kaab-ibn-malik#n1",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i0",
+      "mention": "nq_m0",
+      "agent": "abdullah-ibn-amr-ibn-haram",
+      "basis": [
+        {
+          "span": "siyar-v4-67-abdullah-ibn-amr-ibn-haram#sp_aa1",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i1",
+      "mention": "nq_m1",
+      "agent": "al-mundhir-ibn-amr",
+      "basis": [
+        {
+          "span": "nq_mundhir_n",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i2",
+      "mention": "nq_m2",
+      "agent": "rafi-ibn-malik",
+      "basis": [
+        {
+          "span": "nq_rafi_n",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i3",
+      "mention": "nq_m3",
+      "agent": "abdullah-ibn-rawahah",
+      "basis": [
+        {
+          "span": "siyar-v4-37-ibn-rawahah#sp_r1",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i4",
+      "mention": "nq_m4",
+      "agent": "saad-ibn-al-rabi",
+      "basis": [
+        {
+          "span": "siyar-v4-63-saad-ibn-al-rabi#sp_sr1",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i5",
+      "mention": "nq_m5",
+      "agent": "usayd-ibn-al-hudayr",
+      "basis": [
+        {
+          "span": "siyar-v4-74-usayd#sp_us_ishaq_name",
           "role": "RIJAL_ENTRY"
         }
       ],
@@ -4226,6 +4478,96 @@
       },
       "restsOn": [
         "p2zj_st"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_a0",
+      "subject": "nq_m0",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_salimah"
+        ]
+      },
+      "restsOn": [
+        "nq_st_salimah"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_a1",
+      "subject": "nq_m1",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_saidah"
+        ]
+      },
+      "restsOn": [
+        "nq_st_saidah"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_a2",
+      "subject": "nq_m2",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_zurayq"
+        ]
+      },
+      "restsOn": [
+        "nq_st_zurayq"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_a3",
+      "subject": "nq_m3",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_harith"
+        ]
+      },
+      "restsOn": [
+        "nq_st_harith"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_a4",
+      "subject": "nq_m4",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_harith"
+        ]
+      },
+      "restsOn": [
+        "nq_st_harith"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_a5",
+      "subject": "nq_m5",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_ashhal"
+        ]
+      },
+      "restsOn": [
+        "nq_st_ashhal"
       ],
       "status": "PROPOSED"
     }
