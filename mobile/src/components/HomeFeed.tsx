@@ -1748,7 +1748,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const shownIds = new Set(rendered);
   const inFeed = (item: SavedItem) => {
     const kind = bookmarkKind(item);
-    if (kind === 'card') { const card = cardOfBookmark(item.id); return !!card && shownIds.has(`${card.kind}:${card.item}`); }
+    if (kind === 'card') return [...shownIds].some(id => { const at = id.indexOf(':'); return at > 0 && cardMenuSaveId(id.slice(0, at), id.slice(at + 1)) === item.id; });
     if (kind === 'tree') return shownIds.has(item.id) || treeList().some(piece => shownIds.has(piece.id) && aliasesOf(piece).includes(item.id));
     if (kind === 'compare') return [...shownIds].some(id => savedAs(id, [item]).length > 0);
     return false;
