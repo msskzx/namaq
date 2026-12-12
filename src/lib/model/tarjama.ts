@@ -1,5 +1,6 @@
 // see docs/person-tarjama.md
 import { hasTarjama, type TarjamaBook } from '@shared/tarjamaText';
+import { HARAKAT } from './span';
 export const TARJAMA_FILE = 'shared/data/tarajim/tarjama.json';
 
 export type { TarjamaBook } from '@shared/tarjamaText';
@@ -14,7 +15,6 @@ const CALIPH_HEADING = /^\[- [^\n]*\]\s*$/gmu;
 const NOTE_MARK = /\s*\(\s*[٠-٩]+\s*\)/gu;
 const ANCHOR = /\s*\*+/gu;
 const RUMUZ = /\*+\s*(\([^)]*\))\s*$/u;
-const HARAKAT = /[ً-ْٰ]/gu;
 const LEAD_IN = /:\s*$|^و$/u;
 const SENTENCE_END = /[.؟!»)\]]\s*$/u;
 const GROUP_LINE_WORDS = 3;
