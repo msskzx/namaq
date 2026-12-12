@@ -1,5 +1,6 @@
 // docs/plans/data-model/plan.md, sections 2.3 to 2.7
 import { existsSync } from 'node:fs';
+import surahs from '@shared/data/quran/surahs.json';
 import { join } from 'node:path';
 import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
 import { dateParts, dateReaders } from './dateReader';
@@ -389,6 +390,10 @@ function checkUnit(
       if (!statementIds.has(id)) fail(`${owner}: unknown statement ${id}`);
     }
     const { value } = assertion;
+    if (assertion.predicate === 'REVEALED_ABOUT' || assertion.predicate === 'ABOUT_AYAH') {
+      if (!('classified' in value)) fail(`${owner}: ${assertion.predicate} needs its ayah as classified surah:ayah`);
+      else if (!isAyah(value.classified)) fail(`${owner}: ${value.classified} is not an ayah of the mushaf`);
+    }
     if (assertion.predicate === 'office') {
       if (!('classified' in value)) fail(`${owner}: office needs a classified kind`);
       else oneOf(`${owner} office kind`, value.classified, officeKinds);
@@ -502,6 +507,11 @@ function checkEventLinks(folders: WorkFolder[], issues: string[]) {
     }
   }
 }
+
+const isAyah = (key: string) => {
+  const [, surah, ayah] = /^(\d+):(\d+)$/.exec(key)?.map(Number) ?? [];
+  return surah >= 1 && ayah >= 1 && ayah <= (surahs[surah - 1]?.numberOfAyat ?? 0);
+};
 
 export function checkModel(folders: WorkFolder[], root: string, events?: ReadonlySet<string>) {
   const issues: string[] = [];

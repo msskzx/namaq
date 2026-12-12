@@ -5,13 +5,15 @@ import { BlurView } from 'expo-blur';
 import Animated from 'react-native-reanimated';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, LayoutGrid, LibraryBig, Settings, CircleHelp } from 'lucide-react-native';
+import { ChevronRight, LayoutGrid, LibraryBig, Settings, CircleHelp, Feather } from 'lucide-react-native';
 import { SearchField, SearchOpener } from '@/ui/Field';
 import IconButton from '@/ui/IconButton';
 import Logo from './Logo';
 import { usePalette } from '@/lib/theme';
 import { useCompact } from '@/lib/chrome';
-import { useSegments } from 'expo-router';
+import { usePathname, useSegments } from 'expo-router';
+import { useRun } from '@/lib/soloStore';
+import { quizToReturn, useOpenParty } from '@/lib/quizAway';
 import { back as goBack, toHub, toShelf, goTo } from '@/lib/ways';
 
 const HEIGHT = 52;
@@ -41,6 +43,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
   const back = backTo ?? ((hub && tab !== '(quran)') || (shelf && tab !== '(library)') ? goBack : undefined);
   const side = Math.max(SIDE, 12 + (back ? 42 : (hub || shelf) ? NAMED_SIDE : 0) + (withSettings ? NAMED_SIDE + 8 : 0));
   const insets = useSafeAreaInsets();
+  const quiz = quizToReturn(usePathname(), useRun(), useOpenParty());
   const folded = useCompact() && !pinned;
   const row = useSlideAway(folded, 'top', HEIGHT);
   const bar = useSlideAway(putAway, 'top', insets.top + HEIGHT);
@@ -71,6 +74,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
           </View>}
           {center ? null : children}
         </View>
+        {quiz && <IconButton name="الاختبار" Icon={Feather} label="عُد إلى الاختبار" tone="ink" onPress={() => goTo(quiz)} />}
         {help && <IconButton name="مساعدة" Icon={CircleHelp} label="مساعدة" onPress={help} />}
         {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
           <Logo size={34} />

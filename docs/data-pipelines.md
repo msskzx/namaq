@@ -353,6 +353,8 @@ the books name only in passing, such as kin; see docs/person-identity.md, "Not y
 adding that person's record, which waits for data work to resume. `src/lib/model/database.test.ts` runs the same
 check in the tests, so CI runs it with `npm test`.
 
+`model:check` also fails a `REVEALED_ABOUT` or `ABOUT_AYAH` tie whose ayah is not `surah:ayah` of the mushaf (the surah's count in `shared/data/quran/surahs.json`); all 54 ties passed when it was added (2026-12-12).
+
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
 chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn
