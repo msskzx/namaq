@@ -73,15 +73,17 @@ export interface AppHadith {
   units: AppHadithUnit[];
 }
 
-export function bubbleSides(lines: Pick<SceneLine, 'kind' | 'speaker'>[]): boolean[] {
+const whoOf = (line: Pick<SceneLine, 'speaker' | 'agent'>) => line.agent ?? line.speaker;
+
+export function bubbleSides(lines: Pick<SceneLine, 'kind' | 'speaker' | 'agent'>[]): boolean[] {
   let previous: string | undefined;
   let seen = false;
   let start = false;
   return lines.map((line) => {
     if (line.kind !== 'turn') return start;
-    if (seen && line.speaker !== previous) start = !start;
+    if (seen && whoOf(line) !== previous) start = !start;
     seen = true;
-    previous = line.speaker;
+    previous = whoOf(line);
     return start;
   });
 }
@@ -118,32 +120,37 @@ export function sceneSlots(scenes: SceneView[], count: number): Map<string, numb
     const taken = new Set<number>();
     const slots = new Map<string, number>();
     const speakers = sceneSpeakers(scene.lines);
-    for (const { speaker, prophet } of speakers) {
-      if (prophet) { slots.set(speaker, 0); taken.add(0); }
+    for (const { names, prophet } of speakers) {
+      if (prophet) { names.forEach(name => slots.set(name, 0)); taken.add(0); }
     }
     const others = Math.max(1, count - 1);
     let shared = 0;
-    for (const { speaker, prophet } of speakers) {
+    for (const { who, names, prophet } of speakers) {
       if (prophet) continue;
-      const kept = earlier.get(speaker);
+      const kept = earlier.get(who);
       let at = kept !== undefined && !taken.has(kept) ? kept : undefined;
       for (let i = 1; at === undefined && i < count; i++) if (!taken.has(i)) at = i;
       at ??= 1 + (shared++ % others);
       taken.add(at);
-      earlier.set(speaker, at);
-      slots.set(speaker, at % count);
+      earlier.set(who, at);
+      names.forEach(name => slots.set(name, at % count));
     }
     return slots;
   });
 }
 
-export function sceneSpeakers(lines: Pick<SceneLine, 'kind' | 'speaker' | 'agent'>[]): { speaker: string; prophet: boolean }[] {
-  const seen = new Map<string, boolean>();
-  for (const { kind, speaker, agent } of lines) {
+export function sceneSpeakers(lines: Pick<SceneLine, 'kind' | 'speaker' | 'agent'>[]): { who: string; speaker: string; names: string[]; prophet: boolean }[] {
+  const seen = new Map<string, { who: string; speaker: string; names: string[]; prophet: boolean }>();
+  for (const line of lines) {
+    const { kind, speaker, agent } = line;
     if (kind !== 'turn' || !speaker) continue;
-    seen.set(speaker, (seen.get(speaker) ?? false) || agent === PROPHET_AGENT);
+    const who = whoOf(line)!;
+    const one = seen.get(who) ?? { who, speaker, names: [], prophet: false };
+    if (!one.names.includes(speaker)) one.names.push(speaker);
+    one.prophet ||= agent === PROPHET_AGENT;
+    seen.set(who, one);
   }
-  const all = [...seen].map(([speaker, prophet]) => ({ speaker, prophet }));
+  const all = [...seen.values()];
   return [...all.filter(one => one.prophet), ...all.filter(one => !one.prophet)];
 }
 

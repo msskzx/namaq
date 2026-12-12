@@ -335,7 +335,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     onMark?.(did);
   };
   const grades = <CardStrip>
-    <StripHalf Icon={done?.did === 'remembered' ? CircleCheck : Check} name="تذكّرتها" label="تذكّرتها" color={palette.green} on={done?.did === 'remembered'} onPress={() => mark('remembered')} />
+    <StripHalf Icon={Check} name="تذكّرتها" label="تذكّرتها" color={palette.green} on={done?.did === 'remembered'} onPress={() => mark('remembered')} />
     {!forgotten && <StripHalf rule Icon={LightbulbOff} name="نسيتها" label="نسيتها" color={palette.muted} on={done?.did === 'forgot'} onColor={palette.miss} onPress={() => mark('forgot')} />}
   </CardStrip>;
   const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;

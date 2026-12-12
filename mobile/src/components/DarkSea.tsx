@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, withDelay, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Pause, Play, Send } from 'lucide-react-native';
+import { Pause, Play, Send, Volume2, VolumeX } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
 import { DARK_SEA_KEY, DARK_SEA_STEPS, DARK_SEA_TEASER, darkSeaSources, darkSeaTitle, darkSeaWords, type SceneSaying, type SceneWord } from '@shared/quran/scenes/darkSea';
@@ -24,7 +24,9 @@ import { listen, stopListening, useHeardShare, useListening } from '@/lib/listen
 import { dark, ForcePalette, SEA_ART, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, type WordLook } from './quran/text/AyahFlow';
 import SeaArt from './scenes/SeaArt';
-import { LOOK, NIGHT_STEP } from './scenes/seaShots';
+import { ambience, LOOK, NIGHT_STEP } from './scenes/seaShots';
+import { useAmbience } from '@/lib/hooks/useAmbience';
+import { sceneSounds } from '@/lib/settings';
 import SeaThumb, { useSceneWords } from './scenes/SeaThumb';
 import SeaCover from './scenes/SeaCover';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -68,6 +70,15 @@ function Part({ text, index, count, night }: { text: string; index: number; coun
   );
 }
 
+function SaidAfter({ night, children }: { night: SharedValue<number>; children: string }) {
+  const style = useAnimatedStyle(() => ({ opacity: withTiming(night.get() >= 1 ? 1 : 0, { duration: 900 }) }));
+  return (
+    <Animated.View style={style}>
+      <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{children}</Text>
+    </Animated.View>
+  );
+}
+
 function Words({ words, glow }: { words: SceneWord[]; glow: boolean }) {
   return (
     <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} center style={{ alignSelf: 'stretch' }}>
@@ -80,7 +91,7 @@ function Pinned({ index, here, scroll, height, children }: { index: number; here
   children: React.ReactNode }) {
   const style = useAnimatedStyle(() => {
     const at = Math.min(scroll.get(), LAST * height);
-    return { transform: [{ translateY: at - index * height }], opacity: clamp(1 - Math.abs(at / height - index) * 1.8) };
+    return { opacity: clamp(1 - Math.abs(at / height - index) * 2.5) };
   });
   return (
     <View style={{ height }}>
@@ -99,9 +110,9 @@ function Overview({ words, name, height }: { words: SceneWord[]; name: string; h
     <View style={{ flex: 1, paddingTop: height * 0.14, paddingHorizontal: 44, alignItems: 'center', gap: 10 }}>
       <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} center style={{ alignSelf: 'stretch' }}>
         {words.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word.text}`}</AyahWords>)}
-        <AyahWords look={{ color: SEA_ART.muted }}>{` ${num(Number(DARK_SEA_KEY.split(':')[1]))}`}</AyahWords>
+        <AyahWords>{` ${num(Number(DARK_SEA_KEY.split(':')[1]))}`}</AyahWords>
       </AyahFlow>
-      <Text style={{ color: SEA_ART.muted, fontSize: 14, textAlign: 'center', ...SHADOW }}>{name}</Text>
+      <Text style={{ color: SEA_ART.ink, fontSize: 16, textAlign: 'center', ...SHADOW }}>{name}</Text>
       <Button pill label={playing ? 'أوقف' : 'استمع'} Icon={playing ? Pause : Play} accessibilityLabel={playing ? 'أوقف التلاوة' : `استمع إلى ${name}`}
         onPress={() => (playing ? stopListening() : listen(DARK_SEA_KEY, DARK_SEA_KEY))} />
     </View>
@@ -132,12 +143,27 @@ function Stop({ index, words, height, night, end }: { index: number; words: Scen
         {step.parts
           ? <View style={{ alignItems: 'center', gap: 2 }}>
               {step.parts.map((part, i, all) => <Part key={i} text={part} index={i} count={all.length} night={night} />)}
-              <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{attribution(step.sayings[0])}</Text>
+              <SaidAfter night={night}>{attribution(step.sayings[0])}</SaidAfter>
             </View>
           : step.sayings.map((saying, i) => <Quote key={i} saying={saying} ink={ink} />)}
       </View>
     </View>
   );
+}
+
+const SEA_SOUND = require('../../assets/sea-ambience.wav') as number;
+
+function SeaSound({ look }: { look: SharedValue<number> }) {
+  const [on] = sceneSounds.use();
+  const hushed = !!useListening()?.playing;
+  const level = useDerivedValue(() => ambience(look.get()));
+  useAmbience(SEA_SOUND, level, { on, hushed, loudest: 0.5 });
+  return null;
+}
+
+function SoundButton() {
+  const [on, set] = sceneSounds.use();
+  return <IconButton name="المؤثرات" Icon={on ? Volume2 : VolumeX} on={on} label={on ? 'أطفئ صوت الريح والموج' : 'شغّل صوت الريح والموج'} onPress={() => set(!on)} />;
 }
 
 function FollowRecitation({ overview }: { overview: SharedValue<number> }) {
@@ -149,6 +175,7 @@ function FollowRecitation({ overview }: { overview: SharedValue<number> }) {
 
 export default function DarkSea() {
   const palette = dark;
+  const { full } = useLocalSearchParams<{ full?: string }>();
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { width, height: screen } = useWindowDimensions();
@@ -184,8 +211,9 @@ export default function DarkSea() {
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: SEA_ART.black }} accessibilityLabel={`${name}: ${PAGES[page].name}`}>
-        <SeaArt look={look} recited={overview} width={width} height={height} />
+        <SeaArt look={look} recited={overview} width={width} height={height} full={full === '1'} />
         <FollowRecitation overview={overview} />
+        <SeaSound look={look} />
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }} showsVerticalScrollIndicator={false} decelerationRate="fast"
           snapToOffsets={PAGES.map((_, i) => i * height)} snapToEnd={false}>
           {PAGES.map((step, i) => {
@@ -200,6 +228,7 @@ export default function DarkSea() {
         <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : openPage('/scenes'))} />
           <View style={{ flex: 1 }} />
+          <SoundButton />
           <IconButton name="شارك" Icon={Send} label={`شارك ${name}`} onPress={() => shareDarkSea(palette)} />
         </View>
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}>

@@ -15,6 +15,7 @@ import EdgeBar from '@/ui/EdgeBar';
 import WordChips from '@/ui/WordChips';
 import Preserved from '@/ui/Preserved';
 import type { Passage } from '@shared/bookText';
+import { useSheetHead } from '@/ui/SheetHead';
 import { gharibOfAyah, mufradatOfAyah } from '@shared/quran/wordBooks';
 
 export type GharibTarget = { key: string; word: number };
@@ -25,6 +26,7 @@ export const BOOK_NAMES = { gharib: 'غريب القرآن لابن قتيبة',
 export function GharibBody({ target, palette, head = true }: { target: GharibTarget; palette: Palette; head?: boolean }) {
   const meanings = useWordMeanings(target.key, target.word);
   const [surah, ayah] = target.key.split(':').map(Number);
+  const sheetHead = useSheetHead();
   return (
     <View style={{ flexShrink: 1 }}>
       {head && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingBottom: 8 }}>
@@ -32,6 +34,7 @@ export function GharibBody({ target, palette, head = true }: { target: GharibTar
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 16 }}>{`${surahNames[surah] ?? num(surah)} ${num(ayah)}`}</Text>
       </View>}
       <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
+        {sheetHead}
         <CardWithRow palette={palette} pad={[10, 14]} source={meanings.source.length ? meanings.source : undefined}>
           <WordMeanings meanings={meanings} flow={head} palette={palette} />
         </CardWithRow>

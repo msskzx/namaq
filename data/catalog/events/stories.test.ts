@@ -110,6 +110,12 @@ describe('sira stories', () => {
     }
   });
 
+  it('says who a speaker is beside his name only where the text names him from the narrator\'s side («أمّنا», «أمي»), owner 2026-12-12', () => {
+    const told = reports.flatMap(([, report]) => report.moments.flatMap(moment => moment.turns ?? [])).flatMap(turn => (turn.speaker?.who ? [turn.speaker] : []));
+    expect(told.length).toBeGreaterThan(0);
+    for (const speaker of told) expect(bare(speaker.name), speaker.name).toMatch(/(?:ي|نا)$/u);
+  });
+
   it('names only people with a record (docs/person-identity.md)', () => {
     const people = new Set(readdirSync('data/entities/people').map(file => file.replace(/\.json$/, '')));
     const named = stories.flatMap(story => [...story.people.map(p => p.person), ...(story.ayat ?? []).flatMap(a => (a.about ? [a.about] : [])), ...story.reports!.flatMap(r => r.moments.flatMap(m => [...m.people, ...(m.turns ?? []).flatMap(t => (t.speaker?.person ? [t.speaker.person] : []))]))]);
