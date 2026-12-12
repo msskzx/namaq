@@ -23,7 +23,7 @@ export default function Fold({ long, palette, children }: { long: boolean; palet
           {children(NO_LIMIT)}
         </View>
       )}
-      <View onLayout={event => { if (!open) setFolded(event.nativeEvent.layout.height); }}>
+      <View key={open ? 'open' : 'folded'} onLayout={event => { if (!open) setFolded(event.nativeEvent.layout.height); }}>
         {children(long && !open ? FOLD_LINES : NO_LIMIT)}
       </View>
       {hides || open ? (

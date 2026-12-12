@@ -5,7 +5,7 @@ import { num } from '../quran/arabicNumber';
 import { shuffle, type Random } from './random';
 import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
 import { narratorWords, sayingOpening } from '../hadith/fortyText';
-import { uniqueSources, type QuizSource } from './sources';
+import type { QuizSource } from './sources';
 import { POOLS } from './poolData';
 
 export const HADITH_NARRATOR = 'HADITH_NARRATOR';
@@ -35,19 +35,17 @@ export const compiledSource = (entry: FortyEntry): QuizSource => {
 export const recordSource = (record: FortyRecord): QuizSource => ({ book: FORTY.books[record.book].title, at: `رقم ${num(record.number)}${record.route ? ` (${record.route})` : ''}، ج ${num(record.volume)}، ص ${num(record.pages[0])}`, url: shamela(record.book, record.shamela) });
 const sources = (entry: FortyEntry, record: FortyRecord): QuizSource[] => [recordSource(record), compiledSource(entry)];
 
-function choose(key: string, family: string, promptArabic: string, right: string, wrong: string[], cited: { sources: QuizSource[]; whose?: (label: string) => { line: string; sources: QuizSource[] } | undefined }, entry: FortyEntry, random: Random): ChoiceQuestion | null {
+function choose(key: string, family: string, promptArabic: string, right: string, wrong: string[], sources: QuizSource[], entry: FortyEntry, random: Random): ChoiceQuestion | null {
   const others = [...new Map(wrong.filter(label => bare(label) !== bare(right)).map(label => [bare(label), label])).values()];
   if (others.length < CHOICES - 1) return null;
   const choices = shuffle([right, ...shuffle(others, random).slice(0, CHOICES - 1)], random);
-  const whose = choices.flatMap((label, i) => { const each = cited.whose?.(label); return each ? [[i, each] as const] : []; });
   return {
     key: `${family}:${key}`,
     family,
     promptArabic,
     choices: choices.map((label, i) => ({ value: String(i), labelArabic: label })),
     correctAnswer: String(choices.indexOf(right)),
-    sources: uniqueSources([...cited.sources, ...whose.flatMap(([, each]) => each.sources)]),
-    ...(whose.length && { whereOf: Object.fromEntries(whose.map(([i, each]) => [String(i), each.line])) }),
+    sources,
     look: { view: 'hadith', mark: entry.n },
     evidence: { claimKeys: [] },
   };
@@ -57,17 +55,12 @@ const namesOf = (companion: string) => [companion, companion.replace(/^عبد ا
 
 export function narratorQuestions(random: Random): ChoiceQuestion[] {
   const all = bukhari();
-  const narrates = (companion: string) => {
-    const his = all.filter(other => bare(other.entry.companion) === bare(companion));
-    const numbers = [...new Set(his.map(other => other.entry.n))].sort((a, b) => a - b);
-    return numbers.length ? { line: `راوي ${numbers.length > 1 ? 'الأحاديث' : 'الحديث'} ${numbers.map(n => num(n)).join('، ')} من الأربعين`, sources: his.map(other => recordSource(other.record)) } : undefined;
-  };
   return shuffle(all.flatMap(({ entry, record }) => {
     const saying = sayingOf(record);
     if (namesOf(entry.companion).some(name => bare(saying).includes(name))) return [];
     const also = new Set([entry.companion, ...(entry.alsoFrom ?? [])].map(bare));
     const wrong = all.map(other => other.entry.companion).filter(name => !also.has(bare(name)));
-    const question = choose(`${record.number}`, HADITH_NARRATOR, `${saying}\nعن أي صحابي روى البخاري هذا الحديث؟`, entry.companion, wrong, { sources: sources(entry, record), whose: narrates }, entry, random);
+    const question = choose(`${record.number}`, HADITH_NARRATOR, `${saying}\nعن أي صحابي روى البخاري هذا الحديث؟`, entry.companion, wrong, sources(entry, record), entry, random);
     return question ? [{ ...question, promptWords: [{ words: sayingOpening(record, saying) }], witness: narratorWitness(record) }] : [];
   }), random);
 }
@@ -92,8 +85,7 @@ export function completeQuestions(random: Random): ChoiceQuestion[] {
     const seen = new Set([bare(end)]);
     const wrong = shuffle(all.filter(other => other.record !== record), random)
       .filter(other => !seen.has(bare(other.end)) && seen.add(bare(other.end))).slice(0, CHOICES - 1);
-    const whose = (label: string) => { const other = wrong.find(each => each.end === label); return other && { line: `آخر ${recordName(other.record, num)}`, sources: [recordSource(other.record)] }; };
-    const question = choose(`${record.number}`, HADITH_COMPLETE, `${start}${GOES_ON}»`, end, wrong.map(other => other.end), { sources: sources(entry, record), whose }, entry, random);
+    const question = choose(`${record.number}`, HADITH_COMPLETE, `${start}${GOES_ON}»`, end, wrong.map(other => other.end), sources(entry, record), entry, random);
     return question ? [{ ...question, promptWords: [{ words: sayingOpening(record, start) }, { mark: `${GOES_ON}»` }] }] : [];
   }), random);
 }
@@ -162,7 +154,7 @@ function chainQuestion([which, at, wrong]: ChainAsk, random: Random): ChoiceQues
   const { entry, record, chain } = chains()[which];
   const shown = chain.map((each, i) => `${plain(each.by)} ${i === at ? '…' : plain(each.name)}`).join('، ');
   return choose(`${record.number}:${at}`, HADITH_CHAIN, `${recordName(record, num)}:\n${shown}\nمن حدّث به في موضع «…»؟`, shownName(chain[at].name), wrong,
-    { sources: sources(entry, record) }, entry, random)!;
+    sources(entry, record), entry, random)!;
 }
 
 export const chainQuestions = (random: Random, limit = Infinity): ChoiceQuestion[] =>

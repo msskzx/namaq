@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { bookText } from '../bookText';
 import fortyData from '../data/hadith/forty.json';
 import rajabData from '../data/hadith/ibnRajab.json';
-import { rajabFeedPassages, rajabOpening, recordName, sayingStart, type AppForty, type RajabChapter } from '../hadith';
-import { num } from '../quran/arabicNumber';
-import { chainQuestions, completeQuestions, narratorQuestions, narratorWitness, recordSource } from './hadith';
+import { rajabFeedPassages, rajabOpening, sayingStart, type AppForty, type RajabChapter } from '../hadith';
+import { chainQuestions, completeQuestions, narratorQuestions, narratorWitness } from './hadith';
 
 const FORTY = fortyData as AppForty;
 const RAJAB = rajabData as RajabChapter[];
@@ -51,37 +50,22 @@ describe('the hadith quizzes', () => {
     }
   });
 
-  it('asks the Companion with the right one from the entry, and never a saying that names him', () => {
+  it('asks the Companion with the right one from the entry, never a saying that names him, and writes nothing of ours under the choices (owner, 2026-12-12)', () => {
     for (const question of narrator) {
       const n = Number(question.key.split(':')[1]);
       const entry = FORTY.entries.find(item => item.records.some(record => record.book === 'bukhari' && record.number === n))!;
       expect(right(question)).toBe(entry.companion);
       expect(bare(question.promptArabic)).not.toContain(bare(entry.companion));
       for (const other of entry.alsoFrom ?? []) expect(question.choices.map(choice => choice.labelArabic)).not.toContain(other);
-      for (const choice of question.choices) {
-        const his = FORTY.entries.flatMap(item => (bare(item.companion) === bare(choice.labelArabic) ? item.records.filter(record => record.book === 'bukhari').map(record => ({ item, record })) : []));
-        const line = question.whereOf?.[choice.value] ?? '';
-        const numbers = line.replace(/^راوي (?:الحديث|الأحاديث) /, '').replace(/ من الأربعين$/, '').split('، ');
-        expect(numbers.length, line).toBeGreaterThan(0);
-        for (const n of numbers) {
-          const held = his.filter(({ item }) => num(item.n) === n);
-          expect(held.length, `${choice.labelArabic}: ${n}`).toBeGreaterThan(0);
-          expect(held.some(({ record }) => question.sources.some(source => JSON.stringify(source) === JSON.stringify(recordSource(record))))).toBe(true);
-        }
-      }
+      expect(question.whereOf, question.key).toBeUndefined();
     }
   });
 
-  it('hides the last words of the saying, and every wrong ending is named from another record', () => {
+  it('hides the last words of the saying, and writes nothing of ours under the choices (owner, 2026-12-12)', () => {
     for (const question of complete) {
       expect(question.promptArabic.endsWith('…»')).toBe(true);
       expect(bare(question.promptArabic)).not.toContain(bare(right(question)));
-      for (const choice of question.choices.filter(item => item.value !== question.correctAnswer)) {
-        const line = question.whereOf?.[choice.value];
-        const record = FORTY.entries.flatMap(entry => entry.records).find(each => line === `آخر ${recordName(each, num)}`);
-        expect(record, choice.labelArabic).toBeDefined();
-        expect(question.sources).toContainEqual(recordSource(record!));
-      }
+      expect(question.whereOf, question.key).toBeUndefined();
     }
   });
 });
