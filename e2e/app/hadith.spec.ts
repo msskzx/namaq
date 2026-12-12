@@ -132,18 +132,20 @@ test('the bar is Quran, hadith, home, tarajim and quizzes, and the mushaf opens 
   await page.getByRole('link', { name: 'المصحف', exact: true }).click();
   await expect(page).toHaveURL(/\/read/);
   await expect(tab(page, 'القرآن')).toHaveAttribute('aria-selected', 'true');
+  // The reader hides its bars once the page opens; a tap on the page brings them back.
+  const barsBack = () => expect(async () => {
+    await page.mouse.click(195, 400);
+    await expect(tab(page, 'القرآن')).toBeInViewport({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
   // With a tool left open under the Quran button, the button on the mushaf still goes to the hub.
+  await barsBack();
   await tab(page, 'القرآن').click();
   await page.getByRole('link', { name: 'الأقسام', exact: true }).click();
   await expect(page).toHaveURL(/\/oaths/);
   await tab(page, 'الرئيسية').click();
   await page.getByRole('button', { name: /^افتح المصحف حيث توقفت/ }).first().click();
   await expect(page).toHaveURL(/\/read/);
-  // A tap on the page brings the bars back.
-  await expect(async () => {
-    await page.mouse.click(195, 400);
-    await expect(tab(page, 'القرآن')).toBeInViewport({ timeout: 1500 });
-  }).toPass({ timeout: 15_000 });
+  await barsBack();
   await tab(page, 'القرآن').click();
   await expect(page).toHaveURL(/\/quran$/);
 });
