@@ -13,6 +13,7 @@ uniform float internal;
 uniform float light;
 uniform float span;
 uniform float wind;
+uniform float deck;
 uniform float drift;
 uniform float detail;
 uniform float3 horizon;
@@ -86,7 +87,7 @@ float3 sky(float2 p, float yw, float pxm) {
   c += disc * smoothstep(0.03, 0.004, d) * 0.4 * (1.0 - hidden);
   float thin = fbm(float2(p.x / res.x * 0.8 + drift * 0.67, p.y / res.y * 14.0));
   c = mix(c, mix(cloudCrown, sunHalo, exp(-d * 4.0) * (1.0 - hidden)) * (1.0 - 0.5 * cloud), 0.25 + 0.3 * smoothstep(0.35, 0.75, thin));
-  float top = clamp(1.0 - p.y / max(yw, 1.0), 0.0, 1.0);
+  float top = clamp(1.0 - p.y / max(yw, 1.0) * (1.0 - 0.9 * deck), 0.0, 1.0);
   float2 q = float2(p.x / res.x * 1.5 + drift, p.y / res.y * 7.5);
   float n = fbm(q) * 0.75 + fbm(q * 2.7 + 5.0) * 0.25;
   float amount = 0.18 + 0.82 * cloud;
