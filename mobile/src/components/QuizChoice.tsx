@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
 import QuoteBar, { type QuotePiece } from '@/ui/QuoteBar';
 import Card, { useCardRow } from '@/ui/Card';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type TextStyle } from 'react-native';
 import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
@@ -13,7 +13,6 @@ import { SurahSheet } from './OrderSurah';
 import Chip from '@/ui/Chip';
 import QuizPage from './QuizPage';
 import QuranWords from './quran/text/QuranWords';
-import BookRuns from './quran/text/BookRuns';
 import Preserved from '@/ui/Preserved';
 import { bandTone } from '@/lib/marks';
 import TermChips from './TermSheet';
@@ -21,6 +20,7 @@ import QuizSources from './QuizSources';
 import { booksOnly } from '@shared/quiz/sources';
 import { lookable, LookButton, PlaceButton } from './QuizLook';
 import type { WriteAsk } from '@shared/quiz/score';
+import type { BookPiece } from '@shared/bookText';
 import type { PenRule } from '@shared/quran/writeAyah';
 import { num } from '@shared/quran/arabicNumber';
 import { afterBin } from '@shared/tarajimLine';
@@ -43,15 +43,32 @@ function QuizWays({ ways, named, palette }: { ways: NonNullable<ChoiceQuestion['
   );
 }
 
-export function QuizPrompt({ text, palette, calm = false }: { text: string; palette: Palette; calm?: boolean }) {
+const QURAN_QUOTE = /(﴿[^﴾]*﴾)/;
+
+function OwnWords({ text, quran, style }: { text: string; quran: string; style: TextStyle }) {
+  return <Text style={style}>{text.split(QURAN_QUOTE).map((run, i) => (i % 2 ? <QuranWords key={i} style={{ color: quran }}>{run}</QuranWords> : run))}</Text>;
+}
+
+function PromptWords({ words, quran, lines, style }: { words: readonly BookPiece[]; quran: string; lines?: number; style: TextStyle }) {
+  return (
+    <Text numberOfLines={lines} style={style}>
+      {words.map((piece, i) => ('words' in piece ? <Preserved key={i} passage={piece.words} quran={quran} selectable={false} style={style} /> : piece.mark))}
+    </Text>
+  );
+}
+
+export function QuizPrompt({ question, palette, calm = false }: { question: { promptArabic: string; promptWords?: readonly BookPiece[] }; palette: Palette; calm?: boolean }) {
+  const { promptArabic: text, promptWords: words } = question;
   const cut = text.lastIndexOf('\n');
   const about = cut > 0 ? text.slice(0, cut) : '';
   const ask = cut > 0 ? text.slice(cut + 1) : text;
   const style = { color: calm ? palette.muted : palette.ink, fontSize: 16, lineHeight: 32, textAlign: 'right' as const };
+  const aboutStyle = { ...style, fontSize: 18, lineHeight: 34 };
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: calm ? 6 : 0, gap: 6 }}>
-      {about ? <Fold long={about.length > FOLD_OVER} palette={palette}>{lines => <Text numberOfLines={lines} style={{ ...style, fontSize: 18, lineHeight: 34 }}>{about}</Text>}</Fold> : null}
-      <BookRuns text={ask} quran={palette.quote} style={style} />
+      {about ? <Fold long={about.length > FOLD_OVER} palette={palette}>{lines => (words ? <PromptWords words={words} quran={palette.quote} lines={lines} style={aboutStyle} />
+        : <Text numberOfLines={lines} style={aboutStyle}>{about}</Text>)}</Fold> : null}
+      {words && !about ? <PromptWords words={words} quran={palette.quote} style={style} /> : <OwnWords text={ask} quran={palette.quote} style={style} />}
     </View>
   );
 }
@@ -137,14 +154,10 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   return (
     <Box {...(scroll ? { contentContainerStyle: { paddingBottom: 24, gap: 12 } } : { style: { gap: 12 } })}>
       {header}
-      {passage && (
+      {passage && pieces && (
         <View style={{ paddingHorizontal: 16 }}>
           <Fold long={passage.length > FOLD_OVER} palette={palette}>
-            {lines => (!pieces ? <BookRuns text={passage} quran={palette.quote} lines={lines} style={PASSAGE(palette)} /> : (
-              <Text numberOfLines={lines} style={PASSAGE(palette)}>
-                {pieces.map((piece, i) => ('words' in piece ? <Preserved key={i} passage={piece.words} quran={palette.quote} selectable={false} style={PASSAGE(palette)} /> : piece.mark))}
-              </Text>
-            ))}
+            {lines => <PromptWords words={pieces} quran={palette.quote} lines={lines} style={PASSAGE(palette)} />}
           </Fold>
         </View>
       )}

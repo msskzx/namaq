@@ -461,7 +461,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
       head={home ? topic('/quizzes', 'افتح الاختبارات') : null} shows={shownCut(ayah, pageWords(ayah), question.page?.shows)}
       onMark={did => { reported.current = null; setRun(asked && did ? pick(asked, did === 'forgot' ? FORGOT : RECITED) : asked); }} palette={palette} />;
   }
-  const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt text={question.promptArabic} palette={palette} calm={isTree(question)} /> : undefined;
+  const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt question={question} palette={palette} calm={isTree(question)} /> : undefined;
   return (
     <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />

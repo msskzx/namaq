@@ -28,6 +28,7 @@ export const recited = (question: { reveal?: unknown; page?: { recite?: unknown 
 
 
 export const BOX_ASKED = '؟';
+export const GOES_ON = ' …';
 
 export type ChoiceQuestion = {
   key: string;
@@ -51,6 +52,7 @@ export type ChoiceQuestion = {
   passage?: string;
   wholePassage?: string;
   passageWords?: readonly BookPiece[];
+  promptWords?: readonly BookPiece[];
   wholeWords?: readonly BookPiece[];
   ways?: { texts: string[]; asked: number; key?: string; at?: number };
   quranChoices?: boolean;

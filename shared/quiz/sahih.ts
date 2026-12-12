@@ -65,6 +65,7 @@ function question({ book, ask: [n, i, ...kept] }: (typeof ASKS)[number], random:
     key: `${SAHIH_KITAB}:${book.slug}:${kitab.n}:${i}`,
     family: SAHIH_KITAB,
     promptArabic: `${bab.title}\n${ask}`,
+    promptWords: [{ words: babWords(book.slug, kitab.n, bab.title) }],
     choices: choices.map((each, at) => ({ value: String(at), labelArabic: label(each) })),
     correctAnswer: String(choices.indexOf(kitab)),
     sources: [{ book: book.title, at: `${kitab.title}، الحديث ${num(bab.from)}`, quote: bab.title, words: babWords(book.slug, kitab.n, bab.title), ...(book.headingsBy === 'nawawi' && { by: 'تبويب النووي' }) }],

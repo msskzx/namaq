@@ -1,6 +1,6 @@
-export const STILL_STRINGS = ['mobile/src/components/QuizChoice.tsx'];
+export const STILL_STRINGS: string[] = [];
 export const STILL_RUNS: Record<string, readonly string[]> = {
-  tafsirRuns: ['mobile/src/components/quran/text/BookRuns.tsx'],
+  tafsirRuns: [],
   kashshafRuns: [],
   nameRuns: [],
   quoteRuns: [],

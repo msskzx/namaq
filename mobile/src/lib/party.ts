@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import type { ActionError, PartyView, PlayerAction } from '@shared/party/rules';
 import { device as deviceStorage } from './storage';
 import { reportError } from '@shared/errors';
+import { savedBookText } from '@shared/bookText';
 
 const PLAYER_KEY = 'namaq-party-player';
 const NAME_KEY = 'namaq-party-name';
@@ -76,7 +77,7 @@ export function usePartySocket(code: string, id: string | null, name: string | n
       };
       ws.onmessage = event => {
         let message;
-        try { message = JSON.parse(String(event.data)); } catch { return; }
+        try { message = JSON.parse(String(event.data), savedBookText); } catch { return; }
         if (message.type === 'state') {
           reached = true;
           attempt = 0;

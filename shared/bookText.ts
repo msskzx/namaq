@@ -16,6 +16,12 @@ export const savedBookText = (_key: string, value: unknown): unknown =>
 
 export const bookText = (text: BookText): string => text[BOOK];
 
+export function openingOf(words: Passage, text: string): Passage {
+  const whole = words.text[BOOK];
+  if (!whole.startsWith(text)) throw new Error(`«${text.slice(0, 30)}» does not open the passage`);
+  return passage(words.book, words.at, text, !!words.cut || text !== whole);
+}
+
 export type BookPiece = { readonly words: Passage } | { readonly mark: string };
 export type BookPart = { readonly book: BookId; readonly at: number; readonly text: string; readonly cut?: boolean };
 export type Hidden = readonly [from: number, to: number, mark: string];

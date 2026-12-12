@@ -3,8 +3,8 @@ import { compilerOf, recordName, type AppForty, type FortyEntry, type FortyRecor
 import { SOURCES } from '../sources';
 import { num } from '../quran/arabicNumber';
 import { shuffle, type Random } from './random';
-import type { ChoiceKind, ChoiceQuestion } from './choiceKinds';
-import { narratorWords } from '../hadith/fortyText';
+import { GOES_ON, type ChoiceKind, type ChoiceQuestion } from './choiceKinds';
+import { narratorWords, sayingOpening } from '../hadith/fortyText';
 import { uniqueSources, type QuizSource } from './sources';
 import { POOLS } from './poolData';
 
@@ -68,7 +68,7 @@ export function narratorQuestions(random: Random): ChoiceQuestion[] {
     const also = new Set([entry.companion, ...(entry.alsoFrom ?? [])].map(bare));
     const wrong = all.map(other => other.entry.companion).filter(name => !also.has(bare(name)));
     const question = choose(`${record.number}`, HADITH_NARRATOR, `${saying}\nعن أي صحابي روى البخاري هذا الحديث؟`, entry.companion, wrong, { sources: sources(entry, record), whose: narrates }, entry, random);
-    return question ? [{ ...question, witness: narratorWitness(record) }] : [];
+    return question ? [{ ...question, promptWords: [{ words: sayingOpening(record, saying) }], witness: narratorWitness(record) }] : [];
   }), random);
 }
 
@@ -93,8 +93,8 @@ export function completeQuestions(random: Random): ChoiceQuestion[] {
     const wrong = shuffle(all.filter(other => other.record !== record), random)
       .filter(other => !seen.has(bare(other.end)) && seen.add(bare(other.end))).slice(0, CHOICES - 1);
     const whose = (label: string) => { const other = wrong.find(each => each.end === label); return other && { line: `آخر ${recordName(other.record, num)}`, sources: [recordSource(other.record)] }; };
-    const question = choose(`${record.number}`, HADITH_COMPLETE, `${start} …»`, end, wrong.map(other => other.end), { sources: sources(entry, record), whose }, entry, random);
-    return question ? [question] : [];
+    const question = choose(`${record.number}`, HADITH_COMPLETE, `${start}${GOES_ON}»`, end, wrong.map(other => other.end), { sources: sources(entry, record), whose }, entry, random);
+    return question ? [{ ...question, promptWords: [{ words: sayingOpening(record, start) }, { mark: `${GOES_ON}»` }] }] : [];
   }), random);
 }
 
