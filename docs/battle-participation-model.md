@@ -93,17 +93,5 @@ Affan at Badr, Ali ibn Abi Talib at Tabuk, and Talhah at Badr, whose batch is
 authored directly in the new shape. The first two move to `ABSENT_FROM` and keep
 their status.
 
-`npm run battles:sync` only ever `MERGE`s and never deletes, by design, so it
-will add the new edge without removing the old one. Rather than teaching the
-sync to delete, which would give a one-way, additive script a destructive
-branch for the sake of two rows, the stale edges are removed once by hand:
-
-```cypher
-MATCH (p:Person)-[r:PARTICIPATED_IN]->(b:Battle)
-WHERE (p.slug = 'uthman-ibn-affan' AND b.slug = 'badr')
-   OR (p.slug = 'ali-ibn-abi-talib' AND b.slug = 'tabuk')
-DELETE r;
-```
-
-`npm run battles:validate` reports the drift before and after, and
-`src/lib/graphIntegrity.live.test.ts` fails while a stale edge remains.
+The Neo4j sync that carried these rows was removed on 2026-12-12 (last
+version at commit `2e85fa70`); the catalog files are the only copy.

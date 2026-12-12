@@ -33,9 +33,8 @@ book's own heading, and whatever it specifically says, unread.
 
 ## Maintenance rule
 
-**Whenever a batch is extracted, checked off here.** After
-`npm run history:import -- --apply` runs for a batch (or, if the workflow
-stops earlier, once the batch is approved for publication), flip that
+**Whenever a batch is extracted, checked off here.** Once the batch is
+approved for publication, flip that
 entry's `[ ]` to `[x]` and note the batch directory in parentheses. Do this
 in the same PR as the batch. This file exists so nobody has to reconstruct
 extraction order from PR history again — an unchecked-off batch defeats

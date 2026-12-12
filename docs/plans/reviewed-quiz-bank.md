@@ -1,5 +1,7 @@
 # Reviewed quiz bank and quiz-quality pass
 
+Status: **retired** 2026-12-12. The bank (`data/quiz/questions.json`) and its scripts were removed; the app builds its questions in `shared/quiz/`. Last version at commit `2e85fa70`.
+
 Status: **implemented; follow-up quality pass ready for implementation**.
 
 This plan replaces runtime-only question generation with a reviewed question

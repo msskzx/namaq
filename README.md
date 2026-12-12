@@ -32,8 +32,6 @@ for deeper reading. The current public focus is Quran learning and reflection.
 catalog records build the data served by the app. The
 [extraction checklist](docs/extraction-checklist.md) describes how to check an
 entry's completeness and account for values whose evidence is still owed.
-[Quiz question review](docs/quiz-question-review.md) covers the question bank's
-evidence and publication checks.
 
 Source text, attributed claims, editorial analysis, and review status have
 separate roles. The [attribution rules](docs/adr/0022-a-shown-value-rests-on-an-attributed-statement.md)
