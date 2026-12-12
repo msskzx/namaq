@@ -2,12 +2,9 @@ import { Fragment, useCallback, useMemo, useRef, useState, type ComponentRef } f
 import { Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Text } from '@/ui/Text';
-import gharib from '@shared/data/quran/gharib';
-import gharibWords from '@shared/data/quran/gharibWords.json';
-import mufradat from '@shared/data/quran/mufradat';
 import { num } from '@shared/quran/arabicNumber';
 import { countsBySurah, lemmasAtMushafWord, mushafPlacesOf, placesOf } from '@shared/quran/words';
-import { gharibOfPlaces, mufradatOfPlaces, type GharibPlaced, type GharibWordsData } from '@shared/quran/gharib';
+import type { GharibPlaced } from '@shared/quran/gharib';
 import { ayahOf, surahNames } from '@/lib/branches';
 import { readAyah } from '@/lib/openReader';
 import { bookState, useBooks } from '@/lib/books';
@@ -40,6 +37,7 @@ import { FEATURE_ICON } from '@/components/featureIcons';
 import PostHead from '@/ui/PostHead';
 import WordFace from './WordFace';
 import { useLater } from '@/lib/hooks/useLater';
+import { gharibAtPlaces, mufradatAtPlaces } from '@shared/quran/wordBooks';
 
 export const PLACES_STEP = 20;
 
@@ -91,9 +89,9 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
   const gharibOn = bookState('gharib') === 'on';
   const mufradatOn = bookState('mufradat') === 'on';
   const mushafPlaces = useMemo(() => mushafPlacesOf(words, id), [id]);
-  const entries = useMemo(() => (gharibOn ? gharibOfPlaces(gharib, gharibWords as unknown as GharibWordsData, mushafPlaces) : []), [mushafPlaces, gharibOn]);
+  const entries = useMemo(() => (gharibOn ? gharibAtPlaces(mushafPlaces) : []), [mushafPlaces, gharibOn]);
   const articles = useMemo(() => (mufradatOn && words.lemmas[id][2]
-    ? mufradatOfPlaces(mufradat, mushafPlaces.map(({ key, words: at }) => ({ key, words: at.filter(word => lemmasAtMushafWord(words, key, word).length === 1) })))
+    ? mufradatAtPlaces(mushafPlaces.map(({ key, words: at }) => ({ key, words: at.filter(word => lemmasAtMushafWord(words, key, word).length === 1) })))
     : []), [id, mushafPlaces, mufradatOn]);
   const mukhtarOn = bookState('mukhtar') === 'on';
   const lexicon = useMemo(() => (mukhtarOn && words.lemmas[id][2] ? mukhtarOfRoot(words.lemmas[id][2]) : null), [id, mukhtarOn]);

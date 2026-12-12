@@ -9,10 +9,9 @@ import { usePalette } from '@/lib/theme';
 import { back } from '@/lib/ways';
 import { TermExampleCard, TermQuotes } from '@/components/BalaghaTerm';
 import { ShareHead } from '@/ui/CardShare';
-import terms from '@shared/data/quran/balaghaTerms';
-import itqan from '@shared/data/quran/itqanBalagha';
 import { num } from '@shared/quran/arabicNumber';
-import { chapterTitle, plainName, examplesOf, termNamed } from '@shared/quran/balaghaTerms';
+import { plainName } from '@shared/quran/balaghaTerms';
+import { balaghaExamples, balaghaTermNamed, itqanChapter } from '@shared/quran/balaghaBooks';
 
 export default function BalaghaTermScreen() {
   const palette = usePalette();
@@ -21,17 +20,17 @@ export default function BalaghaTermScreen() {
   const topSpace = useTopBarSpace();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { name = '' } = useLocalSearchParams<{ name?: string }>();
-  const term = termNamed(terms, name);
-  const examples = useMemo(() => (term ? examplesOf(itqan, term) : []), [term]);
+  const term = balaghaTermNamed(name);
+  const examples = useMemo(() => (term ? balaghaExamples(term) : []), [term]);
   if (!term) return <View style={{ flex: 1, backgroundColor: palette.paper }}><TopBar back={back} /></View>;
-  const head = <ShareHead title={plainName(term.name)} sub={`${chapterTitle(itqan, term.kind)} · الإتقان للسيوطي`} palette={palette} />;
+  const head = <ShareHead title={plainName(term.name)} sub={`${itqanChapter(term.kind)} · الإتقان للسيوطي`} palette={palette} />;
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
         <View style={{ gap: 2 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{plainName(term.name)}</Text>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${chapterTitle(itqan, term.kind)} · الإتقان للسيوطي`}</Text>
+          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${itqanChapter(term.kind)} · الإتقان للسيوطي`}</Text>
         </View>
         <TermQuotes term={term} head={head} palette={palette} />
         <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 4 }}>{`أمثلته في الإتقان (${num(examples.length)})`}</Text>

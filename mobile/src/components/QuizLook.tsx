@@ -20,8 +20,7 @@ import Sheet from '@/ui/Sheet';
 import { SearchField } from '@/ui/Field';
 import type { Palette } from '@/lib/theme';
 import { findPerson } from '@/lib/tarajim';
-import terms from '@shared/data/quran/balaghaTerms';
-import { plainName, termNamed } from '@shared/quran/balaghaTerms';
+import { plainName } from '@shared/quran/balaghaTerms';
 import { searchForty } from '@shared/hadith';
 import { FORTY, fortyEntry } from '@/lib/hadith';
 import { FortyHadith } from '@/components/FortyHadith';
@@ -59,12 +58,13 @@ import MukhtarCard from './MukhtarCard';
 import { mukhtarEntry } from '@shared/lexicon/mukhtar';
 import { AyahMenuContext } from '@/ui/ayahMenuContext';
 import { LinksOff } from '@/lib/linksOff';
+import { balaghaTermNamed } from '@shared/quran/balaghaBooks';
 
 
 function TermsLook({ names, mark, palette }: { names: string[]; mark?: string; palette: Palette }) {
-  const offered = names.filter(name => termNamed(terms, name));
+  const offered = names.filter(name => balaghaTermNamed(name));
   const [at, setAt] = useState(mark ?? offered[0]);
-  const term = termNamed(terms, at ?? '');
+  const term = balaghaTermNamed(at ?? '');
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
