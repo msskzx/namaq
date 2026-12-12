@@ -63,6 +63,7 @@ describe('the phone app people', () => {
     expect(naqib('ubadah-ibn-al-samit').sentences!.length).toBeGreaterThan(1);
     expect(naqib('ubadah-ibn-al-samit').disputed).toBeUndefined();
     expect(naqib('usayd-ibn-al-hudayr').disputed).toBeUndefined();
+    expect(naqib('abu-al-haytham-ibn-at-tayyihan').refs.map((ref) => ref.page)).toEqual(expect.arrayContaining(['252', '254']));
     expect(naqib('saad-ibn-ubadah').disputed).toBeUndefined();
   });
 
