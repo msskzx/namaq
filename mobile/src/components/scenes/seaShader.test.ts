@@ -19,7 +19,7 @@ describe('the an-Nur sea shader', () => {
     expect(errors).toEqual([]);
     expect(effect).not.toBeNull();
     const names = Array.from({ length: effect!.getUniformCount() }, (_, i) => effect!.getUniformName(i));
-    expect(names.sort()).toEqual(['res', 'time', 'drift', ...SHOT_KEYS, ...Object.keys(SEA_COLOURS)].sort());
+    expect(names.sort()).toEqual(['res', 'time', 'drift', 'detail', ...SHOT_KEYS, ...Object.keys(SEA_COLOURS)].sort());
   });
 
   it('has a shot for every stop of the scene, the night stop\'s darkening included', () => {

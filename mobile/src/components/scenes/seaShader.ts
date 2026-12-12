@@ -14,6 +14,7 @@ uniform float light;
 uniform float span;
 uniform float wind;
 uniform float drift;
+uniform float detail;
 uniform float3 horizon;
 uniform float3 zenith;
 uniform float3 sunHalo;
@@ -195,7 +196,8 @@ float spray(float wx, float lift) {
   return steep * grain * exp(-lift * 1.4) * wind;
 }
 
-half4 main(float2 p) {
+half4 main(float2 q) {
+  float2 p = q / detail;
   float pxm = res.x / span;
   float yw = water * res.y;
   float3 col;

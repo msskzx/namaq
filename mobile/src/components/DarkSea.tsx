@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue, withDelay, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -175,6 +175,7 @@ function FollowRecitation({ overview }: { overview: SharedValue<number> }) {
 
 export default function DarkSea() {
   const palette = dark;
+  const { full } = useLocalSearchParams<{ full?: string }>();
   const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { width, height: screen } = useWindowDimensions();
@@ -210,7 +211,7 @@ export default function DarkSea() {
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: SEA_ART.black }} accessibilityLabel={`${name}: ${PAGES[page].name}`}>
-        <SeaArt look={look} recited={overview} width={width} height={height} />
+        <SeaArt look={look} recited={overview} width={width} height={height} full={full === '1'} />
         <FollowRecitation overview={overview} />
         <SeaSound look={look} />
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }} showsVerticalScrollIndicator={false} decelerationRate="fast"
