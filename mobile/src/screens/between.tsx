@@ -9,6 +9,7 @@ import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import PageTitle from '@/ui/PageTitle';
 import { CardWithRow } from '@/ui/Card';
+import CardShare, { ShareHead } from '@/ui/CardShare';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
@@ -100,6 +101,9 @@ export default function BetweenScreen() {
           {clauses.length > 0 && <CardWithRow palette={palette} row={<>
             <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
             {one && shown === 'drawing' && <IconButton name={GRAPH.nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${plain(one)}`} onPress={() => openPerson(one)} />}
+            <CardShare label="شارك الصلة" head={<ShareHead title={picked.map(plain).join(' و')} sub="الصلة بينهم" palette={palette} />} palette={palette}>
+              {clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)}
+            </CardShare>
           </>}>
             {shown === 'text' && clauses.length
               ? clauses.map((clause, i) => <Text key={i} style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{clause}.</Text>)

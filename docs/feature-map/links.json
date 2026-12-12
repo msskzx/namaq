@@ -2536,7 +2536,7 @@
  },
  {
   "file": "mobile/src/components/NasabTree.tsx",
-  "line": 27,
+  "line": 28,
   "owner": "Box",
   "key": "onPress",
   "label": null,
@@ -3844,7 +3844,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 73,
+  "line": 74,
   "owner": "BetweenScreen",
   "key": "back",
   "label": null,
@@ -3857,7 +3857,7 @@
  },
  {
   "file": "mobile/src/screens/between.tsx",
-  "line": 102,
+  "line": 103,
   "owner": "BetweenScreen",
   "key": "onPress",
   "label": "افتح ترجمة ‹›",
@@ -5018,7 +5018,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 35,
+  "line": 37,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -5031,7 +5031,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 55,
+  "line": 57,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -5044,7 +5044,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 56,
+  "line": 58,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -5057,7 +5057,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 57,
+  "line": 59,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -5070,7 +5070,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 65,
+  "line": 71,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
@@ -5083,7 +5083,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 74,
+  "line": 80,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
