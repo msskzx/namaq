@@ -13,6 +13,7 @@ import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { shareCard } from '@/lib/shareImage';
 import { usePalette, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
+import SaveButton from '@/ui/SaveButton';
 import { CARD_PAD, CardWithRow } from '@/ui/Card';
 import { CardPicture } from '@/ui/CardShare';
 import type { Quote, Source } from '@/ui/sourceSlot';
@@ -40,6 +41,7 @@ function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Pale
     <View style={{ marginBottom: 20, gap: 2 }} onLayout={onLayout && (e => onLayout(e.nativeEvent.layout.y))}>
       {!soleCard(card) && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingHorizontal: 4, paddingBottom: 4 }}>{card.title}</Text>}
       <CardWithRow palette={palette} pad={[9, 16]} row={<>
+        <SaveButton saves={{ kind: 'opening', item: card.id, text: card.title }} />
         <IconButton name="شارك" Icon={Send} label={`شارك ${card.title}`} onPress={share} />
       </>}>
         {card.refs && !soleCard(card) && <Reference sources={[{ line: card.refs[0].cite!, quotes: card.refs }]} palette={palette} />}

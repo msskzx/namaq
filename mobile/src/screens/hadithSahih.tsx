@@ -39,7 +39,7 @@ function SahihPage({ book, hadith, width, above, palette }: { book: SahihIndex; 
     <ScrollView style={width ? { width, direction: 'rtl' } : { flex: 1, direction: 'rtl' }} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
       {above}
       <SahihHead book={book} n={hadith.n} also={hadith.also} palette={palette} />
-      <SharedCard palette={palette} shareLabel={`شارك ${book.title} ${num(hadith.n)}`}
+      <SharedCard palette={palette} shareLabel={`شارك ${book.title} ${num(hadith.n)}`} saves={{ kind: book.slug, item: String(hadith.n), text: `${book.title} ${num(hadith.n)}` }}
         shareHead={<ShareHead title={`${book.title} ${numbers}`} sub={place ? `${place.kitab.title}${place.bab?.title ? ` › ${place.bab.title}` : ''}` : undefined} palette={palette} />}>
         <SahihHadithView book={book} hadith={hadith} palette={palette} />
       </SharedCard>

@@ -50,7 +50,7 @@ function OathCard({ oath, palette }: { oath: OathView; palette: Palette }) {
       </View>
       <SharedCard palette={palette} pad={[6, 14]} source={[...(quotes ? [{ line: citesOf(quotes), quotes, editions: editionsOf(quotes) }] : []), ...sourcesOf([mushafSource(oath.id)])]}
         lead={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
-        shareHead={<ShareHead title={place} sub={oath.who} palette={palette} />} shareLabel={`شارك ${place}`}>
+        shareHead={<ShareHead title={place} sub={oath.who} palette={palette} />} shareLabel={`شارك ${place}`} saves={{ kind: 'oath', item: oath.id, text: place }}>
         <OathWords oath={oath} palette={palette} />
       </SharedCard>
     </View>

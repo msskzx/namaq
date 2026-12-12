@@ -4,6 +4,7 @@ import { BookMarked, Send } from 'lucide-react-native';
 import Card, { CARD_PAD, CardWithRow } from '@/ui/Card';
 import { useInsideCard } from '@/ui/cardContext';
 import IconButton from '@/ui/IconButton';
+import SaveButton, { type Saves } from '@/ui/SaveButton';
 import { Text } from '@/ui/Text';
 import { RowSlot, type Slot } from '@/ui/cardContext';
 import { SourceSlotContext } from '@/ui/sourceSlot';
@@ -77,19 +78,26 @@ export default function CardShare({ label = 'شارك البطاقة', head, sou
   ) })} />;
 }
 
-export function SharedCard({ shareHead, shareLabel, row, children, ...card }: React.ComponentProps<typeof CardWithRow> & {
-  shareHead?: React.ReactNode; shareLabel?: string }) {
+export function SharedCard({ shareHead, shareLabel, saves, row, children, ...card }: React.ComponentProps<typeof CardWithRow> & {
+  shareHead?: React.ReactNode; shareLabel?: string; saves?: Saves }) {
   const inside = useInsideCard();
   const quiet = useContext(NoShare);
   const share = !inside && !quiet && <CardShare label={shareLabel} head={shareHead} sources={card.source} palette={card.palette}
     pad={card.pad ?? CARD_PAD} gap={card.gap}>{children}</CardShare>;
-  return <CardWithRow {...card} row={row || share ? <>{row}{share}</> : undefined}>{children}</CardWithRow>;
+  const save = !inside && !quiet && saves && <SaveButton saves={saves} />;
+  return <CardWithRow {...card} row={row || share || save ? <>{row}{save}{share}</> : undefined}>{children}</CardWithRow>;
 }
 
 export function PassageShare(props: React.ComponentProps<typeof CardShare>) {
   const inside = useInsideCard();
   const quiet = useContext(NoShare);
   return inside || quiet ? null : <CardShare pad={CARD_PAD} {...props} />;
+}
+
+export function PassageSave({ saves }: { saves: Saves }) {
+  const inside = useInsideCard();
+  const quiet = useContext(NoShare);
+  return inside || quiet ? null : <SaveButton saves={saves} />;
 }
 
 export const NoShare = createContext(false);
