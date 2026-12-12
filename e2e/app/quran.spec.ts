@@ -150,7 +150,9 @@ test('a new user\'s branches open as the matrix, with a switch to the tree', asy
   await expect(page.getByRole('button', { name: 'عرض المصفوفة' }).first()).toBeVisible();
 });
 
-test('every matrix has one studio: the read-along, and on a book matrix a switch to its connections', async ({ page }) => {
+// The connections studio, the kinds rows and the auto-linked words left release 1 (owner, 2026-12-12, #1553): they were our
+// own, not a book's. Every matrix, a book's too, has the read-along studio only.
+test('every matrix has one studio, the read-along, a book matrix too', async ({ page }) => {
   // The cards either side are drawn off screen, ready for a swipe: only the open card's buttons count.
   const onScreen = async (name: string) => {
     const buttons = page.getByRole('button', { name, exact: true });
@@ -180,13 +182,10 @@ test('every matrix has one studio: the read-along, and on a book matrix a switch
   const box = page.getByLabel('ابحث عن عبارة مشتركة بين آيتين أو أكثر');
   await box.fill('سواء عليهم أأنذرتهم أم لم تنذرهم لا يؤمنون');
   await box.press('Enter');
-  await expect.poll(async () => (await onScreen('استوديو الروابط')).length).toBe(1);
-  expect(await onScreen('استوديو القراءة')).toHaveLength(0);
-  await (await onScreen('استوديو الروابط'))[0].click();
-  await page.getByRole('button', { name: 'الروابط', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'اقرأ مع التظليل' })).toBeVisible();
-  await page.getByRole('button', { name: 'الروابط', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'شاهد الروابط' })).toBeVisible();
+  await expect(page.getByRole('button', { name: `${S(36)} ١٠`, exact: true }).filter({ visible: true }).first()).toBeInViewport();
+  await expect.poll(async () => (await onScreen('استوديو القراءة')).length).toBe(1);
+  expect(await onScreen('استوديو الروابط')).toHaveLength(0);
+  await expect(page.getByRole('checkbox', { name: /^اربط مواضع / })).toHaveCount(0);
 });
 
 test('the mutashabih tab opens on its index by surah; a row opens its card, which gives each book\'s answer, and the list button picks a surah', async ({ page }) => {
@@ -211,22 +210,6 @@ test('the mutashabih tab opens on its index by surah; a row opens its card, whic
   const said = page.getByText(/^(الإسكافي|الكرماني|ابن الزبير)، /).filter({ visible: true });
   await expect(said).toHaveText([/^الإسكافي، /, /^الكرماني، /, /^ابن الزبير، /]);
   await expect(page.getByText(/^والجواب عن ذلك من وجهين/).filter({ visible: true })).toBeVisible();
-});
-
-test("a card's kinds of difference are rows: the kind, its words, and a circle that a tap fills to link its places", async ({ page }) => {
-  // Owner, 2026-12-05 (sketch mutashabih-rows, option ب): a pill means a button, so the kinds are plain rows; the circle at
-  // a row's end says it can be tapped, and fills in its lines' colour when on.
-  await open(page, '/branches');
-  await page.getByRole('button', { name: 'ابحث' }).click();
-  const box = page.getByLabel('ابحث عن عبارة مشتركة بين آيتين أو أكثر');
-  await box.fill('رب اجعل هذا');
-  await box.press('Enter');
-  const row = page.getByRole('checkbox', { name: /^اربط مواضع / }).filter({ visible: true }).first();
-  await expect(row).not.toBeChecked();
-  await row.click();
-  await expect(row).toBeChecked();
-  await row.click();
-  await expect(row).not.toBeChecked();
 });
 
 test.describe('branches', () => {
