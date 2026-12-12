@@ -250,7 +250,7 @@ export function PersonNames({ person, palette, others = true }: { person: AppPer
   );
 }
 
-function PersonHero({ person, palette, linked: asked }: { person: AppPerson; palette: Palette; linked?: boolean }) {
+export function PersonHero({ person, palette, linked: asked }: { person: AppPerson; palette: Palette; linked?: boolean }) {
   const linked = useLinked(asked);
   const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
   const kunya = either(person.kunya.map(fact => kunyaName(fact.text)));
@@ -260,6 +260,7 @@ function PersonHero({ person, palette, linked: asked }: { person: AppPerson; pal
   const head = <ShareHead title={personName(person)} palette={palette} />;
   return (
     <SharedCard palette={palette} pad={0} gap={0} clip source={heroSources(person)} shareLabel={`شارك ${sentenceName(person)}`} shareHead={head}
+      saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
       row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
       <View style={{ padding: 16, paddingBottom: 14, gap: 10 }}>
         <PersonNames person={person} palette={palette} />

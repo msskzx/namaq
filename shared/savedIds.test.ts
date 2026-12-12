@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { ListKind } from './homeFeed';
-import { LIST_KINDS } from './homeFeed';
-import { feedCardOf, feedSaveId, readerParagraphId, savedRef } from './savedIds';
+import { LIST_KINDS, type ListKind } from './homeFeed';
+import { SAMPLE } from './savedIds.fixture';
+import { feedCardOf, feedSaveId, PAGE_KINDS, readerParagraphId, saveId, savedCardOf, savedRef, type PageKind } from './savedIds';
 
-const SAMPLE: Record<ListKind, string> = {
-  'note-tafsir': '2:255', 'note-qiraat': '2:255', 'note-irab': '2:255', 'note-balagha': '2:255', term: 'الاستعارة', scene: 'unit-1',
-  mashahid: '24:40', hadith: '12', recorded: '12', bukhari: '54', muslim: '1907', rajab: '1-3', isnad: 'unit-2', prophets: 'musa-2', sira: 'dimad',
-  moment: 'badr-3', tarajim: 'abu-bakr-0', tie: 'abu-bakr,aisha', laqab: 'abu-bakr|الصديق', kunya: 'ali|أبو تراب', life: 'umar', nasab: 'umar',
-  ties: 'umar', battle: 'badr', 'hadith-scene': 'unit-3', opening: 'o1', oath: 'o2', event: 'musa-4', 'surah-link': '2', 'surah-aim': '2',
-  'battle-year': '2', 'battle-armies': 'field', group: 'story:dimad', lives: 'abu-bakr,umar', meet: 'abu-bakr,umar', ring: 'kin:umar:child',
-  gharib: '0', lexicon: '1:1:0', tuhfa: '3', adhkar: 'morning-1', 'hadith-term': 'الصحيح',
-};
 
 describe('saved ids', () => {
   it('a card saved anywhere comes back as a card drawing the same thing', () => {
@@ -34,7 +26,20 @@ describe('saved ids', () => {
 
   it('keeps a book reader paragraph apart from the tafsir card of an ayah', () => {
     expect(feedCardOf(readerParagraphId('sadi', 2, 14))).toBeNull();
+    expect(savedCardOf(readerParagraphId('sadi', 2, 14))).toEqual({ kind: 'paragraph', item: 'sadi:p2.14' });
+    expect(savedCardOf(feedSaveId('note-tafsir', '2:255'))).toEqual({ kind: 'note-tafsir', item: '2:255' });
     expect(feedCardOf('ayah:2:255')).toBeNull();
     expect(savedRef('not-a-type:x')).toBeNull();
+  });
+});
+
+describe('what a page saves that no feed card shows (owner 2026-12-12: save what you read)', () => {
+  const PAGE_SAMPLE: Record<PageKind, string> = { person: 'abu-bakr', mukhtar: '12', maqayis: '40', paragraph: 'kashshaf:p3.0' };
+
+  it('names each page save by its thing, reads it back, and never as another kind', () => {
+    const ids = [...LIST_KINDS.map(kind => saveId(kind, SAMPLE[kind])), ...PAGE_KINDS.map(kind => saveId(kind, PAGE_SAMPLE[kind]))];
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const kind of PAGE_KINDS) expect(savedCardOf(saveId(kind, PAGE_SAMPLE[kind]))).toEqual({ kind, item: PAGE_SAMPLE[kind] });
+    expect(savedCardOf(saveId('tarajim', 'abu-bakr-0'))?.kind).toBe('tarajim');
   });
 });

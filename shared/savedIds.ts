@@ -26,6 +26,7 @@ const whole = (type: SavedType, prefix = '', shape = /./): Rule => ({
 });
 
 const AYAH_KEY = /^\d+:\d+$/;
+const INDEX = /^\d+$/;
 
 const faceted = (type: SavedType, facet: string, prefix = ''): Rule => ({
   ref: item => ({ type, key: `${prefix}${item}`, facet }),
@@ -54,7 +55,7 @@ export const FEED_SAVES: Record<ListKind, Rule> = {
   recorded: faceted('hadith', 'recorded', 'nawawi:'),
   bukhari: whole('hadith', 'bukhari:'),
   muslim: whole('hadith', 'muslim:'),
-  rajab: whole('text', 'ibnrajab:'),
+  rajab: whole('text', 'ibnrajab:', /^\d+-\d+$/),
   isnad: view('isnad'),
   prophets: tailed('prophet', '-', 'phase-'),
   sira: whole('story'),
@@ -81,7 +82,7 @@ export const FEED_SAVES: Record<ListKind, Rule> = {
   ring: view('ring'),
   gharib: view('gharib'),
   lexicon: view('lexicon'),
-  tuhfa: whole('text', 'tuhfa:'),
+  tuhfa: whole('text', 'tuhfa:', INDEX),
   adhkar: whole('dhikr'),
   'hadith-term': whole('term', 'hadith:'),
 };
@@ -98,4 +99,30 @@ export function feedCardOf(id: string): { kind: ListKind; item: string } | null 
   return null;
 }
 
-export const readerParagraphId = (book: string, entry: number, at: number) => savedId({ type: 'text', key: `${book}:p${entry}.${at}` });
+export const PAGE_KINDS = ['person', 'mukhtar', 'maqayis', 'paragraph'] as const;
+export type PageKind = (typeof PAGE_KINDS)[number];
+export type SaveKind = ListKind | PageKind;
+export const SAVE_KINDS: readonly SaveKind[] = [...LIST_KINDS, ...PAGE_KINDS];
+export const isPageKind = (kind: string): kind is PageKind => (PAGE_KINDS as readonly string[]).includes(kind);
+
+const PAGE_SAVES: Record<PageKind, Rule> = {
+  person: whole('person'),
+  mukhtar: whole('text', 'mukhtar:', INDEX),
+  maqayis: whole('text', 'maqayis:', INDEX),
+  paragraph: whole('text', '', /^[a-z]+:p\d+\.\d+$/),
+};
+const SAVE_RULES: Record<SaveKind, Rule> = { ...FEED_SAVES, ...PAGE_SAVES };
+
+export const saveId = (kind: SaveKind, item: string) => savedId(SAVE_RULES[kind].ref(item));
+
+export function savedCardOf(id: string): { kind: SaveKind; item: string } | null {
+  const ref = savedRef(id);
+  if (!ref) return null;
+  for (const kind of SAVE_KINDS) {
+    const item = SAVE_RULES[kind].item(ref);
+    if (item !== null) return { kind, item };
+  }
+  return null;
+}
+
+export const readerParagraphId = (book: string, entry: number, at: number) => saveId('paragraph', `${book}:p${entry}.${at}`);

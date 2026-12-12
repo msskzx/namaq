@@ -352,3 +352,12 @@ test.describe('with the laqabs picked', () => {
     }
   });
 });
+
+// Owner, 2026-12-12: what a page saves «مدونتي» draws as its own card; a person's head card saves the person.
+test('a person saved from the head of his page comes up in «مدونتي» under «تراجم»', async ({ page }) => {
+  await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
+  await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
+  await open(page, '/library');
+  await expect(page.getByText(/^ترجمة · محفوظة /)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^افتح ترجمة الزبير/ })).toBeVisible();
+});
