@@ -107,7 +107,7 @@ const islamOfAbuDharr = {
             { text: "فقال لي: ما صنعت؟", speaker: { person: "unays-ibn-junadah-al-ghifari", name: "أنيس" }, lead: "فقال لي:", witness: { source: "kawkab-wahhaj", volume: 24, volumeLabel: "24", page: 22, quote: "(فقال) لي أنيس (ما صنعت)", url: "https://shamela.ws/book/18268/10270" } },
             { text: "قلت: صنعت أني أسلمت وصدقت.", speaker: { person: "abu-dharr-al-ghifari", name: "أبو ذر" }, lead: "قلت:", teller: true },
             { text: "ثم أتينا أمنا" },
-            { text: "فقالت: ما بي رغبة عن دينكما.", speaker: { name: "أمّنا" }, lead: "فقالت:", witness: { source: "kawkab-wahhaj", volume: 24, volumeLabel: "24", page: 23, quote: "(فقالت) أمّنا (ما بي رغبة)", url: "https://shamela.ws/book/18268/10271" } },
+            { text: "فقالت: ما بي رغبة عن دينكما.", speaker: { name: "أمّنا", who: "أم أبي ذر" }, lead: "فقالت:", witness: { source: "kawkab-wahhaj", volume: 24, volumeLabel: "24", page: 23, quote: "(فقالت) أمّنا (ما بي رغبة)", url: "https://shamela.ws/book/18268/10271" } },
             { text: "فأسلمت، ثم احتملا حتى أتينا قومنا غفار، فأسلم نصفهم قبل أن يقدم رسول الله صلى الله عليه وسلم المدينة، وكان يؤمهم خفاف بن إيماء بن رحضة الغفاري، وكان سيدهم يومئذ، وقال بقيتهم: إذا قدم رسول الله صلى الله عليه وسلم أسلمنا، فقدم المدينة فأسلم بقيتهم. وجاءت أسلم فقالوا: يا رسول الله إخواننا، نسلم على الذي أسلموا عليه، فأسلموا" },
             { text: "فقال: \"غفار غفر الله لها، وأسلم سالمها الله\".", speaker: { person: "prophet-muhammad", name: "رسول الله ﷺ" }, lead: "فقال:", witness: { source: "kawkab-wahhaj", volume: 24, volumeLabel: "24", page: 24, quote: "(فقال رسول الله ﷺ) لهما (غفار غفر الله لها وأسلم سالمها الله)", url: "https://shamela.ws/book/18268/10272" } },
           ] },

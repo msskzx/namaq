@@ -1,10 +1,10 @@
 import type { AppCite, AppPersonLink } from '../battles/battle';
-import { sceneSlots, type SceneLine } from '../hadith';
+import { sceneSlots, speakerLabel, type SceneLine } from '../hadith';
 import { num } from '../quran/arabicNumber';
 import { surahName } from '../quran/surahNames';
 import surahRows from '../data/quran/surahs.json';
 
-export type AppTurn = { lead?: string; text: string; speaker?: { name: string; person?: string }; witness?: AppCite };
+export type AppTurn = { lead?: string; text: string; speaker?: { name: string; person?: string; who?: string }; witness?: AppCite };
 
 export type AppStoryMoment = { title: string; text: string; people: AppPersonLink[];
   turns?: AppTurn[] };
@@ -41,6 +41,11 @@ export const storySearchText = (story: AppStory) => [story.name, story.chapter, 
   ...(story.reports[0]?.moments ?? []).flatMap(moment => [moment.title, moment.text])].join(' ');
 
 export const drawnReport = (report: AppReport) => report.moments.every(moment => moment.turns?.length);
+
+export const speakerChip = (report: AppReport, name: string) => {
+  const who = report.moments.flatMap(moment => moment.turns ?? []).find(turn => turn.speaker?.name === name && turn.speaker.who)?.speaker!.who;
+  return who ? `${speakerLabel(name)} · ${who}` : speakerLabel(name);
+};
 
 export const reportLines = (report: AppReport): SceneLine[] => report.moments.flatMap(moment => moment.turns ?? []).map(turn =>
   turn.speaker
