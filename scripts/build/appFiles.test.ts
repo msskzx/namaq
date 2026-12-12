@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appImports } from '../ci/testScope.mjs';
@@ -16,11 +16,6 @@ const read = [...(appImports(ROOT) as Set<string>)].filter(isData);
 const downloaded = DOWNLOADED.flatMap(dir => readdirSync(join(ROOT, dir)).filter(name => name.endsWith('.json')).map(name => `${dir}/${name}`));
 const appFiles = [...read, ...downloaded].sort();
 
-const filesUnder = (dir: string): string[] =>
-  readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap(entry => (entry.isDirectory() ? filesUnder(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]));
-const listedFolders = [...new Set(Object.keys(APP_FILES).map(key => key.slice(0, key.lastIndexOf('/'))))];
-const onDisk = listedFolders.flatMap(dir => (existsSync(join(ROOT, dir)) ? filesUnder(dir) : []));
-
 describe('every file the app reads', () => {
   it('finds the files the app imports and the books it downloads', () => {
     expect(read.some(path => path.startsWith('shared/data/'))).toBe(true);
@@ -31,8 +26,8 @@ describe('every file the app reads', () => {
     expect(appFiles.filter(path => entryFor(path) === undefined)).toEqual([]);
   });
 
-  it('lists only files that exist', () => {
-    expect(Object.keys(APP_FILES).filter(key => !onDisk.some(path => entryFor(path) === key))).toEqual([]);
+  it('lists only files the app reads', () => {
+    expect(Object.keys(APP_FILES).filter(key => !appFiles.some(path => entryFor(path) === key))).toEqual([]);
   });
 
   it('names a builder or review script that exists', () => {

@@ -86,7 +86,7 @@ export function appImports(root) {
     const file = stack.pop();
     if (reached.has(file)) continue;
     reached.add(file);
-    if (!file.endsWith('.json')) stack.push(...readImports(root, file).files.filter(next => !TEST.test(next)));
+    if (!file.endsWith('.json')) stack.push(...readImports(root, file).valueFiles.filter(next => !TEST.test(next)));
   }
   return reached;
 }
