@@ -34,7 +34,7 @@ export const HAND_PAGERS: Record<string, { importers: string[] }> = {
   'components/EventPlaces': { importers: ['mobile/src/components/HomeFeed.tsx', 'mobile/src/components/ProphetStory.tsx', 'mobile/src/components/Tour.tsx'] },
   'components/Tour': { importers: ['mobile/src/app/(tabs)/(home)/index.tsx'] },
   'components/ComparePager': { importers: ['mobile/src/screens/compare.tsx'] },
-  'components/TreePager': { importers: ['mobile/src/components/AyahPreviewSheet.tsx', 'mobile/src/components/TreePost.tsx', 'mobile/src/screens/branches.tsx'] },
+  'components/TreePager': { importers: ['mobile/src/components/TreePost.tsx', 'mobile/src/screens/branches.tsx'] },
   'components/ReaderPager': { importers: ['mobile/src/components/Reader.tsx', 'mobile/src/screens/book.tsx'] },
 };
 

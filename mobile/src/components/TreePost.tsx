@@ -14,8 +14,8 @@ import TreePager from './TreePager';
 const TREE_HEIGHT = 470;
 const TREE_SHARE = 0.68;
 
-export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave, aside, palette }: { pieces: BranchPiece[]; list?: ListState; head: React.ReactNode;
-  open?: { label: string; onPress: () => void }; aside?: React.ReactNode; palette: Palette }) {
+export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave, aside, lit, onLeave, onIndex, below, palette }: { pieces: BranchPiece[]; list?: ListState; head: React.ReactNode;
+  open?: { label: string; onPress: () => void }; aside?: React.ReactNode; lit?: string; onLeave?: () => void; onIndex?: (at: number) => void; below?: React.ReactNode; palette: Palette }) {
   const [around] = aroundSetting.use();
   const [room, setRoom] = useState(0);
   const [at, setAt] = useState(0);
@@ -23,18 +23,20 @@ export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave,
   const [height, onFit] = useFitHeight(Math.max(TREE_HEIGHT, Math.round(screen * TREE_SHARE)));
   const shown = pieces[at] ?? pieces[0];
   const embedded = useMemo(() => {
-    const open = (piece: BranchPiece) => goTo({ pathname: '/branches', params: { tree: piece.id } });
-    const lead = <OpenButton label={leave?.label ?? 'افتح الشجرة في متشابهات القرآن'} onPress={leave?.onPress ?? (() => open(shown))} palette={palette} />;
-    return { open, ayatRoom: { height: room, set: setRoom }, onFit, extra: { lead, aside } };
-  }, [room, onFit, shown, aside, leave, palette]);
+    const open = (piece: BranchPiece) => { onLeave?.(); goTo({ pathname: '/branches', params: { tree: piece.id } }); };
+    const lead = below ? undefined : <OpenButton label={leave?.label ?? 'افتح الشجرة في متشابهات القرآن'} onPress={leave?.onPress ?? (() => open(shown))} palette={palette} />;
+    return { open, lit, onLeave, ayatRoom: { height: room, set: setRoom }, onFit, extra: { lead, aside } };
+  }, [room, onFit, shown, aside, leave, below, lit, onLeave, palette]);
+  const turn = (next: number) => { setAt(next); onIndex?.(next); };
   const sources = useMemo(() => sourcesOf(pieceSources(shown.keys, shown.group)), [shown]);
   return (
     <View style={{ gap: 4 }}>
       {head}
       <View style={{ height: height + room }}>
-        <TreePager pieces={pieces} list={list} palette={palette} around={around} start={0} onIndex={setAt} embedded={embedded} />
+        <TreePager pieces={pieces} list={list} palette={palette} around={around} start={0} onIndex={turn} embedded={embedded} />
       </View>
       <SourceLine named={sources} sources={sources} palette={palette} />
+      {below}
     </View>
   );
 }

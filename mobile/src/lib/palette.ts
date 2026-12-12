@@ -22,6 +22,7 @@ export const light = {
   amber: '#806239',
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
+  markEdge: '#9c6f08',
   bands: { mark: '#f6dc9a', word: '#e6b13e', forgot: '#f3cbcb', playing: '#f6dc9a', saved: '#b1c59f', here: '#dfeae4' },
   phases: ['#426578', '#86611f', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#5f6d45', '#665177', '#806239'],
@@ -53,6 +54,7 @@ export const dark: Palette = {
   amber: '#dcc5a0',
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
+  markEdge: '#e6b13e',
   bands: { mark: '#8f6503', word: '#644601', forgot: '#a65c68', playing: '#8f6503', saved: '#4c6046', here: '#25352f' },
   phases: ['#a9c4d1', '#dcb46e', '#d9a6b0', '#b1c59f', '#c3afd5'],
   slots: ['#a9c4d1', '#b1c59f', '#c3afd5', '#dcc5a0'],
@@ -126,7 +128,7 @@ export const ROLE = {
   accentFill: 'fill', onAccent: 'onFill',
   highlight: 'fill', onHighlight: 'onFill',
   bands: 'band', marks: 'band',
-  rule: 'line', glassEdge: 'line', accent: 'line',
+  rule: 'line', glassEdge: 'line', accent: 'line', markEdge: 'line',
   scheme: 'scheme',
 } as const satisfies Record<keyof Palette, TokenRole>;
 

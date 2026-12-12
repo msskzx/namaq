@@ -43,6 +43,7 @@ type Props = {
   note?: (key: string) => React.ReactNode;
   badge?: (key: string) => React.ReactNode;
   below?: React.ReactNode;
+  head?: React.ReactNode;
   after?: React.ReactNode;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void };
 
@@ -168,7 +169,7 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
   );
 }
 
-export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, connections, growth, reading, onColumn, alongside, note, badge, below, after, onScroll, top = 0, bottom = 0 }: Props) {
+export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, connections, growth, reading, onColumn, alongside, note, badge, below, head, after, onScroll, top = 0, bottom = 0 }: Props) {
   const matrix = useMemo(() => matrixOf(presentation, around), [presentation, around]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
@@ -253,6 +254,7 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
     <GestureDetector gesture={hold ? Gesture.Simultaneous(pan, hold) : pan}>
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
         <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD } : { flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
+          {head}
           <Words.Provider value={connections ? lines.registry : null}>
           <Animated.View ref={frame} onLayout={lines.measure} collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (
