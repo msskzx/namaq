@@ -122,7 +122,7 @@ describe('profilesFromModel on the al-Zubayr entry', () => {
       'umm-khalid-bint-khalid',
       'umm-musab-al-kalbiyyah',
     ]);
-    for (const slug of spouses) expect(existsSync(`data/catalog/people/${slug}.ts`), slug).toBe(true);
+    for (const slug of spouses) expect(existsSync(`data/entities/people/${slug}.json`), slug).toBe(true);
   });
 
   it('records the age at death once, from the two who report it', () => {

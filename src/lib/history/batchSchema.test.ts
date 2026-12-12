@@ -259,7 +259,7 @@ describe('checklistReminders', () => {
     const b = batch();
 
     expect(checklistReminders(b)).toEqual([
-      'abu-ubaydah-ibn-al-jarrah: no notInSource items declared — run npm run catalog:checklist -- abu-ubaydah-ibn-al-jarrah before approving',
+      'abu-ubaydah-ibn-al-jarrah: no notInSource items declared — walk docs/extraction-checklist.md before approving',
     ]);
   });
 

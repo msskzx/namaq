@@ -410,6 +410,7 @@
       "id": "st_a_ifk",
       "report": "r_a_ifk",
       "spans": [
+        "p2ifk_q",
         "sp_a_ifk"
       ],
       "role": "TRANSMITTED"
@@ -467,15 +468,6 @@
       "report": "p2qr_r",
       "spans": [
         "p2qr_q"
-      ],
-      "role": "TRANSMITTED"
-    },
-    {
-      "id": "p2ifk_st",
-      "report": "r_a_ifk",
-      "spans": [
-        "p2ifk_q",
-        "sp_a_ifk"
       ],
       "role": "TRANSMITTED"
     }
@@ -606,13 +598,6 @@
       "exact": "عَائِشَةَ",
       "occurrence": 1,
       "role": "SUBJECT"
-    },
-    {
-      "id": "p2ifk_s0",
-      "parent": "p2ifk_q",
-      "exact": "عَائِشَةُ",
-      "occurrence": 1,
-      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -715,18 +700,6 @@
     {
       "id": "p2qr_i_s0",
       "mention": "p2qr_s0",
-      "agent": "aisha-bint-abi-bakr",
-      "basis": [
-        {
-          "span": "sp_a_heading",
-          "role": "SAME_WORK_EXPLICIT"
-        }
-      ],
-      "status": "PROPOSED"
-    },
-    {
-      "id": "p2ifk_i_s0",
-      "mention": "p2ifk_s0",
       "agent": "aisha-bint-abi-bakr",
       "basis": [
         {
@@ -896,6 +869,7 @@
       "value": {
         "classified": "24:11",
         "spans": [
+          "p2ifk_q",
           "sp_a_ifk"
         ]
       },
@@ -964,22 +938,6 @@
       },
       "restsOn": [
         "p2qr_st"
-      ],
-      "status": "PROPOSED"
-    },
-    {
-      "id": "p2ifk_a0_24_11",
-      "subject": "p2ifk_s0",
-      "predicate": "REVEALED_ABOUT",
-      "value": {
-        "classified": "24:11",
-        "spans": [
-          "p2ifk_q",
-          "sp_a_ifk"
-        ]
-      },
-      "restsOn": [
-        "p2ifk_st"
       ],
       "status": "PROPOSED"
     }

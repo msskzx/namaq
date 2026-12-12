@@ -8,15 +8,6 @@ import { legacyUnreviewed, type Catalog, type Cited } from './types';
 /** Shamela serves these two vowelled and the sira volumes without; see the plan's scope. */
 const IN_SCOPE_VOLUMES = [4, 5];
 
-const PERSON_TEXT_FIELDS = [
-  'fullName',
-  'kunya',
-  'tribalAffiliation',
-  'appearance',
-  'placeOfBirthArabic',
-  'placeOfDeathArabic',
-] as const;
-
 const UTTERANCE_TEXT_FIELDS = ['speakerName', 'grading', 'occasion'] as const;
 
 const ANCHOR = /^(\d+)\/(\d+)-p\d+$/;
@@ -26,7 +17,6 @@ export interface QuotedValue {
   readonly path: string;
   readonly value: string;
   readonly claims: readonly string[];
-  readonly kind: 'value' | 'name';
 }
 
 export type LoadPage = (sourceSlug: string, volume: number, printedPage: string) => string | null;
@@ -36,7 +26,6 @@ export type ReportStatus = 'pass' | 'fail' | 'out-of-scope' | 'no-evidence' | 'u
 export interface ReportRow {
   readonly subject: string;
   readonly path: string;
-  readonly kind: 'value' | 'name';
   readonly status: ReportStatus;
   readonly detail?: string;
 }
@@ -50,17 +39,10 @@ export interface PassageGroups {
 /** Every text value the plan holds to the quoted-value rule; nothing structured or authored. */
 export function collectQuotedValues(catalog: Catalog): QuotedValue[] {
   const values: QuotedValue[] = [];
-  const add = (subject: string, path: string, cited: Cited<string> | undefined, kind: QuotedValue['kind'] = 'value') => {
+  const add = (subject: string, path: string, cited: Cited<string> | undefined) => {
     if (!cited || cited.claims === legacyUnreviewed) return;
-    values.push({ subject, path, value: cited.value, claims: cited.claims, kind });
+    values.push({ subject, path, value: cited.value, claims: cited.claims });
   };
-
-  catalog.people.forEach((person) => {
-    const at = `people/${person.slug}`;
-    PERSON_TEXT_FIELDS.forEach((field) => add(at, `${at}.${field}`, person.fields[field]));
-    (person.virtues ?? []).forEach((virtue, index) => add(at, `${at}.virtues[${index}]`, virtue));
-    add(at, `${at}.name`, person.fields.fullName, 'name');
-  });
 
   catalog.battles.forEach((battle) => {
     const at = `battles/${battle.slug}`;
@@ -137,7 +119,6 @@ export function checkQuotedValues(
     const row = (status: ReportStatus, detail?: string): ReportRow => ({
       subject: value.subject,
       path: value.path,
-      kind: value.kind,
       status,
       ...(detail === undefined ? {} : { detail }),
     });

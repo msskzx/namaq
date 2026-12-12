@@ -4,8 +4,7 @@ import type { CatalogEvent } from '@/lib/catalog/types';
 /**
  * The المؤاخاة as a whole, which is what `PACT_BROTHER` records pair by pair.
  * This chapter states the act and its legal effect and names nobody, so only
- * the Prophet is linked. The pairs the app holds come from the companions'
- * own entries: see data/catalog/people/abdur-rahman-ibn-awf.ts.
+ * the Prophet is linked. The pairs are the companions' own entries' to state.
  *
  * Told as a story from Sahih al-Bukhari 3937 (Anas: Abd al-Rahman ibn Awf and Sa'd ibn al-Rabi'), whole.
  */

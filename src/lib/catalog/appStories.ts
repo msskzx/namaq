@@ -11,6 +11,7 @@ import type { AppCite } from '@shared/battles/battle';
 import type { StoryWhenApp } from '@shared/stories/story';
 import type { Catalog, CatalogReportSource, CatalogStoryAyat, CatalogStoryEvidence, CatalogTurn } from './types';
 import { isHadithSource, legacyUnreviewed, STORY_TAGS } from './types';
+import { loadIdentities } from './identity';
 
 const digits = (text: string) => text.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const SIRA = 'siyar-alam-al-nubala-risalah';
@@ -94,9 +95,8 @@ export function storyYears(catalog: Catalog, claims = batchClaims()) {
   };
 }
 
-export function appStories(catalog: Catalog, claims = batchClaims()): AppStory[] {
-  const names = new Map(catalog.people.map(person => [person.slug, person.name]));
-  const link = (slug: string) => ({ slug, name: names.get(slug) ?? slug });
+export function appStories(catalog: Catalog, claims = batchClaims(), identities = loadIdentities()): AppStory[] {
+  const link = (slug: string) => ({ slug, name: identities.get(slug)?.name ?? slug });
   const yearsOf = storyYears(catalog, claims);
   const stories = catalog.events
     .filter(event => event.reports?.length)
