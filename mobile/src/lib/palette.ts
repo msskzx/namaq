@@ -68,7 +68,7 @@ export const DAY_SKY = { night: '#0c0f1a', glow: '#8a5a4a', day: '#dcc5a0', twil
 export const SEA_ART = {
   sea: { horizon: '#edb885', zenith: '#334f6e', sunHalo: '#ffc98a', disc: '#fff0d4', cloudCrown: '#c7bdb3', cloudBelly: '#3d3d45',
     stormCrown: '#5c616b', stormBelly: '#0d0f14', seaLit: '#8cd9f2', ray: '#a6deeb', film: '#9ebdcc', foam: '#dfedf2', seaDeep: '#052138',
-    lift: '#0a292b', layerTint: '#b8d1f2', layerBand: '#597380', waveNear: '#6b8c99', waveFar: '#1f3847' },
+    lift: '#0a292b', layerTint: '#b8d1f2', layerBand: '#597380', waveNear: '#6b8c99' },
   gold: '#f0d29e', goldGlow: 'rgba(240,200,120,0.8)', ink: '#ece4d4', inkDim: '#d4cbb9', shade: 'rgba(0,0,0,0.9)', muted: '#9a948a', source: '#7d776e', dotRule: 'rgba(236,228,212,0.3)',
   black: '#000', backing: 'rgba(0,0,0,0.45)',
   thumb: { sky: ['#05080b', '#14222c', '#1f3644', '#03070a'], haze: '#7fa3b5', cloud: ['#0a0e11', '#2b3a43'], mist: '#33454f',
