@@ -72,6 +72,17 @@ describe('the phone app people', () => {
     }
   }, 60_000);
 
+  it('marks a title «على خلاف» only while every passage that gives it is disputed', async () => {
+    const people = appPeople(await loadCatalog());
+    const naqib = (slug: string) => people.find((person) => person.slug === slug)!.titles.find((title) => title.title === 'naqib')!;
+    expect(naqib('abu-al-haytham-ibn-at-tayyihan').disputed).toBe(true);
+    expect(naqib('ubadah-ibn-al-samit').sentences!.length).toBeGreaterThan(1);
+    expect(naqib('ubadah-ibn-al-samit').disputed).toBeUndefined();
+    expect(naqib('usayd-ibn-al-hudayr').disputed).toBeUndefined();
+    expect(naqib('abu-al-haytham-ibn-at-tayyihan').refs.map((ref) => ref.page)).toEqual(expect.arrayContaining(['252', '254']));
+    expect(naqib('saad-ibn-ubadah').disputed).toBeUndefined();
+  });
+
   it("keeps each laqab's and title's sentences as the page prints them: one run of a page, or across a page turn, never words joined over a gap", async () => {
     const folders = loadModel('.');
     const people = appPeople(await loadCatalog(), folders);

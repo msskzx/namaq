@@ -33,7 +33,7 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
 });
 
 test.describe('the year card', () => {
-  test.use({ seed: { bookmarks: [{ id: 'card:battle-year:5', text: '', href: '', savedAt: Date.now() }] } satisfies Seed });
+  test.use({ seed: { bookmarks: [{ id: 'view:battle-year:5', text: '', href: '', savedAt: Date.now() }] } satisfies Seed });
   test('shows the year on the map, its button under the card, and opens the maps at that year', async ({ page }) => {
     await open(page, '/library');
     await expect(page.getByRole('img', { name: /^خريطة: .*المدينة/ })).toBeVisible();

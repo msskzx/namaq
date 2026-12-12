@@ -316,7 +316,11 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     // An ayah quote is its value's spans as printed: words left out between two spans start a new quote («…» «…»).
     const quoted = (entry: ProfileEntry): PersonFact => ({ ...fact(entry), text: spanRuns(entry.unit, entry.spanIds).join('» «') });
     // A laqab or title with the book's sentences that give it («فَتُدْعَى أَيْضاً: أُمَّ المَسَاكِيْنِ؛ لِكَثْرَةِ مَعْرُوْفِهَا»).
-    const told = (entry: ProfileEntry): PersonFact => ({ ...fact(entry), sentences: statementRuns(entry) });
+    const told = (entry: ProfileEntry): PersonFact => {
+      const shown = fact(entry);
+      const said = refsOf({ ...entry, spanIds: [] });
+      return { ...shown, sentences: statementRuns(entry), refs: [...shown.refs, ...said.filter((ref) => !shown.refs.some((r) => sameRef(r, ref)))] };
+    };
     // A name read from the text may be in the genitive or accusative («أبي العاص» after «بن»): it reads as a name.
     const nameOf = (other: string, mention?: string) => strip(identities.get(other)?.name ?? battles.get(other) ?? events.get(other) ?? nominative(strip(mention ?? mentioned.get(other) ?? other)));
     // A tie stated in more than one place (his entry and his mother's) is one tie with every page that states it.
@@ -358,7 +362,9 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const seen = titles.findIndex((other) => other.title === title.title);
       if (seen < 0) { titles.push(title); continue; }
       const kept = titles[seen];
-      titles[seen] = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
+      const merged: PersonTitle = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
+      const { disputed, ...settled } = merged;
+      titles[seen] = disputed && title.disputed ? merged : settled;
     }
     const fullName = facts('name.full')[0];
     // A parent no word round their mentions sexes is the father when the child's printed name runs on to him («عدي بن
