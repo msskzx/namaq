@@ -1,14 +1,15 @@
 import storiesDataFile from '../data/events/stories.json';
 import battlesData from '../data/battles/battles.json';
 import type { AppBattle, AppCite, AppPersonLink } from '../battles/battle';
-import { rangeName, type AppStory } from '../stories/story';
+import { rangeName, type AppReport, type AppStory } from '../stories/story';
+import { reportPiece } from '../hadith/reportText';
 import surahRows from '../data/quran/surahs.json';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { shuffle, type Random } from './random';
-import type { ChoiceKind, ChoiceQuestion, QuizLook } from './choiceKinds';
+import { GOES_ON, type ChoiceKind, type ChoiceQuestion, type QuizLook } from './choiceKinds';
 import { citeSource, uniqueSources } from './sources';
 import { yearsName } from './life';
-import { quoted, storyNamed } from './quoted';
+import { storyNamed } from './quoted';
 import { dataOf } from '../appData';
 
 const storiesData = dataOf(storiesDataFile);
@@ -75,9 +76,48 @@ function revealedAbout(story: AppStory, random: Random) {
   });
 }
 
-function next(name: string, key: string, titles: string[], refs: AppCite[], random: Random) {
-  return titles.slice(0, -1).map((title, i) =>
-    ask(`next:${key}:${i}`, `في ${name}، ما الذي جاء مباشرة بعد${quoted(title)}؟`, titles[i + 1], titles.filter((_, at) => at !== i && at !== i + 1), refs, { view: 'story', slug: key }, random));
+const PAUSE = /[،.:؟!]$/;
+const OPENING_FROM = 6;
+const OPENING_MOST = 16;
+const OPENING_PLAIN = 12;
+const TAIL_FROM = 6;
+const TAIL_LETTERS = 150;
+
+const wordEnds = (text: string) => [...text.matchAll(/\S+/g)].map(match => ({ from: match.index, to: match.index + match[0].length, word: match[0] }));
+
+export function openingCut(text: string): string {
+  const words = wordEnds(text);
+  if (words.length <= OPENING_MOST) return text.trim();
+  const pause = words.findIndex((word, i) => i + 1 >= OPENING_FROM && i < OPENING_MOST && PAUSE.test(word.word));
+  const last = words[pause >= 0 ? pause : OPENING_PLAIN - 1];
+  return text.slice(words[0].from, pause >= 0 ? last.to - 1 : last.to);
+}
+
+export function tailCut(text: string): string {
+  const whole = text.trimEnd();
+  const words = wordEnds(whole);
+  const fits = (i: number) => whole.length - words[i].from <= TAIL_LETTERS;
+  if (fits(0)) return whole.trimStart();
+  const after = words.findIndex((_, i) => i > 0 && fits(i) && words.length - i >= TAIL_FROM && PAUSE.test(words[i - 1].word));
+  return whole.slice(words[after >= 0 ? after : words.findIndex((_, i) => fits(i))].from);
+}
+
+const bareText = (text: string) => text.split(/\s+/).map(bareWord).join(' ').replace(/[^ء-ي ]/g, '');
+
+function next(name: string, key: string, report: AppReport, random: Random) {
+  const { moments } = report;
+  const openings = moments.map(moment => openingCut(moment.text));
+  const shown = (opening: string, text: string) => (opening === text.trim() ? opening : `${opening}${GOES_ON}`);
+  const labels = moments.map((moment, i) => shown(openings[i], moment.text));
+  return moments.slice(0, -1).map((moment, i) => {
+    const tail = tailCut(moment.text);
+    const lead = tail === moment.text.trim() ? '' : '… ';
+    const said = bareText(tail);
+    const seen = new Set([bareText(openings[i + 1])]);
+    const wrong = labels.filter((label, at) => at !== i && at !== i + 1 && !said.includes(bareText(openings[at])) && !seen.has(bareText(openings[at])) && !!seen.add(bareText(openings[at])));
+    const question = ask(`next:${key}:${i}`, `${lead}${tail}\nفي ${name}، ما الذي جاء بعد هذا مباشرة؟`, labels[i + 1], wrong, [{ text: '', cite: report.cite, url: report.url }], { view: 'story', slug: key }, random);
+    return question && { ...question, promptWords: [...(lead ? [{ mark: lead }] : []), { words: reportPiece(report, tail) }] };
+  });
 }
 
 function battleYear(battle: AppBattle, random: Random) {
@@ -107,7 +147,7 @@ export function siraQuestions(random: Random): ChoiceQuestion[] {
       ...recited(story, random),
       ...revealedAbout(story, random),
       ...story.reports.slice(0, 1).flatMap(report =>
-        next(storyNamed(story.name), story.slug, report.moments.map(moment => moment.title), [{ text: '', cite: report.cite, url: report.url }], random)),
+        next(storyNamed(story.name), story.slug, report, random)),
     ]),
     ...BATTLES.flatMap(battle => [
       battleYear(battle, random),

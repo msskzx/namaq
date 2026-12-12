@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { siraQuestions } from './sira';
+import { openingCut, siraQuestions, tailCut } from './sira';
+import { bookText } from '../bookText';
+import { GOES_ON } from './choiceKinds';
+import storiesData from '../data/events/stories.json';
+import { dataOf } from '../appData';
+import type { AppStory } from '../stories/story';
+
+const STORIES = dataOf(storiesData) as AppStory[];
 import { surahName } from '../quran/surahNames';
 
 const questions = siraQuestions(() => 0.42);
@@ -40,19 +47,32 @@ describe('the sira and battles quiz', () => {
   });
 
   it('asks what came next only within one report', () => {
-    expect(right('next:utbah-offers-and-hears-fussilat:0')).toBe('العرض');
     expect(questions.some(question => question.key.startsWith('SIRA:next:badr'))).toBe(false);
   });
 
-  it('asks the moment directly after, since a later moment offered as a wrong choice also «came after»', () => {
+  it('shows the end of a moment and offers the openings of moments, all in the book\'s own words, never our titles', () => {
     const next = questions.filter(question => question.key.startsWith('SIRA:next:'));
     expect(next.length).toBeGreaterThan(0);
-    for (const question of next) expect(question.promptArabic, question.key).toContain('ما الذي جاء مباشرة بعد');
+    for (const question of next) {
+      const [, slug, at] = question.key.split(':').slice(1);
+      const { moments } = STORIES.find(story => story.slug === slug)!.reports[0];
+      const tail = question.promptWords!.flatMap(piece => ('words' in piece ? [bookText(piece.words.text)] : []));
+      expect(tail, question.key).toHaveLength(1);
+      expect(moments[Number(at)].text.trimEnd().endsWith(tail[0]), question.key).toBe(true);
+      expect(question.promptArabic, question.key).toContain(`${tail[0]}\n`);
+      expect(question.promptArabic, question.key).toContain('ما الذي جاء بعد هذا مباشرة؟');
+      const openings = question.choices.map(choice => choice.labelArabic.replace(GOES_ON, ''));
+      expect(openings.every(opening => moments.some(moment => moment.text.trimStart().startsWith(opening))), question.key).toBe(true);
+      expect(moments[Number(at) + 1].text.trimStart().startsWith(right(question.key.slice('SIRA:'.length)).replace(GOES_ON, '')), question.key).toBe(true);
+      expect(question.choices.some(choice => moments.some(moment => moment.title === choice.labelArabic)), question.key).toBe(false);
+    }
   });
 
-  it('never doubles the quote marks of a title that already quotes the book, and never quotes a title that is our own label', () => {
-    for (const question of questions) expect(question.promptArabic, question.key).not.toMatch(/««|»»/u);
-    expect(byKey('next:utbah-offers-and-hears-fussilat:0').promptArabic).toMatch(/بعد: [^«]/u);
+  it('cuts an opening at a pause once it has a few words, and a long end after a pause, short enough to show unfolded', () => {
+    const long = 'أ ب ت ث ج ح، خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي';
+    expect(openingCut(long)).toBe('أ ب ت ث ج ح');
+    expect(tailCut(`${long}، ${long}، ${long}، ${long}`)).toBe(`${long}، ${long}`);
+    expect(openingCut('قصير جدا')).toBe('قصير جدا');
   });
 
   it('words the question for the name', () => {

@@ -76,6 +76,8 @@ export function reportWords(report: AppReport): { isnad?: Passage; words: Passag
   return { ...(report.isnad ? { isnad: cut(place, report.isnad) } : {}), words: report.moments.map(moment => cut(place, moment.text)) };
 }
 
+export const reportPiece = (report: Pick<AppReport, 'url'>, text: string): Passage => cut(citedPlace(report.url), text);
+
 export function unitWords(told: UnitReport): { frame?: Passage; words: Passage[] } {
   const place = unitPlace(told);
   const { frame, fullText, statements } = told.report;
