@@ -3,7 +3,7 @@ import forty from './data/hadith/forty.json';
 import units from './data/hadith/units.json';
 import storiesFile from './data/events/stories.json';
 import { reportLines, type AppStory } from './stories/story';
-import { COLLECTOR, PROPHET_AGENT, PROPHET_LABEL, speakerLabel, printedIsnad, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type AppForty, type AppHadith, type ChainView, type SceneView } from './hadith';
+import { bubbleSides, COLLECTOR, PROPHET_AGENT, PROPHET_LABEL, speakerLabel, printedIsnad, recordedIn, sceneSlots, sceneSpeakers, searchForty, splitLead, type AppForty, type AppHadith, type ChainView, type SceneView } from './hadith';
 
 const ENTRIES = (forty as AppForty).entries;
 
@@ -68,10 +68,18 @@ describe('the colours of a scene\'s speakers', () => {
       const enough = 1 + Math.max(...scenes.map(scene => sceneSpeakers(scene.lines).length));
       for (const [i, slots] of sceneSlots(scenes, enough).entries()) {
         const speakers = sceneSpeakers(scenes[i].lines);
-        expect(new Set(slots.values()).size).toBe(slots.size);
+        expect(new Set(speakers.map(one => slots.get(one.speaker))).size).toBe(speakers.length);
         for (const { speaker, prophet } of speakers) expect(slots.get(speaker) === 0).toBe(prophet);
       }
     }
+  });
+
+  it('gives one person one colour, one chip and one side, though the book names him two ways (owner, 2026-12-12)', () => {
+    const scene: SceneView = { ordinal: 1, lines: [turn('عمرو بن عبسة', 'amr-ibn-absah'), turn('النبي ﷺ', PROPHET_AGENT), turn('أبو أمامة'), turn('عمرو', 'amr-ibn-absah'), turn('عمرو', 'amr-ibn-absah')] };
+    const slots = sceneSlots([scene], 4)[0];
+    expect(slots.get('عمرو')).toBe(slots.get('عمرو بن عبسة'));
+    expect(sceneSpeakers(scene.lines).map(one => one.speaker)).toEqual(['النبي ﷺ', 'عمرو بن عبسة', 'أبو أمامة']);
+    expect(bubbleSides([turn('عمرو بن عبسة', 'amr-ibn-absah'), turn('عمرو', 'amr-ibn-absah')])).toEqual([false, false]);
   });
 
   it('still gives everyone a colour when a scene has more speakers than colours', () => {

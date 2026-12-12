@@ -54,7 +54,6 @@ export type BranchView = 'tree' | 'matrix';
 
 export const markMode = setting<MarkMode>('word-marks', 'kinds', isMarkMode);
 
-export const connectors = setting('branches-connectors', false, isBoolean);
 
 export const besideLayout = setting('compare-beside', false, isBoolean);
 

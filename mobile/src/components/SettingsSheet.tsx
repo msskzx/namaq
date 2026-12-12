@@ -10,7 +10,7 @@ import SettingRow from '@/ui/SettingRow';
 import { THEME_TILES, currentTile } from '@shared/cardTint';
 import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
 import { GestureSettings } from './ReaderSheets';
-import { around, besideLayout, cardTints, connectors, haptics, hintsSeen, markMode, mushafSpread, penRule, themeChoice, tourSeen } from '@/lib/settings';
+import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, themeChoice, tourSeen } from '@/lib/settings';
 import { isTablet } from '@/ui/column';
 import Toggle from '@/ui/Toggle';
 import { MemorizedSetting } from './Memorized';
@@ -56,7 +56,6 @@ export default function SettingsSheet({ open, onClose, palette }: { open: boolea
             <View style={{ gap: 12, paddingBottom: 8 }}>
               <AroundSetting palette={palette} />
               <BesideSetting palette={palette} />
-              <ConnectorsSetting palette={palette} />
               <SpreadSetting palette={palette} />
             </View>
           </SettingRow>
@@ -85,16 +84,6 @@ export default function SettingsSheet({ open, onClose, palette }: { open: boolea
         </Card>
       </ScrollView>
     </Sheet>
-  );
-}
-
-function ConnectorsSetting({ palette }: { palette: Palette }) {
-  const [on, setOn] = connectors.use();
-  return (
-    <View style={{ gap: 2 }}>
-      <Toggle on={on} onChange={setOn} label="ربط الكلمات المتشابهة بخطوط تلقائيًا" palette={palette} />
-      <Text style={{ color: palette.muted, fontSize: 13 }}>إظهار خطوط بين الكلمات المشتركة تلقائيًا عند فتح المصفوفة.</Text>
-    </View>
   );
 }
 

@@ -10,6 +10,7 @@ const SIGNS_ONLY = new RegExp(`^[\\s${AYAH_SIGNS}${HIZB}]+$`);
 const GLUE = '\u00A0';
 
 export const signsOnly = (text: string) => SIGNS_ONLY.test(text);
+export const ayahNumberIn = (text: string) => /[\u0660-\u0669\u06F0-\u06F9]/.test(text);
 
 const pieceOf = <R extends FlowRun>(runs: R[], newLine: boolean): FlowPiece<R> => ({ text: runs.map(run => run.text).join(''), runs, newLine });
 
