@@ -81,13 +81,14 @@ const READERS = ['shared/adhkar.ts', 'shared/bookReader.ts', 'shared/hadith/bayq
   'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tajwid/tuhfaText.ts', 'shared/tarajimNames.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const KEEPERS = ['mobile/src/lib/party.ts', 'mobile/src/lib/soloStore.ts'];
+const HIDERS = ['shared/party/rules.ts'];
 const QUOTE_STRING = /^(?!.*\b(?:words|where): ).*(?:[{,]|^)\s*quote: [a-z][\w.?]*(?:\[[^\]]*\])?\s*[,}]/m;
 const REPORT_READ = /\b(?:report|moment|quote|record)\.(?:isnad|quote|fullText|statements|frame)\b|\b(?:moment|turn|line)\.text\b/;
 const BOOK_DATA = /from '@shared\/data\/(lexicon\/|quran\/(gharib|mufradat|tafsirSadi|kashshaf|irab|irabUkbari|balaghaTerms|itqanBalagha|mutashabihKirmani|mutashabihIskafi|mutashabihZubayr|mutashabihAnswers|mutashabihQuotes|rahmanHadith)|hadith\/)|from '@shared\/tajwid\/tuhfat-al-atfal/;
 
 describe("a book's words reach the screen only through Preserved, as the book has them (owner, 2026-12-04)", () => {
   it('makes a passage only in the named readers, and reads its words out only where it draws them', () => {
-    expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS, ...KEEPERS].sort());
+    expect(using(/import\s+(?!type\b)[^;]*?from\s*'[./@a-z]*bookText'/)).toEqual([...READERS, ...DRAWERS, ...KEEPERS, ...HIDERS].sort());
     expect(using(/import\s+\{\s*savedBookText\s*\}\s*from\s*'[./@a-z]*bookText'/)).toEqual(KEEPERS);
     expect(using(/\bsavedBookText\b/)).toEqual(KEEPERS);
     expect(using(/\bbookText\(/)).toEqual(DRAWERS);

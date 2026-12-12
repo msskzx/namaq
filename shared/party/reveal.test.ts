@@ -8,13 +8,13 @@ import type { BranchAyah } from '../quran/branches';
 import { branchQuestionPool, branchQuiz } from '../quiz/branchQuestions';
 import { ayahEnds } from '../quiz/pageKinds';
 import { writeAsk } from '../quiz/writeAsk';
-import { bookText, savedBookText, type Passage } from '../bookText';
+import { bookText, savedBookText, UNPLACED, type Passage } from '../bookText';
 
 const SHOWN: Record<string, string> = {
   key: 'replaced by the question\'s place in the party',
   family: 'the kind, named on the screen',
   promptArabic: 'the question itself (giveaway.test.ts checks it)',
-  promptWords: 'the book\'s own words the question opens with, the same words as promptArabic',
+  promptWords: 'the book\'s own words the question opens with, the same words as promptArabic; sent without its place in the book (a bab\'s place is its kitab, the answer)',
   choices: 'the offered choices',
   correctAnswer: 'sent empty',
   correctAnswers: 'sent empty on a question with several right choices: it only tells the screen to draw ticks',
@@ -29,7 +29,7 @@ const SHOWN: Record<string, string> = {
   marked: 'the word the question asks about, marked on screen',
   look: 'the look-up view, its mark removed',
   passage: 'the book text the question asks about',
-  passageWords: 'the same book text as the book\'s own words, cut where the question hides a word',
+  passageWords: 'the same book text as the book\'s own words, cut where the question hides a word; sent without its place in the book',
   boxes: 'the chain shown over the choices, the asked box «؟»',
   nasabLine: 'the nasab read as a line, the words before and after the asked box, never the box itself',
   quranChoices: 'how the choices are drawn',
@@ -75,6 +75,7 @@ describe('a party phone gets nothing that answers the question before the reveal
         const label = (question.choices as { value: string; labelArabic: string }[] | undefined)?.find(choice => choice.value === question.correctAnswer)?.labelArabic;
         const unshown = JSON.stringify(UNSHOWN.map(field => (view as Record<string, unknown>)[field]));
         if (label) expect(unshown.includes(label), `${question.key} names «${label}»`).toBe(false);
+        expect(passages(view).filter(each => each.at !== UNPLACED).map(each => `${each.book} ${each.at}`), `${question.key} sends a book place before the reveal`).toEqual([]);
       }
     });
   }

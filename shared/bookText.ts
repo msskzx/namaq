@@ -22,6 +22,11 @@ export function openingOf(words: Passage, text: string): Passage {
   return passage(words.book, words.at, text, !!words.cut || text !== whole);
 }
 
+export const UNPLACED = -1;
+
+export const unplacedPieces = (pieces: readonly BookPiece[] | undefined): BookPiece[] | undefined =>
+  pieces?.map(piece => ('words' in piece ? { words: { ...piece.words, at: UNPLACED } } : piece));
+
 export type BookPiece = { readonly words: Passage } | { readonly mark: string };
 export type BookPart = { readonly book: BookId; readonly at: number; readonly text: string; readonly cut?: boolean };
 export type Hidden = readonly [from: number, to: number, mark: string];
