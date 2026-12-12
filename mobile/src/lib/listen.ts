@@ -45,9 +45,17 @@ const title = (key: string) => {
 };
 const sourceOf = (reciter: number, key: string) => localAyah(reciter, key) ?? streamUrl(reciter, key);
 
-function ensurePlayer() {
-  if (player) return player;
+export function setAppAudioMode() {
   Promise.resolve(setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', allowsRecording: false })).catch(error => reportError('listen: audio mode', error));
+}
+
+export function setAmbientAudioMode() {
+  Promise.resolve(setAudioModeAsync({ playsInSilentMode: false, shouldPlayInBackground: false, interruptionMode: 'mixWithOthers', allowsRecording: false })).catch(error => reportError('listen: ambient mode', error));
+}
+
+function ensurePlayer() {
+  setAppAudioMode();
+  if (player) return player;
   player = createAudioPlayer(null, { updateInterval: 250 });
   player.addListener('playbackStatusUpdate', onStatus);
   return player;
