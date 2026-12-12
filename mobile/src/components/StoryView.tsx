@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { CardWithRow } from '@/ui/Card';
-import { SharedCard, ShareHead } from '@/ui/CardShare';
+import { PassageSave, SharedCard, ShareHead } from '@/ui/CardShare';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { type Palette } from '@/lib/theme';
@@ -31,13 +31,14 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
     .map(name => ({ name: speakerChip(main, name), tint: colour(name) }));
   const drawing = drawn && mode === 'drawing';
   const hadith = main ? reportHadith(main) : undefined;
+  const saves = { kind: 'sira', item: story.slug, text: story.name } as const;
   const card = main && (drawn ? (
-    <CardWithRow palette={palette} pad={16} gap={0} source={reportSource(main, drawing)} row={<StoryShare story={story} report={main} palette={palette} />}>
+    <CardWithRow palette={palette} pad={16} gap={0} source={reportSource(main, drawing)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
       {drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} plain />}
     </CardWithRow>
   ) : (
     <SharedCard palette={palette} pad={16} gap={0} source={reportSource(main)}
-      shareLabel={`شارك ${story.name}`} shareHead={<ShareHead title={story.name} sub={main.cite} palette={palette} />}>
+      shareLabel={`شارك ${story.name}`} saves={saves} shareHead={<ShareHead title={story.name} sub={main.cite} palette={palette} />}>
       <Report report={main} palette={palette} plain />
     </SharedCard>
   ));

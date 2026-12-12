@@ -6,7 +6,6 @@ import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock,
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, readDueMarks, rememberAyah, restoreMark, subscribeDueMarks, type AyahMark } from '@shared/ayahMarks';
-import { toggleBookmark } from '@shared/bookmarks';
 import { readGestures, type GestureAction } from '@shared/readerGestures';
 import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recallOfDay, touchesMemorized, withMemorizedScope } from '@shared/memorized';
 import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, seededRandom, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
@@ -21,7 +20,7 @@ import feedItemLists from '@shared/feedLists.json';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, savedSince, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -161,6 +160,7 @@ import { CompareFeedback, CompareInputs } from './QuizCompare';
 import { QuizFeedback, QuizInputs } from './QuizTree';
 import { type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
+import SaveButton from '@/ui/SaveButton';
 import PostHead from '@/ui/PostHead';
 import Card, { CardWithRow } from '@/ui/Card';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
@@ -237,11 +237,7 @@ const CardMenuContext = createContext<CardMenu | null>(null);
 
 function SaveAction({ text }: { text: string }) {
   const menu = useContext(CardMenuContext);
-  const saved = useSyncExternalStore(subscribeBookmarks, readBookmarks);
-  const id = menu ? cardMenuSaveId(menu.kind, menu.item) : null;
-  if (!id) return null;
-  const on = saved.some(item => item.id === id);
-  return <IconButton name={on ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={on ? 'أزلها من المحفوظات' : 'احفظ البطاقة'} on={on} fill onPress={() => toggleBookmark({ id, text, href: '' })} />;
+  return menu && menu.item !== undefined && isListKind(menu.kind) ? <SaveButton saves={{ kind: menu.kind, item: menu.item, text }} /> : null;
 }
 
 function useNotMine(): MoreItem[] {

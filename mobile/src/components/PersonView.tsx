@@ -8,6 +8,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
 import { Text } from '@/ui/Text';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
+import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
@@ -58,8 +59,8 @@ const RING_ROOM = 32 + 30;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10 }: { n: number; title: string; palette: Palette; children: React.ReactNode;
-  pad?: number; gap?: number;
+function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves }: { n: number; title: string; palette: Palette; children: React.ReactNode;
+  pad?: number; gap?: number; saves?: Saves;
   head: React.ReactNode;
   above?: React.ReactNode;
   row?: React.ReactNode;
@@ -68,7 +69,7 @@ function Part({ n, title, palette, children, above, row, source, head, pad, gap 
     <View style={{ gap: 8 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
       {above}
-      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} row={row} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`}
+      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} row={row} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
@@ -320,6 +321,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
 
     {(life.length > 0 || lifeItems.length > 0) && (
       <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)}
+        saves={lifeItems.length > 0 ? { kind: 'life', item: person.slug, text: `${f ? 'حياتها' : 'حياته'}: ${sentenceName(person)}` } : undefined}
         row={linked && lifeItems.length > 0 && <IconButton name="قارن" Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => goTo({ pathname: '/life', params: { slugs: person.slug } })} />}>
         {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard linked={linked} marked={marked?.life} />}
         {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
@@ -339,7 +341,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {tieList.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette}
+      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
           <IconButton name="تنقّل" Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />

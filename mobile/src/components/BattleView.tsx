@@ -3,7 +3,8 @@ import { usePageWidth } from '@/ui/column';
 import { Text } from '@/ui/Text';
 import QuoteBar from '@/ui/QuoteBar';
 import PullQuote from '@/ui/PullQuote';
-import { PassageShare, ShareHead } from '@/ui/CardShare';
+import { PassageSave, PassageShare, ShareHead } from '@/ui/CardShare';
+import { momentItem } from '@shared/feedItems';
 import { sourcesOf } from '@/ui/SourceLine';
 import { citeSource, uniqueSources } from '@shared/quiz/sources';
 import { Section } from '@/components/QuizForm';
@@ -34,7 +35,8 @@ function Head({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   return (
     <View style={{ gap: 4 }}>
       <HeadBody battle={battle} palette={palette} />
-      <View style={{ alignItems: 'flex-start' }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8 }}>
+        <PassageSave saves={{ kind: 'battle', item: battle.slug, text: battle.name }} />
         <PassageShare label={`شارك ${battle.name}`} palette={palette} gap={10} sources={sourcesOf(uniqueSources([battle.kind, battle.year, battle.location, battle.place]
           .flatMap(value => value?.refs ?? []).map(citeSource)))}>
           {battle.place ? <View style={{ aspectRatio: 1 / MAP_ASPECT }}><BattleMap places={[battle.place]} palette={palette} /></View> : null}
@@ -47,7 +49,7 @@ function Head({ battle, palette }: { battle: AppBattle; palette: Palette }) {
 
 const sceneName = (n: number) => `المشهد ${num(n)}`;
 
-function Scene({ moment, n, palette, head }: { moment: AppMoment; n: number; palette: Palette; head: React.ReactNode }) {
+function Scene({ battle, moment, n, palette, head }: { battle: AppBattle; moment: AppMoment; n: number; palette: Palette; head: React.ReactNode }) {
   const share = <PassageShare label={`شارك ${sceneName(n)}`} head={head} palette={palette} gap={8}
     sources={sourcesOf(uniqueSources([citeSource({ text: '', cite: moment.cite, url: moment.url })]))}>
     <SceneBody moment={moment} palette={palette} />
@@ -55,7 +57,9 @@ function Scene({ moment, n, palette, head }: { moment: AppMoment; n: number; pal
   return (
     <View style={{ gap: 8, paddingTop: n > 1 ? 18 : 10, borderTopWidth: n > 1 ? 1 : 0, borderColor: palette.rule }}>
       <SceneBody moment={moment} palette={palette} />
-      <View style={{ alignItems: 'flex-start' }}>{share}</View>
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8 }}>
+        <PassageSave saves={{ kind: 'moment', item: momentItem(battle.slug, n), text: `${battle.name}، ${moment.title}` }} />{share}
+      </View>
     </View>
   );
 }
@@ -94,7 +98,7 @@ export function BattleView({ battle, palette, page = false }: { battle: AppBattl
     <Head battle={battle} palette={palette} />
     {battle.moments.length ? <>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right', marginTop: 10 }}>{courseTitle(battle.kind?.value)}</Text>
-      {battle.moments.map((moment, i) => <Scene key={`scene-${moment.title}`} moment={moment} n={i + 1} palette={palette} head={head} />)}
+      {battle.moments.map((moment, i) => <Scene key={`scene-${moment.title}`} battle={battle} moment={moment} n={i + 1} palette={palette} head={head} />)}
     </> : null}
     {Object.values(battle.counts).some(Boolean) ? <Section title="العدد" palette={palette} share={{ head }}><Counts battle={battle} palette={palette} /></Section> : null}
     {battle.martyrs.length ? <Section title="من استشهد يومئذ" palette={palette} share={{ head }}><People people={battle.martyrs} roster palette={palette} /></Section> : null}

@@ -95,7 +95,7 @@ function Compiled({ entry, head, palette }: { entry: FortyEntry; head: React.Rea
   const { book: key } = compilerOf(entry);
   const where = entry.volume ? `${num(entry.volume)}/ ${num(entry.pages[0])}` : pagesName(entry.pages);
   return (
-    <SharedCard palette={palette} gap={8} shareHead={head} shareLabel={`شارك ${entry.heading}`}>
+    <SharedCard palette={palette} gap={8} shareHead={head} shareLabel={`شارك ${entry.heading}`} saves={{ kind: 'hadith', item: String(entry.n), text: entry.heading }}>
       <Preserved passage={compiledWords(entry)} quran={palette.quote} style={body(palette)} />
       <Cite book={key} place={`${FORTY.books[key].title}، ${where}`} url={shamelaPage(key, entry.shamela)} palette={palette} />
     </SharedCard>
