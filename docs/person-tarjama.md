@@ -26,3 +26,10 @@ entry says is read here. The sketch is `/mnt/project-files/person-sections/tarja
 - The Prophet ﷺ has no «ترجمته»: his entry is the two sira volumes, a book of its own.
 - `src/lib/model/tarjama.test.ts` rebuilds the file, checks that every printed word is kept in order, and checks where entries start and
   stop.
+
+## The report above a virtue
+
+Since 2026-12-12 a virtue told with a chain shows its report from the printed isnad, muted and above the saying, as the
+hadith pages do. When words stand between the chain and the saying, the owner asked for the report whole
+(«كاملا»), so everything from the chain's first word to the saying's first word shows, across at most two page turns.
+A long lead folds to three lines with «النص كاملًا» (`Fold`). A saying printed before its chain shows without one.
