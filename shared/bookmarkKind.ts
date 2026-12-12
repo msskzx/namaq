@@ -2,14 +2,14 @@ import type { Bookmark } from './bookmarks';
 import { ayahBookmarkOf } from './ayahBookmarks';
 import { isCompareBookmark } from './compareBookmarks';
 import { isListKind } from './homeFeed';
-import { feedCardOf, feedSaveId } from './savedIds';
+import { feedSaveId, savedCardOf, type SaveKind } from './savedIds';
 
 export type BookmarkKind = 'tree' | 'compare' | 'ayah' | 'card';
 
 export const SAVES_ITSELF: readonly string[] = ['pair', 'tree'];
 export const cardBookmarkId = (kind: string, item: string) => (isListKind(kind) ? feedSaveId(kind, item) : `card:${kind}:${item}`);
 export const cardMenuSaveId = (kind: string, item: string | undefined) => (item !== undefined && isListKind(kind) ? cardBookmarkId(kind, item) : null);
-export const cardOfBookmark = (id: string): { kind: string; item: string } | null => (ayahBookmarkOf(id) ? null : feedCardOf(id));
+export const cardOfBookmark = (id: string): { kind: SaveKind; item: string } | null => (ayahBookmarkOf(id) ? null : savedCardOf(id));
 export const isCardBookmark = (id: string) => cardOfBookmark(id) !== null;
 
 export function bookmarkKind(bookmark: Pick<Bookmark, 'id'>): BookmarkKind {

@@ -1,8 +1,7 @@
 import type { BookmarkKind } from './bookmarkKind';
-import type { ListKind } from './homeFeed';
-import { feedCardOf } from './savedIds';
+import { savedCardOf, type SaveKind } from './savedIds';
 
-export const SAVED_GROUPS = ['ayat', 'hadith', 'people', 'stories', 'battles', 'adhkar', 'words', 'terms'] as const;
+export const SAVED_GROUPS = ['ayat', 'hadith', 'people', 'stories', 'battles', 'adhkar', 'words', 'terms', 'books'] as const;
 export type SavedGroup = (typeof SAVED_GROUPS)[number];
 
 export const SAVED_GROUP_NAME: Record<SavedGroup, { many: string; one: string; feminine: boolean }> = {
@@ -14,9 +13,10 @@ export const SAVED_GROUP_NAME: Record<SavedGroup, { many: string; one: string; f
   adhkar: { many: 'أذكار', one: 'ذكر', feminine: false },
   words: { many: 'كلمات', one: 'كلمة', feminine: true },
   terms: { many: 'مصطلحات', one: 'مصطلح', feminine: false },
+  books: { many: 'كتب', one: 'فقرة', feminine: true },
 };
 
-const KIND_GROUP: Record<ListKind, SavedGroup> = {
+const KIND_GROUP: Record<SaveKind, SavedGroup> = {
   'note-tafsir': 'ayat', 'note-qiraat': 'ayat', 'note-irab': 'ayat', 'note-balagha': 'ayat', mashahid: 'ayat', opening: 'ayat', oath: 'ayat',
   'surah-link': 'ayat', 'surah-aim': 'ayat',
   hadith: 'hadith', recorded: 'hadith', bukhari: 'hadith', muslim: 'hadith', rajab: 'hadith', isnad: 'hadith', scene: 'hadith', 'hadith-scene': 'hadith',
@@ -27,10 +27,11 @@ const KIND_GROUP: Record<ListKind, SavedGroup> = {
   adhkar: 'adhkar',
   gharib: 'words', lexicon: 'words',
   term: 'terms', 'hadith-term': 'terms', tuhfa: 'terms',
+  person: 'people', mukhtar: 'words', maqayis: 'words', paragraph: 'books',
 };
 
 export function savedGroup(id: string, kind: BookmarkKind): SavedGroup {
-  const card = kind === 'card' ? feedCardOf(id) : null;
+  const card = kind === 'card' ? savedCardOf(id) : null;
   return card ? KIND_GROUP[card.kind] : 'ayat';
 }
 

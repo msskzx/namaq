@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookmarkKind } from './bookmarkKind';
-import { feedSaveId } from './savedIds';
+import { feedSaveId, readerParagraphId, saveId } from './savedIds';
 import { groupsPresent, savedGroup } from './savedGroups';
 
 const groupOf = (id: string) => savedGroup(id, bookmarkKind({ id }));
@@ -16,6 +16,9 @@ describe('the kind chips of «مدونتي» (owner 2026-12-12, option أ)', () 
     expect(groupOf(feedSaveId('sira', 'islam-of-dimad'))).toBe('stories');
     expect(groupOf(feedSaveId('moment', 'badr-3'))).toBe('battles');
     expect(groupOf(feedSaveId('adhkar', 'morning-1'))).toBe('adhkar');
+    expect(groupOf(saveId('person', 'abu-bakr'))).toBe('people');
+    expect(groupOf(saveId('mukhtar', '12'))).toBe('words');
+    expect(groupOf(readerParagraphId('sadi', 2, 14))).toBe('books');
   });
 
   it('shows a chip only for the kinds kept, always in the same order', () => {
