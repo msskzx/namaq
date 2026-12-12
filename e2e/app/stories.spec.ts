@@ -23,9 +23,8 @@ test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fuss
   const ayat = page.getByRole('button', { name: /^ما قرأه في رواية جابر: / });
   await expect(ayat).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByText('وفي رواية محمد بن كعب القرظي', { exact: false })).toBeVisible();
-  // The other reports are folded, and open whole.
-  await expect(page.getByText('لما أسلم حمزة', { exact: false })).toHaveCount(0);
-  await page.getByRole('button', { name: 'روايات أخرى في الكتاب' }).click();
+  // The other reports show open under their heading, drawn outside the book's text (owner, 2026-12-12).
+  await expect(page.getByRole('heading', { name: 'روايات أخرى في الكتاب' })).toBeVisible();
   await expect(page.getByText('لما أسلم حمزة', { exact: false })).toBeVisible();
 });
 
