@@ -36,7 +36,6 @@ const END = PAGES.findIndex(page => page.layer === 'end');
 const HAND = PAGES.findIndex(page => page.layer === 'hand');
 const LOOK: Record<Layer, number> = { surface: 0, sea: 1, wave: 2, wave2: 3, cloud: 4, night: 4, hand: 6, end: 7, meaning: 7 };
 const LOOKS = PAGES.map(page => LOOK[page.layer]);
-const OVERVIEW_LOOK = 5;
 const GLOW: WordLook = { textShadowColor: SEA_ART.goldGlow, textShadowRadius: 14 };
 const SHADOW = { textShadowColor: SEA_ART.shade, textShadowRadius: 10 };
 
@@ -144,7 +143,7 @@ function Stop({ index, words, height, night, end }: { index: number; words: Scen
 function FollowRecitation({ overview }: { overview: SharedValue<number> }) {
   const reciting = recitingHere(useListening());
   const heard = useHeardShare();
-  useOnChange([reciting, heard], () => overview.set(withTiming(reciting ? heard * OVERVIEW_LOOK : 0, { duration: reciting ? 400 : 1500 })));
+  useOnChange([reciting, heard], () => overview.set(withTiming(reciting ? heard : 0, { duration: reciting ? 400 : 1500 })));
   return null;
 }
 
@@ -164,8 +163,7 @@ export default function DarkSea() {
   const pos = useDerivedValue(() => Math.max(0, Math.min(LAST, scroll.get() / height)));
   const look = useDerivedValue(() => {
     const p = pos.get(), i = Math.min(LAST - 1, Math.floor(p)), f = clamp(p - i), n = night.get();
-    const from = i === 0 ? overview.get() : lookAt(i, n);
-    return from + (lookAt(i + 1, n) - from) * f;
+    return lookAt(i, n) + (lookAt(i + 1, n) - lookAt(i, n)) * f;
   });
   useAnimatedReaction(() => Math.round(pos.get()), (now, before) => {
     if (now === before) return;
@@ -186,7 +184,7 @@ export default function DarkSea() {
   return (
     <ForcePalette value={dark}>
       <View style={{ flex: 1, backgroundColor: SEA_ART.black }} accessibilityLabel={`${name}: ${PAGES[page].name}`}>
-        <SeaArt look={look} width={width} height={height} />
+        <SeaArt look={look} recited={overview} width={width} height={height} />
         <FollowRecitation overview={overview} />
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }} showsVerticalScrollIndicator={false} decelerationRate="fast"
           snapToOffsets={PAGES.map((_, i) => i * height)} snapToEnd={false}>
