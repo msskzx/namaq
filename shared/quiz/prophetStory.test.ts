@@ -3,19 +3,38 @@ import corpus from '../quran/quranText/corpus';
 import { normalizeWord } from '../quran/normalize';
 import { STORIES } from '../quran/prophets/stories';
 import { prophetAyat, prophetStoryQuiz } from './prophetStory';
+import { ayahPlaces } from '../quran/ayahPlaces';
+import { SURAH_NAMES } from '../quran/surahNames';
+
+const PROPHET_WORDS = ['ادم', 'ادريس', 'نوح', 'هود', 'صلح', 'صالح', 'ابرهيم', 'ابرهم', 'لوط', 'شعيب', 'يعقوب', 'يوسف', 'ايوب', 'يونس', 'موسي', 'هرون', 'الياس', 'اليسع', 'داود', 'سليمن', 'زكريا', 'يحيي', 'عيسي', 'المسيح', 'اسمعيل', 'اسحق'];
 
 const items = prophetAyat();
 
 describe('«في قصة مَن هذه الآية؟»', () => {
-  it('asks only ayat whose passage has an ayah naming the prophet, and that ayah is the reference', () => {
+  it('asks a run of two or three ayat in a row from one passage, names no prophet in them, and its source names every ayah shown', () => {
     expect(items.length).toBeGreaterThan(0);
+    const ayat = new Map((corpus.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ayah.words]));
     for (const item of items) {
-      expect(item.passage).toContain(item.key);
-      expect(item.passage).toContain(item.named);
-      expect(item.named).not.toBe(item.key);
+      expect([2, 3]).toContain(item.keys.length);
+      const at = item.passage.indexOf(item.keys[0]);
+      expect(item.passage.slice(at, at + item.keys.length)).toEqual(item.keys);
+      for (const key of item.keys) expect(ayat.get(key)!.some(word => PROPHET_WORDS.some(name => normalizeWord(word).replace(/[^ء-ي]/g, '').includes(name)))).toBe(false);
     }
-    const [question] = prophetStoryQuiz.questions({ range: null, filters: {} }, 'easy', () => 0.5, 1);
-    expect(question.sources[0].quote).toBeTruthy();
+    for (const question of prophetStoryQuiz.questions({ range: null, filters: {} }, 'easy', Math.random)) {
+      const item = items.find(each => question.ayahKey === each.keys[0])!;
+      expect(question.sources[0].at).toBe(ayahPlaces(item.keys, SURAH_NAMES));
+    }
+  });
+
+  it('asks only a run holding a word of that prophet\'s story: one no other story has, said in two of its ayat at least', () => {
+    const told = Object.entries(STORIES).flatMap(([slug, story]) => story.events.flatMap(event => event.segments.flatMap(({ surah, range: [lo, hi] }) =>
+      Array.from({ length: hi - lo + 1 }, (_, k) => ({ slug, key: `${surah}:${lo + k}` })))));
+    const lemmas = new Map((corpus.ayat as { key: string; lemmas?: (string | null)[] }[]).map(ayah => [ayah.key, (ayah.lemmas ?? []).filter((lemma): lemma is string => !!lemma)]));
+    const ownWord = (key: string, slug: string) => lemmas.get(key)!.some(lemma => {
+      const tellers = told.filter(each => lemmas.get(each.key)!.includes(lemma));
+      return tellers.every(each => each.slug === slug) && new Set(tellers.map(each => each.key)).size >= 2;
+    });
+    expect(items.filter(item => !item.keys.some(key => ownWord(key, item.slug))).map(item => item.keys[0])).toEqual([]);
   });
 
   it('never asks an ayah two stories tell, so no wrong choice is also right', () => {
@@ -25,19 +44,19 @@ describe('«في قصة مَن هذه الآية؟»', () => {
         for (let ayah = lo; ayah <= hi; ayah++) told.set(`${surah}:${ayah}`, (told.get(`${surah}:${ayah}`) ?? new Set()).add(slug));
       }
     }
-    expect(items.filter(item => told.get(item.key)!.size > 1)).toEqual([]);
+    expect(items.filter(item => item.keys.some(key => told.get(key)!.size > 1))).toEqual([]);
   });
 
   it('never asks an ayah whose words another prophet\'s story also says, however short, so no wrong choice says it too', () => {
     const plain = new Map((corpus.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ` ${ayah.words.map(word => normalizeWord(word).replace(/[^ء-ي]/g, '')).join(' ')} `]));
     const told = Object.entries(STORIES).flatMap(([slug, story]) => story.events.flatMap(event => event.segments.flatMap(({ surah, range: [lo, hi] }) =>
       Array.from({ length: hi - lo + 1 }, (_, k) => ({ slug, text: plain.get(`${surah}:${lo + k}`)! })))));
-    expect(items.filter(item => told.some(other => other.slug !== item.slug && other.text.includes(plain.get(item.key)!))).map(item => item.key)).toEqual([]);
+    expect(items.filter(item => item.keys.some(key => told.some(other => other.slug !== item.slug && other.text.includes(plain.get(key)!)))).map(item => item.keys[0])).toEqual([]);
   });
 
   it('never offers as wrong a prophet whose story holds the ayat around it, nor Harun for Musa', () => {
     for (const question of prophetStoryQuiz.questions({ range: null, filters: {} }, 'easy', Math.random)) {
-      const item = items.find(each => question.ayahKey === each.key)!;
+      const item = items.find(each => question.ayahKey === each.keys[0])!;
       const wrong = question.choices.map(choice => choice.value).filter(slug => slug !== question.correctAnswer);
       expect(wrong.filter(slug => item.nearby.includes(slug))).toEqual([]);
       if (question.correctAnswer === 'musa') expect(wrong).not.toContain('harun');

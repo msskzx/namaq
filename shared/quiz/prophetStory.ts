@@ -6,13 +6,16 @@ import { PROPHETS, prophetName } from '../quran/prophets';
 import { STORIES } from '../quran/prophets/stories';
 import { shuffle, type Random } from './random';
 import type { ChoiceKind, ChoiceQuestion, ChoiceScope } from './choiceKinds';
-import { mushafSource } from './sources';
+import { MUSHAF_BOOK } from './sources';
+import { ayahPlaces } from '../quran/ayahPlaces';
+import { num } from '../quran/arabicNumber';
+import { SURAH_NAMES } from '../quran/surahNames';
 import { POOLS } from './poolData';
 
 export const PROPHET_STORY = 'PROPHET_STORY';
 export const PROPHET_STORY_NAME = 'في قصة مَن هذه الآية؟';
 const CHOICES = 4;
-const MOST_WORDS = 40;
+const MOST_WORDS = 70;
 const ALIKE_RUN = 4;
 
 const NAMES: Record<string, string[]> = {
@@ -39,13 +42,19 @@ const ayatByKey = () => (ayat ??= new Map((corpus.ayat as BranchAyah[]).map(ayah
 const wordsOf = (key: string) => ayatByKey().get(key)?.words ?? [];
 const namesAny = (key: string) => wordsOf(key).some(word => ASKED.some(prophet => names(word, prophet.slug)) || POINTING.some(name => normalizeWord(word).includes(name)));
 
-export type ProphetAyah = { key: string; slug: string; event: number; named: string; passage: string[]; nearby: string[] };
+export type ProphetAyah = { keys: string[]; slug: string; event: number; named?: string; passage: string[]; nearby: string[] };
 
-function storyAyat() {
-  return ASKED.flatMap(prophet => STORIES[prophet.slug].events.flatMap((event, n) => event.segments.flatMap(({ surah, range: [lo, hi] }) => {
-    const passage = Array.from({ length: hi - lo + 1 }, (_, k) => `${surah}:${lo + k}`);
-    return passage.map(key => ({ key, slug: prophet.slug, event: n, passage }));
-  })));
+const RUN_SIZES = [2, 3];
+const STORY_WORD_AYAT = 2;
+
+function storyPassages() {
+  return ASKED.flatMap(prophet => STORIES[prophet.slug].events.flatMap((event, n) => event.segments.map(({ surah, range: [lo, hi] }) =>
+    ({ slug: prophet.slug, event: n, passage: Array.from({ length: hi - lo + 1 }, (_, k) => `${surah}:${lo + k}`) }))));
+}
+
+function allStoryAyat() {
+  return Object.entries(STORIES).flatMap(([slug, story]) => story.events.flatMap(event => event.segments.flatMap(({ surah, range: [lo, hi] }) =>
+    Array.from({ length: hi - lo + 1 }, (_, k) => ({ slug, key: `${surah}:${lo + k}` })))));
 }
 
 const runsOf = (key: string, size: number) => {
@@ -56,34 +65,51 @@ const runsOf = (key: string, size: number) => {
 let built: ProphetAyah[] | undefined;
 export function prophetAyat(): ProphetAyah[] {
   if (built) return built;
-  const all = storyAyat();
+  const told = allStoryAyat();
   const stories = new Map<string, Set<string>>();
-  for (const item of all) stories.set(item.key, (stories.get(item.key) ?? new Set()).add(item.slug));
+  for (const item of told) stories.set(item.key, (stories.get(item.key) ?? new Set()).add(item.slug));
+  const lemmaStories = new Map<string, Set<string>>();
+  const lemmaAyat = new Map<string, Set<string>>();
+  for (const { slug, key } of told) for (const lemma of ayatByKey().get(key)?.lemmas ?? []) {
+    if (!lemma) continue;
+    lemmaStories.set(lemma, (lemmaStories.get(lemma) ?? new Set()).add(slug));
+    lemmaAyat.set(lemma, (lemmaAyat.get(lemma) ?? new Set()).add(key));
+  }
+  const storyWord = (key: string, slug: string) => (ayatByKey().get(key)?.lemmas ?? [])
+    .some(lemma => !!lemma && lemmaStories.get(lemma)!.size === 1 && lemmaStories.get(lemma)!.has(slug) && lemmaAyat.get(lemma)!.size >= STORY_WORD_AYAT);
   const runsBySize = new Map<number, Map<string, Set<string>>>();
   const tellers = (run: string, size: number) => {
     let runs = runsBySize.get(size);
     if (!runs) {
       runs = new Map();
-      for (const item of all) for (const each of runsOf(item.key, size)) runs.set(each, (runs.get(each) ?? new Set()).add(item.slug));
+      for (const item of told) for (const each of runsOf(item.key, size)) runs.set(each, (runs.get(each) ?? new Set()).add(item.slug));
       runsBySize.set(size, runs);
     }
     return runs.get(run)!;
   };
-  const seen = new Set<string>();
-  built = all.flatMap(item => {
-    if (seen.has(item.key) || stories.get(item.key)!.size > 1 || SPOKEN_TO_HIM.has(item.key)) return [];
-    seen.add(item.key);
-    const words = wordsOf(item.key);
-    if (!words.length || words.length > MOST_WORDS || namesAny(item.key)) return [];
+  const askable = (key: string) => {
+    const words = wordsOf(key);
+    if (!words.length || stories.get(key)!.size > 1 || SPOKEN_TO_HIM.has(key) || namesAny(key)) return false;
     const size = Math.min(ALIKE_RUN, words.length);
-    if ([...runsOf(item.key, size)].some(run => tellers(run, size).size > 1)) return [];
-    const named = [...item.passage].sort((a, b) => Math.abs(item.passage.indexOf(a) - item.passage.indexOf(item.key)) - Math.abs(item.passage.indexOf(b) - item.passage.indexOf(item.key)))
-      .find(key => wordsOf(key).some(word => names(word, item.slug)));
-    if (!named || Math.abs(item.passage.indexOf(named) - item.passage.indexOf(item.key)) > NEAR) return [];
-    const [surah, ayah] = item.key.split(':').map(Number);
-    const nearby = new Set<string>();
-    for (let k = ayah - AROUND; k <= ayah + AROUND; k++) for (const slug of stories.get(`${surah}:${k}`) ?? []) nearby.add(slug);
-    return [{ key: item.key, slug: item.slug, event: item.event, named, passage: item.passage, nearby: [...nearby] }];
+    return ![...runsOf(key, size)].some(run => tellers(run, size).size > 1);
+  };
+  const seen = new Set<string>();
+  built = storyPassages().flatMap(({ slug, event, passage }) => {
+    const found: ProphetAyah[] = [];
+    for (let at = 0; at < passage.length;) {
+      const keys = RUN_SIZES.map(size => passage.slice(at, at + size)).find(run => run.length > 1 && run.every(key => askable(key) && !seen.has(key))
+        && run.reduce((sum, key) => sum + wordsOf(key).length, 0) <= MOST_WORDS && run.some(key => storyWord(key, slug)));
+      if (!keys) { at++; continue; }
+      keys.forEach(key => seen.add(key));
+      const edge = (key: string) => Math.min(...keys.map(each => Math.abs(passage.indexOf(each) - passage.indexOf(key))));
+      const named = passage.filter(key => wordsOf(key).some(word => names(word, slug))).sort((a, b) => edge(a) - edge(b)).find(key => edge(key) <= NEAR);
+      const [surah, first] = keys[0].split(':').map(Number);
+      const nearby = new Set<string>();
+      for (let k = first - AROUND; k <= first + keys.length - 1 + AROUND; k++) for (const other of stories.get(`${surah}:${k}`) ?? []) nearby.add(other);
+      found.push({ keys, slug, event, ...(named && { named }), passage, nearby: [...nearby] });
+      at += keys.length;
+    }
+    return found;
   });
   return built;
 }
@@ -91,19 +117,18 @@ export function prophetAyat(): ProphetAyah[] {
 function question(item: ProphetAyah, random: Random): ChoiceQuestion {
   const others = shuffle(ASKED.filter(prophet => prophet.slug !== item.slug && prophet.slug !== TOLD_TOGETHER[item.slug] && !item.nearby.includes(prophet.slug)), random).slice(0, CHOICES - 1);
   const choices = shuffle([ASKED.find(prophet => prophet.slug === item.slug)!, ...others], random);
-  const ayah = Number(item.key.split(':')[1]);
-  const namedWords = wordsOf(item.named);
+  const quran = item.keys.flatMap((key, at) => [...(at ? [num(Number(item.keys[at - 1].split(':')[1]))] : []), ...wordsOf(key)]);
   return {
-    key: `${PROPHET_STORY}:${item.key}`,
+    key: `${PROPHET_STORY}:${item.keys[0]}`,
     family: PROPHET_STORY,
-    promptArabic: PROPHET_STORY_NAME,
-    quran: wordsOf(item.key),
-    number: ayah,
+    promptArabic: 'في قصة مَن هذه الآيات؟',
+    quran,
+    number: Number(item.keys.at(-1)!.split(':')[1]),
     choices: choices.map(prophet => ({ value: prophet.slug, labelArabic: prophetName(prophet) })),
     correctAnswer: item.slug,
-    ayahKey: item.key,
-    look: { view: 'ayat', keys: item.passage, mark: item.named },
-    sources: [{ ...mushafSource(item.named), quote: namedWords.join(' ') }],
+    ayahKey: item.keys[0],
+    look: { view: 'ayat', keys: item.passage, ...(item.named && { mark: item.named }) },
+    sources: [{ book: MUSHAF_BOOK, at: ayahPlaces(item.keys, SURAH_NAMES) }],
     evidence: { claimKeys: [] },
   };
 }
@@ -112,13 +137,13 @@ export type StoredProphetAyah = Omit<ProphetAyah, 'passage'> & { passage: [from:
 export const storedProphetAyat = (): StoredProphetAyah[] => prophetAyat().map(item => ({ ...item, passage: [Number(item.passage[0].split(':')[1]), Number(item.passage.at(-1)!.split(':')[1])] }));
 let asked: ProphetAyah[] | undefined;
 const askedAyat = () => (asked ??= POOLS.prophetStory.map(({ passage: [from, to], ...item }) => {
-  const surah = item.key.split(':')[0];
+  const surah = item.keys[0].split(':')[0];
   return { ...item, passage: Array.from({ length: to - from + 1 }, (_, k) => `${surah}:${from + k}`) };
 }));
 
 const candidates = (scope: ChoiceScope) => {
   const inScope = filteredAyat(ayatByKey(), scope.filters, scope.range);
-  return askedAyat().filter(item => inScope.has(item.key));
+  return askedAyat().filter(item => item.keys.every(key => inScope.has(key)));
 };
 
 export const prophetStoryQuiz: ChoiceKind = {

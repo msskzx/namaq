@@ -5,7 +5,7 @@ import Card, { useCardRow } from '@/ui/Card';
 import { Pressable, ScrollView, StyleSheet, View, type TextStyle } from 'react-native';
 import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
-import Button from '@/ui/Button';
+import Button, { Row } from '@/ui/Button';
 import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
@@ -18,7 +18,7 @@ import { bandTone } from '@/lib/marks';
 import TermChips from './TermSheet';
 import QuizSources from './QuizSources';
 import { booksOnly } from '@shared/quiz/sources';
-import { lookable, LookButton, PlaceButton } from './QuizLook';
+import { inMushaf, lookable, LookButton, PlaceButton } from './QuizLook';
 import type { WriteAsk } from '@shared/quiz/score';
 import type { BookPiece } from '@shared/bookText';
 import type { PenRule } from '@shared/quran/writeAyah';
@@ -132,6 +132,8 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
   const stripped = !answered && !!onPick && (several || single || lookable(question.look));
   const pairable = single && !question.quranChoices && !question.explains;
+  const mushaf = !!question.ayahKey && !!onOpen;
+  const place = !opens && lookable(question.look) && !(mushaf && inMushaf(question.look));
   const [room, setRoom] = useState(0);
   const [widths, setWidths] = useState<Record<string, number>>({});
   const half = (room - PAIR_GAP) / 2;
@@ -257,12 +259,14 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
           </QuoteBar>
         </View>
       )}
-      {(several || single) && !answered && onPick && !inRow && (
-        <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}>
-          <Button variant="primary" Icon={Check} label="تحقق" onPress={submit} />
+      {!answered && onPick && !inRow && (several || single || lookable(question.look)) && (
+        <View style={{ paddingHorizontal: 16 }}>
+          <Row>
+            {(several || single) && <Button variant="primary" Icon={Check} label="تحقق" onPress={submit} />}
+            {lookable(question.look) && <LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} />}
+          </Row>
         </View>
       )}
-      {!answered && onPick && !inRow && lookable(question.look) && <LookButton look={question.look} onLook={onLook} costs={costs} palette={palette} top={lookTop} />}
       {answered && question.terms && <TermChips names={question.choices.map(choice => question.terms![choice.value]).filter(Boolean)} palette={palette} />}
       {alike && diff && (
         <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderStyle: 'dashed', borderColor: palette.rule, paddingTop: 10, gap: 4 }}>
@@ -279,8 +283,12 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
         </View>
       )}
       {(answered || question.sourceAhead) && !!question.sources?.length && <Side inRow={inRow}><QuizSources sources={answered ? question.sources : booksOnly(question.sources)} palette={palette} /></Side>}
-      {answered && !opens && lookable(question.look) && <Side inRow={inRow}><PlaceButton look={question.look} palette={palette} /></Side>}
-      {answered && question.ayahKey && onOpen && <View style={{ paddingHorizontal: 16, alignItems: 'flex-start' }}><Button Icon={FEATURE_ICON.mushaf} label="في المصحف" onPress={() => onOpen(question.ayahKey!)} /></View>}
+      {answered && (place || mushaf) && <Side inRow={inRow}>
+        {inRow ? place && <PlaceButton look={question.look} palette={palette} /> : <Row>
+          {place && <PlaceButton look={question.look} palette={palette} />}
+          {mushaf && <Button Icon={FEATURE_ICON.mushaf} label="في المصحف" onPress={() => onOpen!(question.ayahKey!)} />}
+        </Row>}
+      </Side>}
       {inRow && (stripped
         ? <CardStrip label="أدوات السؤال">
           {lookable(question.look) && <LookButton half look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
