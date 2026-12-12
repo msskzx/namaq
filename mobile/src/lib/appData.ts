@@ -41,6 +41,16 @@ export function lazyData<T>(imported: unknown): Promise<T> {
   return lazy.get(imported) as Promise<T>;
 }
 
-export async function loadAppData() {
+let loading: Promise<void> | undefined;
+
+async function readAll() {
   for (const id of FILES) provideAppData(id, JSON.parse(await read(id)));
+}
+
+export function loadAppData(): Promise<void> {
+  loading ??= readAll().catch((error: unknown) => {
+    loading = undefined;
+    throw error;
+  });
+  return loading;
 }
