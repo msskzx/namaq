@@ -1,0 +1,50 @@
+import { useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
+import { useIsFocused } from 'expo-router';
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { useAnimatedReaction, type SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { reportError } from '@shared/errors';
+import { setAppAudioMode } from '../listen';
+import { useLatest } from './useLatest';
+
+const TICK = 50;
+const FADE_IN = 1500;
+const FADE_OUT = 600;
+
+export function useAmbience(source: number, level: SharedValue<number>, { on, hushed, loudest }: { on: boolean; hushed: boolean; loudest: number }) {
+  const heard = useRef(0);
+  const hear = useLatest((next: number) => { heard.current = next; });
+  const onHear = (next: number) => hear.current(next);
+  useAnimatedReaction(() => Math.round(level.get() * 20) / 20, (now, before) => {
+    if (now !== before) scheduleOnRN(onHear, now);
+  });
+  const focused = useIsFocused();
+  const wanted = useLatest(on && !hushed && focused ? loudest : 0);
+  useEffect(() => {
+    let player: AudioPlayer | null = null;
+    try {
+      setAppAudioMode();
+      player = createAudioPlayer(source);
+      player.loop = true;
+      player.volume = 0;
+    } catch (error) {
+      reportError('ambience: load', error);
+      return;
+    }
+    let volume = 0;
+    let active = AppState.currentState === 'active';
+    const hush = () => { volume = 0; if (player) { player.volume = 0; player.pause(); } };
+    const state = AppState.addEventListener('change', next => { active = next === 'active'; if (!active) hush(); });
+    const timer = setInterval(() => {
+      if (!player || !active) return;
+      const target = wanted.current * heard.current;
+      const step = TICK / (target > volume ? FADE_IN : FADE_OUT) * Math.max(loudest, 0.01);
+      volume = target > volume ? Math.min(target, volume + step) : Math.max(target, volume - step);
+      player.volume = volume;
+      if (volume > 0 && !player.playing) player.play();
+      if (volume === 0 && player.playing) player.pause();
+    }, TICK);
+    return () => { clearInterval(timer); state.remove(); hush(); player?.remove(); player = null; };
+  }, [source, loudest, wanted]);
+}

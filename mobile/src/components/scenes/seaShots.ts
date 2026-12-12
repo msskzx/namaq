@@ -34,6 +34,12 @@ export function shotAt(look: number, recited = 0): Shot {
   return shot;
 }
 
+export function ambience(look: number): number {
+  'worklet';
+  const shot = shotAt(look);
+  return (0.25 + 0.75 * shot.wind) * (1 - shot.night);
+}
+
 type SeaColour = keyof typeof SEA_ART.sea;
 export const SEA_COLOURS = Object.fromEntries(Object.entries(SEA_ART.sea).map(([name, hex]) => {
   const { r, g, b } = parseHex(hex);
