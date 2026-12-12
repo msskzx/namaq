@@ -209,8 +209,7 @@ the sources disagree on as settled.
 - **Wrong choices come from the part of the Quran the quiz is set to** (owner, 2026-11-19): a juz 30
   quiz offers no surah or ayah of juz 29. A kind whose choices are places checks them against the scope,
   as `whichSurah`, `tafsirQuiz`, `meaningQuiz` and `compareQuiz` do; `giveaway.test.ts` checks it.
-- **A question about a man offers men, one about a woman offers women** (owner, 2026-11-19; it was in
-  `docs/quiz-question-review.md` only, so the code-built kinds missed it): every person or name a choice
+- **A question about a man offers men, one about a woman offers women** (owner, 2026-11-19): every person or name a choice
   holds is of the asked person's sex («أم المساكين» is never offered for al-Zubayr). The Prophet's ﷺ
   names are never a wrong choice; they are asked about on their own. Each kind's test checks both.
 - **Each thing about a person is its own kind and its own interest** (owner, 2026-11-19): kunya, laqab,
@@ -227,28 +226,12 @@ the sources disagree on as settled.
 - **A kind reads no whole book to ask one question** (owner, 2026-12-07): data-only work goes in
   `quizPools()` at build time; `shared/quiz/firstQuestion.test.ts` holds it ([docs/plans/quiz-pools.md](docs/plans/quiz-pools.md)).
 
-- Quiz candidates and review decisions are authored under `data/quiz/` and
-  projected into PostgreSQL. Whenever an agent generates or changes the bank,
-  it must follow [docs/quiz-question-review.md](docs/quiz-question-review.md),
-  resolve every pending question, run `npm run quiz:validate`, dry-run
-  `npm run quiz:project`, inspect the diff, and only then apply it.
-
 ## Local verification
 
-- For local dev, follow [docs/local-setup.md](docs/local-setup.md). It requires
-  running PostgreSQL **and** Neo4j instances. Real credentials for both live in
-  `.env` at the repo root; each git worktree needs its own `.env` symlinked to that
-  file (`ln -s <main-checkout>/.env .env`, where `<main-checkout>` is the
-  absolute path of the primary clone) — check for this symlink before
-  assuming infra is unavailable. Seed/sync commands
-  (`npm run seed:*`, `npm run people:sync`, `npm run battles:sync`)
-  should work once it's in place. Only say local verification isn't
-  possible if the symlink is present and the commands still fail.
-- The PostgreSQL and Neo4j databases behind `.env` are **preview databases**,
-  not production. Writes, deletes and re-imports against them are fine when the
-  user asks for them. Still go through the sync scripts where one exists (see
-  Data model), and do not print or read credentials out of `.env` to do it:
-  run the project's own scripts, which load it themselves.
+- The repo no longer fills the website's PostgreSQL or Neo4j (owner, 2026-12-12: one source, `data/`, and one
+  pipeline, the app's). The seeds, syncs, imports and projections that wrote them were removed; their last version
+  is commit `2e85fa70`. The website code that reads those databases stays, frozen, until release 2 rebuilds the
+  site on the app's data.
 - For the phone app, use `npm run phone` (see Testing), not a browser tool.
   On the website, use browser computer-use (screenshots, clicking, typing) only
   when the user asks for it or to check what lint, tsc and the tests can't,
@@ -427,11 +410,6 @@ fails a size given to Quran words outside the module.
 
 ## Data model
 
-- Person data has two sources of truth: PostgreSQL (profiles, search) and
-  Neo4j (graph nodes/relationships), linked by `slug`. Don't edit one
-  without the other — go through the canonical people pipeline
-  (`scripts/people/syncCanonicalPeople.ts`, `npm run people:sync` /
-  `npm run people:validate`) so both stay in sync.
 - A battle participation splits two questions. Whether the person was there is
   the relation (`PARTICIPATED_IN` or `ABSENT_FROM`); what happened to them there
   is the status, and each relation admits only its own statuses, which
@@ -439,26 +417,11 @@ fails a size given to Quran words outside the module.
   remarks on it. A participation's `summary` carries what the person did in the
   source's own wording, cited like any other value
   ([ADR 0013](docs/adr/0013-separate-attendance-from-outcome.md)).
-- `npm run graph:layout -- --apply` (graphRank/clusterId/layoutX/layoutY)
-  computes centrality over **every** unified-graph edge, regardless of
-  relationship type (`src/lib/fetchUnifiedGraph.ts`'s `MATCH (a)-[r]->(b)`,
-  untyped). Any
-  change to graph structure — new people, new relations, or especially a
-  new relation *type* connecting many nodes (e.g. the COMPANION_OF edges
-  added 2026-08-23) — shifts the ranks and the unified layout. Re-run it
-  (dry run first, review the diff, then `--apply`) after seeding any such
-  change; skipping this leaves ranks/layout stale relative to the graph
-  they're supposed to describe.
-
 ## Data pipelines
 
-- [docs/data-pipelines.md](docs/data-pipelines.md) describes how data reaches
-  the app: the three hand-authored paths (seed files under `prisma/`, history
-  batches under `data/history/`, graph seeds under `neo4j/`), which of them
-  write to PostgreSQL and which write straight to Neo4j, and which syncs are
-  one-way. Read it before authoring or applying a canonical change. Two of the
-  seed paths look live and are not: `prisma/personSeedData.ts` is no longer
-  imported, and battle participations are not seeded at all.
+- [docs/data-pipelines.md](docs/data-pipelines.md) describes how data reaches the app: files in `data/`, the
+  checks, the SQLite check (`npm run data:check`) and the builders that write the files the app reads
+  (`scripts/build/appFiles.ts` lists them). Read it before authoring or applying a data change.
 
 ## Historical evidence data
 
@@ -505,40 +468,7 @@ fails a size given to Quran words outside the module.
   counts (sentences, covered, not modeled, unresolved names) in the work's `summary.md`.
   Every sentence is either covered by a span or listed as not modeled; none is silently
   dropped.
-- Files are the source of truth; the database holds a copy. Change the files and
-  re-import, never edit the database directly. `npm run history:validate --
-  <batch dir>` before proposing a batch, and `npm run history:import -- <batch
-  dir>` for a dry run. Import applies only the revision recorded as approved in
-  `batch.json`, so any edit after approval needs approving again.
-- Abu Ubaydah, Talhah and al-Zubayr have no seed entries at all: the catalog holds their
-  fields, titles, participations, Qur'an links and their one cited relation, and
-  `npm run catalog:project` / `catalog:project-graph` write them. Everyone else
-  still comes from the seeds, so both paths are live at once.
-- The catalog wins over a database row, always. `data/` is the authority and a
-  row is a copy of it (ADR 0010), so nothing a store holds is evidence of
-  anything. For a person no seed file declares, `catalog:project` and
-  `catalog:project-graph` make the stores match the files outright: values are
-  overwritten, and a title, Qur'an link, participation or person relation the
-  store holds and the catalog does not is removed. While a seed file still
-  describes someone, the catalog only adds to them and reports the difference,
-  since the seed is that subject's author until its entry is deleted. Every
-  change is printed, and `--apply` is what writes.
-- **Seed files are a checklist, never a source.** The people, battle and event
-  seeds under `prisma/` and `neo4j/` were extracted from Siyar A'lam al-Nubala'
-  by an earlier agent without citations, so their values are mostly right and
-  stand on nothing. Read them to learn which subjects exist and which fields a
-  subject is claimed to have, then look for each in the source. Never carry a
-  value into the catalog because a seed file has it.
-- **A multi-volume source needs `volumeNumber` on the account (or `volumeNumber`
-  on a page, if the entry itself crosses a binding), or the entry is imported
-  with no volume at all.** `importBatch.ts` only links a page to a volume
-  through that declared number; it never infers one from where the printed
-  page falls inside a volume's range. An account missing the field still
-  imports cleanly — `history:validate` raises no issue — but the reader then
-  files it under "entries with no assigned volume" instead of the book's own
-  contents, which is easy to miss on a long source page. Check the new
-  entry's `extractionUrl`/printed page against the source's declared volumes
-  in `batch.json` and set the field before approving.
+- Files are the source of truth. Run `npm run history:validate -- <batch dir>` before proposing a batch.
 - A carried value that no batch supports yet is marked `legacy-unreviewed`.
   That is a real state, not a failure: it says the value is in use and its
   evidence is still owed. Where the source is silent, leave the marker rather
@@ -554,8 +484,7 @@ fails a size given to Quran words outside the module.
   since what it prints is what the batch walked past.
 - Two separate actions gate a batch, and neither implies the other.
   **Approving for publication** records the current revision in `batch.json`'s
-  approval block, which is what lets `npm run history:import -- --apply` write.
-  It says the batch may be published and says nothing about anyone having read
+  approval block. It says the batch may be published and says nothing about anyone having read
   it. **Marking reviewed** sets every claim's `reviewStatus` after someone
   compares the batch against its source. Only the user's explicit instruction
   to “mark this batch as reviewed” authorizes `npm run history:review -- <batch

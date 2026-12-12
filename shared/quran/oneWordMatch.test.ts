@@ -8,12 +8,10 @@ const SCREENS = ['mobile/src', 'src', 'shared'];
 const RULE = /^shared\/(quran|data)\//;
 const ALLOWED: Record<string, string> = {
   'shared/tarajimGroups.ts': 'people\'s names in the tarajim lists, not Quran words',
-  'src/lib/graphIntegrity.ts': 'people\'s names in the graph checks',
   'src/lib/model/hadithView.ts': 'a hadith\'s «قال» lead, not Quran words',
   'src/lib/model/name.ts': '«ابن» in people\'s names',
   'src/lib/model/span.ts': 'marks in book text spans, not Quran words',
   'src/lib/model/tabaqa.ts': 'people\'s names',
-  'src/lib/quiz/generate.ts': 'people\'s names in the catalog quiz',
   'src/lib/subjectSearch.ts': 'the website search over subjects',
   'shared/bookReader.ts': 'finding a quote in a book\'s text',
   'shared/events/lifeTimeline.ts': 'event text in the life timeline',

@@ -12,12 +12,12 @@ export interface Cited<T> {
   readonly claims: Provenance;
 }
 
-/** Keys are Prisma `Person` column names; scripts/data/projectCatalog.ts writes them by key. */
+/** Keys are Prisma `Person` column names. */
 /**
  * A person's sex, which the sources state plainly (رجل, امرأة, a martyr roster
  * counted as أربعة عشر رجلا) and which the graph needs: SON pairs with FATHER
  * or MOTHER and FATHER with SON or DAUGHTER, and nothing in a relation's text
- * says which. See src/lib/catalog/relations.ts.
+ * says which.
  */
 export const SEXES = ['MALE', 'FEMALE'] as const;
 export type Sex = (typeof SEXES)[number];
