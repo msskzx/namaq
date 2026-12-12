@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { ScanSearch } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { lemmasAtMushafWord } from '@shared/quran/words';
@@ -22,7 +22,7 @@ import WordChips from '@/ui/WordChips';
 import { SheetWord } from './WordSheet';
 import { FEATURE_ICON } from './featureIcons';
 import Pager from '@/ui/Pager';
-import { SheetHead } from '@/ui/SheetHead';
+import { SheetHead, useSheetHead } from '@/ui/SheetHead';
 
 export type AyahPart = 'tafsir' | 'irab' | 'meaning' | 'balagha' | 'readings' | 'trees' | 'compare' | 'places';
 export type AyahSheetOpen = { key: string; part: AyahPart; word?: number };
@@ -99,7 +99,16 @@ function PartBody({ part, ayahKey: key, word, onWord, onClose, palette }: { part
       const lemmas = lemmasAtMushafWord(wordData, key, word);
       return lemmas.length
         ? <SheetWord key={word} lemmas={lemmas} onOpen={onClose} palette={palette} />
-        : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', paddingHorizontal: 18 }}>لا مواضع لهذه الكلمة في معجم الكلمات.</Text>;
+        : <NoPlaces palette={palette} />;
     }
   }
+}
+
+function NoPlaces({ palette }: { palette: Palette }) {
+  return (
+    <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
+      {useSheetHead()}
+      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>لا مواضع لهذه الكلمة في معجم الكلمات.</Text>
+    </ScrollView>
+  );
 }

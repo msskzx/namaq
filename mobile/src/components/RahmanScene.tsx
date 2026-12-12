@@ -15,13 +15,13 @@ import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
-import Card from '@/ui/Card';
+import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
 import LoadingDots from '@/ui/LoadingDots';
 import { goTo } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
-import { dark, ForcePalette, RAHMAN_ART, RAHMAN_PAPER, type Palette } from '@/lib/theme';
+import { dark, ForcePalette, PAGE_GUTTER, RAHMAN_ART, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, HADITH_SIZES, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
 import { useLater } from '@/lib/hooks/useLater';
 
@@ -138,14 +138,16 @@ export function rahmanTeaser(): { by: string; words: Passage; source: string } |
   return teaser ? { by: 'السعدي', words: teaser.words, source: `تيسير الكريم الرحمن ص ${num(teaser.page)}` } : null;
 }
 
-export function RahmanCard({ palette, width, onPress, sources = false }: { palette: Palette; width: number; onPress?: () => void;
-  sources?: boolean }) {
+export function RahmanCard({ palette, width, onPress, sources = false, bleed = false }: { palette: Palette; width: number; onPress?: () => void;
+  sources?: boolean; bleed?: boolean }) {
   const teaser = rahmanTeaser();
+  const inside = useInsideCard();
+  const cover = <RahmanCover width={width} />;
   const body = (
     <View style={{ gap: 10 }}>
-      <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip><RahmanCover width={width} /></Card></View>
+      {bleed ? (inside ? cover : <Card palette={palette} pad={0} clip bleed>{cover}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{cover}</Card></View>}
       {teaser ? (
-        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
+        <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>
           <Text style={{ color: palette.ink }}>{teaser.by}: </Text>«<Preserved passage={teaser.words} quran={palette.quote} selectable={false} />»
           <Text style={{ color: palette.muted, fontSize: 14 }}> {teaser.source}</Text>
         </Text>

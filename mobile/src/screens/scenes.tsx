@@ -23,10 +23,10 @@ export default function ScenesScreen() {
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 4, paddingBottom: bottom + 16, gap: 24 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>مشاهد</Text>
         <View style={{ gap: 6 }}>
-          <DarkSeaCard cover palette={palette} onPress={openDarkSea} />
+          <DarkSeaCard cover bleed palette={palette} onPress={openDarkSea} />
           <SourceLine sources={darkSeaSourceList()} palette={palette} />
         </View>
-        <RahmanCard palette={palette} width={Math.min(width - 32, 440)} onPress={openRahman} sources />
+        <RahmanCard palette={palette} width={width} bleed onPress={openRahman} sources />
       </ScrollView>
     </View>
   );
