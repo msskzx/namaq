@@ -91,7 +91,7 @@ function Pinned({ index, here, scroll, height, children }: { index: number; here
   children: React.ReactNode }) {
   const style = useAnimatedStyle(() => {
     const at = Math.min(scroll.get(), LAST * height);
-    return { transform: [{ translateY: at - index * height }], opacity: clamp(1 - Math.abs(at / height - index) * 1.8) };
+    return { opacity: clamp(1 - Math.abs(at / height - index) * 2.5) };
   });
   return (
     <View style={{ height }}>
