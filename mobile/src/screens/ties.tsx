@@ -16,7 +16,7 @@ import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson, openBattle } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
-import { findPerson, personName, unvowelled } from '@/lib/tarajim';
+import { findPerson, personName, titleLabel, unvowelled } from '@/lib/tarajim';
 import TiesRing, { TieSheet, tiesOf } from '@/components/TiesRing';
 import { Credit } from '@/components/Credit';
 
@@ -70,7 +70,7 @@ export default function TiesScreen() {
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{person.sex === 'FEMALE' ? 'ألقابها وأوصافها' : 'ألقابه وأوصافه'}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {person.titles.map(title => (
-              <Chip key={title.title} label={title.name} on={false} palette={palette}
+              <Chip key={title.title} label={titleLabel(title)} on={false} palette={palette}
                 onPress={title.shared ? () => goTo({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
             ))}
           </View>

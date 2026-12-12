@@ -19,7 +19,7 @@ import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { type Palette } from '@/lib/theme';
-import { personName, sentenceName, unvowelled } from '@/lib/tarajim';
+import { personName, sentenceName, titleLabel, unvowelled } from '@/lib/tarajim';
 import { bareName } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLife } from '@/lib/life';
@@ -267,7 +267,7 @@ function PersonHero({ person, palette, linked: asked }: { person: AppPerson; pal
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {laqabs.map(laqab => <Chip key={laqab} label={laqab} on={false} small role="text" accessibilityLabel={`لقب${suffixOf(person)} ${laqab}`} palette={palette} />)}
             {person.titles.map(title => (
-              <Chip key={title.title} label={title.name} on={false} small role={linked && title.shared ? 'button' : 'text'} palette={palette}
+              <Chip key={title.title} label={titleLabel(title)} on={false} small role={linked && title.shared ? 'button' : 'text'} palette={palette}
                 onPress={linked && title.shared ? () => goTo({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
             ))}
           </View>

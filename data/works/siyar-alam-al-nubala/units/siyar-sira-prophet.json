@@ -999,6 +999,56 @@
       "layer": "MAIN",
       "exact": "رافع بن مالك",
       "prefix": "ونقيب بني زريق: "
+    },
+    {
+      "id": "nq_awf",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "ونقيب بني عوف بن الخزرج: عبادة بن الصامت"
+    },
+    {
+      "id": "nq_awf_alt",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "وبعضهم جعل بدل عبادة بن الصامت خارجة بن زيد"
+    },
+    {
+      "id": "nq_kharijah_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "252",
+      "layer": "MAIN",
+      "exact": "خارجة بن زيد",
+      "prefix": "بدل عبادة بن الصامت "
+    },
+    {
+      "id": "nq_dhahabi_left",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "254",
+      "layer": "MAIN",
+      "exact": "قلت: تركت النقباء لأنهم قد تقدموا."
+    },
+    {
+      "id": "nq_rifaah",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "254",
+      "layer": "MAIN",
+      "exact": "رفاعة بن عبد المنذر -وعده ابن إسحاق نقيبا عوض أبي الهيثم بن التيهان-"
+    },
+    {
+      "id": "nq_rifaah_n",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "254",
+      "layer": "MAIN",
+      "exact": "رفاعة بن عبد المنذر",
+      "prefix": "ومن بني عمرو بن عوف: "
     }
   ],
   "reports": [
@@ -1454,6 +1504,27 @@
         "mention": "nq_m_kaab"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "nq_r_alt",
+      "unit": "siyar-sira-prophet",
+      "ordinal": 37,
+      "voice": "REPORTED_ANONYMOUS",
+      "origin": {
+        "mention": "nq_m_some"
+      },
+      "chainState": "DEFERRED"
+    },
+    {
+      "id": "nq_r_rifaah",
+      "unit": "siyar-sira-prophet",
+      "ordinal": 38,
+      "voice": "AUTHOR",
+      "voiceBasis": "nq_dhahabi_left",
+      "origin": {
+        "workAuthor": true
+      },
+      "chainState": "COMPLETE"
     }
   ],
   "statements": [
@@ -1859,6 +1930,30 @@
         "nq_ashhal"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "nq_st_awf",
+      "report": "nq_r",
+      "spans": [
+        "nq_awf"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "nq_st_awf_alt",
+      "report": "nq_r_alt",
+      "spans": [
+        "nq_awf_alt"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "nq_st_rifaah",
+      "report": "nq_r_rifaah",
+      "spans": [
+        "nq_rifaah"
+      ],
+      "role": "AUTHOR_REPORT"
     }
   ],
   "mentions": [
@@ -2580,6 +2675,41 @@
       "id": "nq_m5",
       "parent": "nq_ashhal",
       "exact": "أسيد بن حضير",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m_some",
+      "parent": "nq_awf_alt",
+      "exact": "بعضهم",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "nq_m6",
+      "parent": "nq_awf",
+      "exact": "عبادة بن الصامت",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m7",
+      "parent": "nq_awf_alt",
+      "exact": "خارجة بن زيد",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m8",
+      "parent": "nq_ashhal",
+      "exact": "أبو الهيثم",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "nq_m9",
+      "parent": "nq_rifaah",
+      "exact": "رفاعة بن عبد المنذر",
       "occurrence": 1,
       "role": "SUBJECT"
     }
@@ -3469,6 +3599,54 @@
         {
           "span": "siyar-v4-74-usayd#sp_us_ishaq_name",
           "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i6",
+      "mention": "nq_m6",
+      "agent": "ubadah-ibn-al-samit",
+      "basis": [
+        {
+          "span": "siyar-v5-1-ubadah-ibn-al-samit#n1",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i7",
+      "mention": "nq_m7",
+      "agent": "kharijah-ibn-zayd",
+      "basis": [
+        {
+          "span": "nq_kharijah_n",
+          "role": "NASAB"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i8",
+      "mention": "nq_m8",
+      "agent": "abu-al-haytham-ibn-at-tayyihan",
+      "basis": [
+        {
+          "span": "siyar-v4-22-abu-al-haytham#sp_ah_kunya",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "nq_i9",
+      "mention": "nq_m9",
+      "agent": "rifaah-ibn-abd-al-mundhir",
+      "basis": [
+        {
+          "span": "nq_rifaah_n",
+          "role": "NASAB"
         }
       ],
       "status": "PROPOSED"
@@ -4570,6 +4748,68 @@
         "nq_st_ashhal"
       ],
       "status": "PROPOSED"
+    },
+    {
+      "id": "nq_a6",
+      "subject": "nq_m6",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_awf"
+        ]
+      },
+      "restsOn": [
+        "nq_st_awf",
+        "nq_st_awf_alt"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "nq_a7",
+      "subject": "nq_m7",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_awf_alt"
+        ]
+      },
+      "restsOn": [
+        "nq_st_awf_alt"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "nq_a8",
+      "subject": "nq_m8",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_ashhal"
+        ]
+      },
+      "restsOn": [
+        "nq_st_ashhal",
+        "nq_st_rifaah"
+      ],
+      "status": "DISPUTED"
+    },
+    {
+      "id": "nq_a9",
+      "subject": "nq_m9",
+      "predicate": "title",
+      "value": {
+        "classified": "naqib",
+        "spans": [
+          "nq_rifaah"
+        ]
+      },
+      "restsOn": [
+        "nq_st_rifaah"
+      ],
+      "status": "DISPUTED"
     }
   ]
 }
