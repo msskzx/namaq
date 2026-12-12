@@ -53,6 +53,7 @@ export type ChoiceQuestion = {
   wholePassage?: string;
   passageWords?: readonly BookPiece[];
   promptWords?: readonly BookPiece[];
+  choiceWords?: Record<string, readonly BookPiece[]>;
   wholeWords?: readonly BookPiece[];
   ways?: { texts: string[]; asked: number; key?: string; at?: number };
   quranChoices?: boolean;

@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { openingCut, siraQuestions, tailCut } from './sira';
 import { bookText } from '../bookText';
+import { momentPiece } from '../hadith/reportText';
 import { GOES_ON } from './choiceKinds';
 import storiesData from '../data/events/stories.json';
 import { dataOf } from '../appData';
 import type { AppStory } from '../stories/story';
+import { surahName } from '../quran/surahNames';
 
 const STORIES = dataOf(storiesData) as AppStory[];
-import { surahName } from '../quran/surahNames';
 
 const questions = siraQuestions(() => 0.42);
 const byKey = (key: string) => questions.find(question => question.key === `SIRA:${key}`)!;
@@ -65,12 +66,36 @@ describe('the sira and battles quiz', () => {
       expect(openings.every(opening => moments.some(moment => moment.text.trimStart().startsWith(opening))), question.key).toBe(true);
       expect(moments[Number(at) + 1].text.trimStart().startsWith(right(question.key.slice('SIRA:'.length)).replace(GOES_ON, '')), question.key).toBe(true);
       expect(question.choices.some(choice => moments.some(moment => moment.title === choice.labelArabic)), question.key).toBe(false);
+      for (const choice of question.choices) {
+        const drawn = question.choiceWords![choice.value].map(piece => ('words' in piece ? bookText(piece.words.text) : piece.mark)).join('');
+        expect(drawn, question.key).toBe(choice.labelArabic);
+      }
     }
+  });
+
+  it('never cuts inside a Quran quote: every shown end and every choice holds each ﴿ with its ﴾', () => {
+    const balanced = (text: string) => (text.match(/﴿/g) ?? []).length === (text.match(/﴾/g) ?? []).length;
+    const next = questions.filter(question => question.key.startsWith('SIRA:next:'));
+    expect(next.some(question => [question.promptArabic, ...question.choices.map(choice => choice.labelArabic)].some(text => text.includes('﴿')))).toBe(true);
+    for (const question of next) {
+      expect(balanced(question.promptArabic), question.key).toBe(true);
+      for (const choice of question.choices) expect(balanced(choice.labelArabic), `${question.key}: ${choice.labelArabic}`).toBe(true);
+    }
+    const quoted = 'فَأَنْزَلَ اللهُ السُّورَةَ: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا لا تَتَّخِذُوا عَدُوِّي وَعَدُوَّكُمْ أَوْلِيَاءَ تُلْقُونَ إِلَيْهِمْ بِالْمَوَدَّةِ﴾ إِلَى قَوْلِهِ فَقَدْ ضَلَّ سَوَاءَ السَّبِيلِ';
+    expect(openingCut(quoted).endsWith('بِالْمَوَدَّةِ﴾')).toBe(true);
+  });
+
+  it('makes book words of a moment only from its own opening or end, never from a string the report does not hold', () => {
+    const report = STORIES.find(story => story.reports[0]?.moments.length)!.reports[0];
+    const text = report.moments[0].text.trim();
+    expect(bookText(momentPiece(report, 0, text.slice(0, 10)).text)).toBe(text.slice(0, 10));
+    expect(() => momentPiece(report, 0, 'قال رسول الله')).toThrow();
+    expect(() => momentPiece(report, 0, text.slice(5, 20))).toThrow();
   });
 
   it('cuts an opening at a pause once it has a few words, and a long end after a pause, short enough to show unfolded', () => {
     const long = 'أ ب ت ث ج ح، خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي';
-    expect(openingCut(long)).toBe('أ ب ت ث ج ح');
+    expect(openingCut(long)).toBe('أ ب ت ث ج ح،');
     expect(tailCut(`${long}، ${long}، ${long}، ${long}`)).toBe(`${long}، ${long}`);
     expect(openingCut('قصير جدا')).toBe('قصير جدا');
   });

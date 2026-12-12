@@ -2,7 +2,8 @@ import storiesDataFile from '../data/events/stories.json';
 import battlesData from '../data/battles/battles.json';
 import type { AppBattle, AppCite, AppPersonLink } from '../battles/battle';
 import { rangeName, type AppReport, type AppStory } from '../stories/story';
-import { reportPiece } from '../hadith/reportText';
+import { momentPiece } from '../hadith/reportText';
+import type { BookPiece } from '../bookText';
 import surahRows from '../data/quran/surahs.json';
 import { SURAH_NAMES } from '../quran/surahNames';
 import { shuffle, type Random } from './random';
@@ -85,21 +86,29 @@ const TAIL_LETTERS = 150;
 
 const wordEnds = (text: string) => [...text.matchAll(/\S+/g)].map(match => ({ from: match.index, to: match.index + match[0].length, word: match[0] }));
 
+const quranSpans = (text: string) => [...text.matchAll(/﴿[^﴾]*(?:﴾|$)/g)].map(match => ({ from: match.index, to: match.index + match[0].length }));
+const quoteAround = (text: string, at: number) => quranSpans(text).find(span => at > span.from && at < span.to);
+
 export function openingCut(text: string): string {
-  const words = wordEnds(text);
-  if (words.length <= OPENING_MOST) return text.trim();
+  const whole = text.trim();
+  const words = wordEnds(whole);
+  if (words.length <= OPENING_MOST) return whole;
   const pause = words.findIndex((word, i) => i + 1 >= OPENING_FROM && i < OPENING_MOST && PAUSE.test(word.word));
-  const last = words[pause >= 0 ? pause : OPENING_PLAIN - 1];
-  return text.slice(words[0].from, pause >= 0 ? last.to - 1 : last.to);
+  const end = words[pause >= 0 ? pause : OPENING_PLAIN - 1].to;
+  const quote = quoteAround(whole, end);
+  return whole.slice(0, quote ? (words.find(word => word.to >= quote.to)?.to ?? whole.length) : end);
 }
 
 export function tailCut(text: string): string {
   const whole = text.trimEnd();
   const words = wordEnds(whole);
   const fits = (i: number) => whole.length - words[i].from <= TAIL_LETTERS;
+  const outside = (i: number) => !quoteAround(whole, words[i].from);
   if (fits(0)) return whole.trimStart();
-  const after = words.findIndex((_, i) => i > 0 && fits(i) && words.length - i >= TAIL_FROM && PAUSE.test(words[i - 1].word));
-  return whole.slice(words[after >= 0 ? after : words.findIndex((_, i) => fits(i))].from);
+  const after = words.findIndex((_, i) => i > 0 && fits(i) && outside(i) && words.length - i >= TAIL_FROM && PAUSE.test(words[i - 1].word));
+  const plain = words.findIndex((_, i) => fits(i) && outside(i));
+  const start = after >= 0 ? after : plain >= 0 && words.length - plain >= TAIL_FROM ? plain : words.findLastIndex((word, i) => i <= plain && outside(i));
+  return whole.slice(words[Math.max(start, 0)].from);
 }
 
 const bareText = (text: string) => text.split(/\s+/).map(bareWord).join(' ').replace(/[^ء-ي ]/g, '');
@@ -116,7 +125,12 @@ function next(name: string, key: string, report: AppReport, random: Random) {
     const seen = new Set([bareText(openings[i + 1])]);
     const wrong = labels.filter((label, at) => at !== i && at !== i + 1 && !said.includes(bareText(openings[at])) && !seen.has(bareText(openings[at])) && !!seen.add(bareText(openings[at])));
     const question = ask(`next:${key}:${i}`, `${lead}${tail}\nفي ${name}، ما الذي جاء بعد هذا مباشرة؟`, labels[i + 1], wrong, [{ text: '', cite: report.cite, url: report.url }], { view: 'story', slug: key }, random);
-    return question && { ...question, promptWords: [...(lead ? [{ mark: lead }] : []), { words: reportPiece(report, tail) }] };
+    const words = (value: string): BookPiece[] => {
+      const at = labels.indexOf(question!.choices.find(choice => choice.value === value)!.labelArabic);
+      return [{ words: momentPiece(report, at, openings[at]) }, ...(labels[at] === openings[at] ? [] : [{ mark: GOES_ON }])];
+    };
+    return question && { ...question, promptWords: [...(lead ? [{ mark: lead }] : []), { words: momentPiece(report, i, tail) }],
+      choiceWords: Object.fromEntries(question.choices.map(choice => [choice.value, words(choice.value)])) };
   });
 }
 
