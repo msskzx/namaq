@@ -72,9 +72,11 @@ export function PictureRefs({ sources, palette }: { sources: Source[]; palette: 
 }
 
 export default function CardShare({ label = 'شارك البطاقة', head, sources, palette, pad, gap, children }: { label?: string; head?: React.ReactNode;
-  sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; children: React.ReactNode }) {
+  sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number;
+  children: React.ReactNode | ((inner: number) => React.ReactNode) }) {
+  const side = typeof pad === 'number' ? pad : Array.isArray(pad) ? pad[1] : 0;
   return <IconButton name="شارك" Icon={Send} label={label} onPress={() => shareCard({ content: width => (
-    <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap}>{children}</CardPicture>
+    <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap}>{typeof children === 'function' ? children(width - 2 * side) : children}</CardPicture>
   ) })} />;
 }
 

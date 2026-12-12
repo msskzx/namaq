@@ -36,12 +36,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:35](../../mobile/src/screens/ties.tsx#L35) |
-|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:55](../../mobile/src/screens/ties.tsx#L55) |
-|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:56](../../mobile/src/screens/ties.tsx#L56) |
-|  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/ties.tsx:57](../../mobile/src/screens/ties.tsx#L57) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:65](../../mobile/src/screens/ties.tsx#L65) |
-|  | (onPress) | [كل التراجم](people.md) | [screens/ties.tsx:74](../../mobile/src/screens/ties.tsx#L74) |
+| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:37](../../mobile/src/screens/ties.tsx#L37) |
+|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:57](../../mobile/src/screens/ties.tsx#L57) |
+|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:58](../../mobile/src/screens/ties.tsx#L58) |
+|  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/ties.tsx:59](../../mobile/src/screens/ties.tsx#L59) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:71](../../mobile/src/screens/ties.tsx#L71) |
+|  | (onPress) | [كل التراجم](people.md) | [screens/ties.tsx:80](../../mobile/src/screens/ties.tsx#L80) |
 
 ## Sheets
 

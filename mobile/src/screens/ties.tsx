@@ -11,12 +11,14 @@ import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import { CardWithRow } from '@/ui/Card';
+import CardShare, { ShareHead } from '@/ui/CardShare';
+import SaveButton from '@/ui/SaveButton';
 import { Milestone, Link2, Network } from 'lucide-react-native';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson, openBattle } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
-import { findPerson, personName, titleLabel, unvowelled } from '@/lib/tarajim';
+import { findPerson, personName, sentenceName, titleLabel, unvowelled } from '@/lib/tarajim';
 import TiesRing, { TieSheet, tiesOf } from '@/components/TiesRing';
 import { Credit } from '@/components/Credit';
 
@@ -55,6 +57,10 @@ export default function TiesScreen() {
           <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => openPerson(person.slug)} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
           <IconButton name="الصلة" Icon={Link2} label={person.sex === 'FEMALE' ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
+          <SaveButton saves={{ kind: 'ties', item: person.slug, text: `${person.sex === 'FEMALE' ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }} />
+          <CardShare label={`شارك صلات ${sentenceName(person)}`} head={<ShareHead title={sentenceName(person)} sub="الصلات" palette={palette} />} palette={palette}>
+            {inner => <TiesRing slug={person.slug} width={inner} palette={palette} />}
+          </CardShare>
         </>}>
         <TiesRing slug={person.slug} width={drawW} palette={palette} onPick={go} onShow={setShown} />
         {battles.length > 0 && <>
