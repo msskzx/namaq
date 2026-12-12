@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayStart, feedBooks, LIST_KINDS, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, prayerSoon } from './homeFeed';
+import { dayStart, feedBooks, LIST_KINDS, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, placeLate, prayerSoon } from './homeFeed';
 import { DRAWN_KINDS, FEED_CARD_KINDS, INTERESTS, onWebsite, PHONE_ONLY_KINDS, type FeedCardKind } from './interests';
 import type { PrayerDay } from './prayer';
 
@@ -51,6 +51,13 @@ describe('the prayer card', () => {
     expect(insertAt([0, 400, 900, 1500], 844)).toBe(2);
     expect(insertAt([0, 400], 844)).toBe(2);
     expect(insertAt([900], 844)).toBe(0);
+  });
+
+  it('keeps a late card the reader may have seen, and drops one still below the screen once it is no longer wanted', () => {
+    const below = (key: string) => key === 'old-below';
+    const held = [{ key: 'old-above', after: null }, { key: 'old-below', after: 'x' }, { key: 'kept', after: 'y' }];
+    expect(placeLate(held, [{ key: 'kept' }, { key: 'new' }], below, 'z')).toEqual([
+      { key: 'old-above', after: null }, { key: 'kept', after: 'y' }, { key: 'new', after: 'z' }]);
   });
 
 });

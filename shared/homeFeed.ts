@@ -40,6 +40,15 @@ export function insertAt(tops: readonly number[], screenBottom: number): number 
   return at === -1 ? tops.length : at;
 }
 
+export type Placed<T extends { key: string }> = T & { after: string | null };
+
+export function placeLate<T extends { key: string }>(held: readonly Placed<T>[], wanted: readonly T[], below: (key: string) => boolean, after: string | null): Placed<T>[] {
+  const want = new Set(wanted.map(card => card.key));
+  const kept = held.filter(card => want.has(card.key) || !below(card.key));
+  const have = new Set(held.map(card => card.key));
+  return [...kept, ...wanted.filter(card => !have.has(card.key)).map(card => ({ ...card, after }))];
+}
+
 export const allVirtues = <P extends { slug: string; virtues: readonly unknown[] }>(people: readonly P[]) =>
   people.flatMap(person => person.virtues.map((_, index) => ({ person, index })));
 

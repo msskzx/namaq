@@ -20,8 +20,8 @@ import peoplePairs from '@shared/peoplePairs.json';
 import feedItemLists from '@shared/feedLists.json';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
-import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
+import { backToVisit, growPicks, savedOfSlot, savedSince, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -1049,6 +1049,7 @@ function PrayerPost({ prayer, times, palette }: { prayer: Exclude<PrayerKey, 'su
 }
 
 type Soon = { key: string; prayer: Exclude<PrayerKey, 'sunrise'>; times: PrayerDay };
+type Late = { key: string; soon: Soon } | { key: string; item: SavedItem };
 
 function soonNow(): Soon | null {
   const place = prayerPlace.get();
@@ -1744,23 +1745,38 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const renderedKey = rendered.join('\n');
   useOnChange([renderedKey, shown], () => { if (renderedKey && shown) markFeedSeen(renderedKey.split('\n')); });
   const soon = usePrayerSoon();
-  const [cards, setCards] = useState<(Soon & { after: string | null })[]>(() => (soon ? [{ ...soon, after: null }] : []));
+  const savedNow = useSyncExternalStore(subscribeBookmarks, readBookmarks);
+  const savedAtVisit = useMemo(() => new Set([...saved, ...savedCards].map(item => item.id)), [saved, savedCards]);
+  const shownIds = new Set(rendered);
+  const inFeed = (item: SavedItem) => {
+    const kind = bookmarkKind(item);
+    if (kind === 'card') { const card = cardOfBookmark(item.id); return !!card && shownIds.has(`${card.kind}:${card.item}`); }
+    if (kind === 'tree') return shownIds.has(item.id) || treeList().some(piece => shownIds.has(piece.id) && aliasesOf(piece).includes(item.id));
+    if (kind === 'compare') return [...shownIds].some(id => savedAs(id, [item]).length > 0);
+    return false;
+  };
+  const savedLater = only ? [] : savedSince(shownBookmarks(savedNow), savedAtVisit, inFeed);
+  const wanted: Late[] = [...(soon ? [{ key: `pr${soon.key}`, soon }] : []), ...savedLater.map(item => ({ key: `ns${item.id}`, item }))];
+  const wantedKey = wanted.map(card => card.key).join('\n');
+  const [late, setLate] = useState<{ visit: number; cards: Placed<Late>[] }>(() => ({ visit, cards: soon ? [{ key: `pr${soon.key}`, soon, after: null }] : [] }));
+  if (late.visit !== visit) setLate({ visit, cards: soon ? [{ key: `pr${soon.key}`, soon, after: null }] : [] });
   const top = useRef(0);
   const tops = useRef(new Map<string, number>());
   const keys = posts.map(post => String((post as React.ReactElement).key));
-  useOnChange([soon?.key, shown], () => {
-    if (!shown || !soon || cards.some(card => card.key === soon.key)) return;
+  useOnChange([wantedKey, shown], () => {
+    if (!shown) return;
     const bottom = screenBottom();
     const below = (key: string) => (tops.current.get(key) ?? Infinity) + top.current >= bottom;
     const at = insertAt(keys.map(key => (tops.current.get(key) ?? Infinity) + top.current), bottom);
-    setCards(now => [...now.filter(card => !below(`pr${card.key}`)), { ...soon, after: at ? keys[at - 1] : null }]);
+    setLate(now => ({ visit: now.visit, cards: placeLate(now.cards, wanted, below, at ? keys[at - 1] : null) }));
   });
-  const [cardsVisit, setCardsVisit] = useState(visit);
-  if (cardsVisit !== visit) { setCardsVisit(visit); setCards(soon ? [{ ...soon, after: null }] : []); }
-  for (const card of only ? [] : cards) {
-    const at = card.after === null ? 0 : keys.indexOf(card.after) + 1;
-    posts.splice(at, 0, <PrayerPost key={`pr${card.key}`} prayer={card.prayer} times={card.times} palette={palette} />);
-    keys.splice(at, 0, `pr${card.key}`);
+  for (const card of only || late.visit !== visit ? [] : late.cards) {
+    const anchor = card.after === null ? 0 : keys.indexOf(card.after) + 1;
+    const at = anchor === 0 && card.after !== null ? keys.length : anchor;
+    posts.splice(at, 0, 'soon' in card
+      ? <PrayerPost key={card.key} prayer={card.soon.prayer} times={card.soon.times} palette={palette} />
+      : <SavedPost key={card.key} item={card.item} palette={palette} />);
+    keys.splice(at, 0, card.key);
   }
   const placed = (i: number) => {
     const post = <View key={keys[i]} onLayout={event => { tops.current.set(keys[i], event.nativeEvent.layout.y); }}>{posts[i]}</View>;
