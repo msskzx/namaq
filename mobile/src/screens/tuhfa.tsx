@@ -2,7 +2,8 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
-import { TUHFA as poem, TUHFA_CHAPTERS as chapters } from '@shared/tajwid/tuhfaText';
+import { TUHFA as poem, TUHFA_CHAPTERS as chapters, tuhfaPartItem } from '@shared/tajwid/tuhfaText';
+import SaveButton from '@/ui/SaveButton';
 import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import SourceLine from '@/ui/SourceLine';
@@ -75,8 +76,9 @@ export default function TuhfaScreen() {
         {chapters.map((part, i) => (
           <View key={part.title} onLayout={event => { tops.current[i] = event.nativeEvent.layout.y; toVerse(); }} style={{ marginTop: 18 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
-              <View style={{ width: ICON_BUTTON.bar.box }} />
+              <View style={{ width: ICON_BUTTON.bar.box * 2 }} />
               <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{part.title}</Text>
+              <SaveButton saves={{ kind: 'tuhfa-part', item: tuhfaPartItem(part.verses), text: `${poem.title}: ${part.title}` }} />
               <CardShare label={`شارك ${part.title}`} palette={palette} pad={[8, 14]}
                 head={<ShareHead title={poem.title} sub={part.title} palette={palette} />}
                 sources={[{ line: `${poem.title} · ${poem.author}`, quotes: [],

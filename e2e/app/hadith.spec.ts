@@ -222,3 +222,12 @@ test('a verse of the Bayquniyya opens the terms cards at its term, and the terms
   await expect(page.getByRole('heading', { name: 'المرسل', exact: true })).toBeVisible();
   await expect(name).toHaveCount(0);
 });
+
+// Owner, 2026-12-12: the hadith of a unit page saves the drawn hadith card that «مدونتي» shows.
+test('a hadith saved on its unit page comes up in «مدونتي» under «أحاديث»', async ({ page }) => {
+  await open(page, '/hadith-unit?unit=muslim-jibril');
+  await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
+  await open(page, '/library');
+  await expect(page.getByText(/^حديث · محفوظ /)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'افتح الحديث في صحيح مسلم' })).toBeVisible();
+});

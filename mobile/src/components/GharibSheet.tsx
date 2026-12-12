@@ -107,7 +107,8 @@ export const mufradatSource = (article: MufradatEntry) => [{ line: MUFRADAT_BOOK
 export function Mufradat({ article, head, palette }: { article: MufradatEntry & { at: number };
   head?: React.ReactNode; palette: Palette }) {
   return (
-    <SharedCard palette={palette} pad={[10, 14]} shareHead={head} shareLabel="شارك كلام الراغب" source={mufradatSource(article)}>
+    <SharedCard palette={palette} pad={[10, 14]} shareHead={head} shareLabel="شارك كلام الراغب" source={mufradatSource(article)}
+      saves={{ kind: 'mufradat', item: String(article.at), text: `الراغب: ${article[0]}` }}>
       <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`[${article[0]}]`}</Text>
       <Preserved passage={mufradatPassage(article)} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
     </SharedCard>
