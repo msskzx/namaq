@@ -79,10 +79,10 @@ float3 sky(float2 p, float yw, float pxm) {
   float d = length(p - sun) / res.y;
   float veil = 1.0 - 0.85 * cloud;
   float hidden = smoothstep(0.35, 0.75, cloud);
-  c += sunHalo * (exp(-d * 6.0) * 0.5 + exp(-d * 30.0) * 0.45) * veil;
+  c += sunHalo * (exp(-d * 6.0) * 0.5 + exp(-d * 30.0) * 0.45 * (1.0 - hidden)) * veil;
   c += disc * smoothstep(0.03, 0.004, d) * 0.4 * (1.0 - hidden);
   float thin = fbm(float2(p.x / res.x * 0.8 + time * 0.004, p.y / res.y * 14.0));
-  c = mix(c, mix(cloudCrown, sunHalo, exp(-d * 4.0)) * (1.0 - 0.5 * cloud), 0.25 + 0.3 * smoothstep(0.35, 0.75, thin));
+  c = mix(c, mix(cloudCrown, sunHalo, exp(-d * 4.0) * (1.0 - hidden)) * (1.0 - 0.5 * cloud), 0.25 + 0.3 * smoothstep(0.35, 0.75, thin));
   float top = clamp(1.0 - p.y / max(yw, 1.0), 0.0, 1.0);
   float2 q = float2(p.x / res.x * 1.5 + time * 0.006, p.y / res.y * 7.5);
   float n = fbm(q) * 0.75 + fbm(q * 2.7 + 5.0) * 0.25;
@@ -191,7 +191,7 @@ half4 main(float2 p) {
       float tone = clamp((p.y - back) / (2.5 * pxm), 0.0, 1.0);
       float dim = (0.7 + 0.3 * light) * (1.0 - 0.35 * cloud) * (1.0 - night);
       float3 haze = mix(waveNear, horizon, 0.2) * dim;
-      float3 bw = haze * (1.0 - 0.2 * tone) + foam * exp(-(p.y - back) * 0.4) * 0.25 * swell * light;
+      float3 bw = haze * (1.0 - 0.2 * tone) + foam * exp(-(p.y - back) * 0.4) * 0.25 * swell * light * (1.0 - night);
       side = mix(side, bw, rows2);
     }
     float edge = exp(-(surf - p.y) * 0.5);
