@@ -29,7 +29,6 @@ uniform float3 lift;
 uniform float3 layerTint;
 uniform float3 layerBand;
 uniform float3 waveNear;
-uniform float3 waveFar;
 
 const float G = 9.81;
 const float TAU = 6.2831853;
@@ -182,13 +181,14 @@ half4 main(float2 p) {
   float3 side;
   float wx = p.x / pxm;
   float surf = yw - wave1(wx, time, 0.0, 1.0) * pxm;
-  float back = yw - (rows2 * 3.2 + wave1(wx * 0.8 + 13.0, time * 0.9, 2.1, 1.35) * 1.25) * pxm;
+  float back = yw - wave1(wx * 0.8 + 13.0, time * 0.9, 2.1, 1.35) * (1.0 + 0.5 * rows2) * pxm;
   if (p.y < surf) {
     side = sky(p, yw, pxm);
     if (rows2 > 0.0 && p.y > back) {
-      float tone = clamp((p.y - back) / (yw - back + 1.0), 0.0, 1.0);
-      float3 bw = mix(waveNear, waveFar, tone) * (0.45 + 0.55 * light) * (1.0 - 0.6 * cloud);
-      bw += foam * exp(-(p.y - back) * 0.4) * 0.35 * swell;
+      float tone = clamp((p.y - back) / (2.5 * pxm), 0.0, 1.0);
+      float dim = (0.7 + 0.3 * light) * (1.0 - 0.35 * cloud) * (1.0 - 0.97 * night);
+      float3 haze = mix(waveNear, horizon, 0.2) * dim;
+      float3 bw = haze * (1.0 - 0.2 * tone) + foam * exp(-(p.y - back) * 0.4) * 0.25 * swell * light;
       side = mix(side, bw, rows2);
     }
     float edge = exp(-(surf - p.y) * 0.5);
