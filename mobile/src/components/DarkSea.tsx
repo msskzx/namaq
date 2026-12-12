@@ -68,6 +68,15 @@ function Part({ text, index, count, night }: { text: string; index: number; coun
   );
 }
 
+function SaidAfter({ night, children }: { night: SharedValue<number>; children: string }) {
+  const style = useAnimatedStyle(() => ({ opacity: withTiming(night.get() >= 1 ? 1 : 0, { duration: 900 }) }));
+  return (
+    <Animated.View style={style}>
+      <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{children}</Text>
+    </Animated.View>
+  );
+}
+
 function Words({ words, glow }: { words: SceneWord[]; glow: boolean }) {
   return (
     <AyahFlow menu={DARK_SEA_KEY} color={SEA_ART.gold} center style={{ alignSelf: 'stretch' }}>
@@ -132,7 +141,7 @@ function Stop({ index, words, height, night, end }: { index: number; words: Scen
         {step.parts
           ? <View style={{ alignItems: 'center', gap: 2 }}>
               {step.parts.map((part, i, all) => <Part key={i} text={part} index={i} count={all.length} night={night} />)}
-              <Text style={{ color: SEA_ART.muted, fontSize: 13, textAlign: 'center', ...SHADOW }}>{attribution(step.sayings[0])}</Text>
+              <SaidAfter night={night}>{attribution(step.sayings[0])}</SaidAfter>
             </View>
           : step.sayings.map((saying, i) => <Quote key={i} saying={saying} ink={ink} />)}
       </View>

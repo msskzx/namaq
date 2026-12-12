@@ -78,8 +78,11 @@ float3 sky(float2 p, float yw, float pxm) {
   float2 sun = float2(res.x * 0.7, yw - res.y * 0.1);
   float d = length(p - sun) / res.y;
   float veil = 1.0 - 0.85 * cloud;
-  c += sunHalo * (exp(-d * 9.0) * 0.55 + exp(-d * 60.0) * 0.8) * veil;
-  c += disc * smoothstep(0.018, 0.012, d) * veil;
+  float hidden = smoothstep(0.35, 0.75, cloud);
+  c += sunHalo * (exp(-d * 6.0) * 0.5 + exp(-d * 30.0) * 0.45) * veil;
+  c += disc * smoothstep(0.03, 0.004, d) * 0.4 * (1.0 - hidden);
+  float thin = fbm(float2(p.x / res.x * 0.8 + time * 0.004, p.y / res.y * 14.0));
+  c = mix(c, mix(cloudCrown, sunHalo, exp(-d * 4.0)) * (1.0 - 0.5 * cloud), 0.25 + 0.3 * smoothstep(0.35, 0.75, thin));
   float top = clamp(1.0 - p.y / max(yw, 1.0), 0.0, 1.0);
   float2 q = float2(p.x / res.x * 1.5 + time * 0.006, p.y / res.y * 7.5);
   float n = fbm(q) * 0.75 + fbm(q * 2.7 + 5.0) * 0.25;
@@ -93,7 +96,7 @@ float3 sky(float2 p, float yw, float pxm) {
   float3 cc = mix(belly, crown, lit) * (1.0 - 0.3 * cloud);
   c += sunHalo * exp(-d * 3.5) * 0.12 * (1.0 - cloud);
   c = mix(c * (1.0 - 0.6 * cloud), cc, cover);
-  return c * (1.0 - 0.97 * night);
+  return c * (1.0 - night);
 }
 
 float3 under(float2 p, float surf, float yw, float pxm) {
@@ -101,7 +104,7 @@ float3 under(float2 p, float surf, float yw, float pxm) {
   float3 K = float3(0.32, 0.065, 0.028);
   float3 base = seaLit * exp(-K * dm) * 0.62;
   float sunlit = light * (1.0 - 0.7 * cloud) * (1.0 - night);
-  float3 c = base * (0.25 + 0.75 * sunlit);
+  float3 c = base * (0.25 * (1.0 - night) + 0.75 * sunlit);
   float2 apex = float2(res.x * 0.38, yw - res.y * 1.6);
   float2 v = p - apex;
   float ang = atan(v.x, v.y);
@@ -112,7 +115,7 @@ float3 under(float2 p, float surf, float yw, float pxm) {
   float caus = pow(1.0 - abs(noise(cq) * 2.0 - 1.0), 7.0) + pow(1.0 - abs(noise(cq * 1.7 + 3.1) * 2.0 - 1.0), 7.0);
   c += ray * caus * exp(-near * 0.5) * sunlit * 0.3;
   float skin = exp(-(p.y - surf) * 0.35);
-  c = mix(c, film * (0.3 + 0.7 * sunlit), skin * 0.75);
+  c = mix(c, film * (0.3 * (1.0 - night) + 0.7 * sunlit), skin * 0.75);
   if (internal > 0.0) {
     float c0 = 0.9;
     float ib = yw + (14.0 - depth * 40.0) * pxm;
@@ -134,7 +137,7 @@ float3 under(float2 p, float surf, float yw, float pxm) {
   float2 dotp = (cell + off) * 26.0 + float2(sin(time * 0.3 + off.x * 6.0) * 3.0, -time * 3.0 * (0.4 + off.y));
   dotp.y = mod(dotp.y, 26.0) + cell.y * 26.0;
   float sz = 0.6 + 1.6 * hash(cell + 3.1);
-  c += ray * smoothstep(sz, sz * 0.3, length(p - dotp)) * (0.05 + 0.25 * sunlit) * step(0.55, hash(cell + 1.9));
+  c += ray * smoothstep(sz, sz * 0.3, length(p - dotp)) * (0.05 * (1.0 - night) + 0.25 * sunlit) * step(0.55, hash(cell + 1.9));
   return c;
 }
 
@@ -186,13 +189,13 @@ half4 main(float2 p) {
     side = sky(p, yw, pxm);
     if (rows2 > 0.0 && p.y > back) {
       float tone = clamp((p.y - back) / (2.5 * pxm), 0.0, 1.0);
-      float dim = (0.7 + 0.3 * light) * (1.0 - 0.35 * cloud) * (1.0 - 0.97 * night);
+      float dim = (0.7 + 0.3 * light) * (1.0 - 0.35 * cloud) * (1.0 - night);
       float3 haze = mix(waveNear, horizon, 0.2) * dim;
       float3 bw = haze * (1.0 - 0.2 * tone) + foam * exp(-(p.y - back) * 0.4) * 0.25 * swell * light;
       side = mix(side, bw, rows2);
     }
     float edge = exp(-(surf - p.y) * 0.5);
-    side += foam * edge * 0.25 * light * swell;
+    side += foam * edge * 0.25 * light * swell * (1.0 - night);
   } else {
     side = under(p, surf, yw, pxm);
   }
