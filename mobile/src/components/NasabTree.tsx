@@ -5,6 +5,7 @@ import { chainOf, foldTop, lineOf, meetingOf, NASAB_NOTE, nasabTree, type NasabN
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { Text } from '@/ui/Text';
 import Card, { CARD_FADE, CardWithRow, useInsideCard } from '@/ui/Card';
+import CardShare, { ShareHead } from '@/ui/CardShare';
 import Tabs from '@/ui/Tabs';
 import { type Palette } from '@/lib/theme';
 import { openPerson } from '@/lib/ways';
@@ -153,6 +154,11 @@ export function NasabTree({ slugs, palette, meetings: showMeetings = true, linke
   </>;
   return <>
     {withText && !single && <Tabs palette={palette} label="كيف يُعرض النسب" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
-    {inside ? body : <CardWithRow palette={palette} gap={10}>{body}</CardWithRow>}
+    {inside ? body : (
+      <CardWithRow palette={palette} gap={10} row={
+        <CardShare label="شارك النسب" head={<ShareHead title={slugs.map(slug => personName(findPerson(slug)!)).join(' و')} sub="النسب" palette={palette} />} palette={palette} gap={10}>{body}</CardShare>}>
+        {body}
+      </CardWithRow>
+    )}
   </>;
 }

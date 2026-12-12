@@ -6,6 +6,8 @@ import { NotebookPen } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
+import Chip from '@/ui/Chip';
+import RowScroll from '@/ui/RowScroll';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useCarried } from '@/lib/hooks/useCarried';
@@ -14,7 +16,8 @@ import { markAyah, mostForgotten, readDueMarks, subscribeDueMarks } from '@share
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { searchPattern } from '@shared/bookReader';
-import { journalRows, juzRow, type JournalEntry, type JournalKind, type JournalRow } from '@shared/journal';
+import { journalRows, juzRow, newestRows, type JournalEntry, type JournalKind, type JournalRow } from '@shared/journal';
+import { groupsPresent, SAVED_GROUP_NAME, savedGroup, type SavedGroup } from '@shared/savedGroups';
 import { JUZ_STARTS } from '@shared/quran/juz';
 import { surahName } from '@shared/quran/surahNames';
 import { dayDigits } from '@shared/prayer';
@@ -34,11 +37,13 @@ const SEARCH = 'ابحث في مدونتي';
 
 const SINCE_DATES = Date.UTC(2020, 0, 1);
 const day = (at: number) => (at >= SINCE_DATES ? new Date(at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) : '');
-const headLine = (entry: JournalEntry) => {
+const headLine = (entry: JournalEntry, group: SavedGroup) => {
   const when = day(entry.at);
   if (entry.kind === 'note') return when ? `تأملي · كتبته يوم ${when}` : 'تأملي';
   if (entry.kind === 'forgotten') return when ? `منسيّة · نسيتها يوم ${when}` : 'منسيّة';
-  return when ? `محفوظة · ${when}` : 'محفوظة';
+  const { one, feminine } = SAVED_GROUP_NAME[group];
+  const kept = feminine ? 'محفوظة' : 'محفوظ';
+  return `${one} · ${when ? `${kept} ${when}` : kept}`;
 };
 
 type Forgotten = { key: string; at: number };
@@ -84,28 +89,29 @@ export default function LibraryScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(TABS.some(item => item.key === params.tab) ? params.tab as Tab : 'all');
   const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<SavedGroup | null>(null);
   const { cards, noteCards, savedItems, noteItems, openOf, openAyah, menus } = useHomeCards(palette);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const forgotten = useForgottenAyat();
   const list = useRef<FlatList<JournalRow>>(null);
 
-  const { rows, byId } = useMemo(() => {
-    const byId = new Map<string, { card?: SavedCard; text: string }>();
+  const { rows, byId, groups, group } = useMemo(() => {
+    const byId = new Map<string, { card?: SavedCard; text: string; group: SavedGroup }>();
     const entries: JournalEntry[] = [];
     for (const card of cards) {
       const reference = card.references[0];
       const saved = bookmarks.find(item => item.id === card.id);
       entries.push({ id: `saved:${card.id}`, kind: 'saved', at: saved?.savedAt ?? 0, ayah: reference ? `${reference.surah}:${reference.ayat[0]}` : undefined });
-      byId.set(`saved:${card.id}`, { card, text: card.text });
+      byId.set(`saved:${card.id}`, { card, text: card.text, group: savedGroup(card.id, card.kind) });
     }
     for (const card of noteCards) {
       entries.push({ id: `note:${card.id}`, kind: 'note', at: notes[card.id]?.at ?? 0, ayah: card.id });
-      byId.set(`note:${card.id}`, { card, text: card.text });
+      byId.set(`note:${card.id}`, { card, text: card.text, group: 'ayat' });
     }
     for (const mark of forgotten) {
       entries.push({ id: `forgotten:${mark.key}`, kind: 'forgotten', at: mark.at, ayah: markAyah(mark.key) });
-      byId.set(`forgotten:${mark.key}`, { text: '' });
+      byId.set(`forgotten:${mark.key}`, { text: '', group: 'ayat' });
     }
     const pattern = searchPattern(query);
     const found = (entry: JournalEntry) => {
@@ -113,9 +119,13 @@ export default function LibraryScreen() {
       const said = [byId.get(entry.id)?.text, entry.ayah && ayahText(entry.ayah), entry.ayah && surahName(Number(entry.ayah.split(':')[0]))].filter(Boolean).join(' ');
       return new RegExp(pattern.source).test(said);
     };
-    const shown = entries.filter(entry => (tab === 'all' || entry.kind === TAB_KIND[tab]) && found(entry));
-    return { rows: journalRows(shown), byId };
-  }, [cards, noteCards, forgotten, bookmarks, notes, tab, query]);
+    const inTab = entries.filter(entry => (tab === 'all' || entry.kind === TAB_KIND[tab]) && found(entry));
+    const groupOf = (entry: JournalEntry) => byId.get(entry.id)!.group;
+    const groups = groupsPresent(inTab.map(groupOf));
+    const group = groups.length > 1 ? (picked && groups.includes(picked) ? picked : null) : groups[0] ?? null;
+    const shown = group ? inTab.filter(entry => groupOf(entry) === group) : inTab;
+    return { rows: group === 'ayat' ? journalRows(shown) : newestRows(shown), byId, groups, group };
+  }, [cards, noteCards, forgotten, bookmarks, notes, tab, query, picked]);
 
   const retry = useLater();
   useOnChange([rows], retry.cancel);
@@ -155,14 +165,20 @@ export default function LibraryScreen() {
         }}
         ListHeaderComponent={<View style={{ gap: 14, marginBottom: 4 }}>
           <Tabs options={TABS} value={tab} onChange={setTab} label="ما يُعرض" palette={palette} fill />
-          <JuzStrip rows={rows} onJuz={toJuz} palette={palette} />
+          {groups.length > 1 && (
+            <RowScroll>
+              <Chip label="الكل" role="radio" on={!group} onPress={() => setPicked(null)} palette={palette} />
+              {groups.map(each => <Chip key={each} label={SAVED_GROUP_NAME[each].many} role="radio" on={group === each} onPress={() => setPicked(each)} palette={palette} />)}
+            </RowScroll>
+          )}
+          {group === 'ayat' && <JuzStrip rows={rows} onJuz={toJuz} palette={palette} />}
         </View>}
         renderItem={({ item: row }) => row.row === 'surah'
           ? <SurahHead surah={row.surah} palette={palette} />
           : row.row === 'others'
           ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
           : <View style={{ gap: 6 }}>
-            <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry)}</Text>
+            <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry, byId.get(row.entry.id)!.group)}</Text>
             {entryCard(row.entry)}
           </View>}
         ListEmptyComponent={<Empty palette={palette} text={empty} />} />

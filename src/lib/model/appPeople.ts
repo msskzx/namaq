@@ -137,6 +137,9 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
   return {};
 }
 
+const LEAD_LIMIT = 70;
+const OPENING_MARK = /[\s(«"]+$/u;
+const BRINGS_IN = { test: (gap: string) => strip(gap).length <= LEAD_LIMIT && !/[.؟!]/u.test(gap) };
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
 
 // see docs/person-ties.md
@@ -282,6 +285,22 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const lead = matchForm(said.body.slice(said.start, told.start)).trimEnd();
       return lead ? { lead: arabicCommas(lead) } : {};
     };
+    // A transmitted report's chain as printed, from its first word up to the saying («…، عن مجاهد، قال:»), shown above it
+    // as on the hadith pages (owner, 2026-12-12); only when nothing but the words that bring the saying in stand between.
+    const isnadOf = (entry: ProfileEntry): Pick<PersonFact, 'isnad'> => {
+      if (entry.statementIds.length !== 1) return {};
+      const from = units.get(entry.unit)!;
+      const statement = from.statements.find((s) => s.id === entry.statementIds[0]);
+      const report = from.reports.find((r) => r.id === statement?.report);
+      const chain = report?.isnadSpan ? from.spans.find((span) => span.id === report.isnadSpan) : undefined;
+      const firstId = (entry.spanIds.length ? entry.spanIds : statement?.spans ?? [])[0];
+      const first = firstId ? from.spans.find((span) => span.id === firstId) : undefined;
+      if (!chain || !first) return {};
+      const folder = folderOf.get(entry.unit)!;
+      const [said, told] = [locateSpanRecord(folder, chain, root), locateSpanRecord(folder, first, root)];
+      if (said.key !== told.key || said.end > told.start || !BRINGS_IN.test(said.body.slice(said.end, told.start))) return {};
+      return { isnad: arabicCommas(matchForm(said.body.slice(said.start, told.start)).replace(OPENING_MARK, '').trim()) };
+    };
     // A report the Sahih gives, in its words (owner, 2026-11-25): virtues and what was revealed about him, the sayings
     // the page quotes; a name, a date or a tie stays al-Dhahabi's.
     function sahihOf(entry: ProfileEntry): Pick<PersonFact, 'sahih'> {
@@ -297,7 +316,11 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     // An ayah quote is its value's spans as printed: words left out between two spans start a new quote («…» «…»).
     const quoted = (entry: ProfileEntry): PersonFact => ({ ...fact(entry), text: spanRuns(entry.unit, entry.spanIds).join('» «') });
     // A laqab or title with the book's sentences that give it («فَتُدْعَى أَيْضاً: أُمَّ المَسَاكِيْنِ؛ لِكَثْرَةِ مَعْرُوْفِهَا»).
-    const told = (entry: ProfileEntry): PersonFact => ({ ...fact(entry), sentences: statementRuns(entry) });
+    const told = (entry: ProfileEntry): PersonFact => {
+      const shown = fact(entry);
+      const said = refsOf({ ...entry, spanIds: [] });
+      return { ...shown, sentences: statementRuns(entry), refs: [...shown.refs, ...said.filter((ref) => !shown.refs.some((r) => sameRef(r, ref)))] };
+    };
     // A name read from the text may be in the genitive or accusative («أبي العاص» after «بن»): it reads as a name.
     const nameOf = (other: string, mention?: string) => strip(identities.get(other)?.name ?? battles.get(other) ?? events.get(other) ?? nominative(strip(mention ?? mentioned.get(other) ?? other)));
     // A tie stated in more than one place (his entry and his mother's) is one tie with every page that states it.
@@ -339,7 +362,9 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const seen = titles.findIndex((other) => other.title === title.title);
       if (seen < 0) { titles.push(title); continue; }
       const kept = titles[seen];
-      titles[seen] = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
+      const merged: PersonTitle = { ...kept, text: `${kept.text}؛ ${title.text}`, sentences: [...new Set([...(kept.sentences ?? []), ...(title.sentences ?? [])])], refs: [...kept.refs, ...title.refs.filter((ref) => !kept.refs.some((r) => sameRef(r, ref)))], by: [...new Set([...kept.by, ...title.by])] };
+      const { disputed, ...settled } = merged;
+      titles[seen] = disputed && title.disputed ? merged : settled;
     }
     const fullName = facts('name.full')[0];
     // A parent no word round their mentions sexes is the father when the child's printed name runs on to him («عدي بن
@@ -371,7 +396,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       nameVariants: facts('name.variant'),
       titles,
       appearance: of('appearance').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),
-      virtues: facts('virtue'),
+      virtues: of('virtue').map((entry) => ({ ...fact(entry), ...isnadOf(entry) })),
       islamAge: facts('islam.age'),
       died: { year: facts('died.year'), month: facts('died.month'), age: facts('died.age'), place: facts('died.place') },
       parents: merge(links('CHILD_OF')).map((parent) => (parent.sex ? parent : { ...parent, ...parentSex(parent, fullName ? nasabOf(fullName.text) : []) })),

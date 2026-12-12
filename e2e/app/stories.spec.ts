@@ -70,3 +70,12 @@ test('a story swipes to the next one in the list, and the address follows it (ow
   await expect(page).toHaveURL(new RegExp(`/story\\?slug=${next.slug}$`));
   await expect(page.getByRole('heading', { name: next.name })).toBeInViewport();
 });
+
+// Owner, 2026-12-12: «احفظ» sits before «شارك» on every card, and what a page saves «مدونتي» draws as that kind's card.
+test('a story saved from its page comes up in «مدونتي»', async ({ page }) => {
+  await open(page, '/story?slug=islam-of-dimad');
+  await page.getByRole('button', { name: 'احفظ البطاقة' }).first().click();
+  await expect(page.getByRole('button', { name: 'أزلها من المحفوظات' }).first()).toBeVisible();
+  await open(page, '/library');
+  await expect(page.getByText('إسلام ضماد الأزدي').first()).toBeVisible();
+});

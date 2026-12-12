@@ -33,3 +33,6 @@ export function juzRow(rows: readonly JournalRow[], juz: number): number {
 }
 
 export const keptJuz = (rows: readonly JournalRow[]) => new Set(rows.flatMap(row => (row.row === 'entry' && row.juz ? [row.juz] : [])));
+
+export const newestRows = (entries: readonly JournalEntry[]): JournalRow[] =>
+  [...entries].sort((a, b) => b.at - a.at).map(entry => ({ row: 'entry' as const, entry }));

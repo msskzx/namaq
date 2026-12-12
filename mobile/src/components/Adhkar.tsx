@@ -9,7 +9,7 @@ import type { AdhkarTime } from '@shared/adhanAlerts';
 import Card, { CardWithRow } from '@/ui/Card';
 import CountRing from '@/ui/CountRing';
 import Preserved from '@/ui/Preserved';
-import { PassageShare, SharedCard, ShareHead } from '@/ui/CardShare';
+import { PassageSave, PassageShare, SharedCard, ShareHead } from '@/ui/CardShare';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import TapRow from '@/ui/TapRow';
@@ -225,7 +225,7 @@ export function DhikrCard({ item, occasion, counter, palette }: { item: Dhikr; o
         onPress={counting?.onTap} onLongPress={counting && quran ? holdOpensAyahMenu : undefined}
         accessibilityRole={counting ? 'button' : undefined} accessibilityLabel={counting ? `${countLabel(item, count)}${item.steps ? '' : `، ${dhikrLabel(item)}`}` : undefined}
         lead={quran ? meter : undefined}
-        row={<>{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}{shareWithoutCount}</>}>
+        row={<>{counter && count > 0 && <IconButton name="من جديد" Icon={RotateCcw} label="من جديد" onPress={counter.onReset} />}<PassageSave saves={{ kind: 'adhkar', item: item.id, text: `من أذكار ${ADHKAR_TITLES[occasion]}` }} />{shareWithoutCount}</>}>
         <DhikrBody item={item} lit={now?.step.quote} virtue={false} onTap={counting?.onTap} palette={palette} />
         {!quran && meter ? <View style={{ paddingTop: 10, borderTopWidth: 1, borderColor: `${palette.rule}66` }}>{meter}</View> : null}
       </CardWithRow>

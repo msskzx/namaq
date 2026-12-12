@@ -31,7 +31,8 @@ export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
   head?: React.ReactNode; palette: Palette }) {
   const mixed = new Set(term.quotes.map(quote => quote.book)).size > 1;
   return (
-    <SharedCard palette={palette} pad={[10, 14]} gap={4} source={sourcesOf(term.quotes.map(termSource))} shareHead={head} shareLabel={`شارك ${term.defines ? 'تعريفه' : 'كلام الكتاب فيه'}`}>
+    <SharedCard palette={palette} pad={[10, 14]} gap={4} source={sourcesOf(term.quotes.map(termSource))} shareHead={head} shareLabel={`شارك ${term.defines ? 'تعريفه' : 'كلام الكتاب فيه'}`}
+      saves={{ kind: 'term', item: term.name, text: term.name }}>
       {term.defines && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تعريفه</Text>}
       {term.quotes.map((quote, i) => (
         <View key={`${quote.book}${quote.id}/${i}`}>

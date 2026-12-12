@@ -1,7 +1,8 @@
 import { memo, useMemo } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
-import Card, { CardWithRow } from '@/ui/Card';
+import Card from '@/ui/Card';
+import { SharedCard, ShareHead } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
 import { qiraatSources } from '@shared/quiz/bookSources';
 import { num } from '@shared/quran/arabicNumber';
@@ -56,7 +57,11 @@ function QiraatPlace({ ayah, words, mark, bare = false, named = true, palette }:
       ))}
     </View>
   );
-  return bare ? <View style={{ paddingHorizontal: 14 }}>{body}</View> : <CardWithRow palette={palette} pad={[10, 14]} source={sourcesOf(qiraatSources(ayah))}>{body}</CardWithRow>;
+  return bare ? <View style={{ paddingHorizontal: 14 }}>{body}</View> : (
+    <SharedCard palette={palette} pad={[10, 14]} source={sourcesOf(qiraatSources(ayah))} shareLabel={`شارك قراءات ${surahName(surah)} ${num(number)}`}
+      shareHead={<ShareHead title={`${surahName(surah)} ${num(number)}`} sub="القراءات العشر" palette={palette} />}
+      saves={{ kind: 'note-qiraat', item: ayah, text: `القراءات في ${surahName(surah)} ${num(number)}` }}>{body}</SharedCard>
+  );
 }
 
 export default memo(QiraatPlace);

@@ -6,7 +6,6 @@ import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock,
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, readDueMarks, rememberAyah, restoreMark, subscribeDueMarks, type AyahMark } from '@shared/ayahMarks';
-import { toggleBookmark } from '@shared/bookmarks';
 import { readGestures, type GestureAction } from '@shared/readerGestures';
 import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recallOfDay, touchesMemorized, withMemorizedScope } from '@shared/memorized';
 import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, seededRandom, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
@@ -21,7 +20,7 @@ import feedItemLists from '@shared/feedLists.json';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, savedSince, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -38,7 +37,7 @@ import { drawsLine } from '@shared/events/lifeTimeline';
 import { plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
 import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
-import { BOOKS } from '@shared/books';
+import { BOOKS, bookOf } from '@shared/books';
 import { isReaderBook, pageName } from '@shared/readerBooks';
 import { hijriDate, todaysJuz } from '@shared/hijri';
 import { JUZ_INDEX } from '@shared/quran/juzIndex';
@@ -131,9 +130,14 @@ import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './Rahma
 import { prophetStory } from '@/lib/prophets';
 import { gharibPlace, gharibWordsAt } from '@shared/quran/wordBooks';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
-import { mukhtarHeading } from '@shared/lexicon/mukhtar';
+import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarSize } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
-import { mukhtarSource } from './MukhtarCard';
+import MukhtarCard, { mukhtarSource } from './MukhtarCard';
+import MaqayisCard from './MaqayisCard';
+import { PersonHero } from './PersonView';
+import { useMaqayis } from '@/lib/maqayis';
+import { MAQAYIS_BOOK, maqayisEntry } from '@shared/lexicon/maqayis';
+import { isPageKind, type PageKind } from '@shared/savedIds';
 import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource } from './GharibSheet';
@@ -161,6 +165,7 @@ import { CompareFeedback, CompareInputs } from './QuizCompare';
 import { QuizFeedback, QuizInputs } from './QuizTree';
 import { type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
+import SaveButton from '@/ui/SaveButton';
 import PostHead from '@/ui/PostHead';
 import Card, { CardWithRow } from '@/ui/Card';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
@@ -237,11 +242,7 @@ const CardMenuContext = createContext<CardMenu | null>(null);
 
 function SaveAction({ text }: { text: string }) {
   const menu = useContext(CardMenuContext);
-  const saved = useSyncExternalStore(subscribeBookmarks, readBookmarks);
-  const id = menu ? cardMenuSaveId(menu.kind, menu.item) : null;
-  if (!id) return null;
-  const on = saved.some(item => item.id === id);
-  return <IconButton name={on ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={on ? 'أزلها من المحفوظات' : 'احفظ البطاقة'} on={on} fill onPress={() => toggleBookmark({ id, text, href: '' })} />;
+  return menu && menu.item !== undefined && isListKind(menu.kind) ? <SaveButton saves={{ kind: menu.kind, item: menu.item, text }} /> : null;
 }
 
 function useNotMine(): MoreItem[] {
@@ -1556,9 +1557,66 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
   }
 }
 
+function SavedPersonPost({ slug, save, palette }: { slug: string; save: React.ReactNode; palette: Palette }) {
+  const person = findPerson(slug);
+  if (!person) return null;
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" sub={sentenceName(person)} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
+      open={<OpenButton label={`افتح ترجمة ${sentenceName(person)}`} onPress={() => openPerson(slug)} palette={palette} />} actions={save}>
+      <PersonHero person={person} palette={palette} />
+    </Post>
+  );
+}
+
+function SavedMukhtarPost({ at, save, palette }: { at: number; save: React.ReactNode; palette: Palette }) {
+  if (at >= mukhtarSize()) return null;
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.lexicon} title="من المعجم" sub={MUKHTAR_BOOK} open={topic('/lexicon', 'افتح المعجم')} palette={palette} />}
+      open={<OpenButton label="افتح المادة" onPress={() => goTo({ pathname: '/lexicon-entry', params: { at: String(at) } })} palette={palette} />} actions={save} share={false}>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><MukhtarCard found={mukhtarEntry(at)} palette={palette} /></View>
+    </Post>
+  );
+}
+
+function SavedMaqayisPost({ at, save, palette }: { at: number; save: React.ReactNode; palette: Palette }) {
+  const maqayis = useMaqayis();
+  if (!maqayis?.entries[at]) return null;
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.lexicon} title="من المعجم" sub={MAQAYIS_BOOK} open={topic('/lexicon', 'افتح المعجم')} palette={palette} />} actions={save} share={false}>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><MaqayisCard found={maqayisEntry(maqayis, at)} palette={palette} /></View>
+    </Post>
+  );
+}
+
+function SavedParagraphPost({ id, save, palette }: { id: string; save: React.ReactNode; palette: Palette }) {
+  const place = useSyncExternalStore(subscribeBookmarks, readBookmarks).find(item => item.id === id)?.paragraph;
+  if (!place || !isReaderBook(place.book)) return null;
+  const { book } = place;
+  const title = bookOf(book).title;
+  const where = pageName(book, place.part, place.page);
+  return (
+    <Post palette={palette} head={<PostHead Icon={LibraryBig} title="من الكتب" sub={`${title}، ${where}`} palette={palette} />} actions={save} share={false}
+      open={<OpenButton label={`افتح الفقرة في ${title}`} onPress={() => goTo({ pathname: '/book', params: { id: book, entry: String(place.entry), at: String(place.at) } })} palette={palette} />}>
+      <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', padding: 14 }}>{`فقرة حفظتها في ${title}، ${where}`}</Text>
+    </Post>
+  );
+}
+
+function SavedPagePost({ kind, item, id, palette }: { kind: PageKind; item: string; id: string; palette: Palette }) {
+  const text = useSyncExternalStore(subscribeBookmarks, readBookmarks).find(saved => saved.id === id)?.text ?? '';
+  const save = <SaveButton saves={{ kind, item, text }} />;
+  switch (kind) {
+    case 'person': return <SavedPersonPost slug={item} save={save} palette={palette} />;
+    case 'mukhtar': return <SavedMukhtarPost at={Number(item)} save={save} palette={palette} />;
+    case 'maqayis': return <SavedMaqayisPost at={Number(item)} save={save} palette={palette} />;
+    case 'paragraph': return <SavedParagraphPost id={id} save={save} palette={palette} />;
+  }
+}
+
 export function SavedFeedCard({ id, palette }: { id: string; palette: Palette }) {
   const card = cardOfBookmark(id);
   const { day } = useToday();
+  if (card && isPageKind(card.kind)) return <SavedPagePost kind={card.kind} item={card.item} id={id} palette={palette} />;
   if (!card || !(LIST_KINDS as readonly string[]).includes(card.kind) || !itemsOf(card.kind as ListKind).includes(savedItem(card.kind, card.item))) return null;
   const kind = card.kind as ListKind;
   const menu: CardMenu = { kind, item: card.item, interest: interestOf(kind)?.id ?? '', savedOnly: true };
@@ -1748,10 +1806,11 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const shownIds = new Set(rendered);
   const inFeed = (item: SavedItem) => {
     const kind = bookmarkKind(item);
-    if (kind === 'card') { const card = cardOfBookmark(item.id); return !!card && shownIds.has(`${card.kind}:${card.item}`); }
+    if (kind === 'card') return [...shownIds].some(id => { const at = id.indexOf(':'); return at > 0 && cardMenuSaveId(id.slice(0, at), id.slice(at + 1)) === item.id; });
     if (kind === 'tree') return shownIds.has(item.id) || treeList().some(piece => shownIds.has(piece.id) && aliasesOf(piece).includes(item.id));
     if (kind === 'compare') return [...shownIds].some(id => savedAs(id, [item]).length > 0);
-    return false;
+    const ayah = ayahBookmarkOf(item.id)?.ayah;
+    return !!ayah && [...shownIds].some(id => id.startsWith('note-') && id.slice(id.indexOf(':') + 1) === ayah);
   };
   const savedLater = only ? [] : savedSince(shownBookmarks(savedNow), savedAtVisit, inFeed);
   const wanted: Late[] = [...(soon ? [{ key: `pr${soon.key}`, soon }] : []), ...savedLater.map(item => ({ key: `ns${item.id}`, item }))];

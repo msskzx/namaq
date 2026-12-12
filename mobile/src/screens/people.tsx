@@ -10,7 +10,7 @@ import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { back } from '@/lib/ways';
-import { byVolume, heldGroups, kunyaLine, personLine, searchPeople, titleFilters } from '@/lib/tarajim';
+import { byVolume, heldGroups, personLine, searchPeople, titleFilters, titleLine } from '@/lib/tarajim';
 import PersonRows from '@/components/tarajim/PersonRows';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
@@ -28,7 +28,7 @@ export default function PeopleScreen() {
     return [...held, ...titleFilters().filter(filter => !held.some(group => group.key === filter.key))];
   }, []);
   const parts = useMemo(() => byVolume(searchPeople(query, title)), [query, title]);
-  const line = title ? kunyaLine : personLine;
+  const line = title ? titleLine(title) : personLine;
   const heading = (title && (groupName(title) ?? groups.find(group => group.key === title)?.name)) || 'كل التراجم';
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
