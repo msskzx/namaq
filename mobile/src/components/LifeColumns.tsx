@@ -9,6 +9,7 @@ import type { Palette } from '@/lib/theme';
 import { findPerson, personName } from '@/lib/tarajim';
 import { personLife } from '@/lib/life';
 import { lifeColor, openItem, placeLabel } from './LifeTimeline';
+import { DOUBT } from './TiesChain';
 
 function Cell({ item, palette, show }: { item?: LifeItem; palette: Palette; show: (item: LifeItem) => void }) {
   if (!item) return <View style={{ flex: 1 }} />;
@@ -17,7 +18,10 @@ function Cell({ item, palette, show }: { item?: LifeItem; palette: Palette; show
       <Card node palette={palette} pad={[6, 8]} onPress={() => openItem(item, show)} onLongPress={() => show(item)} accessibilityRole={item.open ? 'link' : 'button'}
         style={{ flexGrow: 1, minHeight: MIN_TAP, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Svg width={7} height={7}><Circle cx={3.5} cy={3.5} r={3.5} fill={lifeColor(palette, item.kind)} /></Svg>
-        <Text style={{ flex: 1, color: item.kind === 'own' ? palette.muted : palette.ink, fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{item.name}</Text>
+        <Text style={{ flex: 1, color: item.kind === 'own' ? palette.muted : palette.ink, fontSize: 15, lineHeight: 22, textAlign: 'center' }}>
+          {item.name}
+          {item.disputed ? <Text style={{ color: palette.muted, fontSize: 13 }}>{`\n(${DOUBT})`}</Text> : null}
+        </Text>
       </Card>
     </View>
   );

@@ -7,6 +7,7 @@ export type AppLifeEntry = {
   year?: AppCited<number>;
   before?: true;
   role?: 'شهدها' | 'استشهد فيها';
+  disputed?: true;
   refs: AppCite[];
 };
 

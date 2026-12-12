@@ -2322,7 +2322,7 @@
  },
  {
   "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 17,
+  "line": 18,
   "owner": "Cell",
   "key": "onPress",
   "label": null,
@@ -2337,7 +2337,7 @@
  },
  {
   "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 17,
+  "line": 18,
   "owner": "Cell",
   "key": "onPress",
   "label": null,
@@ -2352,7 +2352,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 86,
+  "line": 88,
   "owner": "Item",
   "key": "onPress",
   "label": null,
@@ -2371,7 +2371,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 86,
+  "line": 88,
   "owner": "Item",
   "key": "onPress",
   "label": null,
@@ -2390,7 +2390,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 125,
+  "line": 127,
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,
@@ -2410,7 +2410,7 @@
  },
  {
   "file": "mobile/src/components/LifeTimeline.tsx",
-  "line": 125,
+  "line": 127,
   "owner": "LifeSheet",
   "key": "onPress",
   "label": null,
