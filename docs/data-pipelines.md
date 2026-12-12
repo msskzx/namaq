@@ -378,9 +378,24 @@ the pinned inputs from `.cache/inputs`; `npm run inputs:fetch` downloads every i
 as its own step before the tests, so a download failure is named as one, and keeps that folder between runs, keyed on
 `data/inputs.lock.json`, so the books are fetched again only when the lock changes.
 
-The first builder on it is the forty (`npm run hadith:forty`, owner 2026-12-01: a pilot of a few files, byte-identical).
-Its three files did not change when it moved, and a rebuild takes about 4 seconds once its books are cached. Other
-builders move one per pull request when they are next touched, after the pilot is judged.
+The first builder on it was the forty (`npm run hadith:forty`, owner 2026-12-01: a pilot of a few files,
+byte-identical). Step 1b of the data plan moves the rest family by family, each with its files unchanged; the Quran
+family came first. `BUILDERS` lists them in the order they run, and `npm run data:build` runs them all in that order, each
+as its own process. A builder names the repo files it reads, and a folder (the 604 mushaf pages) counts as one entry
+hashed over every file in it. `manifest.test.ts` also fails when a builder reads a file that a builder later in the list
+makes, when it reads an app file whose builder is not on the manifest yet, and when a builder writes an app file that
+`appFiles.ts` gives to another builder. What a builder reads without naming it is not seen; the rebuild still catches
+any change it makes.
+
+`quran:similar` records only `shared/data/quran/wordKeys.json`. The same command also writes the website's
+`src/app/quran/compare/similar.json`, which takes about 95 seconds and is left off the manifest while the website is
+frozen.
+
+Not on it yet: `quran:irab` (Quranpedia now serves new morphology and syntax dumps, waiting for review), and the builders
+that read its files (`quran:ayah-quizzes`, `quran:book-pages`); `quran:compare-cards` (it reads its own earlier output
+while it runs); `quran:mutashabih-answers` and `quran:mutashabih-quotes` (they read the mutashabih books' files, which
+move with the books); `quran:recitation-sizes` (it asks the recitation server for every file's size); and the books,
+hadith, quiz, tarajim and battles families.
 
 Three files the app reads at start-up are worked out from other data so the phone does not do it on opening:
 `shared/peoplePairs.json` (`npm run model:people-pairs`), `shared/quiz/pools.json` (each quiz kind's askable ids)

@@ -76,6 +76,7 @@
     "battles:land": "tsx scripts/battles/buildLand.ts",
     "history:sweep": "tsx scripts/history/sweepStorePages.ts",
     "inputs:fetch": "tsx scripts/build/fetchInputs.ts",
+    "data:build": "tsx scripts/build/buildAll.ts",
     "inputs:pin": "tsx scripts/inputs/pin.ts",
     "history:validate": "tsx scripts/history/validateBatch.ts",
     "history:review": "tsx scripts/history/reviewBatch.ts",

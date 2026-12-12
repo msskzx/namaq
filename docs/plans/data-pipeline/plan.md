@@ -81,7 +81,7 @@ Every error names the file, the record kind, the record and the rule. Each rule 
 
 ### L7 Serve
 
-- **Does:** the phone reads JSON assets for now. A measured pilot tries one SQLite file for tarajim (cold start, memory, update size). If adopted, one database per domain so over-the-air updates stay small (#1238). Arabic search uses a column normalized with `normalizeWord`. Cloud services (website, heavy search, graph queries) are built from the same L5 tables (see "Cloud services and the offline floor").
+- **Does:** the phone reads JSON assets for now. A measured pilot tries one SQLite file for tarajim (cold start, memory, update size). If adopted, one database for everything, never one per area (owner, 2026-12-08; this replaces the earlier one-per-domain idea from #1238); the over-the-air update size is measured when it is built. Arabic search uses a column normalized with `normalizeWord`. Cloud services (website, heavy search, graph queries) are built from the same L5 tables (see "Cloud services and the offline floor").
 - **Learned from:** #1238 cut the web bundle from 81 MB to 36 MB; the first frame once waited on 12 MB of data (R0038); Neo4j cannot run on a phone.
 
 ## Rules across layers
