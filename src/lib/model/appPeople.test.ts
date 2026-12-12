@@ -4,9 +4,7 @@ import { loadCatalog } from '../catalog/loadCatalog';
 import { loadModel } from './load';
 import { locateSpanRecord } from './render';
 import { matchForm } from './span';
-import { appPeople, catalogAyat, nasabOf, nominativeName, shortName } from './appPeople';
-import { batchClaims } from '../catalog/appBattles';
-import { ayatOf } from '@shared/stories/story';
+import { appPeople, nasabOf, nominativeName, shortName } from './appPeople';
 import { bareName } from '@shared/tarajimLine';
 
 describe('the phone app people', () => {
@@ -138,69 +136,33 @@ describe('the phone app people', () => {
     expect(nominativeName('عَبْدُ اللهِ بنُ قَيْسٍ')).toBe('عَبْدُ اللهِ بنُ قَيْسٍ');
   });
 
-  // Data plan step 3 (owner, 2026-11-24): a person's tie to an ayah is in one place. Every tie the catalog holds with a
-  // batch's quote is on his page, and each quote shown sits over the page that quote is on, not another quote's.
-  it("gives a person every ayah the catalog ties him to, each quote with its own page", async () => {
-    const catalog = await loadCatalog();
-    const claims = batchClaims();
-    const people = new Map(appPeople(catalog, undefined, undefined, claims).map((person) => [person.slug, person]));
-    const cited = catalog.people.flatMap((person) => (person.ayat ?? []).filter((link) => link.claims !== 'legacy-unreviewed').map((link) => ({ person, link })));
-    expect(cited.length).toBeGreaterThan(0);
-    for (const { person, link } of cited) {
-      const key = `${link.surah}:${link.ayah}`;
-      expect(people.get(person.slug)?.ayat.some((fact) => fact.value === key && fact.refs.length), `${person.slug} ${key}`).toBe(true);
-      const own = catalogAyat({ ...person, ayat: [link] }, claims);
-      expect(own.length, `${person.slug} ${key}`).toBeGreaterThan(0);
-      const cites = (link.claims as readonly string[]).flatMap((claim) => claims.get(claim)?.citations ?? []);
-      for (const fact of own) {
-        const pages = cites.filter((cite) => cite.excerptArabic && arabicCommas(cite.excerptArabic) === fact.text).map((cite) => cite.pageReference);
-        expect(fact.refs.map((ref) => ref.page).every((page) => pages.includes(page)), `${person.slug} ${key}: ${fact.text}`).toBe(true);
-      }
-      // Each of the Siyar's quotes for the tie reaches the page, or the entry's own quote of the same words does,
-      // and a tie the catalog says the ayah was revealed about is said so there.
-      const shown = people.get(person.slug)!.ayat.filter((fact) => fact.value === key);
-      for (const cite of cites.filter((each) => each.excerptArabic && each.sourceSlug === 'siyar-alam-al-nubala-risalah')) {
-        expect(shown.some((fact) => arabicCommas(cite.excerptArabic!).includes(fact.text)), `${person.slug} ${key}: ${cite.excerptArabic}`).toBe(true);
-      }
-      if (link.kind === 'REVEALED_ABOUT') expect(shown.some((fact) => fact.kind === 'REVEALED_ABOUT'), `${person.slug} ${key}`).toBe(true);
+  // see docs/person-identity.md: every tie to an ayah is a model assertion with the sentence it rests on.
+  it('shows an ayah quote only as words that stand together on its printed pages: a gap the statement leaves is a new quote', async () => {
+    const people = appPeople(await loadCatalog());
+    const words = (text: string) => ` ${text.replace(/[^\p{L}\s]|[\u064B-\u065F\u0670]/gu, '').split(/\s+/u).filter(Boolean).join(' ')} `;
+    const page = (volume: number, at: string) => readFileSync(`data/history/sources/siyar-alam-al-nubala-risalah/v${volume}/${at}.md`, 'utf8');
+    const quotes = people.flatMap((person) => person.ayat
+      .filter((fact) => fact.text && fact.refs.length && fact.refs.every((ref) => !ref.work))
+      .map((fact) => ({ slug: person.slug, fact })));
+    expect(quotes.length).toBeGreaterThan(0);
+    for (const { slug, fact } of quotes) {
+      const pages = words([...new Set(fact.refs.map((ref) => `${ref.volume}/${ref.page}`))].sort()
+        .map((at) => { const [volume, number] = at.split('/'); return page(Number(volume), number); }).join(' '));
+      for (const quote of fact.text!.split('» «')) expect(pages, `${slug} ${fact.id}: ${quote}`).toContain(words(quote));
     }
   }, 30_000);
 
-  it('gives a person every ayah another record names him in', async () => {
-    const catalog = await loadCatalog();
-    const claims = batchClaims();
-    const people = new Map(appPeople(catalog, undefined, undefined, claims).map((person) => [person.slug, person]));
-    const named = catalog.people.flatMap((owner) => (owner.ayat ?? []).filter((link) => link.claims !== 'legacy-unreviewed')
-      .flatMap((link) => (link.revealedAbout?.with ?? []).map((slug) => ({ owner, link, slug }))));
-    expect(named.length).toBeGreaterThan(0);
-    for (const { owner, link, slug } of named) {
-      const key = `${link.surah}:${link.ayah}`;
-      const quotes = catalogAyat({ ...owner, ayat: [link] }, claims).map((fact) => fact.text);
-      expect(quotes.length, `${owner.slug} ${key}`).toBeGreaterThan(0);
-      const shown = people.get(slug)?.ayat.filter((fact) => fact.value === key && fact.kind === 'REVEALED_ABOUT') ?? [];
-      for (const quote of quotes) expect(shown.some((fact) => quote.includes(fact.text)), `${slug} ${key}: ${quote}`).toBe(true);
+  it('gives a person only ayat the book ties him to in a model assertion', async () => {
+    const people = appPeople(await loadCatalog());
+    const units = new Map(loadModel('.').flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
+    const ties = people.flatMap((person) => person.ayat.map((fact) => ({ slug: person.slug, fact })));
+    expect(ties.length).toBeGreaterThan(0);
+    for (const { slug, fact } of ties) {
+      const [unit, id] = fact.id!.split('#');
+      const assertion = units.get(unit)?.assertions.find((one) => one.id === id);
+      expect(assertion?.predicate, `${slug} ${fact.id}`).toBe(fact.kind === 'ABOUT' ? 'ABOUT_AYAH' : 'REVEALED_ABOUT');
+      expect(assertion && 'classified' in assertion.value ? assertion.value.classified : undefined, `${slug} ${fact.id}`).toBe(fact.value);
+      expect(units.get(unit)!.identifications.filter((one) => one.mention === assertion!.subject).map((one) => one.agent), `${slug} ${fact.id}`).toContain(slug);
     }
-  }, 30_000);
-
-  // The other way: a tie only the converted entry states, with no catalog claim yet. These wait for their batches
-  // (/mnt/project-files/data-plan/step3/revealed-about-table.md, part أ); the list only shrinks.
-  it('keeps no tie to an ayah outside the catalog but those waiting for their batch', async () => {
-    const catalog = await loadCatalog();
-    // A tie is in the catalog on the person's record, or on a story that names him as the one its ayat were revealed about.
-    const inCatalog = new Set([
-      ...catalog.people.flatMap((person) => (person.ayat ?? []).flatMap((link) => [person.slug, ...(link.revealedAbout?.with ?? [])].map((slug) => `${slug} ${link.surah}:${link.ayah}`))),
-      ...catalog.events.flatMap((event) => (event.ayat ?? []).flatMap((ayat) => (ayat.about ? ayatOf(ayat.from, ayat.to).map((key) => `${ayat.about} ${key}`) : []))),
-    ]);
-    const outside = appPeople(catalog).flatMap((person) => person.ayat.map((fact) => `${person.slug} ${fact.value}`)).filter((tie) => !inCatalog.has(tie));
-    expect(outside.filter((tie) => !WAITING_FOR_BATCH.includes(tie))).toEqual([]);
-    expect(WAITING_FOR_BATCH.filter((tie) => !outside.includes(tie)), 'in the catalog now: take it off the list').toEqual([]);
   }, 30_000);
 });
-
-const arabicCommas = (text: string) => text.replace(/,/g, '،');
-
-const WAITING_FOR_BATCH = [
-  'ibn-umm-maktum 4:95', 'al-irbad-ibn-sariyah 9:92', 'umm-kulthum-bint-uqbah 60:10',
-  'tamim-al-dari 5:106', 'zaid-ibn-arqam 63:1', 'zaid-ibn-harithah 33:37', 'abdullah-ibn-salam 46:10',
-  'kaab-ibn-ujrah 2:196',
-];

@@ -126,7 +126,7 @@
       "volume": 5,
       "page": "229",
       "layer": "MAIN",
-      "exact": "وَحَفْصَةُ، وَعَائِشَةُ: هُمَا اللَّتَانِ تَظَاهَرَتَا عَلَى النَّبِيِّ - صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ -؛ فَأَنْزَلَ اللهُ فِيْهِمَا"
+      "exact": "وَحَفْصَةُ، وَعَائِشَةُ: هُمَا اللَّتَانِ تَظَاهَرَتَا عَلَى النَّبِيِّ - صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ -؛ فَأَنْزَلَ اللهُ فِيْهِمَا: {إِنْ تَتُوْبَا إِلَى اللهِ فَقَدْ صَغَتْ قُلُوْبُكُمَا، وَإِنْ تَظَاهَرَا عَلَيْهِ فَإِنَّ اللهَ هُوَ مَوْلاَهُ وَجِبْرِيْلُ ... } الآيَةَ (١) ، [التَّحْرِيْمُ: ٤]"
     },
     {
       "id": "sp_hf_d41",
@@ -389,6 +389,13 @@
       "exact": "الوَاقِدِيُّ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "p2hf_s0",
+      "parent": "sp_hf_tahrim",
+      "exact": "عَائِشَةُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -508,6 +515,18 @@
         {
           "span": "sp_hf_heading",
           "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2hf_i_s0",
+      "mention": "p2hf_s0",
+      "agent": "aisha-bint-abi-bakr",
+      "basis": [
+        {
+          "span": "siyar-v5-19-aisha#sp_a_heading",
+          "role": "RIJAL_ENTRY"
         }
       ],
       "status": "PROPOSED"
@@ -691,6 +710,21 @@
       },
       "restsOn": [
         "st_hf_d45"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2hf_a0_66_4",
+      "subject": "p2hf_s0",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "66:4",
+        "spans": [
+          "sp_hf_tahrim"
+        ]
+      },
+      "restsOn": [
+        "st_hf_tahrim"
       ],
       "status": "PROPOSED"
     }
