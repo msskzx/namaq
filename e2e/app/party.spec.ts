@@ -228,8 +228,8 @@ test('a party asks «أين كانت؟» on the map: the host alone waits for pl
   await expect(page).toHaveURL(new RegExp(`/quiz/party/${server.code}`));
   await expect(page.getByText('في انتظار اللاعبين')).toBeVisible();
   await expect(page.getByText(/^استعد /)).toHaveCount(0);
-  await page.getByRole('button', { name: 'أين كانت؟', exact: true }).click();
-  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'أين كانت؟', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
   await expect.poll(() => server.state?.settings.topics).toEqual(['ATLAS_WHERE']);
 
   const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });

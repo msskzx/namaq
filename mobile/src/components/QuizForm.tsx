@@ -1,10 +1,10 @@
-import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
 import { QUIZ_LEAVES, type QuizTopic } from '@shared/quiz/settings';
 import { DIFFICULTIES, DIFFICULTY_NAMES, DIFFICULTY_NOTES, type Difficulty } from '@shared/quiz/difficulty';
-import { INTERESTS, SECTIONS } from '@shared/interests';
-import { FEED_QUIZ_NAMES, type FeedQuizKind } from '@shared/quiz/feedQuiz';
+import { SECTIONS } from '@shared/interests';
+import QuizKindTree, { branchesOf } from '@/components/QuizKindTree';
+import Folded from '@/ui/Folded';
 import Button, { Row } from '@/ui/Button';
 import { type Palette } from '@/lib/theme';
 import { CardWithRow } from '@/ui/Card';
@@ -47,24 +47,20 @@ export function DifficultyPicker({ value, onChange, palette, kinds = ['BRANCHES'
 
 export const usesDifficulty = (kinds: readonly QuizTopic[]) => kinds.some(kind => DIFFICULTY_NOTES[kind]);
 
-export const kindName = (kind: QuizTopic) => FEED_QUIZ_NAMES[kind as FeedQuizKind] ?? kind;
-
-export function kindGroups(kinds: readonly QuizTopic[]): { name: string; kinds: QuizTopic[] }[] {
-  return SECTIONS.map(section => ({
-    name: section.name,
-    kinds: INTERESTS.filter(interest => interest.section === section.id).flatMap(interest => interest.quizzes as readonly string[])
-      .filter((kind): kind is QuizTopic => kinds.includes(kind as QuizTopic)),
-  })).filter(group => group.kinds.length);
+export function kindTrees(kinds: readonly QuizTopic[]) {
+  return SECTIONS.map(section => ({ ...section, branches: branchesOf(section.id)
+    .map(branch => ({ ...branch, leaves: branch.leaves.flatMap(leaf => kinds.includes(leaf.key as QuizTopic) ? [{ ...leaf, key: leaf.key as QuizTopic }] : []) }))
+    .filter(branch => branch.leaves.length) }))
+    .filter(section => section.branches.length);
 }
 
 export function KindPicker({ kinds, chosen, onToggle, palette }: { kinds: readonly QuizTopic[]; chosen: readonly QuizTopic[]; onToggle?: (kind: QuizTopic) => void; palette: Palette }) {
   return (
     <>
-      {kindGroups(kinds).map(group => (
-        <View key={group.name} style={{ gap: 6 }}>
-          <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{group.name}</Text>
-          <Row>{group.kinds.map(kind => <Button key={kind} label={kindName(kind)} active={chosen.includes(kind)} onPress={onToggle && (() => onToggle(kind))} />)}</Row>
-        </View>
+      {kindTrees(kinds).map(section => (
+        <Folded key={section.id} credit={section.name} startOpen bare palette={palette}>
+          <QuizKindTree branches={section.branches} picked={chosen} onPick={onToggle} palette={palette} />
+        </Folded>
       ))}
     </>
   );

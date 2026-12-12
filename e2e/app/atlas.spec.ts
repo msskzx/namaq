@@ -46,8 +46,8 @@ test.describe('the year card', () => {
 // «أين كانت؟» (owner, 2026-11-23): the reader taps a place on the map; the pins name no place until answered.
 test('«أين كانت؟» asks a battle\'s place on the map and names the places once answered', async ({ page }) => {
   await open(page, '/quiz/solo');
-  await page.getByRole('button', { name: 'أين كانت؟' }).click();
-  await page.getByRole('button', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'أين كانت؟' }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   const pins = page.getByRole('button', { name: /^موضع [٠-٩]+$/ });
   await expect(pins.first()).toBeVisible();
