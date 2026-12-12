@@ -137,6 +137,9 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
   return {};
 }
 
+const LEAD_LIMIT = 70;
+const OPENING_MARK = /[\s(«"]+$/u;
+const BRINGS_IN = { test: (gap: string) => strip(gap).length <= LEAD_LIMIT && !/[.؟!]/u.test(gap) };
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
 
 // see docs/person-ties.md
@@ -282,6 +285,22 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const lead = matchForm(said.body.slice(said.start, told.start)).trimEnd();
       return lead ? { lead: arabicCommas(lead) } : {};
     };
+    // A transmitted report's chain as printed, from its first word up to the saying («…، عن مجاهد، قال:»), shown above it
+    // as on the hadith pages (owner, 2026-12-12); only when nothing but the words that bring the saying in stand between.
+    const isnadOf = (entry: ProfileEntry): Pick<PersonFact, 'isnad'> => {
+      if (entry.statementIds.length !== 1) return {};
+      const from = units.get(entry.unit)!;
+      const statement = from.statements.find((s) => s.id === entry.statementIds[0]);
+      const report = from.reports.find((r) => r.id === statement?.report);
+      const chain = report?.isnadSpan ? from.spans.find((span) => span.id === report.isnadSpan) : undefined;
+      const firstId = (entry.spanIds.length ? entry.spanIds : statement?.spans ?? [])[0];
+      const first = firstId ? from.spans.find((span) => span.id === firstId) : undefined;
+      if (!chain || !first) return {};
+      const folder = folderOf.get(entry.unit)!;
+      const [said, told] = [locateSpanRecord(folder, chain, root), locateSpanRecord(folder, first, root)];
+      if (said.key !== told.key || said.end > told.start || !BRINGS_IN.test(said.body.slice(said.end, told.start))) return {};
+      return { isnad: arabicCommas(matchForm(said.body.slice(said.start, told.start)).replace(OPENING_MARK, '').trim()) };
+    };
     // A report the Sahih gives, in its words (owner, 2026-11-25): virtues and what was revealed about him, the sayings
     // the page quotes; a name, a date or a tie stays al-Dhahabi's.
     function sahihOf(entry: ProfileEntry): Pick<PersonFact, 'sahih'> {
@@ -371,7 +390,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       nameVariants: facts('name.variant'),
       titles,
       appearance: of('appearance').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),
-      virtues: facts('virtue'),
+      virtues: of('virtue').map((entry) => ({ ...fact(entry), ...isnadOf(entry) })),
       islamAge: facts('islam.age'),
       died: { year: facts('died.year'), month: facts('died.month'), age: facts('died.age'), place: facts('died.place') },
       parents: merge(links('CHILD_OF')).map((parent) => (parent.sex ? parent : { ...parent, ...parentSex(parent, fullName ? nasabOf(fullName.text) : []) })),

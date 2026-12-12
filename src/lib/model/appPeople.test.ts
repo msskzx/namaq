@@ -56,6 +56,22 @@ describe('the phone app people', () => {
     }
   }, 60_000);
 
+  it('shows a virtue\'s printed isnad above it, joined to the saying with no word of the page left out (owner, 2026-12-12)', async () => {
+    const folders = loadModel('.');
+    const people = appPeople(await loadCatalog(), folders);
+    const chained = people.flatMap((person) => person.virtues.filter((fact) => fact.isnad));
+    expect(chained.length).toBeGreaterThan(0);
+    for (const fact of chained) {
+      const unit = (fact.id ?? '').split('#')[0];
+      const folder = folders.find((one) => one.units.some((file) => file.unit.id === unit))!;
+      const pages = folder.units.find((file) => file.unit.id === unit)!.spans
+        .map((span) => matchForm(locateSpanRecord(folder, span, '.').body).replace(/,/g, '،').replace(/[(«"]\s*/gu, '').replace(/\s+/gu, ' '));
+      expect(fact.isnad!, fact.id).not.toMatch(/[.؟!]/u);
+      const run = `${fact.isnad!.replace(/\s+/gu, ' ')} ${fact.text.replace(/[(«"]\s*/gu, '').split(/\s+/u).slice(0, 2).join(' ')}`;
+      expect(pages.some((page) => page.includes(run)), `${fact.id}: ${run}`).toBe(true);
+    }
+  }, 60_000);
+
   it("keeps each laqab's and title's sentences as the page prints them: one run of a page, or across a page turn, never words joined over a gap", async () => {
     const folders = loadModel('.');
     const people = appPeople(await loadCatalog(), folders);

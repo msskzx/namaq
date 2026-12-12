@@ -92,7 +92,7 @@ function VirtueList({ person, palette, marked }: { person: AppPerson; palette: P
     {prophet && (
       <SayingBand by={PROPHET_SAYS} tone={palette.amber} palette={palette}>
         {prophet.items.map(({ fact, at }) => (
-          <QuoteBar key={at} quoted tone={palette.amber} pieces={namePieces(fact.text, names)} palette={palette} marked={at === marked}
+          <QuoteBar key={at} quoted tone={palette.amber} isnad={fact.isnad} pieces={namePieces(fact.text, names)} palette={palette} marked={at === marked}
             foot={<PageOf fact={fact} palette={palette} />} />
         ))}
       </SayingBand>
@@ -103,7 +103,7 @@ function VirtueList({ person, palette, marked }: { person: AppPerson; palette: P
           <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={his ? palette.amber : undefined} marked={at === marked} />
         ))}
         {groups.filter(group => group !== prophet).flatMap(group => group.items.map(({ fact, at }) => (
-          <QuoteBar key={at} pieces={namePieces(fact.text, names)} palette={palette}
+          <QuoteBar key={at} isnad={fact.isnad} pieces={namePieces(fact.text, names)} palette={palette}
             marked={at === marked} foot={<PageOf fact={fact} palette={palette} />} />
         )))}
       </View>
