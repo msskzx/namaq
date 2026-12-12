@@ -283,7 +283,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 210,
+  "line": 229,
   "owner": "DarkSea",
   "key": "onPress",
   "label": "رجوع",
@@ -296,7 +296,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 263,
+  "line": 283,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",
@@ -310,7 +310,7 @@
  },
  {
   "file": "mobile/src/components/DarkSea.tsx",
-  "line": 264,
+  "line": 284,
   "owner": "DarkSeaActions",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
