@@ -16,8 +16,7 @@ import { FORTY } from './hadith';
 import { ayahOf, surahNames } from './branches';
 import { nowPage } from './later';
 import bukhari from '@shared/data/hadith/bukhari.json';
-import balaghaTerms from '@shared/data/quran/balaghaTerms';
-import { plainName, searchTerms } from '@shared/quran/balaghaTerms';
+import { plainName } from '@shared/quran/balaghaTerms';
 import { termsMatching } from '@shared/hadith/bayquniyya';
 import { qiraatWordsFound } from '@shared/quran/qiraatPlaces';
 import { qiraatOf } from '@shared/quran/qiraatData';
@@ -30,6 +29,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { holdsTerms } from '@shared/quran/searchAll';
 import { plainSpelling } from '@shared/quran/searchText';
 import muslim from '@shared/data/hadith/muslim.json';
+import { balaghaTermsFound } from '@shared/quran/balaghaBooks';
 
 const SIRA_ITEMS = [...STORY_CHAPTERS.map(chapter => ({ title: chapter.name, chapter: chapter.name })), ...STORIES.map(story => ({ title: story.name, slug: story.slug }))];
 
@@ -95,7 +95,7 @@ const MORE: { kind: AppKind; find: (query: string) => AppHit[] }[] = [
   { kind: 'person', find: typed => searchPeople(typed).slice(0, FIND).map(person => ({ kind: 'person', slug: person.slug, name: personName(person), line: personLine(person) })) },
   { kind: 'battle', find: typed => searchBattles(BATTLES, typed).slice(0, FIND).map(battle => ({ kind: 'battle', slug: battle.slug, name: battle.name, line: battleLine(battle) })) },
   { kind: 'hadith', find: hadithHits },
-  { kind: 'balagha', find: typed => searchTerms(balaghaTerms, typed).map(term => ({ kind: 'balagha', name: term.name, title: plainName(term.name)})) },
+  { kind: 'balagha', find: typed => balaghaTermsFound(typed).map(term => ({ kind: 'balagha', name: term.name, title: plainName(term.name)})) },
   { kind: 'mustalah', find: typed => termsMatching(typed).map(term => ({ kind: 'mustalah', name: term.name })) },
   { kind: 'qiraat', find: typed => qiraatWordsFound(typed).slice(0, FIND).map(place => ({ kind: 'qiraat', key: place.key,
     words: place.readings.map(({ word, reading }) => ({ text: qiraatOf(place.key)[word].readings[reading].text, hafs: reading === 0 })) })) },

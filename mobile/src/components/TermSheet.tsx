@@ -5,22 +5,22 @@ import { Text } from '@/ui/Text';
 import Sheet from '@/ui/Sheet';
 import Button from '@/ui/Button';
 import Chip from '@/ui/Chip';
-import terms from '@shared/data/quran/balaghaTerms';
-import { plainName, termNamed } from '@shared/quran/balaghaTerms';
+import { plainName } from '@shared/quran/balaghaTerms';
 import { isOverTabs, goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import { TermQuotes } from './BalaghaTerm';
 import { NoShare } from '@/ui/CardShare';
+import { balaghaTermNamed } from '@shared/quran/balaghaBooks';
 
 export default function TermChips({ names, palette }: { names: string[]; palette: Palette }) {
   const [open, setOpen] = useState<string | null>(null);
   const [kept, setKept] = useState<string | null>(null);
   if (open && open !== kept) setKept(open);
-  const term = kept ? termNamed(terms, kept) : undefined;
+  const term = kept ? balaghaTermNamed(kept) : undefined;
   return (
     <>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16 }} accessibilityLabel="تعريف المصطلحات">
-        {names.filter(name => termNamed(terms, name)).map(name => (
+        {names.filter(name => balaghaTermNamed(name)).map(name => (
           <Chip key={name} small label={`تعريف ${plainName(name)}`} on={false} palette={palette} onPress={() => setOpen(name)} />
         ))}
       </View>

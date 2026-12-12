@@ -392,6 +392,30 @@
       "layer": "MAIN",
       "exact": "البَحْرَ",
       "prefix": "قَالَ: فَغَزَا "
+    },
+    {
+      "id": "p2nf_isnad",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "34",
+      "layer": "MAIN",
+      "exact": "حَمَّادُ بنُ سَلَمَةَ: عَنْ ثَابِتٍ، وَعَلَيِّ بنِ زَيْدٍ، عَنْ أَنَسٍ"
+    },
+    {
+      "id": "p2nf_q",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "34",
+      "layer": "MAIN",
+      "exact": "أَنَّ أَبَا طَلْحَةَ قَرَأَ: {انْفِرُوا خِفَافاً وَثِقَالاً} [التَّوْبَةُ: ٤٢] ، فَقَالَ:"
+    },
+    {
+      "id": "p2nf_q2",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 5,
+      "page": "34",
+      "layer": "MAIN",
+      "exact": "اسْتَنْفَرَنَا اللهُ وَأَمَرَنَا، شُيُوْخَنَا وَشَبَابَنَا، جَهِّزُوْنِي."
     }
   ],
   "reports": [
@@ -571,6 +595,19 @@
         "mention": "m_at_sea2_by"
       },
       "chainState": "DEFERRED"
+    },
+    {
+      "id": "p2nf_r",
+      "unit": "siyar-v5-5-abu-talha",
+      "ordinal": 16,
+      "voice": "TRANSMITTED",
+      "frame": [
+        "p2nf_isnad"
+      ],
+      "origin": {
+        "mention": "p2nf_o"
+      },
+      "chainState": "DEFERRED"
     }
   ],
   "statements": [
@@ -742,6 +779,15 @@
       "report": "r_at_sea2",
       "spans": [
         "sp_at_sea2"
+      ],
+      "role": "TRANSMITTED"
+    },
+    {
+      "id": "p2nf_st",
+      "report": "p2nf_r",
+      "spans": [
+        "p2nf_q",
+        "p2nf_q2"
       ],
       "role": "TRANSMITTED"
     }
@@ -956,6 +1002,20 @@
       "exact": "أَنَسٍ",
       "occurrence": 1,
       "role": "SPEAKER"
+    },
+    {
+      "id": "p2nf_o",
+      "parent": "p2nf_isnad",
+      "exact": "أَنَسٍ",
+      "occurrence": 1,
+      "role": "SPEAKER"
+    },
+    {
+      "id": "p2nf_s0",
+      "parent": "p2nf_q",
+      "exact": "أَبَا طَلْحَةَ",
+      "occurrence": 1,
+      "role": "SUBJECT"
     }
   ],
   "identifications": [
@@ -1134,6 +1194,18 @@
       "basis": [
         {
           "span": "sp_at_son_b",
+          "role": "SAME_WORK_EXPLICIT"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2nf_i_s0",
+      "mention": "p2nf_s0",
+      "agent": "abu-talha-al-ansari",
+      "basis": [
+        {
+          "span": "sp_at_heading",
           "role": "SAME_WORK_EXPLICIT"
         }
       ],
@@ -1441,6 +1513,22 @@
       },
       "restsOn": [
         "st_at_sea2"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2nf_a0_9_41",
+      "subject": "p2nf_s0",
+      "predicate": "ABOUT_AYAH",
+      "value": {
+        "classified": "9:41",
+        "spans": [
+          "p2nf_q",
+          "p2nf_q2"
+        ]
+      },
+      "restsOn": [
+        "p2nf_st"
       ],
       "status": "PROPOSED"
     }

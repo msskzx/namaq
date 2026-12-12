@@ -17,10 +17,11 @@ const MARKS = /[ً-ْٰـ]/gu;
 // see docs/person-identity.md
 export function nameFromMention(exact: string, slug: string) {
   const bare = exact.replace(MARKS, '').trim();
-  const own = /^w/u.test(slug) ? bare.replace(/^وو/u, 'و') : bare.replace(/^و(?=\S)/u, '');
+  const listed = /^و(?=و|ال)/u.test(bare) || (!/^w/u.test(slug) && /^و\S/u.test(bare));
+  const own = listed ? bare.slice(1) : bare;
   const words = own.split(/\s+/u);
   words[0] = words[0].replace(/^(?:أبي|أبا|ابي|ابا)$/u, 'أبو').replace(/^(?:ذي|ذا)$/u, 'ذو');
-  if (words.length === 1 && /^\S{2,}[^\sيءى]ا$/u.test(words[0])) {
+  if ((words.length === 1 || /^(?:بن|ابن|بنت)$/u.test(words[1])) && /^\S{2,}[^\sيءى]ا$/u.test(words[0])) {
     const stem = words[0].slice(0, -1);
     words[0] = stem === 'عمر' ? 'عمرو' : stem;
   }

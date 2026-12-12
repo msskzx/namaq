@@ -2,10 +2,8 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { FEATURE_ICON } from './featureIcons';
 import { Text } from '@/ui/Text';
-import gharib from '@shared/data/quran/gharib';
-import mufradat from '@shared/data/quran/mufradat';
 import { num } from '@shared/quran/arabicNumber';
-import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, ayahWordMeanings, gharibAt, gharibCredit, gharibPage, mufradatAt, mufradatCredit, mufradatPage, mufradatPassage, type MufradatEntry } from '@shared/quran/gharib';
+import { GHARIB_BOOK, GHARIB_EDITION, MUFRADAT_BOOK, MUFRADAT_EDITION, ayahWordMeanings, gharibCredit, gharibPage, mufradatCredit, mufradatPage, mufradatPassage, type MufradatEntry } from '@shared/quran/gharib';
 import { bookState, useBooks } from '@/lib/books';
 import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
@@ -17,6 +15,7 @@ import EdgeBar from '@/ui/EdgeBar';
 import WordChips from '@/ui/WordChips';
 import Preserved from '@/ui/Preserved';
 import type { Passage } from '@shared/bookText';
+import { gharibOfAyah, mufradatOfAyah } from '@shared/quran/wordBooks';
 
 export type GharibTarget = { key: string; word: number };
 
@@ -46,7 +45,7 @@ export function useWordMeanings(key: string, start?: number) {
   useBooks();
   const gharibOn = bookState('gharib') === 'on';
   const mufradatOn = bookState('mufradat') === 'on';
-  const all = useMemo(() => ayahWordMeanings(gharibOn ? gharibAt(gharib, key) : [], mufradatOn ? mufradatAt(mufradat, key) : []), [key, gharibOn, mufradatOn]);
+  const all = useMemo(() => ayahWordMeanings(gharibOn ? gharibOfAyah(key) : [], mufradatOn ? mufradatOfAyah(key) : []), [key, gharibOn, mufradatOn]);
   const [chosen, setChosen] = useState({ key, word: start });
   const word = (chosen.key === key ? chosen.word : start) ?? all.explained[0];
   const meaning = word === undefined ? { gharib: [], mufradat: null } : all.at(word);

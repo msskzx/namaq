@@ -588,6 +588,14 @@
       "layer": "MAIN",
       "exact": "وَعُثْمَانُ فِي الجَنَّةِ",
       "prefix": "وَعلِيٌّ فِي الجَنَّةِ، "
+    },
+    {
+      "id": "p2sdm_q",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 4,
+      "page": "109",
+      "layer": "MAIN",
+      "exact": "يَا سَعْدُ! مَا هَذَا الدِّيْنُ الَّذِي قَدْ أَحْدَثْتَ؟ لَتَدَعَنَّ دِيْنَكَ هَذَا، أَوْ لاَ آكُلُ، وَلاَ أَشْرَبُ حَتَّى أَمُوْتَ، فَتُعَيَّرَ بِي، فَيُقَالُ: يَا قَاتِلَ أُمِّهِ. قُلْتُ: لاَ تَفْعَلِي يَا أُمَّهُ، إِنِّي لاَ أَدَعُ دِيْنِي هَذَا لِشَيْءٍ."
     }
   ],
   "reports": [
@@ -995,6 +1003,14 @@
         "sp_sd_tenlist"
       ],
       "role": "TRANSMITTED"
+    },
+    {
+      "id": "p2sdm_st",
+      "report": "r_sd_mayah",
+      "spans": [
+        "p2sdm_q"
+      ],
+      "role": "TRANSMITTED"
     }
   ],
   "mentions": [
@@ -1282,6 +1298,20 @@
       "id": "m_sd_ten_uth",
       "parent": "sp_sd_tenlist",
       "exact": "عُثْمَانُ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "p2sd_s0",
+      "parent": "sp_sd_anam",
+      "exact": "ابْنُ مَسْعُوْدٍ",
+      "occurrence": 1,
+      "role": "SUBJECT"
+    },
+    {
+      "id": "p2sdm_s0",
+      "parent": "p2sdm_q",
+      "exact": "سَعْدُ",
       "occurrence": 1,
       "role": "SUBJECT"
     }
@@ -1631,6 +1661,30 @@
         {
           "span": "siyar-v3-uthman#sp_o_heading",
           "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2sd_i_s0",
+      "mention": "p2sd_s0",
+      "agent": "abdullah-ibn-masud",
+      "basis": [
+        {
+          "span": "siyar-v4-87-abdullah-ibn-masud#dq",
+          "role": "RIJAL_ENTRY"
+        }
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2sdm_i_s0",
+      "mention": "p2sdm_s0",
+      "agent": "saad-ibn-abi-waqqas",
+      "basis": [
+        {
+          "span": "sp_sd_heading",
+          "role": "SAME_WORK_EXPLICIT"
         }
       ],
       "status": "PROPOSED"
@@ -2184,6 +2238,51 @@
       },
       "restsOn": [
         "st_sd_ten"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2sd_a0_6_52",
+      "subject": "p2sd_s0",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "6:52",
+        "spans": [
+          "sp_sd_anam"
+        ]
+      },
+      "restsOn": [
+        "st_sd_anam"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2sdm_a0_29_8",
+      "subject": "p2sdm_s0",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "29:8",
+        "spans": [
+          "p2sdm_q"
+        ]
+      },
+      "restsOn": [
+        "p2sdm_st"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "p2sdm_a0_31_15",
+      "subject": "p2sdm_s0",
+      "predicate": "REVEALED_ABOUT",
+      "value": {
+        "classified": "31:15",
+        "spans": [
+          "p2sdm_q"
+        ]
+      },
+      "restsOn": [
+        "p2sdm_st"
       ],
       "status": "PROPOSED"
     }

@@ -42,6 +42,8 @@ describe('nameFromMention', () => {
     expect(nameFromMention('عَوْناً', 'awn-ibn-jaafar')).toBe('عون');
     expect(nameFromMention('عاصما', 'asim-ibn-umar')).toBe('عاصم');
     expect(nameFromMention('عَمْراً', 'amr-ibn-x')).toBe('عمرو');
+    expect(nameFromMention('عَاصِماً بنَ عُمَرَ', 'asim-ibn-umar')).toBe('عاصم بن عمر');
+    expect(nameFromMention('زَكَرِيَّا بنَ يَحْيَى', 'zakariyya-ibn-yahya')).toBe('زكريا بن يحيى');
   });
 
   it("leaves out a list's «و», but keeps a name that opens with it", () => {
@@ -49,5 +51,6 @@ describe('nameFromMention', () => {
     expect(nameFromMention('وَهْبٍ', 'wahb-al-khawlani')).toBe('وهب');
     expect(nameFromMention('وَوَهْبٌ', 'wahb-al-khawlani')).toBe('وهب');
     expect(nameFromMention('وَاثِلَةَ بنِ عَبْدِ اللهِ', 'wathilah-ibn-abdullah-al-laythi')).toBe('واثلة بن عبد الله');
+    expect(nameFromMention('وَالوَلِيْدُ', 'walid-ibn-utbah')).toBe('الوليد');
   });
 });

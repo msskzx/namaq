@@ -8,10 +8,9 @@ import FactCells from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import Pickable from '@/ui/Pickable';
 import type { Source } from '@/ui/sourceSlot';
-import gharib from '@shared/data/quran/gharib';
 import { num } from '@shared/quran/arabicNumber';
 import { MUFRADAT_BOOK, MUFRADAT_EDITION, mufradatCredit, mufradatPage, type GharibPlaced, type MufradatEntry } from '@shared/quran/gharib';
-import { meaningBranches, mostIn, raghibOpeningPassage } from '@shared/quran/wordFace';
+import { mostIn, raghibOpeningPassage } from '@shared/quran/wordFace';
 import { surahNames } from '@/lib/branches';
 import { ayahMushafWords } from '@/lib/mushaf';
 import type { Palette } from '@/lib/theme';
@@ -20,6 +19,7 @@ import Preserved from '@/ui/Preserved';
 import LitAyat from './quran/text/LitAyat';
 import { gharibSource } from './GharibSheet';
 import { FEATURE_ICON } from './featureIcons';
+import { gharibBranches } from '@shared/quran/wordBooks';
 
 const CORPUS: Source = { line: 'المدوّنة القرآنية العربية', quotes: [{ text: 'تُعدّ الكلمة بمدخلها المعجمي كما حلّلتها المدوّنة القرآنية العربية (الإصدار ٠٫٤).' }] };
 
@@ -33,7 +33,7 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
   const surahs = counts.filter(Boolean).length;
   const most = mostIn(counts);
   const opening = useMemo(() => (article ? raghibOpeningPassage(article) : null), [article]);
-  const branches = useMemo(() => meaningBranches(gharib, entries), [entries]);
+  const branches = useMemo(() => gharibBranches(entries), [entries]);
   const [picked, setPicked] = useState(0);
   const branch = branches[Math.min(picked, branches.length - 1)];
   const placeOf = (key: string) => { const [surah, number] = key.split(':').map(Number); return `${surahNames[surah] ?? num(surah)} ${num(number)}`; };

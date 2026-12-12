@@ -22,10 +22,9 @@ import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, savedSince, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
 import { allVirtues, CARD_CAP_SHARE, feedBooks, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
-import { awaitingOwner, factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
+import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
-import Saying from '@/ui/Saying';
 import Chip from '@/ui/Chip';
 import { findPerson, GRAPH, PEOPLE, personName, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
@@ -36,8 +35,7 @@ import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
-import balaghaTerms from '@shared/data/quran/balaghaTerms';
-import { plainName, examplesOf, termPassage, termSource } from '@shared/quran/balaghaTerms';
+import { plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
 import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS } from '@shared/books';
@@ -131,8 +129,7 @@ import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
 import { prophetStory } from '@/lib/prophets';
-import gharib from '@shared/data/quran/gharib';
-import { gharibPassage, wordsOf as gharibWordsOf } from '@shared/quran/gharib';
+import { gharibPlace, gharibWordsAt } from '@shared/quran/wordBooks';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { mukhtarHeading } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
@@ -147,9 +144,8 @@ import { TuhfaVerse } from '@/components/TuhfaVerse';
 import { PROPHET_STORY } from '@shared/quiz/prophetStory';
 import PhaseChart from './PhaseChart';
 import { ayahPlaces } from '@shared/quran/ayahPlaces';
-import itqan from '@shared/data/quran/itqanBalagha';
 import surahCounts from '@shared/data/quran/surahs.json';
-import { allAyat, itqanSureAyat, type AyahNote } from '@shared/quran/ayahNotes';
+import { allAyat, type AyahNote } from '@shared/quran/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
 import { qiraatAyat } from '@shared/quran/qiraatData';
 import { sadiQuotesWhole, singleAyahPassages, tafsirSadiOf } from '@shared/quran/tafsirSadiData';
@@ -194,6 +190,7 @@ import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useNow } from '@/lib/hooks/useNow';
 import { runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
 import { ayahBookmarkOf, savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
+import { balaghaExamples, balaghaTerms, itqanAyat } from '@shared/quran/balaghaBooks';
 
 
 type IconType = (props: LucideProps) => React.ReactNode;
@@ -707,7 +704,6 @@ const ringList_ = () => (rings ??= (() => {
   const width = Math.min(Dimensions.get('window').width - 60, 480);
   return ringList(GRAPH, PEOPLE, slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug)), width) !== null);
 })());
-const SAHIH_NAMES = { bukhari: { book: 'صحيح البخاري', author: 'البخاري' }, muslim: { book: 'صحيح مسلم', author: 'مسلم' } } as const;
 
 function RingPost({ id, palette }: { id: string; palette: Palette }) {
   const width = usePageWidth();
@@ -725,25 +721,20 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
   const doubted = ring.note ? [] : ring.doubted;
   const withDoubted = [...nodes, ...doubted.map(each => ({ ...personNode(each.to, ring.by === 'kin' ? kindColor(palette, ring.kind) : palette.rule, go, () => setTie(each), ring.by === 'kin' ? ring.slug : undefined), dashed: true }))];
   const drawn = doubted.length && roundLayout(withDoubted.map(node => node.label), drawW) ? withDoubted : nodes;
-  const owner = ring.by === 'title' ? undefined : GRAPH.nodes.get(ring.by === 'kin' ? ring.slug : ring.middle)!;
+  const owner = ring.by === 'title' ? undefined : GRAPH.nodes.get(ring.slug)!;
   const middle = ring.by === 'title' ? ring.name : personName(owner!);
-  const title = ring.by === 'kin' ? groupWord(ring.kind, owner!.sex, ring.people.length, kin?.sure.map(each => each.kin)) : ring.by === 'title' ? ring.name : `من ${SAHIH_NAMES[ring.book].book}`;
+  const title = ring.by === 'kin' ? groupWord(ring.kind, owner!.sex, ring.people.length, kin?.sure.map(each => each.kin)) : ring.name;
   const head = ring.by === 'kin'
     ? <PostHead Icon={Users} title={`${title} ${ring.slug === 'prophet-muhammad' ? 'ﷺ' : ''}`.trim()} sub={middle} open={personTopic(ring.slug)} palette={palette} />
-    : <PostHead Icon={Users} title={title} sub={ring.by === 'hadith' ? `الحديث ${num(ring.n)}` : 'كما جمعهم العلماء'} open={ring.by === 'hadith' ? topic({ pathname: '/hadith-book', params: { book: ring.book } }, `افتح ${SAHIH_NAMES[ring.book].book}`) : topic('/tarajim', 'افتح التراجم')} palette={palette} />;
+    : <PostHead Icon={Users} title={title} sub="كما جمعهم العلماء" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />;
   const open = ring.by === 'kin' ? () => goTo({ pathname: '/ties', params: { slug: ring.slug } })
-    : ring.by === 'title' ? () => goTo({ pathname: '/people', params: { title: ring.title } })
-    : () => openSahih(ring.book, ring.n);
-  const source = ring.by === 'hadith'
-    ? [ring, ...(ring.also ? [ring.also] : [])].map(each => ({ ...SAHIH_NAMES[each.book], at: num(each.n) }))
-    : ring.sources;
+    : () => goTo({ pathname: '/people', params: { title: ring.title } });
   return (
     <Post palette={palette} head={head}
-      open={<OpenButton label={ring.by === 'kin' ? `افتح صلات ${middle}` : ring.by === 'title' ? `افتح «${ring.name}»` : 'افتح الحديث'} onPress={open} palette={palette} />}
+      open={<OpenButton label={ring.by === 'kin' ? `افتح صلات ${middle}` : `افتح «${ring.name}»`} onPress={open} palette={palette} />}
       actions={doubted.length > 0 && <Button pill label="على خلاف" Icon={Scale} onPress={() => setDoubtedOpen(true)} />}
-      source={sourcesOf(source)}>
+      source={sourcesOf(ring.sources)}>
       <View style={{ padding: 14, gap: 10 }}>
-        {ring.by === 'hadith' && <Saying by={awaitingOwner('قال رسول الله ﷺ')} palette={palette}><Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>«{ring.quote}»</Text></Saying>}
         <RoundRing middle={middle} nodes={drawn} width={drawW} palette={palette} />
       </View>
       <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
@@ -1236,8 +1227,8 @@ const TERM_LINES = 5;
 const TERM_SIZE = 18;
 
 function TermPost({ id, day, palette }: { id: string; day: number; palette: Palette }) {
-  const term = balaghaTerms.terms.find(each => each.name === id);
-  const examples = useMemo(() => (term ? examplesOf(itqan, term) : []), [term]);
+  const term = balaghaTerms().find(each => each.name === id);
+  const examples = useMemo(() => (term ? balaghaExamples(term) : []), [term]);
   if (!term) return null;
   const name = plainName(term.name);
   const quote = term.quotes[0];
@@ -1262,9 +1253,9 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
 }
 
 function GharibPost({ id, palette }: { id: string; palette: Palette }) {
-  const entry = gharib.entries[Number(id)];
-  if (!entry) return null;
-  const [surah, page, shamelaId, , [[ayah, from, to]]] = entry;
+  const place = gharibPlace(Number(id));
+  if (!place) return null;
+  const { surah, page, id: shamelaId, ayah, from, to } = place;
   const key = `${surah}:${ayah}`;
   const words = ayahMushafWords(key);
   const lemmas = from === to ? lemmasAtMushafWord(wordCounts, key, from) : [];
@@ -1274,9 +1265,9 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={lemmas.length ? 'افتح صفحة الكلمة' : 'افتح صفحة الآية'} onPress={open} palette={palette} />}
       source={gharibSource({ page, id: shamelaId })}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
-        <LitAyat ayat={[{ key, words, lit: gharibWordsOf(entry, ayah), number: ayah }]} menu={key} palette={palette} />
+        <LitAyat ayat={[{ key, words, lit: place.lit(ayah), number: ayah }]} menu={key} palette={palette} />
         <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
-        <Preserved passage={gharibPassage(gharib, Number(id))} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
+        <Preserved passage={gharibWordsAt(Number(id))} quran={palette.quote} style={{ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl' }} />
       </View>
     </Post>
   );
@@ -1365,7 +1356,7 @@ function MomentWords({ moment, palette }: { moment: AppMomentBattle['moments'][n
 }
 
 const noteLists: Partial<Record<AyahNote, string[]>> = {};
-const noteList = (kind: AyahNote) => (noteLists[kind] ??= kind === 'tafsir' ? singleAyahPassages() : kind === 'balagha' ? itqanSureAyat(itqan)
+const noteList = (kind: AyahNote) => (noteLists[kind] ??= kind === 'tafsir' ? singleAyahPassages() : kind === 'balagha' ? itqanAyat()
   : kind === 'qiraat' ? qiraatAyat() : allAyat(surahCounts.map(surah => surah.numberOfAyat)));
 const NOTE_HEADS: Record<AyahNote, { Icon: IconType; title: string; open: string }> = {
   tafsir: { Icon: FEATURE_ICON.tafsir, title: 'من التفسير', open: 'التفسير كاملًا' },
@@ -1451,7 +1442,7 @@ const NOTE_OF: Record<string, AyahNote> = { 'note-tafsir': 'tafsir', 'note-qiraa
 const itemLists: Partial<Record<ListKind, readonly string[]>> = {};
 const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'note-tafsir': () => noteList('tafsir'), 'note-qiraat': () => noteList('qiraat'), 'note-irab': () => noteList('irab'), 'note-balagha': () => noteList('balagha'),
-  term: () => balaghaTerms.terms.map(term => term.name),
+  term: () => balaghaTerms().map(term => term.name),
   scene: () => [],
   mashahid: () => [DARK_SEA_KEY, RAHMAN_KEY],
   hadith: () => FEED_FORTY.map(entry => String(entry.n)),

@@ -14,7 +14,8 @@ import Card from '@/ui/Card';
 import Ring from '@/ui/Ring';
 import QuoteBar from '@/ui/QuoteBar';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
-import { awaitingOwner } from '@shared/tarajim';
+import PostHead from '@/ui/PostHead';
+import { Link2, Target } from 'lucide-react-native';
 
 let surahs: OrderSurah[] | null = null;
 export const orderSurahList = () => (surahs ??= orderSurahs(ayahMushafWords, num));
@@ -70,7 +71,7 @@ export function SurahSheet({ surah, onClose, palette, top }: { surah: number | n
       {top && <View style={{ paddingTop: 8 }}>{top}</View>}
       <View style={{ padding: 16, gap: 12 }}>
         {s && <SurahCard surah={s.surah} joined={false} palette={palette} />}
-        {s && <Saying cite={s.aim.src} runs={s.aim.runs} about={`مقصود سورة ${s.name}`} palette={palette} />}
+        {s && <Saying cite={s.aim.src} runs={s.aim.runs} head={aimHead(s, palette)} palette={palette} />}
         <View style={{ alignItems: 'flex-start' }}><Button label="رجوع" onPress={onClose} /></View>
       </View>
     </Sheet>
@@ -139,22 +140,27 @@ export function SurahCard({ surah, palette, joined = true }: { surah: number; pa
 
 const runChars = (runs: QuoteRun[]) => runs.reduce((sum, run) => sum + ('quran' in run ? run.quran.reduce((n, a) => n + a.words.join(' ').length, 0) : run.text.length), 0);
 
-function Saying({ cite, runs, about, palette, children }: { cite: Cite; runs: QuoteRun[]; about: string; palette: Palette; children?: React.ReactNode }) {
+function Saying({ cite, runs, head, palette, children }: { cite: Cite; runs: QuoteRun[]; head: React.ReactNode; palette: Palette; children?: React.ReactNode }) {
   return (
-    <QuoteBar palette={palette} tone={palette.rule} by={awaitingOwner(about)} foot={<Source cite={cite} palette={palette} />}>
-      <Fold long={runChars(runs) > FOLD_OVER} palette={palette}>{lines => <BookWords runs={runs} palette={palette} lines={lines} />}</Fold>
-      {children}
-    </QuoteBar>
+    <View>
+      {head}
+      <QuoteBar palette={palette} tone={palette.rule} foot={<Source cite={cite} palette={palette} />}>
+        <Fold long={runChars(runs) > FOLD_OVER} palette={palette}>{lines => <BookWords runs={runs} palette={palette} lines={lines} />}</Fold>
+        {children}
+      </QuoteBar>
+    </View>
   );
 }
+
+const aimHead = (s: OrderSurah, palette: Palette) => <PostHead Icon={Target} title={`مقصود سورة ${s.name}`} palette={palette} />;
 
 export function SurahSeam({ s, palette }: { s: OrderSurah; palette: Palette }) {
   const before = s.surah > 1 ? orderSurahList()[s.surah - 2] : null;
   return (
     <View style={{ gap: 10 }}>
       <SurahCard surah={s.surah} palette={palette} />
-      <Saying cite={s.aim.src} runs={s.aim.runs} about={`مقصود سورة ${s.name}`} palette={palette} />
-      {s.link && before && <Saying cite={s.link.src} runs={s.link.runs} about={`الصلة بين ${before.name} و${s.name}`} palette={palette}>{s.link.pairs.map(([a, b]) => <View key={a.key + b.key}><PairAyah ayah={a} palette={palette} /><PairAyah ayah={b} palette={palette} /></View>)}</Saying>}
+      <Saying cite={s.aim.src} runs={s.aim.runs} head={aimHead(s, palette)} palette={palette} />
+      {s.link && before && <Saying cite={s.link.src} runs={s.link.runs} head={<PostHead Icon={Link2} title={`الصلة بين ${before.name} و${s.name}`} palette={palette} />} palette={palette}>{s.link.pairs.map(([a, b]) => <View key={a.key + b.key}><PairAyah ayah={a} palette={palette} /><PairAyah ayah={b} palette={palette} /></View>)}</Saying>}
     </View>
   );
 }

@@ -21,9 +21,7 @@ Only `REVEALED_ABOUT` carries `revealedAbout`, and only it becomes a question; `
 - `with` lists other people the same source says the ayah was revealed about, such as Aisha beside Hafsa for التحريم 4 (فأنزل الله فيهما). They are never offered as distractors.
 - `alsoUnnamed` marks a source that says the ayah was revealed about a group it does not fully name: الأنعام 52 "in six, I and Ibn Mas'ud among them", and الأنفال 70 about al-Abbas and the other captives. No question is asked for such a link, since a distractor could be one of the unnamed people.
 
-## Questions (`revealedAboutQuestions` in `src/lib/quiz/generate.ts`)
+## Questions
 
-- One question per tagged link, and one per report: when one report names two ayat (Sa'd: لقمان 15 and العنكبوت 8), the first is asked. The prompt is «فيمن نزلت هذه الآية؟», unless the link's `revealedAbout.prompt` words it closer to the source: Aisha's asks in whose acquittal the ayat of the ifk came down (النور 11 names the slanderers), and al-Ash'ath's asks who said «فيّ نزلت», since other reports give that ayah another occasion.
-- When `with` names others («فيهما»: Hafsa and Aisha at التحريم 4), the answer names them all, and every wrong choice is a group of the same size. The question's `attribute` is the ayah key, and the quiz and review pages show the ayah's text and reference under the prompt (`askedAyah` and `ayahDetails`).
-- Choices come from the catalog alone, so the question does not change with the database. The three distractors are other catalog people with a profile and of the same sex, never the Prophet (every ayah was revealed to him), since the ayah's wording often shows it (إن تتوبا, منها). Names are shown without their diacritics, as the database names are.
-- After a catalog change, regenerate with `npm run quiz:generate`, review the pending questions per [quiz-question-review.md](quiz-question-review.md), and project them with `npm run quiz:project -- --apply`.
+The website's question bank that asked «فيمن نزلت هذه الآية؟» from these links was removed on 2026-12-12 (last version
+at commit `2e85fa70`). The app's own kinds live in `shared/quiz/`.

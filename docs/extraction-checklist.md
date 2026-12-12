@@ -14,12 +14,9 @@ triggers, not something to run unprompted against old batches.
 flowchart TB
   read["read the source account<br/>(reading-order walkthrough, below)"]
   read --> record["record what was found<br/>(claim, catalog field, or relation)"]
-  record --> approval["approval recorded<br/>against a revision"]
-  approval --> importer["history:import --apply"]
-  importer --> catalog["catalog:project / catalog:project-graph<br/>carries claims into the catalog entry"]
-  catalog --> sync["people:sync --apply"]
-  sync --> verify["catalog:checklist -- <slug><br/>run before requesting approval"]
+  record --> verify["catalog:checklist -- <slug><br/>run before requesting approval"]
   verify -. "warnings found" .-> record
+  verify --> approval["approval recorded<br/>against a revision"]
 ```
 
 ## Why this exists
@@ -178,7 +175,7 @@ identified as an agent.
 
 A claim alone is not the end state — the value has to be carried from the
 approved claim into the person's `data/catalog/people/<slug>.ts` entry
-(via `catalog:project --apply`) or declared directly as a relation there.
+or declared directly as a relation there.
 `catalog:checklist` checks the **catalog entry**, not the batch, precisely
 because a claim that never makes it into the catalog file still leaves a
 broken profile.
@@ -272,10 +269,7 @@ a new agent doesn't reinvent or accidentally violate them:
   relation) pair declared only in one direction is a bug, not a stylistic
   choice — this exact asymmetry recurred across several of the Prophet's
   wives/daughters entries (Aisha, Hafsa, Khadijah) before being patched.
-  `catalog:project-graph` writes the reciprocal automatically from a
-  catalog relation's `inverse`, but a raw seed edge pair has no such
-  safety net — check both directions exist if you're ever touching seed
-  data directly.
+  A catalog relation's `inverse` names the tie from the other side.
 - **Allies (حلفاء) are not linked into their host clan's blood tree.** A
   companion who is a حليف of a clan (rather than born into it) gets his
   own ancestor chain, kept standalone — do not connect it with `SON`/

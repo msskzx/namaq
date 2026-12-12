@@ -4,9 +4,8 @@
 import { join } from 'node:path';
 import { bareName } from '@shared/tarajimLine';
 import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
-import { batchClaims, citationVolume, type Claim } from '../catalog/appBattles';
 import { identityRoot, loadIdentities, loadTitles, titleRoot } from '../catalog/identity';
-import { legacyUnreviewed, type Catalog, type CatalogPerson } from '../catalog/types';
+import type { Catalog } from '../catalog/types';
 import { loadModel } from './load';
 import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
 import { locateSpanRecord, renderSpanRecord } from './render';
@@ -136,42 +135,6 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
   return {};
 }
 
-/**
- * The ayat the catalog ties a person to with a batch's claim (data plan step 3, 2026-11-24): the converted entry reads
- * only his own entry, so a tie the Siyar states elsewhere (the Sira volumes: Abu Bakr and al-Rum 2-4) reached the links
- * file and not his page. Each quote is its own fact with the page it is on, so a source card never puts two quotes over
- * two pages; only the Siyar's quotes, since a page ref with no `work` is the Siyar's. One still owed its evidence
- * («legacy-unreviewed») waits for the data week.
- */
-export function catalogAyat(person: CatalogPerson | undefined, claims: Map<string, Claim>, others: readonly CatalogPerson[] = []): AppPerson['ayat'] {
-  const named = person ? others.flatMap((other) => (other.ayat ?? []).filter((link) => link.revealedAbout?.with?.includes(person.slug))) : [];
-  const facts = [...(person?.ayat ?? []), ...named].flatMap((link) => {
-    const cites = link.claims === legacyUnreviewed ? [] : link.claims.flatMap((key) => claims.get(key)?.citations ?? [])
-      .filter((cite) => cite.excerptArabic && cite.sourceSlug === 'siyar-alam-al-nubala-risalah');
-    const quotes = [...new Set(cites.map((cite) => cite.excerptArabic!))];
-    return quotes.flatMap((quote) => {
-      const refs = cites.filter((cite) => cite.excerptArabic === quote).flatMap((cite) => {
-        const volume = citationVolume(cite);
-        return volume !== undefined && cite.pageReference ? [{ volume, page: cite.pageReference }] : [];
-      });
-      if (!refs.length) return [];
-      return [{ text: arabicCommas(quote), refs: refs.filter((ref, index) => refs.findIndex((other) => sameRef(other, ref)) === index), by: [],
-        value: `${link.surah}:${link.ayah}`, kind: link.kind === 'REVEALED_ABOUT' ? 'REVEALED_ABOUT' as const : 'ABOUT' as const }];
-    });
-  });
-  const same = (fact: AppPerson['ayat'][number]) => JSON.stringify([fact.value, fact.kind, fact.text, fact.refs]);
-  return facts.filter((fact, index) => facts.findIndex((other) => same(other) === same(fact)) === index);
-}
-
-/**
- * The entry's ayat with the catalog's beside them. The entry's quote is the clean one (no isnad, no footnote marks, its
- * speaker named), so a catalog quote that only repeats it, or holds it with more around it, is not shown a second time.
- */
-function mergeAyat(catalog: AppPerson['ayat'], own: AppPerson['ayat']): AppPerson['ayat'] {
-  const shown = (fact: AppPerson['ayat'][number]) => own.some((other) => other.value === fact.value && fact.text.includes(other.text));
-  return [...own, ...catalog.filter((fact) => !shown(fact))];
-}
-
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
 
 // see docs/person-ties.md
@@ -182,43 +145,36 @@ export function cousinSide(entry: ProfileEntry, own: boolean): Pick<PersonLink, 
   return { kin: ofLinked || base === 'amm' ? base : 'khal' };
 }
 
-export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', claims: Map<string, Claim> = batchClaims(), identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot))): AppPerson[] {
+export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot))): AppPerson[] {
   const profiles = profilesFromModel(folders, root);
   const spans = new Map(folders.flatMap((folder) => folder.units.flatMap((file) => file.spans.map((span) => [span.id + '@' + file.unit.id, span] as const))));
   const units = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
   const folderOf = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, folder] as const)));
-  // The sentence a tie rests on, as printed («غاب عن وقعة بدر في تجارة له بالشام…»).
-  const statementTexts = (entry: ProfileEntry) => {
-    const from = units.get(entry.unit)!;
-    return from.statements.filter((s) => entry.statementIds.includes(s.id))
-      .map((s) => arabicCommas(s.spans.map((id) => renderSpanRecord(folderOf.get(entry.unit)!, from.spans.find((span) => span.id === id)!, root)).join(' ')));
-  };
-  // A statement's spans as the edition prints them: spans that follow on (a space or a page turn between them) are one run;
+  // Spans as the edition prints them: spans that follow on (a space or a page turn between them) are one run;
   // words the statement leaves out between two spans start a new run, so no run joins words the page does not.
-  const statementRuns = (entry: ProfileEntry) => {
-    const from = units.get(entry.unit)!;
-    const folder = folderOf.get(entry.unit)!;
-    return from.statements.filter((s) => entry.statementIds.includes(s.id)).flatMap((s) => {
-      const runs: ReturnType<typeof locateSpanRecord>[][] = [];
-      for (const id of s.spans) {
-        const here = locateSpanRecord(folder, from.spans.find((span) => span.id === id)!, root);
-        const last = runs.at(-1)?.at(-1);
-        const followsOn = last && (last.key === here.key ? /^\s*$/u.test(last.body.slice(last.end, here.start))
-          : /^\s*$/u.test(last.body.slice(last.end)) && /^\s*$/u.test(here.body.slice(0, here.start)));
-        if (followsOn) runs.at(-1)!.push(here);
-        else runs.push([here]);
-      }
-      return runs.map((run) => arabicCommas(run.map((one) => one.text).join(' ')));
-    });
+  const spanRuns = (unit: string, ids: string[]) => {
+    const from = units.get(unit)!;
+    const folder = folderOf.get(unit)!;
+    const runs: ReturnType<typeof locateSpanRecord>[][] = [];
+    for (const id of ids) {
+      const here = locateSpanRecord(folder, from.spans.find((span) => span.id === id)!, root);
+      const last = runs.at(-1)?.at(-1);
+      const followsOn = last && (last.key === here.key ? /^\s*$/u.test(last.body.slice(last.end, here.start))
+        : /^\s*$/u.test(last.body.slice(last.end)) && /^\s*$/u.test(here.body.slice(0, here.start)));
+      if (followsOn) runs.at(-1)!.push(here);
+      else runs.push([here]);
+    }
+    return runs.map((run) => arabicCommas(run.map((one) => one.text).join(' ')));
   };
+  const statementRuns = (entry: ProfileEntry) => units.get(entry.unit)!.statements
+    .filter((s) => entry.statementIds.includes(s.id)).flatMap((s) => spanRuns(entry.unit, s.spans));
+  // The sentence a tie rests on, as printed («غاب عن وقعة بدر في تجارة له بالشام…»).
+  const statementTexts = (entry: ProfileEntry) => units.get(entry.unit)!.statements.filter((s) => entry.statementIds.includes(s.id))
+    .map((s) => arabicCommas(s.spans.map((id) => renderSpanRecord(folderOf.get(entry.unit)!, units.get(entry.unit)!.spans.find((span) => span.id === id)!, root)).join(' ')));
   // Each statement is its own quote, set apart as merged ties are («…» «…»): a claim and the word on it do not run together.
   const sentence = (entry: ProfileEntry) => statementTexts(entry).join('» «');
-  const people = new Map(catalog.people.map((person) => [person.slug, person]));
   const battles = new Map(catalog.battles.map((battle) => [battle.slug, battle.name]));
   const events = new Map(catalog.events.map((event) => [event.slug, event.name]));
-  // How many people the catalog gives each title: «الفاروق» is one man's, «العشرة المبشرون بالجنة» a group's.
-  const holders = new Map<string, number>();
-  for (const person of catalog.people) for (const key of new Set(person.titles.map((title) => title.title))) holders.set(key, (holders.get(key) ?? 0) + 1);
   // A person is in the app once an entry of their own is converted: the unit whose full name they are.
   const ownUnit = new Map([...profiles.entries()].flatMap(([slug, entries]) => {
     const name = entries.find((entry) => entry.predicate === 'name.full');
@@ -296,9 +252,8 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
         const mention = report.origin.mention;
         const agent = agentOfMention(from, mention);
         const text = from.mentions.find((m) => m.id === mention)?.exact ?? '';
-        // A sayer with a converted entry but no catalog file («أبي أمامة», «أبيه» in Salim's words) reads by that entry's name.
-        if (agent && !people.has(agent) && ownUnit.has(agent)) return [appName(agent)];
-        return [agent && people.has(agent) ? people.get(agent)!.name : sayerName(strip(text))];
+        // A sayer with a record («أبي أمامة», «أبيه» in Salim's words) reads by its name.
+        return [agent && identities.has(agent) ? appName(agent) : sayerName(strip(text))];
       })),
       ...(entry.status === 'LEGACY' && { legacy: true as const }),
       ...(entry.status === 'DISPUTED' && { disputed: true as const }),
@@ -337,11 +292,13 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     }
     const of = (predicate: ProfileEntry['predicate']) => entries.filter((entry) => entry.predicate === predicate);
     const facts = (predicate: ProfileEntry['predicate']) => of(predicate).map(fact);
+    // An ayah quote is its value's spans as printed: words left out between two spans start a new quote («…» «…»).
+    const quoted = (entry: ProfileEntry): PersonFact => ({ ...fact(entry), text: spanRuns(entry.unit, entry.spanIds).join('» «') });
     // A laqab or title with the book's sentences that give it («فَتُدْعَى أَيْضاً: أُمَّ المَسَاكِيْنِ؛ لِكَثْرَةِ مَعْرُوْفِهَا»).
     const told = (entry: ProfileEntry): PersonFact => ({ ...fact(entry), sentences: statementRuns(entry) });
     // A name read from the text may be in the genitive or accusative («أبي العاص» after «بن»): it reads as a name.
     const nominative = (text: string) => text.replace(/^(?:أبي|أبا|ابي|ابا)(?=\s)/u, 'أبو').replace(/^(?:ذي|ذا)(?=\s)/u, 'ذو');
-    const nameOf = (other: string, mention?: string) => strip(people.get(other)?.name ?? battles.get(other) ?? events.get(other) ?? nominative(strip(mention ?? mentioned.get(other) ?? other)));
+    const nameOf = (other: string, mention?: string) => strip(identities.get(other)?.name ?? battles.get(other) ?? events.get(other) ?? nominative(strip(mention ?? mentioned.get(other) ?? other)));
     // A tie stated in more than one place (his entry and his mother's) is one tie with every page that states it.
     const kinOf = (seen: PersonLink, link: PersonLink) => {
       if (seen.kin && link.kin && seen.kin !== link.kin) throw new Error(`${slug} and ${link.slug}: one tie read «${seen.kin}» and «${link.kin}»`);
@@ -429,13 +386,13 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       companionOf: merge(links('COMPANION_OF')),
       ...attendance(merge(links('PARTICIPATED_IN')),
         merge(of('ABSENT_FROM').flatMap((entry) => entry.object ? [{ ...fact(entry), text: sentence(entry), slug: entry.object, name: nameOf(entry.object, entry.objectMention), inApp: false }] : []))),
-      ayat: mergeAyat(catalogAyat(people.get(slug), claims, catalog.people), [
-        ...facts('REVEALED_ABOUT').map((fact) => ({ ...fact, kind: 'REVEALED_ABOUT' as const })),
-        ...facts('ABOUT_AYAH').map((fact) => ({ ...fact, kind: 'ABOUT' as const })),
-      ]),
+      ayat: [
+        ...of('REVEALED_ABOUT').map((entry) => ({ ...quoted(entry), kind: 'REVEALED_ABOUT' as const })),
+        ...of('ABOUT_AYAH').map((entry) => ({ ...quoted(entry), kind: 'ABOUT' as const })),
+      ],
     };
   }).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-  // A title is shared when the catalog or the converted entries give it to more than one person.
+  // A title is shared when the converted entries give it to more than one person: «الفاروق» is one man's, «العشرة المبشرون بالجنة» a group's.
   const converted = new Map<string, number>();
   for (const person of all) for (const key of new Set(person.titles.map((title) => title.title))) converted.set(key, (converted.get(key) ?? 0) + 1);
   // A person is one sex on every page: what one tie or their own entry says holds on the others.
@@ -460,6 +417,6 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     siblings: person.siblings.map(sexed),
     spouses: person.spouses.map(sexed),
     cousins: person.cousins.map(sexed),
-    titles: person.titles.map((title) => (Math.max(holders.get(title.title) ?? 0, converted.get(title.title) ?? 0) > 1 ? { ...title, shared: true as const } : title)),
+    titles: person.titles.map((title) => ((converted.get(title.title) ?? 0) > 1 ? { ...title, shared: true as const } : title)),
   }));
 }

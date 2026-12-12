@@ -40,9 +40,11 @@ if it reads wrong.
 
 Owner, 2026-12-08: every person the book names has a record, also a son or a wife the book names only inside someone
 else's entry. `npm run people:identity` writes these too. The name is the fullest form a mention of them prints,
-read in the nominative: «أبي سعيد» is «أبو سعيد» and «عَوْناً» is «عون», because a case ending is the word's place in the
-sentence, not another word. A list's «و» is left out («وَحَمْزَةُ» is «حمزة») unless the slug shows that the name
-opens with it («وَهْبٍ», wahb). Marks are left out, as in every record. `nameFrom` names the mention:
+read in the nominative: «أبي سعيد» is «أبو سعيد», «عَوْناً» is «عون» and «عَاصِماً بنَ عُمَرَ» is «عاصم بن عمر»,
+because a case ending is the word's place in the sentence, not another word. A list's «و» is left out
+(«وَحَمْزَةُ» is «حمزة», «وَالوَلِيْدُ» is «الوليد», «وَوَهْبٌ» is «وهب»). A single «و» before any other letter stays
+only when the slug shows that the name opens with it («وَهْبٍ», wahb). Marks are left out, as in every record.
+`nameFrom` names the mention, and `src/lib/catalog/identity.test.ts` reads every such name again from its mention:
 
 ```json
 {
@@ -52,8 +54,15 @@ opens with it («وَهْبٍ», wahb). Marks are left out, as in every record. 
 }
 ```
 
-The app still names such a person in a tie by the words of the sentence that mentions them. The record name is the
-key and the name a later screen can show (data plan, PR 3).
+The app names every person by their record: a tie, a sayer and a roster all show the record's name, never the words
+of the sentence that mentions them («محمدا» in a list of sons is «محمد بن أبي بكر الصديق»).
+
+## Ties to an ayah
+
+A tie between a person and an ayah («نزلت فيه», or an ayah about him) is a `REVEALED_ABOUT` or `ABOUT_AYAH` assertion
+in a unit, resting on the sentence that states it. It may sit in another person's entry, as Ibn Mas'ud's tie to
+al-An'am 52 sits in Bilal's and in Sa'd's. The person page and the ayah page read only these assertions;
+`src/lib/model/appPeople.test.ts` fails on a tie with no assertion behind it.
 
 ## Titles
 
