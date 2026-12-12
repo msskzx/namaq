@@ -15,7 +15,8 @@ export const TO_MOVE: Record<string, Allowed> = {
 };
 
 export const STAYS: Record<string, Allowed> = {
-  [PAGER]: { counts: { pagingEnabled: 1, onTouchMove: 1 }, reason: 'the one entry for a page-to-page swipe' },
+  [PAGER]: { counts: { pagingEnabled: 1, onTouchMove: 1, onTouchEnd: 1 }, reason: 'the one entry for a page-to-page swipe; a part that swipes itself holds it while touched' },
+  'mobile/src/ui/TabSwipe.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'slides the five main tabs from their first pages; the tabs are the navigator\'s screens, not a list of pages' },
   'mobile/src/components/RahmanScene.tsx': { counts: { pagingEnabled: 1 }, reason: 'vertical scene steps, not a sideways page turn; Pager is horizontal' },
   'mobile/src/components/ReaderPager.tsx': { counts: { 'Gesture.Pan(': 3 }, reason: 'the mushaf: page turn with pinch, zoom and the pull for the index in one gesture set (R0058)' },
   'mobile/src/components/TreeCard.tsx': { counts: { 'Gesture.Pan(': 2, onResponderRelease: 1 }, reason: 'pans a zoomed tree, and a tap on its empty part clears the pick; its lane swipe serves TreePager only (see LANE)' },

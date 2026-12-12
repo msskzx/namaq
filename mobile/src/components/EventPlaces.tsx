@@ -22,6 +22,7 @@ import { CardPicture } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
 import { storySources } from '@shared/quran/pieceSources';
 import { FEATURE_ICON } from '@/components/featureIcons';
+import { useTabSwipeHold } from '@/ui/TabSwipe';
 
 const SWIPE = 60;
 const FLICK = 600;
@@ -46,6 +47,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
   const targets = useMemo(() => compareTargetsFor(places.flatMap(p => p.segments.flatMap(g => g.lines.map(line => `${p.surah}:${line.ayah}`)))), [places]);
   const [choosing, setChoosing] = useState<CompareTarget[] | null>(null);
   const x = useSharedValue(0);
+  const hold = useTabSwipeHold();
   const step = (forward: boolean) => onStep(forward ? 1 : -1);
   const pan = Gesture.Pan()
     .hitSlop(BACK_EDGE_SLOP)
@@ -76,7 +78,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
   ) });
   const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
   return (
-    <GestureDetector gesture={pan}>
+    <GestureDetector gesture={hold ? Gesture.Simultaneous(pan, hold) : pan}>
     <Animated.View style={[{ gap: 12, paddingHorizontal: 16 }, moved]}
       accessibilityActions={[...(hasNext ? [{ name: 'increment', label: 'الحدث التالي' }] : []), ...(hasPrev ? [{ name: 'decrement', label: 'الحدث السابق' }] : [])]}
       onAccessibilityAction={e => { if (e.nativeEvent.actionName === 'increment') onStep(1); else if (e.nativeEvent.actionName === 'decrement') onStep(-1); }}>

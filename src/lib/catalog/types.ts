@@ -1,5 +1,4 @@
 import type { EventType, ParticipationRelation, ParticipationStatus } from '@/generated/prisma';
-import type { RelationType } from '@/lib/relationship/types';
 
 /** Writable only by the one-time migration, never by an authored module. */
 export const legacyUnreviewed = 'legacy-unreviewed';
@@ -12,7 +11,6 @@ export interface Cited<T> {
   readonly claims: Provenance;
 }
 
-/** Keys are Prisma `Person` column names. */
 /**
  * A person's sex, which the sources state plainly (رجل, امرأة, a martyr roster
  * counted as أربعة عشر رجلا) and which the graph needs: SON pairs with FATHER
@@ -21,87 +19,6 @@ export interface Cited<T> {
  */
 export const SEXES = ['MALE', 'FEMALE'] as const;
 export type Sex = (typeof SEXES)[number];
-
-export interface CatalogPersonFields {
-  readonly sex: Cited<Sex>;
-  readonly fullName?: Cited<string>;
-  readonly kunya?: Cited<string>;
-  /**
-   * How the source places the person among the clans, in its own words:
-   * النمري, الفهري, حليف بني زهرة. A name rather than a relationship, so the
-   * graph grows no Tribe node -- see README, "What is implemented".
-   */
-  readonly tribalAffiliation?: Cited<string>;
-  readonly appearance?: Cited<string>;
-  readonly birthYearHijri?: Cited<string>;
-  readonly birthYearGregorian?: Cited<string>;
-  readonly deathYearHijri?: Cited<string>;
-  readonly deathYearGregorian?: Cited<string>;
-  readonly placeOfBirthArabic?: Cited<string>;
-  readonly placeOfBirthTransliterated?: Cited<string>;
-  readonly placeOfDeathArabic?: Cited<string>;
-  readonly placeOfDeathTransliterated?: Cited<string>;
-}
-
-/**
- * A title has no existence apart from the people who hold it, so its display
- * name travels with every assignment rather than living in a separate list
- * -- the projector upserts the Title row from whichever assignment it sees,
- * the same operation whether the row exists yet or not.
- */
-export interface CatalogTitleAssignment {
-  readonly title: string;
-  readonly name: string;
-  readonly nameTransliterated: string;
-  readonly claims: Provenance;
-}
-
-/**
- * Declared from one side only. The graph stores both, so the projector adds the
- * reciprocal: RECIPROCAL_INVERSES names it, and `inverse` picks which when that
- * list offers more than one, since SON's reciprocal is FATHER or MOTHER
- * depending on a parent's sex, which nothing here records.
- */
-export interface CatalogRelation {
-  readonly type: RelationType;
-  readonly to: string;
-  readonly inverse?: RelationType;
-  readonly claims: Provenance;
-}
-
-/**
- * How the cited source ties an ayah to a person (docs/quiz-ayah-revealed.md):
- * REVEALED_ABOUT «نزلت فيه», the source says it was revealed about him or her;
- * DESCRIBES «ذُكر فيمن تصفهم», he or she is among those the ayah describes;
- * ACTED_ON «عمل بها», he or she read it and acted on it;
- * READ_AS_ABOUT «قرأها فيه فلان», someone the source quotes reads it as about him or her;
- * IN_STORY «في خبره», it came down during an event of his or her life.
- * Only REVEALED_ABOUT may carry `revealedAbout` or become an «فيمن نزلت» question.
- */
-export type AyahLinkKind = 'REVEALED_ABOUT' | 'DESCRIBES' | 'ACTED_ON' | 'READ_AS_ABOUT' | 'IN_STORY';
-
-/** A Qur'an verse the source ties to this person, by surah and ayah number. */
-// docs/quiz-ayah-revealed.md
-export interface CatalogAyah {
-  readonly surah: number;
-  readonly ayah: number;
-  readonly kind: AyahLinkKind;
-  readonly claims: Provenance;
-  readonly revealedAbout?: {
-    readonly with?: readonly string[];
-    readonly alsoUnnamed?: true;
-    /** The question's own wording, when «فيمن نزلت هذه الآية؟» would say more than the source does. */
-    readonly prompt?: string;
-  };
-}
-
-/** One virtue, in one speaker's exact words -- see docs/adr/0020-a-virtue-is-one-entry-with-one-speaker.md. */
-export interface CatalogVirtue {
-  readonly value: string;
-  /** Absent means al-Dhahabi narrating or reporting a verdict in his own sentence. */
-  readonly speaker?: { readonly name: string; readonly slug?: string };
-  readonly claims: Provenance;
-}
 
 // see docs/person-identity.md
 export interface PersonIdentity {
@@ -116,26 +33,6 @@ export interface PersonIdentity {
 export interface TitleEntity {
   readonly slug: string;
   readonly name: string;
-}
-
-export type CatalogPersonFile = Omit<CatalogPerson, 'name' | 'nameTransliterated' | 'fields'> & {
-  readonly name?: never;
-  readonly nameTransliterated?: never;
-  readonly fields: Omit<CatalogPersonFields, 'sex'> & { readonly sex?: never };
-};
-
-export interface CatalogPerson {
-  readonly kind: 'PERSON';
-  readonly slug: string;
-  readonly name: string;
-  readonly nameTransliterated?: string;
-  /** False for a graph-only person, who is otherwise identical. */
-  readonly hasProfile: boolean;
-  readonly fields: CatalogPersonFields;
-  readonly titles: readonly CatalogTitleAssignment[];
-  readonly relations: readonly CatalogRelation[];
-  readonly ayat?: readonly CatalogAyah[];
-  readonly virtues?: readonly CatalogVirtue[];
 }
 
 /**
@@ -404,7 +301,6 @@ export interface CatalogPlace {
 export interface Catalog {
   readonly orderings?: readonly CatalogOrdering[];
   readonly places?: readonly CatalogPlace[];
-  readonly people: readonly CatalogPerson[];
   readonly battles: readonly CatalogBattle[];
   readonly events: readonly CatalogEvent[];
   readonly utterances: readonly CatalogUtterance[];

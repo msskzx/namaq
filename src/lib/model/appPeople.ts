@@ -36,7 +36,9 @@ export const nominativeName = (text: string) => {
   if (!m) return text;
   return strip(m[1]) === 'عمر' ? `${m[1]}و` : m[1];
 };
-const sayerName = (text: string) => (/^[^\s]{2,}[^\sيءى]ا$/u.test(text) ? text.slice(0, -1) : text);
+// A kunya after «عن» or «حدثنا» («عن أبي هريرة») is named as it is said alone: «أبو هريرة».
+const nominative = (text: string) => text.replace(/^(?:أبي|أبا|ابي|ابا)(?=\s)/u, 'أبو').replace(/^(?:ذي|ذا)(?=\s)/u, 'ذو');
+const sayerName = (text: string) => nominative(/^[^\s]{2,}[^\sيءى]ا$/u.test(text) ? text.slice(0, -1) : text);
 
 /**
  * The fathers in a full name as printed, from the person up: «الزبير بن العوام بن خويلد» → الزبير، العوام، خويلد.
@@ -297,7 +299,6 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     // A laqab or title with the book's sentences that give it («فَتُدْعَى أَيْضاً: أُمَّ المَسَاكِيْنِ؛ لِكَثْرَةِ مَعْرُوْفِهَا»).
     const told = (entry: ProfileEntry): PersonFact => ({ ...fact(entry), sentences: statementRuns(entry) });
     // A name read from the text may be in the genitive or accusative («أبي العاص» after «بن»): it reads as a name.
-    const nominative = (text: string) => text.replace(/^(?:أبي|أبا|ابي|ابا)(?=\s)/u, 'أبو').replace(/^(?:ذي|ذا)(?=\s)/u, 'ذو');
     const nameOf = (other: string, mention?: string) => strip(identities.get(other)?.name ?? battles.get(other) ?? events.get(other) ?? nominative(strip(mention ?? mentioned.get(other) ?? other)));
     // A tie stated in more than one place (his entry and his mother's) is one tie with every page that states it.
     const kinOf = (seen: PersonLink, link: PersonLink) => {

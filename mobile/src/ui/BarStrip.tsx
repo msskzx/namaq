@@ -4,6 +4,7 @@ import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
 import { nearestBar, stepBar } from '@shared/bars';
 import type { Palette } from '@/lib/theme';
+import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 const PILL = 260;
 const LIFT_SLOP = 10;
@@ -37,7 +38,7 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
   const pill = Math.min(width, PILL);
   const top = mark === undefined ? 0 : 10;
   return (
-    <View>
+    <HoldTabSwipe>
       <View accessible onLayout={event => setWidth(event.nativeEvent.layout.width)} accessibilityLabel={label}
         accessibilityRole="adjustable" accessibilityValue={picked === null ? undefined : { text: name(picked) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, ...(onLift ? [{ name: 'activate' }] : [])]}
@@ -79,6 +80,6 @@ export default function BarStrip({ counts, tone, picked, onPick, onLift, onSlidi
           <Text style={{ color: palette.muted, fontSize: 13 }}>{ends[1]}</Text>
         </View>
       )}
-    </View>
+    </HoldTabSwipe>
   );
 }

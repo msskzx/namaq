@@ -43,7 +43,8 @@ Rules for any agent (Claude Code or otherwise) making changes in this repo.
 - Pure logic and data that both use live in `shared/` and are imported as `@shared/...`.
   Code in `shared/` imports no packages, no React and no database, and uses relative
   imports, so the app's bundler can read it.
-- Move code into `shared/` when the app needs it, and keep the website's tests passing.
+- Move code into `shared/` when the app needs it, and keep the website's tests passing. A website test that reads
+  data the repo no longer holds goes with that data; the commit before the removal keeps both (`2e85fa70`).
 - No page lives on the website alone (owner, 2026-11-18), except the owner's review tools
   (`/quizzes/questions`, `/quran/cards-review`). About, privacy and attributions are app pages too
   (`mobile/src/screens/info.tsx`), reading their text from `shared/infoPages.ts`.
@@ -433,9 +434,7 @@ fails a size given to Quran words outside the module.
 ## Historical evidence data
 
 - **[docs/extraction-checklist.md](docs/extraction-checklist.md) is required
-  reading before authoring or extending any batch, and every batch must run
-  `npm run catalog:checklist -- <person-slug>` clean before approval is
-  requested.** It walks the reading order for what a source entry typically
+  reading before recording a person's entry.** It walks the reading order for what a source entry typically
   states (nasab, kunya, appearance, manaqeb, wives, siblings, source-text
   detail), where each thing is recorded, and how to mark an item confirmed
   absent (`notInSource`) versus simply unchecked. Two real gaps shipped

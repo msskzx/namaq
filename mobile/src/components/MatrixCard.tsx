@@ -26,6 +26,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useLater } from '@/lib/hooks/useLater';
 import { useLatestRun } from '@/lib/hooks/useLatestRun';
+import { useTabSwipeHold } from '@/ui/TabSwipe';
 
 type Props = {
   onFit?: OnFit;
@@ -245,10 +246,11 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
   useAdjustOn([presentation], () => setLit(null));
   const light: Light = { lit, onWord: link => setLit(current => (current === link ? null : link)) };
   const fit = useFitReport(onFit);
+  const hold = useTabSwipeHold();
 
   if (alongside) pan.simultaneousWithExternalGesture(alongside);
   return (
-    <GestureDetector gesture={pan}>
+    <GestureDetector gesture={hold ? Gesture.Simultaneous(pan, hold) : pan}>
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
         <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD } : { flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           <Words.Provider value={connections ? lines.registry : null}>

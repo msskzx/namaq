@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadIdentities, withIdentity } from '@/lib/catalog/identity';
+import { loadIdentities } from '@/lib/catalog/identity';
 import { legacyUnreviewed, type Provenance } from '@/lib/catalog/types';
 
 // Checked against the batches themselves, so editing either side alone fails.
@@ -22,7 +22,7 @@ function modules(kind: string) {
     .map((file) => `${kind}/${file}`);
 }
 
-const paths = [...modules('people'), ...modules('battles'), ...modules('events'), ...modules('utterances')];
+const paths = [...modules('battles'), ...modules('events'), ...modules('utterances')];
 
 /** Every `claims` array anywhere in a module, however deeply nested. */
 function provenances(node: unknown, where: string): [string, Provenance][] {
@@ -37,24 +37,22 @@ function provenances(node: unknown, where: string): [string, Provenance][] {
 describe('every catalog module', () => {
   it.each(paths)('%s cites only claims a batch declares', async (path) => {
     const file = (await import(`./${path.replace(/\.ts$/, '')}`)).default;
-    const loaded = path.startsWith('people/') ? withIdentity(file, identities) : file;
-    const cited = provenances(loaded, path);
+    const cited = provenances(file, path);
 
     // A story may stand on its reports alone, which stories.test.ts checks word for word against the source.
-    if (!loaded.reports?.length) expect(cited.length).toBeGreaterThan(0);
+    if (!file.reports?.length) expect(cited.length).toBeGreaterThan(0);
     const unknown = cited.flatMap(([where, claims]) =>
       claims === legacyUnreviewed ? [] : claims.filter((key) => !declared.has(key)).map((key) => `${where}: ${key}`),
     );
     expect(unknown).toEqual([]);
   });
 
-  // A batch reads an entry about someone; the catalog is where what it found
-  // ends up. A batch whose focal subject has no module never landed.
-  it.each(batches.map((batch) => batch.dir))('%s has a module for the person its account covers', (dir) => {
+  // A batch reads an entry about someone, who has a record (docs/person-identity.md).
+  it.each(batches.map((batch) => batch.dir))('%s has a record for the person its account covers', (dir) => {
     const batch = batches.find((candidate) => candidate.dir === dir)!;
     const people = batch.accounts.filter((account) => account.subjectKind === 'PERSON');
 
     expect(people.length).toBeGreaterThan(0);
-    people.forEach((account) => expect(paths).toContain(`people/${account.subjectSlug}.ts`));
+    people.forEach((account) => expect(identities.has(account.subjectSlug), account.subjectSlug).toBe(true));
   });
 });

@@ -4,6 +4,9 @@ The quiz topic `AYAT` (في من نزلت, "Revealed about whom") shows an ayah 
 
 ## Data (`kind` and `revealedAbout` on a catalog ayah link)
 
+This section describes the links the catalog's person files held until 2026-12-12 (last version at commit `2e85fa70`).
+A person's tie to an ayah is now a `REVEALED_ABOUT` or `ABOUT_AYAH` assertion in a unit (docs/person-identity.md).
+
 Every link has a `kind`, which says how its cited source ties the ayah to the person (owner, 2026-11-18):
 
 | kind | Arabic label | Example |

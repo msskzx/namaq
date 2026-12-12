@@ -6,6 +6,8 @@ import { Text } from '@/ui/Text';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
+import Pager, { HoldPagerWhileTouched } from '@/ui/Pager';
+import { AYAH_INDEX, AYAH_ORDER } from '@/lib/ayahOrder';
 import Button from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
@@ -65,11 +67,29 @@ type Icon = React.ComponentProps<typeof PostHead>['Icon'];
 
 export default function AyahScreen() {
   const palette = usePalette();
+  const params = useLocalSearchParams<{ key?: string; at?: string; word?: string }>();
+  const key = params.key ?? '1:1';
+  const [noting, setNoting] = useState<string | null>(null);
+  const [topic, setTopic] = useState<TopicOpen | null>(null);
+  return (
+    <View style={{ flex: 1, backgroundColor: palette.paper }}>
+      <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} />
+      <Pager data={AYAH_ORDER} index={AYAH_INDEX.get(key) ?? 0} keyOf={each => each}
+        onIndex={i => router.setParams({ key: AYAH_ORDER[i], at: undefined, word: undefined })}
+        renderPage={ayah => (
+          <AyahPage ayah={ayah} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} palette={palette} onNote={setNoting} onTopic={setTopic} />
+        )} />
+      <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
+      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openMushaf(`${s}:${a}`)} palette={palette} />
+    </View>
+  );
+}
+
+const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, palette, onNote, onTopic }: { ayah: string; at?: string; word?: string; palette: Palette;
+  onNote: (ayah: string) => void; onTopic: (open: TopicOpen) => void }) {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const params = useLocalSearchParams<{ key?: string; at?: string; word?: string }>();
-  const key = params.key ?? '1:1';
   const [surah, number] = key.split(':').map(Number);
   const sections = useAyahSections(key);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
@@ -78,49 +98,50 @@ export default function AyahScreen() {
   const saved = bookmarks.some(item => item.id === ayahBookmarkId(key));
   const forgot = !!due[key];
   const note = notes[key]?.text;
-  const [noting, setNoting] = useState<string | null>(null);
-  const [topic, setTopic] = useState<TopicOpen | null>(null);
-  const word = params.word === undefined ? 0 : Number(params.word);
+  const word = wordParam === undefined ? 0 : Number(wordParam);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const moved = useRef(false);
-  const reachAt = (id: string) => (id === params.at
+  const reachAt = (id: string) => (id === at
     ? (y: number) => { if (!moved.current) scroller.current?.scrollTo({ y: Math.max(0, y - topSpace - 8), animated: false }); }
     : undefined);
   const title = `${surahName(surah)} ${num(number)}`;
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} />
-      <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 18 }}>
-        <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
-          lead={<IconButton tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
-          row={<>
-            <IconButton name="سمّع" Icon={EyeOff} label="سمّع من هذه الآية" onPress={() => openIntent({ tab: 'read', at: key, recite: true })} />
-            <IconButton name="نسيتها" Icon={forgot ? LightbulbOff : Lightbulb} label={forgot ? 'تذكّرتها' : 'نسيت الآية'} on={forgot} onPress={() => toggleForgotten(key)} />
-            <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'أزلها من المحفوظات' : 'احفظ الآية'} on={saved} fill onPress={() => toggleAyahBookmark(key, ayahText(key), ayahHref(key), savedMarks(bookmarks))} />
-            <IconButton name={note ? 'تدوينتك' : 'دوّن'} Icon={NotebookPen} label={note ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} on={!!note} onPress={() => setNoting(key)} />
-            <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={() => shareAyah(key, palette, note)} />
-          </>}>
-          <View style={{ padding: 12 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></View>
-          <FactCells palette={palette} cells={[
-            { key: 'surah', label: 'السورة', readings: [{ value: surahName(surah) }] },
-            { key: 'ayah', label: 'الآية', readings: [{ value: num(number), note: `من ${num(ayahCounts.get(surah) ?? number)}` }] },
-            { key: 'juz', label: 'الجزء', readings: [{ value: num(juzOf(key)) }] },
-            { key: 'page', label: 'الصفحة', readings: [{ value: num(pageOfAyah(key) ?? 0) }] },
-          ]} />
-        </CardWithRow>
-        {note ? (
-          <Part Icon={NotebookPen} title="ما دوّنته" palette={palette} open={() => setNoting(key)} label="عدّل ما دوّنته">
-            <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{note}</Text>
-          </Part>
-        ) : null}
-        {sections.map((section, i) => (
-          <SectionPart key={`${key}/${section.id}/${sections.slice(0, i).filter(each => each.id === section.id).length}`} section={section} ayah={key} word={word} tapped={params.word === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} onTopic={setTopic} />
-        ))}
-      </ScrollView>
-      <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
-      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openMushaf(`${s}:${a}`)} palette={palette} />
-    </View>
+    <ScrollView ref={scroller} onScroll={event => { onScroll(event); if (!moved.current) setCompact(false); }} onScrollBeginDrag={() => { moved.current = true; }} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 18 }}>
+      <CardWithRow palette={palette} pad={0} gap={0} clip source={sourcesOf([mushafSource(key, pageOfAyah(key))])}
+        lead={<IconButton tone="ink" name="في المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${title} في المصحف`} onPress={() => openMushaf(key)} />}
+        row={<>
+          <IconButton name="سمّع" Icon={EyeOff} label="سمّع من هذه الآية" onPress={() => openIntent({ tab: 'read', at: key, recite: true })} />
+          <IconButton name="نسيتها" Icon={forgot ? LightbulbOff : Lightbulb} label={forgot ? 'تذكّرتها' : 'نسيت الآية'} on={forgot} onPress={() => toggleForgotten(key)} />
+          <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'أزلها من المحفوظات' : 'احفظ الآية'} on={saved} fill onPress={() => toggleAyahBookmark(key, ayahText(key), ayahHref(key), savedMarks(bookmarks))} />
+          <IconButton name={note ? 'تدوينتك' : 'دوّن'} Icon={NotebookPen} label={note ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} on={!!note} onPress={() => onNote(key)} />
+          <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={() => shareAyah(key, palette, note)} />
+        </>}>
+        <View style={{ padding: 12 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></View>
+        <FactCells palette={palette} cells={[
+          { key: 'surah', label: 'السورة', readings: [{ value: surahName(surah) }] },
+          { key: 'ayah', label: 'الآية', readings: [{ value: num(number), note: `من ${num(ayahCounts.get(surah) ?? number)}` }] },
+          { key: 'juz', label: 'الجزء', readings: [{ value: num(juzOf(key)) }] },
+          { key: 'page', label: 'الصفحة', readings: [{ value: num(pageOfAyah(key) ?? 0) }] },
+        ]} />
+      </CardWithRow>
+      {note ? (
+        <Part Icon={NotebookPen} title="ما دوّنته" palette={palette} open={() => onNote(key)} label="عدّل ما دوّنته">
+          <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{note}</Text>
+        </Part>
+      ) : null}
+      {sections.map((section, i) => (
+        <SidewaysSection key={`${key}/${section.id}/${sections.slice(0, i).filter(each => each.id === section.id).length}`} id={section.id}>
+          <SectionPart section={section} ayah={key} word={word} tapped={wordParam === undefined ? undefined : word} palette={palette} onAt={reachAt(section.id)} onTopic={onTopic} />
+        </SidewaysSection>
+      ))}
+    </ScrollView>
   );
+});
+
+const SWIPES_ITSELF: ReadonlySet<AyahSection['id']> = new Set(['trees', 'compare']);
+
+function SidewaysSection({ id, children }: { id: AyahSection['id']; children: React.ReactNode }) {
+  return SWIPES_ITSELF.has(id) ? <HoldPagerWhileTouched>{children}</HoldPagerWhileTouched> : children;
 }
 
 function Part({ Icon, title, sub, open, label, more = true, uncut = false, source, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;

@@ -38,7 +38,6 @@ const yarmuk = {
     },
     // Commanded a division here. His own entry disagrees with itself on
     // whether he died here or later, in the Amwas plague (see
-    // data/catalog/people/suhail-ibn-amr.ts and
     // suhail-ibn-amr-siyar25/death-place-alt); status is left unset rather
     // than asserting the disputed reading.
     {

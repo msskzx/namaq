@@ -13,10 +13,10 @@ triggers, not something to run unprompted against old batches.
 ```mermaid
 flowchart TB
   read["read the source account<br/>(reading-order walkthrough, below)"]
-  read --> record["record what was found<br/>(claim, catalog field, or relation)"]
-  record --> verify["catalog:checklist -- <slug><br/>run before requesting approval"]
-  verify -. "warnings found" .-> record
-  verify --> approval["approval recorded<br/>against a revision"]
+  read --> record["record what was found<br/>(an assertion in the work's unit)"]
+  record --> verify["npm run model:check and npm run data:check<br/>run before requesting review"]
+  verify -. "failures found" .-> record
+  verify --> review["review"]
 ```
 
 ## Why this exists
@@ -36,9 +36,8 @@ Two real gaps shipped before this checklist did:
   [PR #106](https://github.com/msskzx/namaq/pull/106).
 
 Both were structurally valid and both were wrong. That is exactly the gap
-this checklist and `catalog:checklist` close: neither `history:validate` nor
-`catalog:validate` can tell "the source doesn't say this" apart from
-"nobody looked."
+this checklist closes: no check can tell "the source doesn't say this"
+apart from "nobody looked."
 
 ## The reading-order walkthrough
 
@@ -76,33 +75,31 @@ leaving it unchecked.
 ### 1. Nasab (النسب) — usually the opening line
 
 The entry almost always opens with the full patronymic chain: `فلان بن فلان
-بن فلان...`. This is `fullName` (the chain as the source states it, however
-long) **and** the `SON`/`DAUGHTER` relation to the person's own father, if
-that father is already a person in the catalog/graph. Don't stop at
-recording the name string — check whether the immediate father is a known
-slug, and if so, declare the relation too. A `fullName` field with no
-matching `FATHER`/`SON` edge is half the job: see Hamzah's fix above for
-exactly this failure mode.
+بن فلان...`. This is `name.full` (the chain as the source states it, however
+long) **and** the `CHILD_OF` tie to the person's own father. Don't stop at
+recording the name string: identify the father's mention and declare the tie
+too. A `name.full` with no matching `CHILD_OF` is half the job: see Hamzah's
+fix above for exactly this failure mode.
 
 ### 2. Kunya (الكنية) — usually right after the nasab
 
 `أبو فلان` / `أم فلانة`, sometimes more than one (`أَبُو عُمَارَةَ، وَأَبُو
-يَعْلَى`). Goes on `fields.kunya`.
+يَعْلَى`). Goes on `name.kunya`.
 
 ### 3. Appearance (الصفة الجسدية) — near the opening, when given
 
 Physical description: `كَانَ طَوِيْلاً أَسْمَرَ`, `شَدِيْدَ الأُدْمَة،
-كَبِيْرَ اللِّحْيَة`. Not every entry has one. Goes on `fields.appearance`.
+كَبِيْرَ اللِّحْيَة`. Not every entry has one. Goes on `appearance`.
 
 ### 4. Manaqeb / virtues (المناقب) — scattered throughout, often as reported sayings
 
 Unlike the first three, this is rarely one paragraph — it accumulates
 across the entry as quoted حديث, remarks from the Prophet or other
-companions, and notable deeds. Goes on `virtues[]` (the catalog key is
-named `virtues`, not `manaqeb` — the checklist uses the Arabic term
-because that's how an agent will recognize it while reading). One entry
-per virtue, each in one speaker's exact words and each citing its own
-claim, with the speaker named wherever the words are not al-Dhahabi's own
+companions, and notable deeds. Goes on `virtue` (the predicate is
+named `virtue`, not `manaqeb`: the checklist uses the Arabic term
+because that's how an agent will recognize it while reading). One assertion
+per virtue, each in one speaker's exact words and each resting on its own
+statement, with the speaker named wherever the words are not al-Dhahabi's own
 -- see
 [ADR 0020](../adr/0020-a-virtue-is-one-entry-with-one-speaker.md).
 
@@ -155,30 +152,24 @@ identified as an agent.
   `data/history/sources/<source>/source.json`. This is the exact field that
   went missing on ten batches; see "Why this exists" above. `history:validate` checks that
   a declared `volumeNumber` matches a real volume, but does **not** check
-  that one was declared at all — that gap is why `catalog:checklist`
-  exists.
+  that one was declared at all, so read it off the page yourself.
 - `extractionUrl` and `accessedAt` on every account and citation.
 
 ## Recording what was found
 
-| Checklist item | Where it goes | Type |
-|---|---|---|
-| Nasab (fullName) | `fields.fullName` on the catalog entry, cited from a claim with `field: "fullName"` | `Cited<string>` |
-| Nasab (father edge) | `relations[]`, `{ type: 'SON'\|'DAUGHTER', inverse: 'FATHER'\|'MOTHER', to: '<father-slug>' }` | `CatalogRelation` |
-| Kunya | `fields.kunya`, claim `field: "kunya"` | `Cited<string>` |
-| Appearance | `fields.appearance`, claim `field: "appearance"` | `Cited<string>` |
-| Manaqeb | `virtues[]`, one entry per virtue, claim `field: "virtues"` | `CatalogVirtue` |
-| Wives | `relations[]`, `{ type: 'HUSBAND'\|'WIFE', to: '<spouse-slug>' }` | `CatalogRelation` |
-| Siblings | `relations[]`, `{ type: 'BROTHER'\|'SISTER'\|'HALF_BROTHER'\|'HALF_SISTER', to: '<sibling-slug>' }` | `CatalogRelation` |
-| Source text detail | `batch.json`'s `account.volumeNumber` / `page.printedPage` / `extractionUrl` / `accessedAt` | schema-required |
-| Claims | `batch.json`'s `claims[]`, one citation per claim minimum | schema-required |
+Each item is an assertion in the entry's unit (`data/works/<work>/units/<unit>.json`), resting on the
+statement whose spans quote the book. The person is a record in `data/entities/people/<slug>.json`
+([docs/person-identity.md](person-identity.md)); a relative with no record gets one, named from the mention.
 
-A claim alone is not the end state — the value has to be carried from the
-approved claim into the person's `data/catalog/people/<slug>.ts` entry
-or declared directly as a relation there.
-`catalog:checklist` checks the **catalog entry**, not the batch, precisely
-because a claim that never makes it into the catalog file still leaves a
-broken profile.
+| Checklist item | Predicate |
+|---|---|
+| Nasab | `name.full`; each named father a `CHILD_OF` tie to his record |
+| Kunya | `name.kunya` |
+| Appearance | `appearance` |
+| Manaqeb | `virtue`, one assertion per virtue and speaker |
+| Wives | `MARRIED` |
+| Siblings | `SIBLING_OF` |
+| Source text detail | the span's `volume` and `page`, as printed |
 
 ### Confirming absence
 
@@ -196,34 +187,23 @@ is not there, mark it on the account in `batch.json`:
 `notInSource` is enum-validated by `history:validate` against exactly the
 seven content items (`fullName`, `kunya`, `appearance`, `manaqeb`, `nasab`,
 `wives`, `siblings`) — a typo fails validation loudly rather than silently
-passing as "checked." This is what lets `catalog:checklist` distinguish
-"checked, genuinely absent" from "nobody checked."
+passing as "checked." This is what tells "checked, genuinely absent" apart
+from "nobody checked."
 
-## Verification — run before requesting approval
+## Verification — run before requesting review
 
 ```bash
-npm run catalog:checklist -- <person-slug>
+npm run model:check
+npm run data:check
 ```
 
-Reports each of the seven content items as one of three states:
-
-- ✅ found and authored in the catalog entry
-- ⚪ confirmed absent (some account declared it in `notInSource`)
-- ⚠️ neither — unchecked, needs attention before approval
-
-A batch is not ready for approval while its subject has ⚠️ items that the
-source actually could have answered. Don't request approval with
-unexplained warnings; either author the value, or mark it `notInSource` and
-re-run.
-
-This is a subject-level check across **every** batch that has ever read
-that subject (a follow-up batch adding one claim to an already-established
-subject inherits whatever earlier batches found or marked absent) — it is
-not scoped to only the batch currently being authored.
+`model:check` resolves every span on its printed page and checks each assertion's shape; `data:check` loads every
+file into SQLite with foreign keys, so a tie to a person with no record fails there. Neither can tell an item the
+source leaves out from one nobody read: that is the walkthrough's job.
 
 ## Everything already enforced elsewhere
 
-The items below fail loudly at `history:validate` or `catalog:validate` time
+The items below fail loudly at `history:validate`, `model:check`, `data:check` or `catalog:validate` time
 regardless of this checklist — restated here as a one-line pointer, not in
 full, so this document doesn't drift out of sync with the actual schema:
 
@@ -241,13 +221,10 @@ full, so this document doesn't drift out of sync with the actual schema:
   the validator's — see item 7 above.)
 - `history:validate` also prints a non-blocking reminder line for any
   PERSON account with zero `notInSource` items — it can't know whether
-  `catalog:checklist` was actually run, only that nothing was marked
+  the walkthrough was done, only that nothing was marked
   absent, so it nudges rather than fails. A genuinely thorough entry
   quiets it the normal way: by marking whatever really is absent.
-- Relation reciprocity (`RECIPROCAL_INVERSES`), an ambiguous `inverse` left
-  unset when more than one reciprocal exists, a relation target that isn't
-  a known person — `catalog:validate` (`src/lib/catalog/validateCatalog.ts`
-  equivalent).
+- A tie to a person with no record in `data/entities/people` — `data:check`.
 - A battle participation status not valid for its relation type (e.g.
   `ABSENT_EXCUSED` on a `PARTICIPATED_IN` relation) — `catalog:validate`.
 - Every cited value needing a non-empty `claims` provenance, resolvable
@@ -255,21 +232,17 @@ full, so this document doesn't drift out of sync with the actual schema:
 - A carried-forward, uncited seed value must be marked
   `legacy-unreviewed`, never invented a citation — see AGENTS.md's
   Historical evidence data section (convention, not a script check).
-- A batch covering a subject must visit every legacy value on that subject
-  — `npm run catalog:ledger -- --batch <dir>` **reports** what's owed, but
-  does not block anything; visiting it is still on the agent.
 
 ## Other precedent to know about before extracting family relations
 
 These are conventions the retired `neo4j/graphSeedData*.ts` files' comments
-established before they were migrated into `data/catalog/`, worth knowing so
+established before they were migrated, worth knowing so
 a new agent doesn't reinvent or accidentally violate them:
 
-- **Bidirectional edges are the convention.** A `FATHER`/`SON` (or any
-  relation) pair declared only in one direction is a bug, not a stylistic
-  choice — this exact asymmetry recurred across several of the Prophet's
-  wives/daughters entries (Aisha, Hafsa, Khadijah) before being patched.
-  A catalog relation's `inverse` names the tie from the other side.
+- **A tie is written once and shown from both ends.** The old graph seed
+  declared each `FATHER`/`SON` pair twice and kept missing one side (Aisha,
+  Hafsa, Khadijah). The model stores the tie once, from the sentence that
+  states it, and the build shows it on both pages (docs/person-ties.md).
 - **Allies (حلفاء) are not linked into their host clan's blood tree.** A
   companion who is a حليف of a clan (rather than born into it) gets his
   own ancestor chain, kept standalone — do not connect it with `SON`/

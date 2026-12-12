@@ -110,8 +110,8 @@ describe('sira stories', () => {
     }
   });
 
-  it('names only people the catalog has', () => {
-    const people = new Set(readdirSync('data/catalog/people').map(file => file.replace(/\.ts$/, '')));
+  it('names only people with a record (docs/person-identity.md)', () => {
+    const people = new Set(readdirSync('data/entities/people').map(file => file.replace(/\.json$/, '')));
     const named = stories.flatMap(story => [...story.people.map(p => p.person), ...(story.ayat ?? []).flatMap(a => (a.about ? [a.about] : [])), ...story.reports!.flatMap(r => r.moments.flatMap(m => [...m.people, ...(m.turns ?? []).flatMap(t => (t.speaker?.person ? [t.speaker.person] : []))]))]);
     expect(named.filter(slug => !people.has(slug))).toEqual([]);
   });

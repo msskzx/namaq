@@ -1,4 +1,4 @@
-import { expect, open, test } from './fixtures';
+import { expect, open, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
 import { nowPage } from '../../mobile/src/lib/later';
 import { bookUrl } from '../../shared/books';
@@ -37,7 +37,7 @@ test('a phrase a book explains lights its words, with no heading of ours above t
   const words = page.getByRole('tablist', { name: 'كلمات الآية' }).first().getByRole('tab');
   await words.nth(3).scrollIntoViewIfNeeded();
   await words.nth(3).click();
-  await expect(page.getByText('غريب القرآن لابن قتيبة', { exact: true })).toBeVisible();
+  await expect(shown(page.getByText('غريب القرآن لابن قتيبة', { exact: true }))).toBeVisible();
   for (const at of [2, 3, 4]) await expect(words.nth(at)).toHaveAttribute('aria-selected', 'true');
   await expect(words.nth(1)).toHaveAttribute('aria-selected', 'false');
   const phrase = (await Promise.all([2, 3, 4].map(at => words.nth(at).innerText()))).join(' ');
@@ -108,10 +108,10 @@ test('the i\'rab section switches words in place, and the balagha section shows 
   // «كلماتها» comes before the i'rab on the page (ORDER in mobile/src/lib/ayahPage.ts), and both pick the ayah's words.
   const chips = page.getByRole('tablist', { name: 'كلمات الآية' }).last();
   await chips.scrollIntoViewIfNeeded();
-  await expect(page.getByText('مضاف إليه', { exact: true })).toHaveCount(0);
+  await expect(shown(page.getByText('مضاف إليه', { exact: true }))).toHaveCount(0);
   await chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true }).click();
   await expect(chips.getByRole('tab', { name: 'ٱلۡعَٰلَمِينَ', exact: true })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText('مضاف إليه', { exact: true })).toBeVisible();
+  await expect(shown(page.getByText('مضاف إليه', { exact: true }))).toBeVisible();
   const itqanParagraph = page.getByText(drawn('«الصِّفَةُ»'), { exact: false }).first();
   await itqanParagraph.scrollIntoViewIfNeeded();
   await expect(itqanParagraph).toBeAttached();
@@ -195,4 +195,16 @@ test('a source line naming many ayat keeps to one line: whole places, then «و�
   const text = line.getByText(/^المصحف · .*، وغيرها$/).first();
   await expect(text).toBeVisible();
   expect(await text.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
+
+// Owner, 2026-12-12: a sideways swipe on the ayah page turns to the next or the previous ayah, on from a surah's last
+// ayah to the next surah's first, as the mushaf turns (ui/Pager).
+test('a sideways swipe on the ayah page turns to the next ayah, across the end of a surah', async ({ page }) => {
+  await open(page, '/ayah?key=2:286');
+  await expect(page.getByLabel(`افتح ${S(2)} ٢٨٦ في المصحف`)).toBeVisible();
+  await swipePager(page, 1);
+  await expect(page).toHaveURL(/key=3(%3A|:)1(&|$)/);
+  await expect(page.getByLabel(`افتح ${S(3)} ١ في المصحف`)).toBeVisible();
+  await swipePager(page, -1);
+  await expect(page).toHaveURL(/key=2(%3A|:)286(&|$)/);
 });

@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronLeft, ChevronUp, List } from 'lucide-react-native';
 import type { PageKey, StoriesPage, StoryChapter } from '@shared/stories/pages';
 import { CHAPTER_BATTLE } from '@shared/stories/chapterBattles';
-import type { AppStory } from '@shared/stories/story';
+import { storySearchText, type AppStory } from '@shared/stories/story';
 import { holdsTerms } from '@shared/quran/searchAll';
 import Empty from '@/ui/Empty';
 import { Text } from '@/ui/Text';
@@ -125,10 +125,8 @@ function Contents({ open, onClose, startAt, palette }: { open: boolean; onClose:
   );
 }
 
-const storyText = (story: AppStory) => [story.name, story.chapter, story.place?.value ?? '',
-  ...(story.reports[0]?.moments ?? []).flatMap(moment => [moment.title, moment.text])].join(' ');
 const STORY_TEXT = new Map<string, string>();
-const textOf = (story: AppStory) => { let text = STORY_TEXT.get(story.slug); if (text === undefined) STORY_TEXT.set(story.slug, text = storyText(story)); return text; };
+const textOf = (story: AppStory) => { let text = STORY_TEXT.get(story.slug); if (text === undefined) STORY_TEXT.set(story.slug, text = storySearchText(story)); return text; };
 
 function Found({ query, palette }: { query: string; palette: Palette }) {
   const chapters = STORY_CHAPTERS.filter(chapter => holdsTerms(chapter.name, query));

@@ -1,37 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { legacyUnreviewed, type Catalog, type CatalogPerson, type CatalogPersonFields, type CatalogOrdering } from './types';
+import { legacyUnreviewed, type Catalog, type CatalogOrdering } from './types';
 import { validateCatalog, type KnownSlugs } from './validateCatalog';
 
 const known: KnownSlugs = {
-  people: new Set(['prophet-muhammad']),
+  people: new Set(['prophet-muhammad', 'someone']),
   claims: new Set(['pilot/one']),
 };
 
-const person = (over: Omit<Partial<CatalogPerson>, 'fields'> & { fields?: Partial<CatalogPersonFields> } = {}): CatalogPerson => {
-  const { fields, titles, relations, ...rest } = over;
-  return {
-    kind: 'PERSON',
-    slug: 'someone',
-    name: 'فلان',
-    hasProfile: true,
-    ...rest,
-    fields: { sex: { value: 'MALE', claims: legacyUnreviewed }, ...fields },
-    titles: titles ?? [],
-    relations: relations ?? [],
-  };
-};
-
-const catalog = (over: Partial<Catalog> = {}): Catalog => ({ people: [], battles: [], events: [], utterances: [], ...over });
+const catalog = (over: Partial<Catalog> = {}): Catalog => ({ battles: [], events: [], utterances: [], ...over });
 
 describe('validateCatalog', () => {
   it('passes a catalog whose every reference resolves', () => {
-    const subject = person({
-      fields: { fullName: { value: 'فلان بن فلان', claims: ['pilot/one'] } },
-      titles: [{ title: 'companion', name: 'صحابي', nameTransliterated: 'Companion', claims: ['pilot/one'] }],
-      relations: [{ type: 'COMPANION_OF', to: 'prophet-muhammad', claims: ['pilot/one'] }],
-    });
+    const event = { kind: 'EVENT', slug: 'hijrah', name: 'الهجرة', type: 'OTHER', fields: { description: { value: 'هاجر', claims: ['pilot/one'] } }, people: [{ person: 'prophet-muhammad', claims: ['pilot/one'] }] } as const;
 
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([]);
+    expect(validateCatalog(catalog({ events: [event] }), known)).toEqual([]);
   });
 
   // The partition ADR 0013 draws: attendance is the relation's, outcome the
@@ -65,7 +47,7 @@ describe('validateCatalog', () => {
       ],
     } as const;
 
-    expect(validateCatalog(catalog({ people: [person()], battles: [badr] }), known)).toEqual([]);
+    expect(validateCatalog(catalog({ battles: [badr] }), known)).toEqual([]);
   });
 
   // Owner, 2026-11-23: every place on the map names the book that places it and the GeoNames record of its pin.
@@ -83,142 +65,6 @@ describe('validateCatalog', () => {
     ]);
   });
 
-  it('rejects a claim key no approved batch declares', () => {
-    const subject = person({ virtues: [{ value: 'مناقب', claims: ['pilot/absent'] }] });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([
-      { path: 'people/someone.virtues[0]', message: 'no batch declares claim pilot/absent' },
-    ]);
-  });
-
-  it('points a virtue at its own entry, so a list of them is checked one by one', () => {
-    const subject = person({
-      virtues: [
-        { value: 'أول', claims: ['pilot/one'] },
-        { value: 'ثان', claims: ['pilot/absent'] },
-      ],
-    });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([
-      { path: 'people/someone.virtues[1]', message: 'no batch declares claim pilot/absent' },
-    ]);
-  });
-
-  it('rejects a virtue whose speaker names a person nobody declares', () => {
-    const subject = person({
-      virtues: [{ value: 'قال فلان', speaker: { name: 'فلان', slug: 'ghost' }, claims: ['pilot/one'] }],
-    });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([
-      { path: 'people/someone.virtues[0]', message: 'unknown person ghost' },
-    ]);
-  });
-
-  it('accepts a virtue in al-Dhahabi\'s own voice, which names no speaker', () => {
-    const subject = person({ virtues: [{ value: 'مناقب', claims: ['pilot/one'] }] });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([]);
-  });
-
-  it('accepts the legacy marker, which stands in for evidence that was never recorded', () => {
-    const subject = person({ fields: { appearance: { value: 'وصف', claims: legacyUnreviewed } } });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([]);
-  });
-
-  it('rejects a relationship with no reciprocal, which would reach the graph one-directional', () => {
-    const subject = person({
-      relations: [{ type: 'MENTIONED_IN' as never, to: 'prophet-muhammad', claims: ['pilot/one'] }],
-    });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toContainEqual({
-      path: 'people/someone.relations.MENTIONED_IN',
-      message: 'MENTIONED_IN has no reciprocal',
-    });
-  });
-
-  it('resolves a relationship to a person the catalog itself authors', () => {
-    const pair = [
-      person({ slug: 'one', relations: [{ type: 'SON', inverse: 'FATHER', to: 'two', claims: ['pilot/one'] }] }),
-      person({ slug: 'two' }),
-    ];
-
-    expect(validateCatalog(catalog({ people: pair }), known)).toEqual([]);
-  });
-
-  it('reports every problem in one pass rather than stopping at the first', () => {
-    const one = person({
-      slug: 'one',
-      titles: [{ title: 'unheard-of', name: 'اسم', nameTransliterated: 'Name', claims: ['pilot/absent'] }],
-      relations: [{ type: 'SON', inverse: 'FATHER', to: 'nobody', claims: ['pilot/one'] }],
-    });
-    const two = person({
-      slug: 'two',
-      titles: [{ title: 'unheard-of', name: 'اسم آخر', nameTransliterated: 'Other name', claims: legacyUnreviewed }],
-    });
-
-    expect(validateCatalog(catalog({ people: [one, two] }), known)).toHaveLength(3);
-  });
-
-  // A title has no module of its own, so its name travels with every
-  // assignment — two subjects declaring the same slug must agree on it.
-  it('rejects two subjects who disagree on what a title says', () => {
-    const one = person({ slug: 'one', titles: [{ title: 'poet', name: 'شاعر', nameTransliterated: 'Poet', claims: legacyUnreviewed }] });
-    const two = person({ slug: 'two', titles: [{ title: 'poet', name: 'شاعر', nameTransliterated: 'The Poet', claims: legacyUnreviewed }] });
-
-    expect(validateCatalog(catalog({ people: [one, two] }), known)).toEqual([
-      { path: 'people/two.titles.poet', message: 'disagrees with people/one on the name of title poet' },
-    ]);
-  });
-
-  // The projector writes both directions, and SON's reciprocal is FATHER or
-  // MOTHER depending on a parent's sex, which nothing here records.
-  it('asks for the reciprocal when the relation has more than one', () => {
-    const subject = person({ relations: [{ type: 'SON', to: 'prophet-muhammad', claims: ['pilot/one'] }] });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([
-      { path: 'people/someone.relations.SON', message: 'SON needs inverse: one of FATHER, MOTHER' },
-    ]);
-  });
-
-  it('takes the only reciprocal without being told', () => {
-    const subject = person({ relations: [{ type: 'COMPANION_OF', to: 'prophet-muhammad', claims: ['pilot/one'] }] });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([]);
-  });
-
-  it('refuses a reciprocal that is not one', () => {
-    const subject = person({ relations: [{ type: 'SON', inverse: 'WIFE', to: 'prophet-muhammad', claims: ['pilot/one'] }] });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([
-      { path: 'people/someone.relations.SON', message: 'WIFE is not a reciprocal of SON' },
-    ]);
-  });
-
-  it('checks an ayah reference for a surah and ayah that exist', () => {
-    const subject = person({ ayat: [{ surah: 115, ayah: 0, kind: 'DESCRIBES', claims: ['pilot/one'] }] });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([
-      { path: 'people/someone.ayat.115:0', message: 'no surah 115' },
-      { path: 'people/someone.ayat.115:0', message: 'no ayah 0' },
-    ]);
-  });
-
-  it('keeps revealedAbout to links of kind REVEALED_ABOUT', () => {
-    const subject = person({ ayat: [
-      { surah: 24, ayah: 11, kind: 'DESCRIBES', claims: ['pilot/one'], revealedAbout: {} },
-      { surah: 29, ayah: 8, kind: 'REVEALED_ABOUT', claims: ['pilot/one'] },
-    ] });
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toEqual([
-      { path: 'people/someone.ayat.24:11', message: 'revealedAbout goes with kind REVEALED_ABOUT, and only with it' },
-      { path: 'people/someone.ayat.29:8', message: 'revealedAbout goes with kind REVEALED_ABOUT, and only with it' },
-    ]);
-  });
-
-  // A battle slug the seed does not know is a record the projector will create,
-  // the way it creates events, so it is not an error. An unknown person still
-  // is, in either.
   it('accepts a battle slug the seed does not know, and still checks its people', () => {
     const subject = catalog({
       battles: [{ kind: 'BATTLE', slug: 'sariyyah-nakhlah', name: 'سرية نخلة', participants: [{ person: 'prophet-muhammad', isMuslim: true, claims: ['pilot/one'] }] }],
@@ -259,22 +105,35 @@ describe('validateCatalog', () => {
     ]);
   });
 
-  it('rejects a person with no recorded sex', () => {
-    const subject = { ...person(), fields: {} as never };
-
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toContainEqual({
-      path: 'people/someone.sex',
-      message: 'missing sex',
+  // The column is a string so a new kind needs no migration, which puts the
+  // whole burden of keeping it disciplined here.
+  it('rejects an engagement outside the vocabulary', () => {
+    const battle = (value: string) => ({
+      kind: 'BATTLE' as const,
+      slug: 'badr',
+      name: 'غزوة بدر',
+      fields: { engagement: { value: value as 'GHAZWAH', claims: ['pilot/one'] as const } },
+      participants: [{ person: 'prophet-muhammad', isMuslim: true, claims: ['pilot/one'] as const }],
     });
+
+    expect(validateCatalog(catalog({ battles: [battle('SARIYYAH')] }), known)).toEqual([]);
+    expect(validateCatalog(catalog({ battles: [battle('SKIRMISH')] }), known)).toEqual([
+      { path: 'battles/badr.engagement', message: 'unknown engagement SKIRMISH' },
+    ]);
   });
 
-  it('rejects a sex outside the vocabulary', () => {
-    const subject = person({ fields: { sex: { value: 'UNKNOWN' as never, claims: ['pilot/one'] } } });
+  it('checks the provenance of an engagement like any other value', () => {
+    const battle = {
+      kind: 'BATTLE' as const,
+      slug: 'badr',
+      name: 'غزوة بدر',
+      fields: { engagement: { value: 'GHAZWAH' as const, claims: ['pilot/nope'] as const } },
+      participants: [],
+    };
 
-    expect(validateCatalog(catalog({ people: [subject] }), known)).toContainEqual({
-      path: 'people/someone.sex',
-      message: 'unknown sex UNKNOWN',
-    });
+    expect(validateCatalog(catalog({ battles: [battle] }), known)).toEqual([
+      { path: 'battles/badr.engagement', message: 'no batch declares claim pilot/nope' },
+    ]);
   });
 
   // docs/plans/time-layer.md - dateParts validation for events and battles

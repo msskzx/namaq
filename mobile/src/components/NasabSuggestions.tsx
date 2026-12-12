@@ -5,6 +5,7 @@ import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
 import { findPerson, GRAPH, PEOPLE, personName, sentenceName } from '@/lib/tarajim';
 import type { Palette } from '@/lib/theme';
+import { HoldTabSwipe } from '@/ui/TabSwipe';
 
 function kindWord(slug: string, kind: MeetSuggestion['kind'], group: MeetSuggestion[]) {
   const sex = GRAPH.nodes.get(slug)?.sex;
@@ -27,12 +28,14 @@ export default function NasabSuggestions({ drawn, palette, onPick }: { drawn: st
           {groups.map(({ kind, people }) => (
             <View key={kind} style={{ gap: 2 }}>
               <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{kindWord(slug, kind, people)}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
-                {people.map(each => (
-                  <Chip key={each.to} label={personName(findPerson(each.to)!)} on={false} palette={palette}
-                    accessibilityLabel={`ارسم نسب ${sentenceName(findPerson(slug)!)} و${sentenceName(findPerson(each.to)!)}`} onPress={() => onPick([slug, each.to])} />
-                ))}
-              </ScrollView>
+              <HoldTabSwipe>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
+                  {people.map(each => (
+                    <Chip key={each.to} label={personName(findPerson(each.to)!)} on={false} palette={palette}
+                      accessibilityLabel={`ارسم نسب ${sentenceName(findPerson(slug)!)} و${sentenceName(findPerson(each.to)!)}`} onPress={() => onPick([slug, each.to])} />
+                  ))}
+                </ScrollView>
+              </HoldTabSwipe>
             </View>
           ))}
         </View>

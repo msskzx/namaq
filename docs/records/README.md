@@ -196,3 +196,4 @@ counts for neither.
 | [R0081](R0081-a-host-page-is-not-a-dictionary-entry.md) | A host page is not a dictionary entry | challenge | solved |
 | [R0082](R0082-a-host-heading-mark-is-not-a-heading.md) | A host heading mark is not a heading | challenge | solved |
 | [R0083](R0083-a-held-madd-is-not-a-pause.md) | A held madd is not a pause | challenge | solved |
+| [R0084](R0084-a-tab-swipe-slides-the-navigators-own-screens.md) | A tab swipe slides the navigator's own screens | challenge | open |

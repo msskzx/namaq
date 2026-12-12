@@ -20,7 +20,6 @@ function walk(node: unknown, where: string): [string, Provenance][] {
 
 export function catalogProvenance(catalog: Catalog): ValueProvenance[] {
   const modules = [
-    ...catalog.people.map((subject) => [`people/${subject.slug}`, subject] as const),
     ...catalog.battles.map((subject) => [`battles/${subject.slug}`, subject] as const),
     ...catalog.events.map((subject) => [`events/${subject.slug}`, subject] as const),
     ...catalog.utterances.map((subject) => [`utterances/${subject.slug}`, subject] as const),

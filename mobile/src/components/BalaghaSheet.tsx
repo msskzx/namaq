@@ -3,10 +3,9 @@ import { bandTone } from '@/lib/marks';
 import { ScrollView, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
-import itqan from '@shared/data/quran/itqanBalagha';
 import { num } from '@shared/quran/arabicNumber';
 import { partLit } from '@shared/quran/quranText/bands';
-import { ITQAN_BOOK, ITQAN_EDITION, itqanAt, itqanCredit, itqanPage, itqanPassage, type ItqanParagraph } from '@shared/quran/itqanBalagha';
+import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanPage, itqanPassage, type ItqanParagraph } from '@shared/quran/itqanBalagha';
 import Preserved from '@/ui/Preserved';
 import { KASHSHAF_BOOK, KASHSHAF_EDITION, kashshafAt, kashshafCredit, kashshafPage, kashshafSentences, litWords, type KashshafData } from '@shared/quran/kashshaf';
 import { bookState, readBook, useBooks } from '@/lib/books';
@@ -23,9 +22,10 @@ import Folded from '@/ui/Folded';
 import Pickable from '@/ui/Pickable';
 import Chip from '@/ui/Chip';
 import { openMushaf, goTo } from '@/lib/ways';
-import { plainName, termOfParagraph } from '@shared/quran/balaghaTerms';
+import { plainName } from '@shared/quran/balaghaTerms';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLoaded } from '@/lib/hooks/useLoaded';
+import { itqanParagraphTerm, itqanParagraphsAt } from '@shared/quran/balaghaBooks';
 
 // see docs/plans/balagha.md
 const deepBand = (palette: Palette) => bandTone(palette, 'mark');
@@ -38,7 +38,7 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
   useBooks();
   const itqanOn = bookState('itqan') === 'on';
   const kashshafOn = bookState('kashshaf') === 'on';
-  const paragraphs = useMemo(() => (itqanOn ? [...itqanAt(itqan, ayah)].sort((a, b) => Number(b.places === 1) - Number(a.places === 1)) : []), [ayah, itqanOn]);
+  const paragraphs = useMemo(() => (itqanOn ? [...itqanParagraphsAt(ayah)].sort((a, b) => Number(b.places === 1) - Number(a.places === 1)) : []), [ayah, itqanOn]);
   const [shown, setShown] = useState<Book>(paragraphs.length || !kashshafOn ? 'itqan' : 'kashshaf');
   const [span, setSpan] = useState<[number, number][]>([]);
   const words = useMemo(() => ayahMushafWords(ayah), [ayah]);
@@ -99,7 +99,7 @@ function Itqan({ paragraphs, palette, onSpan, onClose, inline }: { paragraphs: I
 }
 
 function TermLink({ paragraph, palette, onClose }: { paragraph: ItqanParagraph; palette: Palette; onClose?: () => void }) {
-  const term = termOfParagraph(itqan, paragraph);
+  const term = itqanParagraphTerm(paragraph);
   if (!term || !onClose) return null;
   const label = `تعريف ${plainName(term)}`;
   // see R0055

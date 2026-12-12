@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CitationRecord } from '@/lib/history/batchSchema';
 import { checkQuotedValues, collectQuotedValues, type LoadPage } from './quotedValueReport';
-import { legacyUnreviewed, type Catalog, type CatalogPerson, type Provenance } from './types';
+import { legacyUnreviewed, type Catalog, type Provenance } from './types';
 
 const heading = '٣ - الزُّبَيْرُ بنُ العَوَّامِ بنِ خُوَيْلِدِ بنِ أَسَدِ بنِ عَبْدِ العُزَّى * (ع)';
 const continuation = 'ابْنِ قُصَيِّ بنِ كِلاَبِ بنِ مُرَّةَ بنِ كَعْبِ بنِ لُؤَيِّ بنِ غَالِبٍ.';
@@ -20,87 +20,23 @@ const citation = (anchor: string): CitationRecord => ({
   accessedAt: '2026-01-01',
 });
 
-const claimKey = 'people/az-zubayr-ibn-al-awwam.fullName';
+const claimKey = 'events/islam-of-az-zubayr.description';
 const citationsByClaim = new Map<string, CitationRecord[]>([[claimKey, [citation('4/41-p1')]]]);
 
-const sahabi = { title: 'sahabi', name: 'صَحَابِيٌّ', nameTransliterated: 'Sahabi', claims: ['titles.sahabi'] } as const;
-
-function person(fields: Omit<CatalogPerson['fields'], 'sex'> = {}, titles: CatalogPerson['titles'] = [], virtues?: CatalogPerson['virtues']): CatalogPerson {
-  return {
-    kind: 'PERSON',
-    slug: 'az-zubayr-ibn-al-awwam',
-    name: seamed,
-    hasProfile: true,
-    fields: { sex: { value: 'MALE', claims: ['people/az-zubayr-ibn-al-awwam.sex'] }, ...fields },
-    titles,
-    virtues,
-    relations: [],
-  };
-}
-
-const catalog = (people: CatalogPerson[]): Catalog => ({ people, battles: [], events: [], utterances: [] });
+const catalog = (description?: { value: string; claims: Provenance }): Catalog => ({
+  battles: [],
+  events: [{ kind: 'EVENT', slug: 'islam-of-az-zubayr', name: 'إسلام الزبير', type: 'OTHER', fields: description ? { description } : {}, people: [] }],
+  utterances: [],
+});
 
 describe('collectQuotedValues', () => {
-  const withLegacy = catalog([
-    person(
-      {
-        fullName: { value: seamed, claims: [claimKey] },
-        kunya: { value: 'أَبُو عَبْدِ اللهِ', claims: legacyUnreviewed },
-        birthYearHijri: { value: '2', claims: ['people/az-zubayr-ibn-al-awwam.birthYearHijri'] },
-        placeOfBirthTransliterated: { value: 'Mecca', claims: ['people/az-zubayr-ibn-al-awwam.birthPlace'] },
-      },
-      [sahabi],
-    ),
-  ]);
-
-  it('skips legacy-unreviewed, structured and transliterated values, and title labels', () => {
-    const paths = collectQuotedValues(withLegacy).map((entry) => entry.path);
-    expect(paths).toEqual([
-      'people/az-zubayr-ibn-al-awwam.fullName',
-      'people/az-zubayr-ibn-al-awwam.name',
-    ]);
-    expect(paths.some((path) => path.includes('.titles.'))).toBe(false);
-  });
-
-  it("gives the known name its fullName's claims", () => {
-    const name = collectQuotedValues(withLegacy).find((entry) => entry.path.endsWith('.name'));
-    expect(name).toMatchObject({ kind: 'name', value: seamed, claims: [claimKey] });
-  });
-
-  it('drops the known name of a person with no cited fullName', () => {
-    const names = collectQuotedValues(catalog([person()]));
-    expect(names.some((entry) => entry.kind === 'name')).toBe(false);
-  });
-
-  it('collects each virtue entry at its own place in the list', () => {
-    const rows = collectQuotedValues(
-      catalog([
-        person(
-          {},
-          [],
-          [
-            { value: heading, claims: [claimKey] },
-            { value: continuation, claims: [claimKey], speaker: { name: 'الزبير', slug: 'az-zubayr-ibn-al-awwam' } },
-          ],
-        ),
-      ]),
-    );
-
-    expect(rows.map((entry) => [entry.path, entry.kind, entry.value])).toEqual([
-      ['people/az-zubayr-ibn-al-awwam.virtues[0]', 'value', heading],
-      ['people/az-zubayr-ibn-al-awwam.virtues[1]', 'value', continuation],
-    ]);
-  });
-
-  it('skips a virtue entry whose evidence is still owed', () => {
-    const rows = collectQuotedValues(catalog([person({}, [], [{ value: heading, claims: legacyUnreviewed }])]));
-    expect(rows.some((entry) => entry.path.includes('virtues'))).toBe(false);
+  it('skips a value whose evidence is still owed', () => {
+    expect(collectQuotedValues(catalog({ value: heading, claims: legacyUnreviewed }))).toEqual([]);
   });
 
   it('collects battle, event and utterance text', () => {
     const claims: Provenance = ['battle/uhud.location'];
     const rows = collectQuotedValues({
-      people: [],
       battles: [
         {
           kind: 'BATTLE',
@@ -124,36 +60,33 @@ describe('collectQuotedValues', () => {
 });
 
 describe('checkQuotedValues', () => {
-  const check = (value: string, claims: Provenance) =>
-    checkQuotedValues(collectQuotedValues(catalog([person({ fullName: { value, claims } })])), citationsByClaim, loadPage);
+  const check = (value: string, claims: Provenance, citations = citationsByClaim) =>
+    checkQuotedValues(collectQuotedValues(catalog({ value, claims })), citations, loadPage);
 
-  it('passes a fullName joined across the seam', () => {
+  it('passes a value joined across the seam', () => {
     expect(check(seamed, [claimKey])).toEqual([
-      { subject: 'people/az-zubayr-ibn-al-awwam', path: 'people/az-zubayr-ibn-al-awwam.fullName', kind: 'value', status: 'pass' },
-      { subject: 'people/az-zubayr-ibn-al-awwam', path: 'people/az-zubayr-ibn-al-awwam.name', kind: 'name', status: 'pass' },
+      { subject: 'events/islam-of-az-zubayr', path: 'events/islam-of-az-zubayr.description', status: 'pass' },
     ]);
   });
 
   it('fails an unvowelled value and says where it diverges', () => {
     const [fail] = check('الزبير بن العوام', [claimKey]);
-    expect(fail).toMatchObject({ path: 'people/az-zubayr-ibn-al-awwam.fullName', status: 'fail' });
+    expect(fail).toMatchObject({ path: 'events/islam-of-az-zubayr.description', status: 'fail' });
     expect(fail.detail).toBe('matched «الز» | next «بير بن العوام» (diverges)');
   });
 
   it('skips a value whose citations are outside volumes 4 and 5', () => {
-    const other = new Map(citationsByClaim).set(claimKey, [citation('1/5-p1')]);
-    const [row] = checkQuotedValues(collectQuotedValues(catalog([person({ fullName: { value: seamed, claims: [claimKey] } })])), other, loadPage);
+    const [row] = check(seamed, [claimKey], new Map(citationsByClaim).set(claimKey, [citation('1/5-p1')]));
     expect(row.status).toBe('out-of-scope');
   });
 
   it('reports a page the store does not hold as unresolved', () => {
-    const missing = new Map(citationsByClaim).set(claimKey, [citation('4/999-p1')]);
-    const [row] = checkQuotedValues(collectQuotedValues(catalog([person({ fullName: { value: seamed, claims: [claimKey] } })])), missing, loadPage);
+    const [row] = check(seamed, [claimKey], new Map(citationsByClaim).set(claimKey, [citation('4/999-p1')]));
     expect(row).toMatchObject({ status: 'unresolved', detail: 'unresolved «4/999-p1»' });
   });
 
   it('reports a value whose claims no batch declares as having no evidence', () => {
-    const [row] = checkQuotedValues(collectQuotedValues(catalog([person({ fullName: { value: seamed, claims: ['nobody/claims'] } })])), citationsByClaim, loadPage);
+    const [row] = check(seamed, ['nobody/claims']);
     expect(row.status).toBe('no-evidence');
   });
 });
