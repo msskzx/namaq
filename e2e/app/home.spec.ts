@@ -543,7 +543,7 @@ test.describe('a new user', () => {
       await open(page, '/');
       await page.mouse.move(380, 500);
       if (!shipped) {
-        const quiz = page.getByRole('heading', { name: 'في قصة مَن هذه الآية؟' }).first();
+        const quiz = page.getByRole('heading', { name: 'في قصة مَن هذه الآيات؟' }).first();
         await expect(async () => {
           await page.mouse.wheel(0, 3000);
           await expect(quiz).toBeAttached({ timeout: 1000 });

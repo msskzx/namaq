@@ -10,7 +10,14 @@ const PROPHET_WORDS = ['ادم', 'ادريس', 'نوح', 'هود', 'صلح', 'ص
 
 const items = prophetAyat();
 
-describe('«في قصة مَن هذه الآية؟»', () => {
+describe('«في قصة مَن هذه الآيات؟»', () => {
+  it('draws the prophet first, evenly, so no prophet with many runs becomes the safe guess', () => {
+    const prophets = new Set(items.map(item => item.slug)).size;
+    expect(prophets).toBeGreaterThan(1);
+    const asked = prophetStoryQuiz.questions({ range: null, filters: {} }, 'easy', Math.random, prophets).map(question => question.correctAnswer);
+    expect(new Set(asked).size).toBe(prophets);
+  });
+
   it('asks a run of two or three ayat in a row from one passage, names no prophet in them, and its source names every ayah shown', () => {
     expect(items.length).toBeGreaterThan(0);
     const ayat = new Map((corpus.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ayah.words]));

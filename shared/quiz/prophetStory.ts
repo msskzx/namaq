@@ -13,7 +13,7 @@ import { SURAH_NAMES } from '../quran/surahNames';
 import { POOLS } from './poolData';
 
 export const PROPHET_STORY = 'PROPHET_STORY';
-export const PROPHET_STORY_NAME = 'في قصة مَن هذه الآية؟';
+export const PROPHET_STORY_NAME = 'في قصة مَن هذه الآيات؟';
 const CHOICES = 4;
 const MOST_WORDS = 70;
 const ALIKE_RUN = 4;
@@ -121,13 +121,13 @@ function question(item: ProphetAyah, random: Random): ChoiceQuestion {
   return {
     key: `${PROPHET_STORY}:${item.keys[0]}`,
     family: PROPHET_STORY,
-    promptArabic: 'في قصة مَن هذه الآيات؟',
+    promptArabic: PROPHET_STORY_NAME,
     quran,
     number: Number(item.keys.at(-1)!.split(':')[1]),
     choices: choices.map(prophet => ({ value: prophet.slug, labelArabic: prophetName(prophet) })),
     correctAnswer: item.slug,
     ayahKey: item.keys[0],
-    look: { view: 'ayat', keys: item.passage, ...(item.named && { mark: item.named }) },
+    look: { view: 'ayat', keys: item.passage, mark: item.named ?? item.keys[0] },
     sources: [{ book: MUSHAF_BOOK, at: ayahPlaces(item.keys, SURAH_NAMES) }],
     evidence: { claimKeys: [] },
   };
@@ -146,10 +146,25 @@ const candidates = (scope: ChoiceScope) => {
   return askedAyat().filter(item => item.keys.every(key => inScope.has(key)));
 };
 
+function evenly(items: ProphetAyah[], random: Random, limit: number) {
+  const bySlug = new Map<string, ProphetAyah[]>();
+  for (const item of shuffle(items, random)) bySlug.set(item.slug, [...(bySlug.get(item.slug) ?? []), item]);
+  const picked: ProphetAyah[] = [];
+  while (picked.length < limit && bySlug.size) {
+    for (const slug of shuffle([...bySlug.keys()], random)) {
+      if (picked.length >= limit) break;
+      const runs = bySlug.get(slug)!;
+      picked.push(runs.pop()!);
+      if (!runs.length) bySlug.delete(slug);
+    }
+  }
+  return picked;
+}
+
 export const prophetStoryQuiz: ChoiceKind = {
   id: PROPHET_STORY,
   name: PROPHET_STORY_NAME,
   party: true,
-  questions: (scope, _difficulty, random, limit = Infinity) => shuffle(candidates(scope), random).slice(0, limit).map(item => question(item, random)),
+  questions: (scope, _difficulty, random, limit = Infinity) => evenly(candidates(scope), random, limit).map(item => question(item, random)),
   count: scope => candidates(scope).length,
 };
