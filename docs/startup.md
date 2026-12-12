@@ -14,3 +14,7 @@ module that reads data when it loads, so the app crashed on launch from the dev 
 `mobile/index.ts`, renders `mobile/src/Root.tsx`, which in development waits for `loadAppData()` before it renders
 expo-router at all; in a release build it renders expo-router at once. `loadAppData()` reads the files once, so the root
 layout's own call then finds them ready.
+
+`mobile/index.ts` and `Root.tsx` import from `expo-router/build/` (`renderRootComponent`, `qualified-entry`), which is
+not expo-router's public API. When Expo SDK or expo-router is upgraded, check that these paths still exist and that the
+app still launches from the dev server.
