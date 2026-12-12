@@ -32,18 +32,21 @@ export function Report({ report, palette, plain }: { report: AppReport; palette:
   );
 }
 
-export function StoryAyat({ ayat, palette, folded = false }: { ayat: AppStoryAyat; palette: Palette;
-  folded?: boolean }) {
+export function StoryAyat({ ayat, palette, folded = false, alone = false }: { ayat: AppStoryAyat; palette: Palette;
+  folded?: boolean; alone?: boolean }) {
   return (
     <View style={{ gap: 6 }}>
-      <Folded credit={`${ayat.label}: ${rangeName(ayat.from, ayat.to)}`} startOpen={!folded} palette={palette}>
+      <Folded credit={`${ayat.label}: ${rangeName(ayat.from, ayat.to)}`} startOpen={!folded} bare={alone} palette={palette}>
         <AyatRange from={ayat.from} to={ayat.to} palette={palette} />
       </Folded>
       <Refs refs={ayat.refs} palette={palette} />
-      {ayat.others ? <Readings values={[{ value: null, refs: [], others: ayat.others }]} palette={palette} /> : null}
+      {!alone && <StoryAyatOthers ayat={ayat} palette={palette} />}
     </View>
   );
 }
+
+export const StoryAyatOthers = ({ ayat, palette }: { ayat: AppStoryAyat; palette: Palette }) =>
+  ayat.others ? <Readings values={[{ value: null, refs: [], others: ayat.others }]} palette={palette} /> : null;
 
 export const reportSource = (report: AppReport, drawing = false) =>
   sourcesOf(uniqueSources([

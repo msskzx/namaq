@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { Text } from '@/ui/Text';
-import { Clapperboard, Pause, Spline, Play, RotateCcw, Send, Timer } from 'lucide-react-native';
+import { Clapperboard, Pause, Play, RotateCcw, Send, Timer } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { closeStudio, openStudio, pause, play, setPrefs, SPEEDS, stop, TIMERS, useGrowth } from '@/lib/growPlayer';
 import type { StudioKind } from '@/lib/growPlayer';
@@ -20,7 +20,6 @@ const next = <T,>(list: T[], value: T) => list[(list.indexOf(value) + 1) % list.
 
 const LABELS: Record<StudioKind, { studio: string; watch: string; ask: string; askName: string; from: string }> = {
   tree: { studio: 'استوديو النمو', watch: 'شاهد الشجرة تنمو', ask: 'اكمل الآيات', askName: 'اختبرني', from: 'من الآية' },
-  matrix: { studio: 'استوديو الروابط', watch: 'شاهد الروابط', ask: 'تذكّر الرابط', askName: 'اختبرني', from: 'من الرابط' },
   read: { studio: 'استوديو القراءة', watch: 'اقرأ مع التظليل', ask: '', askName: '', from: 'من الآية' },
 };
 
@@ -30,8 +29,7 @@ export function StudioButton(_: { palette: Palette }) {
   return <IconButton name="استوديو" label={LABELS[growth.kind].studio} onPress={openStudio} Icon={Clapperboard} tone="ink" />;
 }
 
-export function StudioControls({ palette, onVideo, choice }: { palette: Palette; onVideo?: () => void;
-  choice?: { connections: boolean; toggle: () => void } }) {
+export function StudioControls({ palette, onVideo }: { palette: Palette; onVideo?: () => void }) {
   const growth = useGrowth();
   const active = growth.status === 'playing' || growth.status === 'paused';
   const playing = growth.status === 'playing';
@@ -43,7 +41,6 @@ export function StudioControls({ palette, onVideo, choice }: { palette: Palette;
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8 }}>
       <Chip label={`السرعة ${growth.speed}×`} text={`${growth.speed}×`} onPress={() => setPrefs({ speed: next(SPEEDS, growth.speed) })} palette={palette} />
       {ask && <Chip label={`مهلة السؤال ${growth.timer ? num(growth.timer) : '∞'}`} text={growth.timer ? `${growth.timer}s` : '∞'} onPress={() => setPrefs({ timer: next(TIMERS, growth.timer) })} palette={palette} active={!!growth.timer} />}
-      {choice && <IconButton name="الروابط" label="الروابط" onPress={choice.toggle} Icon={Spline} on={choice.connections} tone="ink" />}
       {askable && <IconButton name={labels.askName} label={labels.ask} onPress={() => setPrefs({ mode: ask ? 'watch' : 'ask' })} Icon={Timer} on={ask} tone="ink" />}
       <IconButton name={playing ? 'أوقف' : growth.status === 'paused' ? 'تابع' : growth.status === 'done' ? 'أعِد' : 'شاهد'} label={label} onPress={() => (active ? pause(playing) : void play())} Icon={playing ? Pause : Play} on={active} tone="ink" />
       <IconButton name="أعِد" label="إعادة ضبط" onPress={stop} Icon={RotateCcw} tone="ink" />

@@ -45,7 +45,7 @@
     "mobile/src/components/CrashScreen.tsx": 1,
     "mobile/src/components/ListenBar.tsx": 1,
     "mobile/src/components/ListenSheet.tsx": 4,
-    "mobile/src/components/MatrixCard.tsx": 4,
+    "mobile/src/components/MatrixCard.tsx": 3,
     "mobile/src/components/Memorized.tsx": 7,
     "mobile/src/components/PageVideo.tsx": 1,
     "mobile/src/components/QuestionDots.tsx": 1,

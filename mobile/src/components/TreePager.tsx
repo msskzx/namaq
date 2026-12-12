@@ -24,14 +24,11 @@ import { setIntent } from '@/lib/intent';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { pieceSources } from '@shared/quran/pieceSources';
 import { TanasubQuote } from './TanasubQuote';
-import { BookAnswers, MutashabihCells, MutashabihKinds } from './MutashabihFace';
+import { BookAnswers, MutashabihCells } from './MutashabihFace';
 import CompareTargetsSheet from './CompareTargetsSheet';
-import type { Group, Tag } from '@shared/quran/mutashabih/types';
-import { wordConnections } from '@shared/quran/mutashabih/connections';
-import { connectors } from '@/lib/settings';
 import type { ListState } from '@/lib/branchList';
 import type { Camera, Size } from '@/lib/camera';
-import { connectionBeats, growthBeats } from '@/lib/growth';
+import { growthBeats } from '@/lib/growth';
 import { answer, claimTarget, closeStudio, growthState, studioOwner, stop, useGrowth, type Growth } from '@/lib/growPlayer';
 import type { TreeScene, VideoInput } from '@/lib/scene';
 import { treeVideo } from '@/lib/treeVideo';
@@ -62,11 +59,10 @@ function useSaved(piece: BranchPiece) {
   return isSaved(piece, useSyncExternalStore(subscribeBookmarks, readBookmarks));
 }
 
-function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onShare, onCompare, onRotate, onView, onAround, choice }: { piece: BranchPiece; palette: Palette; pop: number; current: boolean; onVideo?: () => void; onShare: () => void; onCompare: (targets: CompareTarget[]) => void; onRotate?: () => void;
+function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onShare, onCompare, onRotate, onView, onAround }: { piece: BranchPiece; palette: Palette; pop: number; current: boolean; onVideo?: () => void; onShare: () => void; onCompare: (targets: CompareTarget[]) => void; onRotate?: () => void;
   embedded?: boolean;
   extra?: { lead?: React.ReactNode; aside?: React.ReactNode };
-  onView?: { mode: BranchView; toggle: () => void }; onAround: { on: boolean; toggle: () => void };
-  choice?: { connections: boolean; toggle: () => void } }) {
+  onView?: { mode: BranchView; toggle: () => void }; onAround: { on: boolean; toggle: () => void } }) {
   const targets = useMemo(() => compareTargetsFor(piece.keys), [piece]);
   const saved = useSaved(piece);
   const studio = useGrowth().studio;
@@ -78,7 +74,7 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
     if (current) scale.set(withSequence(withTiming(1.35, { duration: 120 }), withTiming(1, { duration: 160 })));
   });
   const popped = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
-  if (studio && current && !embedded) return <StudioControls palette={palette} onVideo={onVideo} choice={choice} />;
+  if (studio && current && !embedded) return <StudioControls palette={palette} onVideo={onVideo} />;
   const save = () => toggleSaved(piece);
   const tone = embedded ? 'muted' : 'ink';
   const saveButton = <IconButton name={saved ? 'محفوظة' : 'احفظ'} Icon={Bookmark} label={saved ? 'إزالة من المحفوظات' : 'حفظ الشجرة'} onPress={save} on={saved} fill tone={tone}
@@ -173,13 +169,6 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   const shareRef = useRef<(() => React.ReactNode) | null>(null);
   const beatsRef = useRef<{ watch: ReturnType<typeof growthBeats>; ask: ReturnType<typeof growthBeats> } | null>(null);
   const [video, setVideo] = useState<VideoInput | null>(null);
-  const [connectorsOn] = connectors.use();
-  const [picked, setPicked] = useState<{ id: string; tags: Tag[] } | null>(null);
-  const tagsOf = (at: BranchPiece, group: Group) => picked?.id === at.id ? picked.tags : connectorsOn ? group.tags : [];
-  const toggleTag = (at: BranchPiece, group: Group, tag: Tag) => {
-    const current = tagsOf(at, group);
-    setPicked({ id: at.id, tags: current.includes(tag) ? current.filter(value => value !== tag) : [...current, tag] });
-  };
   const [choosing, setChoosing] = useState<CompareTarget[] | null>(null);
   const openCompare = (target: CompareTarget) => { embedded?.onLeave?.(); setIntent({ tab: 'compare', lead: target.lead, other: target.other }); goTo('/compare'); };
   const compare = (targets: CompareTarget[]) => (targets.length === 1 ? openCompare(targets[0]) : setChoosing(targets));
@@ -199,22 +188,9 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   const room = top + (!embedded && pieces.length > 1 ? PAGE_PROGRESS : 0);
   useOnChange([index, mode], () => { if (!embedded) setCompact(false); });
   const around = piece ? surroundOf(piece) : defaultAround;
-  const matrixGroup = useMemo(() => (mode === 'matrix' && piece ? evidenceOf(piece) : null), [mode, piece]);
-  const studioTags = matrixGroup?.tags.length ? (tagsOf(piece, matrixGroup).length ? tagsOf(piece, matrixGroup) : matrixGroup.tags) : [];
-  const studioKey = studioTags.join(' ');
-  useOnChange([growth.studio, growth.kind, matrixGroup, piece], () => {
-    if (growth.studio && growth.kind === 'matrix' && matrixGroup?.tags.length && piece && !tagsOf(piece, matrixGroup).length) setPicked({ id: piece.id, tags: matrixGroup.tags });
-  });
   const reading = useMemo(() => (mode === 'matrix' && piece ? matrixReading(cardOf(piece, list).presentation) : null), [mode, piece, list]);
-  const [play, setPlay] = useState<'connections' | 'read'>('connections');
-  const lines = useMemo(() => (matrixGroup ? studioTags.reduce((sum, tag) => sum + wordConnections(matrixGroup, tag).length, 0) : 0), [matrixGroup, studioKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const connecting = lines > 0 && play === 'connections';
-  useOnChange([piece, list, mode, around, studioKey, reading, connecting, lines], () => {
+  useOnChange([piece, list, mode, around, reading], () => {
     if (embedded) return;
-    if (mode === 'matrix' && matrixGroup && connecting) {
-      claimTarget('branches', { kind: 'matrix', watch: connectionBeats(lines), ask: connectionBeats(lines, true) });
-      return;
-    }
     if (mode === 'matrix' && reading?.length) { claimTarget('branches', { kind: 'read', watch: reading, ask: reading }); return; }
     if (mode !== 'tree' || !piece) { claimTarget('branches', null); return; }
     const { presentation } = cardOf(piece, list);
@@ -225,7 +201,6 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
   });
   useOnLeave(() => { if (!embedded) claimTarget('branches', null); });
   useOnChange([piece], () => {
-    setPlay('connections');
     if (!embedded && growthState().studio && studioOwner() === 'branches') closeStudio();
   });
 
@@ -304,8 +279,6 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
             const atMode = modeOf(pieces[at]);
             const atAround = surroundOf(pieces[at]);
             const group = atMode === 'matrix' ? evidenceOf(pieces[at]) : null;
-            const linked = group?.tags.length ? group : null;
-            const kinds = linked ? { selected: tagsOf(pieces[at], linked), onToggle: (tag: Tag) => toggleTag(pieces[at], linked, tag) } : undefined;
             const footer = (
               <View style={{ direction: 'rtl' }} onStartShouldSetResponder={() => true}>
                 <View style={embedded ? { height: EMBEDDED_FOOT, justifyContent: 'center' } : { height: FOOT }}>
@@ -314,8 +287,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                     embedded={!!embedded} extra={embedded?.extra} onVideo={atMode === 'tree' && current ? () => void openVideo() : undefined} onShare={() => share(pieces[at])} onCompare={compare}
                     onRotate={atMode === 'tree' ? () => setRotatedId(rotatedId === pieces[at].id ? null : pieces[at].id) : undefined}
                     onView={matrixOnly(pieces[at]) ? undefined : { mode: atMode, toggle: () => switchCard(pieces[at], { mode: atMode === 'tree' ? 'matrix' : 'tree' }) }}
-                    onAround={{ on: atAround, toggle: () => switchCard(pieces[at], { around: !atAround }) }}
-                    choice={current && atMode === 'matrix' && lines > 0 ? { connections: connecting, toggle: () => setPlay(connecting ? 'read' : 'connections') } : undefined} />
+                    onAround={{ on: atAround, toggle: () => switchCard(pieces[at], { around: !atAround }) }} />
                 </View>
                 {!embedded && <PieceSources piece={pieces[at]} palette={palette} />}
               </View>
@@ -325,13 +297,11 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
               {atMode === 'matrix'
                 ? <MatrixCard key={String(atAround)} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} top={room} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom}
                   onFit={at === index ? embedded?.onFit : undefined}
-                  connections={linked ? { group: linked, tags: current && growth.studio && growth.kind === 'matrix' ? studioTags : tagsOf(pieces[at], linked) } : undefined}
-                  growth={current && growth.studio && growth.kind !== 'tree' ? { hidden: growth.hidden, now: growth.now, ask: growth.ask } : undefined}
+                  growth={current && growth.studio && growth.kind === 'read' ? { now: growth.now } : undefined}
                   reading={current && growth.studio && growth.kind === 'read'} onScroll={current && !embedded ? shrink : undefined}
-                  below={embedded ? <>{linked && kinds && <MutashabihKinds group={linked} kinds={kinds} palette={palette} />}<MarkLegend kinds={matrixLikenesses(cardOf(pieces[at], list).presentation, atAround)} palette={palette} /></>
-                    : group?.citations.length ? <MutashabihCells group={group} kinds={kinds} palette={palette} />
-                    : pieces[at].group?.tanasub ? <>{linked && kinds && <MutashabihKinds group={linked} kinds={kinds} palette={palette} />}<TanasubQuote link={pieces[at].group!.tanasub!} palette={palette} /></>
-                    : linked && kinds ? <MutashabihKinds group={linked} kinds={kinds} palette={palette} /> : undefined}
+                  below={embedded ? <MarkLegend kinds={matrixLikenesses(cardOf(pieces[at], list).presentation, atAround)} palette={palette} />
+                    : group?.citations.length ? <MutashabihCells group={group} palette={palette} />
+                    : pieces[at].group?.tanasub ? <TanasubQuote link={pieces[at].group!.tanasub!} palette={palette} /> : undefined}
                   after={!embedded && group?.citations.length ? <View style={{ direction: 'rtl', paddingHorizontal: 16, paddingBottom: 24 }}><BookAnswers group={group} palette={palette} /></View> : undefined} />
                 : embedded
                   ? <TreeCard piece={pieces[at]} list={list} palette={palette} view={view} lane={at === index ? lane : undefined} around={atAround}
