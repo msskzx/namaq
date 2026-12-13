@@ -18,6 +18,7 @@ import { useLinked } from '@/lib/linksOff';
 
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' as const });
+const sectionHead = (palette: Palette) => ({ color: palette.ink, fontSize: 18, textAlign: 'right' as const });
 const pagesName = (pages: number[]) => (pages.length > 1 ? `ص ${num(pages[0])}–${num(pages[pages.length - 1])}` : `ص ${num(pages[0])}`);
 
 function Cite({ book, place, url, palette }: { book: keyof typeof FORTY.books; place: string; url: string; palette: Palette }) {
@@ -43,8 +44,9 @@ function Record({ record, palette }: { record: FortyRecord; palette: Palette }) 
 function BookRecords({ title, records, head, palette }: { title: string; records: FortyRecord[]; head: React.ReactNode; palette: Palette }) {
   const [first, ...rest] = records;
   return (
+    <>
+    <Text accessibilityRole="header" style={sectionHead(palette)}>{title}</Text>
     <SharedCard palette={palette} gap={10} shareHead={head} shareLabel={`شارك ما ${title}`}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
       <Record record={first} palette={palette} />
       {rest.length > 0 && (
         <Folded credit={first.book === 'muslim' ? `طرق أخرى عند مسلم (${num(rest.length)})` : `مواضع أخرى في ${FORTY.books[first.book].title} (${num(rest.length)})`} palette={palette}>
@@ -56,6 +58,7 @@ function BookRecords({ title, records, head, palette }: { title: string; records
         </Folded>
       )}
     </SharedCard>
+    </>
   );
 }
 
@@ -84,10 +87,12 @@ function Grade({ grade, palette }: { grade: FortyGrade; palette: Palette }) {
 
 function Grades({ grades, head, palette }: { grades: FortyGrade[]; head: React.ReactNode; palette: Palette }) {
   return (
-    <SharedCard palette={palette} gap={14} shareHead={head} shareLabel="شارك ما قاله العلماء في درجته">
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>ما قاله العلماء في درجته</Text>
-      {grades.map((grade, i) => <Grade key={`${grade.by}-${i}`} grade={grade} palette={palette} />)}
-    </SharedCard>
+    <>
+      <Text accessibilityRole="header" style={sectionHead(palette)}>ما قاله العلماء في درجته</Text>
+      <SharedCard palette={palette} gap={14} shareHead={head} shareLabel="شارك ما قاله العلماء في درجته">
+        {grades.map((grade, i) => <Grade key={`${grade.by}-${i}`} grade={grade} palette={palette} />)}
+      </SharedCard>
+    </>
   );
 }
 
@@ -111,7 +116,7 @@ export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; pal
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 26, textAlign: 'right' }}>{entry.heading}</Text>
     <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right', marginTop: -8 }}>{fromCompanion(entry.companion)}</Text>
     <Compiled entry={entry} head={head} palette={palette} />
-    <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>من أخرجه</Text>
+    <Text accessibilityRole="header" style={sectionHead(palette)}>من أخرجه</Text>
     <Card palette={palette} pad={[4, 14]}>
       <HadithBooks boxes={recordedIn(entry)} {...(linked ? { onOpen: openRecord } : {})} palette={palette} />
     </Card>
@@ -120,7 +125,7 @@ export function FortyHadith({ entry, palette, jibril }: { entry: FortyEntry; pal
     {books.map(({ book, records }) => <BookRecords key={book} title={`في ${FORTY.books[book].title}`} records={records} head={head} palette={palette} />)}
     {chapter && (
       <>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>من شرح ابن رجب</Text>
+        <Text accessibilityRole="header" style={sectionHead(palette)}>من شرح ابن رجب</Text>
         <SharedCard palette={palette} gap={8} shareHead={head} shareLabel="شارك شرح ابن رجب"><IbnRajab chapter={chapter} palette={palette} /></SharedCard>
       </>
     )}

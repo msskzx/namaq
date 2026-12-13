@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Check, Download } from 'lucide-react-native';
+import { Check, CircleStop, Download } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
 import { placeOf, sahihName, searchSahih, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
@@ -21,8 +21,10 @@ import ShareBar from '@/ui/ShareBar';
 import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
 import LoadingDots from '@/ui/LoadingDots';
+import ProgressBar from '@/ui/ProgressBar';
+import SizeEase from '@/ui/SizeEase';
 import type { Palette } from '@/lib/theme';
-import { addBook } from '@/lib/books';
+import { addBook, bookProgress, stopBook, useBooks } from '@/lib/books';
 import { lastOpened, type SahihState } from '@/lib/sahih';
 import { openBab, openKitab } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
@@ -93,18 +95,30 @@ export function SahihHadithCard({ book, hadith, palette, onPress }: { book: Sahi
   );
 }
 
+function SahihDownloading({ slug, palette }: { slug: SahihIndex['slug']; palette: Palette }) {
+  useBooks();
+  const book = bookOf(slug);
+  const share = bookProgress(slug);
+  return (
+    <Card palette={palette} gap={10}>
+      <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{share === undefined ? `ينزل ${book.title}` : `ينزل ${book.title}: ${num(Math.round(share * book.megabytes))} من ${num(book.megabytes)} م.ب`}</Text>
+      {share === undefined ? <LoadingDots label={`ينزل ${book.title}`} /> : <ProgressBar share={share} label={`تنزيل ${book.title}`} palette={palette} />}
+      <View style={{ flexDirection: 'row' }}><Button Icon={CircleStop} label="أوقف" accessibilityLabel={`أوقف تنزيل ${book.title}`} onPress={() => stopBook(slug)} /></View>
+    </Card>
+  );
+}
+
 export function SahihDownload({ slug, state, around = false, palette }: { slug: SahihIndex['slug']; state: SahihState; around?: boolean; palette: Palette }) {
   const book = bookOf(slug);
-  if (state === 'downloading') return <LoadingDots label={`ينزل ${book.title}`} />;
   const size = `${num(book.megabytes)} م.ب`;
   return (
-    <Card palette={palette} gap={8}>
+    <SizeEase>{state === 'downloading' ? <SahihDownloading slug={slug} palette={palette} /> : <Card palette={palette} gap={8}>
       <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{state === 'stale' ? `نسخة ${book.title} التي على جهازك أقدم من التطبيق، فنزّل النسخة الجديدة (${size}).`
         : around ? `لتقرأ ما قبل هذا الحديث وما بعده نزّل ${book.title} مرة واحدة (${size})، ثم يُقرأ بلا إنترنت.`
         : `نص ${book.title} يُنزَّل مرة واحدة (${size})، ثم يُقرأ بلا إنترنت.`}</Text>
       {state === 'failed' && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يكتمل التنزيل، فأعد المحاولة.</Text>}
       <View style={{ flexDirection: 'row' }}><Button Icon={Download} variant="primary" label="نزّل الكتاب" onPress={() => { void addBook(slug); }} /></View>
-    </Card>
+    </Card>}</SizeEase>
   );
 }
 
@@ -112,7 +126,7 @@ const babsName = (n: number) => (n === 1 ? 'باب واحد' : n === 2 ? 'باب
 
 const sizeOf = (kitab: SahihIndex['kitabs'][number]) => (kitab.from ? kitab.to - kitab.from + 1 : 0);
 
-export function SahihShape({ book, onOpenBook, onOpenKitab, palette }: { book: SahihIndex; onOpenBook?: () => void; onOpenKitab: (kitab: number) => void; palette: Palette }) {
+export function SahihShape({ book, note = true, onOpenBook, onOpenKitab, palette }: { book: SahihIndex; note?: boolean; onOpenBook?: () => void; onOpenKitab: (kitab: number) => void; palette: Palette }) {
   const [picked, setPicked] = useState<number | null>(null);
   const last = lastOpened(book.slug);
   const lastKitab = last ? book.kitabs.findIndex(kitab => last >= kitab.from && last <= kitab.to) : -1;
@@ -141,9 +155,9 @@ export function SahihShape({ book, onOpenBook, onOpenKitab, palette }: { book: S
           ends={[book.kitabs[0].title, book.kitabs[book.kitabs.length - 1].title]}
           onLift={i => { setPicked(null); onOpenKitab(book.kitabs[i].n); }} palette={palette} />
       </View>
-      <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>
-        {`كل خطّ كتابٌ من كتبه، طوله على قدر أحاديثه. المسه واسحب تر اسمه، وارفع إصبعك يُفتح.${lastKitab >= 0 ? ' المؤشر حيث وقفت.' : ''}`}
-      </Text>
+      {(note || lastKitab >= 0) && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>
+        {`${note ? 'كل خطّ كتابٌ من كتبه، طوله على قدر أحاديثه. المسه واسحب تر اسمه، وارفع إصبعك يُفتح.' : ''}${lastKitab >= 0 ? `${note ? ' ' : ''}المؤشر حيث وقفت.` : ''}`}
+      </Text>}
     </View>
   );
 }

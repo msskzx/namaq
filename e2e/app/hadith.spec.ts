@@ -216,7 +216,7 @@ test('a verse of the Bayquniyya opens the terms cards at its term, and the terms
   const muadal = verseOf(termNamed('المعضل')!.verses[0]);
   await page.getByRole('link').filter({ hasText: muadal.halves[0] }).click();
   await expect(page).toHaveURL(/\/hadith-terms/);
-  const name = page.getByRole('heading', { name: 'المعضل', exact: true });
+  const name = page.getByRole('heading', { name: 'المعضل، أنت هنا', exact: true });
   await expect(name).toBeInViewport();
   await page.getByRole('textbox', { name: 'ابحث عن مصطلح' }).filter({ visible: true }).fill('المرسل');
   await expect(page.getByRole('heading', { name: 'المرسل', exact: true })).toBeVisible();

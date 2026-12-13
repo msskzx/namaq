@@ -27,7 +27,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `FortyHadith` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:116](../../mobile/src/components/FortyHadith.tsx#L116) |
+| `FortyHadith` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [components/FortyHadith.tsx:121](../../mobile/src/components/FortyHadith.tsx#L121) |
 | `FortyPage` | (unit) | [رواية الصحيح](hadith-unit.md) | [screens/hadithForty.tsx:23](../../mobile/src/screens/hadithForty.tsx#L23) |
 | `HadithFortyScreen` | (back) | [الحديث](hadith.md) | [screens/hadithForty.tsx:46](../../mobile/src/screens/hadithForty.tsx#L46) |
 

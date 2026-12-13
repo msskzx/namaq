@@ -1,6 +1,9 @@
+import { NAWAWI } from '@/lib/nawawi';
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import { Bed, Bell, BellOff, Check, ChevronLeft, ChevronRight, DoorOpen, Luggage, Moon, Mosque, RotateCcw, Shirt, Sun, Sunrise, Utensils } from 'lucide-react-native';
+import Animated from 'react-native-reanimated';
+import { useMarkIn } from '@/ui/motion';
+import { Bed, Bell, BellOff, Check, ChevronLeft, ChevronRight, DoorOpen, List, Luggage, Moon, Mosque, RotateCcw, Shirt, Sun, Sunrise, Utensils } from 'lucide-react-native';
 import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrPromise, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource } from '@shared/adhkarCite';
 import { searchPattern } from '@shared/bookReader';
@@ -18,7 +21,7 @@ import { AyatRange } from './AyahLines';
 import { buzz } from '@/lib/haptics';
 import { ALERTS_SUPPORTED, allowAlerts, openPhoneSettings, useForeground } from '@/lib/adhan';
 import { useAlertsBlocked } from '@/lib/alertsBlocked';
-import { openDhikr, showAdhkar, useAdhkarPlace, useSaidToday } from '@/lib/adhkar';
+import { openAdhkar, openDhikr, showAdhkar, useAdhkarPlace, useSaidToday } from '@/lib/adhkar';
 import { saidCount, saidDone, saidKey, type SaidToday } from '@shared/adhkarCount';
 import { adhkarAlerts, prayerPlace } from '@/lib/settings';
 import { bandTone } from '@/lib/marks';
@@ -79,6 +82,25 @@ function useReminder(time: AdhkarTime | undefined, onPlace: () => void) {
 export const adhkarCount = (n: number) => (n === 1 ? 'ذكر واحد' : n === 2 ? 'ذكران' : n <= 10 ? `${num(n)} أذكار` : `${num(n)} ذكرًا`);
 
 const saidOf = (counts: SaidToday['counts'], occasion: AdhkarOccasion) => adhkarFor(occasion).filter(item => saidDone(counts, saidKey(occasion, item.id))).length;
+
+const HUB_TIMES: AdhkarOccasion[] = ['morning', 'evening', 'sleep', 'waking', 'after-prayer'];
+
+export function AdhkarBook({ palette }: { palette: Palette }) {
+  return (
+    <Card palette={palette} gap={12}>
+      <TapRow role="link" label="الأذكار" onPress={() => openAdhkar(null)}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>الأذكار</Text>
+          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{NAWAWI}</Text>
+        </View>
+      </TapRow>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {HUB_TIMES.map(occasion => <Button key={occasion} pill Icon={ADHKAR_ICONS[occasion]} label={ADHKAR_TITLES[occasion]} accessibilityLabel={`أذكار ${ADHKAR_TITLES[occasion]}`} onPress={() => openAdhkar(occasion)} />)}
+        <Button pill Icon={List} label="كل الأوقات" accessibilityLabel="الأذكار كلها" onPress={() => openAdhkar(null)} />
+      </View>
+    </Card>
+  );
+}
 
 const BOOK_NOTE = 'جمعها النووي في «الأذكار»، والحكم على كل حديث باسم قائله.';
 
@@ -188,12 +210,13 @@ export default function Adhkar({ query = '', palette, onPlace }: { query?: strin
 function Meter({ item, count, done, palette }: { item: Dhikr; count: number; done: boolean; palette: Palette }) {
   const target = dhikrTarget(item);
   const now = done ? undefined : stepAt(item, count);
+  const markIn = useMarkIn(done);
   return (
     <View accessible accessibilityLabel={countLabel(item, count)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <CountRing count={count} target={target} parts={item.steps?.map(step => step.count)} done={done} palette={palette} />
-      <Text style={{ color: done ? palette.green : palette.ink, fontSize: 18 }}>
-        {done ? 'قلته اليوم' : target > 1 ? `${num(now?.said ?? count)} من ${num(now?.step.count ?? target)}` : ''}
-      </Text>
+      {done
+        ? <Animated.View style={markIn}><Text style={{ color: palette.green, fontSize: 18 }}>قلته اليوم</Text></Animated.View>
+        : <Text style={{ color: palette.ink, fontSize: 18 }}>{target > 1 ? `${num(now?.said ?? count)} من ${num(now?.step.count ?? target)}` : ''}</Text>}
     </View>
   );
 }

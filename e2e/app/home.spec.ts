@@ -539,7 +539,7 @@ test.describe('a new user', () => {
       const term = (await opener.getAttribute('aria-label'))!.replace(/^افتح /, '');
       await opener.click();
       await expect(page).toHaveURL(/\/hadith-terms/);
-      await expect(page.getByRole('heading', { name: term, exact: true })).toBeInViewport();
+      await expect(page.getByRole('heading', { name: `${term}، أنت هنا`, exact: true })).toBeInViewport();
     });
   });
 

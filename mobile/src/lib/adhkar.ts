@@ -17,7 +17,7 @@ export function showAdhkar(occasion: AdhkarOccasion | null) {
 
 export const useAdhkarPlace = () => useSyncExternalStore(subscribe, get, get);
 
-export function openAdhkar(occasion: AdhkarOccasion) {
+export function openAdhkar(occasion: AdhkarOccasion | null) {
   showAdhkar(occasion);
   utilityView.set('adhkar');
   goTo('/utilities');

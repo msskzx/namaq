@@ -5,9 +5,9 @@ import { lastPage, rajabOpening, type RajabChapter, type RajabParagraph } from '
 import { rajabPieces } from '@shared/hadith/fortyText';
 import { Text } from '@/ui/Text';
 import Preserved from '@/ui/Preserved';
-import Button from '@/ui/Button';
+import Folded from '@/ui/Folded';
+import SizeEase from '@/ui/SizeEase';
 import Reference from '@/ui/Reference';
-import { UnderCard } from '@/ui/Card';
 import type { Palette } from '@/lib/theme';
 import { FORTY, shamelaPage } from '@/lib/hadith';
 
@@ -50,13 +50,9 @@ export default function IbnRajab({ chapter, only, palette }: { chapter: RajabCha
   const book = FORTY.books.ibnrajab;
   return (
     <View style={{ gap: 8 }}>
-      <Paragraphs paragraphs={shown} palette={palette} />
-      {!only && (
-        <UnderCard>
-          <Button variant="plain" label={whole ? 'أقل' : 'الشرح كاملًا'} onPress={() => setWhole(was => !was)}
-            accessibilityLabel={whole ? 'اطو الشرح' : 'اقرأ شرح ابن رجب للحديث كاملًا'} />
-        </UnderCard>
-      )}
+      <SizeEase><Paragraphs paragraphs={shown} palette={palette} /></SizeEase>
+      {!only && <Folded credit="الشرح كاملًا" openCredit="أقل" open={whole} onToggle={() => setWhole(was => !was)}
+        label={whole ? 'اطو الشرح' : 'اقرأ شرح ابن رجب للحديث كاملًا'} palette={palette} />}
       <Reference sources={[{ line: book.title, places: [rajabRange(first, last)], editions: [book.edition], quotes: [{ text: '', cite: rajabRange(first, last), url: shamelaPage('ibnrajab', first.shamela) }] }]} palette={palette} />
     </View>
   );
