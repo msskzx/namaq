@@ -48,6 +48,7 @@ export const SCREENS = [
   { file: '(tabs)/(tarajim)/tarajim', name: 'التراجم', section: 'التراجم', tabBar: 'التراجم' },
   { file: `${IN_EVERY_TAB}/people`, name: 'كل التراجم', section: 'التراجم', from: [['التراجم', 'كل التراجم']] },
   { file: `${IN_EVERY_TAB}/person`, name: 'الترجمة', section: 'التراجم', from: [['كل التراجم', '‹اسم الشخص›'], ['التراجم', '‹اكتب الاسم في البحث›', '‹اسم الشخص›']], sample: '?slug=abu-bakr-as-siddiq' },
+  { file: `${IN_EVERY_TAB}/tarjama`, name: 'نص الترجمة', section: 'التراجم', from: [['الترجمة', 'افتح ترجمته']], sample: '?slug=abdullah-ibn-as-saib' },
   { file: `${IN_EVERY_TAB}/ties`, name: 'الصلات', section: 'التراجم', from: [['الترجمة', 'تنقّل في صلاته']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/stories`, name: 'قصص السيرة', section: 'التراجم', from: [['التراجم', 'قصص السيرة']] },
   { file: `${IN_EVERY_TAB}/story`, name: 'القصة', section: 'التراجم', from: [['قصص السيرة', '‹اسم القصة›']], sample: '?slug=islam-of-dimad' },

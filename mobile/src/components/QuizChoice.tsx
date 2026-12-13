@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
-import QuoteBar, { type QuotePiece } from '@/ui/QuoteBar';
 import Card, { useCardRow } from '@/ui/Card';
 import { Pressable, ScrollView, StyleSheet, View, type TextStyle } from 'react-native';
 import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
@@ -73,11 +72,6 @@ export function QuizPrompt({ question, palette, calm = false }: { question: { pr
   );
 }
 
-function witnessPieces(text: string, lit?: string): QuotePiece[] {
-  const at = lit ? text.indexOf(lit) : -1;
-  return at < 0 ? [{ text: `«${text}»` }] : [{ text: `«${text.slice(0, at)}` }, { text: lit!, name: true }, { text: `${text.slice(at + lit!.length)}»` }];
-}
-
 const PAIR_GAP = 8;
 const PAIR_FONT = 17;
 const PAIR_PAD = 12;
@@ -131,7 +125,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   const pieces = answered && question.wholeWords ? question.wholeWords : question.passageWords;
   const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
   const stripped = !answered && !!onPick && (several || single || lookable(question.look));
-  const pairable = single && !question.quranChoices && !question.explains;
+  const pairable = single && !question.quranChoices && !question.explains && !question.choiceWords;
   const mushaf = !!question.ayahKey && !!onOpen;
   const place = !opens && lookable(question.look) && !(mushaf && inMushaf(question.look));
   const [room, setRoom] = useState(0);
@@ -224,7 +218,9 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
                 <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices
                     ? <AyahFlow color={color} menu={false}><AyahWords>{choice.labelArabic}</AyahWords></AyahFlow>
-                    : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · لم تخترها' : ''}</Text>}
+                    : question.choiceWords?.[choice.value]
+                      ? <Text style={{ color, fontSize: 19, textAlign: 'right' }}><PromptWords words={question.choiceWords[choice.value]} quran={color} style={{ color, fontSize: 19, fontWeight: right ? '700' : '400' }} />{missed ? ' · لم تخترها' : ''}</Text>
+                      : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · لم تخترها' : ''}</Text>}
                   {answered && !chipped && question.whereOf?.[choice.value] && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.whereOf[choice.value]}</Text>}
                   {answered && question.explains?.[choice.value] && (
                     <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
@@ -247,16 +243,6 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
               <Text style={{ color: isRightChoice(question, choice.value) ? palette.green : palette.ink }}>{choice.labelArabic}</Text>{`: ${question.whereOf![choice.value]}`}
             </Text>
           ))}
-        </View>
-      )}
-      {answered && question.witness && (
-        <View style={{ marginHorizontal: 16, borderTopWidth: 1, borderColor: `${palette.rule}66`, paddingTop: 10, gap: 6 }}>
-          <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>الشاهد</Text>
-          <QuoteBar pieces={witnessPieces(question.witness.text, question.witness.lit)} size={16} palette={palette}
-            foot={<Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.witness.source}</Text>}>
-            {question.witness.words ? <Preserved passage={question.witness.words} quran={palette.quote} lit={question.witness.lit ? [question.witness.lit] : []}
-              band={bandTone(palette, 'mark')} style={{ color: palette.ink, fontSize: 16, lineHeight: 16 * 1.7, textAlign: 'right' }} /> : undefined}
-          </QuoteBar>
         </View>
       )}
       {!answered && onPick && !inRow && (several || single || lookable(question.look)) && (

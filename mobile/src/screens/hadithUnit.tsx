@@ -21,7 +21,9 @@ import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { hadithUnit } from '@/lib/hadith';
+import { HADITH, hadithUnit } from '@/lib/hadith';
+import { reportSceneItem } from '@shared/drawingCards';
+import SaveButton from '@/ui/SaveButton';
 
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right' as const });
@@ -88,13 +90,15 @@ export default function HadithUnitScreen() {
         )}
         {!isSharh && hadith.map(report => {
           const drawing = mode === 'drawing' && report.scenes.length > 0;
+          const scene = reportSceneItem(HADITH.units, view.id, report.id);
+          const saves = scene ? { kind: 'hadith-scene' as const, item: scene, text: `${view.book}: ${view.bab ?? view.kitab ?? ''}` } : undefined;
           const words = drawing ? <DrawnReport report={{ unit: view, report }} chips={false} palette={palette} /> : <UnitWords unit={view} report={report} palette={palette} />;
           return (
             <View key={report.id} style={{ gap: 10 }}>
               {drawing ? <ReportChips report={{ unit: view, report }} palette={palette} /> : null}
               {drawing
-                ? <CardWithRow palette={palette} gap={10} row={sharePaged(report)} source={source}>{words}</CardWithRow>
-                : <SharedCard palette={palette} gap={10} source={source} shareHead={head} shareLabel="شارك الحديث">{words}</SharedCard>}
+                ? <CardWithRow palette={palette} gap={10} row={<>{saves && <SaveButton saves={saves} />}{sharePaged(report)}</>} source={source}>{words}</CardWithRow>
+                : <SharedCard palette={palette} gap={10} source={source} shareHead={head} shareLabel="شارك الحديث" saves={saves}>{words}</SharedCard>}
             </View>
           );
         })}

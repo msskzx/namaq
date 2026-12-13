@@ -72,6 +72,20 @@ export async function open(page: Page, path: string) {
   await expect(page.locator('#root')).not.toBeEmpty();
 }
 
+/** Scrolls the page's scroller to its end with the wheel, as a reader flicking to the bottom: a feed asks for its next cards
+ * only when the end is near, so a test waiting for a card further down reaches it in one scroll per batch. */
+export async function wheelToEnd(page: Page) {
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width / 2, height / 2);
+  const left = await page.evaluate(([x, y]) => {
+    for (let box = document.elementFromPoint(x, y); box; box = box.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight) return box.scrollHeight - box.clientHeight - box.scrollTop;
+    }
+    return 0;
+  }, [width / 2, height / 2]);
+  await page.mouse.wheel(0, left);
+}
+
 /** Opens the mutashabih tab, which opens on its index by surah, and its first row: the first card, among all the tab's cards. */
 export async function openCards(page: Page) {
   await open(page, '/branches');

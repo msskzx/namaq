@@ -29,6 +29,17 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
   await expect(page.getByRole('heading', { name: /مناقبه/ })).toBeVisible();
 });
 
+// «ترجمته» (owner, 2026-12-12): al-Dhahabi's whole entry at the end of the page, its opening in the card, all of it behind «افتح».
+test("a person's page ends with al-Dhahabi's entry, and «افتح ترجمته» opens it whole", async ({ page }) => {
+  await open(page, '/person?slug=abdullah-ibn-as-saib');
+  await expect(page.getByRole('heading', { name: /ترجمته/ })).toBeVisible();
+  await expect(page.getByText(loose(/^عبد الله بن السائب القرشي \(بخ، م، ٤\)/)).first()).toBeVisible();
+  await page.getByRole('button', { name: 'افتح ترجمته' }).click();
+  await expect(page).toHaveURL(/\/tarjama\?slug=abdullah-ibn-as-saib/);
+  await expect(page.getByText(loose(/فدعا له/))).toBeVisible();
+  await expect(page.getByText('سير أعلام النبلاء ٣/٣٩٠', { exact: true }).last()).toBeVisible();
+});
+
 test('the nasab tree shows where two lines meet', async ({ page }) => {
   await open(page, '/nasab?slug=al-abbas-ibn-abd-al-muttalib');
   // One person's line is his nasab as text, never drawn (owner, 2026-11-23); the tree comes with a second.
@@ -287,16 +298,15 @@ test('a long life on the person page shows one year at a time, and its year on t
 });
 
 // «مناقبه» and «صفته» (owner, 2026-11-23 and 2026-12-05, sketch person-sections/sifa-c-dark.png ج٢): the Prophet's ﷺ words
-// first, each with its own page that opens the book there; his looks as the book's words with the words that bring them in,
+// first, in al-Bukhari's or Muslim's wording with a button that opens the hadith (owner, 2026-12-12); his looks as the book's words with the words that bring them in,
 // and under them his trait words, each opening its sentence in Mukhtar al-Sihah in the card itself (2026-12-05: no sheet).
-test('his virtues put the Prophet\'s ﷺ words first with their pages, his looks as the book\'s words', async ({ page }) => {
+test('his virtues put the Prophet\'s ﷺ words first in the Sahih\'s wording, his looks as the book\'s words', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
-  const saying = page.getByText(/ولو كنت متخذا خليلا/).first();
+  const saying = page.getByText(loose(/ولو كنت متخذا خليلا/)).first();
   await saying.scrollIntoViewIfNeeded();
-  await expect(page.getByText('قال النبي ﷺ:').first()).toBeVisible();
-  await page.getByRole('button', { name: 'المصدر: سيرة الخلفاء الراشدين ١٢' }).first().click();
-  await expect(page.getByText(/^«ويأب. الله والمؤمنون إلا أبا بكر»$/)).toBeVisible();
-  await tapOutside(page);
+  await expect(saying).toBeVisible();
+  await expect(page.getByRole('button', { name: 'افتح صحيح مسلم (٢٣٨٢)' }).first()).toBeVisible();
+  await expect(page.getByText(loose(/ويأبى الله والمؤمنون إلا أبا بكر/)).first()).toBeVisible();
   await expect(page.getByText(/^وعن الزهري، قال: كان أبو بكر/)).toBeVisible();
   await expect(page.getByText(loose(/^وقيل: كان أبيض نحيفا/))).toBeVisible();
   const chip = page.getByLabel('معنى «خفيف العارضين» في مختار الصحاح', { exact: true });

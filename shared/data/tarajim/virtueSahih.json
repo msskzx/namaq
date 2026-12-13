@@ -1,0 +1,65 @@
+{
+  "about": "A saying of the Prophet ﷺ that the Siyar quotes on a person's page with no editor's note naming al-Bukhari or Muslim, and that we read in one of them: the same words, said of the same person. Each was read against the hadith (thread «Show battles on a person's life timeline», 2026-12-13).",
+  "sayings": {
+    "siyar-v3-abu-bakr#a_ab_v_amann": {
+      "book": "bukhari",
+      "n": 3654
+    },
+    "siyar-v3-abu-bakr#a_ab_v_khalil": {
+      "book": "muslim",
+      "n": 2382
+    },
+    "siyar-v3-abu-bakr#a_ab_v_khawkhah": {
+      "book": "muslim",
+      "n": 2382
+    },
+    "siyar-v3-abu-bakr#a_ab_v_tajidi": {
+      "book": "bukhari",
+      "n": 7360
+    },
+    "siyar-v3-abu-bakr#a_ab_v_yaba": {
+      "book": "muslim",
+      "n": 2387
+    },
+    "siyar-v3-abu-bakr#a_ab_v_sahibi": {
+      "book": "bukhari",
+      "n": 4640
+    },
+    "siyar-v4-1-abu-ubaydah#a_au_v_amin": {
+      "book": "bukhari",
+      "n": 4382
+    },
+    "siyar-v4-82-ubayy-ibn-kaab#a_33": {
+      "book": "muslim",
+      "n": 810
+    },
+    "siyar-v4-61-thabit-ibn-qais#a_th_v_jannah": {
+      "book": "muslim",
+      "n": 119
+    },
+    "siyar-v4-34-jaafar#a_j_v_shabah2": {
+      "book": "bukhari",
+      "n": 4251
+    },
+    "siyar-sira-prophet#a_v_sitt": {
+      "book": "muslim",
+      "n": 523
+    },
+    "siyar-v5-115-safwan-ibn-al-muattal#a_sm_v_khayr": {
+      "book": "muslim",
+      "n": 2770
+    },
+    "siyar-v4-9-uthman-ibn-mazun#a_um_v_ala1": {
+      "book": "bukhari",
+      "n": 1243
+    },
+    "siyar-v3-ali#a_l_v_harun": {
+      "book": "muslim",
+      "n": 2404
+    },
+    "siyar-v5-126-abu-hurayrah#a_ah_v_hirs": {
+      "book": "bukhari",
+      "n": 99
+    }
+  }
+}
