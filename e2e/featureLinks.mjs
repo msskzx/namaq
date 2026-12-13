@@ -146,6 +146,7 @@ function topLevelOwner(node) {
 const COMPARE = new Set([ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken]);
 const isComparedTo = n => (ts.isBinaryExpression(n.parent) && COMPARE.has(n.parent.operatorToken.kind)) || ts.isCaseClause(n.parent);
 
+const WAY = /^[a-z]\w*Way$/;
 const isHelperName = name => !!name && /^[a-z]/.test(name) && !/^use[A-Z]/.test(name);
 
 function parse(src, file) {
@@ -278,6 +279,7 @@ export function extractLinks(src = APP_SRC) {
       ts.forEachChild(n, visit);
     };
     visit(body);
+    if (!routes.size && WAY.test(ref.name)) addAll(routes, withKinds(routesIn(body, p.consts), ['inTab']));
     if (routes.size) {
       const kinds = new Set([...routes.values()].flatMap(set => [...set]));
       for (const route of routesIn(body, p.consts)) if (!routes.has(route)) routes.set(route, new Set(kinds));
