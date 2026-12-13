@@ -1,4 +1,4 @@
-import { bandRuns } from '@shared/quran/quranText/bands';
+import { cutBandRuns } from '@shared/quran/quranText/bands';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { SEAM } from '@/ui/WordBand';
@@ -30,14 +30,17 @@ export type Piece<W> = { text: string; bold: boolean; words: W[]; newLine?: bool
 const paragraphs = (pieces: { newLine?: boolean }[]) => pieces.reduce<[number, number][]>((list, piece, at) =>
   piece.newLine || !list.length ? [...list, [at, at + 1]] : [...list.slice(0, -1), [list[list.length - 1][0], at + 1]], []);
 
-const runsOf = (from: number, to: number, tone: (at: number) => string | undefined) =>
-  bandRuns(Array.from({ length: to - from }, (_, i) => tone(from + i))).map(run => ({ ...run, start: from + run.from, end: from + run.to }));
+const runsOf = (from: number, to: number, tone: (at: number) => string | undefined, cut: (at: number) => boolean) =>
+  cutBandRuns(Array.from({ length: to - from }, (_, i) => tone(from + i)), at => cut(from + at)).map(run => ({ ...run, start: from + run.from, end: from + run.to }));
+
+export type Tail<W> = { head: Piece<W>; tail: Piece<W> };
 
 const widthKey = (piece: { text: string; bold: boolean }, scale: number) => `${scale}${piece.bold ? 'b' : 'r'}${piece.text}`;
 
-export default function QuranLines<W>({ pieces, size, color, draw, band, center = false, lines, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
+export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf, center = false, lines, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
   draw: (piece: Piece<W>, at: number) => ReactNode;
   band?: (piece: Piece<W>) => string | undefined;
+  tailOf?: (piece: Piece<W>) => Tail<W> | null;
   center?: boolean;
   lines?: number;
   label?: string;
@@ -55,6 +58,8 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
   const line = size * FLOW_LINE * fontScale;
   const sized = (piece: { text: string; bold: boolean }) => ((widths.get(key(piece)) ?? 0) * size) / BASE;
   const span = (from: number, to: number) => pieces.slice(from, to).reduce((sum, piece) => sum + sized(piece), 0) + (to - from - 1) * gap;
+  const tails = pieces.map(piece => (band?.(piece) ? null : tailOf?.(piece) ?? null));
+  const toneAt = (at: number) => band?.(pieces[at]) ?? (tails[at] ? band?.(tails[at].head) : undefined);
   const ready = !unknown.length && width > 0;
   const starts = ready ? paragraphs(pieces).flatMap(([from, to]) => breakLines(pieces.slice(from, to).map(sized), width, gap).map(at => at + from)) : [];
   const rows = starts.map((from, n) => ({ from, to: starts[n + 1] ?? pieces.length }));
@@ -85,7 +90,7 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
         return (
           <View key={n} style={{ height: line, flexDirection: 'row', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start' }}>
             <QuranLine spread={spread} width={width} scale={Math.min(1, width / drawn)} gap={0} origin={center ? 'center' : 'right'}>
-              {runsOf(from, to, at => band?.(pieces[at])).map(({ start, end, tone, before: meets, after: meetsNext }, k, runs) => {
+              {runsOf(from, to, toneAt, at => !!tails[at]).map(({ start, end, tone, before: meets, after: meetsNext }, k, runs) => {
                 const room = spread ? { flexGrow: 1 } : { width: gap };
                 const spacer = (at: number) => <View key={`${at}-`} style={room} />;
                 const before = runs[k - 1]?.tone;
@@ -95,7 +100,9 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
                     <View style={{ position: 'absolute', top: 0, bottom: 0, left: -SEAM, right: '50%', backgroundColor: left }} />
                   </View>
                 );
-                const drawn = Array.from({ length: end - start }, (_, i) => [i > 0 && spacer(start + i), <Fragment key={start + i}>{draw(pieces[start + i], start + i)}</Fragment>]);
+                const tail = tone ? tails[end - 1] : null;
+                const drawn = Array.from({ length: end - start }, (_, i) => [i > 0 && spacer(start + i),
+                  <Fragment key={start + i}>{draw(tail && start + i === end - 1 ? tail.head : pieces[start + i], start + i)}</Fragment>]);
                 const basis = spread && end - start > 1 ? pieces.slice(start, end).reduce((sum, piece) => sum + sized(piece), 0) : undefined;
                 const right = meets ? 0 : BAND_ROUND, left = meetsNext ? 0 : BAND_ROUND;
                 return [
@@ -105,6 +112,7 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, center 
                     ? <View key={`r${start}`} style={{ flexGrow: spread ? end - start - 1 : 0, width: basis, flexDirection: 'row', alignItems: 'center', backgroundColor: tone,
                       borderTopRightRadius: right, borderBottomRightRadius: right, borderTopLeftRadius: left, borderBottomLeftRadius: left }}>{drawn}</View>
                     : drawn,
+                  tail && <Fragment key={`t${end}`}>{draw(tail.tail, end - 1)}</Fragment>,
                 ];
               })}
               {more && <View style={{ width: gap }} />}
