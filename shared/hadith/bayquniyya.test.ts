@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookText } from '../bookText';
-import { BAYQUNIYYA, HADITH_TERMS, halfPassages, termsMatching, termsOfVerse, versesMatching } from './bayquniyya';
+import { BAYQUNIYYA, FEED_TERMS, HADITH_TERMS, termsSharingVerses, halfPassages, termsMatching, termsOfVerse, versesMatching } from './bayquniyya';
 import { ASKED, bayquniyyaQuestions, rhymesOf } from '../quiz/bayquniyya';
 import { rhyme } from '../tajwid/questions';
 import { givesAway } from '../quiz/giveaway';
@@ -55,5 +55,14 @@ describe('«البيقونية: أكمل البيت»', () => {
 
   it('never offers the half that names the poem, which the quiz\'s own name would point to', () => {
     for (const question of questions) expect(question.choices.some(choice => /«/.test(choice.value)), question.key).toBe(false);
+  });
+});
+
+describe('«من مصطلح الحديث» feed cards (owner 2026-12-13: the same verses never come twice in one day)', () => {
+  it('gives terms that share their verses one card, and every term a card', () => {
+    const shown = FEED_TERMS.map(term => term.verses.join(' '));
+    expect(new Set(shown).size).toBe(shown.length);
+    expect(FEED_TERMS.length).toBeLessThan(HADITH_TERMS.length);
+    expect(new Set(FEED_TERMS.flatMap(term => termsSharingVerses(term)))).toEqual(new Set(HADITH_TERMS));
   });
 });
