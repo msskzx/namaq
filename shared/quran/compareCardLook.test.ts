@@ -48,8 +48,8 @@ describe('the end frame', () => {
   it("draws the emblem with the app's name and slogan, in every video's recorder", async () => {
     const { OUTRO } = await import('../video/recorder');
     const { compareRecorderPage } = await import('../video/compareVideo');
-    const { APP_NAME, SLOGAN } = await import('../brand');
-    expect(OUTRO).toContain(JSON.stringify(APP_NAME));
+    const { WORDMARK, SLOGAN } = await import('../brand');
+    expect(OUTRO).toContain(JSON.stringify(WORDMARK));
     expect(OUTRO).toContain(JSON.stringify(SLOGAN));
     const card: PairCard = { id: 'p', sides: [{ surah: 2, ayah: 1, ayat: [ayah(1)] }, { surah: 7, ayah: 1, ayat: [ayah(1)] }] };
     const look = { paper: '', card: '', deep: '', ink: '', muted: '', rule: '', accent: '', green: '', highlight: '', onHighlight: '', marks: markColours({ marks: { exact: '#000000', written: '#000000', root: '#000000' }, muted: '#000000' }), font: '', ui: '', logo: '' };

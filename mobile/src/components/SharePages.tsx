@@ -11,6 +11,7 @@ import type { SharePaged } from '@/lib/shareImage';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLatestRun } from '@/lib/hooks/useLatestRun';
+import { WORDMARK } from '@shared/brand';
 
 export type Shot = { uri: string; width: number; height: number };
 
@@ -24,7 +25,7 @@ export function ShareBrand({ small, palette }: { small?: boolean; palette: Palet
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Logo size={small ? 22 : 26} palette={palette} />
-      <Text style={{ color: palette.ink, fontSize: small ? 17 : 19, fontFamily: UI_FONT_BOLD, lineHeight: small ? 28 : 30 }}>نمق</Text>
+      <Text style={{ color: palette.ink, fontSize: small ? 17 : 19, fontFamily: UI_FONT_BOLD, lineHeight: small ? 28 : 30 }}>{WORDMARK}</Text>
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { APP_NAME, OPENING, SLOGAN } from '../brand';
+import { OPENING, SLOGAN, WORDMARK } from '../brand';
 import { UI_SCALE } from '../quran/compareCardLook';
 
 
@@ -33,7 +33,7 @@ function ready(logo, fonts, go) {
 `;
 
 export const OUTRO = String.raw`
-var BRAND = ${JSON.stringify({ name: APP_NAME, slogan: SLOGAN, sizes: OPENING, scale: UI_SCALE })};
+var BRAND = ${JSON.stringify({ name: WORDMARK, slogan: SLOGAN, sizes: OPENING, scale: UI_SCALE })};
 function outro(ctx, logo, o, under, underColor) {
   var s = BRAND.sizes, k = o.k, ui = function (size) { return Math.round(size * BRAND.scale) * k; };
   var logoSize = s.logo * k, name = ui(s.name), slogan = ui(s.slogan);
