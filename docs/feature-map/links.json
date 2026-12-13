@@ -2909,7 +2909,7 @@
  },
  {
   "file": "mobile/src/components/QuizLook.tsx",
-  "line": 191,
+  "line": 192,
   "owner": "LookViewOf",
   "key": "onPerson",
   "label": null,

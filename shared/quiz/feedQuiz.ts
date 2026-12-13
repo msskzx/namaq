@@ -11,7 +11,7 @@ export const FEED_QUIZ_NAMES: Record<FeedQuizKind & string, string> = {
   SURAH: 'في أي سورة؟', ORDER: 'رتّب السور', SURAH_AIM: 'ما مقصود هذه السورة؟', BRANCHES: 'أكمل المتشابهات', RECITE: 'سمّع بقية الآية', COMPARE: 'قارن الموضعين', [OPENINGS]: 'أوائل السور', ENDS: 'سمّع الآية', MEANING: 'ما المعنى؟', LEXICON_ROOT: 'في أي مادة؟',
   TAFSIR: 'لأي آية هذا التفسير؟', BALAGHA: 'ما الأسلوب؟', TERM: 'ما المصطلح؟', IRAB: 'ما إعرابها؟', QIRAAT: 'كيف يقرؤها؟', QIRAAT_WHO: 'مَن يقرأ هكذا؟',
   TUHFA_COMPLETE: 'التحفة: أكمل البيت', TUHFA_NEXT: 'التحفة: البيت التالي', TUHFA_RULE: 'التحفة: حكم الحرف',
-  TARAJIM_NASAB: 'أين يلتقي النسبان؟', TARAJIM_NASAB_FILL: 'أكمل النسب', TARAJIM_VIRTUE: 'صاحب المنقبة', TARAJIM_TIE: 'ما الصلة بينهما؟', TARAJIM_LIFE: 'في أي سنة كان؟', TARAJIM_LAQAB: 'ما اللقب؟', TARAJIM_KUNYA: 'ما الكنية؟', PROPHET_NAMES: 'أسماء النبي ﷺ', PROPHET_STORY: 'في قصة مَن هذه الآية؟', SIRA: 'السيرة والغزوات',
+  TARAJIM_NASAB: 'أين يلتقي النسبان؟', TARAJIM_NASAB_FILL: 'أكمل النسب', TARAJIM_VIRTUE: 'صاحب المنقبة', TARAJIM_TIE: 'ما الصلة بينهما؟', TARAJIM_LIFE: 'في أي سنة كان؟', TARAJIM_LAQAB: 'ما اللقب؟', TARAJIM_KUNYA: 'ما الكنية؟', PROPHET_NAMES: 'أسماء النبي ﷺ', PROPHET_STORY: 'في قصة مَن هذه الآيات؟', SIRA: 'السيرة والغزوات',
   HADITH_NARRATOR: 'من راوي الحديث؟', HADITH_COMPLETE: 'أكمل الحديث', HADITH_CHAIN: 'من حدّث به؟', SAHIH_KITAB: 'في أيّ كتاب؟',
   ADHKAR_COMPLETE: 'أكمل الذكر', ATLAS_WHERE: 'أين كانت؟', BAYQUNIYYA_COMPLETE: 'البيقونية: أكمل البيت', LEXICON_OPPOSITE: 'ما ضدّها؟', LEXICON_THING: 'ما اسمه؟', LEXICON_MEANING: 'من معانيها', LEXICON_SAME: 'بمعنى واحد', LEXICON_NO_SINGULAR: 'لا واحد له من لفظه', LEXICON_VOWEL: 'كيف يُضبط؟', LEXICON_PLURAL: 'ما جمعها؟', LEXICON_DEFINITION: 'ما معناها؟',
 } as Record<FeedQuizKind & string, string>;
