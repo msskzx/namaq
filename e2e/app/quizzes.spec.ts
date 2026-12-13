@@ -102,12 +102,14 @@ test('«من راوي الحديث؟» folds the hadith, asks by chips, and once
     expect(tries).toBeLessThan(20);
     await page.getByRole('button', { name: 'سؤال آخر' }).click();
   }
-  const folded = (await ask.boundingBox())!.y;
-  await page.getByRole('button', { name: 'النص كاملًا' }).click();
-  await expect.poll(async () => (await ask.boundingBox())!.y).toBeGreaterThan(folded);
-  await page.getByRole('button', { name: 'اطوِ النص' }).click();
-  await expect.poll(async () => (await ask.boundingBox())!.y).toBe(folded);
+  // Measured from the card's head, since the page also scrolls itself to a new question.
   const head = page.getByRole('heading', { name: 'من راوي الحديث؟', exact: true });
+  const below = async () => (await ask.boundingBox())!.y - (await head.boundingBox())!.y;
+  const folded = await below();
+  await page.getByRole('button', { name: 'النص كاملًا' }).click();
+  await expect.poll(below).toBeGreaterThan(folded);
+  await page.getByRole('button', { name: 'اطوِ النص' }).click();
+  await expect.poll(below).toBe(folded);
   const choices = page.getByRole('button').filter({ hasText: /^(?!سؤال آخر|خمسة أسئلة منه|تحقق|تلميح|النص كاملًا|اختبار)/ });
   const headAt = (await head.boundingBox())!.y;
   const stop = (await page.getByRole('button', { name: 'سؤال آخر' }).boundingBox())!.y;
