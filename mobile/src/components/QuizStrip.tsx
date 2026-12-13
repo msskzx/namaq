@@ -11,3 +11,5 @@ export default function QuizStrip({ hint, onCheck }: { hint?: { label: string; o
     </CardStrip>
   );
 }
+
+export const QUESTION_PAGE = { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 };

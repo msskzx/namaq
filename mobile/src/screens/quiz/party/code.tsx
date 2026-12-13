@@ -206,7 +206,6 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
             <Text style={{ flex: 1, color: palette.ink, fontSize: 15, textAlign: 'right' }}>{value}</Text>
           </View>
         ))}
-        {branches && <QuizExplainer leaves={settings.leaves} palette={palette} />}
       </Section>
     );
   }
@@ -227,7 +226,6 @@ function Settings({ settings, editable, send, palette }: { settings: PartySettin
       {branches && (
         <>
           <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />
-          <QuizExplainer leaves={settings.leaves} palette={palette} />
         </>
       )}
       {written && (
@@ -307,6 +305,9 @@ function Lobby({ view, send, error, palette }: { view: PartyView; send: SendActi
           <Label palette={palette} muted>{me?.ready ? 'ينتظر المضيف ليبدأ.' : 'اضغط حين تستعد.'}</Label>
         </Row>
       )}
+      {view.settings.topics.includes('BRANCHES') && <Section title="مثال على سؤال المتشابهات" palette={palette}>
+        <QuizExplainer leaves={view.settings.leaves} palette={palette} />
+      </Section>}
     </>
   );
 }

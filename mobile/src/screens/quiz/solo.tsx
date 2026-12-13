@@ -98,7 +98,6 @@ export default function SoloSetup() {
         </Section>}
         {trees && <Section title="متشابهات" palette={palette}>
           <LeavesPicker value={settings.leaves} onChange={leaves => change({ leaves })} palette={palette} />
-          <QuizExplainer leaves={settings.leaves} palette={palette} />
         </Section>}
         {settings.kinds.includes('ORDER') && <Section title="رتّب السور" palette={palette}>
           <Toggle on={!!settings.apart} onChange={apart => change({ apart })} label="سور متباعدة" palette={palette} />
@@ -118,6 +117,9 @@ export default function SoloSetup() {
             {building ? <LoadingDots /> : <Button big variant="primary" Icon={Play} label="ابدأ الاختبار" onPress={start} />}
           </View>
         )}
+        {trees && <Section title="مثال على سؤال المتشابهات" palette={palette}>
+          <QuizExplainer leaves={settings.leaves} palette={palette} />
+        </Section>}
       </ScrollView>
     </View>
   );

@@ -39,6 +39,8 @@ type Found = { stop: AtlasStop; slugs: string[]; places: string[] };
 const yearLine = (battle: Pick<AppBattle, 'year'>) => (battle.year ? `${yearTitle(battle.year.value)} للهجرة` : '');
 const stopOf = (battle: Pick<AppBattle, 'year'>): AtlasStop => (typeof battle.year?.value === 'number' ? battle.year.value : 'undated');
 
+const NO_PLACE = 'لا موضع';
+
 function BattleRow({ battle, onPress, palette }: { battle: AppBattle; onPress?: () => void; palette: Palette }) {
   return (
     <TapRow role={onPress ? 'button' : 'link'} label={onPress ? battle.name : `افتح ${battle.name}`} onPress={onPress ?? (() => openBattle(battle.slug))}
@@ -47,7 +49,7 @@ function BattleRow({ battle, onPress, palette }: { battle: AppBattle; onPress?: 
         <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{battle.name}</Text>
         {yearLine(battle) ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{yearLine(battle)}</Text> : null}
       </View>
-      {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>لا موضع</Text>}
+      {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
     </TapRow>
   );
 }
@@ -62,10 +64,10 @@ function AtlasBattle({ battle, here, onSpot, palette }: { battle: AppBattle; her
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <KindDot battle={battle} palette={palette} />
           <Text style={{ flexShrink: 1, color: palette.ink, fontSize: isBigBattle(battle) ? 23 : 21, textAlign: 'right' }}>{battle.name}</Text>
+          {!battle.place && <Text style={{ color: palette.muted, fontSize: 13 }}>{NO_PLACE}</Text>}
         </View>
         {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={16} palette={palette} /> : null}
         {battle.moments.length ? <Text style={{ color: palette.amber, fontSize: 14, textAlign: 'right' }}>{courseLine(battle)}</Text> : null}
-        {!battle.place && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضعها، فلا دبوس لها</Text>}
       </TapRow>
       <ArmyNumbers battle={battle} palette={palette} />
       <Reference sources={sourcesOf(yearPlaceSources(battle))} palette={palette} />
@@ -180,7 +182,8 @@ export default function AtlasScreen() {
             </Text>
             <YearRuler marks={marks} picked={stop} onPick={pickStop} palette={palette} />
             <KindLegend kinds={KINDS} palette={palette} />
-            {unplaced && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text>}
+            {unplaced ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يعيّن كتاب موضع شيء من هذه السنة، فلا دبوس مضيء</Text>
+              : battles.some(battle => !battle.place) && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`«${NO_PLACE}»: لم يعيّن كتاب موضعها، فلا دبوس لها`}</Text>}
             {battles.map(battle => <AtlasBattle key={battle.slug} battle={battle} here={!!shown?.slugs.includes(battle.slug)} onSpot={y => { spots.current.set(battle.slug, y); if (battle === firstFound) setSpot({ y: battle === battles[0] ? 0 : y }); }} palette={palette} />)}
           </>}
         </DrawerSheet>
