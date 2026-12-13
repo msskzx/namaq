@@ -34,6 +34,7 @@ const FADE_IN = 1.5;
 const FADE_OUT = 0.6;
 const SOUND = path.join(repo, 'mobile/assets/sea-ambience.wav');
 const RATE = 48_000;
+const SOFTWARE_GL = process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
 
 async function sceneData() {
   const file = path.join(WORK, 'scene.mjs');
@@ -107,7 +108,7 @@ async function film({ pages, outro }) {
   const count = Math.round(total * FPS);
   console.log(`Filming ${count} frames (${total.toFixed(1)} s at ${FPS} fps).`);
 
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: SOFTWARE_GL });
   const context = await browser.newContext({ viewport: { width: VIEW.width, height: VIEW.height }, deviceScaleFactor: VIEW.scale,
     colorScheme: 'dark', locale: 'ar', reducedMotion: 'no-preference' });
   await context.addInitScript(() => { localStorage.setItem('tour-seen', 'true'); localStorage.setItem('interests-asked', '1'); });
