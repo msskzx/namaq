@@ -2504,7 +2504,7 @@
  },
  {
   "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 18,
+  "line": 20,
   "owner": "Cell",
   "key": "onPress",
   "label": null,
@@ -2519,13 +2519,28 @@
  },
  {
   "file": "mobile/src/components/LifeColumns.tsx",
-  "line": 18,
+  "line": 20,
   "owner": "Cell",
   "key": "onPress",
   "label": null,
   "how": "goTo",
   "route": "/story",
   "opens": "القصة",
+  "on": [
+   "الرئيسية",
+   "مدونتي",
+   "حياتهم جنبًا إلى جنب"
+  ]
+ },
+ {
+  "file": "mobile/src/components/LifeColumns.tsx",
+  "line": 40,
+  "owner": "LifeColumns",
+  "key": "onPress",
+  "label": "افتح ترجمة ‹›",
+  "how": "goTo",
+  "route": "/person",
+  "opens": "الترجمة",
   "on": [
    "الرئيسية",
    "مدونتي",
@@ -2920,7 +2935,7 @@
  },
  {
   "file": "mobile/src/components/QuizCompare.tsx",
-  "line": 128,
+  "line": 141,
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",
@@ -2954,7 +2969,7 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 213,
+  "line": 223,
   "owner": "QuizFeedback",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",
@@ -3481,7 +3496,7 @@
  },
  {
   "file": "mobile/src/components/StoryView.tsx",
-  "line": 72,
+  "line": 73,
   "owner": "HadithOpen",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3628,7 +3643,7 @@
  },
  {
   "file": "mobile/src/components/stories/StoryParts.tsx",
-  "line": 90,
+  "line": 91,
   "owner": "StoryLinkRow",
   "key": "onPress",
   "label": null,
@@ -3647,9 +3662,9 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonRows.tsx",
-  "line": 16,
+  "line": 17,
   "owner": "PersonRows",
-  "key": "onPress",
+  "key": "onRow",
   "label": null,
   "how": "goTo",
   "route": "/person",
@@ -3661,7 +3676,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 44,
+  "line": 46,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3674,7 +3689,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 61,
+  "line": 63,
   "owner": "AtlasBattle",
   "key": "onPress",
   "label": null,
@@ -4588,7 +4603,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 32,
+  "line": 38,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,

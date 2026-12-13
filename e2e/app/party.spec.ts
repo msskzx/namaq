@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { num } from '../../shared/quran/arabicNumber';
 import { branchNodes, givenAnswer } from '../../shared/quiz/branchAnswers';
-import { expect, firstBoxes, open, test, writeBlank, named } from './fixtures';
+import { backToQuestion, expect, firstBoxes, open, test, writeBlank, named } from './fixtures';
 import { PartyServer } from './partyServer';
 
 /** Whether the element is on screen and the topmost thing at its middle, so no sheet or bar covers it. */
@@ -135,7 +135,7 @@ test('a party question looked up: the look opens the graph, a right answer after
   await expect.poll(() => server.state?.looked).toEqual({ [server.state!.hostId]: true });
   // The look-up sheet keeps the clock in sight (owner, 2026-11-19): nothing covers its middle.
   await expect(uncovered(page.getByRole('dialog').getByLabel('الوقت المتبقي'))).resolves.toBe(true);
-  await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
+  await backToQuestion(page);
   await expect(page.getByText(/^بحثتَ عنه/)).toBeVisible();
   await page.getByRole('button', { name: 'أمه', exact: true }).click();
   await guest.getByRole('button', { name: 'أمه', exact: true }).click();

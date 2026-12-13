@@ -16,7 +16,8 @@ flowchart RL
   in7(["التراجم"]) --> me
   me -- "…" --> out0["الغزوة"]
   me -- "…" --> out1["القصة"]
-  me -- "…" --> out2["التراجم"]
+  me -- "افتح ترجمة ‹›" --> out2["الترجمة"]
+  me -- "…" --> out3["التراجم"]
   me -.-> sheet0{{"LifeSheet"}}
   me -.-> sheet1{{"PersonPickerSheet"}}
 ```
@@ -36,11 +37,12 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Cell` | (onPress) | [الغزوة](battle.md) | [components/LifeColumns.tsx:18](../../mobile/src/components/LifeColumns.tsx#L18) |
-|  | (onPress) | [القصة](story.md) | [components/LifeColumns.tsx:18](../../mobile/src/components/LifeColumns.tsx#L18) |
+| `Cell` | (onPress) | [الغزوة](battle.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
+|  | (onPress) | [القصة](story.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
+| `LifeColumns` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LifeColumns.tsx:40](../../mobile/src/components/LifeColumns.tsx#L40) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:127](../../mobile/src/components/LifeTimeline.tsx#L127) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:127](../../mobile/src/components/LifeTimeline.tsx#L127) |
-| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:32](../../mobile/src/screens/life.tsx#L32) |
+| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:38](../../mobile/src/screens/life.tsx#L38) |
 
 ## Sheets
 

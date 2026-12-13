@@ -39,7 +39,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `PersonRows` | (onPress) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:16](../../mobile/src/components/tarajim/PersonRows.tsx#L16) |
+| `PersonRows` | (onRow) | [الترجمة](person.md) | [components/tarajim/PersonRows.tsx:17](../../mobile/src/components/tarajim/PersonRows.tsx#L17) |
 | `TarajimScreen` | كل التراجم | [كل التراجم](people.md) | [screens/tarajim.tsx:44](../../mobile/src/screens/tarajim.tsx#L44) |
 |  | قصص السيرة | [قصص السيرة](stories.md) | [screens/tarajim.tsx:47](../../mobile/src/screens/tarajim.tsx#L47) |
 |  | الغزوات والمعارك | [الغزوات والمعارك](atlas.md) | [screens/tarajim.tsx:48](../../mobile/src/screens/tarajim.tsx#L48) |

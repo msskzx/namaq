@@ -7,7 +7,7 @@ import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo } from '@/lib/ways';
-import { findPerson, personName } from '@/lib/tarajim';
+import { findPerson, ofName } from '@/lib/tarajim';
 import { useTarjama } from '@/lib/tarjama';
 import { TarjamaWhole, tarjamaSource } from '@/components/Tarjama';
 
@@ -24,7 +24,7 @@ export default function TarjamaScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 16 }}>
-        {person && <PageTitle text={`ترجمة ${personName(person)}`} />}
+        {person && <PageTitle text={`ترجمة ${ofName(person)}`} />}
         {person && <TarjamaWhole slug={slug} palette={palette} />}
         {person && pages && <SourceLine sources={sourcesOf([tarjamaSource(person.entry, pages.at(-1)?.page)])} palette={palette} />}
       </ScrollView>

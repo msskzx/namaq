@@ -139,7 +139,7 @@ test('«الرحمن» opens from «مشاهد» on its name and counts, turns i
   await page.mouse.wheel(0, 600);
   await expect(page.getByText(/^٢ من /)).toBeVisible();
   await page.getByRole('button', { name: 'شارك هذه الصفحات' }).click();
-  await expect(page.getByRole('button', { name: 'مشاركة هذه الصورة' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'شارك هذه الصورة' })).toBeVisible({ timeout: 30_000 });
 });
 
 test('a new user\'s branches open as the matrix, with a switch to the tree', async ({ page }) => {
@@ -283,7 +283,7 @@ test.describe('branches', () => {
   test('the tree video draws each box from where the app laid out its labels and words', async ({ page }) => {
     await search(page, 'إن المتقين في');
     await page.getByRole('button', { name: 'استوديو النمو' }).first().click();
-    await page.getByRole('button', { name: 'مشاركة كفيديو' }).click();
+    await page.getByRole('button', { name: 'شارك كفيديو' }).click();
     await expect.poll(() => page.frames().length).toBeGreaterThan(1);
     const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
     await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { INPUT?: unknown }).INPUT)).toBe('object');
@@ -308,7 +308,7 @@ test.describe('branches', () => {
   test('the tree video draws a braid as the app does: each strand outlined with its words, and its curves; the tree whole in the frame', async ({ page }) => {
     await search(page, 'عليكم الميتة والدم ولحم الخنزير وما أهل');
     await page.getByRole('button', { name: 'استوديو النمو' }).first().click();
-    await page.getByRole('button', { name: 'مشاركة كفيديو' }).click();
+    await page.getByRole('button', { name: 'شارك كفيديو' }).click();
     await expect.poll(() => page.frames().length).toBeGreaterThan(1);
     const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
     await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { INPUT?: unknown }).INPUT)).toBe('object');
