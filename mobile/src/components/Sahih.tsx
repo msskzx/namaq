@@ -112,7 +112,7 @@ const babsName = (n: number) => (n === 1 ? 'باب واحد' : n === 2 ? 'باب
 
 const sizeOf = (kitab: SahihIndex['kitabs'][number]) => (kitab.from ? kitab.to - kitab.from + 1 : 0);
 
-export function SahihShape({ book, onOpenBook, onOpenKitab, palette }: { book: SahihIndex; onOpenBook?: () => void; onOpenKitab: (kitab: number) => void; palette: Palette }) {
+export function SahihShape({ book, note = true, onOpenBook, onOpenKitab, palette }: { book: SahihIndex; note?: boolean; onOpenBook?: () => void; onOpenKitab: (kitab: number) => void; palette: Palette }) {
   const [picked, setPicked] = useState<number | null>(null);
   const last = lastOpened(book.slug);
   const lastKitab = last ? book.kitabs.findIndex(kitab => last >= kitab.from && last <= kitab.to) : -1;
@@ -141,9 +141,9 @@ export function SahihShape({ book, onOpenBook, onOpenKitab, palette }: { book: S
           ends={[book.kitabs[0].title, book.kitabs[book.kitabs.length - 1].title]}
           onLift={i => { setPicked(null); onOpenKitab(book.kitabs[i].n); }} palette={palette} />
       </View>
-      <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>
-        {`كل خطّ كتابٌ من كتبه، طوله على قدر أحاديثه. المسه واسحب تر اسمه، وارفع إصبعك يُفتح.${lastKitab >= 0 ? ' المؤشر حيث وقفت.' : ''}`}
-      </Text>
+      {(note || lastKitab >= 0) && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>
+        {`${note ? 'كل خطّ كتابٌ من كتبه، طوله على قدر أحاديثه. المسه واسحب تر اسمه، وارفع إصبعك يُفتح.' : ''}${lastKitab >= 0 ? `${note ? ' ' : ''}المؤشر حيث وقفت.` : ''}`}
+      </Text>}
     </View>
   );
 }

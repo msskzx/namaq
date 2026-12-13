@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import Preserved from '@/ui/Preserved';
@@ -18,14 +19,20 @@ export const bayquniyyaSource = (verses: number[]): Source[] => [{
   links: [{ label: 'الكتاب في المكتبة الشاملة', url: shamela(BAYQUNIYYA.turath).url }],
 }];
 
-export function BayquniyyaLine({ verse, palette }: { verse: BayquniyyaVerse; palette: Palette }) {
+export function BayquniyyaLine({ verse, tag, palette }: { verse: BayquniyyaVerse; tag?: string; palette: Palette }) {
   const [first, second] = halfPassages(verse);
   const style = { color: palette.ink, fontSize: SIZE, lineHeight: SIZE * 1.8 };
   return (
     <View accessible style={{ flexDirection: 'row', gap: 8, paddingVertical: 4 }}>
       <Text style={{ width: 24, color: palette.muted, fontSize: 13, paddingTop: 8, textAlign: 'right' }}>{num(verse.n)}</Text>
       <View style={{ flex: 1 }}>
-        <Preserved passage={first} quran={palette.quote} style={{ ...style, textAlign: 'right' }} />
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+          <View style={{ flex: 1 }}><Preserved passage={first} quran={palette.quote} style={{ ...style, textAlign: 'right' }} /></View>
+          {tag && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingTop: 8 }}>
+            <Text style={{ color: palette.muted, fontSize: 14 }}>{tag}</Text>
+            <ChevronLeft size={16} color={palette.muted} />
+          </View>}
+        </View>
         <Preserved passage={second} quran={palette.quote} style={{ ...style, textAlign: 'left' }} />
       </View>
     </View>
