@@ -100,7 +100,7 @@ function FlowText({ children, size, color, center, lines, guess, holds }: { chil
   const style = { fontFamily: QURAN_FONT, fontSize: size, lineHeight: size * FLOW_LINE, color, writingDirection: 'rtl' as const };
   return (
     <QuranLines pieces={pieces} size={size} color={color} guess={guess} center={center} lines={lines} label={pressed ? undefined : mushafText(pieces.map(piece => piece.text).join(' '))}
-      band={bandOf}
+      band={bandOf} tailOf={tailOf}
       draw={(piece, at) => {
         const place = piece.words.find(run => run.place)?.place;
         const words = (part: string, runs: Run[], ref?: ReturnType<NonNullable<typeof hold>>) => (
@@ -130,6 +130,12 @@ const bandOf = (piece: Piece<Run>) => {
   const runs = piece.words.filter(run => !signsOnly(run.text) || ayahNumberIn(run.text));
   const tone = runs.length ? runBand(runs[0]) : undefined;
   return tone && runs.every(run => runBand(run) === tone) ? tone : undefined;
+};
+const tailOf = (piece: Piece<Run>) => {
+  const last = piece.words.length - 1;
+  if (last < 1 || !ayahNumberIn(piece.words[last].text) || runBand(piece.words[last])) return null;
+  const head = { ...piece, words: piece.words.slice(0, last), text: piece.words.slice(0, last).map(run => run.text).join('') };
+  return bandOf(head) ? { head, tail: { ...piece, words: [piece.words[last]], text: piece.words[last].text } } : null;
 };
 const unbanded = (run: Run, piece: Piece<Run>) => (bandOf(piece) ? { ...run.look, backgroundColor: undefined } : run.look);
 
