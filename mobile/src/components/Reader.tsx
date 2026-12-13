@@ -67,6 +67,7 @@ import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 const PLACE = 'reader-place';
 const INDICATOR = 20;
 const UNDO_FASILA = 5000;
+const FASILA_PILL = 44;
 const LAST_RECITE = 'reader-recite-last';
 type Place = { page: number; position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; y?: number };
 const isPosition = (value: unknown): value is RecitePosition =>
@@ -370,6 +371,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const onFocus = useCallback((y: number, h: number) => followRef.current(y, h), [followRef]);
   const write: Write | null = recite.write ? { ...recite.write, onActive: onFocus } : null;
   const [topic, setTopic] = useState<TopicOpen | null>(null);
+  const fasilaAway = !position && fasila && fasila.page !== page ? fasila : null;
   const jumpToAyah = useCallback((surah: number, ayah: number, last = ayah) => {
     const key = `${surah}:${ayah}`;
     const to = pageOfAyah(key) ?? 1;
@@ -436,13 +438,14 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       </ScrollView>
       </GestureDetector>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-          <TopBar pinned away={!tools} back={own ? undefined : back}>
+          <TopBar pinned away={!tools} back={own ? undefined : back} below={fasilaAway && (
+            <GlassPill small onPress={() => jump({ page: fasilaAway.page, key: fasilaAway.key, mark: false })} label={`عد إلى فاصلتك، ${plainSurah(fasilaAway.key)}`}
+              icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${plainSurah(fasilaAway.key)}`} style={{ position: 'relative' }} />
+          )}>
             <IconButton name="الفهرس" Icon={List} label="فهرس السور والبحث" tone="ink" onPress={() => setSheet('index')} />
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="accent"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { setFasilaHint(true); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
-            {!position && fasila && fasila.page !== page && <IconButton name="عُد إليها" Icon={FasilaIcon} render={icon => <FasilaIcon size={icon.size} color={palette.accent} filled />} tone="ink" onPress={() => jump({ page: fasila.page, key: fasila.key, mark: false })}
-              label={`عد إلى فاصلتك، ${surahName(Number(fasila.key.split(':')[0]))} ${num(Number(fasila.key.split(':')[1]))}`} />}
             <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => (reciting ? stopRecite() : setReciteMenu({ x: (size?.width ?? 390) - 122, y: insets.top + 26 }))} />
           </TopBar>
       </View>
@@ -520,7 +523,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       )}
       {listening && listenPage && listenPage !== page && (
         <GlassPill small onPress={() => { setFollowing(true); setPage(listenPage); setActions(null); }} label={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
-          text={`عُد إلى الآية · ${plainSurah(listening.key)}`} style={{ top: barClear.top }} />
+          text={`عُد إلى الآية · ${plainSurah(listening.key)}`} style={{ top: barClear.top + (fasilaAway && tools ? FASILA_PILL : 0) }} />
       )}
       {undo && (
         <GlassPill onPress={putFasilaBack} label={`أعد الفاصلة إلى ${plainSurah(undo.from.key)}`}
