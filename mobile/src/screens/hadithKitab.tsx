@@ -10,6 +10,7 @@ import Ring from '@/ui/Ring';
 import TapRow from '@/ui/TapRow';
 import Button from '@/ui/Button';
 import OpenButton from '@/ui/OpenButton';
+import PrevNext from '@/ui/PrevNext';
 import { CardWithRow } from '@/ui/Card';
 import Empty from '@/ui/Empty';
 import LoadingDots from '@/ui/LoadingDots';
@@ -119,10 +120,8 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
           <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 4 }}>{hadith.length > 1 ? 'أحاديث الباب' : hadith.length ? 'حديث الباب' : 'لم يسند في هذا الباب حديثًا'}</Text>
           {hadith.map(each => <SahihHadithCard key={each.n} book={book.slug} hadith={each} palette={palette} onPress={() => openSahih(book.slug, each.n)} />)}
         </>}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 8 }}>
-          {before !== undefined ? <OpenButton what="الباب السابق" label={kitab.babs[before].title || 'أول الكتاب'} onPress={() => go(before)} /> : <View />}
-          {after !== undefined ? <OpenButton what="الباب التالي" label={kitab.babs[after].title} onPress={() => go(after)} /> : <View />}
-        </View>
+        <PrevNext before={before !== undefined ? { name: 'افتح الباب السابق', label: kitab.babs[before].title || 'أول الكتاب', onPress: () => go(before) } : undefined}
+          after={after !== undefined ? { name: 'افتح الباب التالي', label: kitab.babs[after].title, onPress: () => go(after) } : undefined} />
       </ScrollView>
     </View>
   );
