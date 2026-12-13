@@ -133,9 +133,9 @@ const bandOf = (piece: Piece<Run>) => {
 };
 const tailOf = (piece: Piece<Run>) => {
   const last = piece.words.length - 1;
-  if (last < 1 || !ayahNumberIn(piece.words[last].text) || runBand(piece.words[last])) return null;
-  const head = { ...piece, words: piece.words.slice(0, last), text: piece.words.slice(0, last).map(run => run.text).join('') };
-  return bandOf(head) ? { head, tail: { ...piece, words: [piece.words[last]], text: piece.words[last].text } } : null;
+  if (last < 1 || !ayahNumberIn(piece.words[last].text)) return null;
+  return { head: { ...piece, words: piece.words.slice(0, last), text: piece.words.slice(0, last).map(run => run.text).join('') },
+    tail: { ...piece, words: [piece.words[last]], text: piece.words[last].text } };
 };
 const unbanded = (run: Run, piece: Piece<Run>) => (bandOf(piece) ? { ...run.look, backgroundColor: undefined } : run.look);
 
