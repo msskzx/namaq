@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { namePieces, saidBy, virtueGroups, type PersonFact } from './tarajim';
+import { namePieces, onePerHadith, saidBy, virtueGroups, type PersonFact } from './tarajim';
 
 const fact = (by: string[], more: Partial<PersonFact> = {}) => ({ id: 'x', text: 'x', refs: [], by, ...more }) as PersonFact;
 
@@ -33,6 +33,31 @@ describe('virtues by who says them', () => {
     expect(groups.map(g => g.by)).toEqual([undefined, 'قال النبي ﷺ:', 'قال عمر بن الخطاب:', 'قال علي بن أبي طالب:']);
     expect(groups[1].items.map(item => item.fact.text)).toEqual(['خليلا', 'صاحبي']);
     expect(groups[3].items.map(item => item.at)).toEqual([3, 5]);
+  });
+});
+
+describe('virtues from one Sahih hadith', () => {
+  it('shows the hadith once when two of his virtues are in it (Abu Bakr\'s «خليلا» and «خوخة», both Muslim 2382), with both pages', () => {
+    const muslim = (n: number) => ({ book: 'muslim', n }) as NonNullable<PersonFact['sahih']>[number];
+    const items = [
+      { fact: fact(['رسول الله ﷺ'], { text: 'خليلا', sahih: [muslim(2382)], refs: [{ volume: 3, page: '10' }] }), at: 0 },
+      { fact: fact(['رسول الله ﷺ'], { text: 'خوخة', sahih: [muslim(2382)], refs: [{ volume: 3, page: '11' }] }), at: 1 },
+      { fact: fact(['رسول الله ﷺ'], { text: 'ويأبى الله', sahih: [muslim(2387)], refs: [] }), at: 2 },
+      { fact: fact([], { text: 'أول من آمن' }), at: 3 },
+    ];
+    const shown = onePerHadith(items);
+    expect(shown.map(item => item.at)).toEqual([0, 2, 3]);
+    expect(shown[0].also).toEqual([1]);
+    expect(shown[0].fact.refs).toEqual([{ volume: 3, page: '10' }, { volume: 3, page: '11' }]);
+  });
+
+  it('keeps two routes under one Sahih number apart: each is its own wording', () => {
+    const route = (r: string) => ({ book: 'muslim', n: 2382, route: r }) as NonNullable<PersonFact['sahih']>[number];
+    const items = [
+      { fact: fact(['رسول الله ﷺ'], { text: 'خليلا', sahih: [route('٢')] }), at: 0 },
+      { fact: fact(['رسول الله ﷺ'], { text: 'خوخة', sahih: [route('٣')] }), at: 1 },
+    ];
+    expect(onePerHadith(items).map(item => item.at)).toEqual([0, 1]);
   });
 });
 

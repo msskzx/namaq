@@ -30,6 +30,12 @@ export const halfPassages = (verse: BayquniyyaVerse): [Passage, Passage] =>
 
 export const termNamed = (name: string) => HADITH_TERMS.find(term => term.name === name);
 
+const versesKey = (term: HadithTerm) => term.verses.join(' ');
+
+export const termsSharingVerses = (term: HadithTerm) => HADITH_TERMS.filter(other => versesKey(other) === versesKey(term));
+
+export const FEED_TERMS: readonly HadithTerm[] = HADITH_TERMS.filter(term => termsSharingVerses(term)[0] === term);
+
 export const termsOfVerse = (n: number) => HADITH_TERMS.filter(term => term.verses.includes(n));
 
 const plain = (text: string) => text.split(/\s+/).map(normalizeWord).filter(Boolean).join(' ');

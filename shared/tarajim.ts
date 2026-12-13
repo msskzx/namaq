@@ -125,6 +125,19 @@ export function virtueGroups(facts: readonly PersonFact[]) {
   return groups.map((g, i) => ({ g, i })).sort((a, b) => rank(a.g.by) - rank(b.g.by) || a.i - b.i).map(({ g }) => g);
 }
 
+export function onePerHadith<T extends { fact: PersonFact; at: number }>(items: readonly T[]) {
+  const kept: (T & { also: number[] })[] = [];
+  const sameHadith = (a: PersonFact, b: PersonFact) => !!a.sahih?.[0] && !!b.sahih?.[0] && a.sahih[0].book === b.sahih[0].book && a.sahih[0].n === b.sahih[0].n && a.sahih[0].route === b.sahih[0].route;
+  for (const item of items) {
+    const same = kept.find(each => sameHadith(each.fact, item.fact));
+    if (!same) { kept.push({ ...item, also: [] }); continue; }
+    same.also.push(item.at);
+    const refs = [...same.fact.refs, ...item.fact.refs];
+    same.fact = { ...same.fact, refs: refs.filter((ref, i) => refs.findIndex(other => JSON.stringify(other) === JSON.stringify(ref)) === i) };
+  }
+  return kept;
+}
+
 export const unmarked = (text: string) => text.replace(/[\u064B-\u0652\u0670\u0640]/gu, '');
 
 export function namePieces(text: string, names: readonly string[]): { text: string; name: boolean }[] {

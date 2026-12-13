@@ -9,25 +9,30 @@ export type ModalEnd = 'إنهاء' | 'إلغاء';
 
 export const LEAVE_QUESTION = 'هل تريد الخروج؟';
 
-export function useLeave(leave: () => void, loses: string | null) {
+export type Ask = { title: string; text: string; stay: string; go: string };
+
+export function useAsk(go: () => void, ask: Ask | null, onStay?: () => void) {
   const [asking, setAsking] = useState(false);
-  const ask = () => { if (loses) setAsking(true); else leave(); };
-  const prompt = asking && loses ? <LeaveAsk loses={loses} onStay={() => setAsking(false)} onLeave={() => { setAsking(false); leave(); }} /> : null;
-  return { ask, prompt };
+  const request = () => { if (ask) setAsking(true); else go(); };
+  const prompt = asking && ask ? <AskSheet ask={ask} onStay={() => { setAsking(false); onStay?.(); }} onGo={() => { setAsking(false); go(); }} /> : null;
+  return { ask: request, prompt };
 }
 
-export function LeaveAsk({ loses, onStay, onLeave }: { loses: string; onStay: () => void; onLeave: () => void }) {
+export const useLeave = (leave: () => void, loses: string | null) =>
+  useAsk(leave, loses ? { title: LEAVE_QUESTION, text: loses, stay: 'ابقَ', go: 'اخرج' } : null);
+
+export function AskSheet({ ask, onStay, onGo }: { ask: Ask; onStay: () => void; onGo: () => void }) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   return (
     <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end' }}>
-      <Pressable accessibilityLabel="ابقَ" onPress={onStay} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: SHADE.scrim }} />
+      <Pressable accessibilityLabel={ask.stay} onPress={onStay} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: SHADE.scrim }} />
       <View style={{ direction: 'rtl', backgroundColor: palette.paper, borderTopWidth: 1, borderColor: palette.rule, borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 16, paddingBottom: insets.bottom + 16, gap: 12 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{LEAVE_QUESTION}</Text>
-        <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>{loses}</Text>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, fontWeight: '700', textAlign: 'right' }}>{ask.title}</Text>
+        <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>{ask.text}</Text>
         <Row>
-          <Button variant="primary" label="ابقَ" onPress={onStay} />
-          <Button label="اخرج" onPress={onLeave} />
+          <Button variant="primary" label={ask.stay} onPress={onStay} />
+          <Button label={ask.go} onPress={onGo} />
         </Row>
       </View>
     </View>

@@ -6,7 +6,9 @@ import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import { MIN_TAP } from '@/ui/tapSize';
 import type { Palette } from '@/lib/theme';
-import { findPerson, personName } from '@/lib/tarajim';
+import { findPerson, ofName, personName } from '@/lib/tarajim';
+import { openPerson } from '@/lib/ways';
+import TapRow from '@/ui/TapRow';
 import { personLife } from '@/lib/life';
 import { lifeColor, openItem, placeLabel } from './LifeTimeline';
 import { DOUBT } from './TiesChain';
@@ -34,7 +36,11 @@ export default function LifeColumns({ slugs, palette, show }: { slugs: readonly 
     <>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ width: 48 }} />
-        {slugs.map(s => <Text key={s} numberOfLines={2} style={{ flex: 1, color: palette.muted, fontSize: 14, textAlign: 'center' }}>{personName(findPerson(s)!)}</Text>)}
+        {slugs.map(s => (
+          <TapRow key={s} role="link" label={`افتح ترجمة ${ofName(findPerson(s)!)}`} onPress={() => openPerson(s)} style={{ flex: 1, justifyContent: 'center' }}>
+            <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, textAlign: 'center' }}>{personName(findPerson(s)!)}</Text>
+          </TapRow>
+        ))}
       </View>
       {places.map(place => place.rows.map((row, i) => (
         <View key={`${place.key}:${row.key}`} style={{ flexDirection: 'row', alignItems: 'stretch' }}>

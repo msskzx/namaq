@@ -24,6 +24,7 @@ import { orders, recited, ticks } from '@shared/quiz/choiceKinds';
 import { writeAsk } from '@shared/quiz/writeAsk';
 import { surahName } from '@shared/quran/surahNames';
 import { nowQuiz } from './later';
+import { num } from '@shared/quran/arabicNumber';
 
 export type QuizList = { filters: GroupFilters; range: JuzRange | null; saved: boolean };
 export const SOLO_KINDS: QuizTopic[] = ['BRANCHES', ...CHOICE_TOPICS.filter(nowQuiz)];
@@ -161,6 +162,31 @@ export function soloScore(run: SoloRun) {
   const total = points.reduce((sum, point) => sum + point.total, 0);
   return { points, score, total, percent: total ? Math.round((score / total) * 100) : 0 };
 }
+
+const fromCount = (got: number, of: number, [one, two, few, many]: [string, string, string, string]) =>
+  `${num(got)} من ${of === 1 ? `${one} واحد` : of === 2 ? two : `${num(of)} ${of % 100 >= 3 && of % 100 <= 10 ? few : many}`}`;
+
+export function resultLines(run: SoloRun) {
+  const { points } = soloScore(run);
+  const right = run.questions.filter((_, i) => questionState(run, i) === 'correct').length;
+  const parts = (pickOut: (question: SoloQuestion) => boolean, nouns: [string, string, string, string]) => {
+    const own = points.filter((_, i) => pickOut(run.questions[i]));
+    return own.length ? [fromCount(own.reduce((sum, point) => sum + point.earned, 0), own.reduce((sum, point) => sum + point.total, 0), nouns)] : [];
+  };
+  return {
+    questions: fromCount(right, run.questions.length, ['سؤال', 'سؤالين', 'أسئلة', 'سؤالًا']),
+    parts: [...parts(isTree, ['طرف', 'طرفين', 'أطراف', 'طرفًا']), ...parts(isCompare, ['فراغ', 'فراغين', 'فراغات', 'فراغًا'])],
+  };
+}
+
+export const missedOf = (run: SoloRun) => run.questions.flatMap((_, i) => questionState(run, i) === 'correct' ? [] : [i]);
+
+export function retryMissed(run: SoloRun): SoloRun {
+  const questions = missedOf(run).map(i => run.questions[i]);
+  return { settings: run.settings, questions, typed: questions.map(emptyOf), checked: questions.map(() => false), current: 0, submitted: false };
+}
+
+export const blanksOf = (run: SoloRun) => run.questions.flatMap((_, i) => run.checked[i] || hasTyped(run, i) ? [] : [i]);
 
 export function partyQuiz(settings: PartySettings, random: Random = Math.random): { questions: PartyQuestion[]; surahNames: Record<number, string> } {
   const params = new URLSearchParams(quizQuery(settings));

@@ -21,7 +21,7 @@ import { useKeyboardShown } from '@/lib/keyboard';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
 import { goTo } from '@/lib/ways';
-import Card, { UnderCard, useCardRow, useInsideCard } from '@/ui/Card';
+import Card, { CardWithRow, UnderCard, useCardRow, useInsideCard } from '@/ui/Card';
 import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks, type WriteBlanks } from './recite/useRecite';
@@ -30,7 +30,7 @@ import QuizSources from './QuizSources';
 import type { QuizSource } from '@shared/quiz/sources';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
-import QuizStrip from './QuizStrip';
+import QuizStrip, { QUESTION_PAGE } from './QuizStrip';
 import IconButton from '@/ui/IconButton';
 
 export type TreeQuestion = ScoredQuestion & { tree: Branch; prefixes?: Variant[]; sources?: QuizSource[] };
@@ -105,9 +105,10 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
   );
 }
 
-export function QuizInputs({ question, typed, onType, palette, names, header, hints: kept, onHints, onFit, onCheck }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
+export function QuizInputs({ question, typed, onType, palette, names, header, hints: kept, onHints, onFit, onCheck, row }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
   onCheck?: () => void;
+  row?: React.ReactNode;
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
@@ -119,6 +120,15 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
   const blanks = useMemo(() => treeBlanks(question), [question]);
   const write = useWriteBlanks({ id: JSON.stringify(question.asked) + givenAnswer(question.tree), blanks, texts: values, onType });
   const typing = useKeyboardShown();
+  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} empty={!values.some((text, index) => isAsked(question, index) && text.trim() !== '')} />;
+  if (row !== undefined) return (
+    <View style={{ flex: 1 }}>
+      {write.field}
+      <ScrollView {...fit} style={{ flex: 1 }} contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
+        <CardWithRow palette={palette} pad={0} clip row={row}>{header}<MatrixInputs question={question} values={values} hints={shown} write={write} palette={palette} names={names} />{strip}</CardWithRow>
+      </ScrollView>
+    </View>
+  );
   return (
     <View style={{ flex: 1 }}>
       {write.field}
@@ -127,7 +137,7 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
           <Bar name="تلميح" label="تلميح: حرف آخر من كل طرف فارغ" onPress={hint} Icon={BookSearch} palette={palette} />
         </View></UnderCard>}
       </ScrollView>
-      {!typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} empty={!values.some((text, index) => isAsked(question, index) && text.trim() !== '')} />}
+      {strip}
     </View>
   );
 }
@@ -213,7 +223,7 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
         {!hosted && piece && <OpenButton label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: piece.id } })} />}
         {question.phrase && <TreeSave phrase={question.phrase} piece={piece} text={text} />}
         <Bar name="ما حولها" label="الآيات المحيطة" onPress={() => setAround(!around)} Icon={UnfoldHorizontal} palette={palette} on={around} />
-        {!hosted && <Bar name="شارك" label="مشاركة" onPress={share} Icon={Send} palette={palette} />}
+        {!hosted && <Bar name="شارك" label="شارك" onPress={share} Icon={Send} palette={palette} />}
       </View></UnderCard>
     </View>
   );

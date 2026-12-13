@@ -6,8 +6,8 @@ import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button, { Row } from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
+import { CheckButton, CheckHalf, QUESTION_PAGE } from './QuizStrip';
 import CardStrip from '@/ui/CardStrip';
-import { CheckButton, CheckHalf } from './QuizStrip';
 import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
 import { SurahSheet } from './OrderSurah';
@@ -95,7 +95,7 @@ type ChoiceProps = React.ComponentProps<typeof ChoiceBody>;
 export default function QuizChoice(props: ChoiceProps) {
   if (props.scroll === false || orders(props.question)) return <ChoiceBody {...props} />;
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
       <CardWithRow palette={props.palette} pad={0} clip><ChoiceBody {...props} scroll={false} /></CardWithRow>
     </ScrollView>
   );
