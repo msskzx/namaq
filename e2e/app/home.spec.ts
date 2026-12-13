@@ -122,7 +122,7 @@ test.describe('a new user', () => {
       expect(await boxes()).toBe(0);
       // Owner, 2026-12-05: answered, the row had two shares and a second open drawn as a link out of the app. The card's
       // own open and share stand for the matrix's.
-      await expect(row.getByRole('button', { name: /^(شارك البطاقة|مشاركة)$/ })).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^(شارك البطاقة|شارك)$/ })).toHaveCount(1);
       await expect(row.getByRole('button', { name: /^افتح/ })).toHaveCount(1);
     });
 
@@ -174,6 +174,11 @@ test.describe('a new user', () => {
         const post = await treeCardThatShowsTree(page);
         // A tree card opens as its matrix; its own button shows the tree, drawn once it comes near the screen.
         await post.scrollIntoViewIfNeeded();
+        // Tools that change the card sit in its strip, inside the card; under it only open, save, share and «more» (AGENTS.md).
+        const tools = post.getByRole('toolbar', { name: 'أدوات البطاقة' });
+        await expect(tools.getByRole('button', { name: 'عرض الشجرة' })).toHaveCount(1);
+        await expect(post.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
+        await expect(tools.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
         await post.getByRole('button', { name: 'عرض الشجرة' }).click();
         await expect(post.getByRole('button', { name: 'عرض المصفوفة' })).toBeVisible();
         await expect(page.getByTestId('node-tab')).toHaveCount(0);
@@ -488,7 +493,7 @@ test.describe('a new user', () => {
       const post = head.locator('xpath=ancestor::div[.//*[@aria-label="شارك البطاقة"]][1]');
       await post.getByRole('button', { name: 'شارك البطاقة' }).first().click();
       await expect(page.getByLabel('الصورة', { exact: true })).toBeVisible({ timeout: 20_000 });
-      await expect(page.getByRole('button', { name: 'مشاركة كصورة' })).toBeEnabled();
+      await expect(page.getByRole('button', { name: 'شارك كصورة' })).toBeEnabled();
     });
   });
 

@@ -223,7 +223,7 @@ export function QuizFeedback({ question, typed, palette, names: _names, header, 
         {!hosted && piece && <OpenButton label="افتح في متشابهات القرآن" onPress={() => goTo({ pathname: '/branches', params: { tree: piece.id } })} />}
         {question.phrase && <TreeSave phrase={question.phrase} piece={piece} text={text} />}
         <Bar name="ما حولها" label="الآيات المحيطة" onPress={() => setAround(!around)} Icon={UnfoldHorizontal} palette={palette} on={around} />
-        {!hosted && <Bar name="شارك" label="مشاركة" onPress={share} Icon={Send} palette={palette} />}
+        {!hosted && <Bar name="شارك" label="شارك" onPress={share} Icon={Send} palette={palette} />}
       </View></UnderCard>
     </View>
   );

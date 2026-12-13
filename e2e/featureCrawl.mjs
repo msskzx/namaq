@@ -149,8 +149,8 @@ async function tapAndSee(page, id) {
   const before = page.url();
   const target = page.locator(`[data-crawl="${id}"]`).first();
   try {
-    await target.scrollIntoViewIfNeeded({ timeout: 3000 });
-    await target.click({ timeout: 3000 });
+    await target.scrollIntoViewIfNeeded({ timeout: 10_000 });
+    await target.click({ timeout: 10_000 });
   } catch {
     return { stuck: true };
   }

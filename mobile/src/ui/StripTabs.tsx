@@ -7,6 +7,9 @@ import { MIN_TAP } from '@/ui/tapSize';
 import type { Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { HoldTabSwipe } from '@/ui/TabSwipe';
+import { FadeEdge } from '@/ui/FadeCut';
+
+const EDGE = 56;
 
 export default function StripTabs({ labels, names, icons, at, onPick, palette }: {
   labels: string[];
@@ -17,6 +20,8 @@ export default function StripTabs({ labels, names, icons, at, onPick, palette }:
   const row = useRef<ComponentRef<typeof ScrollView>>(null);
   const centres = useRef<number[]>([]);
   const [width, setWidth] = useState(0);
+  const [wide, setWide] = useState(0);
+  const [offset, setOffset] = useState(0);
   const show = (i: number, animated = true) => {
     const x = centres.current[i];
     if (x !== undefined && width) row.current?.scrollTo({ x: Math.max(0, x - width / 2), animated });
@@ -25,7 +30,8 @@ export default function StripTabs({ labels, names, icons, at, onPick, palette }:
   return (
     <View accessibilityRole="tablist" style={{ direction: 'ltr', borderBottomWidth: 1, borderColor: palette.rule }} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
       <HoldTabSwipe>
-        <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row-reverse', flexGrow: 1, paddingHorizontal: 8 }}>
+        <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
+          onScroll={event => setOffset(event.nativeEvent.contentOffset.x)} onContentSizeChange={setWide} contentContainerStyle={{ flexDirection: 'row-reverse', flexGrow: 1, paddingHorizontal: 8 }}>
           {labels.map((label, i) => (
             <Tap key={`${i}:${label}`} onPress={() => onPick(i)} accessibilityRole="tab" accessibilityState={{ selected: i === at }} aria-selected={i === at} accessibilityLabel={names?.[i] ?? label}
               onLayout={event => {
@@ -39,6 +45,8 @@ export default function StripTabs({ labels, names, icons, at, onPick, palette }:
             </Tap>
           ))}
         </ScrollView>
+        {offset > 1 && <FadeEdge side="left" height={EDGE} tone={palette.paper} palette={palette} />}
+        {wide - offset - width > 1 && <FadeEdge side="right" height={EDGE} tone={palette.paper} palette={palette} />}
       </HoldTabSwipe>
     </View>
   );

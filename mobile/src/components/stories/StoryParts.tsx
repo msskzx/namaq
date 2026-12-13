@@ -16,7 +16,7 @@ import { AyatRange } from '@/components/AyahLines';
 import { Readings, Refs } from '@/components/battles/BattleParts';
 import { sourcesOf } from '@/ui/SourceLine';
 import { PictureRefs } from '@/ui/CardShare';
-import { citeSource, uniqueSources } from '@shared/quiz/sources';
+import { citeSource, uniqueSources, type QuizSource } from '@shared/quiz/sources';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
 
@@ -48,9 +48,10 @@ export function StoryAyat({ ayat, palette, folded = false, alone = false }: { ay
 export const StoryAyatOthers = ({ ayat, palette }: { ayat: AppStoryAyat; palette: Palette }) =>
   ayat.others ? <Readings values={[{ value: null, refs: [], others: ayat.others }]} palette={palette} /> : null;
 
-export const reportSource = (report: AppReport, drawing = false) =>
+export const reportSource = (report: AppReport, drawing = false, also: QuizSource[] = []) =>
   sourcesOf(uniqueSources([
     citeSource({ text: '', cite: report.cite, url: report.url }),
+    ...also,
     ...(drawing ? report.moments.flatMap(moment => moment.turns ?? []).flatMap(turn => (turn.witness ? [citeSource(turn.witness)] : [])) : []),
   ]));
 

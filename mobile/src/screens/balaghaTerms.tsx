@@ -44,7 +44,7 @@ export default function BalaghaTermsScreen() {
                     <Text style={{ color: palette.ink, fontSize: 19, textAlign: 'right' }}>{name}</Text>
                     <Preserved passage={termPassage(term.quotes[0])} quran={palette.muted} lines={1} style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }} />
                   </View>
-                  <Text style={{ color: palette.muted, fontSize: 13 }}>{counted(count, ['مثال', 'مثالان', 'أمثلة'])}</Text>
+                  <Text style={{ color: palette.muted, fontSize: 13 }}>{counted(count, ['مثال', 'مثالان', 'أمثلة', 'مثالًا'])}</Text>
                   <ChevronLeft size={18} color={palette.muted} />
                 </Card>
               );

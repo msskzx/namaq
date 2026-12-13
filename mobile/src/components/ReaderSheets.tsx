@@ -115,7 +115,7 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
               <Text style={{ color: palette.ink, fontSize: 17 }}>{surahName(row.number)}</Text>
               {row.from > 1 && <Text style={{ color: palette.muted, fontSize: 13 }}>من الآية {num(row.from)}</Text>}
               <View style={{ flex: 1 }} />
-              <Text style={{ color: palette.muted, fontSize: 13 }}>{num(row.page)}</Text>
+              <Text style={{ color: palette.muted, fontSize: 13 }}>ص {num(row.page)}</Text>
             </Pressable>
             );
           }
@@ -142,8 +142,8 @@ const ACTION_NAMES: Record<GestureAction, string> = {
   'next-ayah': 'إظهار الآية التالية',
   'next-word': 'إظهار الكلمة التالية',
   back: 'الرجوع خطوة',
-  actions: 'أزرار الآية (نسيتها، احفظ)',
-  forgot: 'نسيتها',
+  actions: 'أزرار الآية (نسيت، احفظ)',
+  forgot: 'نسيت',
   save: 'حفظ الآية',
   none: 'لا شيء',
 };
