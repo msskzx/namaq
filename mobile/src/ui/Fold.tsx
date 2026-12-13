@@ -4,11 +4,13 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import SizeEase from '@/ui/SizeEase';
+import { FadeEdge } from '@/ui/FadeCut';
 import type { Palette } from '@/lib/theme';
 
 export const FOLD_OVER = 160;
 export const FOLD_LINES = 3;
 const NO_LIMIT = 0;
+const FADE = 96;
 
 export default function Fold({ long, palette, children }: { long: boolean; palette: Palette; children: (lines?: number) => ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -35,6 +37,32 @@ export default function Fold({ long, palette, children }: { long: boolean; palet
           <Arrow size={16} color={palette.muted} />
         </TapRow>
       ) : null}
+    </View>
+  );
+}
+
+export function HeightFold({ most, palette, more, open: opened = false, children }: {
+  most: number; palette: Palette; more: string; open?: boolean; children: ReactNode;
+}) {
+  const [open, setOpen] = useState(opened);
+  const [tall, setTall] = useState(0);
+  const hides = tall > most + 1;
+  const Arrow = open ? ChevronUp : ChevronDown;
+  return (
+    <View>
+      <SizeEase>
+        <View style={{ maxHeight: open ? undefined : most, overflow: 'hidden' }}>
+          <View onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
+          {hides && !open && <FadeEdge height={FADE} palette={palette} />}
+        </View>
+      </SizeEase>
+      {hides && (
+        <TapRow onPress={() => setOpen(was => !was)} expanded={open} label={open ? 'اطوِ' : more}
+          style={{ alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 48, marginHorizontal: 16, borderTopWidth: 1, borderTopColor: palette.glassEdge }}>
+          <Text style={{ color: palette.ink, fontSize: 16 }}>{open ? 'اطوِ' : more}</Text>
+          <Arrow size={18} color={palette.muted} />
+        </TapRow>
+      )}
     </View>
   );
 }

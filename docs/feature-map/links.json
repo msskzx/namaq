@@ -2756,7 +2756,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 151,
+  "line": 152,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2774,7 +2774,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 255,
+  "line": 256,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2793,7 +2793,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 273,
+  "line": 274,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2812,7 +2812,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 292,
+  "line": 297,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -2830,7 +2830,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 326,
+  "line": 352,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -2848,7 +2848,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 337,
+  "line": 363,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -2866,7 +2866,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 339,
+  "line": 365,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -2884,7 +2884,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 348,
+  "line": 374,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -2902,7 +2902,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 349,
+  "line": 375,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -2920,7 +2920,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 350,
+  "line": 376,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -2938,7 +2938,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 390,
+  "line": 416,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح ترجمته",
@@ -2956,7 +2956,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 400,
+  "line": 426,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -4694,7 +4694,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 18,
+  "line": 23,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -4707,7 +4707,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 24,
+  "line": 29,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,

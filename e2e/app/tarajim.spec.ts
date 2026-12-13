@@ -320,6 +320,19 @@ test('his virtues put the Prophet\'s ﷺ words first in the Sahih\'s wording, hi
   await expect(page).toHaveURL(/\/lexicon-entry\?at=/);
 });
 
+// A long person page (UX-laws walk, owner 2026-12-13, sketch tarajim-ux-laws/sketch-dark.png): chips under the head take him
+// to each section, and «مناقبه» shows its first part with a button that opens all of it.
+test('the person page jumps to a section from its chips and folds his virtues until asked', async ({ page }) => {
+  await open(page, '/person?slug=abu-bakr-as-siddiq');
+  const sections = page.getByRole('toolbar', { name: 'أقسام الصفحة' });
+  await sections.getByRole('button', { name: 'صلاته', exact: true }).click();
+  await expect(page.getByText('٥ · صلاته', { exact: true })).toBeInViewport();
+  const all = page.getByRole('button', { name: /^اعرض كل مناقبه · / });
+  await all.scrollIntoViewIfNeeded();
+  await all.click();
+  await expect(page.getByRole('button', { name: 'اطوِ' })).toBeVisible();
+});
+
 // The page's new head and sections (owner, 2026-11-23; sketch tarajim-feed-card/sketch/person-dark.png): his age at Islam with
 // each reading's sayer in the head card, the battles of his life on the atlas's map, each opening its page, and the ayah
 // revealed about him in the mushaf's text, its name opening the ayah's page.
