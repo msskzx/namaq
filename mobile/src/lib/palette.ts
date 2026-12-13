@@ -18,7 +18,7 @@ export const light = {
   quote: '#76592c',
   root: '#665177',
   green: '#4c6046',
-  path: '#426578',
+  path: '#934319',
   amber: '#806239',
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
@@ -50,7 +50,7 @@ export const dark: Palette = {
   quote: '#e6d3b3',
   root: '#c3afd5',
   green: '#b1c59f',
-  path: '#a9c4d1',
+  path: '#eda382',
   amber: '#dcc5a0',
   highlight: '#dcc5a0',
   onHighlight: '#16191c',
@@ -93,8 +93,8 @@ export const SHADE = {
 export const QIBLA_ART = { kaaba: '#1d1b19', kiswaBand: '#c9a24a' } as const;
 
 export const TINTS = {
-  pathLit: ['path', 'paper', 0.08],
-  pathPicked: ['path', 'paper', 0.10],
+  pathLit: ['path', 'paper', 0.07],
+  pathPicked: ['path', 'paper', 0.09],
   levelShade: ['ink', 'card', 0.025],
 } as const satisfies Record<string, readonly [keyof Palette, keyof Palette, number]>;
 export type Tint = keyof typeof TINTS;
