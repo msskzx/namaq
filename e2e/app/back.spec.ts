@@ -150,3 +150,21 @@ test('the library and the mushaf keep no page from before when left through the 
   await expect(page).toHaveURL(/\/read$/);
   await expect(page.getByText('مسار السورة')).toHaveCount(0);
 });
+
+// Owner, 2026-12-13: the Quran button lit over the mushaf brings the mushaf back when it was the last page open under it,
+// as every bar button brings back the page you left in its tab.
+test('the Quran button brings the mushaf back when you left the Quran there', async ({ page }) => {
+  await open(page, '/');
+  await page.getByRole('tab', { name: 'القرآن' }).click();
+  await page.getByRole('link', { name: 'المصحف', exact: true }).click();
+  await expect(page).toHaveURL(/\/read$/);
+  const showBars = () => page.mouse.click(220, 480);
+  await showBars();
+  await page.getByRole('tab', { name: 'الرئيسية' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('tab', { name: 'القرآن' }).click();
+  await expect(page).toHaveURL(/\/read$/);
+  await showBars();
+  await page.getByRole('tab', { name: 'القرآن' }).click();
+  await expect(page).toHaveURL(/\/quran$/);
+});
