@@ -130,7 +130,7 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
     <>
       <Card palette={palette} dashed pad={12} gap={8}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <BookOpenCheck size={20} color={palette.accent} />
+          <BookOpenCheck size={20} color={palette.ink} />
           <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>ما الذي تحفظه؟</Text>
           <StandardButton kind="close" label="إغلاق" onPress={setMemorizedAsked} size="small" />
         </View>
