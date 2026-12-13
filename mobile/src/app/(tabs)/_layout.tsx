@@ -14,7 +14,11 @@ export default function TabsLayout() {
   const segments = useSegments();
   const { tab, page } = openPage(segments);
   const navigation = useRef<TabsNavigation | null>(null);
-  useOnChange([tab, page], () => { tabSlide.allowed.set(swipesFrom(tab, page)); });
+  useOnChange([tab, page], () => {
+    const swipes = swipesFrom(tab, page);
+    tabSlide.allowed.set(swipes);
+    if (swipes) readyBeside(tab, beside => navigation.current?.preload(beside));
+  });
   const land = (slot: number) => { if (SWIPE_ORDER[slot]) navigation.current?.navigate(SWIPE_ORDER[slot]); };
   return (
     <SwipeTabs onSlot={land}>
@@ -26,7 +30,6 @@ export default function TabsLayout() {
           noteTab(route.name);
           tabSlide.drag.set(0);
           tabSlide.base.set(slotOf(route.name));
-          readyBeside(route.name, tabs.preload);
         } })}>
         <Tabs.Screen name="(home)" />
         <Tabs.Screen name="(read)" />
