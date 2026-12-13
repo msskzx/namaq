@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { openPage, TAB_HOME, tapOnOpen } from './tabGroups';
+import { noteOpenTab, openPage, TAB_HOME, tabFor, tapOnOpen } from './tabGroups';
 
 describe('tab groups', () => {
   it('names the open tab and the page on top of it', () => {
@@ -27,5 +27,19 @@ describe('tab groups', () => {
     expect(tapOnOpen('(home)', 'search')).toBe('root');
     expect(tapOnOpen('(hadith)', 'prophets/[slug]')).toBe('root');
     expect(tapOnOpen('(quizzes)', 'quiz/solo')).toBe('root');
+  });
+});
+
+describe('a bar button brings back the tab last open under it (owner, 2026-12-13)', () => {
+  it('reopens the mushaf or the library when it was the last page under the lit button, and the tab itself after', () => {
+    noteOpenTab('(quran)');
+    noteOpenTab('(read)');
+    noteOpenTab('(home)');
+    expect(tabFor('(quran)')).toBe('(read)');
+    noteOpenTab('(library)');
+    noteOpenTab('(quran)');
+    expect(tabFor('(home)')).toBe('(library)');
+    expect(tabFor('(quran)')).toBe('(quran)');
+    expect(tabFor('(hadith)')).toBe('(hadith)');
   });
 });

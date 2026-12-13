@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAND_RUNS, bandJoins, bandRuns, mushafBand, partLit } from './bands';
+import { BAND_RUNS, bandJoins, bandRuns, cutBandRuns, mushafBand, partLit } from './bands';
 
 const SAMPLES: (string | undefined)[][] = [
   [],
@@ -57,5 +57,20 @@ describe('partLit', () => {
     expect(partLit([[0, words.length - 1]], words.length)).toEqual([]);
     expect(partLit([[0, 1], [2, words.length - 1]], words.length)).toEqual([[0, 1], [2, words.length - 1]]);
     expect(partLit([[1, words.length - 1]], words.length)).toEqual([[1, words.length - 1]]);
+  });
+});
+
+describe('cutBandRuns', () => {
+  it('joins neighbouring words of one colour into one band, ending it at a word whose ayah number stays outside', () => {
+    const tones = [undefined, 'umber', 'umber', 'umber', undefined];
+    const runs = cutBandRuns(tones, at => at === 2);
+    expect(runs.map(run => [run.from, run.to, run.tone])).toEqual([[0, 1, undefined], [1, 3, 'umber'], [3, 4, 'umber'], [4, 5, undefined]]);
+    expect(runs[1].after).toBe(false);
+    expect(runs[2].before).toBe(false);
+  });
+
+  it('is bandRuns when no word ends an ayah', () => {
+    const tones = ['navy', 'navy', undefined, 'umber'];
+    expect(cutBandRuns(tones, () => false)).toEqual(bandRuns(tones));
   });
 });
