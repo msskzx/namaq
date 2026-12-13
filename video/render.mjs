@@ -22,14 +22,12 @@ const OUT = path.join(here, 'out');
 const FILE = path.join(OUT, option('out', 'an-nur-24-40.mp4'));
 
 const MOVE = 0.8;
-const READ_RATE = 30;
-const SHORTEST = 2.2;
-const LONGEST = 5.5;
-const NIGHT_PARTS = 4.6;
-const END_HOLD = 4.5;
-const MEANING_HOLD = 1.2;
-const OUTRO_FADE = 0.8;
-const OUTRO_HOLD = 2.6;
+const HOLD = 1.2;
+const OPENING = 2;
+const NIGHT_PARTS = 6.7;
+const END_FADE = 4.6;
+const OUTRO_FADE = 0.6;
+const OUTRO_HOLD = 1.2;
 const LOUDEST = 0.5;
 const FADE_IN = 1.5;
 const FADE_OUT = 0.6;
@@ -44,8 +42,7 @@ async function sceneData() {
   return import(`${pathToFileURL(file).href}?at=${Date.now()}`);
 }
 
-const readTime = page => Math.min(LONGEST, Math.max(SHORTEST, 0.8 + page.text.replace(/\s+/g, '').length / READ_RATE));
-const holdFor = page => ({ end: END_HOLD, meaning: MEANING_HOLD }[page.layer] ?? readTime(page) + (page.parts ? NIGHT_PARTS : 0));
+const holdFor = page => (page.parts ? NIGHT_PARTS : { surface: OPENING, end: END_FADE }[page.layer] ?? HOLD);
 
 function timeline(pages) {
   const marks = [];
