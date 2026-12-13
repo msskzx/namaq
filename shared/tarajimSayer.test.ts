@@ -50,6 +50,15 @@ describe('virtues from one Sahih hadith', () => {
     expect(shown[0].also).toEqual([1]);
     expect(shown[0].fact.refs).toEqual([{ volume: 3, page: '10' }, { volume: 3, page: '11' }]);
   });
+
+  it('keeps two routes under one Sahih number apart: each is its own wording', () => {
+    const route = (r: string) => ({ book: 'muslim', n: 2382, route: r }) as NonNullable<PersonFact['sahih']>[number];
+    const items = [
+      { fact: fact(['رسول الله ﷺ'], { text: 'خليلا', sahih: [route('٢')] }), at: 0 },
+      { fact: fact(['رسول الله ﷺ'], { text: 'خوخة', sahih: [route('٣')] }), at: 1 },
+    ];
+    expect(onePerHadith(items).map(item => item.at)).toEqual([0, 1]);
+  });
 });
 
 describe('his names in a text', () => {
