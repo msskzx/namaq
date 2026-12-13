@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { CalendarDays, ChevronLeft, Link2, MapPin, Network, Waypoints } from 'lucide-react-native';
-import { ayatByQuote, factSources, kunyaName, namePieces, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
+import { ayatByQuote, factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
 import { surahName } from '@shared/quran/surahNames';
 import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
@@ -86,8 +86,8 @@ function PageOf({ fact, palette }: { fact: PersonFact; palette: Palette }) {
 function VirtueList({ person, palette, marked }: { person: AppPerson; palette: Palette; marked?: number }) {
   const names = namesOf(person);
   const groups = virtueGroups(person.virtues).map(group => ({ ...group, items: group.items.filter(({ fact }) => !fact.sahih) })).filter(group => group.items.length);
-  const sahih = virtueGroups(person.virtues).flatMap(group => group.items.filter(({ fact }) => fact.sahih).map(item => ({ ...item, prophet: group.by === PROPHET_SAYS })))
-    .sort((a, b) => Number(b.prophet) - Number(a.prophet) || a.at - b.at);
+  const sahih = onePerHadith(virtueGroups(person.virtues).flatMap(group => group.items.filter(({ fact }) => fact.sahih).map(item => ({ ...item, prophet: group.by === PROPHET_SAYS })))
+    .sort((a, b) => Number(b.prophet) - Number(a.prophet) || a.at - b.at));
   const prophet = groups.find(group => group.by === PROPHET_SAYS);
   return <>
     {prophet && (
@@ -100,8 +100,8 @@ function VirtueList({ person, palette, marked }: { person: AppPerson; palette: P
     )}
     {(sahih.length > 0 || groups.some(group => group !== prophet)) && (
       <View style={{ padding: 16, gap: 14 }}>
-        {sahih.map(({ fact, at, prophet: his }) => (
-          <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={his ? palette.amber : undefined} marked={at === marked} />
+        {sahih.map(({ fact, at, also, prophet: his }) => (
+          <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={his ? palette.amber : undefined} marked={at === marked || also.includes(marked ?? -1)} />
         ))}
         {groups.filter(group => group !== prophet).flatMap(group => group.items.map(({ fact, at }) => (
           <QuoteBar key={at} isnad={fact.isnad} pieces={namePieces(fact.text, names)} palette={palette}
@@ -178,11 +178,11 @@ export function PersonBrief({ person, palette }: { person: AppPerson; palette: P
       <TitleCells title={personName(person)} line={nameLine(person)} cells={cells} palette={palette} />
       {person.virtues.length > 0 && (
         <View style={{ padding: 16, paddingTop: 14, gap: 14 }}>
-          {virtueGroups(person.virtues).flatMap(group => group.items.map(({ fact, at }) => (fact.sahih
-            ? <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={group.by === PROPHET_SAYS ? palette.amber : undefined} />
+          {onePerHadith(virtueGroups(person.virtues).flatMap(group => group.items.map(item => ({ ...item, prophet: group.by === PROPHET_SAYS })))).map(({ fact, at, prophet: his }) => (fact.sahih
+            ? <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={his ? palette.amber : undefined} />
             : <QuoteBar key={at} pieces={namePieces(fact.text, names)} palette={palette}
-              tone={group.by === PROPHET_SAYS ? palette.amber : undefined} />
-          )))}
+              tone={his ? palette.amber : undefined} />
+          ))}
         </View>
       )}
     </View>
@@ -236,13 +236,13 @@ function ties(person: AppPerson) {
 
 const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
 
-export function PersonNames({ person, palette, others = true }: { person: AppPerson; palette: Palette; others?: boolean }) {
+export function PersonNames({ person, palette, others = true, line: lined = true }: { person: AppPerson; palette: Palette; others?: boolean; line?: boolean }) {
   const otherNames = [...new Map([...(person.otherNames ?? []), ...person.nameVariants].map(fact => [bareName(fact.text), fact.text])).values()];
   const line = { color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' } as const;
   return (
     <View style={{ gap: 2 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{personName(person)}</Text>
-      {nameLine(person) && <Text style={line}>{nameLine(person)}</Text>}
+      {lined && nameLine(person) && <Text style={line}>{nameLine(person)}</Text>}
       {others && otherNames.map(name => (
         <Text key={name} style={line}>{BOOK_SAYS.test(unvowelled(name)) ? name : <><Text style={{ color: palette.muted, fontSize: 14 }}>وقيل </Text>{name}</>}</Text>
       ))}

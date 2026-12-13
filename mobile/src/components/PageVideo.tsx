@@ -56,7 +56,7 @@ export default function PageVideo({ lead, other, cards, open, onClose, palette }
           }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8 }}>
           <Text style={{ flex: 1, color: palette.muted, fontSize: 14 }}>{summary}</Text>
-          <IconButton name="شارك" Icon={Send} label="مشاركة كفيديو" onPress={record} round big disabled={!picked.length} />
+          <IconButton name="شارك" Icon={Send} label="شارك كفيديو" onPress={record} round big disabled={!picked.length} />
         </View>
       </Sheet>
       <VideoSheet page={pages?.[part] ?? null} onClose={() => setPages(null)} palette={palette}

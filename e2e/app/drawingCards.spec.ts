@@ -159,7 +159,7 @@ test.describe('«من التراجم»', () => {
     await expect(page.getByRole('heading', { name: 'من التراجم', exact: true })).toBeVisible();
     await expect(page.getByText(/^عند /)).toHaveCount(0);
     await expect(page.getByText(/^قال [^:]+:$/)).toHaveCount(0);
-    await page.getByRole('button', { name: 'افتح ترجمة أبو بكرة الثقفي' }).click();
+    await page.getByRole('button', { name: 'افتح ترجمة أبي بكرة الثقفي' }).click();
     await expect(page).toHaveURL(/\/person\?slug=abu-bakrah-al-thaqafi/);
   });
 });

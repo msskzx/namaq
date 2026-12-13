@@ -1,7 +1,7 @@
 import { inAppOrder, type AppPerson, type PersonFact, type PersonTitle } from '@shared/tarajim';
 import { byVolume, heldGroups as heldIn, kunyaLine, personLine, unvowelled } from '@shared/tarajimGroups';
 import { bareName, matchesQuery, namesHay } from '@shared/tarajimLine';
-import { chainBetween, peopleGraph } from '@shared/tarajimGraph';
+import { chainBetween, genitive, peopleGraph } from '@shared/tarajimGraph';
 import peopleJsonFile from '@shared/data/tarajim/people.json';
 import tiePairsJson from '@shared/tarajimTiePairs.json';
 import { dataOf } from '@shared/appData';
@@ -35,6 +35,8 @@ export function personName(person: { slug: string; name: string }) {
 }
 
 export const sentenceName = (person: { slug: string; name: string }) => unvowelled(personName(person));
+
+export const ofName = (person: { slug: string; name: string }) => genitive(sentenceName(person));
 
 export function nameCut(name: string, cut: (bare: string) => string) {
   const bare = unvowelled(name);

@@ -127,7 +127,7 @@ function Studio({ read, palette, record }: { read: ReturnType<typeof useReadAlon
         </Tap>
         <IconButton name={playing ? 'أوقف' : 'شغّل'} Icon={playing ? Pause : Play} label={label} onPress={() => (playing ? read.pause() : read.play())} on={active} />
         <IconButton name="أعِد" Icon={RotateCcw} label="إعادة ضبط" onPress={read.reset} />
-        <IconButton name="فيديو" Icon={Send} label="مشاركة كفيديو" onPress={record} />
+        <IconButton name="فيديو" Icon={Send} label="شارك كفيديو" onPress={record} />
         <View style={{ flex: 1 }} />
         <StandardButton kind="close" label="إغلاق الاستوديو" onPress={read.close} />
       </View>
@@ -347,7 +347,7 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside }: { card: Pair
         <View style={{ flexDirection: 'row', justifyContent: 'flex-start', flexWrap: 'wrap' }}>
           {onOpen && <OpenButton label="افتحها في المقارنة" onPress={onOpen} />}
           {saveButton}
-          <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={() => share()} />
+          <IconButton name="شارك" Icon={Send} label="شارك" onPress={() => share()} />
           {aside ? <><View style={{ flex: 1 }} />{aside}</> : null}
         </View>
       )}
