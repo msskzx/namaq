@@ -49,8 +49,12 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf,
   const [width, setWidth] = useState(guess);
   const [, setKnown] = useState(0);
   const key = (piece: { text: string; bold: boolean }) => widthKey(piece, fontScale);
-  const tails = pieces.map(piece => (band?.(piece) ? null : tailOf?.(piece) ?? null));
-  const parts = tails.flatMap(tail => (tail ? [tail.head, tail.tail] : []));
+  const splits = pieces.map(piece => tailOf?.(piece) ?? null);
+  const parts = splits.flatMap(split => (split ? [split.head, split.tail] : []));
+  const tails = pieces.map((piece, at) => {
+    const split = splits[at];
+    return split && !band?.(piece) && band?.(split.head) && !band(split.tail) ? split : null;
+  });
   const unknown = [...new Map([...pieces, ...parts, { text: ELLIPSIS, bold: false }].filter(piece => !widths.has(key(piece))).map(piece => [key(piece), piece])).values()];
   const learn = (piece: { text: string; bold: boolean }) => (event: LayoutChangeEvent) => {
     widths.set(key(piece), event.nativeEvent.layout.width);
