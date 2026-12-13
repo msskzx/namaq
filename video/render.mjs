@@ -183,8 +183,12 @@ async function encode(gains) {
   console.log(`Saved ${path.relative(repo, FILE)} (${(fs.statSync(FILE).size / 1e6).toFixed(1)} MB).`);
 }
 
+const LEVELS = path.join(WORK, 'volumes.json');
 fs.mkdirSync(WORK, { recursive: true });
-const scene = await sceneData();
-await serve();
-await encode(await film(scene));
+if (!flag('encode-only')) {
+  const scene = await sceneData();
+  await serve();
+  fs.writeFileSync(LEVELS, JSON.stringify(await film(scene)));
+}
+await encode(JSON.parse(fs.readFileSync(LEVELS, 'utf8')));
 process.exit(0);
