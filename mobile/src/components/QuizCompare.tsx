@@ -77,7 +77,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
       </Line>
     </View>
   );
-  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} />;
+  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} empty={!typed.some(text => text.trim() !== '')} />;
   if (row !== undefined) return (
     <View style={{ flex: 1 }}>
       {write.field}

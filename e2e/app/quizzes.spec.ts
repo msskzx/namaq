@@ -13,7 +13,7 @@ import { askedNodes } from '../../shared/quiz/branchAnswers';
 
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
-import { closeSource, drag, expect, firstBoxes, middle, onScreen, open, stored, swipePager, tab, test, writeBlank } from './fixtures';
+import { backToQuestion, closeSource, drag, expect, firstBoxes, middle, onScreen, open, stored, swipePager, tab, test, writeBlank } from './fixtures';
 
 type Run = { questions: { tree: Branch; asked: number[] }[]; current: number };
 
@@ -175,9 +175,10 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await page.getByRole('button', { name: 'تحقق', exact: true }).click();
   await expect(page.getByLabel('السؤال ٢ - خطأ')).toBeVisible();
 
-  // «تحقق» with nothing typed is the way on for one who does not know (owner, 2026-11-21).
+  // With nothing typed the button reads «أظهر الجواب»: the way on for one who does not know (owner, 2026-11-21; named 2026-12-13).
   await page.getByRole('button', { name: 'التالي' }).click();
-  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'تحقق', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ٣ - /)).toBeVisible();
 
   await page.getByRole('button', { name: 'التالي' }).click();
@@ -265,7 +266,7 @@ test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and �
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect(leaves(page).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'رجوع', exact: true }).filter({ visible: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
   await expect(page.getByRole('button', { name: 'افتح في متشابهات القرآن' }).filter({ visible: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'التالي' }).click();
@@ -285,7 +286,7 @@ test('a quiz the app was pulled away from (reopened on home, an alert, a link) i
   await open(page, '/quiz/solo');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
-  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   await open(page, '/');
@@ -394,7 +395,7 @@ test('a solo quiz looks an answer up in the poem, and after the answer shows the
   // The whole poem, its first chapter and its last.
   await expect(page.getByRole('heading', { name: chapters[0].title })).toBeVisible();
   await expect(page.getByRole('heading', { name: chapters.at(-1)!.title })).toBeAttached();
-  await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
+  await backToQuestion(page);
   await choose(page, question.correctAnswer);
   await expect(page.getByRole('button', { name: 'ابحث عن الجواب' })).toHaveCount(0);
   // «الجواب في مصدره» opens only the chapter of the verse that answers, the verse lit (owner, 2026-11-24: in a sheet).
@@ -417,7 +418,7 @@ test('a solo quiz of the year of a thing looks it up on the timeline, then names
   // The look-up is the person's «حياته» on the year ruler (owner, 2026-12-04, #1393), one year at a time.
   await page.getByRole('button', { name: 'ابحث عن الجواب' }).click();
   await expect(page.getByRole('button', { name: /^(السنة [٠-٩]+|قبل الهجرة)$/ }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
+  await backToQuestion(page);
   await choose(page, question.choices[Number(question.correctAnswer)].labelArabic);
   await expect(page.getByText('سير أعلام النبلاء').first()).toBeVisible();
 });
@@ -436,7 +437,7 @@ test('a hint shows the person without links, and so does «الجواب في م�
   await expect(page.getByText('مناقبه', { exact: false }).or(page.getByText('مناقبها', { exact: false })).first()).toBeVisible();
   await expect(compareNasab).toHaveCount(0);
   await expect(page.getByRole('link')).toHaveCount(0);
-  await page.getByRole('button', { name: 'رجوع إلى السؤال' }).click();
+  await backToQuestion(page);
   await choose(page, question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic);
   // Answered, the source still opens over the quiz, which nothing leaves until «إنهاء» (owner, 2026-12-03).
   await page.getByRole('button', { name: 'الجواب في مصدره' }).click();
