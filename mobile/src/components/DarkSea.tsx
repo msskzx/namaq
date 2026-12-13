@@ -208,7 +208,7 @@ export default function DarkSea() {
     else if (now > NIGHT || reduced) night.set(1);
     else if (night.get() < 1) {
       const step = (k: number) => withTiming(k / 4, { duration: 900 });
-      night.set(withSequence(withDelay(500, step(1)), withDelay(700, step(2)), withDelay(700, step(3)), withDelay(700, step(4))));
+      night.set(withSequence(withTiming(0, { duration: 0 }), withDelay(500, step(1)), withDelay(700, step(2)), withDelay(700, step(3)), withDelay(700, step(4))));
     }
     if (now < END) end.set(0);
     else if (now === END && before !== null) end.set(reduced ? 1 : withSequence(withTiming(0, { duration: 0 }), withDelay(2400, withTiming(1, { duration: 2600 }))));
