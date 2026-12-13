@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import type { Palette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
+import SizeEase from '@/ui/SizeEase';
 
 export default function Folded({ credit, children, palette, extra, startOpen = false, openCredit, bare = false }: { credit: string; children: ReactNode; palette: Palette; extra?: ReactNode;
   bare?: boolean;
@@ -18,7 +19,7 @@ export default function Folded({ credit, children, palette, extra, startOpen = f
         <Text style={{ flex: 1, color: palette.muted, fontSize: 14 }}>{open && openCredit ? openCredit : credit}</Text>
         {extra}
       </Tap>
-      {open && <View style={{ gap: 4 }}>{children}</View>}
+      <SizeEase>{open && <View style={{ gap: 4 }}>{children}</View>}</SizeEase>
     </>
   );
 }

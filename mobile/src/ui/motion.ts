@@ -1,8 +1,30 @@
-import { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 export const HIDE = { duration: 200, easing: Easing.in(Easing.cubic) };
 export const SHOW = { duration: 260, easing: Easing.out(Easing.cubic) };
+export const SIZE_SHIFT = { duration: 220, easing: Easing.out(Easing.cubic) };
+export const MARK_IN = { duration: 180, easing: Easing.out(Easing.back(2)) };
+const SHAKE_STEP = { duration: 45, easing: Easing.inOut(Easing.quad) };
+const SHAKE_REACH = 6;
+const MARK_FROM = 0.6;
+
+export function useMarkIn(shown: boolean) {
+  const reduced = useReducedMotion();
+  const grown = useSharedValue(shown ? 1 : 0);
+  useOnChange([shown, grown, reduced], () => { grown.set(shown && !reduced ? withTiming(1, MARK_IN) : shown ? 1 : 0); });
+  return useAnimatedStyle(() => ({ opacity: grown.get(), transform: [{ scale: interpolate(grown.get(), [0, 1], [MARK_FROM, 1]) }] }));
+}
+
+export function useShake(wrong: boolean) {
+  const reduced = useReducedMotion();
+  const offset = useSharedValue(0);
+  useOnChange([wrong, offset, reduced], () => {
+    if (!wrong || reduced) return;
+    offset.set(withSequence(withTiming(SHAKE_REACH, SHAKE_STEP), withTiming(-SHAKE_REACH, SHAKE_STEP), withTiming(SHAKE_REACH / 2, SHAKE_STEP), withTiming(0, SHAKE_STEP)));
+  });
+  return useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
+}
 
 export function useHidden(hidden: boolean): SharedValue<number> {
   const away = useSharedValue(hidden ? 1 : 0);
