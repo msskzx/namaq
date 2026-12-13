@@ -142,6 +142,8 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
 
 export const VIRTUE_SAHIH_FILE = 'shared/data/tarajim/virtueSahih.json';
 const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number }> };
+export const VIRTUE_NOT_PRAISE_FILE = 'shared/data/tarajim/virtueNotPraise.json';
+const NOT_PRAISE = new Set(Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain));
 const OPENING_MARK = /[\s(«"]+$/u;
 const PAGES_A_LEAD_RUNS = 2;
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
@@ -417,7 +419,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       nameVariants: facts('name.variant'),
       titles,
       appearance: of('appearance').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),
-      virtues: of('virtue').map((entry) => ({ ...fact(entry), ...isnadOf(entry) })).filter((one) => !one.by.includes(PROPHET_NAME) || one.sahih),
+      virtues: of('virtue').filter((entry) => !NOT_PRAISE.has(`${entry.unit}#${entry.assertionId}`)).map((entry) => ({ ...fact(entry), ...isnadOf(entry) })).filter((one) => !one.by.includes(PROPHET_NAME) || one.sahih),
       islamAge: facts('islam.age'),
       died: { year: facts('died.year'), month: facts('died.month'), age: facts('died.age'), place: facts('died.place') },
       parents: merge(links('CHILD_OF')).map((parent) => (parent.sex ? parent : { ...parent, ...parentSex(parent, fullName ? nasabOf(fullName.text) : []) })),

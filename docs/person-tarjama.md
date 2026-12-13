@@ -33,3 +33,9 @@ Since 2026-12-12 a virtue told with a chain shows its report from the printed is
 hadith pages do. When words stand between the chain and the saying, the owner asked for the report whole
 («كاملا»), so everything from the chain's first word to the saying's first word shows, across at most two page turns.
 A long lead folds to three lines with «النص كاملًا» (`Fold`). A saying printed before its chain shows without one.
+
+## What «مناقبه» leaves out
+
+The Siyar model files every line of praise and many plain facts under one predicate, `virtue`. The owner read all of them (2026-12-13) and ruled that anything that raises a person's standing is a virtue: a task or role the Prophet ﷺ gave him, a kindness or prayer from the Prophet ﷺ, being early to Islam, emigration, fighting beside the Prophet ﷺ, conquests, martyrdom, and knowledge. Nineteen lines are plain facts. They are listed in `shared/data/tarajim/virtueNotPraise.json`, and `appPeople` leaves them out of `virtues`, so they appear only in «ترجمته», in al-Dhahabi's order. This also covers the two contradicting reports of who gave Umm Salamah in marriage (Salamah per Ibn Ishaq, Siyar 3/408; Umar per al-Nasa'i, 3/407), which the owner chose to leave out rather than mark «على خلاف». A test checks that every id on the list names a `virtue` assertion in the model and that none of them is shown.
+
+A virtue's span runs to the end of its sentence when the sentence's meaning needs it. For example, Abdullah ibn Amr's «وكتب الكثير بإذن النبي ﷺ…» runs through «…سوى القرآن، وسوّغ ذلك ﷺ».

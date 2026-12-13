@@ -5,7 +5,7 @@ import { loadModel } from './load';
 import { loadStorePage } from '../history/sourceStore';
 import { locateSpanRecord } from './render';
 import { matchForm } from './span';
-import { appPeople, nasabOf, nominativeName, shortName, VIRTUE_SAHIH_FILE } from './appPeople';
+import { appPeople, nasabOf, nominativeName, shortName, VIRTUE_NOT_PRAISE_FILE, VIRTUE_SAHIH_FILE } from './appPeople';
 import { PROPHET_NAME } from '@shared/tarajim';
 import { bareName } from '@shared/tarajimLine';
 
@@ -85,6 +85,18 @@ describe('the phone app people', () => {
     for (const fact of sayings) expect(fact.sahih?.length, fact.id).toBeGreaterThan(0);
     const read = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, unknown> };
     for (const id of Object.keys(read.sayings)) expect(sayings.some((fact) => fact.id === id), id).toBe(true);
+  }, 60_000);
+
+  it('leaves out of «مناقبه» each line the owner read as no praise, and each one names a virtue in the model', async () => {
+    const plain = Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain);
+    const virtues = new Set(loadModel('.').flatMap((folder) => folder.units.flatMap((unit) => unit.assertions
+      .filter((assertion) => assertion.predicate === 'virtue').map((assertion) => `${unit.unit.id}#${assertion.id}`))));
+    const shown = appPeople(await loadCatalog()).flatMap((person) => person.virtues.map((fact) => fact.id));
+    expect(plain.length).toBeGreaterThan(0);
+    for (const id of plain) {
+      expect(virtues.has(id), id).toBe(true);
+      expect(shown, id).not.toContain(id);
+    }
   }, 60_000);
 
   it('marks a title «على خلاف» only while every passage that gives it is disputed', async () => {
