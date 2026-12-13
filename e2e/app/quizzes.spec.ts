@@ -160,6 +160,7 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await expect(leaves(page).first()).toBeVisible();
 
   const right = await answersOf(page, 0);
+  const run = (await stored<Run>(page, 'quiz-solo-run'))!.questions;
   await expect(leaves(page)).toHaveCount(right.length);
   for (const [i, answer] of right.entries()) await writeBlank(page, leaf(i), answer);
   // Quizzes draw the matrix only (owner, 2026-11-17).
@@ -193,12 +194,24 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
     if (await send.count()) break;
     await next.click();
   }
+  // A blank question makes «إرسال» ask once, «عُد إليها» first (UX audit fix 4, owner 2026-12-13).
+  await expect(page.getByLabel(`السؤال ${num(run.length)} من ${num(run.length)}`)).toBeVisible();
   await send.click();
-  await expect(page.getByText(/^النتيجة: /)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'سؤال واحد بلا إجابة' })).toBeVisible();
+  await page.getByRole('button', { name: 'عُد إليها' }).click();
+  await expect(page.getByRole('heading', { name: 'سؤال واحد بلا إجابة' })).toHaveCount(0);
+  await send.click();
+  await page.getByRole('button', { name: 'أرسِل' }).click();
+  // The result counts questions first, parts under it (fix 3), then what was missed, retried alone (end screen).
+  await expect(page.getByText(`١ من ${num(run.length)} أسئلة`, { exact: true })).toBeVisible();
+  await expect(page.getByText(/^\S+ من \S+ (طرفًا|أطراف)$/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ما أخطأت فيه' })).toBeVisible();
   await page.getByLabel('السؤال ١ - صحيح').click();
   await expect(page.getByText(/أطراف$/)).toBeVisible();
   await page.getByRole('button', { name: 'العودة للنتيجة' }).click();
   await expect(page.getByRole('button', { name: 'اختبار جديد' })).toBeVisible();
+  await page.getByRole('button', { name: 'أعد ما أخطأت فيه' }).click();
+  await expect(page.getByLabel(`السؤال ١ من ${num(run.length - 1)}`)).toBeVisible();
 });
 
 test('a solo quiz turns between questions with a sideways swipe, and lands on the whole of the next one', async ({ page }) => {
@@ -301,7 +314,7 @@ test('a solo quiz of which surah and recite questions: pick, reveal, then the re
     await expect(page.getByRole('button', { name: 'الجواب في مصدره' }).filter({ visible: true })).toHaveCount(0);
     await page.getByRole('button', { name: index === run!.questions.length - 1 ? 'إرسال' : 'التالي' }).click();
   }
-  await expect(page.getByText(/^النتيجة: ٥ من ٥/)).toBeVisible();
+  await expect(page.getByText('٥ من ٥ أسئلة', { exact: true })).toBeVisible();
 });
 
 test('a compare quiz: the matrix only, a right and a wrong blank, then the result', async ({ page }) => {
@@ -335,7 +348,8 @@ test('a compare quiz: the matrix only, a right and a wrong blank, then the resul
     await next.click();
   }
   await send.click();
-  await expect(page.getByText(/^النتيجة: /)).toBeVisible();
+  await page.getByRole('button', { name: 'أرسِل' }).click();
+  await expect(page.getByText(/^١ من \S+ أسئلة$/)).toBeVisible();
   await page.getByLabel('السؤال ١ - صحيح').click();
   await expect(page.getByText(/فراغات$/)).toBeVisible();
 });
@@ -364,7 +378,7 @@ test('a solo quiz of the sira and battles: pick the right answers, each shows it
     }
     await page.getByRole('button', { name: index === run!.questions.length - 1 ? 'إرسال' : 'التالي' }).click();
   }
-  await expect(page.getByText(/^النتيجة: ٥ من ٥/)).toBeVisible();
+  await expect(page.getByText('٥ من ٥ أسئلة', { exact: true })).toBeVisible();
 });
 
 test('a solo quiz looks an answer up in the poem, and after the answer shows the verse that gives it', async ({ page }) => {
