@@ -1,31 +1,37 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { BERRIES, BOWL, BRANCHES } from '../src/lib/logo.ts';
+import { NIB_CENTRE, NIB_RADIUS, nibSvg } from '../src/lib/nibMark.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const LIGHT = { paper: '#f8f6f0', ink: '#202c35', accent: '#783d49' };
-const DARK = { paper: '#15191b', ink: '#edeae2', accent: '#d9a6b0' };
+const SEA = '#215a76';
+const CREAM = '#f6f3ea';
+const NIGHT = '#0f2633';
+const SAFE = 338;
 
-const emblem = (ink, accent, size) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="12 24.7 76 76">`
-  + `<path fill="${ink}" d="${BOWL}"/><g transform="translate(-3.06 13.49) scale(0.085)">`
-  + `<g fill="${ink}">${BRANCHES.map(d => `<path d="${d}"/>`).join('')}</g>`
-  + `<g fill="${accent}">${BERRIES.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="30"/>`).join('')}</g></g></svg>`;
+const TILE_SCALE = 0.86;
+
+const placed = (glyph, scale) => `<g transform="translate(512 512) scale(${scale}) translate(-${NIB_CENTRE.x} -${NIB_CENTRE.y})">${nibSvg(glyph)}</g>`;
+const full = (glyph, tile) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="${tile}"/>${placed(glyph, TILE_SCALE)}</svg>`;
+const rounded = (glyph, tile) => `<div style="width:100%;height:100%;border-radius:22.37%;overflow:hidden">${full(glyph, tile)}</div>`;
+const fitted = glyph => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">${placed(glyph, SAFE / NIB_RADIUS)}</svg>`;
 
 const images = [
-  { file: 'icon.png', size: 1024, share: 0.66, colours: LIGHT, background: LIGHT.paper },
-  { file: 'favicon.png', size: 48, share: 0.8, colours: LIGHT, background: LIGHT.paper },
-  { file: 'android-icon-foreground.png', size: 1024, share: 0.46, colours: LIGHT },
-  { file: 'android-icon-monochrome.png', size: 1024, share: 0.46, colours: { ink: '#000000', accent: '#000000' } },
-  { file: 'splash-icon.png', size: 1024, share: 1, colours: LIGHT },
-  { file: 'splash-icon-dark.png', size: 1024, share: 1, colours: DARK },
+  { file: 'icon.png', size: 1024, art: full(CREAM, SEA) },
+  { file: 'icon-dark.png', size: 1024, art: full(CREAM, NIGHT) },
+  { file: 'icon-tinted.png', size: 1024, art: full('#ffffff', '#000000') },
+  { file: 'favicon.png', size: 48, art: full(CREAM, SEA) },
+  { file: 'android-icon-foreground.png', size: 1024, art: fitted(CREAM), clear: true },
+  { file: 'android-icon-monochrome.png', size: 1024, art: fitted('#000000'), clear: true },
+  { file: 'splash-icon.png', size: 1024, art: rounded(CREAM, SEA), clear: true },
+  { file: 'splash-icon-dark.png', size: 1024, art: rounded(CREAM, SEA), clear: true },
 ];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
-for (const { file, size, share, colours, background } of images) {
+for (const { file, size, art, clear } of images) {
   await page.setViewportSize({ width: size, height: size });
-  await page.setContent(`<body style="margin:0;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;background:${background ?? 'transparent'}">${emblem(colours.ink, colours.accent, Math.round(size * share))}</body>`);
-  await page.screenshot({ path: fileURLToPath(new URL(`../assets/${file}`, import.meta.url)), omitBackground: !background });
+  await page.setContent(`<style>svg{display:block;width:${size}px;height:${size}px}</style><body style="margin:0;width:${size}px;height:${size}px;background:transparent">${art}</body>`);
+  await page.screenshot({ path: fileURLToPath(new URL(`../assets/${file}`, import.meta.url)), omitBackground: Boolean(clear) });
 }
 await browser.close();
