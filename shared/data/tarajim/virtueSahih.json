@@ -1,5 +1,5 @@
 {
-  "about": "A saying of the Prophet ﷺ that the Siyar quotes on a person's page with no editor's note naming al-Bukhari or Muslim, and that we read in one of them: the same words, said of the same person. Each was read against the hadith (thread «Show battles on a person's life timeline», 2026-12-13).",
+  "about": "A saying of the Prophet ﷺ that the Siyar quotes on a person's page with no editor's note naming al-Bukhari or Muslim, and that we read in one of them: the same words, said of the same person. Each was read against the hadith (thread «Show battles on a person's life timeline», 2026-12-13). A mapping here is read before the editor's note: it also corrects a note whose number is a misprint (Hatib: Muslim 2195 for 2495). `siyar` lists reports whose note names a hadith that does not hold them; they stay in al-Dhahabi's words.",
   "sayings": {
     "siyar-v3-abu-bakr#a_ab_v_amann": {
       "book": "bukhari",
@@ -60,6 +60,18 @@
     "siyar-v5-126-abu-hurayrah#a_ah_v_hirs": {
       "book": "bukhari",
       "n": 99
+    },
+    "siyar-v5-9-hatib#a_ht_v_abd": {
+      "book": "muslim",
+      "n": 2495
+    },
+    "siyar-v4-1-abu-ubaydah#a_au_v_aisha": {
+      "book": "muslim",
+      "n": 2385
     }
+  },
+  "siyar": {
+    "siyar-v5-126-abu-hurayrah#a_ah_v_nasiya": "The note gives Muslim 2294 (the Basin); the report of the spread cloak is Muslim 2492, in other words than these.",
+    "siyar-v4-5-saad-ibn-abi-waqqas#a_sd_v_abawayh": "The note gives Muslim 2966 for the report it closes; that hadith is Sa'd's first arrow, not «ما جمع أبويه لأحد قبلي»."
   }
 }

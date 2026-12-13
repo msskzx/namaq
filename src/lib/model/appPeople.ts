@@ -141,7 +141,7 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
 }
 
 export const VIRTUE_SAHIH_FILE = 'shared/data/tarajim/virtueSahih.json';
-const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number }> };
+const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number }>; siyar: Record<string, string> };
 export const VIRTUE_NOT_PRAISE_FILE = 'shared/data/tarajim/virtueNotPraise.json';
 const NOT_PRAISE = new Set(Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain));
 const OPENING_MARK = /[\s(«"]+$/u;
@@ -324,15 +324,21 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     // the page quotes; a name, a date or a tie stays al-Dhahabi's.
     function sahihOf(entry: ProfileEntry): Pick<PersonFact, 'sahih'> {
       if (!SAHIH_PREDICATES.has(entry.predicate)) return {};
+      const id = `${entry.unit}#${entry.assertionId}`;
+      if (VIRTUE_SAHIH.siyar[id]) return {};
+      const read = VIRTUE_SAHIH.sayings[id];
+      if (read) {
+        const quote = sahihByNumber(read.book, read.n, entry.text);
+        if (!quote) throw new Error(`${id}: ${read.book} ${read.n} does not hold its words (${VIRTUE_SAHIH_FILE})`);
+        return { sahih: [quote] };
+      }
       const from = units.get(entry.unit)!;
       const ids = entry.spanIds.length ? entry.spanIds : from.statements.filter((s) => entry.statementIds.includes(s.id)).flatMap((s) => s.spans);
-      const found = sahihOfFact(folderOf.get(entry.unit)!, ids.map((id) => from.spans.find((span) => span.id === id)!).filter(Boolean), entry.text, root)
+      // A report told with its chain is the one the editor's note gives: its hadith is shown whatever its wording (owner, 2026-12-13).
+      const told = from.statements.some((s) => entry.statementIds.includes(s.id) && from.reports.find((r) => r.id === s.report)?.isnadSpan);
+      const found = sahihOfFact(folderOf.get(entry.unit)!, ids.map((one) => from.spans.find((span) => span.id === one)!).filter(Boolean), entry.text, root, told ? 0 : undefined)
         .find((one) => one.open);
-      if (found?.open) return { sahih: [found.open, ...found.others].map(quoteOf) };
-      const read = VIRTUE_SAHIH.sayings[`${entry.unit}#${entry.assertionId}`];
-      const quote = read && sahihByNumber(read.book, read.n, entry.text);
-      if (read && !quote) throw new Error(`${entry.unit}#${entry.assertionId}: ${read.book} ${read.n} does not hold its words (${VIRTUE_SAHIH_FILE})`);
-      return quote ? { sahih: [quote] } : {};
+      return found?.open ? { sahih: [found.open, ...found.others].map(quoteOf) } : {};
     }
     const of = (predicate: ProfileEntry['predicate']) => entries.filter((entry) => entry.predicate === predicate);
     const facts = (predicate: ProfileEntry['predicate']) => of(predicate).map(fact);
