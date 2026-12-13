@@ -53,7 +53,7 @@ export default function NoteSheet({ ayah, onClose, palette }: { ayah: string | n
             <IconButton name="احذف" Icon={Trash2} label="احذف التأمل" onPress={() => { edit('', true); onClose(); }} />
           )}
           {!!text.trim() && shown && (
-            <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={() => { flush(); onClose(); shareAyah(shown, palette, text.trim(), true); }} />
+            <IconButton name="شارك" Icon={Send} label="شارك" onPress={() => { flush(); onClose(); shareAyah(shown, palette, text.trim(), true); }} />
           )}
         </View>
         {shown && <AyahFlow lines={2} color={palette.muted} menu={false}><AyahWords>{ayahText(shown)}</AyahWords></AyahFlow>}

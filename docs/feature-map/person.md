@@ -28,6 +28,7 @@ flowchart RL
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
+- [حياتهم جنبًا إلى جنب](life.md)
 - [النسب](nasab.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
@@ -63,7 +64,7 @@ flowchart RL
 |  | افتح ترجمته | [نص الترجمة](tarjama.md) | [components/PersonView.tsx:390](../../mobile/src/components/PersonView.tsx#L390) |
 | `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [components/PersonView.tsx:400](../../mobile/src/components/PersonView.tsx#L400) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:36](../../mobile/src/components/SahihSaying.tsx#L36) |
-| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:90](../../mobile/src/components/stories/StoryParts.tsx#L90) |
+| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:91](../../mobile/src/components/stories/StoryParts.tsx#L91) |
 | `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:18](../../mobile/src/screens/person.tsx#L18) |
 |  | (onPerson) | [الترجمة](person.md) | [screens/person.tsx:24](../../mobile/src/screens/person.tsx#L24) |
 

@@ -21,7 +21,8 @@ import { DRAW_MODES, type DrawMode } from '@shared/hadith';
 
 export function StoryView({ story, palette, textOnly }: { story: AppStory; palette: Palette; textOnly?: boolean }) {
   const [main, ...rest] = story.reports;
-  const place = story.place ? sourcesOf(uniqueSources(story.place.refs.map(citeSource))) : [];
+  const placeRefs = story.place ? story.place.refs.map(citeSource) : [];
+  const place = sourcesOf(uniqueSources(placeRefs));
   const drawn = !textOnly && !!main && drawnReport(main);
   const [mode, setMode] = useState<DrawMode>('drawing');
   const lines = drawn ? reportLines(main) : [];
@@ -34,11 +35,11 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
   const hadith = main ? reportHadith(main) : undefined;
   const saves = { kind: 'sira', item: story.slug, text: story.name } as const;
   const card = main && (drawn ? (
-    <CardWithRow palette={palette} pad={16} gap={0} source={reportSource(main, drawing)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
+    <CardWithRow palette={palette} pad={16} gap={0} source={reportSource(main, drawing, placeRefs)} row={<><PassageSave saves={saves} /><StoryShare story={story} report={main} palette={palette} /></>}>
       {drawing ? <ReportScene report={main} slots={slots} palette={palette} /> : <Report report={main} palette={palette} plain />}
     </CardWithRow>
   ) : (
-    <SharedCard palette={palette} pad={16} gap={0} source={reportSource(main)}
+    <SharedCard palette={palette} pad={16} gap={0} source={reportSource(main, false, placeRefs)}
       shareLabel={`شارك ${story.name}`} saves={saves} shareHead={<ShareHead title={story.name} sub={main.cite} palette={palette} />}>
       <Report report={main} palette={palette} plain />
     </SharedCard>
@@ -47,7 +48,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
     <View style={{ gap: 6 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{story.name}</Text>
       {story.place ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{story.place.value}</Text> : null}
-      {place.length ? <SourceLine named={place} sources={place} palette={palette} /> : null}
+      {!main && place.length ? <SourceLine named={place} sources={place} palette={palette} /> : null}
       {drawing ? <People people={story.people} tints={tints} more={more} palette={palette} /> : <People people={story.people} palette={palette} />}
       {drawn ? <Tabs label="طريقة العرض" options={DRAW_MODES} value={mode} onChange={setMode} palette={palette} /> : null}
     </View>
