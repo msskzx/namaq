@@ -136,7 +136,7 @@ import MukhtarCard, { mukhtarSource } from './MukhtarCard';
 import MaqayisCard from './MaqayisCard';
 import { useMaqayis } from '@/lib/maqayis';
 import { MAQAYIS_BOOK, maqayisEntry } from '@shared/lexicon/maqayis';
-import { isPageKind, type PageKind, type SaveKind } from '@shared/savedIds';
+import { isPageKind, savedCardOf, type PageKind, type SaveKind } from '@shared/savedIds';
 import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource, Mufradat } from './GharibSheet';
@@ -165,7 +165,7 @@ import { CompareFeedback, CompareInputs } from './QuizCompare';
 import { QuizFeedback, QuizInputs } from './QuizTree';
 import { type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
-import SaveButton from '@/ui/SaveButton';
+import SaveButton, { type Saves } from '@/ui/SaveButton';
 import PostHead from '@/ui/PostHead';
 import Card, { CardWithRow } from '@/ui/Card';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
@@ -213,13 +213,14 @@ function SwapButton<K extends string>({ options, value, onChange, Icons }: { opt
 const DRAWING_ICONS: Record<DrawingOrText, IconType> = { drawing: Network, text: TextAlignEnd };
 const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords };
 
-function Post({ head, open, press, actions, share, picture, source, palette, whole = false, foot, children }: { head: React.ReactNode;
+function Post({ head, open, press, actions, share, picture, source, saves, palette, whole = false, foot, children }: { head: React.ReactNode;
   open?: React.ReactNode;
   press?: { onPress: () => void; label?: string; hint?: string };
   actions?: React.ReactNode;
   share?: React.ReactNode | false;
   picture?: { head: React.ReactNode; body: React.ReactNode };
   source?: Source[];
+  saves?: Omit<Saves, 'text'>;
   whole?: boolean;
   foot?: React.ReactNode;
   palette: Palette; children: React.ReactNode }) {
@@ -229,7 +230,7 @@ function Post({ head, open, press, actions, share, picture, source, palette, who
     <View style={{ gap: 4 }}>
       {head}
       <CardWithRow palette={palette} pad={0} clip cap={!whole} onPress={press?.onPress} accessibilityLabel={press?.label} accessibilityHint={press?.hint}
-        lead={open} row={<>{actions}<SaveAction text={named} />{share === undefined
+        lead={open} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} palette={palette}>{picture?.body ?? children}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{children}</CardWithRow>
     </View>
@@ -1374,23 +1375,25 @@ const NOTE_TOPICS: Record<AyahNote, { onPress: () => void; label: string }> = {
 
 const noteBookOn = (kind: AyahNote) => (kind === 'tafsir' ? bookState('sadi') === 'on' : kind === 'balagha' ? bookState('itqan') === 'on' : kind === 'irab' ? bookState('irab-words') === 'on' : true);
 
-const AyahNotePost = memo(function AyahNotePost({ kind, id, day, palette }: { kind: AyahNote; id: string; day: number; palette: Palette }) {
+const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, palette }: { kind: AyahNote; id: string; day: number; word?: number; palette: Palette }) {
   useBooks();
   const on = noteBookOn(kind);
   const note = useMemo(() => noteBody(kind, id, day, kind === 'irab' ? ayahMushafWords(id) : []), [kind, id, day]);
   if (!note || !on) return null;
   const [surah, number] = note.key.split(':').map(Number);
   const head = NOTE_HEADS[kind];
-  const show = () => openAyahPage(note.key, kind, 'word' in note ? note.word : undefined);
+  const word = 'word' in note ? (kept ?? note.word) : undefined;
+  const show = () => openAyahPage(note.key, kind, word);
   const tafsir = kind === 'tafsir' ? tafsirSadiOf(note.key) : null;
   return (
     <Post palette={palette} head={<PostHead Icon={head.Icon} title={head.title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={NOTE_TOPICS[kind]} palette={palette} />}
         open={<OpenButton label={`افتح صفحة الآية، ${head.open}`} onPress={show} palette={palette} />}
-        source={tafsir ? tafsirSources(tafsir) : kind === 'balagha' ? undefined : sourcesOf(note.sources)}>
+        source={tafsir ? tafsirSources(tafsir) : kind === 'balagha' ? undefined : sourcesOf(note.sources)}
+        saves={word === undefined ? undefined : { kind: 'irab-word', item: `${note.key}:${word}` }}>
         {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} named={false} bare palette={palette} /></View>
           : kind === 'balagha' ? <View style={{ paddingHorizontal: 14 }}><BalaghaBody inline both={false} ayah={note.key} palette={palette} /></View>
           : <View style={{ paddingVertical: 10, paddingHorizontal: 14, gap: 10 }}>
-          {'word' in note ? <IrabBody inline target={{ key: note.key, word: note.word }} palette={palette} />
+          {word !== undefined ? <IrabBody inline target={{ key: note.key, word }} palette={palette} />
             : tafsir ? <>
               {!sadiQuotesWhole(note.key, ayahMushafWords(note.key)) && (
                 <View style={{ borderBottomWidth: 1, borderBottomColor: palette.rule, paddingBottom: 10 }}>
@@ -1596,6 +1599,11 @@ function SavedMaqayisPost({ at, save, palette }: { at: number; save: React.React
   );
 }
 
+function SavedIrabPost({ item, palette }: { item: string; palette: Palette }) {
+  const at = item.lastIndexOf(':');
+  return <AyahNotePost kind="irab" id={item.slice(0, at)} day={0} word={Number(item.slice(at + 1))} palette={palette} />;
+}
+
 function SavedMufradatPost({ at, save, palette }: { at: number; save: React.ReactNode; palette: Palette }) {
   const article = mufradatArticle(at);
   if (!article) return null;
@@ -1663,6 +1671,7 @@ function SavedPagePost({ kind, item, id, palette }: { kind: PageKind; item: stri
     case 'mufradat': return <SavedMufradatPost at={Number(item)} save={save} palette={palette} />;
     case 'itqan': return <SavedExamplePost entry={Number(item)} save={save} palette={palette} />;
     case 'tuhfa-part': return <SavedTuhfaPartPost item={item} save={save} palette={palette} />;
+    case 'irab-word': return <SavedIrabPost item={item} palette={palette} />;
   }
 }
 
@@ -1859,6 +1868,8 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const shownIds = new Set(rendered);
   const inFeed = (item: SavedItem) => {
     const kind = bookmarkKind(item);
+    const irab = kind === 'card' ? savedCardOf(item.id) : null;
+    if (irab?.kind === 'irab-word') return shownIds.has(`note-irab:${irab.item.slice(0, irab.item.lastIndexOf(':'))}`);
     if (kind === 'card') return [...shownIds].some(id => { const at = id.indexOf(':'); return at > 0 && cardMenuSaveId(id.slice(0, at), id.slice(at + 1)) === item.id; });
     if (kind === 'tree') return shownIds.has(item.id) || treeList().some(piece => shownIds.has(piece.id) && aliasesOf(piece).includes(item.id));
     if (kind === 'compare') return [...shownIds].some(id => savedAs(id, [item]).length > 0);
