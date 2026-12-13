@@ -35,7 +35,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:465](../../mobile/src/components/Reader.tsx#L465) |
+| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:468](../../mobile/src/components/Reader.tsx#L468) |
 
 ## Sheets
 

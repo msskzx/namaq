@@ -14,7 +14,7 @@ import SurahTopics from './SurahTopics';
 export type TopicOpen = { surah: number; section: number; ayah?: number };
 
 // see docs/plans/surah-topics.md
-export default function TopicSheet({ open, onClose, onJump, palette }: { open: TopicOpen | null; onClose: () => void; onJump: (surah: number, ayah: number) => void; palette: Palette }) {
+export default function TopicSheet({ open, onClose, onJump, palette }: { open: TopicOpen | null; onClose: () => void; onJump: (surah: number, from: number, to: number) => void; palette: Palette }) {
   const topics = open ? surahTopicsOf(open.surah) : null;
   const aim = open ? surahAim(open.surah) : undefined;
   return (
@@ -31,7 +31,7 @@ export default function TopicSheet({ open, onClose, onJump, palette }: { open: T
               <ExternalLink url={citeUrl(aim.src)} color={palette.muted} size={13} style={{ textAlign: 'right', fontSize: 13 }}>{citeLabel(aim.src, num)}</ExternalLink>
             </View>
           )}
-          <SurahTopics surah={open.surah} section={open.section} ayah={open.ayah} surface={palette.paper} palette={palette} onJump={ayah => { onClose(); onJump(open.surah, ayah); }} />
+          <SurahTopics surah={open.surah} section={open.section} ayah={open.ayah} surface={palette.paper} palette={palette} onJump={(from, to) => { onClose(); onJump(open.surah, from, to); }} />
         </ScrollView>
         <Text style={{ marginHorizontal: 18, marginTop: 8, marginBottom: 10, textAlign: 'right', fontSize: 13, lineHeight: 22, color: palette.muted }}>{surahTopicsCredit(topics)}</Text>
       </View>}

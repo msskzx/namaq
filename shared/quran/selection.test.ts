@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forgotToggle, isForgotten, isPhrase, selectedText, selectionOf, wordAtPoint, wordKeys } from './selection';
+import { forgotToggle, inAyahRun, isForgotten, isPhrase, selectedText, selectionOf, wordAtPoint, wordKeys } from './selection';
 
 describe('reader selection', () => {
   it('runs from the pressed word to the finger, either way', () => {
@@ -33,5 +33,18 @@ describe('reader selection', () => {
     expect(wordAtPoint(boxes, 20, 70)).toBe(3);
     expect(wordAtPoint(boxes, 150, 200)).toBe(3);
     expect(wordAtPoint([], 0, 0)).toBeNull();
+  });
+});
+
+describe('a marked run of ayat', () => {
+  it('marks every ayah of a topic from its first to its last, and nothing past them', () => {
+    expect([1, 2, 5, 10, 11, 12].map(ayah => inAyahRun('2:2', '2:11', `2:${ayah}`))).toEqual([false, true, true, true, true, false]);
+    expect(inAyahRun('2:2', '2:11', '3:5')).toBe(false);
+  });
+
+  it('marks only the one ayah when no last ayah is given', () => {
+    expect(inAyahRun('2:5', null, '2:5')).toBe(true);
+    expect(inAyahRun('2:5', null, '2:6')).toBe(false);
+    expect(inAyahRun(null, '2:9', '2:5')).toBe(false);
   });
 });

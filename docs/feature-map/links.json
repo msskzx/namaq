@@ -2970,7 +2970,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 465,
+  "line": 468,
   "owner": "Reader",
   "key": "page",
   "label": null,

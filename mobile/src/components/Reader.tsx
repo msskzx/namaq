@@ -12,7 +12,7 @@ import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememb
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas, type QuranFasila } from '@shared/readingMarks';
 import { readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
-import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
+import { forgotToggle, inAyahRun, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
 import { forgottenAyat, isKey, nextInReview, reviewedBefore, reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import TabHint from './TabHint';
 import TopBar, { TOP_BAR } from '@/ui/TopBar';
@@ -90,7 +90,7 @@ const countSize = (at: number, total: number) => {
   return digits <= 4 ? 12 : digits <= 6 ? 10 : 9;
 };
 
-export type ReaderStart = { at: string; word?: number };
+export type ReaderStart = { at: string; word?: number; through?: string };
 
 // see docs/plans/links-stay-in-tab.md
 export default function Reader({ start }: { start?: ReaderStart } = {}) {
@@ -106,7 +106,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [reviewFrom, setReviewFrom] = useState(place?.reviewFrom ?? null);
   useOnChange([reviewing], () => { if (!reviewing) setReviewFrom(null); });
   const [reciteMenu, setReciteMenu] = useState<{ x: number; y: number } | null>(null);
-  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number } } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}) } : null));
+  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}), ...(start.through ? { through: start.through } : {}) } : null));
   const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
   const [tools, setTools] = useState(!own);
   const [sheet, setSheet] = useState<'index' | null>(null);
@@ -154,7 +154,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setPage(to.page);
     setActions(null);
     setTools(false);
-    setMark(to.mark && !position ? { key: to.key, page: to.page } : null);
+    setMark(to.mark && !position ? { key: to.key, page: to.page, ...(to.through ? { through: to.through } : {}) } : null);
     if (recite === 'review') {
       setReviewing(true);
       setPosition(reviewPosition(to.key, readDueMarks()));
@@ -370,19 +370,22 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const onFocus = useCallback((y: number, h: number) => followRef.current(y, h), [followRef]);
   const write: Write | null = recite.write ? { ...recite.write, onActive: onFocus } : null;
   const [topic, setTopic] = useState<TopicOpen | null>(null);
-  const jumpToAyah = useCallback((surah: number, ayah: number) => {
+  const jumpToAyah = useCallback((surah: number, ayah: number, last = ayah) => {
     const key = `${surah}:${ayah}`;
     const to = pageOfAyah(key) ?? 1;
-    jump({ page: to, key, mark: true });
+    jump({ page: to, key, mark: true, ...(last !== ayah ? { through: `${surah}:${last}` } : {}) });
   }, [jump]);
   const focus = flowing ? (position ? view?.upcoming ?? null : mark?.page === page ? mark.key : null) : null;
   const selected = position ? (actions ? { key: actions.key, page: pageOfAyah(actions.key) ?? page, words: actions.words } : null) : mark;
+  const through = selected && 'through' in selected ? selected.through ?? null : null;
+  const markRun = selected ? { key: selected.key, through, first: selected.page, last: through ? pageOfAyah(through) ?? selected.page : selected.page } : null;
+  const markOn = (at: number) => (markRun && at >= markRun.first && at <= markRun.last ? markRun : null);
   const pageView = (at: number, width: number) => {
     const atModel = modelOf(at);
     return (
       <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={height}
         zoom={zoom} onHeight={onHeight} focus={at === page ? focus : null} onFocus={onFocus}
-        top={surahBefore(at)} names={SURAH_TITLES} mark={selected?.page === at ? selected.key : null} markWords={selected?.page === at ? selected.words ?? null : null}
+        top={surahBefore(at)} names={SURAH_TITLES} mark={markOn(at)?.key ?? null} markThrough={markOn(at)?.through ?? null} markWords={selected?.page === at ? selected.words ?? null : null}
         recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={forgot} saved={saved} savedWords={savedWords} onTouch={onTouch} onSelect={onSelect}
         write={at === page ? write : null} checked={position && at === page ? checked : null} />
     );
