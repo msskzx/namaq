@@ -112,7 +112,8 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys, sideLabel } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, PAGES, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf } from '@/lib/ways';
+import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf, personWay, ayahWay, type Way } from '@/lib/ways';
+import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
 import { FEATURE_ICON, QUIZ_ICON } from './featureIcons';
 import { juzLabel, openJuz } from '@/lib/juz';
@@ -216,8 +217,9 @@ function SwapButton<K extends string>({ options, value, onChange, Icons }: { opt
 const DRAWING_ICONS: Record<DrawingOrText, IconType> = { drawing: Network, text: TextAlignEnd };
 const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords };
 
-function Post({ head, open, press, actions, share, picture, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
+function Post({ head, open, opens, press, actions, share, picture, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
   open?: React.ReactNode;
+  opens?: { label: string; way: Way };
   press?: { onPress: () => void; label?: string; hint?: string };
   actions?: React.ReactNode;
   share?: React.ReactNode | false;
@@ -230,13 +232,16 @@ function Post({ head, open, press, actions, share, picture, source, saves, palet
   palette: Palette; children: React.ReactNode }) {
   const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, head.props.sub].filter(Boolean).join(' · ') : '';
   const menu = useNotMine();
+  const card = (lead: React.ReactNode) => (
+      <CardWithRow palette={palette} pad={0} clip bleed={bleed} cap={!whole} onPress={press?.onPress} accessibilityLabel={press?.label} accessibilityHint={press?.hint}
+        lead={lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
+          ? <CardShare head={picture?.head ?? head} sources={source} palette={palette}>{picture?.body ?? children}</CardShare>
+          : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{children}</CardWithRow>
+  );
   return (
     <View style={{ gap: 4 }}>
       {head}
-      <CardWithRow palette={palette} pad={0} clip bleed={bleed} cap={!whole} onPress={press?.onPress} accessibilityLabel={press?.label} accessibilityHint={press?.hint}
-        lead={open} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
-          ? <CardShare head={picture?.head ?? head} sources={source} palette={palette}>{picture?.body ?? children}</CardShare>
-          : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{children}</CardWithRow>
+      {opens ? <ZoomOpen way={opens.way}>{go => card(<OpenButton label={opens.label} onPress={go} />)}</ZoomOpen> : card(open)}
     </View>
   );
 }
@@ -507,10 +512,9 @@ function OpeningPost({ seed, palette }: { seed: number; palette: Palette }) {
 function TarajimPost({ id, palette }: { id: string; palette: Palette }) {
   const pick = virtueOf(id);
   if (!pick) return null;
-  const open = () => openPerson(pick.person.slug);
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
-      open={<OpenButton label={`افتح ترجمة ${ofName(pick.person)}`} onPress={open} palette={palette} />}
+      opens={{ label: `افتح ترجمة ${ofName(pick.person)}`, way: personWay(pick.person.slug) }}
       source={sourcesOf([...factSources(briefFacts(pick.person), true), ...briefFacts(pick.person).flatMap(fact => sahihSources(fact).slice(0, fact.sahih?.length ?? 0))])}>
       <View style={{ padding: 14 }}>
         <PersonBrief person={pick.person} palette={palette} />
@@ -555,12 +559,11 @@ function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; 
   const names = card.of(person);
   const { name, fact } = names.find(each => nameId(each) === shown) ?? pick;
   const who = sentenceName(person);
-  const open = () => openPerson(person.slug);
   const many = names.length > 1;
   const passages = namePassages(fact);
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title={card.title} sub={name} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
-      open={<OpenButton label={`افتح ترجمة ${who}`} onPress={open} palette={palette} />}
+      opens={{ label: `افتح ترجمة ${who}`, way: personWay(person.slug) }}
       source={sourcesOf([...pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }), ...factSources(person.fullName && saidBy(person.fullName) ? [person.fullName] : [], true)])}>
       <View style={{ padding: 16, gap: 12 }}>
         <PersonNames person={person} palette={palette} others={false} line={!quotesFullName(person, fact)} />
@@ -588,10 +591,9 @@ function LifePost({ slug, palette }: { slug: string; palette: Palette }) {
   if (!person) return null;
   const items = personLife(person);
   const she = person.sex === 'FEMALE';
-  const open = () => openPerson(slug);
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.life} title={she ? 'من حياتها' : 'من حياته'} sub={personName(person)} open={personTopic(slug)} palette={palette} />}
-      open={<OpenButton label={`افتح ترجمة ${ofName(person)}`} onPress={open} palette={palette} />}
+      opens={{ label: `افتح ترجمة ${ofName(person)}`, way: personWay(slug) }}
       source={sourcesOf(uniqueSources(items.flatMap(item => [...item.refs, ...item.yearRefs]).map(citeSource)))}>
       <View style={{ paddingVertical: 14, paddingHorizontal: 10 }}>
         <LifeTimeline items={items} palette={palette} inCard compact linked={false} />
@@ -968,7 +970,7 @@ function SavedAyahPost({ ayah, palette }: { ayah: string; palette: Palette }) {
   const [surah, number] = ayah.split(':').map(Number);
   return (
     <Post palette={palette} bleed head={<PostHead Icon={Bookmark} title="من المحفوظات" sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={{ onPress: () => goTo('/library'), label: 'افتح المحفوظات' }} palette={palette} />}
-      open={<OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />} source={mushafOf(ayah)}>
+      opens={{ label: 'افتح صفحة الآية', way: ayahWay(ayah) }} source={mushafOf(ayah)}>
       <View style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
         <AyahLines ayah={ayah} menu={ayah} palette={palette} shown whole write={null} checked={null} />
       </View>
@@ -1596,7 +1598,7 @@ function SavedPersonPost({ slug, save, palette }: { slug: string; save: React.Re
   if (!person) return null;
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" sub={sentenceName(person)} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
-      open={<OpenButton label={`افتح ترجمة ${ofName(person)}`} onPress={() => openPerson(slug)} palette={palette} />} actions={save}>
+      opens={{ label: `افتح ترجمة ${ofName(person)}`, way: personWay(slug) }} actions={save}>
       <PersonHero person={person} palette={palette} />
     </Post>
   );
