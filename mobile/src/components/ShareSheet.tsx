@@ -10,7 +10,7 @@ import { MODAL_GAP, closeShare, useShareRequest } from '@/lib/shareImage';
 import { CAPTURE_RESULT, saveImageFiles, shareImageFile } from '@/lib/shareFile';
 import SharePages, { ShareBrand, type Shot } from './SharePages';
 import { num } from '@shared/quran/arabicNumber';
-import { usePalette } from '@/lib/theme';
+import { PAGE_GUTTER, usePalette } from '@/lib/theme';
 import IconButton, { roundCentre } from '@/ui/IconButton';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
@@ -64,7 +64,8 @@ export default function ShareSheet() {
     });
   });
   const frameWidth = request?.paged ? PAGED_FRAME : Math.min(FRAME, width - 24);
-  const cardWidth = frameWidth - 32;
+  const frameSide = request?.bleed ? 0 : PAGE_GUTTER;
+  const cardWidth = frameWidth - 2 * frameSide;
   const fit = shot && box ? Math.min(box.width / shot.width, box.height / shot.height, frameWidth / shot.width) : 0;
   const pending = useRef<(() => void) | null>(null);
   const afterClose = useLater();
@@ -91,9 +92,9 @@ export default function ShareSheet() {
         )}
         {request && !paged && !shot && !failed && (
           <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0 }}>
-            <View ref={frame} collapsable={false} style={{ width: frameWidth, backgroundColor: palette.paper, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 12, gap: 10, direction: 'rtl' }}>
+            <View ref={frame} collapsable={false} style={{ width: frameWidth, backgroundColor: palette.paper, paddingHorizontal: frameSide, paddingTop: 20, paddingBottom: 12, gap: 10, direction: 'rtl' }}>
               <Fit width={cardWidth} onReady={() => setDrawn(true)}>{request.content(cardWidth)}</Fit>
-              <ShareBrand palette={palette} />
+              <View style={{ paddingHorizontal: PAGE_GUTTER - frameSide }}><ShareBrand palette={palette} /></View>
             </View>
           </View>
         )}

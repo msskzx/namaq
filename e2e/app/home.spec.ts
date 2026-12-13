@@ -218,7 +218,7 @@ test.describe('a new user', () => {
     await expect(saved).toHaveCount(0);
     await page.getByRole('tab', { name: 'القرآن', exact: true }).click();
     await page.getByRole('link', { name: 'المصحف', exact: true }).click();
-    const hamd = page.getByText('ٱلۡحَمۡدُ', { exact: true }).first();
+    const hamd = page.getByText('ٱلۡحَمۡدُ', { exact: true }).locator('xpath=self::*[not(ancestor::*[@aria-hidden="true"])]').first();
     await expect(async () => {
       await longPress(page, hamd);
       await expect(page.getByRole('toolbar')).toBeVisible({ timeout: 1500 });

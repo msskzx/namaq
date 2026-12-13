@@ -105,7 +105,7 @@ import RecitePill from './recite/RecitePill';
 import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { useRecite } from './recite/useRecite';
 import { usePageTouch } from '@/lib/usePageTouch';
-import AyahLines, { pageWords, PageTop } from './AyahLines';
+import AyahLines, { AyatRange, pageWords, PageTop } from './AyahLines';
 import { shownCut } from '@shared/quran/writeAyah';
 import QiraatPlace from './QiraatPlace';
 import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
@@ -180,6 +180,7 @@ import { NASAB_NOTE } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
 import { storySources } from '@shared/quran/pieceSources';
 import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
+import { juzName } from '@shared/quran/mushafMarks';
 import { sectionsWord, surahTopicsOf, surahTopicsSource, topicSurahs } from '@shared/quran/surahTopics';
 import SurahTopics from './SurahTopics';
 import { METHODS } from '@shared/prayer';
@@ -235,7 +236,7 @@ function Post({ head, open, opens, press, actions, share, picture, source, saves
   const card = (lead: React.ReactNode) => (
       <CardWithRow palette={palette} pad={0} clip bleed={bleed} cap={!whole} onPress={press?.onPress} accessibilityLabel={press?.label} accessibilityHint={press?.hint}
         lead={lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
-          ? <CardShare head={picture?.head ?? head} sources={source} palette={palette}>{picture?.body ?? children}</CardShare>
+          ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette}>{picture?.body ?? children}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{children}</CardWithRow>
   );
   return (
@@ -302,8 +303,8 @@ export function ContinueReading({ palette }: { palette: Palette }) {
       open={<OpenButton label={`افتح المصحف ${fasila ? 'عند فاصلتك' : 'حيث توقفت'}، سورة ${shortNames[surah] ?? ''}`} onPress={read} palette={palette} />} press={{ onPress: read, label: `الصفحة ${num(page)} من المصحف` }}
       source={sourcesOf([mushafPage(surah, page)])}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={juzLabel([juz])} palette={palette} />,
-        body: <View style={{ paddingHorizontal: 12, paddingVertical: 6 }}><PageTop page={page} palette={palette} /></View> }}>
-      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} /></View>
+        body: <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View> }}>
+      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} whole /></View>
     </Post>
   );
 }
@@ -375,7 +376,7 @@ function Recall({ ayah, gaps, shows = 0, title, Icon, head, sub, writing, onWrit
   const onTouch: typeof touches.touch = (...touch) => (recite.write ? recite.boxes.focus() : touches.touch(...touch));
   const [surah, number] = ayah.split(':').map(Number);
   return (
-    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={[sub, `${shortNames[surah] ?? ''} ${num(number)}`].filter(Boolean).join(' · ')} open={head} palette={palette} />} whole bleed
+    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={[sub, `${shortNames[surah] ?? ''} ${num(number)}`].filter(Boolean).join(' · ')} open={head} palette={palette} />} whole
       open={open} actions={actions} source={mushafOf(ayah)}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={num(number)} palette={palette} />,
         body: <View style={{ padding: 12 }}><AyahLines ayah={ayah} menu={false} palette={palette} write={null} checked={null} shown whole /></View> }}>
@@ -968,7 +969,7 @@ const TreeFeedPost = memo(function TreeFeedPost({ piece, palette }: { piece: Bra
 function SavedAyahPost({ ayah, palette }: { ayah: string; palette: Palette }) {
   const [surah, number] = ayah.split(':').map(Number);
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={Bookmark} title="من المحفوظات" sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={{ onPress: () => goTo('/library'), label: 'افتح المحفوظات' }} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={Bookmark} title="من المحفوظات" sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={{ onPress: () => goTo('/library'), label: 'افتح المحفوظات' }} palette={palette} />}
       opens={{ label: 'افتح صفحة الآية', way: ayahWay(ayah) }} source={mushafOf(ayah)}>
       <View style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
         <AyahLines ayah={ayah} menu={ayah} palette={palette} shown whole write={null} checked={null} />
@@ -1019,11 +1020,20 @@ function JuzPost({ palette }: { palette: Palette }) {
   const open = () => openJuz(juz[0]);
   const toggle = () => setRead(on => { writeJson(JUZ_READ, on ? 0 : day); return !on; });
   return (
-    <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.mushaf} title="جزء اليوم" sub={[juzLabel(juz), date?.replace(/ هـ$/, '')].filter(Boolean).join(' · ')} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} title="جزء اليوم" open={topic('/quran', 'افتح القرآن')} palette={palette} />}
       open={<OpenButton label={`اقرأ ${juzLabel(juz)}، جزء اليوم`} onPress={open} palette={palette} />} press={{ onPress: open, label: `أول ${juzLabel(juz)}، الصفحة ${num(page)} من المصحف` }}
       actions={<Action Icon={read ? CircleCheck : Check} name="قرأته" label="قرأته" tone="green" on={read} onPress={toggle} palette={palette} />}
       source={sourcesOf([mushafPage(start.surah, page)])}>
-      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} /></View>
+      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 14, gap: 8, alignItems: 'center' }}>
+        {date ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center' }}>{date.replace(/ هـ$/, '')}</Text> : null}
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, fontWeight: '700', textAlign: 'center' }}>
+          {juz.length > 1 ? juzLabel(juz) : `الجزء ${juzName(juz[0])}`}
+        </Text>
+        <View pointerEvents="none" style={{ alignSelf: 'stretch' }}>
+          <AyatRange from={`${start.surah}:${start.ayah}`} to={`${start.surah}:${start.ayah}`} palette={palette} />
+        </View>
+        <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center' }}>{`${SURAH_NAMES[start.surah]} ${num(start.ayah)}`}</Text>
+      </View>
     </Post>
   );
 }

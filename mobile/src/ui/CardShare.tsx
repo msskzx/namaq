@@ -9,14 +9,14 @@ import { Text } from '@/ui/Text';
 import { RowSlot, type Slot } from '@/ui/cardContext';
 import { SourceSlotContext } from '@/ui/sourceSlot';
 import type { Source } from '@/ui/sourceSlot';
-import type { Palette } from '@/lib/theme';
+import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { shareCard } from '@/lib/shareImage';
 import { mergeSources } from '@shared/quiz/sources';
 
 const NO_ROW: Slot = { set: () => {} };
 
-export function CardPicture({ head, sources, width, palette, pad = 0, gap, children }: { head?: React.ReactNode; sources?: Source[]; width: number;
-  palette: Palette;
+export function CardPicture({ head, sources, width, palette, pad = 0, gap, bleed = false, children }: { head?: React.ReactNode; sources?: Source[]; width: number;
+  palette: Palette; bleed?: boolean;
   pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; children: React.ReactNode }) {
   const [inner, setInner] = useState<Record<string, Source[]>>({});
   const slot = useMemo(() => ({ set: (id: string, source: Source[] | null) => setInner(now => {
@@ -27,13 +27,15 @@ export function CardPicture({ head, sources, width, palette, pad = 0, gap, child
   }) }), []);
   return (
     <View style={{ width, gap: 6 }}>
-      {head}
+      <View style={{ paddingHorizontal: bleed ? PAGE_GUTTER : 0 }}>{head}</View>
       <RowSlot.Provider value={NO_ROW}>
         <SourceSlotContext.Provider value={slot}>
-          <Card palette={palette} pad={pad} gap={gap} clip>{children}</Card>
+          <Card palette={palette} pad={pad} gap={gap} clip bleed={bleed} style={bleed ? { marginHorizontal: 0 } : undefined}>{children}</Card>
         </SourceSlotContext.Provider>
       </RowSlot.Provider>
-      <PictureRefs sources={[...(sources ?? []), ...Object.values(inner).flat()]} palette={palette} />
+      <View style={{ paddingHorizontal: bleed ? PAGE_GUTTER : 0 }}>
+        <PictureRefs sources={[...(sources ?? []), ...Object.values(inner).flat()]} palette={palette} />
+      </View>
     </View>
   );
 }
@@ -71,12 +73,12 @@ export function PictureRefs({ sources, palette }: { sources: Source[]; palette: 
   );
 }
 
-export default function CardShare({ label = 'شارك البطاقة', head, sources, palette, pad, gap, children }: { label?: string; head?: React.ReactNode;
-  sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number;
+export default function CardShare({ label = 'شارك البطاقة', head, sources, palette, pad, gap, bleed = false, children }: { label?: string; head?: React.ReactNode;
+  sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; bleed?: boolean;
   children: React.ReactNode | ((inner: number) => React.ReactNode) }) {
   const side = typeof pad === 'number' ? pad : Array.isArray(pad) ? pad[1] : 0;
-  return <IconButton name="شارك" Icon={Send} label={label} onPress={() => shareCard({ content: width => (
-    <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap}>{typeof children === 'function' ? children(width - 2 * side) : children}</CardPicture>
+  return <IconButton name="شارك" Icon={Send} label={label} onPress={() => shareCard({ bleed, content: width => (
+    <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap} bleed={bleed}>{typeof children === 'function' ? children(width - 2 * side) : children}</CardPicture>
   ) })} />;
 }
 
