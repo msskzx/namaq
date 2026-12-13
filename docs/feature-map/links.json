@@ -2920,7 +2920,7 @@
  },
  {
   "file": "mobile/src/components/QuizCompare.tsx",
-  "line": 141,
+  "line": 142,
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",
@@ -2954,7 +2954,7 @@
  },
  {
   "file": "mobile/src/components/QuizTree.tsx",
-  "line": 223,
+  "line": 224,
   "owner": "QuizFeedback",
   "key": "onPress",
   "label": "افتح في متشابهات القرآن",

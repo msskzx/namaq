@@ -51,9 +51,10 @@ function Bar({ name, label, onPress, Icon }: { name: string; label: string; onPr
 const Buttons = ({ children }: { children: React.ReactNode }) =>
   <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>{children}</View></UnderCard>;
 
-export function CompareInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit, onCheck, row }: { question: Asked; typed: string[]; onType: (blank: number, text: string) => void; palette: Palette; header?: React.ReactNode;
+export function CompareInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit, onCheck, checkAs, row }: { question: Asked; typed: string[]; onType: (blank: number, text: string) => void; palette: Palette; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
   onCheck?: () => void;
+  checkAs?: React.ComponentProps<typeof QuizStrip>['check'];
   row?: React.ReactNode;
   onFit?: OnFit;
 }) {
@@ -77,7 +78,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
       </Line>
     </View>
   );
-  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} />;
+  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} check={checkAs} />;
   if (row !== undefined) return (
     <View style={{ flex: 1 }}>
       {write.field}

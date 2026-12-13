@@ -167,6 +167,8 @@ function PartyFilters({ settings, change, palette }: { settings: PartySettings; 
   return <FilterFields draft={draft} setDraft={setDraft} palette={palette} sort={false} kinds={false} savedOnly={false} trees={settings.topics.includes('BRANCHES')} />;
 }
 
+const SEND = { name: 'أرسل', Icon: Send };
+
 const PARTY_KINDS: QuizTopic[] = ['BRANCHES', ...CHOICE_KINDS.filter(kind => kind.party && nowQuiz(kind.id)).map(kind => kind.id as QuizTopic)];
 
 const isAyahChoice = (question: Question): question is Question & ChoiceQuestion => Array.isArray((question as { quran?: unknown }).quran) || !!(question as { page?: unknown }).page
@@ -356,6 +358,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
     send({ type: done ? 'submit' : 'draft', answer });
   };
   const look = () => { if (!view.looked) send({ type: 'look' }); };
+  const submitTyped = () => send({ type: 'submit', answer: typed });
 
   if (!revealed && sent) return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
@@ -402,14 +405,11 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
       </View>
       {isTree(question) || isCompare(question) ? (
         <>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, paddingBottom: typing ? 0 : insets.bottom }}>
             {isCompare(question)
-              ? <CompareInputs question={question} typed={typed} onType={(blank, text) => draftTyped(blank, text)} palette={palette} header={prompt} />
-              : <QuizInputs question={question} typed={typed} onType={(node, text) => draftTyped(node, text)} palette={palette} names={view.surahNames} header={prompt} />}
+              ? <CompareInputs question={question} typed={typed} onType={(blank, text) => draftTyped(blank, text)} palette={palette} header={prompt} onCheck={submitTyped} checkAs={SEND} row={null} />
+              : <QuizInputs question={question} typed={typed} onType={(node, text) => draftTyped(node, text)} palette={palette} names={view.surahNames} header={prompt} onCheck={submitTyped} checkAs={SEND} row={null} />}
           </View>
-          {!typing && <View style={{ padding: 12, paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderColor: palette.rule, alignItems: 'flex-start' }}>
-            <Button big variant="primary" Icon={Check} label="أرسل" onPress={() => send({ type: 'submit', answer: typed })} />
-          </View>}
         </>
       ) : isAyahChoice(question)
         ? <View style={{ flex: 1 }}><RoomChoice question={question} shown palette={palette} onPick={value => send({ type: 'submit', answer: value })}
