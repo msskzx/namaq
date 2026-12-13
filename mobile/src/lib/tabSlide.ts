@@ -17,6 +17,9 @@ export function slotOf(tab: string): number {
   return AWAY_FROM + 2 * (away >= 0 ? away : AWAY.length);
 }
 
+export const besideSlot = (slot: number): BarTab[] =>
+  [slot - 1, slot + 1].flatMap(at => (slot < AWAY_FROM && SWIPE_ORDER[at] ? [SWIPE_ORDER[at]] : []));
+
 export const swipesFrom = (tab: string, page: string) => slotOf(tab) < AWAY_FROM && tapOnOpen(tab, page) === 'top';
 
 export function slideX(base: number, slot: number, drag: number, width: number) {

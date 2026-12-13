@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { makeMutable } from 'react-native-reanimated';
-import { slotOf } from './tabSlide';
+import { runWhenIdle } from './idle';
+import { besideSlot, slotOf } from './tabSlide';
 
 export * from './tabSlide';
 
@@ -19,4 +20,10 @@ export const useInTabSwipe = () => useContext(InTabSwipe);
 export function holdTabSwipe(on: boolean) {
   'worklet';
   tabSlide.held.set(on);
+}
+
+const READY_AFTER = 1500;
+
+export function readyBeside(tab: string, preload: (tab: string) => void) {
+  runWhenIdle(besideSlot(slotOf(tab)).map(beside => () => preload(beside)), READY_AFTER, 'tabs: get the tabs beside ready');
 }
