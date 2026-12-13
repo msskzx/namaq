@@ -49,7 +49,7 @@ export default function HadithTermsScreen() {
         {!terms.length && <Empty text="لا مصطلح بهذا الاسم. جرّب كلمة أقصر." palette={palette} />}
         {terms.map(each => (
           <View key={each.name} style={[{ gap: 6 }, arrived === each.name && [{ paddingVertical: 8 }, here(each.name).style]]} onLayout={event => { tops.current[each.name] = event.nativeEvent.layout.y; toTerm(); }}>
-            <View accessible accessibilityRole="header" accessibilityLabel={here(each.name).accessibilityLabel}><TermName term={each} palette={palette} /></View>
+            <TermName term={each} label={here(each.name).accessibilityLabel} palette={palette} />
             <TermCard term={each} palette={palette} />
           </View>
         ))}

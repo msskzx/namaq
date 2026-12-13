@@ -39,8 +39,8 @@ export function BayquniyyaLine({ verse, tag, palette }: { verse: BayquniyyaVerse
   );
 }
 
-export function TermName({ term, palette }: { term: HadithTerm; palette: Palette }) {
-  return <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 19, textAlign: 'right', paddingHorizontal: 4 }}>{term.name}</Text>;
+export function TermName({ term, label = term.name, palette }: { term: HadithTerm; label?: string; palette: Palette }) {
+  return <Text accessibilityRole="header" accessibilityLabel={label} style={{ color: palette.ink, fontSize: 19, textAlign: 'right', paddingHorizontal: 4 }}>{term.name}</Text>;
 }
 
 export function TermVerses({ term, palette }: { term: HadithTerm; palette: Palette }) {
