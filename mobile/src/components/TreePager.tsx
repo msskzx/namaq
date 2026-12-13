@@ -38,6 +38,7 @@ import type { Palette } from '@/lib/theme';
 import { goTo } from '@/lib/ways';
 import { setCompact, useShrinkOnScroll } from '@/lib/chrome';
 import IconButton, { NAMED_HEIGHT } from '@/ui/IconButton';
+import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useOnLeave } from '@/lib/hooks/useOnLeave';
 import { useLater } from '@/lib/hooks/useLater';
@@ -84,14 +85,30 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
       {extra?.lead}
       {!embedded && saveButton}
       {!embedded && <StudioButton palette={palette} />}
-      {onView && <IconButton name={onView.mode === 'tree' ? 'المصفوفة' : 'الشجرة'} Icon={onView.mode === 'tree' ? GalleryHorizontal : TreeIcon} label={onView.mode === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة'} onPress={onView.toggle} tone={tone} />}
-      <IconButton name="ما حولها" Icon={UnfoldHorizontal} label="الآيات المحيطة" onPress={onAround.toggle} on={onAround.on} tone={tone} />
-      {onRotate && <IconButton name="دوّر" Icon={RotateCwSquare} label="تدوير الشجرة" onPress={onRotate} tone={tone} />}
-      {targets.length > 0 && <IconButton name="قارن" Icon={ArrowLeftRight} label="في المقارنة" onPress={() => onCompare(targets)} tone={tone} />}
+      {!embedded && onView && <IconButton name={onView.mode === 'tree' ? 'المصفوفة' : 'الشجرة'} Icon={onView.mode === 'tree' ? GalleryHorizontal : TreeIcon} label={onView.mode === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة'} onPress={onView.toggle} tone={tone} />}
+      {!embedded && <IconButton name="ما حولها" Icon={UnfoldHorizontal} label="الآيات المحيطة" onPress={onAround.toggle} on={onAround.on} tone={tone} />}
+      {!embedded && onRotate && <IconButton name="دوّر" Icon={RotateCwSquare} label="تدوير الشجرة" onPress={onRotate} tone={tone} />}
+      {!embedded && targets.length > 0 && <IconButton name="قارن" Icon={ArrowLeftRight} label="في المقارنة" onPress={() => onCompare(targets)} tone={tone} />}
       {embedded && saveButton}
       <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={onShare} tone={tone} />
       {extra?.aside ? <><View style={{ flex: 1 }} />{extra.aside}</> : null}
     </View>
+  );
+}
+
+function CardTools({ piece, palette, onCompare, onRotate, onView, onAround }: { piece: BranchPiece; palette: Palette; onCompare: (targets: CompareTarget[]) => void; onRotate?: () => void;
+  onView?: { mode: BranchView; toggle: () => void }; onAround: { on: boolean; toggle: () => void } }) {
+  const targets = useMemo(() => compareTargetsFor(piece.keys), [piece]);
+  const tools = [
+    ...(onView ? [{ key: 'view', Icon: onView.mode === 'tree' ? GalleryHorizontal : TreeIcon, name: onView.mode === 'tree' ? 'المصفوفة' : 'الشجرة', label: onView.mode === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة', on: false, onPress: onView.toggle }] : []),
+    { key: 'around', Icon: UnfoldHorizontal, name: 'ما حولها', label: 'الآيات المحيطة', on: onAround.on, onPress: onAround.toggle },
+    ...(onRotate ? [{ key: 'rotate', Icon: RotateCwSquare, name: 'دوّر', label: 'تدوير الشجرة', on: false, onPress: onRotate }] : []),
+    ...(targets.length ? [{ key: 'compare', Icon: ArrowLeftRight, name: 'قارن', label: 'في المقارنة', on: false, onPress: () => onCompare(targets) }] : []),
+  ];
+  return (
+    <CardStrip label="أدوات البطاقة">
+      {tools.map((tool, at) => <StripHalf key={tool.key} rule={at > 0} Icon={tool.Icon} name={tool.name} label={tool.label} on={tool.on} color={palette.ink} onColor={palette.accent} onPress={tool.onPress} />)}
+    </CardStrip>
   );
 }
 
@@ -292,10 +309,16 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                 {!embedded && <PieceSources piece={pieces[at]} palette={palette} />}
               </View>
             );
+            const tools = embedded && (
+              <CardTools piece={pieces[at]} palette={palette} onCompare={compare}
+                onRotate={atMode === 'tree' ? () => setRotatedId(rotatedId === pieces[at].id ? null : pieces[at].id) : undefined}
+                onView={matrixOnly(pieces[at]) ? undefined : { mode: atMode, toggle: () => switchCard(pieces[at], { mode: atMode === 'tree' ? 'matrix' : 'tree' }) }}
+                onAround={{ on: atAround, toggle: () => switchCard(pieces[at], { around: !atAround }) }} />
+            );
             return (
             <View key={pieces[at].id} style={{ position: 'absolute', top: 0, left: -at * view.width, width: view.width, height: view.height, backgroundColor: palette.paper }}>
               {atMode === 'matrix'
-                ? <MatrixCard key={String(atAround)} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} top={room} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom}
+                ? <MatrixCard key={String(atAround)} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} top={room} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom} strip={tools || undefined}
                   onFit={at === index ? embedded?.onFit : undefined}
                   growth={current && growth.studio && growth.kind === 'read' ? { now: growth.now } : undefined}
                   reading={current && growth.studio && growth.kind === 'read'} onScroll={current && !embedded ? shrink : undefined}
@@ -306,7 +329,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
                 : embedded
                   ? <TreeCard piece={pieces[at]} list={list} palette={palette} view={view} lane={at === index ? lane : undefined} around={atAround}
                     rotated={rotatedId === pieces[at].id} shareRef={at === index ? shareRef : undefined}
-                    onTap={tap} onMove={move} footer={footer} footHeight={EMBEDDED_FOOT} onFit={at === index ? embedded.onFit : undefined} actions={actions} chips inScroll={embedded.inScroll !== false} fixed={!!embedded.ayatRoom} lit={embedded.lit ? [embedded.lit] : undefined} ayatRoom={embedded.ayatRoom} framed={!!embedded.ayatRoom} />
+                    onTap={tap} onMove={move} footer={footer} footHeight={EMBEDDED_FOOT} onFit={at === index ? embedded.onFit : undefined} actions={actions} chips inScroll={embedded.inScroll !== false} fixed={!!embedded.ayatRoom} lit={embedded.lit ? [embedded.lit] : undefined} ayatRoom={embedded.ayatRoom} framed={!!embedded.ayatRoom} strip={tools || undefined} />
                   : <View style={{ paddingTop: room }}><ScrollingTree view={{ width: view.width, height: view.height - room - bottom }} studio={at === index && !!treeGrowth}>{(page, ayatRoom, inScroll) => (
                     <TreeCard piece={pieces[at]} list={list} palette={palette} view={page} lane={at === index ? lane : undefined} around={atAround}
                       rotated={rotatedId === pieces[at].id} growth={at === index ? treeGrowth : undefined} sceneRef={at === index ? sceneRef : undefined} shareRef={at === index ? shareRef : undefined}
