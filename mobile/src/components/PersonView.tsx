@@ -236,13 +236,13 @@ function ties(person: AppPerson) {
 
 const BOOK_SAYS = /^و?(?:قيل|يقال)/u;
 
-export function PersonNames({ person, palette, others = true }: { person: AppPerson; palette: Palette; others?: boolean }) {
+export function PersonNames({ person, palette, others = true, line: lined = true }: { person: AppPerson; palette: Palette; others?: boolean; line?: boolean }) {
   const otherNames = [...new Map([...(person.otherNames ?? []), ...person.nameVariants].map(fact => [bareName(fact.text), fact.text])).values()];
   const line = { color: palette.ink, fontSize: 15, lineHeight: 26, textAlign: 'right' } as const;
   return (
     <View style={{ gap: 2 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{personName(person)}</Text>
-      {nameLine(person) && <Text style={line}>{nameLine(person)}</Text>}
+      {lined && nameLine(person) && <Text style={line}>{nameLine(person)}</Text>}
       {others && otherNames.map(name => (
         <Text key={name} style={line}>{BOOK_SAYS.test(unvowelled(name)) ? name : <><Text style={{ color: palette.muted, fontSize: 14 }}>وقيل </Text>{name}</>}</Text>
       ))}

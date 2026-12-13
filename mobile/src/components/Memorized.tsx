@@ -113,8 +113,10 @@ export function MemorizedSetting({ palette }: { palette: Palette }) {
       <SettingRow Icon={BookOpenCheck} title="ما أحفظه" value={memorizedLabel(memorized)} palette={palette}>
         <MemorizedPicker palette={palette} />
       </SettingRow>
-      <Toggle on={questions} onChange={memorizedQuestions.write} label="الأسئلة مما أحفظ فقط" palette={palette} />
-      <Toggle on={prefer} onChange={memorizedPrefer.write} label="قدّم ما أحفظه في التأمل" palette={palette} />
+      {memorized && <>
+        <Toggle on={questions} onChange={memorizedQuestions.write} label="الأسئلة مما أحفظ فقط" palette={palette} />
+        <Toggle on={prefer} onChange={memorizedPrefer.write} label="قدّم ما أحفظه في التأمل" palette={palette} />
+      </>}
     </View>
   );
 }
