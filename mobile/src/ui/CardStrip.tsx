@@ -1,9 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 import type { LucideProps } from 'lucide-react-native';
-import { usePalette } from '@/lib/theme';
+import { CARD, usePalette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
 import { Text } from '@/ui/Text';
 import { fillStyle } from '@/ui/fillStyle';
+
+const INNER_CORNER = CARD.borderRadius - 1;
 
 export const CARD_STRIP = 52;
 
@@ -25,7 +27,7 @@ export function StripHalf({ Icon, name, label, color, onColor = color, on, rule 
   return (<>
     {rule && <View style={{ width: StyleSheet.hairlineWidth, backgroundColor: palette.rule }} />}
     <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}
-      style={({ pressed }) => ({ flex: 1, minHeight: CARD_STRIP, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.6 : 1, ...(filled && fillStyle(palette, true)) })}>
+      style={({ pressed }) => ({ flex: 1, minHeight: CARD_STRIP, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.6 : 1, ...(filled && { ...fillStyle(palette, true), borderBottomLeftRadius: INNER_CORNER, ...(rule ? {} : { borderBottomRightRadius: INNER_CORNER }) }) })}>
       <Text style={{ fontSize: 17, color: words, fontWeight: on ? '700' : '400' }}>{name}</Text>
       <Icon size={20} color={tone} strokeWidth={on ? 2.25 : 2} />
     </Tap>
