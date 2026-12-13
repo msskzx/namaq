@@ -2674,7 +2674,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 151,
+  "line": 153,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2692,7 +2692,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 255,
+  "line": 257,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2711,7 +2711,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 273,
+  "line": 275,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2730,7 +2730,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 292,
+  "line": 294,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -2748,7 +2748,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 326,
+  "line": 328,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -2766,7 +2766,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 337,
+  "line": 339,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -2784,7 +2784,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 339,
+  "line": 341,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -2802,7 +2802,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 348,
+  "line": 350,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -2820,7 +2820,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 349,
+  "line": 351,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -2838,7 +2838,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 350,
+  "line": 352,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -2856,7 +2856,25 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 394,
+  "line": 392,
+  "owner": "PersonPage",
+  "key": "onPress",
+  "label": "افتح ترجمته",
+  "how": "goTo",
+  "route": "/tarjama",
+  "opens": "نص الترجمة",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 402,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -5087,6 +5105,19 @@
   ]
  },
  {
+  "file": "mobile/src/screens/tarjama.tsx",
+  "line": 22,
+  "owner": "TarjamaScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/tarajim",
+  "opens": "التراجم",
+  "on": [
+   "نص الترجمة"
+  ]
+ },
+ {
   "file": "mobile/src/screens/ties.tsx",
   "line": 37,
   "owner": "TiesScreen",
@@ -5249,6 +5280,7 @@
    "البحث",
    "قصص السيرة",
    "القصة",
+   "نص الترجمة",
    "المصطلح",
    "مصطلحات البلاغة",
    "الصلات",
@@ -5317,6 +5349,7 @@
    "البحث",
    "قصص السيرة",
    "القصة",
+   "نص الترجمة",
    "المصطلح",
    "مصطلحات البلاغة",
    "الصلات",
@@ -5385,6 +5418,7 @@
    "البحث",
    "قصص السيرة",
    "القصة",
+   "نص الترجمة",
    "المصطلح",
    "مصطلحات البلاغة",
    "الصلات",
