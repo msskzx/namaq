@@ -8,10 +8,11 @@ const SEA = '#215a76';
 const CREAM = '#f6f3ea';
 const NIGHT = '#0f2633';
 const SAFE = 338;
+const MASK = { show: '#ffffff', hide: '#000000' };
 
 const TILE_SCALE = 0.86;
 
-const placed = (glyph, scale) => `<g transform="translate(512 512) scale(${scale}) translate(-${NIB_CENTRE.x} -${NIB_CENTRE.y})">${nibSvg(glyph)}</g>`;
+const placed = (glyph, scale) => `<g transform="translate(512 512) scale(${scale}) translate(-${NIB_CENTRE.x} -${NIB_CENTRE.y})">${nibSvg(MASK, glyph)}</g>`;
 const full = (glyph, tile) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="${tile}"/>${placed(glyph, TILE_SCALE)}</svg>`;
 const rounded = (glyph, tile) => `<div style="width:100%;height:100%;border-radius:22.37%;overflow:hidden">${full(glyph, tile)}</div>`;
 const fitted = glyph => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">${placed(glyph, SAFE / NIB_RADIUS)}</svg>`;

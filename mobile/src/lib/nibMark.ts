@@ -6,17 +6,19 @@ export const WAVE_CUT = { x: 0, y: 300, width: 430, height: 260 };
 export const NIB_CENTRE = { x: 512, y: 557 };
 export const NIB_RADIUS = 465;
 
-export function nibSvg(glyph: string, tile?: string, id = 'nib') {
+export type MaskTones = { show: string; hide: string };
+
+export function nibSvg({ show, hide }: MaskTones, glyph: string, tile?: string, id = 'nib') {
   const { cx, cy, r } = NIB_SLIT.hole;
+  const cut = `<clipPath id="${id}-cut"><rect x="${WAVE_CUT.x}" y="${WAVE_CUT.y}" width="${WAVE_CUT.width}" height="${WAVE_CUT.height}"/></clipPath>`;
   const mask = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">`
-    + `<rect width="1024" height="1024" fill="#000"/><path d="${NIB}" fill="#fff"/><path d="${WAVE}" fill="#000"/>`
-    + `<path d="${NIB}" fill="none" stroke="#fff" stroke-width="${NIB_EDGE.width}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${NIB_EDGE.dash}"/>`
-    + `<clipPath id="${id}-cut"><rect x="${WAVE_CUT.x}" y="${WAVE_CUT.y}" width="${WAVE_CUT.width}" height="${WAVE_CUT.height}"/></clipPath>`
-    + `<path d="${WAVE}" fill="#000" clip-path="url(#${id}-cut)"/>`
-    + `<path d="${NIB_SLIT.d}" stroke="#fff" stroke-width="${NIB_SLIT.width}" stroke-linecap="round"/>`
-    + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#000" stroke="#fff" stroke-width="${NIB_SLIT.width}"/></mask>`;
+    + `<rect width="1024" height="1024" fill="${hide}"/><path d="${NIB}" fill="${show}"/><path d="${WAVE}" fill="${hide}"/>`
+    + `<path d="${NIB}" fill="none" stroke="${show}" stroke-width="${NIB_EDGE.width}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${NIB_EDGE.dash}"/>`
+    + `<path d="${WAVE}" fill="${hide}" clip-path="url(#${id}-cut)"/>`
+    + `<path d="${NIB_SLIT.d}" stroke="${show}" stroke-width="${NIB_SLIT.width}" stroke-linecap="round"/>`
+    + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${hide}" stroke="${show}" stroke-width="${NIB_SLIT.width}"/></mask>`;
   const back = tile ? `<rect width="1024" height="1024" fill="${tile}"/>` : '';
-  return `<defs>${mask}</defs>${back}<rect width="1024" height="1024" fill="${glyph}" mask="url(#${id})"/>`;
+  return `<defs>${cut}${mask}</defs>${back}<rect width="1024" height="1024" fill="${glyph}" mask="url(#${id})"/>`;
 }
 
 export function nibOutlineSvg(ink: string) {
