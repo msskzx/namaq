@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
-import Card, { useCardRow } from '@/ui/Card';
+import Card, { CardWithRow, UnderCard, useCardRow } from '@/ui/Card';
 import { Pressable, ScrollView, StyleSheet, View, type TextStyle } from 'react-native';
 import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button, { Row } from '@/ui/Button';
+import IconButton from '@/ui/IconButton';
 import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
@@ -88,7 +89,18 @@ function ayahWords(words: string[], palette: Palette, marked?: number[]) {
   return words.map((word, at) => <AyahWords key={at} lit={!!marked?.includes(at)} look={AYAH_NUMBER.test(word) ? { color: palette.muted } : undefined}>{`${word}${at < words.length - 1 ? ' ' : ''}`}</AyahWords>);
 }
 
-export default function QuizChoice({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, pen, onWrite, written, onLook, costs, lookTop, onTicks, opens = false }: {
+type ChoiceProps = React.ComponentProps<typeof ChoiceBody>;
+
+export default function QuizChoice(props: ChoiceProps) {
+  if (props.scroll === false || orders(props.question)) return <ChoiceBody {...props} />;
+  return (
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <CardWithRow palette={props.palette} pad={0} clip><ChoiceBody {...props} scroll={false} /></CardWithRow>
+    </ScrollView>
+  );
+}
+
+function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, pen, onWrite, written, onLook, costs, lookTop, onTicks, opens = false }: {
   question: ChoiceQuestion; picked?: string; shown: boolean; onPick?: (value: string) => void; onReveal?: () => void;
   pen?: PenRule; onWrite?: (answer: string[], done: boolean) => void; written?: string[] | null;
   onOpen?: (key: string) => void;
@@ -271,11 +283,12 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
       )}
       {(answered || question.sourceAhead) && !!question.sources?.length && <Side inRow={inRow}><QuizSources sources={answered ? question.sources : booksOnly(question.sources)} palette={palette} /></Side>}
       {answered && (place || mushaf) && <Side inRow={inRow}>
-        {inRow ? place && <PlaceButton look={question.look} palette={palette} /> : <Row>
+        {inRow ? <>{place && <PlaceButton look={question.look} palette={palette} />}{mushaf && <UnderCard><IconButton Icon={FEATURE_ICON.mushaf} name="المصحف" label="في المصحف" onPress={() => onOpen!(question.ayahKey!)} /></UnderCard>}</> : <Row>
           {place && <PlaceButton look={question.look} palette={palette} />}
           {mushaf && <Button Icon={FEATURE_ICON.mushaf} label="في المصحف" onPress={() => onOpen!(question.ayahKey!)} />}
         </Row>}
       </Side>}
+      {inRow && stripped && costs && lookable(question.look) && <Side inRow={false}><LookCost palette={palette} /></Side>}
       {inRow && (stripped
         ? <CardStrip label="أدوات السؤال">
           {lookable(question.look) && <LookButton half look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
