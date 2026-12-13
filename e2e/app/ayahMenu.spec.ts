@@ -66,7 +66,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   test('on a view of several ayat (an oath), a held word is found in its own ayah, as in the mushaf', async ({ page }) => {
     await open(page, '/oaths');
-    const word = page.getByText('ذِكۡرًا', { exact: true }).first();
+    const word = page.getByText('ذِكۡرًا', { exact: true }).locator('xpath=self::*[not(ancestor::*[contains(@style, "opacity: 0")])]').first();
     await expect(word).toBeVisible();
     await longPress(page, word);
     await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toBeVisible();
@@ -75,7 +75,7 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   test('on a view of several ayat (an oath), a drag selects words, as in the mushaf', async ({ page }) => {
     await open(page, '/oaths');
-    const word = page.getByText('ذِكۡرًا', { exact: true }).first();
+    const word = page.getByText('ذِكۡرًا', { exact: true }).locator('xpath=self::*[not(ancestor::*[contains(@style, "opacity: 0")])]').first();
     await expect(word).toBeVisible();
     const from = (await word.boundingBox())!;
     const to = await page.evaluate(() => [...document.querySelectorAll('div,span')].find(node => !node.children.length && node.textContent?.trim().endsWith('لِيَٰتِ'))!.getBoundingClientRect().toJSON() as DOMRect);
