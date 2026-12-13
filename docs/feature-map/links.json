@@ -14,7 +14,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 90,
+  "line": 91,
   "owner": "AdhkarBook",
   "key": "onPress",
   "label": "الأذكار",
@@ -27,7 +27,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 97,
+  "line": 98,
   "owner": "AdhkarBook",
   "key": "onPress",
   "label": "أذكار ‹›",
@@ -40,7 +40,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 98,
+  "line": 99,
   "owner": "AdhkarBook",
   "key": "onPress",
   "label": "الأذكار كلها",
@@ -53,7 +53,7 @@
  },
  {
   "file": "mobile/src/components/Adhkar.tsx",
-  "line": 127,
+  "line": 128,
   "owner": "DhikrRow",
   "key": "onPress",
   "label": "‹›‹›",
@@ -4092,7 +4092,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 43,
+  "line": 44,
   "owner": "ContinueCard",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -4105,7 +4105,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 63,
+  "line": 64,
   "owner": "FortyShape",
   "key": "onOpen",
   "label": null,
@@ -4118,23 +4118,10 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 71,
+  "line": 72,
   "owner": "BayquniyyaShape",
   "key": "onPress",
   "label": null,
-  "how": "goTo",
-  "route": "/bayquniyya",
-  "opens": "منظومة البيقوني",
-  "on": [
-   "الحديث"
-  ]
- },
- {
-  "file": "mobile/src/screens/hadith.tsx",
-  "line": 78,
-  "owner": "BayquniyyaShape",
-  "key": "onPress",
-  "label": "المنظومة كاملة",
   "how": "goTo",
   "route": "/bayquniyya",
   "opens": "منظومة البيقوني",
@@ -4147,6 +4134,19 @@
   "line": 79,
   "owner": "BayquniyyaShape",
   "key": "onPress",
+  "label": "المنظومة كاملة",
+  "how": "goTo",
+  "route": "/bayquniyya",
+  "opens": "منظومة البيقوني",
+  "on": [
+   "الحديث"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/hadith.tsx",
+  "line": 80,
+  "owner": "BayquniyyaShape",
+  "key": "onPress",
   "label": "المصطلحات",
   "how": "goTo",
   "route": "/hadith-terms",
@@ -4157,7 +4157,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 95,
+  "line": 96,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -4170,7 +4170,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 95,
+  "line": 96,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -4183,7 +4183,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 95,
+  "line": 96,
   "owner": "Hit",
   "key": "onPress",
   "label": null,
@@ -4196,7 +4196,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 144,
+  "line": 145,
   "owner": "HadithScreen",
   "key": "onPress",
   "label": null,
@@ -4209,7 +4209,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 158,
+  "line": 159,
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,
@@ -4222,7 +4222,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 158,
+  "line": 159,
   "owner": "HadithScreen",
   "key": "onOpenKitab",
   "label": null,
@@ -4235,7 +4235,7 @@
  },
  {
   "file": "mobile/src/screens/hadith.tsx",
-  "line": 162,
+  "line": 163,
   "owner": "HadithScreen",
   "key": "onOpenBook",
   "label": null,

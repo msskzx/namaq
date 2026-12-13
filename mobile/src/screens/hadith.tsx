@@ -1,3 +1,4 @@
+import { NAWAWI } from '@/lib/nawawi';
 import { useCallback, useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -158,7 +159,7 @@ export default function HadithScreen() {
               <SahihShape book={SAHIH[slug]} note={i === 0} onOpenBook={() => openBook(slug)} onOpenKitab={kitab => openKitab(slug, kitab)} palette={palette} />
             </Card>
           ))}
-          <FortyShape title={FORTY.books.nawawi.title} by={`يحيى بن شرف النووي (ت ${num(676)}هـ)، ${num(FORTY_COUNT)} حديثًا`}
+          <FortyShape title={FORTY.books.nawawi.title} by={`${NAWAWI}، ${num(FORTY_COUNT)} حديثًا`}
             numbers={FORTY.entries.map(entry => entry.n)} onOpenBook={() => openBook('forty')} palette={palette} />
           <AdhkarBook palette={palette} />
           <BayquniyyaShape palette={palette} />

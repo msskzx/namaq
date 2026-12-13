@@ -1,8 +1,8 @@
+import { NAWAWI } from '@/lib/nawawi';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { searchForty, type FortyEntry } from '@shared/hadith';
-import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { usePalette } from '@/lib/theme';
@@ -52,7 +52,7 @@ export default function HadithBookScreen() {
             source={[{ line: sahih.title, quotes: [{ text: `${sahih.title}، ${sahih.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${sahih.shamela}` }] }]} />
         </> : <>
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: -6 }}>
-            {`يحيى بن شرف النووي (ت ${num(676)}هـ)`}
+            {NAWAWI}
           </Text>
           {forty.length ? forty.map(card) : <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
         </>}

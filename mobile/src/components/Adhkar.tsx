@@ -1,3 +1,4 @@
+import { NAWAWI } from '@/lib/nawawi';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -90,7 +91,7 @@ export function AdhkarBook({ palette }: { palette: Palette }) {
       <TapRow role="link" label="الأذكار" onPress={() => openAdhkar(null)}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>الأذكار</Text>
-          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`يحيى بن شرف النووي (ت ${num(676)}هـ)`}</Text>
+          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{NAWAWI}</Text>
         </View>
       </TapRow>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
