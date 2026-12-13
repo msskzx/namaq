@@ -89,7 +89,7 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
       {onRotate && <IconButton name="دوّر" Icon={RotateCwSquare} label="تدوير الشجرة" onPress={onRotate} tone={tone} />}
       {targets.length > 0 && <IconButton name="قارن" Icon={ArrowLeftRight} label="في المقارنة" onPress={() => onCompare(targets)} tone={tone} />}
       {embedded && saveButton}
-      <IconButton name="شارك" Icon={Send} label="مشاركة" onPress={onShare} tone={tone} />
+      <IconButton name="شارك" Icon={Send} label="شارك" onPress={onShare} tone={tone} />
       {extra?.aside ? <><View style={{ flex: 1 }} />{extra.aside}</> : null}
     </View>
   );

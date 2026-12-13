@@ -122,7 +122,7 @@ test.describe('a new user', () => {
       expect(await boxes()).toBe(0);
       // Owner, 2026-12-05: answered, the row had two shares and a second open drawn as a link out of the app. The card's
       // own open and share stand for the matrix's.
-      await expect(row.getByRole('button', { name: /^(شارك البطاقة|مشاركة)$/ })).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^(شارك البطاقة|شارك)$/ })).toHaveCount(1);
       await expect(row.getByRole('button', { name: /^افتح/ })).toHaveCount(1);
     });
 
@@ -488,7 +488,7 @@ test.describe('a new user', () => {
       const post = head.locator('xpath=ancestor::div[.//*[@aria-label="شارك البطاقة"]][1]');
       await post.getByRole('button', { name: 'شارك البطاقة' }).first().click();
       await expect(page.getByLabel('الصورة', { exact: true })).toBeVisible({ timeout: 20_000 });
-      await expect(page.getByRole('button', { name: 'مشاركة كصورة' })).toBeEnabled();
+      await expect(page.getByRole('button', { name: 'شارك كصورة' })).toBeEnabled();
     });
   });
 
