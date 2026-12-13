@@ -6,8 +6,8 @@ import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button, { Row } from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
-import { QUESTION_PAGE } from './QuizStrip';
-import CardStrip, { StripHalf } from '@/ui/CardStrip';
+import { CheckButton, CheckHalf, QUESTION_PAGE } from './QuizStrip';
+import CardStrip from '@/ui/CardStrip';
 import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
 import { SurahSheet } from './OrderSurah';
@@ -137,6 +137,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const passage = answered && question.wholePassage ? question.wholePassage : question.passage;
   const pieces = answered && question.wholeWords ? question.wholeWords : question.passageWords;
   const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
+  const empty = ticked.length === 0;
   const stripped = !answered && !!onPick && (several || single || lookable(question.look));
   const pairable = single && !question.quranChoices && !question.explains && !question.choiceWords;
   const mushaf = !!question.ayahKey && !!onOpen;
@@ -262,7 +263,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
         <View style={{ paddingHorizontal: 16, gap: 4 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {lookable(question.look) && <LookButton look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
-            {(several || single) && <Button variant="primary" Icon={Check} label="تحقق" onPress={submit} />}
+            {(several || single) && <CheckButton empty={empty} onPress={submit} />}
           </View>
           {costs && lookable(question.look) && <LookCost palette={palette} />}
         </View>
@@ -293,7 +294,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
       {inRow && (stripped
         ? <CardStrip label="أدوات السؤال">
           {lookable(question.look) && <LookButton half look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
-          {(several || single) && <StripHalf filled rule={lookable(question.look)} Icon={Check} name="تحقق" label="تحقق" color={palette.accent} on={false} onPress={submit} />}
+          {(several || single) && <CheckHalf empty={empty} rule={lookable(question.look)} onPress={submit} />}
         </CardStrip>
         : !question.map && <View />)}
     </Box>

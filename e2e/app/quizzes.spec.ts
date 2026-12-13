@@ -175,9 +175,10 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await page.getByRole('button', { name: 'تحقق', exact: true }).click();
   await expect(page.getByLabel('السؤال ٢ - خطأ')).toBeVisible();
 
-  // «تحقق» with nothing typed is the way on for one who does not know (owner, 2026-11-21).
+  // With nothing typed the button reads «أظهر الجواب»: the way on for one who does not know (owner, 2026-11-21; named 2026-12-13).
   await page.getByRole('button', { name: 'التالي' }).click();
-  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'تحقق', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ٣ - /)).toBeVisible();
 
   await page.getByRole('button', { name: 'التالي' }).click();
@@ -265,7 +266,7 @@ test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and �
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect(leaves(page).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'رجوع', exact: true }).filter({ visible: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
   await expect(page.getByRole('button', { name: 'افتح في متشابهات القرآن' }).filter({ visible: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'التالي' }).click();
@@ -285,7 +286,7 @@ test('a quiz the app was pulled away from (reopened on home, an alert, a link) i
   await open(page, '/quiz/solo');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
-  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   await open(page, '/');
