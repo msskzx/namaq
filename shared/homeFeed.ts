@@ -135,3 +135,9 @@ export const isListKind = (kind: string): kind is ListKind => (LIST_KINDS as rea
 
 export const listStart = (list: readonly string[], kind: ListKind, day: number, after?: string) =>
   after !== undefined && list.includes(after) ? list.indexOf(after) + 1 : dayStart(list.length, day, LIST_KINDS.indexOf(kind));
+
+export function irabWordInFeed(saved: string, shown: ReadonlySet<string>, shownWord: (key: string) => number | undefined): boolean {
+  const at = saved.lastIndexOf(':');
+  const key = saved.slice(0, at);
+  return shown.has(`note-irab:${key}`) && shownWord(key) === Number(saved.slice(at + 1));
+}
