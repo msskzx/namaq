@@ -106,6 +106,7 @@ that leads somewhere opens from anywhere on it):
 | `SwipeTabs` (+ `TabSlide`, `HoldTabSwipe`, `useTabSwipeHold`) | The swipe between the five bar tabs from their first pages (owner 2026-12-12): the page follows the finger, a finger moving right brings in the tab on the left, as `Pager` turns; the bar's light slides with it. A sideways piece on a first page wraps its scroll view in `HoldTabSwipe`, or composes `useTabSwipeHold()` with its own gesture, so a drag that starts on it is never taken (R0084) | the tabs layout alone; `RowScroll`, `StripTabs`, `BarStrip`, the charts, maps, trees and matrices |
 | `Ring` | A small ring on its card's paper holding a number or an icon, in a tone | a Sahih's kitab numbers on their line |
 | `ShareBar` | A thin bar from the start, as long as its share of the row | how big a kitab is beside the longest |
+| `ProgressBar` | How far a task has come: a thin rule-coloured track filled in the accent by `share` (0 to 1), read out as a progress bar with its percent | a Sahih book's download |
 | `SplitBar` | Two amounts on one bar, each its share, accent then rule colour | comparing two sides (a battle's numbers) |
 | `Empty` | The one "nothing here" line: muted, centred, says what is missing and how to fill it | every empty list or search |
 | `LoadingDots`, `LoadingScreen`, `Hourglass` | The one loader (`fill` centres it for a page or sheet, `label` for screen readers), app start screen, quiz timer | waiting |

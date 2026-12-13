@@ -15,6 +15,9 @@ let hidden = ids(HIDDEN);
 let saved = ids(SAVED);
 const busy = new Map<BookId, 'downloading' | 'failed'>();
 const loaded = new Map<BookId, unknown>();
+const progress = new Map<BookId, number>();
+const stops = new Map<BookId, AbortController>();
+export const bookProgress = (id: BookId): number | undefined => progress.get(id);
 const revisions = new Map<BookId, number>();
 export const bookRevision = (id: BookId) => revisions.get(id) ?? 0;
 const revise = (id: BookId) => revisions.set(id, bookRevision(id) + 1);
@@ -60,11 +63,20 @@ export async function addBook(id: BookId) {
     return;
   }
   busy.set(id, 'downloading');
+  const stop = new AbortController();
+  stops.set(id, stop);
   changed();
+  const onProgress = ({ bytesWritten, totalBytes }: { bytesWritten: number; totalBytes: number }) => {
+    if (totalBytes <= 0) return;
+    const share = Math.floor((bytesWritten / totalBytes) * 100) / 100;
+    if (share === progress.get(id)) return;
+    progress.set(id, share);
+    changed();
+  };
   try {
     const url = bookUrl(id);
     if (web) {
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: stop.signal });
       if (!response.ok) throw new Error(`book ${id}: ${response.status}`);
       loaded.set(id, readable(id, await response.json()));
     } else {
@@ -72,7 +84,7 @@ export async function addBook(id: BookId) {
       if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
       const part = new File(dir, `${id}.json.part`);
       try {
-        await File.downloadFileAsync(url, part, { idempotent: true });
+        await File.downloadFileAsync(url, part, { idempotent: true, onProgress, signal: stop.signal });
         const data = readable(id, JSON.parse(await part.text()));
         part.moveSync(fileOf(id), { overwrite: true });
         loaded.set(id, data);
@@ -85,11 +97,18 @@ export async function addBook(id: BookId) {
     busy.delete(id);
     revise(id);
   } catch (error) {
-    reportError(`books: download ${id}`, error);
-    busy.set(id, 'failed');
+    if (stop.signal.aborted) busy.delete(id);
+    else {
+      reportError(`books: download ${id}`, error);
+      busy.set(id, 'failed');
+    }
   }
+  stops.delete(id);
+  progress.delete(id);
   changed();
 }
+
+export const stopBook = (id: BookId) => stops.get(id)?.abort();
 
 export function removeBook(id: BookId) {
   revise(id);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Check, Download } from 'lucide-react-native';
+import { Check, CircleStop, Download } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
 import { placeOf, sahihName, searchSahih, type SahihHadith, type SahihIndex, type SahihRoute } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
@@ -21,8 +21,9 @@ import ShareBar from '@/ui/ShareBar';
 import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
 import LoadingDots from '@/ui/LoadingDots';
+import ProgressBar from '@/ui/ProgressBar';
 import type { Palette } from '@/lib/theme';
-import { addBook } from '@/lib/books';
+import { addBook, bookProgress, stopBook, useBooks } from '@/lib/books';
 import { lastOpened, type SahihState } from '@/lib/sahih';
 import { openBab, openKitab } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
@@ -93,9 +94,22 @@ export function SahihHadithCard({ book, hadith, palette, onPress }: { book: Sahi
   );
 }
 
+function SahihDownloading({ slug, palette }: { slug: SahihIndex['slug']; palette: Palette }) {
+  useBooks();
+  const book = bookOf(slug);
+  const share = bookProgress(slug);
+  return (
+    <Card palette={palette} gap={10}>
+      <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{share === undefined ? `ينزل ${book.title}` : `ينزل ${book.title}: ${num(Math.round(share * book.megabytes))} من ${num(book.megabytes)} م.ب`}</Text>
+      {share === undefined ? <LoadingDots label={`ينزل ${book.title}`} /> : <ProgressBar share={share} label={`تنزيل ${book.title}`} palette={palette} />}
+      <View style={{ flexDirection: 'row' }}><Button Icon={CircleStop} label="أوقف" accessibilityLabel={`أوقف تنزيل ${book.title}`} onPress={() => stopBook(slug)} /></View>
+    </Card>
+  );
+}
+
 export function SahihDownload({ slug, state, around = false, palette }: { slug: SahihIndex['slug']; state: SahihState; around?: boolean; palette: Palette }) {
   const book = bookOf(slug);
-  if (state === 'downloading') return <LoadingDots label={`ينزل ${book.title}`} />;
+  if (state === 'downloading') return <SahihDownloading slug={slug} palette={palette} />;
   const size = `${num(book.megabytes)} م.ب`;
   return (
     <Card palette={palette} gap={8}>

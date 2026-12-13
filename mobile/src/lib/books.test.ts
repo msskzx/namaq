@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const disk = new Map<string, string>();
 const store = new Map<string, string>();
 let serve: () => string;
+let hold = false;
 
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 vi.mock('./deviceStorage', () => ({ deviceStorage: { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); } } }));
@@ -20,14 +21,20 @@ vi.mock('expo-file-system', () => {
     async text() { return disk.get(this.uri)!; }
     delete() { disk.delete(this.uri); }
     moveSync(to: File) { disk.set(to.uri, disk.get(this.uri)!); disk.delete(this.uri); this.uri = to.uri; }
-    static async downloadFileAsync(_url: string, file: File) { disk.set(file.uri, serve()); return file; }
+    static async downloadFileAsync(_url: string, file: File, { onProgress, signal }: { onProgress?: (data: { bytesWritten: number; totalBytes: number }) => void; signal?: AbortSignal }) {
+      onProgress?.({ bytesWritten: 1, totalBytes: 4 });
+      disk.set(file.uri, '{"entries": [');
+      if (hold) await new Promise((_, reject) => signal?.addEventListener('abort', () => reject(new Error('aborted'))));
+      disk.set(file.uri, serve());
+      return file;
+    }
   }
   return { Directory, File, Paths: { document: 'doc' } };
 });
 
 const book = (text: string) => JSON.stringify({ source: { version: '1', book: 346 }, entries: [[1, 1, 1, 1, 1, 8, text, []]] });
 
-beforeEach(() => { disk.clear(); store.clear(); vi.resetModules(); });
+beforeEach(() => { disk.clear(); store.clear(); hold = false; vi.resetModules(); });
 
 describe('downloaded books', () => {
   it('keeps the book on the phone when a new download is not a book', async () => {
@@ -71,5 +78,19 @@ describe('downloaded books', () => {
     await books.addBook('ukbari');
     expect(books.bookState('kashshaf')).toBe('on');
     expect(books.bookState('ukbari')).toBe('on');
+  });
+
+  it('shows how far a download has come, and a stopped download leaves the book off, not failed, with nothing left behind', async () => {
+    const books = await import('./books');
+    serve = () => book('first');
+    hold = true;
+    const adding = books.addBook('kashshaf');
+    await vi.waitFor(() => expect(books.bookProgress('kashshaf')).toBe(0.25));
+    expect(books.bookState('kashshaf')).toBe('downloading');
+    books.stopBook('kashshaf');
+    await adding;
+    expect(books.bookState('kashshaf')).toBe('off');
+    expect(books.bookProgress('kashshaf')).toBeUndefined();
+    expect(disk.size).toBe(0);
   });
 });
