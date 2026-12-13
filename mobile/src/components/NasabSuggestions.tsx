@@ -3,7 +3,7 @@ import { meetSuggestions, type MeetSuggestion } from '@shared/peopleCards';
 import { groupWord, tieWord } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
-import { findPerson, GRAPH, PEOPLE, personName, sentenceName } from '@/lib/tarajim';
+import { findPerson, GRAPH, ofName, PEOPLE, personName } from '@/lib/tarajim';
 import type { Palette } from '@/lib/theme';
 import { HoldTabSwipe } from '@/ui/TabSwipe';
 
@@ -32,7 +32,7 @@ export default function NasabSuggestions({ drawn, palette, onPick }: { drawn: st
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
                   {people.map(each => (
                     <Chip key={each.to} label={personName(findPerson(each.to)!)} on={false} palette={palette}
-                      accessibilityLabel={`ارسم نسب ${sentenceName(findPerson(slug)!)} و${sentenceName(findPerson(each.to)!)}`} onPress={() => onPick([slug, each.to])} />
+                      accessibilityLabel={`ارسم نسب ${ofName(findPerson(slug)!)} و${ofName(findPerson(each.to)!)}`} onPress={() => onPick([slug, each.to])} />
                   ))}
                 </ScrollView>
               </HoldTabSwipe>
