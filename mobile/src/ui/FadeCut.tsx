@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { Palette } from '@/lib/theme';
 
@@ -16,13 +16,24 @@ export function FadeEdge({ height, palette, side = 'bottom' }: { height: number;
   );
 }
 
-export default function FadeCut({ lines, lineHeight, palette, children }: { lines: number; lineHeight: number; palette: Palette; children: ReactNode }) {
+export function CutWindow({ most, fade, palette, gap, onTall, children }: { most: number; fade: number; palette: Palette; gap?: number;
+  onTall?: (height: number) => void; children: ReactNode }) {
   const [tall, setTall] = useState(0);
-  const most = lines * lineHeight;
+  const seen = (height: number) => {
+    setTall(height);
+    onTall?.(height);
+  };
   return (
-    <View style={{ maxHeight: most, overflow: 'hidden' }}>
-      <View onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
-      {tall > most && <FadeEdge height={lineHeight} palette={palette} />}
+    <View>
+      <ScrollView scrollEnabled={false} showsVerticalScrollIndicator={false} style={{ maxHeight: most, flexGrow: 0 }} contentContainerStyle={{ gap }}
+        onContentSizeChange={(_, height) => seen(height)}>
+        {children}
+      </ScrollView>
+      {tall > most + 1 && <FadeEdge height={fade} palette={palette} />}
     </View>
   );
+}
+
+export default function FadeCut({ lines, lineHeight, palette, children }: { lines: number; lineHeight: number; palette: Palette; children: ReactNode }) {
+  return <CutWindow most={lines * lineHeight} fade={lineHeight} palette={palette}>{children}</CutWindow>;
 }

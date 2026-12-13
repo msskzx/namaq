@@ -83,8 +83,13 @@ describe('the phone app people', () => {
     const sayings = people.flatMap((person) => person.virtues.filter((fact) => fact.by.includes(PROPHET_NAME)));
     expect(sayings.length).toBeGreaterThan(0);
     for (const fact of sayings) expect(fact.sahih?.length, fact.id).toBeGreaterThan(0);
-    const read = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, unknown> };
-    for (const id of Object.keys(read.sayings)) expect(sayings.some((fact) => fact.id === id), id).toBe(true);
+    const read = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, unknown>; siyar: Record<string, string> };
+    const virtues = people.flatMap((person) => person.virtues);
+    for (const id of Object.keys(read.sayings)) expect(virtues.find((fact) => fact.id === id)?.sahih?.length, id).toBe(1);
+    for (const id of Object.keys(read.siyar)) {
+      expect(virtues.some((fact) => fact.id === id), id).toBe(true);
+      expect(virtues.find((fact) => fact.id === id)?.sahih, id).toBeUndefined();
+    }
   }, 60_000);
 
   it('leaves out of «مناقبه» each line the owner read as no praise, and each one names a virtue in the model', async () => {

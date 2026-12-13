@@ -167,10 +167,11 @@ export interface NoteFinding { fact: string; note: string; numbers: { book: Sahi
 
 /**
  * A fact's hadith in the Sahih: the editor's note after its words on the page, every number it gives for al-Bukhari and
- * Muslim, each scored by how many of the fact's words its best route holds. The best opens when it holds most of them;
- * the others the note names that hold enough of them follow it.
+ * Muslim, each scored by how many of the fact's words its best route holds. The best opens when it holds at least `least`
+ * of them (most of them by default; any of them for a transmitted report, whose note names its own hadith: owner,
+ * 2026-12-13); the others the note names that hold enough of them follow it.
  */
-export function sahihOfFact(folder: WorkFolder, spans: WorkFolder['units'][number]['spans'], fact: string, root: string): NoteFinding[] {
+export function sahihOfFact(folder: WorkFolder, spans: WorkFolder['units'][number]['spans'], fact: string, root: string, least = SHARE_OPEN): NoteFinding[] {
   const out: NoteFinding[] = [];
   const seen = new Set<string>();
   for (const span of spans) {
@@ -192,7 +193,7 @@ export function sahihOfFact(folder: WorkFolder, spans: WorkFolder['units'][numbe
     if (!numbers.length) continue;
     const scored = numbers.map((one) => ({ ...one, match: bestRoute(one.book, one.n, fact) }));
     const ranked = scored.flatMap((one) => (one.match ? [one.match] : [])).sort((a, b) => b.share - a.share);
-    const open = ranked[0] && ranked[0].share >= SHARE_OPEN ? ranked[0] : undefined;
+    const open = ranked[0] && ranked[0].share >= least ? ranked[0] : undefined;
     out.push({
       fact, note: key,
       numbers: scored.map((one) => ({ book: one.book, n: one.n, ...(one.match && { share: Math.round(one.match.share * 100) / 100 }) })),

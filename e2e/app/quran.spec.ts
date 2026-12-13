@@ -622,3 +622,16 @@ test('a section of an ayah page saves the card the home feed draws for that ayah
   await expect(page.getByText(/^آية · محفوظة /)).toBeVisible();
   await expect(page.getByRole('button', { name: /^افتح صفحة الآية، / })).toBeVisible();
 });
+
+// Owner, 2026-12-13: an i'rab saved on the ayah page comes back on the word the reader picked.
+test("an i'rab saved on the ayah page comes back in «مدونتي» on the picked word", async ({ page }) => {
+  await open(page, '/ayah?key=112:1');
+  const irab = page.locator('div').filter({ has: page.getByText('الإعراب', { exact: true }) }).filter({ has: page.getByRole('tablist', { name: 'كلمات الآية' }) }).last();
+  const last = irab.getByRole('tab').last();
+  const word = (await last.textContent()) ?? '';
+  await last.click();
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+  await irab.getByRole('button', { name: 'احفظ البطاقة' }).click();
+  await open(page, '/library');
+  await expect(page.getByRole('tablist', { name: 'كلمات الآية' }).getByRole('tab', { name: word, selected: true })).toBeVisible();
+});

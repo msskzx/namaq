@@ -333,7 +333,7 @@ function IrabPart({ section, ayah, word, palette, onAt }: { section: Extract<Aya
   const books = [short && 'إعراب الكلمات', section.ukbari.length > 0 && bookState('ukbari') === 'on' && 'التبيان للعكبري'];
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.irab} title="الإعراب" sub={books.filter(Boolean).join(' · ')} label="العكبري في الكتاب"
-      open={books[1] ? () => openBookAt('ukbari', ayah) : undefined} saves={short ? { kind: 'note-irab', item: ayah, text: `الإعراب: ${ayahName(ayah)}` } : undefined} source={body ? sourcesOf(body.sources) : undefined}>
+      open={books[1] ? () => openBookAt('ukbari', ayah) : undefined} saves={short ? { kind: 'irab-word', item: `${ayah}:${picked}`, text: `الإعراب: ${ayahName(ayah)}` } : undefined} source={body ? sourcesOf(body.sources) : undefined}>
       <IrabBody inline target={{ key: ayah, word: picked }} onPick={setPicked} palette={palette} />
     </Part>
   );

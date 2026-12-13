@@ -17,30 +17,71 @@ import type { Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
 import { surahName } from '@shared/quran/surahNames';
 import Chip from '@/ui/Chip';
+import { Picker } from '@react-native-picker/picker';
+import { UI_FONT } from '@/lib/fonts';
 
 
 const ALL: Range = { from: '1:1', to: '114:6' };
 
-function RangeEnd({ value, onPick, palette, label }: { value: string; onPick: (key: string) => void; palette: Palette; label: string }) {
-  const [open, setOpen] = useState(false);
-  const [surah, ayah] = value.split(':').map(Number);
+type End = 'from' | 'to';
+const keyOf = (surah: number, ayah: number) => `${surah}:${ayah}`;
+const partsOf = (key: string) => key.split(':').map(Number) as [number, number];
+const before = (a: string, b: string) => { const [as, aa] = partsOf(a); const [bs, ba] = partsOf(b); return as < bs || (as === bs && aa < ba); };
+
+function RangeField({ end, value, open, onPress, palette }: { end: End; value: string; open: boolean; onPress: () => void; palette: Palette }) {
+  const [surah, ayah] = partsOf(value);
+  const label = end === 'from' ? 'من' : 'إلى';
   return (
-    <View style={{ flex: 1, gap: 6 }}>
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityLabel={`${label}: ${surahName(surah)} ${num(ayah)}`} accessibilityState={{ expanded: open }}
-        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 40, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.card }}>
-        <Text style={{ color: palette.ink, fontSize: 15 }}>{`${surahName(surah)} ${num(ayah)}`}</Text>
-        <ChevronDown size={16} color={palette.muted} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
-      </Pressable>
-      {open && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, flexDirection: 'row-reverse' }}>
-          {Array.from({ length: ayahCounts.get(surah) ?? 0 }, (_, i) => i + 1).map(n => (
-            <Pressable key={n} onPress={() => { onPick(`${surah}:${n}`); setOpen(false); }} accessibilityRole="button" accessibilityState={{ selected: n === ayah }}
-              style={{ minWidth: 36, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, backgroundColor: n === ayah ? palette.accentFill : 'transparent', borderWidth: 1, borderColor: n === ayah ? palette.accent : palette.rule }}>
-              <Text style={{ color: n === ayah ? palette.onAccent : palette.ink, fontSize: 14 }}>{num(n)}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-      )}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${surahName(surah)} ${num(ayah)}`} accessibilityState={{ expanded: open }}
+      style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: open ? palette.accent : palette.rule, backgroundColor: palette.card }}>
+      <Text style={{ color: palette.ink, fontSize: 15 }}>{`${surahName(surah)} ${num(ayah)}`}</Text>
+      <ChevronDown size={16} color={palette.muted} style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }} />
+    </Pressable>
+  );
+}
+
+function RangeWheels({ end, range, onPick, palette }: { end: End; range: Range; onPick: (range: Range) => void; palette: Palette }) {
+  const value = range[end];
+  const [surah, ayah] = partsOf(value);
+  const [fromSurah, fromAyah] = partsOf(range.from);
+  const firstSurah = end === 'to' ? fromSurah : 1;
+  const firstAyah = end === 'to' && surah === fromSurah ? fromAyah : 1;
+  const count = ayahCounts.get(surah) ?? 1;
+  const set = (key: string) => {
+    if (end === 'to') return onPick({ ...range, to: key });
+    onPick({ from: key, to: before(range.to, key) ? surahEnd(key, ayahCounts) : range.to });
+  };
+  const pickSurah = (next: number) => {
+    const last = ayahCounts.get(next) ?? 1;
+    const low = end === 'to' && next === fromSurah ? fromAyah : 1;
+    set(keyOf(next, end === 'to' ? last : Math.min(Math.max(ayah, low), last)));
+  };
+  const item = { color: palette.ink, fontFamily: UI_FONT, fontSize: 20 };
+  const wheel = { flex: 1, minHeight: 44, color: palette.ink, backgroundColor: palette.card };
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, borderRadius: 14, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.card, overflow: 'hidden' }}>
+      <Picker selectedValue={surah} onValueChange={next => pickSurah(Number(next))} style={wheel} itemStyle={item} accessibilityLabel={end === 'from' ? 'سورة البداية' : 'سورة النهاية'}>
+        {Array.from({ length: 115 - firstSurah }, (_, i) => firstSurah + i).map(n => <Picker.Item key={n} value={n} label={surahName(n)} color={palette.ink} />)}
+      </Picker>
+      <Picker selectedValue={ayah} onValueChange={next => set(keyOf(surah, Number(next)))} style={wheel} itemStyle={item} accessibilityLabel={end === 'from' ? 'آية البداية' : 'آية النهاية'}>
+        {Array.from({ length: count - firstAyah + 1 }, (_, i) => firstAyah + i).map(n => <Picker.Item key={n} value={n} label={num(n)} color={palette.ink} />)}
+      </Picker>
+    </View>
+  );
+}
+
+function RangePicker({ range, onPick, palette }: { range: Range; onPick: (range: Range) => void; palette: Palette }) {
+  const [open, setOpen] = useState<End | null>(null);
+  const toggle = (end: End) => setOpen(now => (now === end ? null : end));
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>المقطع</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <RangeField end="from" value={range.from} open={open === 'from'} onPress={() => toggle('from')} palette={palette} />
+        <Text style={{ color: palette.muted, fontSize: 14 }}>إلى</Text>
+        <RangeField end="to" value={range.to} open={open === 'to'} onPress={() => toggle('to')} palette={palette} />
+      </View>
+      {open && <RangeWheels end={open} range={range} onPick={onPick} palette={palette} />}
     </View>
   );
 }
@@ -95,16 +136,7 @@ export default function ListenSheet({ open, start, onClose, palette }: { open: b
                 <IconButton name="استمع" Icon={Play} label="استمع إلى المقطع" onPress={() => { listen(range.from, range.to); close(); }} round />
               )}
             </View>
-            {range && (
-              <View style={{ gap: 8 }}>
-                <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>المقطع</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-                  <RangeEnd label="من" value={range.from} palette={palette} onPick={from => setPicked({ from, to: Number(range.to.split(':')[0]) === Number(from.split(':')[0]) ? range.to : surahEnd(from, ayahCounts) })} />
-                  <Text style={{ color: palette.muted, fontSize: 14, lineHeight: 40 }}>إلى</Text>
-                  <RangeEnd label="إلى" value={range.to} palette={palette} onPick={to => setPicked({ ...range, to })} />
-                </View>
-              </View>
-            )}
+            {range && <RangePicker range={range} onPick={setPicked} palette={palette} />}
             <Group title="كرّر كل آية" palette={palette}>
               {EACH_AYAH.map(n => <Chip check key={n} label={timesLabel(n)} on={plan.eachAyah === n} onPress={() => change({ eachAyah: n })} palette={palette} />)}
             </Group>
