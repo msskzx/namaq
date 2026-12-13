@@ -10,7 +10,7 @@ import { surahName } from '@shared/quran/surahNames';
 import { DARK_SEA_KEY, DARK_SEA_STEPS, DARK_SEA_TEASER, darkSeaSources, darkSeaTitle, darkSeaWords, type SceneSaying, type SceneWord } from '@shared/quran/scenes/darkSea';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
-import Card from '@/ui/Card';
+import Card, { useInsideCard } from '@/ui/Card';
 import Button from '@/ui/Button';
 import StepDots from '@/ui/StepDots';
 import IconButton, { StandardButton } from '@/ui/IconButton';
@@ -21,7 +21,7 @@ import { readAyah } from '@/lib/openReader';
 import { goTo as openPage } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { listen, stopListening, useHeardShare, useListening } from '@/lib/listen';
-import { dark, ForcePalette, SEA_ART, type Palette } from '@/lib/theme';
+import { dark, ForcePalette, PAGE_GUTTER, SEA_ART, type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, type WordLook } from './quran/text/AyahFlow';
 import SeaArt from './scenes/SeaArt';
 import { ambience, LOOK, NIGHT_STEP } from './scenes/seaShots';
@@ -239,16 +239,19 @@ export default function DarkSea() {
   );
 }
 
-export function DarkSeaCard({ palette, onPress, cover = false }: { palette: Palette; onPress?: () => void;
-  cover?: boolean }) {
+export function DarkSeaCard({ palette, onPress, cover = false, bleed = false }: { palette: Palette; onPress?: () => void;
+  cover?: boolean; bleed?: boolean }) {
+  const inside = useInsideCard();
+  const picture = (art: React.ReactNode) => (bleed && inside ? <View>{art}</View> : <Card palette={palette} pad={0} clip bleed={bleed}>{art}</Card>);
+  const side = bleed && inside ? PAGE_GUTTER : 0;
   const title = useSceneWords('sea');
   const [surah, ayah] = DARK_SEA_KEY.split(':').map(Number);
   const authors = [...new Set(darkSeaSources().map(source => source.author))].join(' · ');
   const Icon = FEATURE_ICON.scenes;
   const body = cover
     ? <View style={{ gap: 10 }}>
-      <Card palette={palette} pad={0} clip><SeaCover place={darkSeaName()} /></Card>
-      <View style={{ gap: 4 }}>
+      {picture(<SeaCover place={darkSeaName()} />)}
+      <View style={{ gap: 4, paddingHorizontal: side }}>
         <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>
         <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
           <Text style={{ color: palette.ink }}>{DARK_SEA_TEASER.by}: </Text>«{DARK_SEA_TEASER.text}»
@@ -257,8 +260,8 @@ export function DarkSeaCard({ palette, onPress, cover = false }: { palette: Pale
       </View>
     </View>
     : <View style={{ gap: 10 }}>
-      <Card palette={palette} pad={0} clip><SeaThumb place={darkSeaName()} /></Card>
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+      {picture(<SeaThumb place={darkSeaName()} />)}
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingHorizontal: side }}>
         <Icon size={22} color={palette.accent} style={{ marginTop: 6 }} />
         <View style={{ flex: 1, gap: 2 }}>
           <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>

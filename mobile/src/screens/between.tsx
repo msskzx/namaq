@@ -16,7 +16,7 @@ import IconButton from '@/ui/IconButton';
 import Sheet from '@/ui/Sheet';
 import Tabs from '@/ui/Tabs';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
-import { usePalette } from '@/lib/theme';
+import { PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson } from '@/lib/ways';
 import { findPerson, GRAPH, personName, sentenceName, PROPHET } from '@/lib/tarajim';
@@ -70,7 +70,7 @@ export default function BetweenScreen() {
   const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (GRAPH.ties.get(b)?.length ?? 0) - (GRAPH.ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
   const focus = (lit.length === 1 ? drawn.includes(lit[0]) : steps.some(step => lit.includes(step.from) && lit.includes(step.to))) ? lit : [];
   const one = focus.length === 1 && GRAPH.nodes.get(focus[0])!.inApp ? focus[0] : undefined;
-  const drawW = Math.min(width - 32 - 30, 480);
+  const drawW = Math.min(width - 2 * PAGE_GUTTER, 480);
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const name = (slug: string) => personName(GRAPH.nodes.get(slug)!);
   const plain = (slug: string) => sentenceName(GRAPH.nodes.get(slug)!);
@@ -98,7 +98,7 @@ export default function BetweenScreen() {
           {companionsJoin && <Button variant="plain" label="اعرض ما يجمعهم من الصحبة" onPress={() => { setOn([...on, 'الصحبة']); setLit([]); }} />}
           {clauses.length === 0 && <Button variant="plain" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />}
           {clauses.length > 0 && <Tabs palette={palette} label="كيف تُعرض الصلة" value={shown} onChange={setShown} options={DRAWING_OR_TEXT} />}
-          {clauses.length > 0 && <CardWithRow palette={palette} row={<>
+          {clauses.length > 0 && <CardWithRow palette={palette} bleed={shown === 'drawing'} row={<>
             <IconButton name="الصلات" Icon={SlidersHorizontal} label="اختر الصلات التي تظهر" onPress={() => setFiltering(true)} />
             {one && shown === 'drawing' && <IconButton name={GRAPH.nodes.get(one)!.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={`افتح ترجمة ${plain(one)}`} onPress={() => openPerson(one)} />}
             <CardShare label="شارك الصلة" head={<ShareHead title={picked.map(plain).join(' و')} sub="الصلة بينهم" palette={palette} />} palette={palette}>
