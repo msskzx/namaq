@@ -20,13 +20,13 @@ const pieceLabel = ({ sections }: StripPiece) => {
 
 // see docs/plans/surah-topics.md
 export default function SurahTopics({ surah, section, ayah, surface, palette, onJump }: {
-  surah: number; section: number; ayah?: number; surface: string; palette: Palette; onJump?: (ayah: number) => void;
+  surah: number; section: number; ayah?: number; surface: string; palette: Palette; onJump?: (from: number, to: number) => void;
 }) {
   const topics = surahTopicsOf(surah);
   if (!topics) return null;
   const jump = (each: TopicSection) => {
-    const start = sectionStart(each);
-    return onJump && start !== undefined ? () => onJump(start) : undefined;
+    const [start, last] = [sectionStart(each), sectionEnd(each)];
+    return onJump && start !== undefined ? () => onJump(start, last ?? start) : undefined;
   };
   const lit = ayah === undefined ? [section] : sectionsHolding(surah, ayah);
   const count = ayahCounts.get(surah) ?? 0;
@@ -38,7 +38,7 @@ export default function SurahTopics({ surah, section, ayah, surface, palette, on
   const said = ayah === undefined ? '' : `الآية ${num(ayah)} من ${num(count)}، ${lit.length ? lit.map(i => `في القسم ${num(i + 1)} من ${num(topics.sections.length)}: ${topics.sections[i].title}`).join('، و') : 'بين قسمين'}`;
   return (
     <View style={{ gap: 6 }} accessible={!onJump} accessibilityLabel={onJump ? undefined : said}>
-      <PieceStrip pieces={pieces} count={count} at={ayah} palette={palette} onPick={onJump && (piece => onJump(piece.from))} />
+      <PieceStrip pieces={pieces} count={count} at={ayah} palette={palette} onPick={onJump && (piece => onJump(piece.from, piece.to))} />
       <ThreadList palette={palette}>
         {topics.sections.map((each, i) => {
           const on = lit.includes(i);

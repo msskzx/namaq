@@ -12,6 +12,7 @@ import { readFasilas, readSavedParagraphs, serverFasilas, serverSavedParagraphs,
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar from '@/ui/TopBar';
+import GlassPill from '@/ui/GlassPill';
 import Sheet from '@/ui/Sheet';
 import ReaderPager from '@/components/ReaderPager';
 import ActButton from '@/ui/ActButton';
@@ -166,10 +167,12 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
         )}
       </ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-        <TopBar shelf middle={<BookName id={id} />}>
+        <TopBar shelf middle={<BookName id={id} />} below={fasila && !onFasila && (
+          <GlassPill small onPress={() => goTo(fasila, false)} label={`عد إلى فاصلتك، ${pageName(id, fasila.part, fasila.page)}`}
+            icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${pageName(id, fasila.part, fasila.page)}`} style={{ position: 'relative' }} />
+        )}>
           <IconButton name="الفاصلة" Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="accent"
             render={icon => <FasilaIcon size={icon.size} color={icon.color} filled={onFasila} />} />
-          {fasila && !onFasila && <IconButton name="عُد إليها" Icon={FasilaIcon} render={icon => <FasilaIcon size={icon.size} color={palette.accent} filled />} label={`عد إلى فاصلتك، ${pageName(id, fasila.part, fasila.page)}`} onPress={() => goTo(fasila, false)} tone="ink" />}
           <StandardButton kind="search" label="ابحث في الكتاب" onPress={() => setSheet('search')} />
           <IconButton name="الفهرس" Icon={List} label="فهرس الكتاب ومحفوظاته" onPress={() => setSheet('contents')} />
         </TopBar>
