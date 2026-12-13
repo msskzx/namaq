@@ -28,6 +28,7 @@ import QuoteBar from '@/ui/QuoteBar';
 import TapRow from '@/ui/TapRow';
 import NumberGrid from '@/ui/NumberGrid';
 import { FortyCard } from '@/components/FortyCard';
+import { AdhkarBook } from '@/components/Adhkar';
 import Button from '@/ui/Button';
 import { Library, ScrollText } from 'lucide-react-native';
 import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
@@ -159,6 +160,7 @@ export default function HadithScreen() {
           ))}
           <FortyShape title={FORTY.books.nawawi.title} by={`يحيى بن شرف النووي (ت ${num(676)}هـ)، ${num(FORTY_COUNT)} حديثًا`}
             numbers={FORTY.entries.map(entry => entry.n)} onOpenBook={() => openBook('forty')} palette={palette} />
+          <AdhkarBook palette={palette} />
           <BayquniyyaShape palette={palette} />
         </>}
       </ScrollView>
