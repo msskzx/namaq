@@ -125,7 +125,7 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
   const pieces = answered && question.wholeWords ? question.wholeWords : question.passageWords;
   const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
   const stripped = !answered && !!onPick && (several || single || lookable(question.look));
-  const pairable = single && !question.quranChoices && !question.explains;
+  const pairable = single && !question.quranChoices && !question.explains && !question.choiceWords;
   const [room, setRoom] = useState(0);
   const [widths, setWidths] = useState<Record<string, number>>({});
   const half = (room - PAIR_GAP) / 2;
@@ -216,7 +216,9 @@ export default function QuizChoice({ question, picked, shown, onPick, onReveal, 
                 <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices
                     ? <AyahFlow color={color} menu={false}><AyahWords>{choice.labelArabic}</AyahWords></AyahFlow>
-                    : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · لم تخترها' : ''}</Text>}
+                    : question.choiceWords?.[choice.value]
+                      ? <Text style={{ color, fontSize: 19, textAlign: 'right' }}><PromptWords words={question.choiceWords[choice.value]} quran={color} style={{ color, fontSize: 19, fontWeight: right ? '700' : '400' }} />{missed ? ' · لم تخترها' : ''}</Text>
+                      : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · لم تخترها' : ''}</Text>}
                   {answered && !chipped && question.whereOf?.[choice.value] && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.whereOf[choice.value]}</Text>}
                   {answered && question.explains?.[choice.value] && (
                     <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>

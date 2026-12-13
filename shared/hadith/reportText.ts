@@ -76,6 +76,12 @@ export function reportWords(report: AppReport): { isnad?: Passage; words: Passag
   return { ...(report.isnad ? { isnad: cut(place, report.isnad) } : {}), words: report.moments.map(moment => cut(place, moment.text)) };
 }
 
+export function momentPiece(report: Pick<AppReport, 'url' | 'moments'>, moment: number, text: string): Passage {
+  const whole = report.moments[moment]?.text.trim() ?? '';
+  if (!text || !(whole.startsWith(text) || whole.endsWith(text))) throw new Error(`«${text.slice(0, 30)}» neither opens nor ends moment ${moment} of ${report.url}`);
+  return cut(citedPlace(report.url), text);
+}
+
 export function unitWords(told: UnitReport): { frame?: Passage; words: Passage[] } {
   const place = unitPlace(told);
   const { frame, fullText, statements } = told.report;
