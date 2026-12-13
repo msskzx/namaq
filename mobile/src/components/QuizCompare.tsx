@@ -83,7 +83,7 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
           <Bar name="تلميح" label="تلميح: حرف آخر من كل فراغ" onPress={hint} Icon={BookSearch} palette={palette} />
         </Buttons>}
       </ScrollView>
-      {!typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} />}
+      {!typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} empty={!typed.some(text => text.trim() !== '')} />}
     </View>
   );
 }

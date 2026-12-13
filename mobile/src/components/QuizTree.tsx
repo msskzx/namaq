@@ -127,7 +127,7 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
           <Bar name="تلميح" label="تلميح: حرف آخر من كل طرف فارغ" onPress={hint} Icon={BookSearch} palette={palette} />
         </View></UnderCard>}
       </ScrollView>
-      {!typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} />}
+      {!typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} empty={!values.some((text, index) => isAsked(question, index) && text.trim() !== '')} />}
     </View>
   );
 }

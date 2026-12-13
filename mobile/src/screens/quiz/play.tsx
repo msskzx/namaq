@@ -4,13 +4,14 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, ArrowRight, Check, Eraser, RotateCcw, Send } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, Eraser, RotateCcw, Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { emptyBranchAnswers } from '@shared/quiz/score';
 import ModalBar, { useLeave } from '@/ui/ModalBar';
 import { LinksOff } from '@/lib/linksOff';
 import { PageSheet, usePageSheet } from '@/components/QuizLook';
 import Button, { Row } from '@/ui/Button';
+import { CheckButton } from '@/components/QuizStrip';
 import Pager from '@/ui/Pager';
 import QuestionDots from '@/components/QuestionDots';
 import { QuizFeedback, QuizInputs } from '@/components/QuizTree';
@@ -131,7 +132,7 @@ export default function QuizPlay() {
           {!typing && <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 10, gap: 10, borderTopWidth: 1, borderColor: palette.rule }}>
             {!checked && (isTree(question) || isCompare(question)) && (
               <Row>
-                <Button variant="primary" Icon={Check} label="تحقق" onPress={() => update(check(run))} />
+                <CheckButton empty={!hasTyped(run)} onPress={() => update(check(run))} />
                 <Button Icon={Eraser} label="امسح" accessibilityLabel="مسح الإجابات" disabled={!hasTyped(run)} onPress={() => update(clearAnswers(run))} />
               </Row>
             )}
