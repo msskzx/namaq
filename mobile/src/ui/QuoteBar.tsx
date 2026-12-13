@@ -1,3 +1,4 @@
+import Fold, { FOLD_OVER } from '@/ui/Fold';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import EdgeBar from '@/ui/EdgeBar';
@@ -14,7 +15,11 @@ export default function QuoteBar({ pieces = [], by, isnad, tone, palette, size =
   children?: ReactNode }) {
   const body = <>
     {by ? <Text style={{ color: tone ?? palette.muted, fontSize: 14, textAlign: 'right' }}>{by}</Text> : null}
-    {isnad ? <Text style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text> : null}
+    {isnad ? (
+      <Fold long={isnad.length > FOLD_OVER} palette={palette}>
+        {lines => <Text numberOfLines={lines} style={{ color: palette.muted, fontSize: 15, lineHeight: 27, textAlign: 'right' }}>{isnad}</Text>}
+      </Fold>
+    ) : null}
     {children ?? <Text numberOfLines={lines} style={{ color: marked ? palette.green : palette.ink, fontSize: size, lineHeight: size * 1.7, textAlign: 'right' }}>
       {quoted ? <Text style={{ color: tone ?? palette.ink }}>« </Text> : null}
       {pieces.map((piece, i) => (piece.name ? <Text key={i} style={{ color: palette.ink, fontWeight: '700' }}>{piece.text}</Text>

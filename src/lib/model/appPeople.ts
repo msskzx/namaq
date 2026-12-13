@@ -1,17 +1,20 @@
 // The phone app's people (owner, 2026-11-18): the app reads only the new model, so a person is in the app once the
 // entry is converted under data/works. Each value keeps the book's words, its pages and who says it.
 // scripts/model/buildAppPeople.ts writes shared/data/tarajim/people.json; shared/tarajim.ts has the shape.
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bareName } from '@shared/tarajimLine';
-import { OTHER_WORKS, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
+import { OTHER_WORKS, PROPHET_NAME, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { identityRoot, loadIdentities, loadTitles, titleRoot } from '../catalog/identity';
 import type { Catalog } from '../catalog/types';
 import { loadModel } from './load';
 import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
 import { locateSpanRecord, renderSpanRecord } from './render';
 import { matchForm } from './span';
-import type { WorkFolder } from './types';
-import { quoteOf, sahihOfFact } from './sahihNotes';
+import type { SpanRecord, WorkFolder } from './types';
+import { loadStorePage } from '../history/sourceStore';
+import { quoteOf, sahihByNumber, sahihOfFact } from './sahihNotes';
+import type { SahihBook } from '../catalog/sahihText';
 import { sexesInText, type Sex } from './sexInText';
 
 const IBN = /^(?:ابن|بن|بنت|ابنة)$/u;
@@ -137,9 +140,12 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
   return {};
 }
 
-const LEAD_LIMIT = 70;
+export const VIRTUE_SAHIH_FILE = 'shared/data/tarajim/virtueSahih.json';
+const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number }> };
+export const VIRTUE_NOT_PRAISE_FILE = 'shared/data/tarajim/virtueNotPraise.json';
+const NOT_PRAISE = new Set(Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain));
 const OPENING_MARK = /[\s(«"]+$/u;
-const BRINGS_IN = { test: (gap: string) => strip(gap).length <= LEAD_LIMIT && !/[.؟!]/u.test(gap) };
+const PAGES_A_LEAD_RUNS = 2;
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
 
 // see docs/person-ties.md
@@ -148,6 +154,19 @@ export function cousinSide(entry: ProfileEntry, own: boolean): Pick<PersonLink, 
   const base: CousinSide = entry.word.kind === 'IBN_AMMA' || entry.word.kind === 'BINT_AMMA' ? 'amma' : 'amm';
   const ofLinked = own === (entry.word.of === 'object');
   return { kin: ofLinked || base === 'amm' ? base : 'khal' };
+}
+
+type Located = ReturnType<typeof locateSpanRecord>;
+
+// see docs/person-tarjama.md
+function reportLead(root: string, folder: WorkFolder, chain: SpanRecord, first: SpanRecord, said: Located, told: Located): string | undefined {
+  if (said.key === told.key) return said.end <= told.start ? said.body.slice(said.start, told.start) : undefined;
+  const [fromPage, toPage] = [Number(chain.page), Number(first.page)];
+  if (!(toPage > fromPage && toPage - fromPage <= PAGES_A_LEAD_RUNS)) return undefined;
+  const witness = folder.witnesses.find((w) => w.edition === chain.edition)!;
+  const between = Array.from({ length: toPage - fromPage - 1 }, (_, i) => loadStorePage(root, witness.slug, chain.volume, String(fromPage + 1 + i))?.body);
+  if (between.some((body) => body == null)) return undefined;
+  return [said.body.slice(said.start), ...between, told.body.slice(0, told.start)].join(' ');
 }
 
 export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot))): AppPerson[] {
@@ -295,11 +314,11 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const chain = report?.isnadSpan ? from.spans.find((span) => span.id === report.isnadSpan) : undefined;
       const firstId = (entry.spanIds.length ? entry.spanIds : statement?.spans ?? [])[0];
       const first = firstId ? from.spans.find((span) => span.id === firstId) : undefined;
-      if (!chain || !first) return {};
+      if (!chain || !first || chain.layer !== 'MAIN' || first.layer !== 'MAIN' || chain.volume !== first.volume) return {};
       const folder = folderOf.get(entry.unit)!;
       const [said, told] = [locateSpanRecord(folder, chain, root), locateSpanRecord(folder, first, root)];
-      if (said.key !== told.key || said.end > told.start || !BRINGS_IN.test(said.body.slice(said.end, told.start))) return {};
-      return { isnad: arabicCommas(matchForm(said.body.slice(said.start, told.start)).replace(OPENING_MARK, '').trim()) };
+      const lead = reportLead(root, folder, chain, first, said, told);
+      return lead === undefined ? {} : { isnad: arabicCommas(matchForm(lead).replace(OPENING_MARK, '').trim()) };
     };
     // A report the Sahih gives, in its words (owner, 2026-11-25): virtues and what was revealed about him, the sayings
     // the page quotes; a name, a date or a tie stays al-Dhahabi's.
@@ -309,7 +328,11 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const ids = entry.spanIds.length ? entry.spanIds : from.statements.filter((s) => entry.statementIds.includes(s.id)).flatMap((s) => s.spans);
       const found = sahihOfFact(folderOf.get(entry.unit)!, ids.map((id) => from.spans.find((span) => span.id === id)!).filter(Boolean), entry.text, root)
         .find((one) => one.open);
-      return found?.open ? { sahih: [found.open, ...found.others].map(quoteOf) } : {};
+      if (found?.open) return { sahih: [found.open, ...found.others].map(quoteOf) };
+      const read = VIRTUE_SAHIH.sayings[`${entry.unit}#${entry.assertionId}`];
+      const quote = read && sahihByNumber(read.book, read.n, entry.text);
+      if (read && !quote) throw new Error(`${entry.unit}#${entry.assertionId}: ${read.book} ${read.n} does not hold its words (${VIRTUE_SAHIH_FILE})`);
+      return quote ? { sahih: [quote] } : {};
     }
     const of = (predicate: ProfileEntry['predicate']) => entries.filter((entry) => entry.predicate === predicate);
     const facts = (predicate: ProfileEntry['predicate']) => of(predicate).map(fact);
@@ -396,7 +419,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       nameVariants: facts('name.variant'),
       titles,
       appearance: of('appearance').map((entry) => ({ ...fact(entry), ...leadOf(entry) })),
-      virtues: of('virtue').map((entry) => ({ ...fact(entry), ...isnadOf(entry) })),
+      virtues: of('virtue').filter((entry) => !NOT_PRAISE.has(`${entry.unit}#${entry.assertionId}`)).map((entry) => ({ ...fact(entry), ...isnadOf(entry) })).filter((one) => !one.by.includes(PROPHET_NAME) || one.sahih),
       islamAge: facts('islam.age'),
       died: { year: facts('died.year'), month: facts('died.month'), age: facts('died.age'), place: facts('died.place') },
       parents: merge(links('CHILD_OF')).map((parent) => (parent.sex ? parent : { ...parent, ...parentSex(parent, fullName ? nasabOf(fullName.text) : []) })),

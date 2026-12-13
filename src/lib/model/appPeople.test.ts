@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadCatalog } from '../catalog/loadCatalog';
 import { loadModel } from './load';
+import { loadStorePage } from '../history/sourceStore';
 import { locateSpanRecord } from './render';
 import { matchForm } from './span';
-import { appPeople, nasabOf, nominativeName, shortName } from './appPeople';
+import { appPeople, nasabOf, nominativeName, shortName, VIRTUE_NOT_PRAISE_FILE, VIRTUE_SAHIH_FILE } from './appPeople';
+import { PROPHET_NAME } from '@shared/tarajim';
 import { bareName } from '@shared/tarajimLine';
 
 describe('the phone app people', () => {
@@ -56,19 +58,44 @@ describe('the phone app people', () => {
     }
   }, 60_000);
 
-  it('shows a virtue\'s printed isnad above it, joined to the saying with no word of the page left out (owner, 2026-12-12)', async () => {
+  it('shows the whole report above a virtue, from its printed isnad, with no word of the pages left out (owner, 2026-12-12)', async () => {
     const folders = loadModel('.');
     const people = appPeople(await loadCatalog(), folders);
     const chained = people.flatMap((person) => person.virtues.filter((fact) => fact.isnad));
     expect(chained.length).toBeGreaterThan(0);
+    const flat = (text: string) => text.replace(/,/g, '،').replace(/[(«"]\s*/gu, '').replace(/\s+/gu, ' ').trim();
     for (const fact of chained) {
       const unit = (fact.id ?? '').split('#')[0];
       const folder = folders.find((one) => one.units.some((file) => file.unit.id === unit))!;
-      const pages = folder.units.find((file) => file.unit.id === unit)!.spans
-        .map((span) => matchForm(locateSpanRecord(folder, span, '.').body).replace(/,/g, '،').replace(/[(«"]\s*/gu, '').replace(/\s+/gu, ' '));
-      expect(fact.isnad!, fact.id).not.toMatch(/[.؟!]/u);
-      const run = `${fact.isnad!.replace(/\s+/gu, ' ')} ${fact.text.replace(/[(«"]\s*/gu, '').split(/\s+/u).slice(0, 2).join(' ')}`;
-      expect(pages.some((page) => page.includes(run)), `${fact.id}: ${run}`).toBe(true);
+      const spans = folder.units.find((file) => file.unit.id === unit)!.spans.filter((span) => span.layer === 'MAIN');
+      const witness = folder.witnesses.find((one) => one.edition === spans[0].edition)!.slug;
+      const numbers = spans.map((span) => Number(span.page));
+      const pages = Array.from({ length: Math.max(...numbers) - Math.min(...numbers) + 1 }, (_, i) => loadStorePage('.', witness, spans[0].volume, String(Math.min(...numbers) + i))?.body ?? '')
+        .map((body) => flat(matchForm(body)));
+      const joined = pages.map((_, i) => pages.slice(i, i + 3).join(' '));
+      const run = `${flat(fact.isnad!)} ${flat(fact.text).split(/\s+/u).slice(0, 2).join(' ')}`;
+      expect(joined.some((text) => text.includes(run)), `${fact.id}: ${run.slice(0, 80)}`).toBe(true);
+    }
+  }, 60_000);
+
+  it("shows a saying of the Prophet ﷺ on a person's page only in al-Bukhari's or Muslim's words (owner, 2026-12-12)", async () => {
+    const people = appPeople(await loadCatalog());
+    const sayings = people.flatMap((person) => person.virtues.filter((fact) => fact.by.includes(PROPHET_NAME)));
+    expect(sayings.length).toBeGreaterThan(0);
+    for (const fact of sayings) expect(fact.sahih?.length, fact.id).toBeGreaterThan(0);
+    const read = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, unknown> };
+    for (const id of Object.keys(read.sayings)) expect(sayings.some((fact) => fact.id === id), id).toBe(true);
+  }, 60_000);
+
+  it('leaves out of «مناقبه» each line the owner read as no praise, and each one names a virtue in the model', async () => {
+    const plain = Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain);
+    const virtues = new Set(loadModel('.').flatMap((folder) => folder.units.flatMap((unit) => unit.assertions
+      .filter((assertion) => assertion.predicate === 'virtue').map((assertion) => `${unit.unit.id}#${assertion.id}`))));
+    const shown = appPeople(await loadCatalog()).flatMap((person) => person.virtues.map((fact) => fact.id));
+    expect(plain.length).toBeGreaterThan(0);
+    for (const id of plain) {
+      expect(virtues.has(id), id).toBe(true);
+      expect(shown, id).not.toContain(id);
     }
   }, 60_000);
 
