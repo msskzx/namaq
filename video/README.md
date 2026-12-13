@@ -27,4 +27,4 @@ The timeline is short, as social videos are (owner, 2026-12-13: under 30 seconds
 
 The video carries only the scene's wind and wave sound (`mobile/assets/sea-ambience.wav`), at the level the app plays it on each page, rising and falling at the app's rates (`useAmbience`). There is no recitation: the recordings the app streams are not licensed for sharing, and the owner will record the ayah himself.
 
-ffmpeg encodes H.264 at about 14 Mbps with light grain, so the dark sky does not band, and AAC sound at 192 kbps.
+ffmpeg encodes H.264 at about 14 Mbps in limited-range BT.709 (the screenshots are full-range JPEG, which some apps play with shifted dark tones), with light grain so the dark sky does not band, and AAC sound at 192 kbps.
