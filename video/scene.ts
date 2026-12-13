@@ -12,4 +12,4 @@ export const pages = DARK_SEA_STEPS.map((step, i) => ({
   parts: step.parts?.length ?? 0,
 }));
 
-export const outro = { code: OUTRO, logo: logoUrl(dark.ink, dark.accent), paper: dark.paper, ink: dark.ink, muted: dark.muted, ui: `"${UI_FONT}"` };
+export const outro = { code: OUTRO, logo: logoUrl(dark.ink), paper: dark.paper, ink: dark.ink, muted: dark.muted, ui: `"${UI_FONT}"` };
