@@ -12,7 +12,7 @@ export default function IconTile({ label, Icon, onPress, palette, wide = false, 
   if (wide) return (
     <Card palette={palette} onPress={onPress} accessibilityRole="link" accessibilityLabel={label}
       style={{ width: '100%', minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-      <Icon size={30} color={palette.accent} strokeWidth={1.75} />
+      <Icon size={30} color={palette.ink} strokeWidth={1.75} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 18, textAlign: 'right' }}>{label}</Text>
         {line ? <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{line}</Text> : null}
@@ -22,7 +22,7 @@ export default function IconTile({ label, Icon, onPress, palette, wide = false, 
   return (
     <Card palette={palette} gap={10} onPress={onPress} accessibilityRole="link" accessibilityLabel={label}
       style={{ flexBasis: '47%', flexGrow: 1, ...(line ? { minHeight: 132 } : { height: 112 }), alignItems: 'center', justifyContent: 'center' }}>
-      <Icon size={30} color={palette.accent} strokeWidth={1.75} />
+      <Icon size={30} color={palette.ink} strokeWidth={1.75} />
       <View style={{ gap: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{label}</Text>
         {line ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>{line}</Text> : null}

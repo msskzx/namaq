@@ -24,11 +24,12 @@ import { SAHIH, fortyOf, isSahihSlug, rememberOpened, useLinkedHadith, useSahihT
 import { SahihDownload, SahihHadithView, SahihHead } from '@/components/Sahih';
 import HadithBooks, { openRecord } from '@/components/HadithBooks';
 import OpenButton from '@/ui/OpenButton';
+import PrevNext, { type Step } from '@/ui/PrevNext';
 import { compilerOf, recordedIn } from '@shared/hadith';
 import { useWebScrollEnd } from '@/lib/hooks/useWebScrollEnd';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-function SahihPage({ book, hadith, width, above, palette }: { book: SahihIndex; hadith: SahihHadith; width?: number; above?: ReactNode; palette: Palette }) {
+function SahihPage({ book, hadith, width, above, steps, palette }: { book: SahihIndex; hadith: SahihHadith; width?: number; above?: ReactNode; steps?: { before?: Step; after?: Step }; palette: Palette }) {
   const onScroll = useShrinkOnScroll();
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
@@ -57,6 +58,7 @@ function SahihPage({ book, hadith, width, above, palette }: { book: SahihIndex; 
           ))}
         </View>
       )}
+      {steps && <PrevNext before={steps.before} after={steps.after} />}
     </ScrollView>
   );
 }
@@ -109,6 +111,10 @@ export default function HadithSahihScreen() {
   const layout = useCallback((_: unknown, i: number) => ({ length: width, offset: width * i, index: i }), [width]);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const topSpace = useTopBarSpace();
+  const step = (i: number, which: string): Step | undefined => (book && all[i] ? {
+    name: `الحديث ${which}`, label: `${book.title} ${num(all[i].n)}`,
+    onPress: () => { list.current?.scrollToIndex({ index: i, animated: true }); setIndex(i); },
+  } : undefined);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} />
@@ -123,7 +129,7 @@ export default function HadithSahihScreen() {
             keyExtractor={item => String(item.n)} getItemLayout={layout} initialScrollIndex={start}
             initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3}
             onMomentumScrollEnd={settle} onScroll={scrolled} scrollEventThrottle={32} onScrollToIndexFailed={() => {}}
-            renderItem={({ item }) => <SahihPage book={book} hadith={item} width={width} palette={palette} />} />}
+            renderItem={({ item, index: i }) => <SahihPage book={book} hadith={item} width={width} steps={{ before: step(i - 1, 'السابق'), after: step(i + 1, 'التالي') }} palette={palette} />} />}
         </View>}
     </View>
   );

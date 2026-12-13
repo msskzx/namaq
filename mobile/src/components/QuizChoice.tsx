@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import Animated from 'react-native-reanimated';
+import { useMarkIn, useShake } from '@/ui/motion';
+import { useAnswerFeel } from '@/lib/hooks/useAnswerFeel';
+import { questionPoints } from '@shared/quiz/score';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
 import Card, { CardWithRow, UnderCard, useCardRow } from '@/ui/Card';
 import { Pressable, ScrollView, StyleSheet, View, type TextStyle } from 'react-native';
@@ -6,7 +10,8 @@ import { Check, Eye, Square, SquareCheck, X } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Button, { Row } from '@/ui/Button';
 import IconButton from '@/ui/IconButton';
-import CardStrip, { StripHalf } from '@/ui/CardStrip';
+import { CheckButton, CheckHalf, QUESTION_PAGE } from './QuizStrip';
+import CardStrip from '@/ui/CardStrip';
 import { alikeDiff, BOX_ASKED, FORGOT, isRightChoice, orders, PICKS, picksOf, recited, RECITED, ticks, type ChoiceQuestion } from '@shared/quiz/choiceKinds';
 import OrderTray from '@/ui/OrderTray';
 import { SurahSheet } from './OrderSurah';
@@ -94,11 +99,24 @@ type ChoiceProps = React.ComponentProps<typeof ChoiceBody>;
 export default function QuizChoice(props: ChoiceProps) {
   if (props.scroll === false || orders(props.question)) return <ChoiceBody {...props} />;
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
       <CardWithRow palette={props.palette} pad={0} clip><ChoiceBody {...props} scroll={false} /></CardWithRow>
     </ScrollView>
   );
 }
+
+function Shaken({ wrong, children }: { wrong: boolean; children: React.ReactNode }) {
+  return <Animated.View style={useShake(wrong)}>{children}</Animated.View>;
+}
+
+function MarkIn({ shown, children }: { shown: boolean; children: React.ReactNode }) {
+  return <Animated.View style={useMarkIn(shown)}>{children}</Animated.View>;
+}
+
+const fullMarks = (question: ChoiceQuestion, picked: string | undefined) => {
+  const { earned, total } = questionPoints(question, picked);
+  return total > 0 && earned === total;
+};
 
 function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header, palette, scroll = true, pen, onWrite, written, onLook, costs, lookTop, onTicks, opens = false }: {
   question: ChoiceQuestion; picked?: string; shown: boolean; onPick?: (value: string) => void; onReveal?: () => void;
@@ -136,6 +154,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const passage = answered && question.wholePassage ? question.wholePassage : question.passage;
   const pieces = answered && question.wholeWords ? question.wholeWords : question.passageWords;
   const submit = () => onPick?.(several ? joined(ticked) : ticked[0] ?? '');
+  const empty = ticked.length === 0;
   const stripped = !answered && !!onPick && (several || single || lookable(question.look));
   const pairable = single && !question.quranChoices && !question.explains && !question.choiceWords;
   const mushaf = !!question.ayahKey && !!onOpen;
@@ -149,6 +168,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const diff = alike && question.quran ? alikeDiff(question.quran, alike.words) : undefined;
   const name = (value: string) => question.choices.find(choice => choice.value === value)?.labelArabic ?? '';
   const [card, setCard] = useState<number | null>(null);
+  useAnswerFeel(answered, answered && fullMarks(question, picked));
   if (orders(question)) return (
     <View style={{ flex: scroll ? 1 : undefined, paddingBottom: scroll ? 0 : 12 }}>
       <OrderTray key={question.key} question={question} picked={picked} palette={palette} pinned={scroll}
@@ -221,11 +241,11 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
             const color = right ? palette.green : wrong ? palette.miss : missed ? palette.amber : palette.ink;
             const Box = chosen ? SquareCheck : Square;
             return (
-              <Pressable key={choice.value} disabled={answered || !onPick}
+              <Shaken key={choice.value} wrong={wrong}><Pressable disabled={answered || !onPick}
                 onPress={() => (several ? toggle(choice.value) : single ? select(choice.value) : onPick?.(choice.value))} accessibilityRole="button" accessibilityLabel={answered && question.explains?.[choice.value] ? `${choice.labelArabic} معنى ${question.explains[choice.value].quote}، ${question.explains[choice.value].where}`
                 : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : choice.labelArabic}
                 aria-checked={several ? chosen : undefined} aria-selected={several ? undefined : chosen || selected} aria-disabled={answered}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: right || wrong || missed ? color : selected ? palette.markEdge : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped && (right || wrong) ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: right || wrong || missed ? color : selected ? palette.markEdge : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
                   ...(chipped ? { ...CARD, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: selected ? bandTone(palette, 'mark') : pressed ? palette.paperDeep : 'transparent' })}>
                 <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices
@@ -241,8 +261,8 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
                   )}
                 </View>
                 {several ? <Box size={22} color={chosen ? color : palette.rule} />
-                  : right ? <Check size={MARK_SIZE} color={color} /> : wrong ? <X size={MARK_SIZE} color={color} /> : null}
-              </Pressable>
+                  : <MarkIn shown={right || wrong}>{right ? <Check size={MARK_SIZE} color={color} /> : wrong ? <X size={MARK_SIZE} color={color} /> : null}</MarkIn>}
+              </Pressable></Shaken>
             );
           })}
         </View>
@@ -261,7 +281,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
         <View style={{ paddingHorizontal: 16, gap: 4 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {lookable(question.look) && <LookButton look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
-            {(several || single) && <Button variant="primary" Icon={Check} label="تحقق" onPress={submit} />}
+            {(several || single) && <CheckButton empty={empty} onPress={submit} />}
           </View>
           {costs && lookable(question.look) && <LookCost palette={palette} />}
         </View>
@@ -292,7 +312,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
       {inRow && (stripped
         ? <CardStrip label="أدوات السؤال">
           {lookable(question.look) && <LookButton half look={question.look} onLook={onLook} palette={palette} top={lookTop} />}
-          {(several || single) && <StripHalf filled rule={lookable(question.look)} Icon={Check} name="تحقق" label="تحقق" color={palette.accent} on={false} onPress={submit} />}
+          {(several || single) && <CheckHalf empty={empty} rule={lookable(question.look)} onPress={submit} />}
         </CardStrip>
         : !question.map && <View />)}
     </Box>

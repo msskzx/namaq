@@ -236,10 +236,10 @@ export function SearchResults({ groups, open, onOpen, onPick, palette }: {
               accessibilityLabel={open ? `${title}: أغلق` : more ? `${title}: عرض الكل` : title}
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Icon size={20} color={palette.accent} />
+                <Icon size={20} color={palette.ink} />
                 <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700' }}>{title}</Text>
               </View>
-              {open ? <ChevronDown size={22} color={palette.accent} /> : more ? <ChevronLeft size={22} color={palette.accent} /> : null}
+              {open ? <ChevronDown size={22} color={palette.ink} /> : more ? <ChevronLeft size={22} color={palette.ink} /> : null}
             </Pressable>
             {shown.map(hit => <HitRow key={hitKey(hit)} hit={hit} palette={palette} onWord={id => setWord([id])} onPick={onPick} />)}
             {open && group.hits.length > GROUP_MAX && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center', marginTop: 6 }}>{`أول ${num(GROUP_MAX)} نتيجة، زد كلمة لتضييق البحث.`}</Text>}

@@ -9,7 +9,7 @@ export default function PostHead({ Icon, title, sub, palette, open }: { Icon: (p
   const head = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 }}>
       <View style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.paper, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon size={18} color={palette.accent} />
+        <Icon size={18} color={palette.ink} />
       </View>
       <View style={{ flex: 1 }}>
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right' }}>{title}</Text>

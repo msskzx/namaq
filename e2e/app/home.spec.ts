@@ -114,15 +114,16 @@ test.describe('a new user', () => {
       const strip = card.getByRole('toolbar', { name: 'أدوات السؤال' });
       await expect(strip.getByRole('button', { name: /^تلميح/ })).toHaveCount(1);
       await expect(row.getByRole('button', { name: /^(تلميح|تحقق)/ })).toHaveCount(0);
-      // «تحقق» with nothing typed shows the answer (owner, 2026-11-21).
-      await strip.getByRole('button', { name: 'تحقق', exact: true }).click();
+      // With nothing typed the half reads «أظهر الجواب» and shows the answer (owner, 2026-11-21; named 2026-12-13, option ب).
+      await expect(strip.getByRole('button', { name: 'تحقق', exact: true })).toHaveCount(0);
+      await strip.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
       // Answered, the matrix draws no frame of its own, and its buttons join the same row.
       await expect(row.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
       await expect(card.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(0);
       expect(await boxes()).toBe(0);
       // Owner, 2026-12-05: answered, the row had two shares and a second open drawn as a link out of the app. The card's
       // own open and share stand for the matrix's.
-      await expect(row.getByRole('button', { name: /^(شارك البطاقة|مشاركة)$/ })).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^(شارك البطاقة|شارك)$/ })).toHaveCount(1);
       await expect(row.getByRole('button', { name: /^افتح/ })).toHaveCount(1);
     });
 
@@ -443,8 +444,8 @@ test.describe('a new user', () => {
       await page.mouse.move(195, 500);
       await expect(async () => {
         await page.mouse.wheel(0, 3000);
-        // Enough questions drawn: each unanswered one has «تحقق» under it (owner, 2026-11-22).
-        expect(await page.getByRole('button', { name: 'تحقق', exact: true }).count()).toBeGreaterThan(24);
+        // Enough questions drawn: each unanswered one has «أظهر الجواب» until a choice is made (owner, 2026-12-13).
+        expect(await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).count()).toBeGreaterThan(24);
       }).toPass({ timeout: 40_000 });
       for (const name of kinds) if (await page.getByRole('heading', { name, exact: true }).count()) seen.add(name);
       if (seen.size === kinds.length) break;
@@ -459,7 +460,7 @@ test.describe('a new user', () => {
       // The hifz questions take turns, so «في أي سورة؟» is among the first three.
       await open(page, '/');
       await expect(page.getByRole('heading', { name: 'في أي سورة؟', exact: true }).first()).toBeAttached({ timeout: 20_000 });
-      const card = page.getByRole('heading', { name: 'في أي سورة؟', exact: true }).first().locator('xpath=ancestor::div[.//*[@aria-label="تحقق" or @aria-label="افتح ما يشرح الجواب"]][1]');
+      const card = page.getByRole('heading', { name: 'في أي سورة؟', exact: true }).first().locator('xpath=ancestor::div[.//*[@aria-label="تحقق" or @aria-label="أظهر الجواب" or @aria-label="افتح ما يشرح الجواب"]][1]');
       await card.scrollIntoViewIfNeeded();
       await expect(card.getByText(/[٠-٩]+$/).first()).toBeAttached();
       const openAnswer = card.getByRole('button', { name: 'افتح ما يشرح الجواب' });
@@ -487,13 +488,13 @@ test.describe('a new user', () => {
       await open(page, '/');
       const head = page.getByRole('heading', { name: 'ما اللقب؟', exact: true }).first();
       await expect(head).toBeAttached({ timeout: 20_000 });
-      const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
+      const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق" or @aria-label="أظهر الجواب"]][1]');
       await card.getByRole('button').filter({ hasText: /\S/, hasNot: page.getByRole('heading') }).first().click();
       await card.getByRole('button', { name: 'تحقق', exact: true }).click();
       const post = head.locator('xpath=ancestor::div[.//*[@aria-label="شارك البطاقة"]][1]');
       await post.getByRole('button', { name: 'شارك البطاقة' }).first().click();
       await expect(page.getByLabel('الصورة', { exact: true })).toBeVisible({ timeout: 20_000 });
-      await expect(page.getByRole('button', { name: 'مشاركة كصورة' })).toBeEnabled();
+      await expect(page.getByRole('button', { name: 'شارك كصورة' })).toBeEnabled();
     });
   });
 
@@ -510,7 +511,7 @@ test.describe('a new user', () => {
         await expect(head).toBeAttached({ timeout: 1000 });
         await expect(quiz).toBeAttached({ timeout: 1000 });
       }).toPass({ timeout: 30_000 });
-      await expect(quiz.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]').getByText('مختار الصحاح', { exact: false }).first()).toBeAttached();
+      await expect(quiz.locator('xpath=ancestor::div[.//*[@aria-label="تحقق" or @aria-label="أظهر الجواب"]][1]').getByText('مختار الصحاح', { exact: false }).first()).toBeAttached();
       await head.scrollIntoViewIfNeeded();
       await expect(page.getByLabel(/^المادة [ء-ي]/).first()).toBeAttached();
       await page.getByRole('button', { name: 'افتح المادة' }).first().click();
@@ -801,7 +802,7 @@ test.describe('the nasab fill card', () => {
       await page.mouse.wheel(0, 2000);
       await expect(head).toBeAttached({ timeout: 1000 });
     }).toPass({ timeout: 30_000 });
-    const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
+    const card = head.locator('xpath=ancestor::div[.//*[@aria-label="تحقق" or @aria-label="أظهر الجواب"]][1]');
     await card.scrollIntoViewIfNeeded();
     const line = card.getByLabel(/^النسب: /);
     await expect(line).toHaveAttribute('aria-label', /^النسب: .+ (بن|بنت) فراغ( |$)/);
@@ -821,7 +822,7 @@ test.describe('balagha terms in the feed', () => {
   test('a «ما الأسلوب؟» card, once answered, opens each choice\'s definition in a sheet with a way to its page', async ({ page }) => {
     await open(page, '/');
     await expect(page.getByRole('heading', { name: 'ما الأسلوب؟', exact: true }).first()).toBeAttached({ timeout: 20_000 });
-    const card = page.getByRole('heading', { name: 'ما الأسلوب؟', exact: true }).first().locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
+    const card = page.getByRole('heading', { name: 'ما الأسلوب؟', exact: true }).first().locator('xpath=ancestor::div[.//*[@aria-label="تحقق" or @aria-label="أظهر الجواب"]][1]');
     await card.scrollIntoViewIfNeeded();
     await expect(page.getByRole('button', { name: /^تعريف / })).toHaveCount(0);
     await card.getByRole('button').filter({ hasText: /\S/, hasNot: page.getByRole('heading') }).first().click();

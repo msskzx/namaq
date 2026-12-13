@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import { makeMutable } from 'react-native-reanimated';
-import { runWhenIdle } from './idle';
+import { inTurn, runWhenIdle } from './idle';
 import { besideSlot, slotOf } from './tabSlide';
 
 export * from './tabSlide';
@@ -25,5 +25,6 @@ export function holdTabSwipe(on: boolean) {
 const READY_AFTER = 1500;
 
 export function readyBeside(tab: string, preload: (tab: string) => void) {
-  runWhenIdle(besideSlot(slotOf(tab)).map(beside => () => preload(beside)), READY_AFTER, 'tabs: get the tabs beside ready');
+  const ready = (beside: string) => () => inTurn(finish => { preload(beside); finish(); });
+  runWhenIdle(besideSlot(slotOf(tab)).map(ready), READY_AFTER, 'tabs: get the tabs beside ready');
 }

@@ -12,9 +12,9 @@ import { openCompare } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 import { type Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords, RowItem } from './quran/text/AyahFlow';
-import QuizStrip from './QuizStrip';
+import QuizStrip, { QUESTION_PAGE } from './QuizStrip';
 import IconButton from '@/ui/IconButton';
-import Card, { UnderCard, useCardRow } from '@/ui/Card';
+import Card, { CardWithRow, UnderCard, useCardRow } from '@/ui/Card';
 import OpenButton from '@/ui/OpenButton';
 import { BlankBoxes } from './quran/text/WriteBoxes';
 import { useWriteBlanks } from './recite/useRecite';
@@ -51,9 +51,10 @@ function Bar({ name, label, onPress, Icon }: { name: string; label: string; onPr
 const Buttons = ({ children }: { children: React.ReactNode }) =>
   <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>{children}</View></UnderCard>;
 
-export function CompareInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit, onCheck }: { question: Asked; typed: string[]; onType: (blank: number, text: string) => void; palette: Palette; header?: React.ReactNode;
+export function CompareInputs({ question, typed, onType, palette, header, hints: kept, onHints, onFit, onCheck, row }: { question: Asked; typed: string[]; onType: (blank: number, text: string) => void; palette: Palette; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
   onCheck?: () => void;
+  row?: React.ReactNode;
   onFit?: OnFit;
 }) {
   const fit = useFitReport(onFit);
@@ -66,24 +67,36 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
   const write = useWriteBlanks({ id: `${ask.card}:${ask.asked.key}`, blanks, texts: typed, onType });
   const typing = useKeyboardShown();
   const hint = () => (onHints ?? setOwn)(addCompareHint(ask, typed, hints));
+  const lines = (
+    <View style={{ gap: 10, padding: 12 }}>
+      <Line line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>
+      <Line line={ask.asked} palette={palette}>
+        {pieces.map((piece, i) => 'given' in piece
+          ? wordsOf(ask.asked, piece.given, palette, String(i))
+          : <RowItem key={i}><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>)}
+      </Line>
+    </View>
+  );
+  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} empty={!typed.some(text => text.trim() !== '')} />;
+  if (row !== undefined) return (
+    <View style={{ flex: 1 }}>
+      {write.field}
+      <ScrollView {...fit} style={{ flex: 1 }} contentContainerStyle={QUESTION_PAGE} keyboardShouldPersistTaps="handled">
+        <CardWithRow palette={palette} pad={0} clip row={row}>{header}{lines}{strip}</CardWithRow>
+      </ScrollView>
+    </View>
+  );
   return (
     <View style={{ flex: 1 }}>
       {write.field}
       <ScrollView {...fit} style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
         {header}
-        <View style={{ gap: 10, padding: 12 }}>
-          <Line line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>
-          <Line line={ask.asked} palette={palette}>
-            {pieces.map((piece, i) => 'given' in piece
-              ? wordsOf(ask.asked, piece.given, palette, String(i))
-              : <RowItem key={i}><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>)}
-          </Line>
-        </View>
+        {lines}
         {!typing && !onCheck && <Buttons>
           <Bar name="تلميح" label="تلميح: حرف آخر من كل فراغ" onPress={hint} Icon={BookSearch} palette={palette} />
         </Buttons>}
       </ScrollView>
-      {!typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} />}
+      {strip}
     </View>
   );
 }

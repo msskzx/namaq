@@ -124,10 +124,10 @@ export default function ShareSheet() {
           </Text>
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 12, minHeight: 72, backgroundColor: palette.paper }}>
-          <IconButton name="شارك" Icon={Send} label={shots ? 'مشاركة هذه الصورة' : 'مشاركة كصورة'} onPress={() => shownShot && void shareImageFile(shownShot.uri)} round big disabled={!shownShot} />
+          <IconButton name="شارك" Icon={Send} label={shots ? 'شارك هذه الصورة' : 'شارك كصورة'} onPress={() => shownShot && void shareImageFile(shownShot.uri)} round big disabled={!shownShot} />
           {paged && <IconButton centre={roundCentre(true)} name="احفظ" Icon={ImageDown} label="احفظ الصور في الجهاز" onPress={saveAll} tone="ink" disabled={!shots || saved === 'saving'} />}
-          {request?.onVideo && <IconButton centre={roundCentre(true)} name="فيديو" label="مشاركة كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
-          {request?.onPageVideo && <IconButton centre={roundCentre(true)} name="فيديو الصفحة" label="مشاركة الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}
+          {request?.onVideo && <IconButton centre={roundCentre(true)} name="فيديو" label="شارك كفيديو" onPress={() => video(request.onVideo)} Icon={Clapperboard} tone="ink" />}
+          {request?.onPageVideo && <IconButton centre={roundCentre(true)} name="فيديو الصفحة" label="شارك الصفحة كفيديو" onPress={() => video(request.onPageVideo)} Icon={ListVideo} tone="ink" />}
         </View>
       </View>
     </FullScreen>

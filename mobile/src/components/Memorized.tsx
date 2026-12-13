@@ -113,8 +113,10 @@ export function MemorizedSetting({ palette }: { palette: Palette }) {
       <SettingRow Icon={BookOpenCheck} title="ما أحفظه" value={memorizedLabel(memorized)} palette={palette}>
         <MemorizedPicker palette={palette} />
       </SettingRow>
-      <Toggle on={questions} onChange={memorizedQuestions.write} label="الأسئلة مما أحفظ فقط" palette={palette} />
-      <Toggle on={prefer} onChange={memorizedPrefer.write} label="قدّم ما أحفظه في التأمل" palette={palette} />
+      {memorized && <>
+        <Toggle on={questions} onChange={memorizedQuestions.write} label="الأسئلة مما أحفظ فقط" palette={palette} />
+        <Toggle on={prefer} onChange={memorizedPrefer.write} label="قدّم ما أحفظه في التأمل" palette={palette} />
+      </>}
     </View>
   );
 }
@@ -128,7 +130,7 @@ export function MemorizedPrompt({ palette }: { palette: Palette }) {
     <>
       <Card palette={palette} dashed pad={12} gap={8}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <BookOpenCheck size={20} color={palette.accent} />
+          <BookOpenCheck size={20} color={palette.ink} />
           <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 17, fontWeight: '700', textAlign: 'right' }}>ما الذي تحفظه؟</Text>
           <StandardButton kind="close" label="إغلاق" onPress={setMemorizedAsked} size="small" />
         </View>
