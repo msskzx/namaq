@@ -27,6 +27,7 @@ const SHORTEST = 2.2;
 const LONGEST = 5.5;
 const NIGHT_PARTS = 4.6;
 const END_HOLD = 4.5;
+const MEANING_HOLD = 1.2;
 const OUTRO_FADE = 0.8;
 const OUTRO_HOLD = 2.6;
 const LOUDEST = 0.5;
@@ -44,7 +45,7 @@ async function sceneData() {
 }
 
 const readTime = page => Math.min(LONGEST, Math.max(SHORTEST, 0.8 + page.text.replace(/\s+/g, '').length / READ_RATE));
-const holdFor = page => (page.layer === 'end' ? END_HOLD : readTime(page) + (page.parts ? NIGHT_PARTS : 0));
+const holdFor = page => ({ end: END_HOLD, meaning: MEANING_HOLD }[page.layer] ?? readTime(page) + (page.parts ? NIGHT_PARTS : 0));
 
 function timeline(pages) {
   const marks = [];
