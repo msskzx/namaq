@@ -49,7 +49,9 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf,
   const [width, setWidth] = useState(guess);
   const [, setKnown] = useState(0);
   const key = (piece: { text: string; bold: boolean }) => widthKey(piece, fontScale);
-  const unknown = [...new Map([...pieces, { text: ELLIPSIS, bold: false }].filter(piece => !widths.has(key(piece))).map(piece => [key(piece), piece])).values()];
+  const tails = pieces.map(piece => (band?.(piece) ? null : tailOf?.(piece) ?? null));
+  const parts = tails.flatMap(tail => (tail ? [tail.head, tail.tail] : []));
+  const unknown = [...new Map([...pieces, ...parts, { text: ELLIPSIS, bold: false }].filter(piece => !widths.has(key(piece))).map(piece => [key(piece), piece])).values()];
   const learn = (piece: { text: string; bold: boolean }) => (event: LayoutChangeEvent) => {
     widths.set(key(piece), event.nativeEvent.layout.width);
     setKnown(widths.size);
@@ -58,7 +60,6 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf,
   const line = size * FLOW_LINE * fontScale;
   const sized = (piece: { text: string; bold: boolean }) => ((widths.get(key(piece)) ?? 0) * size) / BASE;
   const span = (from: number, to: number) => pieces.slice(from, to).reduce((sum, piece) => sum + sized(piece), 0) + (to - from - 1) * gap;
-  const tails = pieces.map(piece => (band?.(piece) ? null : tailOf?.(piece) ?? null));
   const toneAt = (at: number) => band?.(pieces[at]) ?? (tails[at] ? band?.(tails[at].head) : undefined);
   const ready = !unknown.length && width > 0;
   const starts = ready ? paragraphs(pieces).flatMap(([from, to]) => breakLines(pieces.slice(from, to).map(sized), width, gap).map(at => at + from)) : [];
@@ -103,7 +104,7 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf,
                 const tail = tone ? tails[end - 1] : null;
                 const drawn = Array.from({ length: end - start }, (_, i) => [i > 0 && spacer(start + i),
                   <Fragment key={start + i}>{draw(tail && start + i === end - 1 ? tail.head : pieces[start + i], start + i)}</Fragment>]);
-                const basis = spread && end - start > 1 ? pieces.slice(start, end).reduce((sum, piece) => sum + sized(piece), 0) : undefined;
+                const basis = spread && end - start > 1 ? pieces.slice(start, end).reduce((sum, piece, i) => sum + sized(tail && start + i === end - 1 ? tail.head : piece), 0) : undefined;
                 const right = meets ? 0 : BAND_ROUND, left = meetsNext ? 0 : BAND_ROUND;
                 return [
                   k > 0 && (meets && before ? meeting(start, before, tone!) : spacer(start)),
