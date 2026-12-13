@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSharedValue } from 'react-native-reanimated';
 import { useBackButton } from '@/lib/hooks/useBackButton';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Text } from '@/ui/Text';
@@ -6,6 +7,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight, ChevronLeft, Eraser, RotateCcw, Send } from 'lucide-react-native';
 import { counted, num } from '@shared/quran/arabicNumber';
+import { feelAnswer } from '@/lib/haptics';
 import { emptyBranchAnswers } from '@shared/quiz/score';
 import ModalBar, { useAsk, useLeave } from '@/ui/ModalBar';
 import { LinksOff } from '@/lib/linksOff';
@@ -110,12 +112,13 @@ function QuestionPage({ run, at, palette, onOpen }: { run: SoloRun; at: number; 
   const checked = run.checked[at];
   const act = (step: (here: SoloRun) => SoloRun) => { const latest = getRun(); if (latest && !latest.submitted) setRun(step(goTo(latest, at))); };
   const top = <QuizPrompt question={question} palette={palette} />;
+  const checkHere = () => act(here => { const next = check(here); feelAnswer(questionState(next, at) === 'correct'); return next; });
   const clear = <Button Icon={Eraser} label="امسح" accessibilityLabel="مسح الإجابات" disabled={!hasTyped(run, at)} onPress={() => act(clearAnswers)} />;
   if (isCompare(question)) {
     return checked
       ? <CompareFeedback key={question.key} question={question} typed={run.typed[at]} palette={palette} header={top} hints={run.hints?.[at]} />
       : <CompareInputs key={question.key} question={question} typed={run.typed[at]} onType={(blank, text) => act(here => typeAnswer(here, blank, text))} palette={palette} header={top}
-        hints={run.hints?.[at] ?? {}} onHints={hints => act(here => setHints(here, hints))} onCheck={() => act(check)} row={clear} />;
+        hints={run.hints?.[at] ?? {}} onHints={hints => act(here => setHints(here, hints))} onCheck={checkHere} row={clear} />;
   }
   if (!isTree(question)) {
     return <QuizChoice key={question.key} question={question} picked={run.typed[at][0]} shown={!!run.shown?.[at]} palette={palette} header={top} onOpen={onOpen}
@@ -128,7 +131,7 @@ function QuestionPage({ run, at, palette, onOpen }: { run: SoloRun; at: number; 
   return checked
     ? <QuizFeedback key={question.key} question={question} typed={run.typed[at]} palette={palette} names={surahNames} header={top} hints={run.hints?.[at]} />
     : <QuizInputs key={question.key} question={question} typed={run.typed[at]} onType={(node, text) => act(here => typeAnswer(here, node, text))} palette={palette} names={surahNames} header={top}
-      hints={run.hints?.[at] ?? {}} onHints={hints => act(here => setHints(here, hints))} onCheck={() => act(check)} row={clear} />;
+      hints={run.hints?.[at] ?? {}} onHints={hints => act(here => setHints(here, hints))} onCheck={checkHere} row={clear} />;
 }
 
 export default function QuizPlay() {
@@ -143,6 +146,7 @@ export default function QuizPlay() {
     blanks.length ? { title: `${blanksCount(blanks.length)} بلا إجابة`, text: 'بعد الإرسال لا تعود إليها.', stay: 'عُد إليها', go: 'أرسِل' } : null,
     () => { const latest = getRun(); if (latest && blanks.length) setRun(goTo(latest, blanks[0])); });
   const mushaf = usePageSheet();
+  const position = useSharedValue(run?.current ?? 0);
   useBackButton(leaving.ask);
   if (!run || run.questions.length === 0) {
     return (
@@ -162,7 +166,7 @@ export default function QuizPlay() {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <Text accessibilityLabel={`السؤال ${num(current + 1)} من ${num(run.questions.length)}`} style={{ color: palette.muted, fontSize: 15 }}>{`${num(current + 1)} من ${num(run.questions.length)}`}</Text>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <QuestionDots inBar states={run.questions.map((_, i) => questionState(run, i))} current={current} onPick={i => update(goTo(run, i))} palette={palette} />
+        <QuestionDots inBar states={run.questions.map((_, i) => questionState(run, i))} current={current} onPick={i => update(goTo(run, i))} palette={palette} position={position} />
       </View>
     </View>
   );
@@ -173,7 +177,7 @@ export default function QuizPlay() {
       {run.submitted ? <Results run={run} palette={palette} onOpen={mushaf.show} /> : (
         <>
           <Pager data={run.questions.map((_, i) => i)} index={current} onIndex={i => { const latest = getRun(); if (latest && !latest.submitted) setRun(goTo(latest, i)); }} keyOf={String}
-            renderPage={i => <QuestionPage run={run} at={i} palette={palette} onOpen={mushaf.show} />} />
+            renderPage={i => <QuestionPage run={run} at={i} palette={palette} onOpen={mushaf.show} />} progress={position} />
           {!typing && <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + 10, gap: 10, borderTopWidth: 1, borderColor: palette.rule }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Button Icon={ArrowRight} label="السابق" disabled={current === 0} onPress={() => update(goTo(run, current - 1))} />
