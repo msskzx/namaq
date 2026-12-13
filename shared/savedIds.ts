@@ -85,6 +85,7 @@ export const FEED_SAVES: Record<ListKind, Rule> = {
   tuhfa: whole('text', 'tuhfa:', INDEX),
   adhkar: whole('dhikr'),
   'hadith-term': whole('term', 'hadith:'),
+  'surah-topics': faceted('surah', 'topics'),
 };
 
 export const feedSaveId = (kind: ListKind, item: string) => savedId(FEED_SAVES[kind].ref(item));

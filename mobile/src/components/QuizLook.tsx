@@ -157,6 +157,7 @@ const DRAWN: Record<Exclude<QuizLook['view'], 'own'>, true> = {
 };
 
 export const lookable = (look: QuizLook | undefined): look is QuizLook => !!look && Object.hasOwn(DRAWN, look.view);
+export const inMushaf = (look: QuizLook) => look.view === 'page' || look.view === 'ayat';
 
 const bleed = { marginHorizontal: -16 } as const;
 

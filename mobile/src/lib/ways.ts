@@ -103,8 +103,8 @@ export const openUtility = (view: UtilityView, spot?: 'qibla') => {
 export const openAyahPage = (key: string, at?: string, word?: number) =>
   openInTab('/ayah', { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}) });
 
-export const openMushaf = (at: string, word?: number) =>
-  openInTab('/mushaf', { at, ...(word !== undefined ? { word: String(word) } : {}) });
+export const openMushaf = (at: string, word?: number, through?: string) =>
+  openInTab('/mushaf', { at, ...(word !== undefined ? { word: String(word) } : {}), ...(through && through !== at ? { through } : {}) });
 
 export const openProphetStory = (slug: string, event?: number) =>
   openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });

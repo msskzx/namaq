@@ -124,7 +124,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
       <IndexSheet open={phrase !== null} query={phrase} onClose={() => setPhrase(null)} onJump={to => openMushaf(to.key)} palette={palette} page={pageOfAyah(key) ?? 1} />
       <AyahSheet open={sheet} onClose={() => setSheet(null)} palette={palette} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
-      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openMushaf(`${s}:${a}`)} palette={palette} />
+      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, from, to) => openMushaf(`${s}:${from}`, undefined, `${s}:${to}`)} palette={palette} />
     </AyahMenuContext.Provider>
   );
 }

@@ -18,7 +18,7 @@ export const SAVED_GROUP_NAME: Record<SavedGroup, { many: string; one: string; f
 
 const KIND_GROUP: Record<SaveKind, SavedGroup> = {
   'note-tafsir': 'ayat', 'note-qiraat': 'ayat', 'note-irab': 'ayat', 'note-balagha': 'ayat', mashahid: 'ayat', opening: 'ayat', oath: 'ayat',
-  'surah-link': 'ayat', 'surah-aim': 'ayat',
+  'surah-link': 'ayat', 'surah-aim': 'ayat', 'surah-topics': 'ayat',
   hadith: 'hadith', recorded: 'hadith', bukhari: 'hadith', muslim: 'hadith', rajab: 'hadith', isnad: 'hadith', scene: 'hadith', 'hadith-scene': 'hadith',
   tarajim: 'people', tie: 'people', laqab: 'people', kunya: 'people', life: 'people', nasab: 'people', ties: 'people', lives: 'people', meet: 'people',
   ring: 'people', group: 'people',

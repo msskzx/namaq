@@ -20,7 +20,7 @@ import { hereRow } from '@/ui/hereRow';
 import { useDebounced } from '@/lib/hooks/useDebounced';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
-export type Jump = { page: number; key: string; mark: boolean };
+export type Jump = { page: number; key: string; mark: boolean; through?: string };
 
 const name = (surah: { number: number }) => surahName(surah.number);
 const join = (words: string[]) => words.map(word => `${quranText(word)} `).join('');
