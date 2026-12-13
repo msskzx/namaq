@@ -9,8 +9,9 @@ import corpus from '@shared/quran/quranText/corpus';
 import { isAsked } from '@shared/quiz/score';
 import { DEFAULT_SETTINGS } from '@shared/party/rules';
 import { QUIZ_LENGTHS } from '@shared/quiz/settings';
-import { availability, DEFAULT_SOLO, partyQuiz, check, cleanSolo, DEFAULT_LIST, goTo, hasAnswers, hasTyped, isTree, pick, questionState, reveal, setHints, soloScore, startSolo, submit, typeAnswer, type SoloRun } from './quiz';
+import { availability, blanksOf, missedOf, resultLines, retryMissed, DEFAULT_SOLO, partyQuiz, check, cleanSolo, DEFAULT_LIST, goTo, hasAnswers, hasTyped, isTree, pick, questionState, reveal, setHints, soloScore, startSolo, submit, typeAnswer, type SoloRun } from './quiz';
 import type { AskedBranchQuestion } from '@shared/quiz/branchQuestions';
+import { num } from '@shared/quran/arabicNumber';
 
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -112,6 +113,35 @@ describe('solo quiz on the phone', () => {
     expect(pick(run, 'other')).toBe(run);
     expect(questionState(run, run.current)).toBe('correct');
     expect(soloScore(submit(run)).points[run.current]).toEqual({ earned: 1, total: 1 });
+  });
+
+  it('leads the result with questions, not parts (UX audit fix 3: a 5-question quiz read «٠ من ١٤»)', () => {
+    let run = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
+    run = check(typeRight(goTo(run, 0)));
+    run = submit(check(goTo(run, 1)));
+    const { score, total } = soloScore(run);
+    const lines = resultLines(run);
+    expect(lines.questions).toBe('١ من ٥ أسئلة');
+    expect(lines.parts).toHaveLength(1);
+    expect(lines.parts[0].startsWith(`${num(score)} من `)).toBe(true);
+    expect(total).toBeGreaterThan(run.questions.length);
+  });
+
+  it('retries only the questions not fully right, fresh and unanswered', () => {
+    let run = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
+    run = submit(check(typeRight(goTo(run, 2))));
+    expect(missedOf(run)).toEqual([0, 1, 3, 4]);
+    const again = retryMissed(run);
+    expect(again.questions).toEqual(missedOf(run).map(i => run.questions[i]));
+    expect(again.submitted).toBe(false);
+    expect(again.questions.map((_, i) => questionState(again, i)).every(state => state === 'unanswered')).toBe(true);
+  });
+
+  it('lists as blank only questions neither typed nor checked, so «إرسال» asks only then (UX audit fix 4)', () => {
+    let run = startSolo(cleanSolo({ juzFrom: 30, juzTo: 30, length: 5 }), seeded(11));
+    run = check(goTo(run, 1));
+    run = typeRight(goTo(run, 3));
+    expect(blanksOf(run)).toEqual([0, 2, 4]);
   });
 
   it('shows a recited snippet\'s rest before its choices, and counts «نسيتها» as not had', () => {
