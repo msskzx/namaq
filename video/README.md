@@ -13,7 +13,7 @@ npm run render -- --seconds 5 --out test.mp4   # a short test clip, no closing f
 npm run render -- --encode-only # makes the MP4 again from the last filming's frames and sound levels (video/.work/)
 ```
 
-The video draws the sea at full detail unless `--half` is given. A cloud container has no graphics card, so there a full-detail frame takes about 2.6 s (close to 3 hours for the whole scene) and a half-detail frame about 0.5 s (about 35 minutes). On Linux the script asks Chromium for its software GPU (SwiftShader), since cloud containers have no graphics card; on a Mac it uses the real one, so it should be much faster there (not yet measured). Playwright needs its browser once (`npx playwright install chromium`); in a cloud container, point it at the one already installed with `CHROMIUM=/opt/pw-browsers/chromium`.
+The video draws the sea at full detail unless `--half` is given. A cloud container has no graphics card, so there a full-detail frame takes about 2.6 s (close to 3 hours for the whole scene) and a half-detail frame about 0.5 s (about 35 minutes). On Linux the script asks Chromium for its software GPU (SwiftShader), since cloud containers have no graphics card. On a Mac it asks for Metal (headless Chromium would otherwise pick SwiftShader there too), and a full-detail frame takes about 0.07 s, about 5 minutes for the whole scene on an M1. Playwright needs its browser once (`npx playwright install chromium`); in a cloud container, point it at the one already installed with `CHROMIUM=/opt/pw-browsers/chromium`.
 
 ## How it films
 
