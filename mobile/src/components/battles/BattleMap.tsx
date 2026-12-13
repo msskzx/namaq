@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import land from '@shared/data/battles/land.json';
-import { clearOfPins, frameOf, LABEL_HALO, landPath, MAP_MARK, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
+import { clearOfPins, coastFrame, LABEL_HALO, landPath, MAP_MARK, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
 import { LANDMARKS, PLACES } from '@shared/battles/places';
 import type { Palette } from '@/lib/theme';
 import TapRow from '@/ui/TapRow';
@@ -38,7 +38,7 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
   const boxKey = fixed?.join(',');
   const drawing = useMemo(() => {
     if (!width) return null;
-    const box = fixed ?? frameOf([...places.map(place => place.at), ...cities.map(city => city.at)], aspect);
+    const box = fixed ?? coastFrame([...places.map(place => place.at), ...cities.map(city => city.at)], aspect, land as unknown as LonLat[][]);
     const { height, at } = projector(box, width);
     const order: PinLook[] = ['found', 'right', 'wrong', 'lit', 'selected', 'choice', 'quiet'];
     const pins = order.flatMap(look => pinsOf(places.filter(place => (place.look ?? 'lit') === look)

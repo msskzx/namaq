@@ -42,6 +42,43 @@ export function frameOf(places: readonly LonLat[], aspect: number, least = 3): B
   return [lon - wide / squeeze / 2, lat - tall / 2, lon + wide / squeeze / 2, lat + tall / 2];
 }
 
+const WIDEN = 1.25;
+const MOST_SPAN = 40;
+export const MOST_LAND = 0.95;
+const GRID = 16;
+
+const holds = (ring: readonly LonLat[], [x, y]: LonLat) => {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+};
+
+export function landShare(land: readonly (readonly LonLat[])[], [west, south, east, north]: Box): number {
+  const near = land.filter(ring => ring.some(([lon]) => lon >= west) && ring.some(([lon]) => lon <= east) && ring.some(([, lat]) => lat >= south) && ring.some(([, lat]) => lat <= north));
+  let ground = 0;
+  for (let i = 0; i < GRID; i++) {
+    for (let j = 0; j < GRID; j++) {
+      const point: LonLat = [west + ((i + 0.5) * (east - west)) / GRID, south + ((j + 0.5) * (north - south)) / GRID];
+      if (near.filter(ring => holds(ring, point)).length % 2 === 1) ground++;
+    }
+  }
+  return ground / (GRID * GRID);
+}
+
+export function coastFrame(places: readonly LonLat[], aspect: number, land: readonly (readonly LonLat[])[], least = 3): Box {
+  let span = least;
+  let box = frameOf(places, aspect, span);
+  while (landShare(land, box) > MOST_LAND && span < MOST_SPAN) {
+    span *= WIDEN;
+    box = frameOf(places, aspect, span);
+  }
+  return box;
+}
+
 export function projector([west, south, east, north]: Box, width: number) {
   const squeeze = Math.cos((((south + north) / 2) * Math.PI) / 180);
   const scale = width / ((east - west) * squeeze);
