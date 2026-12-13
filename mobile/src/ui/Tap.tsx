@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Pressable, type GestureResponderEvent } from 'react-native';
 import { slopFor, type Slop } from './tapSize';
+import { tabSlide } from '@/lib/tabSwipe';
 
 const SLOP = 10;
 
@@ -24,6 +25,7 @@ export function Tap({ onPressIn, onPress, onLayout, hitSlop, ...rest }: React.Co
       onPress={onPress ? event => {
         const from = start.current, to = point(event);
         start.current = null;
+        if (tabSlide.drag.get() !== 0) return;
         if (!from || !to || Math.hypot(to.x - from.x, to.y - from.y) <= SLOP) onPress(event);
       } : undefined} />
   );
