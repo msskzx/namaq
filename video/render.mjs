@@ -175,7 +175,7 @@ async function encode(gains) {
   execFileSync('ffmpeg', ['-v', 'error', '-y',
     '-framerate', String(FPS), '-i', path.join(FRAMES, '%05d.jpg'),
     '-f', 'f32le', '-ar', String(RATE), '-ac', '2', '-i', audio,
-    '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,noise=alls=3:allf=t,format=yuv420p',
+    '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,noise=alls=3:allf=t,format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
     '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-b:v', '14M', '-maxrate', '16M', '-bufsize', '28M',
     '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', FILE], { stdio: 'inherit' });
