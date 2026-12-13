@@ -4,7 +4,7 @@ import { useSegments } from 'expo-router';
 import TabBar from '@/ui/TabBar';
 import { SwipeTabs, TabSlide } from '@/ui/TabSwipe';
 import { noteTab } from '@/lib/ways';
-import { openPage } from '@/lib/tabGroups';
+import { noteOpenTab, openPage } from '@/lib/tabGroups';
 import { SWIPE_ORDER, readyBeside, slotOf, swipesFrom, tabSlide } from '@/lib/tabSwipe';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -28,6 +28,7 @@ export default function TabsLayout() {
         screenListeners={({ route, navigation: tabs }) => ({ focus: () => {
           navigation.current = tabs;
           noteTab(route.name);
+          noteOpenTab(route.name);
           tabSlide.drag.set(0);
           tabSlide.base.set(slotOf(route.name));
         } })}>

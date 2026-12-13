@@ -17,3 +17,11 @@ export type BarTab = keyof typeof TAB_HOME;
 export const TAB_ROOTS = (Object.keys(TAB_HOME) as BarTab[]).map(tab => ROOT_OF[tab]);
 
 export const tapOnOpen = (tab: string, page: string): 'top' | 'root' => (page === ROOT_OF[tab] ? 'top' : 'root');
+
+export const LIT_BY: Record<string, BarTab> = { '(read)': '(quran)', '(library)': '(home)' };
+
+const lastOpen = new Map<string, string>();
+
+export const noteOpenTab = (tab: string) => { lastOpen.set(LIT_BY[tab] ?? tab, tab); };
+
+export const tabFor = (key: BarTab) => lastOpen.get(key) ?? key;

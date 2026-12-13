@@ -10,7 +10,7 @@ import { TAB_BAR, tabBarBottom } from '@/ui/tabBarSpace';
 import { usePalette, SHADE } from '@/lib/theme';
 import { retapTab } from '@/lib/tabRetap';
 import { setCompact, useCompact, useImmersive } from '@/lib/chrome';
-import { HIDES_BAR, openPage, tapOnOpen, TAB_HOME, type BarTab } from '@/lib/tabGroups';
+import { HIDES_BAR, LIT_BY, openPage, tabFor, tapOnOpen, TAB_HOME, type BarTab } from '@/lib/tabGroups';
 import { goTo, toTabRoot } from '@/lib/ways';
 import { Tap } from '@/ui/Tap';
 import { useColumnSide } from '@/ui/column';
@@ -25,8 +25,6 @@ const BUTTONS: { key: BarTab; label: string; Icon: (props: LucideProps) => React
   { key: '(tarajim)', label: 'التراجم', Icon: Milestone },
   { key: '(quizzes)', label: 'الاختبارات', Icon: Feather },
 ];
-
-const LIT_BY: Record<string, string> = { '(read)': '(quran)', '(library)': '(home)' };
 
 const FULL = TAB_BAR.height;
 const SMALL = 44;
@@ -66,7 +64,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
               return;
             }
             if (lit) { goTo(TAB_HOME[key]); return; }
-            const route = state.routes.find(item => item.name === key);
+            const route = state.routes.find(item => item.name === tabFor(key)) ?? state.routes.find(item => item.name === key);
             if (route) navigateToTab(route.key);
           };
           return (
