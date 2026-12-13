@@ -126,7 +126,7 @@ export function lastNarrator(route: SahihRoute) {
   return undefined;
 }
 
-const SHARE_OPEN = 0.6;
+export const SHARE_OPEN = 0.6;
 const SHARE_OTHER = 0.4;
 
 export interface SahihMatch { book: SahihBook; n: number; route: number; share: number; start: number }
@@ -146,9 +146,9 @@ function bestRoute(name: SahihBook, n: number, fact: string): SahihMatch | undef
   return best;
 }
 
-export function sahihByNumber(name: SahihBook, n: number, fact: string): SahihQuote | undefined {
+export function sahihByNumber(name: SahihBook, n: number, fact: string, least = SHARE_OPEN): SahihQuote | undefined {
   const best = bestRoute(name, n, fact);
-  return best && best.share >= SHARE_OPEN ? quoteOf(best) : undefined;
+  return best && best.share > 0 && best.share >= least ? quoteOf(best) : undefined;
 }
 
 /** A route as the person page shows it: its chain folded, the last narrator on and the words, and where it is printed. */

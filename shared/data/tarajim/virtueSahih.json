@@ -1,5 +1,5 @@
 {
-  "about": "A saying of the Prophet ﷺ that the Siyar quotes on a person's page with no editor's note naming al-Bukhari or Muslim, and that we read in one of them: the same words, said of the same person. Each was read against the hadith (thread «Show battles on a person's life timeline», 2026-12-13). A mapping here is read before the editor's note: it also corrects a note whose number is a misprint (Hatib: Muslim 2195 for 2495). `siyar` lists reports whose note names a hadith that does not hold them; they stay in al-Dhahabi's words.",
+  "about": "A saying of the Prophet ﷺ that the Siyar quotes on a person's page with no editor's note naming al-Bukhari or Muslim, and that we read in one of them: the same words, said of the same person. Each was read against the hadith (thread «Show battles on a person's life timeline», 2026-12-13). A mapping here is read before the editor's note: it also corrects a note whose number is a misprint (Hatib: Muslim 2195 for 2495). `siyar` lists reports whose note names a hadith that does not hold them; they stay in al-Dhahabi's words. `byNote` lists each report told with its chain whose editor's note opens a hadith holding fewer than most of its words (owner, 2026-12-13: a known number needs no wording match); each was read against its hadith, and a report not listed here keeps al-Dhahabi's words until it is. A `sayings` entry with `least` 0 was read the same way.",
   "sayings": {
     "siyar-v3-abu-bakr#a_ab_v_amann": {
       "book": "bukhari",
@@ -64,11 +64,41 @@
     "siyar-v5-9-hatib#a_ht_v_abd": {
       "book": "muslim",
       "n": 2495
+    },
+    "siyar-v5-126-abu-hurayrah#a_ah_v_nasiya": {
+      "book": "bukhari",
+      "n": 119,
+      "least": 0
+    },
+    "siyar-v4-5-saad-ibn-abi-waqqas#a_sd_v_abawayh": {
+      "book": "bukhari",
+      "n": 3725,
+      "least": 0
     }
   },
   "siyar": {
-    "siyar-v5-126-abu-hurayrah#a_ah_v_nasiya": "The note gives Muslim 2294 (the Basin); the report of the spread cloak is Muslim 2492, in other words than these.",
-    "siyar-v4-5-saad-ibn-abi-waqqas#a_sd_v_abawayh": "The note gives Muslim 2966 for the report it closes; that hadith is Sa'd's first arrow, not «ما جمع أبويه لأحد قبلي».",
     "siyar-v4-1-abu-ubaydah#a_au_v_aisha": "Abdullah ibn Shaqiq's report «أي أصحاب رسول الله ﷺ كان أحب إليه؟» is in neither Sahih: its note gives al-Tirmidhi 3657 and Ibn Majah 102, and names al-Bukhari 3662 as another hadith ('Amr ibn al-As's)."
+  },
+  "byNote": {
+    "siyar-v5-18-fatimah#a_ft_v_lahiq": "muslim 2450",
+    "siyar-v4-67-abdullah-ibn-amr-ibn-haram#a_aa_v_ard": "bukhari 1351",
+    "siyar-v4-1-abu-ubaydah#a_au_v_hudh": "muslim 2420",
+    "siyar-v4-9-uthman-ibn-mazun#a_um_v_ala2": "bukhari 3929",
+    "siyar-v4-14-salim-mawla-abi-hudhayfah#a_sl_v_imam": "bukhari 692",
+    "siyar-v4-34-jaafar#a_j_v_masakin": "bukhari 3708",
+    "siyar-v4-5-saad-ibn-abi-waqqas#a_sd_v_arrow": "bukhari 3728",
+    "siyar-v4-76-bilal#p2bl_a1_6_52": "muslim 2413",
+    "siyar-v4-76-bilal#p2bl_a1_6_53": "muslim 2413",
+    "siyar-v4-76-bilal#p2bl_a0_6_52": "muslim 2413",
+    "siyar-v4-76-bilal#p2bl_a0_6_53": "muslim 2413",
+    "siyar-v4-76-bilal#a_bl_v_umar": "bukhari 3754",
+    "siyar-v5-107-kaab-ibn-malik#a_29": "muslim 2769",
+    "siyar-v5-108-jarir#a_jr_v_tabassam": "muslim 2475",
+    "siyar-v5-16-khadijah#a_kh_v_ghira": "muslim 2435",
+    "siyar-v5-20-umm-salamah#a_us_v_aqib": "muslim 919",
+    "siyar-v6-53-ibn-az-zubayr#a_iz46": "muslim 2146",
+    "siyar-v5-55-umm-sulaym#a_sl_v_jannah": "muslim 2456",
+    "siyar-v6-27-zaid-arqam#a_za58": "muslim 2772",
+    "siyar-v6-36-jabir-samurah#a_js43": "muslim 2329"
   }
 }

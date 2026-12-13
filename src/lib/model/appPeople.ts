@@ -13,7 +13,7 @@ import { locateSpanRecord, renderSpanRecord } from './render';
 import { matchForm } from './span';
 import type { SpanRecord, WorkFolder } from './types';
 import { loadStorePage } from '../history/sourceStore';
-import { quoteOf, sahihByNumber, sahihOfFact } from './sahihNotes';
+import { quoteOf, SHARE_OPEN, sahihByNumber, sahihOfFact } from './sahihNotes';
 import type { SahihBook } from '../catalog/sahihText';
 import { sexesInText, type Sex } from './sexInText';
 
@@ -141,7 +141,7 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
 }
 
 export const VIRTUE_SAHIH_FILE = 'shared/data/tarajim/virtueSahih.json';
-const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number }>; siyar: Record<string, string> };
+const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number; least?: number }>; siyar: Record<string, string>; byNote: Record<string, string> };
 export const VIRTUE_NOT_PRAISE_FILE = 'shared/data/tarajim/virtueNotPraise.json';
 const NOT_PRAISE = new Set(Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain));
 const OPENING_MARK = /[\s(«"]+$/u;
@@ -328,7 +328,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       if (VIRTUE_SAHIH.siyar[id]) return {};
       const read = VIRTUE_SAHIH.sayings[id];
       if (read) {
-        const quote = sahihByNumber(read.book, read.n, entry.text);
+        const quote = sahihByNumber(read.book, read.n, entry.text, read.least);
         if (!quote) throw new Error(`${id}: ${read.book} ${read.n} does not hold its words (${VIRTUE_SAHIH_FILE})`);
         return { sahih: [quote] };
       }
@@ -338,7 +338,9 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       const told = from.statements.some((s) => entry.statementIds.includes(s.id) && from.reports.find((r) => r.id === s.report)?.isnadSpan);
       const found = sahihOfFact(folderOf.get(entry.unit)!, ids.map((one) => from.spans.find((span) => span.id === one)!).filter(Boolean), entry.text, root, told ? 0 : undefined)
         .find((one) => one.open);
-      return found?.open ? { sahih: [found.open, ...found.others].map(quoteOf) } : {};
+      // Below the usual share a note's number opens only once read and listed, so a later note cannot open a wrong hadith unseen.
+      const open = found?.open && (found.open.share >= SHARE_OPEN || VIRTUE_SAHIH.byNote[id] === `${found.open.book} ${found.open.n}`) ? found : undefined;
+      return open?.open ? { sahih: [open.open, ...open.others].map(quoteOf) } : {};
     }
     const of = (predicate: ProfileEntry['predicate']) => entries.filter((entry) => entry.predicate === predicate);
     const facts = (predicate: ProfileEntry['predicate']) => of(predicate).map(fact);
