@@ -48,7 +48,8 @@ import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
 import StoryMap from '@/components/StoryMap';
 import { OpeningRows } from '@/components/OpeningRows';
-import { SiraBody } from '@/components/HomeFeed';
+import { savable, SiraBody } from '@/components/HomeFeed';
+import SaveButton, { type Saves } from '@/ui/SaveButton';
 import { reportSource } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
 import { storyMap } from '@shared/quran/prophets/story';
@@ -144,13 +145,14 @@ function SidewaysSection({ id, children }: { id: AyahSection['id']; children: Re
   return SWIPES_ITSELF.has(id) ? <HoldPagerWhileTouched>{children}</HoldPagerWhileTouched> : children;
 }
 
-function Part({ Icon, title, sub, open, label, more = true, uncut = false, source, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
-  more?: boolean; uncut?: boolean; source?: Source[]; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
+function Part({ Icon, title, sub, open, label, more = true, uncut = false, source, saves, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
+  more?: boolean; uncut?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
   const button = open && <OpenButton label={label} onPress={open} />;
+  const save = saves && savable(saves.kind, saves.item) ? <SaveButton saves={saves} /> : undefined;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open && !uncut} lead={more ? button : undefined} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open && !uncut} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }
@@ -178,7 +180,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const run = passage.from === passage.to ? num(passage.from) : `${num(passage.from)}–${num(passage.to)}`;
       return (
         <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير في الكتاب"
-          open={() => openBookAt('sadi', ayah)}>
+          open={() => openBookAt('sadi', ayah)} saves={{ kind: 'note-tafsir', item: ayah, text: `تفسير السعدي: ${surahName(surah)} ${run}` }}>
           <TafsirPassage ayah={ayah} palette={palette} />
         </Part>
       );
@@ -191,7 +193,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return <BalaghaPart {...common} section={section} ayah={ayah} />;
     case 'qiraat':
       return (
-        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" more={false} open={() => goTo({ pathname: '/qiraat', params: { ayah } })}>
+        <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" more={false} open={() => goTo({ pathname: '/qiraat', params: { ayah } })}
+          saves={{ kind: 'note-qiraat', item: ayah, text: `القراءات: ${ayahName(ayah)}` }}>
           <QiraatPlace ayah={ayah} palette={palette} />
         </Part>
       );
@@ -211,7 +214,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const card = openingList().find(each => each.id === section.card);
       return (
         <Part {...common} Icon={FEATURE_ICON.openings} title="فاتحة السورة" sub={section.title} label={`افتح «${section.title}» في فواتح السور`}
-          open={() => goTo({ pathname: '/openings', params: { at: section.card } })} source={card ? sourcesOf(openingSources(card)) : undefined}>
+          open={() => goTo({ pathname: '/openings', params: { at: section.card } })} source={card ? sourcesOf(openingSources(card)) : undefined}
+          saves={{ kind: 'opening', item: section.card, text: `فاتحة السورة: ${section.title}` }}>
           {card ? <OpeningRows card={card} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{section.title}</Text>}
         </Part>
       );
@@ -221,7 +225,8 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const oath = oathList().find(each => each.id === section.oath);
       return (
         <Part {...common} Icon={FEATURE_ICON.oaths} title="القسم" sub={[place, oath?.who].filter(Boolean).join(' · ')} label={`افتح ${place} في الأقسام`}
-          open={() => goTo({ pathname: '/oaths', params: { at: section.oath } })} source={sourcesOf(oathSources(section.oath))}>
+          open={() => goTo({ pathname: '/oaths', params: { at: section.oath } })} source={sourcesOf(oathSources(section.oath))}
+          saves={{ kind: 'oath', item: section.oath, text: `القسم: ${place}` }}>
           {oath ? <OathWords oath={oath} palette={palette} /> : <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`المُقسَم به: ${section.by.join('، ')}`}</Text>}
         </Part>
       );
@@ -232,13 +237,14 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const told = section.ayat;
       const story = section.story.reports[0];
       const openTold = () => openStory(section.story.slug);
+      const saves = { kind: 'sira' as const, item: section.story.slug, text: section.story.name };
       const entry = told.about && findPerson(told.about.slug)?.ayat.filter(fact => fact.value === ayah);
       const source = sourcesOf([...told.refs.map(citeSource), ...(entry?.length ? factSources(entry, true) : [])]);
       if (revealedIn(told)) {
         const ref = told.refs[0];
         const hadith = ref && reportHadith(ref);
         return (
-          <Part {...common} Icon={ScrollText} title="فيمن نزلت" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold} source={source}>
+          <Part {...common} Icon={ScrollText} title="فيمن نزلت" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold} source={source} saves={saves}>
             {ref ? <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{`«${ref.text}»`}</Text> : null}
             {hadith ? <Button variant="plain" Icon={FEATURE_ICON.hadith} label={ref.cite} onPress={() => openSahih(hadith.book, hadith.n)} /> : null}
             <People people={told.about ? [told.about] : section.story.people} palette={palette} />
@@ -246,7 +252,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         );
       }
       return (
-        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold}
+        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold} saves={saves}
           source={[...sourcesOf(entry?.length ? factSources(entry, true) : []), ...(story ? reportSource(story, drawnReport(story)) : [])]}>
           <SiraBody story={section.story} palette={palette} inset={0} />
         </Part>
@@ -284,6 +290,11 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
 
 const stay = () => {};
 
+const ayahName = (key: string) => {
+  const [surah, number] = key.split(':').map(Number);
+  return `${surahName(surah)} ${num(number)}`;
+};
+
 const sectionsWord = (n: number) => (n === 1 ? 'قسم واحد' : n === 2 ? 'قسمان' : n <= 10 ? `${num(n)} أقسام` : `${num(n)} قسمًا`);
 
 function ProphetPart({ section, surah, palette, onAt }: { section: Extract<AyahSection, { id: 'prophet' }>; surah: number; palette: Palette; onAt?: (y: number) => void }) {
@@ -306,7 +317,8 @@ function BalaghaPart({ section, ayah, palette, onAt }: { section: Extract<AyahSe
   const books = [itqanOn && 'الإتقان للسيوطي', kashshafOn && 'الكشاف للزمخشري'];
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="الكشاف في الكتاب" uncut
-      open={kashshafOn && shown === 'kashshaf' ? () => openBookAt('kashshaf', ayah) : undefined}>
+      open={kashshafOn && shown === 'kashshaf' ? () => openBookAt('kashshaf', ayah) : undefined}
+      saves={itqanOn && shown === 'itqan' ? { kind: 'note-balagha', item: ayah, text: `البلاغة: ${ayahName(ayah)}` } : undefined}>
       <BalaghaBody inline both={itqanOn && kashshafOn} ayah={ayah} palette={palette} onClose={stay} onShown={setShown} />
     </Part>
   );
@@ -321,7 +333,7 @@ function IrabPart({ section, ayah, word, palette, onAt }: { section: Extract<Aya
   const books = [short && 'إعراب الكلمات', section.ukbari.length > 0 && bookState('ukbari') === 'on' && 'التبيان للعكبري'];
   return (
     <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.irab} title="الإعراب" sub={books.filter(Boolean).join(' · ')} label="العكبري في الكتاب"
-      open={books[1] ? () => openBookAt('ukbari', ayah) : undefined} source={body ? sourcesOf(body.sources) : undefined}>
+      open={books[1] ? () => openBookAt('ukbari', ayah) : undefined} saves={short ? { kind: 'irab-word', item: `${ayah}:${picked}`, text: `الإعراب: ${ayahName(ayah)}` } : undefined} source={body ? sourcesOf(body.sources) : undefined}>
       <IrabBody inline target={{ key: ayah, word: picked }} onPick={setPicked} palette={palette} />
     </Part>
   );

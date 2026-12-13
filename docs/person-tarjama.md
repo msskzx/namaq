@@ -1,0 +1,41 @@
+# A person's «ترجمته»
+
+The owner agreed on 2026-12-12 to a section «ترجمته» on every person page, at its end. It shows al-Dhahabi's whole
+entry from the Siyar, word for word and in his order. «مناقبه» keeps only explicit praise, and everything else the
+entry says is read here. The sketch is `/mnt/project-files/person-sections/tarjama/sketch-dark.png`.
+
+- The card shows the entry's opening, cut at a whole line, with «افتح ترجمته». That button opens the page «نص الترجمة»
+  (`/tarjama?slug=`), which holds the whole entry, page by page, with each printed page's number under it.
+- `npm run model:app-people` writes `shared/data/tarajim/tarjama.json` through `scripts/model/buildTarjama.ts`. The
+  phone reads it only when a person page asks for it (`shared/lazyDataFiles.json`).
+- An entry runs from its heading to the next entry's heading: the next numbered heading in the Siyar's own volumes,
+  and the next «[- …]» chapter heading in the caliphs' volume.
+- Al-Dhahabi often leads into the next entry with a whole line before its heading, such as «وَأَخُوْهُ:» or
+  «وَمِنْ صِغَارِ الصَّحَابَةِ:». That line opens the next entry instead of trailing at the end of this one. A line that
+  only continues a sentence from the page before stays where it is. A short group line between entries, such as
+  «كِبَارُ التَّابِعِيْنَ», belongs to neither entry.
+- The copyists' notes at a volume's end («تَمَّ الجُزْءُ…», «نَجَزَ الجُزْءُ…», with the editor's line before them) are not
+  al-Dhahabi's entry, so the entry stops before them.
+- Left out are the editor's footnote marks «(١)», the «*» after a heading that points to his note, the entry's
+  number, and the editor's chapter headings in square brackets in the caliphs' volume. The entry number is the
+  editor's too, and the laqab cards cut it the same way. The symbols after the name, such as «(بَخ، م، ٤)», are
+  al-Dhahabi's, so they stay. Bracketed ayah references inside the text stay as printed, as in the dictionaries
+  (owner, 2026-12-05). A heading that our copy repeats, line for line, shows once.
+- A page missing from our copy stops the build, unless the edition's `source.json` lists it under
+  `skippedPrintedPages`.
+- The Prophet ﷺ has no «ترجمته»: his entry is the two sira volumes, a book of its own.
+- `src/lib/model/tarjama.test.ts` rebuilds the file, checks that every printed word is kept in order, and checks where entries start and
+  stop.
+
+## The report above a virtue
+
+Since 2026-12-12 a virtue told with a chain shows its report from the printed isnad, muted and above the saying, as the
+hadith pages do. When words stand between the chain and the saying, the owner asked for the report whole
+(«كاملا»), so everything from the chain's first word to the saying's first word shows, across at most two page turns.
+A long lead folds to three lines with «النص كاملًا» (`Fold`). A saying printed before its chain shows without one.
+
+## What «مناقبه» leaves out
+
+The Siyar model files every line of praise and many plain facts under one predicate, `virtue`. The owner read all of them (2026-12-13) and ruled that anything that raises a person's standing is a virtue: a task or role the Prophet ﷺ gave him, a kindness or prayer from the Prophet ﷺ, being early to Islam, emigration, fighting beside the Prophet ﷺ, conquests, martyrdom, and knowledge. Nineteen lines are plain facts. They are listed in `shared/data/tarajim/virtueNotPraise.json`, and `appPeople` leaves them out of `virtues`, so they appear only in «ترجمته», in al-Dhahabi's order. This also covers the two contradicting reports of who gave Umm Salamah in marriage (Salamah per Ibn Ishaq, Siyar 3/408; Umar per al-Nasa'i, 3/407), which the owner chose to leave out rather than mark «على خلاف». A test checks that every id on the list names a `virtue` assertion in the model and that none of them is shown.
+
+A virtue's span runs to the end of its sentence when the sentence's meaning needs it. For example, Abdullah ibn Amr's «وكتب الكثير بإذن النبي ﷺ…» runs through «…سوى القرآن، وسوّغ ذلك ﷺ».

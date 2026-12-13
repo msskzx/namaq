@@ -1,4 +1,4 @@
-import type { BookPiece, Passage } from '../bookText';
+import type { BookPiece } from '../bookText';
 import type { JuzRange } from '../quran/juz';
 import { normalizeWord } from '../quran/normalize';
 import { wordDiff } from '../quran/wordDiff';
@@ -53,6 +53,7 @@ export type ChoiceQuestion = {
   wholePassage?: string;
   passageWords?: readonly BookPiece[];
   promptWords?: readonly BookPiece[];
+  choiceWords?: Record<string, readonly BookPiece[]>;
   wholeWords?: readonly BookPiece[];
   ways?: { texts: string[]; asked: number; key?: string; at?: number };
   quranChoices?: boolean;
@@ -62,7 +63,6 @@ export type ChoiceQuestion = {
   map?: { layer: 'life' | 'after' };
   compare?: CompareAsk;
   look: QuizLook;
-  witness?: { source: string; text: string; lit?: string; words?: Passage };
   sources: QuizSource[];
   sourceAhead?: true;
   evidence: { claimKeys: string[] };

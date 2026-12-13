@@ -109,7 +109,7 @@ export function saidBy(fact: PersonFact): Sayer | undefined {
 }
 
 export const speakers = (fact: PersonFact): Sayer | undefined => (fact.anonymous || fact.by.length === 0 ? undefined : said(fact.by.join('، ')));
-const PROPHET_NAME = 'رسول الله ﷺ';
+export const PROPHET_NAME = 'رسول الله ﷺ';
 
 export function virtueGroups(facts: readonly PersonFact[]) {
   const names = facts.flatMap(fact => fact.by);

@@ -39,6 +39,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'tarajim', app: ['(tabs)/(tarajim)/tarajim.tsx'], web: ['biographies'] },
   { id: 'people', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/people.tsx'], web: ['people'] },
   { id: 'person', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person.tsx'], web: ['people/[slug]'] },
+  { id: 'tarjama', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tarjama.tsx'] },
   { id: 'life', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx'], web: ['life', 'people/[slug]/life'] },
   { id: 'nasab', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/nasab.tsx'], web: ['people/[slug]/nasab', 'nasab'] },
   { id: 'ties', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx'], web: ['people/[slug]/ties'] },

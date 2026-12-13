@@ -27,7 +27,7 @@ const KIND_GROUP: Record<SaveKind, SavedGroup> = {
   adhkar: 'adhkar',
   gharib: 'words', lexicon: 'words',
   term: 'terms', 'hadith-term': 'terms', tuhfa: 'terms',
-  person: 'people', mukhtar: 'words', maqayis: 'words', paragraph: 'books',
+  person: 'people', mukhtar: 'words', maqayis: 'words', paragraph: 'books', mufradat: 'words', itqan: 'terms', 'tuhfa-part': 'terms', 'irab-word': 'ayat',
 };
 
 export function savedGroup(id: string, kind: BookmarkKind): SavedGroup {

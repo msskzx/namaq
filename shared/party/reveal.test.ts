@@ -16,6 +16,7 @@ const SHOWN: Record<string, string> = {
   promptArabic: 'the question itself (giveaway.test.ts checks it)',
   promptWords: 'the book\'s own words the question opens with, the same words as promptArabic; sent without its place in the book (a bab\'s place is its kitab, the answer)',
   choices: 'the offered choices',
+  choiceWords: 'each offered choice as the book\'s own words, the same words as its label; sent without its place in the book',
   correctAnswer: 'sent empty',
   correctAnswers: 'sent empty on a question with several right choices: it only tells the screen to draw ticks',
   order: 'sent empty on a question that puts its choices in order: it only tells the screen to draw the rows to drag',

@@ -34,7 +34,7 @@ describe('saved ids', () => {
 });
 
 describe('what a page saves that no feed card shows (owner 2026-12-12: save what you read)', () => {
-  const PAGE_SAMPLE: Record<PageKind, string> = { person: 'abu-bakr', mukhtar: '12', maqayis: '40', paragraph: 'kashshaf:p3.0' };
+  const PAGE_SAMPLE: Record<PageKind, string> = { person: 'abu-bakr', mukhtar: '12', maqayis: '40', paragraph: 'kashshaf:p3.0', mufradat: '7', itqan: '120', 'tuhfa-part': '6-8', 'irab-word': '112:1:1' };
 
   it('names each page save by its thing, reads it back, and never as another kind', () => {
     const ids = [...LIST_KINDS.map(kind => saveId(kind, SAMPLE[kind])), ...PAGE_KINDS.map(kind => saveId(kind, PAGE_SAMPLE[kind]))];

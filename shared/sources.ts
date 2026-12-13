@@ -119,12 +119,12 @@ export const SOURCES: Source[] = [
     edition: 'دار المنهاج، بيروت، الطبعة الأولى ١٤٣٠هـ، عناية قصي محمد نورس الحلاق وأنور بن أبي بكر الشيخي؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(12836), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'sahih-bukhari', group: 'books', files: ['shared/data/hadith/bukhari.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/tarajim/people.json'],
+    id: 'sahih-bukhari', group: 'books', files: ['shared/data/hadith/bukhari.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/tarajim/people.json', 'shared/data/tarajim/virtueSahih.json'],
     title: { ar: 'صحيح البخاري', en: 'Sahih al-Bukhari' }, author: { ar: 'محمد بن إسماعيل البخاري', en: 'al-Bukhari' },
     edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman],
   },
   {
-    id: 'sahih-muslim', group: 'books', files: ['shared/data/hadith/muslim.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/tarajim/people.json'],
+    id: 'sahih-muslim', group: 'books', files: ['shared/data/hadith/muslim.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/tarajim/people.json', 'shared/data/tarajim/virtueSahih.json'],
     title: { ar: 'صحيح مسلم', en: 'Sahih Muslim' }, author: { ar: 'مسلم بن الحجاج النيسابوري', en: 'Muslim' },
     edition: 'تحقيق محمد فؤاد عبد الباقي، مطبعة عيسى البابي الحلبي، القاهرة ١٣٧٤هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1727), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman],
   },
@@ -202,7 +202,7 @@ export const SOURCES: Source[] = [
     edition: 'تحقيق شعيب الأرنؤوط وإبراهيم باجس، مؤسسة الرسالة، بيروت، الطبعة السابعة ١٤١٧هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(4268), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'siyar', group: 'books', files: ['shared/data/links.json', 'shared/data/siyarQuotes.json'],
+    id: 'siyar', group: 'books', files: ['shared/data/links.json', 'shared/data/siyarQuotes.json', 'shared/data/tarajim/tarjama.json', 'shared/data/tarajim/virtueNotPraise.json'],
     title: { ar: 'سير أعلام النبلاء', en: 'Siyar A‘lam al-Nubala’' }, author: { ar: 'شمس الدين الذهبي', en: 'al-Dhahabi' },
     edition: 'مؤسسة الرسالة، الطبعة الثالثة، ١٤٠٥هـ/١٩٨٥م', link: shamela(10906), licence: PUBLIC_DOMAIN,
     uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }], shelf: 'siyar-alam-al-nubala-risalah',
@@ -503,7 +503,7 @@ export const SOURCES: Source[] = [
   {
     id: 'quranpedia', group: 'data', files: ['shared/data/quran/surahTopics.json', 'shared/data/quran/qiraat.json'],
     title: { ar: 'الموسوعة القرآنية: ملفات القراءات والتفسير والسور', en: 'Quranpedia: the qira’at, tafsir and surahs dumps' },
-    edition: 'القراءات إصدار ٢٠٢٦-١١-٢٨، تفسير السعدي إصدار ٢٠٢٦-٠٨-١٠، السور إصدار ٢٠٢٦-١١-٢٨، الصرف والإعراب النحوي إصدار ٢٠٢٦-١١-١٤، التبيان للعكبري إصدار ٢٠٢٦-٠٨-١٠', link: { url: 'https://quranpedia.net/dumps', label: 'quranpedia.net' },
+    edition: 'القراءات إصدار ٢٠٢٦-١٢-١٢، تفسير السعدي إصدار ٢٠٢٦-٠٨-١٠، السور إصدار ٢٠٢٦-١٢-١٢، الصرف والإعراب النحوي إصدار ٢٠٢٦-١١-١٤، التبيان للعكبري إصدار ٢٠٢٦-٠٨-١٠', link: { url: 'https://quranpedia.net/dumps', label: 'quranpedia.net' },
     licence: {
       ar: 'رخصة الموسوعة: الاستعمال داخل التطبيقات لا يشترط الإسناد، ونذكرها مع الإصدار على كل حال. نشر البيانات ملفًا للتنزيل يلزم فيه ذكرها مع الرابط ورقم الإصدار.',
       en: 'Quranpedia’s licence: use inside apps needs no credit, and we credit it with the version anyway. Republishing the data as a download needs the name, a link and the version.',

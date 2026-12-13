@@ -51,6 +51,8 @@ import { groupWord, tieWord, type Tie } from '@shared/tarajimGraph';
 import { settledTies } from '@shared/peopleCards';
 import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
+import { hasTarjama } from '@shared/tarjamaText';
+import { TarjamaCard, tarjamaSource } from '@/components/Tarjama';
 
 const siyar = sourceById('siyar')!;
 const STORIES_SHOWN = 3;
@@ -381,6 +383,12 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
           </View>
         ))}
         {ayat.length > 0 && <Credit facts={ayat} palette={palette} quotes />}
+      </Part>
+    )}
+    {hasTarjama(person.entry) && (
+      <Part head={head} n={++n} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry)]}
+        row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={() => goTo({ pathname: '/tarjama', params: { slug: person.slug } })} />}>
+        <TarjamaCard slug={person.slug} palette={palette} />
       </Part>
     )}
     <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />

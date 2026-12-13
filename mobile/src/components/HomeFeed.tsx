@@ -20,7 +20,7 @@ import feedItemLists from '@shared/feedLists.json';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, savedSince, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, irabWordInFeed, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -34,7 +34,7 @@ import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
-import { plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
+import { examplePassage, exampleSource, plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
 import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS, bookOf } from '@shared/books';
@@ -128,7 +128,7 @@ import { DARK_SEA_KEY } from '@shared/quran/scenes/darkSea';
 import { RAHMAN_KEY } from '@shared/quran/scenes/rahman';
 import { RahmanActions, RahmanCard, openRahman, rahmanSourceList } from './RahmanScene';
 import { prophetStory } from '@/lib/prophets';
-import { gharibPlace, gharibWordsAt } from '@shared/quran/wordBooks';
+import { gharibPlace, gharibWordsAt, mufradatArticle } from '@shared/quran/wordBooks';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHeading, mukhtarSize } from '@shared/lexicon/mukhtar';
 import RootLetters from '@/ui/RootLetters';
@@ -136,10 +136,11 @@ import MukhtarCard, { mukhtarSource } from './MukhtarCard';
 import MaqayisCard from './MaqayisCard';
 import { useMaqayis } from '@/lib/maqayis';
 import { MAQAYIS_BOOK, maqayisEntry } from '@shared/lexicon/maqayis';
-import { isPageKind, type PageKind } from '@shared/savedIds';
+import { isPageKind, savedCardOf, type PageKind, type SaveKind } from '@shared/savedIds';
 import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
-import { gharibSource } from './GharibSheet';
+import { gharibSource, Mufradat } from './GharibSheet';
+import { MUFRADAT_BOOK } from '@shared/quran/gharib';
 import LitAyat from './quran/text/LitAyat';
 import { TUHFA_PASSAGES, tuhfaPassage } from '@shared/tajwid/passages';
 import { TuhfaVerses } from '@/components/TuhfaVerse';
@@ -164,7 +165,7 @@ import { CompareFeedback, CompareInputs } from './QuizCompare';
 import { QuizFeedback, QuizInputs } from './QuizTree';
 import { PAGE_GUTTER, type Palette } from '@/lib/theme';
 import IconButton from '@/ui/IconButton';
-import SaveButton from '@/ui/SaveButton';
+import SaveButton, { type Saves } from '@/ui/SaveButton';
 import PostHead from '@/ui/PostHead';
 import Card, { CardWithRow } from '@/ui/Card';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
@@ -193,7 +194,8 @@ import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 import { useNow } from '@/lib/hooks/useNow';
 import { runWhenIdle, turnGroup, whenAllCome } from '@/lib/idle';
 import { ayahBookmarkOf, savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
-import { balaghaExamples, balaghaTerms, itqanAyat } from '@shared/quran/balaghaBooks';
+import { balaghaExampleAt, balaghaExamples, balaghaTerms, itqanAyat } from '@shared/quran/balaghaBooks';
+import { tuhfaPart } from '@shared/tajwid/tuhfaText';
 
 
 type IconType = (props: LucideProps) => React.ReactNode;
@@ -211,13 +213,14 @@ function SwapButton<K extends string>({ options, value, onChange, Icons }: { opt
 const DRAWING_ICONS: Record<DrawingOrText, IconType> = { drawing: Network, text: TextAlignEnd };
 const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords };
 
-function Post({ head, open, press, actions, share, picture, source, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
+function Post({ head, open, press, actions, share, picture, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
   open?: React.ReactNode;
   press?: { onPress: () => void; label?: string; hint?: string };
   actions?: React.ReactNode;
   share?: React.ReactNode | false;
   picture?: { head: React.ReactNode; body: React.ReactNode };
   source?: Source[];
+  saves?: Omit<Saves, 'text'>;
   whole?: boolean;
   bleed?: boolean;
   foot?: React.ReactNode;
@@ -228,7 +231,7 @@ function Post({ head, open, press, actions, share, picture, source, palette, who
     <View style={{ gap: 4 }}>
       {head}
       <CardWithRow palette={palette} pad={0} clip bleed={bleed} cap={!whole} onPress={press?.onPress} accessibilityLabel={press?.label} accessibilityHint={press?.hint}
-        lead={open} row={<>{actions}<SaveAction text={named} />{share === undefined
+        lead={open} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} palette={palette}>{picture?.body ?? children}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{children}</CardWithRow>
     </View>
@@ -1373,23 +1376,25 @@ const NOTE_TOPICS: Record<AyahNote, { onPress: () => void; label: string }> = {
 
 const noteBookOn = (kind: AyahNote) => (kind === 'tafsir' ? bookState('sadi') === 'on' : kind === 'balagha' ? bookState('itqan') === 'on' : kind === 'irab' ? bookState('irab-words') === 'on' : true);
 
-const AyahNotePost = memo(function AyahNotePost({ kind, id, day, palette }: { kind: AyahNote; id: string; day: number; palette: Palette }) {
+const AyahNotePost = memo(function AyahNotePost({ kind, id, day, word: kept, palette }: { kind: AyahNote; id: string; day: number; word?: number; palette: Palette }) {
   useBooks();
   const on = noteBookOn(kind);
   const note = useMemo(() => noteBody(kind, id, day, kind === 'irab' ? ayahMushafWords(id) : []), [kind, id, day]);
   if (!note || !on) return null;
   const [surah, number] = note.key.split(':').map(Number);
   const head = NOTE_HEADS[kind];
-  const show = () => openAyahPage(note.key, kind, 'word' in note ? note.word : undefined);
+  const word = 'word' in note ? (kept ?? note.word) : undefined;
+  const show = () => openAyahPage(note.key, kind, word);
   const tafsir = kind === 'tafsir' ? tafsirSadiOf(note.key) : null;
   return (
     <Post palette={palette} head={<PostHead Icon={head.Icon} title={head.title} sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={NOTE_TOPICS[kind]} palette={palette} />}
         open={<OpenButton label={`افتح صفحة الآية، ${head.open}`} onPress={show} palette={palette} />}
-        source={tafsir ? tafsirSources(tafsir) : kind === 'balagha' ? undefined : sourcesOf(note.sources)}>
+        source={tafsir ? tafsirSources(tafsir) : kind === 'balagha' ? undefined : sourcesOf(note.sources)}
+        saves={word === undefined ? undefined : { kind: 'irab-word', item: `${note.key}:${word}` }}>
         {'readings' in note ? <View style={{ paddingVertical: 10 }}><QiraatPlace ayah={note.key} named={false} bare palette={palette} /></View>
           : kind === 'balagha' ? <View style={{ paddingHorizontal: 14 }}><BalaghaBody inline both={false} ayah={note.key} palette={palette} /></View>
           : <View style={{ paddingVertical: 10, paddingHorizontal: 14, gap: 10 }}>
-          {'word' in note ? <IrabBody inline target={{ key: note.key, word: note.word }} palette={palette} />
+          {word !== undefined ? <IrabBody inline target={{ key: note.key, word }} palette={palette} />
             : tafsir ? <>
               {!sadiQuotesWhole(note.key, ayahMushafWords(note.key)) && (
                 <View style={{ borderBottomWidth: 1, borderBottomColor: palette.rule, paddingBottom: 10 }}>
@@ -1482,6 +1487,13 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   'hadith-term': () => HADITH_TERMS.map(term => term.name),
 };
 const itemsOf = (kind: ListKind) => (itemLists[kind] ??= LIST_OF[kind]());
+
+const DRAWS_ANY: Partial<Record<ListKind, (item: string) => boolean>> = {
+  gharib: item => !!gharibPlace(Number(item)),
+};
+
+export const savable = (kind: SaveKind, item: string) =>
+  isPageKind(kind) || (DRAWS_ANY[kind]?.(item) ?? itemsOf(kind).includes(savedItem(kind, item)));
 
 let warmed = false;
 function warmFeed(day: number, memorized: Memorized | null) {
@@ -1588,6 +1600,53 @@ function SavedMaqayisPost({ at, save, palette }: { at: number; save: React.React
   );
 }
 
+function SavedIrabPost({ item, palette }: { item: string; palette: Palette }) {
+  const at = item.lastIndexOf(':');
+  return <AyahNotePost kind="irab" id={item.slice(0, at)} day={0} word={Number(item.slice(at + 1))} palette={palette} />;
+}
+
+function SavedMufradatPost({ at, save, palette }: { at: number; save: React.ReactNode; palette: Palette }) {
+  const article = mufradatArticle(at);
+  if (!article) return null;
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.words} title="من غريب القرآن" sub={MUFRADAT_BOOK} open={topic('/words', 'افتح ألفاظ القرآن')} palette={palette} />} actions={save} share={false}>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><Mufradat article={article} palette={palette} /></View>
+    </Post>
+  );
+}
+
+function SavedExamplePost({ entry, save, palette }: { entry: number; save: React.ReactNode; palette: Palette }) {
+  const example = balaghaExampleAt(entry);
+  if (!example) return null;
+  const name = plainName(example.term);
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.balagha} title="من أمثلة البلاغة" sub={`${name} · ${ayatName(example.ayat)}`} open={topic('/terms', 'افتح مصطلحات البلاغة')} palette={palette} />}
+      open={<OpenButton label={`${name}: تعريفه وأمثلته`} onPress={() => goTo({ pathname: '/term', params: { name: example.term } })} palette={palette} />}
+      actions={save} share={false} source={sourcesOf([exampleSource(example)])}>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
+        <ExampleAyat example={example} palette={palette} />
+        <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
+        <BookWords passage={examplePassage(example)} palette={palette} />
+      </View>
+    </Post>
+  );
+}
+
+function SavedTuhfaPartPost({ item, save, palette }: { item: string; save: React.ReactNode; palette: Palette }) {
+  const part = tuhfaPart(item);
+  if (!part) return null;
+  const first = part.verses[0].number;
+  const last = part.verses[part.verses.length - 1].number;
+  const read = () => goTo({ pathname: '/tuhfa', params: { verse: String(first) } });
+  return (
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.tuhfa} title="من تحفة الأطفال" sub={part.title} open={topic('/tuhfa', 'افتح تحفة الأطفال')} palette={palette} />}
+      open={<OpenButton label="افتح المنظومة" onPress={read} palette={palette} />} actions={save} share={false}
+      source={sourcesOf([{ book: TUHFA.title, author: TUHFA.by, at: first === last ? `البيت ${num(first)}` : `الأبيات ${num(first)}–${num(last)}` }])}>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}><TuhfaVerses verses={part.verses} palette={palette} /></View>
+    </Post>
+  );
+}
+
 function SavedParagraphPost({ id, save, palette }: { id: string; save: React.ReactNode; palette: Palette }) {
   const place = useSyncExternalStore(subscribeBookmarks, readBookmarks).find(item => item.id === id)?.paragraph;
   if (!place || !isReaderBook(place.book)) return null;
@@ -1610,6 +1669,10 @@ function SavedPagePost({ kind, item, id, palette }: { kind: PageKind; item: stri
     case 'mukhtar': return <SavedMukhtarPost at={Number(item)} save={save} palette={palette} />;
     case 'maqayis': return <SavedMaqayisPost at={Number(item)} save={save} palette={palette} />;
     case 'paragraph': return <SavedParagraphPost id={id} save={save} palette={palette} />;
+    case 'mufradat': return <SavedMufradatPost at={Number(item)} save={save} palette={palette} />;
+    case 'itqan': return <SavedExamplePost entry={Number(item)} save={save} palette={palette} />;
+    case 'tuhfa-part': return <SavedTuhfaPartPost item={item} save={save} palette={palette} />;
+    case 'irab-word': return <SavedIrabPost item={item} palette={palette} />;
   }
 }
 
@@ -1617,7 +1680,7 @@ export function SavedFeedCard({ id, palette }: { id: string; palette: Palette })
   const card = cardOfBookmark(id);
   const { day } = useToday();
   if (card && isPageKind(card.kind)) return <SavedPagePost kind={card.kind} item={card.item} id={id} palette={palette} />;
-  if (!card || !(LIST_KINDS as readonly string[]).includes(card.kind) || !itemsOf(card.kind as ListKind).includes(savedItem(card.kind, card.item))) return null;
+  if (!card || !savable(card.kind, card.item)) return null;
   const kind = card.kind as ListKind;
   const menu: CardMenu = { kind, item: card.item, interest: interestOf(kind)?.id ?? '', savedOnly: true };
   return <CardMenuContext.Provider value={menu}><ContentPost kind={kind} item={savedItem(kind, card.item)} day={day} palette={palette} /></CardMenuContext.Provider>;
@@ -1806,6 +1869,11 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const shownIds = new Set(rendered);
   const inFeed = (item: SavedItem) => {
     const kind = bookmarkKind(item);
+    const irab = kind === 'card' ? savedCardOf(item.id) : null;
+    if (irab?.kind === 'irab-word') return irabWordInFeed(irab.item, shownIds, key => {
+      const note = noteBody('irab', key, day, ayahMushafWords(key));
+      return note && 'word' in note ? note.word : undefined;
+    });
     if (kind === 'card') return [...shownIds].some(id => { const at = id.indexOf(':'); return at > 0 && cardMenuSaveId(id.slice(0, at), id.slice(at + 1)) === item.id; });
     if (kind === 'tree') return shownIds.has(item.id) || treeList().some(piece => shownIds.has(piece.id) && aliasesOf(piece).includes(item.id));
     if (kind === 'compare') return [...shownIds].some(id => savedAs(id, [item]).length > 0);
