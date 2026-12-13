@@ -17,7 +17,7 @@ import LoadingDots from '@/ui/LoadingDots';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { goTo, openBab, openSahih, replaceInTab } from '@/lib/ways';
+import { goTo, openBab, replaceInTab } from '@/lib/ways';
 import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
 import { SahihDownload, SahihHadithCard } from '@/components/Sahih';
 
@@ -118,7 +118,7 @@ function BabPage({ book, kitab, at }: { book: SahihIndex; kitab: SahihKitab; at:
             </CardWithRow>
           )}
           <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 4 }}>{hadith.length > 1 ? 'أحاديث الباب' : hadith.length ? 'حديث الباب' : 'لم يسند في هذا الباب حديثًا'}</Text>
-          {hadith.map(each => <SahihHadithCard key={each.n} book={book.slug} hadith={each} palette={palette} onPress={() => openSahih(book.slug, each.n)} />)}
+          {hadith.map(each => <SahihHadithCard key={each.n} book={book.slug} hadith={each} palette={palette} />)}
         </>}
         <PrevNext before={before !== undefined ? { name: 'افتح الباب السابق', label: kitab.babs[before].title || 'أول الكتاب', onPress: () => go(before) } : undefined}
           after={after !== undefined ? { name: 'افتح الباب التالي', label: kitab.babs[after].title, onPress: () => go(after) } : undefined} />

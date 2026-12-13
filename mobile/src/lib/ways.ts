@@ -108,6 +108,8 @@ export const personWay = (slug: string): Way => ({ pathname: '/person', params: 
 export const battleWay = (slug: string): Way => ({ pathname: '/battle', params: { slug } });
 export const storyWay = (slug: string): Way => ({ pathname: '/story', params: { slug } });
 export const pageWay = (pathname: string): Way => ({ pathname, params: {} });
+export const sahihWay = (book: SahihSlug, n: number): Way => ({ pathname: '/hadith-sahih', params: { book, n: String(n) } });
+export const fortyWay = (n: number): Way => ({ pathname: '/hadith-forty', params: { n: String(n) } });
 
 export const openWay = (way: Way) => openInTab(way.pathname, way.params);
 
@@ -127,7 +129,7 @@ export const openProphetStory = (slug: string, event?: number) =>
 export const openBook = (book: SahihSlug | 'forty') => openInTab('/hadith-book', { book });
 export const openKitab = (book: SahihSlug, kitab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab) });
 export const openBab = (book: SahihSlug, kitab: number, bab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab), bab: String(bab) });
-export const openSahih = (book: SahihSlug, n: number) => goTo({ pathname: '/hadith-sahih', params: { book, n: String(n) } });
+export const openSahih = (book: SahihSlug, n: number) => goTo(sahihWay(book, n));
 
 export const openPerson = (slug: string) => goTo(personWay(slug));
 export const openBattle = (slug: string) => goTo(battleWay(slug));

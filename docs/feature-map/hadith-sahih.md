@@ -23,6 +23,7 @@ flowchart RL
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
+- [أبواب الكتاب](hadith-kitab.md)
 - [الترجمة](person.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
@@ -31,14 +32,13 @@ flowchart RL
 - [المشهد](scene.md)
 - [صفحة الآية](ayah.md)
 - [الحديث](hadith.md)
-- [أبواب الكتاب](hadith-kitab.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SahihHead` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:66](../../mobile/src/components/Sahih.tsx#L66) |
-|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:66](../../mobile/src/components/Sahih.tsx#L66) |
+| `SahihHead` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:67](../../mobile/src/components/Sahih.tsx#L67) |
+|  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:67](../../mobile/src/components/Sahih.tsx#L67) |
 | `People` | (onPress) | [الترجمة](person.md) | [components/battles/BattleParts.tsx:116](../../mobile/src/components/battles/BattleParts.tsx#L116) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:91](../../mobile/src/components/stories/StoryParts.tsx#L91) |
 | `SahihPage` | (onOpen) | [حديث الصحيح](hadith-sahih.md) | [screens/hadithSahih.tsx:54](../../mobile/src/screens/hadithSahih.tsx#L54) |
