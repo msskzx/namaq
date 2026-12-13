@@ -67,6 +67,7 @@ import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
 const PLACE = 'reader-place';
 const INDICATOR = 20;
 const UNDO_FASILA = 5000;
+const FASILA_PILL = 44;
 const LAST_RECITE = 'reader-recite-last';
 type Place = { page: number; position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; y?: number };
 const isPosition = (value: unknown): value is RecitePosition =>
@@ -90,7 +91,7 @@ const countSize = (at: number, total: number) => {
   return digits <= 4 ? 12 : digits <= 6 ? 10 : 9;
 };
 
-export type ReaderStart = { at: string; word?: number };
+export type ReaderStart = { at: string; word?: number; through?: string };
 
 // see docs/plans/links-stay-in-tab.md
 export default function Reader({ start }: { start?: ReaderStart } = {}) {
@@ -106,7 +107,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [reviewFrom, setReviewFrom] = useState(place?.reviewFrom ?? null);
   useOnChange([reviewing], () => { if (!reviewing) setReviewFrom(null); });
   const [reciteMenu, setReciteMenu] = useState<{ x: number; y: number } | null>(null);
-  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number } } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}) } : null));
+  const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}), ...(start.through ? { through: start.through } : {}) } : null));
   const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
   const [tools, setTools] = useState(!own);
   const [sheet, setSheet] = useState<'index' | null>(null);
@@ -154,7 +155,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setPage(to.page);
     setActions(null);
     setTools(false);
-    setMark(to.mark && !position ? { key: to.key, page: to.page } : null);
+    setMark(to.mark && !position ? { key: to.key, page: to.page, ...(to.through ? { through: to.through } : {}) } : null);
     if (recite === 'review') {
       setReviewing(true);
       setPosition(reviewPosition(to.key, readDueMarks()));
@@ -370,19 +371,23 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const onFocus = useCallback((y: number, h: number) => followRef.current(y, h), [followRef]);
   const write: Write | null = recite.write ? { ...recite.write, onActive: onFocus } : null;
   const [topic, setTopic] = useState<TopicOpen | null>(null);
-  const jumpToAyah = useCallback((surah: number, ayah: number) => {
+  const fasilaAway = !position && fasila && fasila.page !== page ? fasila : null;
+  const jumpToAyah = useCallback((surah: number, ayah: number, last = ayah) => {
     const key = `${surah}:${ayah}`;
     const to = pageOfAyah(key) ?? 1;
-    jump({ page: to, key, mark: true });
+    jump({ page: to, key, mark: true, ...(last !== ayah ? { through: `${surah}:${last}` } : {}) });
   }, [jump]);
   const focus = flowing ? (position ? view?.upcoming ?? null : mark?.page === page ? mark.key : null) : null;
   const selected = position ? (actions ? { key: actions.key, page: pageOfAyah(actions.key) ?? page, words: actions.words } : null) : mark;
+  const through = selected && 'through' in selected ? selected.through ?? null : null;
+  const markRun = selected ? { key: selected.key, through, first: selected.page, last: through ? pageOfAyah(through) ?? selected.page : selected.page } : null;
+  const markOn = (at: number) => (markRun && at >= markRun.first && at <= markRun.last ? markRun : null);
   const pageView = (at: number, width: number) => {
     const atModel = modelOf(at);
     return (
       <MushafPageView page={at} data={pageData(at)} model={atModel} palette={palette} width={width} height={height}
         zoom={zoom} onHeight={onHeight} focus={at === page ? focus : null} onFocus={onFocus}
-        top={surahBefore(at)} names={SURAH_TITLES} mark={selected?.page === at ? selected.key : null} markWords={selected?.page === at ? selected.words ?? null : null}
+        top={surahBefore(at)} names={SURAH_TITLES} mark={markOn(at)?.key ?? null} markThrough={markOn(at)?.through ?? null} markWords={selected?.page === at ? selected.words ?? null : null}
         recite={position ? reciteView(atModel, position) : null} playing={listening?.key ?? null} forgot={forgot} saved={saved} savedWords={savedWords} onTouch={onTouch} onSelect={onSelect}
         write={at === page ? write : null} checked={position && at === page ? checked : null} />
     );
@@ -433,13 +438,14 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       </ScrollView>
       </GestureDetector>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-          <TopBar pinned away={!tools} back={own ? undefined : back}>
+          <TopBar pinned away={!tools} back={own ? undefined : back} below={fasilaAway && (
+            <GlassPill small onPress={() => jump({ page: fasilaAway.page, key: fasilaAway.key, mark: false })} label={`عد إلى فاصلتك، ${plainSurah(fasilaAway.key)}`}
+              icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${plainSurah(fasilaAway.key)}`} style={{ position: 'relative' }} />
+          )}>
             <IconButton name="الفهرس" Icon={List} label="فهرس السور والبحث" tone="ink" onPress={() => setSheet('index')} />
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="accent"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { setFasilaHint(true); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
-            {!position && fasila && fasila.page !== page && <IconButton name="عُد إليها" Icon={FasilaIcon} render={icon => <FasilaIcon size={icon.size} color={palette.accent} filled />} tone="ink" onPress={() => jump({ page: fasila.page, key: fasila.key, mark: false })}
-              label={`عد إلى فاصلتك، ${surahName(Number(fasila.key.split(':')[0]))} ${num(Number(fasila.key.split(':')[1]))}`} />}
             <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => (reciting ? stopRecite() : setReciteMenu({ x: (size?.width ?? 390) - 122, y: insets.top + 26 }))} />
           </TopBar>
       </View>
@@ -517,7 +523,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       )}
       {listening && listenPage && listenPage !== page && (
         <GlassPill small onPress={() => { setFollowing(true); setPage(listenPage); setActions(null); }} label={`عُد إلى الآية التي تُتلى، ${plainSurah(listening.key)}`}
-          text={`عُد إلى الآية · ${plainSurah(listening.key)}`} style={{ top: barClear.top }} />
+          text={`عُد إلى الآية · ${plainSurah(listening.key)}`} style={{ top: barClear.top + (fasilaAway && tools ? FASILA_PILL : 0) }} />
       )}
       {undo && (
         <GlassPill onPress={putFasilaBack} label={`أعد الفاصلة إلى ${plainSurah(undo.from.key)}`}

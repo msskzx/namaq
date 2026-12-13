@@ -2937,7 +2937,7 @@
  },
  {
   "file": "mobile/src/components/QuizLook.tsx",
-  "line": 191,
+  "line": 192,
   "owner": "LookViewOf",
   "key": "onPerson",
   "label": null,
@@ -2998,7 +2998,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 465,
+  "line": 471,
   "owner": "Reader",
   "key": "page",
   "label": null,
@@ -3986,7 +3986,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 124,
+  "line": 125,
   "owner": "BookReader",
   "key": "openAyah",
   "label": "‹›:‹›",
@@ -5260,7 +5260,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 63,
+  "line": 64,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -5329,7 +5329,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 64,
+  "line": 65,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",
@@ -5398,7 +5398,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 79,
+  "line": 80,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",

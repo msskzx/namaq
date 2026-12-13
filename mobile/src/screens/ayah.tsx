@@ -81,7 +81,7 @@ export default function AyahScreen() {
           <AyahPage ayah={ayah} at={ayah === key ? params.at : undefined} word={ayah === key ? params.word : undefined} palette={palette} onNote={setNoting} onTopic={setTopic} />
         )} />
       <NoteSheet ayah={noting} onClose={() => setNoting(null)} palette={palette} />
-      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, a) => openMushaf(`${s}:${a}`)} palette={palette} />
+      <TopicSheet open={topic} onClose={() => setTopic(null)} onJump={(s, from, to) => openMushaf(`${s}:${from}`, undefined, `${s}:${to}`)} palette={palette} />
     </View>
   );
 }
@@ -281,7 +281,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         <Part {...common} Icon={TableOfContents} title="مسار السورة" sub={`${surahName(surah)} · ${sectionsWord(count)}`} label={`موضوعات سورة ${surahName(surah)}`}
           open={() => onTopic({ surah, section: section.section, ayah: at })}
           source={topics ? surahTopicsSource(topics) : undefined}>
-          <SurahTopics surah={surah} section={section.section} ayah={at} surface={palette.card} palette={palette} onJump={to => openMushaf(`${surah}:${to}`)} />
+          <SurahTopics surah={surah} section={section.section} ayah={at} surface={palette.card} palette={palette} onJump={(from, to) => openMushaf(`${surah}:${from}`, undefined, `${surah}:${to}`)} />
         </Part>
       );
     }

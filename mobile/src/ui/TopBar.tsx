@@ -26,7 +26,8 @@ export function useTopBarSpace() {
 const SIDE = 54;
 const NAMED_SIDE = 64;
 
-export default function TopBar({ children, middle, away: putAway = false, onSettings, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search }: { children?: React.ReactNode;
+export default function TopBar({ children, middle, away: putAway = false, onSettings, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search, below }: { children?: React.ReactNode;
+  below?: React.ReactNode;
   away?: boolean;
   middle?: React.ReactNode;
   onSettings?: () => void; pinned?: boolean; center?: boolean;
@@ -80,6 +81,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
           <Logo size={34} />
         </Tap>}
       </View>
+      {below && <View pointerEvents="box-none" style={{ position: 'absolute', top: HEIGHT + 8, left: 0, right: 0, alignItems: 'center' }}>{below}</View>}
       </Animated.View>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top }}>{glass}</View>
     </Animated.View>

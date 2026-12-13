@@ -111,7 +111,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys, sideLabel } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, PAGES, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih } from '@/lib/ways';
+import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf } from '@/lib/ways';
 import OpenButton from '@/ui/OpenButton';
 import { FEATURE_ICON, QUIZ_ICON } from './featureIcons';
 import { juzLabel, openJuz } from '@/lib/juz';
@@ -920,7 +920,7 @@ function SurahTopicsPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح سورة ${name} في المصحف`} onPress={() => readAyah(`${surah}:1`)} palette={palette} />}
       source={surahTopicsSource(topics)}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
-        <SurahTopics surah={surah} section={-1} surface={palette.card} palette={palette} onJump={to => readAyah(`${surah}:${to}`)} />
+        <SurahTopics surah={surah} section={-1} surface={palette.card} palette={palette} onJump={(from, to) => openMushaf(`${surah}:${from}`, undefined, `${surah}:${to}`)} />
       </View>
     </Post>
   );
