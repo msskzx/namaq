@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
+import SizeEase from '@/ui/SizeEase';
 import type { Palette } from '@/lib/theme';
 
 export const FOLD_OVER = 160;
@@ -23,9 +24,11 @@ export default function Fold({ long, palette, children }: { long: boolean; palet
           {children(NO_LIMIT)}
         </View>
       )}
-      <View key={open ? 'open' : 'folded'} onLayout={event => { if (!open) setFolded(event.nativeEvent.layout.height); }}>
-        {children(long && !open ? FOLD_LINES : NO_LIMIT)}
-      </View>
+      <SizeEase>
+        <View key={open ? 'open' : 'folded'} onLayout={event => { if (!open) setFolded(event.nativeEvent.layout.height); }}>
+          {children(long && !open ? FOLD_LINES : NO_LIMIT)}
+        </View>
+      </SizeEase>
       {hides || open ? (
         <TapRow onPress={() => setOpen(was => !was)} expanded={open} label={open ? 'اطوِ النص' : 'النص كاملًا'} style={{ alignItems: 'center', gap: 4, alignSelf: 'flex-start' }}>
           <Text style={{ color: palette.muted, fontSize: 14 }}>{open ? 'اطوِ' : 'النص كاملًا'}</Text>
