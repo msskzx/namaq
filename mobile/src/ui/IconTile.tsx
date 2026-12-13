@@ -4,9 +4,12 @@ import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import type { Palette } from '@/lib/theme';
 
-export default function IconTile({ label, Icon, onPress, palette, wide = false, line }: {
+export const TILE_CELL = { flexBasis: '47%', flexGrow: 1 } as const;
+
+export default function IconTile({ label, Icon, onPress, palette, wide = false, cell = false, line }: {
   label: string; Icon: (props: LucideProps) => React.ReactNode; onPress: () => void; palette: Palette;
   wide?: boolean;
+  cell?: boolean;
   line?: string;
 }) {
   if (wide) return (
@@ -21,7 +24,7 @@ export default function IconTile({ label, Icon, onPress, palette, wide = false, 
   );
   return (
     <Card palette={palette} gap={10} onPress={onPress} accessibilityRole="link" accessibilityLabel={label}
-      style={{ flexBasis: '47%', flexGrow: 1, ...(line ? { minHeight: 132 } : { height: 112 }), alignItems: 'center', justifyContent: 'center' }}>
+      style={{ ...(cell ? {} : TILE_CELL), ...(line ? { minHeight: 132 } : { height: 112 }), alignItems: 'center', justifyContent: 'center' }}>
       <Icon size={30} color={palette.ink} strokeWidth={1.75} />
       <View style={{ gap: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 17, textAlign: 'center' }}>{label}</Text>
