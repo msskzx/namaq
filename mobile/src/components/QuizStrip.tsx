@@ -1,4 +1,4 @@
-import { BookSearch, Check, Eye } from 'lucide-react-native';
+import { BookSearch, Check, Eye, type LucideProps } from 'lucide-react-native';
 import CardStrip, { StripHalf } from '@/ui/CardStrip';
 import Button from '@/ui/Button';
 import { usePalette } from '@/lib/theme';
@@ -17,12 +17,15 @@ export function CheckButton({ empty, onPress }: { empty: boolean; onPress: () =>
   return <Button variant={empty ? undefined : 'primary'} Icon={Icon} label={name} onPress={onPress} />;
 }
 
-export default function QuizStrip({ hint, onCheck, empty = false }: { hint?: { label: string; onPress: () => void }; onCheck?: () => void; empty?: boolean }) {
+export default function QuizStrip({ hint, onCheck, empty = false, check }: { hint?: { label: string; onPress: () => void }; onCheck?: () => void; empty?: boolean;
+  check?: { name: string; Icon: (props: LucideProps) => React.ReactNode } }) {
   const palette = usePalette();
   return (
     <CardStrip label="أدوات السؤال">
       {hint && <StripHalf Icon={BookSearch} name="تلميح" label={hint.label} color={palette.ink} on={false} onPress={hint.onPress} />}
-      {onCheck && <CheckHalf empty={empty} rule={!!hint} onPress={onCheck} />}
+      {onCheck && (check
+        ? <StripHalf filled rule={!!hint} Icon={check.Icon} name={check.name} label={check.name} color={palette.accent} on={false} onPress={onCheck} />
+        : <CheckHalf empty={empty} rule={!!hint} onPress={onCheck} />)}
     </CardStrip>
   );
 }

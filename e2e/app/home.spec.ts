@@ -354,12 +354,16 @@ test.describe('a new user', () => {
           await expect(head).toBeAttached({ timeout: 1000 });
         }).toPass({ timeout: 30_000 });
         const plain = (text: string) => text.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/ٱ/g, 'ا');
-        expect(plain((await head.locator('xpath=following-sibling::*[1]').textContent())!)).toBe(ayah);
+        await expect.poll(async () => plain((await head.locator('xpath=following-sibling::*[1]').textContent()) ?? '')).toBe(ayah);
         const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
-        const text = (await card.textContent())!;
         // Our mushaf's Uthmani text writes the wasla alef; al-Sa'di's quotes never do.
-        expect(text.includes('ٱ')).toBe(!whole);
-        expect(text.trimStart().startsWith('﴿')).toBe(whole);
+        if (whole) {
+          await expect(card).toHaveText(/^\s*﴿/);
+          await expect(card).not.toContainText('ٱ');
+        } else {
+          await expect(card).toContainText('ٱ');
+          await expect(card).not.toHaveText(/^\s*﴿/);
+        }
       });
     }
 

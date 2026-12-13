@@ -8,6 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
       "supportsTablet": true,
       "bundleIdentifier": "com.namariq.namaq",
       "config": {
@@ -52,7 +57,7 @@
     "android": {
       "package": "com.namariq.namaq",
       "adaptiveIcon": {
-        "backgroundColor": "#f8f6f0",
+        "backgroundColor": "#215a76",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -85,7 +90,7 @@
         "expo-notifications",
         {
           "icon": "./assets/android-icon-monochrome.png",
-          "color": "#783d49"
+          "color": "#215a76"
         }
       ],
       [

@@ -31,7 +31,7 @@ describe('the video frame', () => {
 });
 
 describe('the recorder page', () => {
-  const look = { paper: '#f4ecdb', ink: '#2e2219', muted: '#6b5a4a', rule: '#ccc', accent: '#9c3b22', path: '#5e4689', green: '#4b644a', deep: '#eee', card: '#fff', lit: '#ddd', font: 'serif', ui: 'serif', logo: logoUrl('#2e2219', '#9c3b22') };
+  const look = { paper: '#f4ecdb', ink: '#2e2219', muted: '#6b5a4a', rule: '#ccc', accent: '#9c3b22', path: '#5e4689', green: '#4b644a', deep: '#eee', card: '#fff', lit: '#ddd', font: 'serif', ui: 'serif', logo: logoUrl('#2e2219') };
   const page = (ask: boolean) => recorderPage({ scene: { width: 100, height: 100, down: false, boxes: [], edges: [] }, beats: [], look, speed: 1, ask, timer: 3, types: [], ayat: [] });
 
   it("ends on the shared end frame: the emblem, the app's name and its slogan", () => {
@@ -48,10 +48,10 @@ describe('the recorder page', () => {
     expect(html).not.toContain('${');
   });
 
-  it('draws the emblem as an SVG in the theme colours', () => {
+  it('draws the nib mark as an SVG in the ink colour', () => {
     const svg = decodeURIComponent(look.logo.split(',')[1]);
-    expect(svg).toMatch(/^<svg [^>]*viewBox="12 24.7 76 76"/);
-    expect(svg).toContain('fill="#9c3b22"');
+    expect(svg).toMatch(/^<svg [^>]*viewBox=/);
+    expect(svg).toContain('fill="#2e2219" mask=');
   });
 });
 
