@@ -21,7 +21,7 @@ The video is the app's own scene, not a copy of it. The script exports the app f
 
 Playwright's fake clock stops the page's time. For each frame the script scrolls the pages to where the timeline says, moves the clock by one frame (1/30 s) and takes a JPEG screenshot at 405×720 points with a scale of 2.667, which gives 1080×1920 pixels. The scene's animations (the darkness parts, the closing ayah's fade, clouds and waves) run on that clock, so each frame matches what a phone shows at that moment, however slowly the browser draws it.
 
-The timeline is short, as social videos are (owner, 2026-12-13: under 30 seconds; viewers pause to read). A page holds only as long as its own animation runs: 6.7 s on the darkness page for its four parts and al-Sa'di's name to fade in, 4.6 s on the closing ayah for its fade, 2 s on the opening page with the whole ayah, and 1.2 s on every other page. Pages glide 0.8 s, and the sea changes from one shot to the next during that glide. The closing logo frame fades in for 0.6 s and holds 1.2 s. About 29.5 seconds in all.
+The timeline is short, as social videos are (owner, 2026-12-13: under 30 seconds; viewers pause to read). A page holds only as long as its own animation runs: 6.75 s on the darkness page for its four parts and al-Sa'di's name to fade in, 4.65 s on the closing ayah for its fade, 2 s on the opening page with the whole ayah, and 1.2 s on every other page. Pages glide 0.7 s, and the sea changes from one shot to the next during that glide. The closing logo frame fades in for 0.6 s and holds 1.2 s. About 29.9 seconds in all.
 
 ## Sound
 

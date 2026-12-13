@@ -21,11 +21,11 @@ const DIST = path.join(repo, 'mobile/dist-video');
 const OUT = path.join(here, 'out');
 const FILE = path.join(OUT, option('out', 'an-nur-24-40.mp4'));
 
-const MOVE = 0.8;
+const MOVE = 0.7;
 const HOLD = 1.2;
 const OPENING = 2;
-const NIGHT_PARTS = 6.7;
-const END_FADE = 4.6;
+const NIGHT_PARTS = 6.75;
+const END_FADE = 4.65;
 const OUTRO_FADE = 0.6;
 const OUTRO_HOLD = 1.2;
 const LOUDEST = 0.5;
