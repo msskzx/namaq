@@ -21,12 +21,12 @@ const DIST = path.join(repo, 'mobile/dist-video');
 const OUT = path.join(here, 'out');
 const FILE = path.join(OUT, option('out', 'an-nur-24-40.mp4'));
 
-const MOVE = 1.4;
-const READ_RATE = 14;
-const SHORTEST = 4;
-const LONGEST = 16;
+const MOVE = 0.8;
+const READ_RATE = 30;
+const SHORTEST = 2.2;
+const LONGEST = 5.5;
 const NIGHT_PARTS = 4.6;
-const END_HOLD = 6.5;
+const END_HOLD = 4.5;
 const OUTRO_FADE = 0.8;
 const OUTRO_HOLD = 2.6;
 const LOUDEST = 0.5;
@@ -43,7 +43,7 @@ async function sceneData() {
   return import(`${pathToFileURL(file).href}?at=${Date.now()}`);
 }
 
-const readTime = page => Math.min(LONGEST, Math.max(SHORTEST, 1.5 + page.text.replace(/\s+/g, '').length / READ_RATE));
+const readTime = page => Math.min(LONGEST, Math.max(SHORTEST, 0.8 + page.text.replace(/\s+/g, '').length / READ_RATE));
 const holdFor = page => (page.layer === 'end' ? END_HOLD : readTime(page) + (page.parts ? NIGHT_PARTS : 0));
 
 function timeline(pages) {
