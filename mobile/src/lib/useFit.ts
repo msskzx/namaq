@@ -1,33 +1,14 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
+import { fitHandlers, type FitSizes, type OnFit } from './fitReport';
+
+export type { OnFit } from './fitReport';
 
 export const FIT_SHARE = 0.8;
 
-export type OnFit = (overflow: number) => boolean;
-
 export function useFitReport(onFit?: OnFit) {
-  const sizes = useRef<{ frame: number; content: number; waiting: boolean; timer?: ReturnType<typeof setTimeout> }>({ frame: 0, content: 0, waiting: false });
-  const report = () => {
-    const { frame, content, waiting } = sizes.current;
-    if (!onFit || !frame || !content || waiting) return;
-    const overflow = Math.round(content - frame);
-    if (Math.abs(overflow) > 1 && onFit(overflow)) {
-      sizes.current.waiting = true;
-      clearTimeout(sizes.current.timer);
-      sizes.current.timer = setTimeout(() => { sizes.current.waiting = false; report(); }, 400);
-    }
-  };
-  useEffect(() => () => clearTimeout(sizes.current.timer), []);
-  if (!onFit) return {};
-  return {
-    onLayout: (event: LayoutChangeEvent) => {
-      const { height } = event.nativeEvent.layout;
-      if (height !== sizes.current.frame) sizes.current.waiting = false;
-      sizes.current.frame = height;
-      report();
-    },
-    onContentSizeChange: (_width: number, height: number) => { sizes.current.content = height; report(); },
-  };
+  const sizes = useRef<FitSizes>({ frame: 0, content: 0, asked: null });
+  return onFit ? fitHandlers(sizes, onFit) : {};
 }
 
 export function useFitHeight(start: number) {
