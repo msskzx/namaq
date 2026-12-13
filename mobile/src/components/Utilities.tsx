@@ -122,7 +122,7 @@ function FirstUse({ palette, onPick }: { palette: Palette; onPick: () => void })
   };
   return (
     <View style={{ alignItems: 'center', gap: 14, paddingVertical: 24 }}>
-      <MapPin size={40} color={palette.accent} strokeWidth={1.5} />
+      <MapPin size={40} color={palette.ink} strokeWidth={1.5} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Wide Icon={LocateFixed} label="موقعي الحالي" onPress={here} palette={palette} primary disabled={busy} />
         <Wide Icon={List} label="اختر مدينة" onPress={onPick} palette={palette} />
@@ -146,7 +146,7 @@ function PlaceChip({ place, palette, onPress }: { place: Place; palette: Palette
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`المكان: ${place.name}`} hitSlop={4}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderWidth: 1, borderColor: palette.rule, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6, opacity: pressed ? 0.7 : 1 })}>
-      {place.name === MY_LOCATION ? <LocateFixed size={18} color={palette.accent} /> : <MapPin size={18} color={palette.accent} />}
+      {place.name === MY_LOCATION ? <LocateFixed size={18} color={palette.ink} /> : <MapPin size={18} color={palette.ink} />}
       <Text style={{ color: palette.ink, fontSize: 17 }}>{place.name}</Text>
       <ChevronLeft size={16} color={palette.muted} />
     </Pressable>

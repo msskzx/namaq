@@ -16,7 +16,7 @@ function Route({ quote, names, palette, size, tone, marked }: { quote: SahihQuot
   return (
     <View style={{ gap: 4 }}>
       {isnad ? <Preserved passage={isnad} quran={palette.quote} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }} /> : null}
-      <EdgeBar tone={tone ?? palette.accent}>
+      <EdgeBar tone={tone ?? palette.rule}>
         <Text style={{ color: marked ? palette.green : palette.ink, fontSize: size, lineHeight: size * 1.7, textAlign: 'right' }}>
           {lead ? <Preserved passage={lead} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}
           {words.map((piece, i) => <Preserved key={i} passage={piece.passage} quran={palette.quote} style={piece.name ? { fontWeight: '700' } : undefined} selectable={false} />)}

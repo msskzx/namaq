@@ -273,7 +273,7 @@ export function DarkSeaCard({ palette, onPress, cover = false, bleed = false }: 
     : <View style={{ gap: 10 }}>
       {picture(<SeaThumb place={darkSeaName()} />)}
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingHorizontal: side }}>
-        <Icon size={22} color={palette.accent} style={{ marginTop: 6 }} />
+        <Icon size={22} color={palette.ink} style={{ marginTop: 6 }} />
         <View style={{ flex: 1, gap: 2 }}>
           <AyahFlow menu={DARK_SEA_KEY} color={palette.ink}>{title.map((word, i) => <AyahWords key={i}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}</AyahFlow>
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`سورة ${surahName(surah)} · الآية ${num(ayah)}`}</Text>

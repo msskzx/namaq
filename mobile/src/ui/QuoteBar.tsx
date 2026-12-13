@@ -28,5 +28,5 @@ export default function QuoteBar({ pieces = [], by, isnad, tone, palette, size =
     </Text>}
     {foot}
   </>;
-  return quoted ? <View style={{ gap: 2 }}>{body}</View> : <EdgeBar tone={tone ?? palette.accent}>{body}</EdgeBar>;
+  return quoted ? <View style={{ gap: 2 }}>{body}</View> : <EdgeBar tone={tone ?? palette.rule}>{body}</EdgeBar>;
 }

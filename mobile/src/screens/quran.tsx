@@ -68,7 +68,7 @@ export default function QuranHub() {
           {tools.length > 0 && !open && (
             <View style={{ gap: 6 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40 }}>
-                <LayoutGrid size={20} color={palette.accent} />
+                <LayoutGrid size={20} color={palette.ink} />
                 <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 17, fontWeight: '700' }}>علوم القرآن</Text>
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
