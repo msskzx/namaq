@@ -66,14 +66,18 @@ test.describe('a long press on an ayah off the mushaf', () => {
 
   test('on a view of several ayat (an oath), a held word is found in its own ayah, as in the mushaf', async ({ page }) => {
     await open(page, '/oaths');
-    await longPress(page, page.getByText('ذِكۡرًا', { exact: true }).first());
+    const word = page.getByText('ذِكۡرًا', { exact: true }).first();
+    await expect(word).toBeVisible();
+    await longPress(page, word);
     await expect(page.getByRole('button', { name: 'إعراب الكلمة' })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'الآية ٣' })).toBeChecked();
   });
 
   test('on a view of several ayat (an oath), a drag selects words, as in the mushaf', async ({ page }) => {
     await open(page, '/oaths');
-    const from = (await page.getByText('ذِكۡرًا', { exact: true }).first().boundingBox())!;
+    const word = page.getByText('ذِكۡرًا', { exact: true }).first();
+    await expect(word).toBeVisible();
+    const from = (await word.boundingBox())!;
     const to = await page.evaluate(() => [...document.querySelectorAll('div,span')].find(node => !node.children.length && node.textContent?.trim().endsWith('لِيَٰتِ'))!.getBoundingClientRect().toJSON() as DOMRect);
     const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
     const end = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
