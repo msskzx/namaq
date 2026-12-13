@@ -5,7 +5,7 @@ import TabBar from '@/ui/TabBar';
 import { SwipeTabs, TabSlide } from '@/ui/TabSwipe';
 import { noteTab } from '@/lib/ways';
 import { openPage } from '@/lib/tabGroups';
-import { SWIPE_ORDER, slotOf, swipesFrom, tabSlide } from '@/lib/tabSwipe';
+import { SWIPE_ORDER, readyBeside, slotOf, swipesFrom, tabSlide } from '@/lib/tabSwipe';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
 type TabsNavigation = { navigate: (name: string) => void; preload: (name: string) => void };
@@ -15,12 +15,9 @@ export default function TabsLayout() {
   const { tab, page } = openPage(segments);
   const navigation = useRef<TabsNavigation | null>(null);
   useOnChange([tab, page], () => { tabSlide.allowed.set(swipesFrom(tab, page)); });
-  const near = (slot: number) => {
-    for (const at of [slot - 1, slot + 1]) if (SWIPE_ORDER[at]) navigation.current?.preload(SWIPE_ORDER[at]);
-  };
   const land = (slot: number) => { if (SWIPE_ORDER[slot]) navigation.current?.navigate(SWIPE_ORDER[slot]); };
   return (
-    <SwipeTabs onStart={near} onSlot={land}>
+    <SwipeTabs onSlot={land}>
       <Tabs tabBar={props => <TabBar {...props} />} backBehavior="history" detachInactiveScreens={false}
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}
         screenLayout={({ route, children }) => <TabSlide tab={route.name} open={route.name === tab}>{children}</TabSlide>}
@@ -29,6 +26,7 @@ export default function TabsLayout() {
           noteTab(route.name);
           tabSlide.drag.set(0);
           tabSlide.base.set(slotOf(route.name));
+          readyBeside(route.name, tabs.preload);
         } })}>
         <Tabs.Screen name="(home)" />
         <Tabs.Screen name="(read)" />

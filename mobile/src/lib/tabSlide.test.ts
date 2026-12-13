@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FLICK, SWIPE_ORDER, nearness, pull, settleOn, shownWhile, slideX, slotOf, swipesFrom } from './tabSlide';
+import { FLICK, SWIPE_ORDER, besideSlot, nearness, pull, settleOn, shownWhile, slideX, slotOf, swipesFrom } from './tabSlide';
 import { TAB_HOME } from './tabGroups';
 
 const WIDTH = 440;
@@ -62,6 +62,15 @@ describe('swiping between the main tabs (owner 2026-12-12)', () => {
     const all = ['(read)', '(library)', ...SWIPE_ORDER].map(slotOf);
     expect(all.filter(slot => shownWhile(home, slot, 0))).toEqual([home]);
     expect(all.filter(slot => shownWhile(home, slot, FAR)).sort()).toEqual([slotOf('(hadith)'), home, slotOf('(tarajim)')].sort());
+  });
+
+  it('gets ready before a drag exactly the tabs a swipe can bring in, so none slides in empty', () => {
+    for (const tab of ['(read)', '(library)', ...SWIPE_ORDER]) {
+      const from = slotOf(tab);
+      const reachable = [WIDTH, -WIDTH].map(dx => settleOn(from, dx, 0, WIDTH)).filter(to => to !== from).map(to => SWIPE_ORDER[to]);
+      expect(besideSlot(from).sort()).toEqual(reachable.sort());
+    }
+    expect(besideSlot(slotOf('(home)')).length).toBe(2);
   });
 
   it('lights the bar between two tabs as the finger crosses', () => {

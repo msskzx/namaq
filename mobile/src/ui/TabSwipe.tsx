@@ -1,5 +1,6 @@
-import { useMemo, type ReactNode } from 'react';
-import { useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { forwardRef, useMemo, type ComponentRef, type ReactNode } from 'react';
+import { Animated as Moving, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { InnerScreen, ScreenContext, type ScreenProps } from 'react-native-screens';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -9,13 +10,11 @@ import { hiddenProps } from '@/ui/motion';
 
 const SETTLE = { duration: 220, easing: Easing.out(Easing.cubic) };
 
-export function SwipeTabs({ onSlot, onStart, children }: { onSlot: (slot: number) => void; onStart: (slot: number) => void; children: ReactNode }) {
+export function SwipeTabs({ onSlot, children }: { onSlot: (slot: number) => void; children: ReactNode }) {
   const { width } = useWindowDimensions();
   const landed = useLatest(onSlot);
-  const began = useLatest(onStart);
   const pan = useMemo(() => {
     const land = (slot: number) => landed.current(slot);
-    const start = (slot: number) => began.current(slot);
     const { base, drag, allowed, held, touchX, touchY } = tabSlide;
     return Gesture.Pan()
       .manualActivation(true)
@@ -31,7 +30,6 @@ export function SwipeTabs({ onSlot, onStart, children }: { onSlot: (slot: number
         if (Math.abs(touch.absoluteY - touchY.get()) > LEAVE) state.fail();
         else if (Math.abs(touch.absoluteX - touchX.get()) > START) state.activate();
       })
-      .onStart(() => { scheduleOnRN(start, base.get()); })
       .onUpdate(event => { drag.set(pull(base.get(), event.translationX)); })
       .onEnd(event => {
         const from = base.get();
@@ -43,15 +41,26 @@ export function SwipeTabs({ onSlot, onStart, children }: { onSlot: (slot: number
           if (to !== from) scheduleOnRN(land, to);
         }));
       });
-  }, [width, landed, began]);
+  }, [width, landed]);
   return (
     <InTabSwipe.Provider value>
-      <GestureDetector gesture={pan}>
-        <Animated.View style={{ flex: 1 }}>{children}</Animated.View>
-      </GestureDetector>
+      <ScreenContext.Provider value={KeptScreen}>
+        <GestureDetector gesture={pan}>
+          <Animated.View style={{ flex: 1 }}>{children}</Animated.View>
+        </GestureDetector>
+      </ScreenContext.Provider>
     </InTabSwipe.Provider>
   );
 }
+
+export const KeptScreen = forwardRef<ComponentRef<typeof InnerScreen>, ScreenProps>(function KeptScreen(props, ref) {
+  if (props.enabled !== false) return <InnerScreen {...props} ref={ref} />;
+  return (
+    <Moving.View ref={ref} style={props.style}>
+      <ScreenContext.Provider value={InnerScreen}>{props.children}</ScreenContext.Provider>
+    </Moving.View>
+  );
+});
 
 export function TabSlide({ tab, open, children }: { tab: string; open: boolean; children: ReactNode }) {
   const { width } = useWindowDimensions();
