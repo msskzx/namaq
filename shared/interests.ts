@@ -12,7 +12,7 @@ export type SectionId = (typeof SECTIONS)[number]['id'];
 export const DRAWING_CARD_KINDS = ['nasab', 'ties', 'battle', 'hadith-scene', 'opening', 'oath', 'event', 'surah-link', 'surah-aim'] as const;
 export type DrawingCardKind = (typeof DRAWING_CARD_KINDS)[number];
 
-export const PHONE_ONLY_KINDS = ['adhkar', 'gharib', 'lexicon', 'tuhfa', 'mashahid', 'battle-year', 'battle-armies', 'group', 'lives', 'meet', 'ring', 'hadith-term'] as const;
+export const PHONE_ONLY_KINDS = ['adhkar', 'gharib', 'lexicon', 'tuhfa', 'mashahid', 'battle-year', 'battle-armies', 'group', 'lives', 'meet', 'ring', 'hadith-term', 'surah-topics'] as const;
 
 export const FEED_CARD_KINDS = ['pair', 'tree', 'note-tafsir', 'note-qiraat', 'note-irab', 'note-balagha', 'term', 'scene',
   'hadith', 'rajab', 'recorded', 'isnad', 'bukhari', 'muslim', 'prophets', 'sira', 'moment', 'tarajim', 'tie', 'life', 'laqab', 'kunya', ...DRAWING_CARD_KINDS,
@@ -33,7 +33,7 @@ export const INTERESTS: readonly Interest[] = [
   { id: 'hifz', name: 'الحفظ والمراجعة', section: 'quran', ours: true, cards: ['opening'], quizzes: ['RECITE', 'ENDS', 'OPENINGS', 'SURAH', 'ORDER'] },
   { id: 'tanasub', name: 'تناسب السور', section: 'quran', cards: ['surah-link', 'surah-aim'], quizzes: ['SURAH_AIM'] },
   { id: 'mutashabih', name: 'المتشابه اللفظي', section: 'quran', ours: true, cards: ['pair', 'tree'], quizzes: ['BRANCHES', 'COMPARE'] },
-  { id: 'tafsir', name: 'التفسير', section: 'quran', cards: ['note-tafsir', 'oath', 'mashahid'], quizzes: ['TAFSIR'] },
+  { id: 'tafsir', name: 'التفسير', section: 'quran', cards: ['note-tafsir', 'oath', 'mashahid', 'surah-topics'], quizzes: ['TAFSIR'] },
   { id: 'gharib', name: 'غريب القرآن', section: 'quran', ours: true, cards: ['gharib'], quizzes: ['MEANING'] },
   { id: 'qiraat', name: 'القراءات', section: 'quran', cards: ['note-qiraat'], quizzes: ['QIRAAT', 'QIRAAT_WHO'] },
   { id: 'tajwid', name: 'التجويد', section: 'quran', ours: true, cards: ['tuhfa'], quizzes: ['TUHFA_COMPLETE', 'TUHFA_NEXT', 'TUHFA_RULE'] },

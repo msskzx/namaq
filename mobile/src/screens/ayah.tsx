@@ -24,7 +24,7 @@ import { savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
 import { ayahBookmarkId, ayahHref, forgotWord, readDueMarks, subscribeDueMarks, toggleForgotten } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
-import { surahTopicsCredit, surahTopicsOf } from '@shared/quran/surahTopics';
+import { sectionsWord, surahTopicsOf, surahTopicsSource } from '@shared/quran/surahTopics';
 import { juzOf } from '@shared/quran/juz';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { words } from '@/lib/words';
@@ -280,7 +280,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return (
         <Part {...common} Icon={TableOfContents} title="مسار السورة" sub={`${surahName(surah)} · ${sectionsWord(count)}`} label={`موضوعات سورة ${surahName(surah)}`}
           open={() => onTopic({ surah, section: section.section, ayah: at })}
-          source={topics ? [{ line: 'التفسير الموضوعي لسور القرآن الكريم', quotes: [{ text: '', cite: surahTopicsCredit(topics) }] }] : undefined}>
+          source={topics ? surahTopicsSource(topics) : undefined}>
           <SurahTopics surah={surah} section={section.section} ayah={at} surface={palette.card} palette={palette} onJump={to => openMushaf(`${surah}:${to}`)} />
         </Part>
       );
@@ -295,7 +295,6 @@ const ayahName = (key: string) => {
   return `${surahName(surah)} ${num(number)}`;
 };
 
-const sectionsWord = (n: number) => (n === 1 ? 'قسم واحد' : n === 2 ? 'قسمان' : n <= 10 ? `${num(n)} أقسام` : `${num(n)} قسمًا`);
 
 function ProphetPart({ section, surah, palette, onAt }: { section: Extract<AyahSection, { id: 'prophet' }>; surah: number; palette: Palette; onAt?: (y: number) => void }) {
   const story = prophetStory(section.slug);

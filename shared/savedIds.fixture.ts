@@ -6,5 +6,5 @@ export const SAMPLE: Record<ListKind, string> = {
   moment: 'badr-3', tarajim: 'abu-bakr-0', tie: 'abu-bakr,aisha', laqab: 'abu-bakr|الصديق', kunya: 'ali|أبو تراب', life: 'umar', nasab: 'umar',
   ties: 'umar', battle: 'badr', 'hadith-scene': 'unit-3', opening: 'o1', oath: 'o2', event: 'musa-4', 'surah-link': '2', 'surah-aim': '2',
   'battle-year': '2', 'battle-armies': 'field', group: 'story:dimad', lives: 'abu-bakr,umar', meet: 'abu-bakr,umar', ring: 'kin:umar:child',
-  gharib: '0', lexicon: '1:1:0', tuhfa: '3', adhkar: 'morning-1', 'hadith-term': 'الصحيح',
+  gharib: '0', lexicon: '1:1:0', tuhfa: '3', adhkar: 'morning-1', 'hadith-term': 'الصحيح', 'surah-topics': '2',
 };

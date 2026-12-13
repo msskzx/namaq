@@ -2,7 +2,7 @@ import { createContext, isValidElement, memo, useCallback, useContext, useMemo, 
 import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { useFocusEffect, type Href } from 'expo-router';
-import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, Users, type LucideProps } from 'lucide-react-native';
+import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, readDueMarks, rememberAyah, restoreMark, subscribeDueMarks, type AyahMark } from '@shared/ayahMarks';
@@ -177,7 +177,9 @@ import { citeSource, mushafSource, MUSHAF_BOOK, uniqueSources, withNote, type Qu
 import { NASAB_NOTE } from '@shared/tarajimLine';
 import { compiledSource, recordSource } from '@shared/quiz/hadith';
 import { storySources } from '@shared/quran/pieceSources';
-import { SURAH_NAMES } from '@shared/quran/surahNames';
+import { SURAH_NAMES, surahName } from '@shared/quran/surahNames';
+import { sectionsWord, surahTopicsOf, surahTopicsSource, topicSurahs } from '@shared/quran/surahTopics';
+import SurahTopics from './SurahTopics';
 import { METHODS } from '@shared/prayer';
 import Button from '@/ui/Button';
 import { ADHKAR, type Dhikr } from '@shared/adhkar';
@@ -908,6 +910,22 @@ function SurahLinkPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
+function SurahTopicsPost({ id, palette }: { id: string; palette: Palette }) {
+  const surah = Number(id);
+  const topics = surahTopicsOf(surah);
+  if (!topics) return null;
+  const name = surahName(surah);
+  return (
+    <Post palette={palette} head={<PostHead Icon={TableOfContents} title="مسار السورة" sub={`${name} · ${sectionsWord(topics.sections.length)}`} palette={palette} />}
+      open={<OpenButton label={`افتح سورة ${name} في المصحف`} onPress={() => readAyah(`${surah}:1`)} palette={palette} />}
+      source={surahTopicsSource(topics)}>
+      <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
+        <SurahTopics surah={surah} section={-1} surface={palette.card} palette={palette} onJump={to => readAyah(`${surah}:${to}`)} />
+      </View>
+    </Post>
+  );
+}
+
 function EventPost({ id, palette }: { id: string; palette: Palette }) {
   const found = eventOf(STORY_EVENTS, id);
   const prophet = found ? prophetStory(found.slug) : undefined;
@@ -1476,6 +1494,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   event: () => eventItems(STORY_EVENTS),
   'surah-aim': aimItems,
   'surah-link': linkItems,
+  'surah-topics': topicSurahs,
   group: () => groupItems(GRAPH, groupList(), PEOPLE),
   lives: () => peoplePairs.lives,
   meet: () => peoplePairs.meet,
@@ -1565,6 +1584,7 @@ function ContentPost({ kind, item, day, palette }: { kind: ListKind; item: strin
     case 'tuhfa': return <TuhfaPost id={item} palette={palette} />;
     case 'hadith-term': return <HadithTermPost id={item} palette={palette} />;
     case 'adhkar': return <DhikrPost id={item} palette={palette} />;
+    case 'surah-topics': return <SurahTopicsPost id={item} palette={palette} />;
     default: return null;
   }
 }

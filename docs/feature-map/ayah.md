@@ -45,10 +45,10 @@ flowchart RL
 |  | (onPress) | [حديث الصحيح](hadith-sahih.md) | [screens/ayah.tsx:249](../../mobile/src/screens/ayah.tsx#L249) |
 |  | افتح ‹› | [الترجمة](person.md) | [screens/ayah.tsx:267](../../mobile/src/screens/ayah.tsx#L267) |
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:284](../../mobile/src/screens/ayah.tsx#L284) |
-| `ProphetPart` | (go) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:304](../../mobile/src/screens/ayah.tsx#L304) |
-| `BalaghaPart` | الكشاف في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:320](../../mobile/src/screens/ayah.tsx#L320) |
-| `IrabPart` | العكبري في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:336](../../mobile/src/screens/ayah.tsx#L336) |
-| `WordsPart` | الكلمة في القرآن | [الكلمة](word.md) | [screens/ayah.tsx:348](../../mobile/src/screens/ayah.tsx#L348) |
+| `ProphetPart` | (go) | [قصة النبي](prophets-slug.md) | [screens/ayah.tsx:303](../../mobile/src/screens/ayah.tsx#L303) |
+| `BalaghaPart` | الكشاف في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:319](../../mobile/src/screens/ayah.tsx#L319) |
+| `IrabPart` | العكبري في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:335](../../mobile/src/screens/ayah.tsx#L335) |
+| `WordsPart` | الكلمة في القرآن | [الكلمة](word.md) | [screens/ayah.tsx:347](../../mobile/src/screens/ayah.tsx#L347) |
 
 ## Sheets
 
