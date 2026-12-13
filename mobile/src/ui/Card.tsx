@@ -1,13 +1,13 @@
 import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { CARD_CAP_SHARE } from '@shared/homeFeed';
-import { CARD, type Palette } from '@/lib/theme';
+import { CARD, PAGE_GUTTER, type Palette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
 import SourceLine from '@/ui/SourceLine';
 import Reference from '@/ui/Reference';
-import { FadeEdge } from '@/ui/FadeCut';
+import { CutWindow } from '@/ui/FadeCut';
 import { InsideCard, OuterCardContext, RowSlot, type OuterCard, type Slot } from '@/ui/cardContext';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLiftInto } from '@/lib/hooks/useLiftInto';
@@ -46,7 +46,8 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
   const { height: screen } = useWindowDimensions();
   const most = Math.round(screen * CARD_CAP_SHARE);
   const [tall, setTall] = useState(0);
-  const capped = cap && (!!lead || !!cut) && tall > most;
+  const cuts = cap && (!!lead || !!cut);
+  const capped = cuts && tall > most + 1;
   const { palette } = card;
   const inside = useContext(InsideCard);
   const buttonRow = (handedUp: [string, React.ReactNode][], more?: MoreItem[], first: React.ReactNode = lead) => (first || row || handedUp.length > 0 || !!more?.length) && (<>
@@ -63,11 +64,8 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
       <SourceSlotContext.Provider value={sourceSlot}>
         <RowSlot.Provider value={slot}>
           <Card testID="feed-card" {...card}>
-            {cap ? (
-              <View style={{ maxHeight: most, overflow: 'hidden' }}>
-                <View style={{ gap: card.gap }} onLayout={event => setTall(event.nativeEvent.layout.height)}>{children}</View>
-                {capped && <FadeEdge height={CARD_FADE} palette={palette} />}
-              </View>
+            {cuts ? (
+              <CutWindow most={most} fade={CARD_FADE} palette={palette} gap={card.gap} onTall={setTall}>{children}</CutWindow>
             ) : children}
             {foot}
           </Card>
@@ -88,7 +86,7 @@ function keyed<T>(now: [string, T][], id: string, value: T | null): [string, T][
 
 export const CARD_PAD = 14;
 
-export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, style, children, testID,
+export default function Card({ palette, pad = CARD_PAD, gap, spine = false, picked = false, dashed = false, outline, faded = false, clip = false, node = false, bleed = false, style, children, testID,
   onPress, onLongPress, onLayout, ref, accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState }: {
   palette: Palette;
   pad?: number | [number, number];
@@ -100,6 +98,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   faded?: boolean;
   clip?: boolean;
   node?: boolean;
+  bleed?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
   testID?: string;
@@ -133,6 +132,10 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
   const look: ViewStyle = nested ? {
     borderTopWidth: atTop ? 0 : 1, borderColor: palette.rule, gap,
     ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
+    ...(clip ? { overflow: 'hidden' } : null),
+  } : bleed ? {
+    marginHorizontal: -PAGE_GUTTER, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.rule, backgroundColor: palette.card, gap,
+    paddingVertical: padTop, paddingHorizontal: (typeof pad === 'number' ? pad : pad[1]) > 0 ? PAGE_GUTTER : 0,
     ...(clip ? { overflow: 'hidden' } : null),
   } : {
     ...CARD, borderWidth: 1, borderColor: picked ? palette.ink : outline ?? palette.rule, backgroundColor: outline ? 'transparent' : palette.card, gap,

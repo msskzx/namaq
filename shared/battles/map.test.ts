@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import land from '../data/battles/land.json';
-import { clearOfPins, clipRing, frameOf, landPath, pinLabel, pinsOf, placeLabels, projector, type LonLat } from './map';
+import { clearOfPins, clipRing, coastFrame, frameOf, landPath, landShare, MOST_LAND, pinLabel, pinsOf, placeLabels, projector, type LonLat } from './map';
 import { PLACES } from './places';
 
 const square: LonLat[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
@@ -24,6 +24,21 @@ describe('the battle map', () => {
       expect(lat).toBeLessThan(box[3]);
     });
     expect(projector(box, 300).height / 300).toBeCloseTo(0.8, 5);
+  });
+
+  it('widens an inland frame until the sea shows, so a map is never blank land', () => {
+    const inland: LonLat[] = [[44.43333, 31.58333], PLACES.ctesiphon.at];
+    const rings = land as unknown as LonLat[][];
+    const tight = frameOf(inland, 1.2);
+    const box = coastFrame(inland, 1.2, rings);
+    expect(landShare(rings, tight)).toBeCloseTo(1, 5);
+    expect(landShare(rings, box)).toBeLessThanOrEqual(MOST_LAND);
+    inland.forEach(([lon, lat]) => expect(lon > box[0] && lon < box[2] && lat > box[1] && lat < box[3]).toBe(true));
+  });
+
+  it('keeps the frame of places that already show a coast', () => {
+    const places = [PLACES.madinah.at, PLACES.makkah.at];
+    expect(coastFrame(places, 1, land as unknown as LonLat[][])).toEqual(frameOf(places, 1));
   });
 
   it('puts north up and east right', () => {

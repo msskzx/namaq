@@ -99,7 +99,7 @@ export function feedCardOf(id: string): { kind: ListKind; item: string } | null 
   return null;
 }
 
-export const PAGE_KINDS = ['person', 'mukhtar', 'maqayis', 'paragraph', 'mufradat', 'itqan', 'tuhfa-part'] as const;
+export const PAGE_KINDS = ['person', 'mukhtar', 'maqayis', 'paragraph', 'mufradat', 'itqan', 'tuhfa-part', 'irab-word'] as const;
 export type PageKind = (typeof PAGE_KINDS)[number];
 export type SaveKind = ListKind | PageKind;
 export const SAVE_KINDS: readonly SaveKind[] = [...LIST_KINDS, ...PAGE_KINDS];
@@ -113,6 +113,7 @@ const PAGE_SAVES: Record<PageKind, Rule> = {
   mufradat: whole('text', 'mufradat:', INDEX),
   itqan: whole('text', 'itqan:', INDEX),
   'tuhfa-part': whole('text', 'tuhfa:', /^\d+-\d+$/),
+  'irab-word': tailed('ayah', ':', 'irab-'),
 };
 const SAVE_RULES: Record<SaveKind, Rule> = { ...FEED_SAVES, ...PAGE_SAVES };
 

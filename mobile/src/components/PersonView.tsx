@@ -19,7 +19,7 @@ import { placeSources } from '@shared/drawingCards';
 import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
-import { type Palette } from '@/lib/theme';
+import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
 import { personName, sentenceName, titleLabel, unvowelled } from '@/lib/tarajim';
 import { bareName } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
@@ -43,7 +43,6 @@ import Reference from '@/ui/Reference';
 import { bookState, useBooks } from '@/lib/books';
 import { MUKHTAR_BOOK, mukhtarOfHeading, mukhtarSentence } from '@shared/lexicon/mukhtar';
 import { traitWords } from '@shared/tarajimTraits';
-import { washOf } from '@/lib/theme';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { lifeSources } from '@shared/events/lifeTimeline';
 import type { QuizSource } from '@shared/quiz/sources';
@@ -57,12 +56,11 @@ import { TarjamaCard, tarjamaSource } from '@/components/Tarjama';
 
 const siyar = sourceById('siyar')!;
 const STORIES_SHOWN = 3;
-const RING_ROOM = 32 + 30;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves }: { n: number; title: string; palette: Palette; children: React.ReactNode;
-  pad?: number; gap?: number; saves?: Saves;
+function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false }: { n: number; title: string; palette: Palette; children: React.ReactNode;
+  pad?: number; gap?: number; saves?: Saves; bleed?: boolean;
   head: React.ReactNode;
   above?: React.ReactNode;
   row?: React.ReactNode;
@@ -71,7 +69,7 @@ function Part({ n, title, palette, children, above, row, source, head, pad, gap 
     <View style={{ gap: 8 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
       {above}
-      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} row={row} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`}
+      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
@@ -334,17 +332,17 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {places.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} palette={palette} pad={0} gap={0} source={placesSources(places, person, lifeItems)}>
+      <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} palette={palette} pad={0} gap={0} bleed source={placesSources(places, person, lifeItems)}>
         <BattleMap places={places.map(battle => ({ name: battle.place!.name, at: battle.place!.at }))} palette={palette}
           onPin={names => { const at = places.find(battle => names.includes(battle.place!.name)); if (at && linked) openBattle(at.slug); }} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
           {places.map(battle => <Chip key={battle.slug} label={battle.name} on={false} small palette={palette} onPress={linked ? () => openBattle(battle.slug) : undefined} />)}
         </View>
       </Part>
     )}
 
     {tieList.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
+      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
           <IconButton name="تنقّل" Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
@@ -352,7 +350,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
           <IconButton name="الصلة" Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'
-          ? <TiesRing slug={person.slug} width={Math.min(width - RING_ROOM, 480)} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
+          ? <TiesRing slug={person.slug} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
           : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onPerson={onPerson} onShow={showLink} /></Line>)}
         <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
       </Part>
