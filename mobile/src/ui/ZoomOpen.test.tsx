@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import ZoomOpen from './ZoomOpen';
 import { personWay } from '../lib/ways';
 
-const place = vi.hoisted(() => ({ os: 'ios', segments: ['(tabs)', '(home)'] as string[], links: [] as unknown[], pushed: [] as unknown[] }));
+const place = vi.hoisted(() => ({ reduced: false, os: 'ios', segments: ['(tabs)', '(home)'] as string[], links: [] as unknown[], pushed: [] as unknown[] }));
 vi.mock('react-native', () => ({
   Platform: { get OS() { return place.os; } },
   View: ({ children }: { children: ReactNode }) => children,
 }));
+vi.mock('react-native-reanimated', () => ({ useReducedMotion: () => place.reduced }));
 vi.mock('expo-router', () => {
   const Link = ({ href, push, children }: { href: unknown; push?: boolean; children: ReactNode }) => {
     place.links.push({ href, push });
@@ -29,6 +30,7 @@ afterEach(() => {
   roots.splice(0).forEach(unmount => unmount());
   place.links.length = 0;
   place.pushed.length = 0;
+  place.reduced = false;
 });
 
 function show() {
@@ -50,6 +52,15 @@ describe('ZoomOpen', () => {
   it('opens the ordinary way where the zoom has no stack to stay in', () => {
     place.os = 'ios';
     place.segments = ['settings'];
+    show()();
+    expect(place.links).toEqual([]);
+    expect(place.pushed).toHaveLength(1);
+  });
+
+  it('opens without the zoom when the reader asked the phone to reduce motion', () => {
+    place.os = 'ios';
+    place.segments = ['(tabs)', '(home)'];
+    place.reduced = true;
     show()();
     expect(place.links).toEqual([]);
     expect(place.pushed).toHaveLength(1);
