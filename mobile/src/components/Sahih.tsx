@@ -23,10 +23,11 @@ import { SearchField } from '@/ui/Field';
 import LoadingDots from '@/ui/LoadingDots';
 import ProgressBar from '@/ui/ProgressBar';
 import SizeEase from '@/ui/SizeEase';
+import ZoomOpen from '@/ui/ZoomOpen';
 import type { Palette } from '@/lib/theme';
 import { addBook, bookProgress, stopBook, useBooks } from '@/lib/books';
 import { lastOpened, type SahihState } from '@/lib/sahih';
-import { openBab, openKitab } from '@/lib/ways';
+import { openBab, openKitab, sahihWay } from '@/lib/ways';
 import { useLinked } from '@/lib/linksOff';
 
 
@@ -84,14 +85,14 @@ export function SahihHadithView({ book, hadith, palette }: { book: SahihIndex; h
   );
 }
 
-export function SahihHadithCard({ book, hadith, palette, onPress }: { book: SahihIndex['slug']; hadith: SahihHadith; palette: Palette; onPress: () => void }) {
+export function SahihHadithCard({ book, hadith, palette }: { book: SahihIndex['slug']; hadith: SahihHadith; palette: Palette }) {
   const numbers = [hadith.n, ...(hadith.also ?? [])].map(n => num(n)).join(' - ');
   return (
-    <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityLabel={`الحديث ${numbers}`} onPress={onPress}>
+    <ZoomOpen way={sahihWay(book, hadith.n)}>{open => <Card palette={palette} pad={[10, 14]} gap={4} accessibilityRole="link" accessibilityLabel={`الحديث ${numbers}`} onPress={open}>
       <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{numbers}</Text>
       <Preserved passage={routeWords(book, hadith.n, hadith.routes[0]).words} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }} />
       {hadith.routes.length > 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${num(hadith.routes.length)} طرق`}</Text>}
-    </Card>
+    </Card>}</ZoomOpen>
   );
 }
 

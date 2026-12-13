@@ -2,7 +2,7 @@ import { NAWAWI } from '@/lib/nawawi';
 import { useCallback, useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { openBab, openBook, openKitab, openSahih, goTo } from '@/lib/ways';
+import { fortyWay, openBab, openBook, openKitab, openSahih, goTo, sahihWay } from '@/lib/ways';
 import { searchForty } from '@shared/hadith';
 import { placeOf, searchSahih, type SahihHit } from '@shared/sahih';
 import { num } from '@shared/quran/arabicNumber';
@@ -25,6 +25,7 @@ import { babWords, openingWords } from '@shared/hadith/reportText';
 import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
 import OpenButton from '@/ui/OpenButton';
+import ZoomOpen from '@/ui/ZoomOpen';
 import QuoteBar from '@/ui/QuoteBar';
 import TapRow from '@/ui/TapRow';
 import NumberGrid from '@/ui/NumberGrid';
@@ -41,13 +42,13 @@ function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
   const kitab = placeOf(book, read.n)?.kitab;
   const name = `${book.title} ${num(read.n)}`;
   return (
-    <CardWithRow palette={palette} gap={6} lead={<OpenButton label={`افتح ${name}`} onPress={() => openSahih(read.slug, read.n)} />}
+    <ZoomOpen way={sahihWay(read.slug, read.n)}>{go => <CardWithRow palette={palette} gap={6} lead={<OpenButton label={`افتح ${name}`} onPress={go} />}
       source={[{ line: `${name}${kitab ? `، ${kitab.title}` : ''}`, quotes: [{ text: `${book.title}، ${book.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${book.shamela}` }] }]}>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تابع من حيث وقفت</Text>
       {hadith ? <QuoteBar palette={palette}>
         <Preserved passage={openingWords(read.slug, hadith)} quran={palette.quote} lines={3} style={{ color: palette.ink, fontSize: 18, lineHeight: 18 * 1.7, textAlign: 'right' }} />
       </QuoteBar> : null}
-    </CardWithRow>
+    </CardWithRow>}</ZoomOpen>
   );
 }
 
@@ -61,7 +62,7 @@ function FortyShape({ title, by, numbers, onOpenBook, tone, palette }: { title: 
         </View>
       </TapRow>
       <NumberGrid numbers={numbers} tone={tone} label={n => FORTY.entries.find(entry => entry.n === n)?.heading ?? num(n)} palette={palette}
-        onOpen={n => goTo({ pathname: '/hadith-forty', params: { n: String(n) } })} />
+        wayOf={fortyWay} />
     </Card>
   );
 }
