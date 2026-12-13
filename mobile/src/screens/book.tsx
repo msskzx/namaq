@@ -171,7 +171,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
           <GlassPill small onPress={() => goTo(fasila, false)} label={`عد إلى فاصلتك، ${pageName(id, fasila.part, fasila.page)}`}
             icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${pageName(id, fasila.part, fasila.page)}`} style={{ position: 'relative' }} />
         )}>
-          <IconButton name="الفاصلة" Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="accent"
+          <IconButton name="الفاصلة" Icon={FasilaIcon} label={onFasila ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} onPress={markPage} on={onFasila} tone="ink"
             render={icon => <FasilaIcon size={icon.size} color={icon.color} filled={onFasila} />} />
           <StandardButton kind="search" label="ابحث في الكتاب" onPress={() => setSheet('search')} />
           <IconButton name="الفهرس" Icon={List} label="فهرس الكتاب ومحفوظاته" onPress={() => setSheet('contents')} />

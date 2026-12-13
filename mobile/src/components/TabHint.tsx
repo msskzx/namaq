@@ -31,7 +31,7 @@ export default function TabHint({ id, palette, hidden }: { id: HintId; palette: 
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingStart: 14, paddingEnd: 6, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge }}>
         <BlurView intensity={40} tint={palette.scheme} style={StyleSheet.absoluteFill} />
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.glass }]} />
-        <View><Pointer size={22} color={palette.accent} /></View>
+        <View><Pointer size={22} color={palette.ink} /></View>
         <Text style={{ flex: 1, color: palette.ink, fontSize: 15, lineHeight: 24, textAlign: 'right' }}>{HINTS[id].ar}</Text>
         <View style={{ padding: 8 }}><X size={18} color={palette.muted} /></View>
       </Pressable>

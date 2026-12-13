@@ -22,7 +22,7 @@ const NAME = { fontSize: 11, lineHeight: 14 } as const;
 type Look = {
   onPress: () => void;
   size?: 'bar' | 'small';
-  tone?: 'muted' | 'ink' | 'accent' | 'green';
+  tone?: 'muted' | 'ink' | 'green';
   on?: boolean;
   fill?: boolean;
   disabled?: boolean;
@@ -44,7 +44,7 @@ type Props = Look & {
 export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone = 'muted', on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button', centre = ICON_CENTRE }: Props) {
   const palette = usePalette();
   const dims = round ? ICON_BUTTON[big ? 'roundBig' : 'round'] : ICON_BUTTON[size];
-  const off = tone === 'ink' ? palette.ink : tone === 'accent' ? palette.accent : tone === 'green' ? palette.green : palette.muted;
+  const off = tone === 'ink' ? palette.ink : tone === 'green' ? palette.green : palette.muted;
   const lit = on ? (tone === 'green' ? palette.green : palette.accent) : off;
   const color = round ? palette.onAccent : lit;
   const filled = !round && on && fill ? palette.accent : 'none';
@@ -75,7 +75,7 @@ export function StandardButton({ kind, label, onPress, size = 'bar', tone = 'mut
   const palette = usePalette();
   const Icon = STANDARD[kind];
   const dims = ICON_BUTTON[size];
-  const color = tone === 'ink' ? palette.ink : tone === 'accent' ? palette.accent : tone === 'green' ? palette.green : palette.muted;
+  const color = tone === 'ink' ? palette.ink : tone === 'green' ? palette.green : palette.muted;
   return (
     <Tap onPress={onPress} disabled={disabled} hitSlop={HIT} accessibilityRole="button" accessibilityLabel={label} accessibilityState={disabled ? { disabled } : {}}
       style={({ pressed }) => ({ width: dims.box, height: dims.box, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? 0.6 : 1 })}>

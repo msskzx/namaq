@@ -21,7 +21,7 @@ export default function QuizStrip({ hint, onCheck, empty = false }: { hint?: { l
   const palette = usePalette();
   return (
     <CardStrip label="أدوات السؤال">
-      {hint && <StripHalf Icon={BookSearch} name="تلميح" label={hint.label} color={palette.accent} on={false} onPress={hint.onPress} />}
+      {hint && <StripHalf Icon={BookSearch} name="تلميح" label={hint.label} color={palette.ink} on={false} onPress={hint.onPress} />}
       {onCheck && <CheckHalf empty={empty} rule={!!hint} onPress={onCheck} />}
     </CardStrip>
   );

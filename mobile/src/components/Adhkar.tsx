@@ -138,7 +138,7 @@ function Times({ query, palette }: { query: string; palette: Palette }) {
             return (
               <TapRow key={occasion} onPress={() => showAdhkar(occasion)} label={`أذكار ${ADHKAR_TITLES[occasion]}، ${sub}`}
                 style={{ alignItems: 'center', gap: 12, paddingVertical: 12, ...(i ? { borderTopWidth: 1, borderColor: `${palette.rule}66` } : {}) }}>
-                <Icon size={22} color={said === all ? palette.green : palette.accent} />
+                <Icon size={22} color={said === all ? palette.green : palette.ink} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: palette.ink, fontSize: 19 }}>أذكار {ADHKAR_TITLES[occasion]}</Text>
                   <Text style={{ color: palette.muted, fontSize: 14 }}>{sub}</Text>
