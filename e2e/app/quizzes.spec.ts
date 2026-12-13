@@ -175,9 +175,10 @@ test('a solo quiz: right, wrong and empty answers, resume after reload, then the
   await page.getByRole('button', { name: 'تحقق', exact: true }).click();
   await expect(page.getByLabel('السؤال ٢ - خطأ')).toBeVisible();
 
-  // «تحقق» with nothing typed is the way on for one who does not know (owner, 2026-11-21).
+  // With nothing typed the button reads «أظهر الجواب»: the way on for one who does not know (owner, 2026-11-21; named 2026-12-13).
   await page.getByRole('button', { name: 'التالي' }).click();
-  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'تحقق', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ٣ - /)).toBeVisible();
 
   await page.getByRole('button', { name: 'التالي' }).click();
@@ -225,7 +226,12 @@ test('a solo quiz turns between questions with a sideways swipe, and lands on th
   // A finger let go past the middle turns the page; one let go before it falls back. Either way a whole question shows.
   await swipePager(page, 0.6);
   await expect.poll(current).toBe(1);
-  await expect(page.getByLabel('السؤال ٢ - بدون إجابة')).toHaveCSS('border-top-width', '2px');
+  // The current question's ring travels with the swipe and rests on the new circle (UX audit M3, owner 2026-12-13).
+  const ringOn = async (label: string) => {
+    const [ring, circle] = await Promise.all([page.getByTestId('question-ring').boundingBox(), page.getByLabel(label).boundingBox()]);
+    return !!ring && !!circle && Math.abs(ring.x + ring.width / 2 - (circle.x + circle.width / 2)) < 2;
+  };
+  await expect.poll(() => ringOn('السؤال ٢ - بدون إجابة')).toBe(true);
   await expect.poll(whole).toBe(true);
   await swipePager(page, -0.3);
   await expect.poll(whole).toBe(true);
@@ -233,6 +239,7 @@ test('a solo quiz turns between questions with a sideways swipe, and lands on th
   await swipePager(page, -1);
   await expect.poll(current).toBe(0);
   await expect.poll(whole).toBe(true);
+  await expect.poll(() => ringOn('السؤال ١ - بدون إجابة')).toBe(true);
 });
 
 test('a long ayah before a tree question wraps word by word inside the page, never past its edge', async ({ page }) => {
@@ -265,7 +272,7 @@ test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and �
   await expect(page).toHaveURL(/\/quiz\/play/);
   await expect(leaves(page).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'رجوع', exact: true }).filter({ visible: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
   await expect(page.getByRole('button', { name: 'افتح في متشابهات القرآن' }).filter({ visible: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'التالي' }).click();
@@ -285,7 +292,7 @@ test('a quiz the app was pulled away from (reopened on home, an alert, a link) i
   await open(page, '/quiz/solo');
   await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
   await expect(page).toHaveURL(/\/quiz\/play/);
-  await page.getByRole('button', { name: 'تحقق', exact: true }).click();
+  await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).click();
   await expect(page.getByLabel(/^السؤال ١ - /)).toBeVisible();
   await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
   await open(page, '/');

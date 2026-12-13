@@ -19,7 +19,7 @@ export default function HomeButtons({ palette }: { palette: Palette }) {
       {BUTTONS.map(({ label, Icon, open }) => (
         <Card key={label} palette={palette} pad={[8, 2]} gap={4} onPress={open} accessibilityRole="button" accessibilityLabel={label}
           style={{ flex: 1, alignItems: 'center' }}>
-          <Icon size={22} color={palette.accent} strokeWidth={1.75} />
+          <Icon size={22} color={palette.ink} strokeWidth={1.75} />
           <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13 }}>{label}</Text>
         </Card>
       ))}

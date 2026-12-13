@@ -215,7 +215,7 @@ export function LookButton({ look, onLook, costs = false, palette, top, half = f
   const Wrap = inRow || half ? Fragment : LookStack;
   return (
     <Wrap>
-      {half ? <StripHalf Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" color={palette.accent} on={false} onPress={press} />
+      {half ? <StripHalf Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" color={palette.ink} on={false} onPress={press} />
         : inRow ? <UnderCard><IconButton Icon={BookSearch} name="تلميح" label="تلميح: ابحث عن الجواب" onPress={press} /></UnderCard> : <Button Icon={BookSearch} label="تلميح" accessibilityLabel="تلميح: ابحث عن الجواب" onPress={press} />}
       {costs && <LookCost palette={palette} />}
       <Sheet open={open} onClose={() => setOpen(false)} palette={palette} tall>

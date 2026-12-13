@@ -47,7 +47,7 @@ export default function NoteSheet({ ayah, onClose, palette }: { ayah: string | n
     <Sheet open={!!ayah} onClose={onClose} palette={palette} tall>
       <View style={{ flex: 1, paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <NotebookPen size={18} color={palette.accent} />
+          <NotebookPen size={18} color={palette.ink} />
           <Text style={{ flex: 1, color: palette.muted, fontSize: 15, textAlign: 'right' }}>{surahName(surah)} {num(number)}</Text>
           {!!text.trim() && (
             <IconButton name="احذف" Icon={Trash2} label="احذف التأمل" onPress={() => { edit('', true); onClose(); }} />
