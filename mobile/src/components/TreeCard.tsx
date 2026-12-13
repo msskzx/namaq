@@ -17,6 +17,7 @@ import SurahChips, { CHIPS_HEIGHT } from './SurahChips';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useTabSwipeHold } from '@/ui/TabSwipe';
+import { CARD_STRIP } from '@/ui/CardStrip';
 
 export type Lane = {
   offset: SharedValue<number>;
@@ -52,6 +53,7 @@ type Props = {
   ayatRoom?: { height: number; set: (height: number) => void;
     most?: number };
   framed?: boolean;
+  strip?: React.ReactNode;
   onFit?: (overflow: number) => boolean;
 };
 
@@ -66,7 +68,7 @@ const PULL_FLICK = 600;
 const SETTLE = { duration: 220 };
 const HIDDEN = { position: 'absolute', left: 0, top: 0, opacity: 0 } as const;
 
-export default function TreeCard({ piece, list, palette, view: full, lane, around, rotated = false, growth, sceneRef, shareRef, initialCamera, onCamera, onTap, onMove, onPull, footer, footHeight: rowHeight = 0, actions, chips = false, alongside, inScroll = false, fixed = false, lit, ayatRoom, framed = false, onFit }: Props) {
+export default function TreeCard({ piece, list, palette, view: full, lane, around, rotated = false, growth, sceneRef, shareRef, initialCamera, onCamera, onTap, onMove, onPull, footer, footHeight: rowHeight = 0, actions, chips = false, alongside, inScroll = false, fixed = false, lit, ayatRoom, framed = false, strip: tools, onFit }: Props) {
   const card = useMemo(() => cardOf(piece, list), [piece, list]);
   const hold = useTabSwipeHold();
   const [pinned, setPinned] = useState(() => {
@@ -84,6 +86,7 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   const showChips = chips && (!growth || growing);
   const shownWords = growth && !touring ? growth.words : undefined;
   const head = chips ? HEAD : 0;
+  const toolsRoom = tools && fixed ? CARD_STRIP : 0;
   const footHeight = rowHeight;
   const [stripHeight, setStripHeight] = useState(0);
   const readKeys = growth ? (growing ? [growth.lit!] : []) : tappedKeys;
@@ -95,7 +98,7 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   const strip = fixed ? ayatRoom?.height ?? room : readKeys.length ? stripHeight : 0;
   const askRoom = ayatRoom?.set;
   useOnChange([askRoom, readKeys.length > 0, room], () => { askRoom?.(readKeys.length ? room : 0); });
-  const view = useMemo(() => ({ width: full.width, height: Math.max(1, full.height - footHeight - strip - head) }), [full.width, full.height, footHeight, strip, head]);
+  const view = useMemo(() => ({ width: full.width, height: Math.max(1, full.height - footHeight - strip - head - toolsRoom) }), [full.width, full.height, footHeight, strip, head, toolsRoom]);
   const surrounding = useMemo(() => around ? aroundOf(card.presentation) : undefined, [around, card]);
   const [measuredSizes, setMeasuredSizes] = useState<Sized | undefined>(undefined);
   const sizes = useMemo(() => sizesOf(piece.id, card.presentation, around), [piece, card, around, measuredSizes]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -241,7 +244,7 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
 
   const ayahCard = fixed && (
     <GestureDetector gesture={hold ? Gesture.Simultaneous(cardSwipe, hold) : cardSwipe} touchAction="pan-y">
-    <View style={{ position: 'absolute', left: 0, right: 0, top: head + view.height + footHeight + AYAH_GAP, direction: 'ltr', opacity: content ? 1 : 0 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, top: head + view.height + toolsRoom + footHeight + AYAH_GAP, direction: 'ltr', opacity: content ? 1 : 0 }}>
       <PathAyat ayahKeys={readKeys} presentation={card.presentation} width={full.width} palette={palette} maxHeight={(ayatRoom?.height ?? room) - AYAH_GAP - 8} onContent={setAyatHeight} shown={shownWords} around={around} reading={touring ? growth!.now : undefined} />
     </View>
     </GestureDetector>
@@ -250,7 +253,7 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
     <View style={{ width: full.width, height: full.height }}>
     <GestureDetector gesture={gesture}>
       <View collapsable={false} style={{ width: full.width, height: full.height, overflow: 'hidden', direction: 'ltr' }} onStartShouldSetResponder={() => true} onResponderRelease={() => onTap(null)}>
-        <View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, top: 0, width: full.width, height: fixed ? head + view.height : full.height, overflow: 'hidden' },
+        <View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, top: 0, width: full.width, height: fixed ? head + view.height + toolsRoom : full.height, overflow: 'hidden' },
           framed && { borderWidth: 1, borderColor: palette.rule, borderRadius: CARD.borderRadius, backgroundColor: palette.card }]}>
           {head > 0 && <View style={{ height: HEAD, justifyContent: 'center', borderBottomWidth: 1, borderColor: palette.rule, opacity: content ? 1 : 0 }}>
             {showChips && (growth
@@ -263,8 +266,9 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
               direction={direction} around={surrounding} growth={growth} sceneRef={sceneRef} />
           </Animated.View>
           </View>
+          {toolsRoom > 0 && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, direction: 'rtl', opacity: content ? 1 : 0 }}>{tools}</View>}
         </View>
-        {(footer || readKeys.length > 0) && <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, opacity: content ? 1 : 0 }, fixed ? { transform: [{ translateY: head + view.height }] } : foot]}>
+        {(footer || readKeys.length > 0) && <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, opacity: content ? 1 : 0 }, fixed ? { transform: [{ translateY: head + view.height + toolsRoom }] } : foot]}>
           {footer && <View style={{ height: rowHeight }}>{footer}</View>}
           {!fixed && <PathAyat ayahKeys={readKeys} presentation={card.presentation} width={full.width} palette={palette} onLayout={setStripHeight} shown={shownWords} around={around} reading={touring ? growth!.now : undefined} />}
         </Animated.View>}
