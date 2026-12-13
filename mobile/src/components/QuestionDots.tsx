@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
+import RideRing from '@/ui/RideRing';
 import { Text } from '@/ui/Text';
 import { Check, X } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -33,14 +34,7 @@ export default function QuestionDots({ states, current, onPick, palette, inBar, 
           </Tap>
         );
       })}
-      {position && <Ring position={position} size={size} step={size + gap} edge={bleed} palette={palette} />}
+      {position && <RideRing position={position} size={size} step={size + gap} edge={bleed} palette={palette} />}
     </RowScroll>
   );
-}
-
-function Ring({ position, size, step, edge, palette }: { position: SharedValue<number>; size: number; step: number; edge: number; palette: Palette }) {
-  const moved = useAnimatedStyle(() => ({ transform: [{ translateX: -position.get() * step }] }));
-  return <Animated.View testID="question-ring" pointerEvents="none" style={[{ position: 'absolute', top: 0, bottom: 0, right: edge, width: size, justifyContent: 'center' }, moved]}>
-    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: palette.ink }} />
-  </Animated.View>;
 }
