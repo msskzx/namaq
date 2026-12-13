@@ -44,7 +44,7 @@ export function StudioControls({ palette, onVideo }: { palette: Palette; onVideo
       {askable && <IconButton name={labels.askName} label={labels.ask} onPress={() => setPrefs({ mode: ask ? 'watch' : 'ask' })} Icon={Timer} on={ask} tone="ink" />}
       <IconButton name={playing ? 'أوقف' : growth.status === 'paused' ? 'تابع' : growth.status === 'done' ? 'أعِد' : 'شاهد'} label={label} onPress={() => (active ? pause(playing) : void play())} Icon={playing ? Pause : Play} on={active} tone="ink" />
       <IconButton name="أعِد" label="إعادة ضبط" onPress={stop} Icon={RotateCcw} tone="ink" />
-      {onVideo && <IconButton name="فيديو" label="مشاركة كفيديو" onPress={onVideo} Icon={Send} tone="ink" />}
+      {onVideo && <IconButton name="فيديو" label="شارك كفيديو" onPress={onVideo} Icon={Send} tone="ink" />}
       <View style={{ flex: 1 }} />
       <StandardButton label="إغلاق الاستوديو" onPress={closeStudio} kind="close" tone="ink" />
     </View>
