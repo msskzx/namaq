@@ -77,6 +77,8 @@ export const SEA_ART = {
     wave: ['#0e1b23', '#081218'], edge: ['#9fbccb', '#6d8a99'], badge: 'rgba(0,0,0,0.75)', badgeInk: '#fff' },
 } as const;
 
+export const NIB_MASK = { show: '#fff', hide: '#000' } as const;
+
 export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#eadcc2', card: '#f3ead8', ink: '#2b2620', muted: '#6a6050',
   rule: '#cdbd9c', accent: '#9e3f2a', accentFill: '#9e3f2a', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#596641', '#665177', '#785c36'] };
