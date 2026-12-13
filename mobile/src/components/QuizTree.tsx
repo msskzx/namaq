@@ -121,7 +121,7 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
   const blanks = useMemo(() => treeBlanks(question), [question]);
   const write = useWriteBlanks({ id: JSON.stringify(question.asked) + givenAnswer(question.tree), blanks, texts: values, onType });
   const typing = useKeyboardShown();
-  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} check={checkAs} />;
+  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} empty={!values.some((text, index) => isAsked(question, index) && text.trim() !== '')} check={checkAs} />;
   if (row !== undefined) return (
     <View style={{ flex: 1 }}>
       {write.field}

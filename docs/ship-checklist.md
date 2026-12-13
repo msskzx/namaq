@@ -125,7 +125,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 ## 6. Gestures and phone
 
 - [ ] Swipes follow the finger with a peek of the next item. A released drag continues from where it was. Swiping also works from the empty space under a short card. (owner 11-10)
-- [ ] Swipes replace prev/next buttons. Step buttons appear only on the PC website. (owner 11-09, 11-10)
+- [ ] Swipes move between pages of a run, and the page ends with the shared `PrevNext` row so the swipe is never the only way (WCAG 2.5.1; owner 12-13, replacing 11-09's swipe-only rule). No step buttons pinned over the page. (owner 11-09, 11-10, 12-13)
 - [ ] On a page that does not scroll, pulling down opens the page's main action (search or filter). (owner 11-10)
 - [ ] Back is a native swipe from the right edge with a peek. A page with a back arrow lives in a stack, gestures inside a page do not block it, and the mushaf reader has no swipe-back. (R0047, owner 11-09, 11-15)
 - [ ] Switching pages keeps state. (R0056, owner 11-09)
