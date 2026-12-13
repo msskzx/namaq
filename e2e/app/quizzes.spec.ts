@@ -5,6 +5,11 @@ import { num } from '../../shared/quran/arabicNumber';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { numberVerses, type Poem } from '../../shared/tajwid/poem';
 import poemData from '../../shared/tajwid/tuhfat-al-atfal.json';
+import corpus from '../../shared/quran/quranText/corpus';
+import type { BranchAyah } from '../../shared/quran/branches';
+import type { TreeGroup } from '../../shared/quran/phraseTrees';
+import { branchQuestions } from '../../shared/quiz/branchQuestions';
+import { askedNodes } from '../../shared/quiz/branchAnswers';
 
 const chapters = numberVerses(poemData as Poem);
 const anyMarkOrder = (title: string) => new RegExp(`^${title.replace(/[\u064B-\u0652]/g, '').split('').join('[\\u064B-\\u0652]*')}[\\u064B-\\u0652]*$`);
@@ -213,6 +218,30 @@ test('a solo quiz turns between questions with a sideways swipe, and lands on th
   await swipePager(page, -1);
   await expect.poll(current).toBe(0);
   await expect.poll(whole).toBe(true);
+});
+
+test('a long ayah before a tree question wraps word by word inside the page, never past its edge', async ({ page }) => {
+  // The audit saw al-An'am 92 run past the card's left edge (2026-12-13): a row of AyahFlow held the words before the
+  // blanks as one item that could not wrap. Al-Baqarah 282, the longest such opening, stands in for every long one.
+  const question = branchQuestions(corpus.ayat as BranchAyah[], null, (corpus.trees as TreeGroup[]).filter(tree => tree.id === 'ليس عليكم'))[0];
+  expect(question.prefixes.some(prefix => prefix.keys.includes('2:282'))).toBe(true);
+  await open(page, '/quiz/solo');
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
+  const run = (await stored<Run & Record<string, unknown>>(page, 'quiz-solo-run'))!;
+  run.questions[0] = { ...question, asked: askedNodes(question.tree, 1, () => 0.5) };
+  await page.evaluate(next => localStorage.setItem('quiz-solo-run', JSON.stringify(next)), run);
+  await page.reload();
+  await expect(page.getByText(`${S(2)} ${num(282)}`, { exact: true })).toBeVisible();
+  const opening = question.prefixes.find(prefix => prefix.keys.includes('2:282'))!.word!;
+  const boxes = await page.locator('div, span').evaluateAll((nodes, words) => nodes
+    .filter(node => !node.children.length && (node.textContent ?? '').trim().length > 1 && words.includes((node.textContent ?? '').trim()))
+    .map(node => node.getBoundingClientRect().toJSON() as DOMRect), opening);
+  const width = page.viewportSize()!.width;
+  // The pager draws the questions beside this one off the screen; only words on this page count.
+  const here = boxes.filter(box => box.right > 0 && box.left < width);
+  expect(here.length).toBeGreaterThan(1);
+  expect(here.filter(box => box.left < -1 || box.right > width + 1)).toEqual([]);
 });
 
 test('a solo quiz is a full-screen task: no back arrow, nothing leaves it, and «إنهاء» asks once an answer is typed', async ({ page }) => {

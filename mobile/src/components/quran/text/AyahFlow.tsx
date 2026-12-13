@@ -182,8 +182,18 @@ export const flat = (children: ReactNode, under = ''): ReactElement[] => Childre
   ? flat((child.props as { children?: ReactNode }).children, `${under}${child.key}/`)
   : [cloneElement(child, { key: `${under}${child.key}` })]));
 
+type WordsProps = Parameters<typeof AyahWords>[0];
+
+const oneWordEach = (child: ReactElement): ReactElement[] => {
+  if (child.type !== AyahWords) return [child];
+  const props = child.props as WordsProps;
+  if (props.place || props.onPress || props.box || props.saved) return [child];
+  const pieces = flowPieces([{ text: props.children }], text => ({ text }));
+  return pieces.length > 1 ? pieces.map((piece, at) => cloneElement(child as ReactElement<WordsProps>, { key: `${child.key}~${at}`, children: piece.text })) : [child];
+};
+
 function joined(palette: Palette, children: ReactNode, holds?: Holds) {
-  const items = flat(children).map(child => (child.type === AyahWords && holds
+  const items = flat(children).flatMap(oneWordEach).map(child => (child.type === AyahWords && holds
     ? cloneElement(child as ReactElement<Parameters<typeof AyahWords>[0]>, held(child.props as Parameters<typeof AyahWords>[0], holds))
     : child));
   items.forEach(child => {
