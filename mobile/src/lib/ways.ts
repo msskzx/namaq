@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { router, type Href } from 'expo-router';
+import { router, useSegments, type Href } from 'expo-router';
 import type { CompareTarget } from './compare';
 import type { SahihSlug } from '@shared/sahih';
 import type { CardWay } from './home';
@@ -26,7 +26,7 @@ export const noteTab = (name: string) => { openTab = name; };
 
 const HUBS = new Set(['/', '/quran', '/hadith', '/tarajim', '/quizzes', '/books', '/read']);
 const RESETS = new Set(['/', '/read', '/books']);
-const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('/quiz/');
+export const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('/quiz/');
 
 function openInTab(pathname: string, params: Record<string, string> = {}) {
   if (overTabs && router.canDismiss()) router.dismissAll();
@@ -100,8 +100,23 @@ export const openUtility = (view: UtilityView, spot?: 'qibla') => {
   goTo('/utilities');
 };
 
-export const openAyahPage = (key: string, at?: string, word?: number) =>
-  openInTab('/ayah', { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}) });
+export type Way = { pathname: string; params: Record<string, string> };
+
+export const ayahWay = (key: string, at?: string, word?: number): Way =>
+  ({ pathname: '/ayah', params: { key, ...(at ? { at } : {}), ...(word !== undefined ? { word: String(word) } : {}) } });
+export const personWay = (slug: string): Way => ({ pathname: '/person', params: { slug } });
+export const battleWay = (slug: string): Way => ({ pathname: '/battle', params: { slug } });
+export const storyWay = (slug: string): Way => ({ pathname: '/story', params: { slug } });
+export const pageWay = (pathname: string): Way => ({ pathname, params: {} });
+
+export const openWay = (way: Way) => openInTab(way.pathname, way.params);
+
+export function useWayHref(way: Way): Href | null {
+  const [root, tab] = useSegments() as string[];
+  return root === '(tabs)' && tab ? { pathname: `/(tabs)/${tab}${way.pathname}`, params: way.params } as Href : null;
+}
+
+export const openAyahPage = (key: string, at?: string, word?: number) => openWay(ayahWay(key, at, word));
 
 export const openMushaf = (at: string, word?: number, through?: string) =>
   openInTab('/mushaf', { at, ...(word !== undefined ? { word: String(word) } : {}), ...(through && through !== at ? { through } : {}) });
@@ -114,6 +129,6 @@ export const openKitab = (book: SahihSlug, kitab: number) => openInTab('/hadith-
 export const openBab = (book: SahihSlug, kitab: number, bab: number) => openInTab('/hadith-kitab', { book, kitab: String(kitab), bab: String(bab) });
 export const openSahih = (book: SahihSlug, n: number) => goTo({ pathname: '/hadith-sahih', params: { book, n: String(n) } });
 
-export const openPerson = (slug: string) => goTo({ pathname: '/person', params: { slug } });
-export const openBattle = (slug: string) => goTo({ pathname: '/battle', params: { slug } });
-export const openStory = (slug: string) => goTo({ pathname: '/story', params: { slug } });
+export const openPerson = (slug: string) => goTo(personWay(slug));
+export const openBattle = (slug: string) => goTo(battleWay(slug));
+export const openStory = (slug: string) => goTo(storyWay(slug));

@@ -8,12 +8,13 @@ export const MARK_IN = { duration: 180, easing: Easing.out(Easing.back(2)) };
 const SHAKE_STEP = { duration: 45, easing: Easing.inOut(Easing.quad) };
 const SHAKE_REACH = 6;
 const MARK_FROM = 0.6;
+export const MENU_FROM = 0.96;
 
-export function useMarkIn(shown: boolean) {
+export function useMarkIn(shown: boolean, from = MARK_FROM) {
   const reduced = useReducedMotion();
   const grown = useSharedValue(shown ? 1 : 0);
   useOnChange([shown, grown, reduced], () => { grown.set(shown && !reduced ? withTiming(1, MARK_IN) : shown ? 1 : 0); });
-  return useAnimatedStyle(() => ({ opacity: grown.get(), transform: [{ scale: interpolate(grown.get(), [0, 1], [MARK_FROM, 1]) }] }));
+  return useAnimatedStyle(() => ({ opacity: grown.get(), transform: [{ scale: interpolate(grown.get(), [0, 1], [from, 1]) }] }));
 }
 
 export function useShake(wrong: boolean) {

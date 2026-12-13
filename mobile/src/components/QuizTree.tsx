@@ -105,9 +105,10 @@ export function MatrixInputs({ question, values, hints, write, palette, names }:
   );
 }
 
-export function QuizInputs({ question, typed, onType, palette, names, header, hints: kept, onHints, onFit, onCheck, row }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
+export function QuizInputs({ question, typed, onType, palette, names, header, hints: kept, onHints, onFit, onCheck, checkAs, row }: { question: TreeQuestion; typed: string[]; onType: (node: number, text: string) => void; palette: Palette; names: Record<number, string>; header?: React.ReactNode;
   hints?: Hints; onHints?: (hints: Hints) => void;
   onCheck?: () => void;
+  checkAs?: React.ComponentProps<typeof QuizStrip>['check'];
   row?: React.ReactNode;
   onFit?: OnFit;
 }) {
@@ -120,7 +121,7 @@ export function QuizInputs({ question, typed, onType, palette, names, header, hi
   const blanks = useMemo(() => treeBlanks(question), [question]);
   const write = useWriteBlanks({ id: JSON.stringify(question.asked) + givenAnswer(question.tree), blanks, texts: values, onType });
   const typing = useKeyboardShown();
-  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} empty={!values.some((text, index) => isAsked(question, index) && text.trim() !== '')} />;
+  const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل طرف فارغ', onPress: hint }} onCheck={onCheck} empty={!values.some((text, index) => isAsked(question, index) && text.trim() !== '')} check={checkAs} />;
   if (row !== undefined) return (
     <View style={{ flex: 1 }}>
       {write.field}

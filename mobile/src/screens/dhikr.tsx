@@ -15,7 +15,7 @@ import { Text } from '@/ui/Text';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { DhikrCard } from '@/components/Adhkar';
 import { useSaidToday } from '@/lib/adhkar';
-import { buzz } from '@/lib/haptics';
+import { buzz, feelAnswer } from '@/lib/haptics';
 import { goTo } from '@/lib/ways';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
@@ -44,8 +44,9 @@ export default function DhikrScreen() {
   const tap = (item: Dhikr, at: number) => {
     const id = saidKey(occasion, item.id);
     if (saidDone(count, id)) return;
-    buzz();
     const target = dhikrTarget(item);
+    if (saidCount(count, id) + 1 >= target) feelAnswer(true);
+    else buzz();
     say(id, target);
     if (saidCount(count, id) + 1 >= target && at + 1 < items.length) next.after(600, () => { setCompact(false); setIndex(at + 1); });
   };

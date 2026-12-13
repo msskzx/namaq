@@ -21,14 +21,13 @@ const DIST = path.join(repo, 'mobile/dist-video');
 const OUT = path.join(here, 'out');
 const FILE = path.join(OUT, option('out', 'an-nur-24-40.mp4'));
 
-const MOVE = 1.4;
-const READ_RATE = 14;
-const SHORTEST = 4;
-const LONGEST = 16;
-const NIGHT_PARTS = 4.6;
-const END_HOLD = 6.5;
-const OUTRO_FADE = 0.8;
-const OUTRO_HOLD = 2.6;
+const MOVE = 0.7;
+const HOLD = 1.2;
+const OPENING = 2;
+const NIGHT_PARTS = 6.75;
+const END_FADE = 4.65;
+const OUTRO_FADE = 0.6;
+const OUTRO_HOLD = 1.2;
 const LOUDEST = 0.5;
 const FADE_IN = 1.5;
 const FADE_OUT = 0.6;
@@ -43,8 +42,7 @@ async function sceneData() {
   return import(`${pathToFileURL(file).href}?at=${Date.now()}`);
 }
 
-const readTime = page => Math.min(LONGEST, Math.max(SHORTEST, 1.5 + page.text.replace(/\s+/g, '').length / READ_RATE));
-const holdFor = page => (page.layer === 'end' ? END_HOLD : readTime(page) + (page.parts ? NIGHT_PARTS : 0));
+const holdFor = page => (page.parts ? NIGHT_PARTS : { surface: OPENING, end: END_FADE }[page.layer] ?? HOLD);
 
 function timeline(pages) {
   const marks = [];
@@ -128,6 +126,14 @@ async function film({ pages, outro }) {
     return scroller.clientHeight;
   });
   await page.clock.runFor(1500);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.evaluate(() => {
+    const waiting = [];
+    globalThis.requestAnimationFrame = draw => waiting.push(draw);
+    globalThis.drawFrame = () => { const now = performance.now(); for (const draw of waiting.splice(0)) draw(now); };
+  });
+  await page.clock.runFor(100);
+  await page.evaluate(() => globalThis.drawFrame());
   if (withOutro) {
     await page.evaluate(({ code, logo, paper, ink, muted, ui }) => {
       const canvas = document.createElement('canvas');
@@ -160,7 +166,8 @@ async function film({ pages, outro }) {
       if (alpha !== null) globalThis.showOutro(alpha);
       return globalThis.seaSoundLevel;
     }, { y: at * pageHeight, alpha: time > sceneEnd ? Math.min(1, (time - sceneEnd) / OUTRO_FADE) : null });
-    await page.clock.runFor(1000 / FPS);
+    await page.clock.runFor(Math.round(((i + 1) * 1000) / FPS) - Math.round((i * 1000) / FPS));
+    await page.evaluate(() => globalThis.drawFrame());
     levels.push(level);
     await page.screenshot({ path: path.join(FRAMES, `${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95 });
     if (i % (FPS * 5) === 0) console.log(`  ${(time).toFixed(0)} s of ${total.toFixed(0)} (${((Date.now() - began) / 1000).toFixed(0)} s so far)`);
@@ -177,7 +184,8 @@ async function encode(gains) {
   execFileSync('ffmpeg', ['-v', 'error', '-y',
     '-framerate', String(FPS), '-i', path.join(FRAMES, '%05d.jpg'),
     '-f', 'f32le', '-ar', String(RATE), '-ac', '2', '-i', audio,
-    '-vf', 'noise=alls=3:allf=t,format=yuv420p',
+    '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,noise=alls=3:allf=t,format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709',
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
     '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-b:v', '14M', '-maxrate', '16M', '-bufsize', '28M',
     '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', FILE], { stdio: 'inherit' });
   console.log(`Saved ${path.relative(repo, FILE)} (${(fs.statSync(FILE).size / 1e6).toFixed(1)} MB).`);

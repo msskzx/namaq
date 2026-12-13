@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { bubbleSides, sceneSpeakers, speakerLabel, type SceneLine } from '@shared/hadith';
 import { sceneText, type SceneBlock, type Told } from '@shared/hadith/reportText';
 import Bubble from '@/ui/Bubble';
-import Chip from '@/ui/Chip';
+import ColourKey from '@/ui/ColourKey';
 import IsnadText from '@/ui/IsnadText';
 import Preserved from '@/ui/Preserved';
 import type { Palette } from '@/lib/theme';
@@ -30,13 +30,7 @@ function SceneKey({ lines, slots, palette }: { lines: SceneLine[]; slots: Map<st
   const agents = new Map(lines.filter(line => line.kind === 'turn' && line.speaker).map(line => [line.speaker!, line.agent]));
   const colourOf = (speaker?: string) => palette.slots[slots.get(speaker ?? '') ?? 0];
   const people = sceneSpeakers(lines);
-  return people.length > 0 ? (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-      {people.map(({ speaker }) => (
-        <Chip key={speaker} label={speakerLabel(speaker, agents.get(speaker))} on lit tint={colourOf(speaker)} role="text" small palette={palette} />
-      ))}
-    </View>
-  ) : null;
+  return <ColourKey items={people.map(({ speaker }) => ({ key: speaker, label: speakerLabel(speaker, agents.get(speaker)), colour: colourOf(speaker) }))} palette={palette} />;
 }
 
 export function ReportChips({ report, palette }: { report: Told; palette: Palette }) {

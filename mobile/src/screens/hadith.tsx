@@ -1,3 +1,4 @@
+import { NAWAWI } from '@/lib/nawawi';
 import { useCallback, useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -28,6 +29,7 @@ import QuoteBar from '@/ui/QuoteBar';
 import TapRow from '@/ui/TapRow';
 import NumberGrid from '@/ui/NumberGrid';
 import { FortyCard } from '@/components/FortyCard';
+import { AdhkarBook } from '@/components/Adhkar';
 import Button from '@/ui/Button';
 import { Library, ScrollText } from 'lucide-react-native';
 import { BAYQUNIYYA } from '@shared/hadith/bayquniyya';
@@ -67,10 +69,12 @@ function FortyShape({ title, by, numbers, onOpenBook, tone, palette }: { title: 
 function BayquniyyaShape({ palette }: { palette: Palette }) {
   return (
     <Card palette={palette} gap={12}>
-      <View style={{ gap: 2 }}>
-        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{BAYQUNIYYA.title}</Text>
-        <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${BAYQUNIYYA.author}، ${num(BAYQUNIYYA.verses.length)} بيتًا`}</Text>
-      </View>
+      <TapRow role="link" label={BAYQUNIYYA.title} onPress={() => goTo('/bayquniyya')}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{BAYQUNIYYA.title}</Text>
+          <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${BAYQUNIYYA.author}، ${num(BAYQUNIYYA.verses.length)} بيتًا`}</Text>
+        </View>
+      </TapRow>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Button grow pill Icon={ScrollText} label="المنظومة كاملة" onPress={() => goTo('/bayquniyya')} />
         <Button grow pill Icon={Library} label="المصطلحات" onPress={() => goTo('/hadith-terms')} />
@@ -112,7 +116,7 @@ export default function HadithScreen() {
   const forty = useMemo(() => (/[ء-ي]/.test(typed) ? searchForty(FORTY.entries, typed) : []), [typed]);
   const [picked, setPicked] = useState<{ typed: string; key: Found } | null>(null);
   const lists = found ? ([
-    { key: 'hadith', label: missing.length === SAHIH_SLUGS.length ? 'الأحاديث' : `الأحاديث ${num(found.hadith.length)}`, size: found.hadith.length },
+    { key: 'hadith', label: reading || missing.length === SAHIH_SLUGS.length ? 'الأحاديث' : `الأحاديث ${num(found.hadith.length)}`, size: found.hadith.length },
     { key: 'babs', label: `الأبواب ${num(found.babs.length)}`, size: found.babs.length },
     { key: 'forty', label: `الأربعون ${num(forty.length)}`, size: forty.length },
   ] as const).filter(list => list.key === 'hadith' || list.size) : [];
@@ -150,13 +154,14 @@ export default function HadithScreen() {
           </>}
         </> : <>
           {read && <ContinueCard read={read} palette={palette} />}
-          {SAHIH_SLUGS.map(slug => (
+          {SAHIH_SLUGS.map((slug, i) => (
             <Card key={slug} palette={palette}>
-              <SahihShape book={SAHIH[slug]} onOpenBook={() => openBook(slug)} onOpenKitab={kitab => openKitab(slug, kitab)} palette={palette} />
+              <SahihShape book={SAHIH[slug]} note={i === 0} onOpenBook={() => openBook(slug)} onOpenKitab={kitab => openKitab(slug, kitab)} palette={palette} />
             </Card>
           ))}
-          <FortyShape title={FORTY.books.nawawi.title} by={`يحيى بن شرف النووي (ت ${num(676)}هـ)، ${num(FORTY_COUNT)} حديثًا`}
+          <FortyShape title={FORTY.books.nawawi.title} by={`${NAWAWI}، ${num(FORTY_COUNT)} حديثًا`}
             numbers={FORTY.entries.map(entry => entry.n)} onOpenBook={() => openBook('forty')} palette={palette} />
+          <AdhkarBook palette={palette} />
           <BayquniyyaShape palette={palette} />
         </>}
       </ScrollView>
