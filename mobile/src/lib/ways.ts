@@ -26,7 +26,7 @@ export const noteTab = (name: string) => { openTab = name; };
 
 const HUBS = new Set(['/', '/quran', '/hadith', '/tarajim', '/quizzes', '/books', '/read']);
 const RESETS = new Set(['/', '/read', '/books']);
-const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('/quiz/');
+export const switchesTab = (path: string) => HUBS.has(path) || path.startsWith('/quiz/');
 
 function openInTab(pathname: string, params: Record<string, string> = {}) {
   if (overTabs && router.canDismiss()) router.dismissAll();
@@ -107,6 +107,7 @@ export const ayahWay = (key: string, at?: string, word?: number): Way =>
 export const personWay = (slug: string): Way => ({ pathname: '/person', params: { slug } });
 export const battleWay = (slug: string): Way => ({ pathname: '/battle', params: { slug } });
 export const storyWay = (slug: string): Way => ({ pathname: '/story', params: { slug } });
+export const pageWay = (pathname: string): Way => ({ pathname, params: {} });
 
 export const openWay = (way: Way) => openInTab(way.pathname, way.params);
 
