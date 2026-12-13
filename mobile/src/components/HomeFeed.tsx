@@ -28,7 +28,7 @@ import Chip from '@/ui/Chip';
 import { findPerson, GRAPH, PEOPLE, personName, sentenceName, TIE_PAIRS, tiePair } from '@/lib/tarajim';
 import { useSettledMemorized } from './Memorized';
 import TieLine from './TieLine';
-import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, type NameFact } from '@shared/tarajimNames';
+import { kunyaFacts, kunyasOf, laqabFacts, laqabsOf, namePassages, quotesFullName, type NameFact } from '@shared/tarajimNames';
 import { chainSentence, groupWord } from '@shared/tarajimGraph';
 import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
@@ -187,7 +187,7 @@ import { ADHKAR, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TABS, adhkarSource } from '@shared/adhkarCite';
 import { adhkarTimes, askedDhikr } from '@shared/quiz/adhkar';
 import { openDhikr } from '@/lib/adhkar';
-import { HADITH_TERMS, termNamed, termsOfVerse } from '@shared/hadith/bayquniyya';
+import { FEED_TERMS, termNamed, termsOfVerse, termsSharingVerses } from '@shared/hadith/bayquniyya';
 import { TermVerses, bayquniyyaSource } from './Bayquniyya';
 import { DhikrBody } from './Adhkar';
 import { useCarried } from '@/lib/hooks/useCarried';
@@ -565,7 +565,7 @@ function NamePost({ kind, id, palette }: { kind: 'laqab' | 'kunya'; id: string; 
       opens={{ label: `افتح ترجمة ${who}`, way: personWay(person.slug) }}
       source={sourcesOf([...pageSources(fact.refs, { text: fact.text, by: saidBy(fact) }), ...factSources(person.fullName && saidBy(person.fullName) ? [person.fullName] : [], true)])}>
       <View style={{ padding: 16, gap: 12 }}>
-        <PersonNames person={person} palette={palette} others={false} />
+        <PersonNames person={person} palette={palette} others={false} line={!quotesFullName(person, fact)} />
         <View accessibilityRole={many ? 'radiogroup' : undefined} accessibilityLabel={many ? `${card.group} ${who}` : undefined} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {names.map(each => (
             <Chip key={nameId(each)} label={each.name} on={!many || nameId(each) === shown} role={many ? 'radio' : 'text'} palette={palette}
@@ -1438,8 +1438,9 @@ const nameId = (each: NameFact) => nameItem(each.person.slug, each.name);
 function HadithTermPost({ id, palette }: { id: string; palette: Palette }) {
   const term = termNamed(id);
   if (!term) return null;
+  const names = termsSharingVerses(term).map(each => each.name).join(' و');
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mustalah} title="من مصطلح الحديث" sub={term.name} open={topic('/hadith-terms', 'افتح مصطلحات الحديث')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mustalah} title="من مصطلح الحديث" sub={names} open={topic('/hadith-terms', 'افتح مصطلحات الحديث')} palette={palette} />}
       open={<OpenButton label={`افتح ${term.name}`} onPress={() => goTo({ pathname: '/hadith-terms', params: { term: term.name } })} palette={palette} />}
       source={bayquniyyaSource(term.verses)}>
       <TermVerses term={term} palette={palette} />
@@ -1505,7 +1506,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   lexicon: () => feedItemLists.lexicon,
   tuhfa: () => TUHFA_PASSAGES.map(passage => passage.id),
   adhkar: () => ADHKAR.map(item => item.id),
-  'hadith-term': () => HADITH_TERMS.map(term => term.name),
+  'hadith-term': () => FEED_TERMS.map(term => term.name),
 };
 const itemsOf = (kind: ListKind) => (itemLists[kind] ??= LIST_OF[kind]());
 
