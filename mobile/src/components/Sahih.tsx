@@ -22,6 +22,7 @@ import Empty from '@/ui/Empty';
 import { SearchField } from '@/ui/Field';
 import LoadingDots from '@/ui/LoadingDots';
 import ProgressBar from '@/ui/ProgressBar';
+import SizeEase from '@/ui/SizeEase';
 import type { Palette } from '@/lib/theme';
 import { addBook, bookProgress, stopBook, useBooks } from '@/lib/books';
 import { lastOpened, type SahihState } from '@/lib/sahih';
@@ -109,16 +110,15 @@ function SahihDownloading({ slug, palette }: { slug: SahihIndex['slug']; palette
 
 export function SahihDownload({ slug, state, around = false, palette }: { slug: SahihIndex['slug']; state: SahihState; around?: boolean; palette: Palette }) {
   const book = bookOf(slug);
-  if (state === 'downloading') return <SahihDownloading slug={slug} palette={palette} />;
   const size = `${num(book.megabytes)} م.ب`;
   return (
-    <Card palette={palette} gap={8}>
+    <SizeEase>{state === 'downloading' ? <SahihDownloading slug={slug} palette={palette} /> : <Card palette={palette} gap={8}>
       <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{state === 'stale' ? `نسخة ${book.title} التي على جهازك أقدم من التطبيق، فنزّل النسخة الجديدة (${size}).`
         : around ? `لتقرأ ما قبل هذا الحديث وما بعده نزّل ${book.title} مرة واحدة (${size})، ثم يُقرأ بلا إنترنت.`
         : `نص ${book.title} يُنزَّل مرة واحدة (${size})، ثم يُقرأ بلا إنترنت.`}</Text>
       {state === 'failed' && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>لم يكتمل التنزيل، فأعد المحاولة.</Text>}
       <View style={{ flexDirection: 'row' }}><Button Icon={Download} variant="primary" label="نزّل الكتاب" onPress={() => { void addBook(slug); }} /></View>
-    </Card>
+    </Card>}</SizeEase>
   );
 }
 

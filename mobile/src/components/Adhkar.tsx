@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useMarkIn } from '@/ui/motion';
 import { Bed, Bell, BellOff, Check, ChevronLeft, ChevronRight, DoorOpen, List, Luggage, Moon, Mosque, RotateCcw, Shirt, Sun, Sunrise, Utensils } from 'lucide-react-native';
 import { ADHKAR, adhkarFor, dhikrReport, dhikrLabel, dhikrMatches, dhikrPlaces, dhikrSaying, dhikrSayingParts, dhikrPromise, dhikrTarget, stepAt, type AdhkarOccasion, type Dhikr } from '@shared/adhkar';
 import { ADHKAR_TABS, ADHKAR_TITLES, adhkarReportSource, adhkarSource } from '@shared/adhkarCite';
@@ -207,12 +209,13 @@ export default function Adhkar({ query = '', palette, onPlace }: { query?: strin
 function Meter({ item, count, done, palette }: { item: Dhikr; count: number; done: boolean; palette: Palette }) {
   const target = dhikrTarget(item);
   const now = done ? undefined : stepAt(item, count);
+  const markIn = useMarkIn(done);
   return (
     <View accessible accessibilityLabel={countLabel(item, count)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <CountRing count={count} target={target} parts={item.steps?.map(step => step.count)} done={done} palette={palette} />
-      <Text style={{ color: done ? palette.green : palette.ink, fontSize: 18 }}>
-        {done ? 'قلته اليوم' : target > 1 ? `${num(now?.said ?? count)} من ${num(now?.step.count ?? target)}` : ''}
-      </Text>
+      {done
+        ? <Animated.View style={markIn}><Text style={{ color: palette.green, fontSize: 18 }}>قلته اليوم</Text></Animated.View>
+        : <Text style={{ color: palette.ink, fontSize: 18 }}>{target > 1 ? `${num(now?.said ?? count)} من ${num(now?.step.count ?? target)}` : ''}</Text>}
     </View>
   );
 }
