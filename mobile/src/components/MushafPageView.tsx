@@ -8,7 +8,7 @@ import { Text } from '@/ui/Text';
 import type { MushafPage, WordGroup } from '@shared/quran/readerPage';
 import { isSajda, juzName, quarterLabel } from '@shared/quran/mushafMarks';
 import { num } from '@shared/quran/arabicNumber';
-import { wordAtPoint } from '@shared/quran/selection';
+import { inAyahRun, wordAtPoint } from '@shared/quran/selection';
 import { useWordViews } from '@/lib/hooks/useWordViews';
 import type { PageModel, reciteView } from '@shared/quran/recitePage';
 import { Mistyped, tint, Veil, WriteBox } from './quran/text/WriteBoxes';
@@ -45,6 +45,7 @@ type Props = {
   top?: number;
   names: Record<number, string>;
   mark?: string | null;
+  markThrough?: string | null;
   playing?: string | null;
   markWords?: { from: number; to: number } | null;
   recite?: Recite | null;
@@ -105,7 +106,7 @@ function SurahNumber({ surah, ring, palette }: { surah: number; ring: number; pa
   );
 }
 
-function MushafPageView({ page, data, model, palette, width, height, top, names, mark, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, onHeight, focus, onFocus, slice, anonymous = false }: Props) {
+function MushafPageView({ page, data, model, palette, width, height, top, names, mark, markThrough = null, playing = null, markWords = null, recite, forgot, saved, savedWords = NO_WORDS, onTouch, onSelect, write, checked, zoom = 1, onHeight, focus, onFocus, slice, anonymous = false }: Props) {
   const flowing = zoom > 1;
   // see R0058
   const [bodies, setBodies] = useState<{ page?: Body; flow?: Body }>({});
@@ -354,7 +355,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 const rel = word - (group.ayah === 1 && group.surah !== undefined ? titled?.get(group.surah) ?? 0 : 0);
                 const lit = mark === key && !!markWords && at !== undefined && at >= markWords.from && at <= markWords.to;
                 const graded = checked?.key === key && (checked.right.includes(rel) || checked.wrong.includes(rel));
-                const band = mushafBand({ hidden: wordHidden, graded, ayah: playing === key ? 'playing' : mark === key ? 'mark' : null, forgot: forgotWord(forgot, key, at), saved: saved.has(key) || (at !== undefined && savedWords.has(wordMarkKey(key, at))) });
+                const band = mushafBand({ hidden: wordHidden, graded, ayah: playing === key ? 'playing' : inAyahRun(mark, markThrough, key) ? 'mark' : null, forgot: forgotWord(forgot, key, at), saved: saved.has(key) || (at !== undefined && savedWords.has(wordMarkKey(key, at))) });
                 return { group, key, wordHidden, rel, at, band, word: band === 'mark' && lit };
               });
               const holdsFocus = flowing && !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);

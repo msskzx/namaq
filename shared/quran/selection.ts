@@ -7,6 +7,16 @@ export const selectionOf = (key: string, anchor: number, now = anchor): Selectio
 export const inSelection = (selection: Selection | undefined | null, key: string | null, word: number | undefined) =>
   !!selection && key === selection.key && word !== undefined && word >= selection.from && word <= selection.to;
 
+export const inAyahRun = (from: string | null | undefined, through: string | null | undefined, key: string) => {
+  if (!from) return false;
+  if (key === from) return true;
+  if (!through) return false;
+  const [surah, first] = from.split(':').map(Number);
+  const [lastSurah, last] = through.split(':').map(Number);
+  const [here, ayah] = key.split(':').map(Number);
+  return here === surah && lastSurah === surah && ayah >= first && ayah <= last;
+};
+
 export const isPhrase = (selection: Selection) => selection.to > selection.from;
 
 export const selectedWords = ({ from, to }: Selection) => Array.from({ length: to - from + 1 }, (_, at) => from + at);
