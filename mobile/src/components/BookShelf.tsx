@@ -45,7 +45,7 @@ function Action({ book, state, editing }: { book: Book; state: BookState; editin
     ? book.builtIn ? [EyeOff, 'أخفِ', () => removeBook(book.id)] as const : [Trash2, 'احذف', () => removeBook(book.id)] as const
     : book.builtIn ? [Eye, 'أظهر', () => addBook(book.id)] as const
     : [state === 'failed' ? RotateCw : Download, state === 'failed' ? 'أعد' : 'نزّل', () => addBook(book.id)] as const;
-  return <IconButton Icon={Icon} name={name} label={`${state === 'failed' && !on ? 'أعد تنزيل' : name} ${book.title}`} onPress={press} tone={on ? 'muted' : 'accent'} />;
+  return <IconButton Icon={Icon} name={name} label={`${state === 'failed' && !on ? 'أعد تنزيل' : name} ${book.title}`} onPress={press} tone={on ? 'muted' : 'ink'} />;
 }
 
 const BOOK_SHAPE = 1.2;

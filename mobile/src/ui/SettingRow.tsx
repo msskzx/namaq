@@ -14,7 +14,7 @@ export default function SettingRow({ Icon, title, value, children, palette, onFo
     <>
       <Tap onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}: ${value}`}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}>
-        <Icon size={20} color={palette.accent} />
+        <Icon size={20} color={palette.ink} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: palette.ink, fontSize: 16, textAlign: 'right' }}>{title}</Text>
           <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{value}</Text>
