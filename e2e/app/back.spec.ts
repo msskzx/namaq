@@ -158,13 +158,23 @@ test('the Quran button brings the mushaf back when you left the Quran there', as
   await page.getByRole('tab', { name: 'القرآن' }).click();
   await page.getByRole('link', { name: 'المصحف', exact: true }).click();
   await expect(page).toHaveURL(/\/read$/);
-  const showBars = () => page.mouse.click(220, 480);
-  await showBars();
-  await page.getByRole('tab', { name: 'الرئيسية' }).click();
+  // The reader hides the bars a moment after it opens (with reduced motion they fade where they stand) and a tap on the page
+  // brings them back: tap until the bar shows, then press its button.
+  const pressInMushaf = (name: 'القرآن' | 'الرئيسية') => expect(async () => {
+    const button = page.getByRole('tab', { name });
+    const shown = () => button.evaluate(node => {
+      let seen = 1;
+      for (let at: Element | null = node; at; at = at.parentElement) seen *= Number(getComputedStyle(at).opacity);
+      return seen === 1;
+    });
+    if (!await shown()) await page.mouse.click(220, 480);
+    await expect.poll(shown, { timeout: 2000 }).toBe(true);
+    await button.click({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
+  await pressInMushaf('الرئيسية');
   await expect(page).toHaveURL(/\/$/);
   await page.getByRole('tab', { name: 'القرآن' }).click();
   await expect(page).toHaveURL(/\/read$/);
-  await showBars();
-  await page.getByRole('tab', { name: 'القرآن' }).click();
+  await pressInMushaf('القرآن');
   await expect(page).toHaveURL(/\/quran$/);
 });
