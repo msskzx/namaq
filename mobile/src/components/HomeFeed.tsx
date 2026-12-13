@@ -112,7 +112,7 @@ import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys, sideLabel } from '@/lib/compare';
 import { ayahMushafWords, pageData, pageOfAyah, PAGES, surahBefore } from '@/lib/mushaf';
 import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
-import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf, personWay, ayahWay, type Way } from '@/lib/ways';
+import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, type Way } from '@/lib/ways';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
 import { FEATURE_ICON, QUIZ_ICON } from './featureIcons';
@@ -219,7 +219,7 @@ const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords
 
 function Post({ head, open, opens, press, actions, share, picture, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
   open?: React.ReactNode;
-  opens?: { label: string; way: Way };
+  opens?: { label: string; way: Way; first?: () => void };
   press?: { onPress: () => void; label?: string; hint?: string };
   actions?: React.ReactNode;
   share?: React.ReactNode | false;
@@ -241,7 +241,7 @@ function Post({ head, open, opens, press, actions, share, picture, source, saves
   return (
     <View style={{ gap: 4 }}>
       {head}
-      {opens ? <ZoomOpen way={opens.way}>{go => card(<OpenButton label={opens.label} onPress={go} />)}</ZoomOpen> : card(open)}
+      {opens ? <ZoomOpen way={opens.way}>{go => card(<OpenButton label={opens.label} onPress={() => { opens.first?.(); go(); }} />)}</ZoomOpen> : card(open)}
     </View>
   );
 }
@@ -755,10 +755,9 @@ function BattlePost({ slug, palette }: { slug: string; palette: Palette }) {
   const found = battleOf(slug);
   if (!found) return null;
   const battle = battleOnCard(found);
-  const open = () => openBattle(slug);
   return (
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.battles} title={battle.name} sub={battleLine(battle)} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
-      open={<OpenButton label={`افتح ${battle.name}`} onPress={open} palette={palette} />}
+      opens={{ label: `افتح ${battle.name}`, way: battleWay(slug) }}
       source={sourcesOf(battleCardSources(battle))}>
       {battle.place ? <>
         <BattleMap places={[battle.place]} palette={palette} />
@@ -1139,10 +1138,9 @@ function SiraPost({ id, palette }: { id: string; palette: Palette }) {
   if (!story?.reports[0]) return null;
   const report = story.reports[0];
   const drawn = drawnReport(report);
-  const open = () => { continueAfter('sira', id); openStory(story.slug); };
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} title="من قصص السيرة" sub={story.name} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
-      open={<OpenButton label={`افتح ${story.name}`} onPress={open} palette={palette} />}
+      opens={{ label: `افتح ${story.name}`, way: storyWay(story.slug), first: () => continueAfter('sira', id) }}
       share={drawn ? <StoryShare story={story} report={report} palette={palette} /> : undefined}
       source={reportSource(report, drawn)}>
       <SiraBody story={story} palette={palette} />
@@ -1350,10 +1348,9 @@ function MomentPost({ id, palette }: { id: string; palette: Palette }) {
   const item = MOMENTS.find(each => momentId(each) === id);
   if (!item) return null;
   const { battle, moment } = item;
-  const open = () => { continueAfter('moment', id); openBattle(battle.slug); };
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.battles} title={`من ${battle.name}`} open={{ onPress: () => openBattle(battle.slug), label: `افتح ${battle.name}` }} palette={palette} />}
-      open={<OpenButton label={`افتح ${battle.name}`} onPress={open} palette={palette} />}
+      opens={{ label: `افتح ${battle.name}`, way: battleWay(battle.slug), first: () => continueAfter('moment', id) }}
       source={sourcesOf([citeSource({ text: '', cite: moment.cite, url: moment.url })])}>
       <FactCells palette={palette}
         cells={[...yearCell(battle.year ? [`${num(battle.year.value)} للهجرة`] : []), ...placeCell(battleOf(battle.slug)?.place?.name)]} />
