@@ -64,14 +64,11 @@
     "siyar-v5-9-hatib#a_ht_v_abd": {
       "book": "muslim",
       "n": 2495
-    },
-    "siyar-v4-1-abu-ubaydah#a_au_v_aisha": {
-      "book": "muslim",
-      "n": 2385
     }
   },
   "siyar": {
     "siyar-v5-126-abu-hurayrah#a_ah_v_nasiya": "The note gives Muslim 2294 (the Basin); the report of the spread cloak is Muslim 2492, in other words than these.",
-    "siyar-v4-5-saad-ibn-abi-waqqas#a_sd_v_abawayh": "The note gives Muslim 2966 for the report it closes; that hadith is Sa'd's first arrow, not «ما جمع أبويه لأحد قبلي»."
+    "siyar-v4-5-saad-ibn-abi-waqqas#a_sd_v_abawayh": "The note gives Muslim 2966 for the report it closes; that hadith is Sa'd's first arrow, not «ما جمع أبويه لأحد قبلي».",
+    "siyar-v4-1-abu-ubaydah#a_au_v_aisha": "Abdullah ibn Shaqiq's report «أي أصحاب رسول الله ﷺ كان أحب إليه؟» is in neither Sahih: its note gives al-Tirmidhi 3657 and Ibn Majah 102, and names al-Bukhari 3662 as another hadith ('Amr ibn al-As's)."
   }
 }
