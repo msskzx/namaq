@@ -2612,7 +2612,7 @@
  },
  {
   "file": "mobile/src/components/MatrixCard.tsx",
-  "line": 124,
+  "line": 125,
   "owner": "Cell",
   "key": "onPress",
   "label": "قراءة ‹› ‹›",
@@ -3531,7 +3531,7 @@
  },
  {
   "file": "mobile/src/components/TreePager.tsx",
-  "line": 173,
+  "line": 190,
   "owner": "TreePager",
   "key": "openCompare",
   "label": null,
