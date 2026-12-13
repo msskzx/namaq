@@ -232,8 +232,7 @@ export async function tapOutside(page: Page) {
   await expect(modals).toHaveCount(open - 1);
 }
 
-/** A tap above the source sheet closes it, back to what was under it. */
-// The hint sheet slides away before the question takes taps again; its shade catches a tap until then.
+/** The hint sheet slides away before the question takes taps again; its shade catches a tap until then. */
 export async function backToQuestion(page: Page) {
   const modals = page.locator('[aria-modal]');
   const open = await modals.count();
@@ -241,6 +240,7 @@ export async function backToQuestion(page: Page) {
   await expect(modals).toHaveCount(open - 1);
 }
 
+/** A tap above the source sheet closes it, back to what was under it. */
 export async function closeSource(page: Page) {
   await tapOutside(page);
   await expect(page.getByRole('heading', { name: 'المصادر', exact: true })).toHaveCount(0);
