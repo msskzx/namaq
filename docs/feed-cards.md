@@ -125,6 +125,10 @@ An item whose own data names no source is left out:
   our own groupings stay out.
 - من الأقسام (`OathPost`, under التفسير): the oath's words, sworn words coloured, with the scholar's sentence on it (Ibn
   al-Qayyim, al-Suyuti), so only oaths in `OATH_QUOTES`.
+- مسار السورة (`SurahTopicsPost`, under التفسير, phone only): one surah's topics as «التفسير الموضوعي لسور القرآن الكريم»
+  (University of Sharjah) divides it, drawn by the shared `SurahTopics` view of the ayah page and the mushaf's topic sheet;
+  a row opens the mushaf at that section, «افتح» at the surah's start. No quiz kind in release 1 (owner, 2026-12-13: its
+  questions are on the release-2 list).
 - A prophet's event (`EventPost`, under قصص الأنبياء): an event told in more than one surah, its places side by side. The
   story card draws the map of the whole story; this one draws one event's ayat.
 
