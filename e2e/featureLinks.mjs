@@ -297,6 +297,7 @@ export function extractLinks(src = APP_SRC) {
     if (picked.size) routes = new Map([...routes].filter(([route]) => picked.has(route)));
     const pass = passesOn(ref);
     if (pass.at !== -1 && call.arguments[pass.at]) addAll(routes, withKinds(routesIn(call.arguments[pass.at], p.consts), pass.kinds));
+    if (!routes.size && WAY.test(ref.name) && call.arguments[0]) addAll(routes, withKinds(routesIn(call.arguments[0], p.consts), ['inTab']));
     return routes;
   };
 

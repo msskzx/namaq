@@ -3,6 +3,8 @@ import type { LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import Card from '@/ui/Card';
 import type { Palette } from '@/lib/theme';
+import type { Way } from '@/lib/ways';
+import ZoomOpen from '@/ui/ZoomOpen';
 
 export const TILE_CELL = { flexBasis: '47%', flexGrow: 1 } as const;
 
@@ -31,5 +33,13 @@ export default function IconTile({ label, Icon, onPress, palette, wide = false, 
         {line ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>{line}</Text> : null}
       </View>
     </Card>
+  );
+}
+
+export function ZoomTile({ way, ...tile }: { way: Way } & Omit<Parameters<typeof IconTile>[0], 'onPress' | 'cell'>) {
+  return (
+    <View style={tile.wide ? { width: '100%' } : TILE_CELL}>
+      <ZoomOpen way={way}>{open => <IconTile {...tile} cell onPress={open} />}</ZoomOpen>
+    </View>
   );
 }

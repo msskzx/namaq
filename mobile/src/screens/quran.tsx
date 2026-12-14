@@ -11,8 +11,7 @@ import { useTabRetap } from '@/lib/tabRetap';
 import { goTo, pageWay, switchesTab } from '@/lib/ways';
 import { nowPage } from '@/lib/later';
 import { usePalette, type Palette } from '@/lib/theme';
-import IconTile, { TILE_CELL } from '@/ui/IconTile';
-import ZoomOpen from '@/ui/ZoomOpen';
+import IconTile, { ZoomTile } from '@/ui/IconTile';
 import Empty from '@/ui/Empty';
 import { SearchResults, useAppSearch } from '@/components/SearchResults';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -34,14 +33,10 @@ export const QURAN_TILES: { route: string; label: string; Icon: (props: LucidePr
   { route: '/tuhfa', label: 'تحفة الأطفال', Icon: FEATURE_ICON.tuhfa },
 ].filter(tile => nowPage(tile.route));
 
-const ToolTile = ({ tile: { route, label, Icon }, palette }: { tile: (typeof QURAN_TILES)[number]; palette: Palette }) => {
-  const tile = (open: () => void) => <IconTile cell label={label} Icon={Icon} palette={palette} onPress={open} />;
-  return (
-    <View style={TILE_CELL}>
-      {switchesTab(route) ? tile(() => goTo(route as Parameters<typeof goTo>[0])) : <ZoomOpen way={pageWay(route)}>{tile}</ZoomOpen>}
-    </View>
-  );
-};
+const ToolTile = ({ tile: { route, label, Icon }, palette }: { tile: (typeof QURAN_TILES)[number]; palette: Palette }) =>
+  switchesTab(route)
+    ? <IconTile label={label} Icon={Icon} palette={palette} onPress={() => goTo(route as Parameters<typeof goTo>[0])} />
+    : <ZoomTile way={pageWay(route)} label={label} Icon={Icon} palette={palette} />;
 
 const loose = (text: string) => normalizeWord(text).replace(/\s+/g, ' ').trim();
 
