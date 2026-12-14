@@ -22,7 +22,7 @@ export function useFillIn(filled: boolean) {
   const reduced = useReducedMotion();
   const spread = useSharedValue(filled ? 1 : 0);
   useOnChange([filled, spread, reduced], () => { spread.set(filled && !reduced ? withTiming(1, FILL_IN) : filled ? 1 : 0); });
-  return useAnimatedStyle(() => ({ transformOrigin: 'right', transform: [{ scaleX: spread.get() }] }));
+  return useAnimatedStyle(() => ({ transformOrigin: 'right', transform: [{ scaleX: filled && reduced ? 1 : spread.get() }] }));
 }
 
 export function useShake(wrong: boolean) {
