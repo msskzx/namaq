@@ -333,11 +333,11 @@ test('«نسيت» toggles the ayah or the lit word from its bubble, each on its
   await pressWord(page, HAMD);
   await bubble(page, 'نسيت: الآية أو ما أضاءته', `نسيت «${HAMD}»`);
   await expect.poll(() => stored(page, 'ayah-forgot')).toEqual({ '1:2:0': { forgot: 1, at: expect.any(Number) } });
-  // The same bulb again: remembered, so the word rests until its next review.
-  await page.getByRole('button', { name: `تذكّرت «${HAMD}»`, exact: true }).click();
-  await expect.poll(async () => (await stored<Record<string, { step?: number }>>(page, 'ayah-forgot'))?.['1:2:0']?.step).toBe(1);
   await page.getByRole('button', { name: 'نسيت الآية', exact: true }).click();
   await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {}).sort()).toEqual(['1:2', '1:2:0']);
+  // Remembered marks are deleted, each on its own (owner 2026-12-14: no hidden rest that comes back).
+  await page.getByRole('button', { name: `تذكّرت «${HAMD}»`, exact: true }).click();
+  await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {})).toEqual(['1:2']);
 });
 
 test('«نسخ» copies the whole ayah with its place, even with a word lit', async ({ page, context }) => {
@@ -427,15 +427,14 @@ test.describe('word review', () => {
   test.use({ seed: { 'ayah-forgot': { '1:2:1': { forgot: 1, at: 1 } }, 'reader-place': { page: 1, reviewing: true, position: { start: '1:2', gaps: [1], shown: null, words: 0 } }, 'reader-write': true } });
 
   // Owner, 2026-11-21: the ayah is hidden; a step shows it up to the forgotten word, which is then the one box.
-  test('shows the ayah up to the marked word, tests only that word and rests it after a correct answer', async ({ page }) => {
+  test('shows the ayah up to the marked word, tests only that word and removes its mark after a correct answer', async ({ page }) => {
     await open(page, '/read');
     await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'اكتب هذه الكلمة', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
     await expect(page.getByRole('button', { name: 'اكتب هذه الكلمة', exact: true })).toHaveCount(1);
     await page.getByLabel('اكتب الكلمة').fill('لله');
-    await expect.poll(async () => (await stored<Record<string, { step?: number }>>(page, 'ayah-forgot'))?.['1:2:1']?.step).toBe(1);
-    await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {})).toEqual(['1:2:1']);
+    await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {})).toEqual([]);
   });
 
   test('a wrong answer resets only the word mark, and shows what was typed over the word', async ({ page }) => {
@@ -491,7 +490,7 @@ test.describe('two word reviews in one ayah', () => {
     await expect(page.getByLabel('اكتب الكلمة')).toHaveValue('');
     await expect.poll(async () => (await stored<Record<string, { forgot?: number }>>(page, 'ayah-forgot'))?.['1:2:0']?.forgot).toBe(2);
     await page.getByLabel('اكتب الكلمة').fill('لله');
-    await expect.poll(async () => (await stored<Record<string, { step?: number }>>(page, 'ayah-forgot'))?.['1:2:1']?.step).toBe(1);
+    await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {})).toEqual(['1:2:0']);
     // The second answer keeps the first one's feedback over its word.
     await expect(page.getByLabel('كتبت: خطأ')).toBeVisible();
   });

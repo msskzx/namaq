@@ -8,7 +8,7 @@ import { useIsFocused } from 'expo-router';
 import { ArrowLeft, EyeOff, LightbulbOff, History, List, Pointer } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
-import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
+import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas, type QuranFasila } from '@shared/readingMarks';
 import { readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
@@ -121,7 +121,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const onHeight = useCallback((at: number, h: number) => setHeights(prev => (Math.abs((prev[at] ?? 0) - h) < 1 ? prev : { ...prev, [at]: h })), []);
   const anchor = useRef<{ share: number; screen: number; from: number } | null>(null);
   const quietUntil = useRef(0);
-  const forgot = useSyncExternalStore(subscribeDueMarks, readDueMarks);
+  const forgot = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const fasila = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas).quran ?? null;
@@ -158,7 +158,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setMark(to.mark && !position ? { key: to.key, page: to.page, ...(to.through ? { through: to.through } : {}) } : null);
     if (recite === 'review') {
       setReviewing(true);
-      setPosition(reviewPosition(to.key, readDueMarks()));
+      setPosition(reviewPosition(to.key, readAyahMarks()));
     } else if (position) {
       setReviewing(false);
       setPosition(reviewPosition(to.key));
@@ -201,7 +201,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setReviewing(!!intent.recite && !!intent.review);
     setMark(intent.at && !intent.recite ? { key: intent.at, page: to } : null);
     setPosition(!intent.recite ? null : intent.at
-      ? reviewPosition(intent.word !== undefined ? wordMarkKey(intent.at, intent.word) : intent.at, intent.review ? readDueMarks() : {})
+      ? reviewPosition(intent.word !== undefined ? wordMarkKey(intent.at, intent.word) : intent.at, intent.review ? readAyahMarks() : {})
       : { start: modelOf(to).order[0], shown: null, words: 0 });
   });
 

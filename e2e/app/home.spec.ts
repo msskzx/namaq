@@ -449,7 +449,8 @@ test.describe('a new user', () => {
       await expect(async () => {
         await page.mouse.wheel(0, 3000);
         // Enough questions drawn: each unanswered one has «أظهر الجواب» until a choice is made (owner, 2026-12-13).
-        expect(await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).count()).toBeGreaterThan(24);
+        // «سمّع بقية الآية» has no such button and sits about card 35 on the day it comes, so 24 passed only when a batch overshot.
+        expect(await page.getByRole('button', { name: 'أظهر الجواب', exact: true }).count()).toBeGreaterThan(32);
       }).toPass({ timeout: 40_000 });
       for (const name of kinds) if (await page.getByRole('heading', { name, exact: true }).count()) seen.add(name);
       if (seen.size === kinds.length) break;
@@ -686,7 +687,7 @@ test.describe('a returning user', () => {
     await expect(page.getByText(`${S(2)} ٢٥٥`, { exact: true }).first()).toBeAttached();
   });
 
-  test('a remembered ayah stays on screen lit, and rests until its review is due', async ({ page }) => {
+  test('a remembered ayah stays on screen lit, and its mark is removed (owner 2026-12-14)', async ({ page }) => {
     await open(page, '/');
     // The recall card, by its title: an openings card further down has the same buttons.
     const recall = page.getByRole('heading', { name: 'هل تذكرها؟', exact: true });
@@ -695,7 +696,7 @@ test.describe('a returning user', () => {
     await page.getByRole('button', { name: 'تذكّرتها' }).first().click();
     // A card never vanishes on a tap (owner, 2026-11-22): it stays until the next visit.
     await expect(recall).toHaveCount(1);
-    await expect.poll(async () => (await stored<Record<string, { due?: number }>>(page, 'ayah-forgot'))?.['18:10']?.due).toBeGreaterThan(Date.now());
+    await expect.poll(async () => (await stored<Record<string, unknown>>(page, 'ayah-forgot'))?.['18:10']).toBeUndefined();
   });
 
   test('the recall card keeps its recite buttons inside it, and once the ayah shows they turn into «تذكّرتها» and «نسيتها»', async ({ page }) => {
@@ -776,7 +777,7 @@ test.describe('the forgotten list', () => {
   test.use({ seed: { 'ayah-forgot': { '2:255:3': { forgot: 2, at: 10 }, '2:255:9': { forgot: 1, at: 11 }, '112:2': { forgot: 1, at: 20 } } } });
 
   // Owner, 2026-11-23: each forgotten ayah is asked as recite mode asks it, one card per ayah however many of its words were forgotten.
-  test('asks each forgotten ayah once, and its tick rests every forgotten word of it until taken back', async ({ page }) => {
+  test('asks each forgotten ayah once, and its tick removes every forgotten word of it until taken back', async ({ page }) => {
     await open(page, '/library?tab=forgotten');
     await expect(page.getByRole('button', { name: 'افتح الآية في المصحف' })).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'أظهر الكلمة التالية' })).toHaveCount(2);
@@ -787,11 +788,11 @@ test.describe('the forgotten list', () => {
     }).toPass({ timeout: 15_000 });
     const tick = page.getByRole('button', { name: 'تذكّرتها', exact: true }).first();
     await tick.click();
-    await expect.poll(async () => Object.entries((await stored<Record<string, { due?: number }>>(page, 'ayah-forgot')) ?? {}).filter(([, mark]) => mark.due).map(([key]) => key).sort()).toEqual(['2:255:3', '2:255:9']);
+    await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {})).toEqual(['112:2']);
     // The card keeps its place, and a second tap puts both marks back as they were.
     await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true })).toHaveCount(2);
     await tick.click();
-    await expect.poll(async () => Object.values((await stored<Record<string, { due?: number }>>(page, 'ayah-forgot')) ?? {}).filter(mark => mark.due)).toEqual([]);
+    await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {}).sort()).toEqual(['112:2', '2:255:3', '2:255:9']);
   });
 });
 

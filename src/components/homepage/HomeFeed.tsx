@@ -76,7 +76,7 @@ import { BookCard, TuhfaCard } from '@/app/quran/books/BooksShelf';
 import { readBookmarks, serverBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
 import { savedAs } from '@shared/compareBookmarks';
 import { continuePage, readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
-import { ayahBookmarkId, ayahHref, markAyah, markWord, wordMarkKey, markForgotten, toggleForgotten, mostForgotten, readDueMarks, rememberAyah, serverAyahMarks, subscribeDueMarks } from '@shared/ayahMarks';
+import { ayahBookmarkId, ayahHref, markAyah, markWord, wordMarkKey, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, rememberAyah, serverAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { isMemorized, memorizedFilters, memorizedPrefer, memorizedQuestions, recallOfDay, touchesMemorized, type Memorized } from '@shared/memorized';
 import { FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import { activeInterests, INTERESTS, interestById, onWebsite, pickedInterests, restoredInterest, surpriseMe, toggledInterest } from '@shared/interests';
@@ -965,7 +965,7 @@ export function Feed({ only = null }: { only?: string | null } = {}) {
   // Rounds of few interests are short: as many rounds at a time as make about a round of all; the books and a saved item come once a step.
   const step = Math.max(1, Math.ceil(STEP_CARDS / (active.length + (others.length ? 1 : 0))));
   const batches = more.view === view && more.batches ? more.batches : step;
-  const due = useSyncExternalStore(subscribeDueMarks, readDueMarks, serverAyahMarks);
+  const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks, serverAyahMarks);
   const forgotten = mostForgotten(due)[0];
   // The settings under «ما أحفظه»: questions come from the memorized range, pondering puts it first.
   const memorized = useMemorized();

@@ -4,7 +4,7 @@ import { useGlobalSearchParams, usePathname } from 'expo-router';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
-import { ayahHref, readDueMarks, subscribeDueMarks, toggleForgotten } from '@shared/ayahMarks';
+import { ayahHref, readAyahMarks, subscribeAyahMarks, toggleForgotten } from '@shared/ayahMarks';
 import { isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
@@ -47,7 +47,7 @@ export default function AyahMenuHost({ children }: { children: ReactNode }) {
   const [topic, setTopic] = useState<TopicOpen | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
-  const due = useSyncExternalStore(subscribeDueMarks, readDueMarks);
+  const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const facts = useAyahMenuFacts(menu?.key);
   const openers = useMemo<AyahMenuOpeners>(() => ({

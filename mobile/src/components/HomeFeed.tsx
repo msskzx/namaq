@@ -5,7 +5,7 @@ import { useFocusEffect, type Href } from 'expo-router';
 import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
-import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, readDueMarks, rememberAyah, restoreMark, subscribeDueMarks, type AyahMark } from '@shared/ayahMarks';
+import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, rememberAyah, restoreMark, subscribeAyahMarks, type AyahMark } from '@shared/ayahMarks';
 import { readGestures, type GestureAction } from '@shared/readerGestures';
 import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recallOfDay, touchesMemorized, withMemorizedScope } from '@shared/memorized';
 import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, seededRandom, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
@@ -327,7 +327,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   const forgotten = dueOne ?? !!review;
   const [keys, gaps] = useMemo(() => {
     if (!forgotten) return [[asked], markWord(asked) === undefined ? undefined : [markWord(asked)!]] as const;
-    const due = readDueMarks();
+    const due = readAyahMarks();
     const own = Object.keys(due).filter(key => markAyah(key) === ayah);
     return [own.length ? own : [asked], reviewPosition(asked, due).gaps] as const;
   }, [asked, ayah, forgotten]);
@@ -340,8 +340,7 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     if (done) Object.entries(done.before).forEach(([key, before]) => restoreMark(key, before));
     if (done?.did === did) { recalled.delete(key); setDone(undefined); onMark?.(null); return; }
     const stored = readAyahMarks();
-    const touched = new Set([...keys, ...Object.keys(stored).filter(key => markAyah(key) === ayah)]);
-    const now: Recalled = { did, before: Object.fromEntries([...touched].map(key => [key, stored[key]])), visit: visitStart() };
+    const now: Recalled = { did, before: Object.fromEntries(keys.map(key => [key, stored[key]])), visit: visitStart() };
     if (did === 'forgot') keys.forEach(key => markForgotten(key));
     else if (forgotten) keys.forEach(key => rememberAyah(key));
     recalled.set(key, now);
@@ -1766,7 +1765,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const bookmarks = readBookmarks();
   const saved = useMemo(() => shownBookmarks(bookmarks).filter(item => !isCardBookmark(item.id)), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const savedCards = useMemo(() => shownBookmarks(bookmarks).filter(item => isCardBookmark(item.id)), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
-  const due = useSyncExternalStore(subscribeDueMarks, readDueMarks);
+  const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
   const forgotten = mostForgotten(due)[0];
   const settledMemorized = useSettledMemorized();
   const [heldMemorized, setHeldMemorized] = useState(settledMemorized);

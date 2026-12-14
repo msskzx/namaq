@@ -1,10 +1,10 @@
 import { keyStore } from '../storage';
-import { REST_DAYS } from '../ayahMarks';
 
 export type Missed = Record<string, { kind: string; seed: number; step: number; due: number }>;
 
 const NONE: Missed = {};
 const DAY = 86_400_000;
+export const REST_DAYS = [1, 3, 7, 30];
 
 function parse(raw: string | null): Missed {
   try {

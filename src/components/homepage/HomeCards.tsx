@@ -7,7 +7,7 @@ import TreeIcon from '@/components/common/TreeIcon';
 import Button from '@/components/common/Button';
 import { useLanguage } from '@/components/language/LanguageContext';
 import { readBookmarks, serverBookmarks, subscribeBookmarks, toggleBookmark, type Bookmark as Saved } from '@shared/bookmarks';
-import { ayahHref, markAyah, markWord, readDueMarks, rememberAyah, mostForgotten, serverAyahMarks, subscribeDueMarks } from '@shared/ayahMarks';
+import { ayahHref, markAyah, markWord, readAyahMarks, rememberAyah, mostForgotten, serverAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { notesByDate, readAyahNotes, serverAyahNotes, subscribeAyahNotes, writeAyahNote } from '@shared/ayahNotes';
 import NoteDialog from '@/components/quran/NoteDialog';
 import { forgottenOrder, reviewHref } from '@shared/quran/recite';
@@ -60,7 +60,7 @@ export function useAyahTexts(keys: string[]) {
 export function useHomeCards(data: CardData, forgottenShown = Infinity) {
   const ar = useLanguage().language === 'ar';
   const saved = useSyncExternalStore(subscribeBookmarks, readBookmarks, serverBookmarks);
-  const marks = useSyncExternalStore(subscribeDueMarks, readDueMarks, serverAyahMarks);
+  const marks = useSyncExternalStore(subscribeAyahMarks, readAyahMarks, serverAyahMarks);
   const forgotten = forgottenOrder(Object.keys(marks));
   const recent = mostForgotten(marks);
   const texts = useAyahTexts([...new Set(recent.slice(0, forgottenShown).map(markAyah))]);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { markForgotten, readDueMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
+import { markForgotten, readAyahMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
 import { atStart, revealAyah, stepBack, type RecitePosition } from '@shared/quran/recite';
 import { reciteView, type PageModel } from '@shared/quran/recitePage';
 import { penTargets, type PenRule } from '@shared/quran/writeAyah';
@@ -51,7 +51,7 @@ export function useRecite({ model, position, setPosition, writing, pen, until = 
     const key = gap ? wordMarkKey(writeKey, gap.place) : writeKey;
     if (graded.wrong.length) markForgotten(key);
     // A right answer rests a mark only when it is due, so a resting one is not pushed further by recitations between reviews.
-    else if (readDueMarks()[key]) rememberAyah(key);
+    else if (readAyahMarks()[key]) rememberAyah(key);
     // A forgotten word shows itself and the ayah goes on to the next one; a whole ayah shows whole.
     setPosition((gap && view?.nextAyah()) || revealAyah(position, writeKey));
     onWritten?.(writeKey, graded);
