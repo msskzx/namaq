@@ -83,7 +83,13 @@ describe('the phone app people', () => {
     const sayings = people.flatMap((person) => person.virtues.filter((fact) => fact.by.includes(PROPHET_NAME)));
     expect(sayings.length).toBeGreaterThan(0);
     for (const fact of sayings) expect(fact.sahih?.length, fact.id).toBeGreaterThan(0);
-    const read = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, unknown>; siyar: Record<string, string> };
+    const read = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, unknown>; siyar: Record<string, string>; byNote: Record<string, string> };
+    const withSahih = people.flatMap((person) => [...person.virtues, ...person.ayat]);
+    for (const [id, hadith] of Object.entries(read.byNote)) {
+      const shown = withSahih.filter((fact) => fact.id === id);
+      expect(shown.length, id).toBeGreaterThan(0);
+      for (const fact of shown) expect(fact.sahih && `${fact.sahih[0].book} ${fact.sahih[0].n}`, id).toBe(hadith);
+    }
     const virtues = people.flatMap((person) => person.virtues);
     for (const id of Object.keys(read.sayings)) expect(virtues.find((fact) => fact.id === id)?.sahih?.length, id).toBe(1);
     for (const id of Object.keys(read.siyar)) {

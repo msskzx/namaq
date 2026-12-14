@@ -126,7 +126,7 @@ export function lastNarrator(route: SahihRoute) {
   return undefined;
 }
 
-const SHARE_OPEN = 0.6;
+export const SHARE_OPEN = 0.6;
 const SHARE_OTHER = 0.4;
 
 export interface SahihMatch { book: SahihBook; n: number; route: number; share: number; start: number }
