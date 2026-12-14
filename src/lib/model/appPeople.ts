@@ -141,7 +141,7 @@ export function nasabFromChild(person: AppPerson, people: Map<string, AppPerson>
 }
 
 export const VIRTUE_SAHIH_FILE = 'shared/data/tarajim/virtueSahih.json';
-const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number; least?: number }>; siyar: Record<string, string>; byNote: Record<string, string> };
+const VIRTUE_SAHIH = JSON.parse(readFileSync(VIRTUE_SAHIH_FILE, 'utf8')) as { sayings: Record<string, { book: SahihBook; n: number }>; siyar: Record<string, string>; byNote: Record<string, string> };
 export const VIRTUE_NOT_PRAISE_FILE = 'shared/data/tarajim/virtueNotPraise.json';
 const NOT_PRAISE = new Set(Object.keys((JSON.parse(readFileSync(VIRTUE_NOT_PRAISE_FILE, 'utf8')) as { plain: Record<string, string> }).plain));
 const OPENING_MARK = /[\s(«"]+$/u;
@@ -328,7 +328,7 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
       if (VIRTUE_SAHIH.siyar[id]) return {};
       const read = VIRTUE_SAHIH.sayings[id];
       if (read) {
-        const quote = sahihByNumber(read.book, read.n, entry.text, read.least);
+        const quote = sahihByNumber(read.book, read.n, entry.text);
         if (!quote) throw new Error(`${id}: ${read.book} ${read.n} does not hold its words (${VIRTUE_SAHIH_FILE})`);
         return { sahih: [quote] };
       }

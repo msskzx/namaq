@@ -1,5 +1,5 @@
 {
-  "about": "A saying of the Prophet ﷺ that the Siyar quotes on a person's page with no editor's note naming al-Bukhari or Muslim, and that we read in one of them: the same words, said of the same person. Each was read against the hadith (thread «Show battles on a person's life timeline», 2026-12-13). A mapping here is read before the editor's note: it also corrects a note whose number is a misprint (Hatib: Muslim 2195 for 2495). `siyar` lists reports whose note names a hadith that does not hold them; they stay in al-Dhahabi's words. `byNote` lists each report told with its chain whose editor's note opens a hadith holding fewer than most of its words (owner, 2026-12-13: a known number needs no wording match); each was read against its hadith, and a report not listed here keeps al-Dhahabi's words until it is. A `sayings` entry with `least` 0 was read the same way.",
+  "about": "A saying of the Prophet ﷺ that the Siyar quotes on a person's page with no editor's note naming al-Bukhari or Muslim, and that we read in one of them: the same words, said of the same person. Each was read against the hadith (thread «Show battles on a person's life timeline», 2026-12-13). A mapping here is read before the editor's note: it also corrects a note whose number is a misprint (Hatib: Muslim 2195 for 2495). `siyar` lists reports whose note names a hadith that does not hold them; they stay in al-Dhahabi's words. `byNote` lists each report told with its chain whose editor's note opens a hadith holding fewer than most of its words (owner, 2026-12-13: a known number needs no wording match); each was read against its hadith, and a report not listed here keeps al-Dhahabi's words until it is.",
   "sayings": {
     "siyar-v3-abu-bakr#a_ab_v_amann": {
       "book": "bukhari",
@@ -67,17 +67,12 @@
     },
     "siyar-v5-126-abu-hurayrah#a_ah_v_nasiya": {
       "book": "bukhari",
-      "n": 119,
-      "least": 0
-    },
-    "siyar-v4-5-saad-ibn-abi-waqqas#a_sd_v_abawayh": {
-      "book": "bukhari",
-      "n": 3725,
-      "least": 0
+      "n": 7354
     }
   },
   "siyar": {
-    "siyar-v4-1-abu-ubaydah#a_au_v_aisha": "Abdullah ibn Shaqiq's report «أي أصحاب رسول الله ﷺ كان أحب إليه؟» is in neither Sahih: its note gives al-Tirmidhi 3657 and Ibn Majah 102, and names al-Bukhari 3662 as another hadith ('Amr ibn al-As's)."
+    "siyar-v4-1-abu-ubaydah#a_au_v_aisha": "Abdullah ibn Shaqiq's report «أي أصحاب رسول الله ﷺ كان أحب إليه؟» is in neither Sahih: its note gives al-Tirmidhi 3657 and Ibn Majah 102, and names al-Bukhari 3662 as another hadith ('Amr ibn al-As's).",
+    "siyar-v4-5-saad-ibn-abi-waqqas#a_sd_v_abawayh": "No Sahih holds this report (Qays from Sa'd, with «لأحد قبلي» and «يا سعد! ارم فداك أبي وأمي»): its note gives Muslim 2966, Sa'd's first arrow, and al-Bukhari 3725 / Muslim 2412 are another route of the event without these words."
   },
   "byNote": {
     "siyar-v5-18-fatimah#a_ft_v_lahiq": "muslim 2450",
