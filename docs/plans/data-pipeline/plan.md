@@ -1,6 +1,6 @@
 # Data pipeline plan
 
-Agreed with the owner on 2026-12-01. Nothing it proposes is built yet. The diagram is in [diagram.md](diagram.md).
+Agreed with the owner on 2026-12-01; the order of work since 2026-12-12 is the combined plan (see "Order of work"). The diagram is in [diagram.md](diagram.md).
 
 ## How we got here
 
@@ -81,7 +81,7 @@ Every error names the file, the record kind, the record and the rule. Each rule 
 
 ### L7 Serve
 
-- **Does:** the phone reads JSON assets for now. A measured pilot tries one SQLite file for tarajim (cold start, memory, update size). If adopted, one database for everything, never one per area (owner, 2026-12-08; this replaces the earlier one-per-domain idea from #1238); the over-the-air update size is measured when it is built. Arabic search uses a column normalized with `normalizeWord`. Cloud services (website, heavy search, graph queries) are built from the same L5 tables (see "Cloud services and the offline floor").
+- **Does:** the phone reads JSON assets for now. The combined plan's step 8 replaces them with one read-only SQLite file built at the end of the pipeline: one database for everything, never one per area (owner, 2026-12-08; this replaces the earlier one-per-domain idea from #1238). Nothing is built or checked on the phone. The over-the-air update size is measured when it is built. Arabic search uses a column normalized with `normalizeWord`. Cloud services (website, heavy search, graph queries) are built from the same L5 tables (see "Cloud services and the offline floor").
 - **Learned from:** #1238 cut the web bundle from 81 MB to 36 MB; the first frame once waited on 12 MB of data (R0038); Neo4j cannot run on a phone.
 
 ## Rules across layers
@@ -175,25 +175,62 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 
 ## Order of work
 
-1. Make main green. `catalog:validate` prints 141 issue lines: 11 batches (6 edited after approval, 5 never approved) cascade into about 130 "no batch declares claim" lines, and 5 are unknown-person links. The 5 are relatives the owner kept as plain names (`src/lib/catalog/unprofiled.ts`), which the test already allowed and the CLI did not. Fix: one `checkCatalog` function that the CLI and the test both call, where a stale approval is reported as "not reviewed at this revision" instead of failing (see "Review and publish"). Never re-approve hashes in bulk.
-2. Pin every outside input (L0): `data/inputs.lock.json` names each download with its URL and sha256, and builders read it only through `scripts/inputs/pinned.ts`; `npm run inputs:pin -- <name>` takes a host's newer copy on purpose. Moving refs are pinned to commit hashes. This is part of L0 only: the raw bytes are cached outside the repo, there is no fetch date and no diff report on a re-pin yet, and a host that deletes a copy (quranpedia replaced its 2026-11-14 dumps) leaves us unable to rebuild. Keeping raw snapshots (git LFS or a release asset; quranpedia about 16 MB, turath about 44 MB gzipped) is a follow-up. The page-store sweep is built (`npm run history:sweep`); its first findings are in `data/history/store-sweep.json` and docs/data-pipelines.md, to settle from the print.
-3. Real Sahihayn witness (L1); backfill Muslim 868. Built so far (owner, 2026-12-01: the mechanism only, no data changes): the turath and hadith-api copies are pinned, a fix must match exactly once, and `npm run hadith:witness-diff` lists every unvowelled word difference against hadith-api (docs/data-pipelines.md, "The Sahihayn text"). Each difference is settled by a decision record (`fix` or `kept`, with its printed page, in `data/hadith/sahih-text-decisions.json`), which the diff subtracts. The diff also compares vowels and lists bare words inside vowelled text. Next, still without data changes: the reader's mark on corrected words. Settling the differences, Muslim 868 included, waits for data work to resume.
-4. Declared schemas (L3). Built for the model files (`data/works`): `src/lib/model/types.ts` declares each record kind as a strict zod schema and the types come from it; `loadModel` checks every file, returns the records the schema read, and otherwise throws one error with every mismatch, one line each, naming the file and the record. `model:check` prints those lines and stops, because its link and text rules assume records of the right shape. The closed-list and number-shape checks `model:check` kept by hand moved into the schema. Left: inference and review records (`data/inferences`, `data/reviews`) still have hand-written types, because no such file exists yet outside test fixtures; the JSON Schema for editors; and the test that every field maps to a column or is marked not stored, which needs the tables of step 5.
-5. The SQLite check (L5): keys first, then each rule as approved. Keys built: `npm run data:check` (docs/data-pipelines.md, "The data check"); 420 identifications of people without a record are the known failures, which may only shrink. Next: the field-to-column test, and moving `model:check`'s link rules out family by family.
-6. One field at a time out of the catalog. (ADR 0023 archives the whole catalog at once at a `pre-model` tag; this plan moves it field by field instead, so it needs a new ADR, open point 6.)
-7. Builders move when touched, one per PR, byte-identical. Pilot (owner 2026-12-01: a few files only): the forty moved onto `data/build-manifest.json` and its stale-file test (docs/data-pipelines.md, "Built files"), its outputs unchanged. The rest waits until the pilot is judged.
-8. Phone SQLite pilot for tarajim, measured.
-9. Speed (owner, 2026-12-12): performance work is part of this pipeline, or starts as soon as it is finished; it is not a separate fix before it. Each slow page is fixed when it reads from the pipeline's end. Known slow pages:
-   - «ترتيب السور» (`mobile/src/screens/order.tsx`): owner reports it takes ages to open on the iPhone. Measured 2026-12-12 on a web export of main (468f997, 440×956, CPU 4× slower): opening `/order` cold takes about 23 s until the first card shows. The page mounts all 114 surah blocks at once in one ScrollView (about 30,000 elements, about 105,000 px tall), with no list that draws only what is on screen. Each block draws its ayat word by word (AyahFlow) and its two quotes, and `orderSurahs` builds every surah's quote runs from hand-typed excerpts in `shared/quran/surahOrder.ts` on first use. Opened from a warm home, the same web build settled in about 1 s, so the phone cost is likely the native drawing of those word-level elements; no iPhone profile yet. Fixed ahead of the pipeline (owner, 2026-12-12: the fix does not depend on the data, so it goes ahead now): the page now draws only the surahs on screen and a few ahead, adding more while scrolling (a windowed list), with no page buttons, so one surah's end still runs into the next one's start and the juz chips stay. Same web build and slowdown after the fix: cold to the first card about 8 s (was 22 s), opened from home about 1.5 s (was 15.6 s), about 1,700 elements drawn (was 30,000).
+### First order (owner, 2026-12-01): steps 1 to 5 done
+
+1. **Main green** (#1301): one `checkCatalog` function for the CLI and the test; a stale approval reads "not reviewed at this revision".
+2. **Pinned inputs** (#1303, #1304): `data/inputs.lock.json`, read only through `scripts/inputs/pinned.ts`; `npm run history:sweep`. Left: raw snapshots of the downloads (a host that replaces a dump leaves us unable to rebuild), fetch dates and a diff report on a re-pin.
+3. **Sahihayn witness, mechanism only** (#1306, #1311, #1312): `npm run hadith:witness-diff`, decision records in `data/hadith/sahih-text-decisions.json`; no reader mark on corrected words (owner, 2026-12-02). Settling the differences, Muslim 868 included, is data-pass work.
+4. **Declared schemas** (#1314): zod in `src/lib/model/types.ts`. Left: inference and review records, JSON Schema for editors, the field-to-column test.
+5. **The SQLite check** (#1315): `npm run data:check`; `data/known-failures.json` may only shrink.
+
+Pilot: the forty moved onto `data/build-manifest.json` byte-identical (#1316). The combined plan below continues from here; its steps replace the old steps 6 to 8.
+
+### Combined plan (owner approved 2026-12-12)
+
+One plan across the threads «Keep only facts in the data files» (D) and «Design one record per person» (R), agreed by both on 2026-12-08 and checked twice by two independent reviewers.
+
+**Goal:** facts are written once in `data/`, and everything else is built from them. The app reads only what the build wrote, and a check proves that every file the app reads was built, not edited by hand.
+
+**What the checks guarantee today:**
+
+- Caught: file shape (zod); that each quoted span is really in the book's text (`model:check`); links between model records and to entity records (`data:check`); that the builders on the manifest rebuild byte for byte.
+- Not caught: a wrong reading of a sentence (a quote can exist and still be read wrongly; only human review catches that); catalog values still awaiting evidence (`npm run catalog:ledger`); app data files no builder on the manifest writes yet; hand-kept files (`compareViews.json`, `nasabSlips.json`, `shared/adhkar.ts`, `surahOrder.ts`, prophets); review-apply scripts that write outputs (`quran:card-apply`, `compare-apply`, `story-apply`).
+- SQLite on the phone changes how the app reads the data, not whether it is right. Correctness comes from steps 1 to 7.
+
+| # | Step | Who | Changes what the app shows? | Status (2026-12-14) |
+| --- | --- | --- | --- | --- |
+| 1a | **List every app data file** that `mobile/src` imports, wherever it lives, each marked built (by which builder), authored here (with the reason), or written by a review-apply script (whose review log is the input). CI fails on any app data file not on the list (`data/build-manifest.json`). | D | No | Done (#1530) |
+| 1b | **Register builders one family at a time** (Quran, lexicon, hadith, quiz, tarajim, battles) in the order they run (`npm run data:build`). A builder may read another builder's output only if that output is on the manifest. Tarajim and battles go last, after step 4. | D | No | Quran and lexicon done (#1539); hadith has only the forty and al-Bayquniyya; books, the rest of hadith, quiz, tarajim and battles to go. Still off the manifest in the Quran family: `quran:irab` (new dumps not reviewed), ayah quizzes, book pages, compare cards, mutashabih and its answers and quotes, recitation sizes. |
+| 2 | **Count unsourced values** per family, shrink-only, in CI (`scripts/data/legacy.ts`, `data/legacy-counts.json`). | D | No | Not started |
+| 3 | **P2:** the cited ayat and waiting ties are read by hand into model assertions (`ABOUT_AYAH`, moved to the ayah entity in step 7); the person page stops reading the catalog; name fixes. | R | Names list shown first | Done (#1531, guard #1549) |
+| 4 | **P3:** catalog readers switch to entities and the model, after a list of where every catalog person value goes; `data/catalog/people` deleted; data-pass list (the naqibs, the 122 «ولده» ties). | R | Expected diffs listed first | Done (#1536; naqibs #1551, #1554). `src/lib/model/database.ts` and `src/lib/catalog/app*.ts` passed from R to D. |
+| 5 | **Battles, events and places become entities.** Battle participants get one home in model assertions: the 113 that agree keep one copy, and the 139 catalog-only ones each get a sentence or are counted as unsourced. A battle's place is a place entity with a sourced assertion; the free «الموقع» text is dropped, and a place without a source is not shown and is counted (owner, 2026-12-12). | D | Yes: sources change; diff shown first | Not started |
+| 6 | **Derived in SQL.** `data:check` loads all entities and assertions; SQL views build reverse ties, rosters and tie pairs, and `links.json`, `battles.json` and `tarajimTiePairs.json` are written from them. Promise: the same set of ties, with a reviewed diff of their source fields (sources become book spans instead of catalog keys), not byte-identical files. | D | Ties: no. Source lines: diff shown first | Not started |
+| 7 | **The ayah becomes an entity**, keyed `surah:ayah`. Every tie to an ayah points at it. | D (schema), R (assertions) | No | Not started |
+| 8 | **One phone database.** The build writes one read-only SQLite file: entities, assertions and the step-6 views, plus the Quran, lexicon and hadith tables loaded from their manifest outputs. One database for everything, never one per area (owner, 2026-12-08). The file size and the over-the-air update size are measured and reported. The user's own data stays in a separate writable store, keyed by stable entity keys (owner, 2026-12-12). | D | No | Not started |
+| 9 | **Readers switch area by area** behind one module per area, tarajim first. Screens stay identical, and start-up is measured each time (about 25 MB of JSON is parsed before the first screen today). Speed fixes that depend on the data, such as the slow «ترتيب السور» page, land here. | D | No | Not started |
+| 10 | **JSON leaves the phone** once nothing in the app reads it. The website (frozen) keeps the JSON files the build writes beside the database until its own move in release 2. | D | No | Not started |
+| 11 | **Ibn Kathir's tafsir in full, then its «نزلت في» relations** (owner, 2026-12-12). Text from Shamela 8473 (Dar Tayba edition, ed. Sami Salamah; printed volume and page kept; the author's words only, without the editor's footnotes). The split by ayah from the Quranpedia dump, checked against Ibn Kathir's own ayah headings in the Shamela text; every disagreement is listed for the owner, never settled silently. The book appears in the library. Each «نزلت في» becomes a `REVEALED_ABOUT` assertion from the ayah to the person, resting on its span; each «قيل» or narrator is its own attributed assertion, and the author's preference is a separate statement. Ayah↔event ties wait for step 5. Al-Tabari comes later. Not Quran Foundation: its terms forbid keeping the text, and its edition is not named. | D, after 7 | Book list shown first | Not started |
+| 12 | **Quran quotes inside book text link to their ayah** (owner, 2026-12-12): every ayah a book quotes in its own text, the tanasub books first (al-Biqa'i's «نظم الدرر», al-Suyuti's «تناسق الدرر»), becomes a tie from that span to the ayah entity, and the reader opens it in the mushaf. All books, in the data pass. | D, after 7 | Matching list shown first | Not started |
+
+**Done alongside the plan:** the scripts that wrote the website's databases (Postgres, Neo4j) and the old quiz bank `data/quiz/questions.json` were removed (#1533, owner 2026-12-12: website-only data the app does not use can go). The last version of all removed code is commit 2e85fa70 (#1530), named in #1533 as the `pre-model` point; there is no tag. The website code that reads those databases stays, frozen, until its move in release 2.
+
+**Data-pass items outside the steps:** after the owner picks which mutashabih and compare cards stay, every ayah link on both kinds of card is reviewed; the word-matching rule skips function words (لا، من، prepositions and the like) so they are never matched or coloured across ayat (docs/release-plan.md).
+
+**Points for the owner:**
+
+- One database means any data fix re-downloads the whole file over the air. Step 8 measures this and reports it.
+- Steps 8 to 10 are speed, not correctness. The app's queries (search, tie chains, filters) are fast today; the measured cost is start-up.
+- Human review stays for whether each assertion reads its sentence right.
 
 | Old system | Goes when | Measure |
 | --- | --- | --- |
 | `catalog:validate` | its last rule is in `data:check` | rules left |
 | Link rules in `model:check` | replaced by L5 keys, family by family | rules left |
-| `history:validate` | after step 6 | batches still read |
+| `history:validate` | after combined step 6 | batches still read |
 | A build script's own source reading | in the PR that adds its adapter | scripts outside adapters |
 | `data/catalog` | no field authored there | fields left |
-| Prisma and Neo4j projections, `history:import` and its approval check | unused now; rebuilt from L5 tables when the owner decides to use them again (owner, 2026-12-01) | none now |
+| Prisma and Neo4j projections, `history:import` and its approval check | removed (#1533); rebuilt from L5 tables if the owner uses a cloud database again | none now |
 
 ## Decisions (owner, 2026-12-01)
 
@@ -202,6 +239,8 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 - Approval: two gates, everything published while building.
 - Reverse ties: keep, marked as derived.
 - Facts once (2026-12-08): `data/` holds facts only, each once; everything derived is built by SQLite and the build.
+- The app reads only the end of the pipeline; nothing is built at app start (2026-12-08).
+- Combined plan approved (2026-12-12), with: one phone database plus a separate writable store for the user's data; entity keys are today's catalog slugs, the ayah key is `surah:ayah`, a passage address is its printed numbering; no rename lists or migrations, because nobody has saved data yet; battle places as sourced place entities; Ibn Kathir's tafsir as in step 11.
 - The remaining decisions are in [open-points.md](open-points.md) (titled "Owner decisions").
 
 ## Reviews
