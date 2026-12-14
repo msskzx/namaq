@@ -6,6 +6,7 @@ import TapRow from '@/ui/TapRow';
 import SizeEase from '@/ui/SizeEase';
 import { FadeEdge } from '@/ui/FadeCut';
 import type { Palette } from '@/lib/theme';
+import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 
 export const FOLD_OVER = 160;
 export const FOLD_LINES = 3;
@@ -45,6 +46,7 @@ export function HeightFold({ most, palette, more, open: opened = false, children
   most: number; palette: Palette; more: string; open?: boolean; children: ReactNode;
 }) {
   const [open, setOpen] = useState(opened);
+  useAdjustOn([opened], () => { if (opened) setOpen(true); });
   const [tall, setTall] = useState(0);
   const hides = tall > most + 1;
   const Arrow = open ? ChevronUp : ChevronDown;
