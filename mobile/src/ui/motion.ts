@@ -4,6 +4,7 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 export const HIDE = { duration: 200, easing: Easing.in(Easing.cubic) };
 export const SHOW = { duration: 260, easing: Easing.out(Easing.cubic) };
 export const SIZE_SHIFT = { duration: 220, easing: Easing.out(Easing.cubic) };
+export const FILL_IN = { duration: 250, easing: Easing.out(Easing.cubic) };
 export const MARK_IN = { duration: 180, easing: Easing.out(Easing.back(2)) };
 const SHAKE_STEP = { duration: 45, easing: Easing.inOut(Easing.quad) };
 const SHAKE_REACH = 6;
@@ -15,6 +16,13 @@ export function useMarkIn(shown: boolean, from = MARK_FROM) {
   const grown = useSharedValue(shown ? 1 : 0);
   useOnChange([shown, grown, reduced], () => { grown.set(shown && !reduced ? withTiming(1, MARK_IN) : shown ? 1 : 0); });
   return useAnimatedStyle(() => ({ opacity: grown.get(), transform: [{ scale: interpolate(grown.get(), [0, 1], [from, 1]) }] }));
+}
+
+export function useFillIn(filled: boolean) {
+  const reduced = useReducedMotion();
+  const spread = useSharedValue(filled ? 1 : 0);
+  useOnChange([filled, spread, reduced], () => { spread.set(filled && !reduced ? withTiming(1, FILL_IN) : filled ? 1 : 0); });
+  return useAnimatedStyle(() => ({ transformOrigin: 'right', transform: [{ scaleX: filled && reduced ? 1 : spread.get() }] }));
 }
 
 export function useShake(wrong: boolean) {

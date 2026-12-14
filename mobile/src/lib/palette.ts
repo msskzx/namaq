@@ -18,6 +18,8 @@ export const light = {
   quote: '#76592c',
   root: '#665177',
   green: '#4c6046',
+  rightFill: '#4c6046',
+  onRight: '#fff9f0',
   path: '#934319',
   amber: '#806239',
   highlight: '#dcc5a0',
@@ -50,6 +52,8 @@ export const dark: Palette = {
   quote: '#e6d3b3',
   root: '#c3afd5',
   green: '#b1c59f',
+  rightFill: '#4c6046',
+  onRight: '#fff9f0',
   path: '#eda382',
   amber: '#dcc5a0',
   highlight: '#dcc5a0',
@@ -128,6 +132,7 @@ export const ROLE = {
   ink: 'text', muted: 'text', miss: 'text', quote: 'text', root: 'text', green: 'text', path: 'text', amber: 'text', phases: 'text', slots: 'text', ties: 'text',
   onTint: 'onTone',
   accentFill: 'fill', onAccent: 'onFill',
+  rightFill: 'fill', onRight: 'onFill',
   highlight: 'fill', onHighlight: 'onFill',
   bands: 'band', marks: 'band',
   rule: 'line', glassEdge: 'line', accent: 'line', markEdge: 'line',
@@ -137,7 +142,7 @@ export const ROLE = {
 type Token = keyof Palette;
 const holdsText = (role: TokenRole) => role === 'text' || role === 'onTone' || role === 'onFill';
 export const FILL_EDGE = 'accent' satisfies keyof Palette;
-export const ON_FILL = { highlight: 'onHighlight', accentFill: 'onAccent' } as const satisfies Partial<Record<keyof Palette, keyof Palette>>;
+export const ON_FILL = { highlight: 'onHighlight', accentFill: 'onAccent', rightFill: 'onRight' } as const satisfies Partial<Record<keyof Palette, keyof Palette>>;
 export const TEXT_TOKENS = (Object.keys(ROLE) as Token[]).filter(token => holdsText(ROLE[token]));
 
 export function paletteOf(scheme: CardMode, tint: string, mode: MarkMode): Palette {

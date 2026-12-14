@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Animated from 'react-native-reanimated';
-import { useMarkIn, useShake } from '@/ui/motion';
+import { useFillIn, useMarkIn, useShake } from '@/ui/motion';
 import { useAnswerFeel } from '@/lib/hooks/useAnswerFeel';
 import { questionPoints } from '@shared/quiz/score';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
@@ -107,6 +107,11 @@ export default function QuizChoice(props: ChoiceProps) {
 
 function Shaken({ wrong, children }: { wrong: boolean; children: React.ReactNode }) {
   return <Animated.View style={useShake(wrong)}>{children}</Animated.View>;
+}
+
+function FillIn({ filled, palette }: { filled: boolean; palette: Palette }) {
+  const spread = useFillIn(filled);
+  return filled ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: palette.rightFill }, spread]} /> : null;
 }
 
 function MarkIn({ shown, children }: { shown: boolean; children: React.ReactNode }) {
@@ -238,24 +243,27 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
             const right = isRight && (!several || chosen);
             const wrong = answered && chosen && !isRight;
             const missed = several && isRight && !chosen;
-            const color = right ? palette.green : wrong ? palette.miss : missed ? palette.amber : palette.ink;
+            const filled = right && chosen;
+            const aside = filled ? palette.onRight : palette.muted;
+            const color = filled ? palette.onRight : right ? palette.green : wrong ? palette.miss : missed ? palette.amber : palette.ink;
             const Box = chosen ? SquareCheck : Square;
             return (
               <Shaken key={choice.value} wrong={wrong}><Pressable disabled={answered || !onPick}
                 onPress={() => (several ? toggle(choice.value) : single ? select(choice.value) : onPick?.(choice.value))} accessibilityRole="button" accessibilityLabel={answered && question.explains?.[choice.value] ? `${choice.labelArabic} معنى ${question.explains[choice.value].quote}، ${question.explains[choice.value].where}`
                 : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : choice.labelArabic}
                 aria-checked={several ? chosen : undefined} aria-selected={several ? undefined : chosen || selected} aria-disabled={answered}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped && (right || wrong) ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: right || wrong || missed ? color : selected ? palette.markEdge : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
-                  ...(chipped ? { ...CARD, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: selected ? bandTone(palette, 'mark') : pressed ? palette.paperDeep : 'transparent' })}>
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped && (right || wrong) ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: filled ? palette.green : right || wrong || missed ? color : selected ? palette.markEdge : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
+                  ...(chipped ? { ...CARD, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: selected ? bandTone(palette, 'mark') : pressed ? palette.paperDeep : 'transparent', overflow: filled ? 'hidden' : 'visible' })}>
+                <FillIn filled={filled} palette={palette} />
                 <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices
                     ? <AyahFlow color={color} menu={false}><AyahWords>{choice.labelArabic}</AyahWords></AyahFlow>
                     : question.choiceWords?.[choice.value]
                       ? <Text style={{ color, fontSize: 19, textAlign: 'right' }}><PromptWords words={question.choiceWords[choice.value]} quran={color} style={{ color, fontSize: 19, fontWeight: right ? '700' : '400' }} />{missed ? ' · لم تخترها' : ''}</Text>
                       : <Text style={{ color, fontSize: chipped ? PAIR_FONT : 19, fontWeight: right ? '700' : '400' }}>{choice.labelArabic}{missed ? ' · لم تخترها' : ''}</Text>}
-                  {answered && !chipped && question.whereOf?.[choice.value] && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{question.whereOf[choice.value]}</Text>}
+                  {answered && !chipped && question.whereOf?.[choice.value] && <Text style={{ color: aside, fontSize: 14, textAlign: 'right' }}>{question.whereOf[choice.value]}</Text>}
                   {answered && question.explains?.[choice.value] && (
-                    <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>
+                    <Text style={{ color: aside, fontSize: 14, textAlign: 'right' }}>
                       {'معنى «'}<QuranWords>{question.explains[choice.value].quote}</QuranWords>{`»، ${question.explains[choice.value].where}`}
                     </Text>
                   )}
