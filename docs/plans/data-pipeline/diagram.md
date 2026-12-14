@@ -21,14 +21,14 @@ flowchart TB
 
   subgraph SILVER["Checked: what we read from it"]
     L2["<b>L2 Extraction</b> (today, extended)<br/>data/works/*/units: spans, mentions,<br/>identifications, assertions<br/>data/entities/people: identity records<br/>status: LEGACY | REVIEWED, run that produced it"]
-    L3[["<b>L3 Shape</b> (planned)<br/>one zod schema per record kind in shared/<br/>→ TS types, load-time validation, JSON Schema"]]
+    L3[["<b>L3 Shape</b> (planned)<br/>one zod schema per record kind in src/lib/model/types.ts<br/>→ TS types, load-time validation, JSON Schema"]]
     L4[["<b>L4 Text fidelity</b><br/>today: model:check, text tests; planned:<br/>span resolves, exact quote, whole-word occurrence<br/>pieces rebuild the entry + coverage<br/>speaker turns, grade speaker<br/>second-witness diff: Prophetic words, grades, quiz text"]]
     L5[["<b>L5 Integrity and meaning</b> (planned)<br/>fresh SQLite file per run (node:sqlite)<br/>FKs, unique keys, allowed values<br/>collect every refusal, PRAGMA foreign_key_check<br/>rule queries return failing rows; LEGACY count only falls"]]
   end
 
   subgraph GOLD["Served: what the app reads"]
     L6["<b>L6 Build</b><br/>today: scripts/*/build*.ts; planned:<br/>builders read only through adapters<br/>outputs carry builder version + input hashes<br/>manifest → one stale-file test<br/>graph answers precomputed"]
-    L7["<b>L7 Serve</b><br/>today: shared/data/*.json (committed)<br/>later: SQLite per domain, cloud services"]
+    L7["<b>L7 Serve</b><br/>today: shared/data/*.json (committed)<br/>planned: one read-only SQLite file, cloud services"]
   end
 
   EXT --> L0 --> L1
@@ -83,6 +83,6 @@ Tables (planned): Source, Page, Span, Agent, Mention, Identification, Statement,
 flowchart LR
   feature["app feature<br/>(screen, feed card, quiz)"] --> api["data access layer<br/>questions the app asks:<br/>personCard(slug), tiesOf(slug), searchPeople(q) ..."]
   api --> json["JSON assets<br/>(today)"]
-  api -. "pilot" .-> sqlite["SQLite per domain<br/>on the phone"]
+  api -. "combined plan step 8" .-> sqlite["one SQLite file<br/>on the phone"]
   api -. "when online" .-> cloud["cloud services<br/>Postgres / graph built from L5 tables"]
 ```
