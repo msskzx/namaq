@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import { goTo } from '@/lib/ways';
+import { pageWay } from '@/lib/ways';
 import { counted } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -11,7 +11,7 @@ import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { useTabRetap } from '@/lib/tabRetap';
 import { searchPeople } from '@/lib/tarajim';
 import PersonRows from '@/components/tarajim/PersonRows';
-import IconTile from '@/ui/IconTile';
+import { ZoomTile } from '@/ui/IconTile';
 import { FEATURE_ICON } from '@/components/featureIcons';
 
 export function HubHeading({ text, palette }: { text: string; palette: Palette }) {
@@ -41,17 +41,17 @@ export default function TarajimScreen() {
               </>
         ) : (
           <>
-            <IconTile wide label="كل التراجم" line="بترتيب الكتاب، ومعها المجموعات كما جمعهم العلماء" Icon={FEATURE_ICON.person} palette={palette} onPress={() => goTo('/people')} />
+            <ZoomTile way={pageWay('/people')} wide label="كل التراجم" line="بترتيب الكتاب، ومعها المجموعات كما جمعهم العلماء" Icon={FEATURE_ICON.person} palette={palette} />
             <HubHeading text="السيرة والأحداث" palette={palette} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-              <IconTile label="قصص السيرة" Icon={FEATURE_ICON.stories} palette={palette} onPress={() => goTo('/stories')} />
-              <IconTile label="الغزوات والمعارك" Icon={FEATURE_ICON.battles} palette={palette} onPress={() => goTo('/atlas')} />
+              <ZoomTile way={pageWay('/stories')} label="قصص السيرة" Icon={FEATURE_ICON.stories} palette={palette} />
+              <ZoomTile way={pageWay('/atlas')} label="الغزوات والمعارك" Icon={FEATURE_ICON.battles} palette={palette} />
             </View>
             <HubHeading text="الصلات بينهم" palette={palette} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-              <IconTile label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} onPress={() => goTo('/nasab')} />
-              <IconTile label="بين عدة أشخاص" Icon={FEATURE_ICON.ties} palette={palette} onPress={() => goTo('/between')} />
-              <IconTile wide label="حياتهم جنبًا إلى جنب" line="قارن حياة اثنين أو أكثر عامًا بعام" Icon={FEATURE_ICON.life} palette={palette} onPress={() => goTo('/life')} />
+              <ZoomTile way={pageWay('/nasab')} label="النسب" Icon={FEATURE_ICON.nasab} palette={palette} />
+              <ZoomTile way={pageWay('/between')} label="بين عدة أشخاص" Icon={FEATURE_ICON.ties} palette={palette} />
+              <ZoomTile way={pageWay('/life')} wide label="حياتهم جنبًا إلى جنب" line="قارن حياة اثنين أو أكثر عامًا بعام" Icon={FEATURE_ICON.life} palette={palette} />
             </View>
           </>
         )}

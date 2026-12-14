@@ -2756,7 +2756,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 151,
+  "line": 152,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2774,7 +2774,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 255,
+  "line": 256,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2793,7 +2793,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 273,
+  "line": 274,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2812,7 +2812,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 292,
+  "line": 297,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -2830,7 +2830,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 326,
+  "line": 352,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -2848,7 +2848,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 337,
+  "line": 363,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -2866,7 +2866,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 339,
+  "line": 365,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -2884,7 +2884,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 348,
+  "line": 374,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "تنقّل في صلاته",
@@ -2902,7 +2902,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 349,
+  "line": 375,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "النسب",
@@ -2920,7 +2920,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 350,
+  "line": 376,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "بينه وبين…",
@@ -2938,7 +2938,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 390,
+  "line": 416,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح ترجمته",
@@ -2956,7 +2956,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 400,
+  "line": 426,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -3714,9 +3714,9 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonRows.tsx",
-  "line": 17,
+  "line": 19,
   "owner": "PersonRows",
-  "key": "onRow",
+  "key": "way",
   "label": null,
   "how": "inTab",
   "route": "/person",
@@ -4694,7 +4694,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 18,
+  "line": 23,
   "owner": "PersonScreen",
   "key": "back",
   "label": null,
@@ -4707,7 +4707,7 @@
  },
  {
   "file": "mobile/src/screens/person.tsx",
-  "line": 24,
+  "line": 29,
   "owner": "PersonScreen",
   "key": "onPerson",
   "label": null,
@@ -4889,7 +4889,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 22,
+  "line": 21,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "المصحف",
@@ -4902,7 +4902,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 23,
+  "line": 22,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "الآيات",
@@ -4915,7 +4915,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 24,
+  "line": 23,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "ترتيب السور",
@@ -4928,7 +4928,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 25,
+  "line": 24,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "فواتح السور",
@@ -4941,7 +4941,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 26,
+  "line": 25,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "متشابهات القرآن",
@@ -4954,7 +4954,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 27,
+  "line": 26,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "مقارنة السور",
@@ -4967,7 +4967,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 28,
+  "line": 27,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "ألفاظ القرآن",
@@ -4980,7 +4980,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 29,
+  "line": 28,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "المعجم",
@@ -4993,7 +4993,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 30,
+  "line": 29,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "مصطلحات البلاغة",
@@ -5006,7 +5006,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 31,
+  "line": 30,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "القراءات",
@@ -5019,7 +5019,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 32,
+  "line": 31,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "قصص الأنبياء",
@@ -5032,7 +5032,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 33,
+  "line": 32,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "الأقسام",
@@ -5045,7 +5045,7 @@
  },
  {
   "file": "mobile/src/screens/quran.tsx",
-  "line": 34,
+  "line": 33,
   "owner": "QURAN_TILES",
   "key": null,
   "label": "تحفة الأطفال",
@@ -5125,9 +5125,9 @@
   "file": "mobile/src/screens/tarajim.tsx",
   "line": 44,
   "owner": "TarajimScreen",
-  "key": "onPress",
+  "key": "way",
   "label": "كل التراجم",
-  "how": "goTo",
+  "how": "inTab",
   "route": "/people",
   "opens": "كل التراجم",
   "on": [
@@ -5138,9 +5138,9 @@
   "file": "mobile/src/screens/tarajim.tsx",
   "line": 47,
   "owner": "TarajimScreen",
-  "key": "onPress",
+  "key": "way",
   "label": "قصص السيرة",
-  "how": "goTo",
+  "how": "inTab",
   "route": "/stories",
   "opens": "قصص السيرة",
   "on": [
@@ -5151,9 +5151,9 @@
   "file": "mobile/src/screens/tarajim.tsx",
   "line": 48,
   "owner": "TarajimScreen",
-  "key": "onPress",
+  "key": "way",
   "label": "الغزوات والمعارك",
-  "how": "goTo",
+  "how": "inTab",
   "route": "/atlas",
   "opens": "الغزوات والمعارك",
   "on": [
@@ -5164,9 +5164,9 @@
   "file": "mobile/src/screens/tarajim.tsx",
   "line": 52,
   "owner": "TarajimScreen",
-  "key": "onPress",
+  "key": "way",
   "label": "النسب",
-  "how": "goTo",
+  "how": "inTab",
   "route": "/nasab",
   "opens": "النسب",
   "on": [
@@ -5177,9 +5177,9 @@
   "file": "mobile/src/screens/tarajim.tsx",
   "line": 53,
   "owner": "TarajimScreen",
-  "key": "onPress",
+  "key": "way",
   "label": "بين عدة أشخاص",
-  "how": "goTo",
+  "how": "inTab",
   "route": "/between",
   "opens": "بين عدة أشخاص",
   "on": [
@@ -5190,9 +5190,9 @@
   "file": "mobile/src/screens/tarajim.tsx",
   "line": 54,
   "owner": "TarajimScreen",
-  "key": "onPress",
+  "key": "way",
   "label": "حياتهم جنبًا إلى جنب",
-  "how": "goTo",
+  "how": "inTab",
   "route": "/life",
   "opens": "حياتهم جنبًا إلى جنب",
   "on": [

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import { CalendarDays, ChevronLeft, Link2, MapPin, Network, Waypoints } from 'lucide-react-native';
@@ -10,6 +10,7 @@ import { Text } from '@/ui/Text';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
+import { HeightFold } from '@/ui/Fold';
 import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
 import LitAyat from '@/components/quran/text/LitAyat';
@@ -59,14 +60,14 @@ const STORIES_SHOWN = 3;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false }: { n: number; title: string; palette: Palette; children: React.ReactNode;
-  pad?: number; gap?: number; saves?: Saves; bleed?: boolean;
+function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, onSpot }: { n: number; title: string; palette: Palette; children: React.ReactNode;
+  pad?: number; gap?: number; saves?: Saves; bleed?: boolean; onSpot?: (title: string, view: PartSpot | null) => void;
   head: React.ReactNode;
   above?: React.ReactNode;
   row?: React.ReactNode;
   source?: QuizSource[] }) {
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 8 }} ref={onSpot && (view => onSpot(title, view))}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
       {above}
       <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`}
@@ -280,10 +281,14 @@ export function PersonHero({ person, palette, linked: asked }: { person: AppPers
   );
 }
 
+export type PartSpot = ComponentRef<typeof View>;
+const PARTS_FOR_INDEX = 3;
+const VIRTUES_SHOWN = 420;
+
 export type PersonMark = { virtue?: number; tie?: string; life?: string };
 
-export function PersonPage({ person, palette, linked: asked, marked, onPerson: asOpen }: { person: AppPerson; palette: Palette; linked?: boolean; marked?: PersonMark;
-  onPerson?: (slug: string) => void }) {
+export function PersonPage({ person, palette, linked: asked, marked, onPerson: asOpen, jump }: { person: AppPerson; palette: Palette; linked?: boolean; marked?: PersonMark;
+  onPerson?: (slug: string) => void; jump?: (y: number) => void }) {
   const linked = useLinked(asked);
   const onPerson = linked ? asOpen : undefined;
   const width = usePageWidth();
@@ -304,24 +309,45 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const stories = storiesOfPerson(person.slug);
   const tieList = ties(person);
   const head = <ShareHead title={personName(person)} palette={palette} />;
+  const spots = useRef(new Map<string, PartSpot>());
+  const page = useRef<PartSpot>(null);
+  const onSpot = jump && ((title: string, view: PartSpot | null) => { if (view) spots.current.set(title, view); });
+  const parts = [
+    person.virtues.length > 0 && (f ? 'مناقبها' : 'مناقبه'),
+    person.appearance.length > 0 && (f ? 'صفتها' : 'صفته'),
+    (life.length > 0 || lifeItems.length > 0) && (f ? 'حياتها' : 'حياته'),
+    places.length > 0 && (f ? 'أماكنها' : 'أماكنه'),
+    tieList.length > 0 && (f ? 'صلاتها' : 'صلاته'),
+    stories.length > 0 && (f ? 'قصصها' : 'قصصه'),
+    (ayat.length > 0 || told.length > 0) && (allRevealed ? (f ? 'آيات نزلت فيها' : 'آيات نزلت فيه') : (f ? 'آيات فيها' : 'آيات فيه')),
+    hasTarjama(person.entry) && (f ? 'ترجمتها' : 'ترجمته'),
+  ].filter((title): title is string => !!title);
   let n = 0;
-  return <>
+  return <View ref={page} style={{ gap: 18 }}>
     <PersonHero person={person} palette={palette} linked={linked} />
+    {jump && parts.length >= PARTS_FOR_INDEX && (
+      <View accessibilityRole="toolbar" accessibilityLabel="أقسام الصفحة" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {parts.map(title => <Chip key={title} label={title} on={false} small palette={palette} onPress={() => { const to = spots.current.get(title); if (to && page.current) to.measureLayout(page.current, (_x, y) => jump(y), () => {}); }} />)}
+      </View>
+    )}
 
     {person.virtues.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0}>
-        <Virtues person={person} palette={palette} marked={marked?.virtue} />
+      <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} onSpot={onSpot}>
+        <HeightFold most={VIRTUES_SHOWN} palette={palette} open={marked?.virtue !== undefined}
+          more={`${f ? 'اعرض كل مناقبها' : 'اعرض كل مناقبه'} · ${num(onePerHadith(person.virtues.map((fact, at) => ({ fact, at }))).length)}`}>
+          <Virtues person={person} palette={palette} marked={marked?.virtue} />
+        </HeightFold>
       </Part>
     )}
 
     {person.appearance.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'صفتها' : 'صفته'} palette={palette} pad={0} gap={0}>
+      <Part head={head} n={++n} title={f ? 'صفتها' : 'صفته'} palette={palette} pad={0} gap={0} onSpot={onSpot}>
         <Looks person={person} palette={palette} />
       </Part>
     )}
 
     {(life.length > 0 || lifeItems.length > 0) && (
-      <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)}
+      <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)} onSpot={onSpot}
         saves={lifeItems.length > 0 ? { kind: 'life', item: person.slug, text: `${f ? 'حياتها' : 'حياته'}: ${sentenceName(person)}` } : undefined}
         row={linked && lifeItems.length > 0 && <IconButton name="قارن" Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => goTo({ pathname: '/life', params: { slugs: person.slug } })} />}>
         {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard linked={linked} marked={marked?.life} />}
@@ -332,7 +358,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {places.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} palette={palette} pad={0} gap={0} bleed source={placesSources(places, person, lifeItems)}>
+      <Part head={head} n={++n} title={f ? 'أماكنها' : 'أماكنه'} palette={palette} pad={0} gap={0} bleed onSpot={onSpot} source={placesSources(places, person, lifeItems)}>
         <BattleMap places={places.map(battle => ({ name: battle.place!.name, at: battle.place!.at }))} palette={palette}
           onPin={names => { const at = places.find(battle => names.includes(battle.place!.name)); if (at && linked) openBattle(at.slug); }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
@@ -342,7 +368,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {tieList.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
+      <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} onSpot={onSpot} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
           <IconButton name="تنقّل" Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
@@ -357,14 +383,14 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {stories.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'قصصها' : 'قصصه'} palette={palette} gap={0}
+      <Part head={head} n={++n} title={f ? 'قصصها' : 'قصصه'} palette={palette} gap={0} onSpot={onSpot}
         row={stories.length > STORIES_SHOWN && !allStories && <Button pill label={f ? 'كل قصصها' : 'كل قصصه'} Icon={ChevronLeft} onPress={() => setAllStories(true)} />}>
         {(allStories ? stories : stories.slice(0, STORIES_SHOWN)).map((story, i) => <StoryLinkRow key={story.slug} story={story} palette={palette} first={i === 0} />)}
       </Part>
     )}
 
     {(ayat.length > 0 || told.length > 0) && (
-      <Part head={head} n={++n} palette={palette} source={[...factSources(ayat, true), ...told.flatMap(({ ayat: set }) => set.refs.map(citeSource))]}
+      <Part head={head} n={++n} palette={palette} source={[...factSources(ayat, true), ...told.flatMap(({ ayat: set }) => set.refs.map(citeSource))]} onSpot={onSpot}
         title={allRevealed ? (f ? 'آيات نزلت فيها' : 'آيات نزلت فيه') : (f ? 'آيات فيها' : 'آيات فيه')}>
         {ayatByQuote(ayat).map(({ facts, keys }) => (
           <View key={keys.join(' ')} style={{ gap: 8 }}>
@@ -386,13 +412,13 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
       </Part>
     )}
     {hasTarjama(person.entry) && (
-      <Part head={head} n={++n} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry)]}
+      <Part head={head} n={++n} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry)]} onSpot={onSpot}
         row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={() => goTo({ pathname: '/tarjama', params: { slug: person.slug } })} />}>
         <TarjamaCard slug={person.slug} palette={palette} />
       </Part>
     )}
     <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
-  </>;
+  </View>;
 }
 
 function AyahPageLink({ keys, label, linked, palette }: { keys: string[]; label: string; linked: boolean; palette: Palette }) {
