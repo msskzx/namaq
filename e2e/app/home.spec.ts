@@ -441,9 +441,12 @@ test.describe('a new user', () => {
     // Each round asks about half the interests, each in its own kind in turn by the round and the day.
     const kinds = ['في أي سورة؟', 'أكمل المتشابهات', 'سمّع بقية الآية', 'قارن الموضعين', 'أوائل السور', 'ما المعنى؟', 'لأي آية هذا التفسير؟', 'ما الأسلوب؟', 'ما المصطلح؟', 'ما إعرابها؟', 'كيف يقرؤها؟',
       'التحفة: أكمل البيت', 'التحفة: البيت التالي', 'التحفة: حكم الحرف', 'أين يلتقي النسبان؟', 'صاحب المنقبة', 'ما الصلة بينهما؟', 'في أي سنة كان؟', 'السيرة والغزوات', 'من راوي الحديث؟', 'أكمل الحديث'];
+    // A kind's turn moves with the day, and some turns give way to a card, so which kinds fall in the first rounds
+    // depends on the date: the week starts on a fixed day, as Math.random is seeded, so every run walks the same feed.
+    const start = Date.UTC(2026, 11, 13, 9);
     const seen = new Set<string>();
     for (const days of [0, 1, 2, 3, 4, 5, 6]) {
-      await page.clock.setFixedTime(new Date(Date.now() + days * 86_400_000));
+      await page.clock.setFixedTime(new Date(start + days * 86_400_000));
       await open(page, '/');
       await page.mouse.move(195, 500);
       await expect(async () => {
