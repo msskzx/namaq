@@ -153,6 +153,22 @@ describe('forgotten word positions', () => {
     });
   });
 
+  it('never brings back a resting whole-ayah mark over words forgotten after it (owner 2026-12-14)', () => {
+    const day = 86_400_000;
+    toggleForgotten('2:255', 0);
+    toggleForgotten('2:255', 0);
+    toggleForgotten([wordMarkKey('2:255', 3), wordMarkKey('2:255', 4)], 10);
+    const later = readDueMarks(30 * day);
+    expect(forgotWord(later, '2:255')).toBe(false);
+    expect([2, 3, 4, 5].map(word => forgotWord(later, '2:255', word))).toEqual([false, true, true, false]);
+  });
+
+  it('keeps a whole-ayah mark that is still showing when its words are marked too', () => {
+    markForgotten('2:255', 0);
+    markForgotten(wordMarkKey('2:255', 3), 10);
+    expect(Object.keys(readAyahMarks()).sort()).toEqual(['2:255', '2:255:3']);
+  });
+
   it('takes a card\'s tick back: the mark is as it was before, rest and count alike', () => {
     markForgotten('57:3', 0);
     const before = readAyahMarks()['57:3'];

@@ -340,7 +340,8 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
     if (done) Object.entries(done.before).forEach(([key, before]) => restoreMark(key, before));
     if (done?.did === did) { recalled.delete(key); setDone(undefined); onMark?.(null); return; }
     const stored = readAyahMarks();
-    const now: Recalled = { did, before: Object.fromEntries(keys.map(key => [key, stored[key]])), visit: visitStart() };
+    const touched = new Set([...keys, ...Object.keys(stored).filter(key => markAyah(key) === ayah)]);
+    const now: Recalled = { did, before: Object.fromEntries([...touched].map(key => [key, stored[key]])), visit: visitStart() };
     if (did === 'forgot') keys.forEach(key => markForgotten(key));
     else if (forgotten) keys.forEach(key => rememberAyah(key));
     recalled.set(key, now);

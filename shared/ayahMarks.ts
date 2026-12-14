@@ -43,9 +43,13 @@ export function clearForgotten(key: string) {
   write(marks);
 }
 
+const resting = (mark: AyahMark, now: number) => !!mark.due && mark.due > now;
+const ayahOfWord = (key: string, other: string) => markWord(key) !== undefined && other === markAyah(key);
+
 export function markForgotten(key: string, now = Date.now()) {
   const marks = readAyahMarks();
-  write({ ...marks, [key]: { forgot: (marks[key]?.forgot ?? 0) + 1, at: now } });
+  const kept = Object.fromEntries(Object.entries(marks).filter(([other, mark]) => !(ayahOfWord(key, other) && resting(mark, now))));
+  write({ ...kept, [key]: { forgot: (marks[key]?.forgot ?? 0) + 1, at: now } });
 }
 
 export function rememberAyah(key: string, now = Date.now()) {
