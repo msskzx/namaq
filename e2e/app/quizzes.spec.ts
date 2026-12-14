@@ -388,6 +388,25 @@ test('a solo quiz of the sira and battles: pick the right answers, each shows it
   await expect(page.getByText('٥ من ٥ أسئلة', { exact: true })).toBeVisible();
 });
 
+test('a right pick fills with green, and a right answer you missed keeps only its outline', async ({ page }) => {
+  // Owner, 2026-12-14: the fill always means "you got it".
+  await open(page, '/quiz/solo');
+  await page.getByRole('checkbox', { name: 'السيرة والغزوات' }).click();
+  await page.getByRole('checkbox', { name: 'أكمل المتشابهات', exact: true }).click();
+  await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
+  await expect.poll(() => stored(page, 'quiz-solo-run')).not.toBeNull();
+  const run = await stored<{ questions: { correctAnswer: string; choices: { value: string; labelArabic: string }[] }[] }>(page, 'quiz-solo-run');
+  const filled = (label: string) => page.getByRole('button', { name: label, exact: true }).evaluate(button =>
+    [...button.querySelectorAll('div')].some(layer => getComputedStyle(layer).backgroundColor === 'rgb(76, 96, 70)'));
+  const [first, second] = run!.questions;
+  const right = (question: typeof first) => question.choices.find(choice => choice.value === question.correctAnswer)!.labelArabic;
+  await choose(page, right(first));
+  await expect.poll(() => filled(right(first))).toBe(true);
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await choose(page, second.choices.find(choice => choice.value !== second.correctAnswer)!.labelArabic);
+  await expect.poll(() => filled(right(second))).toBe(false);
+});
+
 test('a solo quiz looks an answer up in the poem, and after the answer shows the verse that gives it', async ({ page }) => {
   await open(page, '/quiz/solo');
   await page.getByRole('checkbox', { name: 'التحفة: أكمل البيت' }).click();
