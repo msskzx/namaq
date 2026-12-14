@@ -6,7 +6,7 @@ import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, EyeOff, File, List, Search } from 'lucide-react';
 import { readAyahNotes, serverAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import NoteDialog from '@/components/quran/NoteDialog';
-import { ayahBookmarkId, ayahHref, markForgotten, toggleForgotten, rememberAyah, wordMarkKey, readDueMarks, serverAyahMarks, subscribeDueMarks } from '@shared/ayahMarks';
+import { ayahBookmarkId, ayahHref, markForgotten, toggleForgotten, rememberAyah, wordMarkKey, readAyahMarks, serverAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { forgotToggle, inSelection, isForgotten, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
 import { readBookmarks, serverBookmarks, subscribeBookmarks, toggleBookmark } from '@shared/bookmarks';
@@ -126,7 +126,7 @@ export default function ReaderView({
   const two = spread && !phone && !flow;
   const shown = two ? pages.filter(entry => spreadOf(page).includes(entry.page)) : pages.filter(entry => entry.page === page);
   const gestures = useSyncExternalStore(subscribeGestures, readGestures, serverGestures);
-  const forgot = useSyncExternalStore(subscribeDueMarks, readDueMarks, serverAyahMarks);
+  const forgot = useSyncExternalStore(subscribeAyahMarks, readAyahMarks, serverAyahMarks);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks, serverBookmarks);
   const saved = useMemo(() => new Set(bookmarks.filter(item => item.id.startsWith('ayah:')).map(item => item.id.slice(5))), [bookmarks]);
   const fasila = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas).quran;

@@ -12,7 +12,7 @@ import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { appScroll, useShrinkOnScroll } from '@/lib/chrome';
 import { useCarried } from '@/lib/hooks/useCarried';
 import { openMushaf, goTo } from '@/lib/ways';
-import { markAyah, mostForgotten, readDueMarks, subscribeDueMarks } from '@shared/ayahMarks';
+import { markAyah, mostForgotten, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { searchPattern } from '@shared/bookReader';
@@ -48,7 +48,7 @@ const headLine = (entry: JournalEntry, group: SavedGroup) => {
 
 type Forgotten = { key: string; at: number };
 
-function keepOrder(kept: readonly Forgotten[], due: ReturnType<typeof readDueMarks>): Forgotten[] {
+function keepOrder(kept: readonly Forgotten[], due: ReturnType<typeof readAyahMarks>): Forgotten[] {
   const first = new Map<string, Forgotten>();
   for (const key of mostForgotten(due)) {
     const ayah = markAyah(key);
@@ -60,7 +60,7 @@ function keepOrder(kept: readonly Forgotten[], due: ReturnType<typeof readDueMar
 }
 
 function useForgottenAyat() {
-  const due = useSyncExternalStore(subscribeDueMarks, readDueMarks);
+  const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
   return useCarried([due], (previous?: Forgotten[]) => keepOrder(previous ?? [], due));
 }
 

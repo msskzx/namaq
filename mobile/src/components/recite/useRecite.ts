@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { markForgotten, readDueMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
+import { markForgotten, readAyahMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
 import { atStart, revealAyah, stepBack, type RecitePosition } from '@shared/quran/recite';
 import { reciteView, type PageModel } from '@shared/quran/recitePage';
 import { penTargets, type PenRule } from '@shared/quran/writeAyah';
@@ -33,7 +33,7 @@ export function useRecite({ model, position, setPosition, writing, pen, until = 
       : { key: writeKey, ...graded }));
     const key = gap ? wordMarkKey(writeKey, gap.place) : writeKey;
     if (graded.wrong.length) markForgotten(key);
-    else if (readDueMarks()[key]) rememberAyah(key);
+    else if (readAyahMarks()[key]) rememberAyah(key);
     setPosition((gap && view?.nextAyah()) || revealAyah(position, writeKey));
     onWritten?.(writeKey, graded);
   } });

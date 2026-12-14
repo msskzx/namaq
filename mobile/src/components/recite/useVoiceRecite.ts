@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { AudioModule, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioStreamBuffer } from 'expo-audio';
-import { markForgotten, readDueMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
+import { markForgotten, readAyahMarks, rememberAyah, wordMarkKey } from '@shared/ayahMarks';
 import { createFollower, type WordEvent } from '@shared/quran/voice/follower';
 import { createResampler } from '@shared/quran/voice/resample';
 import { SAMPLE_RATE } from '@shared/quran/voice/logMel';
@@ -68,7 +68,7 @@ export function useVoiceRecite({ model, position, setPosition, onPastEnd }: {
     for (; now.passed < reached; now.passed++) {
       const next = reciteView(model, position).nextWord();
       if (!next) break;
-      if (next.shown && next.shown !== position.shown && !slips.current.has(next.shown) && readDueMarks()[next.shown]) rememberAyah(next.shown);
+      if (next.shown && next.shown !== position.shown && !slips.current.has(next.shown) && readAyahMarks()[next.shown]) rememberAyah(next.shown);
       position = next;
     }
     if (position === now.position) return;

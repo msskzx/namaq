@@ -21,7 +21,7 @@ import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { savedMarks, toggleAyahBookmark } from '@shared/ayahBookmarks';
-import { ayahBookmarkId, ayahHref, forgotWord, readDueMarks, subscribeDueMarks, toggleForgotten } from '@shared/ayahMarks';
+import { ayahBookmarkId, ayahHref, forgotWord, readAyahMarks, subscribeAyahMarks, toggleForgotten } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
 import { sectionsWord, surahTopicsOf, surahTopicsSource } from '@shared/quran/surahTopics';
@@ -95,7 +95,7 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, palett
   const sections = useAyahSections(key);
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const bookmarks = useSyncExternalStore(subscribeBookmarks, readBookmarks);
-  const due = useSyncExternalStore(subscribeDueMarks, readDueMarks);
+  const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
   const saved = bookmarks.some(item => item.id === ayahBookmarkId(key));
   const forgot = !!due[key];
   const note = notes[key]?.text;
