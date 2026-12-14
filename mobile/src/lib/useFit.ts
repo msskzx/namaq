@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { useWindowDimensions } from 'react-native';
-import { fitHandlers, type FitSizes, type OnFit } from './fitReport';
+import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { fitContent, fitFrame, type FitSizes, type OnFit } from './fitReport';
 
 export type { OnFit } from './fitReport';
 
@@ -8,7 +8,11 @@ export const FIT_SHARE = 0.8;
 
 export function useFitReport(onFit?: OnFit) {
   const sizes = useRef<FitSizes>({ frame: 0, content: 0, asked: null });
-  return onFit ? fitHandlers(sizes, onFit) : {};
+  if (!onFit) return {};
+  return {
+    onLayout: (event: LayoutChangeEvent) => fitFrame(sizes.current, event.nativeEvent.layout.height, onFit),
+    onContentSizeChange: (_width: number, height: number) => fitContent(sizes.current, height, onFit),
+  };
 }
 
 export function useFitHeight(start: number) {
