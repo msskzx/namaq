@@ -1,16 +1,28 @@
-import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
+import { Canvas, Fill, Points, PointMode, Shader, Skia, StrokeCap } from '@shopify/react-native-skia';
 import { Image, PixelRatio, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { reportError } from '@shared/errors';
+import { bulgeAt, bulgeStars } from '@shared/scenes/galaxy';
+import { RAHMAN_ART } from '@/lib/theme';
 import { useAppActive } from '@/lib/hooks/useAppActive';
 import { GALAXY_SKSL } from './galaxyShader';
-import { TIME_SCALE, galaxyUniforms } from './galaxyLook';
+import { TIME_SCALE, galaxyRadius, galaxyUniforms } from './galaxyLook';
 
 const GALAXY = Skia.RuntimeEffect.Make(GALAXY_SKSL);
 if (!GALAXY) reportError('galaxy: shader', new Error('the galaxy shader did not compile on this device'));
 
 const FRAME = 1 / 30;
+const STARS = bulgeStars();
+const SMALL = STARS.filter(star => !star.big);
+const BIG = STARS.filter(star => star.big);
+const DOT = { small: 0.8, big: 1.3 };
+const BULGE_INK = 0.8;
+
+function placed(stars: typeof STARS, t: number, cx: number, cy: number, radius: number) {
+  'worklet';
+  return stars.map(star => { const [x, y] = bulgeAt(star, t); return { x: cx + x * radius, y: cy + y * radius }; });
+}
 const STILL_SCALE = 2;
 const stills = new Map<string, string>();
 
@@ -26,6 +38,15 @@ function still(width: number, height: number): string | null {
   const canvas = surface.getCanvas();
   canvas.scale(STILL_SCALE, STILL_SCALE);
   canvas.drawPaint(paint);
+  const radius = galaxyRadius(width, height);
+  for (const [stars, size] of [[SMALL, DOT.small], [BIG, DOT.big]] as const) {
+    const ink = Skia.Paint();
+    ink.setColor(Skia.Color(RAHMAN_ART.table));
+    ink.setAlphaf(BULGE_INK);
+    ink.setStrokeWidth(size);
+    ink.setStrokeCap(StrokeCap.Round);
+    canvas.drawPoints(PointMode.Points, placed(stars, 0, width / 2, height / 2, radius), ink);
+  }
   surface.flush();
   const uri = `data:image/png;base64,${surface.makeImageSnapshot().encodeToBase64()}`;
   stills.set(key, uri);
@@ -48,10 +69,15 @@ function Live({ width, height }: { width: number; height: number }) {
   }, !reduced && focused && active);
   const fixed = galaxyUniforms(width, height, 0, px);
   const uniforms = useDerivedValue(() => ({ ...fixed, time: clock.get() }));
+  const radius = galaxyRadius(width, height);
+  const small = useDerivedValue(() => placed(SMALL, clock.get(), width / 2, height / 2, radius));
+  const big = useDerivedValue(() => placed(BIG, clock.get(), width / 2, height / 2, radius));
   if (!GALAXY) return null;
   return (
     <Canvas style={{ width, height }}>
       <Fill><Shader source={GALAXY} uniforms={uniforms} /></Fill>
+      <Points points={small} mode="points" color={RAHMAN_ART.table} opacity={BULGE_INK} strokeWidth={DOT.small} strokeCap="round" />
+      <Points points={big} mode="points" color={RAHMAN_ART.table} opacity={BULGE_INK} strokeWidth={DOT.big} strokeCap="round" />
     </Canvas>
   );
 }

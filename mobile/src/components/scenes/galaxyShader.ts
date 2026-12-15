@@ -12,7 +12,6 @@ uniform float armFrom;
 uniform float armTo;
 uniform float pattern;
 uniform float discScale;
-uniform float bulge;
 uniform float3 ink;
 uniform float3 brown;
 
@@ -78,23 +77,6 @@ half4 main(float2 p) {
         float young = step(hash(id + 1.9), 0.18 * arm);
         best = over(best, stip(p, sp, size, 0.5 + 0.45 * arm, mix(ink, brown, young)));
       }
-    }
-  }
-  if (length(p - c) > radius * bulge * 4.5) return half4(half3(best.rgb * best.a), best.a);
-  float b = cell * 0.7;
-  float2 home = floor(p / b);
-  for (int y = -1; y <= 1; y++) {
-    for (int x = -1; x <= 1; x++) {
-      float2 id = home + float2(float(x), float(y));
-      float h = hash(id + 0.5);
-      float2 sp = (id + 0.2 + 0.6 * float2(hash(id + 2.3), hash(id + 4.1))) * b;
-      float2 off = sp - c;
-      float rho = length(off) / radius;
-      float chance = 1.0 * exp(-(rho * rho) / (2.0 * bulge * bulge));
-      if (h > chance) continue;
-      float wobble = hash(id + 6.6) * TAU;
-      sp += 0.6 * float2(sin(time * 0.7 + wobble), cos(time * 0.9 + wobble * 1.3));
-      best = over(best, stip(p, sp, 0.32 + 0.3 * hash(id + 8.2), 0.8, ink));
     }
   }
   return half4(half3(best.rgb * best.a), best.a);

@@ -124,17 +124,14 @@ function MercyParts({ moving }: { moving: boolean }) {
   const rows = MERCY_PARTS / COLUMNS;
   const sent = (rows - 1) * COLUMNS + Math.floor(COLUMNS / 2);
   return (
-    <View style={{ alignItems: 'center' }} accessible accessibilityLabel={`${num(MERCY_PARTS)} جزء: ${num(MERCY_KEPT)} عنده، وجزء في الأرض يتراحم به الخلق`}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <View style={{ alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessible accessibilityLabel={`${num(MERCY_PARTS)} جزء: ${num(MERCY_KEPT)} عنده، وجزء في الأرض يتراحم به الخلق`}>
         <View style={{ width, flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
           {Array.from({ length: MERCY_PARTS }, (_, i) => (
             <View key={i} style={{ width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: i === sent ? RAHMAN_ART.mark : RAHMAN_ART.title }} />
           ))}
         </View>
         <Text style={{ color: paper.muted, fontSize: 13 }}>{num(MERCY_KEPT)}</Text>
-      </View>
-      <View style={{ alignItems: 'center', marginEnd: 10 + 13 }}>
-        {Array.from({ length: 3 }, (_, k) => <View key={k} style={{ width: 1.5, height: 3, marginTop: 3, backgroundColor: RAHMAN_ART.frame }} />)}
       </View>
       <MercyGalaxy width={BLOCK_W} height={GALAXY_H} moving={moving} />
     </View>

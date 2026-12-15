@@ -6,6 +6,8 @@ export const GALAXY = {
   corotation: 0.55,
   discScale: 0.25,
   bulge: 0.11,
+  dispersion: 0.55,
+  bulgeStars: 700,
   tilt: (55 * Math.PI) / 180,
   turn: (-14 * Math.PI) / 180,
   turnSeconds: 60,
@@ -43,6 +45,37 @@ export function starAngle(r: number, theta0: number, t: number): number {
 
 export function discDensity(r: number): number {
   return Math.exp(-r / GALAXY.discScale);
+}
+
+export const BULGE_SPIN = GALAXY.dispersion / GALAXY.bulge;
+
+export type BulgeStar = { x: number; y: number; u: number; v: number; big: boolean };
+
+function seeded(seed: number) {
+  let t = seed;
+  return () => {
+    t = (t + 0x6d2b79f5) | 0;
+    let x = Math.imul(t ^ (t >>> 15), 1 | t);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function bulgeStars(count: number = GALAXY.bulgeStars, seed = 55): BulgeStar[] {
+  const random = seeded(seed);
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random()) * GALAXY.bulge;
+  return Array.from({ length: count }, () => ({ x: gauss(), y: gauss(), u: gauss(), v: gauss(), big: random() < 0.3 }));
+}
+
+export function bulgeAt(star: BulgeStar, t: number): [number, number] {
+  'worklet';
+  const c = Math.cos(BULGE_SPIN * t), s = Math.sin(BULGE_SPIN * t);
+  return [star.x * c + star.u * s, star.y * c + star.v * s];
+}
+
+export function bulgeVelocity(star: BulgeStar, t: number): [number, number] {
+  const c = Math.cos(BULGE_SPIN * t), s = Math.sin(BULGE_SPIN * t);
+  return [BULGE_SPIN * (star.u * c - star.x * s), BULGE_SPIN * (star.v * c - star.y * s)];
 }
 
 export type GalaxyPaper = { id: string; title: string; authors: string; journal: string; url: string; drawn: { ar: string; en: string } };

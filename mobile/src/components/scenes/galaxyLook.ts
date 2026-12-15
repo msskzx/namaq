@@ -20,7 +20,7 @@ export function galaxyRadius(width: number, height: number): number {
 export const galaxyUniforms = (width: number, height: number, time: number, px: number) => ({
   res: [width, height], time, px, radius: galaxyRadius(width, height), cell: GALAXY_CELL,
   tilt: GALAXY.tilt, turn: GALAXY.turn, core: GALAXY.core, pitch: GALAXY.pitch, armFrom: GALAXY.armFrom, armTo: GALAXY.armTo,
-  pattern: PATTERN, discScale: GALAXY.discScale, bulge: GALAXY.bulge, ink: unit(RAHMAN_ART.table), brown: unit(RAHMAN_ART.title),
+  pattern: PATTERN, discScale: GALAXY.discScale, ink: unit(RAHMAN_ART.table), brown: unit(RAHMAN_ART.title),
 });
 
 export { TIME_SCALE };
