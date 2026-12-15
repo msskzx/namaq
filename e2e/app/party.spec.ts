@@ -145,8 +145,12 @@ test('a party question looked up: the look opens the graph, a right answer after
   await expect(page.getByText('+٥')).toBeVisible();
   await expect(page.getByText('+١٠')).toBeVisible();
   await expect(guest.getByLabel('بحث عن الجواب').filter({ visible: true })).toHaveCount(1);
-  // Under the answer, the same graph for everyone to learn from.
-  await expect(guest.getByRole('heading', { name: named('الزبير بن العوام') }).first()).toBeVisible();
+  // Under the answer, only the place that holds it: the tie as the book says it, not al-Zubayr's whole page (owner, 2026-12-15).
+  await expect(guest.getByText(named('ولدت صفية', false)).first()).toBeVisible();
+  await expect(guest.getByRole('heading', { name: named('الزبير بن العوام') })).toHaveCount(0);
+  // «افتح» opens his whole page for whoever wants it.
+  await guest.getByRole('button', { name: 'افتح مصدر الجواب' }).click();
+  await expect(guest.getByRole('dialog').getByRole('heading', { name: named('الزبير بن العوام') }).first()).toBeVisible();
   expect(server.state!.players.map(player => player.score)).toEqual([5, 10]);
   await guestContext.close();
 });

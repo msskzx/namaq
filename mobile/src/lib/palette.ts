@@ -18,6 +18,7 @@ export const light = {
   quote: '#76592c',
   root: '#665177',
   green: '#4c6046',
+  scoreBar: '#4f7d0c',
   rightFill: '#4c6046',
   onRight: '#fff9f0',
   path: '#934319',
@@ -52,6 +53,7 @@ export const dark: Palette = {
   quote: '#e6d3b3',
   root: '#c3afd5',
   green: '#b1c59f',
+  scoreBar: '#7a9406',
   rightFill: '#4c6046',
   onRight: '#fff9f0',
   path: '#eda382',
@@ -135,7 +137,7 @@ export const ROLE = {
   rightFill: 'fill', onRight: 'onFill',
   highlight: 'fill', onHighlight: 'onFill',
   bands: 'band', marks: 'band',
-  rule: 'line', glassEdge: 'line', accent: 'line', markEdge: 'line',
+  rule: 'line', glassEdge: 'line', accent: 'line', markEdge: 'line', scoreBar: 'line',
   scheme: 'scheme',
 } as const satisfies Record<keyof Palette, TokenRole>;
 
