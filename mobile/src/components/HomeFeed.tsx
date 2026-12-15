@@ -1291,7 +1291,7 @@ function GharibPost({ id, palette }: { id: string; palette: Palette }) {
   const lemmas = from === to ? lemmasAtMushafWord(wordCounts, key, from) : [];
   const open = () => (lemmas.length ? goTo({ pathname: '/word', params: { ids: lemmas.join(',') } }) : openAyahPage(key));
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.words} title="من غريب القرآن" sub={`${shortNames[surah] ?? ''} ${num(ayah)}`} open={topic('/words', 'افتح ألفاظ القرآن')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.words} title="من غريب القرآن" sub={`${shortNames[surah] ?? ''} ${num(ayah)}`} open={topic('/words', 'افتح غريب القرآن')} palette={palette} />}
       open={<OpenButton label={lemmas.length ? 'افتح صفحة الكلمة' : 'افتح صفحة الآية'} onPress={open} palette={palette} />}
       source={gharibSource({ page, id: shamelaId })}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 8 }}>
@@ -1638,7 +1638,7 @@ function SavedMufradatPost({ at, save, palette }: { at: number; save: React.Reac
   const article = mufradatArticle(at);
   if (!article) return null;
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.words} title="من غريب القرآن" sub={MUFRADAT_BOOK} open={topic('/words', 'افتح ألفاظ القرآن')} palette={palette} />} actions={save} share={false}>
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.words} title="من غريب القرآن" sub={MUFRADAT_BOOK} open={topic('/words', 'افتح غريب القرآن')} palette={palette} />} actions={save} share={false}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}><Mufradat article={article} palette={palette} /></View>
     </Post>
   );

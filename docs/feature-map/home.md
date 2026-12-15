@@ -6,26 +6,27 @@
 flowchart RL
   me["الرئيسية"]
   style me stroke-width:3px
-  in0(["صفحة الآية"]) --> me
-  in1(["المكتبة"]) --> me
-  in2(["عن نمق"]) --> me
-  in3(["المصادر والتراخيص"]) --> me
-  in4(["سياسة الخصوصية"]) --> me
-  in5(["مدونتي"]) --> me
+  in0(["الإعدادات"]) --> me
+  in1(["صفحة الآية"]) --> me
+  in2(["المكتبة"]) --> me
+  in3(["عن نمق"]) --> me
+  in4(["المصادر والتراخيص"]) --> me
+  in5(["سياسة الخصوصية"]) --> me
+  in6(["مدونتي"]) --> me
   me -.-> sheet0{{"CompareTargetsSheet"}}
   me -.-> sheet1{{"DoubtedSheet"}}
   me -.-> sheet2{{"InterestsSheet"}}
   me -.-> sheet3{{"LifeSheet"}}
   me -.-> sheet4{{"MoreMenu"}}
   me -.-> sheet5{{"NotMineMenu"}}
-  me -.-> sheet6{{"SettingsSheet"}}
-  me -.-> sheet7{{"SurahSheet"}}
-  me -.-> sheet8{{"TieSheet"}}
+  me -.-> sheet6{{"SurahSheet"}}
+  me -.-> sheet7{{"TieSheet"}}
 ```
 
 ## Ways in
 
 - The tab bar's «الرئيسية».
+- [الإعدادات](settings.md)
 - [صفحة الآية](ayah.md)
 - [المكتبة](books.md)
 - [عن نمق](about.md)
@@ -37,7 +38,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `HomeScreen` | (search) | [البحث](search.md) | [app/(tabs)/(home)/index.tsx:60](../../mobile/src/app/(tabs)/(home)/index.tsx#L60) |
+| `HomeScreen` | (onSettings) | [الإعدادات](settings.md) | [app/(tabs)/(home)/index.tsx:58](../../mobile/src/app/(tabs)/(home)/index.tsx#L58) |
+|  | (search) | [البحث](search.md) | [app/(tabs)/(home)/index.tsx:58](../../mobile/src/app/(tabs)/(home)/index.tsx#L58) |
 | `BookCard` | (open) | [كتاب الحديث](hadith-book.md) | [components/BookShelf.tsx:22](../../mobile/src/components/BookShelf.tsx#L22) |
 |  | (open) | [المعجم](lexicon.md) | [components/BookShelf.tsx:23](../../mobile/src/components/BookShelf.tsx#L23) |
 |  | (open) | [الكتاب](book.md) | [components/BookShelf.tsx:24](../../mobile/src/components/BookShelf.tsx#L24) |
@@ -160,7 +162,7 @@ flowchart RL
 |  | مصطلحات البلاغة | [مصطلحات البلاغة](terms.md) | [components/HomeFeed.tsx:1270](../../mobile/src/components/HomeFeed.tsx#L1270) |
 | `GharibPost` | افتح صفحة الآية | [الكلمة](word.md) | [components/HomeFeed.tsx:1292](../../mobile/src/components/HomeFeed.tsx#L1292) |
 |  | افتح صفحة الآية | [صفحة الآية](ayah.md) | [components/HomeFeed.tsx:1292](../../mobile/src/components/HomeFeed.tsx#L1292) |
-|  | افتح ألفاظ القرآن | [ألفاظ القرآن](words.md) | [components/HomeFeed.tsx:1294](../../mobile/src/components/HomeFeed.tsx#L1294) |
+|  | افتح غريب القرآن | [غريب القرآن](words.md) | [components/HomeFeed.tsx:1294](../../mobile/src/components/HomeFeed.tsx#L1294) |
 | `LexiconPost` | افتح المادة | [مادة المعجم](lexicon-entry.md) | [components/HomeFeed.tsx:1314](../../mobile/src/components/HomeFeed.tsx#L1314) |
 |  | افتح المعجم | [المعجم](lexicon.md) | [components/HomeFeed.tsx:1316](../../mobile/src/components/HomeFeed.tsx#L1316) |
 | `TuhfaPost` | افتح المنظومة | [تحفة الأطفال](tuhfa.md) | [components/HomeFeed.tsx:1336](../../mobile/src/components/HomeFeed.tsx#L1336) |
@@ -181,7 +183,7 @@ flowchart RL
 | `SavedMukhtarPost` | افتح المعجم | [المعجم](lexicon.md) | [components/HomeFeed.tsx:1615](../../mobile/src/components/HomeFeed.tsx#L1615) |
 |  | افتح المادة | [مادة المعجم](lexicon-entry.md) | [components/HomeFeed.tsx:1616](../../mobile/src/components/HomeFeed.tsx#L1616) |
 | `SavedMaqayisPost` | افتح المعجم | [المعجم](lexicon.md) | [components/HomeFeed.tsx:1626](../../mobile/src/components/HomeFeed.tsx#L1626) |
-| `SavedMufradatPost` | افتح ألفاظ القرآن | [ألفاظ القرآن](words.md) | [components/HomeFeed.tsx:1641](../../mobile/src/components/HomeFeed.tsx#L1641) |
+| `SavedMufradatPost` | افتح غريب القرآن | [غريب القرآن](words.md) | [components/HomeFeed.tsx:1641](../../mobile/src/components/HomeFeed.tsx#L1641) |
 | `SavedExamplePost` | افتح مصطلحات البلاغة | [مصطلحات البلاغة](terms.md) | [components/HomeFeed.tsx:1652](../../mobile/src/components/HomeFeed.tsx#L1652) |
 |  | ‹›: تعريفه وأمثلته | [المصطلح](term.md) | [components/HomeFeed.tsx:1653](../../mobile/src/components/HomeFeed.tsx#L1653) |
 | `SavedTuhfaPartPost` | افتح المنظومة | [تحفة الأطفال](tuhfa.md) | [components/HomeFeed.tsx:1669](../../mobile/src/components/HomeFeed.tsx#L1669) |
@@ -216,9 +218,6 @@ flowchart RL
 | `SahihHead` | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:67](../../mobile/src/components/Sahih.tsx#L67) |
 |  | (onPress) | [أبواب الكتاب](hadith-kitab.md) | [components/Sahih.tsx:67](../../mobile/src/components/Sahih.tsx#L67) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:36](../../mobile/src/components/SahihSaying.tsx#L36) |
-| `SettingsSheet` | عن نمق | [عن نمق](about.md) | [components/SettingsSheet.tsx:28](../../mobile/src/components/SettingsSheet.tsx#L28) |
-|  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/SettingsSheet.tsx:29](../../mobile/src/components/SettingsSheet.tsx#L29) |
-|  | سياسة الخصوصية | [سياسة الخصوصية](privacy.md) | [components/SettingsSheet.tsx:30](../../mobile/src/components/SettingsSheet.tsx#L30) |
 | `HadithOpen` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/StoryView.tsx:73](../../mobile/src/components/StoryView.tsx#L73) |
 | `TermChips` | أمثلته في مصطلحات البلاغة | [المصطلح](term.md) | [components/TermSheet.tsx:34](../../mobile/src/components/TermSheet.tsx#L34) |
 | `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:181](../../mobile/src/components/TiesChain.tsx#L181) |
@@ -234,6 +233,5 @@ flowchart RL
 - `LifeSheet`
 - `MoreMenu`
 - `NotMineMenu`
-- `SettingsSheet`
 - `SurahSheet`
 - `TieSheet`

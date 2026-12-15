@@ -38,7 +38,7 @@ export const QURAN_SECTIONS: { title: string; tiles: QuranTile[] }[] = [
   ] },
   { title: 'اللغة والبيان', tiles: [
     tile('/terms', 'مصطلحات البلاغة', FEATURE_ICON.balagha),
-    tile('/words', 'ألفاظ القرآن', FEATURE_ICON.words),
+    tile('/words', 'غريب القرآن', FEATURE_ICON.words),
     tile('/lexicon', 'المعجم', FEATURE_ICON.lexicon),
   ] },
 ].map(section => ({ ...section, tiles: section.tiles.filter(each => nowPage(each.route)) }));

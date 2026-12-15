@@ -5,7 +5,9 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Text } from '@/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { ArrowLeft, EyeOff, LightbulbOff, History, List, Pointer } from 'lucide-react-native';
+import { ArrowLeft, EyeOff, LightbulbOff, History, List, Pointer, Settings } from 'lucide-react-native';
+import Sheet from '@/ui/Sheet';
+import { MushafSettings } from './Settings';
 import { num } from '@shared/quran/arabicNumber';
 import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
@@ -110,7 +112,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}), ...(start.through ? { through: start.through } : {}) } : null));
   const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
   const [tools, setTools] = useState(!own);
-  const [sheet, setSheet] = useState<'index' | null>(null);
+  const [sheet, setSheet] = useState<'index' | 'settings' | null>(null);
   const [actions, setActions] = useState<{ key: string; x: number; y: number; lemmas: number[]; words?: Selection; holding?: boolean; dragging?: boolean;
     bubble?: PartBubble } | null>(null);
   const [phrase, setPhrase] = useState<string | null>(null);
@@ -445,6 +447,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
               icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${plainSurah(fasilaAway.key)}`} style={{ position: 'relative' }} />
           )}>
             <IconButton name="الفهرس" Icon={List} label="فهرس السور والبحث" tone="ink" onPress={() => setSheet('index')} />
+            <IconButton name="الإعدادات" Icon={Settings} label="إعدادات المصحف" tone="ink" onPress={() => setSheet('settings')} />
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="ink"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
               onPress={() => { setFasilaHint(true); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
@@ -536,6 +539,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       {boxes.field}
       <TabHint id="read" palette={palette} hidden={!own || !!undo || reciting || !!actions || !!listening} />
       <TabHint id="fasila" palette={palette} hidden={!own || !fasilaHint || !hints.includes('read') || !!undo || reciting || !!actions || !!listening} />
+      <Sheet open={sheet === 'settings'} onClose={() => setSheet(null)} title="إعدادات المصحف" palette={palette}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}><MushafSettings palette={palette} /></ScrollView>
+      </Sheet>
       <IndexSheet open={sheet === 'index'} query={phrase} onClose={() => { setSheet(null); setPhrase(null); }} onJump={jump} palette={palette} page={page} recite={reciting} />
     </View>
   );

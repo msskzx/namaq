@@ -1,7 +1,20 @@
 [
  {
   "file": "mobile/src/app/(tabs)/(home)/index.tsx",
-  "line": 60,
+  "line": 58,
+  "owner": "HomeScreen",
+  "key": "onSettings",
+  "label": null,
+  "how": "goTo",
+  "route": "/settings",
+  "opens": "الإعدادات",
+  "on": [
+   "الرئيسية"
+  ]
+ },
+ {
+  "file": "mobile/src/app/(tabs)/(home)/index.tsx",
+  "line": 58,
   "owner": "HomeScreen",
   "key": "search",
   "label": null,
@@ -2155,10 +2168,10 @@
   "line": 1294,
   "owner": "GharibPost",
   "key": "open",
-  "label": "افتح ألفاظ القرآن",
+  "label": "افتح غريب القرآن",
   "how": "goTo",
   "route": "/words",
-  "opens": "ألفاظ القرآن",
+  "opens": "غريب القرآن",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -2449,10 +2462,10 @@
   "line": 1641,
   "owner": "SavedMufradatPost",
   "key": "open",
-  "label": "افتح ألفاظ القرآن",
+  "label": "افتح غريب القرآن",
   "how": "goTo",
   "route": "/words",
-  "opens": "ألفاظ القرآن",
+  "opens": "غريب القرآن",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -3078,7 +3091,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 473,
+  "line": 476,
   "owner": "Reader",
   "key": "page",
   "label": null,
@@ -3534,42 +3547,55 @@
   ]
  },
  {
-  "file": "mobile/src/components/SettingsSheet.tsx",
-  "line": 28,
-  "owner": "SettingsSheet",
+  "file": "mobile/src/components/Settings.tsx",
+  "line": 66,
+  "owner": "SettingsList",
+  "key": "replay",
+  "label": "اعرض الترحيب من جديد",
+  "how": "goTo",
+  "route": "/",
+  "opens": "الرئيسية",
+  "on": [
+   "الإعدادات"
+  ]
+ },
+ {
+  "file": "mobile/src/components/Settings.tsx",
+  "line": 60,
+  "owner": "LINKS",
   "key": null,
   "label": "عن نمق",
   "how": "goTo",
   "route": "/about",
   "opens": "عن نمق",
   "on": [
-   "الرئيسية"
+   "الإعدادات"
   ]
  },
  {
-  "file": "mobile/src/components/SettingsSheet.tsx",
-  "line": 29,
-  "owner": "SettingsSheet",
+  "file": "mobile/src/components/Settings.tsx",
+  "line": 61,
+  "owner": "LINKS",
   "key": null,
   "label": "المصادر والتراخيص",
   "how": "goTo",
   "route": "/attributions",
   "opens": "المصادر والتراخيص",
   "on": [
-   "الرئيسية"
+   "الإعدادات"
   ]
  },
  {
-  "file": "mobile/src/components/SettingsSheet.tsx",
-  "line": 30,
-  "owner": "SettingsSheet",
+  "file": "mobile/src/components/Settings.tsx",
+  "line": 62,
+  "owner": "LINKS",
   "key": null,
   "label": "سياسة الخصوصية",
   "how": "goTo",
   "route": "/privacy",
   "opens": "سياسة الخصوصية",
   "on": [
-   "الرئيسية"
+   "الإعدادات"
   ]
  },
  {
@@ -4940,6 +4966,19 @@
   ]
  },
  {
+  "file": "mobile/src/screens/settings.tsx",
+  "line": 18,
+  "owner": "SettingsScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/",
+  "opens": "الرئيسية",
+  "on": [
+   "الإعدادات"
+  ]
+ },
+ {
   "file": "mobile/src/screens/stories.tsx",
   "line": 33,
   "owner": "StoryRow",
@@ -5157,7 +5196,7 @@
   "route": "/word",
   "opens": "الكلمة",
   "on": [
-   "ألفاظ القرآن"
+   "غريب القرآن"
   ]
  },
  {
@@ -5230,6 +5269,7 @@
    "القراءات",
    "مشاهد",
    "البحث",
+   "الإعدادات",
    "قصص السيرة",
    "القصة",
    "نص الترجمة",
@@ -5239,7 +5279,7 @@
    "تحفة الأطفال",
    "الأدوات والأذكار",
    "الكلمة",
-   "ألفاظ القرآن",
+   "غريب القرآن",
    "المكتبة",
    "عادت إليك",
    "اختبار جماعي",
@@ -5299,6 +5339,7 @@
    "القراءات",
    "مشاهد",
    "البحث",
+   "الإعدادات",
    "قصص السيرة",
    "القصة",
    "نص الترجمة",
@@ -5308,7 +5349,7 @@
    "تحفة الأطفال",
    "الأدوات والأذكار",
    "الكلمة",
-   "ألفاظ القرآن",
+   "غريب القرآن",
    "المكتبة",
    "عادت إليك",
    "اختبار جماعي",
@@ -5368,6 +5409,7 @@
    "القراءات",
    "مشاهد",
    "البحث",
+   "الإعدادات",
    "قصص السيرة",
    "القصة",
    "نص الترجمة",
@@ -5377,7 +5419,7 @@
    "تحفة الأطفال",
    "الأدوات والأذكار",
    "الكلمة",
-   "ألفاظ القرآن",
+   "غريب القرآن",
    "المكتبة",
    "عادت إليك",
    "اختبار جماعي",

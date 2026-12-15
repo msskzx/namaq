@@ -10,7 +10,7 @@ flowchart RL
   in1(["مدونتي"]) --> me
   in2(["صفحة الآية"]) --> me
   in3(["مادة المعجم"]) --> me
-  in4(["ألفاظ القرآن"]) --> me
+  in4(["غريب القرآن"]) --> me
 ```
 
 ## Ways in
@@ -19,7 +19,7 @@ flowchart RL
 - [مدونتي](library.md)
 - [صفحة الآية](ayah.md)
 - [مادة المعجم](lexicon-entry.md)
-- [ألفاظ القرآن](words.md)
+- [غريب القرآن](words.md)
 
 ## What it opens
 
