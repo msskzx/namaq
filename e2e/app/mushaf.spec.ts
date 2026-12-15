@@ -3,6 +3,7 @@ import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage,
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
+import { dark, light } from '../../mobile/src/lib/palette';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { itqanAt, itqanCredit } from '../../shared/quran/itqanBalagha';
 
@@ -426,6 +427,33 @@ for (const { page: at, start, sign, word } of [
     });
   });
 }
+
+// Owner 2026-12-15 (his phone, Dukhan 44:17): a ۞ before a forgotten ayah stays plain while the ayah is hidden,
+// and takes the rose band with the ayah's first word.
+test.describe('a forgotten ayah after ۞ in recite mode', () => {
+  test.use({ seed: { 'ayah-forgot': { '2:26': { forgot: 1, at: 1 } }, 'reader-place': { page: 5, position: { start: '2:25', shown: null, words: 0 } } } });
+  test('its ۞ takes the rose band only when the ayah\'s first word shows', async ({ page }) => {
+    await open(page, '/read');
+    const next = page.getByRole('button', { name: 'أظهر الكلمة التالية' });
+    await expect(next).toBeVisible();
+    const roses = [light.bands.forgot, dark.bands.forgot].map(hex => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`);
+    const roseOnSign = () => page.evaluate(rose => {
+      const sign = [...document.querySelectorAll('div, span')].find(node => [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.includes('۞')));
+      if (!sign) return null;
+      const at = sign.getBoundingClientRect();
+      return [...document.querySelectorAll('div')].some(node => {
+        if (!rose.includes(getComputedStyle(node).backgroundColor)) return false;
+        const box = node.getBoundingClientRect();
+        return box.left < at.right && box.right > at.left && box.top < at.bottom && box.bottom > at.top;
+      });
+    }, roses);
+    await expect.poll(roseOnSign).toBe(false);
+    await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
+    await expect.poll(roseOnSign).toBe(false);
+    await next.click();
+    await expect.poll(roseOnSign).toBe(true);
+  });
+});
 
 test.describe('word review', () => {
   test.use({ seed: { 'ayah-forgot': { '1:2:1': { forgot: 1, at: 1 } }, 'reader-place': { page: 1, reviewing: true, position: { start: '1:2', gaps: [1], shown: null, words: 0 } }, 'reader-write': true } });

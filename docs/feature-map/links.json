@@ -2677,7 +2677,7 @@
  },
  {
   "file": "mobile/src/components/MushafCard.tsx",
-  "line": 41,
+  "line": 42,
   "owner": "MushafCard",
   "key": "read",
   "label": "المصحف",
@@ -2690,7 +2690,7 @@
  },
  {
   "file": "mobile/src/components/MushafCard.tsx",
-  "line": 43,
+  "line": 44,
   "owner": "MushafCard",
   "key": "jump",
   "label": null,
@@ -4590,7 +4590,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 96,
+  "line": 95,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4603,7 +4603,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 96,
+  "line": 95,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4616,7 +4616,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 96,
+  "line": 95,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4629,7 +4629,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 96,
+  "line": 95,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4642,7 +4642,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 96,
+  "line": 95,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4655,7 +4655,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 143,
+  "line": 142,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -4668,7 +4668,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 161,
+  "line": 160,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,

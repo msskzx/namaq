@@ -40,7 +40,6 @@ const day = (at: number) => (at >= SINCE_DATES ? new Date(at).toLocaleDateString
 const headLine = (entry: JournalEntry, group: SavedGroup) => {
   const when = day(entry.at);
   if (entry.kind === 'note') return when ? `تأملي · كتبته يوم ${when}` : 'تأملي';
-  if (entry.kind === 'forgotten') return '';
   const { one, feminine } = SAVED_GROUP_NAME[group];
   const kept = feminine ? 'محفوظة' : 'محفوظ';
   return `${one} · ${when ? `${kept} ${when}` : kept}`;
