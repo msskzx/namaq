@@ -37,20 +37,25 @@ export function builtHadith(hadith: SceneHadith): BuiltHadith {
   return { book: hadith.book, n: hadith.n, from: offset, to: offset + end, isnad, text: words, cutBefore, cutAfter, pageBreaks: pageBreaks(words, isnad.length) };
 }
 
-// A page may end after a full stop, a question or exclamation mark, a closing quote or a comma, never after the colon that
-// opens what someone said: «فَقَالَ:» stays on the page with the words it introduces.
+export const SENTENCE_END = /[.؟!»]\s/g;
 export const PAGE_END = /[.؟!»،]\s/g;
+export const SENTENCE_REACH = 120;
+
+const ends = (text: string, marks: RegExp) => [...text.matchAll(marks)].map(match => match.index! + match[0].length);
+const nearest = (places: number[], aim: number) => places.reduce((best, at) => (Math.abs(at - aim) < Math.abs(best - aim) ? at : best), Infinity);
 
 export function pageBreaks(text: string, isnad: number): number[] {
   const parts = Math.ceil((isnad + text.length) / PAGE_CHARS);
   if (parts < 2) return [];
-  const ends = [...text.matchAll(PAGE_END)].map(match => match.index! + match[0].length);
+  const sentences = ends(text, SENTENCE_END);
+  const pauses = ends(text, PAGE_END);
   const share = (isnad + text.length) / parts;
   return Array.from({ length: parts - 1 }, (_, k) => {
     const aim = share * (k + 1) - isnad;
-    const near = ends.reduce((best, at) => (Math.abs(at - aim) < Math.abs(best - aim) ? at : best), Infinity);
-    if (!Number.isFinite(near)) throw new Error('a hadith over several pages needs a place to break at');
-    return near;
+    const sentence = nearest(sentences, aim);
+    const at = Math.abs(sentence - aim) <= SENTENCE_REACH ? sentence : nearest(pauses, aim);
+    if (!Number.isFinite(at)) throw new Error('a hadith over several pages needs a place to break at');
+    return at;
   }).filter((at, k, all) => at !== all[k - 1]);
 }
 

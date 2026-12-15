@@ -71,7 +71,6 @@ export const sceneHadithNumbers = (): HadithRef[] => {
   return all.filter((ref, i) => all.findIndex(other => other.book === ref.book && other.n === ref.n) === i);
 };
 
-// `from`..`to` is the span of the whole printed route (isnad and words); for a long hadith `text` shows only part of it.
 export type BuiltHadith = { book: SahihBookSlug; n: number; from: number; to: number; isnad: string; text: string; cutBefore: boolean; cutAfter: boolean;
   pageBreaks: number[] };
 
