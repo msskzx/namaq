@@ -234,8 +234,8 @@ export function PlaceButton({ look, palette }: { look: QuizLook; palette: Palett
   const inRow = useCardRow();
   if (!lookable(look)) return null;
   const button = inRow
-    ? <IconButton Icon={BookOpenCheck} name="مصدره" label="الجواب في مصدره" onPress={() => setOpen(true)} />
-    : <Button Icon={BookOpenCheck} label="الجواب في مصدره" onPress={() => setOpen(true)} />;
+    ? <IconButton Icon={BookOpenCheck} name="افتح" label="افتح مصدر الجواب" onPress={() => setOpen(true)} />
+    : <Button Icon={BookOpenCheck} label="افتح" accessibilityLabel="افتح مصدر الجواب" onPress={() => setOpen(true)} />;
   const Wrap = inRow ? Fragment : PlaceStack;
   return (
     <Wrap>
