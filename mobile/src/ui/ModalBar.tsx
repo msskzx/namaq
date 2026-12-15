@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { ChevronsLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SHADE, usePalette } from '@/lib/theme';
 import { Text } from '@/ui/Text';
 import Button, { Row } from '@/ui/Button';
 
-export type ModalEnd = 'إنهاء' | 'إلغاء';
+export type ModalEnd = 'إنهاء' | 'إلغاء' | 'تخطَّ';
 
 export const LEAVE_QUESTION = 'هل تريد الخروج؟';
 
@@ -46,7 +47,7 @@ export default function ModalBar({ title, middle, end, onEnd }: { title?: string
     <View style={{ paddingTop: insets.top, height: insets.top + 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderBottomWidth: 1, borderColor: palette.rule, backgroundColor: palette.paper }}>
       {title ? <Text accessibilityRole="header" numberOfLines={1} style={{ flexShrink: middle ? 0 : 1, flexGrow: middle ? 0 : 1, color: palette.ink, fontSize: 16, fontWeight: '600', textAlign: 'right' }}>{title}</Text> : null}
       {middle ? <View style={{ flex: 1, minWidth: 0 }}>{middle}</View> : null}
-      <Button variant="plain" label={end} onPress={onEnd} />
+      <Button variant="plain" label={end} Icon={end === 'تخطَّ' ? ChevronsLeft : undefined} onPress={onEnd} />
     </View>
   );
 }

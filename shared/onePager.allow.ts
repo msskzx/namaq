@@ -6,7 +6,6 @@ export const PAGER = 'mobile/src/ui/Pager.tsx';
 
 export const TO_MOVE: Record<string, Allowed> = {
   'mobile/src/components/EventPlaces.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'turns a story\'s places by a hand-made pan' },
-  'mobile/src/components/Tour.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'turns the first-run tour\'s steps by a hand-made pan' },
   'mobile/src/components/ComparePager.tsx': { counts: { pagingEnabled: 1, onTouchMove: 1 }, reason: 'its own copy of the paging list for compare visits' },
   'mobile/src/screens/hadithSahih.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for the Sahih\'s hadiths' },
   'mobile/src/screens/stories.tsx': { counts: { pagingEnabled: 1 }, reason: 'its own copy of the paging list for the year pages' },
@@ -31,8 +30,7 @@ export const STAYS: Record<string, Allowed> = {
 };
 
 export const HAND_PAGERS: Record<string, { importers: string[] }> = {
-  'components/EventPlaces': { importers: ['mobile/src/components/HomeFeed.tsx', 'mobile/src/components/ProphetStory.tsx', 'mobile/src/components/Tour.tsx'] },
-  'components/Tour': { importers: ['mobile/src/app/(tabs)/(home)/index.tsx'] },
+  'components/EventPlaces': { importers: ['mobile/src/components/HomeFeed.tsx', 'mobile/src/components/ProphetStory.tsx'] },
   'components/ComparePager': { importers: ['mobile/src/screens/compare.tsx'] },
   'components/TreePager': { importers: ['mobile/src/components/TreePost.tsx', 'mobile/src/screens/branches.tsx'] },
   'components/ReaderPager': { importers: ['mobile/src/components/Reader.tsx', 'mobile/src/screens/book.tsx'] },

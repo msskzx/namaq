@@ -1,7 +1,7 @@
 [
  {
   "file": "mobile/src/app/(tabs)/(home)/index.tsx",
-  "line": 63,
+  "line": 59,
   "owner": "HomeScreen",
   "key": "search",
   "label": null,
@@ -3535,7 +3535,7 @@
  },
  {
   "file": "mobile/src/components/SettingsSheet.tsx",
-  "line": 27,
+  "line": 28,
   "owner": "SettingsSheet",
   "key": null,
   "label": "عن نمق",
@@ -3548,7 +3548,7 @@
  },
  {
   "file": "mobile/src/components/SettingsSheet.tsx",
-  "line": 28,
+  "line": 29,
   "owner": "SettingsSheet",
   "key": null,
   "label": "المصادر والتراخيص",
@@ -3561,7 +3561,7 @@
  },
  {
   "file": "mobile/src/components/SettingsSheet.tsx",
-  "line": 29,
+  "line": 30,
   "owner": "SettingsSheet",
   "key": null,
   "label": "سياسة الخصوصية",

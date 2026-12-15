@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
@@ -8,13 +9,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_BAR, tabBarBottom, useTabBarSpace } from '@/ui/tabBarSpace';
 import { useImmersive } from '@/lib/chrome';
 import { useColumnSide } from '@/ui/column';
-import { hintsSeen, tourSeen, type HintId } from '@/lib/settings';
+import { hintsSeen, type HintId } from '@/lib/settings';
+import { interestsAsked } from '@shared/interests';
 import { HINTS } from '@shared/tabHints';
 import { SHADE, type Palette } from '@/lib/theme';
 
 export default function TabHint({ id, palette, hidden }: { id: HintId; palette: Palette; hidden?: boolean }) {
   const [seen, setSeen] = hintsSeen.use();
-  const [toured] = tourSeen.use();
+  const welcomed = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
   const focused = useIsFocused();
   const space = useTabBarSpace();
   const insets = useSafeAreaInsets();
@@ -22,7 +24,7 @@ export default function TabHint({ id, palette, hidden }: { id: HintId; palette: 
   const reader = id === 'read' || id === 'fasila';
   const side = reader ? column : 0;
   const bottom = useImmersive() && reader ? tabBarBottom(insets.bottom) : space;
-  if (hidden || !toured || !focused || seen.includes(id)) return null;
+  if (hidden || !welcomed || !focused || seen.includes(id)) return null;
   const close = () => setSeen([...hintsSeen.get().filter(item => item !== id), id]);
   return (
     <Animated.View entering={FadeIn.duration(400).delay(600)} exiting={FadeOut.duration(200)} pointerEvents="box-none"

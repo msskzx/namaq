@@ -3,7 +3,6 @@ import { INTERESTS } from '@shared/interests';
 import type { AppHadith } from '@shared/hadith';
 import units from '@shared/data/hadith/units.json';
 import { LATER_BOOKS, LATER_CARDS, LATER_QUIZZES, forPhone, nowPage, phoneHadith } from './later';
-import { TOUR_STEPS } from './tour';
 import { SOLO_KINDS } from './quiz';
 
 describe('release-2 items stay off the phone', () => {
@@ -35,8 +34,7 @@ describe('release-2 items stay off the phone', () => {
     }
   });
 
-  it.skipIf(nowPage('/prophets'))('keep the prophet stories page out of the first-launch tour and its feed cards off, while its quiz stays', () => {
-    expect(TOUR_STEPS).not.toContain('timeline');
+  it.skipIf(nowPage('/prophets'))('keep the prophet stories feed cards off, while its quiz stays', () => {
     expect(SOLO_KINDS).toContain('PROPHET_STORY');
     expect(INTERESTS.map(forPhone).find(interest => interest.id === 'prophets')).toMatchObject({ cards: [], quizzes: ['PROPHET_STORY'] });
   });

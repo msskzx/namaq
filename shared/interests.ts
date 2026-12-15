@@ -69,7 +69,7 @@ export const pickedInterests = {
   read: picked.read, subscribe: picked.subscribe, server: () => [] as readonly string[],
   write: (list: readonly string[]) => picked.write(JSON.stringify(INTERESTS.filter(interest => list.includes(interest.id)).map(interest => interest.id))),
 };
-export const interestsAsked = { read: asked.read, subscribe: asked.subscribe, server: () => true, write: () => asked.write('1') };
+export const interestsAsked = { read: asked.read, subscribe: asked.subscribe, server: () => true, write: () => asked.write('1'), again: () => asked.write('0') };
 export const surpriseMe = { read: surprise.read, subscribe: surprise.subscribe, server: () => true, write: (on: boolean) => surprise.write(on ? '1' : '0') };
 
 export const toggledInterest = (list: readonly string[], id: string) => (list.includes(id) ? list.filter(other => other !== id) : [...list, id]);

@@ -14,7 +14,7 @@ export const returningUser = (now = Date.now()): Seed => ({
 });
 
 type Fixtures = {
-  /** Keys to put in localStorage before the page loads. The tour is marked seen unless `tour-seen` is set to null, and the interests asked unless `interests-asked` is. */
+  /** Keys to put in localStorage before the page loads. The welcome is marked done unless `interests-asked` is set to null. */
   seed: Seed;
   /** Uncaught errors and console errors; each test fails if any are left at the end. */
   errors: string[];
@@ -53,7 +53,9 @@ export const test = base.extend<Fixtures>({
   }, { auto: true }],
   page: async ({ page, seed }, use) => {
     const { interests, ...rest } = seed;
-    const values = { 'tour-seen': true, 'interests-asked': '1', ...rest, 'interest-items': typeof interests === 'string' ? JSON.stringify(seedItems(JSON.parse(interests))) : '[]' };
+    const fresh = rest['interests-asked'] === null;
+    const items = typeof interests === 'string' ? JSON.stringify(seedItems(JSON.parse(interests))) : fresh ? null : '[]';
+    const values = { 'interests-asked': '1', ...rest, 'interest-items': items };
     await page.addInitScript(entries => {
       if (sessionStorage.getItem('e2e-seeded')) return;
       sessionStorage.setItem('e2e-seeded', '1');

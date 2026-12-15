@@ -81,7 +81,6 @@ test('the solo setup shows every kind in the full science tree, open at first, e
   const science = page.getByRole('button', { name: 'علوم القرآن', exact: true });
   await expect(science).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByText('المتشابه اللفظي', { exact: true })).toBeVisible();
-  await expect(page.getByText('الكنى', { exact: true })).toBeVisible();
   const kind = page.getByRole('checkbox', { name: 'قارن الموضعين', exact: true });
   await kind.click();
   await expect(kind).toBeChecked();

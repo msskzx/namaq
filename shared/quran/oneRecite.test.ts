@@ -8,7 +8,6 @@ const ENTRY = [...['src', 'mobile/src'].flatMap(side => ['useRecite.ts', 'Recite
 const PARTS = ['src/app/quran/read/useWriteBoxes.tsx', 'mobile/src/lib/useWriteBoxes.tsx'];
 const ALLOWED: Record<string, string> = {
   'src/components/homepage/Tour.tsx': 'the first-launch tour plays a recitation by itself, no controls',
-  'mobile/src/components/Tour.tsx': 'the first-launch tour plays a recitation by itself, no controls',
 };
 
 const GRADES_TYPED = /from\s*['"]@shared\/quiz\/(feedback|compareAnswers|branchAnswers|writeBlanks)['"]|\b(gradedTree|compareCorrections|gradeTreeAnswers)\b/;

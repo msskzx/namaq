@@ -3,12 +3,12 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Check, CheckCheck, Pencil, RotateCcw, Sparkles } from 'lucide-react-native';
 import { newVisit } from '@shared/feedSeen';
-import { CARD_NAMES, DAILY_SECTION, DAILY_TOPICS, FIRST_ITEMS, INTERESTS, interestsAsked, narrowedInterests, pickedItems, SECTIONS, surpriseMe, type ItemKind } from '@shared/interests';
+import { CARD_NAMES, DAILY_SECTION, DAILY_TOPICS, FIRST_ITEMS, INTERESTS, narrowedInterests, pickedItems, SECTIONS, surpriseMe, type ItemKind } from '@shared/interests';
 import { FEED_QUIZ_NAMES, type FeedKind } from '@shared/quiz/feedQuiz';
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
 import Toggle from '@/ui/Toggle';
-import Sheet, { FullScreen } from '@/ui/Sheet';
+import Sheet from '@/ui/Sheet';
 import Button, { Row } from '@/ui/Button';
 import SettingRow from '@/ui/SettingRow';
 import type { Palette } from '@/lib/theme';
@@ -29,7 +29,7 @@ export const INTEREST_TREE: readonly TreeSection<ItemKind>[] = [
     })),
   })),
 ];
-const EVERY_ITEM = INTEREST_TREE.flatMap(section => [...(section.leaves ?? []), ...section.branches.flatMap(branch => branch.leaves)]).map(leaf => leaf.key);
+export const EVERY_ITEM = INTEREST_TREE.flatMap(section => [...(section.leaves ?? []), ...section.branches.flatMap(branch => branch.leaves)]).map(leaf => leaf.key);
 
 export const toggledItem = (list: readonly ItemKind[], kind: ItemKind) => (list.includes(kind) ? list.filter(other => other !== kind) : [...list, kind]);
 
@@ -38,13 +38,17 @@ export const interestsLabel = (picked: readonly ItemKind[]) => {
   return names.length ? names.join('، ') : 'الكل';
 };
 
-export function InterestPicker({ palette }: { palette: Palette }) {
+export function InterestTree({ palette }: { palette: Palette }) {
   const picked = usePicked();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const toggle = (id: string) => setOpen(now => new Set(now.has(id) ? [...now].filter(each => each !== id) : [...now, id]));
+  return <SectionsTree sections={INTEREST_TREE} open={open} onToggle={toggle} counted picked={picked} onPick={kind => pickedItems.write(toggledItem(picked, kind))} palette={palette} />;
+}
+
+export function InterestPicker({ palette }: { palette: Palette }) {
   return (
     <View style={{ gap: 14 }}>
-      <SectionsTree sections={INTEREST_TREE} open={open} onToggle={toggle} counted picked={picked} onPick={kind => pickedItems.write(toggledItem(picked, kind))} palette={palette} />
+      <InterestTree palette={palette} />
       <Row>
         <Button grow Icon={CheckCheck} label="اختر الكل" onPress={() => pickedItems.write(EVERY_ITEM)} />
         <Button grow Icon={RotateCcw} label="استعمل المقترح" onPress={() => pickedItems.write(FIRST_ITEMS)} />
@@ -89,22 +93,6 @@ export function InterestsSetting({ palette }: { palette: Palette }) {
       </SettingRow>
       <SurpriseToggle palette={palette} />
     </View>
-  );
-}
-
-export function InterestsWelcome({ palette }: { palette: Palette }) {
-  const asked = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
-  const [open, setOpen] = useState(!asked);
-  if (asked && !open) return null;
-  const done = () => { interestsAsked.write(); setOpen(false); newVisit(); };
-  return (
-    <FullScreen open={open} onClose={done} title="ماذا تحب أن يظهر لك؟" end="إنهاء" palette={palette}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
-        <Text style={{ color: palette.muted, fontSize: 16, lineHeight: 26, textAlign: 'right' }}>اخترنا لك ما يناسب البداية. افتح أي قسم لتغيّره.</Text>
-        <InterestPicker palette={palette} />
-        <Button variant="primary" Icon={Check} label="ابدأ" onPress={done} />
-      </ScrollView>
-    </FullScreen>
   );
 }
 

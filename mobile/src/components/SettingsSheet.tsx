@@ -9,8 +9,9 @@ import Card from '@/ui/Card';
 import SettingRow from '@/ui/SettingRow';
 import { THEME_TILES, currentTile } from '@shared/cardTint';
 import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
+import { interestsAsked } from '@shared/interests';
 import { GestureSettings } from './ReaderSheets';
-import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, themeChoice, tourSeen } from '@/lib/settings';
+import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, themeChoice } from '@/lib/settings';
 import { isTablet } from '@/ui/column';
 import Toggle from '@/ui/Toggle';
 import { MemorizedSetting } from './Memorized';
@@ -68,10 +69,10 @@ export default function SettingsSheet({ open, onClose, palette }: { open: boolea
           <HapticsSetting palette={palette} />
         </Card>
         <Card palette={palette} pad={[0, 14]}>
-          <Pressable onPress={() => { onClose(); later.after(REPLAY_AFTER, () => { hintsSeen.set([]); tourSeen.set(false); }); }} accessibilityRole="button" accessibilityLabel="الجولة التعريفية"
+          <Pressable onPress={() => { onClose(); later.after(REPLAY_AFTER, () => { hintsSeen.set([]); interestsAsked.again(); }); }} accessibilityRole="button" accessibilityLabel="اعرض الترحيب من جديد"
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderColor: `${palette.rule}55`, opacity: pressed ? 0.6 : 1 })}>
             <Play size={20} color={palette.ink} />
-            <Text style={{ flex: 1, color: palette.ink, fontSize: 16 }}>الجولة التعريفية</Text>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 16 }}>اعرض الترحيب من جديد</Text>
           </Pressable>
           {links.map((link, i) => (
             <Pressable key={link.href} onPress={() => { onClose(); goTo(link.href); }} accessibilityRole="link" accessibilityLabel={link.label}

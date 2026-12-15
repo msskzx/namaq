@@ -30,7 +30,6 @@ export async function launch(baseURL) {
   await context.addInitScript(() => {
     if (sessionStorage.getItem('phone-seeded')) return;
     sessionStorage.setItem('phone-seeded', '1');
-    localStorage.setItem('tour-seen', 'true');
     localStorage.setItem('interests-asked', '1');
   });
   const page = await context.newPage();

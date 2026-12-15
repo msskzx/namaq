@@ -22,7 +22,7 @@ test('a party quiz: host and guest join, answer each question and see the final 
   const server = new PartyServer();
   await server.attach(page.context());
   const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });
-  await guestContext.addInitScript(() => localStorage.setItem('tour-seen', 'true'));
+  await guestContext.addInitScript(() => localStorage.setItem('interests-asked', '1'));
   await server.attach(guestContext);
   const guest = await guestContext.newPage();
   guest.on('pageerror', error => errors.push(`guest pageerror: ${error.message}`));
@@ -73,7 +73,7 @@ test('a party of recited ayat: each player writes the ayah with the pen, and the
   const server = new PartyServer('recite');
   await server.attach(page.context());
   const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });
-  await guestContext.addInitScript(() => localStorage.setItem('tour-seen', 'true'));
+  await guestContext.addInitScript(() => localStorage.setItem('interests-asked', '1'));
   await server.attach(guestContext);
   const guest = await guestContext.newPage();
   guest.on('pageerror', error => errors.push(`guest pageerror: ${error.message}`));
@@ -113,7 +113,7 @@ test('a party question looked up: the look opens the graph, a right answer after
   const server = new PartyServer('ties');
   await server.attach(page.context());
   const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });
-  await guestContext.addInitScript(() => localStorage.setItem('tour-seen', 'true'));
+  await guestContext.addInitScript(() => localStorage.setItem('interests-asked', '1'));
   await server.attach(guestContext);
   const guest = await guestContext.newPage();
   guest.on('pageerror', error => errors.push(`guest pageerror: ${error.message}`));
@@ -156,7 +156,7 @@ test('a party player who ends mid-question is asked first, and «اخرج» leav
   const server = new PartyServer('ties');
   await server.attach(page.context());
   const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });
-  await guestContext.addInitScript(() => localStorage.setItem('tour-seen', 'true'));
+  await guestContext.addInitScript(() => localStorage.setItem('interests-asked', '1'));
   await server.attach(guestContext);
   const guest = await guestContext.newPage();
   guest.on('pageerror', error => errors.push(`guest pageerror: ${error.message}`));
@@ -195,7 +195,7 @@ test('a party player may send no answer, and the reveal says so', async ({ page,
   const server = new PartyServer('ties');
   await server.attach(page.context());
   const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });
-  await guestContext.addInitScript(() => localStorage.setItem('tour-seen', 'true'));
+  await guestContext.addInitScript(() => localStorage.setItem('interests-asked', '1'));
   await server.attach(guestContext);
   const guest = await guestContext.newPage();
   guest.on('pageerror', error => errors.push(`guest pageerror: ${error.message}`));
@@ -234,7 +234,7 @@ test('a party asks «أين كانت؟» on the map: the host alone waits for pl
   await expect.poll(() => server.state?.settings.topics).toEqual(['ATLAS_WHERE']);
 
   const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' });
-  await guestContext.addInitScript(() => localStorage.setItem('tour-seen', 'true'));
+  await guestContext.addInitScript(() => localStorage.setItem('interests-asked', '1'));
   await server.attach(guestContext);
   const guest = await guestContext.newPage();
   guest.on('pageerror', error => errors.push(`guest pageerror: ${error.message}`));

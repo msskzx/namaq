@@ -1785,8 +1785,8 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   useOnChange([], () => warmFeed(day, memorized && questions ? memorized : null));
   const frozen = useMemo(() => ({ picked, surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const { active, others } = useMemo(() => {
-    if (only) return { active: INTERESTS.filter(interest => interest.id === only).map(forPhone), others: [] };
     const chosen = narrowedInterests(frozen.picked);
+    if (only) return { active: (chosen.some(interest => interest.id === only) ? chosen : INTERESTS).filter(interest => interest.id === only).map(forPhone), others: [] };
     const chosenIds = new Set(chosen.map(interest => interest.id));
     return { active: chosen.map(forPhone), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosenIds.has(interest.id)).map(forPhone) : [] };
   }, [frozen, only]);
