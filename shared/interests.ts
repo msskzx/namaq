@@ -141,12 +141,12 @@ export const pickedItems = {
   write: (list: readonly ItemKind[]) => items.write(JSON.stringify((Object.keys(FIRST_PICKS) as ItemKind[]).filter(kind => list.includes(kind)))),
 };
 
-export const narrowedInterests = (list: readonly ItemKind[], kinds: (interest: Interest) => boolean = () => true) => {
-  const usable = INTERESTS.filter(kinds);
-  const narrowed = usable.map(interest => ({ ...interest, cards: interest.cards.filter(kind => list.includes(kind)), quizzes: interest.quizzes.filter(kind => (list as readonly string[]).includes(kind)) }))
-    .filter(interest => interest.cards.length + interest.quizzes.length);
-  return narrowed.length ? narrowed : usable;
-};
-export const withoutItems = (list: readonly ItemKind[], gone: readonly ItemKind[]) => list.filter(kind => !gone.includes(kind));
+export const ALL_ITEMS = Object.keys(FIRST_PICKS) as ItemKind[];
+export const narrowedInterests = (list: readonly ItemKind[]) => (list.length
+  ? INTERESTS.map(interest => ({ ...interest, cards: interest.cards.filter(kind => list.includes(kind)), quizzes: interest.quizzes.filter(kind => (list as readonly string[]).includes(kind)) }))
+    .filter(interest => interest.cards.length + interest.quizzes.length)
+  : INTERESTS);
+export const withoutItems = (list: readonly ItemKind[], gone: readonly ItemKind[]) => (list.length ? list : ALL_ITEMS).filter(kind => !gone.includes(kind));
 export const withItems = (list: readonly ItemKind[], more: readonly ItemKind[]) => [...list, ...more.filter(kind => !list.includes(kind))];
+export const toggledItem = (list: readonly ItemKind[], kind: ItemKind) => (list.length && !list.includes(kind) ? [...list, kind] : withoutItems(list, [kind]));
 export const dailyOn = (list: readonly ItemKind[], kind: DailyKind) => !list.length || list.includes(kind);

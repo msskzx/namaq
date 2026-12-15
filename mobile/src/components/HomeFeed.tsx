@@ -1790,7 +1790,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     const chosenIds = new Set(chosen.map(interest => interest.id));
     return { active: chosen.map(forPhone), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosenIds.has(interest.id)).map(forPhone) : [] };
   }, [frozen, only]);
-  const step = Math.max(1, Math.ceil(STEP_CARDS / (active.length + (others.length ? 1 : 0))));
+  const step = Math.max(1, Math.ceil(STEP_CARDS / Math.max(1, active.length + (others.length ? 1 : 0))));
   useOnChange([nearEnd], () => {
     if (nearEnd && drawn) whenAllCome(turns, () => setMore(now => ({ view, batches: (now.view === view && now.batches ? now.batches : step) + step })));
   });
@@ -1876,7 +1876,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
         kind: slot.kind, item, interest: slot.interest, surprise: slot.surprise,
         notMine: only || !showing.has(slot.interest) || showing.size === 1 ? undefined : () => {
           const now = pickedItems.read();
-          const gone = itemsOfInterest(interestById(slot.interest)!).filter(kind => now.includes(kind));
+          const gone = itemsOfInterest(interestById(slot.interest)!).filter(kind => !now.length || now.includes(kind));
           setRemoved({ visit, keys: new Map([...removedKeys, [key, gone]]) });
           pickedItems.write(withoutItems(now, gone));
         },

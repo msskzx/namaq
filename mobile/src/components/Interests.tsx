@@ -3,7 +3,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Check, CheckCheck, Pencil, RotateCcw, Sparkles } from 'lucide-react-native';
 import { newVisit } from '@shared/feedSeen';
-import { CARD_NAMES, DAILY_SECTION, DAILY_TOPICS, FIRST_ITEMS, INTERESTS, narrowedInterests, pickedItems, SECTIONS, surpriseMe, type ItemKind } from '@shared/interests';
+import { ALL_ITEMS, CARD_NAMES, DAILY_SECTION, DAILY_TOPICS, FIRST_ITEMS, INTERESTS, narrowedInterests, pickedItems, SECTIONS, surpriseMe, toggledItem, type ItemKind } from '@shared/interests';
 import { FEED_QUIZ_NAMES, type FeedKind } from '@shared/quiz/feedQuiz';
 import { Text } from '@/ui/Text';
 import Chip from '@/ui/Chip';
@@ -31,7 +31,6 @@ export const INTEREST_TREE: readonly TreeSection<ItemKind>[] = [
 ];
 export const EVERY_ITEM = INTEREST_TREE.flatMap(section => [...(section.leaves ?? []), ...section.branches.flatMap(branch => branch.leaves)]).map(leaf => leaf.key);
 
-export const toggledItem = (list: readonly ItemKind[], kind: ItemKind) => (list.includes(kind) ? list.filter(other => other !== kind) : [...list, kind]);
 
 export const interestsLabel = (picked: readonly ItemKind[]) => {
   const names = INTEREST_TREE.filter(section => [...(section.leaves ?? []), ...section.branches.flatMap(branch => branch.leaves)].some(leaf => picked.includes(leaf.key))).map(section => section.name);
@@ -42,7 +41,7 @@ export function InterestTree({ palette }: { palette: Palette }) {
   const picked = usePicked();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const toggle = (id: string) => setOpen(now => new Set(now.has(id) ? [...now].filter(each => each !== id) : [...now, id]));
-  return <SectionsTree sections={INTEREST_TREE} open={open} onToggle={toggle} counted picked={picked} onPick={kind => pickedItems.write(toggledItem(picked, kind))} palette={palette} />;
+  return <SectionsTree sections={INTEREST_TREE} open={open} onToggle={toggle} counted picked={picked.length ? picked : ALL_ITEMS} onPick={kind => pickedItems.write(toggledItem(picked, kind))} palette={palette} />;
 }
 
 export function InterestPicker({ palette }: { palette: Palette }) {

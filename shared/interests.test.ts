@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FEED_QUIZ_KINDS } from './quiz/feedQuiz';
-import { activeInterests, FEED_CARD_KINDS, FIRST_ITEMS, FIRST_PICKS, INTERESTS, interestOf, narrowedInterests, pickedInterests, pickedItems, SECTIONS, restoredInterest, surpriseMe, toggledInterest, UNPLACED_QUIZ_KINDS, withItems, withoutItems } from './interests';
+import { ALL_ITEMS, activeInterests, FEED_CARD_KINDS, FIRST_ITEMS, FIRST_PICKS, INTERESTS, interestOf, narrowedInterests, pickedInterests, pickedItems, SECTIONS, restoredInterest, surpriseMe, toggledInterest, toggledItem, UNPLACED_QUIZ_KINDS, withItems, withoutItems } from './interests';
 
 describe('interests', () => {
   beforeEach(() => localStorage.clear());
@@ -48,12 +48,20 @@ describe('interests', () => {
     expect(pickedItems.read()).toEqual([]);
   });
 
-  it('shows of each interest only its picked cards and questions, and everything when nothing is picked', () => {
+  it('shows of each interest only its picked cards and questions, everything when nothing is picked, and no science when only «كل يوم» is', () => {
     const shown = narrowedInterests(['pair', 'SIRA']);
     expect(shown.map(interest => [interest.id, interest.cards, interest.quizzes])).toEqual([['mutashabih', ['pair'], []], ['sira', [], ['SIRA']]]);
     expect(narrowedInterests([]).length).toBe(INTERESTS.length);
+    expect(narrowedInterests(['juz', 'continue'])).toEqual([]);
     expect(withoutItems(['pair', 'tree', 'SIRA'], ['pair', 'tree'])).toEqual(['SIRA']);
     expect(withItems(['SIRA'], ['SIRA', 'pair'])).toEqual(['SIRA', 'pair']);
+  });
+
+  it('reads an empty pick list as everything, so taking one out leaves all the rest', () => {
+    expect(withoutItems([], ['pair'])).toEqual(ALL_ITEMS.filter(kind => kind !== 'pair'));
+    expect(toggledItem([], 'pair')).toEqual(ALL_ITEMS.filter(kind => kind !== 'pair'));
+    expect(toggledItem(['SIRA'], 'pair')).toEqual(['SIRA', 'pair']);
+    expect(toggledItem(['SIRA', 'pair'], 'pair')).toEqual(['SIRA']);
   });
 
   it('has «فاجئني» on until it is turned off', () => {
