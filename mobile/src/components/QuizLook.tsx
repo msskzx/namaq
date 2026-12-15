@@ -8,6 +8,7 @@ import Card, { UnderCard, useCardRow } from '@/ui/Card';
 import { ScrollView, View } from 'react-native';
 import { BookOpenCheck, BookSearch, Check } from 'lucide-react-native';
 import type { QuizLook } from '@shared/quiz/choiceKinds';
+import type { PersonMark } from '@/components/PersonView';
 import { LOOKED_POINTS, POINTS } from '@shared/quiz/score';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
@@ -25,7 +26,11 @@ import { searchForty } from '@shared/hadith';
 import { FORTY, fortyEntry } from '@/lib/hadith';
 import { FortyHadith } from '@/components/FortyHadith';
 import { NasabTree } from '@/components/NasabTree';
-import { PersonPage } from '@/components/PersonView';
+import { PersonHero, PersonPage, Virtues } from '@/components/PersonView';
+import LifeTimeline from '@/components/LifeTimeline';
+import { personLife } from '@/lib/life';
+import { tiesOf } from '@/components/TiesRing';
+import { TieSaying } from '@/components/TieSheet';
 import { openPerson } from '@/lib/ways';
 import { StoryView } from '@/components/StoryView';
 import { BattleView } from '@/components/BattleView';
@@ -195,6 +200,40 @@ function LookViewOf({ look, shown, palette }: { look: QuizLook; shown: boolean; 
   }
   look satisfies never;
   return null;
+}
+
+function PersonSpot({ slug, mark, palette }: { slug: string; mark?: PersonMark; palette: Palette }) {
+  const person = findPerson(slug);
+  if (!person) return null;
+  if (mark?.virtue !== undefined) return <Card palette={palette} pad={0} gap={0}><Virtues person={person} palette={palette} marked={mark.virtue} only /></Card>;
+  if (mark?.life !== undefined) return <Card palette={palette}><LifeTimeline items={personLife(person)} palette={palette} inCard marked={mark.life} /></Card>;
+  const tie = mark?.tie === undefined ? undefined : tiesOf(slug).flatMap(group => group.ties).find(each => each.to === mark.tie);
+  if (tie) return <Card palette={palette}><TieSaying tie={tie} palette={palette} /></Card>;
+  return <PersonHero person={person} palette={palette} linked={false} />;
+}
+
+function SpotOf({ look, palette }: { look: QuizLook; palette: Palette }): React.ReactNode {
+  switch (look.view) {
+    case 'person': return <PersonSpot slug={look.slug} mark={look.mark} palette={palette} />;
+    case 'page': return look.mark ? <AyatLook keys={[look.mark]} mark={look.mark} palette={palette} /> : null;
+    case 'order': return look.mark ? <OrderList shown={orderInJuz(orderSurahList(), look.juz).filter(each => each.surah === look.mark)} palette={palette} /> : null;
+    case 'hadith': { const entry = look.mark === undefined ? undefined : fortyEntry(look.mark); return entry ? <FortyHadith entry={entry} palette={palette} /> : null; }
+    case 'sahih': {
+      const kitab = SAHIH[look.book].kitabs.find(each => each.n === look.mark);
+      return kitab ? <Card palette={palette} pad={[10, 14]}><Text style={{ color: palette.ink, fontSize: 17, textAlign: 'right' }}>{kitab.title}</Text></Card> : null;
+    }
+    case 'tuhfa': {
+      const chapter = TUHFA.find(each => each.verses.some(verse => verse.number === look.mark));
+      return chapter ? <TuhfaVerses verses={chapter.verses.filter(verse => verse.number === look.mark)} marked={look.mark} palette={palette} /> : null;
+    }
+    case 'battle': { const battle = battleOf(look.slug); return battle ? <View style={{ gap: 14 }}><BattleView battle={battle} palette={palette} brief /></View> : null; }
+    case 'story': return null;
+    default: return <LookViewOf look={look} shown palette={palette} />;
+  }
+}
+
+export function LookSpot({ look, palette }: { look: QuizLook; palette: Palette }) {
+  return <NoShare.Provider value><AyahMenuContext.Provider value={null}><SpotOf look={look} palette={palette} /></AyahMenuContext.Provider></NoShare.Provider>;
 }
 
 const PlaceStack = ({ children }: { children: React.ReactNode }) => <View style={{ alignItems: 'flex-start' }}>{children}</View>;

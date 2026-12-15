@@ -45,7 +45,7 @@ export function aimQuestion(surah: number, random: Random): ChoiceQuestion {
     choices: shuffle(offered, random).map(n => ({ value: String(n), labelArabic: aimChoice(n) })),
     correctAnswer: String(surah),
     whereOf: Object.fromEntries(offered.map(n => [String(n), `مقصود سورة ${SURAH_NAMES[n]}`])),
-    look: { view: 'order', juz: juzOfSurahs([surah]) },
+    look: { view: 'order', juz: juzOfSurahs([surah]), mark: surah },
     sources: offered.map(n => orderCiteSource(ORDER_AIMS[n].src)),
     evidence: { claimKeys: [] },
   };

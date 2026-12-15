@@ -16,7 +16,7 @@ import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settin
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
 import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
-import { LookButton, LookedNote, LookView, PageSheet, usePageSheet } from '@/components/QuizLook';
+import { LookButton, LookedNote, LookSpot, PageSheet, PlaceButton, usePageSheet } from '@/components/QuizLook';
 import ModalBar, { useLeave } from '@/ui/ModalBar';
 import { LinksOff } from '@/lib/linksOff';
 import Toggle from '@/ui/Toggle';
@@ -397,7 +397,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
         : isAyahChoice(question) ? <RoomChoice question={question} picked={typeof view.answer === 'string' ? view.answer : ''} shown palette={palette} scroll={false} written={Array.isArray(view.answer) ? view.answer : null} />
         : <>
           <Choices question={question} answer={view.answer} revealed onPick={() => {}} palette={palette} />
-          {question.look && <View style={{ paddingHorizontal: 16 }}><LookView look={question.look} shown palette={palette} /></View>}
+          {question.look && <View style={{ paddingHorizontal: 16, gap: 12 }}><LookSpot look={question.look} palette={palette} /><PlaceButton look={question.look} palette={palette} /></View>}
         </>}
       {view.result && (
         <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '600', textAlign: 'right', paddingHorizontal: 16 }}>
@@ -468,7 +468,7 @@ function FinalResults({ view, send, palette }: { view: PartyView; send: SendActi
         : isAyahChoice(question) ? <RoomChoice question={question} picked={typeof entry.answer === 'string' ? entry.answer : ''} shown palette={palette} scroll={false} written={Array.isArray(entry.answer) ? entry.answer : null} />
         : <>
           <Choices question={question} answer={entry.answer} revealed onPick={() => {}} palette={palette} />
-          {question.look && <LookView look={question.look} shown palette={palette} />}
+          {question.look && <><LookSpot look={question.look} palette={palette} /><PlaceButton look={question.look} palette={palette} /></>}
         </>)}
       {view.you === view.hostId && <View style={{ alignItems: 'flex-start' }}><Button big variant="primary" Icon={RotateCcw} label="اختبار آخر بالفريق نفسه" onPress={() => send({ type: 'again' })} /></View>}
     </ScrollView>

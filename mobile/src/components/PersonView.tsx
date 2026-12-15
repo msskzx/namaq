@@ -84,11 +84,12 @@ function PageOf({ fact, palette }: { fact: PersonFact; palette: Palette }) {
   return <SourceLine named={books} sources={books} label={pageLabel(fact.refs)} palette={palette} small />;
 }
 
-function VirtueList({ person, palette, marked }: { person: AppPerson; palette: Palette; marked?: number }) {
+function VirtueList({ person, palette, marked, only = false }: { person: AppPerson; palette: Palette; marked?: number; only?: boolean }) {
   const names = namesOf(person);
-  const groups = virtueGroups(person.virtues).map(group => ({ ...group, items: group.items.filter(({ fact }) => !fact.sahih) })).filter(group => group.items.length);
+  const kept = (at: number) => !only || at === marked;
+  const groups = virtueGroups(person.virtues).map(group => ({ ...group, items: group.items.filter(({ fact, at }) => !fact.sahih && kept(at)) })).filter(group => group.items.length);
   const sahih = onePerHadith(virtueGroups(person.virtues).flatMap(group => group.items.filter(({ fact }) => fact.sahih).map(item => ({ ...item, prophet: group.by === PROPHET_SAYS })))
-    .sort((a, b) => Number(b.prophet) - Number(a.prophet) || a.at - b.at));
+    .sort((a, b) => Number(b.prophet) - Number(a.prophet) || a.at - b.at)).filter(({ at, also }) => kept(at) || also.includes(marked ?? -1));
   const prophet = groups.find(group => group.by === PROPHET_SAYS);
   return <>
     {prophet && (
@@ -113,10 +114,10 @@ function VirtueList({ person, palette, marked }: { person: AppPerson; palette: P
   </>;
 }
 
-export function Virtues({ person, palette, marked }: { person: AppPerson; palette: Palette; marked?: number }) {
+export function Virtues({ person, palette, marked, only = false }: { person: AppPerson; palette: Palette; marked?: number; only?: boolean }) {
   return <>
-    <VirtueList person={person} palette={palette} marked={marked} />
-    <Credit facts={person.virtues} palette={palette} />
+    <VirtueList person={person} palette={palette} marked={marked} only={only} />
+    <Credit facts={only && marked !== undefined ? [person.virtues[marked]] : person.virtues} palette={palette} />
   </>;
 }
 
