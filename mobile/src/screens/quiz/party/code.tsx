@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useRef, useState } from 'react';
+import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -15,7 +16,7 @@ import { QUIZ_LENGTHS, RANGED_TOPICS, type QuizTopic } from '@shared/quiz/settin
 import { CHOICE_KINDS } from '@shared/quiz/kinds';
 import type { ChoiceQuestion, QuizLook } from '@shared/quiz/choiceKinds';
 import QuizChoice, { QuizPrompt } from '@/components/QuizChoice';
-import { LookButton, LookedNote, LookView, PageSheet, usePageSheet } from '@/components/QuizLook';
+import { LookButton, LookedNote, LookSpot, PageSheet, PlaceButton, usePageSheet } from '@/components/QuizLook';
 import ModalBar, { useLeave } from '@/ui/ModalBar';
 import { LinksOff } from '@/lib/linksOff';
 import Toggle from '@/ui/Toggle';
@@ -50,6 +51,9 @@ type QuestionChoice = { value: string; labelArabic: string };
 
 type SendAction = (action: PlayerAction) => void;
 const SKIPPED = '';
+const GAIN_GROW = 600;
+const GAIN_HOLD = 400;
+const GAIN_SETTLE = 600;
 
 const OpenAyah = createContext<(key: string) => void>(() => {});
 
@@ -108,6 +112,21 @@ function Countdown({ deadline, total, offset, palette, big }: { deadline: number
   );
 }
 
+function ScoreGain({ palette }: { palette: Palette }) {
+  const still = useReducedMotion();
+  const grown = useSharedValue(still ? 1 : 0);
+  const settled = useSharedValue(0);
+  useOnChange([still], () => {
+    if (!still) grown.set(withTiming(1, { duration: GAIN_GROW }));
+    settled.set(withDelay((still ? 0 : GAIN_GROW) + GAIN_HOLD, withTiming(1, { duration: GAIN_SETTLE })));
+  });
+  const style = useAnimatedStyle(() => ({
+    width: `${grown.get() * 100}%`,
+    backgroundColor: interpolateColor(settled.get(), [0, 1], [palette.ink, palette.scoreBar]),
+  }));
+  return <Animated.View style={[{ height: '100%' }, style]} />;
+}
+
 function Leaderboard({ players, you, palette, final, answering }: { players: PlayerView[]; you: string; palette: Palette; final?: boolean; answering?: boolean }) {
   const ranked = leaderboard(players);
   const top = Math.max(1, ...ranked.map(player => player.score));
@@ -126,13 +145,13 @@ function Leaderboard({ players, you, palette, final, answering }: { players: Pla
                 <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16, flexShrink: 1 }}>{player.name}</Text>
                 {answering && (player.submitted ? <CircleCheck size={16} color={palette.green} accessibilityLabel="أجاب" /> : <LoadingDots />)}
               </View>
-              <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: palette.rule }}>
-                <View style={{ width: `${(earlier / top) * 100}%`, backgroundColor: palette.green, opacity: final ? 1 : 0.5 }} />
-                {!final && !!player.earned && <View style={{ width: `${(player.earned / top) * 100}%`, backgroundColor: player.looked ? palette.amber : palette.green }} />}
+              <View style={{ flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.paper }}>
+                <View style={{ width: `${(earlier / top) * 100}%`, backgroundColor: palette.scoreBar }} />
+                {!final && !!player.earned && <View style={{ width: `${(player.earned / top) * 100}%` }}><ScoreGain key={player.score} palette={palette} /></View>}
               </View>
             </View>
-            {player.earned !== null && !final && player.looked && <Search size={14} color={palette.amber} accessibilityLabel="بحث عن الجواب" />}
-            {player.earned !== null && !final && <Text style={{ color: !player.earned ? palette.muted : player.looked ? palette.amber : palette.green, fontSize: 14 }}>{`+${num(player.earned)}`}</Text>}
+            {player.earned !== null && !final && player.looked && <Search size={14} color={palette.muted} accessibilityLabel="بحث عن الجواب" />}
+            {player.earned !== null && !final && <Text style={{ color: player.earned ? palette.green : palette.muted, fontSize: 14 }}>{`+${num(player.earned)}`}</Text>}
             <Text style={{ color: palette.ink, fontWeight: '700', minWidth: 28, textAlign: 'left' }}>{num(player.score)}</Text>
           </View>
         );
@@ -378,7 +397,7 @@ function QuestionStage({ view, send, offset, palette }: { view: PartyView; send:
         : isAyahChoice(question) ? <RoomChoice question={question} picked={typeof view.answer === 'string' ? view.answer : ''} shown palette={palette} scroll={false} written={Array.isArray(view.answer) ? view.answer : null} />
         : <>
           <Choices question={question} answer={view.answer} revealed onPick={() => {}} palette={palette} />
-          {question.look && <View style={{ paddingHorizontal: 16 }}><LookView look={question.look} shown palette={palette} /></View>}
+          {question.look && <View style={{ paddingHorizontal: 16, gap: 12 }}><LookSpot look={question.look} palette={palette} /><PlaceButton look={question.look} palette={palette} /></View>}
         </>}
       {view.result && (
         <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '600', textAlign: 'right', paddingHorizontal: 16 }}>
@@ -449,7 +468,7 @@ function FinalResults({ view, send, palette }: { view: PartyView; send: SendActi
         : isAyahChoice(question) ? <RoomChoice question={question} picked={typeof entry.answer === 'string' ? entry.answer : ''} shown palette={palette} scroll={false} written={Array.isArray(entry.answer) ? entry.answer : null} />
         : <>
           <Choices question={question} answer={entry.answer} revealed onPick={() => {}} palette={palette} />
-          {question.look && <LookView look={question.look} shown palette={palette} />}
+          {question.look && <><LookSpot look={question.look} palette={palette} /><PlaceButton look={question.look} palette={palette} /></>}
         </>)}
       {view.you === view.hostId && <View style={{ alignItems: 'flex-start' }}><Button big variant="primary" Icon={RotateCcw} label="اختبار آخر بالفريق نفسه" onPress={() => send({ type: 'again' })} /></View>}
     </ScrollView>

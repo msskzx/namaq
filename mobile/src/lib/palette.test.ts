@@ -119,3 +119,13 @@ describe('the lint rule and the palette agree on which colours are text', () => 
     expect([...linted].sort()).toEqual([...TEXT_TOKENS].sort());
   });
 });
+
+describe('the party score bar: earlier points in one colour, the new points flash in ink first (owner 2026-12-15, WCAG 1.4.11)', () => {
+  it('draws the bar at 3:1 or more from the empty track, and the flash at 3:1 or more from the bar', () => {
+    const faint = PALETTES.flatMap(({ name, palette }) => [
+      contrastRatio(palette.scoreBar, palette.paper) < WCAG_1_4_11_NON_TEXT_MINIMUM ? [`${name}: scoreBar ${palette.scoreBar} on paper ${palette.paper}`] : [],
+      contrastRatio(palette.ink, palette.scoreBar) < WCAG_1_4_11_NON_TEXT_MINIMUM ? [`${name}: ink ${palette.ink} on scoreBar ${palette.scoreBar}`] : [],
+    ].flat());
+    expect(faint).toEqual([]);
+  });
+});
