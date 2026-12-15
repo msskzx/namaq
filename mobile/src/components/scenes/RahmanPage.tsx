@@ -8,7 +8,7 @@ import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
 import {
   BASMALA_AYAH, MERCY_KEPT, MERCY_PARTS, NO_BASMALA, TIKRAR_RUNS, kirmaniOn, tikrarWords, SCENE_HADITH_BY_ID, basmalasBySurah, surahBars, hadithNumbers, placeCount, rahmanPlaces,
-  sceneHadithNumbers, RAHMAN_NAME, type RahmanBlock,
+  sceneHadithNumbers, type RahmanBlock,
 } from '@shared/quran/scenes/rahman';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
@@ -22,15 +22,14 @@ import MercyGalaxy from './MercyGalaxy';
 import { openSahih } from '@/lib/ways';
 
 export const PAGE_W = 440;
-export const PAGE_H = 550;
+export const PAGE_H = Math.round((PAGE_W * 16) / 9);
 const EDGE = 10;
 const SIDE = 18;
 const HEAD = 28;
-const FOOT = 34;
-export const BLOCK_W = PAGE_W - EDGE * 2 - 2 - SIDE * 2;
+export const BLOCK_W = PAGE_W - EDGE * 2 - SIDE * 2;
 export const BLOCK_GAP = 19;
-export const PAGE_ROOM = PAGE_H - EDGE * 2 - 2 - 10 - 6 - HEAD - FOOT - 8;
-export const HADITH_SIZES = [22, 20, 18, 17, 15.5, 14] as const;
+export const PAGE_ROOM = PAGE_H - EDGE * 2 - 10 - 6 - HEAD - 8;
+const TEXT_SIZE = 22;
 
 const TITLE_ZOOM = 1.8;
 
@@ -88,10 +87,10 @@ function AyahRun({ keys, bare, breakAfter }: { keys: string[]; bare?: boolean; b
 
 const LOOKS = { name: { color: paper.accent }, lit: { color: RAHMAN_ART.lit } } as const;
 
-function NamedText({ words, size, lit, before, open = '', close = '' }: { words: Passage | readonly Passage[]; size: number; lit?: string;
+function NamedText({ words, lit, before, open = '', close = '' }: { words: Passage | readonly Passage[]; lit?: string;
   before?: Passage; open?: string; close?: string }) {
   return (
-    <Text style={{ color: paper.ink, fontSize: size, lineHeight: size * 1.85, textAlign: 'right', writingDirection: 'rtl' }}>
+    <Text style={{ color: paper.ink, fontSize: TEXT_SIZE, lineHeight: TEXT_SIZE * 1.85, textAlign: 'right', writingDirection: 'rtl' }}>
       {before ? <Text style={{ color: paper.muted }}><Preserved passage={before} quran={paper.muted} selectable={false} />{' '}</Text> : null}
       {open}
       <Preserved passage={words} quran={paper.ink} selectable={false} marks={{ runs: rahmanMarks(lit), looks: LOOKS }} />
@@ -100,14 +99,14 @@ function NamedText({ words, size, lit, before, open = '', close = '' }: { words:
   );
 }
 
-function Hadith({ id, size, live }: { id: string; size: number; live: boolean }) {
-  const { narrator, words, cutBefore, cutAfter } = rahmanHadithWords(id);
+function Hadith({ id, part, live }: { id: string; part: number; live: boolean }) {
+  const { isnad, words, cutBefore, cutAfter, last } = rahmanHadithWords(id, part);
   const hadith = SCENE_HADITH_BY_ID[id];
   const body = (
     <View style={{ gap: 2 }}>
-      {hadith.lead ? <Text style={{ color: paper.muted, fontSize: size * 0.85, lineHeight: size * 1.6, textAlign: 'right' }}>{hadith.lead}</Text> : null}
-      <NamedText words={words} size={size} lit={hadith.lit} before={narrator} open={cutBefore ? '… ' : ''} close={cutAfter ? ' …' : ''} />
-      <Ref>{hadithRef(id)}</Ref>
+      <NamedText words={words} lit={hadith.lit} before={isnad} open={cutBefore ? '… ' : ''} close={cutAfter ? ' …' : ''} />
+      {last ? <Ref>{hadithRef(id)}</Ref> : null}
+      {live && hadith.long ? <Text style={{ color: paper.accent, fontSize: 15, lineHeight: 24, textAlign: 'center' }}>اقرأ الحديث كاملًا</Text> : null}
     </View>
   );
   return live
@@ -163,7 +162,7 @@ function Kirmani({ ayahKey }: { ayahKey: string }) {
   const citation = kirmaniOn(ayahKey);
   return (
     <View style={{ gap: 2 }}>
-      <NamedText words={kirmaniLines(ayahKey)} size={15} open="«" close="»" />
+      <NamedText words={kirmaniLines(ayahKey)} open="«" close="»" />
       <Ref>{`الكرماني، أسرار التكرار في القرآن، ${citation.locator.replace(/^§ [^،]+، /, '').replace(/\d+/g, d => num(Number(d)))}`}</Ref>
     </View>
   );
@@ -208,17 +207,17 @@ function Sadi() {
   const ref = `السعدي، تيسير الكريم الرحمن، ص ${num(opening.page)}`;
   return (
     <View style={{ gap: 2 }}>
-      <NamedText words={opening.words} size={17} open="«" close="»" />
+      <NamedText words={opening.words} open="«" close="»" />
       <Ref>{ref}</Ref>
     </View>
   );
 }
 
-export function RahmanBlockView({ block, size, live }: { block: RahmanBlock; size: number; live: boolean }) {
+export function RahmanBlockView({ block, live }: { block: RahmanBlock; live: boolean }) {
   switch (block.kind) {
     case 'ayah': return <Ayah ayahKey={block.key} basmala={block.basmala} title={block.title} />;
     case 'run': return <AyahRun keys={block.keys} bare={block.bare} breakAfter={block.breakAfter} />;
-    case 'hadith': return <Hadith id={block.id} size={size} live={live} />;
+    case 'hadith': return <Hadith id={block.id} part={block.part} live={live} />;
     case 'sadi': return <Sadi />;
     case 'cover': return <CoverPlot />;
     case 'mercy': return <MercyParts />;
@@ -227,25 +226,24 @@ export function RahmanBlockView({ block, size, live }: { block: RahmanBlock; siz
   }
 }
 
-export function RahmanPage({ title, blocks, size, live }: { title: string; blocks: RahmanBlock[]; size: number; live: boolean }) {
+export function RahmanPage({ title, blocks, live, brand = false, fit = 1 }: { title: string; blocks: RahmanBlock[]; live: boolean; brand?: boolean; fit?: number }) {
   return (
     <ForcePalette value={paper}>
       <View style={{ width: PAGE_W, height: PAGE_H, backgroundColor: paper.paper, padding: EDGE, direction: 'rtl' }}>
-        <View style={{ flex: 1, borderWidth: 1, borderColor: RAHMAN_ART.frame, paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 6, gap: 4 }}>
+        <View style={{ flex: 1, paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 6, gap: 4 }}>
           <View style={{ height: HEAD, justifyContent: 'center' }}>
             {title ? <Text accessibilityRole="header" style={{ color: RAHMAN_ART.title, fontSize: 15, textAlign: 'center' }}>{title}</Text> : null}
+            {brand ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}><ShareBrand small palette={paper} /></View> : null}
           </View>
-          <View style={{ flex: 1, justifyContent: 'center', overflow: 'hidden' }}>
-            {blocks.map((block, i) => (
-              <View key={i}>
-                {i ? <View style={{ height: BLOCK_GAP, justifyContent: 'center', alignItems: 'center' }}><View style={{ width: '30%', height: 1, backgroundColor: RAHMAN_ART.frame }} /></View> : null}
-                <RahmanBlockView block={block} size={size} live={live} />
-              </View>
-            ))}
-          </View>
-          <View style={{ height: FOOT, borderTopWidth: 1, borderTopColor: RAHMAN_ART.mark, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <ShareBrand small palette={paper} />
-            <Text style={{ color: paper.muted, fontSize: 13 }}>{RAHMAN_NAME}</Text>
+          <View style={{ flex: 1, justifyContent: 'center' }}>
+            <View style={fit < 1 ? { transform: [{ scale: fit }] } : undefined}>
+              {blocks.map((block, i) => (
+                <View key={i}>
+                  {i && !(block.kind === 'hadith' && block.part) ? <View style={{ height: BLOCK_GAP, justifyContent: 'center', alignItems: 'center' }}><View style={{ width: '30%', height: 1, backgroundColor: RAHMAN_ART.frame }} /></View> : null}
+                  <RahmanBlockView block={block} live={live} />
+                </View>
+              ))}
+            </View>
           </View>
         </View>
       </View>

@@ -9,14 +9,20 @@ const TEASER = { from: 'افتتحها', to: 'سعة رحمته' };
 export const rahmanMarks = (lit?: string) => (text: string) =>
   nameRuns(text, lit).map(run => ({ text: run.text, ...(run.name ? { mark: 'name' } : run.lit ? { mark: 'lit' } : {}) }));
 
-export function rahmanHadithWords(id: string): { narrator?: Passage; words: Passage; cutBefore: boolean; cutAfter: boolean } {
+export const rahmanHadithParts = (id: string) => (BUILT[id]?.pageBreaks.length ?? 0) + 1;
+
+export function rahmanHadithWords(id: string, part = 0): { isnad?: Passage; words: Passage; cutBefore: boolean; cutAfter: boolean; last: boolean } {
   const built = BUILT[id];
   if (!built) throw new Error(`no built hadith ${id}`);
+  const edges = [0, ...built.pageBreaks, built.text.length];
+  if (part >= edges.length - 1) throw new Error(`hadith ${id} has no part ${part}`);
+  const last = part === edges.length - 2;
   return {
-    ...(built.narrator ? { narrator: passage(built.book, built.n, built.narrator, true) } : {}),
-    words: passage(built.book, built.n, built.text, !!built.narrator || built.cutBefore || built.cutAfter),
-    cutBefore: built.cutBefore,
-    cutAfter: built.cutAfter,
+    ...(part || !built.isnad ? {} : { isnad: passage(built.book, built.n, built.isnad, true) }),
+    words: passage(built.book, built.n, built.text.slice(edges[part], edges[part + 1]).trim(), true),
+    cutBefore: built.cutBefore && part === 0,
+    cutAfter: built.cutAfter && last,
+    last,
   };
 }
 

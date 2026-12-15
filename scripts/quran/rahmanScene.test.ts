@@ -4,7 +4,7 @@ import words from '../../shared/data/quran/words.json';
 import { plainText } from '../../shared/sahih';
 import { normalizeWord } from '../../shared/quran/normalize';
 import {
-  FATIHA_HADITH, MERCY_HADITH, rahmanSections, MERCY_KEPT, MERCY_PARTS, TIKRAR_FIRST, TIKRAR_RUNS, kirmaniOn, tikrarWords, SCENE_HADITH, SCENE_HADITH_BY_ID, basmalasBySurah, surahBars, isName, nameRuns, placeCount, rahmanPlaces, sceneHadithNumbers,
+  FATIHA_HADITH, MERCY_HADITH, blockAyat, rahmanSections, MERCY_KEPT, MERCY_PARTS, TIKRAR_FIRST, TIKRAR_RUNS, kirmaniOn, tikrarWords, SCENE_HADITH, SCENE_HADITH_BY_ID, basmalasBySurah, surahBars, isName, nameRuns, placeCount, rahmanPlaces, sceneHadithNumbers,
   type SahihBookSlug,
 } from '../../shared/quran/scenes/rahman';
 import type { WordsData } from '../../shared/quran/words';
@@ -98,14 +98,23 @@ describe('the «الرحمن» scene', () => {
     expect(TIKRAR_RUNS.reduce((sum, run) => sum + run.count, 0)).toBe(citation.places.length);
   });
 
-  it('shows every ayah of the introduction that holds the name again inside the scene (owner, 2026-11-25: «تأكد من ذكرها في المشهد»)', () => {
-    const named = new Set(rahmanPlaces(words as unknown as WordsData).map(place => place.key));
-    const sections = rahmanSections([...named]);
-    const keysOf = (intro: boolean) => new Set(sections.filter(section => !!section.intro === intro).flatMap(section => section.blocks.flatMap(block =>
-      block.kind === 'ayah' ? [block.key] : block.kind === 'run' ? block.keys : [])));
-    const inScene = keysOf(false);
-    const introKeys = [...keysOf(true)].filter(key => named.has(key));
-    expect(introKeys.length).toBeGreaterThan(0);
-    expect(introKeys.filter(key => !inScene.has(key))).toEqual([]);
+  it('shows every ayah that holds the name, and no ayah or hadith twice; the name on the cover and the basmala over a surah are headings (owner, 2026-11-25 and 2026-12-15: no repeated pages)', () => {
+    const named = [...new Set(rahmanPlaces(words as unknown as WordsData).map(place => place.key))];
+    const blocks = rahmanSections(named).flatMap(section => section.blocks);
+    const ayat = blocks.filter(block => !(block.kind === 'ayah' && (block.title || block.basmala))).flatMap(blockAyat);
+    const hadith = blocks.flatMap(block => (block.kind === 'hadith' ? [block.id] : []));
+    expect(ayat.filter((key, i) => ayat.indexOf(key) !== i)).toEqual([]);
+    expect(hadith.filter((id, i) => hadith.indexOf(id) !== i)).toEqual([]);
+    expect(named.filter(key => !ayat.includes(key))).toEqual([]);
+    expect(Object.keys(SCENE_HADITH_BY_ID).filter(id => !hadith.includes(id))).toEqual([]);
   });
+
+  it('writes every hadith whole, its pages breaking after a sentence or a comma, never after the colon that opens a saying; only al-Hudaybiyya is cut to its «الرحمن» (owner, 2026-12-15)', () => {
+    for (const [id, one] of Object.entries(built)) {
+      expect(one.cutBefore || one.cutAfter, id).toBe(!!SCENE_HADITH_BY_ID[id].long);
+      for (const at of one.pageBreaks) expect(one.text.slice(0, at), id).toMatch(/[.؟!»،]\s$/);
+    }
+    expect(Object.values(SCENE_HADITH_BY_ID).filter(hadith => hadith.long).map(hadith => hadith.id)).toEqual(['hudaybiyah']);
+  });
+
 });

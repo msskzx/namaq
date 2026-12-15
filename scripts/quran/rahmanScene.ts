@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { findHadith, type SahihText } from '@shared/sahih';
-import { FATIHA_HADITH, FATIHA_PART, MERCY_HADITH, SCENE_HADITH, isName, type BuiltHadith, type SahihBookSlug, type SceneHadith } from '@shared/quran/scenes/rahman';
+import { FATIHA_HADITH, MERCY_HADITH, SCENE_HADITH, isName, type BuiltHadith, type SahihBookSlug, type SceneHadith } from '@shared/quran/scenes/rahman';
 
 export const OUT = 'shared/data/quran/rahmanHadith.json';
 
 const PART = 480;
+export const PAGE_CHARS = 850;
 
 const books = new Map<SahihBookSlug, SahihText>();
 export const sahihBook = (name: SahihBookSlug) => {
@@ -27,32 +28,35 @@ export function builtHadith(hadith: SceneHadith): BuiltHadith {
     if (i < 0) throw new Error(`${hadith.id}: «${hadith.from}» is not in its words`);
     start = i + hadith.from.length;
   }
-  if (hadith.until) {
-    const i = text.indexOf(hadith.until, start);
-    if (i < 0) throw new Error(`${hadith.id}: «${hadith.until}» is not in its words`);
-    end = i;
-  }
   while (text[start] === ' ') start++;
   while (text[end - 1] === ' ') end--;
-  let narrator: string | undefined;
-  if (hadith.narrator) {
-    const i = lastPlainIndex(text, hadith.narrator, start);
-    if (i < 0) throw new Error(`${hadith.id}: «${hadith.narrator}» is not in its isnad`);
-    narrator = text.slice(i, start).trim();
-  }
-  let cutBefore = !!hadith.part;
-  let cutAfter = !!hadith.part;
-  if (hadith.cut) [start, end, cutBefore, cutAfter] = partAround(text, start, end);
-  return { book: hadith.book, n: hadith.n, from: offset + start, to: offset + end, text: text.slice(start, end), cutBefore, cutAfter, ...(narrator ? { narrator } : {}) };
+  const isnad = text.slice(0, start).trim();
+  let [cutBefore, cutAfter] = [false, false];
+  if (hadith.long) [start, end, cutBefore, cutAfter] = partAround(text, start, end);
+  const words = text.slice(start, end);
+  return { book: hadith.book, n: hadith.n, from: offset, to: offset + end, isnad, text: words, cutBefore, cutAfter, pageBreaks: pageBreaks(words, isnad.length) };
 }
 
-function lastPlainIndex(text: string, words: string, before: number): number {
-  const mark = /[\u064b-\u0652\u0670]/;
-  const at: number[] = [];
-  let plain = '';
-  for (let i = 0; i < before; i++) if (!mark.test(text[i])) { at.push(i); plain += text[i]; }
-  const found = plain.lastIndexOf([...words].filter(ch => !mark.test(ch)).join(''));
-  return found < 0 ? -1 : at[found];
+export const SENTENCE_END = /[.؟!»]\s/g;
+export const PAGE_END = /[.؟!»،]\s/g;
+export const SENTENCE_REACH = 120;
+
+const ends = (text: string, marks: RegExp) => [...text.matchAll(marks)].map(match => match.index! + match[0].length);
+const nearest = (places: number[], aim: number) => places.reduce((best, at) => (Math.abs(at - aim) < Math.abs(best - aim) ? at : best), Infinity);
+
+export function pageBreaks(text: string, isnad: number): number[] {
+  const parts = Math.ceil((isnad + text.length) / PAGE_CHARS);
+  if (parts < 2) return [];
+  const sentences = ends(text, SENTENCE_END);
+  const pauses = ends(text, PAGE_END);
+  const share = (isnad + text.length) / parts;
+  return Array.from({ length: parts - 1 }, (_, k) => {
+    const aim = share * (k + 1) - isnad;
+    const sentence = nearest(sentences, aim);
+    const at = Math.abs(sentence - aim) <= SENTENCE_REACH ? sentence : nearest(pauses, aim);
+    if (!Number.isFinite(at)) throw new Error('a hadith over several pages needs a place to break at');
+    return at;
+  }).filter((at, k, all) => at !== all[k - 1]);
 }
 
 function partAround(text: string, start: number, end: number): [number, number, boolean, boolean] {
@@ -70,4 +74,4 @@ function partAround(text: string, start: number, end: number): [number, number, 
 }
 
 export const buildRahmanHadith = (): Record<string, BuiltHadith> =>
-  Object.fromEntries([FATIHA_HADITH, FATIHA_PART, ...SCENE_HADITH, MERCY_HADITH].map(hadith => [hadith.id, builtHadith(hadith)]));
+  Object.fromEntries([FATIHA_HADITH, ...SCENE_HADITH, MERCY_HADITH].map(hadith => [hadith.id, builtHadith(hadith)]));
