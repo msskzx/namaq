@@ -114,9 +114,9 @@ function Hadith({ id, part, live }: { id: string; part: number; live: boolean })
     : body;
 }
 
-const GALAXY_H = 120;
+const GALAXY_H = 220;
 
-function MercyParts() {
+function MercyParts({ moving }: { moving: boolean }) {
   const COLUMNS = 25;
   const DOT = 5;
   const GAP = 3;
@@ -136,7 +136,7 @@ function MercyParts() {
       <View style={{ alignItems: 'center', marginEnd: 10 + 13 }}>
         {Array.from({ length: 3 }, (_, k) => <View key={k} style={{ width: 1.5, height: 3, marginTop: 3, backgroundColor: RAHMAN_ART.frame }} />)}
       </View>
-      <MercyGalaxy width={BLOCK_W} height={GALAXY_H} />
+      <MercyGalaxy width={BLOCK_W} height={GALAXY_H} moving={moving} />
     </View>
   );
 }
@@ -213,20 +213,21 @@ function Sadi() {
   );
 }
 
-export function RahmanBlockView({ block, live }: { block: RahmanBlock; live: boolean }) {
+export function RahmanBlockView({ block, live, moving = false }: { block: RahmanBlock; live: boolean; moving?: boolean }) {
   switch (block.kind) {
     case 'ayah': return <Ayah ayahKey={block.key} basmala={block.basmala} title={block.title} />;
     case 'run': return <AyahRun keys={block.keys} bare={block.bare} breakAfter={block.breakAfter} />;
     case 'hadith': return <Hadith id={block.id} part={block.part} live={live} />;
     case 'sadi': return <Sadi />;
     case 'cover': return <CoverPlot />;
-    case 'mercy': return <MercyParts />;
+    case 'mercy': return <MercyParts moving={moving} />;
     case 'tikrar': return <TikrarRuns />;
     case 'kirmani': return <Kirmani ayahKey={block.key} />;
   }
 }
 
-export function RahmanPage({ title, blocks, live, brand = false, fit = 1 }: { title: string; blocks: RahmanBlock[]; live: boolean; brand?: boolean; fit?: number }) {
+export function RahmanPage({ title, blocks, live, moving = false, brand = false, fit = 1 }: { title: string; blocks: RahmanBlock[]; live: boolean; moving?: boolean;
+  brand?: boolean; fit?: number }) {
   return (
     <ForcePalette value={paper}>
       <View style={{ width: PAGE_W, height: PAGE_H, backgroundColor: paper.paper, padding: EDGE, direction: 'rtl' }}>
@@ -240,7 +241,7 @@ export function RahmanPage({ title, blocks, live, brand = false, fit = 1 }: { ti
               {blocks.map((block, i) => (
                 <View key={i}>
                   {i && !(block.kind === 'hadith' && block.part) ? <View style={{ height: BLOCK_GAP, justifyContent: 'center', alignItems: 'center' }}><View style={{ width: '30%', height: 1, backgroundColor: RAHMAN_ART.frame }} /></View> : null}
-                  <RahmanBlockView block={block} live={live} />
+                  <RahmanBlockView block={block} live={live} moving={moving} />
                 </View>
               ))}
             </View>

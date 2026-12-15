@@ -9,6 +9,7 @@ import { RAHMAN_KEY, RAHMAN_NAME, rahmanSections, SADI_OPENING, type RahmanBlock
 import { rahmanHadithParts, rahmanTeaserWords, sadiOpeningQuote } from '@shared/quran/scenes/rahmanText';
 import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
+import { GALAXY_PAPERS } from '@shared/scenes/galaxy';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
@@ -55,9 +56,9 @@ const MeasuredBlock = memo(function MeasuredBlock({ id, block, onHeight }: { id:
   );
 });
 
-const pageOf = (page: Laid, live: boolean, brand = false) => {
+const pageOf = (page: Laid, live: boolean, brand = false, moving = false) => {
   const section = SECTIONS()[page.section];
-  return <RahmanPage title={section.title} blocks={page.blocks.map(i => section.blocks[i])} live={live} brand={brand} fit={page.fit} />;
+  return <RahmanPage title={section.title} blocks={page.blocks.map(i => section.blocks[i])} live={live} moving={moving} brand={brand} fit={page.fit} />;
 };
 
 export default function RahmanScene() {
@@ -102,12 +103,12 @@ export default function RahmanScene() {
           </>
         ) : (
           <FlatList ref={list} data={pages} keyExtractor={(_, i) => String(i)} pagingEnabled showsVerticalScrollIndicator={false}
-            onScroll={scrolled} scrollEventThrottle={64} initialNumToRender={2} windowSize={3}
+            onScroll={scrolled} scrollEventThrottle={64} extraData={at} initialNumToRender={2} windowSize={3}
             onLayout={event => setListHeight(event.nativeEvent.layout.height)}
             getItemLayout={(_, index) => ({ length: listHeight, offset: listHeight * index, index })}
-            renderItem={({ item }) => (
+            renderItem={({ item, index }) => (
               <View style={{ height: listHeight, alignItems: 'center', justifyContent: 'center' }}>
-                <ScaledPage width={PAGE_W * scale}>{pageOf(item, true)}</ScaledPage>
+                <ScaledPage width={PAGE_W * scale}>{pageOf(item, true, false, index === at)}</ScaledPage>
               </View>
             )} />
         )}
@@ -162,6 +163,7 @@ export function rahmanSources(): QuizSource[] {
     { book: 'صحيح مسلم', author: 'مسلم', edition: 'تحقيق محمد فؤاد عبد الباقي' },
     ...(passage ? [{ book: 'تيسير الكريم الرحمن', author: 'السعدي', at: `ص ${num(passage.pages[0])}`, url: tafsirSadiPage(passage), ...(quote ? { quote } : {}) }] : []),
     { book: 'المدونة القرآنية العربية', edition: 'التحليل الصرفي، الإصدار ٠٫٤', url: 'https://corpus.quran.com' },
+    ...GALAXY_PAPERS.map(paper => ({ book: paper.title, author: paper.authors, edition: paper.journal, url: paper.url })),
   ];
 }
 export const rahmanSourceList = () => sourcesOf(rahmanSources());
