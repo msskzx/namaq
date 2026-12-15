@@ -143,20 +143,28 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
 });
 
 // «الرحمن» (owner, 2026-11-24): still pages, the first with the name and its counts, the hadith pages each naming it; the
-// share button shares the very pages shown.
+// share button shares the very pages shown. Owner, 2026-12-15: the galaxy on page 2; the bars stay hidden until a tap on the
+// page, as in the mushaf; «الفهرس» turns to a part.
 test('«الرحمن» opens from «مشاهد» on its name and counts, turns its pages, and shares them', async ({ page }) => {
   test.setTimeout(90_000);
   await open(page, '/scenes');
   await page.getByRole('link', { name: 'افتح مشهد الرحمن' }).click();
   await expect(page).toHaveURL(/\/scene/);
-  await expect(page.getByText(/^١ من /)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/حديثًا من الصحيحين/).last()).toBeVisible();
+  await expect(page.getByText(/حديثًا من الصحيحين/).last()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/^١ من /)).toHaveCount(0);
   // Every page holds its words at the one text size: none had to shrink to keep a hadith's last words on it.
   await expect(page.getByTestId('rahman-fits')).toBeAttached();
   // On the web the wheel turns the page a finger would.
+  await page.getByText(/حديثًا من الصحيحين/).last().click();
+  await expect(page.getByText(/^١ من /)).toBeVisible();
   await page.mouse.move(220, 480);
   await page.mouse.wheel(0, 600);
   await expect(page.getByText(/^٢ من /)).toBeVisible();
+  await expect(page.getByRole('img', { name: /مجرة/ })).toBeInViewport();
+  await page.getByRole('button', { name: 'فهرس مشهد الرحمن' }).click();
+  await page.getByRole('button', { name: /^\S+\. سورة الرحمن / }).click();
+  await expect(page.getByText(/^٢ من /)).toHaveCount(0);
+  await expect(page.getByText('سورة الرحمن').first()).toBeVisible();
   await page.getByRole('button', { name: 'شارك هذه الصفحات' }).click();
   await expect(page.getByRole('button', { name: 'شارك هذه الصورة' })).toBeVisible({ timeout: 30_000 });
 });

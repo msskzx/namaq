@@ -2,7 +2,7 @@ import { GALAXY, PATTERN, TIME_SCALE } from '@shared/scenes/galaxy';
 import { parseHex } from '../../lib/contrast';
 import { RAHMAN_ART } from '../../lib/palette';
 
-const rgb = (hex: string) => { const { r, g, b } = parseHex(hex); return [r / 255, g / 255, b / 255]; };
+const unit = (hex: string) => { const { r, g, b } = parseHex(hex); return [r / 255, g / 255, b / 255]; };
 
 export const GALAXY_CELL = 2.5;
 export const GALAXY_FILL = 0.96;
@@ -20,7 +20,7 @@ export function galaxyRadius(width: number, height: number): number {
 export const galaxyUniforms = (width: number, height: number, time: number, px: number) => ({
   res: [width, height], time, px, radius: galaxyRadius(width, height), cell: GALAXY_CELL,
   tilt: GALAXY.tilt, turn: GALAXY.turn, core: GALAXY.core, pitch: GALAXY.pitch, armFrom: GALAXY.armFrom, armTo: GALAXY.armTo,
-  pattern: PATTERN, discScale: GALAXY.discScale, bulge: GALAXY.bulge, ink: rgb(RAHMAN_ART.table), brown: rgb(RAHMAN_ART.title),
+  pattern: PATTERN, discScale: GALAXY.discScale, bulge: GALAXY.bulge, ink: unit(RAHMAN_ART.table), brown: unit(RAHMAN_ART.title),
 });
 
 export { TIME_SCALE };
