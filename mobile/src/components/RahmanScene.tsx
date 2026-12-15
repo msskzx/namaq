@@ -134,11 +134,20 @@ export function rahmanTeaser(): { by: string; words: Passage; source: string } |
   return teaser ? { by: 'السعدي', words: teaser.words, source: `تيسير الكريم الرحمن ص ${num(teaser.page)}` } : null;
 }
 
+const CARD_RATIO = 5 / 4;
+const CARD_MOST_OF_SCREEN = 0.6;
+
 export function RahmanCard({ palette, width, onPress, sources = false, bleed = false }: { palette: Palette; width: number; onPress?: () => void;
   sources?: boolean; bleed?: boolean }) {
   const teaser = rahmanTeaser();
   const inside = useInsideCard();
-  const cover = <RahmanCover width={width} />;
+  const { height: screen } = useWindowDimensions();
+  const box = Math.min(width * CARD_RATIO, screen * CARD_MOST_OF_SCREEN);
+  const cover = (
+    <View style={{ width, height: box, overflow: 'hidden', backgroundColor: RAHMAN_PAPER.paper }}>
+      <View style={{ marginTop: (width * PAGE_H / PAGE_W - box) / 2 }}><RahmanCover width={width} /></View>
+    </View>
+  );
   const body = (
     <View style={{ gap: 10 }}>
       {bleed ? (inside ? cover : <Card palette={palette} pad={0} clip bleed>{cover}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{cover}</Card></View>}

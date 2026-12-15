@@ -63,6 +63,8 @@ half4 main(float2 p) {
         float k = at + float(i);
         float2 id = float2(jj, k - n * floor(k / n));
         float h = hash(id);
+        float most = min(0.97, 2.4 * exp(-(rc - dr) / discScale)) * 1.3;
+        if (h > most) continue;
         float rs = rc + (hash(id + 3.7) - 0.5) * 0.5 * dr;
         float ts = (k + 0.2 + 0.6 * hash(id + 9.1)) * arc + spin;
         float arm = tracer(rs, ts);
@@ -78,6 +80,7 @@ half4 main(float2 p) {
       }
     }
   }
+  if (length(p - c) > radius * bulge * 4.5) return half4(half3(best.rgb * best.a), best.a);
   float b = cell * 0.7;
   float2 home = floor(p / b);
   for (int y = -1; y <= 1; y++) {

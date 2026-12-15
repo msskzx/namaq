@@ -46,7 +46,8 @@ function Live({ width, height }: { width: number; height: number }) {
     if (!before) return;
     clock.set(clock.get() + Math.min(0.1, (now.timestamp - before) / 1000) * TIME_SCALE);
   }, !reduced && focused && active);
-  const uniforms = useDerivedValue(() => galaxyUniforms(width, height, clock.get(), px));
+  const fixed = galaxyUniforms(width, height, 0, px);
+  const uniforms = useDerivedValue(() => ({ ...fixed, time: clock.get() }));
   if (!GALAXY) return null;
   return (
     <Canvas style={{ width, height }}>
