@@ -18,7 +18,7 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `AyahListRow` | ‹›: ‹› | [صفحة الآية](ayah.md) | [components/AyahListRow.tsx:33](../../mobile/src/components/AyahListRow.tsx#L33) |
+| `AyahListRow` | ‹›: ‹› | [صفحة الآية](ayah.md) | [components/AyahListRow.tsx:42](../../mobile/src/components/AyahListRow.tsx#L42) |
 
 ## Sheets
 

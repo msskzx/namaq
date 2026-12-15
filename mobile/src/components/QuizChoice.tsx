@@ -181,7 +181,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
         onLook={answered ? undefined : surah => { setCard(surah); onLook?.(); }} onBox={answered ? setCard : undefined}
         header={<>{header}</>}
         footer={answered && !!question.sources?.length ? <QuizSources sources={question.sources} palette={palette} /> : undefined} />
-      <SurahSheet surah={card} onClose={() => setCard(null)} palette={palette} top={lookTop} />
+      <SurahSheet surah={card} onClose={() => setCard(null)} palette={palette} top={lookTop} hint={!answered} index={question.order?.map(Number)} />
     </View>
   );
   return (

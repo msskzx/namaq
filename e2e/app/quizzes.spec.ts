@@ -485,67 +485,56 @@ async function turnTo(page: Page, prompt: string) {
 test.describe('«رتّب السور»', () => {
   test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 5 } } });
 
-  test('a surah dragged onto its number lands there, a tapped one fills the lit box, and each in its place earns its share', async ({ page }) => {
+  test('one list: a surah dragged lands in its place, the rest shift, a tap shows its card unnamed, and each in its place earns its share', async ({ page }) => {
     await open(page, '/quiz/solo');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
     const at = await turnTo(page, 'رتّب هذه السور كما في المصحف');
-    await expect(page.getByText('اسحب السورة إلى رقمها', { exact: false }).and(page.locator(':not([aria-hidden="true"] *)'))).toBeVisible();
+    await expect(page.getByText('اسحب السورة إلى مكانها', { exact: false }).and(page.locator(':not([aria-hidden="true"] *)'))).toBeVisible();
     const run = await stored<{ questions: { choices: { value: string; labelArabic: string }[]; order: string[] }[] }>(page, 'quiz-solo-run');
     const { choices, order } = run!.questions[at];
     const name = (value: string) => choices.find(choice => choice.value === value)!.labelArabic;
-    // The boxes carry each surah's own number (owner, 2026-11-28); the last surah is dragged onto the last box.
-    const last = order[order.length - 1];
-    await drag(page, page.getByLabel(name(last), { exact: true }), await middle(page.getByLabel(new RegExp(`^${num(Number(last))}، `))));
-    await expect(page.getByLabel(`${num(Number(last))}، ${name(last)}، اضغط لإرجاعها`)).toBeVisible();
-    // The first box is still lit: a tap puts the first surah there.
-    await page.getByLabel(name(order[0]), { exact: true }).click();
-    const firstBox = page.getByLabel(new RegExp(`^${num(Number(order[0]))}، `));
-    const lastBox = page.getByLabel(new RegExp(`^${num(Number(last))}، `));
-    // A full box dragged onto another swaps the two names.
-    await drag(page, lastBox, await middle(firstBox));
-    await expect(firstBox).toHaveAccessibleName(`${num(Number(order[0]))}، ${name(last)}، اضغط لإرجاعها`);
-    await expect(lastBox).toHaveAccessibleName(`${num(Number(last))}، ${name(order[0])}، اضغط لإرجاعها`);
-    // A box dragged to the empty part of the names' column, under the last name, empties and its name goes back.
-    const column = (await page.getByLabel(name(order[1]), { exact: true }).boundingBox())!;
-    const check = (await page.getByRole('button', { name: 'تحقق' }).boundingBox())!;
-    await drag(page, firstBox, { x: column.x + column.width / 2, y: check.y - 30 });
-    await expect(page.getByLabel(name(last), { exact: true })).toBeVisible();
-    await expect(firstBox).toHaveAccessibleName(new RegExp(`^${num(Number(order[0]))}، (المربع التالي|فارغ)`));
-    await drag(page, lastBox, await middle(firstBox));
-    await drag(page, page.getByLabel(name(last), { exact: true }), await middle(lastBox));
+    const rowAt = (i: number) => page.getByLabel(new RegExp(`^${num(Number(order[i]))}، `)).and(page.locator(':not([aria-hidden="true"] *)'));
+    const nameAt = async (i: number) => (await rowAt(i).getAttribute('aria-label'))!.split('، ')[1];
+    // The list never starts in the mushaf order (owner, 2026-12-15), and each row sits by a surah's own number, which never moves.
+    expect(await Promise.all(order.map((_, i) => nameAt(i)))).not.toEqual(order.map(name));
+    // The first surah, dragged from wherever it is onto the first place, lands there; the others keep their order around it.
+    const before = await Promise.all(order.map((_, i) => nameAt(i)));
+    const from = before.indexOf(name(order[0]));
+    await drag(page, rowAt(from), await middle(rowAt(0)));
+    await expect(rowAt(0)).toHaveAccessibleName(`${num(Number(order[0]))}، ${name(order[0])}`);
+    expect(await Promise.all(order.map((_, i) => nameAt(i)))).toEqual([name(order[0]), ...before.filter(each => each !== name(order[0]))]);
+    // A tap is the hint: the surah's card, with the end of the surah before it but not its name or the asked surah's number.
+    await rowAt(1).click();
+    const card = page.getByRole('dialog');
+    await expect(card.getByText('آخر السورة التي قبلها')).toBeVisible();
+    // Scrolled down, the hint holds the answer itself, as every hint does (owner, 2026-12-15): the asked surahs in the mushaf's order.
+    for (const value of order) await expect(card.getByLabel(new RegExp(`^سورة ${name(value)}، `))).toHaveCount(1);
+    await card.getByRole('button', { name: 'رجوع' }).click();
     await page.getByRole('button', { name: 'تحقق' }).click();
     const answer = async () => (await stored<{ typed: (string | undefined)[][] }>(page, 'quiz-solo-run'))!.typed[at][0];
     await expect.poll(answer).toBeDefined();
     const given = (await answer())!.split('\u001f');
     expect(given[0]).toBe(order[0]);
-    expect(given[order.length - 1]).toBe(last);
-    for (const value of [order[0], last]) await expect(page.getByLabel(`${num(Number(value))} ${name(value)}، في مكانها`)).toBeVisible();
-    for (const value of order.slice(1, -1)) await expect(page.getByLabel(`${num(Number(value))} ${name(value)}، لم تضعها`)).toBeVisible();
+    expect(given).toHaveLength(order.length);
+    await expect(page.getByLabel(`${num(Number(order[0]))} ${name(order[0])}، في مكانها`)).toBeVisible();
+    await expect(page.getByText('لم تضعها')).toHaveCount(0);
   });
 });
 
-// Juz 30's 37 surahs (owner, 2026-11-28): the list is longer than the screen, so it gets a search by a name's first letters,
-// never by number (the boxes ask the numbers); a name held at the boxes' bottom edge scrolls them down to the last box.
+// Juz 30's 37 surahs (owner, 2026-11-28 and 2026-12-15): the list is longer than the screen; a surah held at the bottom edge scrolls the list
+// down to the last place.
 test.describe('«رتّب سور الجزء» in a long juz', () => {
   test.use({ seed: { 'quiz-solo-settings': { kinds: ['ORDER'], list: { filters: { categories: 'mutashabeh' }, range: { from: 30, to: 30 }, saved: false }, difficulty: 'medium', leaves: 3, length: 50 } } });
 
-  test('finds a surah by its first letters and drags it down to a box below the screen', async ({ page }) => {
+  test('drags a surah down past the screen to the last place', async ({ page }) => {
     await open(page, '/quiz/solo');
     await page.getByRole('button', { name: 'ابدأ الاختبار' }).click();
     await turnTo(page, `رتّب سور الجزء ${num(30)}`);
-    const juz = Array.from({ length: 114 - 78 + 1 }, (_, i) => 78 + i);
-    const listed = async () => (await page.locator('[role=button][aria-label]:not([aria-hidden="true"] *)').evaluateAll(els => els.map(e => e.getAttribute('aria-label')!)))
-      .flatMap(label => juz.filter(surah => S(surah) === label));
-    const search = page.getByLabel('ابحث عن سورة');
-    await search.fill('ب');
-    await expect.poll(listed).toEqual(expect.arrayContaining([85, 90, 98]));
-    expect((await listed()).sort()).toEqual([85, 90, 98]);
-    await search.fill('٨٥');
-    await expect.poll(listed).toEqual([]);
-    await search.fill('الن');
-    const first = (await page.getByLabel(new RegExp(`^${num(78)}، `)).boundingBox())!;
+    const row = (surah: number) => page.getByLabel(new RegExp(`^${num(surah)}، `)).and(page.locator(':not([aria-hidden="true"] *)'));
+    const lifted = (await row(78).getAttribute('aria-label'))!.split('، ')[1];
     const check = (await page.getByRole('button', { name: 'تحقق' }).boundingBox())!;
-    await drag(page, page.getByLabel(S(114), { exact: true }), { x: first.x + first.width / 2, y: check.y - 30 }, 4000);
-    await expect(page.getByLabel(new RegExp(`^${num(114)}، ${S(114)}، اضغط لإرجاعها`))).toBeVisible();
+    const first = (await row(78).boundingBox())!;
+    await drag(page, row(78), { x: first.x + first.width / 2, y: check.y - 30 }, 6000);
+    await expect(row(114)).toHaveAccessibleName(`${num(114)}، ${lifted}`);
   });
 });
