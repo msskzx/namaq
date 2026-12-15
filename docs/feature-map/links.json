@@ -1,7 +1,7 @@
 [
  {
   "file": "mobile/src/app/(tabs)/(home)/index.tsx",
-  "line": 59,
+  "line": 60,
   "owner": "HomeScreen",
   "key": "search",
   "label": null,
