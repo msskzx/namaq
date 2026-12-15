@@ -4,8 +4,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { Send } from 'lucide-react-native';
 import { ITQAN_KIND_NOTES, ITQAN_QUOTES, OPENING_KINDS, inKind, openingFound, soleCard, openingCards, type OpeningCard, type OpeningKindId } from '@shared/quran/openingKinds';
 import { Text } from '@/ui/Text';
-import SourceLine from '@/ui/SourceLine';
-import Reference from '@/ui/Reference';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { ayahOf, surahNames } from '@/lib/branches';
@@ -23,6 +21,8 @@ import Empty from '@/ui/Empty';
 import { useLater } from '@/lib/hooks/useLater';
 import { OpeningRows } from '@/components/OpeningRows';
 import InTurn from '@/ui/InTurn';
+import MarkLegend from '@/components/MarkLegend';
+import { likenessesIn } from '@shared/quran/wordMatch';
 
 const FIRST_CARDS = 3;
 
@@ -31,6 +31,9 @@ const quoted = (quotes: readonly Quote[]): Source[] => quotes.map(quote => ({ li
 function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Palette; onLayout?: (y: number) => void }) {
   const kindQuote = ITQAN_QUOTES.find(quote => quote.kind === card.kind);
   const sources = quoted([...(kindQuote ? [kindQuote] : []), ...(card.refs ?? [])]);
+  const kindSource: Source[] = kindQuote ? [{ line: kindQuote.cite, quotes: [kindQuote, ...(ITQAN_KIND_NOTES[card.kind] ?? [])] }] : [];
+  const cardSource: Source[] = card.refs ? [{ line: card.refs[0].cite!, quotes: card.refs }] : [];
+  const marks = likenessesIn(card.rows.flatMap(row => row.words.map(word => ('text' in word ? word.mark?.kind : undefined))));
   const share = () => shareCard({ content: width => (
     <CardPicture width={width} palette={palette} pad={CARD_PAD} sources={sources}>
       <Text style={{ color: palette.ink, fontSize: 19, textAlign: 'right' }}>{card.title}</Text>
@@ -40,11 +43,11 @@ function Opening({ card, palette, onLayout }: { card: OpeningCard; palette: Pale
   return (
     <View style={{ marginBottom: 20, gap: 2 }} onLayout={onLayout && (e => onLayout(e.nativeEvent.layout.y))}>
       {!soleCard(card) && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right', paddingHorizontal: 4, paddingBottom: 4 }}>{card.title}</Text>}
-      <CardWithRow palette={palette} pad={[9, 16]} row={<>
+      <CardWithRow palette={palette} pad={[9, 16]} source={[...kindSource, ...cardSource]}
+        foot={<MarkLegend kinds={marks} palette={palette} />} row={<>
         <SaveButton saves={{ kind: 'opening', item: card.id, text: card.title }} />
         <IconButton name="شارك" Icon={Send} label={`شارك ${card.title}`} onPress={share} />
       </>}>
-        {card.refs && !soleCard(card) && <Reference sources={[{ line: card.refs[0].cite!, quotes: card.refs }]} palette={palette} />}
         <OpeningRows card={card} palette={palette} conditions />
       </CardWithRow>
     </View>
@@ -77,9 +80,10 @@ export default function OpeningsScreen() {
   const first = new Set(kinds.flatMap(k => shown(k.id)).slice(0, FIRST_CARDS).map(card => card.id));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'اسم سورة أو كلمة من فاتحتها', label: 'ابحث في فواتح السور' }} />
+      <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في فواتح السور', label: 'ابحث في فواتح السور' }} />
       <ScrollView ref={scroll} onScroll={shrink} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 4, paddingBottom: bottom }}>
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4, paddingBottom: 8 }}>
+          <Chip role="tab" label="الكل" on={!kind} onPress={() => { setKind(null); scroll.current?.scrollTo({ y: 0, animated: false }); }} palette={palette} />
           {OPENING_KINDS.map(k => {
             const on = kind === k.id;
             return <Chip key={k.id} role="tab" label={k.label} on={on} onPress={() => { setKind(on ? null : k.id); scroll.current?.scrollTo({ y: 0, animated: false }); }} palette={palette} />;
@@ -87,13 +91,10 @@ export default function OpeningsScreen() {
         </View>
         {!kinds.length && <Empty text="لا سورة بهذا الاسم ولا فاتحة فيها هذه الكلمة" palette={palette} />}
         {kinds.map(k => {
-          const quote = ITQAN_QUOTES.find(q => q.kind === k.id)!;
-          const sole = cards.find(card => card.kind === k.id && soleCard(card));
           return (
             <View key={k.id} onLayout={k.id === atKind ? e => placed('kind', e.nativeEvent.layout.y) : undefined}>
               <View style={{ gap: 4, paddingTop: 8, marginBottom: 10 }}>
                 <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', textAlign: 'right' }}>{k.label}</Text>
-                <SourceLine palette={palette} sources={[{ line: quote.cite, quotes: [quote, ...(ITQAN_KIND_NOTES[k.id] ?? [])] }, ...(sole?.refs ? [{ line: sole.refs[0].cite!, quotes: sole.refs }] : [])]} />
               </View>
               {shown(k.id).map(card => (
                 <InTurn key={card.id} now={!!at || first.has(card.id)}>

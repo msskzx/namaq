@@ -11,7 +11,6 @@ flowchart RL
   in2(["العلم"]) --> me
   in3(["مدونتي"]) --> me
   in4(["قصة النبي"]) --> me
-  in5(["القرآن"]) --> me
   me -- "…" --> out0["المصحف عند آية"]
   me -- "قارن ‹›" --> out1["مقارنة السور"]
   me -.-> sheet0{{"CompareTargetsSheet"}}
@@ -25,7 +24,6 @@ flowchart RL
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [قصة النبي](prophets-slug.md)
-- [القرآن](quran.md)
 
 ## What it opens
 

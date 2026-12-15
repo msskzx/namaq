@@ -7,7 +7,8 @@ flowchart RL
   me["القرآن"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
-  me -.-> sheet0{{"WordSheet"}}
+  me -.-> sheet0{{"IndexSheet"}}
+  me -.-> sheet1{{"WordSheet"}}
 ```
 
 ## Ways in
@@ -19,6 +20,8 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
+| `MushafCard` | المصحف | [المصحف](read.md) | [components/MushafCard.tsx:41](../../mobile/src/components/MushafCard.tsx#L41) |
+|  | (jump) | [المصحف](read.md) | [components/MushafCard.tsx:43](../../mobile/src/components/MushafCard.tsx#L43) |
 | `HitRow` | ‹›:1 | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:62](../../mobile/src/components/SearchResults.tsx#L62) |
 |  | (onPress) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:69](../../mobile/src/components/SearchResults.tsx#L69) |
 |  | (onPress) | [متشابهات القرآن](branches.md) | [components/SearchResults.tsx:83](../../mobile/src/components/SearchResults.tsx#L83) |
@@ -41,20 +44,8 @@ flowchart RL
 |  | ‹›، ‹› | [القراءات](qiraat.md) | [components/SearchResults.tsx:157](../../mobile/src/components/SearchResults.tsx#L157) |
 |  | (onPress) | [مادة المعجم](lexicon-entry.md) | [components/SearchResults.tsx:166](../../mobile/src/components/SearchResults.tsx#L166) |
 |  | (onPress) | [المصحف عند آية](mushaf.md) | [components/SearchResults.tsx:174](../../mobile/src/components/SearchResults.tsx#L174) |
-| `QURAN_TILES` | المصحف | [المصحف](read.md) | [screens/quran.tsx:21](../../mobile/src/screens/quran.tsx#L21) |
-|  | الآيات | [الآيات](ayat.md) | [screens/quran.tsx:22](../../mobile/src/screens/quran.tsx#L22) |
-|  | ترتيب السور | [ترتيب السور](order.md) | [screens/quran.tsx:23](../../mobile/src/screens/quran.tsx#L23) |
-|  | فواتح السور | [فواتح السور](openings.md) | [screens/quran.tsx:24](../../mobile/src/screens/quran.tsx#L24) |
-|  | متشابهات القرآن | [متشابهات القرآن](branches.md) | [screens/quran.tsx:25](../../mobile/src/screens/quran.tsx#L25) |
-|  | مقارنة السور | [مقارنة السور](compare.md) | [screens/quran.tsx:26](../../mobile/src/screens/quran.tsx#L26) |
-|  | ألفاظ القرآن | [ألفاظ القرآن](words.md) | [screens/quran.tsx:27](../../mobile/src/screens/quran.tsx#L27) |
-|  | المعجم | [المعجم](lexicon.md) | [screens/quran.tsx:28](../../mobile/src/screens/quran.tsx#L28) |
-|  | مصطلحات البلاغة | [مصطلحات البلاغة](terms.md) | [screens/quran.tsx:29](../../mobile/src/screens/quran.tsx#L29) |
-|  | القراءات | [القراءات](qiraat.md) | [screens/quran.tsx:30](../../mobile/src/screens/quran.tsx#L30) |
-|  | قصص الأنبياء | [قصص الأنبياء](prophets.md) | [screens/quran.tsx:31](../../mobile/src/screens/quran.tsx#L31) |
-|  | الأقسام | [الأقسام](oaths.md) | [screens/quran.tsx:32](../../mobile/src/screens/quran.tsx#L32) |
-|  | تحفة الأطفال | [تحفة الأطفال](tuhfa.md) | [screens/quran.tsx:33](../../mobile/src/screens/quran.tsx#L33) |
 
 ## Sheets
 
+- `IndexSheet`
 - `WordSheet`

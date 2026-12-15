@@ -40,7 +40,7 @@ const day = (at: number) => (at >= SINCE_DATES ? new Date(at).toLocaleDateString
 const headLine = (entry: JournalEntry, group: SavedGroup) => {
   const when = day(entry.at);
   if (entry.kind === 'note') return when ? `تأملي · كتبته يوم ${when}` : 'تأملي';
-  if (entry.kind === 'forgotten') return when ? `منسيّة · نسيتها يوم ${when}` : 'منسيّة';
+  if (entry.kind === 'forgotten') return '';
   const { one, feminine } = SAVED_GROUP_NAME[group];
   const kept = feminine ? 'محفوظة' : 'محفوظ';
   return `${one} · ${when ? `${kept} ${when}` : kept}`;
@@ -64,14 +64,17 @@ function useForgottenAyat() {
   return useCarried([due], (previous?: Forgotten[]) => keepOrder(previous ?? [], due));
 }
 
-function JuzStrip({ rows, onJuz, palette }: { rows: readonly JournalRow[]; onJuz: (juz: number) => void; palette: Palette }) {
+function JuzStrip({ rows, title, onJuz, palette }: { rows: readonly JournalRow[]; title?: string; onJuz: (juz: number) => void; palette: Palette }) {
   const [picked, setPicked] = useState<number | null>(null);
   const counts = JUZ_STARTS.map(() => 0);
   for (const row of rows) if (row.row === 'entry' && row.juz) counts[row.juz - 1]++;
   if (counts.every(count => count === 0)) return null;
   return (
-    <BarStrip counts={counts} tone={palette.amber} picked={picked} onPick={setPicked} onLift={i => { setPicked(null); onJuz(i + 1); }} height={56} holdScroll={false}
-      name={i => `الجزء ${dayDigits(i + 1)}`} ends={['الجزء ١', 'الجزء ٣٠']} label="الأجزاء، المس واسحب ثم ارفع إصبعك" palette={palette} />
+    <View style={{ gap: 6 }}>
+      {title && <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16 }}>{title}</Text>}
+      <BarStrip counts={counts} tone={palette.amber} picked={picked} onPick={setPicked} onLift={i => { setPicked(null); onJuz(i + 1); }} height={56} holdScroll={false}
+        name={i => `الجزء ${dayDigits(i + 1)}`} ends={['الجزء ١', 'الجزء ٣٠']} label="الأجزاء، المس واسحب ثم ارفع إصبعك" palette={palette} />
+    </View>
   );
 }
 
@@ -137,7 +140,7 @@ export default function LibraryScreen() {
   const entryCard = (entry: JournalEntry) => {
     const id = entry.id.slice(entry.id.indexOf(':') + 1);
     const card = byId.get(entry.id)?.card;
-    if (entry.kind === 'forgotten') return <ForgottenPost ayah={id} due palette={palette} head={{ onPress: () => openMushaf(markAyah(id)), label: 'افتح الآية في المصحف' }} />;
+    if (entry.kind === 'forgotten') return <ForgottenPost ayah={id} due underSurah palette={palette} head={{ onPress: () => openMushaf(markAyah(id)), label: 'افتح الآية في المصحف' }} />;
     if (!card) return null;
     if (entry.kind === 'note') return <ShelfCard note card={card} palette={palette} Icon={NotebookPen} label={NOTE_LABEL} items={noteItems(card)} open={openAyah(card)} />;
     if (card.kind === 'card') return <SavedFeedCard id={card.id} palette={palette} />;
@@ -171,14 +174,14 @@ export default function LibraryScreen() {
               {groups.map(each => <Chip key={each} label={SAVED_GROUP_NAME[each].many} role="radio" on={group === each} onPress={() => setPicked(each)} palette={palette} />)}
             </RowScroll>
           )}
-          {group === 'ayat' && <JuzStrip rows={rows} onJuz={toJuz} palette={palette} />}
+          {group === 'ayat' && <JuzStrip rows={rows} title={tab === 'forgotten' ? 'أين نسيت في المصحف' : undefined} onJuz={toJuz} palette={palette} />}
         </View>}
         renderItem={({ item: row }) => row.row === 'surah'
           ? <SurahHead surah={row.surah} palette={palette} />
           : row.row === 'others'
           ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
           : <View style={{ gap: 6 }}>
-            <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry, byId.get(row.entry.id)!.group)}</Text>
+            {row.entry.kind !== 'forgotten' && <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry, byId.get(row.entry.id)!.group)}</Text>}
             {entryCard(row.entry)}
           </View>}
         ListEmptyComponent={<Empty palette={palette} text={empty} />} />

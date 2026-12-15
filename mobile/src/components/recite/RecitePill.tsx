@@ -50,7 +50,7 @@ export default function RecitePill({ recite, voice, writing, onWriting, onClose,
     <Control {...look} Icon={PenLine} label={writing ? 'أوقف الكتابة' : recite.pen === 'whole' ? 'اكتب كل آية كاملة' : 'اكتب أول كل آية وآخرها'} name="اكتب" on={writing} disabled={recite.party || !!voice?.on} onPress={onWriting} />
     <Control {...look} Icon={Undo2} label="ارجع خطوة" name="تراجع" disabled={recite.atStart} onPress={recite.back} />
     {onRestart && <Control {...look} Icon={RotateCcw} label="أخفِ الصفحة وسمّع من أولها" name="أعد الصفحة" onPress={onRestart} />}
-    {onClose && <Control {...look} Icon={X} label="إنهاء التسميع" name="إنهاء" onPress={onClose} />}
+    {onClose && <Control {...look} Icon={X} label="إنهاء التسميع" name="أنهِ" onPress={onClose} />}
     {onFold && <Control {...look} Icon={Minimize2} label="اطوِ الشريط في دائرة" name="اطوِ" muted onPress={onFold} />}
   </>;
   return strip

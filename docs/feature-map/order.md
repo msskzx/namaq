@@ -10,7 +10,6 @@ flowchart RL
   in1(["عادت إليك"]) --> me
   in2(["العلم"]) --> me
   in3(["مدونتي"]) --> me
-  in4(["القرآن"]) --> me
   me -.-> sheet0{{"HelpSheet"}}
 ```
 
@@ -20,7 +19,6 @@ flowchart RL
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
-- [القرآن](quran.md)
 
 ## What it opens
 

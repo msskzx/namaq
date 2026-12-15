@@ -101,9 +101,8 @@ export function IndexSheet({ open, onClose, onJump, palette, page, recite, query
         renderItem={({ item: row, index }) => {
           if (row.kind === 'juz') return (
             <Pressable onPress={() => go({ page: row.page, key: row.key, mark: false })} accessibilityRole="link"
-              style={{ height: JUZ_ROW, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', borderBottomWidth: 1, borderColor: palette.rule, paddingHorizontal: 16, paddingBottom: 4 }}>
+              style={{ height: JUZ_ROW, flexDirection: 'row', alignItems: 'flex-end', borderBottomWidth: 1, borderColor: palette.rule, paddingHorizontal: 16, paddingBottom: 4 }}>
               <Text style={{ color: palette.ink, fontSize: 19 }}>الجزء {num(row.juz)}</Text>
-              <Text style={{ color: palette.muted, fontSize: 13 }}>ص {num(row.page)}</Text>
             </Pressable>
           );
           if (row.kind === 'surah') {

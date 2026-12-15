@@ -9,7 +9,6 @@ flowchart RL
   in0(["الرئيسية"]) --> me
   in1(["المكتبة"]) --> me
   in2(["مدونتي"]) --> me
-  in3(["القرآن"]) --> me
   me -- "…" --> out0["مادة المعجم"]
 ```
 
@@ -18,7 +17,6 @@ flowchart RL
 - [الرئيسية](home.md)
 - [المكتبة](books.md)
 - [مدونتي](library.md)
-- [القرآن](quran.md)
 
 ## What it opens
 

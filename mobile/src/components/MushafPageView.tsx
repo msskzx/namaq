@@ -6,7 +6,7 @@ import Svg, { Ellipse } from 'react-native-svg';
 import { Pressable, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { Text } from '@/ui/Text';
 import type { MushafPage, WordGroup } from '@shared/quran/readerPage';
-import { isSajda, juzName, quarterLabel } from '@shared/quran/mushafMarks';
+import { hizbLabel, isSajda, juzName } from '@shared/quran/mushafMarks';
 import { num } from '@shared/quran/arabicNumber';
 import { inAyahRun, wordAtPoint } from '@shared/quran/selection';
 import { useWordViews } from '@/lib/hooks/useWordViews';
@@ -22,7 +22,6 @@ import { RevealVeil } from '@/ui/Reveal';
 
 const BASMALA = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 const BASE = 40;
-const EMPTY_END = '\u06DD';
 const GAP = WORD_GAP;
 const SQUEEZE = 0.9;
 const STRETCH = 1.15;
@@ -216,7 +215,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const surahHidden = (surah: number) => !!titled?.has(surah) && !!hidden?.(`${surah}:1`, 0);
   const basmalaHidden = (surah: number) => titled?.get(surah) === 2 && !!hidden?.(`${surah}:1`, 1);
   const firstHidden = (surah: number) => surahHidden(surah) || basmalaHidden(surah);
-  const badges = data.items.flatMap(item => [...('quarter' in item && item.quarter ? [quarterLabel(item.quarter).join(' ')] : []), ...('line' in item && isSajda(item.line) ? ['سجدة'] : [])]);
+  const badges = data.items.flatMap(item => [...('quarter' in item && item.quarter ? [hizbLabel(item.quarter)] : []), ...('line' in item && isSajda(item.line) ? ['سجدة'] : [])]);
   const veiled = { color: 'transparent', backgroundColor: tint(palette.muted, 0.1), borderRadius: 4 } as const;
   const upcoming = { backgroundColor: palette.paper } as const;
   const small = smallOf(width);
@@ -355,7 +354,8 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                 const rel = word - (group.ayah === 1 && group.surah !== undefined ? titled?.get(group.surah) ?? 0 : 0);
                 const lit = mark === key && !!markWords && at !== undefined && at >= markWords.from && at <= markWords.to;
                 const graded = checked?.key === key && (checked.right.includes(rel) || checked.wrong.includes(rel));
-                const band = mushafBand({ hidden: wordHidden, graded, ayah: playing === key ? 'playing' : inAyahRun(mark, markThrough, key) ? 'mark' : null, forgot: forgotWord(forgot, key, at), saved: saved.has(key) || (at !== undefined && savedWords.has(wordMarkKey(key, at))) });
+                const signBeforeHidden = group.word === '۞' && !!hidden?.(key, word + 1);
+                const band = mushafBand({ hidden: wordHidden || signBeforeHidden, graded, ayah: playing === key ? 'playing' : inAyahRun(mark, markThrough, key) ? 'mark' : null, forgot: forgotWord(forgot, key, at), saved: saved.has(key) || (at !== undefined && savedWords.has(wordMarkKey(key, at))) });
                 return { group, key, wordHidden, rel, at, band, word: band === 'mark' && lit };
               });
               const holdsFocus = flowing && !!focus && !focused.taken && cells.some(cell => cell.key === focus) && (focused.taken = true);
@@ -366,7 +366,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                     {bands(row.id, cells)}
                     {cells.map(({ group, key, wordHidden, rel, at: wordAt, band }, at) => {
                       const endHidden = (end: number) => !!hidden?.(`${group.surah}:${end}`, Number.MAX_SAFE_INTEGER);
-                      const tone = (end: number) => (band ? palette.ink : !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.miss : palette.muted);
+                      const tone = (end: number) => (band ? palette.ink : !endHidden(end) && forgot[`${group.surah}:${end}`] ? palette.miss : palette.ink);
                       const writing = !!group.word && wordHidden && write?.key === key;
                       const graded = !wordHidden && checked?.key === key ? (checked.right.includes(rel) ? palette.green : checked.wrong.includes(rel) ? palette.amber : null) : null;
                       const mistyped = graded === palette.amber && group.word ? checked!.typed[rel] : '';
@@ -387,7 +387,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
                           {group.marks.map(end => (
                             <Text key={end}>
                               {group.word ? ' ' : ''}
-                              <Text style={{ color: tone(end) }}>{endHidden(end) ? EMPTY_END : num(end)}</Text>
+                              <Text style={{ color: tone(end) }}>{num(end)}</Text>
                             </Text>
                           ))}
                         </Text>

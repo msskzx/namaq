@@ -48,7 +48,7 @@ describe('opening kinds', () => {
     expect(surahs('umma')).toEqual([4, 5, 22, 49, 60]);
     expect(surahs('aflak')).toEqual([85, 86]);
     expect(surahs('hawa')).toEqual([51, 77]);
-    for (const card of OPENING_CARDS) for (const ref of card.refs ?? []) expect(ref.cite).toMatch(/^السيوطي، (الإتقان ٣\/٣٦[١-٣]|تناسق الدرر ص[٠-٩]+)$/);
+    for (const card of OPENING_CARDS) for (const ref of card.refs ?? []) expect(ref.cite).toMatch(/^السيوطي، (الإتقان ٣\/٣٦[١-٣]|تناسق الدرر ص [٠-٩]+)$/);
   });
 
   it('gives every card a source: its own quote, or its kind\'s when it is the kind\'s only card (owner 2026-11-23)', () => {

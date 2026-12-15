@@ -8,9 +8,9 @@ flowchart RL
   style me stroke-width:3px
   in0(["مدونتي"]) --> me
   in1(["الرئيسية"]) --> me
-  in2(["الأدوات والأذكار"]) --> me
-  in3(["صفحة الآية"]) --> me
-  in4(["القرآن"]) --> me
+  in2(["القرآن"]) --> me
+  in3(["الأدوات والأذكار"]) --> me
+  in4(["صفحة الآية"]) --> me
   me -- "…" --> out0["صفحة الآية"]
   me -.-> sheet0{{"AyahSheet"}}
   me -.-> sheet1{{"FloatingMenu"}}
@@ -24,15 +24,15 @@ flowchart RL
 
 - [مدونتي](library.md)
 - [الرئيسية](home.md)
+- [القرآن](quran.md)
 - [الأدوات والأذكار](utilities.md)
 - [صفحة الآية](ayah.md)
-- [القرآن](quran.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:471](../../mobile/src/components/Reader.tsx#L471) |
+| `Reader` | (page) | [صفحة الآية](ayah.md) | [components/Reader.tsx:473](../../mobile/src/components/Reader.tsx#L473) |
 
 ## Sheets
 

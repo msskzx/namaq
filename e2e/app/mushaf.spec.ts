@@ -328,19 +328,23 @@ test('listening starts from a long press, and its sheet keeps the repeats and th
 });
 });
 
-test('«نسيت» toggles the ayah or the lit word from its bubble, each on its own', async ({ page }) => {
+// Owner 2026-12-15: a choice from the menu pops its bulb and closes the menu, so the rose band shows at once.
+test('«نسيت» toggles the ayah or the lit word from its bubble, each on its own, and closes the menu', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
   await bubble(page, 'نسيت: الآية أو ما أضاءته', `نسيت «${HAMD}»`);
   await expect.poll(() => stored(page, 'ayah-forgot')).toEqual({ '1:2:0': { forgot: 1, at: expect.any(Number) } });
-  await page.getByRole('button', { name: 'نسيت الآية', exact: true }).click();
+  await expect(page.getByRole('toolbar')).toHaveCount(0);
+  await pressWord(page, HAMD);
+  await bubble(page, 'نسيت: الآية أو ما أضاءته', 'نسيت الآية');
   await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {}).sort()).toEqual(['1:2', '1:2:0']);
   // Remembered marks are deleted, each on its own (owner 2026-12-14: no hidden rest that comes back).
-  await page.getByRole('button', { name: `تذكّرت «${HAMD}»`, exact: true }).click();
+  await pressWord(page, HAMD);
+  await bubble(page, 'نسيت: الآية أو ما أضاءته', `تذكّرت «${HAMD}»`);
   await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {})).toEqual(['1:2']);
 });
 
-test('«نسخ» copies the whole ayah with its place, even with a word lit', async ({ page, context }) => {
+test('«انسخ» copies the whole ayah with its place, even with a word lit', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page, '/read');
   await pressWord(page, HAMD);
@@ -516,7 +520,7 @@ test('the recite bar keeps the owner\'s order, right to left, and every button f
   await page.getByRole('button', { name: 'سمّع من أول الصفحة' }).click();
   const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
   const edge = (await bar.boundingBox())!;
-  const fromLeft = ['اطوِ', 'إنهاء', 'أعد الصفحة', 'تراجع', 'اكتب', 'آية', 'كلمة'];
+  const fromLeft = ['اطوِ', 'أنهِ', 'أعد الصفحة', 'تراجع', 'اكتب', 'آية', 'كلمة'];
   const buttons = await Promise.all(fromLeft.map(name => bar.getByRole('button').filter({ hasText: name }).boundingBox()));
   for (const [at, box] of buttons.entries()) {
     expect(box!.x).toBeGreaterThanOrEqual(edge.x);
