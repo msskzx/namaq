@@ -77,7 +77,7 @@
  },
  {
   "file": "mobile/src/components/AyahListRow.tsx",
-  "line": 42,
+  "line": 40,
   "owner": "AyahListRow",
   "key": "onPress",
   "label": "‹›: ‹›",

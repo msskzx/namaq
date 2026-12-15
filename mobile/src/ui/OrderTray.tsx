@@ -28,15 +28,17 @@ const NUMBER = 30;
 const EDGE = 56;
 const SCROLL_PER_FRAME = 7;
 const MOVE_FROM = 2;
+const LIFT_AFTER = 180;
 const NONE = -1;
 
-function Row({ id, at, open, lifted, from, target, palette, onTap, grab, follow, release, abandon, label, accessibilityLabel, onUp, onDown }: {
-  id: number; at: number; open: boolean; lifted: SharedValue<number>; from: SharedValue<number>; target: SharedValue<number>; palette: Palette; onTap?: () => void;
+function Row({ id, at, open, instant, lifted, from, target, palette, onTap, grab, follow, release, abandon, label, accessibilityLabel, onUp, onDown }: {
+  id: number; at: number; open: boolean; instant: boolean; lifted: SharedValue<number>; from: SharedValue<number>; target: SharedValue<number>; palette: Palette; onTap?: () => void;
   grab: (id: number, at: number, x: number, y: number) => void; follow: (id: number, x: number, y: number) => void; release: (id: number) => void;
   abandon: (id: number) => void; label: string; accessibilityLabel: string; onUp?: () => void; onDown?: () => void;
 }) {
   useOnLeave(() => abandon(id));
-  const lift = Gesture.Pan().enabled(open).minDistance(MOVE_FROM)
+  const pan = Gesture.Pan().enabled(open);
+  const lift = (instant ? pan.minDistance(MOVE_FROM) : pan.activateAfterLongPress(LIFT_AFTER))
     .onStart(event => { 'worklet'; holdTabSwipe(true); grab(id, at, event.absoluteX, event.absoluteY); })
     .onUpdate(event => { 'worklet'; follow(id, event.absoluteX, event.absoluteY); })
     .onFinalize(() => { 'worklet'; holdTabSwipe(false); release(id); });
@@ -233,7 +235,7 @@ export default function OrderTray({ question, picked, palette, onPick, onDraft, 
 
   const open = !!onPick;
   const row = (value: string, i: number) => (
-    <Row key={value} id={values.indexOf(value)} at={i} open={open} lifted={lifted} from={from} target={target} palette={palette} grab={grab} follow={follow} release={release} abandon={abandon}
+    <Row key={value} id={values.indexOf(value)} at={i} open={open} instant={pinned} lifted={lifted} from={from} target={target} palette={palette} grab={grab} follow={follow} release={release} abandon={abandon}
       label={label(value)} accessibilityLabel={`${num(numbers[i])}، ${label(value)}`} onTap={onLook ? () => onLook(Number(value)) : undefined}
       onUp={open && i > 0 ? () => change(moveTo(latest.current, value, i - 1)) : undefined}
       onDown={open && i < count - 1 ? () => change(moveTo(latest.current, value, i + 1)) : undefined} />
