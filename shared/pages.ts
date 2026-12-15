@@ -3,7 +3,7 @@ export type PageEntry = {
   id: string;
   app?: string[];
   web?: string[];
-  only?: { side: 'app' | 'web'; why: 'browser-impossible' | 'review-tool'; note: string };
+  only?: { side: 'app' | 'web'; why: 'browser-impossible' | 'review-tool' | 'other-form'; note: string };
 };
 
 export const PAGES: readonly PageEntry[] = [
@@ -60,5 +60,5 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'about', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx'], web: ['about'] },
   { id: 'attributions', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/attributions.tsx'], web: ['attributions'] },
   { id: 'privacy', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/privacy.tsx'], web: ['privacy'] },
-  { id: 'settings', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/settings.tsx'], only: { side: 'app', why: 'browser-impossible', note: 'the phone\'s own settings (what it shows, what is memorized, the mushaf, haptics); the website keeps its theme and language in its top bar' } },
+  { id: 'settings', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/settings.tsx'], only: { side: 'app', why: 'other-form', note: 'the phone\'s own settings (what it shows, what is memorized, the mushaf, haptics); the website keeps its theme and language in its top bar' } },
 ];
