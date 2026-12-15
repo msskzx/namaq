@@ -6,6 +6,7 @@ const unit = (hex: string) => { const { r, g, b } = parseHex(hex); return [r / 2
 
 export const GALAXY_CELL = 2.5;
 export const GALAXY_FILL = 0.96;
+export const BULGE_DOTS = { small: 0.8, big: 1.3, ink: 0.8 };
 
 export function galaxyRadius(width: number, height: number): number {
   let wide = 0, tall = 0;

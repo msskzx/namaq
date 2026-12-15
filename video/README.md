@@ -28,3 +28,16 @@ The timeline is short, as social videos are (owner, 2026-12-13: under 30 seconds
 The video carries only the scene's wind and wave sound (`mobile/assets/sea-ambience.wav`), at the level the app plays it on each page, rising and falling at the app's rates (`useAmbience`). There is no recitation: the recordings the app streams are not licensed for sharing, and the owner will record the ayah himself.
 
 ffmpeg encodes H.264 at about 14 Mbps in limited-range BT.709 (the screenshots are full-range JPEG, which some apps play with shifted dark tones), with light grain so the dark sky does not band, and AAC sound at 192 kbps.
+
+## The Rahman galaxy loop
+
+`galaxy-loop.mjs` films page 2 of the «الرحمن» scene (the mercy hadith, the hundred dots and the galaxy) into a silent 15-second loop at `video/out/rahman-galaxy-loop.mp4`, 1080×1920 at 30 fps.
+
+```bash
+cd video
+node galaxy-loop.mjs              # builds the app for the web, then films
+node galaxy-loop.mjs --reuse      # films the build already in mobile/dist-video
+node galaxy-loop.mjs --seconds 5 --out test.mp4
+```
+
+The page is a screenshot of the app with the galaxy hidden. Each frame of the galaxy is drawn at its exact time with the app's own shader (`galaxyShader.ts`), the uniforms from `galaxyLook.ts` and the bulge orbits from `shared/scenes/galaxy.ts`, on the app's CanvasKit in Chromium, then laid over the page. The time is never rounded: frame `i` is at `i / 30` s, times the app's `TIME_SCALE`. The script films one second more than the loop and fades that last second into the first, so the end meets the start.

@@ -7,17 +7,16 @@ import { bulgeAt, bulgeStars } from '@shared/scenes/galaxy';
 import { RAHMAN_ART } from '@/lib/theme';
 import { useAppActive } from '@/lib/hooks/useAppActive';
 import { GALAXY_SKSL } from './galaxyShader';
-import { TIME_SCALE, galaxyRadius, galaxyUniforms } from './galaxyLook';
+import { BULGE_DOTS, TIME_SCALE, galaxyRadius, galaxyUniforms } from './galaxyLook';
 
 const GALAXY = Skia.RuntimeEffect.Make(GALAXY_SKSL);
 if (!GALAXY) reportError('galaxy: shader', new Error('the galaxy shader did not compile on this device'));
 
 const FRAME = 1 / 30;
+const SLACK_MS = 4;
 const STARS = bulgeStars();
 const SMALL = STARS.filter(star => !star.big);
 const BIG = STARS.filter(star => star.big);
-const DOT = { small: 0.8, big: 1.3 };
-const BULGE_INK = 0.8;
 
 function placed(stars: typeof STARS, t: number, cx: number, cy: number, radius: number) {
   'worklet';
@@ -39,10 +38,10 @@ function still(width: number, height: number): string | null {
   canvas.scale(STILL_SCALE, STILL_SCALE);
   canvas.drawPaint(paint);
   const radius = galaxyRadius(width, height);
-  for (const [stars, size] of [[SMALL, DOT.small], [BIG, DOT.big]] as const) {
+  for (const [stars, size] of [[SMALL, BULGE_DOTS.small], [BIG, BULGE_DOTS.big]] as const) {
     const ink = Skia.Paint();
     ink.setColor(Skia.Color(RAHMAN_ART.table));
-    ink.setAlphaf(BULGE_INK);
+    ink.setAlphaf(BULGE_DOTS.ink);
     ink.setStrokeWidth(size);
     ink.setStrokeCap(StrokeCap.Round);
     canvas.drawPoints(PointMode.Points, placed(stars, 0, width / 2, height / 2, radius), ink);
@@ -62,7 +61,7 @@ function Live({ width, height }: { width: number; height: number }) {
   const px = 1 / PixelRatio.get();
   useFrameCallback(now => {
     const before = last.get();
-    if (before && now.timestamp - before < FRAME * 1000) return;
+    if (before && now.timestamp - before < FRAME * 1000 - SLACK_MS) return;
     last.set(now.timestamp);
     if (!before) return;
     clock.set(clock.get() + Math.min(0.1, (now.timestamp - before) / 1000) * TIME_SCALE);
@@ -76,8 +75,8 @@ function Live({ width, height }: { width: number; height: number }) {
   return (
     <Canvas style={{ width, height }}>
       <Fill><Shader source={GALAXY} uniforms={uniforms} /></Fill>
-      <Points points={small} mode="points" color={RAHMAN_ART.table} opacity={BULGE_INK} strokeWidth={DOT.small} strokeCap="round" />
-      <Points points={big} mode="points" color={RAHMAN_ART.table} opacity={BULGE_INK} strokeWidth={DOT.big} strokeCap="round" />
+      <Points points={small} mode="points" color={RAHMAN_ART.table} opacity={BULGE_DOTS.ink} strokeWidth={BULGE_DOTS.small} strokeCap="round" />
+      <Points points={big} mode="points" color={RAHMAN_ART.table} opacity={BULGE_DOTS.ink} strokeWidth={BULGE_DOTS.big} strokeCap="round" />
     </Canvas>
   );
 }
