@@ -31,7 +31,7 @@ export const openRahman = () => router.push({ pathname: '/scene', params: { id: 
 
 const SETTLE_MS = 600;
 
-type Laid = { section: number; blocks: number[] };
+type Laid = { section: number; blocks: number[]; fit: number };
 let laidOnce: Laid[] | null = null;
 
 function layOut(heights: Record<string, number>): Laid[] | null {
@@ -39,7 +39,10 @@ function layOut(heights: Record<string, number>): Laid[] | null {
   for (const [s, section] of SECTIONS().entries()) {
     const hs = section.blocks.map((_, i) => heights[`${s}/${i}`]);
     if (hs.some(h => h === undefined)) return null;
-    laid.push(...sharePages({ heights: hs, room: PAGE_ROOM, firstRoom: PAGE_ROOM, gap: BLOCK_GAP }).map(blocks => ({ section: s, blocks })));
+    for (const blocks of sharePages({ heights: hs, room: PAGE_ROOM, firstRoom: PAGE_ROOM, gap: BLOCK_GAP })) {
+      const tall = blocks.reduce((sum, i) => sum + hs[i], 0) + BLOCK_GAP * (blocks.length - 1);
+      laid.push({ section: s, blocks, fit: Math.min(1, PAGE_ROOM / tall) });
+    }
   }
   return laid;
 }
@@ -54,7 +57,7 @@ const MeasuredBlock = memo(function MeasuredBlock({ id, block, onHeight }: { id:
 
 const pageOf = (page: Laid, live: boolean, brand = false) => {
   const section = SECTIONS()[page.section];
-  return <RahmanPage title={section.title} blocks={page.blocks.map(i => section.blocks[i])} live={live} brand={brand} />;
+  return <RahmanPage title={section.title} blocks={page.blocks.map(i => section.blocks[i])} live={live} brand={brand} fit={page.fit} />;
 };
 
 export default function RahmanScene() {
@@ -87,7 +90,7 @@ export default function RahmanScene() {
   };
   return (
     <ForcePalette value={RAHMAN_PAPER}>
-      <View style={{ flex: 1, backgroundColor: RAHMAN_PAPER.paper }}>
+      <View testID={pages?.some(page => page.fit < 1) ? 'rahman-shrunk' : 'rahman-fits'} style={{ flex: 1, backgroundColor: RAHMAN_PAPER.paper }}>
         {!pages ? (
           <>
             <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: BLOCK_W, opacity: 0 }}>
@@ -123,7 +126,7 @@ export default function RahmanScene() {
   );
 }
 
-export const RahmanCover = ({ width, brand = false }: { width: number; brand?: boolean }) => <ScaledPage width={width}>{pageOf({ section: 0, blocks: SECTIONS()[0].blocks.map((_, i) => i) }, false, brand)}</ScaledPage>;
+export const RahmanCover = ({ width, brand = false }: { width: number; brand?: boolean }) => <ScaledPage width={width}>{pageOf({ section: 0, blocks: SECTIONS()[0].blocks.map((_, i) => i), fit: 1 }, false, brand)}</ScaledPage>;
 
 export function rahmanTeaser(): { by: string; words: Passage; source: string } | null {
   const teaser = rahmanTeaserWords();

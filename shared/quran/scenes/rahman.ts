@@ -51,7 +51,7 @@ export const SCENE_HADITH: SceneHadith[] = [
   { id: 'shijnah', ...b(5988) },
   { id: 'rahim', ...b(4830) },
   { id: 'sadaqah', ...m(1014) },
-  { id: 'muqsitun', ...m(1827), from: 'ﷺ (' },
+  { id: 'muqsitun', ...m(1827), from: 'قال رسول الله ﷺ ' },
   { id: 'qulub', ...m(2654) },
   { id: 'arsh', ...b(3803), also: [m(2466), m(2467)] },
   { id: 'yajthu', ...b(3965), also: [b(4744)] },
@@ -71,6 +71,7 @@ export const sceneHadithNumbers = (): HadithRef[] => {
   return all.filter((ref, i) => all.findIndex(other => other.book === ref.book && other.n === ref.n) === i);
 };
 
+// `from`..`to` is the span of the whole printed route (isnad and words); for a long hadith `text` shows only part of it.
 export type BuiltHadith = { book: SahihBookSlug; n: number; from: number; to: number; isnad: string; text: string; cutBefore: boolean; cutAfter: boolean;
   pageBreaks: number[] };
 

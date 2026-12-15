@@ -226,7 +226,7 @@ export function RahmanBlockView({ block, live }: { block: RahmanBlock; live: boo
   }
 }
 
-export function RahmanPage({ title, blocks, live, brand = false }: { title: string; blocks: RahmanBlock[]; live: boolean; brand?: boolean }) {
+export function RahmanPage({ title, blocks, live, brand = false, fit = 1 }: { title: string; blocks: RahmanBlock[]; live: boolean; brand?: boolean; fit?: number }) {
   return (
     <ForcePalette value={paper}>
       <View style={{ width: PAGE_W, height: PAGE_H, backgroundColor: paper.paper, padding: EDGE, direction: 'rtl' }}>
@@ -235,13 +235,15 @@ export function RahmanPage({ title, blocks, live, brand = false }: { title: stri
             {title ? <Text accessibilityRole="header" style={{ color: RAHMAN_ART.title, fontSize: 15, textAlign: 'center' }}>{title}</Text> : null}
             {brand ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}><ShareBrand small palette={paper} /></View> : null}
           </View>
-          <View style={{ flex: 1, justifyContent: 'center', overflow: 'hidden' }}>
-            {blocks.map((block, i) => (
-              <View key={i}>
-                {i && !(block.kind === 'hadith' && block.part) ? <View style={{ height: BLOCK_GAP, justifyContent: 'center', alignItems: 'center' }}><View style={{ width: '30%', height: 1, backgroundColor: RAHMAN_ART.frame }} /></View> : null}
-                <RahmanBlockView block={block} live={live} />
-              </View>
-            ))}
+          <View style={{ flex: 1, justifyContent: 'center' }}>
+            <View style={fit < 1 ? { transform: [{ scale: fit }] } : undefined}>
+              {blocks.map((block, i) => (
+                <View key={i}>
+                  {i && !(block.kind === 'hadith' && block.part) ? <View style={{ height: BLOCK_GAP, justifyContent: 'center', alignItems: 'center' }}><View style={{ width: '30%', height: 1, backgroundColor: RAHMAN_ART.frame }} /></View> : null}
+                  <RahmanBlockView block={block} live={live} />
+                </View>
+              ))}
+            </View>
           </View>
         </View>
       </View>

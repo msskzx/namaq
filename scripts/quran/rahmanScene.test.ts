@@ -109,10 +109,10 @@ describe('the «الرحمن» scene', () => {
     expect(Object.keys(SCENE_HADITH_BY_ID).filter(id => !hadith.includes(id))).toEqual([]);
   });
 
-  it('writes every hadith whole, its pages breaking only after a sentence; only al-Hudaybiyya is cut to its «الرحمن» (owner, 2026-12-15)', () => {
+  it('writes every hadith whole, its pages breaking after a sentence or a comma, never after the colon that opens a saying; only al-Hudaybiyya is cut to its «الرحمن» (owner, 2026-12-15)', () => {
     for (const [id, one] of Object.entries(built)) {
       expect(one.cutBefore || one.cutAfter, id).toBe(!!SCENE_HADITH_BY_ID[id].long);
-      for (const at of one.pageBreaks) expect(one.text.slice(0, at), id).toMatch(/[.:؟!»]\s$/);
+      for (const at of one.pageBreaks) expect(one.text.slice(0, at), id).toMatch(/[.؟!»،]\s$/);
     }
     expect(Object.values(SCENE_HADITH_BY_ID).filter(hadith => hadith.long).map(hadith => hadith.id)).toEqual(['hudaybiyah']);
   });
