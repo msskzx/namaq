@@ -88,6 +88,7 @@ that leads somewhere opens from anywhere on it):
 | `Fold` | Long text cut to its first lines, with «النص كاملًا» under it to open it in place and «اطوِ» to close it | a quiz's passage; a scholar's saying on the surah order page |
 <<<<<<< HEAD
 | `Folded` | A fold of more content under a rule at its card's foot (not a credit: a book goes on the card's line). With `open` + `onToggle` and no children it is only the fold's row, for a card whose text itself changes when opened | other routes and reports of a hadith or story; the ayat a balagha quote fits when al-Suyuti names none; «الشرح كاملًا» under Ibn Rajab's commentary |
+| `Trunk` | One vertical line that rows hang on (owner 2026-12-15): a `chevron` row (a fold's row) sits on the line, which runs through its chevron; a `branch` row (a lit topic chip) gets a short line out to it, and its `body` (the topic's chips) wraps beside a dashed line. The line starts at the first row and stops at the last | the quiz setup's tree of question kinds, «اهتماماتي» and the welcome's topics |
 =======
 | `HeightFold` | A long part of a card cut at a height, fading into the card, with a row under it that opens it in place (`more` names what opens, e.g. «اعرض كل مناقبه · ١١») and «اطوِ» to close; the change eases through `SizeEase` | a person's «مناقبه» |
 | `Folded` | A fold of more content under a rule at its card's foot (not a credit: a book goes on the card's line) | other routes and reports of a hadith or story; the ayat a balagha quote fits when al-Suyuti names none |

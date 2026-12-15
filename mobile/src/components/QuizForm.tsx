@@ -3,8 +3,8 @@ import { num } from '@shared/quran/arabicNumber';
 import { QUIZ_LEAVES, type QuizTopic } from '@shared/quiz/settings';
 import { DIFFICULTIES, DIFFICULTY_NAMES, DIFFICULTY_NOTES, type Difficulty } from '@shared/quiz/difficulty';
 import { SECTIONS } from '@shared/interests';
-import QuizKindTree, { branchesOf } from '@/components/QuizKindTree';
-import Folded from '@/ui/Folded';
+import { useState } from 'react';
+import { branchesOf, SectionsTree } from '@/components/QuizKindTree';
 import Button, { Row } from '@/ui/Button';
 import { type Palette } from '@/lib/theme';
 import { CardWithRow } from '@/ui/Card';
@@ -55,13 +55,9 @@ export function kindTrees(kinds: readonly QuizTopic[]) {
 }
 
 export function KindPicker({ kinds, chosen, onToggle, palette }: { kinds: readonly QuizTopic[]; chosen: readonly QuizTopic[]; onToggle?: (kind: QuizTopic) => void; palette: Palette }) {
-  return (
-    <>
-      {kindTrees(kinds).map(section => (
-        <Folded key={section.id} credit={section.name} startOpen bare palette={palette}>
-          <QuizKindTree branches={section.branches} picked={chosen} onPick={onToggle} palette={palette} />
-        </Folded>
-      ))}
-    </>
-  );
+  const sections = kindTrees(kinds);
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
+  const open = new Set(sections.map(section => section.id).filter(id => !closed.has(id)));
+  const toggle = (id: string) => setClosed(now => new Set(now.has(id) ? [...now].filter(each => each !== id) : [...now, id]));
+  return <SectionsTree sections={sections} open={open} onToggle={toggle} picked={chosen} onPick={onToggle} palette={palette} />;
 }

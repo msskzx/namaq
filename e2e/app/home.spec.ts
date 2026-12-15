@@ -489,7 +489,7 @@ test.describe('a new user', () => {
   });
 
   test.describe('with the laqab picked', () => {
-    test.use({ seed: { interests: '["laqab"]', 'interests-surprise': '0' } });
+    test.use({ seed: { interests: '["laqab","TARAJIM_LAQAB"]', 'interests-surprise': '0' } });
 
     // Every card shares (owner, 2026-11-22): the question as it stands, answered here, as one picture.
     test('an answered question card shares as a picture', async ({ page }) => {

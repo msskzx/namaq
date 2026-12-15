@@ -1,4 +1,5 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import { DAILY_TOPICS, INTERESTS } from '../../shared/interests';
 
 /** What the app keeps in localStorage on the web (mobile/src/lib/deviceStorage.ts), set before the first script runs. */
 export type Seed = Record<string, unknown>;
@@ -51,7 +52,8 @@ export const test = base.extend<Fixtures>({
     expect(inner, 'buttons inside another button').toEqual([]);
   }, { auto: true }],
   page: async ({ page, seed }, use) => {
-    const values = { 'tour-seen': true, 'interests-asked': '1', ...seed };
+    const { interests, ...rest } = seed;
+    const values = { 'tour-seen': true, 'interests-asked': '1', ...rest, 'interest-items': typeof interests === 'string' ? JSON.stringify(seedItems(JSON.parse(interests))) : '[]' };
     await page.addInitScript(entries => {
       if (sessionStorage.getItem('e2e-seeded')) return;
       sessionStorage.setItem('e2e-seeded', '1');
@@ -65,6 +67,14 @@ export const test = base.extend<Fixtures>({
 });
 
 export { expect };
+
+/**
+ * The `interests` seed names interests or single cards and questions; the app keeps the cards and questions
+ * (`interest-items`), with every «كل يوم» topic, as a reader who opened one interest would have. Unseeded, nothing is picked,
+ * which shows everything.
+ */
+export const seedItems = (names: readonly string[]) => [...DAILY_TOPICS.map(topic => topic.id as string),
+  ...names.flatMap(name => { const interest = INTERESTS.find(each => each.id === name); return interest ? [...interest.cards, ...interest.quizzes] : [name]; })];
 
 /** Opens a route and waits until the app has drawn it. */
 export async function open(page: Page, path: string) {

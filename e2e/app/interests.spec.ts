@@ -6,23 +6,26 @@ const stored = (page: import('@playwright/test').Page, key: string) => page.eval
 test.describe('the first open', () => {
   test.use({ seed: { 'interests-asked': null } });
 
-  test('asks what to learn, keeps the picks and never asks again', async ({ page }) => {
+  test('asks what to show with the first picks ticked, keeps a change and never asks again', async ({ page }) => {
     await open(page, '/');
-    await expect(page.getByRole('heading', { name: 'ماذا تحب أن تتعلّم؟' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'ابدأ بالكل', exact: true })).toBeVisible();
-    // The picker under the row (the feed behind the sheet has its own buttons).
-    await page.getByRole('button', { name: 'التفسير', exact: true }).last().click();
-    await page.getByRole('button', { name: 'الحديث', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'ماذا تحب أن يظهر لك؟' })).toBeVisible();
+    await page.getByRole('button', { name: /^علوم القرآن،/ }).click();
+    const tafsir = page.getByRole('checkbox', { name: 'من التفسير', exact: true });
+    await expect(tafsir).not.toBeChecked();
+    await tafsir.click();
+    await expect(tafsir).toBeChecked();
     await page.getByRole('button', { name: 'ابدأ', exact: true }).click();
-    expect(JSON.parse((await stored(page, 'interests'))!)).toEqual(['tafsir', 'hadith']);
+    const items = JSON.parse((await stored(page, 'interest-items'))!) as string[];
+    expect(items).toContain('note-tafsir');
+    expect(items).toContain('pair');
+    expect(items).not.toContain('note-qiraat');
     expect(await stored(page, 'interests-asked')).toBe('1');
-    // The chips over the feed: «لك» and the two picked.
     await expect(page.getByRole('radio', { name: 'لك', exact: true })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'التفسير', exact: true })).toBeVisible();
-    await expect(page.getByRole('radio', { name: 'البلاغة', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: 'القراءات', exact: true })).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole('radio', { name: 'لك', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'ماذا تحب أن تتعلّم؟' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'ماذا تحب أن يظهر لك؟' })).toHaveCount(0);
   });
 });
 
@@ -63,11 +66,11 @@ test.describe('with balagha and the sira picked', () => {
   test('settings show what is picked and change it', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'الإعدادات' }).click();
-    const row = page.getByRole('button', { name: 'اهتماماتي: البلاغة، السيرة والمغازي' });
+    const row = page.getByRole('button', { name: 'اهتماماتي: كل يوم، علوم اللغة العربية، السيرة والتاريخ' });
     await row.scrollIntoViewIfNeeded();
     await row.click();
-    // The picker under the row (the feed behind the sheet has its own buttons).
-    await page.getByRole('button', { name: 'التفسير', exact: true }).last().click();
-    expect(JSON.parse((await stored(page, 'interests'))!)).toEqual(['tafsir', 'balagha', 'sira']);
+    await page.getByRole('button', { name: /^علوم القرآن،/ }).click();
+    await page.getByRole('checkbox', { name: 'من التفسير', exact: true }).click();
+    expect(JSON.parse((await stored(page, 'interest-items'))!)).toContain('note-tafsir');
   });
 });
