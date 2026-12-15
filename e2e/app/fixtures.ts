@@ -1,4 +1,5 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import { DAILY_TOPICS, INTERESTS } from '../../shared/interests';
 
 /** What the app keeps in localStorage on the web (mobile/src/lib/deviceStorage.ts), set before the first script runs. */
 export type Seed = Record<string, unknown>;
@@ -13,7 +14,7 @@ export const returningUser = (now = Date.now()): Seed => ({
 });
 
 type Fixtures = {
-  /** Keys to put in localStorage before the page loads. The tour is marked seen unless `tour-seen` is set to null, and the interests asked unless `interests-asked` is. */
+  /** Keys to put in localStorage before the page loads. The welcome is marked done unless `interests-asked` is set to null. */
   seed: Seed;
   /** Uncaught errors and console errors; each test fails if any are left at the end. */
   errors: string[];
@@ -51,7 +52,10 @@ export const test = base.extend<Fixtures>({
     expect(inner, 'buttons inside another button').toEqual([]);
   }, { auto: true }],
   page: async ({ page, seed }, use) => {
-    const values = { 'tour-seen': true, 'interests-asked': '1', ...seed };
+    const { interests, ...rest } = seed;
+    const fresh = rest['interests-asked'] === null;
+    const items = typeof interests === 'string' ? JSON.stringify(seedItems(JSON.parse(interests))) : fresh ? null : '[]';
+    const values = { 'interests-asked': '1', ...rest, 'interest-items': items };
     await page.addInitScript(entries => {
       if (sessionStorage.getItem('e2e-seeded')) return;
       sessionStorage.setItem('e2e-seeded', '1');
@@ -65,6 +69,14 @@ export const test = base.extend<Fixtures>({
 });
 
 export { expect };
+
+/**
+ * The `interests` seed names interests or single cards and questions; the app keeps the cards and questions
+ * (`interest-items`), with every «كل يوم» topic, as a reader who opened one interest would have. Unseeded, nothing is picked,
+ * which shows everything.
+ */
+export const seedItems = (names: readonly string[]) => [...DAILY_TOPICS.map(topic => topic.id as string),
+  ...names.flatMap(name => { const interest = INTERESTS.find(each => each.id === name); return interest ? [...interest.cards, ...interest.quizzes] : [name]; })];
 
 /** Opens a route and waits until the app has drawn it. */
 export async function open(page: Page, path: string) {

@@ -30,7 +30,6 @@ const MUSHAF_HEADERS = [
   'mobile/src/components/AyahLines.tsx',
   'mobile/src/components/QuizPage.tsx',
   'mobile/src/components/Reader.tsx',
-  'mobile/src/components/Tour.tsx',
 ];
 
 const MATCHING: { path: string; line: RegExp }[] = [

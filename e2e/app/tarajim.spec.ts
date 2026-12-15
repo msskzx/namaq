@@ -354,14 +354,14 @@ test('the person page heads with his facts, maps his battles and gives the ayah 
 
 // Owner 2026-12-05 (option ج): the laqab card holds a chip per laqab of the person, and al-Dhahabi's sentence follows the chosen one.
 test.describe('with the laqabs picked', () => {
-  test.use({ seed: { interests: '["laqab"]', 'interests-surprise': '0' } });
+  test.use({ seed: { interests: '["laqab","TARAJIM_LAQAB"]', 'interests-surprise': '0' } });
 
   test('a laqab card switches its book sentence with its chips', async ({ page }) => {
     const [first, second] = laqabFacts(people as unknown as AppPerson[]).filter((fact, _, all) => all.filter(other => other.person === fact.person).length > 1);
     const bare = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
     const opening = (fact: NameFact) => bare(fact.fact.sentences![0].split('،')[0]);
     await open(page, '/');
-    await page.getByRole('radio', { name: 'الألقاب', exact: true }).click();
+    await page.getByRole('radio', { name: 'التراجم', exact: true }).click();
     const group = page.getByRole('radiogroup', { name: named(`ألقاب ${first.person.name}`) }).first();
     for (let i = 0; i < 80 && !(await group.count()); i++) await page.mouse.wheel(0, 900);
     await group.scrollIntoViewIfNeeded();

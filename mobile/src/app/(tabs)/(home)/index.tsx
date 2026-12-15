@@ -1,18 +1,17 @@
-import { useCallback, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
+import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { RefreshControl, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { newVisit } from '@shared/feedSeen';
-import { interestsAsked } from '@shared/interests';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import Tour from '@/components/Tour';
+import Welcome from '@/components/Welcome';
 import { ContinueReading, Feed } from '@/components/HomeFeed';
 import HomeButtons from '@/components/HomeButtons';
 import { MemorizedPrompt } from '@/components/Memorized';
-import { InterestChips, InterestsWelcome, onlyOf, usePicked } from '@/components/Interests';
+import { InterestChips, onlyOf, usePicked } from '@/components/Interests';
 import { goTo } from '@/lib/ways';
+import { dailyOn } from '@shared/interests';
 import { useShrinkOnScroll } from '@/lib/chrome';
-import { tourSeen } from '@/lib/settings';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
@@ -49,8 +48,6 @@ export default function HomeScreen() {
   };
   const bottom = useTabBarSpace();
   const topSpace = useTopBarSpace();
-  const [seen, setSeen] = tourSeen.use();
-  const asked = useSyncExternalStore(interestsAsked.subscribe, interestsAsked.read, interestsAsked.server);
   const screenBottom = useCallback(() => seenTo.current.y + seenTo.current.height, []);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -70,15 +67,14 @@ export default function HomeScreen() {
         <InterestChips only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
           <View key={view ?? ''} style={view === only ? { gap: 20 } : { display: 'none' }}>
-            {!view && <ContinueReading palette={palette} />}
+            {!view && dailyOn(picked, 'continue') && <ContinueReading palette={palette} />}
             {!view && <MemorizedPrompt palette={palette} />}
             <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only}
               screenBottom={screenBottom} />
           </View>
         ))}
       </ScrollView>
-      <InterestsWelcome palette={palette} />
-      {asked && !seen && <Tour palette={palette} onDone={() => setSeen(true)} />}
+      <Welcome palette={palette} />
     </View>
   );
 }

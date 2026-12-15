@@ -29,8 +29,6 @@ function setting<T>(key: string, fallback: T, valid: (value: unknown) => value i
 }
 
 
-export const tourSeen = setting('tour-seen', false, isBoolean);
-
 export type { HintId };
 export const hintsSeen = setting<HintId[]>(HINTS_SEEN, [], (value): value is HintId[] => Array.isArray(value) && value.every(item => HINT_IDS.includes(item)));
 

@@ -1,37 +1,59 @@
-import { View } from 'react-native';
 import type { LucideProps } from 'lucide-react-native';
 import Chip from '@/ui/Chip';
+import Folded from '@/ui/Folded';
+import Trunk, { type TrunkRow } from '@/ui/Trunk';
+import { Text } from '@/ui/Text';
 import type { Palette } from '@/lib/theme';
 import { QUIZ_ICON } from '@/components/featureIcons';
 import { INTERESTS, type SectionId } from '@shared/interests';
 import { FEED_QUIZ_NAMES, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
+import { num } from '@shared/quran/arabicNumber';
 import { forPhone } from '@/lib/later';
 
-export type TreeBranch<K extends string> = { id: string; name: string; Icon: (props: LucideProps) => React.ReactNode; leaves: { key: K; name: string }[] };
+export type TreeLeaf<K extends string> = { key: K; name: string };
+export type TreeBranch<K extends string> = { id: string; name: string; Icon: (props: LucideProps) => React.ReactNode; leaves: TreeLeaf<K>[] };
+export type TreeSection<K extends string> = { id: string; name: string; branches: TreeBranch<K>[]; leaves?: TreeLeaf<K>[] };
 
 export const branchesOf = (section: SectionId): TreeBranch<FeedQuizKind>[] => INTERESTS.filter(interest => interest.section === section).map(forPhone)
   .map(interest => ({ id: interest.id, name: interest.name, Icon: QUIZ_ICON[interest.quizzes[0] as FeedKind],
     leaves: interest.quizzes.map(kind => ({ key: kind, name: FEED_QUIZ_NAMES[kind] })) }));
 
-export default function QuizKindTree<K extends string>({ branches, picked, onPick, palette }: {
-  branches: TreeBranch<K>[]; picked?: K | readonly K[]; onPick?: (key: K) => void; palette: Palette }) {
+type Picking<K extends string> = { picked?: K | readonly K[]; onPick?: (key: K) => void; palette: Palette };
+
+function leafChips<K extends string>(leaves: readonly TreeLeaf<K>[], { picked, onPick, palette }: Picking<K>) {
   const many = Array.isArray(picked);
   const isOn = (key: K) => many ? (picked as readonly K[]).includes(key) : key === picked;
-  return (
-    <View style={{ borderRightWidth: 1.5, borderColor: palette.rule, marginRight: 6, paddingRight: 14, gap: 16 }}>
-      {branches.map(branch => (
-        <View key={branch.id} style={{ gap: 8 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View style={{ position: 'absolute', right: -14, width: 12, borderTopWidth: 1.5, borderColor: palette.rule }} />
-            <Chip role="text" label={branch.name} Icon={branch.Icon} on lit palette={palette} />
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginRight: 10, paddingRight: 12, borderRightWidth: 1, borderStyle: 'dashed', borderColor: `${palette.rule}99` }}>
-            {branch.leaves.map(leaf => (
-              <Chip key={leaf.key} role={many ? 'checkbox' : 'radio'} check={many} label={leaf.name} on={isOn(leaf.key)} onPress={onPick && (() => onPick(leaf.key))} palette={palette} />
-            ))}
-          </View>
-        </View>
-      ))}
-    </View>
-  );
+  return leaves.map(leaf => (
+    <Chip key={leaf.key} role={many ? 'checkbox' : 'radio'} check={many} label={leaf.name} on={isOn(leaf.key)} onPress={onPick && (() => onPick(leaf.key))} palette={palette} />
+  ));
+}
+
+const branchRows = <K extends string>(branches: readonly TreeBranch<K>[], picking: Picking<K>): TrunkRow[] => branches.map(branch => ({
+  key: branch.id, mark: 'branch',
+  head: <Chip role="text" label={branch.name} Icon={branch.Icon} on lit palette={picking.palette} />,
+  body: leafChips(branch.leaves, picking),
+}));
+
+export default function QuizKindTree<K extends string>({ branches, ...picking }: { branches: TreeBranch<K>[] } & Picking<K>) {
+  return <Trunk rows={branchRows(branches, picking)} palette={picking.palette} />;
+}
+
+export function SectionsTree<K extends string>({ sections, open, onToggle, counted, ...picking }: {
+  sections: readonly TreeSection<K>[]; open: ReadonlySet<string>; onToggle: (id: string) => void; counted?: boolean } & Picking<K>) {
+  const chosen = Array.isArray(picking.picked) ? picking.picked as readonly K[] : [];
+  const rows = sections.flatMap((section): TrunkRow[] => {
+    const all = [...(section.leaves ?? []), ...section.branches.flatMap(branch => branch.leaves)];
+    const count = `${num(all.filter(leaf => chosen.includes(leaf.key)).length)} من ${num(all.length)}`;
+    const isOpen = open.has(section.id);
+    const head = (
+      <Folded credit={section.name} bare open={isOpen} onToggle={() => onToggle(section.id)} palette={picking.palette}
+        label={counted ? `${section.name}، ${num(all.filter(leaf => chosen.includes(leaf.key)).length)} مختارة من ${num(all.length)}` : undefined}
+        extra={counted ? <Text style={{ color: picking.palette.muted, fontSize: 14 }}>{count}</Text> : undefined} />
+    );
+    return [
+      { key: section.id, mark: 'chevron', head, body: isOpen && section.leaves?.length ? leafChips(section.leaves, picking) : undefined },
+      ...(isOpen ? branchRows(section.branches, picking) : []),
+    ];
+  });
+  return <Trunk rows={rows} palette={picking.palette} />;
 }

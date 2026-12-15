@@ -12,7 +12,7 @@ import { isMemorized, type Memorized, memorizedPrefer, memorizedQuestions, recal
 import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah, seededRandom, type FeedKind, type FeedQuizKind } from '@shared/quiz/feedQuiz';
 import { feelAnswer } from '@/lib/haptics';
 import { answeredQuestion, dueSeeds, readMissed } from '@shared/quiz/missedQuestions';
-import { activeInterests, INTERESTS, interestById, interestOf, pickedInterests, restoredInterest, surpriseMe, toggledInterest, type FeedCardKind } from '@shared/interests';
+import { INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests, pickedItems, surpriseMe, withItems, withoutItems, dailyOn, type DailyKind, type FeedCardKind, type ItemKind } from '@shared/interests';
 import { bookmarkKind, cardMenuSaveId, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
 import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
@@ -1534,7 +1534,7 @@ function warmFeed(day: number, memorized: Memorized | null) {
       if (!book || bookState(book) === 'on') feedRun(kind, feedQuizSeed(day, 0), memorized);
     }),
     () => orderSurahList(),
-    ...activeInterests(pickedInterests.read()).map(forPhone).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
+    ...narrowedInterests(pickedItems.read()).map(forPhone).flatMap(interest => Array.from({ length: FIRST_CARDS }, (_, round) => () => {
       for (const slot of feedRound([interest], round, day)) {
         const book = QUIZ_BOOKS[slot.kind as FeedQuizKind];
         if (slot.quiz && slot.kind !== OPENINGS && (!book || bookState(book) === 'on')) feedRun(slot.kind as QuizTopic, feedQuizSeed(day, round), memorized);
@@ -1717,22 +1717,23 @@ export function SavedFeedCard({ id, palette }: { id: string; palette: Palette })
 
 function SurpriseLine({ interest, added, palette }: { interest: string; added: boolean; palette: Palette }) {
   const name = interestById(interest)?.name ?? '';
+  const kinds = itemsOfInterest(interestById(interest)!);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
       <Text style={{ flex: 1, color: palette.muted, fontSize: 13, textAlign: 'right' }}>{added ? `أُضيف «${name}» إلى اهتماماتك` : `من غير اهتماماتك: ${name}`}</Text>
       <Button Icon={added ? Check : Plus} label={added ? 'تراجع' : 'أضفه'} accessibilityLabel={added ? `أزل «${name}» من اهتماماتي` : `أضف «${name}» إلى اهتماماتي`}
-        onPress={() => pickedInterests.write(toggledInterest(pickedInterests.read(), interest))} />
+        onPress={() => pickedItems.write((added ? withoutItems : withItems)(pickedItems.read(), kinds))} />
     </View>
   );
 }
 
-function RemovedLine({ interest, onUndo, palette }: { interest: string; onUndo: () => void; palette: Palette }) {
+function RemovedLine({ interest, kinds, onUndo, palette }: { interest: string; kinds: readonly ItemKind[]; onUndo: () => void; palette: Palette }) {
   const name = interestById(interest)?.name ?? '';
   return (
     <Card palette={palette} dashed pad={[8, 12]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={{ flex: 1, color: palette.ink, fontSize: 15, textAlign: 'right' }}>{`أُزيل «${name}» من اهتماماتك`}</Text>
-        <Button label="تراجع" variant="plain" onPress={() => { pickedInterests.write(restoredInterest(pickedInterests.read(), interest)); onUndo(); }} />
+        <Button label="تراجع" variant="plain" onPress={() => { pickedItems.write(withItems(pickedItems.read(), kinds)); onUndo(); }} />
       </View>
     </Card>
   );
@@ -1778,24 +1779,26 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const asked = keep ? held.asked : fresh;
   if (!keep && (held.visit !== visit || held.asked?.ayah !== fresh?.ayah || held.asked?.review !== fresh?.review)) setHeld({ visit, asked: fresh });
   const showJuz = useMemo(() => !juzRead(day), [visit, day]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
-  const picked = useSyncExternalStore(pickedInterests.subscribe, pickedInterests.read, pickedInterests.server);
+  const picked = useSyncExternalStore(pickedItems.subscribe, pickedItems.read, pickedItems.server);
   const surprise = useSyncExternalStore(surpriseMe.subscribe, surpriseMe.read, surpriseMe.server);
   useBooks();
   useOnChange([], () => warmFeed(day, memorized && questions ? memorized : null));
   const frozen = useMemo(() => ({ picked, surprise }), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
   const { active, others } = useMemo(() => {
-    if (only) return { active: INTERESTS.filter(interest => interest.id === only).map(forPhone), others: [] };
-    const chosen = activeInterests(frozen.picked);
-    return { active: chosen.map(forPhone), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosen.includes(interest)).map(forPhone) : [] };
+    const chosen = narrowedInterests(frozen.picked);
+    if (only) return { active: (chosen.some(interest => interest.id === only) ? chosen : INTERESTS).filter(interest => interest.id === only).map(forPhone), others: [] };
+    const chosenIds = new Set(chosen.map(interest => interest.id));
+    return { active: chosen.map(forPhone), others: frozen.surprise && frozen.picked.length ? INTERESTS.filter(interest => !chosenIds.has(interest.id)).map(forPhone) : [] };
   }, [frozen, only]);
-  const step = Math.max(1, Math.ceil(STEP_CARDS / (active.length + (others.length ? 1 : 0))));
+  const step = Math.max(1, Math.ceil(STEP_CARDS / Math.max(1, active.length + (others.length ? 1 : 0))));
   useOnChange([nearEnd], () => {
     if (nearEnd && drawn) whenAllCome(turns, () => setMore(now => ({ view, batches: (now.view === view && now.batches ? now.batches : step) + step })));
   });
   const batches = more.view === view && more.batches ? more.batches : step;
-  const [removed, setRemoved] = useState<{ visit: number; keys: ReadonlySet<string> }>({ visit, keys: new Set() });
-  const removedKeys = removed.visit === visit ? removed.keys : new Set<string>();
-  const showing = new Set(activeInterests(picked).map(interest => interest.id));
+  const [removed, setRemoved] = useState<{ visit: number; keys: ReadonlyMap<string, readonly ItemKind[]> }>({ visit, keys: new Map() });
+  const removedKeys = removed.visit === visit ? removed.keys : new Map<string, readonly ItemKind[]>();
+  const showing = new Set(narrowedInterests(picked).map(interest => interest.id));
+  const daily = (kind: DailyKind) => dailyOn(picked, kind);
   const rounds = useMemo(() => Array.from({ length: batches }, (_, round) => feedRound(active, round, day, others)), [active, others, batches, day]);
   const missed = useMemo(() => ({ list: readMissed(), at: visit }), [visit]);
   useWhileOpen(() => {
@@ -1832,9 +1835,9 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const next = (kind: string) => { const at = used[kind] ?? 0; used[kind] = at + 1; return at; };
   for (let round = 0; round < batches; round++) {
     if (round === 0 && !only) {
-      if (asked?.review) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} review={() => reviewForgotten(forgottenOrder(Object.keys(due)))} palette={palette} />);
-      else if (asked) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} palette={palette} />);
-      if (hasJuzCard(round) && juz && showJuz) posts.push(<JuzPost key={`j${day}`} palette={palette} />);
+      if (asked?.review && daily('recall')) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} review={() => reviewForgotten(forgottenOrder(Object.keys(due)))} palette={palette} />);
+      else if (asked && daily('recall')) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} palette={palette} />);
+      if (hasJuzCard(round) && juz && showJuz && daily('juz')) posts.push(<JuzPost key={`j${day}`} palette={palette} />);
     }
     rounds[round].forEach((slot: FeedSlot) => {
       const at = next(slot.kind);
@@ -1864,35 +1867,38 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
       }
       if (!post) return;
       if (removedKeys.has(key)) {
-        posts.push(<RemovedLine key={key} interest={slot.interest} palette={palette}
-          onUndo={() => setRemoved({ visit, keys: new Set([...removedKeys].filter(each => each !== key)) })} />);
+        posts.push(<RemovedLine key={key} interest={slot.interest} kinds={removedKeys.get(key) ?? []} palette={palette}
+          onUndo={() => setRemoved({ visit, keys: new Map([...removedKeys].filter(([each]) => each !== key)) })} />);
         return;
       }
       rendered.push(...(item !== undefined && !slot.quiz ? [slot.kind === 'pair' || slot.kind === 'tree' ? item : `${slot.kind}:${item}`] : []));
       const menu: CardMenu = {
         kind: slot.kind, item, interest: slot.interest, surprise: slot.surprise,
         notMine: only || !showing.has(slot.interest) || showing.size === 1 ? undefined : () => {
-          setRemoved({ visit, keys: new Set([...removedKeys, key]) });
-          pickedInterests.write(activeInterests(pickedInterests.read()).map(each => each.id).filter(id => id !== slot.interest));
+          const now = pickedItems.read();
+          const gone = itemsOfInterest(interestById(slot.interest)!).filter(kind => !now.length || now.includes(kind));
+          setRemoved({ visit, keys: new Map([...removedKeys, [key, gone]]) });
+          pickedItems.write(withoutItems(now, gone));
         },
       };
       posts.push(
         <CardMenuContext.Provider key={key} value={menu}>
-          {slot.surprise ? <View style={{ gap: 4 }}><SurpriseLine interest={slot.interest} added={picked.includes(slot.interest)} palette={palette} />{post}</View> : post}
+          {slot.surprise ? <View style={{ gap: 4 }}><SurpriseLine interest={slot.interest} added={showing.has(slot.interest)} palette={palette} />{post}</View> : post}
         </CardMenuContext.Provider>,
       );
     });
     if (!only && round % step === step - 1) {
       const at = (round + 1) / step - 1;
       const savedItem = savedOfSlot([...saved, ...savedCards], day, at);
-      if (savedItem) posts.push(<SavedPost key={`b${savedItem.id}-${at}`} item={savedItem} palette={palette} />);
-      if (hasBooksCard(at)) posts.push(<BooksPost key={`k${day}-${at}`} day={day} palette={palette} />);
+      if (savedItem && daily('saved')) posts.push(<SavedPost key={`b${savedItem.id}-${at}`} item={savedItem} palette={palette} />);
+      if (hasBooksCard(at) && daily('library')) posts.push(<BooksPost key={`k${day}-${at}`} day={day} palette={palette} />);
     }
   }
-  if (!only && isKahfDay(now)) posts.splice(Math.min(KAHF_SLOT, posts.length), 0, <KahfPost key={`kahf${day}`} palette={palette} />);
+  if (!only && isKahfDay(now) && daily('kahf')) posts.splice(Math.min(KAHF_SLOT, posts.length), 0, <KahfPost key={`kahf${day}`} palette={palette} />);
   const renderedKey = rendered.join('\n');
   useOnChange([renderedKey, shown], () => { if (renderedKey && shown) markFeedSeen(renderedKey.split('\n')); });
-  const soon = usePrayerSoon();
+  const prayerSoon = usePrayerSoon();
+  const soon = daily('prayer') ? prayerSoon : undefined;
   const savedNow = useSyncExternalStore(subscribeBookmarks, readBookmarks);
   const savedAtVisit = useMemo(() => new Set([...saved, ...savedCards].map(item => item.id)), [saved, savedCards]);
   const shownIds = new Set(rendered);
@@ -1909,7 +1915,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     const ayah = ayahBookmarkOf(item.id)?.ayah;
     return !!ayah && [...shownIds].some(id => id.startsWith('note-') && id.slice(id.indexOf(':') + 1) === ayah);
   };
-  const savedLater = only ? [] : savedSince(shownBookmarks(savedNow), savedAtVisit, inFeed);
+  const savedLater = only || !daily('saved') ? [] : savedSince(shownBookmarks(savedNow), savedAtVisit, inFeed);
   const wanted: Late[] = [...(soon ? [{ key: `pr${soon.key}`, soon }] : []), ...savedLater.map(item => ({ key: `ns${item.id}`, item }))];
   const wantedKey = wanted.map(card => card.key).join('\n');
   const [late, setLate] = useState<{ visit: number; cards: Placed<Late>[] }>(() => ({ visit, cards: soon ? [{ key: `pr${soon.key}`, soon, after: null }] : [] }));

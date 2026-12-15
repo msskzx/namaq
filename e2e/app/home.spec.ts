@@ -489,7 +489,7 @@ test.describe('a new user', () => {
   });
 
   test.describe('with the laqab picked', () => {
-    test.use({ seed: { interests: '["laqab"]', 'interests-surprise': '0' } });
+    test.use({ seed: { interests: '["laqab","TARAJIM_LAQAB"]', 'interests-surprise': '0' } });
 
     // Every card shares (owner, 2026-11-22): the question as it stands, answered here, as one picture.
     test('an answered question card shares as a picture', async ({ page }) => {
@@ -590,10 +590,11 @@ test.describe('a new user', () => {
     await mushafAt(page, '18:1', 293);
   });
 
-  test('the settings sheet opens from home', async ({ page }) => {
+  test('the settings sheet opens from home, and «اعرض الترحيب من جديد» brings the welcome back', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'الإعدادات' }).click();
-    await expect(page.getByRole('button', { name: 'الجولة التعريفية' })).toBeVisible();
+    await page.getByRole('button', { name: 'اعرض الترحيب من جديد' }).click();
+    await expect(page.getByRole('heading', { name: 'ما تحفظ من القرآن؟' })).toBeVisible();
   });
 
   // About, privacy and the sources are pages of the app, offline (owner, 2026-11-18), not links to the website.

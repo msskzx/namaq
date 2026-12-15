@@ -1,10 +1,11 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { ScrollView, View } from 'react-native';
-import { BookOpenCheck, Check } from 'lucide-react-native';
+import { BookOpenCheck, BookOpenText, Check } from 'lucide-react-native';
 import { memorizedPrefer, memorizedQuestions, readMemorized, readMemorizedAsked, setMemorizedAsked, subscribeMemorized, subscribeMemorizedAsked, writeMemorized, type Memorized } from '@shared/memorized';
 import { num } from '@shared/quran/arabicNumber';
 import { Text } from '@/ui/Text';
 import Toggle from '@/ui/Toggle';
+import Button from '@/ui/Button';
 import Sheet from '@/ui/Sheet';
 import { surahNames } from '@/lib/branches';
 import { type Palette } from '@/lib/theme';
@@ -39,14 +40,26 @@ export function memorizedLabel(memorized: Memorized | null) {
   return `${memorized.unit === 'juz' ? 'الأجزاء' : 'السور'} ${names.join('، ')}`;
 }
 
-export function MemorizedPicker({ palette }: { palette: Palette }) {
+export function useWholeQuran() {
   const memorized = useMemorized();
+  const all = !!memorized && 'all' in memorized;
+  const last = useRef(memorized && 'unit' in memorized ? memorized : null);
+  useOnChange([memorized], () => { if (memorized && 'unit' in memorized) last.current = memorized; });
+  return { all, toggle: () => { writeMemorized(all ? last.current : { all: true }); setMemorizedAsked(); } };
+}
+
+export const WholeQuranButton = ({ whole }: { whole: ReturnType<typeof useWholeQuran> }) =>
+  <Button Icon={BookOpenText} label="القرآن كله" active={whole.all} onPress={whole.toggle} />;
+
+export function MemorizedPicker({ palette, whole: given }: { palette: Palette; whole?: ReturnType<typeof useWholeQuran> }) {
+  const memorized = useMemorized();
+  const own = useWholeQuran();
+  const whole = given ?? own;
   useOnChange([], () => setPicking(1));
   useOnLeave(() => setPicking(-1));
   const [unit, setUnit] = useState<'juz' | 'surah'>(() => (memorized && 'unit' in memorized ? memorized.unit : 'juz'));
-  const last = useRef(memorized && 'unit' in memorized ? memorized : null);
-  useOnChange([memorized], () => { if (memorized && 'unit' in memorized) { last.current = memorized; setUnit(memorized.unit); } });
-  const all = !!memorized && 'all' in memorized;
+  useOnChange([memorized], () => { if (memorized && 'unit' in memorized) setUnit(memorized.unit); });
+  const all = whole.all;
   const picked = memorized && 'unit' in memorized && memorized.unit === unit ? memorized.picked : [];
   const toggle = (n: number) => {
     const next = picked.includes(n) ? picked.filter(p => p !== n) : [...picked, n];
@@ -56,7 +69,7 @@ export function MemorizedPicker({ palette }: { palette: Palette }) {
   const cell = (on: boolean) => ({ borderWidth: 1, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accentFill : 'transparent' });
   return (
     <View style={{ gap: 10 }}>
-      <Toggle on={all} onChange={on => { writeMemorized(on ? { all: true } : last.current); setMemorizedAsked(); }} label="القرآن كله" palette={palette} />
+      {!given && <View style={{ alignItems: 'flex-start' }}><WholeQuranButton whole={whole} /></View>}
       {!all && <>
         <View accessibilityRole="radiogroup" accessibilityLabel="أختار" style={{ flexDirection: 'row', borderWidth: 1, borderColor: palette.rule, borderRadius: 10, padding: 2, gap: 2 }}>
           {(['juz', 'surah'] as const).map(value => {
