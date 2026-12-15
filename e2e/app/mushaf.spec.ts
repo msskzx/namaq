@@ -3,6 +3,7 @@ import { closeSource, expect, longPress, mushafAt, open, openSource, readerPage,
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
+import { dark, light } from '../../mobile/src/lib/palette';
 import itqan from '../../shared/data/quran/itqanBalagha';
 import { itqanAt, itqanCredit } from '../../shared/quran/itqanBalagha';
 
@@ -328,19 +329,23 @@ test('listening starts from a long press, and its sheet keeps the repeats and th
 });
 });
 
-test('«نسيت» toggles the ayah or the lit word from its bubble, each on its own', async ({ page }) => {
+// Owner 2026-12-15: a choice from the menu pops its bulb and closes the menu, so the rose band shows at once.
+test('«نسيت» toggles the ayah or the lit word from its bubble, each on its own, and closes the menu', async ({ page }) => {
   await open(page, '/read');
   await pressWord(page, HAMD);
   await bubble(page, 'نسيت: الآية أو ما أضاءته', `نسيت «${HAMD}»`);
   await expect.poll(() => stored(page, 'ayah-forgot')).toEqual({ '1:2:0': { forgot: 1, at: expect.any(Number) } });
-  await page.getByRole('button', { name: 'نسيت الآية', exact: true }).click();
+  await expect(page.getByRole('toolbar')).toHaveCount(0);
+  await pressWord(page, HAMD);
+  await bubble(page, 'نسيت: الآية أو ما أضاءته', 'نسيت الآية');
   await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {}).sort()).toEqual(['1:2', '1:2:0']);
   // Remembered marks are deleted, each on its own (owner 2026-12-14: no hidden rest that comes back).
-  await page.getByRole('button', { name: `تذكّرت «${HAMD}»`, exact: true }).click();
+  await pressWord(page, HAMD);
+  await bubble(page, 'نسيت: الآية أو ما أضاءته', `تذكّرت «${HAMD}»`);
   await expect.poll(async () => Object.keys((await stored<object>(page, 'ayah-forgot')) ?? {})).toEqual(['1:2']);
 });
 
-test('«نسخ» copies the whole ayah with its place, even with a word lit', async ({ page, context }) => {
+test('«انسخ» copies the whole ayah with its place, even with a word lit', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page, '/read');
   await pressWord(page, HAMD);
@@ -422,6 +427,33 @@ for (const { page: at, start, sign, word } of [
     });
   });
 }
+
+// Owner 2026-12-15 (his phone, Dukhan 44:17): a ۞ before a forgotten ayah stays plain while the ayah is hidden,
+// and takes the rose band with the ayah's first word.
+test.describe('a forgotten ayah after ۞ in recite mode', () => {
+  test.use({ seed: { 'ayah-forgot': { '2:26': { forgot: 1, at: 1 } }, 'reader-place': { page: 5, position: { start: '2:25', shown: null, words: 0 } } } });
+  test('its ۞ takes the rose band only when the ayah\'s first word shows', async ({ page }) => {
+    await open(page, '/read');
+    const next = page.getByRole('button', { name: 'أظهر الكلمة التالية' });
+    await expect(next).toBeVisible();
+    const roses = [light.bands.forgot, dark.bands.forgot].map(hex => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`);
+    const roseOnSign = () => page.evaluate(rose => {
+      const sign = [...document.querySelectorAll('div, span')].find(node => [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.includes('۞')));
+      if (!sign) return null;
+      const at = sign.getBoundingClientRect();
+      return [...document.querySelectorAll('div')].some(node => {
+        if (!rose.includes(getComputedStyle(node).backgroundColor)) return false;
+        const box = node.getBoundingClientRect();
+        return box.left < at.right && box.right > at.left && box.top < at.bottom && box.bottom > at.top;
+      });
+    }, roses);
+    await expect.poll(roseOnSign).toBe(false);
+    await page.getByRole('button', { name: 'أظهر الآية التالية' }).click();
+    await expect.poll(roseOnSign).toBe(false);
+    await next.click();
+    await expect.poll(roseOnSign).toBe(true);
+  });
+});
 
 test.describe('word review', () => {
   test.use({ seed: { 'ayah-forgot': { '1:2:1': { forgot: 1, at: 1 } }, 'reader-place': { page: 1, reviewing: true, position: { start: '1:2', gaps: [1], shown: null, words: 0 } }, 'reader-write': true } });
@@ -516,7 +548,7 @@ test('the recite bar keeps the owner\'s order, right to left, and every button f
   await page.getByRole('button', { name: 'سمّع من أول الصفحة' }).click();
   const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
   const edge = (await bar.boundingBox())!;
-  const fromLeft = ['اطوِ', 'إنهاء', 'أعد الصفحة', 'تراجع', 'اكتب', 'آية', 'كلمة'];
+  const fromLeft = ['اطوِ', 'أنهِ', 'أعد الصفحة', 'تراجع', 'اكتب', 'آية', 'كلمة'];
   const buttons = await Promise.all(fromLeft.map(name => bar.getByRole('button').filter({ hasText: name }).boundingBox()));
   for (const [at, box] of buttons.entries()) {
     expect(box!.x).toBeGreaterThanOrEqual(edge.x);

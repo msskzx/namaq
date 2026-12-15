@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSajda, juzName, quarterLabel } from './mushafMarks';
+import { hizbLabel, isSajda, juzName, quarterLabel } from './mushafMarks';
 
 describe('juzName', () => {
   it('names each juz as the printed mushaf heads its pages', () => {
@@ -16,6 +16,13 @@ describe('quarterLabel', () => {
     expect(quarterLabel(139)).toEqual(['نصف الحزب ٣٥']);
     expect(quarterLabel(140)).toEqual(['ثلاثة أرباع الحزب ٣٥']);
     expect(quarterLabel(141)).toEqual(['الحزب ٣٦']);
+  });
+});
+
+describe('hizbLabel', () => {
+  it('names only the hizb, since the app page header already names the juz', () => {
+    expect(hizbLabel(137)).toBe('الحزب ٣٥');
+    expect(hizbLabel(140)).toBe('ثلاثة أرباع الحزب ٣٥');
   });
 });
 

@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test';
-import { closeSource, expect, mushafAt, onScreen, open, openSource, swipePager, tab, test, openCards } from './fixtures';
+import { closeSource, expect, mushafAt, onScreen, open, openSource, readerPage, swipePager, tab, test, openCards } from './fixtures';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import { bookUrl } from '../../shared/books';
 import { nowPage } from '../../mobile/src/lib/later';
+import { surahTopicsOf } from '../../shared/quran/surahTopics';
 
 // «قصص الأنبياء» waits for release 2 (owner, 2026-12-08, #1518): its tile shows only on the branch that ships the page.
 test('the Quran hub links to every tool', async ({ page }) => {
@@ -17,6 +18,22 @@ test('the Quran hub links to every tool', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^اختر بابًا:/ })).toBeVisible();
   await page.getByRole('button', { name: 'أدوات القرآن' }).click();
   await expect(page.getByRole('link', { name: 'متشابهات القرآن' })).toBeVisible();
+});
+
+// Owner 2026-12-15: the tab in three sections, the mushaf card first, naming where the reader stopped; «الفهرس» on it
+// opens the index over the tab, and a surah picked there opens in the mushaf.
+test.describe('the mushaf card', () => {
+  test.use({ seed: { 'reading-fasila': { quran: { key: '3:7', page: 50 } } } });
+  test('names the surah, ayah, juz, page and topic where the reader stopped, and its index opens a surah', async ({ page }) => {
+    await open(page, '/quran');
+    for (const name of ['القراءة والحفظ', 'نظم السور', 'اللغة والبيان']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    const card = page.getByRole('link', { name: 'المصحف', exact: true });
+    for (const text of [S(3), 'الآية ٧', 'الجزء الثالث · ص ٥٠', 'تابع القراءة']) await expect(card.getByText(text, { exact: true })).toBeVisible();
+    await expect(card.getByText(surahTopicsOf(3)!.sections[0].title)).toBeVisible();
+    await page.getByRole('button', { name: 'فهرس المصحف' }).click();
+    await page.getByText(S(18), { exact: true }).first().click();
+    await expect.poll(() => readerPage(page)).toBe(293);
+  });
 });
 
 // Every ayah page is reached from the Quran tab, beside the mushaf (owner, 2026-11-28).

@@ -413,11 +413,13 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     const { rest, forget } = forgotToggle(keys, forgot);
     for (const key of rest) rememberAyah(key);
     for (const key of forget) markForgotten(key);
+    return forget.length > 0;
   };
+  const chose = (kind: Pop['kind'], on: boolean) => { if (actions) { buzz(); popAt(actions.x, actions.y, kind, on); } setActions(null); setMark(null); };
   const copyAyah = (key: string) => { setActions(null); void Clipboard.setStringAsync(`«${ayahText(key)}»\n${plainSurah(key)}`); };
   const openBubble = (kind: PartKind) => (box: ButtonBox) => setActions(was => was && { ...was, bubble: was.bubble?.kind === kind ? undefined : { box, kind } });
   const litSaved = !!lit && isPartSaved(lit, marks);
-  const saveLit = () => { if (actions && lit) togglePartBookmark(lit, litText, ayahHref(actions.key), marks); };
+  const saveLit = () => !!actions && !!lit && togglePartBookmark(lit, litText, ayahHref(actions.key), marks);
   const facts = useAyahMenuFacts(actionKey);
   const part = (to: AyahPart) => () => { const key = actions!.key; setActions(null); setAyahSheet({ key, part: to, word: lit?.from }); };
   const [actionSurah, actionAyah] = (actionKey ?? '0:0').split(':').map(Number);
@@ -472,10 +474,10 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             recite: reciting ? undefined : () => startRecite(actions.key),
             forgot: lit
               ? { on: ayahForgot || litForgot, label: 'نسيت: الآية أو ما أضاءته', expanded: actions.bubble?.kind === 'forgot', onPressAt: openBubble('forgot') }
-              : { on: ayahForgot, onPress: () => toggleForgot([actions.key]) },
+              : { on: ayahForgot, onPress: () => chose('forgot', toggleForgot([actions.key])) },
             save: lit
               ? { on: saved.has(actions.key) || litSaved, label: 'احفظ: الآية أو ما أضاءته', expanded: actions.bubble?.kind === 'save', onPressAt: openBubble('save') }
-              : { on: saved.has(actions.key), onPress: () => { toggleSaved(actions.key); setActions(null); } },
+              : { on: saved.has(actions.key), onPress: () => chose('save', toggleSaved(actions.key)) },
             note: { on: !!notes[actions.key], onPress: () => { setNoting(actions.key); setActions(null); } },
             tafsir: part('tafsir'),
             irab: lit ? part('irab') : undefined,
@@ -494,8 +496,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
       )}
       {actions?.bubble && lit && !actions.dragging && (
         <PartChoice bubble={actions.bubble} part={litText} {...(actions.bubble.kind === 'save'
-          ? { ayahOn: saved.has(actions.key), partOn: litSaved, onAyah: () => toggleSaved(actions.key), onPart: saveLit }
-          : { ayahOn: ayahForgot, partOn: litForgot, onAyah: () => toggleForgot([actions.key]), onPart: () => toggleForgot(litKeys) })}
+          ? { ayahOn: saved.has(actions.key), partOn: litSaved, onAyah: () => chose('save', toggleSaved(actions.key)), onPart: () => chose('save', saveLit()) }
+          : { ayahOn: ayahForgot, partOn: litForgot, onAyah: () => chose('forgot', toggleForgot([actions.key])), onPart: () => chose('forgot', toggleForgot(litKeys)) })}
           onClose={() => setActions(was => was && { ...was, bubble: undefined })} top={pageInsets.top} palette={palette} />
       )}
       <AyahSheet open={ayahSheet} onClose={() => setAyahSheet(null)} palette={palette} />

@@ -56,7 +56,7 @@ export const ITQAN_KIND_NOTES: Partial<Record<OpeningKindId, Quote[]>> = {
 };
 
 
-const tanasuq = (page: string, sh: number) => ({ cite: `السيوطي، تناسق الدرر ص${page}`, url: `https://shamela.ws/book/9992/${sh}` });
+const tanasuq = (page: string, sh: number) => ({ cite: `السيوطي، تناسق الدرر ص ${page}`, url: `https://shamela.ws/book/9992/${sh}` });
 
 type CardDef = { id: string; kind: OpeningKindId; title: string; surahs: number[]; alone?: true; parts?: { label: string; surahs: number[] }[]; refs?: Quote[] };
 

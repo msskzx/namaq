@@ -73,7 +73,7 @@ export function ayahMenuGroups(facts: ReturnType<typeof useAyahMenuFacts>, act: 
       <ActButton Icon={Bookmark} label={act.save.label ?? (act.save.on ? 'أزلها من المحفوظات' : 'احفظ الآية')} name="احفظ" palette={palette} on={act.save.on} tint={palette.green} filled
         expanded={act.save.expanded} onPress={act.save.onPress} onPressAt={act.save.onPressAt} />
       <ActButton Icon={NotebookPen} label={act.note.on ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} name={NOTE_NAME} palette={palette} on={act.note.on} onPress={act.note.onPress} />
-      <ActButton Icon={Copy} label="انسخ الآية" name="نسخ" palette={palette} onPress={act.copy} />
+      <ActButton Icon={Copy} label="انسخ الآية" name="انسخ" palette={palette} onPress={act.copy} />
       <ActButton Icon={Send} label="شارك" name="شارك" palette={palette} onPress={act.share} />
     </>,
     <>

@@ -11,10 +11,14 @@ export function juzName(juz: number) {
   return [first, `${first} عشر`, `${first} والعشرون`][tens];
 }
 
+export function hizbLabel(quarter: number): string {
+  const at = quarter - 1;
+  return `${QUARTERS[at % 4]}الحزب ${num(Math.floor(at / 4) + 1)}`;
+}
+
 export function quarterLabel(quarter: number): string[] {
   const at = quarter - 1;
-  const hizb = `${QUARTERS[at % 4]}الحزب ${num(Math.floor(at / 4) + 1)}`;
-  return at % 8 === 0 ? [`الجزء ${num(at / 8 + 1)}`, hizb] : [hizb];
+  return at % 8 === 0 ? [`الجزء ${num(at / 8 + 1)}`, hizbLabel(quarter)] : [hizbLabel(quarter)];
 }
 
 export const isSajda = (tokens: (string | number)[]) => tokens.some(token => typeof token === 'string' && token.includes('۩'));

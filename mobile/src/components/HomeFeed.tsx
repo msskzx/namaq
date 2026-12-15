@@ -1,7 +1,8 @@
-import { createContext, isValidElement, memo, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, isValidElement, memo, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
-import { useFocusEffect, type Href } from 'expo-router';
+import type { Href } from 'expo-router';
+import { useReadingPlace } from '@/components/MushafCard';
 import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
@@ -47,7 +48,7 @@ import { dayNumber } from '@shared/dailyPick';
 import type { PairCard } from '@shared/quran/compareCards';
 import type { BranchPiece } from '@shared/quran/branchInventory';
 import { pageStart } from '@shared/quran/readerPage';
-import { continuePage, readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
+import { readFasilas, serverFasilas, subscribeFasilas } from '@shared/readingMarks';
 import { Text } from '@/ui/Text';
 import momentBattles from '@shared/data/battles/moments.json';
 import type { AppMomentBattle } from '@shared/battles/battle';
@@ -110,8 +111,8 @@ import { shownCut } from '@shared/quran/writeAyah';
 import QiraatPlace from './QiraatPlace';
 import { pairOfDayNumber, treeOfDay } from '@/lib/daily';
 import { cardsFor, sideKeys, sideLabel } from '@/lib/compare';
-import { ayahMushafWords, pageData, pageOfAyah, PAGES, surahBefore } from '@/lib/mushaf';
-import { isBoolean, isNumberIn, isRecord, readJson, writeJson } from '@/lib/storage';
+import { ayahMushafWords, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
+import { isBoolean, isNumberIn, readJson, writeJson } from '@/lib/storage';
 import { openIntent, openTreesOf, openUtility, goTo, openAyahPage, openProphetStory, openPerson, openBattle, openStory, openSahih, openMushaf, personWay, ayahWay, battleWay, storyWay, type Way } from '@/lib/ways';
 import ZoomOpen from '@/ui/ZoomOpen';
 import OpenButton from '@/ui/OpenButton';
@@ -287,12 +288,9 @@ function useToday() {
   return { day, date, juz };
 }
 
-const lastPage = () => { const place = readJson('reader-place', isRecord); return isNumberIn(1, PAGES)(place?.page) ? Math.round(place.page) : 1; };
 
 export function ContinueReading({ palette }: { palette: Palette }) {
-  const [last, setLast] = useState(lastPage);
-  useFocusEffect(useCallback(() => { setLast(lastPage()); }, []));
-  const { page, fasila } = continuePage(useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas), last);
+  const { page, fasila } = useReadingPlace();
   const { surah } = useMemo(() => pageStart(pageData(page), surahBefore(page)), [page]);
   const { date } = useToday();
   const juz = pageData(page).juz;
@@ -320,8 +318,8 @@ const recalled = new Map<string, Recalled>();
 const recalledNow = (ayah: string, key = markAyah(ayah)) => { const entry = recalled.get(key); return entry?.visit === visitStart() ? entry : undefined; };
 const RECALL_WRITE = 'recall-write';
 
-export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, head: ownHead, sub, shows, onMark, quiz = false, palette }: { ayah: string; review?: () => void;
-  due?: boolean; title?: string; Icon?: IconType; head?: { onPress: () => void; label: string } | null; sub?: string; shows?: number; onMark?: (did: Recalled['did'] | null) => void; quiz?: boolean; palette: Palette }) {
+export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل تذكرها؟', Icon = LightbulbOff, head: ownHead, sub, shows, onMark, quiz = false, underSurah = false, palette }: { ayah: string; review?: () => void;
+  due?: boolean; underSurah?: boolean; title?: string; Icon?: IconType; head?: { onPress: () => void; label: string } | null; sub?: string; shows?: number; onMark?: (did: Recalled['did'] | null) => void; quiz?: boolean; palette: Palette }) {
   const ayah = markAyah(asked);
   const key = quiz ? `quiz:${ayah}` : ayah;
   const forgotten = dueOne ?? !!review;
@@ -354,10 +352,10 @@ export function ForgottenPost({ ayah: asked, review, due: dueOne, title = 'هل 
   const actions = review && <Action Icon={EyeOff} name="سمّع" label={REVIEW_LABEL} onPress={review} palette={palette} />;
   const open = <OpenButton label="افتح صفحة الآية" onPress={() => openAyahPage(ayah)} palette={palette} />;
   const head = ownHead !== undefined ? ownHead ?? undefined : (forgotten ? { onPress: () => goTo({ pathname: '/library', params: { tab: 'forgotten' } }), label: 'افتح ما نسيته' } : topic('/quizzes', 'افتح الاختبارات'));
-  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} head={head} sub={sub} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} palette={palette} />;
+  return <Recall key={`${ayah}-${writing}`} ayah={ayah} gaps={gaps} shows={shows} title={title} Icon={Icon} head={head} sub={sub} writing={writing} onWriting={toggleWriting} open={open} grades={grades} actions={actions} revealed={graded} underSurah={underSurah} palette={palette} />;
 }
 
-function Recall({ ayah, gaps, shows = 0, title, Icon, head, sub, writing, onWriting, open, grades, actions, revealed, palette }: { ayah: string; gaps?: readonly number[]; shows?: number; title: string; Icon: IconType; head?: { onPress: () => void; label: string }; sub?: string; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
+function Recall({ ayah, gaps, shows = 0, title, Icon, head, sub, writing, onWriting, open, grades, actions, revealed, underSurah, palette }: { ayah: string; gaps?: readonly number[]; underSurah?: boolean; shows?: number; title: string; Icon: IconType; head?: { onPress: () => void; label: string }; sub?: string; writing: boolean; onWriting: () => void; open: React.ReactNode; grades: React.ReactNode; actions?: React.ReactNode;
   revealed?: boolean; palette: Palette }) {
   const model = useMemo(() => { const page = pageOfAyah(ayah); return page ? pageModel(pageData(page), surahBefore(page)) : null; }, [ayah]);
   const [position, setPosition] = useState<RecitePosition>({ start: ayah, ...(gaps?.length ? { gaps: [...gaps] } : {}), shown: null, words: shows });
@@ -376,8 +374,8 @@ function Recall({ ayah, gaps, shows = 0, title, Icon, head, sub, writing, onWrit
   const onTouch: typeof touches.touch = (...touch) => (recite.write ? recite.boxes.focus() : touches.touch(...touch));
   const [surah, number] = ayah.split(':').map(Number);
   return (
-    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={[sub, `${shortNames[surah] ?? ''} ${num(number)}`].filter(Boolean).join(' · ')} open={head} palette={palette} />} whole
-      open={open} actions={actions} source={mushafOf(ayah)}
+    <Post palette={palette} head={<PostHead Icon={Icon} title={title} sub={[sub, underSurah ? `الآية ${num(number)}` : `${shortNames[surah] ?? ''} ${num(number)}`].filter(Boolean).join(' · ')} open={head} palette={palette} />} whole
+      open={open} actions={actions} source={underSurah ? undefined : mushafOf(ayah)}
       picture={{ head: <PostHead Icon={FEATURE_ICON.mushaf} title={shortNames[surah] ?? ''} sub={num(number)} palette={palette} />,
         body: <View style={{ padding: 12 }}><AyahLines ayah={ayah} menu={false} palette={palette} write={null} checked={null} shown whole /></View> }}>
       <View style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>

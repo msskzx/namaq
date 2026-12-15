@@ -8,7 +8,6 @@ flowchart RL
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me
-  in2(["القرآن"]) --> me
   me -- "…" --> out0["الكلمة"]
 ```
 
@@ -16,7 +15,6 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
-- [القرآن](quran.md)
 
 ## What it opens
 
