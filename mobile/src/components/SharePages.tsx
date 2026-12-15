@@ -36,7 +36,7 @@ function Foot({ children, palette }: { children: React.ReactNode; palette: Palet
 
 export default function SharePages({ paged, width, palette, onShots, onFail }: { paged: SharePaged; width: number; palette: Palette;
   onShots: (shots: Shot[]) => void; onFail: () => void }) {
-  const height = Math.round((width * 5) / 4);
+  const height = Math.round(width * (paged.ratio ?? 5 / 4));
   const inner = width - PAD * 2;
   const [sizes, setSizes] = useState<Record<string, number>>({});
   const measured = (key: string) => (event: { nativeEvent: { layout: { height: number } } }) => {

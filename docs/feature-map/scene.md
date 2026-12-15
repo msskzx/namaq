@@ -28,8 +28,8 @@ flowchart RL
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
 | `DarkSea` | رجوع | [مشاهد](scenes.md) | [components/DarkSea.tsx:239](../../mobile/src/components/DarkSea.tsx#L239) |
-| `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:119](../../mobile/src/components/RahmanScene.tsx#L119) |
-| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:114](../../mobile/src/components/scenes/RahmanPage.tsx#L114) |
+| `RahmanScene` | رجوع | [مشاهد](scenes.md) | [components/RahmanScene.tsx:112](../../mobile/src/components/RahmanScene.tsx#L112) |
+| `Hadith` | افتح الحديث كاملًا: ‹› | [حديث الصحيح](hadith-sahih.md) | [components/scenes/RahmanPage.tsx:113](../../mobile/src/components/scenes/RahmanPage.tsx#L113) |
 
 ## Sheets
 
