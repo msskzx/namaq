@@ -40,6 +40,7 @@ const USE = {
   darkSea: { ar: 'مشاهد: ظلمات البحر في تطبيق الهاتف', en: 'scenes: the dark sea, in the phone app' },
   wordBooks: { ar: 'مادة الكلمة في المعجم، في تطبيق الهاتف', en: 'a word’s dictionary entry, in the phone app' },
   rahman: { ar: 'مشاهد: «الرحمن» في تطبيق الهاتف', en: 'scenes: «al-Rahman», in the phone app' },
+  umar: { ar: 'مشاهد: عمر بن الخطاب، في تطبيق الهاتف', en: 'scenes: Umar ibn al-Khattab, in the phone app' },
   galaxy: { ar: 'مشاهد: رسم المجرة في «الرحمن»، في تطبيق الهاتف', en: 'scenes: the galaxy drawing in «al-Rahman», in the phone app' },
   branches: { ar: 'شواهد المتشابه في الفروع', en: 'the cited cases in branches', href: '/quran/branches' },
   prophets: { ar: 'ترتيب الأنبياء في قصصهم', en: 'the order of the prophets’ stories', href: '/quran/prophets' },
@@ -122,9 +123,9 @@ export const SOURCES: Source[] = [
     edition: 'دار المنهاج، بيروت، الطبعة الأولى ١٤٣٠هـ، عناية قصي محمد نورس الحلاق وأنور بن أبي بكر الشيخي؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(12836), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'sahih-bukhari', group: 'books', files: ['shared/data/hadith/bukhari.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/tarajim/people.json', 'shared/data/tarajim/virtueSahih.json'],
+    id: 'sahih-bukhari', group: 'books', files: ['shared/data/hadith/bukhari.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/scenes/umarHadith.json', 'shared/data/tarajim/people.json', 'shared/data/tarajim/virtueSahih.json'],
     title: { ar: 'صحيح البخاري', en: 'Sahih al-Bukhari' }, author: { ar: 'محمد بن إسماعيل البخاري', en: 'al-Bukhari' },
-    edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman],
+    edition: 'الطبعة السلطانية، بولاق ١٣١١هـ، مصوّرة دار طوق النجاة ١٤٢٢هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٨', link: shamela(1681), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.sahih, USE.stories, USE.people, USE.rahman, USE.umar],
   },
   {
     id: 'sahih-muslim', group: 'books', files: ['shared/data/hadith/muslim.json', 'shared/data/hadith/sahihLinked.json', 'shared/data/links.json', 'shared/data/quran/rahmanHadith.json', 'shared/data/tarajim/people.json', 'shared/data/tarajim/virtueSahih.json'],
@@ -208,7 +209,7 @@ export const SOURCES: Source[] = [
     id: 'siyar', group: 'books', files: ['shared/data/links.json', 'shared/data/siyarQuotes.json', 'shared/data/tarajim/tarjama.json', 'shared/data/tarajim/virtueNotPraise.json'],
     title: { ar: 'سير أعلام النبلاء', en: 'Siyar A‘lam al-Nubala’' }, author: { ar: 'شمس الدين الذهبي', en: 'al-Dhahabi' },
     edition: 'مؤسسة الرسالة، الطبعة الثالثة، ١٤٠٥هـ/١٩٨٥م', link: shamela(10906), licence: PUBLIC_DOMAIN,
-    uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }], shelf: 'siyar-alam-al-nubala-risalah',
+    uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }, USE.umar], shelf: 'siyar-alam-al-nubala-risalah',
   },
   {
     id: 'biladi-maalim', group: 'books', files: ['data/catalog/places/', 'shared/data/places.json'],
@@ -250,7 +251,7 @@ export const SOURCES: Source[] = [
     id: 'zad-al-maad', group: 'books',
     title: { ar: 'زاد المعاد في هدي خير العباد', en: 'Zad al-Ma‘ad fi Hady Khayr al-‘Ibad' }, author: { ar: 'ابن قيم الجوزية', en: 'Ibn Qayyim al-Jawziyya' },
     edition: 'تحقيق شعيب الأرنؤوط وعبد القادر الأرنؤوط، مؤسسة الرسالة، الإصدار الثاني، الطبعة الأولى ١٤١٧هـ/١٩٩٦م', link: shamela(21713), licence: PUBLIC_DOMAIN,
-    uses: [USE.people],
+    uses: [USE.people, USE.umar],
   },
   {
     id: 'nazm-al-durar', group: 'books',
