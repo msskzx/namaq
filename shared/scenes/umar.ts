@@ -52,8 +52,16 @@ export const KUNYA_LABEL = 'كُنْيَتُهُ';
 export const NASAB_LABEL = 'نَسَبُهُ';
 export const ROOTS = 'عَدِيِّ';
 
+export const RADI = '﵁';
+
+export const PROPHET_NASAB = ['رَسُولُ اللهِ ﷺ', 'عَبْدِ اللهِ', 'عَبْدِ المُطَّلِبِ', 'هَاشِمِ', 'عَبْدِ مَنَافِ', 'قُصَيِّ', 'كِلاَبِ', 'مُرَّةَ'] as const;
+export const PROPHET_FIRST = 18.8;
+export const PROPHET_STAGGER = 0.15;
+
+export const FILM_AT = { family: 20.3, qurashi: 20.3, rootsLit: 20.4, adawi: 20.5, kunya: 21.0, abu: 21.02, hafs: 21.22, companion: spokenAt('صَاحِبُ') } as const;
+
 export const UMAR_REFS = {
-  nasab: 'سير أعلام النبلاء ٤/١٢٤، ٤/٥ · زاد المعاد ١/١٠٤',
+  nasab: 'سير أعلام النبلاء ٤/١٢٤، ٤/٥، ٦/٣٣٢ · زاد المعاد ١/١٠٤',
   kunya: 'سير أعلام النبلاء ٣/٧١',
   companion: 'صحيح البخاري ٣٦٨٥',
 } as const;
@@ -61,7 +69,7 @@ export const UMAR_REFS = {
 export const TITLE = ['صَاحِبُ', 'رَسُولِ', 'اللهِ', 'ﷺ'] as const;
 
 export const ROUND_END = spokenAt('خَلِيفَةُ');
-export const PAGE_STARTS = { family: 18.7, kunya: spokenAt('أَبُو') - 0.06, companion: spokenAt('صَاحِبُ') } as const;
+export const PAGE_STARTS = { family: FILM_AT.family, kunya: FILM_AT.kunya, companion: FILM_AT.companion } as const;
 export const UMAR_PAGES = [
   { name: NASAB_LABEL, from: 0, to: PAGE_STARTS.family },
   { name: 'القُرَشِيُّ العَدَوِيُّ', from: PAGE_STARTS.family, to: PAGE_STARTS.kunya },

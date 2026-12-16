@@ -28,7 +28,7 @@ export default function ScenesScreen() {
           <SourceLine sources={darkSeaSourceList()} palette={palette} />
         </View>
         <RahmanCard palette={palette} width={width} bleed onPress={openRahman} sources />
-        <UmarCard palette={palette} onPress={openUmar} />
+        <UmarCard palette={palette} width={width} bleed onPress={openUmar} sources />
       </ScrollView>
     </View>
   );
