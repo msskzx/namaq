@@ -164,12 +164,6 @@ export default function StoriesScreen() {
   const list = useRef<FlatList<StoriesPage>>(null);
   const shown = useRef(0);
   const scrollers = useRef(new Map<PageKey, Scroller>()).current;
-  const go = useCallback((index: number) => {
-    shown.current = index;
-    setAt(index);
-    setCompact(false);
-    list.current?.scrollToIndex({ index, animated: true });
-  }, []);
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;
     const index = Math.round(Math.abs(event.nativeEvent.contentOffset.x) / width);
@@ -178,7 +172,14 @@ export default function StoriesScreen() {
     setCompact(false);
     setAt(index);
   }, [width, pages]);
-  const scrolled = useWebScrollEnd(settle);
+  const web = useWebScrollEnd(settle, width);
+  const go = useCallback((index: number) => {
+    shown.current = index;
+    setAt(index);
+    setCompact(false);
+    web.moved();
+    list.current?.scrollToIndex({ index, animated: true });
+  }, [web]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في قصص السيرة', label: 'ابحث في قصص السيرة' }}>
@@ -196,7 +197,7 @@ export default function StoriesScreen() {
         {width > 0 && (
           <FlatList ref={list} data={pages} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false} initialScrollIndex={Math.min(at, pages.length - 1)}
             keyExtractor={page => String(page.key)} getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-            extraData={{ palette, topSpace, bottom }} onMomentumScrollEnd={settle} onScroll={scrolled} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
+            extraData={{ palette, topSpace, bottom }} onMomentumScrollEnd={settle} onScroll={web.scrolled} scrollEventThrottle={16} onScrollToIndexFailed={() => {}}
             renderItem={({ item }) => <YearPage page={item} width={width} height={height} top={topSpace} bottom={bottom} palette={palette} scrollers={scrollers} />} />
         )}
       </View>

@@ -107,13 +107,13 @@ export default function HadithSahihScreen() {
     const to = Math.round(Math.abs(event.nativeEvent.contentOffset.x) / width);
     if (to >= 0 && to < all.length) setIndex(to);
   }, [width, all.length]);
-  const scrolled = useWebScrollEnd(settle);
+  const web = useWebScrollEnd(settle, width);
   const layout = useCallback((_: unknown, i: number) => ({ length: width, offset: width * i, index: i }), [width]);
   const back = () => (router.canGoBack() ? router.back() : goTo('/hadith'));
   const topSpace = useTopBarSpace();
   const step = (i: number, which: string): Step | undefined => (book && all[i] ? {
     name: `الحديث ${which}`, label: `${book.title} ${num(all[i].n)}`,
-    onPress: () => { list.current?.scrollToIndex({ index: i, animated: true }); setIndex(i); },
+    onPress: () => { web.moved(); list.current?.scrollToIndex({ index: i, animated: true }); setIndex(i); },
   } : undefined);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
@@ -128,7 +128,7 @@ export default function HadithSahihScreen() {
           {width > 0 && <FlatList ref={list} data={all} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false}
             keyExtractor={item => String(item.n)} getItemLayout={layout} initialScrollIndex={start}
             initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3}
-            onMomentumScrollEnd={settle} onScroll={scrolled} scrollEventThrottle={32} onScrollToIndexFailed={() => {}}
+            onMomentumScrollEnd={settle} onScroll={web.scrolled} scrollEventThrottle={32} onScrollToIndexFailed={() => {}}
             renderItem={({ item, index: i }) => <SahihPage book={book} hadith={item} width={width} steps={{ before: step(i - 1, 'السابق'), after: step(i + 1, 'التالي') }} palette={palette} />} />}
         </View>}
     </View>
