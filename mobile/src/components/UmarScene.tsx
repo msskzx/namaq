@@ -15,6 +15,7 @@ import Preserved from '@/ui/Preserved';
 import { StandardButton } from '@/ui/IconButton';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
 import { goTo } from '@/lib/ways';
+import { markedLine } from '@/lib/fonts';
 import { dark, ForcePalette, PAGE_GUTTER, UI_FONT, UMAR_ART, type Palette } from '@/lib/theme';
 
 export const openUmar = () => router.push({ pathname: '/scene', params: { id: UMAR_KEY } });
@@ -116,7 +117,7 @@ function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBot
   const big = film ? 40 : 48;
   const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
   return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, big, umarBig: film ? 54 : 64,
-    text: film ? 20 : 22, title: film ? 36 : 46, line: big * 1.75, small, bigRight, pSpine, pRight, pStep: (row0 - meets) / PROPHET_NASAB.length,
+    text: film ? 20 : 22, title: film ? 36 : 46, line: markedLine(big), small, bigRight, pSpine, pRight, pStep: (row0 - meets) / PROPHET_NASAB.length,
     areaL: 20, areaR, mid: (top + bottom) / 2, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
 }
 
@@ -124,7 +125,7 @@ function Word({ text, size, color, tint = UMAR_ART.red, tail, f, t, place, width
   t: SharedValue<number>; place: (w: number, now: number) => Placed; width?: SharedValue<number>; hidden?: boolean }) {
   const own = useSharedValue(0);
   const seen = width ?? own;
-  const line = size * 1.75;
+  const line = markedLine(size);
   const style = useAnimatedStyle(() => {
     const p = place(seen.get(), t.get());
     return { opacity: p.o, transform: [{ translateX: p.x - f.W }, { translateY: p.y - line / 2 }, { scale: p.s }] };
@@ -358,7 +359,7 @@ function Companion({ f, t, umar, flow, lifted }: { f: Frame; t: SharedValue<numb
       <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: f.title * 0.25 }}>
         {TITLE.map((word, i) => (
           <Rise key={word} t={t} f={f} when={`t${i}`}>
-            <Text style={{ fontFamily: UI_FONT, fontSize: f.title, lineHeight: f.title * 1.75, color: UMAR_ART.ink }}>{word}</Text>
+            <Text style={{ fontFamily: UI_FONT, fontSize: f.title, lineHeight: markedLine(f.title), color: UMAR_ART.ink }}>{word}</Text>
           </Rise>
         ))}
       </View>
@@ -405,8 +406,8 @@ function Stage({ f, t, page }: { f: Frame; t: SharedValue<number>; page: number 
     <View style={{ width: f.W, height: f.H, backgroundColor: UMAR_ART.ground, overflow: 'hidden', direction: 'ltr' }}>
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, past]} aria-hidden={third} accessibilityElementsHidden={third}
         importantForAccessibility={third ? 'no-hide-descendants' : 'auto'}>
-        <Fade t={t} f={f} to="family" style={{ right: f.side, top: f.top - 6 }}>
-          <Text style={{ fontFamily: UI_FONT, fontSize: 18, lineHeight: 34, color: UMAR_ART.red, textAlign: 'right' }}>{NASAB_LABEL}</Text>
+        <Fade t={t} f={f} to="family" style={{ right: f.side, top: f.top - 11 }}>
+          <Text style={{ fontFamily: UI_FONT, fontSize: 18, lineHeight: markedLine(18), color: UMAR_ART.red, textAlign: 'right' }}>{NASAB_LABEL}</Text>
         </Fade>
         {NAMES.map((_, i) => (i ? <Son key={`son${i}`} index={i} f={f} t={t} /> : null))}
         <ProphetLine f={f} t={t} />
@@ -492,10 +493,10 @@ function UmarCover({ width, height, look = COVER_LOOK }: { width: number; height
     const huge = Math.min(width * 0.34, height * 0.36);
     return (
       <View style={{ width, height, backgroundColor: UMAR_ART.ground, padding: COVER_PAD, direction: 'ltr', alignItems: 'flex-end', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: huge * 1.6, color: UMAR_ART.ink, textAlign: 'right' }}>
+        <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: markedLine(huge), color: UMAR_ART.ink, textAlign: 'right', marginBottom: -huge * 0.5 }}>
           {FIRST_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: huge * 0.22, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
         </Text>
-        <Text style={{ fontFamily: UI_FONT, fontSize: 26, lineHeight: 44, color: UMAR_ART.ink, textAlign: 'right', marginTop: -huge * 0.2 }}>{FATHER.join(' ')}</Text>
+        <Text style={{ fontFamily: UI_FONT, fontSize: 26, lineHeight: markedLine(26), color: UMAR_ART.ink, textAlign: 'right' }}>{FATHER.join(' ')}</Text>
         <View style={{ width: 48, height: 2, backgroundColor: UMAR_ART.red, marginTop: 14, marginBottom: 14 }} />
         <Text style={{ fontFamily: UI_FONT, fontSize: 14, lineHeight: 24, color: UMAR_ART.mute, textAlign: 'right' }}>{SUBTITLE}</Text>
       </View>
@@ -504,7 +505,7 @@ function UmarCover({ width, height, look = COVER_LOOK }: { width: number; height
   const big = Math.min(44, width * 0.1);
   return (
     <View style={{ width, height, backgroundColor: UMAR_ART.ground, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: PAGE_GUTTER }}>
-      <Text style={{ fontFamily: UI_FONT, fontSize: big, lineHeight: big * 1.8, color: UMAR_ART.ink, textAlign: 'center' }}>
+      <Text style={{ fontFamily: UI_FONT, fontSize: big, lineHeight: markedLine(big), color: UMAR_ART.ink, textAlign: 'center' }}>
         {UMAR_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: big * 0.6, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
       </Text>
       <View style={{ width: big * 1.6, height: 2, backgroundColor: UMAR_ART.red }} />
