@@ -87,13 +87,14 @@ type Measurable = {
 };
 
 const roomOf = new WeakMap<object, Room>();
+const wrapped = new WeakSet<object>();
 const shrink = (room: Room, x: number, y: number, width: number, height: number) =>
   [x + room.left, y + room.top, width - room.left - room.right, height - room.top - room.bottom] as const;
 
 export function measuresWithoutRoom(host: object, room: Room | null) {
-  const had = roomOf.has(host);
   roomOf.set(host, room ?? NO_ROOM);
-  if (had || !room || !Object.isExtensible(host)) return;
+  if (!room || wrapped.has(host) || !Object.isExtensible(host)) return;
+  wrapped.add(host);
   const own = host as Measurable;
   const { measure, measureInWindow, measureLayout } = own;
   const now = () => roomOf.get(host) ?? NO_ROOM;

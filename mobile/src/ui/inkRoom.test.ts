@@ -65,6 +65,8 @@ describe('room for the marks above and below Arabic letters (owner 2026-12-16: t
       measureInWindow: (done: (...values: number[]) => void) => done(...box),
       measureLayout: (_to: unknown, done: (...values: number[]) => void) => done(...box),
     };
+    measuresWithoutRoom(host, null);
+    measuresWithoutRoom(host, room);
     measuresWithoutRoom(host, room);
     const own = [10 + room.left, 20 + room.top, 100, 50];
     const seen: number[][] = [];
