@@ -1,9 +1,10 @@
 import { cloneElement, createContext, Fragment, isValidElement, useContext, type ComponentProps, type ReactNode } from 'react';
-import { Platform, StyleSheet, Text as NativeText, TextInput as NativeTextInput, type StyleProp, type TextStyle } from 'react-native';
+import { PixelRatio, Platform, StyleSheet, Text as NativeText, TextInput as NativeTextInput, type StyleProp, type TextStyle } from 'react-native';
 import { UI_FONT, UI_FONT_BOLD } from '@/lib/theme';
 import { textDirection } from '@/lib/rtl';
 import { UI_SCALE } from '@shared/quran/compareCardLook';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
+import { inkFor, inkHitSlop, textBox, type Ink } from '@/ui/inkRoom';
 
 export { UI_SCALE };
 const DEFAULT_SIZE = 14;
@@ -27,9 +28,14 @@ export function uiStyle(style: StyleProp<TextStyle>, parent: Role | null): { sty
   return { style: Object.keys(patch).length ? [style, patch] : style, role: 'ui' };
 }
 
-function rtlStyle(style: StyleProp<TextStyle>): StyleProp<TextStyle> {
-  return [style, textDirection(StyleSheet.flatten(style) ?? {}, Platform.OS !== 'web')];
+const NATIVE = Platform.OS !== 'web';
+
+// see R0087
+function inkOf(flat: TextStyle, scales: boolean): Ink | null {
+  return NATIVE ? inkFor(flat, scales ? PixelRatio.getFontScale() : 1) : null;
 }
+
+const nativeOnly = (props: Record<string, unknown>) => props;
 
 function inMushafOrder(children: ReactNode): ReactNode {
   if (typeof children === 'string') return mushafMarkOrder(children);
@@ -38,10 +44,22 @@ function inMushafOrder(children: ReactNode): ReactNode {
   return children;
 }
 
+function RootText({ style, children, onLayout, ...props }: ComponentProps<typeof NativeText>) {
+  const flat = StyleSheet.flatten(style) ?? {};
+  const ink = inkOf(flat, props.allowFontScaling !== false);
+  const placed = [style, textDirection(flat, NATIVE), ink?.style];
+  return (
+    <NativeText selectable={false} {...props} {...(ink ? nativeOnly({ hitSlop: inkHitSlop(ink.room) }) : null)} style={placed}
+      onLayout={ink && onLayout ? event => onLayout(textBox(event, ink.room)) : onLayout}>{children}</NativeText>
+  );
+}
+
 export function Text({ style, children, ...props }: ComponentProps<typeof NativeText>) {
   const parent = useContext(Inside);
   const ui = uiStyle(style, parent);
-  const text = <NativeText selectable={false} {...props} style={parent ? ui.style : rtlStyle(ui.style)}>{inMushafOrder(children)}</NativeText>;
+  const text = parent
+    ? <NativeText selectable={false} {...props} style={ui.style}>{inMushafOrder(children)}</NativeText>
+    : <RootText {...props} style={ui.style}>{inMushafOrder(children)}</RootText>;
   return ui.role === parent ? text : <Inside.Provider value={ui.role}>{text}</Inside.Provider>;
 }
 

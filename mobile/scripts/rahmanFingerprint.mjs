@@ -13,6 +13,8 @@ export const DRAWN_FROM = [
   'mobile/src/components/quran/text/QuranLines.tsx',
   'mobile/src/ui/Preserved.tsx',
   'mobile/src/ui/Text.tsx',
+  'mobile/src/ui/inkRoom.ts',
+  'mobile/src/lib/inkReach.ts',
   'mobile/src/lib/fonts.ts',
   'mobile/src/lib/mushaf.ts',
   'shared/quran/readerPage.ts',
