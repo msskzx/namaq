@@ -127,7 +127,7 @@ describe('useAfter', () => {
 
 describe('useWebScrollEnd', () => {
   const PAGE = 440;
-  const scroll = (x: number) => ({ nativeEvent: { contentOffset: { x, y: 0 } } }) as never;
+  const scroll = (x: number, shownWidth = PAGE) => ({ nativeEvent: { contentOffset: { x, y: 0 }, layoutMeasurement: { width: shownWidth, height: 800 } } }) as never;
 
   it('settles once on the last position after scrolling stops', () => {
     const settle = vi.fn();
@@ -173,6 +173,14 @@ describe('useWebScrollEnd', () => {
     const view = mount(() => useWebScrollEnd(settle, PAGE), {});
     view.seen.current.scrolled(scroll(PAGE * 2));
     view.seen.current.moved();
+    wait(SCROLL_QUIET_MS);
+    expect(settle).not.toHaveBeenCalled();
+  });
+
+  it('does not settle when the list is hidden, as when a page opens over it and the browser drops its offset to 0', () => {
+    const settle = vi.fn();
+    const view = mount(() => useWebScrollEnd(settle, PAGE), {});
+    view.seen.current.scrolled(scroll(0, 0));
     wait(SCROLL_QUIET_MS);
     expect(settle).not.toHaveBeenCalled();
   });
