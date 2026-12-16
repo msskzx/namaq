@@ -64,6 +64,7 @@
     "lint": "expo lint && eslint -c eslint.unlocks.config.js src --quiet --pass-on-unpruned-suppressions",
     "app-icons": "node scripts/app-icons.mjs",
     "tree-sizes": "expo export --platform web && node scripts/tree-sizes.mjs",
+    "rahman-sizes": "expo export --platform web && node scripts/rahman-sizes.mjs",
     "test": "cd .. && npx vitest run mobile/ shared/"
   },
   "private": true

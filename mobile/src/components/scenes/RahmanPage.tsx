@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { surahName } from '@shared/quran/surahNames';
@@ -224,6 +225,8 @@ export function RahmanBlockView({ block, live, moving = false }: { block: Rahman
 
 export function RahmanPage({ title, blocks, live, moving = false, brand = false, fit = 1 }: { title: string; blocks: RahmanBlock[]; live: boolean; moving?: boolean;
   brand?: boolean; fit?: number }) {
+  const [tall, setTall] = useState(0);
+  const shrink = Math.min(fit, tall > PAGE_ROOM ? PAGE_ROOM / tall : 1);
   return (
     <ForcePalette value={paper}>
       <View style={{ width: PAGE_W, height: PAGE_H, backgroundColor: paper.paper, padding: EDGE, direction: 'rtl' }}>
@@ -233,7 +236,7 @@ export function RahmanPage({ title, blocks, live, moving = false, brand = false,
             {brand ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, justifyContent: 'center' }}><ShareBrand small palette={paper} /></View> : null}
           </View>
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <View style={fit < 1 ? { transform: [{ scale: fit }] } : undefined}>
+            <View onLayout={event => setTall(event.nativeEvent.layout.height)} style={shrink < 1 ? { transform: [{ scale: shrink }] } : undefined}>
               {blocks.map((block, i) => (
                 <View key={i}>
                   {i && !(block.kind === 'hadith' && block.part) ? <View style={{ height: BLOCK_GAP, justifyContent: 'center', alignItems: 'center' }}><View style={{ width: '30%', height: 1, backgroundColor: RAHMAN_ART.frame }} /></View> : null}
