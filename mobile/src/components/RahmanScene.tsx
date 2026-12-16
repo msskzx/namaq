@@ -1,6 +1,6 @@
 import { memo, useCallback, useRef, useState } from 'react';
 import { FlatList, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { List, Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -27,28 +27,34 @@ import { goTo } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { ForcePalette, PAGE_GUTTER, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, hadithRef, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
-import { useLater } from '@/lib/hooks/useLater';
+import { reportRahmanHeights, shippedRahmanHeights } from '@/lib/rahmanSizes';
 
 let sections: RahmanSection[] | null = null;
 const SECTIONS = () => (sections ??= rahmanSections(rahmanAyat(), rahmanHadithParts));
 export const openRahman = () => router.push({ pathname: '/scene', params: { id: RAHMAN_KEY } });
 
-const SETTLE_MS = 600;
-
 type Laid = { section: number; blocks: number[]; fit: number };
 let laidOnce: Laid[] | null = null;
+const FIRST_SECTIONS = 2;
+const MORE_SECTIONS = 4;
 
-function layOut(heights: Record<string, number>): Laid[] | null {
+function layOut(heights: Record<string, number>, upTo = SECTIONS().length): Laid[] {
   const laid: Laid[] = [];
-  for (const [s, section] of SECTIONS().entries()) {
+  for (const [s, section] of SECTIONS().slice(0, upTo).entries()) {
     const hs = section.blocks.map((_, i) => heights[`${s}/${i}`]);
-    if (hs.some(h => h === undefined)) return null;
+    if (hs.some(h => h === undefined)) return laid;
     for (const blocks of sharePages({ heights: hs, room: PAGE_ROOM, firstRoom: PAGE_ROOM, gap: BLOCK_GAP })) {
       const tall = blocks.reduce((sum, i) => sum + hs[i], 0) + BLOCK_GAP * (blocks.length - 1);
       laid.push({ section: s, blocks, fit: Math.min(1, PAGE_ROOM / tall) });
     }
   }
   return laid;
+}
+
+function shippedLayout(): Laid[] | null {
+  const shipped = shippedRahmanHeights();
+  const laid = shipped ? layOut(shipped) : [];
+  return laid.at(-1)?.section === SECTIONS().length - 1 ? laid : null;
 }
 
 const MeasuredBlock = memo(function MeasuredBlock({ id, block, onHeight }: { id: string; block: RahmanBlock; onHeight: (id: string, height: number) => void }) {
@@ -101,24 +107,33 @@ const pageOf = (page: Laid, live: boolean, brand = false, moving = false) => {
 export default function RahmanScene() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  const measuring = useLocalSearchParams<{ measure?: string }>().measure === '1';
+  const all = SECTIONS().length;
   const heights = useRef<Record<string, number>>({});
-  const [pages, setPages] = useState<Laid[] | null>(() => laidOnce);
+  const [pages, setPages] = useState<Laid[] | null>(() => (measuring ? null : laidOnce ?? (laidOnce = shippedLayout())));
+  const start = pages ? all : FIRST_SECTIONS;
+  const upTo = useRef(start);
+  const [mounted, setMounted] = useState(start);
+  const done = mounted >= all && !!pages && pages.at(-1)?.section === all - 1;
   const [at, setAt] = useState(0);
   const [shown, setShown] = useState(false);
   const [contents, setContents] = useState(false);
   const reader = useScreenReader();
   const bars = shown || reader;
-  const settle = useLater();
   const measured = useCallback((key: string, h: number) => {
     if (heights.current[key] === h) return;
     heights.current[key] = h;
-    settle.after(SETTLE_MS, () => {
-      const laid = layOut(heights.current);
-      if (!laid) return;
-      laidOnce = laid;
-      setPages(laid);
-    });
-  }, [settle]);
+    const laid = layOut(heights.current, upTo.current);
+    if (laid.at(-1)?.section !== upTo.current - 1) return;
+    setPages(laid);
+    if (upTo.current < all) {
+      upTo.current = Math.min(all, upTo.current + MORE_SECTIONS);
+      setMounted(upTo.current);
+      return;
+    }
+    laidOnce = laid;
+    if (measuring) reportRahmanHeights(heights.current);
+  }, [all, measuring]);
   const [listHeight, setListHeight] = useState(height);
   const scale = Math.min(width / PAGE_W, height / PAGE_H);
   const list = useRef<FlatList<Laid>>(null);
@@ -133,15 +148,15 @@ export default function RahmanScene() {
   return (
     <ForcePalette value={RAHMAN_PAPER}>
       <View testID={pages?.some(page => page.fit < 1) ? 'rahman-shrunk' : 'rahman-fits'} style={{ flex: 1, backgroundColor: RAHMAN_PAPER.paper }}>
+        {!done ? (
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: BLOCK_W, opacity: 0 }}>
+            {SECTIONS().slice(0, mounted).flatMap((section, s) => section.blocks.map((block, i) => (
+              <MeasuredBlock key={`${s}/${i}`} id={`${s}/${i}`} block={block} onHeight={measured} />
+            )))}
+          </View>
+        ) : null}
         {!pages ? (
-          <>
-            <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: BLOCK_W, opacity: 0 }}>
-              {SECTIONS().flatMap((section, s) => section.blocks.map((block, i) => (
-                <MeasuredBlock key={`${s}/${i}`} id={`${s}/${i}`} block={block} onHeight={measured} />
-              )))}
-            </View>
-            <LoadingDots fill label={`جارٍ تجهيز مشهد ${RAHMAN_NAME}`} />
-          </>
+          <LoadingDots fill label={`جارٍ تجهيز مشهد ${RAHMAN_NAME}`} />
         ) : (
           <FlatList ref={list} data={pages} keyExtractor={(_, i) => String(i)} pagingEnabled showsVerticalScrollIndicator={false}
             onScroll={scrolled} scrollEventThrottle={64} extraData={at} initialNumToRender={2} windowSize={3}

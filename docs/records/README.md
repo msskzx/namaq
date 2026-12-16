@@ -198,3 +198,4 @@ counts for neither.
 | [R0083](R0083-a-held-madd-is-not-a-pause.md) | A held madd is not a pause | challenge | solved |
 | [R0084](R0084-a-tab-swipe-slides-the-navigators-own-screens.md) | A tab swipe slides the navigator's own screens | challenge | open |
 | [R0085](R0085-ios-hides-tabs-the-web-build-keeps.md) | iOS hides the tabs the web build keeps drawn | challenge | open |
+| [R0086](R0086-measure-fixed-width-pages-at-build-time.md) | Measure fixed-width pages at build time, not on the reader's phone | challenge | solved |
