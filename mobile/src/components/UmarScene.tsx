@@ -4,14 +4,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_FIRST, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, ROUND_END, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
-import { umarHadithPhrases, umarHadithWords, type HadithWord } from '@shared/scenes/umarText';
+import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_FIRST, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
+import { umarHadithPhrases, umarHadithWords } from '@shared/scenes/umarText';
+import { at, boxOf, Fade, FAINT, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, Word, type Box, type Frame, type When } from './umar/parts';
+import { Black, Khalifa, laterApp, laterFilm, LATER_KEYS, laterMark, RasulMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import type { QuizSource } from '@shared/quiz/sources';
-import Preserved from '@/ui/Preserved';
 import { StandardButton } from '@/ui/IconButton';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
 import { goTo } from '@/lib/ways';
@@ -29,19 +30,12 @@ const ROOTS_ROW = NAMES.findIndex(name => name.text === ROOTS);
 const MEETS_ROW = NAMES.findIndex(name => name.text === MEETS_AT);
 const MEETS_MOVED_ROW = MEETS_ROW + 7;
 const TITLE_AT = TITLE.map(word => spokenAt(word, FILM_AT.companion));
-const PAGE_KEYS = ['family', 'kunya', 'companion'] as const;
-const REVEAL = 0.5;
+const PAGE_KEYS = ['family', 'kunya', 'companion', ...LATER_KEYS];
 const MOVE = 0.45;
-const RISE = 18;
 const SHRUNK = 0.5;
-const FAINT = 0.3;
 const SMALL_LINE = 0.42;
-const PUSH = 0.6;
 const UMAR_ROW = 1.6;
-const APP_SPAN = 0.65;
 const STEP_PX = 64;
-
-type When = Record<string, number>;
 
 function filmWhen(): When {
   const when: When = { ...FILM_AT, narrator: NARRATOR_AT, nEnd: NAMES[LAST_NAME].at + 0.5 };
@@ -50,6 +44,7 @@ function filmWhen(): When {
   when.pEnd = when[`p${LAST_PROPHET}`] + PROPHET_STAGGER;
   TITLE_AT.forEach((at, i) => { when[`t${i}`] = at; });
   for (let k = 0; k < PHRASES; k++) when[`h${k}`] = phraseAt(k, PHRASES);
+  laterFilm(when);
   return when;
 }
 
@@ -72,24 +67,14 @@ function appWhen(): { when: When; end: number } {
   for (let i = 1; i < TITLE.length; i++) { put([`t${i}`]); step++; }
   put(['narrator']); step++;
   for (let k = 0; k < PHRASES; k++) { put([`h${k}`]); step++; }
+  laterApp(when, keys => { put(keys); step++; });
   return { when, end: step - 1 };
 }
 
 const FILM_WHEN = filmWhen();
-const FILM_END = ROUND_END + 0.5;
+const FILM_END = SCENE_END;
 const APP = appWhen();
 
-type Frame = { W: number; H: number; top: number; bottom: number; side: number; spineX: number; colRight: number; colTop: number; colBottom: number; colMid: number;
-  rowH: number; big: number; umarBig: number; text: number; title: number; line: number; small: number; bigRight: number; pSpine: number; pRight: number; pStep: number;
-  areaL: number; areaR: number; mid: number; quick: boolean; film: boolean; when: When; end: number };
-type Placed = { x: number; y: number; s: number; o: number; red: number };
-type Box = { x: number; y: number; w: number; h: number };
-
-const ease = (x: number) => { 'worklet'; const c = Math.max(0, Math.min(1, x)); return 1 - (1 - c) * (1 - c) * (1 - c); };
-const after = (t: number, at: number, span: number, quick: boolean) => { 'worklet'; return quick ? (t >= at ? 1 : 0) : ease((t - at) / span); };
-const at = (f: Frame, now: number, time: number, seconds: number) => { 'worklet'; return after(now, time, f.film ? seconds : APP_SPAN, f.quick); };
-const on = (f: Frame, now: number, key: string, seconds: number) => { 'worklet'; return at(f, now, f.when[key], seconds); };
-const mix = (a: number, b: number, k: number) => { 'worklet'; return a + (b - a) * k; };
 const rowY = (f: Frame, i: number) => { 'worklet'; return i === 0 ? f.colBottom - (UMAR_ROW * f.rowH) / 2 : f.colBottom - UMAR_ROW * f.rowH - (i - 0.5) * f.rowH; };
 const prophetY = (f: Frame, j: number) => { 'worklet'; return rowY(f, 0) - j * f.pStep; };
 const clampY = (f: Frame, y: number) => { 'worklet'; return Math.max(f.top + f.line, Math.min(f.bottom - f.line, y)); };
@@ -118,32 +103,8 @@ function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBot
   const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
   return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, big, umarBig: film ? 54 : 64,
     text: film ? 20 : 22, title: film ? 36 : 46, line: markedLine(big), small, bigRight, pSpine, pRight, pStep: (row0 - meets) / PROPHET_NASAB.length,
-    areaL: 20, areaR, mid: (top + bottom) / 2, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
-}
-
-function Word({ text, size, color, tint = UMAR_ART.red, tail, f, t, place, width, hidden }: { text: string; size: number; color: string; tint?: string; tail?: string; f: Frame;
-  t: SharedValue<number>; place: (w: number, now: number) => Placed; width?: SharedValue<number>; hidden?: boolean }) {
-  const own = useSharedValue(0);
-  const seen = width ?? own;
-  const line = markedLine(size);
-  const style = useAnimatedStyle(() => {
-    const p = place(seen.get(), t.get());
-    return { opacity: p.o, transform: [{ translateX: p.x - f.W }, { translateY: p.y - line / 2 }, { scale: p.s }] };
-  });
-  const tinted = useAnimatedStyle(() => ({ opacity: place(seen.get(), t.get()).red }));
-  const look = { fontFamily: UI_FONT, fontSize: size, lineHeight: line, textAlign: 'right' as const };
-  const suffix = tail ? <Text style={{ fontFamily: UI_FONT, fontSize: size * 0.55, color: UMAR_ART.ink }}>{` ${tail}`}</Text> : null;
-  return (
-    <Animated.View pointerEvents="none" aria-hidden={hidden} accessibilityElementsHidden={hidden}
-      style={[{ position: 'absolute', right: 0, top: 0, height: line, transformOrigin: 'right center' }, style]}>
-      <View onLayout={(event: LayoutChangeEvent) => seen.set(event.nativeEvent.layout.width)}>
-        <Text style={{ ...look, color }}>{text}{suffix}</Text>
-        <Animated.View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', right: 0, top: 0 }, tinted]}>
-          <Text style={{ ...look, color: tint }}>{text}{suffix}</Text>
-        </Animated.View>
-      </View>
-    </Animated.View>
-  );
+    areaL: 20, areaR, mid: (top + bottom) / 2, person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
+    later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
 }
 
 function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> }) {
@@ -216,23 +177,6 @@ function ProphetLine({ f, t }: { f: Frame; t: SharedValue<number> }) {
   </>;
 }
 
-function Fade({ t, f, from, to, style, children, hidden }: { t: SharedValue<number>; f: Frame; from?: string; to?: string; style: object; children: React.ReactNode; hidden?: boolean }) {
-  const animated = useAnimatedStyle(() => {
-    const now = t.get();
-    const come = from ? on(f, now, from, REVEAL) : 1;
-    return { opacity: come * (to ? 1 - on(f, now, to, 0.4) : 1), transform: [{ translateY: (1 - come) * RISE }] };
-  });
-  return <Animated.View pointerEvents="none" aria-hidden={hidden} accessibilityElementsHidden={hidden} style={[{ position: 'absolute' }, style, animated]}>{children}</Animated.View>;
-}
-
-function Rise({ t, f, when, span = REVEAL, rise = RISE, children }: { t: SharedValue<number>; f: Frame; when: string; span?: number; rise?: number; children: React.ReactNode }) {
-  const style = useAnimatedStyle(() => {
-    const p = on(f, t.get(), when, span);
-    return { opacity: p, transform: [{ translateY: (1 - p) * rise }] };
-  });
-  return <Animated.View style={style}>{children}</Animated.View>;
-}
-
 function Meets({ f, t }: { f: Frame; t: SharedValue<number> }) {
   const y = rowY(f, MEETS_ROW);
   const settle = `n${MEETS_ROW + 1}`;
@@ -256,7 +200,7 @@ function Meets({ f, t }: { f: Frame; t: SharedValue<number> }) {
   </>;
 }
 
-function Mark({ f, t, kunyaW, umar }: { f: Frame; t: SharedValue<number>; kunyaW: SharedValue<number>; umar: SharedValue<Box> }) {
+function Mark({ f, t, kunyaW, umar, later }: { f: Frame; t: SharedValue<number>; kunyaW: SharedValue<number>; umar: SharedValue<Box>; later: LaterBoxes }) {
   const style = useAnimatedStyle(() => {
     const now = t.get();
     let tall = 0;
@@ -275,7 +219,8 @@ function Mark({ f, t, kunyaW, umar }: { f: Frame; t: SharedValue<number>; kunyaW
     y = mix(y, under, kunya) - push * f.H * 0.3; h = mix(h, 2, fold); x = mix(x, c - kw / 2, kunya); w = mix(w, kw, open);
     const box = umar.get();
     if (box.w > 0) { x = mix(x, box.x, travel); y = mix(y, box.y + box.h * 0.8, travel); w = mix(w, box.w, travel); }
-    return { left: x, top: y, width: w, height: h, opacity: tall > 0 ? 1 - push * (1 - travel) : 0 };
+    const next = laterMark(f, now, later, x, y, w);
+    return { left: next.x, top: next.y, width: next.w, height: h, opacity: tall > 0 ? (1 - push * (1 - travel)) * next.fade : 0 };
   });
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', backgroundColor: UMAR_ART.red }, style]} />;
 }
@@ -324,27 +269,11 @@ function Kunya({ f, t, kunyaW }: { f: Frame; t: SharedValue<number>; kunyaW: Sha
   </>;
 }
 
-function Ref({ f, t, text, from, to }: { f: Frame; t: SharedValue<number>; text: string; from?: string; to?: string }) {
-  return (
-    <Fade t={t} f={f} from={from} to={to} style={{ left: f.areaL, right: f.side, top: f.bottom - 18 }}>
-      <Text numberOfLines={1} style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 18, color: UMAR_ART.mute, textAlign: 'right' }}>{text}</Text>
-    </Fade>
-  );
-}
-
-function HadithPhraseWord({ word, t, f, onUmar }: { word: HadithWord; t: SharedValue<number>; f: Frame; onUmar?: (event: LayoutChangeEvent) => void }) {
-  return (
-    <View onLayout={onUmar}>
-      <Rise t={t} f={f} when={`h${word.phrase}`} span={0.4} rise={RISE * 0.6}>
-        <Preserved passage={word.words} quran={UMAR_ART.ink} selectable={false} style={{ fontFamily: UI_FONT, fontSize: f.text, lineHeight: f.text * (f.film ? 1.75 : 1.95), color: UMAR_ART.ink }} />
-      </Rise>
-    </View>
-  );
-}
-
 const companionTop = (f: Frame) => { 'worklet'; return f.top - (f.film ? 6 : 0); };
+const flowLeft = (_f: Frame) => { 'worklet'; return 0; };
 
-function Companion({ f, t, umar, flow, lifted }: { f: Frame; t: SharedValue<number>; umar: SharedValue<Box>; flow: SharedValue<{ x: number; y: number }>; lifted: SharedValue<number> }) {
+function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedValue<number>; umar: SharedValue<Box>; flow: SharedValue<{ x: number; y: number }>; lifted: SharedValue<number>;
+  rasul: SharedValue<Box[]> }) {
   const width = f.W - f.areaL - f.side;
   const room = f.bottom - 24 - companionTop(f);
   const [pad, setPad] = useState(0);
@@ -358,7 +287,8 @@ function Companion({ f, t, umar, flow, lifted }: { f: Frame; t: SharedValue<numb
       <View onLayout={measured} style={{ gap: f.film ? 2 : 14 }}>
       <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: f.title * 0.25 }}>
         {TITLE.map((word, i) => (
-          <Rise key={word} t={t} f={f} when={`t${i}`}>
+          <Rise key={word} t={t} f={f} when={`t${i}`} gone={i ? 'khalifa' : undefined}
+            onLayout={i ? event => { const next = [...rasul.get()]; next[i] = boxOf(event); rasul.set(next); } : undefined}>
             <Text style={{ fontFamily: UI_FONT, fontSize: f.title, lineHeight: markedLine(f.title), color: UMAR_ART.ink }}>{word}</Text>
           </Rise>
         ))}
@@ -366,21 +296,16 @@ function Companion({ f, t, umar, flow, lifted }: { f: Frame; t: SharedValue<numb
       <Rise t={t} f={f} when="narrator" rise={0}>
         <Text style={{ fontFamily: UI_FONT, fontSize: f.film ? 14 : 16, lineHeight: f.film ? 24 : 28, color: UMAR_ART.mute, textAlign: 'center' }}>{NARRATOR}</Text>
       </Rise>
-      <View onLayout={(event: LayoutChangeEvent) => flow.set({ x: event.nativeEvent.layout.x, y: event.nativeEvent.layout.y })}
-        style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: f.text * 0.3 }}>
-        {HADITH.map((word, i) => (
-          <HadithPhraseWord key={i} word={word} t={t} f={f} onUmar={word.umar ? event => {
-            const { x, y, width: w, height: h } = event.nativeEvent.layout;
-            umar.set({ x, y, w, h });
-          } : undefined} />
-        ))}
+      <View onLayout={(event: LayoutChangeEvent) => flow.set({ x: event.nativeEvent.layout.x, y: event.nativeEvent.layout.y })}>
+        <HadithWords words={HADITH} prefix="h" size={f.text} t={t} f={f} umar={box => umar.set(box)} />
       </View>
     </View>
     </View>
   );
 }
 
-function Stage({ f, t, page }: { f: Frame; t: SharedValue<number>; page: number }) {
+function Stage({ f, t, page, later }: { f: Frame; t: SharedValue<number>; page: number; later: LaterBoxes }) {
+  const rasul = useSharedValue<Box[]>([NO_BOX, NO_BOX, NO_BOX, NO_BOX]);
   const kunyaW = useSharedValue(0);
   const umar = useSharedValue<Box>({ x: 0, y: 0, w: 0, h: 0 });
   const flow = useSharedValue({ x: 0, y: 0 });
@@ -392,15 +317,19 @@ function Stage({ f, t, page }: { f: Frame; t: SharedValue<number>; page: number 
     return { opacity: 1 - q, transform: [{ translateY: -q * f.H * 0.3 }] };
   });
   const next = useAnimatedStyle(() => {
-    const q = on(f, t.get(), 'companion', PUSH);
-    return { opacity: q, transform: [{ translateY: (1 - q) * f.H * 0.3 }] };
+    const now = t.get();
+    return { opacity: on(f, now, 'companion', PUSH) * (1 - on(f, now, 'khalifa', PUSH)), transform: [{ translateY: pushOffset(f, now, 'companion', 'khalifa') }] };
+  });
+  const rasulFrom = useDerivedValue(() => {
+    const words = rasul.get();
+    return { right: f.areaL + flowLeft(f) + words[1].x + words[1].w, cy: companionTop(f) + lifted.get() + words[1].y + words[1].h / 2 };
   });
   const third = page === 3;
   const umarBox = useDerivedValue(() => {
     const box = umar.get();
     const q = on(f, t.get(), 'companion', PUSH);
     const place = flow.get();
-    return { ...box, x: f.areaL + place.x + box.x, y: companionTop(f) + lifted.get() + place.y + box.y + (1 - q) * f.H * 0.3 };
+    return { ...box, x: f.areaL + place.x + box.x, y: companionTop(f) + lifted.get() + place.y + box.y + (1 - q) * f.H * 0.3 - on(f, t.get(), 'khalifa', PUSH) * f.H * 0.3 };
   });
   return (
     <View style={{ width: f.W, height: f.H, backgroundColor: UMAR_ART.ground, overflow: 'hidden', direction: 'ltr' }}>
@@ -421,10 +350,14 @@ function Stage({ f, t, page }: { f: Frame; t: SharedValue<number>; page: number 
       </Animated.View>
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, next]} aria-hidden={!third} accessibilityElementsHidden={!third}
         importantForAccessibility={third ? 'auto' : 'no-hide-descendants'}>
-        <Companion f={f} t={t} umar={umar} flow={flow} lifted={lifted} />
+        <Companion f={f} t={t} umar={umar} flow={flow} lifted={lifted} rasul={rasul} />
         <Ref f={f} t={t} text={UMAR_REFS.companion} from="companion" />
       </Animated.View>
-      <Mark f={f} t={t} kunyaW={kunyaW} umar={umarBox} />
+      <Khalifa f={f} t={t} boxes={later} shown={page === 4 || page === 5} />
+      <Virtues f={f} t={t} boxes={later} shown={page >= 6} />
+      <RasulMove f={f} t={t} boxes={later} from={rasulFrom} />
+      <Mark f={f} t={t} kunyaW={kunyaW} umar={umarBox} later={later} />
+      <Black f={f} t={t} />
     </View>
   );
 }
@@ -442,6 +375,7 @@ export default function UmarScene() {
   const scroll = useScrollOffset(ref);
   const clock = useSharedValue(RECORDING_START);
   const [page, setPage] = useState(0);
+  const later = useLaterBoxes();
   const began = useSharedValue(-1);
   useFrameCallback(frame => {
     if (began.get() < 0) began.set(frame.timestamp);
@@ -460,7 +394,7 @@ export default function UmarScene() {
         onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }}>
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false} scrollEnabled={!filming}
           snapToOffsets={steps} snapToEnd={false} decelerationRate="fast">
-          <Stage f={f} t={t} page={page} />
+          <Stage f={f} t={t} page={page} later={later} />
           <View style={{ height: APP.end * STEP_PX }} />
         </Animated.ScrollView>
         {filming ? null : (
@@ -477,9 +411,10 @@ const CARD_RATIO = 5 / 4;
 const CARD_MOST_OF_SCREEN = 0.6;
 
 export const umarSources = (): QuizSource[] => [
-  { book: 'سير أعلام النبلاء', author: 'الذهبي', at: '٣/٧١، ٤/٥، ٤/١٢٤، ٦/٣٣٢' },
+  { book: 'سير أعلام النبلاء', author: 'الذهبي', at: '٣/٧١، ٣/٧٩، ٤/٥، ٤/١٢٤، ٦/٣٣٢' },
   { book: 'زاد المعاد', author: 'ابن قيم الجوزية', at: '١/١٠٤' },
-  { book: 'صحيح البخاري', author: 'البخاري', at: '٣٦٨٥' },
+  { book: 'صحيح البخاري', author: 'البخاري', at: '٣٦٦٢، ٣٦٨٥' },
+  { book: 'سنن الترمذي', author: 'الترمذي', at: '٢٦٧٦، ٣٧٤٨' },
 ];
 
 type CoverLook = 'swiss' | 'centred';

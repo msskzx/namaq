@@ -1,6 +1,17 @@
 export const UMAR_KEY = 'umar';
 export const UMAR_NAME = 'عُمَرُ بنُ الخَطَّابِ';
-export const UMAR_HADITH = { book: 'bukhari', n: 3685, opens: 'وُضِعَ عُمَرُ' } as const;
+
+export type UmarText = { book: 'bukhari' | 'tirmidhi' | 'siyar'; n: number; opens: string; ends?: string; umar?: string };
+
+export const UMAR_TEXTS = {
+  companion: { book: 'bukhari', n: 3685, opens: 'وُضِعَ عُمَرُ', umar: 'عُمَرُ' },
+  zuhri: { book: 'siyar', n: 79, opens: 'وقال الزهري', ends: 'المغيرة بن شعبة.', umar: 'عمر' },
+  rashidun: { book: 'tirmidhi', n: 2676, opens: 'وَعَظَنَا', ends: '»' },
+  ashara: { book: 'tirmidhi', n: 3748, opens: 'أَنَّ رَسُولَ اللَّهِ ﷺ قَالَ', ends: 'نَشَدْتُمُونِي بِاللَّهِ، أَبُو الأَعْوَرِ فِي الجَنَّةِ', umar: 'وَعُمَرُ' },
+  mahbub: { book: 'bukhari', n: 3662, opens: 'أَنَّ النَّبِيَّ', umar: 'عُمَرُ' },
+} as const satisfies Record<string, UmarText>;
+
+export type UmarTextKey = keyof typeof UMAR_TEXTS;
 
 export const RECORDING_START = 1.85;
 
@@ -15,6 +26,9 @@ export const SPOKEN: readonly Spoken[] = [
   ['بنِ', 16.11], ['نِزَارِ', 16.42], ['بنِ', 16.88], ['مَعَدِّ', 17.14], ['بنِ', 17.5], ['عَدْنَانَ', 17.72],
   ['القُرَشِيُّ', 18.82], ['العَدَوِيُّ', 19.68], ['أَبُو', 20.36], ['حَفْصٍ', 21.02],
   ['صَاحِبُ', 21.48], ['رَسُولِ', 22.22], ['اللهِ', 22.62], ['ﷺ', 22.92], ['خَلِيفَةُ', 24.58],
+  ['خَلِيفَتِهِ', 25.32], ['وَأَوَّلُ', 26.22], ['مَنْ', 27.06], ['سُمِّيَ', 27.24], ['أَمِيرَ', 27.82], ['المُؤْمِنِينَ', 28.18],
+  ['وَأَحَدُ', 28.9], ['الأَرْبَعَةِ', 29.6], ['الرَّاشِدِينَ', 30.22], ['وَأَحَدُ', 30.88], ['العَشَرَةِ', 31.68], ['المُبَشَّرِينَ', 32.3],
+  ['وَأَحَدُ', 33.5], ['المَحْبُوبِينَ', 33.78], ['إِلَى', 34.52], ['رَسُولِ', 34.74], ['اللهِ', 35.2], ['ﷺ', 35.46],
 ];
 
 const SON = new Set(['بنُ', 'بنِ']);
@@ -69,15 +83,45 @@ export const UMAR_REFS = {
 export const TITLE = ['صَاحِبُ', 'رَسُولِ', 'اللهِ', 'ﷺ'] as const;
 
 export const ROUND_END = spokenAt('خَلِيفَةُ');
+export const SPEECH_END = 37.1;
+
+export const LATER = [
+  { key: 'khalifa', title: ['خَلِيفَةُ', 'خَلِيفَتِهِ'], ref: 'سير أعلام النبلاء ٣/٧٩' },
+  { key: 'amir', title: ['وَأَوَّلُ', 'مَنْ', 'سُمِّيَ', 'أَمِيرَ', 'المُؤْمِنِينَ'], ref: 'سير أعلام النبلاء ٣/٧٩' },
+  { key: 'rashidun', title: ['وَأَحَدُ', 'الأَرْبَعَةِ', 'الرَّاشِدِينَ'], ref: 'سنن الترمذي ٢٦٧٦، وقال: حسن صحيح', narrator: 'عَنِ العِرْبَاضِ بْنِ سَارِيَةَ رَضِيَ اللهُ عَنْهُ قَالَ:' },
+  { key: 'ashara', title: ['وَأَحَدُ', 'العَشَرَةِ', 'المُبَشَّرِينَ'], ref: 'سنن الترمذي ٣٧٤٨', narrator: 'عَنْ سَعِيدِ بْنِ زَيْدٍ رَضِيَ اللهُ عَنْهُ' },
+  { key: 'mahbub', title: ['وَأَحَدُ', 'المَحْبُوبِينَ', 'إِلَى', 'رَسُولِ', 'اللهِ', 'ﷺ'], ref: 'صحيح البخاري ٣٦٦٢', narrator: 'عَنْ عَمْرِو بْنِ العَاصِ رَضِيَ اللهُ عَنْهُ' },
+] as const;
+
+export type LaterKey = (typeof LATER)[number]['key'];
+
+const titleTimes = () => {
+  let after = ROUND_END;
+  return LATER.map(page => page.title.map(word => { after = spokenAt(word, after); return after; }));
+};
+export const LATER_AT = titleTimes();
+
+export const KHALIFA_PERSONS = { umar: 'عُمَرُ', abuBakr: 'أَبُو بَكْرٍ الصِّدِّيقُ', abuBakrRadi: 'رَضِيَ اللهُ عَنْهُ', rasul: 'رَسُولِ اللهِ ﷺ' } as const;
+export const KHALIFA_PIECES = ['خَلِيفَةُ', 'خَلِيفَتِـ', 'ـهِ'] as const;
+export const AMIR_LINES = [['وَأَوَّلُ', 'مَنْ', 'سُمِّيَ'], ['أَمِيرَ', 'المُؤْمِنِينَ']] as const;
+
+export const TEN = [['أَبُو بَكْرٍ', 'عُمَرُ', 'عُثْمَانُ', 'عَلِيٌّ'], ['الزُّبَيْرُ', 'طَلْحَةُ', 'عَبْدُ الرَّحْمَنِ'], ['أَبُو عُبَيْدَةَ', 'سَعْدُ بْنُ أَبِي وَقَّاصٍ', 'سَعِيدُ بْنُ زَيْدٍ']] as const;
+export const FOUR = TEN[0].length;
+export const CREDIT = 'بصوت محمد خطاب';
+
 export const PAGE_STARTS = { family: FILM_AT.family, kunya: FILM_AT.kunya, companion: FILM_AT.companion } as const;
+export const SCENE_END = SPEECH_END + 3.2;
+const laterPages = LATER.map((page, i) => ({ name: page.title.join(' '), from: LATER_AT[i][0], to: i + 1 < LATER.length ? LATER_AT[i + 1][0] : SCENE_END }));
 export const UMAR_PAGES = [
   { name: NASAB_LABEL, from: 0, to: PAGE_STARTS.family },
   { name: 'القُرَشِيُّ العَدَوِيُّ', from: PAGE_STARTS.family, to: PAGE_STARTS.kunya },
   { name: 'أَبُو حَفْصٍ', from: PAGE_STARTS.kunya, to: PAGE_STARTS.companion },
-  { name: TITLE.join(' '), from: PAGE_STARTS.companion, to: ROUND_END + 0.5 },
-] as const;
+  { name: TITLE.join(' '), from: PAGE_STARTS.companion, to: laterPages[0].from },
+  ...laterPages,
+];
 
 export const NARRATOR_AT = PAGE_STARTS.companion + 0.27;
 const FIRST_PHRASE = NARRATOR_AT + 0.2;
 const LAST_PHRASE = ROUND_END - 0.5;
 export const phraseAt = (phrase: number, phrases: number) => FIRST_PHRASE + (phrases > 1 ? (phrase * (LAST_PHRASE - FIRST_PHRASE)) / (phrases - 1) : 0);
+export const spread = (k: number, count: number, from: number, to: number) => from + (count > 1 ? (k * (to - from)) / (count - 1) : 0);

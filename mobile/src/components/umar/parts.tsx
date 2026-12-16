@@ -1,0 +1,105 @@
+import { View, type LayoutChangeEvent } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import type { HadithWord } from '@shared/scenes/umarText';
+import { Text } from '@/ui/Text';
+import Preserved from '@/ui/Preserved';
+import { markedLine } from '@/lib/fonts';
+import { UI_FONT, UMAR_ART } from '@/lib/theme';
+
+export type When = Record<string, number>;
+export type Frame = { W: number; H: number; top: number; bottom: number; side: number; spineX: number; colRight: number; colTop: number; colBottom: number; colMid: number;
+  rowH: number; big: number; umarBig: number; text: number; title: number; line: number; small: number; bigRight: number; pSpine: number; pRight: number; pStep: number;
+  areaL: number; areaR: number; mid: number; person: number; nameSize: number; nameRow: number; later: Record<'zuhri' | 'rashidun' | 'ashara' | 'mahbub', number>;
+  quick: boolean; film: boolean; when: When; end: number };
+export type Placed = { x: number; y: number; s: number; o: number; red: number };
+export type Box = { x: number; y: number; w: number; h: number };
+
+export const NO_BOX: Box = { x: 0, y: 0, w: 0, h: 0 };
+export const REVEAL = 0.5;
+export const RISE = 18;
+export const FAINT = 0.3;
+export const PUSH = 0.6;
+export const APP_SPAN = 0.65;
+
+export const ease = (x: number) => { 'worklet'; const c = Math.max(0, Math.min(1, x)); return 1 - (1 - c) * (1 - c) * (1 - c); };
+export const after = (t: number, at: number, span: number, quick: boolean) => { 'worklet'; return quick ? (t >= at ? 1 : 0) : ease((t - at) / span); };
+export const at = (f: Frame, now: number, time: number, seconds: number) => { 'worklet'; return after(now, time, f.film ? seconds : APP_SPAN, f.quick); };
+export const on = (f: Frame, now: number, key: string, seconds: number) => { 'worklet'; return at(f, now, f.when[key], seconds); };
+export const mix = (a: number, b: number, k: number) => { 'worklet'; return a + (b - a) * k; };
+export const past = (f: Frame, now: number, key: string) => { 'worklet'; return now >= f.when[key]; };
+export const pushOffset = (f: Frame, now: number, into: string, out?: string) => {
+  'worklet';
+  return (1 - on(f, now, into, PUSH)) * f.H * 0.3 - (out ? on(f, now, out, PUSH) * f.H * 0.3 : 0);
+};
+export const boxOf = (event: LayoutChangeEvent): Box => {
+  const { x, y, width, height } = event.nativeEvent.layout;
+  return { x, y, w: width, h: height };
+};
+
+export function Word({ text, size, color, tint = UMAR_ART.red, tail, f, t, place, width, hidden }: { text: string; size: number; color: string; tint?: string; tail?: string; f: Frame;
+  t: SharedValue<number>; place: (w: number, now: number) => Placed; width?: SharedValue<number>; hidden?: boolean }) {
+  const own = useSharedValue(0);
+  const seen = width ?? own;
+  const line = markedLine(size);
+  const style = useAnimatedStyle(() => {
+    const p = place(seen.get(), t.get());
+    return { opacity: p.o, transform: [{ translateX: p.x - f.W }, { translateY: p.y - line / 2 }, { scale: p.s }] };
+  });
+  const tinted = useAnimatedStyle(() => ({ opacity: place(seen.get(), t.get()).red }));
+  const look = { fontFamily: UI_FONT, fontSize: size, lineHeight: line, textAlign: 'right' as const };
+  const suffix = tail ? <Text style={{ fontFamily: UI_FONT, fontSize: size * 0.55, color: UMAR_ART.ink }}>{` ${tail}`}</Text> : null;
+  return (
+    <Animated.View pointerEvents="none" aria-hidden={hidden} accessibilityElementsHidden={hidden}
+      style={[{ position: 'absolute', right: 0, top: 0, height: line, transformOrigin: 'right center' }, style]}>
+      <View onLayout={(event: LayoutChangeEvent) => seen.set(event.nativeEvent.layout.width)}>
+        <Text style={{ ...look, color }}>{text}{suffix}</Text>
+        <Animated.View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', right: 0, top: 0 }, tinted]}>
+          <Text style={{ ...look, color: tint }}>{text}{suffix}</Text>
+        </Animated.View>
+      </View>
+    </Animated.View>
+  );
+}
+
+export function Fade({ t, f, from, to, style, children, hidden }: { t: SharedValue<number>; f: Frame; from?: string; to?: string; style: object; children: React.ReactNode; hidden?: boolean }) {
+  const animated = useAnimatedStyle(() => {
+    const now = t.get();
+    const come = from ? on(f, now, from, REVEAL) : 1;
+    return { opacity: come * (to ? 1 - on(f, now, to, 0.4) : 1), transform: [{ translateY: (1 - come) * RISE }] };
+  });
+  return <Animated.View pointerEvents="none" aria-hidden={hidden} accessibilityElementsHidden={hidden} style={[{ position: 'absolute' }, style, animated]}>{children}</Animated.View>;
+}
+
+export function Rise({ t, f, when, span = REVEAL, rise = RISE, gone, dim, onLayout, children }: { t: SharedValue<number>; f: Frame; when: string; span?: number; rise?: number;
+  gone?: string; dim?: string; onLayout?: (event: LayoutChangeEvent) => void; children: React.ReactNode }) {
+  const style = useAnimatedStyle(() => {
+    const now = t.get();
+    const p = on(f, now, when, span);
+    const left = gone && past(f, now, gone) ? 0 : 1;
+    return { opacity: p * left * (dim ? mix(1, FAINT, on(f, now, dim, 0.5)) : 1), transform: [{ translateY: (1 - p) * rise }] };
+  });
+  return <Animated.View onLayout={onLayout} style={style}>{children}</Animated.View>;
+}
+
+export function Ref({ f, t, text, from, to, top }: { f: Frame; t: SharedValue<number>; text: string; from?: string; to?: string; top?: number }) {
+  return (
+    <Fade t={t} f={f} from={from} to={to} style={{ left: f.areaL, right: f.side, top: top ?? f.bottom - 18 }}>
+      <Text numberOfLines={1} style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 18, color: UMAR_ART.mute, textAlign: 'right' }}>{text}</Text>
+    </Fade>
+  );
+}
+
+export function HadithWords({ words, prefix, size, t, f, umar, style }: { words: readonly HadithWord[]; prefix: string; size: number; t: SharedValue<number>; f: Frame;
+  umar?: (box: Box) => void; style?: object }) {
+  return (
+    <View style={[{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: size * 0.3 }, style]}>
+      {words.map((word, i) => (
+        <View key={i} onLayout={word.umar && umar ? event => umar(boxOf(event)) : undefined}>
+          <Rise t={t} f={f} when={`${prefix}${word.phrase}`} span={0.4} rise={RISE * 0.6}>
+            <Preserved passage={word.words} quran={UMAR_ART.ink} selectable={false} style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: size * (f.film ? 1.75 : 1.95), color: UMAR_ART.ink }} />
+          </Rise>
+        </View>
+      ))}
+    </View>
+  );
+}

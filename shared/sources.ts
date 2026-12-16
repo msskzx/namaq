@@ -151,9 +151,9 @@ export const SOURCES: Source[] = [
     licence: PUBLIC_DOMAIN, uses: [USE.stories],
   },
   {
-    id: 'sunan-tirmidhi', group: 'books',
+    id: 'sunan-tirmidhi', group: 'books', files: ['shared/data/scenes/umarHadith.json'],
     title: { ar: 'سنن الترمذي', en: 'Sunan al-Tirmidhi' }, author: { ar: 'محمد بن عيسى الترمذي', en: 'al-Tirmidhi' },
-    edition: 'تحقيق أحمد محمد شاكر ومحمد فؤاد عبد الباقي وإبراهيم عطوة عوض، مصطفى البابي الحلبي، مصر، الطبعة الثانية ١٣٩٥هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(1435), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.people],
+    edition: 'تحقيق أحمد محمد شاكر ومحمد فؤاد عبد الباقي وإبراهيم عطوة عوض، مصطفى البابي الحلبي، مصر، الطبعة الثانية ١٣٩٥هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(1435), licence: PUBLIC_DOMAIN, uses: [USE.forty, USE.people, USE.umar],
   },
   {
     id: 'sunan-nasai', group: 'books',
@@ -206,7 +206,7 @@ export const SOURCES: Source[] = [
     edition: 'تحقيق شعيب الأرنؤوط وإبراهيم باجس، مؤسسة الرسالة، بيروت، الطبعة السابعة ١٤١٧هـ؛ من نسخة turath.io، ٢٠٢٦-١١-١٩', link: shamela(4268), licence: PUBLIC_DOMAIN, uses: [USE.forty],
   },
   {
-    id: 'siyar', group: 'books', files: ['shared/data/links.json', 'shared/data/siyarQuotes.json', 'shared/data/tarajim/tarjama.json', 'shared/data/tarajim/virtueNotPraise.json'],
+    id: 'siyar', group: 'books', files: ['shared/data/links.json', 'shared/data/scenes/umarHadith.json', 'shared/data/siyarQuotes.json', 'shared/data/tarajim/tarjama.json', 'shared/data/tarajim/virtueNotPraise.json'],
     title: { ar: 'سير أعلام النبلاء', en: 'Siyar A‘lam al-Nubala’' }, author: { ar: 'شمس الدين الذهبي', en: 'al-Dhahabi' },
     edition: 'مؤسسة الرسالة، الطبعة الثالثة، ١٤٠٥هـ/١٩٨٥م', link: shamela(10906), licence: PUBLIC_DOMAIN,
     uses: [USE.people, USE.stories, USE.battles, { ar: 'الأحاديث', en: 'hadith', href: '/hadith' }, USE.umar], shelf: 'siyar-alam-al-nubala-risalah',

@@ -64,8 +64,9 @@ import rahmanBuilt from './data/quran/rahmanHadith.json';
 import { STILL_IMPORT_BOOKS, STILL_QUOTE_STRINGS, STILL_REPORT_READS, STILL_ROUTE_STRINGS, STILL_RUNS, STILL_STRINGS, STILL_TEXT_READS, STILL_UNPLACED_QUOTES } from './preserved.allow';
 import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith } from './quran/scenes/rahman';
 import { kirmaniLines, rahmanHadithParts, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
-import { umarHadithWords } from './scenes/umarText';
-import { buildUmarHadith } from '../scripts/scenes/umarScene';
+import { umarTextWords } from './scenes/umarText';
+import { UMAR_TEXTS, type UmarTextKey } from './scenes/umar';
+import { buildUmarTexts } from '../scripts/scenes/umarScene';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
 import { ENTRY_NUMBER, kunyaFacts, laqabFacts, namePassages } from './tarajimNames';
@@ -433,10 +434,15 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     expect(parts).toBeGreaterThan(0);
   });
 
-  it("draws the Umar scene's hadith word by word, every word of al-Bukhari's text from «وُضِعَ عُمَرُ» to its end and none of ours", () => {
-    const words = umarHadithWords();
-    expect(words.map(word => bookText(word.words.text)).join(' ')).toBe(buildUmarHadith().text);
-    expect(words.filter(word => word.umar)).toHaveLength(1);
+  it("draws every text of the Umar scene word by word, each word the book's, joined back to the book's own slice", () => {
+    const built = buildUmarTexts();
+    const keys = Object.keys(UMAR_TEXTS) as UmarTextKey[];
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      const words = umarTextWords(key);
+      expect(words.map(word => bookText(word.words.text)).join(' '), key).toBe(built[key].text);
+      expect(words.filter(word => word.umar), key).toHaveLength('umar' in UMAR_TEXTS[key] ? 1 : 0);
+    }
   });
 
   it("draws the Rahman scene's hadith, al-Sa'di and al-Kirmani whole, its names marked without moving a letter", () => {
