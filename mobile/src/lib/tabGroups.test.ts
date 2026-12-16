@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noteOpenTab, openPage, TAB_HOME, tabFor, tapOnOpen } from './tabGroups';
+import { hasPagesAbove, noteOpenTab, openPage, TAB_HOME, tabFor, tapOnOpen } from './tabGroups';
 
 describe('tab groups', () => {
   it('names the open tab and the page on top of it', () => {
@@ -41,5 +41,13 @@ describe('a bar button brings back the tab last open under it (owner, 2026-12-13
     expect(tabFor('(home)')).toBe('(library)');
     expect(tabFor('(quran)')).toBe('(quran)');
     expect(tabFor('(hadith)')).toBe('(hadith)');
+  });
+
+  it('pops a tab back to its first page only when pages sit above it (a pop with nothing above raised «POP_TO_TOP was not handled», owner 2026-12-16)', () => {
+    const tabs = (home: number) => ({ routes: [{ name: '(home)', state: { routes: Array.from({ length: home }, () => ({})) } }, { name: '(read)' }] });
+    expect(hasPagesAbove(tabs(2), '/')).toBe(true);
+    expect(hasPagesAbove(tabs(1), '/')).toBe(false);
+    expect(hasPagesAbove(tabs(2), '/read')).toBe(false);
+    expect(hasPagesAbove(undefined, '/')).toBe(false);
   });
 });

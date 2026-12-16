@@ -25,3 +25,10 @@ const lastOpen = new Map<string, string>();
 export const noteOpenTab = (tab: string) => { lastOpen.set(LIT_BY[tab] ?? tab, tab); };
 
 export const tabFor = (key: BarTab) => lastOpen.get(key) ?? key;
+
+export type TabsState = { routes: readonly { name: string; state?: { routes: readonly unknown[] } }[] };
+
+const GROUP_OF_HUB: Readonly<Record<string, string>> = { '/': '(home)', '/read': '(read)', '/books': '(library)' };
+
+export const hasPagesAbove = (state: TabsState | undefined, hub: string) =>
+  (state?.routes.find(route => route.name === GROUP_OF_HUB[hub])?.state?.routes.length ?? 1) > 1;

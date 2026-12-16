@@ -3,12 +3,12 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useSegments } from 'expo-router';
 import TabBar from '@/ui/TabBar';
 import { SwipeTabs, TabSlide } from '@/ui/TabSwipe';
-import { noteTab } from '@/lib/ways';
-import { noteOpenTab, openPage } from '@/lib/tabGroups';
+import { noteTab, noteTabs } from '@/lib/ways';
+import { noteOpenTab, openPage, type TabsState } from '@/lib/tabGroups';
 import { SWIPE_ORDER, readyBeside, slotOf, swipesFrom, tabSlide } from '@/lib/tabSwipe';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
-type TabsNavigation = { navigate: (name: string) => void; preload: (name: string) => void };
+type TabsNavigation = { navigate: (name: string) => void; preload: (name: string) => void; getState: () => TabsState };
 
 export default function TabsLayout() {
   const segments = useSegments();
@@ -27,6 +27,7 @@ export default function TabsLayout() {
         screenLayout={({ route, children }) => <TabSlide tab={route.name} open={route.name === tab}>{children}</TabSlide>}
         screenListeners={({ route, navigation: tabs }) => ({ focus: () => {
           navigation.current = tabs;
+          noteTabs(() => tabs.getState());
           noteTab(route.name);
           noteOpenTab(route.name);
           tabSlide.drag.set(0);
