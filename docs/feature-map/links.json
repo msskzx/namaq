@@ -3064,7 +3064,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 115,
+  "line": 158,
   "owner": "RahmanScene",
   "key": "onPress",
   "label": "رجوع",
@@ -3077,7 +3077,7 @@
  },
  {
   "file": "mobile/src/components/RahmanScene.tsx",
-  "line": 173,
+  "line": 234,
   "owner": "RahmanActions",
   "key": "onPress",
   "label": "افتح مشهد ‹›",

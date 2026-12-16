@@ -2,13 +2,14 @@ import { memo, useCallback, useRef, useState } from 'react';
 import { FlatList, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Send } from 'lucide-react-native';
+import { List, Send } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
 import { sharePages } from '@shared/sharePages';
-import { RAHMAN_KEY, RAHMAN_NAME, rahmanSections, SADI_OPENING, type RahmanBlock, type RahmanSection } from '@shared/quran/scenes/rahman';
+import { RAHMAN_KEY, RAHMAN_NAME, SCENE_HADITH_BY_ID, rahmanSections, SADI_OPENING, type RahmanBlock, type RahmanSection } from '@shared/quran/scenes/rahman';
 import { rahmanHadithParts, rahmanTeaserWords, sadiOpeningQuote } from '@shared/quran/scenes/rahmanText';
 import type { Passage } from '@shared/bookText';
 import Preserved from '@/ui/Preserved';
+import { GALAXY_PAPERS } from '@shared/scenes/galaxy';
 import { tafsirSadiOf } from '@shared/quran/tafsirSadiData';
 import { tafsirSadiPage } from '@shared/quran/tafsirSadi';
 import { MUSHAF_BOOK, type QuizSource } from '@shared/quiz/sources';
@@ -19,10 +20,13 @@ import Card, { useInsideCard } from '@/ui/Card';
 import IconButton, { StandardButton } from '@/ui/IconButton';
 import OpenButton from '@/ui/OpenButton';
 import LoadingDots from '@/ui/LoadingDots';
+import Sheet from '@/ui/Sheet';
+import { ThreadList, ThreadRow } from '@/ui/ThreadList';
+import { useScreenReader } from '@/lib/hooks/useScreenReader';
 import { goTo } from '@/lib/ways';
 import { shareCard } from '@/lib/shareImage';
 import { ForcePalette, PAGE_GUTTER, RAHMAN_PAPER, type Palette } from '@/lib/theme';
-import { BLOCK_GAP, BLOCK_W, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
+import { BLOCK_GAP, BLOCK_W, hadithRef, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
 import { useLater } from '@/lib/hooks/useLater';
 
 let sections: RahmanSection[] | null = null;
@@ -55,9 +59,43 @@ const MeasuredBlock = memo(function MeasuredBlock({ id, block, onHeight }: { id:
   );
 });
 
-const pageOf = (page: Laid, live: boolean, brand = false) => {
+const PART_NAMES: Record<string, string> = { name: '«الرحمن» في القرآن والصحيحين', mercy: 'مئة رحمة' };
+const HADITH_PART = 'الأحاديث';
+
+type Part = { title: string; page: number; hadith: boolean };
+function partsOf(pages: Laid[]): Part[] {
+  return SECTIONS().map((section, s) => ({
+    title: section.title || PART_NAMES[section.id] || hadithRef(section.id).split(/ · |، /)[0],
+    page: pages.findIndex(page => page.section === s),
+    hadith: !section.title && !PART_NAMES[section.id] && !!SCENE_HADITH_BY_ID[section.id],
+  })).filter(part => part.page >= 0);
+}
+
+function Contents({ open, onClose, pages, at, onJump }: { open: boolean; onClose: () => void; pages: Laid[]; at: number; onJump: (page: number) => void }) {
+  const parts = partsOf(pages);
+  const here = parts.reduce((found, part, i) => (part.page <= at ? i : found), 0);
+  const firstHadith = parts.findIndex(part => part.hadith);
+  const numbers = parts.map((_, i) => parts.slice(0, i + 1).filter(part => !part.hadith).length + (firstHadith >= 0 && i >= firstHadith ? 1 : 0));
+  const row = (key: string, title: string, page: number, number: number | undefined, on: boolean) => (
+    <ThreadRow key={key} number={number} title={title} end={num(page + 1)} on={on} surface={RAHMAN_PAPER.paper} palette={RAHMAN_PAPER} onPress={() => onJump(page)} />
+  );
+  return (
+    <Sheet open={open} onClose={onClose} palette={RAHMAN_PAPER} title="الفهرس" tall>
+      <ThreadList palette={RAHMAN_PAPER}>
+        {parts.map((part, i) => (
+          <View key={i}>
+            {i === firstHadith ? row('hadith', HADITH_PART, part.page, numbers[i] - (part.hadith ? 0 : 1), false) : null}
+            {row(String(i), part.title, part.page, part.hadith ? undefined : numbers[i], i === here)}
+          </View>
+        ))}
+      </ThreadList>
+    </Sheet>
+  );
+}
+
+const pageOf = (page: Laid, live: boolean, brand = false, moving = false) => {
   const section = SECTIONS()[page.section];
-  return <RahmanPage title={section.title} blocks={page.blocks.map(i => section.blocks[i])} live={live} brand={brand} fit={page.fit} />;
+  return <RahmanPage title={section.title} blocks={page.blocks.map(i => section.blocks[i])} live={live} moving={moving} brand={brand} fit={page.fit} />;
 };
 
 export default function RahmanScene() {
@@ -66,6 +104,10 @@ export default function RahmanScene() {
   const heights = useRef<Record<string, number>>({});
   const [pages, setPages] = useState<Laid[] | null>(() => laidOnce);
   const [at, setAt] = useState(0);
+  const [shown, setShown] = useState(false);
+  const [contents, setContents] = useState(false);
+  const reader = useScreenReader();
+  const bars = shown || reader;
   const settle = useLater();
   const measured = useCallback((key: string, h: number) => {
     if (heights.current[key] === h) return;
@@ -102,21 +144,26 @@ export default function RahmanScene() {
           </>
         ) : (
           <FlatList ref={list} data={pages} keyExtractor={(_, i) => String(i)} pagingEnabled showsVerticalScrollIndicator={false}
-            onScroll={scrolled} scrollEventThrottle={64} initialNumToRender={2} windowSize={3}
+            onScroll={scrolled} scrollEventThrottle={64} extraData={at} initialNumToRender={2} windowSize={3}
             onLayout={event => setListHeight(event.nativeEvent.layout.height)}
             getItemLayout={(_, index) => ({ length: listHeight, offset: listHeight * index, index })}
-            renderItem={({ item }) => (
-              <View style={{ height: listHeight, alignItems: 'center', justifyContent: 'center' }}>
-                <ScaledPage width={PAGE_W * scale}>{pageOf(item, true)}</ScaledPage>
-              </View>
+            renderItem={({ item, index }) => (
+              <TapRow onPress={() => setShown(on => !on)} group={false} style={{ height: listHeight, alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+                <ScaledPage width={PAGE_W * scale}>{pageOf(item, true, false, index === at)}</ScaledPage>
+              </TapRow>
             )} />
         )}
-        <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
-          <View style={{ flex: 1 }} />
-          <IconButton name="شارك" Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
-        </View>
-        {pages ? (
+        {bars || !pages ? (
+          <View style={{ position: 'absolute', top: insets.top + 6, right: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <StandardButton kind="back" label="رجوع" tone="ink" onPress={() => (router.canGoBack() ? router.back() : goTo('/scenes'))} />
+            <View style={{ flex: 1 }} />
+            <IconButton name="الفهرس" Icon={List} label={`فهرس مشهد ${RAHMAN_NAME}`} onPress={() => setContents(true)} disabled={!pages} />
+            <IconButton name="شارك" Icon={Send} label="شارك هذه الصفحات" onPress={share} disabled={!pages} />
+          </View>
+        ) : null}
+        {pages ? <Contents open={contents} onClose={() => setContents(false)} pages={pages} at={at}
+          onJump={page => { setContents(false); setAt(page); list.current?.scrollToIndex({ index: page, animated: false }); }} /> : null}
+        {pages && bars ? (
           <View pointerEvents="none" style={{ position: 'absolute', bottom: insets.bottom + 14, left: 0, right: 0 }}>
             <Text style={{ color: RAHMAN_PAPER.muted, fontSize: 14, textAlign: 'center' }}>{`${num(at + 1)} من ${num(pages.length)}`}</Text>
           </View>
@@ -133,11 +180,24 @@ export function rahmanTeaser(): { by: string; words: Passage; source: string } |
   return teaser ? { by: 'السعدي', words: teaser.words, source: `تيسير الكريم الرحمن ص ${num(teaser.page)}` } : null;
 }
 
+const CARD_RATIO = 5 / 4;
+const CARD_MOST_OF_SCREEN = 0.6;
+
 export function RahmanCard({ palette, width, onPress, sources = false, bleed = false }: { palette: Palette; width: number; onPress?: () => void;
   sources?: boolean; bleed?: boolean }) {
   const teaser = rahmanTeaser();
   const inside = useInsideCard();
-  const cover = <RahmanCover width={width} />;
+  const { height: screen } = useWindowDimensions();
+  const box = Math.min(width * CARD_RATIO, screen * CARD_MOST_OF_SCREEN);
+  const cover = (
+    <ForcePalette value={RAHMAN_PAPER}>
+      <View style={{ width, height: box, overflow: 'hidden', backgroundColor: RAHMAN_PAPER.paper, alignItems: 'center', justifyContent: 'center', direction: 'rtl' }}>
+        <View style={{ width: BLOCK_W, gap: BLOCK_GAP, transform: [{ scale: width / PAGE_W }] }}>
+          {SECTIONS()[0].blocks.map((block, i) => <RahmanBlockView key={i} block={block} live={false} />)}
+        </View>
+      </View>
+    </ForcePalette>
+  );
   const body = (
     <View style={{ gap: 10 }}>
       {bleed ? (inside ? cover : <Card palette={palette} pad={0} clip bleed>{cover}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{cover}</Card></View>}
@@ -162,6 +222,7 @@ export function rahmanSources(): QuizSource[] {
     { book: 'صحيح مسلم', author: 'مسلم', edition: 'تحقيق محمد فؤاد عبد الباقي' },
     ...(passage ? [{ book: 'تيسير الكريم الرحمن', author: 'السعدي', at: `ص ${num(passage.pages[0])}`, url: tafsirSadiPage(passage), ...(quote ? { quote } : {}) }] : []),
     { book: 'المدونة القرآنية العربية', edition: 'التحليل الصرفي، الإصدار ٠٫٤', url: 'https://corpus.quran.com' },
+    ...GALAXY_PAPERS.map(paper => ({ book: paper.title, author: paper.authors, edition: paper.journal, url: paper.url })),
   ];
 }
 export const rahmanSourceList = () => sourcesOf(rahmanSources());

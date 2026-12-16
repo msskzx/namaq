@@ -1,3 +1,5 @@
+import { GALAXY_PAPERS } from './scenes/galaxy';
+
 export type SourceGroup = 'books' | 'quran' | 'data' | 'fonts' | 'code';
 export type Bi = { ar: string; en: string };
 export type SourceUse = Bi & { href?: string };
@@ -38,6 +40,7 @@ const USE = {
   darkSea: { ar: 'مشاهد: ظلمات البحر في تطبيق الهاتف', en: 'scenes: the dark sea, in the phone app' },
   wordBooks: { ar: 'مادة الكلمة في المعجم، في تطبيق الهاتف', en: 'a word’s dictionary entry, in the phone app' },
   rahman: { ar: 'مشاهد: «الرحمن» في تطبيق الهاتف', en: 'scenes: «al-Rahman», in the phone app' },
+  galaxy: { ar: 'مشاهد: رسم المجرة في «الرحمن»، في تطبيق الهاتف', en: 'scenes: the galaxy drawing in «al-Rahman», in the phone app' },
   branches: { ar: 'شواهد المتشابه في الفروع', en: 'the cited cases in branches', href: '/quran/branches' },
   prophets: { ar: 'ترتيب الأنبياء في قصصهم', en: 'the order of the prophets’ stories', href: '/quran/prophets' },
   qiraat: { ar: 'القراءات', en: 'the readings', href: '/quran/qiraat' },
@@ -648,11 +651,20 @@ export const SOURCES: Source[] = [
     link: { url: 'https://lucide.dev', label: 'lucide.dev' },
     licence: { ar: 'ISC', en: 'ISC' }, uses: [USE.everywhere],
   },
+  ...GALAXY_PAPERS.map((paper): Source => ({
+    id: paper.id, group: 'books', title: { ar: paper.title, en: paper.title }, author: { ar: paper.authors, en: paper.authors }, edition: paper.journal,
+    link: { url: paper.url, label: paper.url.includes('arxiv') ? 'arXiv' : 'NASA ADS' },
+    licence: {
+      ar: `نأخذ منه الفيزياء التي يرسم بها التطبيق المجرة (${paper.drawn.ar})، ولا ننقل من نصه شيئًا.`,
+      en: `We take from it the physics the app draws the galaxy with (${paper.drawn.en}) and copy none of its text.`,
+    },
+    uses: [USE.galaxy],
+  })),
   {
     id: 'react-native-skia', group: 'code',
     title: { ar: 'React Native Skia', en: 'React Native Skia' }, author: { ar: 'Shopify', en: 'Shopify' },
     link: { url: 'https://github.com/Shopify/react-native-skia', label: 'Shopify/react-native-skia' },
-    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.darkSea],
+    licence: { ar: 'MIT', en: 'MIT' }, uses: [USE.darkSea, USE.galaxy],
   },
   {
     id: 'd3-force', group: 'code',

@@ -123,6 +123,7 @@ const BASMALA: RahmanBlock = { kind: 'ayah', key: '1:1', basmala: true };
 export function rahmanSections(placeKeys: string[], parts: (id: string) => number = () => 1): RahmanSection[] {
   const before: RahmanSection[] = [
     { id: 'name', title: '', blocks: [{ kind: 'ayah', key: '55:1', title: true }, { kind: 'cover' }] },
+    { id: 'mercy', title: '', blocks: [{ kind: 'mercy' }, ...hadith([MERCY_HADITH.id], parts)] },
     { id: 'fatiha', title: 'البسملة والفاتحة', blocks: [{ kind: 'run', keys: ['1:1', '1:2', '1:3'], bare: true, breakAfter: '1:1' }, { kind: 'kirmani', key: '1:3' }, ...hadith([FATIHA_HADITH.id], parts)] },
     { id: 'surah', title: 'سورة الرحمن', blocks: [BASMALA, ...ayat(SURAH_AYAT), { kind: 'sadi' }] },
     { id: 'tikrar', title: 'تكرار الآية في سورة الرحمن', blocks: [{ kind: 'ayah', key: TIKRAR_FIRST }, { kind: 'tikrar' }, { kind: 'kirmani', key: TIKRAR_FIRST }] },
@@ -132,7 +133,6 @@ export function rahmanSections(placeKeys: string[], parts: (id: string) => numbe
     ...before,
     { id: 'ayat', title: 'الآيات', blocks: ayat(placeKeys.filter(key => !shown.has(key))) },
     ...SCENE_HADITH.map(each => ({ id: each.id, title: '', blocks: hadith([each.id], parts) })),
-    { id: 'mercy', title: '', blocks: [{ kind: 'mercy' }, ...hadith([MERCY_HADITH.id], parts)] },
   ];
 }
 
