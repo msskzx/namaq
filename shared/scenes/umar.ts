@@ -55,10 +55,10 @@ export const ROOTS = 'عَدِيِّ';
 export const RADI = '﵁';
 
 export const PROPHET_NASAB = ['رَسُولُ اللهِ ﷺ', 'عَبْدِ اللهِ', 'عَبْدِ المُطَّلِبِ', 'هَاشِمِ', 'عَبْدِ مَنَافِ', 'قُصَيِّ', 'كِلاَبِ', 'مُرَّةَ'] as const;
-export const PROPHET_FIRST = 18.8;
-export const PROPHET_STAGGER = 0.15;
+export const PROPHET_FIRST = 18.7;
+export const PROPHET_STAGGER = 0.08;
 
-export const FILM_AT = { family: 20.3, qurashi: 20.3, rootsLit: 20.4, adawi: 20.5, kunya: 21.0, abu: 21.02, hafs: 21.22, companion: spokenAt('صَاحِبُ') } as const;
+export const FILM_AT = { family: 19.4, qurashi: 19.4, rootsLit: 19.5, adawi: spokenAt('العَدَوِيُّ'), kunya: spokenAt('أَبُو'), abu: spokenAt('أَبُو'), hafs: spokenAt('حَفْصٍ'), companion: spokenAt('صَاحِبُ') } as const;
 
 export const UMAR_REFS = {
   nasab: 'سير أعلام النبلاء ٤/١٢٤، ٤/٥، ٦/٣٣٢ · زاد المعاد ١/١٠٤',
