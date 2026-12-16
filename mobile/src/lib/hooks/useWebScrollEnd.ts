@@ -24,7 +24,7 @@ export function useWebScrollEnd(settle: (event: ScrollEvent) => void, pageWidth:
     const { nativeEvent } = event;
     clearTimeout(quiet.current);
     quiet.current = setTimeout(() => {
-      if (onPageEdge(nativeEvent.contentOffset.x, pageWidth)) settle({ nativeEvent } as ScrollEvent);
+      if (nativeEvent.layoutMeasurement.width > 0 && onPageEdge(nativeEvent.contentOffset.x, pageWidth)) settle({ nativeEvent } as ScrollEvent);
     }, SCROLL_QUIET_MS);
   }, [settle, pageWidth]);
   const moved = useCallback(() => { clearTimeout(quiet.current); }, []);
