@@ -36,6 +36,7 @@ const SHRUNK = 0.5;
 const SMALL_LINE = 0.42;
 const UMAR_ROW = 1.6;
 const STEP_PX = 64;
+const SALLA = 0.6;
 
 function filmWhen(): When {
   const when: When = { ...FILM_AT, narrator: NARRATOR_AT, nEnd: NAMES[LAST_NAME].at + 0.5 };
@@ -102,7 +103,7 @@ function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBot
   const big = film ? 40 : 48;
   const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
   return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, big, umarBig: film ? 54 : 64,
-    text: film ? 20 : 22, title: film ? 36 : 46, line: markedLine(big), small, bigRight, pSpine, pRight, pStep: (row0 - meets) / PROPHET_NASAB.length,
+    text: film ? 20 : H >= 860 ? 25 : 23, title: film ? 36 : 52, line: markedLine(big), small, bigRight, pSpine, pRight, pStep: (row0 - meets) / PROPHET_NASAB.length,
     areaL: 20, areaR, mid: (top + bottom) / 2, person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
     later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
 }
@@ -289,7 +290,7 @@ function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedVal
         {TITLE.map((word, i) => (
           <Rise key={word} t={t} f={f} when={`t${i}`} gone={i ? 'khalifa' : undefined}
             onLayout={i ? event => { const next = [...rasul.get()]; next[i] = boxOf(event); rasul.set(next); } : undefined}>
-            <Text style={{ fontFamily: UI_FONT, fontSize: f.title, lineHeight: markedLine(f.title), color: UMAR_ART.ink }}>{word}</Text>
+            <Text style={{ fontFamily: UI_FONT, fontSize: word === TITLE[TITLE.length - 1] ? f.title * SALLA : f.title, lineHeight: markedLine(f.title), color: UMAR_ART.ink }}>{word}</Text>
           </Rise>
         ))}
       </View>
