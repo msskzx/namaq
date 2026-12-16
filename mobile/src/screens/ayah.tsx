@@ -54,7 +54,7 @@ import SaveButton, { type Saves } from '@/ui/SaveButton';
 import { reportSource } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
 import { storyMap } from '@shared/quran/prophets/story';
-import { CompareBody, TafsirPassage } from '@/components/AyahPreviewSheet';
+import { CompareBody, TafsirPassage, tafsirSources } from '@/components/AyahPreviewSheet';
 import { BalaghaBody, type BalaghaBook } from '@/components/BalaghaSheet';
 import { WordMeanings, useWordMeanings } from '@/components/GharibSheet';
 import { IrabBody } from '@/components/IrabSheet';
@@ -182,7 +182,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const { passage } = section;
       const run = passage.from === passage.to ? num(passage.from) : `${num(passage.from)}–${num(passage.to)}`;
       return (
-        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير في الكتاب" press
+        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير في الكتاب" press source={tafsirSources(passage)}
           open={() => openBookAt('sadi', ayah)} saves={{ kind: 'note-tafsir', item: ayah, text: `تفسير السعدي: ${surahName(surah)} ${run}` }}>
           <QuoteBar palette={palette}><TafsirPassage inline ayah={ayah} palette={palette} selectable={false} /></QuoteBar>
         </Part>
