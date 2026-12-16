@@ -69,6 +69,8 @@ jobs:
         working-directory: mobile
       - run: npm run typecheck
         working-directory: mobile
+      - run: npx tsc --noEmit -p ../video/tsconfig.json
+        working-directory: mobile
 
   app-ui:
     runs-on: ubuntu-latest
