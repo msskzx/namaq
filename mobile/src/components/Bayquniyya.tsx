@@ -19,7 +19,7 @@ export const bayquniyyaSource = (verses: number[]): Source[] => [{
   links: [{ label: 'الكتاب في المكتبة الشاملة', url: shamela(BAYQUNIYYA.turath).url }],
 }];
 
-export function BayquniyyaLine({ verse, tag, palette }: { verse: BayquniyyaVerse; tag?: string; palette: Palette }) {
+export function BayquniyyaLine({ verse, tag, palette, selectable = true }: { verse: BayquniyyaVerse; tag?: string; palette: Palette; selectable?: boolean }) {
   const [first, second] = halfPassages(verse);
   const style = { color: palette.ink, fontSize: SIZE, lineHeight: SIZE * 1.8 };
   return (
@@ -27,13 +27,13 @@ export function BayquniyyaLine({ verse, tag, palette }: { verse: BayquniyyaVerse
       <Text style={{ width: 24, color: palette.muted, fontSize: 13, paddingTop: 8, textAlign: 'right' }}>{num(verse.n)}</Text>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
-          <View style={{ flex: 1 }}><Preserved passage={first} quran={palette.quote} style={{ ...style, textAlign: 'right' }} /></View>
+          <View style={{ flex: 1 }}><Preserved passage={first} quran={palette.quote} selectable={selectable} style={{ ...style, textAlign: 'right' }} /></View>
           {tag && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingTop: 8 }}>
             <Text style={{ color: palette.muted, fontSize: 14 }}>{tag}</Text>
             <ChevronLeft size={16} color={palette.muted} />
           </View>}
         </View>
-        <Preserved passage={second} quran={palette.quote} style={{ ...style, textAlign: 'left' }} />
+        <Preserved passage={second} quran={palette.quote} selectable={selectable} style={{ ...style, textAlign: 'left' }} />
       </View>
     </View>
   );
@@ -43,10 +43,10 @@ export function TermName({ term, label = term.name, palette }: { term: HadithTer
   return <Text accessibilityRole="header" accessibilityLabel={label} style={{ color: palette.ink, fontSize: 19, textAlign: 'right', paddingHorizontal: 4 }}>{term.name}</Text>;
 }
 
-export function TermVerses({ term, palette }: { term: HadithTerm; palette: Palette }) {
+export function TermVerses({ term, palette, selectable = true }: { term: HadithTerm; palette: Palette; selectable?: boolean }) {
   return (
     <View style={{ paddingHorizontal: 14, paddingVertical: 8, gap: 2 }}>
-      {term.verses.map(n => <BayquniyyaLine key={n} verse={verseOf(n)} palette={palette} />)}
+      {term.verses.map(n => <BayquniyyaLine key={n} verse={verseOf(n)} palette={palette} selectable={selectable} />)}
     </View>
   );
 }

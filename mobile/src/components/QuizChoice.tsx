@@ -84,6 +84,8 @@ const PAIR_PAD = 12;
 const PAIR_EDGE = 1.5;
 const PAIR_ICON_GAP = 6;
 const MARK_SIZE = 20;
+const CHOICE_RADIUS = 10;
+const CHOICE_INSET = 12;
 const PAIR_ROOM = 2 * PAIR_PAD + 2 * PAIR_EDGE + PAIR_ICON_GAP + MARK_SIZE;
 
 function Side({ inRow, children }: { inRow: boolean; children: React.ReactNode }) {
@@ -169,6 +171,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
   const half = (room - PAIR_GAP) / 2;
   const measured = question.choices.map(choice => widths[choice.labelArabic]);
   const chipped = pairable && room > 0 && question.choices.length % 2 === 0 && measured.every(width => width !== undefined && width + PAIR_ROOM <= half);
+  const choicesFirst = inRow && !header && !(passage && pieces) && !question.nasabLine && !question.ayahKey && !question.quran && revealed;
   const alike = answered && !several && picked !== question.correctAnswer ? question.alike?.[picked] : undefined;
   const diff = alike && question.quran ? alikeDiff(question.quran, alike.words) : undefined;
   const name = (value: string) => question.choices.find(choice => choice.value === value)?.labelArabic ?? '';
@@ -226,7 +229,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
           picked={answered ? picked : ticked[0]} onPick={answered || !onPick ? undefined : select} palette={palette} />
       )}
       {revealed && !write && !orders(question) && !question.map && (
-        <View style={{ paddingHorizontal: 16 }}>
+        <View style={{ paddingHorizontal: 16, paddingTop: choicesFirst ? CHOICE_INSET : 0 }}>
         <View onLayout={event => setRoom(event.nativeEvent.layout.width)} style={chipped ? { flexDirection: 'row', flexWrap: 'wrap', gap: PAIR_GAP } : { gap: 10 }}>
           {pairable && (
             <View pointerEvents="none" aria-hidden style={{ position: 'absolute', top: 0, height: 0, width: 10000, overflow: 'hidden', opacity: 0, flexDirection: 'row', alignItems: 'flex-start' }}>
@@ -253,7 +256,7 @@ function ChoiceBody({ question, picked, shown, onPick, onReveal, onOpen, header,
                 : answered && question.whereOf?.[choice.value] ? `${choice.labelArabic}، ${question.whereOf[choice.value]}` : choice.labelArabic}
                 aria-checked={several ? chosen : undefined} aria-selected={several ? undefined : chosen || selected} aria-disabled={answered}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: chipped && (right || wrong) ? PAIR_ICON_GAP : 0, borderWidth: right || wrong || missed || selected ? PAIR_EDGE : 1, borderColor: filled ? palette.green : right || wrong || missed ? color : selected ? palette.markEdge : palette.rule, borderStyle: missed ? 'dashed' : 'solid',
-                  ...(chipped ? { ...CARD, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: selected ? bandTone(palette, 'mark') : pressed ? palette.paperDeep : 'transparent', overflow: filled ? 'hidden' : 'visible' })}>
+                  ...(chipped ? { ...CARD, borderRadius: CHOICE_RADIUS, justifyContent: 'center', minHeight: 52, paddingHorizontal: PAIR_PAD, width: half } : { ...CARD, borderRadius: CHOICE_RADIUS, paddingVertical: 12, paddingHorizontal: 16 }), backgroundColor: selected ? bandTone(palette, 'mark') : pressed ? palette.paperDeep : 'transparent', overflow: filled ? 'hidden' : 'visible' })}>
                 <FillIn filled={filled} palette={palette} />
                 <View style={{ flexShrink: 1, flexGrow: question.quranChoices ? 1 : 0, gap: 2 }}>
                   {question.quranChoices

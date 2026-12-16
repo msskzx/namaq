@@ -15,13 +15,14 @@ import type { Palette } from '@/lib/theme';
 import LitAyat from './quran/text/LitAyat';
 import { useLinked } from '@/lib/linksOff';
 import Preserved from '@/ui/Preserved';
+import OpenPart from '@/ui/OpenPart';
 import { balaghaExampleWords } from '@shared/quran/balaghaBooks';
 
 export const bookLine = (size: number) => size * 1.85;
 
-export function BookWords({ passage, palette, size = 18 }: { passage: Passage; palette: Palette; size?: number }) {
+export function BookWords({ passage, palette, size = 18, selectable = true }: { passage: Passage; palette: Palette; size?: number; selectable?: boolean }) {
   return (
-    <Preserved passage={passage} quran={palette.quote} style={{ color: palette.ink, fontSize: size, lineHeight: bookLine(size), textAlign: 'right', writingDirection: 'rtl' }} />
+    <Preserved passage={passage} quran={palette.quote} selectable={selectable} style={{ color: palette.ink, fontSize: size, lineHeight: bookLine(size), textAlign: 'right', writingDirection: 'rtl' }} />
   );
 }
 
@@ -64,7 +65,11 @@ export function TermExampleCard({ example, head, palette }: { example: TermExamp
       </View>}>
       <ExampleAyat example={example} palette={palette} />
       <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
-      {example.inDefinition
+      {linked && example.ayat.length === 1 ? <OpenPart onPress={() => openMushaf(example.ayat[0])} hint="يفتح الآية في المصحف">
+        {example.inDefinition
+          ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>ذكرها في كلامه المنقول في التعريف أعلاه.</Text>
+          : <BookWords passage={examplePassage(example)} palette={palette} selectable={false} />}
+      </OpenPart> : example.inDefinition
         ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>ذكرها في كلامه المنقول في التعريف أعلاه.</Text>
         : <BookWords passage={examplePassage(example)} palette={palette} />}
     </SharedCard>

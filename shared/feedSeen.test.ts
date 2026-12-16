@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasSavedCard, savedOfSlot, savedSince, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, visitStart } from './feedSeen';
+import { hasSavedCard, savedOfSlot, savedSince, backToVisit, freshPicks, growPicks, growingPicks, isFresh, leftVisit, newVisit, visitStart } from './feedSeen';
 
 describe('feed seen', () => {
   const items = ['a', 'b', 'c', 'd', 'e'];
@@ -56,6 +56,13 @@ describe('feed seen', () => {
 
   it('skips an item seen in an earlier visit when called with only a count, as the feeds call it', () => {
     expect(freshPicks(pick, id, { a: visitStart() - 1 }, 2)).toEqual(['b', 'c']);
+  });
+
+  it('a refresh starts a new visit, so the cards it showed give way to unseen ones', () => {
+    const shownAt = visitStart() + 1000;
+    newVisit(shownAt + 1000);
+    expect(visitStart()).toBe(shownAt + 1000);
+    expect(freshPicks(pick, id, { a: shownAt, b: shownAt }, 2)).toEqual(['c', 'd']);
   });
 
   it('starts a new visit only after a long time away', () => {

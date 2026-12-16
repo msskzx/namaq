@@ -12,16 +12,16 @@ import { reportSlots } from '@shared/stories/story';
 
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 18, lineHeight: 34, textAlign: 'right' as const });
 
-function sceneBlocks(lines: SceneLine[], blocks: SceneBlock[], slots: Map<string, number>, palette: Palette): { line: number; node: ReactNode }[] {
+function sceneBlocks(lines: SceneLine[], blocks: SceneBlock[], slots: Map<string, number>, palette: Palette, selectable = true): { line: number; node: ReactNode }[] {
   const sides = bubbleSides(lines);
   const colourOf = (speaker?: string) => palette.slots[slots.get(speaker ?? '') ?? 0];
   return blocks.map(block => ({ line: block.line, node: block.kind === 'narration' ? (
     <View key={block.line} style={{ paddingHorizontal: 4 }}>
-      <Preserved passage={block.text} quran={palette.quote} style={body(palette)} />
+      <Preserved passage={block.text} quran={palette.quote} selectable={selectable} style={body(palette)} />
     </View>
   ) : (
-    <Bubble key={block.line} colour={colourOf(block.speaker)} start={!sides[block.line]} lead={block.lead} palette={palette}>
-      <Preserved passage={block.text} quran={palette.quote} style={body(palette)} />
+    <Bubble key={block.line} colour={colourOf(block.speaker)} start={!sides[block.line]} lead={block.lead} palette={palette} selectable={selectable}>
+      <Preserved passage={block.text} quran={palette.quote} selectable={selectable} style={body(palette)} />
     </Bubble>
   ) }));
 }
@@ -40,14 +40,14 @@ export function ReportChips({ report, palette }: { report: Told; palette: Palett
 
 type Drawn = { report: Told; slots?: Map<string, number>; palette: Palette };
 
-export function DrawnReport({ report, slots, palette, chips = true }: Drawn & { chips?: boolean }) {
+export function DrawnReport({ report, slots, palette, chips = true, selectable = true }: Drawn & { chips?: boolean; selectable?: boolean }) {
   const { isnad, lines, blocks } = sceneText(report);
   const shown = slots ?? reportSlots(lines, palette.slots.length);
   return (
     <View style={{ gap: 10 }}>
       {chips ? <SceneKey lines={lines} slots={shown} palette={palette} /> : null}
-      {isnad ? <IsnadText isnad={isnad} palette={palette} /> : null}
-      {sceneBlocks(lines, blocks, shown, palette).map(block => block.node)}
+      {isnad ? <IsnadText isnad={isnad} palette={palette} selectable={selectable} /> : null}
+      {sceneBlocks(lines, blocks, shown, palette, selectable).map(block => block.node)}
     </View>
   );
 }

@@ -71,6 +71,7 @@ const INDICATOR = 20;
 const UNDO_FASILA = 5000;
 const FASILA_PILL = 44;
 const LAST_RECITE = 'reader-recite-last';
+const BARS_IDLE = 4000;
 type Place = { page: number; position?: RecitePosition | null; reviewing?: boolean; reviewFrom?: string; y?: number };
 const isPosition = (value: unknown): value is RecitePosition =>
   isRecord(value) && isKey(value.start as string) && (value.shown === null || isKey(value.shown as string)) && isNumberIn(0, Infinity)(value.words) && (value.gaps === undefined || (Array.isArray(value.gaps) && value.gaps.every(isNumberIn(0, Infinity))));
@@ -112,6 +113,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [mark, setMark] = useState<{ key: string; page: number; words?: { from: number; to: number }; through?: string } | null>(() => (start ? { key: start.at, page: pageOfAyah(start.at) ?? 1, ...(start.word !== undefined ? { words: { from: start.word, to: start.word } } : {}), ...(start.through ? { through: start.through } : {}) } : null));
   const [ayahSheet, setAyahSheet] = useState<AyahSheetOpen | null>(null);
   const [tools, setTools] = useState(!own);
+  const [activity, setActivity] = useState(0);
+  const wakeBars = useCallback(() => setActivity(was => was + 1), []);
   const [sheet, setSheet] = useState<'index' | 'settings' | null>(null);
   const [actions, setActions] = useState<{ key: string; x: number; y: number; lemmas: number[]; words?: Selection; holding?: boolean; dragging?: boolean;
     bubble?: PartBubble } | null>(null);
@@ -298,6 +301,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     }
     const touched = key ? pageOfAyah(key) : undefined;
     if (touched && touched !== page && spread) setPage(touched);
+    if (mode === 'read' && gesture === 'tap' && !tools) { setTools(true); wakeBars(); return; }
+    wakeBars();
     if (mode === 'read' && gesture !== 'tap') markFor(gesture, key, word);
     run(readGestures()[mode][gesture], key, x, y, word, gesture);
   }, () => readGestures()[mode].double !== 'none', (key, word) => { if (mode === 'read' && !actions) markFor('tap', key, word); });
@@ -306,7 +311,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     moved.current = Date.now();
     setScrollTop(scrolled.current);
     cancelTouch();
-  }, [cancelTouch, setScrollTop]);
+    wakeBars();
+  }, [cancelTouch, setScrollTop, wakeBars]);
   const touchRef = useLatest((touch: Touch, key: string | null, x: number, y: number, word?: number) => {
     if (Date.now() - moved.current < 350) return;
     if (writeKey) { boxes.focus(); return; }
@@ -325,7 +331,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const onPinch = useCallback((on: boolean) => {
     if (on) pinchFrom.current = scrolled.current;
     setPinching(on);
-  }, []);
+    wakeBars();
+  }, [wakeBars]);
   const scrollTo = (y: number) => { scroller.current?.scrollTo({ y, animated: false }); scrolled.current = y; scrollY.current = y; };
   useOnChange([keyboard, flowing], () => { if (!keyboard && !flowing) { scrollTo(0); setScrollTop(0); } });
   const pagerHeight = flowing ? Math.max(height, heights[page] ?? 0) : height;
@@ -360,8 +367,9 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     restoring.current = false;
     quietUntil.current = Date.now() + 800;
     setZoom(next);
+    wakeBars();
     writeJson(ZOOM, next);
-  }, [pagerHeight, heights, page]);
+  }, [pagerHeight, heights, page, wakeBars]);
   const followFocus = (y: number, h: number) => {
     if (!size || (!keyboard && (!flowing || Date.now() < quietUntil.current))) return;
     const top = pageInsets.top + 8;
@@ -373,6 +381,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const onFocus = useCallback((y: number, h: number) => followRef.current(y, h), [followRef]);
   const write: Write | null = recite.write ? { ...recite.write, onActive: onFocus } : null;
   const [topic, setTopic] = useState<TopicOpen | null>(null);
+  const barsLater = useLater();
+  const barsBusy = !!sheet || !!reciteMenu || !!actions || !!ayahSheet || !!topic || !!noting || listenOpen || !!keyboard || reciting;
+  useOnChange([focused, tools, barsBusy, activity], () => {
+    barsLater.cancel();
+    if (focused && tools && !barsBusy) barsLater.after(BARS_IDLE, () => setTools(false));
+  });
   const fasilaAway = !position && fasila && fasila.page !== page ? fasila : null;
   const jumpToAyah = useCallback((surah: number, ayah: number, last = ayah) => {
     const key = `${surah}:${ayah}`;
@@ -446,12 +460,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
             <GlassPill small onPress={() => jump({ page: fasilaAway.page, key: fasilaAway.key, mark: false })} label={`عد إلى فاصلتك، ${plainSurah(fasilaAway.key)}`}
               icon={<FasilaIcon size={16} color={palette.accent} filled />} text={`عُد إلى فاصلتك · ${plainSurah(fasilaAway.key)}`} style={{ position: 'relative' }} />
           )}>
-            <IconButton name="الفهرس" Icon={List} label="فهرس السور والبحث" tone="ink" onPress={() => setSheet('index')} />
-            <IconButton name="الإعدادات" Icon={Settings} label="إعدادات المصحف" tone="ink" onPress={() => setSheet('settings')} />
+            <IconButton name="الفهرس" Icon={List} label="فهرس السور والبحث" tone="ink" onPress={() => { wakeBars(); setSheet('index'); }} />
+            <IconButton name="الإعدادات" Icon={Settings} label="إعدادات المصحف" tone="ink" onPress={() => { wakeBars(); setSheet('settings'); }} />
             <IconButton name="الفاصلة" Icon={FasilaIcon} label={fasilaHere ? 'أزل الفاصلة من هذه الصفحة' : 'ضع الفاصلة في هذه الصفحة: هنا توقفت'} on={fasilaHere} tone="ink"
               render={shown => <FasilaIcon size={shown.size} color={palette.accent} filled={fasilaHere} />}
-              onPress={() => { setFasilaHint(true); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
-            <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => (reciting ? stopRecite() : setReciteMenu({ x: (size?.width ?? 390) - 122, y: insets.top + 26 }))} />
+              onPress={() => { wakeBars(); setFasilaHint(true); placeFasila(fasilaHere ? null : { key: firstAyahOfPage(page), page }); }} />
+            <IconButton name={reciting ? 'أنهِ' : 'سمّع'} Icon={EyeOff} label={reciting ? 'إنهاء التسميع' : 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة'} tone="ink" on={reciting} onPress={() => { wakeBars(); if (reciting) stopRecite(); else setReciteMenu({ x: (size?.width ?? 390) - 122, y: insets.top + 26 }); }} />
           </TopBar>
       </View>
       {reciteMenu && (

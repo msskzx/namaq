@@ -50,8 +50,9 @@ export default function HomeScreen() {
   const screenBottom = useCallback(() => seenTo.current.y + seenTo.current.height, []);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshes, setRefreshes] = useState(0);
   const later = useLater();
-  const refresh = () => { setRefreshing(true); askedAt.current = 0; newVisit(); later.after(400, () => setRefreshing(false)); };
+  const refresh = () => { setRefreshing(true); askedAt.current = 0; setNearEnd({}); setRefreshes(was => was + 1); newVisit(); later.after(600, () => setRefreshing(false)); };
   useTabRetap('index', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
@@ -66,7 +67,7 @@ export default function HomeScreen() {
           <View key={view ?? ''} style={view === only ? { gap: 20 } : { display: 'none' }}>
             {!view && dailyOn(picked, 'continue') && <ContinueReading palette={palette} />}
             {!view && <MemorizedPrompt palette={palette} />}
-            <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only}
+            <Feed palette={palette} nearEnd={nearEnd[view ?? ''] ?? 0} only={view} shown={view === only} refresh={refreshes}
               screenBottom={screenBottom} />
           </View>
         ))}

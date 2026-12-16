@@ -5,6 +5,7 @@ import type { SahihSlug } from '@shared/sahih';
 import type { CardWay } from './home';
 import { setIntent, type Intent } from './intent';
 import { utilityView, type UtilityView } from './settings';
+import { hasPagesAbove, type TabsState } from './tabGroups';
 
 const TAB_OF: Record<Intent['tab'], Href> = { branches: '/branches', compare: '/compare', read: '/read' };
 
@@ -23,6 +24,9 @@ export const isOverTabs = () => overTabs;
 
 let openTab = '(home)';
 export const noteTab = (name: string) => { openTab = name; };
+
+let readTabs: () => TabsState | undefined = () => undefined;
+export const noteTabs = (read: () => TabsState) => { readTabs = read; };
 
 const HUBS = new Set(['/', '/quran', '/hadith', '/tarajim', '/quizzes', '/books', '/read']);
 const RESETS = new Set(['/', '/read', '/books']);
@@ -49,10 +53,11 @@ export function goTo(href: Href) {
 
 function toTab(href: Href) {
   const fromOver = overTabs;
+  const path = typeof href === 'string' ? href : href.pathname;
+  const resets = RESETS.has(path) && !fromOver && hasPagesAbove(readTabs(), path);
   if (fromOver && router.canDismiss()) router.dismissAll();
   router.navigate(href, { withAnchor: true });
-  const path = typeof href === 'string' ? href : href.pathname;
-  if (RESETS.has(path) && !fromOver) router.dismissAll();
+  if (resets) router.dismissAll();
 }
 
 export const back = () => router.back();

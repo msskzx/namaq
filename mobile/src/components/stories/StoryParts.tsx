@@ -20,12 +20,12 @@ import { citeSource, uniqueSources, type QuizSource } from '@shared/quiz/sources
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
 
-export function Report({ report, palette, plain }: { report: AppReport; palette: Palette;
-  plain?: boolean }) {
+export function Report({ report, palette, plain, selectable = true }: { report: AppReport; palette: Palette;
+  plain?: boolean; selectable?: boolean }) {
   const { isnad, words } = reportWords(report);
   return (
     <View style={{ gap: 12 }}>
-      <SahihWords {...(isnad ? { chain: isnad } : {})} words={words} palette={palette} big />
+      <SahihWords {...(isnad ? { chain: isnad } : {})} words={words} palette={palette} big selectable={selectable} />
       {plain ? (report.grading ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 22, textAlign: 'right' }}>{report.grading}</Text> : null)
         : <LeadLink lead={report.grading ? `${report.grading} ·` : undefined} url={report.url} color={palette.muted} lineHeight={22}>{report.cite}</LeadLink>}
     </View>
@@ -55,10 +55,10 @@ export const reportSource = (report: AppReport, drawing = false, also: QuizSourc
     ...(drawing ? report.moments.flatMap(moment => moment.turns ?? []).flatMap(turn => (turn.witness ? [citeSource(turn.witness)] : [])) : []),
   ]));
 
-export function ReportScene({ report, slots, palette }: { report: AppReport; slots?: Map<string, number>; palette: Palette }) {
+export function ReportScene({ report, slots, palette, selectable = true }: { report: AppReport; slots?: Map<string, number>; palette: Palette; selectable?: boolean }) {
   return (
     <View style={{ gap: 10 }}>
-      <DrawnReport report={report} {...(slots ? { slots } : {})} chips={!slots} palette={palette} />
+      <DrawnReport report={report} {...(slots ? { slots } : {})} chips={!slots} palette={palette} selectable={selectable} />
       {report.grading ? <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 22, textAlign: 'right' }}>{report.grading}</Text> : null}
     </View>
   );
