@@ -15,10 +15,10 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/prophets`, name: 'قصص الأنبياء', section: 'القرآن', from: [['القرآن', 'قصص الأنبياء']] },
   { file: `${IN_EVERY_TAB}/prophets/[slug]`, name: 'قصة النبي', section: 'القرآن', from: [['البحث', '‹اكتب اسم النبي›', '‹اسم النبي›'], ['الرئيسية', '‹بطاقة قصة نبي›']], sample: '/musa' },
   { file: `${IN_EVERY_TAB}/tuhfa`, name: 'تحفة الأطفال', section: 'القرآن', from: [['القرآن', 'تحفة الأطفال']] },
-  { file: `${IN_EVERY_TAB}/words`, name: 'ألفاظ القرآن', section: 'القرآن', from: [['القرآن', 'ألفاظ القرآن']] },
+  { file: `${IN_EVERY_TAB}/words`, name: 'غريب القرآن', section: 'القرآن', from: [['القرآن', 'غريب القرآن']] },
   { file: `${IN_EVERY_TAB}/lexicon`, name: 'المعجم', section: 'القرآن', from: [['القرآن', 'المعجم'], ['المكتبة', 'مختار الصحاح']] },
   { file: `${IN_EVERY_TAB}/lexicon-entry`, name: 'مادة المعجم', section: 'القرآن', from: [['المعجم', '‹مادة›']], sample: '?at=2780' },
-  { file: `${IN_EVERY_TAB}/word`, name: 'الكلمة', section: 'القرآن', from: [['ألفاظ القرآن', '‹الكلمة›']], sample: '?ids=814' },
+  { file: `${IN_EVERY_TAB}/word`, name: 'الكلمة', section: 'القرآن', from: [['غريب القرآن', '‹الكلمة›']], sample: '?ids=814' },
   { file: `${IN_EVERY_TAB}/oaths`, name: 'الأقسام', section: 'القرآن', from: [['القرآن', 'الأقسام']] },
   { file: `${IN_EVERY_TAB}/scenes`, name: 'مشاهد', section: 'القرآن', from: [['الرئيسية', 'مشاهد']] },
   { file: 'scene', name: 'المشهد', section: 'القرآن', covers: 'a scene fills the screen', from: [['مشاهد', '‹غلاف المشهد›']], sample: '?id=rahman' },
@@ -66,9 +66,10 @@ export const SCREENS = [
   { file: '(tabs)/(quizzes)/quiz/party/index', name: 'اختبار جماعي', section: 'الاختبارات', from: [['الاختبارات', 'اختبار جماعي']] },
   { file: '(tabs)/(quizzes)/quiz/party/[code]', name: 'غرفة الاختبار الجماعي', section: 'الاختبارات', covers: 'a group room in progress is left only on purpose', from: [['اختبار جماعي', 'ابدأ'], ['اختبار جماعي', 'انضم']], sample: '/000000' },
 
-  { file: `${IN_EVERY_TAB}/about`, name: 'عن نمق', section: 'الرئيسية', from: [['الرئيسية', 'الإعدادات', 'عن نمق']] },
-  { file: `${IN_EVERY_TAB}/privacy`, name: 'سياسة الخصوصية', section: 'الرئيسية', from: [['الرئيسية', 'الإعدادات', 'سياسة الخصوصية']] },
-  { file: `${IN_EVERY_TAB}/attributions`, name: 'المصادر والتراخيص', section: 'الرئيسية', from: [['الرئيسية', 'الإعدادات', 'المصادر والتراخيص']] },
+  { file: `${IN_EVERY_TAB}/settings`, name: 'الإعدادات', section: 'الرئيسية', from: [['الرئيسية', 'الإعدادات']] },
+  { file: `${IN_EVERY_TAB}/about`, name: 'عن نمق', section: 'الرئيسية', from: [['الإعدادات', 'عن نمق']] },
+  { file: `${IN_EVERY_TAB}/privacy`, name: 'سياسة الخصوصية', section: 'الرئيسية', from: [['الإعدادات', 'سياسة الخصوصية']] },
+  { file: `${IN_EVERY_TAB}/attributions`, name: 'المصادر والتراخيص', section: 'الرئيسية', from: [['الإعدادات', 'المصادر والتراخيص']] },
   { file: 'tree-sizes', name: 'مقاسات الأشجار', section: 'خارج الشريط', covers: 'a tool for measuring the trees, not a page of the app', unlinked: 'npm run tree-sizes opens it to measure every tree' },
 ];
 

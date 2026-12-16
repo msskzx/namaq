@@ -10,7 +10,7 @@ import { surahTopicsOf } from '../../shared/quran/surahTopics';
 test('the Quran hub links to every tool', async ({ page }) => {
   await open(page, '/');
   await tab(page, 'القرآن').click();
-  for (const name of ['متشابهات القرآن', 'مقارنة السور', 'تحفة الأطفال', 'ألفاظ القرآن']) {
+  for (const name of ['متشابهات القرآن', 'مقارنة السور', 'تحفة الأطفال', 'غريب القرآن']) {
     await expect(page.getByRole('link', { name })).toBeVisible();
   }
   await expect(page.getByRole('link', { name: 'قصص الأنبياء' })).toHaveCount(nowPage('/prophets') ? 1 : 0);

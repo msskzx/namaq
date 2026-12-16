@@ -52,7 +52,7 @@ export default function WordsScreen() {
     links: [{ label: source.link.label, url: source.link.url }] }] : [];
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في ألفاظ القرآن', label: 'ابحث عن كلمة في القرآن' }} />
+      <TopBar hub search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في غريب القرآن', label: 'ابحث عن كلمة في القرآن' }} />
       <UnderBar onHeight={setUnder} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         <View style={{ paddingTop: 8 }}>
           <SourceLine palette={palette} sources={gharibOn ? [...books.slice(0, 1), ...counts, ...books.slice(1)] : [...counts, ...books]} />

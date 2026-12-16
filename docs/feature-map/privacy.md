@@ -6,14 +6,14 @@
 flowchart RL
   me["سياسة الخصوصية"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
+  in0(["الإعدادات"]) --> me
   me -- "…" --> out0["المصادر والتراخيص"]
   me -- "…" --> out1["الرئيسية"]
 ```
 
 ## Ways in
 
-- [الرئيسية](home.md)
+- [الإعدادات](settings.md)
 
 ## What it opens
 

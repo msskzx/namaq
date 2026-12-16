@@ -590,16 +590,17 @@ test.describe('a new user', () => {
     await mushafAt(page, '18:1', 293);
   });
 
-  test('the settings sheet opens from home, and «اعرض الترحيب من جديد» brings the welcome back', async ({ page }) => {
+  test('settings open as a page from home (owner, 2026-12-15), and «اعرض الترحيب من جديد» brings the welcome back', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'الإعدادات' }).click();
+    await expect(page).toHaveURL(/\/settings$/);
     await page.getByRole('button', { name: 'اعرض الترحيب من جديد' }).click();
     await expect(page.getByRole('heading', { name: 'ما تحفظ من القرآن؟' })).toBeVisible();
   });
 
   // About, privacy and the sources are pages of the app, offline (owner, 2026-11-18), not links to the website.
   for (const [label, text] of [['عن نمق', ABOUT_INTRO.ar], ['المصادر والتراخيص', ATTRIBUTIONS_INTRO.ar], ['سياسة الخصوصية', 'ما يحفظه التطبيق']]) {
-    test(`the settings sheet opens «${label}» in the app`, async ({ page }) => {
+    test(`the settings page opens «${label}» in the app`, async ({ page }) => {
       await open(page, '/');
       await page.getByRole('button', { name: 'الإعدادات' }).click();
       await page.getByRole('link', { name: label }).click();

@@ -38,6 +38,15 @@ test('a tap on an ayah shows the bars, the index finds a surah', async ({ page }
   await expect.poll(() => readerPage(page)).toBe(440);
 });
 
+// Owner, 2026-12-15: the mushaf's own settings open in a sheet over the page, the same rows as the settings page.
+test('the mushaf settings sheet holds the four mushaf rows and nothing else of the settings page', async ({ page }) => {
+  await open(page, '/read');
+  await page.getByText(HAMD, { exact: true }).first().click();
+  await page.getByRole('button', { name: 'إعدادات المصحف' }).click();
+  for (const row of ['المظهر', 'المصحف والآيات', 'اللمسات في المصحف', 'التسميع بالقلم']) await expect(page.getByText(row, { exact: true })).toBeVisible();
+  await expect(page.getByText('اهتماماتي')).toHaveCount(0);
+});
+
 // Owner, 2026-12-02: the current item in a list is marked one way app-wide, a soft rose band with an accent edge.
 test.describe('reading Yasin', () => {
   test.use({ seed: { 'reader-place': { page: 440, position: null } } });

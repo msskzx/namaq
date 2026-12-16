@@ -30,7 +30,7 @@ export const GROUP_SHOWN = 3;
 export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucideProps) => React.ReactNode }> = {
   surah: { title: 'السور', Icon: List },
   ayah: { title: 'الآيات', Icon: FEATURE_ICON.mushaf },
-  word: { title: 'الألفاظ', Icon: TextSearch },
+  word: { title: 'غريب القرآن', Icon: TextSearch },
   tree: { title: 'المتشابهات', Icon: TreeIcon },
   compare: { title: 'المقارنة', Icon: ArrowLeftRight },
   event: { title: 'قصص الأنبياء', Icon: History },

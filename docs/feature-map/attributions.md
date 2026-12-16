@@ -6,7 +6,7 @@
 flowchart RL
   me["المصادر والتراخيص"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
+  in0(["الإعدادات"]) --> me
   in1(["عن نمق"]) --> me
   in2(["سياسة الخصوصية"]) --> me
   me -- "…" --> out0["الرئيسية"]
@@ -14,7 +14,7 @@ flowchart RL
 
 ## Ways in
 
-- [الرئيسية](home.md)
+- [الإعدادات](settings.md)
 - [عن نمق](about.md)
 - [سياسة الخصوصية](privacy.md)
 

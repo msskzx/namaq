@@ -1,10 +1,10 @@
-# ألفاظ القرآن
+# غريب القرآن
 
 `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/words.tsx` · [the whole map](../feature-map.md)
 
 ```mermaid
 flowchart RL
-  me["ألفاظ القرآن"]
+  me["غريب القرآن"]
   style me stroke-width:3px
   in0(["الرئيسية"]) --> me
   in1(["مدونتي"]) --> me

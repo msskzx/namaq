@@ -15,7 +15,6 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
-import SettingsSheet from '@/components/SettingsSheet';
 
 const NEAR_END = 1200;
 const KEPT_FEEDS = 3;
@@ -51,14 +50,12 @@ export default function HomeScreen() {
   const screenBottom = useCallback(() => seenTo.current.y + seenTo.current.height, []);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [settings, setSettings] = useState(false);
   const later = useLater();
   const refresh = () => { setRefreshing(true); askedAt.current = 0; newVisit(); later.after(400, () => setRefreshing(false)); };
   useTabRetap('index', () => scroll.current?.scrollTo({ y: 0, animated: true }));
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar onSettings={() => setSettings(true)} search={() => goTo('/search')} />
-      <SettingsSheet open={settings} onClose={() => setSettings(false)} palette={palette} />
+      <TopBar onSettings={() => goTo('/settings')} search={() => goTo('/search')} />
       <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { seenTo.current.height = event.nativeEvent.layout.height; check(content.current); }}
         onContentSizeChange={(_w, h) => check(h)} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} progressViewOffset={topSpace} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}

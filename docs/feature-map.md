@@ -33,7 +33,7 @@ flowchart TB
   s8["قصص الأنبياء"]
   s9["قصة النبي"]
   s10["تحفة الأطفال"]
-  s11["ألفاظ القرآن"]
+  s11["غريب القرآن"]
   s12["المعجم"]
   s13["مادة المعجم"]
   s14["الكلمة"]
@@ -66,7 +66,7 @@ flowchart TB
   s32 -- "‹اكتب اسم النبي› ← ‹اسم النبي›" --> s9
   s31 -- "‹بطاقة قصة نبي›" --> s9
   s0 -- "تحفة الأطفال" --> s10
-  s0 -- "ألفاظ القرآن" --> s11
+  s0 -- "غريب القرآن" --> s11
   s0 -- "المعجم" --> s12
   s36(["المكتبة"])
   class s36 elsewhere
@@ -126,9 +126,10 @@ flowchart TB
   s35["مدونتي"]
   s36["المكتبة"]
   s37["الكتاب"]
-  s57["عن نمق"]
-  s58["سياسة الخصوصية"]
-  s59["المصادر والتراخيص"]
+  s57["الإعدادات"]
+  s58["عن نمق"]
+  s59["سياسة الخصوصية"]
+  s60["المصادر والتراخيص"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "القبلة" --> s33
@@ -139,9 +140,10 @@ flowchart TB
   s31 -- "المكتبة" --> s36
   s36 -- "‹اسم الكتاب›" --> s37
   s31 -- "افتح تفسير السعدي" --> s37
-  s31 -- "الإعدادات ← عن نمق" --> s57
-  s31 -- "الإعدادات ← سياسة الخصوصية" --> s58
-  s31 -- "الإعدادات ← المصادر والتراخيص" --> s59
+  s31 -- "الإعدادات" --> s57
+  s57 -- "عن نمق" --> s58
+  s57 -- "سياسة الخصوصية" --> s59
+  s57 -- "المصادر والتراخيص" --> s60
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -203,7 +205,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s60["مقاسات الأشجار"]
+  s61["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -222,10 +224,10 @@ flowchart TB
 | [قصص الأنبياء](feature-map/prophets.md) | `/prophets` | shown | القرآن ← قصص الأنبياء | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets.tsx` |
 | [قصة النبي](feature-map/prophets-slug.md) | `/prophets/musa` | shown | البحث ← ‹اكتب اسم النبي› ← ‹اسم النبي›<br>الرئيسية ← ‹بطاقة قصة نبي› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/prophets/[slug].tsx` |
 | [تحفة الأطفال](feature-map/tuhfa.md) | `/tuhfa` | shown | القرآن ← تحفة الأطفال | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tuhfa.tsx` |
-| [ألفاظ القرآن](feature-map/words.md) | `/words` | shown | القرآن ← ألفاظ القرآن | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/words.tsx` |
+| [غريب القرآن](feature-map/words.md) | `/words` | shown | القرآن ← غريب القرآن | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/words.tsx` |
 | [المعجم](feature-map/lexicon.md) | `/lexicon` | shown | القرآن ← المعجم<br>المكتبة ← مختار الصحاح | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/lexicon.tsx` |
 | [مادة المعجم](feature-map/lexicon-entry.md) | `/lexicon-entry?at=2780` | shown | المعجم ← ‹مادة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/lexicon-entry.tsx` |
-| [الكلمة](feature-map/word.md) | `/word?ids=814` | shown | ألفاظ القرآن ← ‹الكلمة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/word.tsx` |
+| [الكلمة](feature-map/word.md) | `/word?ids=814` | shown | غريب القرآن ← ‹الكلمة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/word.tsx` |
 | [الأقسام](feature-map/oaths.md) | `/oaths` | shown | القرآن ← الأقسام | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/oaths.tsx` |
 | [مشاهد](feature-map/scenes.md) | `/scenes` | shown | الرئيسية ← مشاهد | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/scenes.tsx` |
 | [المشهد](feature-map/scene.md) | `/scene?id=rahman` | covered: a scene fills the screen | مشاهد ← ‹غلاف المشهد› | `mobile/src/app/scene.tsx` |
@@ -268,9 +270,10 @@ flowchart TB
 | [الاختبار](feature-map/quiz-play.md) | `/quiz/play` | covered: a quiz in progress is left only on purpose | اختبار فردي ← ابدأ الاختبار | `mobile/src/app/(tabs)/(quizzes)/quiz/play.tsx` |
 | [اختبار جماعي](feature-map/quiz-party.md) | `/quiz/party` | shown | الاختبارات ← اختبار جماعي | `mobile/src/app/(tabs)/(quizzes)/quiz/party/index.tsx` |
 | [غرفة الاختبار الجماعي](feature-map/quiz-party-code.md) | `/quiz/party/000000` | covered: a group room in progress is left only on purpose | اختبار جماعي ← ابدأ<br>اختبار جماعي ← انضم | `mobile/src/app/(tabs)/(quizzes)/quiz/party/[code].tsx` |
-| [عن نمق](feature-map/about.md) | `/about` | shown | الرئيسية ← الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx` |
-| [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | shown | الرئيسية ← الإعدادات ← سياسة الخصوصية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/privacy.tsx` |
-| [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | shown | الرئيسية ← الإعدادات ← المصادر والتراخيص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/attributions.tsx` |
+| [الإعدادات](feature-map/settings.md) | `/settings` | shown | الرئيسية ← الإعدادات | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/settings.tsx` |
+| [عن نمق](feature-map/about.md) | `/about` | shown | الإعدادات ← عن نمق | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/about.tsx` |
+| [سياسة الخصوصية](feature-map/privacy.md) | `/privacy` | shown | الإعدادات ← سياسة الخصوصية | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/privacy.tsx` |
+| [المصادر والتراخيص](feature-map/attributions.md) | `/attributions` | shown | الإعدادات ← المصادر والتراخيص | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/attributions.tsx` |
 | [مقاسات الأشجار](feature-map/tree-sizes.md) | `/tree-sizes` | covered: a tool for measuring the trees, not a page of the app | لا يُفتح من التطبيق (npm run tree-sizes opens it to measure every tree) | `mobile/src/app/tree-sizes.tsx` |
 
 ## On almost every screen
