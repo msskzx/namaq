@@ -4603,7 +4603,7 @@
  },
  {
   "file": "mobile/src/screens/lexiconEntry.tsx",
-  "line": 55,
+  "line": 75,
   "owner": "LexiconEntryScreen",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
@@ -4616,7 +4616,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 95,
+  "line": 97,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4629,7 +4629,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 95,
+  "line": 97,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4642,7 +4642,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 95,
+  "line": 97,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4655,7 +4655,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 95,
+  "line": 97,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4668,7 +4668,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 95,
+  "line": 97,
   "owner": "LibraryScreen",
   "key": "{ cards, noteCards, savedItems, noteItems, openOf, openAyah, menus }",
   "label": null,
@@ -4681,7 +4681,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 142,
+  "line": 145,
   "owner": "LibraryScreen",
   "key": "onPress",
   "label": "افتح الآية في المصحف",
@@ -4694,7 +4694,7 @@
  },
  {
   "file": "mobile/src/screens/library.tsx",
-  "line": 160,
+  "line": 163,
   "owner": "LibraryScreen",
   "key": "back",
   "label": null,
