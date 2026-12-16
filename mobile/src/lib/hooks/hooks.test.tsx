@@ -126,22 +126,23 @@ describe('useAfter', () => {
 });
 
 describe('useWebScrollEnd', () => {
+  const PAGE = 440;
   const scroll = (x: number) => ({ nativeEvent: { contentOffset: { x, y: 0 } } }) as never;
 
   it('settles once on the last position after scrolling stops', () => {
     const settle = vi.fn();
-    const view = mount(() => useWebScrollEnd(settle), {});
-    view.seen.current(scroll(10));
-    view.seen.current(scroll(20));
+    const view = mount(() => useWebScrollEnd(settle, PAGE), {});
+    view.seen.current.scrolled(scroll(PAGE / 2));
+    view.seen.current.scrolled(scroll(PAGE));
     wait(SCROLL_QUIET_MS);
     expect(settle).toHaveBeenCalledTimes(1);
-    expect(settle.mock.calls[0][0].nativeEvent.contentOffset.x).toBe(20);
+    expect(settle.mock.calls[0][0].nativeEvent.contentOffset.x).toBe(PAGE);
   });
 
   it('does not settle after unmount', () => {
     const settle = vi.fn();
-    const view = mount(() => useWebScrollEnd(settle), {});
-    view.seen.current(scroll(10));
+    const view = mount(() => useWebScrollEnd(settle, PAGE), {});
+    view.seen.current.scrolled(scroll(PAGE));
     view.unmount();
     wait(SCROLL_QUIET_MS);
     expect(settle).not.toHaveBeenCalled();
@@ -149,9 +150,29 @@ describe('useWebScrollEnd', () => {
 
   it('does not settle on a scroll the browser sends after unmount, as when a removed pager drops to offset 0', () => {
     const settle = vi.fn();
-    const view = mount(() => useWebScrollEnd(settle), {});
+    const view = mount(() => useWebScrollEnd(settle, PAGE), {});
     view.unmount();
-    view.seen.current(scroll(0));
+    view.seen.current.scrolled(scroll(0));
+    wait(SCROLL_QUIET_MS);
+    expect(settle).not.toHaveBeenCalled();
+  });
+
+  it('does not settle while a slide is between two pages, as when a slow frame pauses a programmatic slide', () => {
+    const settle = vi.fn();
+    const view = mount(() => useWebScrollEnd(settle, PAGE), {});
+    view.seen.current.scrolled(scroll(PAGE * 2.3));
+    wait(SCROLL_QUIET_MS);
+    expect(settle).not.toHaveBeenCalled();
+    view.seen.current.scrolled(scroll(PAGE * 3));
+    wait(SCROLL_QUIET_MS);
+    expect(settle.mock.calls.map(([event]) => event.nativeEvent.contentOffset.x)).toEqual([PAGE * 3]);
+  });
+
+  it('drops a settle pending from an earlier scroll once the app moves the pager itself, so the old page does not win', () => {
+    const settle = vi.fn();
+    const view = mount(() => useWebScrollEnd(settle, PAGE), {});
+    view.seen.current.scrolled(scroll(PAGE * 2));
+    view.seen.current.moved();
     wait(SCROLL_QUIET_MS);
     expect(settle).not.toHaveBeenCalled();
   });
@@ -159,8 +180,8 @@ describe('useWebScrollEnd', () => {
   it('leaves native scrolling to onMomentumScrollEnd', () => {
     platform.OS = 'ios';
     const settle = vi.fn();
-    const view = mount(() => useWebScrollEnd(settle), {});
-    view.seen.current(scroll(10));
+    const view = mount(() => useWebScrollEnd(settle, PAGE), {});
+    view.seen.current.scrolled(scroll(PAGE));
     wait(SCROLL_QUIET_MS);
     expect(settle).not.toHaveBeenCalled();
   });
