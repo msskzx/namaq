@@ -341,7 +341,7 @@ function HadithPhraseWord({ word, t, f, onUmar }: { word: HadithWord; t: SharedV
   );
 }
 
-const companionTop = (f: Frame) => f.top - (f.film ? 6 : 0);
+const companionTop = (f: Frame) => { 'worklet'; return f.top - (f.film ? 6 : 0); };
 
 function Companion({ f, t, umar, flow, lifted }: { f: Frame; t: SharedValue<number>; umar: SharedValue<Box>; flow: SharedValue<{ x: number; y: number }>; lifted: SharedValue<number> }) {
   const width = f.W - f.areaL - f.side;
@@ -481,7 +481,26 @@ export const umarSources = (): QuizSource[] => [
   { book: 'صحيح البخاري', author: 'البخاري', at: '٣٦٨٥' },
 ];
 
-function UmarCover({ width, height }: { width: number; height: number }) {
+type CoverLook = 'swiss' | 'centred';
+const COVER_LOOK: CoverLook = 'swiss';
+const COVER_PAD = 16;
+const SUBTITLE = 'القُرَشِيُّ العَدَوِيُّ · أَبُو حَفْصٍ · صَاحِبُ رَسُولِ اللهِ ﷺ';
+const [FIRST_NAME, ...FATHER] = UMAR_NAME.split(' ');
+
+function UmarCover({ width, height, look = COVER_LOOK }: { width: number; height: number; look?: CoverLook }) {
+  if (look === 'swiss') {
+    const huge = Math.min(width * 0.34, height * 0.36);
+    return (
+      <View style={{ width, height, backgroundColor: UMAR_ART.ground, padding: COVER_PAD, direction: 'ltr', alignItems: 'flex-end', justifyContent: 'center' }}>
+        <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: huge * 1.6, color: UMAR_ART.ink, textAlign: 'right' }}>
+          {FIRST_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: huge * 0.22, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
+        </Text>
+        <Text style={{ fontFamily: UI_FONT, fontSize: 26, lineHeight: 44, color: UMAR_ART.ink, textAlign: 'right', marginTop: -huge * 0.2 }}>{FATHER.join(' ')}</Text>
+        <View style={{ width: 48, height: 2, backgroundColor: UMAR_ART.red, marginTop: 14, marginBottom: 14 }} />
+        <Text style={{ fontFamily: UI_FONT, fontSize: 14, lineHeight: 24, color: UMAR_ART.mute, textAlign: 'right' }}>{SUBTITLE}</Text>
+      </View>
+    );
+  }
   const big = Math.min(44, width * 0.1);
   return (
     <View style={{ width, height, backgroundColor: UMAR_ART.ground, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: PAGE_GUTTER }}>
@@ -489,7 +508,7 @@ function UmarCover({ width, height }: { width: number; height: number }) {
         {UMAR_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: big * 0.6, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
       </Text>
       <View style={{ width: big * 1.6, height: 2, backgroundColor: UMAR_ART.red }} />
-      <Text style={{ fontFamily: UI_FONT, fontSize: 16, lineHeight: 28, color: UMAR_ART.mute, textAlign: 'center' }}>القُرَشِيُّ العَدَوِيُّ · أَبُو حَفْصٍ · صَاحِبُ رَسُولِ اللهِ ﷺ</Text>
+      <Text style={{ fontFamily: UI_FONT, fontSize: 16, lineHeight: 28, color: UMAR_ART.mute, textAlign: 'center' }}>{SUBTITLE}</Text>
     </View>
   );
 }
