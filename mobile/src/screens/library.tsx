@@ -6,6 +6,7 @@ import { NotebookPen } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
+import SwitchView from '@/ui/SwitchView';
 import Chip from '@/ui/Chip';
 import RowScroll from '@/ui/RowScroll';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -158,23 +159,24 @@ export default function LibraryScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
+      <View style={{ paddingHorizontal: 16, paddingTop: topSpace + 16, gap: 14 }}>
+        <Tabs options={TABS} value={tab} onChange={setTab} label="ما يُعرض" palette={palette} fill />
+        {groups.length > 1 && (
+          <RowScroll>
+            <Chip label="الكل" role="radio" on={!group} onPress={() => setPicked(null)} palette={palette} />
+            {groups.map(each => <Chip key={each} label={SAVED_GROUP_NAME[each].many} role="radio" on={group === each} onPress={() => setPicked(each)} palette={palette} />)}
+          </RowScroll>
+        )}
+      </View>
+      <SwitchView value={tab} order={TABS.map(each => each.key)}>
       <FlatList ref={list} data={rows} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={row => (row.row === 'entry' ? row.entry.id : row.row === 'surah' ? `surah:${row.surah}` : 'others')}
-        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom + 16, gap: 12 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: bottom + 16, gap: 12 }}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
           appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength }), true);
           retry.after(300, () => appScroll(() => list.current?.scrollToIndex({ index, viewPosition: 0, viewOffset: topSpace }), true));
         }}
-        ListHeaderComponent={<View style={{ gap: 14, marginBottom: 4 }}>
-          <Tabs options={TABS} value={tab} onChange={setTab} label="ما يُعرض" palette={palette} fill />
-          {groups.length > 1 && (
-            <RowScroll>
-              <Chip label="الكل" role="radio" on={!group} onPress={() => setPicked(null)} palette={palette} />
-              {groups.map(each => <Chip key={each} label={SAVED_GROUP_NAME[each].many} role="radio" on={group === each} onPress={() => setPicked(each)} palette={palette} />)}
-            </RowScroll>
-          )}
-          {group === 'ayat' && <JuzStrip rows={rows} title={tab === 'forgotten' ? 'أين نسيت في المصحف' : undefined} onJuz={toJuz} palette={palette} />}
-        </View>}
+        ListHeaderComponent={group === 'ayat' ? <JuzStrip rows={rows} title={tab === 'forgotten' ? 'أين نسيت في المصحف' : undefined} onJuz={toJuz} palette={palette} /> : undefined}
         renderItem={({ item: row }) => row.row === 'surah'
           ? <SurahHead surah={row.surah} palette={palette} />
           : row.row === 'others'
@@ -184,6 +186,7 @@ export default function LibraryScreen() {
             {entryCard(row.entry)}
           </View>}
         ListEmptyComponent={<Empty palette={palette} text={empty} />} />
+      </SwitchView>
       {menus}
     </View>
   );
