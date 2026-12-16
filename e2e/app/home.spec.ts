@@ -1,4 +1,4 @@
-import { expect, longPress, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
+import { drag, expect, longPress, middle, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import * as adhan from 'adhan';
@@ -485,6 +485,42 @@ test.describe('a new user', () => {
       await expect(openAnswer).toHaveCount(1);
       await openAnswer.click();
       await expect(page).toHaveURL(/\/mushaf\?at=/);
+    });
+  });
+
+  test.describe('with the hifz picked, at «رتّب السور»', () => {
+    test.use({ seed: { interests: '["hifz"]', 'interests-surprise': '0' } });
+
+    // The quiz page lifts a surah at once (owner, 2026-12-15); in the feed a finger that swipes over the card is the page's
+    // scroll, so only a short hold lifts a surah. (A finger's swipe does not scroll on the web: here it just moves nothing.)
+    test('a quick swipe across the order card moves no surah, and a hold drags one', async ({ page }) => {
+      await open(page, '/');
+      const heading = page.getByRole('heading', { name: 'رتّب السور', exact: true }).first();
+      await page.mouse.move(195, 500);
+      await expect(async () => {
+        if (!(await heading.count())) await page.mouse.wheel(0, 2000);
+        await expect(heading).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 40_000 });
+      const card = heading.locator('xpath=ancestor::div[.//*[@aria-label="تحقق"]][1]');
+      const rows = card.getByLabel(/^[٠-٩]+، /).and(page.locator(':not([aria-hidden="true"] *)'));
+      await rows.first().scrollIntoViewIfNeeded();
+      const names = async () => Promise.all((await rows.all()).map(async row => (await row.getAttribute('aria-label'))!.split('، ')[1]));
+      const before = await names();
+      const box = (await rows.first().boundingBox())!;
+      const touch = await page.context().newCDPSession(page);
+      const at = (type: 'touchStart' | 'touchMove' | 'touchEnd', y: number) =>
+        touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: box.x + box.width / 2, y }] });
+      const y = box.y + box.height / 2;
+      // The finger lands already moving (sent with the first move), as a busy page's slow round trips would read as a hold.
+      await Promise.all([at('touchStart', y), at('touchMove', y + 20)]);
+      for (let step = 2; step <= 10; step++) await at('touchMove', y + step * 15);
+      await at('touchEnd', y + 150);
+      await touch.detach();
+      await page.waitForTimeout(500);
+      expect(await names()).toEqual(before);
+      await drag(page, rows.nth(0), await middle(rows.last()));
+      await expect.poll(names).not.toEqual(before);
+      expect((await names()).at(-1)).toBe(before[0]);
     });
   });
 

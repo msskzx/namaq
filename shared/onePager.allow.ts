@@ -23,7 +23,7 @@ export const STAYS: Record<string, Allowed> = {
   'mobile/src/components/DarkSea.tsx': { counts: { snapToOffsets: 1 }, reason: 'the an-Nur sea scene scrolls down through its stops of darkness, each a full screen; not a sideways page turn' },
   'mobile/src/ui/Sheet.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a swipe down closes the sheet' },
   'mobile/src/ui/FloatingBar.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a floating bar to where the reader wants it' },
-  'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'lifts a surah and drops it on its number' },
+  'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a surah to its place in the list' },
   'mobile/src/ui/AyahMenuPress.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a long press then a drag selects ayat or words' },
   'mobile/src/ui/BarStrip.tsx': { counts: { onMoveShouldSetResponder: 1, onResponderMove: 1, onResponderRelease: 1 }, reason: 'a slide along the bars picks one bar, not a page turn' },
   'mobile/src/ui/DrawerSheet.tsx': { counts: { 'PanResponder.create': 1 }, reason: 'drags the drawer sheet up and down' },

@@ -12,13 +12,20 @@ import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 
 const LINE = (palette: Palette) => ({ borderBottomWidth: 1, borderColor: `${palette.rule}66` });
 
-export function SurahListRow({ surah, onOpen, palette }: { surah: Surah; onOpen: () => void; palette: Palette }) {
-  return (
-    <TapRow role="link" onPress={onOpen} label={`سورة ${surahName(surah.number)}، ${ayatCount(surah.numberOfAyat)}`}
-      style={{ alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, ...LINE(palette) }}>
+export function SurahListRow({ surah, onOpen, palette }: { surah: Surah; onOpen?: () => void; palette: Palette }) {
+  const label = `سورة ${surahName(surah.number)}، ${ayatCount(surah.numberOfAyat)}`;
+  const cells = (
+    <>
       <Text style={{ width: 34, color: palette.muted, fontSize: 15, textAlign: 'center' }}>{num(surah.number)}</Text>
       <Text style={{ flex: 1, color: palette.ink, fontSize: 19, textAlign: 'right' }}>{surahName(surah.number)}</Text>
       <Text style={{ color: palette.muted, fontSize: 14 }}>{ayatCount(surah.numberOfAyat)}</Text>
+    </>
+  );
+  const style = { alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, ...LINE(palette) } as const;
+  if (!onOpen) return <View accessible accessibilityLabel={label} style={[style, { flexDirection: 'row' }]}>{cells}</View>;
+  return (
+    <TapRow role="link" onPress={onOpen} label={label} style={style}>
+      {cells}
       <ChevronLeft size={18} color={palette.muted} />
     </TapRow>
   );
