@@ -76,6 +76,41 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
   await expect.poll(async () => Object.keys(await stored<Record<string, unknown>>(page, 'ayah-forgot') ?? {}).length).toBe(1);
 });
 
+// Owner, 2026-12-16: choice rows sat against the outer card's border. They keep an inset inside it, with a
+// smaller corner than the card's, and the strip stays full-bleed at its foot.
+test('quiz choices sit inside the card with an inset, and the strip stays full-bleed', async ({ page }) => {
+  await open(page, '/quiz/science?id=history');
+  await page.getByRole('radio', { name: 'ما الكنية؟', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'ما الكنية؟', exact: true })).toBeVisible();
+  const strip = page.getByRole('toolbar', { name: 'أدوات السؤال' }).filter({ visible: true }).first();
+  await expect(strip).toBeVisible();
+  const card = strip.locator('xpath=ancestor::div[@data-testid="card" or @data-testid="feed-card"][1]');
+  const measure = () => card.evaluate(root => {
+    const box = root.getBoundingClientRect();
+    const choices = [...root.querySelectorAll('[role="button"][aria-selected], [role="button"][aria-checked]')]
+      .map(el => el.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
+    const stripEl = root.querySelector('[role="toolbar"]')!.getBoundingClientRect();
+    const radius = choices.length ? parseFloat(getComputedStyle(root.querySelector('[role="button"][aria-selected], [role="button"][aria-checked]')!).borderTopLeftRadius) : 0;
+    return {
+      choices: choices.length,
+      left: Math.min(...choices.map(rect => rect.left - box.left)),
+      right: Math.min(...choices.map(rect => box.right - rect.right)),
+      top: Math.min(...choices.map(rect => rect.top - box.top)),
+      radius,
+      stripLeft: stripEl.left - box.left,
+      stripRight: box.right - stripEl.right,
+    };
+  });
+  await expect.poll(async () => (await measure()).choices).toBeGreaterThan(1);
+  const at = await measure();
+  expect(at.left).toBeGreaterThanOrEqual(12);
+  expect(at.right).toBeGreaterThanOrEqual(12);
+  expect(at.top).toBeGreaterThanOrEqual(12);
+  expect(at.radius).toBeLessThan(14);
+  expect(Math.abs(at.stripLeft)).toBeLessThanOrEqual(1);
+  expect(Math.abs(at.stripRight)).toBeLessThanOrEqual(1);
+});
+
 test('the solo setup shows every kind in the full science tree, open at first, each science folding on its name', async ({ page }) => {
   await open(page, '/quiz/solo');
   const science = page.getByRole('button', { name: 'علوم القرآن', exact: true });

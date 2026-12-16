@@ -11,16 +11,17 @@ import { CardWithRow } from '@/ui/Card';
 import { SharedCard } from '@/ui/CardShare';
 import type { Source } from '@/ui/sourceSlot';
 
-export function Section({ title, palette, row, source, share, children }: { title: string; palette: Palette; row?: React.ReactNode; source?: Source[];
+export function Section({ title, palette, row, source, share, press, children }: { title: string; palette: Palette; row?: React.ReactNode; source?: Source[];
   share?: { head: React.ReactNode };
+  press?: { onPress: () => void; hint: string };
   children: React.ReactNode }) {
   const content = <>
     <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, fontWeight: '700', textAlign: 'right' }}>{title}</Text>
     {children}
   </>;
   return share
-    ? <SharedCard palette={palette} gap={10} row={row} source={source} shareHead={share.head} shareLabel={`شارك ${title}`}>{content}</SharedCard>
-    : <CardWithRow palette={palette} gap={10} row={row} source={source}>{content}</CardWithRow>;
+    ? <SharedCard palette={palette} gap={10} row={row} source={source} onPress={press?.onPress} accessibilityHint={press?.hint} shareHead={share.head} shareLabel={`شارك ${title}`}>{content}</SharedCard>
+    : <CardWithRow palette={palette} gap={10} row={row} source={source} onPress={press?.onPress} accessibilityHint={press?.hint}>{content}</CardWithRow>;
 }
 
 export function LeavesPicker({ value, onChange, palette }: { value: number; onChange: (value: number) => void; palette: Palette }) {

@@ -79,8 +79,6 @@ export const SEA_ART = {
     lift: '#0a292b', layerTint: '#b8d1f2', layerBand: '#597380', waveNear: '#6b8c99' },
   gold: '#f0d29e', goldGlow: 'rgba(240,200,120,0.8)', ink: '#ece4d4', inkDim: '#d4cbb9', shade: 'rgba(0,0,0,0.9)', muted: '#9a948a', source: '#7d776e', dotRule: 'rgba(236,228,212,0.3)',
   black: '#000', backing: 'rgba(0,0,0,0.45)',
-  thumb: { sky: ['#05080b', '#14222c', '#1f3644', '#03070a'], haze: '#7fa3b5', cloud: ['#0a0e11', '#2b3a43'], mist: '#33454f',
-    wave: ['#0e1b23', '#081218'], edge: ['#9fbccb', '#6d8a99'], badge: 'rgba(0,0,0,0.75)', badgeInk: '#fff' },
 } as const;
 
 export const NIB_MASK = { show: '#fff', hide: '#000' } as const;

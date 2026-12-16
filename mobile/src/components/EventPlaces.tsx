@@ -17,6 +17,7 @@ import { groupColor } from './StoryMap';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import { goTo } from '@/lib/ways';
 import IconButton from '@/ui/IconButton';
+import OpenPart from '@/ui/OpenPart';
 import { CARD_PAD, CardWithRow } from '@/ui/Card';
 import { CardPicture } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
@@ -32,7 +33,7 @@ const openCompare = (target: CompareTarget) => {
   goTo('/compare');
 };
 
-export default function EventPlaces({ event, places, phase, focus, onStep, hasPrev, hasNext, onLayoutPlace, palette, readable = true }: {
+export default function EventPlaces({ event, places, phase, focus, onStep, hasPrev, hasNext, onLayoutPlace, palette, readable = true, onOpen, hint }: {
   event: EventView;
   places: Place[];
   phase: string;
@@ -42,6 +43,8 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
   hasNext: boolean;
   onLayoutPlace: (surah: number, y: number) => void;
   readable?: boolean;
+  onOpen?: () => void;
+  hint?: string;
   palette: Palette;
 }) {
   const targets = useMemo(() => compareTargetsFor(places.flatMap(p => p.segments.flatMap(g => g.lines.map(line => `${p.surah}:${line.ayah}`)))), [places]);
@@ -82,12 +85,15 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
     <Animated.View style={[{ gap: 12, paddingHorizontal: 16 }, moved]}
       accessibilityActions={[...(hasNext ? [{ name: 'increment', label: 'الحدث التالي' }] : []), ...(hasPrev ? [{ name: 'decrement', label: 'الحدث السابق' }] : [])]}
       onAccessibilityAction={e => { if (e.nativeEvent.actionName === 'increment') onStep(1); else if (e.nativeEvent.actionName === 'decrement') onStep(-1); }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القصة'}>
+        <Text style={{ color: groupColor(palette, event.phase), fontSize: 14, fontWeight: '600' }}>{phase}</Text>
+        <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', lineHeight: 32 }}>{event.title}</Text>
+      </OpenPart> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: groupColor(palette, event.phase), fontSize: 14, fontWeight: '600' }}>{phase}</Text>
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', lineHeight: 32 }}>{event.title}</Text>
         </View>
-      </View>
+      </View>}
       {places.map(place => (
         <View key={place.surah} style={{ gap: 4 }} onLayout={e => onLayoutPlace(place.surah, e.nativeEvent.layout.y)}>
           <CardWithRow palette={palette} gap={4} picked={focus === place.surah}
@@ -98,10 +104,13 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
               <IconButton name="شارك" Icon={Send} label={`شارك ${place.name}`} onPress={() => share(place)} />
             </>}>
             {focus === place.surah && <Text style={{ color: groupColor(palette, event.phase), fontSize: 13, fontWeight: '600' }}>{event.title}</Text>}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القصة'} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '600' }}>{place.name}</Text>
               <Text style={{ flex: 1, color: palette.muted, fontSize: 13 }}>{place.segments.map(g => rangeText(g.range)).join('، ')}</Text>
-            </View>
+            </OpenPart> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '600' }}>{place.name}</Text>
+              <Text style={{ flex: 1, color: palette.muted, fontSize: 13 }}>{place.segments.map(g => rangeText(g.range)).join('، ')}</Text>
+            </View>}
             <PlaceText place={place} palette={palette} />
           </CardWithRow>
         </View>
