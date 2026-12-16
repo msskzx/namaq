@@ -50,12 +50,6 @@ export default function UtilitiesTab() {
   const scrollers = useRef(new Map<UtilityView, Scroller>()).current;
   const shown = useRef(index);
   const resized = useRef(false);
-  useOnChange([index, width], () => {
-    if (!width || shown.current === index) return;
-    shown.current = index;
-    setCompact(false);
-    list.current?.scrollToIndex({ index, animated: true });
-  });
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;
     const at = Math.round(Math.abs(event.nativeEvent.contentOffset.x) / width);
@@ -68,11 +62,18 @@ export default function UtilitiesTab() {
     setCompact(false);
     setView(UTILITY_VIEWS[at]);
   }, [width, setView]);
-  const settleOnWeb = useWebScrollEnd(settle);
+  const web = useWebScrollEnd(settle, width);
+  useOnChange([index, width], () => {
+    if (!width || shown.current === index) return;
+    shown.current = index;
+    setCompact(false);
+    web.moved();
+    list.current?.scrollToIndex({ index, animated: true });
+  });
   const scrolled = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (width) progress.setValue(Math.abs(event.nativeEvent.contentOffset.x) / width);
-    settleOnWeb(event);
-  }, [settleOnWeb, width, progress]);
+    web.scrolled(event);
+  }, [web, width, progress]);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       {view === 'adhkar'

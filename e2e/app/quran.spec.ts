@@ -151,6 +151,8 @@ test('«الرحمن» opens from «مشاهد» on its name and counts, turns i
   await expect(page).toHaveURL(/\/scene/);
   await expect(page.getByText(/^١ من /)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/حديثًا من الصحيحين/).last()).toBeVisible();
+  // Every page holds its words at the one text size: none had to shrink to keep a hadith's last words on it.
+  await expect(page.getByTestId('rahman-fits')).toBeAttached();
   // On the web the wheel turns the page a finger would.
   await page.mouse.move(220, 480);
   await page.mouse.wheel(0, 600);

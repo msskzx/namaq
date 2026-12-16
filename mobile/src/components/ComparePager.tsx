@@ -80,7 +80,6 @@ const ComparePager = forwardRef<PagerHandle, { visits: Visit[]; index: number; o
     const list = useRef<FlatList<Visit>>(null);
     const [size, setSize] = useState({ width: 0, height: 0 });
     const { width, height } = size;
-    useImperativeHandle(ref, () => ({ goTo: (to, animated = true) => list.current?.scrollToIndex({ index: to, animated }) }), []);
     const resized = useRef(0);
     const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
       if (!width) return;
@@ -92,7 +91,8 @@ const ComparePager = forwardRef<PagerHandle, { visits: Visit[]; index: number; o
       }
       if (at !== index && at >= 0 && at < visits.length) { setCompact(false); onIndex(at); }
     }, [width, index, visits.length, onIndex]);
-    const scrolled = useWebScrollEnd(settle);
+    const web = useWebScrollEnd(settle, width);
+    useImperativeHandle(ref, () => ({ goTo: (to, animated = true) => { web.moved(); list.current?.scrollToIndex({ index: to, animated }); } }), [web]);
     const layout = useCallback((_: unknown, at: number) => ({ length: width, offset: width * at, index: at }), [width]);
     const extra = useMemo(() => ({ palette, savedOnly, focus, height, top }), [palette, savedOnly, focus, height, top]);
     return (
@@ -104,7 +104,7 @@ const ComparePager = forwardRef<PagerHandle, { visits: Visit[]; index: number; o
         {width > 0 && <FlatList ref={list} data={visits} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false}
           keyExtractor={visitKey} getItemLayout={layout} initialScrollIndex={Math.min(index, visits.length - 1)}
           initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3} extraData={extra}
-          onMomentumScrollEnd={settle} onScroll={scrolled} onTouchMove={() => { resized.current = 0; }} scrollEventThrottle={32} onScrollToIndexFailed={() => {}}
+          onMomentumScrollEnd={settle} onScroll={web.scrolled} onTouchMove={() => { resized.current = 0; }} scrollEventThrottle={32} onScrollToIndexFailed={() => {}}
           renderItem={({ item }) => <PairPage visit={item} width={width} height={height} top={top} palette={palette} savedOnly={savedOnly} savedIds={savedIds} focus={focus?.visit === visitKey(item) ? focus.ayat : undefined} onLanded={onLanded} />} />}
       </View>
     );

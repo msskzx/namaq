@@ -63,7 +63,7 @@ import { compiledWords, fortyOpening, gradeWords, rajabPieces, recordWords } fro
 import rahmanBuilt from './data/quran/rahmanHadith.json';
 import { STILL_IMPORT_BOOKS, STILL_QUOTE_STRINGS, STILL_REPORT_READS, STILL_ROUTE_STRINGS, STILL_RUNS, STILL_STRINGS, STILL_TEXT_READS, STILL_UNPLACED_QUOTES } from './preserved.allow';
 import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith } from './quran/scenes/rahman';
-import { kirmaniLines, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
+import { kirmaniLines, rahmanHadithParts, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
 import { ENTRY_NUMBER, kunyaFacts, laqabFacts, namePassages } from './tarajimNames';
@@ -436,10 +436,11 @@ describe("a book's words reach the screen only through Preserved, as the book ha
     const built = Object.entries(rahmanBuilt as Record<string, BuiltHadith>);
     expect(built.length).toBeGreaterThan(0);
     for (const [id, one] of built) {
-      const { narrator, words } = rahmanHadithWords(id);
-      expect(narrator ? bookText(narrator.text) : undefined, id).toBe(one.narrator);
-      expect(bookText(words.text), id).toBe(one.text);
-      pieces.push(words);
+      const parts = Array.from({ length: rahmanHadithParts(id) }, (_, part) => rahmanHadithWords(id, part));
+      expect(parts[0].isnad ? bookText(parts[0].isnad.text) : '', id).toBe(one.isnad);
+      expect(parts.slice(1).every(part => !part.isnad), id).toBe(true);
+      expect(parts.map(part => bookText(part.words.text)).join(' '), id).toBe(one.text);
+      pieces.push(...parts.map(part => part.words));
     }
     const sadi = tafsirSadiOf(SADI_OPENING.key)!;
     const opening = sadiOpeningWords()!;

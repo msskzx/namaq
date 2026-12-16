@@ -5,7 +5,7 @@ export type ShareRequest = { content: (width: number) => ReactNode; bleed?: bool
   paged?: (width: number) => SharePaged };
 
 export type SharePaged = { head: ReactNode; blocks: ReactNode[]; tailFrom?: number; foot?: ReactNode;
-  pictures?: ReactNode[] };
+  pictures?: ReactNode[]; ratio?: number };
 
 export const MODAL_GAP = 350;
 

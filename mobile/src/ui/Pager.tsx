@@ -24,13 +24,6 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, lock
   const { width } = size;
   const shown = useRef(index);
   const resized = useRef(0);
-  useOnChange([index, width], () => {
-    if (!width || shown.current === index) return;
-    const near = Math.abs(index - shown.current) === 1;
-    shown.current = index;
-    if (!near) progress?.set(index);
-    list.current?.scrollToIndex({ index, animated: near });
-  });
   const settle = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;
     const at = Math.round(Math.abs(event.nativeEvent.contentOffset.x) / width);
@@ -43,7 +36,15 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, lock
     shown.current = at;
     onIndex(at);
   }, [width, data.length, onIndex]);
-  const scrolled = useWebScrollEnd(settle);
+  const web = useWebScrollEnd(settle, width);
+  useOnChange([index, width], () => {
+    if (!width || shown.current === index) return;
+    const near = Math.abs(index - shown.current) === 1;
+    shown.current = index;
+    if (!near) progress?.set(index);
+    web.moved();
+    list.current?.scrollToIndex({ index, animated: near });
+  });
   useOnChange([width], () => { progress?.set(shown.current); if (width) list.current?.scrollToIndex({ index: shown.current, animated: false }); });
   const layout = useCallback((_: unknown, at: number) => ({ length: width, offset: width * at, index: at }), [width]);
   return (
@@ -56,7 +57,7 @@ export default function Pager<T>({ data, index, onIndex, keyOf, renderPage, lock
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         keyExtractor={keyOf} getItemLayout={layout} initialScrollIndex={Math.min(index, data.length - 1)}
         initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3} extraData={size}
-        onMomentumScrollEnd={settle} onScroll={progress ? event => { progress.set(Math.abs(event.nativeEvent.contentOffset.x) / width); scrolled(event); } : scrolled} scrollEventThrottle={progress ? 16 : 32} onTouchMove={() => { resized.current = 0; }} onScrollToIndexFailed={() => {}}
+        onMomentumScrollEnd={settle} onScroll={progress ? event => { progress.set(Math.abs(event.nativeEvent.contentOffset.x) / width); web.scrolled(event); } : web.scrolled} scrollEventThrottle={progress ? 16 : 32} onTouchMove={() => { resized.current = 0; }} onScrollToIndexFailed={() => {}}
         renderItem={({ item, index: at }) => <View aria-hidden={at !== index} style={{ width: size.width, height: size.height, direction: 'rtl' }}>{renderPage(item, size)}</View>} /></Hold.Provider>}
     </View>
   );
