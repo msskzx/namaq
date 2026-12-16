@@ -24,12 +24,14 @@ test('the Quran hub links to every tool', async ({ page }) => {
 // opens the index over the tab, and a surah picked there opens in the mushaf.
 test.describe('the mushaf card', () => {
   test.use({ seed: { 'reading-fasila': { quran: { key: '3:7', page: 50 } } } });
-  test('names the surah, ayah, juz, page and topic where the reader stopped, and its index opens a surah', async ({ page }) => {
+  test('names the surah, ayah, juz and page where the reader stopped, with no topic or its book, and its index opens a surah', async ({ page }) => {
     await open(page, '/quran');
     for (const name of ['القراءة والحفظ', 'نظم السور', 'اللغة والبيان']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     const card = page.getByRole('link', { name: 'المصحف', exact: true });
     for (const text of [S(3), 'الآية ٧', 'الجزء الثالث · ص ٥٠', 'تابع القراءة']) await expect(card.getByText(text, { exact: true })).toBeVisible();
-    await expect(card.getByText(surahTopicsOf(3)!.sections[0].title)).toBeVisible();
+    // Owner, 2026-12-16: no topic line and no «التفسير الموضوعي» line on this card.
+    await expect(card.getByText(surahTopicsOf(3)!.sections[0].title)).toHaveCount(0);
+    await expect(page.getByText('التفسير الموضوعي لسور القرآن الكريم', { exact: false })).toHaveCount(0);
     await page.getByRole('button', { name: 'فهرس المصحف' }).click();
     await page.getByText(S(18), { exact: true }).first().click();
     await expect.poll(() => readerPage(page)).toBe(293);

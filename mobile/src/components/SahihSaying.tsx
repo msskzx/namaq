@@ -8,14 +8,15 @@ import EdgeBar from '@/ui/EdgeBar';
 import Folded from '@/ui/Folded';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import OpenButton from '@/ui/OpenButton';
+import OpenPart from '@/ui/OpenPart';
 import type { Palette } from '@/lib/theme';
 import { openSahih } from '@/lib/ways';
 
-function Route({ quote, names, palette, size, tone, marked }: { quote: SahihQuote; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean }) {
+function Route({ quote, names, palette, size, tone, marked, selectable = true }: { quote: SahihQuote; names: readonly string[]; palette: Palette; size: number; tone?: string; marked?: boolean; selectable?: boolean }) {
   const { isnad, lead, words } = sahihQuoteWords(quote, names);
   return (
     <View style={{ gap: 4 }}>
-      {isnad ? <Preserved passage={isnad} quran={palette.quote} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }} /> : null}
+      {isnad ? <Preserved passage={isnad} quran={palette.quote} selectable={selectable} style={{ color: palette.muted, fontSize: 15, lineHeight: 26, textAlign: 'right' }} /> : null}
       <EdgeBar tone={tone ?? palette.rule}>
         <Text style={{ color: marked ? palette.green : palette.ink, fontSize: size, lineHeight: size * 1.7, textAlign: 'right' }}>
           {lead ? <Preserved passage={lead} quran={palette.quote} style={{ color: palette.muted }} selectable={false} /> : null}
@@ -26,12 +27,13 @@ function Route({ quote, names, palette, size, tone, marked }: { quote: SahihQuot
   );
 }
 
-export default function SahihSaying({ fact, names, palette, tone, marked }: { fact: PersonFact; names: readonly string[]; palette: Palette; tone?: string; marked?: boolean }) {
+export default function SahihSaying({ fact, names, palette, tone, marked, onOpen, hint }: { fact: PersonFact; names: readonly string[]; palette: Palette; tone?: string; marked?: boolean; onOpen?: () => void; hint?: string }) {
   const [first, ...rest] = fact.sahih!;
   const books = sourcesOf(sahihSources(fact));
   return (
     <View style={{ gap: 4 }}>
-      <Route quote={first} names={names} palette={palette} size={18} tone={tone} marked={marked} />
+      {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح الترجمة'}><Route quote={first} names={names} palette={palette} size={18} tone={tone} marked={marked} selectable={false} /></OpenPart>
+        : <Route quote={first} names={names} palette={palette} size={18} tone={tone} marked={marked} />}
       <View style={{ flexDirection: 'row' }}>
         <OpenButton what="الحديث" label={`افتح ${sahihPlace(first)}`} onPress={() => openSahih(first.book, first.n)} />
       </View>

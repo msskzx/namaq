@@ -42,7 +42,7 @@ function ContinueCard({ read, palette }: { read: LastRead; palette: Palette }) {
   const kitab = placeOf(book, read.n)?.kitab;
   const name = `${book.title} ${num(read.n)}`;
   return (
-    <ZoomOpen way={sahihWay(read.slug, read.n)}>{go => <CardWithRow palette={palette} gap={6} lead={<OpenButton label={`افتح ${name}`} onPress={go} />}
+    <ZoomOpen way={sahihWay(read.slug, read.n)}>{go => <CardWithRow palette={palette} gap={6} onPress={go} accessibilityHint={`يفتح ${name}`} lead={<OpenButton label={`افتح ${name}`} onPress={go} />}
       source={[{ line: `${name}${kitab ? `، ${kitab.title}` : ''}`, quotes: [{ text: `${book.title}، ${book.edition}` }], links: [{ label: 'الكتاب في المكتبة الشاملة', url: `https://shamela.ws/book/${book.shamela}` }] }]}>
       <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تابع من حيث وقفت</Text>
       {hadith ? <QuoteBar palette={palette}>

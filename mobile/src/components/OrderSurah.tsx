@@ -15,6 +15,7 @@ import Ring from '@/ui/Ring';
 import QuoteBar from '@/ui/QuoteBar';
 import Fold, { FOLD_OVER } from '@/ui/Fold';
 import PostHead from '@/ui/PostHead';
+import OpenPart from '@/ui/OpenPart';
 import { Link2, Target } from 'lucide-react-native';
 import { SurahListRow } from './AyahListRow';
 import { SURAHS } from '@shared/quran/ayatList';
@@ -51,11 +52,12 @@ function PairAyah({ ayah, palette }: { ayah: OrderAyah; palette: Palette }) {
   );
 }
 
-export function LinkWords({ link, palette, barred = false }: { link: OrderLinkView; palette: Palette;
-  barred?: boolean }) {
+export function LinkWords({ link, palette, barred = false, onOpen, hint }: { link: OrderLinkView; palette: Palette;
+  barred?: boolean; onOpen?: () => void; hint?: string }) {
   return (
     <View style={{ gap: 2 }}>
-      <BookWords runs={link.runs} palette={palette} />
+      {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح ترتيب السور'}><BookWords runs={link.runs} palette={palette} /></OpenPart>
+        : <BookWords runs={link.runs} palette={palette} />}
       {link.pairs.map(([a, b]) => (
         <View key={a.key + b.key} style={barred ? { borderStartWidth: 2, borderColor: palette.rule, paddingStart: 10, marginTop: 6 } : undefined}>
           <PairAyah ayah={a} palette={palette} />

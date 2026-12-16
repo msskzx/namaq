@@ -308,6 +308,29 @@ test.describe('a new user', () => {
     });
   });
 
+  test.describe('with hadith picked, a read-only card', () => {
+    test.use({ seed: { interests: '["hadith"]', 'interests-surprise': '0' } });
+
+    // Owner, 2026-12-16: cards whose only way on was «افتح» did nothing when tapped. A read-only card opens
+    // what its «افتح» opens from anywhere on it, and «افتح» stays under it.
+    test('a tap on a «من أخرجه» card opens the hadith', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByRole('heading', { name: 'من أخرجه', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      const post = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]');
+      const card = post.getByTestId('feed-card');
+      await card.scrollIntoViewIfNeeded();
+      await expect(card).toHaveRole('button');
+      await expect(post.getByRole('button', { name: /^افتح / }).first()).toBeAttached();
+      await card.click();
+      await expect(page).toHaveURL(/\/hadith-forty/);
+    });
+  });
+
   test.describe('with the ayah books picked', () => {
     test.use({ seed: { interests: '["tafsir","qiraat","irab","balagha"]', 'interests-surprise': '0' } });
 

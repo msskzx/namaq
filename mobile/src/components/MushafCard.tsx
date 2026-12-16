@@ -6,7 +6,6 @@ import { continuePage, readFasilas, serverFasilas, subscribeFasilas } from '@sha
 import { num } from '@shared/quran/arabicNumber';
 import { juzName } from '@shared/quran/mushafMarks';
 import { surahName } from '@shared/quran/surahNames';
-import { sectionAt, surahTopicsOf, surahTopicsSource } from '@shared/quran/surahTopics';
 import { firstAyahOfPage, pageData, PAGES } from '@/lib/mushaf';
 import { isNumberIn, isRecord, readJson } from '@/lib/storage';
 import { openIntent } from '@/lib/ways';
@@ -14,7 +13,6 @@ import type { Palette } from '@/lib/theme';
 import { Text } from '@/ui/Text';
 import Button from '@/ui/Button';
 import Card from '@/ui/Card';
-import SourceLine from '@/ui/SourceLine';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { IndexSheet, type Jump } from '@/components/ReaderSheets';
 
@@ -26,17 +24,10 @@ export function useReadingPlace() {
   return continuePage(useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas), last);
 }
 
-const topicAt = (surah: number, ayah: number) => {
-  const topics = surahTopicsOf(surah);
-  const at = topics ? sectionAt(surah, ayah) : -1;
-  return topics && at >= 0 ? { title: topics.sections[at].title, source: surahTopicsSource(topics) } : null;
-};
-
 export default function MushafCard({ palette }: { palette: Palette }) {
   const { page, fasila } = useReadingPlace();
   const key = (fasila && readFasilas().quran?.key) || firstAyahOfPage(page);
   const [surah, ayah] = key.split(':').map(Number);
-  const topic = topicAt(surah, ayah);
   const where = `الجزء ${juzName(pageData(page).juz)} · ص ${num(page)}`;
   const started = fasila || page > 1;
   const read = () => openIntent({ tab: 'read', page });
@@ -58,11 +49,6 @@ export default function MushafCard({ palette }: { palette: Palette }) {
           <Text style={{ flexShrink: 1, color: palette.ink, fontSize: 42, lineHeight: 72 }}>{surahName(surah)}</Text>
           <Text style={{ color: palette.ink, fontSize: 20 }}>الآية {num(ayah)}</Text>
         </View>
-        {topic && (
-          <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 26, textAlign: 'right' }}>
-            <Text style={{ color: palette.muted, fontSize: 14 }}>الموضوع  </Text>{topic.title}
-          </Text>
-        )}
         <View style={{ minHeight: 48, justifyContent: 'center' }}>
           <Text style={{ color: palette.ink, fontSize: 17 }}>{started ? 'تابع القراءة' : 'ابدأ القراءة'}</Text>
         </View>
@@ -71,7 +57,6 @@ export default function MushafCard({ palette }: { palette: Palette }) {
         <Button pill label="الفهرس" Icon={List} accessibilityLabel="فهرس المصحف" onPress={() => setIndexOpen(true)} />
       </View>
     </View>
-      {topic && <SourceLine sources={topic.source} palette={palette} />}
       <IndexSheet open={indexOpen} onClose={() => setIndexOpen(false)} onJump={jump} palette={palette} page={page} />
     </View>
   );

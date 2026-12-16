@@ -290,6 +290,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahMenuHost` | ‹›:‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/AyahMenuHost.tsx:127](../mobile/src/components/AyahMenuHost.tsx#L127) |
 | `PreviewBody` | (onPress) | [متشابهات القرآن](feature-map/branches.md) | [components/AyahPreviewSheet.tsx:39](../mobile/src/components/AyahPreviewSheet.tsx#L39) |
 | `PreviewBody` | (onPress) | [مقارنة السور](feature-map/compare.md) | [components/AyahPreviewSheet.tsx:39](../mobile/src/components/AyahPreviewSheet.tsx#L39) |
+| `TafsirPassage` | (onPress) | [الكتاب](feature-map/book.md) | [components/AyahPreviewSheet.tsx:71](../mobile/src/components/AyahPreviewSheet.tsx#L71) |
 | `Itqan` | افتح ‹› ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/BalaghaSheet.tsx:94](../mobile/src/components/BalaghaSheet.tsx#L94) |
 | `TermLink` | ‹› في مصطلحات البلاغة | [المصطلح](feature-map/term.md) | [components/BalaghaSheet.tsx:110](../mobile/src/components/BalaghaSheet.tsx#L110) |
 | `SideHead` | (onPress) | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:87](../mobile/src/components/CompareCard.tsx#L87) |

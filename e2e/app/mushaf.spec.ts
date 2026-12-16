@@ -39,6 +39,26 @@ test('a tap on an ayah shows the bars, the index finds a surah', async ({ page }
 });
 
 // Owner, 2026-12-15: the mushaf's own settings open in a sheet over the page, the same rows as the settings page.
+// Owner, 2026-12-16: in the mushaf the top and bottom bars slide away after a few idle seconds; a tap brings them
+// back, and touching the page or a bar button starts the wait again.
+test('the mushaf bars slide away when idle, a tap brings them back, and a touch restarts the wait', async ({ page }) => {
+  await open(page, '/read');
+  const index = page.getByRole('button', { name: 'فهرس السور والبحث' });
+  await page.getByText(HAMD, { exact: true }).first().click();
+  await expect(index).toBeInViewport();
+  await page.waitForTimeout(2500);
+  await page.getByRole('button', { name: /الفاصلة/ }).click();
+  await page.waitForTimeout(2500);
+  await expect(index).toBeInViewport();
+  await expect.poll(async () => {
+    const box = await index.boundingBox();
+    return box ? box.y + box.height : 0;
+  }, { timeout: 7000 }).toBeLessThanOrEqual(0);
+  await expect(page.getByRole('tab', { name: 'القرآن', exact: true })).not.toBeInViewport();
+  await page.getByText(HAMD, { exact: true }).first().click();
+  await expect(index).toBeInViewport();
+});
+
 test('the mushaf settings sheet holds the four mushaf rows and nothing else of the settings page', async ({ page }) => {
   await open(page, '/read');
   await page.getByText(HAMD, { exact: true }).first().click();
@@ -436,6 +456,21 @@ for (const { page: at, start, sign, word } of [
     });
   });
 }
+
+// Owner, 2026-12-16: the surah number in its header band stays in recite mode, like the ayah numbers, so the
+// reader knows which surah is coming; the surah's name stays hidden.
+test.describe('the surah number in recite mode', () => {
+  test.use({ seed: { 'reader-place': { page: 293, position: { start: '18:1', shown: null, words: 0 } } } });
+  test('stays on the page while the surah name is hidden', async ({ page }) => {
+    await open(page, '/read');
+    await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
+    const inked = (text: string) => page.evaluate(wanted => [...document.querySelectorAll('div, span')]
+      .filter(node => [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.trim() === wanted))
+      .filter(node => getComputedStyle(node).color !== 'rgba(0, 0, 0, 0)').length, text);
+    await expect.poll(() => inked('١٨')).toBeGreaterThan(0);
+    expect(await inked(`سورة ${S(18)}`)).toBe(0);
+  });
+});
 
 // Owner 2026-12-15 (his phone, Dukhan 44:17): a ۞ before a forgotten ayah stays plain while the ayah is hidden,
 // and takes the rose band with the ayah's first word.

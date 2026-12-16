@@ -38,6 +38,7 @@ import QuoteBar from '@/ui/QuoteBar';
 import SahihSaying from '@/components/SahihSaying';
 import SayingBand from '@/ui/SayingBand';
 import OpenButton from '@/ui/OpenButton';
+import OpenPart from '@/ui/OpenPart';
 import { mukhtarSource } from '@/components/MukhtarCard';
 import Preserved from '@/ui/Preserved';
 import Reference from '@/ui/Reference';
@@ -60,8 +61,9 @@ const STORIES_SHOWN = 3;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, onSpot }: { n: number; title: string; palette: Palette; children: React.ReactNode;
+function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, onSpot, press }: { n: number; title: string; palette: Palette; children: React.ReactNode;
   pad?: number; gap?: number; saves?: Saves; bleed?: boolean; onSpot?: (title: string, view: PartSpot | null) => void;
+  press?: { onPress: () => void; hint: string };
   head: React.ReactNode;
   above?: React.ReactNode;
   row?: React.ReactNode;
@@ -70,7 +72,7 @@ function Part({ n, title, palette, children, above, row, source, head, pad, gap 
     <View style={{ gap: 8 }} ref={onSpot && (view => onSpot(title, view))}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
       {above}
-      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`}
+      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
@@ -172,16 +174,19 @@ function personCells(person: AppPerson, islam = false): FactCell[] {
   ];
 }
 
-export function PersonBrief({ person, palette }: { person: AppPerson; palette: Palette }) {
+export function PersonBrief({ person, palette, onOpen }: { person: AppPerson; palette: Palette; onOpen?: () => void }) {
   const cells = personCells(person);
   const names = namesOf(person);
+  const hint = `يفتح ترجمة ${sentenceName(person)}`;
   return (
     <View>
-      <TitleCells title={personName(person)} line={nameLine(person)} cells={cells} palette={palette} />
+      {onOpen ? <OpenPart onPress={onOpen} hint={hint}><TitleCells title={personName(person)} line={nameLine(person)} cells={cells} palette={palette} /></OpenPart>
+        : <TitleCells title={personName(person)} line={nameLine(person)} cells={cells} palette={palette} />}
       {person.virtues.length > 0 && (
         <View style={{ padding: 16, paddingTop: 14, gap: 14 }}>
           {onePerHadith(virtueGroups(person.virtues).flatMap(group => group.items.map(item => ({ ...item, prophet: group.by === PROPHET_SAYS })))).map(({ fact, at, prophet: his }) => (fact.sahih
-            ? <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={his ? palette.amber : undefined} />
+            ? <SahihSaying key={at} fact={fact} names={names} palette={palette} tone={his ? palette.amber : undefined} onOpen={onOpen} hint={hint} />
+            : onOpen ? <OpenPart key={at} onPress={onOpen} hint={hint}><QuoteBar pieces={namePieces(fact.text, names)} palette={palette} tone={his ? palette.amber : undefined} /></OpenPart>
             : <QuoteBar key={at} pieces={namePieces(fact.text, names)} palette={palette}
               tone={his ? palette.amber : undefined} />
           ))}
@@ -252,7 +257,7 @@ export function PersonNames({ person, palette, others = true, line: lined = true
   );
 }
 
-export function PersonHero({ person, palette, linked: asked }: { person: AppPerson; palette: Palette; linked?: boolean }) {
+export function PersonHero({ person, palette, linked: asked, onOpen }: { person: AppPerson; palette: Palette; linked?: boolean; onOpen?: () => void }) {
   const linked = useLinked(asked);
   const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
   const kunya = either(person.kunya.map(fact => kunyaName(fact.text)));
@@ -265,8 +270,13 @@ export function PersonHero({ person, palette, linked: asked }: { person: AppPers
       saves={{ kind: 'person', item: person.slug, text: sentenceName(person) }}
       row={linked && person.fullName && <IconButton name="النسب" Icon={FEATURE_ICON.nasab} label={f ? 'شجرة نسبها، وقارنها بغيرها' : 'شجرة نسبه، وقارنه بغيره'} onPress={tree} />}>
       <View style={{ padding: 16, paddingBottom: 14, gap: 10 }}>
-        <PersonNames person={person} palette={palette} />
-        {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
+        {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`} style={{ gap: 10 }}>
+          <PersonNames person={person} palette={palette} />
+          {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
+        </OpenPart> : <>
+          <PersonNames person={person} palette={palette} />
+          {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
+        </>}
         {laqabs.length + person.titles.length > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {laqabs.map(laqab => <Chip key={laqab} label={laqab} on={false} small role="text" accessibilityLabel={`لقب${suffixOf(person)} ${laqab}`} palette={palette} />)}
@@ -277,7 +287,8 @@ export function PersonHero({ person, palette, linked: asked }: { person: AppPers
           </View>
         )}
       </View>
-      <FactCells cells={personCells(person, true)} palette={palette} />
+      {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`}><FactCells cells={personCells(person, true)} palette={palette} /></OpenPart>
+        : <FactCells cells={personCells(person, true)} palette={palette} />}
     </SharedCard>
   );
 }
@@ -414,6 +425,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
     {hasTarjama(person.entry) && (
       <Part head={head} n={++n} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry)]} onSpot={onSpot}
+        press={{ onPress: () => goTo({ pathname: '/tarjama', params: { slug: person.slug } }), hint: f ? 'يفتح ترجمتها' : 'يفتح ترجمته' }}
         row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={() => goTo({ pathname: '/tarjama', params: { slug: person.slug } })} />}>
         <TarjamaCard slug={person.slug} palette={palette} />
       </Part>

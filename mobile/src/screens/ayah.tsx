@@ -14,6 +14,7 @@ import OpenButton from '@/ui/OpenButton';
 import PostHead from '@/ui/PostHead';
 import { CardWithRow } from '@/ui/Card';
 import FactCells from '@/ui/FactCells';
+import OpenPart from '@/ui/OpenPart';
 import QuoteBar from '@/ui/QuoteBar';
 import { sourcesOf } from '@/ui/SourceLine';
 import type { Source } from '@/ui/sourceSlot';
@@ -53,7 +54,7 @@ import SaveButton, { type Saves } from '@/ui/SaveButton';
 import { reportSource } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
 import { storyMap } from '@shared/quran/prophets/story';
-import { CompareBody, TafsirPassage } from '@/components/AyahPreviewSheet';
+import { CompareBody, TafsirPassage, tafsirSources } from '@/components/AyahPreviewSheet';
 import { BalaghaBody, type BalaghaBook } from '@/components/BalaghaSheet';
 import { WordMeanings, useWordMeanings } from '@/components/GharibSheet';
 import { IrabBody } from '@/components/IrabSheet';
@@ -118,15 +119,17 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, palett
           <IconButton name="شارك" Icon={Send} label="شارك" onPress={() => shareAyah(key, palette, note)} />
         </>}>
         <View style={{ padding: 12 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></View>
-        <FactCells palette={palette} cells={[
-          { key: 'surah', label: 'السورة', readings: [{ value: surahName(surah) }] },
-          { key: 'ayah', label: 'الآية', readings: [{ value: num(number), note: `من ${num(ayahCounts.get(surah) ?? number)}` }] },
-          { key: 'juz', label: 'الجزء', readings: [{ value: num(juzOf(key)) }] },
-          { key: 'page', label: 'الصفحة', readings: [{ value: num(pageOfAyah(key) ?? 0) }] },
-        ]} />
+        <OpenPart onPress={() => openMushaf(key)} hint={`يفتح ${title} في المصحف`}>
+          <FactCells palette={palette} cells={[
+            { key: 'surah', label: 'السورة', readings: [{ value: surahName(surah) }] },
+            { key: 'ayah', label: 'الآية', readings: [{ value: num(number), note: `من ${num(ayahCounts.get(surah) ?? number)}` }] },
+            { key: 'juz', label: 'الجزء', readings: [{ value: num(juzOf(key)) }] },
+            { key: 'page', label: 'الصفحة', readings: [{ value: num(pageOfAyah(key) ?? 0) }] },
+          ]} />
+        </OpenPart>
       </CardWithRow>
       {note ? (
-        <Part Icon={NotebookPen} title="ما دوّنته" palette={palette} open={() => onNote(key)} label="عدّل ما دوّنته">
+        <Part Icon={NotebookPen} title="ما دوّنته" palette={palette} open={() => onNote(key)} label="عدّل ما دوّنته" press>
           <Text style={{ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' }}>{note}</Text>
         </Part>
       ) : null}
@@ -145,14 +148,14 @@ function SidewaysSection({ id, children }: { id: AyahSection['id']; children: Re
   return SWIPES_ITSELF.has(id) ? <HoldPagerWhileTouched>{children}</HoldPagerWhileTouched> : children;
 }
 
-function Part({ Icon, title, sub, open, label, more = true, uncut = false, source, saves, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
-  more?: boolean; uncut?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
+function Part({ Icon, title, sub, open, label, more = true, uncut = false, press = false, source, saves, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
+  more?: boolean; uncut?: boolean; press?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
   const button = open && <OpenButton label={label} onPress={open} />;
   const save = saves && savable(saves.kind, saves.item) ? <SaveButton saves={saves} /> : undefined;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open && !uncut} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open && !uncut} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }
@@ -179,9 +182,9 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const { passage } = section;
       const run = passage.from === passage.to ? num(passage.from) : `${num(passage.from)}–${num(passage.to)}`;
       return (
-        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير في الكتاب"
+        <Part {...common} Icon={FEATURE_ICON.tafsir} title="التفسير" sub={`تفسير السعدي · ${surahName(surah)} ${run}`} label="التفسير في الكتاب" press source={tafsirSources(passage)}
           open={() => openBookAt('sadi', ayah)} saves={{ kind: 'note-tafsir', item: ayah, text: `تفسير السعدي: ${surahName(surah)} ${run}` }}>
-          <TafsirPassage ayah={ayah} palette={palette} />
+          <QuoteBar palette={palette}><TafsirPassage inline ayah={ayah} palette={palette} selectable={false} /></QuoteBar>
         </Part>
       );
     }
@@ -195,7 +198,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return (
         <Part {...common} Icon={FEATURE_ICON.qiraat} title="القراءات" sub="القراءات العشر" label="القراءات في صفحتها" more={false} open={() => goTo({ pathname: '/qiraat', params: { ayah } })}
           saves={{ kind: 'note-qiraat', item: ayah, text: `القراءات: ${ayahName(ayah)}` }}>
-          <QiraatPlace ayah={ayah} palette={palette} />
+          <QiraatPlace ayah={ayah} palette={palette} onOpen={() => goTo({ pathname: '/qiraat', params: { ayah } })} hint="يفتح القراءات في صفحتها" />
         </Part>
       );
     case 'trees':
@@ -254,7 +257,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       return (
         <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold} saves={saves}
           source={[...sourcesOf(entry?.length ? factSources(entry, true) : []), ...(story ? reportSource(story, drawnReport(story)) : [])]}>
-          <SiraBody story={section.story} palette={palette} inset={0} />
+          <SiraBody story={section.story} palette={palette} inset={0} onOpen={openTold} />
         </Part>
       );
     }
@@ -263,7 +266,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
       const facts = person?.ayat.filter(each => each.value === ayah) ?? [];
       if (!person || !facts.length) return null;
       return (
-        <Part {...common} Icon={FEATURE_ICON.person} title={section.kind === 'REVEALED_ABOUT' ? 'فيمن نزلت' : 'في التراجم'} sub={personName(person)}
+        <Part {...common} Icon={FEATURE_ICON.person} title={section.kind === 'REVEALED_ABOUT' ? 'فيمن نزلت' : 'في التراجم'} sub={personName(person)} press
           label={`افتح ${sentenceName(person)}`} open={() => openPerson(person.slug)} source={sourcesOf(factSources(facts, true))}>
           {facts.map(fact => (
             <QuoteBar key={fact.text} palette={palette}>

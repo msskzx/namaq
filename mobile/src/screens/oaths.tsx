@@ -18,6 +18,7 @@ import { readAyah } from '@/lib/openReader';
 import { usePalette, type Palette } from '@/lib/theme';
 import OathWords from '@/components/OathWords';
 import IconButton from '@/ui/IconButton';
+import OpenPart from '@/ui/OpenPart';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import Tabs from '@/ui/Tabs';
 import Chip from '@/ui/Chip';
@@ -44,10 +45,10 @@ function OathCard({ oath, palette }: { oath: OathView; palette: Palette }) {
   const quotes = OATH_QUOTES[oath.id];
   return (
     <View style={{ gap: 2 }}>
-      <View style={{ paddingHorizontal: 4 }}>
+      <OpenPart onPress={() => readAyah(oath.id)} hint={`يفتح ${place} في المصحف`} style={{ paddingHorizontal: 4 }}>
         <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700', color: palette.ink }}>{place}</Text>
         {oath.who && <Text style={{ color: palette.muted, fontSize: 14 }}>{oath.who}</Text>}
-      </View>
+      </OpenPart>
       <SharedCard palette={palette} pad={[6, 14]} source={[...(quotes ? [{ line: citesOf(quotes), quotes, editions: editionsOf(quotes) }] : []), ...sourcesOf([mushafSource(oath.id)])]}
         lead={<IconButton name="المصحف" Icon={FEATURE_ICON.mushaf} label={`افتح ${place} في المصحف`} onPress={() => readAyah(oath.id)} />}
         shareHead={<ShareHead title={place} sub={oath.who} palette={palette} />} shareLabel={`شارك ${place}`} saves={{ kind: 'oath', item: oath.id, text: place }}>

@@ -206,10 +206,8 @@ export function RahmanCard({ palette, width, onPress, sources = false, bleed = f
   const box = Math.min(width * CARD_RATIO, screen * CARD_MOST_OF_SCREEN);
   const cover = (
     <ForcePalette value={RAHMAN_PAPER}>
-      <View style={{ width, height: box, overflow: 'hidden', backgroundColor: RAHMAN_PAPER.paper, alignItems: 'center', justifyContent: 'center', direction: 'rtl' }}>
-        <View style={{ width: BLOCK_W, gap: BLOCK_GAP, transform: [{ scale: width / PAGE_W }] }}>
-          {SECTIONS()[0].blocks.map((block, i) => <RahmanBlockView key={i} block={block} live={false} />)}
-        </View>
+      <View style={{ width, height: box, overflow: 'hidden', backgroundColor: RAHMAN_PAPER.paper, alignItems: 'center', direction: 'rtl' }}>
+        <RahmanCover width={width} />
       </View>
     </ForcePalette>
   );

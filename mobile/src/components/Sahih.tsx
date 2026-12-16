@@ -14,6 +14,7 @@ import Folded from '@/ui/Folded';
 import Reference from '@/ui/Reference';
 import Button from '@/ui/Button';
 import TapRow from '@/ui/TapRow';
+import OpenPart from '@/ui/OpenPart';
 import FactCells from '@/ui/FactCells';
 import BarStrip from '@/ui/BarStrip';
 import Ring from '@/ui/Ring';
@@ -36,23 +37,23 @@ const pagesName = (pages: number[]) => (pages.length > 1 ? `ص ${num(pages[0])}�
 
 export const sahihPage = (book: SahihIndex, shamela: number) => `https://shamela.ws/book/${book.shamela}/${shamela}`;
 
-export function SahihRouteView({ book, n, route, palette, big }: { book: SahihIndex; n: number; route: SahihRoute; palette: Palette; big?: boolean }) {
+export function SahihRouteView({ book, n, route, palette, big, selectable = true }: { book: SahihIndex; n: number; route: SahihRoute; palette: Palette; big?: boolean; selectable?: boolean }) {
   const { chain, words } = routeWords(book.slug, n, route);
   const place = `${sahihName(book, n, num, route.route)}، ج ${num(route.volume)}، ${pagesName(route.pages)}`;
   return (
     <View style={{ gap: 10 }}>
-      <SahihWords chain={chain} words={words} touching palette={palette} big={big} />
+      <SahihWords chain={chain} words={words} touching palette={palette} big={big} selectable={selectable} />
       <Reference sources={[{ line: book.title, places: [place], editions: [book.edition], quotes: [{ text: '', cite: place, url: sahihPage(book, route.shamela) }] }]} palette={palette} />
     </View>
   );
 }
 
-export function SahihWords({ chain, words, touching = false, palette, big }: { chain?: Passage; words: Passage | readonly Passage[]; touching?: boolean; palette: Palette; big?: boolean }) {
+export function SahihWords({ chain, words, touching = false, palette, big, selectable = true }: { chain?: Passage; words: Passage | readonly Passage[]; touching?: boolean; palette: Palette; big?: boolean; selectable?: boolean }) {
   return (
     <Text style={body(palette, big)}>
-      {chain ? <Preserved passage={chain} quran={palette.quote} style={{ color: palette.muted }} /> : null}
+      {chain ? <Preserved passage={chain} quran={palette.quote} selectable={selectable} style={{ color: palette.muted }} /> : null}
       {chain && !touching ? ' ' : null}
-      <Preserved passage={words} quran={palette.quote} />
+      <Preserved passage={words} quran={palette.quote} selectable={selectable} />
     </Text>
   );
 }
@@ -71,11 +72,12 @@ export function SahihHead({ book, n, also = [], palette }: { book: SahihIndex; n
   </>;
 }
 
-export function SahihHadithView({ book, hadith, palette }: { book: SahihIndex; hadith: SahihHadith; palette: Palette }) {
+export function SahihHadithView({ book, hadith, palette, onOpen, hint }: { book: SahihIndex; hadith: SahihHadith; palette: Palette; onOpen?: () => void; hint?: string }) {
   const [first, ...rest] = hadith.routes;
   return (
     <View style={{ gap: 12 }}>
-      <SahihRouteView book={book} n={hadith.n} route={first} palette={palette} big />
+      {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح الحديث'}><SahihRouteView book={book} n={hadith.n} route={first} palette={palette} big selectable={false} /></OpenPart>
+        : <SahihRouteView book={book} n={hadith.n} route={first} palette={palette} big />}
       {rest.length > 0 && (
         <Folded credit={`طرق أخرى عند ${book.slug === 'muslim' ? 'مسلم' : 'البخاري'} (${num(rest.length)})`} palette={palette}>
           {rest.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} />)}

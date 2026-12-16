@@ -27,8 +27,7 @@ import SeaArt from './scenes/SeaArt';
 import { ambience, LOOK, NIGHT_STEP } from './scenes/seaShots';
 import { useAmbience } from '@/lib/hooks/useAmbience';
 import { sceneSounds } from '@/lib/settings';
-import SeaThumb, { useSceneWords } from './scenes/SeaThumb';
-import SeaCover from './scenes/SeaCover';
+import SeaCover, { useSceneWords } from './scenes/SeaCover';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 
@@ -271,7 +270,7 @@ export function DarkSeaCard({ palette, onPress, cover = false, bleed = false }: 
       </View>
     </View>
     : <View style={{ gap: 10 }}>
-      {picture(<SeaThumb place={darkSeaName()} />)}
+      {picture(<SeaCover thumb place={darkSeaName()} />)}
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingHorizontal: side }}>
         <Icon size={22} color={palette.ink} style={{ marginTop: 6 }} />
         <View style={{ flex: 1, gap: 2 }}>

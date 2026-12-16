@@ -7,6 +7,7 @@ import YearRuler, { stopTitle } from './battles/YearRuler';
 import { Text } from '@/ui/Text';
 import Svg, { Circle } from 'react-native-svg';
 import TapRow from '@/ui/TapRow';
+import OpenPart from '@/ui/OpenPart';
 import { MIN_TAP } from '@/ui/tapSize';
 import Card from '@/ui/Card';
 import Chip from '@/ui/Chip';
@@ -152,12 +153,14 @@ function LifeYears({ items, palette, linked, marked }: { items: LifeItem[]; pale
   );
 }
 
-export default function LifeTimeline({ items, palette, inCard = false, compact = false, linked: asked, marked }: {
+export default function LifeTimeline({ items, palette, inCard = false, compact = false, linked: asked, marked, onOpen, hint }: {
   items: LifeItem[]; palette: Palette;
   inCard?: boolean;
   compact?: boolean;
   linked?: boolean;
   marked?: string;
+  onOpen?: () => void;
+  hint?: string;
 }) {
   const linked = useLinked(asked);
   const [filter, setFilter] = useState<number | undefined>();
@@ -167,15 +170,8 @@ export default function LifeTimeline({ items, palette, inCard = false, compact =
   const picked = filter === undefined ? undefined : filters[filter];
   const on = (item: LifeItem) => !picked || picked.kinds.includes(item.kind) || item.kind === 'own';
   const rail = lifeRail(items.filter(on));
-  return (
-    <View style={{ gap: 12 }}>
-      <Strip items={items} on={on} palette={palette} inCard={inCard} />
-      {filters.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Chip label="الكل" on={filter === undefined} palette={palette} onPress={() => setFilter(undefined)} />
-          {filters.map((f, i) => <Chip key={f.label} label={f.label} on={filter === i} palette={palette} onPress={() => setFilter(filter === i ? undefined : i)} />)}
-        </View>
-      )}
+  const strip = <Strip items={items} on={on} palette={palette} inCard={inCard} />;
+  const rows = (
       <View>
         {rail.map((place, p) => (
           <View key={place.key} style={{ flexDirection: 'row' }}>
@@ -184,6 +180,17 @@ export default function LifeTimeline({ items, palette, inCard = false, compact =
           </View>
         ))}
       </View>
+  );
+  return (
+    <View style={{ gap: 12 }}>
+      {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح الترجمة'}>{strip}</OpenPart> : strip}
+      {filters.length > 0 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Chip label="الكل" on={filter === undefined} palette={palette} onPress={() => setFilter(undefined)} />
+          {filters.map((f, i) => <Chip key={f.label} label={f.label} on={filter === i} palette={palette} onPress={() => setFilter(filter === i ? undefined : i)} />)}
+        </View>
+      )}
+      {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح الترجمة'}>{rows}</OpenPart> : rows}
     </View>
   );
 }

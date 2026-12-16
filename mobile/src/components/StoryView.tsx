@@ -62,7 +62,13 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
     {rest.length ? (
       <View style={{ gap: 10 }}>
         <PostHead Icon={Layers} title={rest.length === 1 ? 'رواية أخرى في الكتاب' : 'روايات أخرى في الكتاب'} palette={palette} />
-        {rest.map((report, i) => <CardWithRow key={`${report.url} ${i}`} palette={palette} pad={16} gap={0} source={reportSource(report)} lead={<HadithOpen report={report} />}><Report report={report} palette={palette} plain /></CardWithRow>)}
+        {rest.map((report, i) => {
+          const hadith = reportHadith(report);
+          return <CardWithRow key={`${report.url} ${i}`} palette={palette} pad={16} gap={0} source={reportSource(report)} lead={<HadithOpen report={report} />}
+            onPress={hadith ? () => openSahih(hadith.book, hadith.n) : undefined} accessibilityHint={hadith ? `يفتح ${report.cite}` : undefined}>
+            <Report report={report} palette={palette} plain selectable={!hadith} />
+          </CardWithRow>;
+        })}
       </View>
     ) : null}
   </>;

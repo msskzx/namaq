@@ -14,7 +14,7 @@ import { pairsOfAyah, treePiecesOfAyah } from '@/lib/ayahPreview';
 import PairPost from './PairPost';
 import { BOTH_KINDS_LIST } from '@/lib/branchList';
 import { surahName } from '@/lib/compare';
-import { openIntent, openTreesOf } from '@/lib/ways';
+import { openBookAt, openIntent, openTreesOf } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import TreeIcon from './TreeIcon';
 import TreePost from './TreePost';
@@ -62,14 +62,15 @@ export function PreviewBody({ preview, onClose, palette }: { preview: Preview; o
 
 export const tafsirSources = (passage: TafsirPassageData) => sourcesOf([{ ...sadiSource(passage), edition: tafsirSadiCredit(passage) }]);
 
-export function TafsirPassage({ ayah, palette, onClose, inline = false }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean }) {
+export function TafsirPassage({ ayah, palette, onClose, inline = false, selectable = true }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; selectable?: boolean }) {
   const passage = useMemo(() => tafsirSadiOf(ayah), [ayah]);
   if (!passage) return null;
-  if (inline) return <SadiText ayah={ayah} palette={palette} />;
+  if (inline) return <SadiText ayah={ayah} palette={palette} selectable={selectable} />;
   return (
     <CardWithRow palette={palette} pad={[10, 14]} lead={<OpenInBook lead book="sadi" ayah={ayah} onClose={onClose} palette={palette} />}
+      onPress={onClose ? () => { onClose(); openBookAt('sadi', ayah); } : undefined} accessibilityHint={onClose ? 'يقرأ التفسير في الكتاب' : undefined}
       source={tafsirSources(passage)}>
-      <QuoteBar palette={palette}><SadiText ayah={ayah} palette={palette} /></QuoteBar>
+      <QuoteBar palette={palette}><SadiText ayah={ayah} palette={palette} selectable={!onClose} /></QuoteBar>
     </CardWithRow>
   );
 }
@@ -79,6 +80,6 @@ export function CompareBody({ ayah, palette, onClose }: { ayah: string; palette:
   return <View style={{ gap: 14 }}>{pairs.map(pair => <PairPost key={pair.id} pair={pair} onLeave={onClose} palette={palette} />)}</View>;
 }
 
-function SadiText({ ayah, palette }: { ayah: string; palette: Palette }) {
-  return <Preserved passage={sadiPassages(ayah)} between={'\n'} quran={palette.quote} style={{ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 2 }} />;
+function SadiText({ ayah, palette, selectable = true }: { ayah: string; palette: Palette; selectable?: boolean }) {
+  return <Preserved passage={sadiPassages(ayah)} between={'\n'} quran={palette.quote} selectable={selectable} style={{ color: palette.ink, fontSize: 19, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 2 }} />;
 }
