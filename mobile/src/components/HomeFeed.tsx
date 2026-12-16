@@ -1935,7 +1935,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
     const kind = bookmarkKind(item);
     const irab = kind === 'card' ? savedCardOf(item.id) : null;
     if (irab?.kind === 'irab-word') return irabWordInFeed(irab.item, shownIds, key => {
-      const note = noteBody('irab', key, day, ayahMushafWords(key));
+      const note = noteBody('irab', key, seedDay, ayahMushafWords(key));
       return note && 'word' in note ? note.word : undefined;
     });
     if (kind === 'card') return [...shownIds].some(id => { const at = id.indexOf(':'); return at > 0 && cardMenuSaveId(id.slice(0, at), id.slice(at + 1)) === item.id; });
