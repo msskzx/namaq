@@ -32,7 +32,7 @@ try {
   for (const font of INK_FONTS) {
     const words = wordsOf(font.corpus, word => !font.skip || !font.skip.test(word));
     const bytes = [...readFileSync(join(repo, font.file))];
-    reach[font.family] = await page.evaluate(async ({ bytes, words, size }) => {
+    reach[font.role] = await page.evaluate(async ({ bytes, words, size }) => {
       const face = new FontFace('measured', new Uint8Array(bytes));
       await face.load();
       document.fonts.add(face);
@@ -55,9 +55,9 @@ try {
       document.fonts.delete(face);
       return { ascent: line.fontBoundingBoxAscent / size, descent: line.fontBoundingBoxDescent / size, above: Math.ceil(above) / size, below: Math.ceil(below) / size, right: Math.ceil(right) / size, left: Math.ceil(left) / size, words: words.length };
     }, { bytes, words, size: MEASURE_SIZE });
-    console.log(font.family, reach[font.family]);
+    console.log(font.family, reach[font.role]);
   }
-  const lines = Object.entries(reach).map(([family, { words, ...sides }]) => `  '${family}': ${JSON.stringify(sides).replaceAll('"', '').replaceAll(':', ': ').replaceAll(',', ', ').replace('{', '{ ').replace('}', ' }')},`);
+  const lines = Object.entries(reach).map(([role, { words, ...sides }]) => `  ${role}: ${JSON.stringify(sides).replaceAll('"', '').replaceAll(':', ': ').replaceAll(',', ', ').replace('{', '{ ').replace('}', ' }')},`);
   writeFileSync(new URL('../src/lib/inkReach.ts', import.meta.url), `export const INK_FONTS_FINGERPRINT = '${fontsFingerprint()}';\n\nexport const INK_REACH = {\n${lines.join('\n')}\n} as const;\n`);
 } finally {
   await browser.close();

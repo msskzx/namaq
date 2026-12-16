@@ -4,7 +4,7 @@ import { UI_FONT, UI_FONT_BOLD } from '@/lib/theme';
 import { textDirection } from '@/lib/rtl';
 import { UI_SCALE } from '@shared/quran/compareCardLook';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
-import { inkFor, inkHitSlop, textBox, type Ink } from '@/ui/inkRoom';
+import { inkFor, inkHitSlop, measuresWithoutRoom, textBox, type Ink } from '@/ui/inkRoom';
 
 export { UI_SCALE };
 const DEFAULT_SIZE = 14;
@@ -35,8 +35,6 @@ function inkOf(flat: TextStyle, scales: boolean): Ink | null {
   return NATIVE ? inkFor(flat, scales ? PixelRatio.getFontScale() : 1) : null;
 }
 
-const nativeOnly = (props: Record<string, unknown>) => props;
-
 function inMushafOrder(children: ReactNode): ReactNode {
   if (typeof children === 'string') return mushafMarkOrder(children);
   if (Array.isArray(children)) return children.map(inMushafOrder);
@@ -44,12 +42,29 @@ function inMushafOrder(children: ReactNode): ReactNode {
   return children;
 }
 
-function RootText({ style, children, onLayout, ...props }: ComponentProps<typeof NativeText>) {
+type Held = ComponentProps<typeof NativeText>['ref'];
+type Host = NonNullable<Parameters<Extract<NonNullable<Held>, (instance: never) => unknown>>[0]>;
+
+function hand(ref: Held, host: Host): () => void {
+  if (typeof ref === 'function') {
+    const cleanup = ref(host);
+    return typeof cleanup === 'function' ? cleanup : () => { ref(null as never); };
+  }
+  if (ref) ref.current = host;
+  return () => { if (ref) ref.current = null as never; };
+}
+
+function RootText({ style, children, onLayout, ref, ...props }: ComponentProps<typeof NativeText>) {
   const flat = StyleSheet.flatten(style) ?? {};
   const ink = inkOf(flat, props.allowFontScaling !== false);
   const placed = [style, textDirection(flat, NATIVE), ink?.style];
+  const slop: Record<string, unknown> = ink ? { hitSlop: inkHitSlop(ink.room) } : {};
+  const held = NATIVE ? (host: Host) => {
+    measuresWithoutRoom(host, ink?.room ?? null);
+    return hand(ref, host);
+  } : ref;
   return (
-    <NativeText selectable={false} {...props} {...(ink ? nativeOnly({ hitSlop: inkHitSlop(ink.room) }) : null)} style={placed}
+    <NativeText selectable={false} {...props} {...slop} ref={held} style={placed}
       onLayout={ink && onLayout ? event => onLayout(textBox(event, ink.room)) : onLayout}>{children}</NativeText>
   );
 }

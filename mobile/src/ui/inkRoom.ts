@@ -1,5 +1,6 @@
 import type { Insets, LayoutChangeEvent, TextStyle } from 'react-native';
 import { INK_REACH } from '../lib/inkReach';
+import { FONT_ROLE } from '../lib/fonts';
 
 export type Reach = { ascent: number; descent: number; above: number; below: number; left: number; right: number };
 export type Room = { top: number; bottom: number; left: number; right: number };
@@ -9,7 +10,8 @@ const RN_DEFAULT_SIZE = 14;
 const NO_ROOM: Room = { top: 0, bottom: 0, left: 0, right: 0 };
 
 export function reachOf(family: string | undefined): Reach | undefined {
-  return family ? REACH[family] : undefined;
+  const role = family ? FONT_ROLE[family] : undefined;
+  return role ? REACH[role] : undefined;
 }
 
 export function inkRoom(reach: Reach, size: number, lineHeight?: number): Room {
@@ -74,4 +76,33 @@ export function inkHitSlop(room: Room): Insets {
 export function textBox(event: LayoutChangeEvent, room: Room): LayoutChangeEvent {
   const { x, y, width, height } = event.nativeEvent.layout;
   return { ...event, nativeEvent: { ...event.nativeEvent, layout: { x: x + room.left, y: y + room.top, width: width - room.left - room.right, height: height - room.top - room.bottom } } };
+}
+
+type Measured = (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void;
+type Placed = (left: number, top: number, width: number, height: number) => void;
+type Measurable = {
+  measure?: (done: Measured) => void;
+  measureInWindow?: (done: Placed) => void;
+  measureLayout?: (relativeTo: unknown, done: Placed, failed?: () => void) => void;
+};
+
+const roomOf = new WeakMap<object, Room>();
+const shrink = (room: Room, x: number, y: number, width: number, height: number) =>
+  [x + room.left, y + room.top, width - room.left - room.right, height - room.top - room.bottom] as const;
+
+export function measuresWithoutRoom(host: object, room: Room | null) {
+  const had = roomOf.has(host);
+  roomOf.set(host, room ?? NO_ROOM);
+  if (had || !room || !Object.isExtensible(host)) return;
+  const own = host as Measurable;
+  const { measure, measureInWindow, measureLayout } = own;
+  const now = () => roomOf.get(host) ?? NO_ROOM;
+  if (measure) {
+    own.measure = done => measure.call(host, (x, y, width, height, pageX, pageY) => {
+      const [left, top, w, h] = shrink(now(), x, y, width, height);
+      done(left, top, w, h, pageX + now().left, pageY + now().top);
+    });
+  }
+  if (measureInWindow) own.measureInWindow = done => measureInWindow.call(host, (x, y, width, height) => done(...shrink(now(), x, y, width, height)));
+  if (measureLayout) own.measureLayout = (relativeTo, done, failed) => measureLayout.call(host, relativeTo, (x, y, width, height) => done(...shrink(now(), x, y, width, height)), failed);
 }
