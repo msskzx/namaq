@@ -4,10 +4,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_FIRST, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
+import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_FIRST, PROPHET_NASAB, PROPHET_STAGGER, filmTime, RADI, RECORDING_START, ROOTS, SCENE_END, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarHadithWords } from '@shared/scenes/umarText';
 import { at, boxOf, Fade, FAINT, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, Word, type Box, type Frame, type When } from './umar/parts';
-import { Black, Khalifa, laterApp, laterFilm, LATER_KEYS, laterMark, RasulMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
+import { Black, Khalifa, laterApp, laterFilm, laterHolds, LATER_KEYS, laterMark, RasulMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
@@ -46,6 +46,8 @@ function filmWhen(): When {
   TITLE_AT.forEach((at, i) => { when[`t${i}`] = at; });
   for (let k = 0; k < PHRASES; k++) when[`h${k}`] = phraseAt(k, PHRASES);
   laterFilm(when);
+  for (const key of Object.keys(when)) when[key] = filmTime(when[key]);
+  laterHolds(when);
   return when;
 }
 
@@ -73,7 +75,7 @@ function appWhen(): { when: When; end: number } {
 }
 
 const FILM_WHEN = filmWhen();
-const FILM_END = SCENE_END;
+const FILM_END = filmTime(SCENE_END);
 const APP = appWhen();
 
 const rowY = (f: Frame, i: number) => { 'worklet'; return i === 0 ? f.colBottom - (UMAR_ROW * f.rowH) / 2 : f.colBottom - UMAR_ROW * f.rowH - (i - 0.5) * f.rowH; };

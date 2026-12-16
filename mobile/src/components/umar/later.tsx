@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
-import { AMIR_LINES, CREDIT, FOUR, KHALIFA_PERSONS, KHALIFA_PIECES, LATER, LATER_AT, RADI, SPEECH_END, spread, TEN, type LaterKey } from '@shared/scenes/umar';
+import { AMIR_LINES, CREDIT, FOUR, holdEnd, KHALIFA_PERSONS, KHALIFA_PIECES, LATER, LATER_AT, RADI, SPEECH_END, spread, TEN, type LaterKey } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarTextWords } from '@shared/scenes/umarText';
 import { Text } from '@/ui/Text';
 import { markedLine } from '@/lib/fonts';
@@ -18,6 +18,7 @@ const PAGES: readonly LaterPage[] = LATER;
 const PAGE = Object.fromEntries(PAGES.map(page => [page.key, page])) as Record<LaterKey, LaterPage>;
 const TEN_FLAT = TEN.flat();
 const NEVER = 1e9;
+const HOLD_SETTLE = 0.5;
 
 export const LATER_KEYS = LATER.map(page => page.key);
 
@@ -43,6 +44,11 @@ export function laterFilm(when: When) {
   when.credit = SPEECH_END + 0.3;
   when.markOut = SPEECH_END + 1.2;
   when.black = SPEECH_END + 1.8;
+}
+
+export function laterHolds(when: When) {
+  phrases(when, 'rashidun', when.rashidun + 0.75, holdEnd(0) - HOLD_SETTLE);
+  phrases(when, 'ashara', when.ashara + 0.85, holdEnd(1) - HOLD_SETTLE);
 }
 
 export function laterApp(when: When, step: (keys: string[]) => void) {

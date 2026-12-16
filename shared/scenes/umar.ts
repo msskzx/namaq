@@ -111,6 +111,21 @@ export const CREDIT = 'بصوت محمد خطاب';
 
 export const PAGE_STARTS = { family: FILM_AT.family, kunya: FILM_AT.kunya, companion: FILM_AT.companion } as const;
 export const SCENE_END = SPEECH_END + 3.2;
+
+export const HOLD = 1.5;
+const HOLD_LEAD = 0.15;
+export const HOLD_BEFORE = ['ashara', 'mahbub'] as const satisfies readonly LaterKey[];
+export const HOLD_AT = HOLD_BEFORE.map(key => LATER_AT[LATER.findIndex(page => page.key === key)][0] - HOLD_LEAD);
+export const filmTime = (at: number, hold = HOLD) => at + hold * HOLD_AT.filter(start => at >= start).length;
+export const holdEnd = (i: number, hold = HOLD) => HOLD_AT[i] + hold * (i + 1);
+export const FILM_LENGTH = filmTime(SCENE_END) - RECORDING_START;
+export const holdAudioFilter = (hold = HOLD) => {
+  const cuts = [RECORDING_START, ...HOLD_AT, SCENE_END];
+  const parts = cuts.slice(0, -1).map((from, i) => `[0:a]atrim=${from.toFixed(3)}:${cuts[i + 1].toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`);
+  const gaps = HOLD_AT.map((_, i) => `anullsrc=r=48000:cl=stereo,atrim=0:${hold.toFixed(3)}[s${i}]`);
+  const order = cuts.slice(0, -1).flatMap((_, i) => i < HOLD_AT.length ? [`[a${i}]`, `[s${i}]`] : [`[a${i}]`]);
+  return [...parts, ...gaps, `${order.join('')}concat=n=${order.length}:v=0:a=1[out]`].join(';');
+};
 const laterPages = LATER.map((page, i) => ({ name: page.title.join(' '), from: LATER_AT[i][0], to: i + 1 < LATER.length ? LATER_AT[i + 1][0] : SCENE_END }));
 export const UMAR_PAGES = [
   { name: NASAB_LABEL, from: 0, to: PAGE_STARTS.family },

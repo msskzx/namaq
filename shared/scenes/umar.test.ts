@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nasab, SPOKEN, UMAR_PAGES } from './umar';
+import { HOLD_AT, HOLD_BEFORE, LATER, LATER_AT, nasab, SPOKEN, UMAR_PAGES } from './umar';
 
 describe('the Umar scene follows the recording', () => {
   it('plays every spoken word after the one before it, so no name shows before its turn', () => {
@@ -14,5 +14,13 @@ describe('the Umar scene follows the recording', () => {
     expect(names.map(name => name.text)).toEqual(expect.arrayContaining(['عَبْدِ العُزَّى', 'عَبْدِ اللهِ']));
     for (const name of names.slice(1)) expect(name.son?.[1], name.text).toBeLessThan(name.at);
     expect(names.filter(name => name.accent).map(name => name.text)).toEqual(['عُمَرُ', 'كَعْبِ']);
+  });
+  it('cuts the audio for a silent hold only in the pause before a page, so no word is split', () => {
+    expect(HOLD_AT.length).toBeGreaterThan(0);
+    HOLD_BEFORE.forEach((key, i) => {
+      const page = LATER.findIndex(later => later.key === key);
+      expect(HOLD_AT[i]).toBeLessThan(LATER_AT[page][0]);
+      expect(HOLD_AT[i]).toBeGreaterThan(LATER_AT[page - 1].at(-1)! + 0.4);
+    });
   });
 });
