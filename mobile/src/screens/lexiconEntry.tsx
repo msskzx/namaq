@@ -55,9 +55,9 @@ export default function LexiconEntryScreen() {
             {roots.length > 0 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`الجذر: ${roots.join('، ')}`}</Text>}
           </View>
         )}
-        {shown.map((index, at) => (
+        {shown.map((index, place) => (
           <View key={index} style={{ gap: 4 }}>
-            <PostHead Icon={FEATURE_ICON.lexicon} title={at === 0 ? `المادة في ${MUKHTAR_BOOK}` : 'المادة التي تشير إليها'} palette={palette} />
+            <PostHead Icon={FEATURE_ICON.lexicon} title={place === 0 ? `المادة في ${MUKHTAR_BOOK}` : 'المادة التي تشير إليها'} palette={palette} />
             <MukhtarCard found={mukhtarEntry(index)} palette={palette} />
           </View>
         ))}

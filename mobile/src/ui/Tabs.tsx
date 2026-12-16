@@ -13,6 +13,8 @@ export type TabOption<K extends string> = { key: K; label: string; Icon?: (props
 
 type Box = { x: number; width: number; height: number };
 
+const FRAME = 1;
+
 export default function Tabs<K extends string>({ options, value, onChange, label, palette, fill = false }: {
   options: readonly TabOption<K>[]; value: K; onChange: (key: K) => void; label?: string; palette: Palette; fill?: boolean;
 }) {
@@ -37,7 +39,8 @@ export default function Tabs<K extends string>({ options, value, onChange, label
     height: tall.get(),
   }));
   const laid = (key: K) => (event: LayoutChangeEvent) => {
-    const { x, width, height } = event.nativeEvent.layout;
+    const { width, height } = event.nativeEvent.layout;
+    const x = event.nativeEvent.layout.x - FRAME;
     setBoxes(was => {
       const old = was[key];
       return old && Math.abs(old.x - x) < 1 && Math.abs(old.width - width) < 1 && Math.abs(old.height - height) < 1
@@ -46,7 +49,7 @@ export default function Tabs<K extends string>({ options, value, onChange, label
   };
   return (
     <View accessibilityRole="tablist" accessibilityLabel={label}
-      style={{ flexDirection: 'row', alignSelf: fill ? 'stretch' : 'flex-start', padding: 3, gap: 2, borderRadius: 12, borderWidth: 1, borderColor: palette.rule }}>
+      style={{ flexDirection: 'row', alignSelf: fill ? 'stretch' : 'flex-start', padding: 3, gap: 2, borderRadius: 12, borderWidth: FRAME, borderColor: palette.rule }}>
       {box ? <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 3, left: 0, borderRadius: 9, ...fillStyle(palette, true) }, pill]} /> : null}
       {options.map(({ key, label: name, Icon }) => {
         const on = key === value;
@@ -54,7 +57,7 @@ export default function Tabs<K extends string>({ options, value, onChange, label
         return (
           <Tap key={key} onPress={() => onChange(key)} onLayout={laid(key)} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={name}
             style={({ pressed }) => ({ flex: fill ? 1 : undefined, minHeight: 36, paddingVertical: 6, paddingHorizontal: 14, flexDirection: 'row', gap: 6,
-              alignItems: 'center', justifyContent: 'center', borderRadius: 9, borderWidth: 1, borderColor: 'transparent', opacity: pressed && !on ? 0.6 : 1 })}>
+              alignItems: 'center', justifyContent: 'center', borderRadius: 9, ...(box ? { borderWidth: 1, borderColor: 'transparent' } : fillStyle(palette, on)), opacity: pressed && !on ? 0.6 : 1 })}>
             {Icon && <Icon size={16} color={color} />}
             <Text style={{ fontSize: 15, color }}>{name}</Text>
           </Tap>
