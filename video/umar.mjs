@@ -69,7 +69,7 @@ async function film({ length, outro }) {
     globalThis.requestAnimationFrame = draw => waiting.push(draw);
     globalThis.drawFrame = () => { const now = performance.now(); for (const draw of waiting.splice(0)) draw(now); };
   });
-  await page.goto(`${BASE}/scene?id=umar&film=1`);
+  await page.goto(`${BASE}/scene?id=umar&film=1${flag('grid') ? '&grid=1' : ''}`);
   await page.evaluate(() => document.fonts.ready);
   await page.clock.runFor(2000);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));

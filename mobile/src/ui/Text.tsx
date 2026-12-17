@@ -1,5 +1,6 @@
 import { cloneElement, createContext, Fragment, isValidElement, useContext, type ComponentProps, type ReactNode } from 'react';
 import { PixelRatio, Platform, StyleSheet, Text as NativeText, TextInput as NativeTextInput, type StyleProp, type TextStyle } from 'react-native';
+import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import { UI_FONT, UI_FONT_BOLD } from '@/lib/theme';
 import { textDirection } from '@/lib/rtl';
 import { UI_SCALE } from '@shared/quran/compareCardLook';
@@ -54,11 +55,21 @@ function hand(ref: Held, host: Host): () => void {
   return () => { if (ref) ref.current = null as never; };
 }
 
-function RootText({ style, children, onLayout, ref, ...props }: ComponentProps<typeof NativeText>) {
+const AnimatedNative = Animated.createAnimatedComponent(NativeText);
+
+type Moving = { moving?: AnimatedStyle<TextStyle> };
+
+function RootText({ style, children, onLayout, ref, moving, ...props }: ComponentProps<typeof NativeText> & Moving) {
   const flat = StyleSheet.flatten(style) ?? {};
   const ink = inkOf(flat, props.allowFontScaling !== false);
   const placed = [style, textDirection(flat, NATIVE), ink?.style];
   const slop: Record<string, unknown> = ink ? { hitSlop: inkHitSlop(ink.room) } : {};
+  if (moving) {
+    return (
+      <AnimatedNative selectable={false} {...props} {...slop} style={[...placed, moving]}
+        onLayout={ink && onLayout ? event => onLayout(textBox(event, ink.room)) : onLayout}>{children}</AnimatedNative>
+    );
+  }
   const held = NATIVE ? (host: Host) => {
     measuresWithoutRoom(host, ink?.room ?? null);
     return hand(ref, host);
@@ -67,6 +78,11 @@ function RootText({ style, children, onLayout, ref, ...props }: ComponentProps<t
     <NativeText selectable={false} {...props} {...slop} ref={held} style={placed}
       onLayout={ink && onLayout ? event => onLayout(textBox(event, ink.room)) : onLayout}>{children}</NativeText>
   );
+}
+
+export function MovingText({ style, children, moving, ...props }: ComponentProps<typeof NativeText> & Required<Moving>) {
+  const ui = uiStyle(style, null);
+  return <Inside.Provider value={ui.role}><RootText {...props} moving={moving} style={ui.style}>{inMushafOrder(children)}</RootText></Inside.Provider>;
 }
 
 export function Text({ style, children, ...props }: ComponentProps<typeof NativeText>) {
