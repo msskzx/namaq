@@ -8,7 +8,7 @@ import { UI_FONT, UMAR_ART } from '@/lib/theme';
 
 export type When = Record<string, number>;
 export type Frame = { W: number; H: number; top: number; bottom: number; side: number; spineX: number; colRight: number; colTop: number; colBottom: number; colMid: number;
-  rowH: number; colW: number; kMax: number; big: number; umarBig: number; text: number; title: number; line: number; small: number; bigRight: number; pSpine: number; pRight: number; pStep: number;
+  rowH: number; colW: number; kMax: number; big: number; umarBig: number; text: number; title: number; line: number; small: number; bigRight: number; pSpine: number; pRight: number;
   areaL: number; areaR: number; mid: number; person: number; nameSize: number; nameRow: number; later: Record<'zuhri' | 'rashidun' | 'ashara' | 'mahbub', number>;
   quick: boolean; film: boolean; when: When; end: number };
 export type Placed = { x: number; y: number; s: number; o: number; red: number };

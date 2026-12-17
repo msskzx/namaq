@@ -22,6 +22,8 @@ const DIST = path.join(repo, 'mobile/dist-video');
 const OUT = path.join(here, 'out');
 const FILE = path.join(OUT, option('out', 'umar-scene.mp4'));
 const VOICE = option('voice', path.join(os.homedir(), 'Library/Mobile Documents/com~apple~CloudDocs/نمق/تسجيلات/عمر بن الخطاب - نسبه.m4a'));
+const STILLS = option('stills')?.split(',').map(Number);
+const BASE = option('base', `http://127.0.0.1:${PORT}`);
 const OUTRO_FADE = 0.6;
 const OUTRO_HOLD = 1.2;
 const GL = { linux: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], darwin: ['--use-angle=metal'] }[process.platform] ?? [];
@@ -49,8 +51,8 @@ async function serve() {
 }
 
 async function film({ length, outro }) {
-  const sceneEnd = Math.min(SECONDS, length);
-  const withOutro = !flag('no-outro') && SECONDS === Infinity;
+  const sceneEnd = Math.min(STILLS ? Math.max(...STILLS) + 0.1 : SECONDS, length);
+  const withOutro = !flag('no-outro') && SECONDS === Infinity && !STILLS;
   const total = sceneEnd + (withOutro ? OUTRO_FADE + OUTRO_HOLD : 0);
   const count = Math.round(total * FPS);
   console.log(`Filming ${count} frames (${total.toFixed(1)} s at ${FPS} fps).`);
@@ -67,7 +69,7 @@ async function film({ length, outro }) {
     globalThis.requestAnimationFrame = draw => waiting.push(draw);
     globalThis.drawFrame = () => { const now = performance.now(); for (const draw of waiting.splice(0)) draw(now); };
   });
-  await page.goto(`http://127.0.0.1:${PORT}/scene?id=umar&film=1`);
+  await page.goto(`${BASE}/scene?id=umar&film=1`);
   await page.evaluate(() => document.fonts.ready);
   await page.clock.runFor(2000);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
@@ -102,15 +104,21 @@ async function film({ length, outro }) {
       return image.decode();
     }, outro);
   }
-  fs.rmSync(FRAMES, { recursive: true, force: true });
-  fs.mkdirSync(FRAMES, { recursive: true });
+  if (STILLS) fs.mkdirSync(path.join(OUT, 'stills'), { recursive: true });
+  else {
+    fs.rmSync(FRAMES, { recursive: true, force: true });
+    fs.mkdirSync(FRAMES, { recursive: true });
+  }
   const began = Date.now();
   for (let i = 0; i < count; i++) {
     const time = i / FPS;
     if (time > sceneEnd && withOutro) await page.evaluate(alpha => globalThis.showOutro(alpha), Math.min(1, (time - sceneEnd) / OUTRO_FADE));
     if (i > 0) await page.clock.runFor(Math.round((i * 1000) / FPS) - Math.round(((i - 1) * 1000) / FPS));
     await page.evaluate(() => { globalThis.drawFrame(); globalThis.hideSplash(); });
-    await page.screenshot({ path: path.join(FRAMES, `${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95 });
+    if (STILLS) {
+      const still = STILLS.find(at => Math.round(at * FPS) === i);
+      if (still !== undefined) await page.screenshot({ path: path.join(OUT, 'stills', `${option('out', 'umar')}-${still}.png`), scale: 'css' });
+    } else await page.screenshot({ path: path.join(FRAMES, `${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95 });
     if (i % (FPS * 5) === 0) console.log(`  ${time.toFixed(0)} s of ${total.toFixed(0)} (${((Date.now() - began) / 1000).toFixed(0)} s so far)`);
   }
   await browser.close();
@@ -136,6 +144,11 @@ function encode(total, audioFilter) {
 fs.mkdirSync(WORK, { recursive: true });
 const scene = await sceneData();
 const TOTAL = path.join(WORK, 'total.json');
+if (STILLS) {
+  if (!option('base')) await serve();
+  await film(scene);
+  process.exit(0);
+}
 if (!flag('encode-only')) {
   await serve();
   fs.writeFileSync(TOTAL, JSON.stringify(await film(scene)));
