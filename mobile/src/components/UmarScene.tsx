@@ -257,7 +257,7 @@ function Mark({ f, t, kunyaW, umar, sahib, adawi, later }: { f: Frame; t: Shared
     const box = umar.get();
     if (box.w > 0) { x = mix(x, box.x, travel); y = mix(y, box.y + box.h * 0.8, travel); w = mix(w, box.w, travel); }
     const next = laterMark(f, now, later, x, y, w);
-    return { left: next.x, top: next.y, width: next.w, height: h, opacity: tall > 0 ? next.fade : 0 };
+    return { left: next.x, top: next.y, width: Math.max(2, next.w), height: Math.max(2, h) };
   });
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', backgroundColor: UMAR_ART.red }, style]} />;
 }

@@ -57,7 +57,6 @@ export function laterFilm(when: When) {
   phrases(when, 'ashara', when.aB + 0.3, when.mahbub - 0.12);
   phrases(when, 'mahbub', when.mahbub + 0.4, SPEECH_END - 0.2);
   when.credit = SPEECH_END + 0.3;
-  when.markOut = SPEECH_END + 1.2;
   when.black = SPEECH_END + 1.8;
 }
 
@@ -83,7 +82,6 @@ export function laterApp(when: When, step: (keys: string[]) => void) {
   title('mahbub');
   text('mahbub');
   step(['credit']);
-  step(['markOut']);
   when.black = NEVER;
 }
 
@@ -150,7 +148,7 @@ function DropLine({ f, t, boxes, index }: { f: Frame; t: SharedValue<number>; bo
     const grow = on(f, now, `l${index}`, 0.35) * (1 - on(f, now, 'amir', 0.35));
     return { left: pieceX(f, boxes, index) - 1, top: g.start, height: Math.max(0, reach * grow), opacity: boxes.pieces.get()[index].w > 0 ? 1 : 0 };
   });
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 2, backgroundColor: index === 0 ? UMAR_ART.red : UMAR_ART.ink }, style]} />;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 2, backgroundColor: UMAR_ART.ink }, style]} />;
 }
 
 function Person({ f, t, boxes, index, when, children }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; index: number; when: string; children: React.ReactNode }) {
@@ -455,24 +453,21 @@ export function laterMark(f: Frame, now: number, boxes: LaterBoxes, x: number, y
   const titles = boxes.titles.get();
   const steps: [string, Box, number][] = [
     ['khalifa', khalifaBox(f, boxes), khalifa],
-    ['amir', boxes.zuhri.get(), khalifa],
+    ['amir', boxes.amir.get(), khalifa],
     [ZUHRI_UMAR, boxes.zuhri.get(), khalifa],
-    ['rashidunT2', titles[0], virtues],
+    ['rashidun', titles[0], virtues],
     ['rUmar', tenBox(f, now, boxes, titleH), virtues],
-    ['asharaT2', titles[1], virtues],
+    ['ashara', titles[1], virtues],
     [ASHARA_UMAR, boxes.ashara.get(), virtues],
+    ['mahbub', titles[2], virtues],
     [MAHBUB_UMAR, boxes.mahbub.get(), virtues],
   ];
-  let seen = 1;
   for (const [key, box, offset] of steps) {
     if (box.w <= 0) continue;
     const k = on(f, now, key, 0.7);
-    seen *= Math.max(0, Math.abs(2 * k - 1) * 2 - 1);
     x = mix(x, box.x, k);
     y = mix(y, box.y + box.h * 0.8 + offset, k);
     w = mix(w, box.w, k);
   }
-  const between = Math.max(0, on(f, now, 'amir', 0.3) - on(f, now, ZUHRI_UMAR, 0.3)) + Math.max(0, on(f, now, 'rashidun', 0.3) - on(f, now, 'rashidunT2', 0.3))
-    + Math.max(0, on(f, now, 'mahbub', 0.3) - on(f, now, MAHBUB_UMAR, 0.3));
-  return { x, y, w, fade: seen * (1 - between) * (1 - on(f, now, 'markOut', 0.8)) };
+  return { x, y, w };
 }
