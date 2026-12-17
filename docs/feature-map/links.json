@@ -3830,7 +3830,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 414,
+  "line": 442,
   "owner": "UmarScene",
   "key": "onPress",
   "label": "رجوع",
@@ -4800,7 +4800,7 @@
  },
  {
   "file": "mobile/src/screens/lexiconEntry.tsx",
-  "line": 75,
+  "line": 74,
   "owner": "LexiconEntryScreen",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
