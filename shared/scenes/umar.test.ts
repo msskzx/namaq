@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import peopleData from '../data/tarajim/people.json';
-import { KHALIFA_PERSONS, nasab, PROPHET_NASAB, SIYAR_PAGES, SPOKEN, TEN, UMAR_PAGES } from './umar';
+import { KHALIFA_PERSONS, LATER, nasab, PROPHET_NASAB, SIYAR_PAGES, SPOKEN, TEN, UMAR_PAGES } from './umar';
 
 describe('the Umar scene follows the recording', () => {
   it('plays every spoken word after the one before it, so no name shows before its turn', () => {
@@ -50,5 +50,16 @@ describe("the Umar scene's names carry al-Dhahabi's vowels or none (owner 2026-1
       else if (name === nasab()[0].text) expect(witness.has(stem(name)), name).toBe(true);
       else expect(name, `${name}: his Siyar line has no vowels, so neither does the scene`).toBe(bare(name));
     }
+  });
+});
+
+describe("the Umar scene's grades are the book's", () => {
+  it('says al-Albani graded Tirmidhi 3748 sahih only because the stored page\'s notes, where the edition prints his grade, say «صحيح»', () => {
+    const tirmidhi = join(__dirname, '../../data/history/sources/sunan-al-tirmidhi-shakir');
+    const source = JSON.parse(readFileSync(join(tirmidhi, 'source.json'), 'utf8')) as { notes: string };
+    expect(source.notes).toContain("al-Albani's grading");
+    expect(readFileSync(join(tirmidhi, 'v5/648.md'), 'utf8')).toContain('٣٧٤٨ - ');
+    expect(readFileSync(join(tirmidhi, 'v5/648.notes.md'), 'utf8').trim()).toBe('صحيح');
+    expect(LATER.find(page => page.key === 'ashara')!.ref).toBe('سنن الترمذي ٣٧٤٨، وصححه الألباني');
   });
 });
