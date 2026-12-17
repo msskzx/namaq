@@ -8,6 +8,7 @@ import { usePalette } from '@/lib/theme';
 import SourceLine from '@/ui/SourceLine';
 import { DarkSeaCard, darkSeaSourceList, openDarkSea } from '@/components/DarkSea';
 import { RahmanCard, openRahman } from '@/components/RahmanScene';
+import { UmarCard, openUmar } from '@/components/UmarScene';
 import { usePageWidth } from '@/ui/column';
 
 export default function ScenesScreen() {
@@ -27,6 +28,7 @@ export default function ScenesScreen() {
           <SourceLine sources={darkSeaSourceList()} palette={palette} />
         </View>
         <RahmanCard palette={palette} width={width} bleed onPress={openRahman} sources />
+        <UmarCard palette={palette} width={width} bleed onPress={openUmar} sources />
       </ScrollView>
     </View>
   );

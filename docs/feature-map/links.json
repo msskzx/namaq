@@ -3829,6 +3829,19 @@
   "on": "every screen"
  },
  {
+  "file": "mobile/src/components/UmarScene.tsx",
+  "line": 445,
+  "owner": "UmarScene",
+  "key": "onPress",
+  "label": "رجوع",
+  "how": "goTo",
+  "route": "/scenes",
+  "opens": "مشاهد",
+  "on": [
+   "المشهد"
+  ]
+ },
+ {
   "file": "mobile/src/components/Utilities.tsx",
   "line": 383,
   "owner": "Month",
@@ -4787,7 +4800,7 @@
  },
  {
   "file": "mobile/src/screens/lexiconEntry.tsx",
-  "line": 75,
+  "line": 74,
   "owner": "LexiconEntryScreen",
   "key": "onPress",
   "label": "‹›، ‹› مرة",
@@ -5138,7 +5151,7 @@
  },
  {
   "file": "mobile/src/screens/scenes.tsx",
-  "line": 26,
+  "line": 27,
   "owner": "ScenesScreen",
   "key": "onPress",
   "label": null,
@@ -5151,7 +5164,20 @@
  },
  {
   "file": "mobile/src/screens/scenes.tsx",
-  "line": 29,
+  "line": 30,
+  "owner": "ScenesScreen",
+  "key": "onPress",
+  "label": null,
+  "how": "push",
+  "route": "/scene",
+  "opens": "المشهد",
+  "on": [
+   "مشاهد"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/scenes.tsx",
+  "line": 31,
   "owner": "ScenesScreen",
   "key": "onPress",
   "label": null,

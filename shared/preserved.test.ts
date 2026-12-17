@@ -64,6 +64,9 @@ import rahmanBuilt from './data/quran/rahmanHadith.json';
 import { STILL_IMPORT_BOOKS, STILL_QUOTE_STRINGS, STILL_REPORT_READS, STILL_ROUTE_STRINGS, STILL_RUNS, STILL_STRINGS, STILL_TEXT_READS, STILL_UNPLACED_QUOTES } from './preserved.allow';
 import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith } from './quran/scenes/rahman';
 import { kirmaniLines, rahmanHadithParts, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
+import { umarIsnad, umarTextWords } from './scenes/umarText';
+import { UMAR_TEXTS, type UmarTextKey } from './scenes/umar';
+import { buildUmarTexts } from '../scripts/scenes/umarScene';
 import type { AppMomentBattle } from './battles/battle';
 import type { SahihText } from './sahih';
 import { ENTRY_NUMBER, kunyaFacts, laqabFacts, namePassages } from './tarajimNames';
@@ -78,7 +81,7 @@ const using = (pattern: RegExp) => code.filter(file => file.path !== 'shared/boo
 
 // see docs/release-plan.md
 const READERS = ['shared/adhkar.ts', 'shared/bookReader.ts', 'shared/hadith/bayquniyya.ts', 'shared/lexicon/maqayis.ts', 'shared/lexicon/mukhtar.ts', 'shared/quran/balaghaTerms.ts', 'shared/quran/gharib.ts',
-  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tajwid/tuhfaText.ts', 'shared/tarajimNames.ts', 'shared/tarjamaText.ts'];
+  'shared/hadith/fortyText.ts', 'shared/hadith/reportText.ts', 'shared/quran/irab.ts', 'shared/quran/itqanBalagha.ts', 'shared/quran/kashshaf.ts', 'shared/quran/mutashabih/bookAnswer.ts', 'shared/quran/scenes/rahmanText.ts', 'shared/scenes/umarText.ts', 'shared/quran/tafsirSadiData.ts', 'shared/quran/wordFace.ts', 'shared/tajwid/tuhfaText.ts', 'shared/tarajimNames.ts', 'shared/tarjamaText.ts'];
 const DRAWERS = ['mobile/src/ui/Preserved.tsx'];
 const KEEPERS = ['mobile/src/lib/party.ts', 'mobile/src/lib/soloStore.ts'];
 const HIDERS = ['shared/party/rules.ts'];
@@ -429,6 +432,20 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       unit.explainedBy.forEach((item, at) => expect(sharh.explainedBy[at].texts.map(text => bookText(text.text)), unit.id).toEqual(item.texts));
     }
     expect(parts).toBeGreaterThan(0);
+  });
+
+  it("draws every text of the Umar scene word by word, each word the book's, joined back to the book's own slice", () => {
+    const built = buildUmarTexts();
+    const keys = Object.keys(UMAR_TEXTS) as UmarTextKey[];
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      const words = umarTextWords(key);
+      expect(words.map(word => bookText(word.words.text)).join(' '), key).toBe(built[key].text);
+      expect(words.filter(word => word.umar), key).toHaveLength('umar' in UMAR_TEXTS[key] ? 1 : 0);
+      const isnad = umarIsnad(key);
+      expect(isnad && bookText(isnad.text), `${key}: the whole printed isnad, as the book has it`).toBe((built[key] as { isnad?: string }).isnad);
+      if (UMAR_TEXTS[key].book !== 'siyar') expect(isnad, key).toBeDefined();
+    }
   });
 
   it("draws the Rahman scene's hadith, al-Sa'di and al-Kirmani whole, its names marked without moving a letter", () => {

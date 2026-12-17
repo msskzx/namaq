@@ -55,6 +55,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/data/quran/mutashabihQuotes.*': { built: 'quran:mutashabih-quotes' },
   'shared/data/quran/qiraat.json': { built: 'quran:qiraat' },
   'shared/data/quran/rahmanHadith.json': { built: 'quran:rahman-scene' },
+  'shared/data/scenes/umarHadith.json': { built: 'scenes:umar' },
   'shared/data/quran/recitationSizes.json': { built: 'quran:recitation-sizes' },
   'shared/data/quran/surahTopics.json': { built: 'quran:topics' },
   'shared/data/quran/surahs.json': { authored: 'surah names, ayah counts and first pages; no builder writes it' },

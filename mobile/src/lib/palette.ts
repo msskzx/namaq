@@ -87,6 +87,7 @@ export const RAHMAN_PAPER: Palette = { ...light, paper: '#f3ead8', paperDeep: '#
   rule: '#cdbd9c', accent: '#9e3f2a', accentFill: '#9e3f2a', amber: '#785c36', phases: ['#426578', '#7e5b1d', '#783d49', '#506449', '#665177'],
   slots: ['#426578', '#596641', '#665177', '#785c36'] };
 export const RAHMAN_ART = { table: '#2a2724', frame: '#b9a888', title: '#8a5a2e', mark: '#d9ccb2', lit: '#2f6b5e' } as const;
+export const UMAR_ART = { ground: '#121212', ink: '#f2f0eb', mute: '#8d8a84', red: '#e2483d' } as const;
 
 export const SHADE = {
   scrim: 'rgba(0,0,0,0.45)',

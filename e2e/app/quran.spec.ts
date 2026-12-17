@@ -87,7 +87,7 @@ test('«مشاهد» lists the sea scene with a scholar\'s line and its book; it
   test.setTimeout(90_000);
   await open(page, '/scenes');
   await expect(page.getByText(/وهذا مَثَلٌ آخرُ ضرَبَه اللهُ لأعمالِ الكفارِ.*جامع البيان ١٧\/٣٢٩/)).toBeVisible();
-  await page.getByRole('link', { name: /^افتح مشهد (?!الرحمن)/ }).click();
+  await page.getByRole('link', { name: /^افتح مشهد (?!الرحمن|عُمَرُ)/ }).click();
   await expect(page).toHaveURL(/\/scene/);
   await expect(page.getByRole('button', { name: /^استمع إلى/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'شغّل' })).toHaveCount(0);
