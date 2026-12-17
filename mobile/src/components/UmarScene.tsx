@@ -8,7 +8,7 @@ import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LAB
 import { umarHadithPhrases, umarHadithWords, umarIsnad } from '@shared/scenes/umarText';
 import Preserved from '@/ui/Preserved';
 import { at, boxOf, Fade, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
-import { Black, Khalifa, laterApp, laterFilm, LATER_KEYS, laterMark, RasulMove, UmarMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
+import { Black, Khalifa, laterApp, laterFilm, LATER_KEYS, laterMark, RasulMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
@@ -398,7 +398,6 @@ function Stage({ f, t, page, later }: { f: Frame; t: SharedValue<number>; page: 
       <Khalifa f={f} t={t} boxes={later} shown={page === 4 || page === 5} />
       <Virtues f={f} t={t} boxes={later} shown={page >= 6} />
       <RasulMove f={f} t={t} boxes={later} from={rasulFrom} />
-      <UmarMove f={f} t={t} boxes={later} />
       <Mark f={f} t={t} kunyaW={kunyaW} umar={umarBox} sahib={sahibBox} adawi={adawi} later={later} />
       <Black f={f} t={t} />
     </View>

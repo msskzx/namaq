@@ -3830,7 +3830,7 @@
  },
  {
   "file": "mobile/src/components/UmarScene.tsx",
-  "line": 445,
+  "line": 444,
   "owner": "UmarScene",
   "key": "onPress",
   "label": "رجوع",

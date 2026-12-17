@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import type { HadithWord } from '@shared/scenes/umarText';
-import { Text } from '@/ui/Text';
+import { MovingText, Text } from '@/ui/Text';
 import Preserved from '@/ui/Preserved';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
 
@@ -63,17 +63,14 @@ export function Word({ text, size, color, tint = UMAR_ART.red, tail, f, t, place
     const p = place(seen.get(), t.get());
     return { opacity: p.o, transform: [{ translateX: p.x - f.W }, { translateY: p.y - line / 2 }, { scale: p.s }] };
   });
-  const tinted = useAnimatedStyle(() => ({ opacity: place(seen.get(), t.get()).red }));
+  const tinted = useAnimatedStyle(() => ({ color: interpolateColor(place(seen.get(), t.get()).red, [0, 1], [color, tint]) }));
   const look = { fontFamily: UI_FONT, fontSize: size, lineHeight: line, textAlign: 'right' as const };
   const suffix = tail ? <Text style={{ fontFamily: UI_FONT, fontSize: size * 0.55, color: UMAR_ART.ink }}>{` ${tail}`}</Text> : null;
   return (
     <Animated.View pointerEvents="none" aria-hidden={hidden} accessibilityElementsHidden={hidden}
       style={[{ position: 'absolute', right: 0, top: 0, height: line, transformOrigin: 'right center' }, style]}>
       <View onLayout={(event: LayoutChangeEvent) => seen.set(event.nativeEvent.layout.width)}>
-        <Text style={{ ...look, color }}>{text}{suffix}</Text>
-        <Animated.View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', right: 0, top: 0 }, tinted]}>
-          <Text style={{ ...look, color: tint }}>{text}{suffix}</Text>
-        </Animated.View>
+        <MovingText style={look} moving={tinted}>{text}{suffix}</MovingText>
       </View>
     </Animated.View>
   );
