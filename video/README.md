@@ -50,7 +50,7 @@ The page is a screenshot of the app with the galaxy hidden. Each frame of the ga
 cd video
 node umar.mjs                          # builds the app for the web, then films
 node umar.mjs --reuse --out umar-scene-v2.mp4
-node umar.mjs --voice <file>           # the recording, if it is not in iCloud Drive under نمق/تسجيلات
+node umar.mjs --voice <file>           # the recording; by default ~/Library/Mobile Documents/com~apple~CloudDocs/نمق/تسجيلات/عمر بن الخطاب - نسبه.m4a
 node umar.mjs --encode-only            # makes the MP4 again from the last filming's frames
 ```
 

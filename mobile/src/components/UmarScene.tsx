@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
+import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, SIYAR_PAGES, siyarBooks, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarHadithWords } from '@shared/scenes/umarText';
 import { at, boxOf, Fade, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
 import { Black, Khalifa, laterApp, laterFilm, LATER_KEYS, laterMark, RasulMove, UmarMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
@@ -451,7 +451,7 @@ const CARD_RATIO = 5 / 4;
 const CARD_MOST_OF_SCREEN = 0.6;
 
 export const umarSources = (): QuizSource[] => [
-  { book: 'سير أعلام النبلاء', author: 'الذهبي', at: '٣/٧١، ٣/٧٩، ٤/٥، ٤/١٢٤، ٦/٣٣٢' },
+  ...siyarBooks([...SIYAR_PAGES.kunya, ...SIYAR_PAGES.khalifa, ...SIYAR_PAGES.nasab]).map(book => ({ ...book, author: 'الذهبي' })),
   { book: 'زاد المعاد', author: 'ابن قيم الجوزية', at: '١/١٠٤' },
   { book: 'صحيح البخاري', author: 'البخاري', at: '٣٦٦٢، ٣٦٨٥' },
   { book: 'سنن الترمذي', author: 'الترمذي', at: '٢٦٧٦، ٣٧٤٨' },

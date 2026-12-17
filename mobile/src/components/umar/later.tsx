@@ -355,13 +355,14 @@ function Report({ f, t, page, top, room, until, umar, placed }: { f: Frame; t: S
   const look = narratorLook(f);
   const [height, setHeight] = useState(0);
   const [raw, setRaw] = useState<Box | null>(null);
+  const [said, setSaid] = useState(look.lineHeight);
   const pad = Math.max(0, Math.min((room - height) / 2, look.lineHeight));
-  if (umar && raw) umar.set({ ...raw, x: f.areaL + raw.x, y: top + pad + look.lineHeight + raw.y });
+  if (umar && raw) umar.set({ ...raw, x: f.areaL + raw.x, y: top + pad + said + raw.y });
   if (placed && placed.get() !== top + pad) placed.set(top + pad);
   return (
     <Fade t={t} f={f} from={REPORT_FROM[page]} to={until} style={{ ...area(f), top: top + pad }}>
       <View onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
-        <Text numberOfLines={1} style={look}>{PAGE[page].narrator}</Text>
+        <Text style={look} onLayout={(event: LayoutChangeEvent) => setSaid(event.nativeEvent.layout.height)}>{PAGE[page].narrator}</Text>
         <HadithWords words={TEXTS[page]} prefix={PREFIX[page]} size={vSizes(f)[page]} t={t} f={f} umar={umar ? setRaw : undefined} />
       </View>
     </Fade>

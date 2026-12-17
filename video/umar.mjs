@@ -83,7 +83,7 @@ async function film({ length, outro }) {
   let mounted = false;
   for (let k = 0; k < 400 && !mounted; k++) {
     await page.clock.runFor(1);
-    mounted = await page.evaluate(() => { globalThis.drawFrame(); globalThis.hideSplash(); return document.body.innerText.includes('سير أعلام النبلاء'); });
+    mounted = await page.evaluate(() => { globalThis.drawFrame(); globalThis.hideSplash(); return document.body.innerText.includes('نَسَبُهُ'); });
   }
   if (!mounted) throw new Error('The Umar scene did not mount.');
   if (withOutro) {

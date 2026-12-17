@@ -1,3 +1,6 @@
+import { num } from '../quran/arabicNumber';
+import { volumeLabel } from '../tarajim';
+
 export const UMAR_KEY = 'umar';
 export const UMAR_NAME = 'عُمَرُ بنُ الخَطَّابِ';
 
@@ -73,9 +76,24 @@ export const PROPHET_STAGGER = 0.08;
 
 export const FILM_AT = { family: spokenAt('القُرَشِيُّ'), qurashi: spokenAt('القُرَشِيُّ'), rootsLit: spokenAt('القُرَشِيُّ') + 0.1, adawi: spokenAt('العَدَوِيُّ'), kunya: spokenAt('أَبُو'), abu: spokenAt('أَبُو'), hafs: spokenAt('حَفْصٍ'), companion: spokenAt('صَاحِبُ') } as const;
 
+type SiyarPage = readonly [volume: number, page: number];
+
+export const siyarBooks = (pages: readonly SiyarPage[]) => {
+  const books = new Map<string, string[]>();
+  for (const [volume, page] of pages) {
+    const { book, part } = volumeLabel(volume);
+    books.set(book, [...(books.get(book) ?? []), part === undefined ? num(page) : `${num(part)}/${num(page)}`]);
+  }
+  return [...books].map(([book, at]) => ({ book, at: at.join('، ') }));
+};
+
+const siyarLine = (pages: readonly SiyarPage[]) => siyarBooks(pages).map(({ book, at }) => `${book} ${at}`).join(' · ');
+
+export const SIYAR_PAGES = { nasab: [[1, 29], [4, 124], [4, 5], [6, 332]], kunya: [[3, 71]], khalifa: [[3, 79]] } as const satisfies Record<string, readonly SiyarPage[]>;
+
 export const UMAR_REFS = {
-  nasab: 'سير أعلام النبلاء ٤/١٢٤، ٤/٥، ٦/٣٣٢ · زاد المعاد ١/١٠٤',
-  kunya: 'سير أعلام النبلاء ٣/٧١',
+  nasab: `${siyarLine(SIYAR_PAGES.nasab)} · زاد المعاد ١/١٠٤`,
+  kunya: siyarLine(SIYAR_PAGES.kunya),
   companion: 'صحيح البخاري ٣٦٨٥',
 } as const;
 
@@ -85,8 +103,8 @@ export const ROUND_END = spokenAt('خَلِيفَةُ');
 export const SPEECH_END = 37.1;
 
 export const LATER = [
-  { key: 'khalifa', title: ['خَلِيفَةُ', 'خَلِيفَتِهِ'], ref: 'سير أعلام النبلاء ٣/٧٩' },
-  { key: 'amir', title: ['وَأَوَّلُ', 'مَنْ', 'سُمِّيَ', 'أَمِيرَ', 'المُؤْمِنِينَ'], ref: 'سير أعلام النبلاء ٣/٧٩' },
+  { key: 'khalifa', title: ['خَلِيفَةُ', 'خَلِيفَتِهِ'], ref: siyarLine(SIYAR_PAGES.khalifa) },
+  { key: 'amir', title: ['وَأَوَّلُ', 'مَنْ', 'سُمِّيَ', 'أَمِيرَ', 'المُؤْمِنِينَ'], ref: siyarLine(SIYAR_PAGES.khalifa) },
   { key: 'rashidun', title: ['وَأَحَدُ', 'الأَرْبَعَةِ', 'الرَّاشِدِينَ'], ref: 'سنن الترمذي ٢٦٧٦، وقال: حسن صحيح', narrator: 'عَنِ العِرْبَاضِ بْنِ سَارِيَةَ رَضِيَ اللهُ عَنْهُ قَالَ:' },
   { key: 'ashara', title: ['وَأَحَدُ', 'العَشَرَةِ', 'المُبَشَّرِينَ'], ref: 'سنن الترمذي ٣٧٤٨', narrator: 'عَنْ سَعِيدِ بْنِ زَيْدٍ رَضِيَ اللهُ عَنْهُ' },
   { key: 'mahbub', title: ['وَأَحَدُ', 'المَحْبُوبِينَ', 'إِلَى', 'رَسُولِ', 'اللهِ', 'ﷺ'], ref: 'صحيح البخاري ٣٦٦٢', narrator: 'عَنْ عَمْرِو بْنِ العَاصِ رَضِيَ اللهُ عَنْهُ' },

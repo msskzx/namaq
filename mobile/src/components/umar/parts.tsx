@@ -102,7 +102,7 @@ export function Rise({ t, f, when, span = REVEAL, rise = RISE, gone, dim, onLayo
 export function Ref({ f, t, text, from, to, top }: { f: Frame; t: SharedValue<number>; text: string; from?: string; to?: string; top?: number }) {
   return (
     <Fade t={t} f={f} from={from} to={to} style={{ left: f.areaL, right: f.side, top: top ?? f.bottom - 18 }}>
-      <Text numberOfLines={1} style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 18, color: UMAR_ART.mute, textAlign: 'right' }}>{text}</Text>
+      <Text style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 18, color: UMAR_ART.mute, textAlign: 'right' }}>{text.split(' · ').map(part => part.replaceAll(' ', '\u00a0')).join(' · ')}</Text>
     </Fade>
   );
 }
