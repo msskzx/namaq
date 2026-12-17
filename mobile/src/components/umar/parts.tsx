@@ -19,6 +19,7 @@ export const REVEAL = 0.5;
 export const RISE = 18;
 export const FAINT = 0.3;
 export const PUSH = 0.6;
+export const LEAVE = 0.2;
 export const APP_SPAN = 0.65;
 
 export const ease = (x: number) => { 'worklet'; const c = Math.max(0, Math.min(1, x)); return 1 - (1 - c) * (1 - c) * (1 - c); };

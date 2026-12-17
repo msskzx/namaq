@@ -6,7 +6,7 @@ import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDer
 import { scheduleOnRN } from 'react-native-worklets';
 import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarHadithWords } from '@shared/scenes/umarText';
-import { at, boxOf, Fade, FAINT, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
+import { at, boxOf, Fade, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
 import { Black, Khalifa, laterApp, laterFilm, LATER_KEYS, laterMark, RasulMove, UmarMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
@@ -348,11 +348,11 @@ function Stage({ f, t, page, later }: { f: Frame; t: SharedValue<number>; page: 
   const adawi = useSharedValue(0);
   const past = useAnimatedStyle(() => {
     const q = on(f, t.get(), 'companion', PUSH);
-    return { opacity: 1 - q, transform: [{ translateY: -q * f.H * 0.3 }] };
+    return { opacity: 1 - on(f, t.get(), 'companion', LEAVE), transform: [{ translateY: -q * f.H * 0.3 }] };
   });
   const next = useAnimatedStyle(() => {
     const now = t.get();
-    return { opacity: on(f, now, 'companion', PUSH) * (1 - on(f, now, 'khalifa', PUSH)), transform: [{ translateY: pushOffset(f, now, 'companion', 'khalifa') }] };
+    return { opacity: on(f, now, 'companion', PUSH) ** 2 * (1 - on(f, now, 'khalifa', LEAVE)), transform: [{ translateY: pushOffset(f, now, 'companion', 'khalifa') }] };
   });
   const rasulFrom = useDerivedValue(() => {
     const words = rasul.get();

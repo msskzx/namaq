@@ -5,7 +5,7 @@ import { AMIR_LINES, CREDIT, FOUR, TEXT_FROM, KHALIFA_PERSONS, KHALIFA_PIECES, L
 import { umarHadithPhrases, umarTextWords } from '@shared/scenes/umarText';
 import { Text } from '@/ui/Text';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
-import { boxOf, Fade, HadithWords, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, type Slots, type When, useSlots, sceneLine } from './parts';
+import { boxOf, Fade, HadithWords, LEAVE, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, type Slots, type When, useSlots, sceneLine } from './parts';
 
 const TEXTS = { zuhri: umarTextWords('zuhri'), rashidun: umarTextWords('rashidun'), ashara: umarTextWords('ashara'), mahbub: umarTextWords('mahbub') };
 const PREFIX = { zuhri: 'z', rashidun: 'r', ashara: 'a', mahbub: 'm' } as const;
@@ -41,7 +41,7 @@ export function laterFilm(when: When) {
     LATER_AT[i].forEach((time, j) => { when[`${page.key}T${j}`] = time; });
   });
   when.l0 = when.khalifa + 0.27;
-  when.rasul = when.khalifa + 0.05;
+  when.rasul = when.khalifa + 0.2;
   when.l1 = when.khalifaT1 + 0.3;
   when.l2 = when.khalifaT1 + 0.55;
   when.sweep = when.amirT4;
@@ -212,7 +212,7 @@ export function Khalifa({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
   const size = person(f);
   const container = useAnimatedStyle(() => {
     const now = t.get();
-    return { opacity: on(f, now, 'khalifa', PUSH) * (1 - on(f, now, 'rashidun', PUSH)), transform: [{ translateY: pushOffset(f, now, 'khalifa', 'rashidun') }] };
+    return { opacity: on(f, now, 'khalifa', PUSH) ** 2 * (1 - on(f, now, 'rashidun', LEAVE)), transform: [{ translateY: pushOffset(f, now, 'khalifa', 'rashidun') }] };
   });
   const piece = (i: number) => (event: LayoutChangeEvent) => {
     boxes.put.pieces(i, boxOf(event));
@@ -396,7 +396,7 @@ export function Virtues({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
   const titleH = boxes.titleH;
   const container = useAnimatedStyle(() => {
     const now = t.get();
-    return { opacity: on(f, now, 'rashidun', PUSH), transform: [{ translateY: pushOffset(f, now, 'rashidun') }] };
+    return { opacity: on(f, now, 'rashidun', PUSH) ** 2, transform: [{ translateY: pushOffset(f, now, 'rashidun') }] };
   });
   const tallest = Math.max(titleHs[0], titleHs[1]);
   if (titleH.get() !== tallest) titleH.set(tallest);
