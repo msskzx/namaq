@@ -17,6 +17,9 @@ export const UMAR_TEXTS = {
 export type UmarTextKey = keyof typeof UMAR_TEXTS;
 
 export const RECORDING_START = 1.85;
+export const WORD_REVEAL = 0.5;
+export const SEEN_EARLY = 0.15;
+export const PICTURE_LEAD = WORD_REVEAL + SEEN_EARLY;
 
 export type Spoken = readonly [text: string, at: number];
 

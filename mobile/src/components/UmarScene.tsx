@@ -4,11 +4,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, SIYAR_PAGES, siyarBooks, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
-import { umarHadithPhrases, umarHadithWords, umarIsnad } from '@shared/scenes/umarText';
+import { KUNYA_LABEL, MEETS, NARRATOR, NASAB_LABEL, PICTURE_LEAD, PROPHET_NASAB, RADI, RECORDING_START, SIYAR_PAGES, siyarBooks, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import Preserved from '@/ui/Preserved';
-import { at, boxOf, Fade, gridOf, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
-import { Black, Khalifa, laterApp, laterFilm, LATER_KEYS, laterMark, RasulMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
+import { at, boxOf, Fade, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, sceneLine } from './umar/parts';
+import { APP, COMPANION_ISNAD, ENTER, FILM_END, HADITH, LAST_PROPHET, MEETS_LINE, MEETS_ROW, MOVE, NAMES, ROOTS_ROW, SALLA, SHRUNK, SMALL_LINE, STEP_PX, UMAR_ROW, bigY, markAt, colsAt, frameOf, junctionY, meetsSize, meetsTall, pageEnd, pageOf, prophetY, rowY, settleOf, shrunkX, shrunkY, stretch, zoomY } from './umar/sceneModel';
+import { Black, Khalifa, RasulMove, useLaterBoxes, Virtues } from './umar/later';
+import { type LaterBoxes } from './umar/laterModel';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
@@ -21,124 +22,6 @@ import { dark, ForcePalette, PAGE_GUTTER, UI_FONT, UMAR_ART, type Palette } from
 
 export const openUmar = () => router.push({ pathname: '/scene', params: { id: UMAR_KEY } });
 
-const NAMES = nasab();
-const HADITH = umarHadithWords();
-const COMPANION_ISNAD = umarIsnad('companion');
-const PHRASES = umarHadithPhrases(HADITH);
-const LAST_NAME = NAMES.length - 1;
-const LAST_PROPHET = PROPHET_NASAB.length - 1;
-const ROOTS_ROW = NAMES.findIndex(name => name.text === ROOTS);
-const MEETS_ROW = NAMES.findIndex(name => name.text === MEETS_AT);
-const TITLE_AT = TITLE.map(word => spokenAt(word, FILM_AT.companion));
-const PAGE_KEYS = ['family', 'kunya', 'companion', ...LATER_KEYS];
-const MOVE = 0.45;
-const SHRUNK = 0.5;
-const SMALL_LINE = 0.42;
-const UMAR_ROW = 2;
-const ROW_PITCH = 1.8;
-const STEP_PX = 64;
-const SALLA = 0.6;
-const APP_STAGGER = 0.05;
-const ENTER = 0.25;
-
-function filmWhen(): When {
-  const when: When = { ...FILM_AT, narrator: NARRATOR_AT, nEnd: NAMES[LAST_NAME].at + 0.5 };
-  NAMES.forEach((name, i) => { when[`n${i}`] = name.at; if (name.son) when[`s${i}`] = name.son[1]; });
-  when.kSettle = when[`n${MEETS_ROW + 1}`];
-  PROPHET_NASAB.forEach((_, k) => { when[`p${k}`] = when.kSettle + k * PROPHET_STAGGER; });
-  when.pEnd = when[`p${LAST_PROPHET}`] + PROPHET_STAGGER;
-  TITLE_AT.forEach((at, i) => { when[`t${i}`] = at; });
-  for (let k = 0; k < PHRASES; k++) when[`h${k}`] = phraseAt(k, PHRASES);
-  laterFilm(when);
-  return when;
-}
-
-function appWhen(): { when: When; end: number } {
-  const when: When = {};
-  let step = 0;
-  const put = (keys: string[], bin?: string) => {
-    keys.forEach((key, k) => { when[key] = step - 1 + 0.3 + k * APP_STAGGER; });
-    if (bin) when[bin] = step - 1;
-  };
-  NAMES.forEach((name, i) => {
-    put([`n${i}`], name.son ? `s${i}` : undefined); step++;
-    if (i !== MEETS_ROW) return;
-    put(['kSettle', 'p0']);
-    for (let k = 1; k <= LAST_PROPHET; k++) when[`p${k}`] = when.p0 + k * APP_STAGGER;
-    when.pEnd = when.p0 + APP_STAGGER;
-    step++;
-  });
-  put(['nEnd']); step++;
-  put(['family', 'qurashi']); step++;
-  put(['rootsLit', 'adawi']); step++;
-  put(['kunya', 'abu']); step++;
-  put(['hafs']); step++;
-  put(['companion', 't0']); step++;
-  for (let i = 1; i < TITLE.length; i++) { put([`t${i}`]); step++; }
-  put(['narrator']); step++;
-  for (let k = 0; k < PHRASES; k++) { put([`h${k}`]); step++; }
-  laterApp(when, keys => { put(keys); step++; });
-  return { when, end: step - 1 };
-}
-
-const FILM_WHEN = filmWhen();
-const FILM_END = SCENE_END;
-const APP = appWhen();
-
-const rowY = (f: Frame, i: number) => { 'worklet'; return i === 0 ? f.colBottom - (UMAR_ROW * f.rowH) / 2 : f.colBottom - UMAR_ROW * f.rowH - (i - 0.5) * f.rowH; };
-const prophetY = (f: Frame, j: number) => { 'worklet'; return rowY(f, j + 1); };
-const clampY = (f: Frame, y: number) => { 'worklet'; return Math.max(f.top + f.line, Math.min(f.bottom - f.line, y)); };
-const settleOf = (i: number) => { 'worklet'; return i === MEETS_ROW ? 'kSettle' : i < LAST_NAME ? `n${i + 1}` : 'nEnd'; };
-const settledRows = (f: Frame, now: number) => { 'worklet'; let rows = 0; for (let i = 0; i < NAMES.length; i++) rows += on(f, now, settleOf(i), MOVE) * (i === 0 ? UMAR_ROW : 1); return rows; };
-const MEETS_LINE = 0.62;
-const meetsSize = (f: Frame) => { 'worklet'; return f.film ? 15 : 18; };
-const meetsTall = (f: Frame) => { 'worklet'; return sceneLine(meetsSize(f)) * MEETS_LINE * MEETS.length; };
-const BIG_ROOM = 1.9;
-const kCap = (f: Frame) => { 'worklet'; return (f.colBottom - f.top - f.big * BIG_ROOM - meetsTall(f) - 12) / (f.colBottom - rowY(f, MEETS_ROW)); };
-const stretch = (f: Frame, now: number) => {
-  'worklet';
-  const k = Math.min(f.kMax, (LAST_NAME + UMAR_ROW) / Math.max(1, settledRows(f, now)));
-  return mix(k, Math.min(k, kCap(f)), on(f, now, 'p0', MOVE));
-};
-const zoomY = (f: Frame, y: number, k: number) => { 'worklet'; return f.colBottom - k * (f.colBottom - y); };
-const colsAt = (f: Frame, k: number) => { 'worklet'; const colW = f.colW * k; return { bigRight: f.colRight - colW - 14, pSpine: f.colRight - colW - 10, pRight: f.colRight - colW - 18 }; };
-const junctionY = (f: Frame, k: number) => { 'worklet'; return zoomY(f, rowY(f, MEETS_ROW), k); };
-const bigY = (f: Frame, index: number, k: number, now: number) => {
-  'worklet';
-  const own = clampY(f, zoomY(f, rowY(f, index), k));
-  if (index <= MEETS_ROW) return own;
-  const clear = Math.max(f.top + f.big * 0.95, (f.top + junctionY(f, k) - meetsTall(f) - 6) / 2);
-  return mix(own, clear, on(f, now, 'p0', REVEAL));
-};
-const shrunkX = (f: Frame, x: number, k: number) => { 'worklet'; return mix(x, f.spineX + SHRUNK * (x - f.spineX), k); };
-const shrunkY = (f: Frame, y: number, k: number) => { 'worklet'; return mix(y, f.colMid + SHRUNK * (y - f.colMid), k); };
-const pageOf = (f: Frame, t: number) => { 'worklet'; let page = 0; for (let i = 0; i < PAGE_KEYS.length; i++) if (t >= f.when[PAGE_KEYS[i]]) page = i + 1; return page; };
-const pageEnd = (f: Frame, page: number) => { 'worklet'; return page < PAGE_KEYS.length ? f.when[PAGE_KEYS[page]] - 0.001 : f.end; };
-
-function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBottom: number, quick: boolean): Frame {
-  const top = film ? 86 : insetTop + 64;
-  const bottom = film ? 560 : H - insetBottom - 24;
-  const side = film ? 72 : 24;
-  const spineX = W - side;
-  const grid = gridOf(W, 20, side, top, bottom);
-  const snap = (y: number) => grid.top + Math.round((y - grid.top) / grid.row) * grid.row;
-  const colTop = snap(top + 34);
-  const colBottom = snap(bottom - 26);
-  const rowH = (colBottom - colTop) / (LAST_NAME + UMAR_ROW);
-  const small = rowH / ROW_PITCH;
-  const colRight = spineX - 10;
-  const colW = small * 4.8;
-  const kMax = (film ? 22 : 30) / small;
-  const bigRight = colRight - colW - 14;
-  const pSpine = colRight - colW - 10;
-  const pRight = pSpine - 8;
-  const big = film ? 50 : 62;
-  const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
-  return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, colW, kMax, big, umarBig: film ? 66 : 80,
-    text: film ? 20 : H >= 860 ? 25 : 23, title: film ? 36 : 52, line: sceneLine(big), small, bigRight, pSpine, pRight,
-    areaL: grid.left, areaR, mid: snap((top + bottom) / 2), person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
-    later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, grid, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
-}
 
 function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> }) {
   const name = NAMES[index];
@@ -234,30 +117,8 @@ function Meets({ f, t }: { f: Frame; t: SharedValue<number> }) {
 function Mark({ f, t, kunyaW, umar, sahib, adawi, later }: { f: Frame; t: SharedValue<number>; kunyaW: SharedValue<number>; umar: SharedValue<Box>; sahib: SharedValue<Box>;
   adawi: SharedValue<number>; later: LaterBoxes }) {
   const style = useAnimatedStyle(() => {
-    const now = t.get();
-    const tall = settledRows(f, now) * f.rowH * stretch(f, now);
-    const family = on(f, now, 'family', 0.6);
-    const toAdawi = on(f, now, 'adawi', 0.6);
-    const kunya = on(f, now, 'kunya', 0.45);
-    const toSahib = on(f, now, 't0', 0.6);
-    const travel = on(f, now, 'h0', 0.7);
-    const push = on(f, now, 'companion', PUSH);
-    let x = f.spineX - 2, w = 2, h = tall * mix(1, SHRUNK, family);
-    let y = shrunkY(f, f.colBottom - tall, family);
-    const c = (f.areaL + f.areaR) / 2;
-    const aw = adawi.get();
-    const fold = Math.min(1, toAdawi * 2);
-    const open = Math.max(0, toAdawi * 2 - 1);
-    y = mix(y, f.mid + f.big * 0.95 + f.big * 0.72, toAdawi); h = mix(h, 2, fold); x = mix(x, c - aw / 2, toAdawi); w = mix(w, Math.max(2, aw), open);
-    const kw = kunyaW.get();
-    y = mix(y, f.mid + f.big * 0.72, kunya); x = mix(x, c - kw / 2, kunya); w = mix(w, kw, kunya);
-    const s = sahib.get();
-    if (s.w > 0) { x = mix(x, s.x, toSahib); y = mix(y, s.y + s.h * 0.8, toSahib); w = mix(w, s.w, toSahib); }
-    y -= push * f.H * 0.3 * (1 - toSahib);
-    const box = umar.get();
-    if (box.w > 0) { x = mix(x, box.x, travel); y = mix(y, box.y + box.h * 0.8, travel); w = mix(w, box.w, travel); }
-    const next = laterMark(f, now, later, x, y, w);
-    return { left: next.x, top: next.y, width: next.w, height: h, opacity: tall > 0 ? next.fade : 0 };
+    const m = markAt(f, t.get(), { kunyaW: kunyaW.get(), adawi: adawi.get(), sahib: sahib.get(), umar: umar.get(), later });
+    return { display: m.shown ? 'flex' : 'none', left: m.x, top: m.y, width: m.w, height: m.h };
   });
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', backgroundColor: UMAR_ART.red }, style]} />;
 }
@@ -418,13 +279,13 @@ export default function UmarScene() {
   const [height, setHeight] = useState(screen);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const scroll = useScrollOffset(ref);
-  const clock = useSharedValue(RECORDING_START);
+  const clock = useSharedValue(RECORDING_START + PICTURE_LEAD);
   const [page, setPage] = useState(0);
   const later = useLaterBoxes();
   const began = useSharedValue(-1);
   useFrameCallback(frame => {
     if (began.get() < 0) began.set(frame.timestamp);
-    clock.set(Math.min(FILM_END, RECORDING_START + (frame.timestamp - began.get()) / 1000));
+    clock.set(Math.min(FILM_END, RECORDING_START + PICTURE_LEAD + (frame.timestamp - began.get()) / 1000));
   }, filming);
   const f = useMemo(() => frameOf(width, height, filming, insets.top, insets.bottom, quick), [width, height, filming, insets.top, insets.bottom, quick]);
   const t = useDerivedValue(() => {
