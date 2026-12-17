@@ -66,7 +66,7 @@ describe("the Umar scene's grades are the book's", () => {
 
 describe('the Umar film shows each word before the voice says it (owner 2026-12-17: see, then hear)', () => {
   const heard = [...SPOKEN.map(([, at]) => at), ...LATER_AT.flat()].sort((a, b) => a - b);
-  it("starts no word after the first before the film's first frame", () => {
+  it("starts no word's reveal before the film's first frame, except the first word, which deliberately starts 0.2 s before frame 0", () => {
     for (const at of heard.slice(1)) expect(at - PICTURE_LEAD).toBeGreaterThanOrEqual(RECORDING_START);
   });
 });
