@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
-import { AMIR_LINES, CREDIT, FOUR, holdEnd, KHALIFA_PERSONS, KHALIFA_PIECES, LATER, LATER_AT, RADI, SPEECH_END, spread, TEN, type LaterKey } from '@shared/scenes/umar';
+import { AMIR_LINES, CREDIT, FOUR, TEXT_FROM, holdEnd, KHALIFA_PERSONS, KHALIFA_PIECES, LATER, LATER_AT, RADI, SPEECH_END, spread, TEN, type LaterKey } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarTextWords } from '@shared/scenes/umarText';
 import { Text } from '@/ui/Text';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
@@ -27,7 +27,7 @@ const HOLD_SETTLE = 0.5;
 const INK_BELOW = 1.05;
 const INK_ABOVE = 1.05;
 const LABEL_GAP = 10;
-const COMPACT = { film: 15, app: 18 };
+const COMPACT = { film: 17, app: 22 };
 const NAME_PAD = 0.2;
 
 export const LATER_KEYS = LATER.map(page => page.key);
@@ -189,7 +189,7 @@ function Sweep({ f, t, boxes }: { f: Frame; t: SharedValue<number>; boxes: Later
               if (k === words.length - 1) boxes.amir.set({ ...own, x: f.areaL + own.x, y: top + own.y });
             }}>
               <Text style={{ ...look, color: UMAR_ART.ink }}>{word}</Text>
-              <SweepClip f={f} t={t} k={k} width={widths[k]}>
+              <SweepClip f={f} t={t} k={k} width={widths[k]} reach={g.huge}>
                 <Text style={{ ...look, color: UMAR_ART.red }}>{word}</Text>
               </SweepClip>
             </View>
@@ -200,14 +200,14 @@ function Sweep({ f, t, boxes }: { f: Frame; t: SharedValue<number>; boxes: Later
   </>;
 }
 
-function SweepClip({ f, t, k, width, children }: { f: Frame; t: SharedValue<number>; k: number; width: number; children: React.ReactNode }) {
+function SweepClip({ f, t, k, width, reach, children }: { f: Frame; t: SharedValue<number>; k: number; width: number; reach: number; children: React.ReactNode }) {
   const clip = useAnimatedStyle(() => {
     const p = on(f, t.get(), 'sweep', 0.8);
-    return { width: width * Math.max(0, Math.min(1, p * AMIR_LINES[1].length - k)) };
+    return { width: (width + reach) * Math.max(0, Math.min(1, p * AMIR_LINES[1].length - k)) };
   });
   return (
-    <Animated.View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', right: 0, top: 0, bottom: 0, overflow: 'hidden' }, clip]}>
-      <View style={{ position: 'absolute', right: 0, top: 0, width }}>{children}</View>
+    <Animated.View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', right: -reach, top: -reach, bottom: -reach, overflow: 'hidden' }, clip]}>
+      <View style={{ position: 'absolute', right: reach, top: reach, width }}>{children}</View>
     </Animated.View>
   );
 }
@@ -361,7 +361,7 @@ function Report({ f, t, page, top, room, until, umar, placed }: { f: Frame; t: S
   const look = narratorLook(f);
   const [height, setHeight] = useState(0);
   const [raw, setRaw] = useState<Box | null>(null);
-  const pad = Math.max(0, (room - height) / 2);
+  const pad = Math.max(0, Math.min((room - height) / 2, look.lineHeight));
   if (umar && raw) umar.set({ ...raw, x: f.areaL + raw.x, y: top + pad + look.lineHeight + raw.y });
   if (placed && placed.get() !== top + pad) placed.set(top + pad);
   return (
@@ -377,17 +377,19 @@ function Report({ f, t, page, top, room, until, umar, placed }: { f: Frame; t: S
 function VirtueTitle({ f, t, page, next, index, boxes, onHeight }: { f: Frame; t: SharedValue<number>; page: Virtue; next?: Virtue; index: number; boxes: LaterBoxes; onHeight: (h: number) => void }) {
   const size = vTitle(f);
   const g = vGeom(f, 0);
-  const [row, setRow] = useState({ x: 0, y: 0 });
+  const row = useRef({ x: 0, y: 0 });
+  const word = useRef<Box | null>(null);
+  const put = () => {
+    const box = word.current;
+    if (box) boxes.put.titles(index, { ...box, x: f.areaL + row.current.x + box.x, y: g.titleTop + row.current.y + box.y });
+  };
   return (
     <Fade t={t} f={f} from={page} to={next} style={{ ...area(f), top: g.titleTop, alignItems: 'center' }}>
-      <View onLayout={(event: LayoutChangeEvent) => { const own = boxOf(event); setRow({ x: own.x, y: own.y }); onHeight(own.h); }}
+      <View onLayout={(event: LayoutChangeEvent) => { const own = boxOf(event); row.current = { x: own.x, y: own.y }; onHeight(own.h); put(); }}
         style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: size * 0.3, rowGap: -size * 0.9 }}>
-        {PAGE[page].title.map((word, j) => (
-          <Rise key={`${word}${j}`} t={t} f={f} when={`${page}T${j}`} onLayout={j === RED_WORD[page] ? event => {
-            const box = boxOf(event);
-            boxes.put.titles(index, { ...box, x: f.areaL + row.x + box.x, y: g.titleTop + row.y + box.y });
-          } : undefined}>
-            <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size), color: j === RED_WORD[page] ? UMAR_ART.red : UMAR_ART.ink }}>{word}</Text>
+        {PAGE[page].title.map((text, j) => (
+          <Rise key={`${text}${j}`} t={t} f={f} when={`${page}T${j}`} onLayout={j === RED_WORD[page] ? event => { word.current = boxOf(event); put(); } : undefined}>
+            <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size), color: j === RED_WORD[page] ? UMAR_ART.red : UMAR_ART.ink }}>{text}</Text>
           </Rise>
         ))}
       </View>
@@ -422,10 +424,11 @@ export function Virtues({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
       <NameRows f={f} t={t} boxes={boxes} titleH={titleH} />
       <Report f={f} t={t} page="rashidun" top={fourTop} room={end - fourTop} until="ashara" />
       <Report f={f} t={t} page="ashara" top={tenTop} room={end - tenTop} until="mahbub" umar={boxes.ashara} />
-      <Report f={f} t={t} page="mahbub" top={gM.below + 8} room={end - gM.below - 8} umar={boxes.mahbub} placed={boxes.mahbubTop} />
+      <Report f={f} t={t} page="mahbub" top={gM.below + 8} room={f.bottom - (f.film ? 66 : 46) - gM.below - 8} umar={boxes.mahbub} placed={boxes.mahbubTop} />
       {VIRTUES.map((page, k) => <Ref key={page} f={f} t={t} text={PAGE[page].ref} from={page} to={VIRTUES[k + 1]} />)}
-      <Fade t={t} f={f} from="credit" style={{ left: f.areaL, right: f.side, top: f.bottom - 40 }}>
-        <Text style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 20, color: UMAR_ART.mute, textAlign: 'right' }}>{CREDIT}</Text>
+      <Fade t={t} f={f} from="credit" style={{ left: f.areaL, right: f.side, top: f.bottom - (f.film ? 60 : 40) }}>
+        <Text style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 20, color: UMAR_ART.mute, textAlign: 'right' }}>{TEXT_FROM}</Text>
+        {f.film ? <Text style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 20, color: UMAR_ART.mute, textAlign: 'right' }}>{CREDIT}</Text> : null}
       </Fade>
     </Animated.View>
   );

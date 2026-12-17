@@ -8,7 +8,7 @@ import { UI_FONT, UMAR_ART } from '@/lib/theme';
 
 export type When = Record<string, number>;
 export type Frame = { W: number; H: number; top: number; bottom: number; side: number; spineX: number; colRight: number; colTop: number; colBottom: number; colMid: number;
-  rowH: number; big: number; umarBig: number; text: number; title: number; line: number; small: number; bigRight: number; pSpine: number; pRight: number; pStep: number;
+  rowH: number; colW: number; kMax: number; big: number; umarBig: number; text: number; title: number; line: number; small: number; bigRight: number; pSpine: number; pRight: number; pStep: number;
   areaL: number; areaR: number; mid: number; person: number; nameSize: number; nameRow: number; later: Record<'zuhri' | 'rashidun' | 'ashara' | 'mahbub', number>;
   quick: boolean; film: boolean; when: When; end: number };
 export type Placed = { x: number; y: number; s: number; o: number; red: number };
@@ -31,8 +31,10 @@ export const pushOffset = (f: Frame, now: number, into: string, out?: string) =>
   'worklet';
   return (1 - on(f, now, into, PUSH)) * f.H * 0.3 - (out ? on(f, now, out, PUSH) * f.H * 0.3 : 0);
 };
-const SCENE_LINE = 2.4;
-export const sceneLine = (size: number) => { 'worklet'; return Math.ceil(size * SCENE_LINE); };
+export function sceneLine(size: number) {
+  'worklet';
+  return Math.ceil(size * 2.4);
+}
 
 export type Slots<T> = (i: number, value: T) => void;
 

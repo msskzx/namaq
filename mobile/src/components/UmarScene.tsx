@@ -33,6 +33,7 @@ const MOVE = 0.45;
 const SHRUNK = 0.5;
 const SMALL_LINE = 0.42;
 const UMAR_ROW = 2;
+const ROW_PITCH = 1.8;
 const STEP_PX = 64;
 const SALLA = 0.6;
 const APP_STAGGER = 0.05;
@@ -86,6 +87,22 @@ const APP = appWhen();
 const rowY = (f: Frame, i: number) => { 'worklet'; return i === 0 ? f.colBottom - (UMAR_ROW * f.rowH) / 2 : f.colBottom - UMAR_ROW * f.rowH - (i - 0.5) * f.rowH; };
 const prophetY = (f: Frame, j: number) => { 'worklet'; return rowY(f, 0) - j * f.pStep; };
 const clampY = (f: Frame, y: number) => { 'worklet'; return Math.max(f.top + f.line, Math.min(f.bottom - f.line, y)); };
+const settleOf = (i: number) => { 'worklet'; return i === MEETS_ROW ? 'kSettle' : i < LAST_NAME ? `n${i + 1}` : 'nEnd'; };
+const settledRows = (f: Frame, now: number) => { 'worklet'; let rows = 0; for (let i = 0; i < NAMES.length; i++) rows += on(f, now, settleOf(i), MOVE) * (i === 0 ? UMAR_ROW : 1); return rows; };
+const stretch = (f: Frame, now: number) => { 'worklet'; return Math.min(f.kMax, (LAST_NAME + UMAR_ROW) / Math.max(1, settledRows(f, now))); };
+const zoomY = (f: Frame, y: number, k: number) => { 'worklet'; return f.colBottom - k * (f.colBottom - y); };
+const colsAt = (f: Frame, k: number) => { 'worklet'; const colW = f.colW * k; return { bigRight: f.colRight - colW - 14, pSpine: f.colRight - colW - 10, pRight: f.colRight - colW - 18 }; };
+const junctionY = (f: Frame, k: number) => { 'worklet'; return zoomY(f, prophetY(f, PROPHET_NASAB.length), k); };
+const MEETS_LINE = 0.62;
+const meetsSize = (f: Frame) => { 'worklet'; return f.film ? 15 : 18; };
+const meetsTall = (f: Frame) => { 'worklet'; return sceneLine(meetsSize(f)) * MEETS_LINE * MEETS.length; };
+const bigY = (f: Frame, index: number, k: number, now: number) => {
+  'worklet';
+  const own = clampY(f, zoomY(f, rowY(f, index), k));
+  if (index <= MEETS_ROW) return own;
+  const clear = Math.max(f.top + f.big, (f.top + junctionY(f, k) - meetsTall(f)) / 2);
+  return mix(own, clear, on(f, now, 'p0', REVEAL));
+};
 const shrunkX = (f: Frame, x: number, k: number) => { 'worklet'; return mix(x, f.spineX + SHRUNK * (x - f.spineX), k); };
 const shrunkY = (f: Frame, y: number, k: number) => { 'worklet'; return mix(y, f.colMid + SHRUNK * (y - f.colMid), k); };
 const pageOf = (f: Frame, t: number) => { 'worklet'; let page = 0; for (let i = 0; i < PAGE_KEYS.length; i++) if (t >= f.when[PAGE_KEYS[i]]) page = i + 1; return page; };
@@ -99,9 +116,10 @@ function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBot
   const colTop = top + 34;
   const colBottom = bottom - 26;
   const rowH = (colBottom - colTop) / (LAST_NAME + UMAR_ROW);
-  const small = rowH * 0.72;
+  const small = rowH / ROW_PITCH;
   const colRight = spineX - 10;
-  const colW = small * 6.2;
+  const colW = small * 4.8;
+  const kMax = (film ? 22 : 30) / small;
   const bigRight = colRight - colW - 14;
   const pSpine = colRight - colW - 10;
   const pRight = pSpine - 8;
@@ -109,7 +127,7 @@ function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBot
   const meets = colBottom - UMAR_ROW * rowH - (MEETS_ROW - 0.5) * rowH;
   const big = film ? 50 : 62;
   const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
-  return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, big, umarBig: film ? 66 : 80,
+  return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, colW, kMax, big, umarBig: film ? 66 : 80,
     text: film ? 20 : H >= 860 ? 25 : 23, title: film ? 36 : 52, line: sceneLine(big), small, bigRight, pSpine, pRight, pStep: (row0 - meets) / PROPHET_NASAB.length,
     areaL: 20, areaR, mid: (top + bottom) / 2, person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
     later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
@@ -119,19 +137,21 @@ function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number>
   const name = NAMES[index];
   const umar = index === 0;
   const size = umar ? f.umarBig : f.big;
-  const settleKey = index === MEETS_ROW ? 'kSettle' : index < LAST_NAME ? `n${index + 1}` : 'nEnd';
+  const settleKey = settleOf(index);
   const rest = umar ? (f.small * UMAR_ROW * 0.9) / size : f.small / size;
   return (
     <Word text={name.text} tail={umar ? RADI : undefined} size={size} color={name.accent ? UMAR_ART.red : UMAR_ART.ink} f={f} t={t} place={(w, now) => {
       'worklet';
-      const fit = w > 0 ? Math.min(1, (f.bigRight - f.areaL) / w) : 1;
+      const k = stretch(f, now);
+      const cols = colsAt(f, k);
+      const fit = w > 0 ? Math.min(1, (cols.bigRight - f.areaL) / w) : 1;
       const shown = on(f, now, `n${index}`, REVEAL);
       const settled = on(f, now, settleKey, MOVE);
       const family = on(f, now, 'family', 0.6);
       const lit = index === ROOTS_ROW ? on(f, now, 'rootsLit', 0.3) : 0;
-      const x = mix(f.bigRight, f.colRight, settled);
-      const y = mix(clampY(f, rowY(f, index)), rowY(f, index), settled) + (1 - shown) * RISE;
-      return { x: shrunkX(f, x, family), y: shrunkY(f, y, family), s: mix(fit, rest, settled) * mix(1, SHRUNK, family),
+      const x = mix(cols.bigRight, f.colRight, settled);
+      const y = mix(bigY(f, index, k, now), zoomY(f, rowY(f, index), k), settled) + (1 - shown) * RISE;
+      return { x: shrunkX(f, x, family), y: shrunkY(f, y, family), s: mix(fit, rest * k, settled) * mix(1, SHRUNK, family),
         o: shown * mix(1, Math.max(FAINT, lit), family), red: 0 };
     }} />
   );
@@ -144,7 +164,8 @@ function Son({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> 
       'worklet';
       const name = f.when[`n${index}`];
       const shown = on(f, now, `s${index}`, 0.3) * (1 - at(f, now, name + 0.1, 0.3));
-      return { x: f.bigRight, y: clampY(f, rowY(f, index)) - f.big * 0.95 + (1 - shown) * RISE * 0.5, s: 1, o: f.quick ? 0 : shown, red: 0 };
+      const k = stretch(f, now);
+      return { x: colsAt(f, k).bigRight, y: bigY(f, index, k, now) - f.big * 0.95 + (1 - shown) * RISE * 0.5, s: 1, o: f.quick ? 0 : shown, red: 0 };
     }} />
   );
 }
@@ -155,27 +176,30 @@ function Prophet({ index, f, t }: { index: number; f: Frame; t: SharedValue<numb
       'worklet';
       const shown = on(f, now, `p${index}`, 0.3);
       const family = on(f, now, 'family', 0.6);
-      const y = prophetY(f, index) + (1 - shown) * RISE;
-      return { x: shrunkX(f, f.pRight, family), y: shrunkY(f, y, family), s: mix(1, SHRUNK, family), o: shown * mix(1, FAINT, family), red: 0 };
+      const k = stretch(f, now);
+      const y = zoomY(f, prophetY(f, index), k) + (1 - shown) * RISE;
+      return { x: shrunkX(f, colsAt(f, k).pRight, family), y: shrunkY(f, y, family), s: k * mix(1, SHRUNK, family), o: shown * mix(1, FAINT, family), red: 0 };
     }} />
   );
 }
 
 function ProphetLine({ f, t }: { f: Frame; t: SharedValue<number> }) {
-  const reach = f.small * 2.4;
   const trunk = useAnimatedStyle(() => {
     const now = t.get();
+    const k = stretch(f, now);
     let tall = on(f, now, 'p1', 0.3) * ((UMAR_ROW * f.rowH) / 2 + f.pStep / 2);
     for (let j = 2; j <= LAST_PROPHET; j++) tall += on(f, now, `p${j}`, 0.3) * f.pStep;
-    tall += on(f, now, 'pEnd', 0.3) * f.pStep * 1.5;
+    tall = (tall + on(f, now, 'pEnd', 0.3) * f.pStep * 1.5) * k;
     const family = on(f, now, 'family', 0.6);
-    return { left: shrunkX(f, f.pSpine, family) - 1, top: shrunkY(f, f.colBottom - tall, family), height: tall * mix(1, SHRUNK, family), opacity: mix(1, FAINT, family) };
+    return { left: shrunkX(f, colsAt(f, k).pSpine, family) - 1, top: shrunkY(f, f.colBottom - tall, family), height: tall * mix(1, SHRUNK, family), opacity: mix(1, FAINT, family) };
   });
   const join = useAnimatedStyle(() => {
     const now = t.get();
     const family = on(f, now, 'family', 0.6);
-    const span = (f.colRight - reach - 4 - f.pSpine) * on(f, now, 'pEnd', 0.45);
-    return { left: shrunkX(f, f.pSpine, family), top: shrunkY(f, prophetY(f, PROPHET_NASAB.length), family) - 1, width: span * mix(1, SHRUNK, family), opacity: mix(1, FAINT, family) };
+    const k = stretch(f, now);
+    const pSpine = colsAt(f, k).pSpine;
+    const span = (f.colRight - f.small * k * 2.4 - 4 - pSpine) * on(f, now, 'pEnd', 0.45);
+    return { left: shrunkX(f, pSpine, family), top: shrunkY(f, junctionY(f, k), family) - 1, width: span * mix(1, SHRUNK, family), opacity: mix(1, FAINT, family) };
   });
   return <>
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 2, backgroundColor: UMAR_ART.mute }, trunk]} />
@@ -184,15 +208,16 @@ function ProphetLine({ f, t }: { f: Frame; t: SharedValue<number> }) {
 }
 
 function Meets({ f, t }: { f: Frame; t: SharedValue<number> }) {
+  const size = meetsSize(f);
   const words = useAnimatedStyle(() => {
     const now = t.get();
+    const k = stretch(f, now);
     const shown = on(f, now, 'p0', REVEAL) * (1 - on(f, now, 'family', 0.4));
-    return { opacity: shown, transform: [{ translateY: (1 - on(f, now, 'p0', REVEAL)) * RISE }] };
+    return { opacity: shown, top: junctionY(f, k) - meetsTall(f) - 6 + (1 - on(f, now, 'p0', REVEAL)) * RISE, right: f.W - (f.colRight - f.small * k * 2.4 - 8) };
   });
-  const size = f.film ? 15 : 18;
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: f.top - 11, right: f.W - f.pSpine + 8 }, words]}>
-      {MEETS.map(line => <Text key={line} style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size) * 0.62, color: UMAR_ART.ink, textAlign: 'right' }}>{line}</Text>)}
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute' }, words]}>
+      {MEETS.map(line => <Text key={line} style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size) * MEETS_LINE, color: UMAR_ART.ink, textAlign: 'right' }}>{line}</Text>)}
     </Animated.View>
   );
 }
@@ -201,8 +226,7 @@ function Mark({ f, t, kunyaW, umar, sahib, adawi, later }: { f: Frame; t: Shared
   adawi: SharedValue<number>; later: LaterBoxes }) {
   const style = useAnimatedStyle(() => {
     const now = t.get();
-    let tall = 0;
-    for (let i = 0; i < NAMES.length; i++) tall += on(f, now, i === MEETS_ROW ? 'kSettle' : i < LAST_NAME ? `n${i + 1}` : 'nEnd', MOVE) * (i === 0 ? UMAR_ROW : 1) * f.rowH;
+    const tall = settledRows(f, now) * f.rowH * stretch(f, now);
     const family = on(f, now, 'family', 0.6);
     const toAdawi = on(f, now, 'adawi', 0.6);
     const kunya = on(f, now, 'kunya', 0.45);

@@ -68,7 +68,7 @@ export const ROOTS = 'عَدِيِّ';
 
 export const RADI = '﵁';
 
-export const PROPHET_NASAB = ['رَسُولُ اللهِ ﷺ', 'عَبْدِ اللهِ', 'عَبْدِ المُطَّلِبِ', 'هَاشِمِ', 'عَبْدِ مَنَافِ', 'قُصَيِّ', 'كِلاَبِ', 'مُرَّةَ'] as const;
+export const PROPHET_NASAB = ['مُحَمَّدٌ رَسُولُ اللهِ ﷺ', 'عَبْدِ اللهِ', 'عَبْدِ المُطَّلِبِ', 'هَاشِمِ', 'عَبْدِ مَنَافِ', 'قُصَيِّ', 'كِلاَبِ', 'مُرَّةَ'] as const;
 export const PROPHET_FIRST = spokenAt('كَعْبِ');
 export const PROPHET_STAGGER = 0.08;
 
@@ -105,9 +105,10 @@ export const KHALIFA_PERSONS = { umar: 'عُمَرُ', abuBakr: 'أَبُو بَ
 export const KHALIFA_PIECES = ['خَلِيفَةُ', 'خَلِيفَتِـ', 'ـهِ'] as const;
 export const AMIR_LINES = [['وَأَوَّلُ', 'مَنْ', 'سُمِّيَ'], ['أَمِيرَ', 'المُؤْمِنِينَ']] as const;
 
-export const TEN = [['أَبُو بَكْرٍ', 'عُمَرُ', 'عُثْمَانُ', 'عَلِيٌّ'], ['الزُّبَيْرُ', 'طَلْحَةُ', 'عَبْدُ الرَّحْمَنِ'], ['أَبُو عُبَيْدَةَ', 'سَعْدُ بْنُ أَبِي وَقَّاصٍ', 'سَعِيدُ بْنُ زَيْدٍ']] as const;
+export const TEN = [['أَبُو بَكْرٍ', 'عُمَرُ', 'عُثْمَانُ', 'عَلِيٌّ'], ['الزُّبَيْرُ', 'طَلْحَةُ', 'عَبْدُ الرَّحْمَنِ'], ['أَبُو عُبَيْدَةَ', 'سَعْدُ بْنُ أَبِي وَقَّاصٍ'], ['سَعِيدُ بْنُ زَيْدٍ']] as const;
 export const FOUR = TEN[0].length;
 export const CREDIT = 'بصوت محمد خطاب';
+export const TEXT_FROM = 'النص من كلام الشيخ سعيد الكملي، مجالس الموطأ ٢٤';
 
 export const PAGE_STARTS = { family: FILM_AT.family, kunya: FILM_AT.kunya, companion: FILM_AT.companion } as const;
 export const SCENE_END = SPEECH_END + 3.2;

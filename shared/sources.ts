@@ -254,6 +254,13 @@ export const SOURCES: Source[] = [
     uses: [USE.people, USE.umar],
   },
   {
+    id: 'kamali-muwatta-24', group: 'books',
+    title: { ar: 'مجالس الموطأ ٢٤ - الفاروق عمر', en: 'Majalis al-Muwatta 24: al-Faruq ‘Umar' }, author: { ar: 'الشيخ سعيد الكملي', en: 'Shaykh Sa‘id al-Kamali' },
+    link: { url: 'https://youtu.be/T6FnbFJA7uE', label: 'يوتيوب' },
+    licence: { ar: 'درس مسجّل منشور على يوتيوب. نص مشهد عمر من كلام الشيخ فيه، ونذكره باسمه مع الرابط.', en: 'A recorded lesson published on YouTube. The Umar scene’s text comes from the shaykh’s words in it, credited by name with the link.' },
+    uses: [USE.umar],
+  },
+  {
     id: 'nazm-al-durar', group: 'books',
     title: { ar: 'نظم الدرر في تناسب الآيات والسور', en: 'Nazm al-Durar' }, author: { ar: 'برهان الدين البقاعي', en: 'al-Biqa‘i' },
     edition: 'دار الكتاب الإسلامي، القاهرة (طبعة حيدر آباد)، ٢٢ جزءًا', link: shamela(9098), licence: PUBLIC_DOMAIN, uses: [USE.order, USE.topics],
