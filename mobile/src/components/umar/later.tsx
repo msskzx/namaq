@@ -104,8 +104,8 @@ const aGeom = (f: Frame) => {
   const lead = kTitle(f) * 0.62;
   const huge = Math.min(f.film ? 84 : 104, areaW(f) / 3.6);
   const leadTop = centredOnRow(f, f.top + band(f) * 0.1 - sceneLine(lead) / 2, sceneLine(lead));
-  const firstTop = centredOnRow(f, f.top + band(f) * 0.32 - sceneLine(huge) / 2, sceneLine(huge));
-  return { lead, huge, leadTop, firstTop, step: Math.max(1, Math.round((huge * 1.2) / f.grid.row)) * f.grid.row, zuhriTop: onRow(f, f.top + band(f) * 0.72), zuhri: f.film ? 22 : 27 };
+  const firstTop = leadTop + sceneLine(lead) / 2 + band(f) * 0.22 - sceneLine(huge) / 2;
+  return { lead, huge, leadTop, firstTop, step: huge * 1.2, zuhriTop: onRow(f, f.top + band(f) * 0.72), zuhri: f.film ? 22 : 27 };
 };
 
 export type LaterBoxes = {
