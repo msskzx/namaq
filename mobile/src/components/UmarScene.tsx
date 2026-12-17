@@ -455,7 +455,7 @@ export function UmarCard({ palette, width, onPress, sources = false, bleed = fal
   const body = (
     <View style={{ gap: 10 }}>
       {bleed ? (inside ? cover : <Card palette={palette} pad={0} clip bleed>{cover}</Card>) : <View style={{ alignSelf: 'center' }}><Card palette={palette} pad={0} clip>{cover}</Card></View>}
-      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>{`${UMAR_NAME}: نَسَبُهُ، وكُنْيَتُهُ، وصُحْبَتُهُ`}</Text>
+      <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right', paddingHorizontal: bleed && inside ? PAGE_GUTTER : 0 }}>{`${UMAR_NAME} ${RADI}: نَسَبُهُ، وكُنْيَتُهُ، وصُحْبَتُهُ`}</Text>
     </View>
   );
   const card = onPress ? <TapRow onPress={onPress} role="link" label={`افتح مشهد ${UMAR_NAME}`} style={{ flexDirection: 'column' }}>{body}</TapRow> : body;
