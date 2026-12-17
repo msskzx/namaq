@@ -89,7 +89,7 @@ export const siyarBooks = (pages: readonly SiyarPage[]) => {
 
 const siyarLine = (pages: readonly SiyarPage[]) => siyarBooks(pages).map(({ book, at }) => `${book} ${at}`).join(' · ');
 
-export const SIYAR_PAGES = { nasab: [[1, 29], [4, 124], [4, 5], [6, 332]], kunya: [[3, 71]], khalifa: [[3, 79]] } as const satisfies Record<string, readonly SiyarPage[]>;
+export const SIYAR_PAGES = { nasab: [[1, 29], [4, 124], [4, 5], [4, 297], [6, 332]], kunya: [[3, 71]], khalifa: [[3, 79]] } as const satisfies Record<string, readonly SiyarPage[]>;
 
 export const UMAR_REFS = {
   nasab: `${siyarLine(SIYAR_PAGES.nasab)} · زاد المعاد ١/١٠٤`,
@@ -118,11 +118,11 @@ const titleTimes = () => {
 };
 export const LATER_AT = titleTimes();
 
-export const KHALIFA_PERSONS = { umar: 'عُمَرُ', abuBakr: 'أَبُو بَكْرٍ الصِّدِّيقُ', abuBakrRadi: 'رَضِيَ اللهُ عَنْهُ', rasul: 'رَسُولِ اللهِ ﷺ' } as const;
+export const KHALIFA_PERSONS = { umar: 'عُمَرُ', abuBakr: 'أبو بكر الصديق', abuBakrRadi: 'رَضِيَ اللهُ عَنْهُ', rasul: 'رَسُولِ اللهِ ﷺ' } as const;
 export const KHALIFA_PIECES = ['خَلِيفَةُ', 'خَلِيفَتِـ', 'ـهِ'] as const;
 export const AMIR_LINES = [['وَأَوَّلُ', 'مَنْ', 'سُمِّيَ'], ['أَمِيرَ', 'المُؤْمِنِينَ']] as const;
 
-export const TEN = [['أَبُو بَكْرٍ', 'عُمَرُ', 'عُثْمَانُ', 'عَلِيٌّ'], ['الزُّبَيْرُ', 'طَلْحَةُ', 'عَبْدُ الرَّحْمَنِ'], ['أَبُو عُبَيْدَةَ', 'سَعْدُ بْنُ أَبِي وَقَّاصٍ'], ['سَعِيدُ بْنُ زَيْدٍ']] as const;
+export const TEN = [['أبو بكر', 'عُمَرُ', 'عثمان', 'علي'], ['الزُّبَيْرُ', 'طَلْحَةُ', 'عَبْدُ الرَّحْمَنِ'], ['أَبُو عُبَيْدَةَ', 'سَعْدُ بنُ أَبِي وَقَّاصٍ'], ['سَعِيْدُ بنُ زَيْدِ']] as const;
 export const FOUR = TEN[0].length;
 export const CREDIT = 'بصوت محمد خطاب';
 export const TEXT_FROM = 'النص من كلام الشيخ سعيد الكملي، مجالس الموطأ ٢٤';

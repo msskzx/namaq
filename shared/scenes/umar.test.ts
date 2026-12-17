@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { nasab, SPOKEN, UMAR_PAGES } from './umar';
+import peopleData from '../data/tarajim/people.json';
+import { KHALIFA_PERSONS, nasab, PROPHET_NASAB, SIYAR_PAGES, SPOKEN, TEN, UMAR_PAGES } from './umar';
 
 describe('the Umar scene follows the recording', () => {
   it('plays every spoken word after the one before it, so no name shows before its turn', () => {
@@ -14,5 +17,38 @@ describe('the Umar scene follows the recording', () => {
     expect(names.map(name => name.text)).toEqual(expect.arrayContaining(['عَبْدِ العُزَّى', 'عَبْدِ اللهِ']));
     for (const name of names.slice(1)) expect(name.son?.[1], name.text).toBeLessThan(name.at);
     expect(names.filter(name => name.accent).map(name => name.text), 'red means Umar alone (owner)').toEqual(['عُمَرُ']);
+  });
+});
+
+const SIYAR = join(__dirname, '../../data/history/sources/siyar-alam-al-nubala-risalah');
+const WITNESS_PAGES = SIYAR_PAGES.nasab.filter(([volume]) => volume > 3).map(([volume, page]) => `v${volume}/${page}`);
+const MARKS = /[ً-ْٰ]/;
+const bare = (word: string) => word.replace(new RegExp(MARKS.source, 'g'), '');
+const stem = (word: string) => word.replace(/[^ء-ْٰ]/g, '').replace(new RegExp(`${MARKS.source}+$`), '');
+const TEN_SLUGS: Record<string, string> = {
+  'أبو بكر': 'abu-bakr-as-siddiq', 'عُمَرُ': 'umar-ibn-al-khattab', 'عثمان': 'uthman-ibn-affan', 'علي': 'ali-ibn-abi-talib', 'الزُّبَيْرُ': 'az-zubayr-ibn-al-awwam',
+  'طَلْحَةُ': 'talhah-ibn-ubaydullah', 'عَبْدُ الرَّحْمَنِ': 'abdur-rahman-ibn-awf', 'أَبُو عُبَيْدَةَ': 'abu-ubaydah-ibn-al-jarrah', 'سَعْدُ بنُ أَبِي وَقَّاصٍ': 'saad-ibn-abi-waqqas', 'سَعِيْدُ بنُ زَيْدِ': 'saeed-ibn-zaid',
+};
+
+describe("the Umar scene's names carry al-Dhahabi's vowels or none (owner 2026-12-06, #1468)", () => {
+  const witness = new Set(WITNESS_PAGES.flatMap(page => readFileSync(join(SIYAR, `${page}.md`), 'utf8').split(/\s+/).map(stem)));
+  const people = new Map((peopleData as { slug: string; vowelled?: string }[]).map(person => [person.slug, person.vowelled]));
+
+  it('vowels every name of both nasab columns as a cited Siyar page does', () => {
+    const words = [...nasab().flatMap(name => name.text.split(' ')), ...PROPHET_NASAB.slice(1).flatMap(name => name.split(' '))];
+    expect(words.length).toBeGreaterThan(0);
+    for (const word of words) expect(witness.has(stem(word)), word).toBe(true);
+  });
+
+  it('gives each of the Ten and the خليفة page its own Siyar line\'s vowels, and none where that line has none', () => {
+    const names = [...TEN.flat(), KHALIFA_PERSONS.abuBakr];
+    for (const name of names) {
+      const slug = TEN_SLUGS[name] ?? TEN_SLUGS[name.split(' ').slice(0, 2).join(' ')];
+      expect(slug, name).toBeDefined();
+      const vowelled = people.get(slug);
+      if (vowelled) expect(vowelled.startsWith(name), `${name} ↔ ${vowelled}`).toBe(true);
+      else if (name === nasab()[0].text) expect(witness.has(stem(name)), name).toBe(true);
+      else expect(name, `${name}: his Siyar line has no vowels, so neither does the scene`).toBe(bare(name));
+    }
   });
 });
