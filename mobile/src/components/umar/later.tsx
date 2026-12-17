@@ -4,9 +4,8 @@ import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 're
 import { AMIR_LINES, CREDIT, FOUR, holdEnd, KHALIFA_PERSONS, KHALIFA_PIECES, LATER, LATER_AT, RADI, SPEECH_END, spread, TEN, type LaterKey } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarTextWords } from '@shared/scenes/umarText';
 import { Text } from '@/ui/Text';
-import { markedLine } from '@/lib/fonts';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
-import { boxOf, Fade, HadithWords, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, type Slots, type When, useSlots } from './parts';
+import { boxOf, Fade, HadithWords, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, type Slots, type When, useSlots, sceneLine } from './parts';
 
 const TEXTS = { zuhri: umarTextWords('zuhri'), rashidun: umarTextWords('rashidun'), ashara: umarTextWords('ashara'), mahbub: umarTextWords('mahbub') };
 const PREFIX = { zuhri: 'z', rashidun: 'r', ashara: 'a', mahbub: 'm' } as const;
@@ -101,16 +100,16 @@ const person = (f: Frame) => { 'worklet'; return f.film ? 26 : 34; };
 export const kGeom = (f: Frame) => {
   'worklet';
   const size = kTitle(f);
-  const titleTop = f.top + band(f) * 0.12 - markedLine(size) / 2;
+  const titleTop = f.top + band(f) * 0.12 - sceneLine(size) / 2;
   const rows = [0.42, 0.56, 0.84].map(k => f.top + band(f) * k);
-  return { size, titleTop, start: titleTop + markedLine(size) / 2 + size * INK_BELOW, rows };
+  return { size, titleTop, start: titleTop + sceneLine(size) / 2 + size * INK_BELOW, rows };
 };
 
 const aGeom = (f: Frame) => {
   const lead = kTitle(f) * 0.62;
   const huge = Math.min(f.film ? 84 : 104, areaW(f) / 3.6);
-  const leadTop = f.top + band(f) * 0.1 - markedLine(lead) / 2;
-  const firstTop = f.top + band(f) * 0.36 - markedLine(huge) / 2;
+  const leadTop = f.top + band(f) * 0.1 - sceneLine(lead) / 2;
+  const firstTop = f.top + band(f) * 0.36 - sceneLine(huge) / 2;
   return { lead, huge, leadTop, firstTop, step: huge * 1.2, zuhriTop: f.top + band(f) * 0.68, zuhri: f.film ? 22 : 27 };
 };
 
@@ -165,7 +164,7 @@ function Person({ f, t, boxes, index, when, children }: { f: Frame; t: SharedVal
     const g = kGeom(f);
     const w = boxes.labels.get()[index];
     const shown = on(f, now, when, 0.4) * (1 - on(f, now, 'amir', 0.4));
-    return { left: labelLeft(f, boxes, index, w), top: g.rows[index] - markedLine(person(f)) / 2, opacity: w > 0 ? shown : 0 };
+    return { left: labelLeft(f, boxes, index, w), top: g.rows[index] - sceneLine(person(f)) / 2, opacity: w > 0 ? shown : 0 };
   });
   const measured = (event: LayoutChangeEvent) => {
     boxes.put.labels(index, event.nativeEvent.layout.width);
@@ -180,7 +179,7 @@ function Sweep({ f, t, boxes }: { f: Frame; t: SharedValue<number>; boxes: Later
   return <>
     {words.map((word, k) => {
       const top = g.firstTop + k * g.step;
-      const look = { fontFamily: UI_FONT, fontSize: g.huge, lineHeight: markedLine(g.huge) };
+      const look = { fontFamily: UI_FONT, fontSize: g.huge, lineHeight: sceneLine(g.huge) };
       return (
         <View key={word} pointerEvents="none" style={{ position: 'absolute', ...area(f), top, alignItems: 'center' }}>
           <Rise t={t} f={f} when={`amirT${AMIR_LINES[0].length + k}`}>
@@ -225,7 +224,7 @@ export function Khalifa({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
     boxes.put.pieces(i, boxOf(event));
   };
   const [abuBakr, siddiq] = [KHALIFA_PERSONS.abuBakr.slice(0, KHALIFA_PERSONS.abuBakr.lastIndexOf(' ')), KHALIFA_PERSONS.abuBakr.slice(KHALIFA_PERSONS.abuBakr.lastIndexOf(' ') + 1)];
-  const name = { fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size), color: UMAR_ART.ink, textAlign: 'center' as const };
+  const name = { fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size), color: UMAR_ART.ink, textAlign: 'center' as const };
   return (
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, container]} aria-hidden={!shown} accessibilityElementsHidden={!shown}
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}>
@@ -234,7 +233,7 @@ export function Khalifa({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
           {KHALIFA_PIECES.map((text, i) => [
             i === 1 ? <View key="gap" style={{ width: g.size * 0.3 }} /> : null,
             <Rise key={text} t={t} f={f} when={i ? 'khalifaT1' : 'khalifaT0'} onLayout={piece(i)}>
-              <Text style={{ fontFamily: UI_FONT, fontSize: g.size, lineHeight: markedLine(g.size), color: i ? UMAR_ART.ink : UMAR_ART.red }}>{text}</Text>
+              <Text style={{ fontFamily: UI_FONT, fontSize: g.size, lineHeight: sceneLine(g.size), color: i ? UMAR_ART.ink : UMAR_ART.red }}>{text}</Text>
             </Rise>,
           ])}
         </View>
@@ -246,13 +245,13 @@ export function Khalifa({ f, t, boxes, shown }: { f: Frame; t: SharedValue<numbe
       <Person f={f} t={t} boxes={boxes} index={1} when="l1">
         <Text style={name}>{abuBakr}</Text>
         <Text style={{ ...name, marginTop: -size * 1.1 }}>{siddiq}</Text>
-        <Text style={{ fontFamily: UI_FONT, fontSize: size * 0.5, lineHeight: markedLine(size * 0.5), color: UMAR_ART.mute, marginTop: -size * 0.6 }}>{KHALIFA_PERSONS.abuBakrRadi}</Text>
+        <Text style={{ fontFamily: UI_FONT, fontSize: size * 0.5, lineHeight: sceneLine(size * 0.5), color: UMAR_ART.mute, marginTop: -size * 0.6 }}>{KHALIFA_PERSONS.abuBakrRadi}</Text>
       </Person>
       <Fade t={t} f={f} from="amir" style={{ ...area(f), top: a.leadTop, alignItems: 'center' }}>
         <View style={{ direction: 'rtl', flexDirection: 'row', columnGap: a.lead * 0.3 }}>
           {AMIR_LINES[0].map((word, j) => (
             <Rise key={word} t={t} f={f} when={`amirT${j}`}>
-              <Text style={{ fontFamily: UI_FONT, fontSize: a.lead, lineHeight: markedLine(a.lead), color: UMAR_ART.ink }}>{word}</Text>
+              <Text style={{ fontFamily: UI_FONT, fontSize: a.lead, lineHeight: sceneLine(a.lead), color: UMAR_ART.ink }}>{word}</Text>
             </Rise>
           ))}
         </View>
@@ -286,9 +285,9 @@ const vSizes = (f: Frame) => { 'worklet'; return f.film ? { rashidun: 18, ashara
 
 const vGeom = (f: Frame, titleH: number) => {
   'worklet';
-  const titleTop = f.top - markedLine(vTitle(f)) * 0.2;
+  const titleTop = f.top - sceneLine(vTitle(f)) * 0.2;
   const below = titleTop + titleH;
-  const rowH = markedLine(vNames(f)) * 0.62;
+  const rowH = sceneLine(vNames(f)) * 0.62;
   const room = f.bottom - 30 - below;
   return { titleTop, below, rowH, room, compactTop: below + 4 };
 };
@@ -321,7 +320,7 @@ const namesPlace = (f: Frame, now: number, rows: number[], titleH: number) => {
 
 function NameRows({ f, t, boxes, titleH }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; titleH: SharedValue<number> }) {
   const size = vNames(f);
-  const rowH = markedLine(size) * 0.62;
+  const rowH = sceneLine(size) * 0.62;
   const block = useAnimatedStyle(() => {
     const p = namesPlace(f, t.get(), boxes.rows.get(), titleH.get());
     return { top: p.top - ((1 - p.s) * rowH * TEN.length) / 2, opacity: 1 - on(f, t.get(), 'mahbub', 0.5), transform: [{ scale: p.s }] };
@@ -336,7 +335,7 @@ function NameRows({ f, t, boxes, titleH }: { f: Frame; t: SharedValue<number>; b
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: f.areaL, width: areaW(f), height: rowH * TEN.length }, block]}>
       {TEN.map((row, r) => (
-        <View key={r} style={{ position: 'absolute', left: -areaW(f), right: -areaW(f), top: r * rowH + (rowH - markedLine(size)) / 2, height: markedLine(size), alignItems: 'center', justifyContent: 'center' }}>
+        <View key={r} style={{ position: 'absolute', left: -areaW(f), right: -areaW(f), top: r * rowH + (rowH - sceneLine(size)) / 2, height: sceneLine(size), alignItems: 'center', justifyContent: 'center' }}>
           <View onLayout={(event: LayoutChangeEvent) => boxes.put.rows(r, event.nativeEvent.layout.width)} style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center' }}>
             {row.map((name, j) => {
               const i = index++;
@@ -345,7 +344,7 @@ function NameRows({ f, t, boxes, titleH }: { f: Frame; t: SharedValue<number>; b
                 <Rise key={name} t={t} f={f} when={`q${i}`} rise={8} onLayout={r === 0 && j < 2 ? event => umarAt(j, boxOf(event)) : undefined}>
                   <View style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center' }}>
                     {j ? <View style={{ width: 1, height: size * 1.1, backgroundColor: UMAR_ART.mute, marginHorizontal: size * 0.3 }} /> : null}
-                    <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size), paddingHorizontal: size * NAME_PAD, color: umar ? UMAR_ART.red : UMAR_ART.mute }}>{name}</Text>
+                    <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size), paddingHorizontal: size * NAME_PAD, color: umar ? UMAR_ART.red : UMAR_ART.mute }}>{name}</Text>
                   </View>
                 </Rise>
               );
@@ -388,7 +387,7 @@ function VirtueTitle({ f, t, page, next, index, boxes, onHeight }: { f: Frame; t
             const box = boxOf(event);
             boxes.put.titles(index, { ...box, x: f.areaL + row.x + box.x, y: g.titleTop + row.y + box.y });
           } : undefined}>
-            <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size), color: j === RED_WORD[page] ? UMAR_ART.red : UMAR_ART.ink }}>{word}</Text>
+            <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size), color: j === RED_WORD[page] ? UMAR_ART.red : UMAR_ART.ink }}>{word}</Text>
           </Rise>
         ))}
       </View>
@@ -441,13 +440,13 @@ export function UmarMove({ f, t, boxes }: { f: Frame; t: SharedValue<number>; bo
       const to = boxes.mahbub.get();
       const below = boxes.mahbubBelow.get();
       const gap = Math.max(0, boxes.mahbubTop.get() - below);
-      const big = Math.max(from.h / markedLine(vNames(f)), Math.min(1, gap / (vNames(f) * 1.6)));
+      const big = Math.max(from.h / sceneLine(vNames(f)), Math.min(1, gap / (vNames(f) * 1.6)));
       const grow = on(f, now, 'mahbub', 0.6);
       const p = on(f, now, MAHBUB_UMAR, 0.7);
       const cx = f.areaL + areaW(f) / 2;
       const right = mix(mix(from.x + from.w, cx + (w * big) / 2, grow), to.x + to.w, p);
       const y = mix(mix(from.y + from.h / 2, below + gap / 2, grow), to.y + to.h / 2, p) + pushOffset(f, now, 'rashidun');
-      const s = mix(mix(from.h / markedLine(vNames(f)), big, grow), vSizes(f).mahbub / vNames(f), p);
+      const s = mix(mix(from.h / sceneLine(vNames(f)), big, grow), vSizes(f).mahbub / vNames(f), p);
       const shown = past(f, now, 'mahbub') && to.w > 0 ? 1 - on(f, now, `${MAHBUB_UMAR}x`, 0.2) : 0;
       return { x: right, y, s, o: shown, red: 0 };
     }} />
@@ -472,7 +471,7 @@ const tenBox = (f: Frame, now: number, boxes: LaterBoxes, titleH: number): Box =
   const row = boxes.rows.get()[0];
   const cx = f.areaL + areaW(f) / 2;
   const left = cx + row / 2 + box.x;
-  const lift = (markedLine(vNames(f)) * 0.62 - markedLine(vNames(f))) / 2;
+  const lift = (sceneLine(vNames(f)) * 0.62 - sceneLine(vNames(f))) / 2;
   return { x: cx + (left - cx) * p.s, y: p.top + (box.y + lift) * p.s, w: box.w * p.s, h: box.h * p.s };
 };
 

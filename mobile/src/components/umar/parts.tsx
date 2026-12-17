@@ -4,7 +4,6 @@ import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 're
 import type { HadithWord } from '@shared/scenes/umarText';
 import { Text } from '@/ui/Text';
 import Preserved from '@/ui/Preserved';
-import { markedLine } from '@/lib/fonts';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
 
 export type When = Record<string, number>;
@@ -32,6 +31,9 @@ export const pushOffset = (f: Frame, now: number, into: string, out?: string) =>
   'worklet';
   return (1 - on(f, now, into, PUSH)) * f.H * 0.3 - (out ? on(f, now, out, PUSH) * f.H * 0.3 : 0);
 };
+const SCENE_LINE = 2.4;
+export const sceneLine = (size: number) => { 'worklet'; return Math.ceil(size * SCENE_LINE); };
+
 export type Slots<T> = (i: number, value: T) => void;
 
 export function useSlots<T>(shared: SharedValue<T[]>): Slots<T> {
@@ -53,7 +55,7 @@ export function Word({ text, size, color, tint = UMAR_ART.red, tail, f, t, place
   t: SharedValue<number>; place: (w: number, now: number) => Placed; width?: SharedValue<number>; hidden?: boolean }) {
   const own = useSharedValue(0);
   const seen = width ?? own;
-  const line = markedLine(size);
+  const line = sceneLine(size);
   const style = useAnimatedStyle(() => {
     const p = place(seen.get(), t.get());
     return { opacity: p.o, transform: [{ translateX: p.x - f.W }, { translateY: p.y - line / 2 }, { scale: p.s }] };

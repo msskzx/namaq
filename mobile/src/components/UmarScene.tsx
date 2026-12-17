@@ -6,7 +6,7 @@ import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDer
 import { scheduleOnRN } from 'react-native-worklets';
 import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_FIRST, PROPHET_NASAB, PROPHET_STAGGER, filmTime, RADI, RECORDING_START, ROOTS, SCENE_END, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarHadithWords } from '@shared/scenes/umarText';
-import { at, boxOf, Fade, FAINT, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When } from './umar/parts';
+import { at, boxOf, Fade, FAINT, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
 import { Black, Khalifa, laterApp, laterFilm, laterHolds, LATER_KEYS, laterMark, RasulMove, UmarMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
@@ -16,7 +16,6 @@ import type { QuizSource } from '@shared/quiz/sources';
 import { StandardButton } from '@/ui/IconButton';
 import { useScreenReader } from '@/lib/hooks/useScreenReader';
 import { goTo } from '@/lib/ways';
-import { markedLine } from '@/lib/fonts';
 import { dark, ForcePalette, PAGE_GUTTER, UI_FONT, UMAR_ART, type Palette } from '@/lib/theme';
 
 export const openUmar = () => router.push({ pathname: '/scene', params: { id: UMAR_KEY } });
@@ -111,7 +110,7 @@ function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBot
   const big = film ? 50 : 62;
   const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
   return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, big, umarBig: film ? 66 : 80,
-    text: film ? 20 : H >= 860 ? 25 : 23, title: film ? 36 : 52, line: markedLine(big), small, bigRight, pSpine, pRight, pStep: (row0 - meets) / PROPHET_NASAB.length,
+    text: film ? 20 : H >= 860 ? 25 : 23, title: film ? 36 : 52, line: sceneLine(big), small, bigRight, pSpine, pRight, pStep: (row0 - meets) / PROPHET_NASAB.length,
     areaL: 20, areaR, mid: (top + bottom) / 2, person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
     later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
 }
@@ -193,7 +192,7 @@ function Meets({ f, t }: { f: Frame; t: SharedValue<number> }) {
   const size = f.film ? 15 : 18;
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: f.top - 11, right: f.W - f.pSpine + 8 }, words]}>
-      {MEETS.map(line => <Text key={line} style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size) * 0.62, color: UMAR_ART.ink, textAlign: 'right' }}>{line}</Text>)}
+      {MEETS.map(line => <Text key={line} style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: sceneLine(size) * 0.62, color: UMAR_ART.ink, textAlign: 'right' }}>{line}</Text>)}
     </Animated.View>
   );
 }
@@ -295,7 +294,7 @@ function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedVal
         {TITLE.map((word, i) => (
           <Rise key={word} t={t} f={f} when={`t${i}`} gone={i ? 'khalifa' : undefined}
             onLayout={event => putRasul(i, boxOf(event))}>
-            <Text style={{ fontFamily: UI_FONT, fontSize: word === TITLE[TITLE.length - 1] ? f.title * SALLA : f.title, lineHeight: markedLine(f.title), color: i ? UMAR_ART.ink : UMAR_ART.red }}>{word}</Text>
+            <Text style={{ fontFamily: UI_FONT, fontSize: word === TITLE[TITLE.length - 1] ? f.title * SALLA : f.title, lineHeight: sceneLine(f.title), color: i ? UMAR_ART.ink : UMAR_ART.red }}>{word}</Text>
           </Rise>
         ))}
       </View>
@@ -347,7 +346,7 @@ function Stage({ f, t, page, later }: { f: Frame; t: SharedValue<number>; page: 
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, past]} aria-hidden={third} accessibilityElementsHidden={third}
         importantForAccessibility={third ? 'no-hide-descendants' : 'auto'}>
         <Fade t={t} f={f} to="family" style={{ right: f.side, top: f.top - 11 }}>
-          <Text style={{ fontFamily: UI_FONT, fontSize: 18, lineHeight: markedLine(18), color: UMAR_ART.mute, textAlign: 'right' }}>{NASAB_LABEL}</Text>
+          <Text style={{ fontFamily: UI_FONT, fontSize: 18, lineHeight: sceneLine(18), color: UMAR_ART.mute, textAlign: 'right' }}>{NASAB_LABEL}</Text>
         </Fade>
         {NAMES.map((_, i) => (i ? <Son key={`son${i}`} index={i} f={f} t={t} /> : null))}
         <ProphetLine f={f} t={t} />
@@ -437,10 +436,10 @@ function UmarCover({ width, height }: { width: number; height: number }) {
   const huge = Math.min(width * 0.34, height * 0.36);
   return (
     <View style={{ width, height, backgroundColor: UMAR_ART.ground, padding: COVER_PAD, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: markedLine(huge), color: UMAR_ART.ink, textAlign: 'center', marginBottom: -huge * 0.5 }}>
+      <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: sceneLine(huge), color: UMAR_ART.ink, textAlign: 'center', marginBottom: -huge * 0.5 }}>
         {FIRST_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: huge * 0.22, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
       </Text>
-      <Text style={{ fontFamily: UI_FONT, fontSize: 26, lineHeight: markedLine(26), color: UMAR_ART.ink, textAlign: 'center' }}>{FATHER.join(' ')}</Text>
+      <Text style={{ fontFamily: UI_FONT, fontSize: 26, lineHeight: sceneLine(26), color: UMAR_ART.ink, textAlign: 'center' }}>{FATHER.join(' ')}</Text>
       <View style={{ width: 48, height: 2, backgroundColor: UMAR_ART.red, marginTop: 14, marginBottom: 14 }} />
       <Text style={{ fontFamily: UI_FONT, fontSize: 14, lineHeight: 24, color: UMAR_ART.mute, textAlign: 'center' }}>{SUBTITLE}</Text>
     </View>
