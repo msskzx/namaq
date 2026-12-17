@@ -6,7 +6,7 @@ import { umarHadithPhrases, umarIsnad, umarTextWords } from '@shared/scenes/umar
 import Preserved from '@/ui/Preserved';
 import { MovingText, Text } from '@/ui/Text';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
-import { boxOf, Fade, HadithWords, LEAVE, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, type Slots, type When, useSlots, sceneLine } from './parts';
+import { boxOf, centredOnRow, Fade, onRow, HadithWords, LEAVE, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, type Slots, type When, useSlots, sceneLine } from './parts';
 
 const ISNAD = { rashidun: umarIsnad('rashidun'), ashara: umarIsnad('ashara'), mahbub: umarIsnad('mahbub') };
 const TEXTS = { zuhri: umarTextWords('zuhri'), rashidun: umarTextWords('rashidun'), ashara: umarTextWords('ashara'), mahbub: umarTextWords('mahbub') };
@@ -95,17 +95,17 @@ const person = (f: Frame) => { 'worklet'; return f.film ? 26 : 34; };
 export const kGeom = (f: Frame) => {
   'worklet';
   const size = kTitle(f);
-  const titleTop = f.top + band(f) * 0.12 - sceneLine(size) / 2;
-  const rows = [0.42, 0.56, 0.84].map(k => f.top + band(f) * k);
+  const titleTop = centredOnRow(f, f.top + band(f) * 0.12 - sceneLine(size) / 2, sceneLine(size));
+  const rows = [0.42, 0.56, 0.84].map(k => onRow(f, f.top + band(f) * k));
   return { size, titleTop, start: titleTop + sceneLine(size) / 2 + size * INK_BELOW, rows };
 };
 
 const aGeom = (f: Frame) => {
   const lead = kTitle(f) * 0.62;
   const huge = Math.min(f.film ? 84 : 104, areaW(f) / 3.6);
-  const leadTop = f.top + band(f) * 0.1 - sceneLine(lead) / 2;
-  const firstTop = f.top + band(f) * 0.32 - sceneLine(huge) / 2;
-  return { lead, huge, leadTop, firstTop, step: huge * 1.2, zuhriTop: f.top + band(f) * 0.72, zuhri: f.film ? 22 : 27 };
+  const leadTop = centredOnRow(f, f.top + band(f) * 0.1 - sceneLine(lead) / 2, sceneLine(lead));
+  const firstTop = centredOnRow(f, f.top + band(f) * 0.32 - sceneLine(huge) / 2, sceneLine(huge));
+  return { lead, huge, leadTop, firstTop, step: Math.max(1, Math.round((huge * 1.2) / f.grid.row)) * f.grid.row, zuhriTop: onRow(f, f.top + band(f) * 0.72), zuhri: f.film ? 22 : 27 };
 };
 
 export type LaterBoxes = {
@@ -271,7 +271,7 @@ const vSizes = (f: Frame) => { 'worklet'; return f.film ? { rashidun: 18, ashara
 
 const vGeom = (f: Frame, titleH: number) => {
   'worklet';
-  const titleTop = f.top - sceneLine(vTitle(f)) * 0.2;
+  const titleTop = centredOnRow(f, f.top - sceneLine(vTitle(f)) * 0.2, sceneLine(vTitle(f)));
   const below = titleTop + titleH;
   const rowH = sceneLine(vNames(f)) * 0.62;
   const room = f.bottom - 30 - below;

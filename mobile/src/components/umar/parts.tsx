@@ -10,11 +10,34 @@ export type When = Record<string, number>;
 export type Frame = { W: number; H: number; top: number; bottom: number; side: number; spineX: number; colRight: number; colTop: number; colBottom: number; colMid: number;
   rowH: number; colW: number; kMax: number; big: number; umarBig: number; text: number; title: number; line: number; small: number; bigRight: number; pSpine: number; pRight: number;
   areaL: number; areaR: number; mid: number; person: number; nameSize: number; nameRow: number; later: Record<'zuhri' | 'rashidun' | 'ashara' | 'mahbub', number>;
-  quick: boolean; film: boolean; when: When; end: number };
+  grid: Grid; quick: boolean; film: boolean; when: When; end: number };
+export type Grid = { left: number; right: number; top: number; bottom: number; cols: number; gutter: number; colW: number; row: number; rows: number };
 export type Placed = { x: number; y: number; s: number; o: number; red: number };
 export type Box = { x: number; y: number; w: number; h: number };
 
 export const NO_BOX: Box = { x: 0, y: 0, w: 0, h: 0 };
+export const GRID_COLS = 6;
+const MODULE = 28;
+
+export const gridOf = (W: number, left: number, right: number, top: number, bottom: number): Grid => {
+  const gutter = Math.round(Math.max(8, W * 0.03));
+  const rows = Math.max(1, Math.round((bottom - top) / MODULE));
+  return { left, right, top, bottom, cols: GRID_COLS, gutter, colW: (W - left - right - (GRID_COLS - 1) * gutter) / GRID_COLS, row: (bottom - top) / rows, rows };
+};
+export const onRow = (f: Frame, y: number) => { 'worklet'; const g = f.grid; return g.top + Math.round((y - g.top) / g.row) * g.row; };
+export const centredOnRow = (f: Frame, top: number, tall: number) => { 'worklet'; return onRow(f, top + tall / 2) - tall / 2; };
+
+export function GridLines({ f }: { f: Frame }) {
+  const g = f.grid;
+  const cols = Array.from({ length: g.cols }, (_, c) => f.W - g.right - (c + 1) * g.colW - c * g.gutter);
+  const rows = Array.from({ length: g.rows + 1 }, (_, r) => g.top + r * g.row);
+  return (
+    <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }}>
+      {cols.map(x => <View key={`c${x}`} style={{ position: 'absolute', left: x, width: g.colW, top: g.top, height: g.bottom - g.top, backgroundColor: UMAR_ART.gridFill, borderLeftWidth: 1, borderRightWidth: 1, borderColor: UMAR_ART.grid }} />)}
+      {rows.map(y => <View key={`r${y}`} style={{ position: 'absolute', left: g.left, right: g.right, top: y, height: 1, backgroundColor: UMAR_ART.grid }} />)}
+    </View>
+  );
+}
 export const REVEAL = 0.5;
 export const RISE = 18;
 export const FAINT = 0.3;

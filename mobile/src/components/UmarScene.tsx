@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, SIYAR_PAGES, siyarBooks, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarHadithWords, umarIsnad } from '@shared/scenes/umarText';
 import Preserved from '@/ui/Preserved';
-import { at, boxOf, Fade, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
+import { at, boxOf, Fade, gridOf, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
 import { Black, Khalifa, laterApp, laterFilm, LATER_KEYS, laterMark, RasulMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
@@ -116,12 +116,14 @@ const pageOf = (f: Frame, t: number) => { 'worklet'; let page = 0; for (let i = 
 const pageEnd = (f: Frame, page: number) => { 'worklet'; return page < PAGE_KEYS.length ? f.when[PAGE_KEYS[page]] - 0.001 : f.end; };
 
 function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBottom: number, quick: boolean): Frame {
-  const top = film ? 92 : insetTop + 64;
-  const bottom = film ? 556 : H - insetBottom - 24;
-  const side = film ? 76 : 24;
+  const top = film ? 86 : insetTop + 64;
+  const bottom = film ? 560 : H - insetBottom - 24;
+  const side = film ? 72 : 24;
   const spineX = W - side;
-  const colTop = top + 34;
-  const colBottom = bottom - 26;
+  const grid = gridOf(W, 20, side, top, bottom);
+  const snap = (y: number) => grid.top + Math.round((y - grid.top) / grid.row) * grid.row;
+  const colTop = snap(top + 34);
+  const colBottom = snap(bottom - 26);
   const rowH = (colBottom - colTop) / (LAST_NAME + UMAR_ROW);
   const small = rowH / ROW_PITCH;
   const colRight = spineX - 10;
@@ -134,8 +136,8 @@ function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBot
   const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
   return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, colW, kMax, big, umarBig: film ? 66 : 80,
     text: film ? 20 : H >= 860 ? 25 : 23, title: film ? 36 : 52, line: sceneLine(big), small, bigRight, pSpine, pRight,
-    areaL: 20, areaR, mid: (top + bottom) / 2, person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
-    later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
+    areaL: grid.left, areaR, mid: snap((top + bottom) / 2), person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
+    later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, grid, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
 }
 
 function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> }) {
@@ -341,7 +343,7 @@ function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedVal
   );
 }
 
-function Stage({ f, t, page, later }: { f: Frame; t: SharedValue<number>; page: number; later: LaterBoxes }) {
+function Stage({ f, t, page, later, grid }: { f: Frame; t: SharedValue<number>; page: number; later: LaterBoxes; grid: boolean }) {
   const rasul = useSharedValue<Box[]>([NO_BOX, NO_BOX, NO_BOX, NO_BOX]);
   const kunyaW = useSharedValue(0);
   const umar = useSharedValue<Box>({ x: 0, y: 0, w: 0, h: 0 });
@@ -400,12 +402,13 @@ function Stage({ f, t, page, later }: { f: Frame; t: SharedValue<number>; page: 
       <RasulMove f={f} t={t} boxes={later} from={rasulFrom} />
       <Mark f={f} t={t} kunyaW={kunyaW} umar={umarBox} sahib={sahibBox} adawi={adawi} later={later} />
       <Black f={f} t={t} />
+      {grid ? <GridLines f={f} /> : null}
     </View>
   );
 }
 
 export default function UmarScene() {
-  const { film } = useLocalSearchParams<{ film?: string }>();
+  const { film, grid } = useLocalSearchParams<{ film?: string; grid?: string }>();
   const filming = film === '1';
   const reduced = useReducedMotion();
   const reading = useScreenReader();
@@ -436,7 +439,7 @@ export default function UmarScene() {
         onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0 && Math.round(next) !== Math.round(height)) setHeight(next); }}>
         <Animated.ScrollView ref={ref} style={{ flex: 1 }} stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false} scrollEnabled={!filming}
           snapToOffsets={steps} snapToEnd={false} decelerationRate="fast">
-          <Stage f={f} t={t} page={page} later={later} />
+          <Stage f={f} t={t} page={page} later={later} grid={grid === '1'} />
           <View style={{ height: APP.end * STEP_PX }} />
         </Animated.ScrollView>
         {filming ? null : (
