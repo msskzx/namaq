@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, SIYAR_PAGES, siyarBooks, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
-import { umarHadithPhrases, umarHadithWords } from '@shared/scenes/umarText';
+import { umarHadithPhrases, umarHadithWords, umarIsnad } from '@shared/scenes/umarText';
+import Preserved from '@/ui/Preserved';
 import { at, boxOf, Fade, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
 import { Black, Khalifa, laterApp, laterFilm, LATER_KEYS, laterMark, RasulMove, UmarMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
 import { Text } from '@/ui/Text';
@@ -22,6 +23,7 @@ export const openUmar = () => router.push({ pathname: '/scene', params: { id: UM
 
 const NAMES = nasab();
 const HADITH = umarHadithWords();
+const COMPANION_ISNAD = umarIsnad('companion');
 const PHRASES = umarHadithPhrases(HADITH);
 const LAST_NAME = NAMES.length - 1;
 const LAST_PROPHET = PROPHET_NASAB.length - 1;
@@ -328,7 +330,8 @@ function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedVal
         ))}
       </View>
       <Rise t={t} f={f} when="narrator" rise={0}>
-        <Text style={{ fontFamily: UI_FONT, fontSize: f.film ? 14 : 16, lineHeight: f.film ? 24 : 28, color: UMAR_ART.mute, textAlign: 'center' }}>{NARRATOR}</Text>
+        {f.film ? <Text style={{ fontFamily: UI_FONT, fontSize: 14, lineHeight: 24, color: UMAR_ART.mute, textAlign: 'center' }}>{NARRATOR}</Text>
+          : <Preserved passage={COMPANION_ISNAD!} quran={UMAR_ART.mute} selectable={false} style={{ fontFamily: UI_FONT, fontSize: 13, lineHeight: 22, color: UMAR_ART.mute, textAlign: 'center' }} />}
       </Rise>
       <View onLayout={(event: LayoutChangeEvent) => flow.set({ x: event.nativeEvent.layout.x, y: event.nativeEvent.layout.y })}>
         <HadithWords words={HADITH} prefix="h" size={f.text} t={t} f={f} umar={box => umar.set(box)} />

@@ -2,11 +2,13 @@ import { useRef, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { AMIR_LINES, CREDIT, FOUR, TEXT_FROM, KHALIFA_PERSONS, KHALIFA_PIECES, LATER, LATER_AT, RADI, SPEECH_END, spread, TEN, type LaterKey } from '@shared/scenes/umar';
-import { umarHadithPhrases, umarTextWords } from '@shared/scenes/umarText';
+import { umarHadithPhrases, umarIsnad, umarTextWords } from '@shared/scenes/umarText';
+import Preserved from '@/ui/Preserved';
 import { Text } from '@/ui/Text';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
 import { boxOf, Fade, HadithWords, LEAVE, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, type Slots, type When, useSlots, sceneLine } from './parts';
 
+const ISNAD = { rashidun: umarIsnad('rashidun'), ashara: umarIsnad('ashara'), mahbub: umarIsnad('mahbub') };
 const TEXTS = { zuhri: umarTextWords('zuhri'), rashidun: umarTextWords('rashidun'), ashara: umarTextWords('ashara'), mahbub: umarTextWords('mahbub') };
 const PREFIX = { zuhri: 'z', rashidun: 'r', ashara: 'a', mahbub: 'm' } as const;
 const PHRASES = { zuhri: umarHadithPhrases(TEXTS.zuhri), rashidun: umarHadithPhrases(TEXTS.rashidun), ashara: umarHadithPhrases(TEXTS.ashara), mahbub: umarHadithPhrases(TEXTS.mahbub) };
@@ -362,7 +364,10 @@ function Report({ f, t, page, top, room, until, umar, placed }: { f: Frame; t: S
   return (
     <Fade t={t} f={f} from={REPORT_FROM[page]} to={until} style={{ ...area(f), top: top + pad }}>
       <View onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
-        <Text style={look} onLayout={(event: LayoutChangeEvent) => setSaid(event.nativeEvent.layout.height)}>{PAGE[page].narrator}</Text>
+        <View onLayout={(event: LayoutChangeEvent) => setSaid(event.nativeEvent.layout.height)}>
+          {f.film || !ISNAD[page] ? <Text style={look}>{PAGE[page].narrator}</Text>
+            : <Preserved passage={ISNAD[page]} quran={UMAR_ART.mute} selectable={false} style={{ ...look, fontSize: look.fontSize - 3, lineHeight: look.lineHeight - 6 }} />}
+        </View>
         <HadithWords words={TEXTS[page]} prefix={PREFIX[page]} size={vSizes(f)[page]} t={t} f={f} umar={umar ? setRaw : undefined} />
       </View>
     </Fade>

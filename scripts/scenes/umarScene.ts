@@ -45,15 +45,27 @@ function endAfter(source: string, words: string, start: number): number {
   return i;
 }
 
-export function umarSlice(text: UmarText): string {
+const NUMBERED = /^[٠-٩]+ - /;
+
+function isnadFrom(source: string, text: UmarText, start: number): string | undefined {
+  if (text.book === 'siyar') return undefined;
+  const line = source.lastIndexOf('\n', start) + 1;
+  const head = source.slice(line, start);
+  const isnad = head.replace(NUMBERED, '').replace(/[\s«"]+$/, '').trim();
+  if (!bareHadith(isnad).startsWith(bareHadith('حدثنا'))) throw new Error(`${text.book} ${text.n}: no printed isnad before «${text.opens}»`);
+  return isnad;
+}
+
+export function umarSlice(text: UmarText): { text: string; isnad?: string } {
   const source = sourceOf(text);
   const start = find(source, text.opens, 0);
   const end = text.ends ? endAfter(source, text.ends, start) : source.lastIndexOf('»');
   if (start < 0 || end <= start) throw new Error(`${text.book} ${text.n} does not hold «${text.opens}» … «${text.ends ?? '»'}»`);
-  return source.slice(start, end);
+  const isnad = isnadFrom(source, text, start);
+  return { text: source.slice(start, end), ...(isnad && { isnad }) };
 }
 
 export const buildUmarTexts = () => Object.fromEntries((Object.keys(UMAR_TEXTS) as UmarTextKey[]).map(key => {
   const { book, n } = UMAR_TEXTS[key];
-  return [key, { book, n, text: umarSlice(UMAR_TEXTS[key]) }];
-})) as Record<UmarTextKey, { book: UmarText['book']; n: number; text: string }>;
+  return [key, { book, n, ...umarSlice(UMAR_TEXTS[key]) }];
+})) as Record<UmarTextKey, { book: UmarText['book']; n: number; text: string; isnad?: string }>;

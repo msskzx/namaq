@@ -64,7 +64,7 @@ import rahmanBuilt from './data/quran/rahmanHadith.json';
 import { STILL_IMPORT_BOOKS, STILL_QUOTE_STRINGS, STILL_REPORT_READS, STILL_ROUTE_STRINGS, STILL_RUNS, STILL_STRINGS, STILL_TEXT_READS, STILL_UNPLACED_QUOTES } from './preserved.allow';
 import { kirmaniOn, rahmanSections, sadiOpening, SADI_OPENING, type BuiltHadith } from './quran/scenes/rahman';
 import { kirmaniLines, rahmanHadithParts, rahmanHadithWords, rahmanMarks, rahmanTeaserWords, sadiOpeningWords } from './quran/scenes/rahmanText';
-import { umarTextWords } from './scenes/umarText';
+import { umarIsnad, umarTextWords } from './scenes/umarText';
 import { UMAR_TEXTS, type UmarTextKey } from './scenes/umar';
 import { buildUmarTexts } from '../scripts/scenes/umarScene';
 import type { AppMomentBattle } from './battles/battle';
@@ -442,6 +442,9 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       const words = umarTextWords(key);
       expect(words.map(word => bookText(word.words.text)).join(' '), key).toBe(built[key].text);
       expect(words.filter(word => word.umar), key).toHaveLength('umar' in UMAR_TEXTS[key] ? 1 : 0);
+      const isnad = umarIsnad(key);
+      expect(isnad && bookText(isnad.text), `${key}: the whole printed isnad, as the book has it`).toBe((built[key] as { isnad?: string }).isnad);
+      if (UMAR_TEXTS[key].book !== 'siyar') expect(isnad, key).toBeDefined();
     }
   });
 

@@ -37,3 +37,8 @@ export function umarTextWords(key: UmarTextKey): HadithWord[] {
 export const umarHadithWords = () => umarTextWords('companion');
 
 export const umarHadithPhrases = (words: readonly HadithWord[]) => (words.at(-1)?.phrase ?? -1) + 1;
+
+export const umarIsnad = (key: UmarTextKey): Passage | undefined => {
+  const { book, n, isnad } = built[key] as { book: UmarText['book']; n: number; isnad?: string };
+  return isnad === undefined ? undefined : passage(book, n, isnad);
+};
