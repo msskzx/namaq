@@ -1,11 +1,13 @@
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { FlatList, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { NotebookPen } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import BarStrip from '@/ui/BarStrip';
 import Tabs from '@/ui/Tabs';
+import { useSwitchIn } from '@/ui/switchIn';
 import Chip from '@/ui/Chip';
 import RowScroll from '@/ui/RowScroll';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -97,6 +99,7 @@ export default function LibraryScreen() {
   const notes = useSyncExternalStore(subscribeAyahNotes, readAyahNotes);
   const forgotten = useForgottenAyat();
   const list = useRef<FlatList<JournalRow>>(null);
+  const switchIn = useSwitchIn(tab, TABS.map(each => each.key));
 
   const { rows, byId, groups, group } = useMemo(() => {
     const byId = new Map<string, { card?: SavedCard; text: string; group: SavedGroup }>();
@@ -159,7 +162,7 @@ export default function LibraryScreen() {
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (router.canGoBack() ? router.back() : goTo('/'))} search={{ value: query, onChangeText: setQuery, placeholder: SEARCH, label: SEARCH }} />
       <FlatList ref={list} data={rows} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        keyExtractor={row => (row.row === 'entry' ? row.entry.id : row.row === 'surah' ? `surah:${row.surah}` : 'others')}
+        keyExtractor={row => `${tab}|${row.row === 'entry' ? row.entry.id : row.row === 'surah' ? `surah:${row.surah}` : 'others'}`}
         contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom + 16, gap: 12 }}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
           appScroll(() => list.current?.scrollToOffset({ offset: index * averageItemLength }), true);
@@ -175,15 +178,15 @@ export default function LibraryScreen() {
           )}
           {group === 'ayat' && <JuzStrip rows={rows} title={tab === 'forgotten' ? 'أين نسيت في المصحف' : undefined} onJuz={toJuz} palette={palette} />}
         </View>}
-        renderItem={({ item: row }) => row.row === 'surah'
+        renderItem={({ item: row }) => <Animated.View entering={switchIn}>{row.row === 'surah'
           ? <SurahHead surah={row.surah} palette={palette} />
           : row.row === 'others'
           ? <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 16, marginTop: 8 }}>خارج المصحف</Text>
           : <View style={{ gap: 6 }}>
             {row.entry.kind !== 'forgotten' && <Text style={{ color: palette.muted, fontSize: 13 }}>{headLine(row.entry, byId.get(row.entry.id)!.group)}</Text>}
             {entryCard(row.entry)}
-          </View>}
-        ListEmptyComponent={<Empty palette={palette} text={empty} />} />
+          </View>}</Animated.View>}
+        ListEmptyComponent={<Animated.View key={tab} entering={switchIn}><Empty palette={palette} text={empty} /></Animated.View>} />
       {menus}
     </View>
   );

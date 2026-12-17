@@ -16,7 +16,11 @@ import MaqayisCard from '@/components/MaqayisCard';
 import { useMaqayis } from '@/lib/maqayis';
 import { maqayisOfRoot } from '@shared/lexicon/maqayis';
 import { num } from '@shared/quran/arabicNumber';
-import { mukhtarEntry, mukhtarPointsAt, mukhtarRootOf, mukhtarSize } from '@shared/lexicon/mukhtar';
+import { MUKHTAR_BOOK, mukhtarEntry, mukhtarHead, mukhtarPointsAt, mukhtarRootOf, mukhtarSize } from '@shared/lexicon/mukhtar';
+import { MAQAYIS_BOOK } from '@shared/lexicon/maqayis';
+import PostHead from '@/ui/PostHead';
+import Preserved from '@/ui/Preserved';
+import { FEATURE_ICON } from '@/components/featureIcons';
 
 // see docs/plans/muajam.md
 export default function LexiconEntryScreen() {
@@ -45,8 +49,24 @@ export default function LexiconEntryScreen() {
       <TopBar back={back} />
       <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
         {!real && <Empty text={on ? 'لا مادة بهذا الرقم في مختار الصحاح.' : 'مختار الصحاح مخفي. أظهره من المكتبة.'} palette={palette} />}
-        {shown.map(index => <MukhtarCard key={index} found={mukhtarEntry(index)} palette={palette} />)}
-        {faris.map(one => <MaqayisCard key={`maqayis-${one.at}`} found={one} palette={palette} />)}
+        {real && (
+          <View style={{ gap: 2, paddingHorizontal: 4 }}>
+            <Preserved passage={mukhtarHead(at)} quran={palette.quote} style={{ color: palette.ink, fontSize: 28, lineHeight: 44, textAlign: 'right', writingDirection: 'rtl' }} />
+            {roots.length > 0 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`الجذر: ${roots.join('، ')}`}</Text>}
+          </View>
+        )}
+        {shown.map((index, place) => (
+          <View key={index} style={{ gap: 4 }}>
+            <PostHead Icon={FEATURE_ICON.lexicon} title={place === 0 ? `المادة في ${MUKHTAR_BOOK}` : 'المادة التي تشير إليها'} palette={palette} />
+            <MukhtarCard found={mukhtarEntry(index)} palette={palette} />
+          </View>
+        ))}
+        {faris.map(one => (
+          <View key={`maqayis-${one.at}`} style={{ gap: 4 }}>
+            <PostHead Icon={FEATURE_ICON.lexicon} title={`المادة في ${MAQAYIS_BOOK}`} palette={palette} />
+            <MaqayisCard found={one} palette={palette} />
+          </View>
+        ))}
         {lemmas.length > 0 && <>
           <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 15, textAlign: 'right', marginTop: 4 }}>ألفاظ هذا الجذر في القرآن</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
