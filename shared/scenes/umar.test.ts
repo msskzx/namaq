@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import peopleData from '../data/tarajim/people.json';
-import { KHALIFA_PERSONS, LATER, nasab, PROPHET_NASAB, SIYAR_PAGES, SPOKEN, TEN, UMAR_PAGES } from './umar';
+import { KHALIFA_PERSONS, LATER, LATER_AT, nasab, PICTURE_LEAD, PROPHET_NASAB, RECORDING_START, SIYAR_PAGES, SPOKEN, TEN, UMAR_PAGES } from './umar';
 
 describe('the Umar scene follows the recording', () => {
   it('plays every spoken word after the one before it, so no name shows before its turn', () => {
@@ -61,5 +61,12 @@ describe("the Umar scene's grades are the book's", () => {
     expect(readFileSync(join(tirmidhi, 'v5/648.md'), 'utf8')).toContain('٣٧٤٨ - ');
     expect(readFileSync(join(tirmidhi, 'v5/648.notes.md'), 'utf8').trim()).toBe('صحيح');
     expect(LATER.find(page => page.key === 'ashara')!.ref).toBe('سنن الترمذي ٣٧٤٨، وصححه الألباني');
+  });
+});
+
+describe('the Umar film shows each word before the voice says it (owner 2026-12-17: see, then hear)', () => {
+  const heard = [...SPOKEN.map(([, at]) => at), ...LATER_AT.flat()].sort((a, b) => a - b);
+  it("starts no word after the first before the film's first frame", () => {
+    for (const at of heard.slice(1)) expect(at - PICTURE_LEAD).toBeGreaterThanOrEqual(RECORDING_START);
   });
 });

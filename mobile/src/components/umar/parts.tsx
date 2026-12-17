@@ -4,6 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, type Shar
 import type { HadithWord } from '@shared/scenes/umarText';
 import { MovingText, Text } from '@/ui/Text';
 import Preserved from '@/ui/Preserved';
+import { WORD_REVEAL } from '@shared/scenes/umar';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
 
 export type When = Record<string, number>;
@@ -38,7 +39,7 @@ export function GridLines({ f }: { f: Frame }) {
     </View>
   );
 }
-export const REVEAL = 0.5;
+export const REVEAL = WORD_REVEAL;
 export const RISE = 18;
 export const FAINT = 0.3;
 export const PUSH = 0.6;

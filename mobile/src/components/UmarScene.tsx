@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useFrameCallback, useReducedMotion, useScrollOffset, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, SIYAR_PAGES, siyarBooks, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
+import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PICTURE_LEAD, PROPHET_NASAB, PROPHET_STAGGER, RADI, RECORDING_START, ROOTS, SCENE_END, SIYAR_PAGES, siyarBooks, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarHadithWords, umarIsnad } from '@shared/scenes/umarText';
 import Preserved from '@/ui/Preserved';
 import { at, boxOf, Fade, gridOf, GridLines, FAINT, LEAVE, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When, sceneLine } from './umar/parts';
@@ -418,13 +418,13 @@ export default function UmarScene() {
   const [height, setHeight] = useState(screen);
   const ref = useAnimatedRef<Animated.ScrollView>();
   const scroll = useScrollOffset(ref);
-  const clock = useSharedValue(RECORDING_START);
+  const clock = useSharedValue(RECORDING_START + PICTURE_LEAD);
   const [page, setPage] = useState(0);
   const later = useLaterBoxes();
   const began = useSharedValue(-1);
   useFrameCallback(frame => {
     if (began.get() < 0) began.set(frame.timestamp);
-    clock.set(Math.min(FILM_END, RECORDING_START + (frame.timestamp - began.get()) / 1000));
+    clock.set(Math.min(FILM_END, RECORDING_START + PICTURE_LEAD + (frame.timestamp - began.get()) / 1000));
   }, filming);
   const f = useMemo(() => frameOf(width, height, filming, insets.top, insets.bottom, quick), [width, height, filming, insets.top, insets.bottom, quick]);
   const t = useDerivedValue(() => {
