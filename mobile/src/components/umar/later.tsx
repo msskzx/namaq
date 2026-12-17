@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { AMIR_LINES, CREDIT, FOUR, holdEnd, KHALIFA_PERSONS, KHALIFA_PIECES, LATER, LATER_AT, RADI, SPEECH_END, spread, TEN, type LaterKey } from '@shared/scenes/umar';
@@ -6,19 +6,30 @@ import { umarHadithPhrases, umarTextWords } from '@shared/scenes/umarText';
 import { Text } from '@/ui/Text';
 import { markedLine } from '@/lib/fonts';
 import { UI_FONT, UMAR_ART } from '@/lib/theme';
-import { boxOf, Fade, HadithWords, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, type When } from './parts';
+import { boxOf, Fade, HadithWords, mix, NO_BOX, on, past, PUSH, pushOffset, Ref, Rise, Word, type Box, type Frame, type Slots, type When, useSlots } from './parts';
 
 const TEXTS = { zuhri: umarTextWords('zuhri'), rashidun: umarTextWords('rashidun'), ashara: umarTextWords('ashara'), mahbub: umarTextWords('mahbub') };
 const PREFIX = { zuhri: 'z', rashidun: 'r', ashara: 'a', mahbub: 'm' } as const;
 const PHRASES = { zuhri: umarHadithPhrases(TEXTS.zuhri), rashidun: umarHadithPhrases(TEXTS.rashidun), ashara: umarHadithPhrases(TEXTS.ashara), mahbub: umarHadithPhrases(TEXTS.mahbub) };
-const MAHBUB_UMAR = `m${TEXTS.mahbub.find(word => word.umar)!.phrase}`;
-const ZUHRI_UMAR = `z${TEXTS.zuhri.find(word => word.umar)!.phrase}`;
+const umarPhrase = (text: 'zuhri' | 'ashara' | 'mahbub') => `${PREFIX[text]}${TEXTS[text].find(word => word.umar)!.phrase}`;
+const ZUHRI_UMAR = umarPhrase('zuhri');
+const ASHARA_UMAR = umarPhrase('ashara');
+const MAHBUB_UMAR = umarPhrase('mahbub');
 type LaterPage = { key: LaterKey; title: readonly string[]; ref: string; narrator?: string };
 const PAGES: readonly LaterPage[] = LATER;
 const PAGE = Object.fromEntries(PAGES.map(page => [page.key, page])) as Record<LaterKey, LaterPage>;
+const VIRTUES = ['rashidun', 'ashara', 'mahbub'] as const;
+const REPORT_FROM = { rashidun: 'rB', ashara: 'aB', mahbub: 'mahbub' } as const;
+type Virtue = (typeof VIRTUES)[number];
+const RED_WORD: Record<Virtue, number> = { rashidun: 2, ashara: 2, mahbub: 1 };
 const TEN_FLAT = TEN.flat();
 const NEVER = 1e9;
 const HOLD_SETTLE = 0.5;
+const INK_BELOW = 1.05;
+const INK_ABOVE = 1.05;
+const LABEL_GAP = 10;
+const COMPACT = { film: 15, app: 18 };
+const NAME_PAD = 0.2;
 
 export const LATER_KEYS = LATER.map(page => page.key);
 
@@ -38,17 +49,21 @@ export function laterFilm(when: When) {
   when.sweep = when.amirT4;
   phrases(when, 'zuhri', when.amirT1, when.amirT4 + 0.3);
   TEN_FLAT.forEach((_, i) => { when[`q${i}`] = i < FOUR ? when.rashidun + 0.1 + 0.15 * i : when.ashara + 0.1 + 0.12 * (i - FOUR); });
-  phrases(when, 'rashidun', when.rashidun + 0.75, when.ashara - 0.12);
-  phrases(when, 'ashara', when.ashara + 0.85, when.mahbub - 0.12);
+  when.rUmar = when.rashidunT2 + 0.35;
+  when.rB = when.rashidunT1 + 0.3;
+  when.aB = when.asharaT1 + 0.35;
+  phrases(when, 'rashidun', when.rB + 0.3, when.ashara - 0.12);
+  phrases(when, 'ashara', when.aB + 0.3, when.mahbub - 0.12);
   phrases(when, 'mahbub', when.mahbub + 0.4, SPEECH_END - 0.2);
+  when[`${MAHBUB_UMAR}x`] = when[MAHBUB_UMAR] + 0.7;
   when.credit = SPEECH_END + 0.3;
   when.markOut = SPEECH_END + 1.2;
   when.black = SPEECH_END + 1.8;
 }
 
 export function laterHolds(when: When) {
-  phrases(when, 'rashidun', when.rashidun + 0.75, holdEnd(0) - HOLD_SETTLE);
-  phrases(when, 'ashara', when.ashara + 0.85, holdEnd(1) - HOLD_SETTLE);
+  phrases(when, 'rashidun', when.rB + 0.3, holdEnd(0) - HOLD_SETTLE);
+  phrases(when, 'ashara', when.aB + 0.3, holdEnd(1) - HOLD_SETTLE);
 }
 
 export function laterApp(when: When, step: (keys: string[]) => void) {
@@ -57,53 +72,89 @@ export function laterApp(when: When, step: (keys: string[]) => void) {
   step(['khalifaT1']);
   step(['l1']);
   step(['l2']);
-  const page = (key: LaterKey, text?: keyof typeof TEXTS, names?: readonly number[]) => {
-    PAGE[key].title.forEach((_, j) => step(j ? [`${key}T${j}`] : [key, `${key}T0`]));
-    if (key === 'amir') step(['sweep']);
-    names?.forEach(i => step([`q${i}`]));
-    if (text) for (let k = 0; k < PHRASES[text]; k++) step([`${PREFIX[text]}${k}`]);
-  };
-  page('amir', 'zuhri');
-  page('rashidun', 'rashidun', TEN_FLAT.slice(0, FOUR).map((_, i) => i));
-  page('ashara', 'ashara', TEN_FLAT.slice(FOUR).map((_, i) => i + FOUR));
-  page('mahbub', 'mahbub');
+  const title = (key: LaterKey) => PAGE[key].title.forEach((_, j) => step(j ? [`${key}T${j}`] : [key, `${key}T0`]));
+  const text = (name: keyof typeof TEXTS) => { for (let k = 0; k < PHRASES[name]; k++) step([`${PREFIX[name]}${k}`]); };
+  title('amir');
+  step(['sweep']);
+  text('zuhri');
+  title('rashidun');
+  for (let i = 0; i < FOUR; i++) step(i === 1 ? ['q1', 'rUmar'] : [`q${i}`]);
+  step(['rB']);
+  text('rashidun');
+  title('ashara');
+  for (let i = FOUR; i < TEN_FLAT.length; i++) step([`q${i}`]);
+  step(['aB']);
+  text('ashara');
+  title('mahbub');
+  text('mahbub');
+  when[`${MAHBUB_UMAR}x`] = when[MAHBUB_UMAR] + 0.65;
   step(['credit']);
   step(['markOut']);
   when.black = NEVER;
 }
 
+const band = (f: Frame) => { 'worklet'; return f.bottom - f.top; };
+const areaW = (f: Frame) => { 'worklet'; return f.W - f.areaL - f.side; };
+const kTitle = (f: Frame) => { 'worklet'; return Math.min(f.film ? 60 : 76, areaW(f) / 4.8); };
+const person = (f: Frame) => { 'worklet'; return f.film ? 26 : 34; };
+
 export const kGeom = (f: Frame) => {
   'worklet';
-  const titleTop = f.top - 0.35 * f.title;
-  const below = titleTop + f.title * 1.95;
-  const gap = f.film ? 58 : 84;
-  return { titleTop, below, rows: [below + gap, below + gap * 2, below + gap * 3] };
+  const size = kTitle(f);
+  const titleTop = f.top + band(f) * 0.12 - markedLine(size) / 2;
+  const rows = [0.42, 0.56, 0.84].map(k => f.top + band(f) * k);
+  return { size, titleTop, start: titleTop + markedLine(size) / 2 + size * INK_BELOW, rows };
 };
 
-const vTitle = (f: Frame) => f.title * 0.72;
-const vGeom = (f: Frame) => {
-  const titleTop = f.top - 0.35 * vTitle(f);
-  const namesTop = titleTop + vTitle(f) * 1.95;
-  return { titleTop, namesTop, four: namesTop + f.nameRow + 8, ten: namesTop + f.nameRow * TEN.length + 8 };
+const aGeom = (f: Frame) => {
+  const lead = kTitle(f) * 0.62;
+  const huge = Math.min(f.film ? 84 : 104, areaW(f) / 3.6);
+  const leadTop = f.top + band(f) * 0.1 - markedLine(lead) / 2;
+  const firstTop = f.top + band(f) * 0.36 - markedLine(huge) / 2;
+  return { lead, huge, leadTop, firstTop, step: huge * 1.2, zuhriTop: f.top + band(f) * 0.68, zuhri: f.film ? 22 : 27 };
 };
 
-export type LaterBoxes = { pieces: SharedValue<Box[]>; kRow: SharedValue<number>; amir: SharedValue<Box>; zuhri: SharedValue<Box>; ten: SharedValue<Box>; tenRow: SharedValue<number>; mahbub: SharedValue<Box> };
+export type LaterBoxes = {
+  pieces: SharedValue<Box[]>; kRow: SharedValue<number>; labels: SharedValue<number[]>; amir: SharedValue<Box>; zuhri: SharedValue<Box>;
+  titles: SharedValue<Box[]>; titleH: SharedValue<number>; ten: SharedValue<Box>; rows: SharedValue<number[]>; ashara: SharedValue<Box>; mahbub: SharedValue<Box>; mahbubTop: SharedValue<number>; mahbubBelow: SharedValue<number>;
+  put: { pieces: Slots<Box>; labels: Slots<number>; titles: Slots<Box>; rows: Slots<number> };
+};
 
 export function useLaterBoxes(): LaterBoxes {
-  return { pieces: useSharedValue<Box[]>([NO_BOX, NO_BOX, NO_BOX]), kRow: useSharedValue(0), amir: useSharedValue(NO_BOX), zuhri: useSharedValue(NO_BOX), ten: useSharedValue(NO_BOX), tenRow: useSharedValue(0), mahbub: useSharedValue(NO_BOX) };
+  const pieces = useSharedValue<Box[]>([NO_BOX, NO_BOX, NO_BOX]);
+  const labels = useSharedValue([0, 0, 0]);
+  const titles = useSharedValue<Box[]>([NO_BOX, NO_BOX, NO_BOX]);
+  const rows = useSharedValue([0, 0, 0]);
+  const put = { pieces: useSlots(pieces), labels: useSlots(labels), titles: useSlots(titles), rows: useSlots(rows) };
+  return {
+    pieces, kRow: useSharedValue(0), labels, amir: useSharedValue(NO_BOX), zuhri: useSharedValue(NO_BOX), titles, titleH: useSharedValue(0), ten: useSharedValue(NO_BOX), rows,
+    ashara: useSharedValue(NO_BOX), mahbub: useSharedValue(NO_BOX), mahbubTop: useSharedValue(0), mahbubBelow: useSharedValue(0), put,
+  };
 }
 
 const area = (f: Frame) => ({ left: f.areaL, width: f.W - f.areaL - f.side });
 const narratorLook = (f: Frame) => ({ fontFamily: UI_FONT, fontSize: f.film ? 14 : 16, lineHeight: f.film ? 24 : 28, color: UMAR_ART.mute, textAlign: 'center' as const });
 
+const pieceX = (f: Frame, boxes: LaterBoxes, i: number) => {
+  'worklet';
+  const box = boxes.pieces.get()[i];
+  return f.areaL + boxes.kRow.get() + box.x + box.w / 2;
+};
+
+const labelLeft = (f: Frame, boxes: LaterBoxes, i: number, w: number) => {
+  'worklet';
+  let left = Math.max(f.areaL, Math.min(f.W - f.side - w, pieceX(f, boxes, i) - w / 2));
+  if (i < 2) left = Math.max(left, pieceX(f, boxes, i + 1) + LABEL_GAP);
+  return left;
+};
+
 function DropLine({ f, t, boxes, index }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; index: number }) {
   const style = useAnimatedStyle(() => {
     const now = t.get();
     const g = kGeom(f);
-    const box = boxes.pieces.get()[index];
-    const reach = g.rows[index] - g.below - f.person * 0.55;
+    const reach = g.rows[index] - person(f) * INK_ABOVE - g.start;
     const grow = on(f, now, `l${index}`, 0.35) * (1 - on(f, now, 'amir', 0.35));
-    return { left: f.areaL + boxes.kRow.get() + box.x + box.w / 2 - 1, top: g.below, height: Math.max(0, reach * grow), opacity: box.w > 0 ? 1 : 0 };
+    return { left: pieceX(f, boxes, index) - 1, top: g.start, height: Math.max(0, reach * grow), opacity: boxes.pieces.get()[index].w > 0 ? 1 : 0 };
   });
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 2, backgroundColor: index === 0 ? UMAR_ART.red : UMAR_ART.ink }, style]} />;
 }
@@ -112,169 +163,294 @@ function Person({ f, t, boxes, index, when, children }: { f: Frame; t: SharedVal
   const style = useAnimatedStyle(() => {
     const now = t.get();
     const g = kGeom(f);
-    const box = boxes.pieces.get()[index];
+    const w = boxes.labels.get()[index];
     const shown = on(f, now, when, 0.4) * (1 - on(f, now, 'amir', 0.4));
-    return { left: f.areaL + boxes.kRow.get() + box.x + box.w / 2 + 10, top: g.rows[index] - markedLine(f.person) / 2, opacity: shown };
+    return { left: labelLeft(f, boxes, index, w), top: g.rows[index] - markedLine(person(f)) / 2, opacity: w > 0 ? shown : 0 };
   });
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute' }, style]}>{children}</Animated.View>;
+  const measured = (event: LayoutChangeEvent) => {
+    boxes.put.labels(index, event.nativeEvent.layout.width);
+  };
+  return <Animated.View pointerEvents="none" onLayout={measured} style={[{ position: 'absolute', alignItems: 'center' }, style]}>{children}</Animated.View>;
 }
 
-function Sweep({ f, t, size, top, box }: { f: Frame; t: SharedValue<number>; size: number; top: number; box: SharedValue<Box> }) {
-  const [width, setWidth] = useState(0);
-  const clip = useAnimatedStyle(() => ({ width: width * on(f, t.get(), 'sweep', 0.6) }));
-  const words = (color: string) => AMIR_LINES[1].map((word, j) => (
-    <Rise key={word} t={t} f={f} when={`amirT${AMIR_LINES[0].length + j}`}>
-      <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size), color }}>{word}</Text>
-    </Rise>
-  ));
+function Sweep({ f, t, boxes }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes }) {
+  const g = aGeom(f);
+  const [widths, setWidths] = useState([0, 0]);
+  const words = AMIR_LINES[1];
+  return <>
+    {words.map((word, k) => {
+      const top = g.firstTop + k * g.step;
+      const look = { fontFamily: UI_FONT, fontSize: g.huge, lineHeight: markedLine(g.huge) };
+      return (
+        <View key={word} pointerEvents="none" style={{ position: 'absolute', ...area(f), top, alignItems: 'center' }}>
+          <Rise t={t} f={f} when={`amirT${AMIR_LINES[0].length + k}`}>
+            <View onLayout={(event: LayoutChangeEvent) => {
+              const own = boxOf(event);
+              setWidths(before => before.map((w, j) => (j === k ? own.w : w)));
+              if (k === words.length - 1) boxes.amir.set({ ...own, x: f.areaL + own.x, y: top + own.y });
+            }}>
+              <Text style={{ ...look, color: UMAR_ART.ink }}>{word}</Text>
+              <SweepClip f={f} t={t} k={k} width={widths[k]}>
+                <Text style={{ ...look, color: UMAR_ART.red }}>{word}</Text>
+              </SweepClip>
+            </View>
+          </Rise>
+        </View>
+      );
+    })}
+  </>;
+}
+
+function SweepClip({ f, t, k, width, children }: { f: Frame; t: SharedValue<number>; k: number; width: number; children: React.ReactNode }) {
+  const clip = useAnimatedStyle(() => {
+    const p = on(f, t.get(), 'sweep', 0.8);
+    return { width: width * Math.max(0, Math.min(1, p * AMIR_LINES[1].length - k)) };
+  });
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', ...area(f), top, alignItems: 'center' }}>
-      <View onLayout={(event: LayoutChangeEvent) => { const own = boxOf(event); setWidth(own.w); box.set({ ...own, x: f.areaL + own.x, y: top + own.y }); }} style={{ direction: 'rtl', flexDirection: 'row', columnGap: size * 0.3 }}>
-        {words(UMAR_ART.ink)}
-        <Animated.View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', right: 0, top: 0, bottom: 0, overflow: 'hidden' }, clip]}>
-          <View style={{ position: 'absolute', right: 0, top: 0, width, direction: 'rtl', flexDirection: 'row', columnGap: size * 0.3 }}>{words(UMAR_ART.red)}</View>
-        </Animated.View>
-      </View>
-    </View>
+    <Animated.View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', right: 0, top: 0, bottom: 0, overflow: 'hidden' }, clip]}>
+      <View style={{ position: 'absolute', right: 0, top: 0, width }}>{children}</View>
+    </Animated.View>
   );
 }
 
 export function Khalifa({ f, t, boxes, shown }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; shown: boolean }) {
   const g = kGeom(f);
+  const a = aGeom(f);
+  const size = person(f);
   const container = useAnimatedStyle(() => {
     const now = t.get();
     return { opacity: on(f, now, 'khalifa', PUSH) * (1 - on(f, now, 'rashidun', PUSH)), transform: [{ translateY: pushOffset(f, now, 'khalifa', 'rashidun') }] };
   });
   const piece = (i: number) => (event: LayoutChangeEvent) => {
-    const box = boxOf(event);
-    const next = [...boxes.pieces.get()];
-    next[i] = box;
-    boxes.pieces.set(next);
+    boxes.put.pieces(i, boxOf(event));
   };
-  const small = f.title * 0.8;
-  const line2Top = g.titleTop + markedLine(small) * 0.62;
-  const zuhriTop = line2Top + f.title * 1.95;
+  const [abuBakr, siddiq] = [KHALIFA_PERSONS.abuBakr.slice(0, KHALIFA_PERSONS.abuBakr.lastIndexOf(' ')), KHALIFA_PERSONS.abuBakr.slice(KHALIFA_PERSONS.abuBakr.lastIndexOf(' ') + 1)];
+  const name = { fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size), color: UMAR_ART.ink, textAlign: 'center' as const };
   return (
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, container]} aria-hidden={!shown} accessibilityElementsHidden={!shown}
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}>
       <Fade t={t} f={f} to="amir" style={{ ...area(f), top: g.titleTop, alignItems: 'center' }}>
         <View onLayout={(event: LayoutChangeEvent) => boxes.kRow.set(event.nativeEvent.layout.x)} style={{ direction: 'rtl', flexDirection: 'row' }}>
-          {KHALIFA_PIECES.map((text, i) => (
+          {KHALIFA_PIECES.map((text, i) => [
+            i === 1 ? <View key="gap" style={{ width: g.size * 0.3 }} /> : null,
             <Rise key={text} t={t} f={f} when={i ? 'khalifaT1' : 'khalifaT0'} onLayout={piece(i)}>
-              <Text style={{ fontFamily: UI_FONT, fontSize: f.title, lineHeight: markedLine(f.title), color: UMAR_ART.ink, marginLeft: i ? 0 : f.title * 0.3 }}>{text}</Text>
-            </Rise>
-          ))}
+              <Text style={{ fontFamily: UI_FONT, fontSize: g.size, lineHeight: markedLine(g.size), color: i ? UMAR_ART.ink : UMAR_ART.red }}>{text}</Text>
+            </Rise>,
+          ])}
         </View>
       </Fade>
       {[0, 1, 2].map(i => <DropLine key={i} f={f} t={t} boxes={boxes} index={i} />)}
       <Person f={f} t={t} boxes={boxes} index={0} when="l0">
-        <Text style={{ fontFamily: UI_FONT, fontSize: f.person, lineHeight: markedLine(f.person), color: UMAR_ART.ink }}>
-          {KHALIFA_PERSONS.umar}<Text style={{ fontFamily: UI_FONT, fontSize: f.person * 0.55, color: UMAR_ART.ink }}>{` ${RADI}`}</Text>
-        </Text>
+        <Text style={{ ...name, color: UMAR_ART.red }}>{KHALIFA_PERSONS.umar}<Text style={{ fontFamily: UI_FONT, fontSize: size * 0.55, color: UMAR_ART.mute }}>{` ${RADI}`}</Text></Text>
       </Person>
       <Person f={f} t={t} boxes={boxes} index={1} when="l1">
-        <Text style={{ fontFamily: UI_FONT, fontSize: f.person, lineHeight: markedLine(f.person), color: UMAR_ART.ink }}>{KHALIFA_PERSONS.abuBakr}</Text>
-        <Text style={{ fontFamily: UI_FONT, fontSize: f.film ? 13 : 15, lineHeight: f.film ? 22 : 26, color: UMAR_ART.mute, marginTop: -f.person * 0.5 }}>{KHALIFA_PERSONS.abuBakrRadi}</Text>
+        <Text style={name}>{abuBakr}</Text>
+        <Text style={{ ...name, marginTop: -size * 1.1 }}>{siddiq}</Text>
+        <Text style={{ fontFamily: UI_FONT, fontSize: size * 0.5, lineHeight: markedLine(size * 0.5), color: UMAR_ART.mute, marginTop: -size * 0.6 }}>{KHALIFA_PERSONS.abuBakrRadi}</Text>
       </Person>
-      <Fade t={t} f={f} from="amir" style={{ ...area(f), top: g.titleTop, alignItems: 'center' }}>
-        <View style={{ direction: 'rtl', flexDirection: 'row', columnGap: small * 0.3 }}>
+      <Fade t={t} f={f} from="amir" style={{ ...area(f), top: a.leadTop, alignItems: 'center' }}>
+        <View style={{ direction: 'rtl', flexDirection: 'row', columnGap: a.lead * 0.3 }}>
           {AMIR_LINES[0].map((word, j) => (
             <Rise key={word} t={t} f={f} when={`amirT${j}`}>
-              <Text style={{ fontFamily: UI_FONT, fontSize: small, lineHeight: markedLine(small), color: UMAR_ART.ink }}>{word}</Text>
+              <Text style={{ fontFamily: UI_FONT, fontSize: a.lead, lineHeight: markedLine(a.lead), color: UMAR_ART.ink }}>{word}</Text>
             </Rise>
           ))}
         </View>
       </Fade>
-      <Sweep f={f} t={t} size={f.title} top={line2Top} box={boxes.amir} />
-      <View pointerEvents="none" style={{ position: 'absolute', ...area(f), top: zuhriTop }}>
-        <HadithWords words={TEXTS.zuhri} prefix={PREFIX.zuhri} size={f.later.zuhri} t={t} f={f} umar={box => boxes.zuhri.set({ ...box, x: f.areaL + box.x, y: zuhriTop + box.y })} />
+      <Sweep f={f} t={t} boxes={boxes} />
+      <View pointerEvents="none" style={{ position: 'absolute', ...area(f), top: a.zuhriTop }}>
+        <HadithWords words={TEXTS.zuhri} prefix={PREFIX.zuhri} size={a.zuhri} t={t} f={f} umar={box => boxes.zuhri.set({ ...box, x: f.areaL + box.x, y: a.zuhriTop + box.y })} />
       </View>
       <Ref f={f} t={t} text={PAGE.khalifa.ref} from="khalifa" />
     </Animated.View>
   );
 }
 
-export function RasulMove({ f, t, boxes, from }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; from: SharedValue<{ right: number; cy: number }> }) {
+export function RasulMove({ f, t, boxes, from }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; from: SharedValue<{ right: number; cy: number; size: number }> }) {
   return (
-    <Word text={KHALIFA_PERSONS.rasul} size={f.person} color={UMAR_ART.ink} f={f} t={t} place={(w, now) => {
+    <Word text={KHALIFA_PERSONS.rasul} size={person(f)} color={UMAR_ART.ink} f={f} t={t} place={(w, now) => {
       'worklet';
       const g = kGeom(f);
       const start = from.get();
-      const box = boxes.pieces.get()[2];
       const p = on(f, now, 'rasul', 0.6);
-      const x = mix(start.right, f.areaL + boxes.kRow.get() + box.x + box.w / 2 + 10 + w, p);
+      const x = mix(start.right, labelLeft(f, boxes, 2, w) + w, p);
       const y = mix(start.cy, g.rows[2], p);
-      return { x, y, s: mix(f.title / f.person, 1, p), o: (past(f, now, 'khalifa') ? 1 : 0) * (1 - on(f, now, 'amir', 0.4)), red: 0 };
+      return { x, y, s: mix(start.size / person(f), 1, p), o: (past(f, now, 'khalifa') ? 1 : 0) * (1 - on(f, now, 'amir', 0.4)), red: 0 };
     }} />
   );
 }
 
-function NameRows({ f, t, boxes, top }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; top: number }) {
+const vTitle = (f: Frame) => { 'worklet'; return f.film ? 34 : Math.min(46, areaW(f) / 7.5); };
+const vNames = (f: Frame) => { 'worklet'; return f.film ? 44 : 56; };
+const vSizes = (f: Frame) => { 'worklet'; return f.film ? { rashidun: 18, ashara: 18, mahbub: 21 } : { rashidun: 23, ashara: 23, mahbub: 27 }; };
+
+const vGeom = (f: Frame, titleH: number) => {
+  'worklet';
+  const titleTop = f.top - markedLine(vTitle(f)) * 0.2;
+  const below = titleTop + titleH;
+  const rowH = markedLine(vNames(f)) * 0.62;
+  const room = f.bottom - 30 - below;
+  return { titleTop, below, rowH, room, compactTop: below + 4 };
+};
+
+const nameScales = (f: Frame, rows: number[], titleH: number) => {
+  'worklet';
+  const g = vGeom(f, titleH);
+  const width = areaW(f);
+  const widest = (from: number, to: number) => { 'worklet'; let w = 0; for (let r = from; r < to; r++) w = Math.max(w, rows[r] ?? 0); return w; };
+  const four = widest(0, 1);
+  const ten = widest(0, TEN.length);
+  const fitFour = four > 0 ? Math.min(width / four, (g.room * 0.5) / g.rowH) : 1;
+  const fitTen = ten > 0 ? Math.min(width / ten, (g.room * 0.7) / (g.rowH * TEN.length)) : 1;
+  const compact = (f.film ? COMPACT.film : COMPACT.app) / vNames(f);
+  return { g, fitFour, fitTen, cFour: Math.min(fitFour, compact), cTen: Math.min(fitTen, compact) };
+};
+
+const namesPlace = (f: Frame, now: number, rows: number[], titleH: number) => {
+  'worklet';
+  const { g, fitFour, fitTen, cFour, cTen } = nameScales(f, rows, titleH);
+  const topFour = g.below + (g.room - g.rowH * fitFour) / 2;
+  const topTen = g.below + (g.room - g.rowH * TEN.length * fitTen) / 2;
+  const b6 = on(f, now, 'rB', 0.6);
+  const p7 = on(f, now, 'ashara', 0.6);
+  const b7 = on(f, now, 'aB', 0.6);
+  const s = mix(mix(mix(fitFour, cFour, b6), fitTen, p7), cTen, b7);
+  const top = mix(mix(mix(topFour, g.compactTop, b6), topTen, p7), g.compactTop, b7);
+  return { s, top };
+};
+
+function NameRows({ f, t, boxes, titleH }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; titleH: SharedValue<number> }) {
+  const size = vNames(f);
+  const rowH = markedLine(size) * 0.62;
+  const block = useAnimatedStyle(() => {
+    const p = namesPlace(f, t.get(), boxes.rows.get(), titleH.get());
+    return { top: p.top - ((1 - p.s) * rowH * TEN.length) / 2, opacity: 1 - on(f, t.get(), 'mahbub', 0.5), transform: [{ scale: p.s }] };
+  });
+  const lead = useRef([0, 0]);
+  const umarAt = (j: number, box: Box) => {
+    lead.current[j] = box.w;
+    const [first, own] = lead.current;
+    if (first > 0 && own > 0) boxes.ten.set({ x: -(first + own) + size * NAME_PAD, y: box.y, w: own - size * 0.6 - 1 - 2 * size * NAME_PAD, h: box.h });
+  };
   let index = 0;
-  return <>
-    {TEN.map((row, r) => (
-      <View key={r} pointerEvents="none" style={{ position: 'absolute', ...area(f), top: top + r * f.nameRow, height: f.nameRow, alignItems: 'center', justifyContent: 'center' }}>
-        <View onLayout={r === 0 ? (event: LayoutChangeEvent) => boxes.tenRow.set(event.nativeEvent.layout.x) : undefined} style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center' }}>
-          {row.map((name, j) => {
-            const i = index++;
-            const umar = r === 0 && j === 1;
-            return (
-              <Rise key={name} t={t} f={f} when={`q${i}`} dim="mahbub" rise={8}
-                onLayout={umar ? event => { const box = boxOf(event); boxes.ten.set({ ...box, x: f.areaL + box.x, y: top + box.y, w: box.w - f.nameSize * 1.2 - 1 }); } : undefined}>
-                <View style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center' }}>
-                  {j ? <View style={{ width: 1, height: f.nameSize * 1.1, backgroundColor: UMAR_ART.mute, marginHorizontal: f.nameSize * 0.6 }} /> : <View style={{ width: f.nameSize * 0.6 }} />}
-                  <Text style={{ fontFamily: UI_FONT, fontSize: f.nameSize, lineHeight: markedLine(f.nameSize), color: umar ? UMAR_ART.ink : UMAR_ART.mute }}>{name}</Text>
-                </View>
-              </Rise>
-            );
-          })}
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: f.areaL, width: areaW(f), height: rowH * TEN.length }, block]}>
+      {TEN.map((row, r) => (
+        <View key={r} style={{ position: 'absolute', left: -areaW(f), right: -areaW(f), top: r * rowH + (rowH - markedLine(size)) / 2, height: markedLine(size), alignItems: 'center', justifyContent: 'center' }}>
+          <View onLayout={(event: LayoutChangeEvent) => boxes.put.rows(r, event.nativeEvent.layout.width)} style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center' }}>
+            {row.map((name, j) => {
+              const i = index++;
+              const umar = r === 0 && j === 1;
+              return (
+                <Rise key={name} t={t} f={f} when={`q${i}`} rise={8} onLayout={r === 0 && j < 2 ? event => umarAt(j, boxOf(event)) : undefined}>
+                  <View style={{ direction: 'rtl', flexDirection: 'row', alignItems: 'center' }}>
+                    {j ? <View style={{ width: 1, height: size * 1.1, backgroundColor: UMAR_ART.mute, marginHorizontal: size * 0.3 }} /> : null}
+                    <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size), paddingHorizontal: size * NAME_PAD, color: umar ? UMAR_ART.red : UMAR_ART.mute }}>{name}</Text>
+                  </View>
+                </Rise>
+              );
+            })}
+          </View>
         </View>
-      </View>
-    ))}
-  </>;
+      ))}
+    </Animated.View>
+  );
 }
 
-function Report({ f, t, page, top, until, umar }: { f: Frame; t: SharedValue<number>; page: 'rashidun' | 'ashara' | 'mahbub'; top: number; until?: LaterKey; umar?: (box: Box) => void }) {
+function Report({ f, t, page, top, room, until, umar, placed }: { f: Frame; t: SharedValue<number>; page: Virtue; top: number; room: number; until?: LaterKey; umar?: SharedValue<Box>;
+  placed?: SharedValue<number> }) {
   const look = narratorLook(f);
+  const [height, setHeight] = useState(0);
+  const [raw, setRaw] = useState<Box | null>(null);
+  const pad = Math.max(0, (room - height) / 2);
+  if (umar && raw) umar.set({ ...raw, x: f.areaL + raw.x, y: top + pad + look.lineHeight + raw.y });
+  if (placed && placed.get() !== top + pad) placed.set(top + pad);
   return (
-    <Fade t={t} f={f} from={page} to={until} style={{ ...area(f), top }}>
-      <Text numberOfLines={1} style={look}>{PAGE[page].narrator}</Text>
-      <HadithWords words={TEXTS[page]} prefix={PREFIX[page]} size={f.later[page]} t={t} f={f} umar={umar ? box => umar({ ...box, x: f.areaL + box.x, y: top + look.lineHeight + box.y }) : undefined} />
+    <Fade t={t} f={f} from={REPORT_FROM[page]} to={until} style={{ ...area(f), top: top + pad }}>
+      <View onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}>
+        <Text numberOfLines={1} style={look}>{PAGE[page].narrator}</Text>
+        <HadithWords words={TEXTS[page]} prefix={PREFIX[page]} size={vSizes(f)[page]} t={t} f={f} umar={umar ? setRaw : undefined} />
+      </View>
+    </Fade>
+  );
+}
+
+function VirtueTitle({ f, t, page, next, index, boxes, onHeight }: { f: Frame; t: SharedValue<number>; page: Virtue; next?: Virtue; index: number; boxes: LaterBoxes; onHeight: (h: number) => void }) {
+  const size = vTitle(f);
+  const g = vGeom(f, 0);
+  const [row, setRow] = useState({ x: 0, y: 0 });
+  return (
+    <Fade t={t} f={f} from={page} to={next} style={{ ...area(f), top: g.titleTop, alignItems: 'center' }}>
+      <View onLayout={(event: LayoutChangeEvent) => { const own = boxOf(event); setRow({ x: own.x, y: own.y }); onHeight(own.h); }}
+        style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: size * 0.3, rowGap: -size * 0.9 }}>
+        {PAGE[page].title.map((word, j) => (
+          <Rise key={`${word}${j}`} t={t} f={f} when={`${page}T${j}`} onLayout={j === RED_WORD[page] ? event => {
+            const box = boxOf(event);
+            boxes.put.titles(index, { ...box, x: f.areaL + row.x + box.x, y: g.titleTop + row.y + box.y });
+          } : undefined}>
+            <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size), color: j === RED_WORD[page] ? UMAR_ART.red : UMAR_ART.ink }}>{word}</Text>
+          </Rise>
+        ))}
+      </View>
     </Fade>
   );
 }
 
 export function Virtues({ f, t, boxes, shown }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes; shown: boolean }) {
-  const g = vGeom(f);
-  const size = vTitle(f);
+  const [titleHs, setTitleHs] = useState([0, 0, 0]);
+  const titleH = boxes.titleH;
   const container = useAnimatedStyle(() => {
     const now = t.get();
     return { opacity: on(f, now, 'rashidun', PUSH), transform: [{ translateY: pushOffset(f, now, 'rashidun') }] };
   });
-  const keys = ['rashidun', 'ashara', 'mahbub'] as const;
+  const tallest = Math.max(titleHs[0], titleHs[1]);
+  if (titleH.get() !== tallest) titleH.set(tallest);
+  const g = vGeom(f, tallest);
+  const gM = vGeom(f, titleHs[2]);
+  if (boxes.mahbubBelow.get() !== gM.below) boxes.mahbubBelow.set(gM.below);
+  const rows = boxes.rows.get();
+  const { cFour, cTen } = nameScales(f, rows, tallest);
+  const fourTop = g.compactTop + g.rowH * cFour + 8;
+  const tenTop = g.compactTop + g.rowH * TEN.length * cTen + 8;
+  const end = f.bottom - 26;
   return (
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, container]} aria-hidden={!shown} accessibilityElementsHidden={!shown}
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}>
-      {keys.map((key, k) => (
-        <Fade key={key} t={t} f={f} from={key} to={keys[k + 1]} style={{ ...area(f), top: g.titleTop, alignItems: 'center' }}>
-          <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: size * 0.3 }}>
-            {PAGE[key].title.map((word, j) => (
-              <Rise key={`${word}${j}`} t={t} f={f} when={`${key}T${j}`}>
-                <Text style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size), color: UMAR_ART.ink }}>{word}</Text>
-              </Rise>
-            ))}
-          </View>
-        </Fade>
+      {VIRTUES.map((page, k) => (
+        <VirtueTitle key={page} f={f} t={t} page={page} next={VIRTUES[k + 1]} index={k} boxes={boxes}
+          onHeight={h => setTitleHs(before => (before[k] === h ? before : before.map((v, j) => (j === k ? h : v))))} />
       ))}
-      <NameRows f={f} t={t} boxes={boxes} top={g.namesTop} />
-      <Report f={f} t={t} page="rashidun" top={g.four} until="ashara" />
-      <Report f={f} t={t} page="ashara" top={g.ten} until="mahbub" />
-      <Report f={f} t={t} page="mahbub" top={g.ten} umar={box => boxes.mahbub.set(box)} />
-      {keys.map((key, k) => <Ref key={key} f={f} t={t} text={PAGE[key].ref} from={key} to={keys[k + 1]} />)}
+      <NameRows f={f} t={t} boxes={boxes} titleH={titleH} />
+      <Report f={f} t={t} page="rashidun" top={fourTop} room={end - fourTop} until="ashara" />
+      <Report f={f} t={t} page="ashara" top={tenTop} room={end - tenTop} until="mahbub" umar={boxes.ashara} />
+      <Report f={f} t={t} page="mahbub" top={gM.below + 8} room={end - gM.below - 8} umar={boxes.mahbub} placed={boxes.mahbubTop} />
+      {VIRTUES.map((page, k) => <Ref key={page} f={f} t={t} text={PAGE[page].ref} from={page} to={VIRTUES[k + 1]} />)}
       <Fade t={t} f={f} from="credit" style={{ left: f.areaL, right: f.side, top: f.bottom - 40 }}>
         <Text style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 20, color: UMAR_ART.mute, textAlign: 'right' }}>{CREDIT}</Text>
       </Fade>
     </Animated.View>
+  );
+}
+
+export function UmarMove({ f, t, boxes }: { f: Frame; t: SharedValue<number>; boxes: LaterBoxes }) {
+  return (
+    <Word text={TEN[0][1]} size={vNames(f)} color={UMAR_ART.red} f={f} t={t} place={(w, now) => {
+      'worklet';
+      const titleH = boxes.titleH.get();
+      const from = tenBox(f, now, boxes, titleH);
+      const to = boxes.mahbub.get();
+      const below = boxes.mahbubBelow.get();
+      const gap = Math.max(0, boxes.mahbubTop.get() - below);
+      const big = Math.max(from.h / markedLine(vNames(f)), Math.min(1, gap / (vNames(f) * 1.6)));
+      const grow = on(f, now, 'mahbub', 0.6);
+      const p = on(f, now, MAHBUB_UMAR, 0.7);
+      const cx = f.areaL + areaW(f) / 2;
+      const right = mix(mix(from.x + from.w, cx + (w * big) / 2, grow), to.x + to.w, p);
+      const y = mix(mix(from.y + from.h / 2, below + gap / 2, grow), to.y + to.h / 2, p) + pushOffset(f, now, 'rashidun');
+      const s = mix(mix(from.h / markedLine(vNames(f)), big, grow), vSizes(f).mahbub / vNames(f), p);
+      const shown = past(f, now, 'mahbub') && to.w > 0 ? 1 - on(f, now, `${MAHBUB_UMAR}x`, 0.2) : 0;
+      return { x: right, y, s, o: shown, red: 0 };
+    }} />
   );
 }
 
@@ -286,17 +462,36 @@ export function Black({ f, t }: { f: Frame; t: SharedValue<number> }) {
 const khalifaBox = (f: Frame, boxes: LaterBoxes): Box => {
   'worklet';
   const box = boxes.pieces.get()[0];
-  return { ...box, x: f.areaL + boxes.kRow.get() + box.x, y: kGeom(f).titleTop + box.y };
+  return { ...box, x: f.areaL + boxes.kRow.get() + box.x, y: kGeom(f).titleTop + box.y + box.h * 0.08 };
+};
+
+const tenBox = (f: Frame, now: number, boxes: LaterBoxes, titleH: number): Box => {
+  'worklet';
+  const p = namesPlace(f, now, boxes.rows.get(), titleH);
+  const box = boxes.ten.get();
+  const row = boxes.rows.get()[0];
+  const cx = f.areaL + areaW(f) / 2;
+  const left = cx + row / 2 + box.x;
+  const lift = (markedLine(vNames(f)) * 0.62 - markedLine(vNames(f))) / 2;
+  return { x: cx + (left - cx) * p.s, y: p.top + (box.y + lift) * p.s, w: box.w * p.s, h: box.h * p.s };
 };
 
 export function laterMark(f: Frame, now: number, boxes: LaterBoxes, x: number, y: number, w: number) {
   'worklet';
+  const titleH = boxes.titleH.get();
+  const khalifa = pushOffset(f, now, 'khalifa', 'rashidun');
+  const virtues = pushOffset(f, now, 'rashidun');
+  const titles = boxes.titles.get();
   const steps: [string, Box, number][] = [
-    ['khalifa', khalifaBox(f, boxes), pushOffset(f, now, 'khalifa', 'rashidun')],
-    ['amir', boxes.amir.get(), pushOffset(f, now, 'khalifa', 'rashidun')],
-    [ZUHRI_UMAR, boxes.zuhri.get(), pushOffset(f, now, 'khalifa', 'rashidun')],
-    ['q1', { ...boxes.ten.get(), x: boxes.ten.get().x + boxes.tenRow.get() }, pushOffset(f, now, 'rashidun')],
-    [MAHBUB_UMAR, boxes.mahbub.get(), pushOffset(f, now, 'rashidun')],
+    ['khalifa', khalifaBox(f, boxes), khalifa],
+    ['sweep', boxes.amir.get(), khalifa],
+    [ZUHRI_UMAR, boxes.zuhri.get(), khalifa],
+    ['rashidunT2', titles[0], virtues],
+    ['rUmar', tenBox(f, now, boxes, titleH), virtues],
+    ['asharaT2', titles[1], virtues],
+    [ASHARA_UMAR, boxes.ashara.get(), virtues],
+    ['mahbubT1', titles[2], virtues],
+    [MAHBUB_UMAR, boxes.mahbub.get(), virtues],
   ];
   for (const [key, box, offset] of steps) {
     if (box.w <= 0) continue;
@@ -305,5 +500,6 @@ export function laterMark(f: Frame, now: number, boxes: LaterBoxes, x: number, y
     y = mix(y, box.y + box.h * 0.8 + offset, k);
     w = mix(w, box.w, k);
   }
-  return { x, y, w, fade: 1 - on(f, now, 'markOut', 0.8) };
+  const between = Math.max(0, on(f, now, 'amir', 0.3) - on(f, now, 'sweep', 0.3)) + Math.max(0, on(f, now, 'rashidun', 0.3) - on(f, now, 'rashidunT2', 0.3));
+  return { x, y, w, fade: (1 - between) * (1 - on(f, now, 'markOut', 0.8)) };
 }

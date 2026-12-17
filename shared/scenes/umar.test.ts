@@ -13,7 +13,7 @@ describe('the Umar scene follows the recording', () => {
     expect(names.at(-1)!.text).toBe('عَدْنَانَ');
     expect(names.map(name => name.text)).toEqual(expect.arrayContaining(['عَبْدِ العُزَّى', 'عَبْدِ اللهِ']));
     for (const name of names.slice(1)) expect(name.son?.[1], name.text).toBeLessThan(name.at);
-    expect(names.filter(name => name.accent).map(name => name.text)).toEqual(['عُمَرُ', 'كَعْبِ']);
+    expect(names.filter(name => name.accent).map(name => name.text), 'red means Umar alone (owner)').toEqual(['عُمَرُ']);
   });
   it('cuts the audio for a silent hold only in the pause before a page, so no word is split', () => {
     expect(HOLD_AT.length).toBeGreaterThan(0);

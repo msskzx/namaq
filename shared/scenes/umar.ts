@@ -1,12 +1,12 @@
 export const UMAR_KEY = 'umar';
 export const UMAR_NAME = 'عُمَرُ بنُ الخَطَّابِ';
 
-export type UmarText = { book: 'bukhari' | 'tirmidhi' | 'siyar'; n: number; opens: string; ends?: string; umar?: string };
+export type UmarText = { book: 'bukhari' | 'tirmidhi' | 'siyar'; n: number; opens: string; ends?: string; umar?: string; red?: string };
 
 export const UMAR_TEXTS = {
   companion: { book: 'bukhari', n: 3685, opens: 'وُضِعَ عُمَرُ', umar: 'عُمَرُ' },
   zuhri: { book: 'siyar', n: 79, opens: 'وقال الزهري', ends: 'المغيرة بن شعبة.', umar: 'عمر' },
-  rashidun: { book: 'tirmidhi', n: 2676, opens: 'وَعَظَنَا', ends: '»' },
+  rashidun: { book: 'tirmidhi', n: 2676, opens: 'وَعَظَنَا', ends: '»', red: 'الخلفاء الراشدين المهديين' },
   ashara: { book: 'tirmidhi', n: 3748, opens: 'أَنَّ رَسُولَ اللَّهِ ﷺ قَالَ', ends: 'نَشَدْتُمُونِي بِاللَّهِ، أَبُو الأَعْوَرِ فِي الجَنَّةِ', umar: 'وَعُمَرُ' },
   mahbub: { book: 'bukhari', n: 3662, opens: 'أَنَّ النَّبِيَّ', umar: 'عُمَرُ' },
 } as const satisfies Record<string, UmarText>;
@@ -49,7 +49,7 @@ export function nasab(): NasabName[] {
       son = undefined;
     }
   }
-  for (const name of names) name.accent = name.text === 'عُمَرُ' || name.text === 'كَعْبِ';
+  for (const name of names) name.accent = name.text === 'عُمَرُ';
   return names;
 }
 
@@ -69,10 +69,10 @@ export const ROOTS = 'عَدِيِّ';
 export const RADI = '﵁';
 
 export const PROPHET_NASAB = ['رَسُولُ اللهِ ﷺ', 'عَبْدِ اللهِ', 'عَبْدِ المُطَّلِبِ', 'هَاشِمِ', 'عَبْدِ مَنَافِ', 'قُصَيِّ', 'كِلاَبِ', 'مُرَّةَ'] as const;
-export const PROPHET_FIRST = 18.7;
+export const PROPHET_FIRST = spokenAt('كَعْبِ');
 export const PROPHET_STAGGER = 0.08;
 
-export const FILM_AT = { family: 19.4, qurashi: 19.4, rootsLit: 19.5, adawi: spokenAt('العَدَوِيُّ'), kunya: spokenAt('أَبُو'), abu: spokenAt('أَبُو'), hafs: spokenAt('حَفْصٍ'), companion: spokenAt('صَاحِبُ') } as const;
+export const FILM_AT = { family: spokenAt('القُرَشِيُّ'), qurashi: spokenAt('القُرَشِيُّ'), rootsLit: spokenAt('القُرَشِيُّ') + 0.1, adawi: spokenAt('العَدَوِيُّ'), kunya: spokenAt('أَبُو'), abu: spokenAt('أَبُو'), hafs: spokenAt('حَفْصٍ'), companion: spokenAt('صَاحِبُ') } as const;
 
 export const UMAR_REFS = {
   nasab: 'سير أعلام النبلاء ٤/١٢٤، ٤/٥، ٦/٣٣٢ · زاد المعاد ١/١٠٤',

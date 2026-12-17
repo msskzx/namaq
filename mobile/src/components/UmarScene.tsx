@@ -6,8 +6,8 @@ import Animated, { useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDer
 import { scheduleOnRN } from 'react-native-worklets';
 import { FILM_AT, KUNYA_LABEL, MEETS, MEETS_AT, NARRATOR, NARRATOR_AT, NASAB_LABEL, nasab, phraseAt, PROPHET_FIRST, PROPHET_NASAB, PROPHET_STAGGER, filmTime, RADI, RECORDING_START, ROOTS, SCENE_END, spokenAt, TITLE, UMAR_KEY, UMAR_NAME, UMAR_PAGES, UMAR_REFS } from '@shared/scenes/umar';
 import { umarHadithPhrases, umarHadithWords } from '@shared/scenes/umarText';
-import { at, boxOf, Fade, FAINT, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, Word, type Box, type Frame, type When } from './umar/parts';
-import { Black, Khalifa, laterApp, laterFilm, laterHolds, LATER_KEYS, laterMark, RasulMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
+import { at, boxOf, Fade, FAINT, HadithWords, mix, NO_BOX, on, PUSH, pushOffset, Ref, REVEAL, Rise, RISE, useSlots, Word, type Box, type Frame, type When } from './umar/parts';
+import { Black, Khalifa, laterApp, laterFilm, laterHolds, LATER_KEYS, laterMark, RasulMove, UmarMove, useLaterBoxes, Virtues, type LaterBoxes } from './umar/later';
 import { Text } from '@/ui/Text';
 import TapRow from '@/ui/TapRow';
 import Card, { useInsideCard } from '@/ui/Card';
@@ -28,19 +28,20 @@ const LAST_NAME = NAMES.length - 1;
 const LAST_PROPHET = PROPHET_NASAB.length - 1;
 const ROOTS_ROW = NAMES.findIndex(name => name.text === ROOTS);
 const MEETS_ROW = NAMES.findIndex(name => name.text === MEETS_AT);
-const MEETS_MOVED_ROW = MEETS_ROW + 7;
 const TITLE_AT = TITLE.map(word => spokenAt(word, FILM_AT.companion));
 const PAGE_KEYS = ['family', 'kunya', 'companion', ...LATER_KEYS];
 const MOVE = 0.45;
 const SHRUNK = 0.5;
 const SMALL_LINE = 0.42;
-const UMAR_ROW = 1.6;
+const UMAR_ROW = 2;
 const STEP_PX = 64;
 const SALLA = 0.6;
+const APP_STAGGER = 0.05;
 
 function filmWhen(): When {
   const when: When = { ...FILM_AT, narrator: NARRATOR_AT, nEnd: NAMES[LAST_NAME].at + 0.5 };
   NAMES.forEach((name, i) => { when[`n${i}`] = name.at; if (name.son) when[`s${i}`] = name.son[1]; });
+  when.kSettle = when[`n${MEETS_ROW + 1}`];
   PROPHET_NASAB.forEach((_, k) => { when[`p${k}`] = PROPHET_FIRST + k * PROPHET_STAGGER; });
   when.pEnd = when[`p${LAST_PROPHET}`] + PROPHET_STAGGER;
   TITLE_AT.forEach((at, i) => { when[`t${i}`] = at; });
@@ -58,10 +59,15 @@ function appWhen(): { when: When; end: number } {
     for (const key of keys) when[key] = step - 1 + 0.3;
     if (bin) when[bin] = step - 1;
   };
-  NAMES.forEach((name, i) => { put([`n${i}`], name.son ? `s${i}` : undefined); step++; });
-  put(['nEnd', 'p0']); step++;
-  for (let k = 1; k <= LAST_PROPHET; k++) { put([`p${k}`]); step++; }
-  put(['pEnd']); step++;
+  NAMES.forEach((name, i) => {
+    put([`n${i}`], name.son ? `s${i}` : undefined); step++;
+    if (i !== MEETS_ROW) return;
+    put(['kSettle', 'p0']);
+    for (let k = 1; k <= LAST_PROPHET; k++) when[`p${k}`] = when.p0 + k * APP_STAGGER;
+    when.pEnd = when.p0 + (LAST_PROPHET + 1) * APP_STAGGER;
+    step++;
+  });
+  put(['nEnd']); step++;
   put(['family', 'qurashi']); step++;
   put(['rootsLit', 'adawi']); step++;
   put(['kunya', 'abu']); step++;
@@ -91,10 +97,10 @@ function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBot
   const bottom = film ? 556 : H - insetBottom - 24;
   const side = film ? 76 : 24;
   const spineX = W - side;
-  const colTop = top + 40;
-  const colBottom = bottom - 30;
+  const colTop = top + 34;
+  const colBottom = bottom - 26;
   const rowH = (colBottom - colTop) / (LAST_NAME + UMAR_ROW);
-  const small = Math.min(18, rowH * 0.78);
+  const small = rowH * 0.72;
   const colRight = spineX - 10;
   const colW = small * 6.2;
   const bigRight = colRight - colW - 14;
@@ -102,9 +108,9 @@ function frameOf(W: number, H: number, film: boolean, insetTop: number, insetBot
   const pRight = pSpine - 8;
   const row0 = colBottom - (UMAR_ROW * rowH) / 2;
   const meets = colBottom - UMAR_ROW * rowH - (MEETS_ROW - 0.5) * rowH;
-  const big = film ? 40 : 48;
+  const big = film ? 50 : 62;
   const areaR = spineX + SHRUNK * (pRight - small * 6.8 - spineX) - 18;
-  return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, big, umarBig: film ? 54 : 64,
+  return { W, H, top, bottom, side, spineX, colRight, colTop, colBottom, colMid: (colTop + colBottom) / 2, rowH, big, umarBig: film ? 66 : 80,
     text: film ? 20 : H >= 860 ? 25 : 23, title: film ? 36 : 52, line: markedLine(big), small, bigRight, pSpine, pRight, pStep: (row0 - meets) / PROPHET_NASAB.length,
     areaL: 20, areaR, mid: (top + bottom) / 2, person: film ? 20 : 26, nameSize: film ? 16 : 20, nameRow: film ? 30 : 40,
     later: film ? { zuhri: 20, rashidun: 15, ashara: 16, mahbub: 18 } : { zuhri: 22, rashidun: 20, ashara: 20, mahbub: 22 }, quick, film, when: film ? FILM_WHEN : APP.when, end: film ? FILM_END : APP.end };
@@ -114,19 +120,20 @@ function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number>
   const name = NAMES[index];
   const umar = index === 0;
   const size = umar ? f.umarBig : f.big;
-  const settleKey = index < LAST_NAME ? `n${index + 1}` : 'nEnd';
-  const rest = umar ? (f.small * UMAR_ROW * 0.85) / size : f.small / size;
+  const settleKey = index === MEETS_ROW ? 'kSettle' : index < LAST_NAME ? `n${index + 1}` : 'nEnd';
+  const rest = umar ? (f.small * UMAR_ROW * 0.9) / size : f.small / size;
   return (
-    <Word text={name.text} tail={umar ? RADI : undefined} size={size} color={name.accent ? UMAR_ART.red : UMAR_ART.ink} f={f} t={t} place={(_, now) => {
+    <Word text={name.text} tail={umar ? RADI : undefined} size={size} color={name.accent ? UMAR_ART.red : UMAR_ART.ink} f={f} t={t} place={(w, now) => {
       'worklet';
+      const fit = w > 0 ? Math.min(1, (f.bigRight - f.areaL) / w) : 1;
       const shown = on(f, now, `n${index}`, REVEAL);
       const settled = on(f, now, settleKey, MOVE);
       const family = on(f, now, 'family', 0.6);
       const lit = index === ROOTS_ROW ? on(f, now, 'rootsLit', 0.3) : 0;
       const x = mix(f.bigRight, f.colRight, settled);
-      const y = mix(clampY(f, rowY(f, index) - size * 1.15), rowY(f, index), settled) + (1 - shown) * RISE;
-      return { x: shrunkX(f, x, family), y: shrunkY(f, y, family), s: mix(1, rest, settled) * mix(1, SHRUNK, family),
-        o: shown * mix(1, Math.max(FAINT, lit), family), red: lit };
+      const y = mix(clampY(f, rowY(f, index)), rowY(f, index), settled) + (1 - shown) * RISE;
+      return { x: shrunkX(f, x, family), y: shrunkY(f, y, family), s: mix(fit, rest, settled) * mix(1, SHRUNK, family),
+        o: shown * mix(1, Math.max(FAINT, lit), family), red: 0 };
     }} />
   );
 }
@@ -134,26 +141,23 @@ function Name({ index, f, t }: { index: number; f: Frame; t: SharedValue<number>
 function Son({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> }) {
   const son = NAMES[index].son!;
   return (
-    <Word text={son[0]} size={16} color={UMAR_ART.red} f={f} t={t} hidden place={(_, now) => {
+    <Word text={son[0]} size={16} color={UMAR_ART.mute} f={f} t={t} hidden place={(_, now) => {
       'worklet';
       const name = f.when[`n${index}`];
       const shown = on(f, now, `s${index}`, 0.3) * (1 - at(f, now, name + 0.1, 0.3));
-      return { x: f.bigRight, y: clampY(f, rowY(f, index) - f.big * 1.15) - f.big * 0.95 + (1 - shown) * RISE * 0.5, s: 1, o: f.quick ? 0 : shown, red: 0 };
+      return { x: f.bigRight, y: clampY(f, rowY(f, index)) - f.big * 0.95 + (1 - shown) * RISE * 0.5, s: 1, o: f.quick ? 0 : shown, red: 0 };
     }} />
   );
 }
 
 function Prophet({ index, f, t }: { index: number; f: Frame; t: SharedValue<number> }) {
-  const settleKey = index < LAST_PROPHET ? `p${index + 1}` : 'pEnd';
   return (
-    <Word text={PROPHET_NASAB[index]} size={f.big} color={UMAR_ART.mute} tint={UMAR_ART.ink} f={f} t={t} place={(_, now) => {
+    <Word text={PROPHET_NASAB[index]} size={f.small} color={UMAR_ART.mute} f={f} t={t} place={(_, now) => {
       'worklet';
-      const shown = on(f, now, `p${index}`, 0.25);
-      const settled = on(f, now, settleKey, 0.3);
+      const shown = on(f, now, `p${index}`, 0.3);
       const family = on(f, now, 'family', 0.6);
-      const y = mix(clampY(f, prophetY(f, index) - f.big * 1.15), prophetY(f, index), settled) + (1 - shown) * RISE;
-      return { x: shrunkX(f, f.pRight, family), y: shrunkY(f, y, family), s: mix(1, f.small / f.big, settled) * mix(1, SHRUNK, family),
-        o: shown * mix(1, FAINT, family), red: 1 - settled };
+      const y = prophetY(f, index) + (1 - shown) * RISE;
+      return { x: shrunkX(f, f.pRight, family), y: shrunkY(f, y, family), s: mix(1, SHRUNK, family), o: shown * mix(1, FAINT, family), red: 0 };
     }} />
   );
 }
@@ -181,49 +185,47 @@ function ProphetLine({ f, t }: { f: Frame; t: SharedValue<number> }) {
 }
 
 function Meets({ f, t }: { f: Frame; t: SharedValue<number> }) {
-  const y = rowY(f, MEETS_ROW);
-  const settle = `n${MEETS_ROW + 1}`;
-  const reach = f.small * 2.4;
-  const moved = rowY(f, MEETS_MOVED_ROW);
-  const pointer = useAnimatedStyle(() => {
-    const now = t.get();
-    const shown = on(f, now, settle, REVEAL) * (1 - on(f, now, 'p0', 0.4));
-    return { opacity: shown, transform: [{ scaleX: on(f, now, settle, 0.6) }] };
-  });
   const words = useAnimatedStyle(() => {
     const now = t.get();
-    const shown = on(f, now, settle, REVEAL) * (1 - on(f, now, 'family', 0.4));
-    return { opacity: shown, transform: [{ translateY: mix(y - 17, moved - 17, on(f, now, 'p0', 0.6)) + (1 - on(f, now, settle, REVEAL)) * RISE }] };
+    const shown = on(f, now, 'p0', REVEAL) * (1 - on(f, now, 'family', 0.4));
+    return { opacity: shown, transform: [{ translateY: (1 - on(f, now, 'p0', REVEAL)) * RISE }] };
   });
-  return <>
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: y - 1, right: f.W - f.colRight + reach, width: 26, height: 2, backgroundColor: UMAR_ART.red, transformOrigin: 'right center' }, pointer]} />
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, right: f.W - f.pSpine + 8 }, words]}>
-      {MEETS.map(line => <Text key={line} style={{ fontFamily: UI_FONT, fontSize: 12, lineHeight: 17, color: UMAR_ART.ink, textAlign: 'right' }}>{line}</Text>)}
+  const size = f.film ? 15 : 18;
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: f.top - 11, right: f.W - f.pSpine + 8 }, words]}>
+      {MEETS.map(line => <Text key={line} style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: markedLine(size) * 0.62, color: UMAR_ART.ink, textAlign: 'right' }}>{line}</Text>)}
     </Animated.View>
-  </>;
+  );
 }
 
-function Mark({ f, t, kunyaW, umar, later }: { f: Frame; t: SharedValue<number>; kunyaW: SharedValue<number>; umar: SharedValue<Box>; later: LaterBoxes }) {
+function Mark({ f, t, kunyaW, umar, sahib, adawi, later }: { f: Frame; t: SharedValue<number>; kunyaW: SharedValue<number>; umar: SharedValue<Box>; sahib: SharedValue<Box>;
+  adawi: SharedValue<number>; later: LaterBoxes }) {
   const style = useAnimatedStyle(() => {
     const now = t.get();
     let tall = 0;
-    for (let i = 0; i < NAMES.length; i++) tall += on(f, now, i < LAST_NAME ? `n${i + 1}` : 'nEnd', MOVE) * (i === 0 ? UMAR_ROW : 1) * f.rowH;
+    for (let i = 0; i < NAMES.length; i++) tall += on(f, now, i === MEETS_ROW ? 'kSettle' : i < LAST_NAME ? `n${i + 1}` : 'nEnd', MOVE) * (i === 0 ? UMAR_ROW : 1) * f.rowH;
     const family = on(f, now, 'family', 0.6);
+    const toAdawi = on(f, now, 'adawi', 0.6);
     const kunya = on(f, now, 'kunya', 0.45);
+    const toSahib = on(f, now, 't0', 0.6);
     const travel = on(f, now, 'h0', 0.7);
     const push = on(f, now, 'companion', PUSH);
     let x = f.spineX - 2, w = 2, h = tall * mix(1, SHRUNK, family);
     let y = shrunkY(f, f.colBottom - tall, family);
-    const under = f.mid + f.big * 0.62;
-    const kw = Math.max(40, kunyaW.get() * 0.7);
     const c = (f.areaL + f.areaR) / 2;
-    const fold = Math.min(1, kunya * 2);
-    const open = Math.max(0, kunya * 2 - 1);
-    y = mix(y, under, kunya) - push * f.H * 0.3; h = mix(h, 2, fold); x = mix(x, c - kw / 2, kunya); w = mix(w, kw, open);
+    const aw = adawi.get();
+    const fold = Math.min(1, toAdawi * 2);
+    const open = Math.max(0, toAdawi * 2 - 1);
+    y = mix(y, f.mid + f.big * 0.95 + f.big * 0.72, toAdawi); h = mix(h, 2, fold); x = mix(x, c - aw / 2, toAdawi); w = mix(w, Math.max(2, aw), open);
+    const kw = kunyaW.get();
+    y = mix(y, f.mid + f.big * 0.72, kunya); x = mix(x, c - kw / 2, kunya); w = mix(w, kw, kunya);
+    const s = sahib.get();
+    if (s.w > 0) { x = mix(x, s.x, toSahib); y = mix(y, s.y + s.h * 0.8, toSahib); w = mix(w, s.w, toSahib); }
+    y -= push * f.H * 0.3 * (1 - toSahib);
     const box = umar.get();
     if (box.w > 0) { x = mix(x, box.x, travel); y = mix(y, box.y + box.h * 0.8, travel); w = mix(w, box.w, travel); }
     const next = laterMark(f, now, later, x, y, w);
-    return { left: next.x, top: next.y, width: next.w, height: h, opacity: tall > 0 ? (1 - push * (1 - travel)) * next.fade : 0 };
+    return { left: next.x, top: next.y, width: next.w, height: h, opacity: tall > 0 ? next.fade : 0 };
   });
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', backgroundColor: UMAR_ART.red }, style]} />;
 }
@@ -249,7 +251,7 @@ function Family({ f, t, widths }: { f: Frame; t: SharedValue<number>; widths: { 
       const x = mix(mix(fromX, c + w / 2, out), lineRight() - SMALL_LINE * (widths.qurashi.get() + gap), kunya);
       const y = mix(mix(fromY, f.mid + f.big * 0.95, out), lineY, kunya);
       const s = mix(mix((SHRUNK * f.small) / f.big, 1, out), SMALL_LINE, kunya);
-      return { x, y, s, o: f.quick ? (now >= f.when.adawi ? 1 : 0) : Math.max(0, Math.min(1, out * 6)), red: 1 - out };
+      return { x, y, s, o: f.quick ? (now >= f.when.adawi ? 1 : 0) : Math.max(0, Math.min(1, out * 6)), red: 1 };
     }} />
   </>;
 }
@@ -258,13 +260,13 @@ function Kunya({ f, t, kunyaW }: { f: Frame; t: SharedValue<number>; kunyaW: Sha
   const words = [['أَبُو', 'abu'], ['حَفْصٍ', 'hafs']] as const;
   return <>
     <Fade t={t} f={f} from="abu" style={{ left: f.areaL, width: f.areaR - f.areaL, top: f.mid - f.big * 1.5, alignItems: 'center' }}>
-      <Text style={{ fontFamily: UI_FONT, fontSize: 16, lineHeight: 28, color: UMAR_ART.red }}>{KUNYA_LABEL}</Text>
+      <Text style={{ fontFamily: UI_FONT, fontSize: 16, lineHeight: 28, color: UMAR_ART.mute }}>{KUNYA_LABEL}</Text>
     </Fade>
     <View pointerEvents="none" style={{ position: 'absolute', left: f.areaL, width: f.areaR - f.areaL, top: f.mid - f.line / 2, alignItems: 'center' }}>
       <View onLayout={(event: LayoutChangeEvent) => kunyaW.set(event.nativeEvent.layout.width)} style={{ direction: 'rtl', flexDirection: 'row', columnGap: f.big * 0.3 }}>
         {words.map(([word, key]) => (
           <Rise key={word} t={t} f={f} when={key} span={0.25}>
-            <Text style={{ fontFamily: UI_FONT, fontSize: f.big, lineHeight: f.line, color: UMAR_ART.ink }}>{word}</Text>
+            <Text style={{ fontFamily: UI_FONT, fontSize: f.big, lineHeight: f.line, color: UMAR_ART.red }}>{word}</Text>
           </Rise>
         ))}
       </View>
@@ -279,6 +281,7 @@ function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedVal
   rasul: SharedValue<Box[]> }) {
   const width = f.W - f.areaL - f.side;
   const room = f.bottom - 24 - companionTop(f);
+  const putRasul = useSlots(rasul);
   const [pad, setPad] = useState(0);
   const measured = (event: LayoutChangeEvent) => {
     const next = f.film ? 0 : Math.max(0, Math.round((room - event.nativeEvent.layout.height) / 2));
@@ -291,8 +294,8 @@ function Companion({ f, t, umar, flow, lifted, rasul }: { f: Frame; t: SharedVal
       <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: f.title * 0.25 }}>
         {TITLE.map((word, i) => (
           <Rise key={word} t={t} f={f} when={`t${i}`} gone={i ? 'khalifa' : undefined}
-            onLayout={i ? event => { const next = [...rasul.get()]; next[i] = boxOf(event); rasul.set(next); } : undefined}>
-            <Text style={{ fontFamily: UI_FONT, fontSize: word === TITLE[TITLE.length - 1] ? f.title * SALLA : f.title, lineHeight: markedLine(f.title), color: UMAR_ART.ink }}>{word}</Text>
+            onLayout={event => putRasul(i, boxOf(event))}>
+            <Text style={{ fontFamily: UI_FONT, fontSize: word === TITLE[TITLE.length - 1] ? f.title * SALLA : f.title, lineHeight: markedLine(f.title), color: i ? UMAR_ART.ink : UMAR_ART.red }}>{word}</Text>
           </Rise>
         ))}
       </View>
@@ -325,7 +328,7 @@ function Stage({ f, t, page, later }: { f: Frame; t: SharedValue<number>; page: 
   });
   const rasulFrom = useDerivedValue(() => {
     const words = rasul.get();
-    return { right: f.areaL + flowLeft(f) + words[1].x + words[1].w, cy: companionTop(f) + lifted.get() + words[1].y + words[1].h / 2 };
+    return { right: f.areaL + flowLeft(f) + words[1].x + words[1].w, cy: companionTop(f) + lifted.get() + words[1].y + words[1].h / 2, size: f.title };
   });
   const third = page === 3;
   const umarBox = useDerivedValue(() => {
@@ -334,12 +337,17 @@ function Stage({ f, t, page, later }: { f: Frame; t: SharedValue<number>; page: 
     const place = flow.get();
     return { ...box, x: f.areaL + place.x + box.x, y: companionTop(f) + lifted.get() + place.y + box.y + (1 - q) * f.H * 0.3 - on(f, t.get(), 'khalifa', PUSH) * f.H * 0.3 };
   });
+  const sahibBox = useDerivedValue(() => {
+    const box = rasul.get()[0];
+    const q = on(f, t.get(), 'companion', PUSH);
+    return { ...box, x: f.areaL + flowLeft(f) + box.x, y: companionTop(f) + lifted.get() + box.y + (1 - q) * f.H * 0.3 - on(f, t.get(), 'khalifa', PUSH) * f.H * 0.3 };
+  });
   return (
     <View style={{ width: f.W, height: f.H, backgroundColor: UMAR_ART.ground, overflow: 'hidden', direction: 'ltr' }}>
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: f.W, height: f.H }, past]} aria-hidden={third} accessibilityElementsHidden={third}
         importantForAccessibility={third ? 'no-hide-descendants' : 'auto'}>
         <Fade t={t} f={f} to="family" style={{ right: f.side, top: f.top - 11 }}>
-          <Text style={{ fontFamily: UI_FONT, fontSize: 18, lineHeight: markedLine(18), color: UMAR_ART.red, textAlign: 'right' }}>{NASAB_LABEL}</Text>
+          <Text style={{ fontFamily: UI_FONT, fontSize: 18, lineHeight: markedLine(18), color: UMAR_ART.mute, textAlign: 'right' }}>{NASAB_LABEL}</Text>
         </Fade>
         {NAMES.map((_, i) => (i ? <Son key={`son${i}`} index={i} f={f} t={t} /> : null))}
         <ProphetLine f={f} t={t} />
@@ -359,7 +367,8 @@ function Stage({ f, t, page, later }: { f: Frame; t: SharedValue<number>; page: 
       <Khalifa f={f} t={t} boxes={later} shown={page === 4 || page === 5} />
       <Virtues f={f} t={t} boxes={later} shown={page >= 6} />
       <RasulMove f={f} t={t} boxes={later} from={rasulFrom} />
-      <Mark f={f} t={t} kunyaW={kunyaW} umar={umarBox} later={later} />
+      <UmarMove f={f} t={t} boxes={later} />
+      <Mark f={f} t={t} kunyaW={kunyaW} umar={umarBox} sahib={sahibBox} adawi={adawi} later={later} />
       <Black f={f} t={t} />
     </View>
   );
@@ -420,34 +429,20 @@ export const umarSources = (): QuizSource[] => [
   { book: 'سنن الترمذي', author: 'الترمذي', at: '٢٦٧٦، ٣٧٤٨' },
 ];
 
-type CoverLook = 'swiss' | 'centred';
-const COVER_LOOK: CoverLook = 'swiss';
 const COVER_PAD = 16;
 const SUBTITLE = 'القُرَشِيُّ العَدَوِيُّ · أَبُو حَفْصٍ · صَاحِبُ رَسُولِ اللهِ ﷺ';
 const [FIRST_NAME, ...FATHER] = UMAR_NAME.split(' ');
 
-function UmarCover({ width, height, look = COVER_LOOK }: { width: number; height: number; look?: CoverLook }) {
-  if (look === 'swiss') {
-    const huge = Math.min(width * 0.34, height * 0.36);
-    return (
-      <View style={{ width, height, backgroundColor: UMAR_ART.ground, padding: COVER_PAD, direction: 'ltr', alignItems: 'flex-end', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: markedLine(huge), color: UMAR_ART.ink, textAlign: 'right', marginBottom: -huge * 0.5 }}>
-          {FIRST_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: huge * 0.22, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
-        </Text>
-        <Text style={{ fontFamily: UI_FONT, fontSize: 26, lineHeight: markedLine(26), color: UMAR_ART.ink, textAlign: 'right' }}>{FATHER.join(' ')}</Text>
-        <View style={{ width: 48, height: 2, backgroundColor: UMAR_ART.red, marginTop: 14, marginBottom: 14 }} />
-        <Text style={{ fontFamily: UI_FONT, fontSize: 14, lineHeight: 24, color: UMAR_ART.mute, textAlign: 'right' }}>{SUBTITLE}</Text>
-      </View>
-    );
-  }
-  const big = Math.min(44, width * 0.1);
+function UmarCover({ width, height }: { width: number; height: number }) {
+  const huge = Math.min(width * 0.34, height * 0.36);
   return (
-    <View style={{ width, height, backgroundColor: UMAR_ART.ground, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: PAGE_GUTTER }}>
-      <Text style={{ fontFamily: UI_FONT, fontSize: big, lineHeight: markedLine(big), color: UMAR_ART.ink, textAlign: 'center' }}>
-        {UMAR_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: big * 0.6, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
+    <View style={{ width, height, backgroundColor: UMAR_ART.ground, padding: COVER_PAD, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontFamily: UI_FONT, fontSize: huge, lineHeight: markedLine(huge), color: UMAR_ART.ink, textAlign: 'center', marginBottom: -huge * 0.5 }}>
+        {FIRST_NAME}<Text style={{ fontFamily: UI_FONT, fontSize: huge * 0.22, color: UMAR_ART.mute }}>{` ${RADI}`}</Text>
       </Text>
-      <View style={{ width: big * 1.6, height: 2, backgroundColor: UMAR_ART.red }} />
-      <Text style={{ fontFamily: UI_FONT, fontSize: 16, lineHeight: 28, color: UMAR_ART.mute, textAlign: 'center' }}>{SUBTITLE}</Text>
+      <Text style={{ fontFamily: UI_FONT, fontSize: 26, lineHeight: markedLine(26), color: UMAR_ART.ink, textAlign: 'center' }}>{FATHER.join(' ')}</Text>
+      <View style={{ width: 48, height: 2, backgroundColor: UMAR_ART.red, marginTop: 14, marginBottom: 14 }} />
+      <Text style={{ fontFamily: UI_FONT, fontSize: 14, lineHeight: 24, color: UMAR_ART.mute, textAlign: 'center' }}>{SUBTITLE}</Text>
     </View>
   );
 }

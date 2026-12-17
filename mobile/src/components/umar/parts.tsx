@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import type { HadithWord } from '@shared/scenes/umarText';
@@ -31,6 +32,18 @@ export const pushOffset = (f: Frame, now: number, into: string, out?: string) =>
   'worklet';
   return (1 - on(f, now, into, PUSH)) * f.H * 0.3 - (out ? on(f, now, out, PUSH) * f.H * 0.3 : 0);
 };
+export type Slots<T> = (i: number, value: T) => void;
+
+export function useSlots<T>(shared: SharedValue<T[]>): Slots<T> {
+  const local = useRef<T[] | null>(null);
+  return (i, value) => {
+    const next = [...(local.current ?? shared.get())];
+    next[i] = value;
+    local.current = next;
+    shared.set(next);
+  };
+}
+
 export const boxOf = (event: LayoutChangeEvent): Box => {
   const { x, y, width, height } = event.nativeEvent.layout;
   return { x, y, w: width, h: height };
@@ -96,7 +109,7 @@ export function HadithWords({ words, prefix, size, t, f, umar, style }: { words:
       {words.map((word, i) => (
         <View key={i} onLayout={word.umar && umar ? event => umar(boxOf(event)) : undefined}>
           <Rise t={t} f={f} when={`${prefix}${word.phrase}`} span={0.4} rise={RISE * 0.6}>
-            <Preserved passage={word.words} quran={UMAR_ART.ink} selectable={false} style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: size * (f.film ? 1.75 : 1.95), color: UMAR_ART.ink }} />
+            <Preserved passage={word.words} quran={UMAR_ART.ink} selectable={false} style={{ fontFamily: UI_FONT, fontSize: size, lineHeight: size * (f.film ? 1.75 : 1.95), color: word.name || word.red ? UMAR_ART.red : UMAR_ART.ink }} />
           </Rise>
         </View>
       ))}
