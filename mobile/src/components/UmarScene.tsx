@@ -57,7 +57,7 @@ function appWhen(): { when: When; end: number } {
   const when: When = {};
   let step = 0;
   const put = (keys: string[], bin?: string) => {
-    for (const key of keys) when[key] = step - 1 + 0.3;
+    keys.forEach((key, k) => { when[key] = step - 1 + 0.3 + k * APP_STAGGER; });
     if (bin) when[bin] = step - 1;
   };
   NAMES.forEach((name, i) => {

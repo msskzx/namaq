@@ -22,7 +22,9 @@ export const PUSH = 0.6;
 export const LEAVE = 0.2;
 export const APP_SPAN = 0.65;
 
-export const ease = (x: number) => { 'worklet'; const c = Math.max(0, Math.min(1, x)); return 1 - (1 - c) * (1 - c) * (1 - c); };
+export const ease = (x: number) => { 'worklet'; const c = Math.max(0, Math.min(1, x)); return c < 0.5 ? 8 * c ** 4 : 1 - (-2 * c + 2) ** 4 / 2; };
+export const LEAVING = 0.3;
+export const leaving = (f: Frame, now: number, key: string) => { 'worklet'; return f.quick ? (now >= f.when[key] ? 1 : 0) : ease((now - f.when[key]) / LEAVING); };
 export const after = (t: number, at: number, span: number, quick: boolean) => { 'worklet'; return quick ? (t >= at ? 1 : 0) : ease((t - at) / span); };
 export const at = (f: Frame, now: number, time: number, seconds: number) => { 'worklet'; return after(now, time, f.film ? seconds : APP_SPAN, f.quick); };
 export const on = (f: Frame, now: number, key: string, seconds: number) => { 'worklet'; return at(f, now, f.when[key], seconds); };
@@ -80,7 +82,7 @@ export function Fade({ t, f, from, to, style, children, hidden }: { t: SharedVal
   const animated = useAnimatedStyle(() => {
     const now = t.get();
     const come = from ? on(f, now, from, REVEAL) : 1;
-    return { opacity: come * (to ? 1 - on(f, now, to, 0.4) : 1), transform: [{ translateY: (1 - come) * RISE }] };
+    return { opacity: come * (to ? 1 - leaving(f, now, to) : 1), transform: [{ translateY: (1 - come) * RISE }] };
   });
   return <Animated.View pointerEvents="none" aria-hidden={hidden} accessibilityElementsHidden={hidden} style={[{ position: 'absolute' }, style, animated]}>{children}</Animated.View>;
 }
