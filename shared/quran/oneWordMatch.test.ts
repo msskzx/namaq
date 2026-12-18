@@ -25,7 +25,7 @@ const ALLOWED: Record<string, string> = {
   'src/lib/tarajim.ts': 'people\'s names',
   'shared/tarajim.ts': 'people\'s names',
   'shared/tarajimLine.ts': 'people\'s names',
-  'shared/quiz/tarajim.ts': 'people\'s names in the tarajim quizzes',
+  'shared/quiz/nasabMeet.ts': 'people\'s names in the nasab quiz',
   'shared/quiz/sira.ts': 'names in the sira quiz',
   'shared/quiz/hadith.ts': 'hadith text',
   'shared/quiz/sahih.ts': 'the Sahihayn\'s kitab and bab headings, not Quran words',
