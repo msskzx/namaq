@@ -31,3 +31,7 @@ The SQL views take the selected evidence IDs and endpoints, join them to model a
 The registered Sadi passage on page 39 covers 1:1 through 1:7. The opening verse and 1:3 contain the same quoted word in the test. Passage membership is a navigation aid. Neither the editor credit nor an overlapping quotation establishes the speaker of a statement. There are no modeled SharhLink or EventLink records in the 348 units, and EXPLAINS_AYAH is reserved. The path stops at the commentary. It needs a sourced speaker span, an identification with its basis and a supported attributed statement before a biography or report can be joined. No speaker was supplied by inference.
 
 The Sahih lookup uses each registered edition stamp, report number and ordered routes. The model has no branched chains, gaps or scenes in this checkout. Those cases use synthetic test data. The transmitted speaker on page 501 is from the real People fixture.
+
+## Dictionaries
+
+The Maqayis builder produces 5,414 rows. Of these, 656 have no entry heading. Two pairs have identical headings and page locators, تلب on volume 1 page 364 and جخدب on volume 1 page 513. All four rows stay addressable for research by their source text but lack individual graph IDs until better locators exist. This leaves 4,754 individually identifiable entries. Mukhtar supplies 3,475 named entries plus 295 unheaded rows. The lookup index can lead to another spelling. Only the printed heading is evidence for an entry.
