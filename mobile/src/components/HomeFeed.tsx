@@ -123,8 +123,8 @@ import { penRule, prayerPlace, prayerSettings } from '@/lib/settings';
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
 import { SAHIH, isSahihSlug, useLinkedHadith, useSahihText } from '@/lib/sahih';
-import { SahihHadithView, SahihRouteView } from '@/components/Sahih';
-import { findHadith, placeOf, type SahihSlug } from '@shared/sahih';
+import { sahihPage, SahihHadithView, SahihRouteView } from '@/components/Sahih';
+import { findHadith, placeOf, sahihName, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
 import { BookCard, Shelf, TUHFA } from '@/components/BookShelf';
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
@@ -1047,24 +1047,19 @@ function JuzPost({ palette }: { palette: Palette }) {
   );
 }
 
-function KahfHadith({ book: slug, n, palette }: { book: SahihSlug; n: number; palette: Palette }) {
-  const { hadith } = useLinkedHadith(slug, n, true);
-  if (!hadith) return null;
-  const book = SAHIH[slug];
-  return (
-    <OpenPart onPress={() => openSahih(slug, n)} hint={`يفتح ${book.title} ${num(n)}`} style={{ borderTopWidth: 1, borderColor: palette.rule, paddingTop: 12 }}>
-      <SahihRouteView book={book} n={n} route={hadith.routes[0]} palette={palette} big selectable={false} />
-    </OpenPart>
-  );
-}
-
 function KahfPost({ palette }: { palette: Palette }) {
   const { date } = useToday();
+  const { hadith } = useLinkedHadith(KAHF_HADITH.book, KAHF_HADITH.n, true);
+  const book = SAHIH[KAHF_HADITH.book];
   const page = pageOfAyah('18:1') ?? 293;
   const read = () => openIntent({ tab: 'read', at: '18:1' });
+  const hadithSources = (hadith?.routes ?? []).map(route => ({
+    book: book.title, author: 'مسلم', edition: book.edition, url: sahihPage(book, route.shamela),
+    at: `${sahihName(book, hadith!.n, num, route.route)}، ج ${num(route.volume)}، ص ${route.pages.map(num).join('-')}`,
+  }));
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} title="سورة الكهف" sub={date?.replace(/ هـ$/, '') ?? 'يوم الجمعة'} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
-      open={<OpenButton label="اقرأ سورة الكهف" onPress={read} palette={palette} />} source={sourcesOf([mushafPage(18, page), ...KAHF_HADITH.map(each => ({ book: SAHIH[each.book].title, author: each.book === 'muslim' ? 'مسلم' : 'البخاري', at: num(each.n) }))])}>
+      open={<OpenButton label="اقرأ سورة الكهف" onPress={read} palette={palette} />} source={sourcesOf([mushafPage(18, page), ...hadithSources])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
         <OpenPart onPress={read} hint="يقرأ سورة الكهف" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <Text style={{ flexShrink: 1, color: palette.ink, fontSize: 40, lineHeight: 68, textAlign: 'right' }}>{surahName(18)}</Text>
@@ -1073,7 +1068,11 @@ function KahfPost({ palette }: { palette: Palette }) {
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'left' }}>{`الجزء ${juzName(pageData(page).juz)} · ص ${num(page)}`}</Text>
           </View>
         </OpenPart>
-        {KAHF_HADITH.map(each => <KahfHadith key={each.book} book={each.book} n={each.n} palette={palette} />)}
+        {hadith && (
+          <OpenPart onPress={() => openSahih(KAHF_HADITH.book, hadith.n)} hint={`يفتح ${book.title} ${num(hadith.n)}`} style={{ borderTopWidth: 1, borderColor: palette.rule, paddingTop: 12, gap: 12 }}>
+            {hadith.routes.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} big={i === 0} selectable={false} />)}
+          </OpenPart>
+        )}
       </View>
     </Post>
   );

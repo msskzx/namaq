@@ -34,7 +34,7 @@ export function linkedNumbers(): Record<SahihSlug, Set<number>> {
     if (Array.isArray(node.records)) for (const record of node.records as { book?: unknown; number?: unknown }[]) add(record.book, record.number);
   });
   for (const hadith of Object.values(SCENE_HADITH_BY_ID)) add(hadith.book, hadith.n);
-  for (const hadith of KAHF_HADITH) add(hadith.book, hadith.n);
+  add(KAHF_HADITH.book, KAHF_HADITH.n);
   return linked;
 }
 

@@ -8,7 +8,7 @@ export const hasBooksCard = (slot: number) => slot % 4 === 1;
 
 export const isKahfDay = (now: Date) => now.getDay() === 5;
 export const KAHF_SLOT = 1;
-export const KAHF_HADITH = [{ book: 'muslim', n: 809 }] as const;
+export const KAHF_HADITH = { book: 'muslim', n: 809 } as const;
 
 export const CARD_CAP_SHARE = 2 / 3;
 
