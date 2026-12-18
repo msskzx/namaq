@@ -66,6 +66,8 @@
     "hadith:sahihayn-check": "tsx scripts/hadith/checkSahihayn.ts",
     "hadith:witness-diff": "tsx scripts/hadith/witnessDiff.ts",
     "people:identity": "tsx scripts/people/newIdentities.ts",
+    "glossary:validate": "node --import tsx scripts/glossary/validate.ts",
+    "glossary:docs": "node --import tsx scripts/glossary/docs.ts",
     "model:check": "tsx scripts/model/check.ts",
     "data:check": "node --disable-warning=ExperimentalWarning --import tsx scripts/data/check.ts",
     "model:coverage": "tsx scripts/model/coverage.ts",

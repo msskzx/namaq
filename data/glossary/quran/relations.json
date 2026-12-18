@@ -1,0 +1,66 @@
+[
+  {
+    "id": "EXPLAINS_AYAH",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "تفسير الآية",
+    "definition": "Reserved for an explanation of a verse",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 20,
+    "shape": "reserved",
+    "evidence": "statement+endpoints",
+    "from": [
+      "HADITH",
+      "COMMENTARY"
+    ],
+    "to": [
+      "AYAH"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "ABOUT_AYAH",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "آية في شأنه",
+    "definition": "A verse reported to concern the person",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 26,
+    "shape": "classified",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "AYAH"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "REVEALED_ABOUT",
+    "kind": "relation",
+    "domain": "quran",
+    "label": "نزلت فيه",
+    "definition": "Revelation explicitly attributed to the person’s circumstances",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 27,
+    "shape": "classified",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "AYAH"
+    ],
+    "qualifiers": []
+  }
+]

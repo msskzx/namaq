@@ -1,0 +1,48 @@
+[
+  {
+    "id": "PARTICIPATED_IN",
+    "kind": "relation",
+    "domain": "history",
+    "label": "الحضور",
+    "definition": "The subject took part in the identified event",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 17,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [
+      "status"
+    ]
+  },
+  {
+    "id": "ABSENT_FROM",
+    "kind": "relation",
+    "domain": "history",
+    "label": "الغياب",
+    "definition": "The source explicitly remarks on absence from the event",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 18,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [
+      "status"
+    ]
+  }
+]

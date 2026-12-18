@@ -1,0 +1,14 @@
+[
+  {
+    "id": "AYAH",
+    "kind": "entity",
+    "domain": "quran",
+    "label": "آية",
+    "definition": "Verse at its verified Quran address",
+    "adr": "0039",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "evidence": "attestation"
+  }
+]

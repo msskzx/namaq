@@ -1,0 +1,344 @@
+[
+  {
+    "id": "name.full",
+    "kind": "property",
+    "domain": "people",
+    "label": "الاسم الكامل",
+    "definition": "Full name as printed",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 0,
+    "shape": "spans",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "name.kunya",
+    "kind": "property",
+    "domain": "people",
+    "label": "الكنية",
+    "definition": "Kunya used to name the person",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 1,
+    "shape": "spans",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "name.laqab",
+    "kind": "property",
+    "domain": "people",
+    "label": "اللقب",
+    "definition": "Byname as printed",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 2,
+    "shape": "spans",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "name.variant",
+    "kind": "property",
+    "domain": "people",
+    "label": "صيغة أخرى للاسم",
+    "definition": "Reported variant of a name",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 3,
+    "shape": "spans",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "appearance",
+    "kind": "property",
+    "domain": "people",
+    "label": "الصفة",
+    "definition": "Reported physical description",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 4,
+    "shape": "spans",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "virtue",
+    "kind": "property",
+    "domain": "people",
+    "label": "المنقبة",
+    "definition": "A single virtue attributed to its speaker",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 5,
+    "shape": "spans",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "born.year",
+    "kind": "property",
+    "domain": "people",
+    "label": "سنة الميلاد",
+    "definition": "Birth year",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 6,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "born.month",
+    "kind": "property",
+    "domain": "people",
+    "label": "شهر الميلاد",
+    "definition": "Birth month",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 7,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "born.day",
+    "kind": "property",
+    "domain": "people",
+    "label": "يوم الميلاد",
+    "definition": "Day of birth",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 8,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "died.year",
+    "kind": "property",
+    "domain": "people",
+    "label": "سنة الوفاة",
+    "definition": "Year of death",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 9,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "died.month",
+    "kind": "property",
+    "domain": "people",
+    "label": "شهر الوفاة",
+    "definition": "Month of death",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 10,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "died.day",
+    "kind": "property",
+    "domain": "people",
+    "label": "يوم الوفاة",
+    "definition": "Day of death",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 11,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "died.place",
+    "kind": "property",
+    "domain": "people",
+    "label": "مكان الوفاة",
+    "definition": "Place of death in the wording of the source",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 12,
+    "shape": "spans",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "died.age",
+    "kind": "property",
+    "domain": "people",
+    "label": "العمر عند الوفاة",
+    "definition": "Reported age at death",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 13,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "islam.age",
+    "kind": "property",
+    "domain": "people",
+    "label": "العمر عند الإسلام",
+    "definition": "Reported age at accepting Islam",
+    "adr": "0027",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 14,
+    "shape": "parsed",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "title",
+    "kind": "property",
+    "domain": "people",
+    "label": "اللقب المنسوب",
+    "definition": "An attested holding of a title",
+    "adr": "0025",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 19,
+    "shape": "classified",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "is-sahabi",
+    "kind": "property",
+    "domain": "people",
+    "label": "الصحبة",
+    "definition": "Status as a Companion",
+    "adr": "0025",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 21,
+    "shape": "classified",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "sex",
+    "kind": "property",
+    "domain": "people",
+    "label": "الجنس",
+    "definition": "Sex identified by the source",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 22,
+    "shape": "classified",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  },
+  {
+    "id": "office",
+    "kind": "property",
+    "domain": "people",
+    "label": "المنصب",
+    "definition": "Office held by a person",
+    "adr": "0025",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 28,
+    "shape": "classified",
+    "evidence": "statement",
+    "from": [
+      "PERSON"
+    ],
+    "cardinality": "multiple"
+  }
+]

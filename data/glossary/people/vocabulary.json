@@ -1,0 +1,45 @@
+[
+  {
+    "id": "prompt.CHILD_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "النسب",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "CHILD_OF",
+    "evidence": "reading only",
+    "include": [
+      "ابن",
+      "بنت"
+    ],
+    "exclude": [
+      "ابن عم",
+      "ابن عمة"
+    ],
+    "context": "Read the name and identify the parent independently."
+  },
+  {
+    "id": "prompt.PATERNAL_COUSIN",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "لفظ القرابة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "PATERNAL_COUSIN",
+    "evidence": "reading only",
+    "include": [
+      "ابن عم",
+      "ابن عمة"
+    ],
+    "exclude": [
+      "من رهطه"
+    ],
+    "context": "Record the exact term and whose relative it describes."
+  }
+]

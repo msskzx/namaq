@@ -1,0 +1,23 @@
+[
+  {
+    "id": "prompt.PARTICIPATED_IN",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "شهود الواقعة",
+    "definition": "Manual reading cues only",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "PARTICIPATED_IN",
+    "evidence": "reading only",
+    "include": [
+      "شهد"
+    ],
+    "exclude": [
+      "لم يشهد",
+      "ضرب له بسهمه"
+    ],
+    "context": "Check for negation and distinguish a share from attendance."
+  }
+]

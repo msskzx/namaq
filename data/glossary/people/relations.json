@@ -1,0 +1,112 @@
+[
+  {
+    "id": "CHILD_OF",
+    "kind": "relation",
+    "domain": "people",
+    "label": "البنوة",
+    "definition": "The subject is a child of the object",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 15,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [],
+    "reverseLabel": "الأبوة أو الأمومة"
+  },
+  {
+    "id": "MARRIED",
+    "kind": "relation",
+    "domain": "people",
+    "label": "الزواج",
+    "definition": "The source reports a marriage between the two people",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 16,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [],
+    "inverse": "MARRIED"
+  },
+  {
+    "id": "PATERNAL_COUSIN",
+    "kind": "relation",
+    "domain": "people",
+    "label": "قرابة أبناء العمومة",
+    "definition": "Cousin tie retaining the exact kin term and its direction",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 23,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [
+      "word"
+    ]
+  },
+  {
+    "id": "SIBLING_OF",
+    "kind": "relation",
+    "domain": "people",
+    "label": "الأخوّة",
+    "definition": "A sibling relationship stated by the source",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 24,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": [],
+    "inverse": "SIBLING_OF"
+  },
+  {
+    "id": "COMPANION_OF",
+    "kind": "relation",
+    "domain": "people",
+    "label": "المصاحبة",
+    "definition": "The subject accompanied a specific person",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 25,
+    "shape": "object",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": []
+  }
+]
