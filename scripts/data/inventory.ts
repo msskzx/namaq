@@ -1,0 +1,131 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { TIE_KINDS } from '../../shared/tarajimGraph';
+import { loadIdentities, loadTitles } from '../../src/lib/catalog/identity';
+import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
+import { awaitingEvidence } from '../../src/lib/catalog/provenance';
+import { STATUSES_BY_RELATION } from '../../src/lib/catalog/types';
+import type { HistoryBatch } from '../../src/lib/history/batchSchema';
+import { loadModel } from '../../src/lib/model/load';
+import { predicates, type Predicate } from '../../src/lib/model/types';
+import { RELATION_ORDER } from '../../src/lib/relationship/categories';
+import { APP_FILES, entryFor } from '../build/appFiles';
+import { readManifest } from '../build/manifest';
+
+const auxiliaryOutputs = new Map([
+  ['hadith:forty', /^data\/hadith\/forty\.json$/],
+  ['lexicon:maqayis', /^shared\/data\/lexicon\/maqayis\.(js|d\.ts)$/],
+  ['quran:kashshaf', /^shared\/data\/quran\/kashshaf\.(js|d\.ts)$/],
+  ['quran:lemmas', /^src\/app\/quran\/words\/(lemmas|places)\.json$/],
+  ['quran:mutashabih-books', /^shared\/data\/quran\/mutashabih(Iskafi|Kirmani|Zubayr)\.(js|d\.ts)$/],
+]);
+
+const model = 'src/lib/model/types.ts';
+const catalog = 'src/lib/catalog/types.ts';
+const predicatesByShape = {
+  PERSON: ['CHILD_OF','MARRIED','SIBLING_OF','PATERNAL_COUSIN','COMPANION_OF'],
+  EVENT: ['PARTICIPATED_IN','ABSENT_FROM'],
+  AYAH: ['ABOUT_AYAH','REVEALED_ABOUT'],
+  classified: ['title','sex','office','is-sahabi'],
+  parsed: ['born.year','born.month','born.day','died.year','died.month','died.day','died.age','islam.age'],
+  spans: ['name.full','name.kunya','name.laqab','name.variant','virtue','appearance','died.place'],
+  reserved: ['EXPLAINS_AYAH'],
+} satisfies Record<string, Predicate[]>;
+const shapes = new Map<string,string>(Object.entries(predicatesByShape).flatMap(([shape,ids]) => ids.map(id => [id,shape] as const)));
+
+export function audit(ids: readonly string[], builds: Record<string, { outputs: Record<string,string> }>) {
+  const issues = ids.filter(id => !shapes.has(id)).map(id => model+' '+id);
+  for (const [owner,build] of Object.entries(builds)) for (const path of Object.keys(build.outputs)) {
+    const key = entryFor(path);
+    const file = key && APP_FILES[key];
+    if (file ? !('built' in file) || file.built !== owner : !auxiliaryOutputs.get(owner)?.test(path)) issues.push(owner+' '+path);
+  }
+  return issues;
+}
+
+function read(path: string) {
+  return JSON.parse(readFileSync(path,'utf8'));
+}
+
+export async function inventory() {
+  const folders = loadModel('.');
+  const units = folders.flatMap(f => f.units);
+  const assertions = units.flatMap(u => u.assertions);
+  const builds = readManifest();
+  const data = await loadCatalog();
+  const people = loadIdentities();
+  const titles = loadTitles();
+  const identified = units.flatMap(u => u.identifications.filter(i => i.status !== 'REJECTED' && i.basis.length));
+  const mentions = new Set(identified.map(i => i.agent));
+  const events = new Set(identified.map(i => i.event));
+  const holdings = new Set(assertions.flatMap(a => a.predicate === 'title' && a.status !== 'REJECTED' && a.restsOn.length && 'classified' in a.value ? [a.value.classified] : []));
+  const missingAttestations = [
+    ...Array.from(people.keys()).filter(id => !mentions.has(id)).map(id => 'PERSON/'+id),
+    ...Array.from(titles.keys()).filter(id => !holdings.has(id)).map(id => 'TITLE/'+id),
+    ...[...data.events,...data.battles].filter(e => !events.has(e.slug)).map(e => e.kind+'/'+e.slug),
+    ...data.utterances.filter(u => typeof u.textArabic.claims === 'string').map(u => 'UTTERANCE/'+u.slug),
+    ...(data.places ?? []).filter(p => !p.books.length).map(p => 'PLACE/'+p.slug),
+  ].sort();
+  const witnesses = readdirSync('data/history/sources').sort().map(id => {
+    const source = read('data/history/sources/'+id+'/source.json');
+    const witness = folders.flatMap(f => f.witnesses).find(w => w.slug === id);
+    return { id, edition: witness?.edition, checkedAgainstPrint: witness?.checkedAgainstPrint,
+      missing: ['url','retrievedAt','sha256'].filter(k => !source[k]).concat(witness ? [] : ['modelWitness']) };
+  });
+  const rows: { id:string; kind:string; domain:string; source:string; uses:number|null; shape:string; from:string; to:string;
+    direction:string; evidence:string; adr:string; consumers:string[]; aliases:string[]; disposition:string }[] = [];
+  function add(id:string, kind:string, domain:string, source:string, uses:number|null, disposition:string, evidence:string,
+    adr:string, shape = kind, from = '', to = '', aliases:string[] = []) {
+    const consumers = Object.keys(builds).filter(b => Object.keys(builds[b].files).some(path =>
+      ((source === model && path === 'data/works') || (source === catalog && path === 'data/catalog')) || path === source || source.startsWith(path+'/')));
+    rows.push({ id, kind, domain, source, uses, shape, from, to, direction: to ? 'as recorded' : 'n/a',
+      evidence, adr, consumers, aliases, disposition });
+  }
+  for (const id of predicates) {
+    const shape = shapes.get(id) ?? 'unmapped';
+    const to = id === 'EXPLAINS_AYAH' ? 'AYAH' : ['PERSON','EVENT','AYAH'].includes(shape) ? shape : '';
+    const adr = id === 'EXPLAINS_AYAH' ? '0026' : shape === 'parsed' ? '0027' : shape === 'EVENT' ? '0013' :
+      shape === 'AYAH' || id === 'COMPANION_OF' ? '0026' : ['office','is-sahabi','title'].includes(id) ? '0025' : '0022';
+    add(id, to ? 'relation':'property', shape === 'EVENT' ? 'history' : to === 'AYAH' ? 'quran':'people',
+      model, assertions.filter(a => a.predicate === id).length, shape === 'reserved' ? 'hold':'preserve',
+      'assertion.restsOn → statement.spans + report', adr, to === 'AYAH' ? 'classified' : to ? 'object':shape,id === 'EXPLAINS_AYAH' ? 'HADITH|COMMENTARY' : 'PERSON',to);
+  }
+  for (const [id,count] of Object.entries({ PERSON:people.size, TITLE:titles.size })) {
+    add(id,'entity','people',id === 'PERSON' ? 'data/entities/people':'data/entities/titles',count,'reuse',
+      id === 'PERSON' ? 'identification.basis':'title assertion','0039');
+  }
+  for (const [id,count] of Object.entries({ EVENT:data.events.length, BATTLE:data.battles.length, PLACE:data.places?.length, UTTERANCE:data.utterances.length })) {
+    add(id,'entity','history',catalog,count ?? 0,'audit catalog','claims or book locator','0039');
+  }
+  add('BEFORE','structural','history',catalog,data.orderings?.length ?? 0,'preserve','claims','0028','ordering','EVENT','EVENT',['AFTER']);
+  for (const [relation,statuses] of Object.entries(STATUSES_BY_RELATION)) for (const status of statuses) {
+    add(status,'qualifier','history',catalog,null,'preserve',relation+' claims','0013');
+  }
+  for (const key of ['sharhLinks','eventLinks','reports','statements','mentions','identifications'] as const) {
+    add(key,'structural','source',model,units.reduce((sum,u) => sum+(u[key]?.length ?? 0),0),'typed payload','unit references','0022');
+  }
+  for (const id of RELATION_ORDER) add(id,'presentation','web','src/lib/relationship/categories.ts',null,'display only','underlying assertion','0002');
+  for (const id of TIE_KINDS) add(id,'presentation','app','shared/tarajimGraph.ts',null,'display only','underlying assertion','0002');
+  for (const id of ['TURN_SPEAKER','RELATION']) add(id,'inference','source','src/lib/model/inference.ts',null,'approval required','premises','0022');
+  const claims = readdirSync('data/history/batches').sort().flatMap(dir => {
+    const batch: HistoryBatch = read('data/history/batches/'+dir+'/batch.json');
+    return batch.claims;
+  });
+  const labels = claims.map(c => c.relationshipType ? 'relation/'+c.relationshipType : 'field/'+(c.field ?? '(no field)'));
+  for (const id of [...new Set(labels)].sort()) add(id,'legacy','history','data/history/batches',
+    labels.filter(label => label === id).length,'read before migration','claim citations','0011');
+  for (const [id, domain, source] of [
+    ['AYAH','quran','shared/data/quran/mushaf'], ['SURAH','quran','shared/data/quran/surahs.json'],
+    ['HADITH_REPORT','hadith','data/hadith/sahih'], ['WORD','quran','shared/data/quran/wordKeys.json'],
+    ['ROOT','lexicon','shared/data/lexicon'], ['READING','quran','scripts/quran/buildQiraat.ts'],
+    ['INTERPRETATION','tafsir','scripts/quran/buildTafsirSadi.ts'],
+  ]) add(id,'domain input',domain,source,null,'needs adapter','witness address','0039');
+  const outputs = Object.entries(builds).flatMap(([builder,b]) => Object.keys(b.outputs).map(path => ({builder,path,owner:entryFor(path) ?? (auxiliaryOutputs.get(builder)?.test(path) ? 'auxiliary' : 'unknown')})));
+  return { rows, outputs, appFiles:APP_FILES, witnesses, missingAttestations, legacy: awaitingEvidence(data), issues:audit(predicates,builds) };
+}
+
+if (process.argv[1]?.endsWith('/inventory.ts')) void inventory().then(report => {
+  const json = JSON.stringify(report);
+  console.log(json);
+  console.error(createHash('sha256').update(json).digest('hex'));
+});

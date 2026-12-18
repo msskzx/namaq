@@ -33,7 +33,7 @@ npm test -- src/lib/model/check.test.ts src/lib/model/review.test.ts src/lib/mod
 
 - All 39 pinned inputs fetched. The model check passed for 348 units in three works. SQLite reported zero failing or known rows. The baseline contains 1,077 person records and 26 titles.
 - Coverage reported 8 of 36 sentences modeled for siyar-v6-114-umm-kulthum-bint-ali on pages 500–502, with three unresolved names. This unit has no matching historical batch. The Fatimah bint Asad batch is a separate CLI smoke test and passed with current approval.
-- Catalog validation passed with 11 batches outside their reviewed revisions. The ledger counts 690 cited values and 136 awaiting evidence across 43 battles, 225 events and 42 utterances. Keep these gaps visible. No entry in the known-failures file changed.
+- Catalog validation passed with 11 batches with missing or outdated approvals. The ledger counts 690 cited values and 136 awaiting evidence across 43 battles, 225 events and 42 utterances. Keep these gaps visible. No entry in the known-failures file changed.
 - All 109 tests in the seven listed files passed. These are focused suites. Full CI also needs mobile dependencies and a generated Prisma client.
 - The People rebuild and full data:build both preserved the SHA-256 over the ordered 1,231-line checksum list, `aadee2c246eac2d8fca4a7b1621294fdc3a73ba5316f76f2c269ae88ba5d4589`.
 
@@ -42,3 +42,19 @@ npm test -- src/lib/model/check.test.ts src/lib/model/review.test.ts src/lib/mod
 The current manifest includes 32 builders, including app People, Sahihayn, battle outputs and quiz pools. Use the async Builder contract in scripts/build/manifest.ts and APP_FILES in scripts/build/appFiles.ts. Audit appFiles.test.ts and manifest.test.ts when registering outputs. The phone graph and quiz consumers read shared/tarajimGraph.ts, shared/peoplePairs.ts and generated files. Compare projections before changing these readers.
 
 Reuse unitLookup, closureOf, revisionOf and selectForProd in src/lib/model/review.ts. Verify dependency coverage before extending them. Approved inferences already have helpers in src/lib/model/inference.ts. This checkout lacks data/reviews and data/inferences. Fixture tests cannot authorize real production exports.
+
+## Inventory at task 1.2
+
+Run `node --import tsx scripts/data/inventory.ts > inventory.json` in the checkout. The SHA-256 on stderr covers compact JSON without the final newline. Two runs at this baseline produced `cbc232de0fd8c8080afa8435c7db74e17538b3234a0767c403f42a236c3bdf02`. Keep the report outside the authored data tree.
+
+| Family | Rows |
+| --- | ---: |
+| Model properties and relations | 19 and 10 |
+| Entities and candidate domain inputs | 6 and 7 |
+| Structural records and qualifiers | 7 and 6 |
+| Presentation terms and inferences | 60 and 2 |
+| Historical field and relation names | 46 |
+
+The 29 schema predicates include four with zero observed assertions (born.day, died.day, EXPLAINS_AYAH and is-sahabi). A null usage count means the inventory did not measure that family. Consumers are direct manifest dependencies. The 666 generated outputs include 13 auxiliary files outside the app import list. No output lacks a disposition.
+
+The initial screen found no explicit model identification with a basis for 222 people, 17 battles and 219 events. These are investigation leads. Standing referents, source text and catalog evidence require separate checks. A hit is also insufficient to authorize an export. Witness metadata gaps refer to the source manifest itself. Check the pinned input lock and batch access dates before requesting new readings.
