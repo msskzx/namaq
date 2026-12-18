@@ -58,3 +58,13 @@ Run `node --import tsx scripts/data/inventory.ts > inventory.json` in the checko
 The 29 schema predicates include four with zero observed assertions (born.day, died.day, EXPLAINS_AYAH and is-sahabi). A null usage count means the inventory did not measure that family. Consumers are direct manifest dependencies. The 666 generated outputs include 13 auxiliary files outside the app import list. No output lacks a disposition.
 
 The initial screen found no explicit model identification with a basis for 222 people, 17 battles and 219 events. These are investigation leads. Standing referents, source text and catalog evidence require separate checks. A hit is also insufficient to authorize an export. Witness metadata gaps refer to the source manifest itself. Check the pinned input lock and batch access dates before requesting new readings.
+
+## People projection audit
+
+Run `node --import tsx scripts/graph/peopleAudit.ts`. This research comparison reads assertions before publication selection. It authorizes no publication.
+
+1,112 resolved relationship assertions give 940 distinct ties after collapsing equivalent directions. Every one of the 908 distinct app ties matches. The app graph also exposes 908 inverse directions. The generated people pairs match the current builder. No application files changed.
+
+Of the 32 additional source ties, 25 join people neither of whom has an app profile, such as abd-al-kabah-ibn-al-awwam and al-awwam-ibn-khuwaylid. Seven involve the Prophet and fall outside the appPeople shownSpouse policy. That policy requires an undisputed assertion in his own account. Preserve that restriction in the app. The remaining source audit exclusions are 11 unresolved identifications, including siyar-v4-10-qudamah-ibn-mazun#a_qd_wife, and one legacy assertion, siyar-v4-3-az-zubayr#a_cousin_hakim.
+
+Real graph publication records are absent. Use scripts/graph/people.fixture.json for research readbacks. Its expected endpoints, locations and attribution are independent checks on each writer. It confers no review status.

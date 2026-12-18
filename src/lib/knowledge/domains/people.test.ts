@@ -29,3 +29,34 @@ it('detects a valid-looking swap and excludes evidence edited since publication'
   expect(() => projectPeople(changed,policy,[{...ref,to:marriage.object!.key}])).toThrow(/endpoint/);
   expect(projectPeople(changed,policy,[ref]).relations).toHaveLength(0);
 });
+
+it('keeps disputed parallel sources and ignores incidental names without assertions', () => {
+  const copy = structuredClone(lookup(unit)!.file);
+  const second = {...structuredClone(copy), unit:{...copy.unit,id:'another'},reports:copy.reports.map(r=>({...r,unit:'another'}))};
+  second.assertions.find(a=>a.id === ref.assertion)!.status = 'DISPUTED';
+  const fixture = [{...lookup(unit)!.folder,units:[copy,second]}];
+  const refs = [ref,{...ref,unit:'another'}];
+  const publications = refs.map(r => {
+    const claim = resolveEvidence(r,unitLookup(fixture));
+    return {id:r.unit,record:claim.id,revision:revision(claim)};
+  });
+  const graph = projectPeople(fixture,{...policy,publications},refs);
+  expect(graph.relations).toHaveLength(2);
+  expect(graph.evidence.map(e=>e.evidence.assertion.status)).toEqual(['PROPOSED','DISPUTED']);
+  expect(graph.entities.map(e=>e.attestations.length)).toEqual([2,2]);
+  expect(graph.entities.some(e=>e.id.includes('umar-ibn'))).toBe(false);
+  expect(graph.relations.some(r=>r.kind==='CHILD_OF')).toBe(false);
+  expect(projectPeople(fixture,{...policy,publications:[]},refs).entities).toEqual([]);
+});
+
+it('does not derive a father from a nisba or a tie from a narrator', () => {
+  const {folder,file} = lookup(unit)!;
+  const data = structuredClone(file);
+  data.assertions = data.assertions.filter(a=>a.predicate==='name.full');
+  const fixture = [{...folder,units:[data]}];
+  const claim = resolveEvidence({unit,assertion:'a_ku_name',predicate:'name.full'},unitLookup(fixture));
+  const graph = projectPeople(fixture,{...policy,publications:[{...policy.publications[0],record:claim.id,revision:revision(claim)}]});
+  expect(graph.entities).toHaveLength(1);
+  expect(graph.entities[0].facts[0].value).toContain('الهَاشِمِيَّة');
+  expect(graph.relations).toEqual([]);
+});
