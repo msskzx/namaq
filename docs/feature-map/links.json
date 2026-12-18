@@ -2930,7 +2930,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 155,
+  "line": 153,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2948,7 +2948,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 262,
+  "line": 260,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2967,7 +2967,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 285,
+  "line": 283,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2986,7 +2986,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 309,
+  "line": 307,
   "owner": "PersonPage",
   "key": "showBattle",
   "label": null,
@@ -3004,7 +3004,25 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 364,
+  "line": 317,
+  "owner": "PersonPage",
+  "key": "openAyat",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-ayat",
+  "opens": "آيات في الشخص",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 361,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "قارن حياته بغيره",
@@ -3022,7 +3040,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 375,
+  "line": 372,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3040,7 +3058,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 377,
+  "line": 374,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3058,7 +3076,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 386,
+  "line": 383,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3076,7 +3094,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 426,
+  "line": 407,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3094,31 +3112,13 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 427,
+  "line": 408,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح ترجمته",
   "how": "goTo",
   "route": "/tarjama",
   "opens": "نص الترجمة",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 437,
-  "owner": "AyahPageLink",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/ayah",
-  "opens": "صفحة الآية",
   "on": [
    "الرئيسية",
    "الترجمة",
@@ -3283,6 +3283,7 @@
   "on": [
    "الرئيسية",
    "مدونتي",
+   "آيات في الشخص",
    "الترجمة",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
@@ -3920,11 +3921,25 @@
   "on": [
    "الرئيسية",
    "حديث الصحيح",
+   "آيات في الشخص",
    "الترجمة",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
    "الاختبار",
    "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/PersonAyat.tsx",
+  "line": 85,
+  "owner": "AyahCard",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/ayah",
+  "opens": "صفحة الآية",
+  "on": [
+   "آيات في الشخص"
   ]
  },
  {
@@ -4960,6 +4975,19 @@
   ]
  },
  {
+  "file": "mobile/src/screens/personAyat.tsx",
+  "line": 23,
+  "owner": "PersonAyatScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/tarajim",
+  "opens": "التراجم",
+  "on": [
+   "آيات في الشخص"
+  ]
+ },
+ {
   "file": "mobile/src/screens/prophets/slug.tsx",
   "line": 8,
   "owner": "ProphetScreen",
@@ -5456,6 +5484,7 @@
    "فواتح السور",
    "ترتيب السور",
    "كل التراجم",
+   "آيات في الشخص",
    "الترجمة",
    "سياسة الخصوصية",
    "قصص الأنبياء",
@@ -5526,6 +5555,7 @@
    "فواتح السور",
    "ترتيب السور",
    "كل التراجم",
+   "آيات في الشخص",
    "الترجمة",
    "سياسة الخصوصية",
    "قصص الأنبياء",
@@ -5596,6 +5626,7 @@
    "فواتح السور",
    "ترتيب السور",
    "كل التراجم",
+   "آيات في الشخص",
    "الترجمة",
    "سياسة الخصوصية",
    "قصص الأنبياء",

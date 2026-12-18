@@ -187,6 +187,19 @@ export function ayatByQuote(ayat: AppPerson['ayat']): { facts: AppPerson['ayat']
   return [...byKeys.values()].sort((a, b) => ayahOrder(a.keys[0]) - ayahOrder(b.keys[0]));
 }
 
+export type AyahGroup = { keys: string[]; quotes: { facts: AppPerson['ayat']; keys: string[] }[] };
+
+export function ayahGroups(ayat: AppPerson['ayat']): AyahGroup[] {
+  const groups: AyahGroup[] = [];
+  for (const quote of ayatByQuote(ayat)) {
+    const meets = groups.filter(group => group.keys.some(key => quote.keys.includes(key)));
+    const keys = [...new Set([...meets.flatMap(group => group.keys), ...quote.keys])].sort((a, b) => ayahOrder(a) - ayahOrder(b));
+    const merged = { keys, quotes: [...meets.flatMap(group => group.quotes), quote] };
+    groups.splice(0, groups.length, ...groups.filter(group => !meets.includes(group)), merged);
+  }
+  return groups.sort((a, b) => ayahOrder(a.keys[0]) - ayahOrder(b.keys[0]));
+}
+
 export function factSources(facts: PersonFact[], quotes = false): QuizSource[] {
   if (!quotes) return pageSources(facts.flatMap(fact => fact.refs));
   return facts.flatMap(fact => pageSources(fact.refs, fact.text ? { text: fact.text, by: saidBy(fact) } : undefined));

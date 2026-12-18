@@ -359,9 +359,11 @@ test('the person page heads with his facts, maps his battles and gives the ayah 
   await yarmuk.click();
   await expect(page).toHaveURL(/\/battle\?slug=/);
   await page.goBack();
-  const ayah = page.getByRole('button', { name: /^آلِ عِمْرَانْ ١٧٢/ });
-  await ayah.scrollIntoViewIfNeeded();
-  await ayah.click();
+  const row = page.getByRole('link', { name: /^آلِ عِمْرَانْ ١٧٢/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page).toHaveURL(/\/person-ayat\?slug=az-zubayr-ibn-al-awwam/);
+  await page.getByRole('button', { name: /^آلِ عِمْرَانْ ١٧٢/ }).click();
   await expect(page).toHaveURL(/\/ayah\?key=3%3A172|\/ayah\?key=3:172/);
 });
 
@@ -396,4 +398,17 @@ test('a person saved from the head of his page comes up in «مدونتي» unde
   await open(page, '/library');
   await expect(page.getByText(/^ترجمة · محفوظة /)).toBeVisible();
   await expect(page.getByRole('button', { name: /^افتح ترجمة الزبير/ })).toBeVisible();
+});
+
+// «آيات فيه» (owner, 2026-12-18): the person's card only lists the ayat, one row each, and the reports wait on the page
+// «افتح» opens, where each ayah is its own card with its reports under a line. An ayah two reports name shows once.
+test('the ayat card lists each ayah once and opens the page at the tapped ayah', async ({ page }) => {
+  await open(page, '/person?slug=saad-ibn-abi-waqqas');
+  const report = loose(/قاتل أمه/);
+  await expect(page.getByRole('link', { name: loose(/الأنعام ٥٢–٥٣/) })).toHaveCount(1);
+  await expect(page.getByText(report)).toHaveCount(0);
+  await page.getByRole('link', { name: loose(/العنكبوت ٨/) }).click();
+  await expect(page).toHaveURL(/\/person-ayat\?slug=saad-ibn-abi-waqqas&at=29%3A8/);
+  await expect(page.getByText(report).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: loose(/^الأنعام/) })).toHaveCount(1);
 });

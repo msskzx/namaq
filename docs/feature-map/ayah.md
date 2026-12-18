@@ -18,11 +18,9 @@ flowchart RL
 - [الرئيسية](home.md)
 - [عادت إليك](quiz-missed.md)
 - [العلم](quiz-science.md)
-- [الترجمة](person.md)
-- [غرفة الاختبار الجماعي](quiz-party-code.md)
-- [الاختبار](quiz-play.md)
 - [المصحف عند آية](mushaf.md)
 - [المصحف](read.md)
+- [آيات في الشخص](person-ayat.md)
 - [حديث الصحيح](hadith-sahih.md)
 
 ## What it opens
