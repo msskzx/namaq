@@ -85,3 +85,18 @@ it('refuses changed facts and incomplete review metadata before staging', () => 
   })} as typeof graph;
   expect(()=>verify(forged,forged)).toThrow();
 });
+
+import { jsonWriter } from './writers/json';
+for (const writer of [jsonWriter]) {
+  it('reads the entire '+writer.name+' package outside the repository', async () => {
+    const root = mkdtempSync(join(tmpdir(),'offline-'));
+    try {
+      for (const fixture of [graph,stressFixture()]) {
+        const id = await packageGraph(root,fixture,[writer]);
+        const actual = writer.read(join(root,id,writer.name));
+        verify(fixture,actual);
+        checkPilot(actual);
+      }
+    } finally { rmSync(root,{recursive:true,force:true}); }
+  });
+}
