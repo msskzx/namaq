@@ -74,6 +74,8 @@ export function verify(expected:Graph, actual:Graph) {
       return record;
     });
   }
+  const facts = [...actual.entities.flatMap(e=>e.facts),...actual.relations.flatMap(e=>e.qualifiers)];
+  if (new Set(facts.map(f=>f.id)).size !== facts.length) throw new Error('duplicate fact');
   for (const entity of actual.entities) {
     if (!entity.attestations.length || requireRefs(entity.attestations).some(r=>r.subject.key !== entity.id && r.object?.key !== entity.id))
       throw new Error('unattested entity '+entity.id);
@@ -101,8 +103,8 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
   const graph = ordered(input);
   verify(graph,graph);
   const names = writers.map(w=>w.name).sort();
-  if (!names.length || names.some(n=>!/^[a-z]+$/.test(n)) || new Set(names).size !== names.length) throw new Error('invalid writers');
-  const identity = {schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
+  if (!names.length || names.some(n=>!/^[a-z][a-z0-9]*$/.test(n)) || new Set(names).size !== names.length) throw new Error('invalid writers');
+  const identity = {formatRevision:2,schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
     graphHash:digest(canonical(graph)),writers:names};
   const build = digest(canonical(identity));
   mkdirSync(root,{recursive:true});

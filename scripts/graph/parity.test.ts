@@ -89,7 +89,8 @@ it('refuses changed facts and incomplete review metadata before staging', () => 
 
 import { jsonWriter } from './writers/json';
 import { sqliteWriter } from './writers/sqlite';
-for (const writer of [jsonWriter,sqliteWriter]) {
+import { neo4jWriter } from './writers/neo4j';
+for (const writer of [jsonWriter,sqliteWriter,neo4jWriter]) {
   it('reads the entire '+writer.name+' package outside the repository', async () => {
     const root = mkdtempSync(join(tmpdir(),'offline-'));
     try {

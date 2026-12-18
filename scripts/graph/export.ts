@@ -1,0 +1,24 @@
+import { validated } from '../../src/lib/knowledge/snapshot';
+import { packageGraph, type Writer } from './package';
+import { checkPilot, peopleFixture } from './pilot';
+import { jsonWriter } from './writers/json';
+import { sqliteWriter } from './writers/sqlite';
+import { neo4jWriter } from './writers/neo4j';
+
+export const writers = [jsonWriter,sqliteWriter,neo4jWriter];
+
+async function run(args:string[]) {
+  const options = args.filter(a=>a.startsWith('--writer='));
+  if (!args.includes('--fixture=people') || !args.includes('--target=research') || options.length!==1 || args.length!==3)
+    throw new Error('Expected --fixture=people --target=research --writer=all|json|sqlite|neo4j');
+  const name = options[0].slice('--writer='.length);
+  const selected: Writer[] = writers.filter(w=>name==='all' || name===w.name);
+  if (!selected.length) throw new Error('unknown writer '+name);
+  const graph = await validated(peopleFixture);
+  checkPilot(graph);
+  const root = '.cache/graph/research/people';
+  const build = await packageGraph(root,graph,selected);
+  console.log(root+'/'+build);
+}
+
+if (process.argv[1]?.endsWith('/export.ts')) void run(process.argv.slice(2));

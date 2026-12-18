@@ -1,0 +1,31 @@
+# Read a research graph
+
+Run these commands in a checkout with the locked dependencies. The integration check needs Docker and uses a pinned Neo4j Community image with networking disabled.
+
+~~~sh
+npm run graph:export -- --fixture=people --target=research --writer=all
+npm run graph:neo4j-test
+~~~
+
+The first command validates the corpus and writes under `.cache/graph/research/people`. The current file holds the chosen build directory name. Each version contains manifest.json, writer headers, a JSON package, a standalone SQLite database and a Neo4j import bundle. A single writer may be selected with json, sqlite or neo4j. The integration command requires an active Neo4j package. It imports that package twice, checks counts, properties, direct relationships and evidence references, then stops the disposable container.
+
+The pilot records two proposed assertions from a single entry. It grants no publication or review. No production endpoint is configured. Review the raw quotes before using any statement. The marriage passage occupies page 501. The evidence for the antecedent includes the heading on page 500.
+
+With SQLite open content.sqlite read-only. Retrieve the original evidence through the citation table.
+
+~~~sql
+SELECT r.source, r.target, e.record
+FROM relation r JOIN citation c ON c.edge = r.id
+JOIN evidence e ON e.id = c.ref
+WHERE r.kind = 'MARRIED'
+ORDER BY r.id, c.ordinal
+~~~
+
+In Neo4j use a direct edge.
+
+~~~cypher
+MATCH (a:PERSON)-[r:MARRIED]->(b:PERSON)
+RETURN a.id, r.id, b.id, r.evidence
+~~~
+
+The result contains a JSON array of citation keys in r.evidence. Resolve those keys with the matching evidence.csv and package reader. The CSV codec escapes percent, backslash and line endings before standard CSV quoting. The generated import restores them. Only entity and relationship records enter Neo4j. The evidence index stays beside the database export. Keep the matching build together.
