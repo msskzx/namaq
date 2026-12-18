@@ -12,17 +12,20 @@ import PageTitle from '@/ui/PageTitle';
 import Chip from '@/ui/Chip';
 import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { goTo } from '@/lib/ways';
+import { goTo, openPerson } from '@/lib/ways';
 import { findPerson, ofName, personName, PROPHET } from '@/lib/tarajim';
-import { lifeOf, personLife } from '@/lib/life';
+import { lifeOf, lifePartner, personLife, personLifeAndStories } from '@/lib/life';
 import { LifeSheet } from '@/components/LifeTimeline';
 import LifeColumns from '@/components/LifeColumns';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
+import { PersonLife } from '@/components/PersonView';
 
 const OPENING = [PROPHET, 'abu-bakr-as-siddiq'];
 function openingPeople(slugs: string) {
   const given = slugs.split(',').filter(s => findPerson(s));
-  return given.length === 0 ? OPENING : given;
+  if (given.length === 0) return OPENING;
+  const partner = given.length === 1 ? lifePartner(given[0]) : undefined;
+  return partner && findPerson(partner) ? [...given, partner] : given;
 }
 
 export default function LifeScreen() {
@@ -33,7 +36,7 @@ export default function LifeScreen() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
   const [picked, setPicked] = useState(() => openingPeople(slugs));
-  const [adding, setAdding] = useState(picked.length < 2);
+  const [adding, setAdding] = useState(false);
   const [shown, setShown] = useState<LifeItem | undefined>();
   const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
   const name = (slug: string) => personName(findPerson(slug)!);
@@ -54,7 +57,12 @@ export default function LifeScreen() {
             ))}
           </CardWithRow>
         )}
-        {picked.length < 2 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر علمًا آخر لتضع حياتيهما جنبًا إلى جنب.</Text>}
+        {picked.length === 1 && (
+          <CardWithRow palette={palette} gap={10} source={sourcesOf(lifeSources(personLifeAndStories(findPerson(picked[0])!).items))}>
+            <PersonLife person={findPerson(picked[0])!} palette={palette} linked onPerson={openPerson} />
+          </CardWithRow>
+        )}
+        {picked.length === 1 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>أضف علمًا آخر لتضع حياتيهما جنبًا إلى جنب.</Text>}
       </ScrollView>
       <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
       <LifeSheet item={shown} onClose={() => setShown(undefined)} palette={palette} />
