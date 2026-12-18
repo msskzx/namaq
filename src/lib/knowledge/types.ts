@@ -1,8 +1,10 @@
+import type { Predicate } from '../model/types';
 export type Ref = string;
 export type Some<T> = readonly [T, ...T[]];
 export interface EvidenceRef {
   unit: string;
   assertion: string;
+  predicate: Predicate;
   from?: Ref;
   to?: Ref;
 }

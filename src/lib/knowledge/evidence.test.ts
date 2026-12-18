@@ -5,12 +5,12 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { loadModel } from '../model/load';
 import { unitLookup } from '../model/review';
-import { resolveEvidence, citation, keyOf } from './evidence';
+import { attestation, resolveEvidence, citation, keyOf } from './evidence';
 
 const id = 'siyar-v6-114-umm-kulthum-bint-ali';
 const lookup = unitLookup(loadModel('.'));
 const { folder, file } = lookup(id)!;
-const ref = { unit:id, assertion:'a_ku_m_awn' };
+const ref = { unit:id, assertion:'a_ku_m_awn', predicate:'MARRIED' as const };
 
 it('locates the marriage, narrator and antecedent independently', () => {
   const result = resolveEvidence(ref, lookup);
@@ -76,4 +76,19 @@ it('keeps the statement’s printed order across pages', () => {
   copy.statements.find(s => s.id === 'st_ku_ishaq')!.spans.unshift('sp_ku_heading');
   const result = resolveEvidence(ref, () => ({folder,file:copy}));
   expect(result.statements[0].quotes.map(q => q.page)).toEqual(['500','501']);
+});
+
+it('checks the requested predicate and naming identity, not just both endpoints', () => {
+  expect(() => resolveEvidence({...ref,predicate:'CHILD_OF'},lookup)).toThrow(/predicate/);
+  expect(() => attestation(lookup,id,'m_ku_awn','.',keyOf('PERSON','other'))).toThrow(/identity/);
+});
+it('resolves a basis in another unit despite duplicate local IDs', () => {
+  const local = structuredClone(file);
+  const foreign = structuredClone(file);
+  foreign.unit.id = 'second';
+  local.identifications.find(i => i.id === 'i_ku_i')!.basis[0].span = 'second#sp_ku_heading';
+  local.spans.find(s => s.id === 'sp_ku_heading')!.page = '9999';
+  const result = resolveEvidence(ref, unit => ({folder,file:unit === id ? local : foreign}));
+  expect(result.object?.basis[0].unit).toBe('second');
+  expect(result.object?.basis[0].metadataGaps).toContain('retrievedAt');
 });

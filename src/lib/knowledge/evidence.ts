@@ -35,6 +35,7 @@ export function citation(lookup: UnitLookup, owner: string, ref: string, root = 
       id:keyOf('span',unit,span), unit, selector, work:folder.work, printing, witness, volume, page, layer,
       source:{ title:source.title, author:source.author, publisher:source.publisher, host:source.digitalHost,
         url:source.url, filePath, retrievedAt:'retrievedAt' in source ? source.retrievedAt : null },
+      metadataGaps:['retrievedAt','url'].filter(field => !Object.hasOwn(source,field)),
       pageHash:sha(hit.body), anchor:keyOf(hit.key,String(hit.start),String(hit.end)),
       raw:hit.body.slice(hit.start,hit.end), rendered:hit.text,
     };
@@ -43,7 +44,7 @@ export function citation(lookup: UnitLookup, owner: string, ref: string, root = 
   }
 }
 
-export function attestation(lookup: UnitLookup, unit: string, id: string, root = '.') {
+export function attestation(lookup: UnitLookup, unit: string, id: string, root = '.', expectedKey?: string) {
   const file = lookup(unit)?.file;
   const path = unit+'#'+id;
   if (!file) throw new Error('unknown unit '+path);
@@ -58,6 +59,7 @@ export function attestation(lookup: UnitLookup, unit: string, id: string, root =
   const event = identification?.event;
   if (!!agent === !!event || (!standing && !identification?.basis.length)) throw new Error('missing or ambiguous basis '+path);
   const key = agent ? keyOf('PERSON',agent) : keyOf('EVENT',event!);
+  if (expectedKey !== undefined && key !== expectedKey) throw new Error('wrong identity '+path);
   return { id:keyOf('mention',unit,id), key, mention, quote, identification, standing,
     basis:identification?.basis.map(b => citation(lookup,unit,b.span,root)) ?? [] };
 }
@@ -68,6 +70,7 @@ export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.'
   const path = unit+'#'+ref.assertion;
   if (!file) throw new Error('unknown unit '+path);
   const assertion = one(file.assertions.filter(a => a.id === ref.assertion),path);
+  if (assertion.predicate !== ref.predicate) throw new Error('wrong predicate '+path);
   if (assertion.status === 'REJECTED' || !assertion.restsOn.length) throw new Error('unsupported assertion '+path);
   const subject = attestation(lookup,unit,assertion.subject,root);
   const value = assertion.value;
