@@ -13,13 +13,13 @@ flowchart RL
   in4(["غرفة الاختبار الجماعي"]) --> me
   in5(["الاختبار"]) --> me
   in6(["العلم"]) --> me
-  me -- "…" --> out0["التراجم"]
-  me -- "ترجمته" --> out1["الترجمة"]
+  me -- "افتح ترجمة ‹›" --> out0["الترجمة"]
+  me -- "…" --> out1["التراجم"]
   me -- "النسب" --> out2["النسب"]
-  me -- "بينه وبين…" --> out3["بين عدة أشخاص"]
-  me -- "…" --> out4["الغزوة"]
-  me -- "…" --> out5["كل التراجم"]
-  me -.-> sheet0{{"TieSheet"}}
+  me -- "…" --> out3["الغزوة"]
+  me -- "…" --> out4["كل التراجم"]
+  me -.-> sheet0{{"PersonPickerSheet"}}
+  me -.-> sheet1{{"TieSheet"}}
 ```
 
 ## Ways in
@@ -36,13 +36,15 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:37](../../mobile/src/screens/ties.tsx#L37) |
-|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:57](../../mobile/src/screens/ties.tsx#L57) |
-|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:58](../../mobile/src/screens/ties.tsx#L58) |
-|  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/ties.tsx:59](../../mobile/src/screens/ties.tsx#L59) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:71](../../mobile/src/screens/ties.tsx#L71) |
-|  | (onPress) | [كل التراجم](people.md) | [screens/ties.tsx:80](../../mobile/src/screens/ties.tsx#L80) |
+| `TiesBetween` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/TiesBetween.tsx:79](../../mobile/src/components/TiesBetween.tsx#L79) |
+| `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:181](../../mobile/src/components/TiesChain.tsx#L181) |
+| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:43](../../mobile/src/screens/ties.tsx#L43) |
+|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:68](../../mobile/src/screens/ties.tsx#L68) |
+|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:69](../../mobile/src/screens/ties.tsx#L69) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:81](../../mobile/src/screens/ties.tsx#L81) |
+|  | (onPress) | [كل التراجم](people.md) | [screens/ties.tsx:90](../../mobile/src/screens/ties.tsx#L90) |
 
 ## Sheets
 
+- `PersonPickerSheet`
 - `TieSheet`
