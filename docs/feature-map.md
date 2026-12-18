@@ -168,7 +168,7 @@ flowchart TB
   s39 -- "‹اسم الشخص›" --> s40
   s38 -- "‹اكتب الاسم في البحث› ← ‹اسم الشخص›" --> s40
   s40 -- "افتح ترجمته" --> s41
-  s40 -- "تنقّل في صلاته" --> s42
+  s40 -- "افتح صلاته" --> s42
   s38 -- "قصص السيرة" --> s43
   s43 -- "‹اسم القصة›" --> s44
   s46 -- "‹اسم الغزوة›" --> s45
@@ -255,7 +255,7 @@ flowchart TB
 | [كل التراجم](feature-map/people.md) | `/people` | shown | التراجم ← كل التراجم | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/people.tsx` |
 | [الترجمة](feature-map/person.md) | `/person?slug=abu-bakr-as-siddiq` | shown | كل التراجم ← ‹اسم الشخص›<br>التراجم ← ‹اكتب الاسم في البحث› ← ‹اسم الشخص› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person.tsx` |
 | [نص الترجمة](feature-map/tarjama.md) | `/tarjama?slug=abdullah-ibn-as-saib` | shown | الترجمة ← افتح ترجمته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tarjama.tsx` |
-| [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← تنقّل في صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx` |
+| [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx` |
 | [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/stories.tsx` |
 | [القصة](feature-map/story.md) | `/story?slug=islam-of-dimad` | shown | قصص السيرة ← ‹اسم القصة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/story.tsx` |
 | [الغزوة](feature-map/battle.md) | `/battle?slug=badr` | shown | الغزوات والمعارك ← ‹اسم الغزوة› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/battle.tsx` |

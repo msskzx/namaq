@@ -12,12 +12,11 @@ flowchart RL
   me -- "شجرة نسبه، وقارنه بغيره" --> out3["النسب"]
   me -- "…" --> out4["كل التراجم"]
   me -- "قارن حياته بغيره" --> out5["حياتهم جنبًا إلى جنب"]
-  me -- "تنقّل في صلاته" --> out6["الصلات"]
-  me -- "بينه وبين…" --> out7["بين عدة أشخاص"]
-  me -- "افتح ترجمته" --> out8["نص الترجمة"]
-  me -- "…" --> out9["صفحة الآية"]
-  me -- "افتح ‹›" --> out10["حديث الصحيح"]
-  me -- "…" --> out11["التراجم"]
+  me -- "افتح صلاته" --> out6["الصلات"]
+  me -- "افتح ترجمته" --> out7["نص الترجمة"]
+  me -- "…" --> out8["صفحة الآية"]
+  me -- "افتح ‹›" --> out9["حديث الصحيح"]
+  me -- "…" --> out10["التراجم"]
   me -.-> sheet0{{"LifeSheet"}}
   me -.-> sheet1{{"TieSheet"}}
 ```
@@ -35,13 +34,13 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [بين عدة أشخاص](between.md)
+- [الصلات](ties.md)
 - [صفحة الآية](ayah.md)
 - [الغزوة](battle.md)
 - [حديث الصحيح](hadith-sahih.md)
 - [القصة](story.md)
 - [كل التراجم](people.md)
 - [التراجم](tarajim.md)
-- [الصلات](ties.md)
 
 ## What it opens
 
@@ -58,12 +57,10 @@ flowchart RL
 |  | قارن حياته بغيره | [حياتهم جنبًا إلى جنب](life.md) | [components/PersonView.tsx:364](../../mobile/src/components/PersonView.tsx#L364) |
 |  | (onPin) | [الغزوة](battle.md) | [components/PersonView.tsx:375](../../mobile/src/components/PersonView.tsx#L375) |
 |  | (onPress) | [الغزوة](battle.md) | [components/PersonView.tsx:377](../../mobile/src/components/PersonView.tsx#L377) |
-|  | تنقّل في صلاته | [الصلات](ties.md) | [components/PersonView.tsx:386](../../mobile/src/components/PersonView.tsx#L386) |
-|  | النسب | [النسب](nasab.md) | [components/PersonView.tsx:387](../../mobile/src/components/PersonView.tsx#L387) |
-|  | بينه وبين… | [بين عدة أشخاص](between.md) | [components/PersonView.tsx:388](../../mobile/src/components/PersonView.tsx#L388) |
-|  | (onPress) | [نص الترجمة](tarjama.md) | [components/PersonView.tsx:428](../../mobile/src/components/PersonView.tsx#L428) |
-|  | افتح ترجمته | [نص الترجمة](tarjama.md) | [components/PersonView.tsx:429](../../mobile/src/components/PersonView.tsx#L429) |
-| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [components/PersonView.tsx:439](../../mobile/src/components/PersonView.tsx#L439) |
+|  | افتح صلاته | [الصلات](ties.md) | [components/PersonView.tsx:386](../../mobile/src/components/PersonView.tsx#L386) |
+|  | (onPress) | [نص الترجمة](tarjama.md) | [components/PersonView.tsx:426](../../mobile/src/components/PersonView.tsx#L426) |
+|  | افتح ترجمته | [نص الترجمة](tarjama.md) | [components/PersonView.tsx:427](../../mobile/src/components/PersonView.tsx#L427) |
+| `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [components/PersonView.tsx:437](../../mobile/src/components/PersonView.tsx#L437) |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:38](../../mobile/src/components/SahihSaying.tsx#L38) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:91](../../mobile/src/components/stories/StoryParts.tsx#L91) |
 | `PersonScreen` | (back) | [التراجم](tarajim.md) | [screens/person.tsx:23](../../mobile/src/screens/person.tsx#L23) |

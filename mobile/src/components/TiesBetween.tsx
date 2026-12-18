@@ -1,13 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Milestone, Plus, SlidersHorizontal } from 'lucide-react-native';
+import { Milestone, SlidersHorizontal } from 'lucide-react-native';
 import { genitive, joinAll, stepClause, type StepKind } from '@shared/tarajimGraph';
 import { Text } from '@/ui/Text';
-import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import { useShrinkOnScroll } from '@/lib/chrome';
-import PageTitle from '@/ui/PageTitle';
 import { CardWithRow } from '@/ui/Card';
 import CardShare, { ShareHead } from '@/ui/CardShare';
 import Chip from '@/ui/Chip';
@@ -17,18 +13,16 @@ import Sheet from '@/ui/Sheet';
 import Tabs from '@/ui/Tabs';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
 import { PAGE_GUTTER, usePalette } from '@/lib/theme';
-import { useTabBarSpace } from '@/ui/tabBarSpace';
-import { goTo, openPerson } from '@/lib/ways';
-import { findPerson, GRAPH, personName, sentenceName, PROPHET } from '@/lib/tarajim';
+import { openPerson } from '@/lib/ways';
+import { findPerson, GRAPH, sentenceName, PROPHET } from '@/lib/tarajim';
 import TiesChain, { DoubtKey, kindColor } from '@/components/TiesChain';
 import { Group } from '@/components/FilterFields';
 import Toggle from '@/ui/Toggle';
 import { Credit } from '@/components/Credit';
-import PersonPickerSheet from '@/components/PersonPickerSheet';
 
 const ABU_BAKR = 'abu-bakr-as-siddiq';
 const OPENING = [PROPHET, 'aisha-bint-abi-bakr', 'hafsa-bint-umar', ABU_BAKR, 'umar-ibn-al-khattab'];
-function openingPeople(slugs: string) {
+export function openingPeople(slugs: string) {
   const given = slugs.split(',').filter(s => findPerson(s));
   if (given.length === 0) return OPENING;
   if (given.length === 1) return given[0] === PROPHET ? [PROPHET, ABU_BAKR] : [given[0], PROPHET];
@@ -47,15 +41,9 @@ const FAMILY = SHOWN.filter(group => !group.kinds.includes('companion')).map(gro
 
 const forName = (named: string) => (named.startsWith('ال') ? `لل${named.slice(2)}` : `لـ${named}`);
 
-export default function BetweenScreen() {
+export function TiesBetween({ picked }: { picked: string[] }) {
   const palette = usePalette();
-  const bottom = useTabBarSpace();
-  const topSpace = useTopBarSpace();
-  const onScroll = useShrinkOnScroll();
   const width = usePageWidth();
-  const { slugs = '' } = useLocalSearchParams<{ slugs?: string }>();
-  const [picked, setPicked] = useState(() => openingPeople(slugs));
-  const [adding, setAdding] = useState(false);
   const [shown, setShown] = useState<DrawingOrText>('drawing');
   const [on, setOn] = useState<string[]>(FAMILY);
   const [hop, setHop] = useState(true);
@@ -71,22 +59,10 @@ export default function BetweenScreen() {
   const focus = (lit.length === 1 ? drawn.includes(lit[0]) : steps.some(step => lit.includes(step.from) && lit.includes(step.to))) ? lit : [];
   const one = focus.length === 1 && GRAPH.nodes.get(focus[0])!.inApp ? focus[0] : undefined;
   const drawW = Math.min(width - 2 * PAGE_GUTTER, 480);
-  const back = () => (router.canGoBack() ? router.back() : goTo('/tarajim'));
-  const name = (slug: string) => personName(GRAPH.nodes.get(slug)!);
   const plain = (slug: string) => sentenceName(GRAPH.nodes.get(slug)!);
   const clauses = steps.map(step => stepClause(GRAPH, step, sentenceName));
   return (
-    <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      <TopBar back={back} />
-      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 14 }}>
-        <PageTitle text="بين عدة أشخاص" />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {picked.map(s => (
-            <Chip key={s} label={name(s)} on palette={palette} onClear={() => { setPicked(picked.filter(p => p !== s)); setLit([]); }} />
-          ))}
-          <Chip Icon={Plus} label="أضف" on={false} small palette={palette} onPress={() => setAdding(true)} />
-        </View>
-        {picked.length < 2 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>اختر شخصين أو أكثر لترى أقرب الصلات بينهم.</Text>}
+    <>
         {picked.length > 1 && <>
           {apart.length > 0 && (
             <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>
@@ -112,7 +88,6 @@ export default function BetweenScreen() {
             <Credit facts={steps.flatMap(step => (step.via ? [step.link, step.via] : [step.link]))} palette={palette} quotes />
           </CardWithRow>}
         </>}
-      </ScrollView>
       <Sheet open={filtering} onClose={() => setFiltering(false)} palette={palette} title="الصلات التي تظهر">
         <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 16 }}>
           <Group title="اعرض" palette={palette}>
@@ -124,7 +99,6 @@ export default function BetweenScreen() {
           <Toggle on={hop} onChange={next => { setHop(next); setLit([]); }} label="أظهر كل صلة عبر شخص واحد" palette={palette} />
         </View>
       </Sheet>
-      <PersonPickerSheet open={adding} onClose={() => setAdding(false)} picked={picked} onPick={slug => setPicked([...picked, slug])} palette={palette} />
-    </View>
+    </>
   );
 }

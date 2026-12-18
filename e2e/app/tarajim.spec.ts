@@ -108,16 +108,29 @@ test('a relative with no page opens the sentence that names him', async ({ page 
   await expect(page.getByRole('dialog').getByText(/وَلَهُ أَوْلاَدٌ/)).toBeVisible();
 });
 
-// The people graph (owner, 2026-11-18; sketch tarajim-app/graph/sketch2-dark.png): one person in the middle with his ties,
-// and «بينه وبين…» drawing the nearest chain between the people picked.
+// The people graph (owner, 2026-11-18; sketch tarajim-app/graph/sketch2-dark.png): one person in the middle with his ties.
 test('the ties view draws a person with his ties and walks to a relative', async ({ page }) => {
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
-  await page.getByRole('button', { name: 'تنقّل في صلاته' }).click();
+  await page.getByRole('button', { name: 'افتح صلاته' }).click();
   await expect(page).toHaveURL(/\/ties\?slug=az-zubayr-ibn-al-awwam/);
   await expect(page.getByRole('heading', { name: named('الزبير بن العوام') })).toBeVisible();
   await page.getByRole('link', { name: loose(/^أمه: صفية/) }).click();
   await expect(page.getByRole('heading', { name: loose(/^صفية/) })).toBeVisible();
   await expect(page.getByRole('link', { name: loose(/^ابنها: الزبير/) })).toBeVisible();
+});
+
+// One page for a person's ties and the ties between people (owner, 2026-12-18): «أضف» on his ties draws the chain to the one
+// picked, from a list with no keyboard, and taking that one off brings his ring back.
+test('the ties page adds a person and draws the chain between them', async ({ page }) => {
+  await open(page, '/ties?slug=abu-bakr-as-siddiq');
+  await page.getByRole('button', { name: 'أضف' }).click();
+  await expect(page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' })).not.toBeFocused();
+  await page.getByRole('dialog').getByRole('button', { name: /^عمر بن الخطاب/ }).click();
+  await expect(page.getByRole('button', { name: 'إزالة عمر بن الخطاب' })).toBeVisible();
+  await expect(page.getByRole('button', { name: loose(/^أبوه: عثمان/) })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: loose(/^أم كلثوم زوجةُ عمر/) })).toBeVisible();
+  await page.getByRole('button', { name: 'إزالة عمر بن الخطاب' }).click();
+  await expect(page.getByRole('button', { name: loose(/^أبوه: عثمان/) })).toBeVisible();
 });
 
 // Round her father a daughter is named alone (owner, 2026-11-23), even where her nasab gives his kunya in the genitive and
@@ -262,12 +275,10 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page.getByRole('dialog').getByRole('button', { name: 'رسول الله ﷺ' })).toBeVisible();
   await expect(page.getByPlaceholder('ابحث باسم أو كنية أو لقب')).not.toBeFocused();
   await page.goBack();
-  // The top bar holds only «رجوع» (owner, 2026-12-06); the ties row opens his tree, with no search over it (owner, 2026-12-04).
+  // The top bar holds only «رجوع» (owner, 2026-12-06); the tree opens from the top card alone, not again from the ties row
+  // (owner, 2026-12-18).
   await expect(page.getByRole('button', { name: 'شجرة النسب' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'النسب', exact: true }).click();
-  await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.goBack();
+  await expect(page.getByRole('button', { name: 'النسب', exact: true })).toHaveCount(0);
   // His ties round him: his mother opens her own page.
   await expect(page.getByRole('link', { name: loose(/^أمه: صفية/) })).toBeVisible();
   // His life on the year ruler, one year at a time (owner, 2026-12-04, #1393): year 36 holds the battle of the Camel and not
