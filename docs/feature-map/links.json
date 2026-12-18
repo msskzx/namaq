@@ -2746,6 +2746,7 @@
   "on": [
    "الرئيسية",
    "مدونتي",
+   "حياتهم جنبًا إلى جنب",
    "الترجمة",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
@@ -2765,6 +2766,7 @@
   "on": [
    "الرئيسية",
    "مدونتي",
+   "حياتهم جنبًا إلى جنب",
    "الترجمة",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
@@ -2930,7 +2932,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 155,
+  "line": 154,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2948,7 +2950,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 262,
+  "line": 261,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2967,7 +2969,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 285,
+  "line": 284,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2986,13 +2988,32 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 309,
-  "owner": "PersonPage",
+  "line": 301,
+  "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
   "how": "inTab",
   "route": "/battle",
   "opens": "الغزوة",
+  "on": [
+   "الرئيسية",
+   "حياتهم جنبًا إلى جنب",
+   "الترجمة",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 365,
+  "owner": "PersonPage",
+  "key": "onPress",
+  "label": "افتح مناقبه",
+  "how": "goTo",
+  "route": "/virtues",
+  "opens": "المناقب",
   "on": [
    "الرئيسية",
    "الترجمة",
@@ -3004,10 +3025,10 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 364,
+  "line": 379,
   "owner": "PersonPage",
   "key": "onPress",
-  "label": "قارن حياته بغيره",
+  "label": "افتح حياته",
   "how": "goTo",
   "route": "/life",
   "opens": "حياتهم جنبًا إلى جنب",
@@ -3022,7 +3043,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 375,
+  "line": 387,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3040,7 +3061,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 377,
+  "line": 389,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3058,7 +3079,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 386,
+  "line": 398,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3076,7 +3097,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 426,
+  "line": 431,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3094,7 +3115,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 427,
+  "line": 432,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح ترجمته",
@@ -3112,7 +3133,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 437,
+  "line": 442,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -3284,6 +3305,7 @@
    "الرئيسية",
    "مدونتي",
    "الترجمة",
+   "المناقب",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
    "الاختبار",
@@ -3920,6 +3942,7 @@
   "on": [
    "الرئيسية",
    "حديث الصحيح",
+   "حياتهم جنبًا إلى جنب",
    "الترجمة",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
@@ -4883,13 +4906,26 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 38,
+  "line": 39,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
   "how": "goTo",
   "route": "/tarajim",
   "opens": "التراجم",
+  "on": [
+   "حياتهم جنبًا إلى جنب"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/life.tsx",
+  "line": 60,
+  "owner": "LifeScreen",
+  "key": "onPerson",
+  "label": null,
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
   "on": [
    "حياتهم جنبًا إلى جنب"
   ]
@@ -5381,6 +5417,19 @@
   ]
  },
  {
+  "file": "mobile/src/screens/virtues.tsx",
+  "line": 20,
+  "owner": "VirtuesScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/tarajim",
+  "opens": "التراجم",
+  "on": [
+   "المناقب"
+  ]
+ },
+ {
   "file": "mobile/src/screens/words.tsx",
   "line": 76,
   "owner": "WordRow",
@@ -5472,6 +5521,7 @@
    "الصلات",
    "تحفة الأطفال",
    "الأدوات والأذكار",
+   "المناقب",
    "الكلمة",
    "غريب القرآن",
    "المكتبة",
@@ -5542,6 +5592,7 @@
    "الصلات",
    "تحفة الأطفال",
    "الأدوات والأذكار",
+   "المناقب",
    "الكلمة",
    "غريب القرآن",
    "المكتبة",
@@ -5612,6 +5663,7 @@
    "الصلات",
    "تحفة الأطفال",
    "الأدوات والأذكار",
+   "المناقب",
    "الكلمة",
    "غريب القرآن",
    "المكتبة",

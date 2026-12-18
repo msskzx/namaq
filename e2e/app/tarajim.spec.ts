@@ -334,16 +334,28 @@ test('his virtues put the Prophet\'s ﷺ words first in the Sahih\'s wording, hi
 });
 
 // A long person page (UX-laws walk, owner 2026-12-13, sketch tarajim-ux-laws/sketch-dark.png): chips under the head take him
-// to each section, and «مناقبه» shows its first part with a button that opens all of it.
-test('the person page jumps to a section from its chips and folds his virtues until asked', async ({ page }) => {
+// to each section. «مناقبه» and «حياته» are capped cards whose «افتح» pushes their own page (owner, 2026-12-18).
+test('the person page jumps to a section from its chips and opens his virtues on their own page', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
   const sections = page.getByRole('toolbar', { name: 'أقسام الصفحة' });
   await sections.getByRole('button', { name: 'صلاته', exact: true }).click();
   await expect(page.getByText('٥ · صلاته', { exact: true })).toBeInViewport();
-  const all = page.getByRole('button', { name: /^اعرض كل مناقبه · / });
-  await all.scrollIntoViewIfNeeded();
-  await all.click();
-  await expect(page.getByRole('button', { name: 'اطوِ' })).toBeVisible();
+  await page.getByRole('button', { name: 'افتح مناقبه' }).click();
+  await expect(page).toHaveURL(/\/virtues\?slug=abu-bakr-as-siddiq$/);
+  await expect(page.getByRole('heading', { name: 'مناقب أبي بكر الصديق' })).toBeVisible();
+});
+
+// «قصصه» joined «حياته» (owner, 2026-12-18): a story he only speaks in still sits in its year, and «افتح حياته» opens his life
+// alone with «أضف», never the people list or the keyboard by itself.
+test('his life holds his stories in their years and opens his own life page', async ({ page }) => {
+  await open(page, '/person?slug=abu-bakr-as-siddiq');
+  await expect(page.getByText(/^\S+ · قصصه$/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'السنة ٦', exact: true }).click();
+  await expect(page.getByRole('link', { name: /صلح الحديبية/ })).toBeVisible();
+  await page.getByRole('button', { name: 'افتح حياته' }).click();
+  await expect(page).toHaveURL(/\/life\?slugs=abu-bakr-as-siddiq$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'أضف' })).toBeVisible();
 });
 
 // The page's new head and sections (owner, 2026-11-23; sketch tarajim-feed-card/sketch/person-dark.png): his age at Islam with
