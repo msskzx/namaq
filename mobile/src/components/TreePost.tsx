@@ -32,7 +32,7 @@ export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave,
   return (
     <View style={{ gap: 4 }}>
       {head}
-      <View style={{ height: height + room }}>
+      <View testID="tree-card-body" style={{ height: Math.min(height + room, Math.round(screen * CARD_CAP_SHARE)) }}>
         <TreePager pieces={pieces} list={list} palette={palette} around={around} start={0} onIndex={turn} embedded={embedded} />
       </View>
       <SourceLine named={sources} sources={sources} palette={palette} />

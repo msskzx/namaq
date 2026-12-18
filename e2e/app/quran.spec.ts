@@ -539,11 +539,13 @@ test("a word's page opens with al-Raghib's words on its root and Ibn Qutaybah's 
   await page.getByLabel('ابحث عن كلمة في القرآن').fill('فتنة');
   await page.getByRole('button', { name: /^فِتۡنَة، / }).click();
   await expect(page.getByText(/^أصل الفَتْنِ: إدخال الذّهب النار/)).toBeVisible();
-  // Each place (owner, 2026-11-28): its whole ayah with his words lit, then the place and his meaning; the first is open.
-  const branches = page.getByRole('button', { name: /^.+ [٠-٩]+: .+$/ });
-  await expect(branches.first()).toHaveAttribute('aria-pressed', 'true');
+  // Each place (owner, 2026-11-28; one at a time behind its chip, 2026-12-18): its whole ayah with his words lit, then the
+  // place and his meaning; the first is open.
+  const places = page.getByRole('tablist', { name: 'مواضع معانيها' }).getByRole('tab');
+  await expect(places.first()).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/والفتنة تتصرف على وجوه/)).toHaveCount(0);
-  await page.getByRole('button', { name: `${S(3)} ٧: الكفر`, exact: true }).click();
+  await places.filter({ hasText: `${S(3)} ٧` }).click();
+  await expect(page.getByText(`${S(3)} ٧ · معناها: الكفر`, { exact: true })).toBeVisible();
   await expect(page.getByText(/والفتنة تتصرف على وجوه/).filter({ visible: true })).toBeVisible();
   // «كاملًا» brings al-Raghib's whole article in the page's own section.
   await page.getByRole('button', { name: 'كلام الراغب فيها كاملًا' }).click();

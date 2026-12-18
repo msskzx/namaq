@@ -118,14 +118,14 @@ export const mixedBefore = (presentation: Presentation) => presentation.prefixes
 
 export type MatrixLink = { link: string; kind: Likeness; some: boolean };
 export type MatrixAyah = Shared & { key: string; page: number; words: string[]; links?: Map<number, MatrixLink>; basmala?: string[] };
-export type MatrixCell = { ayat: MatrixAyah[] } | null;
+export type MatrixCell = { ayat: MatrixAyah[]; twins?: string[] } | null;
 export type MatrixColumn = 'before' | 'ayah' | 'after';
 export type Matrix = { columns: MatrixColumn[]; rows: Record<MatrixColumn, MatrixCell>[] };
 
 const positions = new Map(all.map((ayah, i) => [ayah.key, i]));
 
 export function rowOf(matrix: Matrix, key: string): { r: number; row: Matrix['rows'][number] } | null {
-  const own = matrix.rows.findIndex(row => row.ayah?.ayat[0]?.key === key);
+  const own = matrix.rows.findIndex(row => row.ayah?.ayat[0]?.key === key || !!row.ayah?.twins?.includes(key));
   if (own >= 0) return { r: own, row: matrix.rows[own] };
   const r = matrix.rows.findIndex(row => row.ayah?.ayat.some(ayah => ayah.key === key));
   if (r < 0) return null;
@@ -152,14 +152,28 @@ export function matrixOf(presentation: Presentation, withAround: boolean): Matri
   }
   const around = withAround ? matrixAroundOf(presentation) : undefined;
   const cellOf = (beside: Beside | null | undefined): MatrixCell => beside ? { ayat: [{ key: beside.key, page: beside.page, words: beside.words, exact: beside.exact, written: beside.written, rooted: beside.rooted, basmala: beside.basmala }] } : null;
-  return {
-    columns: withAround ? ['before', 'ayah', 'after'] : ['ayah'],
-    rows: passages.map((passage, row) => ({
+  const rows: Matrix['rows'] = passages.map((passage, row) => ({
       before: cellOf(around?.before[starts[row]]),
       ayah: { ayat: passage.map((ayah, step) => ({ key: ayah.key, page: ayah.page, words: ayah.words, ...(matched.get(`${step}:${ayah.key}`) ?? NOTHING_SHARED), ...(repeated.get(presentation)?.[ayah.key] && { exact: new Set(repeated.get(presentation)![ayah.key]) }) })) },
       after: cellOf(around?.after[passage[passage.length - 1].key]),
-    })),
-  };
+    }));
+  return { columns: withAround ? ['before', 'ayah', 'after'] : ['ayah'], rows: withAround ? rows : oneOfEachText(rows) };
+}
+
+const textOf = (cell: MatrixCell) => cell?.ayat.map(ayah => ayah.words.join(' ')).join(' ۝ ') ?? '';
+
+function oneOfEachText(rows: Matrix['rows']): Matrix['rows'] {
+  const firsts = new Map<string, Matrix['rows'][number]>();
+  return rows.flatMap(row => {
+    const text = textOf(row.ayah);
+    const first = firsts.get(text);
+    if (!first?.ayah) {
+      firsts.set(text, row);
+      return [row];
+    }
+    first.ayah = { ...first.ayah, twins: [...first.ayah.twins ?? [], row.ayah!.ayat[0].key] };
+    return [];
+  });
 }
 
 export const readId = (row: number, key: string, index: number) => `${row}:${key}:${index}`;

@@ -275,3 +275,10 @@ export const scrollersIn = (target: Locator) => target.evaluate(root => [root, .
   const { overflowY } = getComputedStyle(node);
   return (overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 1;
 }).length);
+
+// The height a card draws inside its own padding and border, to set against the cap the card stops at.
+export const innerHeight = (card: Locator) => card.evaluate(node => {
+  const style = getComputedStyle(node);
+  const edges = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'] as const;
+  return Math.round(node.getBoundingClientRect().height - edges.reduce((sum, edge) => sum + parseFloat(style[edge]), 0));
+});

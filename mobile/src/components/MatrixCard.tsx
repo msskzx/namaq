@@ -61,6 +61,15 @@ function isLit(ayah: MatrixAyah, i: number, light?: Light, read?: Read) {
   return read.now.has(readId(read.row, ayah.key, i)) || !!(link && read.now.has(`link:${link}`));
 }
 
+const placesLine = (keys: string[]) => {
+  const bySurah = new Map<number, number[]>();
+  for (const key of keys) {
+    const [surah, number] = key.split(':').map(Number);
+    bySurah.set(surah, [...bySurah.get(surah) ?? [], number]);
+  }
+  return [...bySurah].map(([surah, numbers]) => `${surahNames[surah]} ${numbers.map(num).join('، ')}`).join('؛ ');
+};
+
 const UNSEEN = { color: 'transparent' } as const;
 function ayahRuns({ ayah, palette, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; light?: Light; read?: Read; shown?: number }) {
   const [, number] = ayah.key.split(':').map(Number);
@@ -102,11 +111,11 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
   return (
     // see R0055
     <View style={stacked ? { width, paddingVertical: 8 } : { width, opacity: current ? 1 : 0.45, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD, paddingHorizontal: 12, paddingVertical: 8 }}>
-    <Tap onPress={onPress} accessible={!!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={`${surahNames[surah]} ${range}`}>
+    <Tap onPress={onPress} accessible={!!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={cell.twins ? placesLine([own.key, ...cell.twins]) : `${surahNames[surah]} ${range}`}>
       <View {...({ dir: 'ltr' } as object)} onLayout={event => setHead(event.nativeEvent.layout.height)} style={{ direction: 'ltr', flexDirection: 'row-reverse', alignItems: 'center', gap: 4, marginBottom: 4, minHeight: 26 }}>
         <View style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: current && !still ? (tools ? 64 : 32) : 0 }}>
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center' }}>
-            {lastSurah !== surah ? `${surahNames[surah]} ${num(number)} ثم ${surahNames[lastSurah]} ${num(lastNumber)}` : `${surahNames[surah]} ${range}`}{at === 'before' ? ' · قبلها' : at === 'after' ? ' · بعدها' : ''}
+            {cell.twins ? placesLine([own.key, ...cell.twins]) : lastSurah !== surah ? `${surahNames[surah]} ${num(number)} ثم ${surahNames[lastSurah]} ${num(lastNumber)}` : `${surahNames[surah]} ${range}`}{at === 'before' ? ' · قبلها' : at === 'after' ? ' · بعدها' : ''}
           </Text>
           {at === 'ayah' && badge?.(own.key)}
         </View>
