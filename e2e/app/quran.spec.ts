@@ -528,8 +528,10 @@ test('an opened word shows where it gathers: a bar picks a surah, names it with 
   const box = (await strip.boundingBox())!;
   // al-A'raf is the seventh surah from the right.
   await page.mouse.click(box.x + box.width * (1 - 6.5 / 114), box.y + 10);
-  await expect(page.getByText(`منها ٢١ في ${S(7)}`)).toBeInViewport();
+  // The chart scrolls with the page (owner, 2026-12-18: nothing pinned), so its count line stays under it as the ayat come up.
   await expect(page.getByRole('button', { name: new RegExp(`^افتح ${S(7)} .* في المصحف$`) }).first()).toBeInViewport();
+  await expect(page.getByText(`منها ٢١ في ${S(7)}`)).toBeAttached();
+  await expect(strip).not.toBeInViewport();
 });
 
 test("a word's page opens with al-Raghib's words on its root and Ibn Qutaybah's meanings at their whole ayat, each opening his entry", async ({ page }) => {

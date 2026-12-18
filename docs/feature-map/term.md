@@ -19,6 +19,7 @@ flowchart RL
 - [القرآن](quran.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
+- [صفحة الآية](ayah.md)
 - [مصطلحات البلاغة](terms.md)
 
 ## What it opens

@@ -27,6 +27,7 @@ import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { noteBody } from '@shared/quran/ayahNoteBody';
 import { sectionsWord, surahTopicsOf, surahTopicsSource } from '@shared/quran/surahTopics';
 import { juzOf } from '@shared/quran/juz';
+import { plainName } from '@shared/quran/balaghaTerms';
 import { lemmasAtMushafWord, mushafWords } from '@shared/quran/words';
 import { words } from '@/lib/words';
 import { citeSource, mushafSource } from '@shared/quiz/sources';
@@ -148,14 +149,14 @@ function SidewaysSection({ id, children }: { id: AyahSection['id']; children: Re
   return SWIPES_ITSELF.has(id) ? <HoldPagerWhileTouched>{children}</HoldPagerWhileTouched> : children;
 }
 
-function Part({ Icon, title, sub, open, label, more = true, uncut = false, press = false, source, saves, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
-  more?: boolean; uncut?: boolean; press?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
+function Part({ Icon, title, sub, open, label, more = true, press = false, source, saves, onAt, palette, children }: { Icon: Icon; title: string; sub?: string; open?: () => void; label: string;
+  more?: boolean; press?: boolean; source?: Source[]; saves?: Saves; onAt?: (y: number) => void; palette: Palette; children: React.ReactNode }) {
   const button = open && <OpenButton label={label} onPress={open} />;
   const save = saves && savable(saves.kind, saves.item) ? <SaveButton saves={saves} /> : undefined;
   return (
     <View style={{ gap: 4 }} onLayout={onAt ? event => onAt(event.nativeEvent.layout.y) : undefined}>
       <PostHead Icon={Icon} title={title} sub={sub} palette={palette} />
-      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open && !uncut} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
+      <CardWithRow palette={palette} pad={[10, 14]} gap={6} cap={!!open} onPress={press ? open : undefined} accessibilityHint={press ? label : undefined} lead={more ? button : undefined} row={save} whole={button} source={source}>{children}</CardWithRow>
     </View>
   );
 }
@@ -316,12 +317,15 @@ function BalaghaPart({ section, ayah, palette, onAt }: { section: Extract<AyahSe
   const itqanOn = section.itqan.length > 0 && bookState('itqan') === 'on';
   const kashshafOn = !!section.kashshaf && bookState('kashshaf') === 'on';
   const [shown, setShown] = useState<BalaghaBook>(itqanOn ? 'itqan' : 'kashshaf');
+  const [term, setTerm] = useState<string | null>(null);
   const books = [itqanOn && 'الإتقان للسيوطي', kashshafOn && 'الكشاف للزمخشري'];
+  const inItqan = itqanOn && shown === 'itqan';
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')} label="الكشاف في الكتاب" uncut
-      open={kashshafOn && shown === 'kashshaf' ? () => openBookAt('kashshaf', ayah) : undefined}
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.balagha} title="البلاغة" sub={books.filter(Boolean).join(' · ')}
+      label={inItqan && term ? `${plainName(term)}: تعريفه وأمثلته` : 'الكشاف في الكتاب'}
+      open={inItqan ? (term ? () => goTo({ pathname: '/term', params: { name: term } }) : undefined) : kashshafOn ? () => openBookAt('kashshaf', ayah) : undefined}
       saves={itqanOn && shown === 'itqan' ? { kind: 'note-balagha', item: ayah, text: `البلاغة: ${ayahName(ayah)}` } : undefined}>
-      <BalaghaBody inline both={itqanOn && kashshafOn} ayah={ayah} palette={palette} onClose={stay} onShown={setShown} />
+      <BalaghaBody inline both={itqanOn && kashshafOn} ayah={ayah} palette={palette} onClose={stay} onShown={setShown} onTerm={setTerm} />
     </Part>
   );
 }
@@ -346,7 +350,7 @@ function WordsPart({ ayah, tapped, palette, onAt }: { ayah: string; tapped?: num
   if (!meanings.any) return null;
   const lemmas = meanings.word === undefined ? [] : lemmasAtMushafWord(words, ayah, meanings.word);
   return (
-    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="الكلمة في القرآن" uncut
+    <Part palette={palette} onAt={onAt} Icon={FEATURE_ICON.words} title="كلماتها" sub={meanings.books} label="الكلمة في القرآن"
       open={lemmas.length ? () => goTo({ pathname: '/word', params: { ids: lemmas.join(',') } }) : undefined} source={meanings.source.length ? meanings.source : undefined}>
       <WordMeanings meanings={meanings} palette={palette} />
     </Part>
