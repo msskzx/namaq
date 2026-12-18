@@ -104,7 +104,7 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
   verify(graph,graph);
   const names = writers.map(w=>w.name).sort();
   if (!names.length || names.some(n=>!/^[a-z][a-z0-9]*$/.test(n)) || new Set(names).size !== names.length) throw new Error('invalid writers');
-  const identity = {formatRevision:2,schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
+  const identity = {formatRevision:3,schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
     graphHash:digest(canonical(graph)),writers:names};
   const build = digest(canonical(identity));
   mkdirSync(root,{recursive:true});
