@@ -61,6 +61,10 @@ it('activates a withheld definition on a copy and withdraws it without deleting 
     };
     const prior = await run(false);
     expect(coverage(plan(entries,scope,'MARRIED','fixture'),restore(root,prior.id).runs).counts.pending).toBe(1);
+    const earlier = structuredClone(entries);
+    earlier.find(d=>d.id==='MARRIED')!.definition+=' Previous reading scope';
+    const [old] = plan(earlier,scope,'MARRIED','fixture');
+    expect(coverage(plan(entries,scope,'MARRIED','fixture'),[{...old,outcome:'absent',complete:true,evidence:[]}]).counts.stale).toBe(1);
     const activated = await run(true);
     expect(activated.scheduled).toEqual(['MARRIED']);
     expect((await run(true)).scheduled).toEqual([]);

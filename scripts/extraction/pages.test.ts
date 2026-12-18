@@ -18,3 +18,11 @@ it('counts extents before considering model coverage',()=>{
   expect(report.unsegmented.length).toBeGreaterThan(0);
   expect(report.unknown.length).toBeGreaterThan(0);
 });
+
+it('accepts recorded intervals without assuming any findings',async()=>{
+  const {readingLog} = await import('./coverage');
+  const page = {key:'p',hash:'h',length:2};
+  const log = readingLog({runs:[],intervals:[{key:'p',hash:'h',from:0,to:2,outcome:'absent'}]});
+  expect(progress([page],log.intervals).read).toBe(1);
+  expect(()=>readingLog({runs:[],intervals:[{key:'p'}]})).toThrow();
+});
