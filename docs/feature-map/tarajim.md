@@ -24,7 +24,6 @@ flowchart RL
 - [النسب](nasab.md)
 - [الترجمة](person.md)
 - [آيات في الشخص](person-ayat.md)
-- [نص الترجمة](tarjama.md)
 - [بين عدة أشخاص](between.md)
 - [الصلات](ties.md)
 - [المناقب](virtues.md)

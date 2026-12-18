@@ -1,7 +1,7 @@
 import { BOOK_SOURCE, GITHUB_FILES, WEBSITE, type BookSource } from './downloadSources';
 
-export type BookKind = 'tafsir' | 'irab' | 'balagha' | 'gharib' | 'lexicon' | 'mutashabih' | 'hadith';
-export type BookId = 'sadi' | 'irab-words' | 'ukbari' | 'itqan' | 'kashshaf' | 'gharib' | 'mufradat' | 'mukhtar' | 'maqayis' | 'bukhari' | 'muslim' | 'kirmani' | 'iskafi' | 'zubayr';
+export type BookKind = 'tafsir' | 'irab' | 'balagha' | 'gharib' | 'lexicon' | 'mutashabih' | 'hadith' | 'tarajim';
+export type BookId = 'sadi' | 'irab-words' | 'ukbari' | 'itqan' | 'kashshaf' | 'gharib' | 'mufradat' | 'mukhtar' | 'maqayis' | 'bukhari' | 'muslim' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar';
 export type Book = { id: BookId; kind: BookKind; title: string; by: string; builtIn: boolean; megabytes: number };
 
 export const BOOKS: Book[] = [
@@ -17,6 +17,7 @@ export const BOOKS: Book[] = [
   { id: 'zubayr', kind: 'mutashabih', title: 'ملاك التأويل', by: 'ابن الزبير الغرناطي (ت ٧٠٨هـ)', builtIn: false, megabytes: 1 },
   { id: 'bukhari', kind: 'hadith', title: 'صحيح البخاري', by: 'البخاري (ت ٢٥٦هـ)', builtIn: false, megabytes: 10.9 },
   { id: 'muslim', kind: 'hadith', title: 'صحيح مسلم', by: 'مسلم (ت ٢٦١هـ)', builtIn: false, megabytes: 7 },
+  { id: 'siyar', kind: 'tarajim', title: 'سير أعلام النبلاء', by: 'الذهبي (ت ٧٤٨هـ)', builtIn: false, megabytes: 6.6 },
 ];
 
 export const APP_BOOKS: Book[] = [
@@ -33,6 +34,7 @@ export const BOOK_KINDS: { kind: BookKind; title: string }[] = [
   { kind: 'lexicon', title: 'المعاجم' },
   { kind: 'mutashabih', title: 'المتشابه اللفظي' },
   { kind: 'hadith', title: 'الحديث' },
+  { kind: 'tarajim', title: 'التراجم' },
 ];
 
 export const bookOf = (id: BookId) => APP_BOOKS.find(book => book.id === id)!;

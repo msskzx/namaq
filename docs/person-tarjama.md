@@ -4,8 +4,26 @@ The owner agreed on 2026-12-12 to a section «ترجمته» on every person pag
 entry from the Siyar, word for word and in his order. «مناقبه» keeps only explicit praise, and everything else the
 entry says is read here. The sketch is `/mnt/project-files/person-sections/tarjama/sketch-dark.png`.
 
-- The card shows the entry's opening, cut at a whole line, with «افتح ترجمته». That button opens the page «نص الترجمة»
-  (`/tarjama?slug=`), which holds the whole entry, page by page, with each printed page's number under it.
+- The card shows the entry's opening, cut at a whole line, with «افتح ترجمته». That button opens the Siyar itself in
+  the book reader at the entry's first printed page (owner, 2026-12-18: «لكل محتوى بيت», a book's words live in the
+  reader). The long page «نص الترجمة» that held the entry alone is gone.
+
+## The Siyar in the book reader
+
+- `npm run books:files` writes `data/books/siyar.json` from the edition's pages (`src/lib/model/siyarBook.ts`): the
+  six volumes we hold (the two sira volumes, the caliphs' volume, and the Siyar's own volumes 1–3), as a download like
+  al-Kashshaf. One reader entry runs from one heading to the next, and the reader's contents list those headings.
+- The page shows al-Dhahabi's words only, by the same rule as the card: no footnote marks «(١)», no «*» after a name,
+  no entry number, and no editor's heading in square brackets. The entry number and the bracketed headings name the
+  contents rows instead, outside the text.
+- A bracketed number that ends the name line right after its «*» is al-Dhahabi's own rumz «(٤)» (the four Sunan), not
+  a footnote mark, so it stays (six entries in volumes 5–6). «* (٣) (ع)» is a footnote mark followed by the rumz.
+- The word-for-word test leaves a bracketed number out only when that number is a note in the page's `.notes.md`.
+  Three marks in our copy have lost their note text (v4 p. 213, v6 pp. 177, 437); their place mid-sentence shows they
+  are marks all the same.
+- Pages 535–549 of volume 6 are missing from our copy, so the book stops at page 534, in the middle of entry 140.
+- `src/lib/model/siyarBook.test.ts` checks every page word for word, a contents row for every numbered entry, and the
+  first page of every person whose «ترجمته» the app shows.
 - `npm run model:app-people` writes `shared/data/tarajim/tarjama.json` through `scripts/model/buildTarjama.ts`. The
   phone reads it only when a person page asks for it (`shared/lazyDataFiles.json`).
 - An entry runs from its heading to the next entry's heading: the next numbered heading in the Siyar's own volumes,

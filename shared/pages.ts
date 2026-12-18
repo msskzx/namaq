@@ -39,7 +39,6 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'tarajim', app: ['(tabs)/(tarajim)/tarajim.tsx'], web: ['biographies'] },
   { id: 'people', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/people.tsx'], web: ['people'] },
   { id: 'person', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person.tsx'], web: ['people/[slug]'] },
-  { id: 'tarjama', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tarjama.tsx'] },
   { id: 'person-ayat', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person-ayat.tsx'], only: { side: 'app', why: 'other-form', note: 'the phone\'s person card lists the ayat and this page holds each with its reports; the website\'s person page shows them inline (frozen until release 2)' } },
   { id: 'virtues', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/virtues.tsx'], only: { side: 'app', why: 'other-form', note: 'a person\'s virtues whole, pushed from the capped card on the phone\'s person page; the website\'s person page shows them whole in place' } },
   { id: 'life', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx'], web: ['life', 'people/[slug]/life'] },

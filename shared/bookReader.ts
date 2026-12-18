@@ -2,8 +2,8 @@ import { num } from './quran/arabicNumber';
 import { passage, type Passage } from './bookText';
 
 // see docs/plans/book-reader.md
-export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr';
-export type BookEntry = { surah: number; from: number; to: number; text: string };
+export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar';
+export type BookEntry = { surah: number; from: number; to: number; text: string; head?: string };
 export type PageBreak = [number, number, number, number];
 export type Slice = { entry: number; from: number; to: number };
 export type BookPage = { part: number; page: number; slices: Slice[] };
