@@ -29,7 +29,7 @@ const ledger = z.strictObject({
 });
 export function readingLog(input:unknown) {
   const log = ledger.parse(input);
-  for (const {id,outcome,evidence,complete,...work} of log.runs) if (id!==hash(work)) throw new Error('invalid work ID');
+  for (const {id,outcome:_outcome,evidence:_evidence,complete:_complete,...work} of log.runs) if (id!==hash(work)) throw new Error('invalid work ID');
   if (new Set(log.runs.map(r=>r.id)).size!==log.runs.length) throw new Error('duplicate work ID');
   return log;
 }

@@ -47,6 +47,7 @@ export function sahih(book:SahihSlug,n:number) {
   if (!found || index.slug!==book || !data.stamp || index.text!==data.stamp || !found.hadith.routes.length ||
       found.hadith.routes.some(route=>!route.text.trim() || !route.pages.length)) throw new Error('unverified report '+book+' '+n);
   const {kitabs,...edition} = index;
+  if (!kitabs.some(k=>k.n===found.file.n)) throw new Error("unknown kitab "+found.file.n);
   return {id:keyOf('HADITH',book,String(found.hadith.n)),edition,kitab:found.file.n,hadith:found.hadith,
     source:{path:source.path,hash:source.hash,index:metadata.hash,pinned:source.pinned}};
 }

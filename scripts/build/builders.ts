@@ -70,3 +70,9 @@ export const BUILDERS: Record<string, Builder> = {
   'hadith:linked': linkedSahihOutputs,
   'graph:fixture': fixtureOutputs,
 };
+
+export const phonePrerequisites = [
+  'graph:fixture','model:app-people','model:tarjama','model:people-pairs','model:quiz-pools','battles:app',
+  'quran:mushaf','quran:qiraat','quran:tafsir','hadith:sahihayn','hadith:linked','model:app-hadith',
+  'lexicon:maqayis','lexicon:mukhtar',
+];
