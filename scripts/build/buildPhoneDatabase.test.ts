@@ -10,7 +10,7 @@ it('opens the isolated research file with every family, both endpoints and a sou
   const root = mkdtempSync(join(tmpdir(),'phone-'));
   const copy = mkdtempSync(join(tmpdir(),'isolated-'));
   try {
-    const file = await buildPhoneDatabase(root);
+    const file = await buildPhoneDatabase(root,'sample');
     copyFileSync(file,join(copy,'content.sqlite'));
     const db = new DatabaseSync(join(copy,'content.sqlite'),{readOnly:true});
     try {

@@ -8,13 +8,13 @@ import { registeredInputs } from '../../src/lib/knowledge/domains/registered';
 import { validated } from '../../src/lib/knowledge/snapshot';
 import { selectedViews } from '../../src/lib/model/views';
 import { peopleFixture,checkPilot } from '../graph/pilot';
-import { historyPilot } from '../graph/historyAudit';
-import { canonical,digest,ordered,packageGraph,type Graph,type Writer } from '../graph/package';
+import { corpus } from '../graph/corpus';
+import { canonical,digest,ordered,packageGraph,type Writer } from '../graph/package';
 import { sqliteWriter } from '../graph/writers/sqlite';
 import { readManifest } from './manifest';
 import { BUILDERS,phonePrerequisites } from './builders';
 
-export async function buildPhoneDatabase(root:string) {
+export async function buildPhoneDatabase(root:string,scope:'corpus'|'sample'='corpus') {
   const manifest = readManifest();
   const read = registeredInputs();
   const assets = new Map<string,string>();
@@ -28,22 +28,19 @@ export async function buildPhoneDatabase(root:string) {
         && path!=='shared/data/tarajim/people.json') assets.set(path,text);
     }
   }
-  const {graph:history} = await historyPilot();
-  const {pilot,views} = await validated((folders,db)=>{
+  const {graph,views} = await validated((folders,db)=>{
     const pilot = peopleFixture(folders);
     checkPilot(pilot);
-    const selected = [...pilot.evidence,...history.evidence].map(r=>r.evidence).filter(e=>e.object);
-    return {pilot,views:selectedViews(db,selected)};
+    if (digest(canonical(ordered(pilot)))!==JSON.parse(assets.get('data/graph/people.json')!).graphHash) throw new Error('stale pilot');
+    const files = folders.flatMap(f=>f.units);
+    const selected = scope==='corpus' ? files : files.filter(f=>f.unit.id===pilot.evidence[0].evidence.unit.id ||
+      f.assertions.some(a=>a.predicate==='ABSENT_FROM'));
+    const {graph,excluded} = corpus(folders,selected);
+    if (graph.evidence.length+excluded.length!==selected.reduce((sum,f)=>sum+f.assertions.length,0)) throw new Error('missing assertions');
+    graph.projection = 'phone-v2-'+scope+'-'+digest(canonical(inputs));
+    const links = graph.evidence.map(r=>r.evidence).filter(e=>e.object);
+    return {graph,views:selectedViews(db,links)};
   });
-  if (digest(canonical(ordered(pilot)))!==JSON.parse(assets.get('data/graph/people.json')!).graphHash) throw new Error('stale pilot');
-  const entities = new Map(pilot.entities.map(e=>[e.id,e]));
-  for (const e of history.entities) {
-    const prior = entities.get(e.id);
-    if (prior) prior.attestations = [...prior.attestations,...e.attestations];
-    else entities.set(e.id,e);
-  }
-  const graph:Graph = {...pilot,projection:'phone-v2-'+digest(canonical(inputs)),entities:[...entities.values()],
-    relations:[...pilot.relations,...history.relations],evidence:[...pilot.evidence,...history.evidence]};
   const writer:Writer = {...sqliteWriter,name:'phone',async write(dir,header,build,stream) {
     await sqliteWriter.write(dir,header,build,stream);
     const db = new DatabaseSync(join(dir,'content.sqlite'));
