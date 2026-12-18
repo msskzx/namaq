@@ -6,6 +6,7 @@ import peopleJson from '../data/tarajim/people.json';
 import namesSkip from '../data/tarajim/namesQuizSkip.json';
 import type { AppPerson } from '../tarajim';
 import { seededRandom } from './feedQuiz';
+import { chainSentence, pairTie, peopleGraph } from '../tarajimGraph';
 
 describe('أين يلتقي النسبان؟', () => {
   const questions = nasabQuestions();
@@ -18,6 +19,19 @@ describe('أين يلتقي النسبان؟', () => {
       expect(new Set(q.choices.map(c => bareName(c.value))).size).toBe(4);
       expect(q.note?.text.split('\n')[0].endsWith(q.correctAnswer)).toBe(true);
     }
+  });
+
+  it('asks only people the books tie, directly or through one near relative, and says that tie before the question (owner, 2026-12-18)', () => {
+    const graph = peopleGraph(peopleJson as unknown as AppPerson[]);
+    for (const q of questions) {
+      const [, a, b] = q.key.split(':');
+      const tie = pairTie(graph, a, b)!;
+      expect(tie, q.key).toBeDefined();
+      expect(q.promptArabic.split('\n')[0]).toBe(chainSentence(graph, tie));
+    }
+    const asked = (a: string, b: string) => questions.find(q => q.key === `TARAJIM_NASAB:${a}:${b}` || q.key === `TARAJIM_NASAB:${b}:${a}`);
+    expect(asked('al-hakam-ibn-abi-al-as', 'aqil-ibn-abi-talib')).toBeUndefined();
+    expect(bareName(asked('abu-bakr-as-siddiq', 'ali-ibn-abi-talib')!.promptArabic)).toContain(bareName('أسماء بنت عميس'));
   });
 });
 

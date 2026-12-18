@@ -79,6 +79,25 @@ export interface Step {
 }
 
 export type JoinStep = Omit<Step, 'kind'> & { kind: StepKind; via?: PersonLink };
+
+const NEAR_KINDS: readonly TieKind[] = ['parent', 'child', 'spouse', 'sibling'];
+const sure = (link: PersonLink) => !link.disputed && !link.anonymous;
+const stepOf = (from: string, tie: Tie): Step => ({ from, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
+
+export function pairTie(graph: PeopleGraph, a: string, b: string): Step[] | undefined {
+  const own = (slug: string) => (graph.ties.get(slug) ?? []).filter((tie) => sure(tie.link));
+  const toward = (slug: string, kinds: readonly TieKind[]) => kinds.map((kind) => own(slug).find((tie) => tie.to === b && tie.kind === kind)).find(Boolean);
+  const direct = toward(a, TIE_KINDS);
+  if (direct) return [stepOf(a, direct)];
+  for (const kind of NEAR_KINDS) {
+    for (const first of own(a).filter((tie) => tie.kind === kind && tie.to !== b)) {
+      const second = toward(first.to, NEAR_KINDS);
+      if (second) return [stepOf(a, first), stepOf(first.to, second)];
+    }
+  }
+  return undefined;
+}
+
 const reverseOf = (kind: StepKind): StepKind => (kind === 'inlaw' ? kind : REVERSE[kind]);
 
 function nearestFrom(graph: PeopleGraph, from: string, to?: string): Map<string, Step> {
@@ -254,7 +273,6 @@ export interface JoinOptions {
   hop: boolean;
 }
 
-const stepOf = (from: string, tie: Tie): Step => ({ from, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
 export function turned(graph: PeopleGraph, step: JoinStep): JoinStep {
   const back = (graph.ties.get(step.to) ?? []).find((tie) => tie.to === step.from && tie.kind === reverseOf(step.kind) && tie.link === step.link);
   return back ? stepOf(step.to, back) : step;
@@ -288,7 +306,6 @@ function bridge(graph: PeopleGraph, from: ReadonlySet<string>, to: ReadonlySet<s
   return undefined;
 }
 
-const sure = (link: PersonLink) => !link.disputed && !link.anonymous;
 const male = (graph: PeopleGraph, slug: string) => graph.nodes.get(slug)?.sex === 'MALE';
 
 export function khatans(graph: PeopleGraph, picked: readonly string[]): JoinStep[] {
