@@ -81,7 +81,7 @@ describe('a repeated ayah in a capped card', () => {
   });
 
   it('merges only one-ayah rows, so a run of ayat keeps its range', () => {
-    for (const each of treeList().slice(0, 200)) {
+    for (const each of treeList()) {
       for (const row of matrixOf(cardOf(each).presentation, false, true).rows) if (row.ayah?.twins) expect(row.ayah.ayat).toHaveLength(1);
     }
   });

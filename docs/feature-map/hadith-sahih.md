@@ -25,6 +25,7 @@ flowchart RL
 - [مدونتي](library.md)
 - [أبواب الكتاب](hadith-kitab.md)
 - [الترجمة](person.md)
+- [المناقب](virtues.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [القصة](story.md)

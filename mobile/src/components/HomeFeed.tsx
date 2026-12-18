@@ -3,7 +3,7 @@ import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
-import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
+import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, rememberAyah, restoreMark, subscribeAyahMarks, type AyahMark } from '@shared/ayahMarks';
@@ -36,8 +36,9 @@ import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
-import { examplePassage, exampleSource, plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
+import { exampleLead, examplePassage, exampleSource, plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
 import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
+import { ayahRuns } from '@shared/quran/ayahRuns';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS, bookOf } from '@shared/books';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -1288,6 +1289,7 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
 
 const TERM_LINES = 5;
 const TERM_SIZE = 18;
+const LEAD_LINES = 3;
 
 function TermPost({ id, day, palette }: { id: string; day: number; palette: Palette }) {
   const term = balaghaTerms().find(each => each.name === id);
@@ -1296,11 +1298,11 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
   const name = plainName(term.name);
   const quote = term.quotes[0];
   const example = examples[day % Math.max(examples.length, 1)];
+  const lead = example && !example.inDefinition ? exampleLead(example) : undefined;
   const open = () => goTo({ pathname: '/term', params: { name: term.name } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.balagha} title="من مصطلحات البلاغة" sub={quote.book === 'itqan' ? 'الإتقان للسيوطي' : 'تلخيص المفتاح للقزويني'} open={topic('/terms', 'افتح مصطلحات البلاغة')} palette={palette} />}
       open={<OpenButton label={`${name}: تعريفه وأمثلته`} onPress={open} palette={palette} />}
-      actions={<Action Icon={ListTree} name="المصطلحات" label="مصطلحات البلاغة" onPress={() => goTo('/terms')} palette={palette} />}
       source={sourcesOf([termSource(quote)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <OpenPart onPress={open} hint={`${name}: تعريفه وأمثلته`} style={{ gap: 6 }}>
@@ -1309,8 +1311,9 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
         </OpenPart>
         {example && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
+          {lead && <FadeCut lines={LEAD_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={lead} palette={palette} size={TERM_SIZE} selectable={false} /></FadeCut>}
           <ExampleAyat example={example} palette={palette} />
-          <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayatName(example.ayat)}</Text>
+          {ayahRuns(example.ayat, key => key).length === 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayatName(example.ayat)}</Text>}
         </>}
       </View>
     </Post>

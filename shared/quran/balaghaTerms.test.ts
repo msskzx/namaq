@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import terms from '../data/quran/balaghaTerms';
 import itqan from '../data/quran/itqanBalagha';
 import { itqanAt } from './itqanBalagha';
-import { exampleWords, examplesOf, termOfParagraph, plainName, searchTerms, termCredit, termExamples, termNamed, termOf, termPage, termsByChapter } from './balaghaTerms';
+import { bookText } from '../bookText';
+import { exampleLead, exampleWords, examplesOf, termOfParagraph, plainName, searchTerms, termCredit, termExamples, termNamed, termOf, termPage, termsByChapter } from './balaghaTerms';
 
 describe('balagha terms', () => {
   it('holds a term for every heading the balagha cards use, each with words quoted from a book', () => {
@@ -38,6 +39,19 @@ describe('balagha terms', () => {
     const naqis = examples.find(example => example.ayat.includes('75:29'));
     expect(naqis?.ayat).toEqual(['75:29', '75:30']);
     expect(naqis && exampleWords(itqan, naqis, '75:29').length).toBeGreaterThan(0);
+  });
+
+  it("keeps al-Suyuti's order of the ayat, not the mushaf's (owner 2026-12-18: al-Nur 35 before al-A'raf 40 under al-mubalagha)", () => {
+    const vasf = termExamples(itqan, 'الْمُبَالَغَةُ').find(example => example.ayat.includes('24:35'));
+    expect(vasf?.ayat).toEqual(['24:35', '7:40']);
+  });
+
+  it('gives his words before the first ayah he quotes, cut there, and nothing when he opens with the ayah', () => {
+    const vasf = termExamples(itqan, 'الْمُبَالَغَةُ').find(example => example.ayat.includes('24:35'))!;
+    const lead = exampleLead(vasf)!;
+    expect(bookText(lead.text)).toBe('مُبَالَغَةٌ بِالْوَصْفِ: بِأَنْ يَخْرُجَ إِلَى حَدِّ الِاسْتِحَالَةِ، وَمِنْهُ:');
+    expect(lead.cut).toBe(true);
+    expect(exampleLead({ id: vasf.id, text: '﴿يَكَادُ زَيْتُهَا يُضِيءُ﴾ وَمِنْهُ' })).toBeUndefined();
   });
 
   it('marks an example whose paragraph is already quoted as the definition', () => {
