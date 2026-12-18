@@ -10,11 +10,11 @@ import { neo4jWriter } from './writers/neo4j';
 const docker = (args:string[],input='')=>execFileSync('docker',args,{input,encoding:'utf8',timeout:120000});
 const literal = (value:string)=>JSON.stringify(value);
 
-async function integration() {
-  const root = '.cache/graph/research/people';
+async function integration(fixture:string) {
+  const root = '.cache/graph/research/'+fixture;
   const {build,graph} = openPackage(root,neo4jWriter,'research');
   const dir = join(root,build,'neo4j');
-  checkPilot(graph);
+  if (fixture==='people') checkPilot(graph);
   const container = docker(['run','--rm','-d','--network','none','--hostname','localhost',
     '-e','NEO4J_AUTH=none','-e','NEO4J_server_memory_heap_initial__size=256m',
     '-e','NEO4J_server_memory_heap_max__size=512m',image]).trim();
@@ -31,18 +31,31 @@ async function integration() {
     const checks = [
       'MATCH (n) RETURN count(n)='+graph.entities.length+' AS ok;',
       'MATCH ()-[r]->() RETURN count(r)='+graph.relations.length+' AS ok;',
-      ...graph.entities.map(e=>`MATCH (n:PERSON {id:${literal(e.id)}}) WHERE n.graphBuild='${build}' AND n.attestations=${literal(canonical(e.attestations))}
-        AND n.facts=${literal(canonical(e.facts))} RETURN count(n)=1 AS ok;`),
-      ...graph.relations.map(r=>`MATCH (a)-[r:MARRIED {id:${literal(r.id)}}]->(b)
-        WHERE r.graphBuild='${build}' AND a.id=${literal(r.from)} AND b.id=${literal(r.to)} AND r.evidence=${literal(canonical(r.evidence))}
-        AND r.qualifiers=${literal(canonical(r.qualifiers))} RETURN count(r)=1 AS ok;`),
+      ...grouped(graph.entities,e=>[e.id,e.kind,canonical(e.attestations),canonical(e.facts)],
+        `MATCH (n:Entity {id:item[0]}) WHERE item[1] IN labels(n) AND n.graphBuild='${build}'
+          AND n.attestations=item[2] AND n.facts=item[3]`),
+      ...grouped(graph.relations,r=>[r.id,r.kind,r.from,r.to,canonical(r.evidence),canonical(r.qualifiers)],
+        `MATCH (a)-[r {id:item[0]}]->(b) WHERE type(r)=item[1] AND r.graphBuild='${build}'
+          AND a.id=item[2] AND b.id=item[3] AND r.evidence=item[4] AND r.qualifiers=item[5]`),
     ];
     const result = docker(exec('cypher-shell','--format','plain'),load+load+checks.join('\n')+'\n');
     assert.equal(result.split('\n').filter(line=>line.trim().toLowerCase()==='true').length,checks.length,result);
     const reject = (query:string) => assert.throws(() => docker(exec('cypher-shell','--format','plain'),query),/zero/i);
     reject(load.replaceAll(build,'0'.repeat(64)));
-    reject('MATCH (a)-[r:MARRIED]->(b) CREATE (a)-[:OTHER {id:r.id}]->(b);\n'+load);
-    console.log('Neo4j imports and direct edge readback passed twice');
+    if (graph.relations.length) reject('MATCH (a)-[r]->(b) CREATE (a)-[:OTHER {id:r.id}]->(b);\n'+load);
+    console.log(fixture,'Neo4j imports and direct edge readback passed twice');
   } finally {docker(['stop','--timeout','10',container]);}
 }
-void integration();
+function grouped<T>(items:T[],fields:(item:T)=>string[],query:string) {
+  const checks:string[] = [];
+  for (let i=0;i<items.length;i+=20) {
+    const group = items.slice(i,i+20).map(fields);
+    checks.push('UNWIND '+literal(group)+' AS item '+query+' RETURN count(*)='+group.length+' AS ok;');
+  }
+  return checks;
+}
+
+async function run() {
+  for (const name of process.argv.includes('--all') ? ['people','books','history'] : ['people']) await integration(name);
+}
+void run();
