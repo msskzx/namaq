@@ -6,6 +6,11 @@ import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/pra
 import { ABOUT_INTRO, ATTRIBUTIONS_INTRO } from '../../shared/infoPages';
 import { HADITH_TERMS } from '../../shared/hadith/bayquniyya';
 import { LATER_CARDS } from '../../mobile/src/lib/later';
+import generated from '../../shared/data/quran/compareCards';
+import corpus from '../../shared/quran/quranText/corpus';
+import { dailyPair } from '../../shared/dailyPick';
+import { compareMatrixOnly } from '../../shared/quran/compareViews';
+import type { StoredCards } from '../../shared/quran/compareCards';
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
@@ -66,8 +71,11 @@ test.describe('a new user', () => {
     // (and ⋯). The mushaf is a long press on an ayah, so no mushaf button; in the matrix one tree half switches to the tree
     // or opens the mutashabihat.
     test('the pair card\'s tools sit in a strip inside it, and its one tree half switches to the tree or opens the mutashabihat', async ({ page }) => {
+      // The feed's pairs change by the day, and a pair outside any tree, or one shown only as a matrix, has no tree half. On some
+      // days the first such pair is the tenth (2026-12-19), too far down to reach in time, so the test fixes the first day from
+      // today whose own pair has one, read from the app's daily pick.
+      await page.clock.setFixedTime(new Date(dayWithTreeHalf() * 86_400_000 + 12 * 3_600_000));
       await open(page, '/');
-      // The feed's pairs change by the day, and a pair outside any tree has no tree half: take the first pair whose strip has one.
       const post = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true })
         .locator('xpath=ancestor::div[.//*[@role="toolbar"][@aria-label="أدوات البطاقة"]][1]')
         .filter({ has: page.getByRole('toolbar', { name: 'أدوات البطاقة' }).getByRole('button', { name: 'المتشابهات', exact: true }) }).first();
@@ -921,3 +929,13 @@ test.describe('balagha terms in the feed', () => {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   });
 });
+
+function dayWithTreeHalf() {
+  const words = new Map((corpus.ayat as { key: string; words: string[] }[]).map(ayah => [ayah.key, ayah.words]));
+  const today = Math.floor(Date.now() / 86_400_000);
+  for (let day = today; day < today + 366; day++) {
+    const pair = dailyPair(generated as unknown as StoredCards, key => words.get(key), day);
+    if (pair?.group && !compareMatrixOnly(pair)) return day;
+  }
+  throw new Error('no day in a year has a pair with a tree half');
+}
