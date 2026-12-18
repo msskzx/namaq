@@ -1,4 +1,4 @@
-import { expect, open, shown, swipePager, test } from './fixtures';
+import { expect, innerHeight, open, scrollersIn, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
 import { nowPage } from '../../mobile/src/lib/later';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
@@ -71,8 +71,8 @@ test('«كلماتها» and «البلاغة» stop at 2/3 of the screen and op
   for (const { ayah, card, opens, url } of sections) {
     await open(page, `/ayah?key=${ayah}`);
     await opens.first().scrollIntoViewIfNeeded();
-    const box = await page.getByTestId('feed-card').filter({ has: page.getByText(card) }).first().boundingBox();
-    expect(box!.height, ayah).toBeLessThanOrEqual(page.viewportSize()!.height * CARD_CAP_SHARE + 40);
+    const inner = await innerHeight(page.getByTestId('feed-card').filter({ has: page.getByText(card) }).first());
+    expect(inner, ayah).toBeLessThanOrEqual(Math.round(page.viewportSize()!.height * CARD_CAP_SHARE));
     await opens.first().click();
     await expect(page).toHaveURL(url);
     await expect(page.getByRole('button', { name: new RegExp(`${num(Number(ayah.split(':')[1]))} في المصحف$`) }).first()).toBeAttached();
@@ -242,4 +242,53 @@ test('a sideways swipe on the ayah page turns to the next ayah, across the end o
   await expect(page.getByLabel(`افتح ${S(3)} ١ في المصحف`)).toBeVisible();
   await swipePager(page, -1);
   await expect(page).toHaveURL(/key=2(%3A|:)286(&|$)/);
+});
+
+// «معانيها في القرآن» on the word page (owner, 2026-12-18): Ibn Qutaybah's meanings of the word, one place at a time behind
+// its chip, in a card that stops at 2/3 of the screen; «افتح» takes the picked place to the mushaf. «زوج» has the most places.
+test('«معانيها في القرآن» shows one place at a time and stops at the cap', async ({ page }) => {
+  await open(page, '/word?ids=141');
+  const head = page.getByRole('heading', { name: 'معانيها في القرآن', exact: true });
+  await head.scrollIntoViewIfNeeded();
+  const card = page.getByTestId('feed-card').filter({ has: page.getByRole('tablist', { name: 'مواضع معانيها' }) }).first();
+  const places = card.getByRole('tab');
+  await expect.poll(() => places.count()).toBeGreaterThan(1);
+  expect(await innerHeight(card)).toBeLessThanOrEqual(Math.round(page.viewportSize()!.height * CARD_CAP_SHARE));
+  expect(await scrollersIn(card)).toBe(0);
+  const last = places.last();
+  await last.click();
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+  const place = (await last.textContent())!.replace(/\s*\(.*\)$/, '').trim();
+  await expect(card.getByText(new RegExp(`^${place} · معناها:`))).toBeVisible();
+});
+
+// A card never scrolls inside (owner, 2026-12-18): al-A'raf 109 sits in a tree with more places than its card holds, so
+// its matrix stops at the cap and fades, its tree with a leaf's ayat open does too, and «افتح متشابهات الآية» leads on.
+test('a tree card on the ayah page stops at the cap and scrolls nothing inside, as its matrix or as its tree with its ayat open', async ({ page }) => {
+  await open(page, '/ayah?key=7:109');
+  const opens = page.getByRole('button', { name: 'افتح متشابهات الآية' });
+  await opens.first().scrollIntoViewIfNeeded();
+  const post = opens.first().locator('xpath=ancestor::div[.//*[@role="heading"][normalize-space()="المتشابهات"]][1]');
+  const body = post.getByTestId('tree-card-body');
+  expect((await body.boundingBox())!.height).toBeLessThanOrEqual(Math.round(page.viewportSize()!.height * CARD_CAP_SHARE));
+  await expect.poll(() => scrollersIn(post)).toBe(0);
+  await post.getByRole('button', { name: 'عرض الشجرة' }).first().click();
+  await expect(post.getByRole('button', { name: 'عرض المصفوفة' }).first()).toBeVisible();
+  await post.getByRole('button', { name: new RegExp(`^${S(7)} ${num(109)}`) }).first().click();
+  await expect(post.getByRole('button', { name: `قارن ${S(7)} ${num(109)}` })).toBeAttached();
+  await expect.poll(() => scrollersIn(post)).toBe(0);
+  expect((await body.boundingBox())!.height).toBeLessThanOrEqual(Math.round(page.viewportSize()!.height * CARD_CAP_SHARE));
+});
+
+// An ayah repeated word for word is drawn once, with every place it stands in (owner, 2026-12-18): «فبأي آلاء ربكما تكذبان»
+// is one row naming its 31 places in al-Rahman, not 31 rows.
+test('a refrain stands once in the matrix, naming all its places', async ({ page }) => {
+  await open(page, '/ayah?key=55:13');
+  const opens = page.getByRole('button', { name: 'افتح متشابهات الآية' });
+  await opens.first().scrollIntoViewIfNeeded();
+  const post = opens.first().locator('xpath=ancestor::div[.//*[@role="heading"][normalize-space()="المتشابهات"]][1]');
+  const row = post.getByRole('button', { name: new RegExp(`^${S(55)} ${num(13)}، `) });
+  await expect(row).toHaveCount(1);
+  expect((await row.getAttribute('aria-label'))!.split('، ').length).toBeGreaterThan(2);
+  await expect(post.getByRole('button', { name: new RegExp(`^${S(55)} [٠-٩]+$`) })).toHaveCount(0);
 });

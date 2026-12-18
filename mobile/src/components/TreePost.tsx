@@ -9,10 +9,10 @@ import { goTo } from '@/lib/ways';
 import type { Palette } from '@/lib/theme';
 import OpenButton from '@/ui/OpenButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
+import { CARD_CAP_SHARE } from '@shared/homeFeed';
 import TreePager from './TreePager';
 
 const TREE_HEIGHT = 470;
-const TREE_SHARE = 0.68;
 
 export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave, aside, lit, onLeave, onIndex, below, palette }: { pieces: BranchPiece[]; list?: ListState; head: React.ReactNode;
   open?: { label: string; onPress: () => void }; aside?: React.ReactNode; lit?: string; onLeave?: () => void; onIndex?: (at: number) => void; below?: React.ReactNode; palette: Palette }) {
@@ -20,7 +20,7 @@ export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave,
   const [room, setRoom] = useState(0);
   const [at, setAt] = useState(0);
   const { height: screen } = useWindowDimensions();
-  const [height, onFit] = useFitHeight(Math.max(TREE_HEIGHT, Math.round(screen * TREE_SHARE)));
+  const [height, onFit] = useFitHeight(Math.max(TREE_HEIGHT, Math.round(screen * CARD_CAP_SHARE)), CARD_CAP_SHARE);
   const shown = pieces[at] ?? pieces[0];
   const embedded = useMemo(() => {
     const open = (piece: BranchPiece) => { onLeave?.(); goTo({ pathname: '/branches', params: { tree: piece.id } }); };
@@ -32,7 +32,7 @@ export default function TreePost({ pieces, list = EMPTY_LIST, head, open: leave,
   return (
     <View style={{ gap: 4 }}>
       {head}
-      <View style={{ height: height + room }}>
+      <View testID="tree-card-body" style={{ height: Math.min(height + room, Math.round(screen * CARD_CAP_SHARE)) }}>
         <TreePager pieces={pieces} list={list} palette={palette} around={around} start={0} onIndex={turn} embedded={embedded} />
       </View>
       <SourceLine named={sources} sources={sources} palette={palette} />
