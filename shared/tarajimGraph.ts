@@ -79,6 +79,24 @@ export interface Step {
 }
 
 export type JoinStep = Omit<Step, 'kind'> & { kind: StepKind; via?: PersonLink };
+
+const NEAR_KINDS: readonly TieKind[] = ['parent', 'child', 'spouse', 'sibling'];
+const settled = (tie: Tie) => !tie.link.disputed && !tie.link.anonymous;
+const tieStep = (from: string, tie: Tie): Step => ({ from, to: tie.to, kind: tie.kind, link: tie.link, ...(tie.kin && { kin: tie.kin }) });
+
+export function pairTie(graph: PeopleGraph, a: string, b: string): Step[] | undefined {
+  const own = (slug: string) => (graph.ties.get(slug) ?? []).filter(settled);
+  const toward = (slug: string, kinds: readonly TieKind[]) => kinds.map((kind) => own(slug).find((tie) => tie.to === b && tie.kind === kind)).find(Boolean);
+  const direct = toward(a, TIE_KINDS);
+  if (direct) return [tieStep(a, direct)];
+  for (const kind of NEAR_KINDS) {
+    for (const first of own(a).filter((tie) => tie.kind === kind && tie.to !== b)) {
+      const second = toward(first.to, NEAR_KINDS);
+      if (second) return [tieStep(a, first), tieStep(first.to, second)];
+    }
+  }
+  return undefined;
+}
 const reverseOf = (kind: StepKind): StepKind => (kind === 'inlaw' ? kind : REVERSE[kind]);
 
 function nearestFrom(graph: PeopleGraph, from: string, to?: string): Map<string, Step> {
