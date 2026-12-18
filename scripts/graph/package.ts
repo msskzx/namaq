@@ -118,7 +118,8 @@ function hashes(dir:string) {
   return Object.fromEntries(readdirSync(dir).sort().map(name=>[name,digest(readFileSync(join(dir,name)))]));
 }
 
-export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
+export async function packageGraph(root:string, input:Graph, writers:Writer[], researchHashes?:Record<string,string>) {
+  if (researchHashes && input.target!=='research') throw new Error('research only');
   const graph = ordered(structuredClone(input));
   verify(graph,graph);
   const names = writers.map(w=>w.name).sort();
@@ -126,7 +127,7 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
   const sources = Object.fromEntries(graph.evidence.flatMap(({evidence}) =>
     evidence.citations.map(c=>[c.source.filePath,c.pageHash])));
   const tools = {node:process.versions.node,sqlite:process.versions.sqlite,neo4j:neo4jImage};
-  const identity = {formatRevision:4,tools,sources,extractor:graph.projection+'-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
+  const identity = {formatRevision:4,tools,sources,extractor:graph.projection+'-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes:researchHashes??glossaryHashes,
     graphHash:digest(canonical(graph)),writers:names};
   const build = digest(canonical(identity));
   mkdirSync(root,{recursive:true});

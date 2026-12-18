@@ -1,0 +1,72 @@
+import { existsSync,mkdirSync,readFileSync,renameSync,writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
+import { registry,readingChecklist } from '../../src/lib/glossary/registry';
+import type { Definition } from '../../src/lib/glossary/schema';
+import { writers } from '../graph/export';
+import { canonical,openPackage,packageGraph,verify,type Graph } from '../graph/package';
+import { fingerprints } from '../glossary/generate';
+import { coverage,type Run } from './coverage';
+import { hash,plan,type Work } from './plan';
+
+const safe = (id:string)=>{
+  if (!/^[a-f0-9]{64}$/.test(id)) throw new Error('invalid snapshot');
+  return id;
+};
+function write(path:string,data:string) {
+  const pending = path+'.'+randomUUID();
+  writeFileSync(pending,data);
+  renameSync(pending,path);
+}
+
+type State = {glossary:Definition[];runs:Run[];build:string;directory:string};
+export function restore(root:string,id:string) {
+  const state:State = JSON.parse(readFileSync(join(root,safe(id)+'.json'),'utf8'));
+  if (hash(state)!==id) throw new Error('snapshot changed');
+  for (const writer of writers) {
+    const opened = openPackage(join(root,safe(state.directory)),writer,'research');
+    if (opened.build!==state.build) throw new Error('unexpected build');
+  }
+  write(join(root,'active'),id);
+  return state;
+}
+
+export async function cycle(root:string,definitions:Definition[],work:Work[],input:Graph,
+  read:(job:Work,guide:ReturnType<typeof readingChecklist>)=>Pick<Run,'outcome'|'complete'|'evidence'>) {
+  if (input.target!=='research') throw new Error('research only');
+  const graph = structuredClone(input);
+  verify(graph,graph);
+  const glossary = registry(definitions);
+  const cache = join(root,'checks');
+  mkdirSync(cache,{recursive:true});
+  const runs:Run[] = [];
+  const scheduled:string[] = [];
+  const unique = new Set<string>();
+  for (const job of work) {
+    const {id,...key} = job;
+    const pair = canonical([job.unit,job.predicate]);
+    const [rule] = plan(glossary,[{...job,dependencies:[]}],job.predicate,job.extractor);
+    if (rule.definition!==job.definition || hash(key)!==id || unique.has(pair)) throw new Error('invalid work');
+    unique.add(pair);
+
+    const guide = readingChecklist(glossary,job.predicate);
+    const found = graph.evidence.filter(r=>r.evidence.unit.id===job.unit && r.evidence.assertion.predicate===job.predicate)
+      .map(r=>r.evidence.id).sort();
+    const path = join(cache,hash([id,found,graph.evidence.filter(r=>found.includes(r.evidence.id)).map(r=>r.hash).sort()])+'.json');
+    const run:Run = existsSync(path) ? JSON.parse(readFileSync(path,'utf8')) :
+      {...read(structuredClone(job),guide),...job};
+    if (!existsSync(path)) scheduled.push(job.predicate);
+    if (Object.entries(job).some(([k,v])=>run[k as keyof Work]!==v) || !['found','absent'].includes(run.outcome) ||
+        coverage([job],[run]).complete!==1 || canonical(run.evidence.toSorted())!==canonical(found))
+      throw new Error('unvalidated result '+id);
+    write(path,canonical(run));
+    runs.push(run);
+  }
+  const directory = hash([glossary,graph,process.versions.node,process.versions.sqlite]);
+  const build = await packageGraph(join(root,directory),graph,writers,fingerprints(glossary));
+  const state = {glossary,runs,build,directory};
+  const id = hash(state);
+  write(join(root,id+'.json'),canonical(state));
+  restore(root,id);
+  return {id,scheduled};
+}

@@ -54,5 +54,6 @@ export function currentPlan(predicate?:string) {
 if (process.argv[1]?.endsWith('/plan.ts')) {
   const predicate = process.argv[2]?.match(/^--predicate=(.+)$/)?.[1];
   if (!predicate) throw new Error('expected --predicate=<id>');
-  console.log(JSON.stringify(currentPlan(predicate),null,2));
+  console.log(JSON.stringify({checklist:'docs/extraction-checklist.md',guide:readingChecklist(loadGlossary(),predicate),
+    work:currentPlan(predicate)},null,2));
 }
