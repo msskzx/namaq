@@ -8,8 +8,6 @@ type Source = { title: string; author: string; editor: string; publisher: string
 export const SIYAR_READER_VOLUMES = [1, 2, 3, 4, 5, 6];
 const SIYAR_OWN_VOLUMES = 4;
 const NOTE_MARK = /\s*\(\s*[٠-٩]+\s*\)/gu;
-// A bracketed number that ends the name line right after its `*` anchor is al-Dhahabi's own rumz «(٤)» (the four
-// Sunan), not the editor's note mark, so it stays; «* (٣) (ع)» is a note mark followed by the rumz.
 const RUMZ_AFTER_ANCHOR = /\*\s*$/u;
 const withoutNoteMarks = (text: string) => text.replace(NOTE_MARK, (mark, at: number) =>
   RUMZ_AFTER_ANCHOR.test(text.slice(0, at)) && /^[^\S\n]*(?:\n|$)/u.test(text.slice(at + mark.length)) ? mark : '');

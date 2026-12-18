@@ -16,6 +16,11 @@ entry says is read here. The sketch is `/mnt/project-files/person-sections/tarja
 - The page shows al-Dhahabi's words only, by the same rule as the card: no footnote marks «(١)», no «*» after a name,
   no entry number, and no editor's heading in square brackets. The entry number and the bracketed headings name the
   contents rows instead, outside the text.
+- A bracketed number that ends the name line right after its «*» is al-Dhahabi's own rumz «(٤)» (the four Sunan), not
+  a footnote mark, so it stays (six entries in volumes 5–6). «* (٣) (ع)» is a footnote mark followed by the rumz.
+- The word-for-word test leaves a bracketed number out only when that number is a note in the page's `.notes.md`.
+  Three marks in our copy have lost their note text (v4 p. 213, v6 pp. 177, 437); their place mid-sentence shows they
+  are marks all the same.
 - Pages 535–549 of volume 6 are missing from our copy, so the book stops at page 534, in the middle of entry 140.
 - `src/lib/model/siyarBook.test.ts` checks every page word for word, a contents row for every numbered entry, and the
   first page of every person whose «ترجمته» the app shows.

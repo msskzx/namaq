@@ -12,9 +12,6 @@ const pages = siyarPages();
 const book = siyarBook(source, source.volumes, pages);
 const volumes = (source.volumes as { number: number; firstPrintedPage: number; lastPrintedPage: number }[]).filter(one => SIYAR_READER_VOLUMES.includes(one.number));
 const words = (text: string) => text.split(/\s+/u).filter(Boolean);
-// The numbers of the editor's notes on a page, read from that page's notes file, so a bracketed number in the text is
-// left out only when it really is a note mark. Three marks in our copy have lost their note text; their place
-// mid-sentence shows they are marks all the same.
 const MARKS_WITHOUT_NOTE: Record<string, string[]> = { '4:213': ['٣'], '6:177': ['٢'], '6:437': ['١'] };
 const notesOn = (part: number, page: number) => {
   const path = join(SIYAR_PAGES, `v${part}`, `${page}.notes.md`);
