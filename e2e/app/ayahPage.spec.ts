@@ -79,6 +79,20 @@ test('«كلماتها» and «البلاغة» stop at 2/3 of the screen and op
   }
 });
 
+// Each of al-Suyuti's paragraphs on an ayah is reached from its chip (review of #1636): al-A'raf 31 has four, and the
+// fourth («إيجاز الحذف») would sit under the cap's fade if all were drawn one under another.
+test('every al-Suyuti paragraph on an ayah is one chip away in «البلاغة»', async ({ page }) => {
+  await open(page, '/ayah?key=7:31');
+  const chips = page.getByRole('tablist', { name: 'فقرات السيوطي في الآية' }).getByRole('tab');
+  await chips.first().scrollIntoViewIfNeeded();
+  expect(await chips.count()).toBeGreaterThan(1);
+  const lastKind = shown(page.getByText(new RegExp(drawn('الْإِيجَازِ وَالْإِطْنَابِ'))));
+  await expect(lastKind).toHaveCount(0);
+  await chips.last().click();
+  await expect(chips.last()).toHaveAttribute('aria-selected', 'true');
+  await expect(lastKind.first()).toBeVisible();
+});
+
 // An entry of Ibn Qutaybah tied to no word of the ayah is not dropped: it shows under «كلماتها» on the ayah as a whole.
 test('«كلماتها» keeps Ibn Qutaybah\'s entry that names no word of the ayah', async ({ page }) => {
   await open(page, '/ayah?key=2:19');

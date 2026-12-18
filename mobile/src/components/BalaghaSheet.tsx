@@ -77,8 +77,11 @@ function Itqan({ paragraphs, palette, onSpan, onTerm, onClose, inline }: { parag
   useOnChange([paragraphs, picked, onTerm], () => { const paragraph = paragraphs[picked]; onTerm?.(paragraph ? itqanParagraphTerm(paragraph) : null); });
   if (bookState('itqan') !== 'on') return inline ? null : <BookList kind="balagha" palette={palette} />;
   if (!paragraphs.length) return <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لم يستشهد السيوطي بهذه الآية في أنواع البلاغة.</Text>;
-  return paragraphs.map((paragraph, i) => (
-    <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={picked === i && paragraphs.length > 1} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
+  const shown = inline ? [paragraphs[picked] ?? paragraphs[0]] : paragraphs;
+  const cards = shown.map((paragraph, at) => {
+    const i = inline ? picked : at;
+    return (
+    <CardWithRow key={`${paragraph.id}/${i}`} palette={palette} pad={[10, 14]} picked={!inline && picked === i && paragraphs.length > 1} row={inline ? undefined : <TermLink paragraph={paragraph} palette={palette} onClose={onClose} />}
       source={[{ line: ITQAN_BOOK, quotes: [{ text: '', cite: itqanCredit(paragraph), url: itqanPage(paragraph) },
         { text: `${ITQAN_BOOK}، ${ITQAN_EDITION}. النص من نسخة المكتبة الشاملة التي نشرها موقع تراث. الفقرة كاملة كما في الكتاب، والعنوان عنوانه.` }] }]}>
       <Pickable picked={picked === i} onPick={() => setPicked(i)}>
@@ -98,8 +101,30 @@ function Itqan({ paragraphs, palette, onSpan, onTerm, onClose, inline }: { parag
         </Folded>
       )}
     </CardWithRow>
-  ));
+    );
+  });
+  if (!inline || paragraphs.length < 2) return cards;
+  return (
+    <>
+      <View accessibilityRole="tablist" accessibilityLabel="فقرات السيوطي في الآية" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {paragraphs.map((paragraph, i) => (
+          <Chip key={`${paragraph.id}/${i}`} small role="tab" label={paragraphName(paragraphs, i)} on={i === picked} onPress={() => setPicked(i)} palette={palette} />
+        ))}
+      </View>
+      {cards}
+    </>
+  );
 }
+
+const paragraphName = (paragraphs: ItqanParagraph[], at: number) => {
+  const name = (paragraph: ItqanParagraph) => {
+    const term = itqanParagraphTerm(paragraph);
+    return term ? plainName(term) : plainName(paragraph.kind.split(':').pop()!).trim().replace(/^في\s+/, '');
+  };
+  const named = name(paragraphs[at]);
+  const same = paragraphs.map(name).filter(other => other === named).length;
+  return same > 1 ? `${named} ${num(paragraphs.slice(0, at + 1).map(name).filter(other => other === named).length)}` : named;
+};
 
 function TermLink({ paragraph, palette, onClose }: { paragraph: ItqanParagraph; palette: Palette; onClose?: () => void }) {
   const term = itqanParagraphTerm(paragraph);
