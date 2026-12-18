@@ -56,7 +56,7 @@ export default function TiesScreen() {
         <CardWithRow palette={palette} gap={12} bleed row={<>
           <IconButton name={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} Icon={Milestone} label={person.sex === 'FEMALE' ? 'ترجمتها' : 'ترجمته'} onPress={() => openPerson(person.slug)} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
-          <IconButton name="الصلة" Icon={Link2} label={person.sex === 'FEMALE' ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
+          <IconButton name={person.sex === 'FEMALE' ? 'صلتها بـ…' : 'صلته بـ…'} Icon={Link2} label={person.sex === 'FEMALE' ? 'صلتها بشخص آخر' : 'صلته بشخص آخر'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
           <SaveButton saves={{ kind: 'ties', item: person.slug, text: `${person.sex === 'FEMALE' ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }} />
           <CardShare label={`شارك صلات ${ofName(person)}`} head={<ShareHead title={sentenceName(person)} sub="الصلات" palette={palette} />} palette={palette}>
             {inner => <TiesRing slug={person.slug} width={inner} palette={palette} />}

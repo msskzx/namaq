@@ -16,7 +16,7 @@ flowchart RL
   me -- "…" --> out0["التراجم"]
   me -- "ترجمته" --> out1["الترجمة"]
   me -- "النسب" --> out2["النسب"]
-  me -- "بينه وبين…" --> out3["بين عدة أشخاص"]
+  me -- "صلته بشخص آخر" --> out3["بين عدة أشخاص"]
   me -- "…" --> out4["الغزوة"]
   me -- "…" --> out5["كل التراجم"]
   me -.-> sheet0{{"TieSheet"}}
@@ -39,7 +39,7 @@ flowchart RL
 | `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:37](../../mobile/src/screens/ties.tsx#L37) |
 |  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:57](../../mobile/src/screens/ties.tsx#L57) |
 |  | النسب | [النسب](nasab.md) | [screens/ties.tsx:58](../../mobile/src/screens/ties.tsx#L58) |
-|  | بينه وبين… | [بين عدة أشخاص](between.md) | [screens/ties.tsx:59](../../mobile/src/screens/ties.tsx#L59) |
+|  | صلته بشخص آخر | [بين عدة أشخاص](between.md) | [screens/ties.tsx:59](../../mobile/src/screens/ties.tsx#L59) |
 |  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:71](../../mobile/src/screens/ties.tsx#L71) |
 |  | (onPress) | [كل التراجم](people.md) | [screens/ties.tsx:80](../../mobile/src/screens/ties.tsx#L80) |
 

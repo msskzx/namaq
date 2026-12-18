@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
-import { CalendarDays, ChevronLeft, Link2, MapPin, Network, Waypoints } from 'lucide-react-native';
+import { CalendarDays, ChevronLeft, Link2, MapPin, Network } from 'lucide-react-native';
 import { ayatByQuote, factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
 import { surahName } from '@shared/quran/surahNames';
 import { num } from '@shared/quran/arabicNumber';
@@ -383,9 +383,9 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
       <Part head={head} n={++n} title={f ? 'صلاتها' : 'صلاته'} palette={palette} bleed={tiesView === 'drawing'} onSpot={onSpot} saves={{ kind: 'ties', item: person.slug, text: `${f ? 'صلاتها' : 'صلاته'}: ${sentenceName(person)}` }}
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
-          <IconButton name="تنقّل" Icon={Waypoints} label={f ? 'تنقّل في صلاتها' : 'تنقّل في صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
+          <OpenButton label={f ? 'افتح صلاتها' : 'افتح صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
           <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
-          <IconButton name="الصلة" Icon={Link2} label={f ? 'بينها وبين…' : 'بينه وبين…'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
+          <IconButton name={f ? 'صلتها بـ…' : 'صلته بـ…'} Icon={Link2} label={f ? 'صلتها بشخص آخر' : 'صلته بشخص آخر'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'
           ? <TiesRing slug={person.slug} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />

@@ -109,10 +109,10 @@ test('a relative with no page opens the sentence that names him', async ({ page 
 });
 
 // The people graph (owner, 2026-11-18; sketch tarajim-app/graph/sketch2-dark.png): one person in the middle with his ties,
-// and «بينه وبين…» drawing the nearest chain between the people picked.
+// and «صلته بـ…» drawing the nearest chain between the people picked.
 test('the ties view draws a person with his ties and walks to a relative', async ({ page }) => {
   await open(page, '/person?slug=az-zubayr-ibn-al-awwam');
-  await page.getByRole('button', { name: 'تنقّل في صلاته' }).click();
+  await page.getByRole('button', { name: 'افتح صلاته' }).click();
   await expect(page).toHaveURL(/\/ties\?slug=az-zubayr-ibn-al-awwam/);
   await expect(page.getByRole('heading', { name: named('الزبير بن العوام') })).toBeVisible();
   await page.getByRole('link', { name: loose(/^أمه: صفية/) }).click();
