@@ -1,8 +1,14 @@
+import { appBattlesOutputs } from '../battles/buildAppBattles';
 import { bayquniyyaOutputs } from '../hadith/buildBayquniyya';
 import { fortyOutputs } from '../hadith/buildForty';
+import { linkedSahihOutputs } from '../hadith/buildLinkedSahih';
 import { sahihaynOutputs } from '../hadith/buildSahihayn';
 import { maqayisOutputs } from '../lexicon/buildMaqayis';
 import { mukhtarOutputs } from '../lexicon/buildMukhtar';
+import { appHadithOutputs } from '../model/buildAppHadith';
+import { appPeopleOutputs } from '../model/buildAppPeople';
+import { peoplePairsOutputs } from '../model/buildPeoplePairs';
+import { tarjamaOutputs } from '../model/buildTarjama';
 import { balaghaTermsOutputs } from '../quran/buildBalaghaTerms';
 import { branchesOutputs } from '../quran/buildBranches';
 import { gharibOutputs } from '../quran/buildGharib';
@@ -19,11 +25,11 @@ import { wordKeysOutputs } from '../quran/buildSimilar';
 import { surahTopicsOutputs } from '../quran/buildSurahTopics';
 import { tafsirSadiOutputs } from '../quran/buildTafsirSadi';
 import { gharibWordsOutputs } from '../quran/gharibWords';
-import type { Outputs } from './manifest';
+import type { Builder } from './manifest';
 
 // see docs/data-pipelines.md
 
-export const BUILDERS: Record<string, () => Outputs> = {
+export const BUILDERS: Record<string, Builder> = {
   'quran:mushaf': mushafOutputs,
   'quran:branches': branchesOutputs,
   'quran:gharib': gharibOutputs,
@@ -45,4 +51,10 @@ export const BUILDERS: Record<string, () => Outputs> = {
   'hadith:bayquniyya': bayquniyyaOutputs,
   'hadith:forty': fortyOutputs,
   'hadith:sahihayn': sahihaynOutputs,
+  'model:app-hadith': appHadithOutputs,
+  'model:app-people': appPeopleOutputs,
+  'model:tarjama': tarjamaOutputs,
+  'battles:app': appBattlesOutputs,
+  'model:people-pairs': peoplePairsOutputs,
+  'hadith:linked': linkedSahihOutputs,
 };

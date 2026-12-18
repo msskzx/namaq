@@ -1,22 +1,26 @@
-import { writeFileSync } from 'node:fs';
 import { appBattles, appMoments } from '../../src/lib/catalog/appBattles';
 import { appStories } from '../../src/lib/catalog/appStories';
 import { appLife } from '../../src/lib/catalog/appLife';
 import { appLinks, linksFile } from '../../src/lib/catalog/appLinks';
 import { appPlaces } from '../../src/lib/catalog/appPlaces';
-import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
+import { catalogRoot, loadCatalog } from '../../src/lib/catalog/loadCatalog';
+import { type Outputs, writeBuild } from '../build/manifest';
 
-void loadCatalog().then(catalog => {
+const json = (value: unknown) => `${JSON.stringify(value)}\n`;
+
+export async function appBattlesOutputs(): Promise<Outputs> {
+  const catalog = await loadCatalog();
   const { links, problems } = appLinks(catalog);
-  if (problems.length > 0) {
-    for (const problem of problems) console.error(`${problem.at}: ${problem.message}`);
-    process.exit(1);
-  }
-  writeFileSync('shared/data/places.json', `${JSON.stringify(appPlaces(catalog))}\n`);
+  if (problems.length > 0) throw new Error(problems.map(problem => `${problem.at}: ${problem.message}`).join('\n'));
   const battles = appBattles(catalog);
-  writeFileSync('shared/data/battles/battles.json', `${JSON.stringify(battles)}\n`);
-  writeFileSync('shared/data/battles/moments.json', `${JSON.stringify(appMoments(battles))}\n`);
-  writeFileSync('shared/data/events/stories.json', `${JSON.stringify(appStories(catalog))}\n`);
-  writeFileSync('shared/data/events/life.json', `${JSON.stringify(appLife(catalog))}\n`);
-  writeFileSync('shared/data/links.json', linksFile(links));
-});
+  return {
+    'shared/data/places.json': json(appPlaces(catalog)),
+    'shared/data/battles/battles.json': json(battles),
+    'shared/data/battles/moments.json': json(appMoments(battles)),
+    'shared/data/events/stories.json': json(appStories(catalog)),
+    'shared/data/events/life.json': json(appLife(catalog)),
+    'shared/data/links.json': linksFile(links),
+  };
+}
+
+if (process.argv[1]?.endsWith('buildAppBattles.ts')) void writeBuild('battles:app', [catalogRoot, 'data/entities/people', 'data/hadith/sahih', 'data/history/batches', 'shared/data/hadith/bukhari.json', 'shared/data/quran/mushaf', 'shared/data/tarajim/people.json'], appBattlesOutputs);

@@ -17,6 +17,7 @@ export interface Build {
 }
 
 export type Outputs = Record<string, string>;
+export type Builder = () => Outputs | Promise<Outputs>;
 
 const fileHash = (path: string) => sha256(readFileSync(join(ROOT, path)));
 export const filesIn = (path: string): string[] => readdirSync(join(ROOT, path)).sort().flatMap(name => {
@@ -29,18 +30,19 @@ const sorted = <T>(entries: [string, T][]) => Object.fromEntries(entries.sort(([
 
 export const readManifest = (): Record<string, Build> => (existsSync(join(ROOT, MANIFEST)) ? JSON.parse(readFileSync(join(ROOT, MANIFEST), 'utf8')) : {});
 
-export function readsOf<T>(run: () => T): { result: T; reads: string[] } {
+export async function readsOf<T>(run: () => T | Promise<T>): Promise<{ result: T; reads: string[] }> {
   const reads = new Set<string>();
   const seen = (path: unknown) => {
     const inRepo = typeof path === 'string' ? relative(ROOT, path) : '';
-    if (inRepo && !inRepo.startsWith('..') && !/^(\.cache|node_modules)\//.test(inRepo) && inRepo !== LOCK_FILE) reads.add(inRepo);
+    const code = /\.(ts|tsx|mts|cts)$/.test(inRepo) && !inRepo.startsWith('data/');
+    if (inRepo && !inRepo.startsWith('..') && !/^(\.cache|node_modules)\//.test(inRepo) && inRepo !== LOCK_FILE && !code) reads.add(inRepo);
   };
   const { readFileSync: readFile, readdirSync: readDir } = fs;
   fs.readFileSync = ((path: unknown, ...rest: unknown[]) => (seen(path), (readFile as (...args: unknown[]) => unknown)(path, ...rest))) as typeof readFile;
   fs.readdirSync = ((path: unknown, ...rest: unknown[]) => (seen(path), (readDir as (...args: unknown[]) => unknown)(path, ...rest))) as typeof readDir;
   syncBuiltinESMExports();
   try {
-    return { result: run(), reads: [...reads].sort() };
+    return { result: await run(), reads: [...reads].sort() };
   } finally {
     fs.readFileSync = readFile;
     fs.readdirSync = readDir;
@@ -52,9 +54,9 @@ export function unnamedReads(named: string[], outputs: string[], reads: string[]
   return reads.filter(path => !named.some(file => path === file || path.startsWith(`${file}/`)) && !outputs.includes(path));
 }
 
-export function writeBuild(name: string, files: string[], build: () => Outputs) {
+export async function writeBuild(name: string, files: string[], build: Builder) {
   readInputs.clear();
-  const { result: outputs, reads } = readsOf(build);
+  const { result: outputs, reads } = await readsOf(build);
   const unnamed = unnamedReads(files, Object.keys(outputs), reads);
   if (unnamed.length) throw new Error(`${name} reads files it does not name; add them to its writeBuild list:\n${unnamed.join('\n')}`);
   for (const [path, text] of Object.entries(outputs)) {

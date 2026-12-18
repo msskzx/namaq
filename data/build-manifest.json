@@ -1,4 +1,25 @@
 {
+ "battles:app": {
+  "command": "npm run battles:app",
+  "pinned": {},
+  "files": {
+   "data/catalog": "8bdafb1bcad4494c8b20ec7758ca4ff53d4c9105fa7070a23cd89cfb0dee0df6",
+   "data/entities/people": "77bbdbc6c123bda6df23c9a7d344ef1392f02dd4b22531cc7b4a6041e7275684",
+   "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
+   "data/history/batches": "47b684a929693088f69112e570eb960bc0dca0390d2338ca78726e47939bd038",
+   "shared/data/hadith/bukhari.json": "7c34e15814e7c966ef197dfc8150c53700f3072a5cbf3a21ead1c2956d93fd7c",
+   "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55",
+   "shared/data/tarajim/people.json": "b5ad49ab0af34a84d3d5e516f4ab895f1dae234f7dab071d02c46b52f9bbed0b"
+  },
+  "outputs": {
+   "shared/data/battles/battles.json": "7b731451eaea8189043e6e1439fb7b9500e37cc732da066949ff1980bbaf072f",
+   "shared/data/battles/moments.json": "5a033c84cad096f6b8f85b39df28baa763a102982039e5fab1fb31b6a10f0dee",
+   "shared/data/events/life.json": "3b71580268c05332ae0272198b1b6ad1480c3db6a64b9ca6c09ba6e2de90fc2f",
+   "shared/data/events/stories.json": "c8d988b355d762e6053d0456e4ba0b8633cc67b1cdc7b891aa6ae54bd3e25c2f",
+   "shared/data/links.json": "6a33989bf712c95552cc69c6fd2b7c0e42c5bb1696900949d209fe6131d98af9",
+   "shared/data/places.json": "6b87cb0e222c669dfa5c9b7d38592bcf9c64efc87cc4ebe76f8cf8c51ae00f7c"
+  }
+ },
  "hadith:bayquniyya": {
   "command": "npm run hadith:bayquniyya",
   "pinned": {
@@ -36,6 +57,21 @@
    "data/hadith/forty.json": "222059cc4fed60a4d54e49b4485d74cd0aef6396fc39d3e36b427ed17e49d0ef",
    "shared/data/hadith/forty.json": "81dffbacac52e60b25a8e4cbcd7151dd0ed69ec920a1e8993e9ba46cf31cb144",
    "shared/data/hadith/ibnRajab.json": "7e7d6ad2f3675d9a7a5f17dc06887596edd7088aff317b2a25804122b515de37"
+  }
+ },
+ "hadith:linked": {
+  "command": "npm run hadith:linked",
+  "pinned": {},
+  "files": {
+   "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
+   "shared/data/events/stories.json": "c8d988b355d762e6053d0456e4ba0b8633cc67b1cdc7b891aa6ae54bd3e25c2f",
+   "shared/data/hadith/forty.json": "81dffbacac52e60b25a8e4cbcd7151dd0ed69ec920a1e8993e9ba46cf31cb144",
+   "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e",
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
+   "shared/data/tarajim/people.json": "b5ad49ab0af34a84d3d5e516f4ab895f1dae234f7dab071d02c46b52f9bbed0b"
+  },
+  "outputs": {
+   "shared/data/hadith/sahihLinked.json": "181571ce68792866b38305979a86942fc9720c0b3993ac082102eff0450090ea"
   }
  },
  "hadith:sahihayn": {
@@ -81,6 +117,58 @@
   "outputs": {
    "shared/data/lexicon/mukhtar.d.ts": "d4f5c7ca4d3520e54b2b7f8e928a3bd079e9b0ed7e80a33a782832a3a50e860e",
    "shared/data/lexicon/mukhtar.js": "78d8eb56b7cbc0f387757fa9d7466f4618e179db34d23ec64d47b223912e4a36"
+  }
+ },
+ "model:app-hadith": {
+  "command": "npm run model:app-hadith",
+  "pinned": {},
+  "files": {
+   "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
+   "src/lib/model/fixtures/jibril/data": "7b42abd040a3f8cb4f61ee3984fd7dee979bb37e89f343a1f3fabdb2eefcb637"
+  },
+  "outputs": {
+   "shared/data/hadith/units.json": "2f648b0053878f9465d42aafdf27426a9cf5cbc98bc9886c6bcfe8a1814444cb"
+  }
+ },
+ "model:app-people": {
+  "command": "npm run model:app-people",
+  "pinned": {},
+  "files": {
+   "data/catalog": "8bdafb1bcad4494c8b20ec7758ca4ff53d4c9105fa7070a23cd89cfb0dee0df6",
+   "data/entities": "e5b40cacf33fac760307263263a41278fd1401b1d939ac780889bb80356d7eed",
+   "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
+   "data/history/sources": "50a5726d9b830ed15d74c7ceca531e18e88b92e4ef086f89534e88bf04e223f9",
+   "data/works": "2cefc0b27312d32dfbbd7bd28ea5eea21339ce8b9e5d51c3289ef11549787d4b",
+   "shared/data/tarajim/nasabSlips.json": "560b2413e326c6d8e5700070ff199aaf75e04f05c600e6255936e5485ad0c859"
+  },
+  "outputs": {
+   "shared/data/tarajim/people.json": "b5ad49ab0af34a84d3d5e516f4ab895f1dae234f7dab071d02c46b52f9bbed0b",
+   "shared/tarajimTiePairs.json": "f5fba10d18aa0c7c198838acd7c9e6b524a29f32a72e181fd2189554d5cbc874"
+  }
+ },
+ "model:people-pairs": {
+  "command": "npm run model:people-pairs",
+  "pinned": {},
+  "files": {
+   "shared/data/battles/battles.json": "7b731451eaea8189043e6e1439fb7b9500e37cc732da066949ff1980bbaf072f",
+   "shared/data/events/life.json": "3b71580268c05332ae0272198b1b6ad1480c3db6a64b9ca6c09ba6e2de90fc2f",
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
+   "shared/data/tarajim/nasabSlips.json": "560b2413e326c6d8e5700070ff199aaf75e04f05c600e6255936e5485ad0c859",
+   "shared/data/tarajim/people.json": "b5ad49ab0af34a84d3d5e516f4ab895f1dae234f7dab071d02c46b52f9bbed0b"
+  },
+  "outputs": {
+   "shared/peoplePairs.json": "81eb2795b414c5fe9d11398b0060a8b44ef44e9edb350e3ae88cb04bdda628a3"
+  }
+ },
+ "model:tarjama": {
+  "command": "npm run model:tarjama",
+  "pinned": {},
+  "files": {
+   "data/history/sources/siyar-alam-al-nubala-risalah": "f19e08aa04899eb20901c9839000fc569c4039ef858f67865f12343ee0dd4d4c",
+   "shared/data/tarajim/people.json": "b5ad49ab0af34a84d3d5e516f4ab895f1dae234f7dab071d02c46b52f9bbed0b"
+  },
+  "outputs": {
+   "shared/data/tarajim/tarjama.json": "b8801efb1b122f5ceb0b31ef36599525b7cdd7c1410b6a18f0520740892b1842"
   }
  },
  "quran:balagha-terms": {
