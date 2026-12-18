@@ -180,6 +180,8 @@ test.describe('a new user', () => {
         await expect(tools.getByRole('button', { name: 'عرض الشجرة' })).toHaveCount(1);
         await expect(post.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
         await expect(tools.getByRole('button', { name: 'الآيات المحيطة' })).toHaveCount(1);
+        // «قارن» left the card (owner, 2026-12-18): it opened another page beside «افتح»; the mutashabih page keeps it.
+        await expect(post.getByRole('button', { name: 'في المقارنة' })).toHaveCount(0);
         await post.getByRole('button', { name: 'عرض الشجرة' }).click();
         await expect(post.getByRole('button', { name: 'عرض المصفوفة' })).toBeVisible();
         await expect(page.getByTestId('node-tab')).toHaveCount(0);
