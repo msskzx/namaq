@@ -37,6 +37,8 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
   const graph = structuredClone(input);
   verify(graph,graph);
   const glossary = registry(definitions);
+  const predicates = new Set(glossary.filter(d=>'shape' in d && d.shape!=='reserved').map(d=>d.id));
+  if (graph.evidence.some(r=>!predicates.has(r.evidence.assertion.predicate))) throw new Error('inactive predicate');
   const cache = join(root,'checks');
   mkdirSync(cache,{recursive:true});
   const runs:Run[] = [];
@@ -67,6 +69,10 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
   const state = {glossary,runs,build,directory};
   const id = hash(state);
   write(join(root,id+'.json'),canonical(state));
+  const pointer = join(root,'active');
+  const previous = existsSync(pointer) ? restore(root,readFileSync(pointer,'utf8')) : undefined;
+  const prior = previous ? openPackage(join(root,previous.directory),writers[0],'research').graph.relations : [];
+  const withdrawn = prior.filter(old=>!graph.relations.some(r=>r.id===old.id)).map(r=>r.id);
   restore(root,id);
-  return {id,scheduled};
+  return {id,scheduled,withdrawn};
 }

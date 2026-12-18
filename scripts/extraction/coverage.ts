@@ -1,3 +1,4 @@
+import { inventory,progress } from './pages';
 import { loadGlossary } from '../../src/lib/glossary/registry';
 import { currentPlan,type Work } from './plan';
 
@@ -20,5 +21,8 @@ export function coverage(work:Work[],runs:Run[]) {
 if (process.argv[1]?.endsWith('/coverage.ts')) {
   const work = currentPlan();
   const excluded = loadGlossary().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
-  console.log(JSON.stringify({...coverage(work,[]),excluded},null,2));
+  const {pages,missing,unmapped,...scope} = inventory();
+  const details = process.argv.includes('--details');
+  console.log(JSON.stringify({...coverage(work,[]),excluded,pages:progress(pages,[]),...scope,
+    missing:details?missing:missing.length,unmapped:details?unmapped:unmapped.length},null,2));
 }

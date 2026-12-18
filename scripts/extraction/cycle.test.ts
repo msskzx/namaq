@@ -40,3 +40,39 @@ it('resumes a vocabulary edit on copies, skips replay and restores the prior sel
     expect(restore(root,first.id).glossary).not.toEqual(entries);
   } finally { rmSync(root,{recursive:true,force:true}); }
 },30000);
+
+it('activates a withheld definition on a copy and withdraws it without deleting the prior snapshot',async()=>{
+  const root = mkdtempSync(join(tmpdir(),'activation-'));
+  try {
+    const graph = await validated(peopleFixture);
+    const entries = loadGlossary();
+    const inactive = entries.filter(e=>e.id!=='MARRIED');
+    const scope = [{unit:graph.evidence[0].evidence.unit.id,source:'fixture',witness:'page',dependencies:[]}];
+    const {peopleRecords} = await import('../../src/lib/knowledge/domains/people');
+    const {openPackage} = await import('../graph/package');
+    const {writers} = await import('../graph/export');
+    const {coverage} = await import('./coverage');
+    const copy = {...graph,...peopleRecords(graph.evidence.slice(1))};
+    const run = (active:boolean)=>{
+      const glossary = active ? entries:inactive;
+      const work = (active?['name.full','MARRIED']:['name.full']).flatMap(p=>plan(glossary,scope,p,'fixture'));
+      return cycle(root,glossary,work,active?graph:copy,w=>({outcome:'found',complete:true,
+        evidence:graph.evidence.filter(r=>r.evidence.assertion.predicate===w.predicate).map(r=>r.evidence.id)}));
+    };
+    const prior = await run(false);
+    expect(coverage(plan(entries,scope,'MARRIED','fixture'),restore(root,prior.id).runs).counts.pending).toBe(1);
+    const activated = await run(true);
+    expect(activated.scheduled).toEqual(['MARRIED']);
+    expect((await run(true)).scheduled).toEqual([]);
+    const restored = await run(false);
+    expect(restored.id).toBe(prior.id);
+    expect(restored.withdrawn).toEqual([graph.relations[0].id]);
+    const active = restore(root,activated.id);
+    for (const writer of writers) {
+      const actual = openPackage(join(root,active.directory),writer,'research').graph;
+      expect(actual.relations.map(r=>r.kind)).toEqual(['MARRIED']);
+      expect(actual.evidence.find(r=>r.evidence.id===actual.relations[0].evidence[0])?.evidence.statements[0].quotes[0].page).toBe('501');
+    }
+    expect(graph.relations).toHaveLength(1);
+  } finally {rmSync(root,{recursive:true,force:true});}
+},30000);

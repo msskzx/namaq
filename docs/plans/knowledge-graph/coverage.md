@@ -9,3 +9,9 @@ Work IDs cover the unit, work and witness revision, transitively referenced unit
 ## Enrichment sandbox
 
 The research cycle accepts only positive fixture annotations verified against selected graph evidence. It cannot certify a negative from a partial export. Checked absence requires a separate complete reading. The sandbox does not issue publication or review records. It checkpoints individual results under their work IDs and evidence revisions. The active file selects the validated glossary, run list and all three graph packages as one snapshot. Restore checks each package before activation. Run `npm test -- scripts/extraction/cycle.test.ts` to exercise interruption after one completed job, retries and rollback.
+
+## Page inventory
+
+Run `npm run extraction:coverage -- --details` to list gaps. Known volume extents contain 14,525 expected main pages after explicit skips. Of those, 11,538 are missing. The 4,778 available text and note files include pages outside known ranges. Of those files, 3,829 have no model span. A span on a page cannot certify that the whole page was read. Open extents and input families without page maps remain separate. The two commentary stores and Bukhari have no work folder in the model. The report lists registered input digests separately. No complete-book claim follows from these totals.
+
+The activation test temporarily withholds MARRIED from an isolated registry copy. Reactivating it selects one existing assertion. All three packages resolve page 501. Withdrawal lists the edge in the diff and leaves the first snapshot intact. This never applies a deletion to persistent storage.
