@@ -211,8 +211,8 @@ test.describe('a new user', () => {
     });
   });
 
-  // What is saved during a visit comes into the feed in it, below the screen edge, and nothing the reader sees moves (owner, 2026-12-12).
-  test('an ayah saved in the mushaf comes into the feed below the screen, and the cards on screen stay where they were', async ({ page }) => {
+  // A save only joins the pool the feed is drawn from; no card is put into the feed for it (owner, 2026-12-18).
+  test('an ayah saved in the mushaf adds no card to the feed of this visit, and the cards on screen stay where they were', async ({ page }) => {
     await open(page, '/');
     const saved = page.getByRole('heading', { name: 'من المحفوظات', exact: true });
     await page.mouse.move(220, 500);
@@ -238,10 +238,9 @@ test.describe('a new user', () => {
     await page.getByRole('button', { name: 'احفظ الآية', exact: true }).click();
     await page.goBack();
     await page.getByRole('tab', { name: 'الرئيسية', exact: true }).click();
-    await expect(saved).toHaveCount(1);
     expect(await onScreenHeads()).toEqual(before);
-    expect((await saved.boundingBox())!.y).toBeGreaterThan(height);
-    await expect(page.getByText(`${S(1)} ٢`, { exact: true })).toBeAttached();
+    await page.mouse.wheel(0, 3000);
+    await expect(saved).toHaveCount(0);
   });
 
   test('the home buttons open their pages', async ({ page }) => {
@@ -774,7 +773,7 @@ test.describe('a returning user', () => {
 
   // The first saved card comes after two batches of the feed (hasSavedCard in shared/feedSeen.ts), so the test scrolls to
   // the end for each batch rather than a screen at a time.
-  test('a saved ayah comes up in the feed as its mushaf lines', async ({ page }) => {
+  test('a saved ayah comes up in the feed as that ayah alone', async ({ page }) => {
     await open(page, '/');
     const saved = page.getByRole('heading', { name: 'من المحفوظات', exact: true });
     await expect(async () => {
