@@ -40,7 +40,7 @@ export const PAGES: readonly PageEntry[] = [
   { id: 'people', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/people.tsx'], web: ['people'] },
   { id: 'person', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person.tsx'], web: ['people/[slug]'] },
   { id: 'tarjama', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/tarjama.tsx'] },
-  { id: 'virtues', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/virtues.tsx'] },
+  { id: 'virtues', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/virtues.tsx'], only: { side: 'app', why: 'other-form', note: 'a person\'s virtues whole, pushed from the capped card on the phone\'s person page; the website\'s person page shows them whole in place' } },
   { id: 'life', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/life.tsx'], web: ['life', 'people/[slug]/life'] },
   { id: 'nasab', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/nasab.tsx'], web: ['people/[slug]/nasab', 'nasab'] },
   { id: 'ties', app: ['(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx'], web: ['people/[slug]/ties'] },
