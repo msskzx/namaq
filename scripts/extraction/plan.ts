@@ -37,7 +37,7 @@ export function plan(entries:Definition[],units:Scope[],predicate:string,extract
     const visited = new Set(incomplete ? byUnit.keys() : [unit]);
     for (const key of visited) for (const dep of byUnit.get(key)!.dependencies) if (byUnit.has(dep)) visited.add(dep);
     const dependencies = hash([...visited].sort().map(k=>byUnit.get(k)));
-    const key = {unit,predicate,source,witness,dependencies,definition,extractor,range:'whole-unit'};
+    const key = {unit,predicate,source,witness,dependencies,definition,extractor,range:'whole-unit' as const};
     return {...key,id:hash(key)};
   });
 }

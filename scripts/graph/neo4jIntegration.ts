@@ -8,7 +8,7 @@ import { checkPilot } from './pilot';
 import { neo4jWriter } from './writers/neo4j';
 
 const docker = (args:string[],input='')=>execFileSync('docker',args,{input,encoding:'utf8',timeout:120000});
-const literal = (value:string)=>JSON.stringify(value);
+const literal = (value:string[][])=>JSON.stringify(value);
 
 async function integration(fixture:string) {
   const root = '.cache/graph/research/'+fixture;
