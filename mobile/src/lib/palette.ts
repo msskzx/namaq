@@ -33,7 +33,7 @@ export const light = {
   glass: '#f8f6f0b8',
   glassEdge: '#202c351f',
   scheme: 'light' as 'light' | 'dark',
-  marks: { exact: '#d8d3e4', written: '#e6d6bd', root: '#e6d6bd' } as Partial<Record<Likeness, string>>,
+  marks: { exact: '#d0d6dc', written: '#c4ac90', root: '#c4ac90' } as Partial<Record<Likeness, string>>,
 };
 
 export type Palette = typeof light;
@@ -68,7 +68,7 @@ export const dark: Palette = {
   glass: '#242727b3',
   glassEdge: '#edeae21a',
   scheme: 'dark',
-  marks: { exact: '#42355a', written: '#4f3e2a', root: '#4f3e2a' },
+  marks: { exact: '#4a535c', written: '#3f2f22', root: '#3f2f22' },
 };
 
 export const DAY_SKY = { night: '#0c0f1a', glow: '#8a5a4a', day: '#dcc5a0', twilight: '#6d6a78' };
