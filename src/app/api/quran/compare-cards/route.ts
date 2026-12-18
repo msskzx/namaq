@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { pairCards } from '@/app/quran/compare/pairCards';
+import { pairCards } from '@/lib/quran/compare/pairCards';
 
 const surah = (value: string | null) => {
   const n = Number(value);

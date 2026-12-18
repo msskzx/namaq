@@ -8,7 +8,7 @@ import { useLanguage } from '@/components/language/LanguageContext';
 import { ayahHref } from '@shared/ayahMarks';
 import CompareLinks from '@/components/common/CompareLinks';
 import PageSpread, { type SpreadAyah } from '@/components/quran/PageSpread';
-import type { CompareLink } from '../compare/pairCards';
+import type { CompareLink } from '../../../lib/quran/compare/pairCards';
 import { holdTourCard, setTourWords, useGrowth } from './Grow';
 import { useOuterPaths } from './Paths';
 import { matchTitles, usePassages, useSurrounding } from './AyahCards';

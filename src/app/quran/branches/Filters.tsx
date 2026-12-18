@@ -7,7 +7,7 @@ import { readBookmarks, serverBookmarks, subscribeBookmarks, toggleBookmark } fr
 import { isCompareBookmark } from '@shared/compareBookmarks';
 import Button from '@/components/common/Button';
 import useDismissable from '@/components/common/useDismissable';
-import type { CompareLink } from '../compare/pairCards';
+import type { CompareLink } from '../../../lib/quran/compare/pairCards';
 import { useLanguage } from '@/components/language/LanguageContext';
 import { branchesHref, type BranchesView } from '@shared/quran/branches';
 import { num } from '@shared/quran/arabicNumber';

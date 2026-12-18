@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import corpus from '@shared/quran/quranText/corpus';
 import { setBookmarkStorage } from '@shared/bookmarks';
 import { compareBookmarkId } from '@shared/compareBookmarks';
-import { compareLinksOfAyah } from '@/app/quran/compare/pairCards';
+import { compareLinksOfAyah } from '@/lib/quran/compare/pairCards';
 import { ayahLinksFor, pageAyat } from '@/app/quran/read/ayahLinks';
 import page264 from '@shared/data/quran/mushaf/264.json';
 import type { MushafPage } from '@shared/quran/readerPage';

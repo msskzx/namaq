@@ -397,7 +397,7 @@ runs each builder in a fresh process and sees it. A file read while a module loa
 seen.
 
 `quran:similar` records only `shared/data/quran/wordKeys.json`. The same command also writes the website's
-`src/app/quran/compare/similar.json`, which takes about 95 seconds and is left off the manifest while the website is
+`src/lib/quran/compare/similar.json`, which takes about 95 seconds and is left off the manifest while the website is
 frozen.
 
 On it since step 1b's hadith and books round (2026-12-18): `hadith:sahihayn` (the two Sahih texts and their indexes;
@@ -409,9 +409,9 @@ books discuss, which `quran:mutashabih` and `quran:mutashabih-answers` read.
 
 Not on it yet: `quran:irab` (Quranpedia now serves new morphology and syntax dumps, waiting for review), and the builders
 that read its files (`quran:ayah-quizzes`, `quran:book-pages`, and `books:files`, which packs al-Ukbari's i'rab with the
-other downloadable books); `quran:compare-cards` (it reads its own earlier output while it runs, and its code sits in
-the website's `src/app`); `model:quiz-pools`, which reads the compare cards; `quran:recitation-sizes` (it asks the
-recitation server for every file's size); and `siyar:cites`, which reads every file under `shared/data`.
+other downloadable books); `quran:recitation-sizes` (it asks the recitation server for every file's size); `siyar:cites`, which reads every file
+under `shared/data`; and the three engine-pair builders (`quran:compare-pairs`, `quran:passage-pairs`,
+`quran:within-pairs`), whose files `quran:compare-cards` names as inputs.
 
 The tarajim and battles builders joined on 2026-12-18: `model:app-hadith`, `model:app-people`, `model:tarjama`,
 `battles:app`, `model:people-pairs` and `hadith:linked`, in that order, with `battles:land` (the map's land shapes)
@@ -421,6 +421,17 @@ and the two scene builders, `quran:rahman-scene` and `scenes:umar`. The two that
 folder. A `.ts` file read while a builder runs counts as a data read only under `data/`; anywhere else it is code that
 loads late, and code is not recorded. `model:app-hadith` builds the app's hadith units from
 `src/lib/model/fixtures/jibril/data`, the one unit the app has today, and names that folder.
+
+**Compare cards and the owner's review (owner, 2026-12-18).** `quran:compare-cards` and `model:quiz-pools` joined on
+2026-12-18. The cards are built in two layers. The engine's pairs (`src/lib/quran/compare/{pairs,passagePairs,withinPairs}.json`)
+come out the same however often they are rebuilt. The owner's review sits on top of them, in its own files:
+`src/lib/quran/curation/comparePairs.json` (keep, drop, ask, checked, per pair), `compareLinks.json`,
+`shared/data/quran/compareViews.json` and `branchVerdicts.json`. The builder reads both, so a rebuild never loses a
+verdict, and a pair the owner has not reviewed yet stays waiting for him. The review files are written only by the review
+tools (`quran:compare-apply`, `quran:card-apply`), never by a builder. The story cards in `compareCards.js` are
+worked out from the cards built in the same run (`storyCards(cards)`), not from the copy already on disk. The card
+code moved from the website's `src/app/quran/compare/` to `src/lib/quran/compare/` (owner, 2026-12-18); the website
+files only had their import lines changed.
 
 Three files the app reads at start-up are worked out from other data so the phone does not do it on opening:
 `shared/peoplePairs.json` (`npm run model:people-pairs`, on the manifest), `shared/quiz/pools.json` (each quiz kind's

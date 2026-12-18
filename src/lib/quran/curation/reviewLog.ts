@@ -53,7 +53,7 @@ function unapplied() {
 }
 
 function pagesOfPairs(): Map<string, string[]> {
-  const pairs: { a: string; b: string }[] = ['pairs', 'passagePairs', 'withinPairs'].flatMap(file => readJson(`src/app/quran/compare/${file}.json`).pairs);
+  const pairs: { a: string; b: string }[] = ['pairs', 'passagePairs', 'withinPairs'].flatMap(file => readJson(`src/lib/quran/compare/${file}.json`).pairs);
   const curated = (readJson('src/lib/quran/curation/compareLinks.json').links as { pair: string }[]).map(link => link.pair);
   const pages = new Map<string, string[]>();
   for (const key of new Set([...pairs.map(pair => `${pair.a}|${pair.b}`), ...curated])) {

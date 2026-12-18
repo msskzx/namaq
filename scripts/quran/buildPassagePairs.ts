@@ -7,8 +7,8 @@ import { normalizeWord } from '../../shared/quran/normalize';
 import type { SimilarPair } from '../../src/lib/quran/similar';
 import type { CompactColumn, SimilarAyahPair } from '../../src/lib/quran/mutashabih/similar';
 import source from '../../shared/quran/quranText/corpus';
-import engine from '../../src/app/quran/compare/pairs.json';
-import similar from '../../src/app/quran/compare/similar.json';
+import engine from '../../src/lib/quran/compare/pairs.json';
+import similar from '../../src/lib/quran/compare/similar.json';
 
 const JUZ = { from: 25, to: 30 };
 const ayat = new Map((source.ayat as BranchAyah[]).map(ayah => [ayah.key, ayah]));
@@ -56,5 +56,5 @@ const pairs: SimilarAyahPair[] = [...collected].map(([id, columns]) => {
   const [a, b] = id.split('|');
   return { a, b, columns: [...columns.values()] };
 });
-writeFileSync(join(__dirname, '../../src/app/quran/compare/passagePairs.json'), `${JSON.stringify({ pairs })}\n`);
+writeFileSync(join(__dirname, '../../src/lib/quran/compare/passagePairs.json'), `${JSON.stringify({ pairs })}\n`);
 console.log('passage pairs', pairs.length);

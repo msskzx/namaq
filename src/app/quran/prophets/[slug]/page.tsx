@@ -6,7 +6,7 @@ import { quranStoryText } from '@shared/quran/prophets/storyText';
 import { STORIES } from '@shared/quran/prophets/stories';
 import data from '@shared/quran/prophets/verdicts.json';
 import { keptViews, placeKeyOf, type PlaceVerdicts } from '@shared/quran/prophets/review';
-import { compareLinksFor, type CompareLink } from '../../compare/pairCards';
+import { compareLinksFor, type CompareLink } from '../../../../lib/quran/compare/pairCards';
 import { withUnappliedStoryReviews } from '@/lib/quran/curation/storyReviewLog';
 import ProphetView from './ProphetView';
 

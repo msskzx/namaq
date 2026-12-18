@@ -233,10 +233,10 @@ function partsFor(x: number, y: number): Part[][] {
  * Each engine pair goes with the part holding its first ayah. Cards run in the first surah's order, and a second side
  * that steps back in its surah is marked `back`.
  */
-function withStoryParts(cards: PairCard[], x: number, y: number, verdicts?: Record<string, Verdict>): PairCard[] {
+function withStoryParts(cards: PairCard[], x: number, y: number, verdicts: Record<string, Verdict> | undefined, from: StoredCards): PairCard[] {
   // Parts gather every engine pair inside the story, a pair curation left out too, so a part is judged the same way in
   // review and on the page; off review, a part shows once one of its pairs is kept, like any card.
-  const everyPair = verdicts ? undefined : engineCards(x, y, true);
+  const everyPair = verdicts ? undefined : engineCards(x, y, true, from);
   const judged = verdicts ?? compareVerdicts;
   return partsFor(x, y).reduce((current, unsorted) => {
     const ayatOf = (part: Part) => [0, 1].map(s => [...new Set(part.rows.flatMap(row => row[s]))].sort((p, q) => p - q)) as [number[], number[]];
@@ -304,18 +304,18 @@ function withStoryParts(cards: PairCard[], x: number, y: number, verdicts?: Reco
 }
 
 /** The engine's cards of two surahs, before any story takes its stretch of them. */
-export function engineCards(x: number, y: number, review = false): PairCard[] {
-  return decodeCards(stored, key => words.get(key), Math.min(x, y), Math.max(x, y), review ? withUnappliedReviews(compareVerdicts) : undefined);
+export function engineCards(x: number, y: number, review = false, from = stored): PairCard[] {
+  return decodeCards(from, key => words.get(key), Math.min(x, y), Math.max(x, y), review ? withUnappliedReviews(compareVerdicts) : undefined);
 }
 
-function cardsOf(key: string, review: boolean) {
+function cardsOf(key: string, review: boolean, from = stored) {
   const [x, y] = key.split(':').map(Number);
-  return withStoryParts(engineCards(x, y, review), x, y, review ? withUnappliedReviews(compareVerdicts) : undefined);
+  return withStoryParts(engineCards(x, y, review, from), x, y, review ? withUnappliedReviews(compareVerdicts) : undefined, from);
 }
 
-/** Every listed page with a story, its cards as this page shows them off review, for the phone app (`stories` in the card file). */
-export function storyCards() {
-  return Object.fromEntries(listedPairs.filter(({ a, b }) => partsFor(a, b).length).map(({ a, b }) => [`${a}:${b}`, pairCards(a, b).map(encodeShownCard)]));
+/** Every listed page with a story, its cards as this page shows them off review, for the phone app (`stories` in the card file). `from` is the card file being built. */
+export function storyCards(from = stored) {
+  return Object.fromEntries(from.listed.filter(({ a, b }) => partsFor(a, b).length).map(({ a, b }) => [`${a}:${b}`, cardsOf(`${a}:${b}`, false, from).map(encodeShownCard)]));
 }
 
 /** The cards of two surahs, lower surah first, in mushaf order. `review` also shows the pairs curation left out, each with its verdict. */

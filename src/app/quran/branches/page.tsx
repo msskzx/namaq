@@ -33,7 +33,7 @@ import { AroundButton, RotateButton } from './Surroundings';
 import PathAyat from './PathAyat';
 import SurahChips from './SurahChips';
 import { CardActions, DoubleTapSave, FilterButton, NoTrees, SurahChip } from './Filters';
-import { compareLinksFor, compareLinksOfAyah } from '../compare/pairCards';
+import { compareLinksFor, compareLinksOfAyah } from '../../../lib/quran/compare/pairCards';
 import { PathScope } from './Paths';
 import TreeReview from './TreeReview';
 import { branchReviewState, branchVerdictFor, droppedBranch, matrixOnly, ownAyatOnly, twoAyat, withoutLeftOut } from '@shared/quran/branchVerdicts';

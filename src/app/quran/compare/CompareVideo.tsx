@@ -9,7 +9,7 @@ import { readPlan, READ_SPEEDS, stepTime, type ReadStep } from '@shared/quran/re
 import { compareRecorderPage, compareVideoInput, ENGLISH, markColours, pageVideoInputs, videoCard, type CompareLook, type CompareVideoInput, type VideoNames } from '@shared/video/compareVideo';
 import { clock, partLengths, stepEnds } from '@shared/video/pageVideo';
 import { VIDEO_TYPES } from '@shared/video/recorder';
-import type { CardSide, PairCard } from './pairCards';
+import type { CardSide, PairCard } from '../../../lib/quran/compare/pairCards';
 import { setReadSpeed, useReadSpeed } from './readAlong';
 import Sheet from '@/components/common/Sheet';
 import { QURAN_FAMILY, quranFontFace } from '@/components/quran/text/quranFont';

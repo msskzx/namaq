@@ -9,7 +9,7 @@ import { PROPHETS, prophetName } from '@shared/quran/prophets';
 import { keptViews, type PlaceVerdicts } from '@shared/quran/prophets/review';
 import { storyMap, type EventView } from '@shared/quran/prophets/story';
 import { STORIES } from '@shared/quran/prophets/stories';
-import type { CompareLink } from '../../compare/pairCards';
+import type { CompareLink } from '../../../../lib/quran/compare/pairCards';
 import EventPlaces from './EventPlaces';
 import { useReviewMode } from './PlaceReview';
 import StoryMap from './StoryMap';

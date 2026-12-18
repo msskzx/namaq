@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import treeData from '../../shared/quran/quranText/corpus';
 import type { BranchAyah } from '../../shared/quran/branches';
-import { listedPairs, pairCards } from '../../src/app/quran/compare/pairCards';
+import { listedPairs, pairCards } from '../../src/lib/quran/compare/pairCards';
 import { rootGaps, rootTable, rootTableMarkdown } from '../../src/lib/quran/missingRoots';
 import { rootWeights, withAliases } from '../../src/lib/quran/mutashabih/similar';
 

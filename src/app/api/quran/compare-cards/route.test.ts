@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GET } from './route';
-import { pairCards } from '@/app/quran/compare/pairCards';
+import { pairCards } from '@/lib/quran/compare/pairCards';
 
 describe('GET /api/quran/compare-cards', () => {
   it('returns the cards of a pair in either order', async () => {

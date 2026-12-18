@@ -67,7 +67,7 @@ flowchart LR
 ## Where it shows
 
 The result is generated once with `npm run quran:similar` into
-`src/app/quran/compare/similar.json`, since scoring the whole text takes too
+`src/lib/quran/compare/similar.json`, since scoring the whole text takes too
 long for a request. The text never changes, so the file only changes when the
 rules above do. The surah view (`?s=`) lists every similar pair touching that
 surah. A pair view narrowed to ayah ranges lists every match that touches

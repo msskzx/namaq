@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ReviewButtons, { CardReview } from './ReviewButtons';
-import type { PairCard } from './pairCards';
+import type { PairCard } from '../../../lib/quran/compare/pairCards';
 
 vi.mock('@/components/language/LanguageContext', () => ({ useLanguage: () => ({ language: 'ar' }) }));
 const refresh = vi.hoisted(() => vi.fn());

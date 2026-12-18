@@ -6,7 +6,7 @@ import { surahList } from '@/lib/quran/surahList';
 import { surahLabel } from '@/lib/quran/surahLabel';
 import { curatedComparisons, surahPairHref } from '@shared/quran/curatedComparisons';
 import PairCompare from './PairCompare';
-import { listedPairs, pairCards, reviewPairs, reviewStates, surahSpans } from './pairCards';
+import { listedPairs, pairCards, reviewPairs, reviewStates, surahSpans } from '../../../lib/quran/compare/pairCards';
 import { parseScope, scopeParam, type CompareScope } from '@shared/quran/compareScope';
 import { closestPair } from '@/lib/quran/mutashabih/pairs';
 

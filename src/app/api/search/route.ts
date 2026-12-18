@@ -6,7 +6,7 @@ import data from '@shared/quran/prophets/verdicts.json';
 import { withUnappliedStoryReviews } from '@/lib/quran/curation/storyReviewLog';
 import { searchAll, type SearchSources } from '@shared/quran/searchAll';
 import { ADHKAR_ITEMS, bundledSources } from '@shared/quran/searchSources';
-import { listedPairs } from '@/app/quran/compare/pairCards';
+import { listedPairs } from '@/lib/quran/compare/pairCards';
 
 /** The website's story pages show only the kept events, so events the review dropped whole are not offered. */
 function websiteSources(): SearchSources {

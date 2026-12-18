@@ -9,9 +9,11 @@ import { mukhtarOutputs } from '../lexicon/buildMukhtar';
 import { appHadithOutputs } from '../model/buildAppHadith';
 import { appPeopleOutputs } from '../model/buildAppPeople';
 import { peoplePairsOutputs } from '../model/buildPeoplePairs';
+import { quizPoolsOutputs } from '../model/buildQuizPools';
 import { tarjamaOutputs } from '../model/buildTarjama';
 import { balaghaTermsOutputs } from '../quran/buildBalaghaTerms';
 import { branchesOutputs } from '../quran/buildBranches';
+import { compareCardsOutputs } from '../quran/buildCompareCards';
 import { gharibOutputs } from '../quran/buildGharib';
 import { itqanBalaghaOutputs } from '../quran/buildItqanBalagha';
 import { kashshafOutputs } from '../quran/buildKashshaf';
@@ -49,6 +51,7 @@ export const BUILDERS: Record<string, Builder> = {
   'quran:mutashabih-books': mutashabihBooksOutputs,
   'quran:mutashabih-answers': mutashabihAnswersOutputs,
   'quran:mutashabih-quotes': mutashabihQuotesOutputs,
+  'quran:compare-cards': compareCardsOutputs,
   'lexicon:mukhtar': mukhtarOutputs,
   'lexicon:maqayis': maqayisOutputs,
   'hadith:bayquniyya': bayquniyyaOutputs,
@@ -62,5 +65,6 @@ export const BUILDERS: Record<string, Builder> = {
   'battles:app': appBattlesOutputs,
   'battles:land': landOutputs,
   'model:people-pairs': peoplePairsOutputs,
+  'model:quiz-pools': quizPoolsOutputs,
   'hadith:linked': linkedSahihOutputs,
 };

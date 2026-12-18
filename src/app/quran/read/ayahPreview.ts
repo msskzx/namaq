@@ -6,7 +6,7 @@ import { mushafText } from '@shared/quran/mushafText';
 import { normalizeWord } from '@shared/quran/normalize';
 import { phrasePresentation } from '@shared/quran/phraseTrees';
 import { groupPresentation } from '@shared/quran/mutashabih/presentation';
-import { compareLinksOfAyah } from '../compare/pairCards';
+import { compareLinksOfAyah } from '../../../lib/quran/compare/pairCards';
 import { surahName } from '@shared/quran/surahNames';
 
 /** At most this many trees or compare cards in the sheet; its last button opens them all (the app's PREVIEW_MAX). */

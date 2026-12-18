@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ArrowLeftRight } from 'lucide-react';
 import useDismissable from '@/components/common/useDismissable';
-import type { CompareLink } from '@/app/quran/compare/pairCards';
+import type { CompareLink } from '@/lib/quran/compare/pairCards';
 
 /** The compare pages holding a kept card of these ayat: one opens at once, several open a list to choose from. */
 /** `side` is the edge the list hangs from: `start` for a button on the right edge of a right-to-left card. */

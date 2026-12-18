@@ -3,7 +3,7 @@ import { branchesHref } from '@shared/quran/branches';
 import type { WordDifference } from '@shared/quran/qiraat';
 import { qiraatOf } from '@shared/quran/qiraatData';
 import type { MushafPage } from '@shared/quran/readerPage';
-import { compareLinksOfAyah, type CompareLink } from '../compare/pairCards';
+import { compareLinksOfAyah, type CompareLink } from '../../../lib/quran/compare/pairCards';
 
 /**
  * Where an ayah's long press leads beyond the reader: its compare cards, the trees that hold it (the branches page's own

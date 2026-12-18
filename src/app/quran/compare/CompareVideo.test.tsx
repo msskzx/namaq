@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 vi.mock('@/components/language/LanguageContext', () => ({ useLanguage: () => ({ language: 'ar' }) }));
 
 import { PageVideo } from './CompareVideo';
-import type { CardSide, PairCard } from './pairCards';
+import type { CardSide, PairCard } from '../../../lib/quran/compare/pairCards';
 
 const side = (surah: number, ayah: number, words: string[]): CardSide => ({ surah, ayah, ayat: [{ number: ayah, words, marks: { 0: { kind: 'exact', link: '0' } } }] });
 const card = (id: string, ayah: number, length: number): PairCard => ({ id, sides: [side(2, ayah, Array(length).fill('قال')), side(7, ayah, Array(length).fill('قال'))] });

@@ -6,7 +6,7 @@ export { FEED_AHEAD, FEED_FAR };
 import { pageOfAyah, pageStart, type MushafPage } from '@shared/quran/readerPage';
 import surahRows from '@shared/data/quran/surahs.json';
 import type { BranchPiece } from '@shared/quran/branchInventory';
-import { pairCards, pairOfDay, type PairCard } from '@/app/quran/compare/pairCards';
+import { pairCards, pairOfDay, type PairCard } from '@/lib/quran/compare/pairCards';
 import { bookmarkKind } from '@shared/bookmarkKind';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { treeInventory, treePreviewOf, type TreePreview } from '@/app/quran/read/ayahPreview';

@@ -8,7 +8,7 @@ import { placeKeyOf } from '@shared/quran/prophets/review';
 import CompareLinks from '@/components/common/CompareLinks';
 import { ShareImageButton } from '@/components/share/ShareImage';
 import { SLIDE, useSwipe } from '@/components/common/useSwipe';
-import type { CompareLink } from '@/app/quran/compare/pairCards';
+import type { CompareLink } from '@/lib/quran/compare/pairCards';
 import { PlaceReview } from './PlaceReview';
 import PlaceText from './PlaceText';
 import { groupColor, type StoryReview } from './StoryMap';

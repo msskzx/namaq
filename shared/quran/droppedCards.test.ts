@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 const ROOT = join(__dirname, '../..');
 const ENTRY = 'shared/quran/compareCards.ts';
 const KNOWN: Record<string, string> = {
-  'src/app/quran/compare/pairCards.ts': 'the owner\'s review page, which must see dropped cards to judge them',
+  'src/lib/quran/compare/pairCards.ts': 'the owner\'s review page, which must see dropped cards to judge them',
   'mobile/src/lib/compare.ts': 'a tree\'s links into compare (hitsOf) skip dropped cards with their own `!item.x`; it should share the website\'s compareLinksFor rule',
 };
 

@@ -31,7 +31,7 @@ import { TreeProgress, usePreload } from '../branches/TreeSteps';
 import PairSwipe from './PairSwipe';
 import { surahOrder, type Visit } from '@shared/quran/compareCards';
 import ReviewButtons, { CardReview } from './ReviewButtons';
-import type { CardSide, PairCard, ReviewState } from './pairCards';
+import type { CardSide, PairCard, ReviewState } from '../../../lib/quran/compare/pairCards';
 import { canRecord, CardVideo, PageVideo } from './CompareVideo';
 import CompareTree from './CompareTree';
 import { useNeighbours } from './useNeighbours';
