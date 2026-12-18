@@ -126,10 +126,10 @@ flowchart TB
   s35["مدونتي"]
   s36["المكتبة"]
   s37["الكتاب"]
-  s57["الإعدادات"]
-  s58["عن نمق"]
-  s59["سياسة الخصوصية"]
-  s60["المصادر والتراخيص"]
+  s58["الإعدادات"]
+  s59["عن نمق"]
+  s60["سياسة الخصوصية"]
+  s61["المصادر والتراخيص"]
   bars31{{"شريط التبويب: الرئيسية"}} --> s31
   s31 -- "البحث" --> s32
   s31 -- "القبلة" --> s33
@@ -140,10 +140,10 @@ flowchart TB
   s31 -- "المكتبة" --> s36
   s36 -- "‹اسم الكتاب›" --> s37
   s31 -- "افتح تفسير السعدي" --> s37
-  s31 -- "الإعدادات" --> s57
-  s57 -- "عن نمق" --> s58
-  s57 -- "سياسة الخصوصية" --> s59
-  s57 -- "المصادر والتراخيص" --> s60
+  s31 -- "الإعدادات" --> s58
+  s58 -- "عن نمق" --> s59
+  s58 -- "سياسة الخصوصية" --> s60
+  s58 -- "المصادر والتراخيص" --> s61
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -154,29 +154,31 @@ flowchart TB
   s38["التراجم"]
   s39["كل التراجم"]
   s40["الترجمة"]
-  s41["المناقب"]
-  s42["الصلات"]
-  s43["قصص السيرة"]
-  s44["القصة"]
-  s45["الغزوة"]
-  s46["الغزوات والمعارك"]
-  s47["النسب"]
-  s48["بين عدة أشخاص"]
-  s49["حياتهم جنبًا إلى جنب"]
+  s41["آيات في الشخص"]
+  s42["المناقب"]
+  s43["الصلات"]
+  s44["قصص السيرة"]
+  s45["القصة"]
+  s46["الغزوة"]
+  s47["الغزوات والمعارك"]
+  s48["النسب"]
+  s49["بين عدة أشخاص"]
+  s50["حياتهم جنبًا إلى جنب"]
   bars38{{"شريط التبويب: التراجم"}} --> s38
   s38 -- "كل التراجم" --> s39
   s39 -- "‹اسم الشخص›" --> s40
   s38 -- "‹اكتب الاسم في البحث› ← ‹اسم الشخص›" --> s40
-  s40 -- "افتح مناقبه" --> s41
-  s40 -- "افتح صلاته" --> s42
-  s38 -- "قصص السيرة" --> s43
-  s43 -- "‹اسم القصة›" --> s44
-  s46 -- "‹اسم الغزوة›" --> s45
-  s38 -- "الغزوات والمعارك" --> s46
-  s38 -- "النسب" --> s47
-  s38 -- "بين عدة أشخاص" --> s48
-  s38 -- "حياتهم جنبًا إلى جنب" --> s49
-  s40 -- "افتح حياته" --> s49
+  s40 -- "‹افتح آيات فيه، أو آية منها›" --> s41
+  s40 -- "افتح مناقبه" --> s42
+  s40 -- "افتح صلاته" --> s43
+  s38 -- "قصص السيرة" --> s44
+  s44 -- "‹اسم القصة›" --> s45
+  s47 -- "‹اسم الغزوة›" --> s46
+  s38 -- "الغزوات والمعارك" --> s47
+  s38 -- "النسب" --> s48
+  s38 -- "بين عدة أشخاص" --> s49
+  s38 -- "حياتهم جنبًا إلى جنب" --> s50
+  s40 -- "افتح حياته" --> s50
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -184,21 +186,21 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s50["الاختبارات"]
-  s51["العلم"]
-  s52["عادت إليك"]
-  s53["اختبار فردي"]
-  s54["الاختبار"]
-  s55["اختبار جماعي"]
-  s56["غرفة الاختبار الجماعي"]
-  bars50{{"شريط التبويب: الاختبارات"}} --> s50
-  s50 -- "‹اسم العلم›" --> s51
-  s50 -- "عادت إليك" --> s52
-  s50 -- "اختبار فردي" --> s53
-  s53 -- "ابدأ الاختبار" --> s54
-  s50 -- "اختبار جماعي" --> s55
-  s55 -- "ابدأ" --> s56
-  s55 -- "انضم" --> s56
+  s51["الاختبارات"]
+  s52["العلم"]
+  s53["عادت إليك"]
+  s54["اختبار فردي"]
+  s55["الاختبار"]
+  s56["اختبار جماعي"]
+  s57["غرفة الاختبار الجماعي"]
+  bars51{{"شريط التبويب: الاختبارات"}} --> s51
+  s51 -- "‹اسم العلم›" --> s52
+  s51 -- "عادت إليك" --> s53
+  s51 -- "اختبار فردي" --> s54
+  s54 -- "ابدأ الاختبار" --> s55
+  s51 -- "اختبار جماعي" --> s56
+  s56 -- "ابدأ" --> s57
+  s56 -- "انضم" --> s57
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -206,7 +208,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  s61["مقاسات الأشجار"]
+  s62["مقاسات الأشجار"]
   classDef elsewhere stroke-dasharray: 4 3
 ```
 
@@ -255,6 +257,7 @@ flowchart TB
 | [التراجم](feature-map/tarajim.md) | `/tarajim` | shown | شريط التبويب: التراجم | `mobile/src/app/(tabs)/(tarajim)/tarajim.tsx` |
 | [كل التراجم](feature-map/people.md) | `/people` | shown | التراجم ← كل التراجم | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/people.tsx` |
 | [الترجمة](feature-map/person.md) | `/person?slug=abu-bakr-as-siddiq` | shown | كل التراجم ← ‹اسم الشخص›<br>التراجم ← ‹اكتب الاسم في البحث› ← ‹اسم الشخص› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person.tsx` |
+| [آيات في الشخص](feature-map/person-ayat.md) | `/person-ayat?slug=abu-bakr-as-siddiq` | shown | الترجمة ← ‹افتح آيات فيه، أو آية منها› | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/person-ayat.tsx` |
 | [المناقب](feature-map/virtues.md) | `/virtues?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح مناقبه | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/virtues.tsx` |
 | [الصلات](feature-map/ties.md) | `/ties?slug=abu-bakr-as-siddiq` | shown | الترجمة ← افتح صلاته | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/ties.tsx` |
 | [قصص السيرة](feature-map/stories.md) | `/stories` | shown | التراجم ← قصص السيرة | `mobile/src/app/(tabs)/(home,quran,hadith,tarajim,library,read,quizzes)/stories.tsx` |
@@ -305,7 +308,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `PairPost` | (compare) | [مقارنة السور](feature-map/compare.md) | [components/PairPost.tsx:18](../mobile/src/components/PairPost.tsx#L18) |
 | `PathAyat` | قارن ‹› | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:71](../mobile/src/components/PathAyat.tsx#L71) |
 | `PathAyat` | (onPick) | [مقارنة السور](feature-map/compare.md) | [components/PathAyat.tsx:74](../mobile/src/components/PathAyat.tsx#L74) |
-| `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:190](../mobile/src/components/TreePager.tsx#L190) |
+| `TreePager` | (openCompare) | [مقارنة السور](feature-map/compare.md) | [components/TreePager.tsx:188](../mobile/src/components/TreePager.tsx#L188) |
 | `TreePost` | (open) | [متشابهات القرآن](feature-map/branches.md) | [components/TreePost.tsx:26](../mobile/src/components/TreePost.tsx#L26) |
 | `WordView` | (open) | [المصحف عند آية](feature-map/mushaf.md) | [components/WordSheet.tsx:126](../mobile/src/components/WordSheet.tsx#L126) |
 | `OpenInBook` | اقرأ في الكتاب | [الكتاب](feature-map/book.md) | [ui/OpenInBook.tsx:12](../mobile/src/ui/OpenInBook.tsx#L12) |
@@ -324,8 +327,8 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
 | `MarkLegend` |  | sheet `HelpSheet` | [components/MarkLegend.tsx:17](../mobile/src/components/MarkLegend.tsx#L17) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:74](../mobile/src/components/PathAyat.tsx#L74) |
-| `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:344](../mobile/src/components/TreePager.tsx#L344) |
-| `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:345](../mobile/src/components/TreePager.tsx#L345) |
+| `TreePager` |  | sheet `VideoSheet` | [components/TreePager.tsx:342](../mobile/src/components/TreePager.tsx#L342) |
+| `TreePager` |  | sheet `CompareTargetsSheet` | [components/TreePager.tsx:343](../mobile/src/components/TreePager.tsx#L343) |
 | `CardWithRow` |  | sheet `MoreMenu` | [ui/Card.tsx:56](../mobile/src/ui/Card.tsx#L56) |
 | `useAsk` |  | sheet `AskSheet` | [ui/ModalBar.tsx:18](../mobile/src/ui/ModalBar.tsx#L18) |
 | `MoreMenu` |  | sheet `FloatingMenu` | [ui/MoreMenu.tsx:21](../mobile/src/ui/MoreMenu.tsx#L21) |
