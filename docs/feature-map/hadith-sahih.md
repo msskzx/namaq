@@ -26,6 +26,7 @@ flowchart RL
 - [أبواب الكتاب](hadith-kitab.md)
 - [آيات في الشخص](person-ayat.md)
 - [الترجمة](person.md)
+- [المناقب](virtues.md)
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [القصة](story.md)

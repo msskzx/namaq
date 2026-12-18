@@ -58,6 +58,7 @@ export function AyatIndex({ items, palette, revealedMark, onOpen }: { items: Per
   revealedMark: (item: PersonAyahItem) => string | undefined; onOpen?: (key: string) => void }) {
   return <>{items.map((item, i) => {
     const key = item.keys[0];
+    const id = [item.told?.story.slug, ...item.keys].join(' ');
     const tokens = ayahMushafTokens(key);
     const line = itemLine(item, revealedMark(item));
     const cells = <>
@@ -69,10 +70,10 @@ export function AyatIndex({ items, palette, revealedMark, onOpen }: { items: Per
       </View>
       {onOpen && <ChevronLeft size={18} color={palette.muted} />}
     </>;
-    const style = { alignItems: 'center' as const, gap: 10, paddingVertical: 8, ...(i ? { borderTopWidth: 1, borderColor: `${palette.rule}55` } : {}) };
+    const style = { alignItems: 'center' as const, gap: 10, paddingVertical: 8, ...(i ? { borderTopWidth: 1, borderColor: palette.rule } : {}) };
     return onOpen
-      ? <TapRow key={key} role="link" label={line} onPress={() => onOpen(key)} style={style}>{cells}</TapRow>
-      : <View key={key} style={[style, { flexDirection: 'row' }]}>{cells}</View>;
+      ? <TapRow key={id} role="link" label={line} onPress={() => onOpen(key)} style={style}>{cells}</TapRow>
+      : <View key={id} style={[style, { flexDirection: 'row' }]}>{cells}</View>;
   })}</>;
 }
 

@@ -30,7 +30,7 @@ export default function PersonAyatScreen() {
       <ScrollView ref={scroll} onScroll={onScroll} onScrollBeginDrag={jump.leave} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 20 }}>
         {person && shown && <PageTitle text={`${shown.title.replace(/ فيه$| فيها$/, ' في')} ${ofName(person)}`} />}
         {shown?.items.map(item => (
-          <View key={item.keys.join(' ')} onLayout={event => jump.placed(item.keys[0])(event.nativeEvent.layout.y)}>
+          <View key={[item.told?.story.slug, ...item.keys].join(' ')} onLayout={event => jump.placed(item.keys[0])(event.nativeEvent.layout.y)}>
             <AyahCard item={item} names={names} palette={palette} linked={linked} mark={shown.revealedMark(item)} />
           </View>
         ))}

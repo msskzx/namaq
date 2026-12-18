@@ -20,6 +20,7 @@ flowchart RL
   me -- "…" --> out3["التراجم"]
   me -.-> sheet0{{"LifeSheet"}}
   me -.-> sheet1{{"PersonPickerSheet"}}
+  me -.-> sheet2{{"TieSheet"}}
 ```
 
 ## Ways in
@@ -40,11 +41,17 @@ flowchart RL
 | `Cell` | (onPress) | [الغزوة](battle.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
 |  | (onPress) | [القصة](story.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
 | `LifeColumns` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LifeColumns.tsx:40](../../mobile/src/components/LifeColumns.tsx#L40) |
+| `Item` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:89](../../mobile/src/components/LifeTimeline.tsx#L89) |
+|  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:89](../../mobile/src/components/LifeTimeline.tsx#L89) |
 | `LifeSheet` | (onPress) | [الغزوة](battle.md) | [components/LifeTimeline.tsx:128](../../mobile/src/components/LifeTimeline.tsx#L128) |
 |  | (onPress) | [القصة](story.md) | [components/LifeTimeline.tsx:128](../../mobile/src/components/LifeTimeline.tsx#L128) |
-| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:38](../../mobile/src/screens/life.tsx#L38) |
+| `PersonLife` | (showBattle) | [الغزوة](battle.md) | [components/PersonView.tsx:297](../../mobile/src/components/PersonView.tsx#L297) |
+| `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:91](../../mobile/src/components/stories/StoryParts.tsx#L91) |
+| `LifeScreen` | (back) | [التراجم](tarajim.md) | [screens/life.tsx:41](../../mobile/src/screens/life.tsx#L41) |
+|  | (onPerson) | [الترجمة](person.md) | [screens/life.tsx:62](../../mobile/src/screens/life.tsx#L62) |
 
 ## Sheets
 
 - `LifeSheet`
 - `PersonPickerSheet`
+- `TieSheet`

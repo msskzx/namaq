@@ -49,6 +49,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/people`, name: 'كل التراجم', section: 'التراجم', from: [['التراجم', 'كل التراجم']] },
   { file: `${IN_EVERY_TAB}/person`, name: 'الترجمة', section: 'التراجم', from: [['كل التراجم', '‹اسم الشخص›'], ['التراجم', '‹اكتب الاسم في البحث›', '‹اسم الشخص›']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/person-ayat`, name: 'آيات في الشخص', section: 'التراجم', from: [['الترجمة', '‹افتح آيات فيه، أو آية منها›']], sample: '?slug=abu-bakr-as-siddiq' },
+  { file: `${IN_EVERY_TAB}/virtues`, name: 'المناقب', section: 'التراجم', from: [['الترجمة', 'افتح مناقبه']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/tarjama`, name: 'نص الترجمة', section: 'التراجم', from: [['الترجمة', 'افتح ترجمته']], sample: '?slug=abdullah-ibn-as-saib' },
   { file: `${IN_EVERY_TAB}/ties`, name: 'الصلات', section: 'التراجم', from: [['الترجمة', 'افتح صلاته']], sample: '?slug=abu-bakr-as-siddiq' },
   { file: `${IN_EVERY_TAB}/stories`, name: 'قصص السيرة', section: 'التراجم', from: [['التراجم', 'قصص السيرة']] },
@@ -57,7 +58,7 @@ export const SCREENS = [
   { file: `${IN_EVERY_TAB}/atlas`, name: 'الغزوات والمعارك', section: 'التراجم', from: [['التراجم', 'الغزوات والمعارك']] },
   { file: `${IN_EVERY_TAB}/nasab`, name: 'النسب', section: 'التراجم', from: [['التراجم', 'النسب']] },
   { file: `${IN_EVERY_TAB}/between`, name: 'بين عدة أشخاص', section: 'التراجم', from: [['التراجم', 'بين عدة أشخاص']] },
-  { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم جنبًا إلى جنب', section: 'التراجم', from: [['التراجم', 'حياتهم جنبًا إلى جنب']] },
+  { file: `${IN_EVERY_TAB}/life`, name: 'حياتهم جنبًا إلى جنب', section: 'التراجم', from: [['التراجم', 'حياتهم جنبًا إلى جنب'], ['الترجمة', 'افتح حياته']] },
 
   { file: '(tabs)/(quizzes)/quizzes', name: 'الاختبارات', section: 'الاختبارات', tabBar: 'الاختبارات' },
   { file: '(tabs)/(quizzes)/quiz/science', name: 'العلم', section: 'الاختبارات', from: [['الاختبارات', '‹اسم العلم›']], sample: '?id=history' },

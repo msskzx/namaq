@@ -27,6 +27,7 @@ flowchart RL
 - [نص الترجمة](tarjama.md)
 - [بين عدة أشخاص](between.md)
 - [الصلات](ties.md)
+- [المناقب](virtues.md)
 
 ## What it opens
 

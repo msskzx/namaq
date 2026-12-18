@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
-import { CalendarDays, ChevronLeft, MapPin } from 'lucide-react-native';
+import { CalendarDays, MapPin } from 'lucide-react-native';
 import { factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
 import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
@@ -9,7 +9,6 @@ import { Text } from '@/ui/Text';
 import { SharedCard, ShareHead } from '@/ui/CardShare';
 import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
-import { HeightFold } from '@/ui/Fold';
 import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
 import { goTo, openBattle } from '@/lib/ways';
@@ -21,9 +20,8 @@ import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
 import { personName, sentenceName, titleLabel, unvowelled } from '@/lib/tarajim';
 import { bareName } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
-import { personLife } from '@/lib/life';
+import { personLifeAndStories } from '@/lib/life';
 import { battleOf } from '@/lib/battles';
-import { storiesOfPerson } from '@/lib/links';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
 import LifeTimeline from '@/components/LifeTimeline';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -42,7 +40,7 @@ import { bookState, useBooks } from '@/lib/books';
 import { MUKHTAR_BOOK, mukhtarOfHeading, mukhtarSentence } from '@shared/lexicon/mukhtar';
 import { traitWords } from '@shared/tarajimTraits';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
-import { lifeSources } from '@shared/events/lifeTimeline';
+import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import type { QuizSource } from '@shared/quiz/sources';
 import TiesRing, { TieSheet } from '@/components/TiesRing';
 import { groupWord, tieWord, type Tie } from '@shared/tarajimGraph';
@@ -54,12 +52,11 @@ import { TarjamaCard, tarjamaSource } from '@/components/Tarjama';
 import { AyatIndex, itemSources, personAyat } from '@/components/tarajim/PersonAyat';
 
 const siyar = sourceById('siyar')!;
-const STORIES_SHOWN = 3;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ n, title, palette, children, above, row, source, head, pad, gap = 10, saves, bleed = false, onSpot, press, cap, lead }: { n: number; title: string; palette: Palette; children: React.ReactNode;
-  cap?: boolean; lead?: React.ReactNode;
+function Part({ n, title, palette, children, above, row, lead, cap = false, source, head, pad, gap = 10, saves, bleed = false, onSpot, press }: { n: number; title: string; palette: Palette; children: React.ReactNode;
+  lead?: React.ReactNode; cap?: boolean;
   pad?: number; gap?: number; saves?: Saves; bleed?: boolean; onSpot?: (title: string, view: PartSpot | null) => void;
   press?: { onPress: () => void; hint: string };
   head: React.ReactNode;
@@ -70,7 +67,7 @@ function Part({ n, title, palette, children, above, row, source, head, pad, gap 
     <View style={{ gap: 8 }} ref={onSpot && (view => onSpot(title, view))}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
       {above}
-      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} cap={cap} lead={lead} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
+      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} lead={lead} cap={cap} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
@@ -293,7 +290,28 @@ export function PersonHero({ person, palette, linked: asked, onOpen }: { person:
 
 export type PartSpot = ComponentRef<typeof View>;
 const PARTS_FOR_INDEX = 3;
-const VIRTUES_SHOWN = 420;
+
+export function PersonLife({ person, palette, linked, marked, onPerson }: { person: AppPerson; palette: Palette; linked: boolean; marked?: string;
+  onPerson?: (slug: string) => void }) {
+  const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
+  const showBattle = (link: PersonLink) => (linked && battleOf(link.slug) ? openBattle(link.slug) : setTie({ to: link.slug, link }));
+  const { items: lifeItems, undated } = useMemo(() => personLifeAndStories(person), [person]);
+  const f = person.sex === 'FEMALE';
+  const drawn = new Set(lifeItems.map(item => item.open?.slug));
+  const battles = uniq(person.battles).filter(b => !drawn.has(b.slug));
+  const life = [...battles, ...person.absentFrom];
+  return <>
+    {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard linked={linked} marked={marked} />}
+    {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
+    {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
+    {life.length > 0 && <Credit facts={life} palette={palette} quotes />}
+    {undated.length > 0 && <View>
+      <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{lifeItems.length > 0 ? 'قصص لم تُذكر سنتها' : (f ? 'قصصها' : 'قصصه')}</Text>
+      {undated.map((story, i) => <StoryLinkRow key={story.slug} story={story} palette={palette} first={i === 0} />)}
+    </View>}
+    <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
+  </>;
+}
 
 export type PersonMark = { virtue?: number; tie?: string; life?: string };
 
@@ -304,10 +322,8 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const width = usePageWidth();
   const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
   const showLink = (link: PersonLink) => setTie({ to: link.slug, link });
-  const showBattle = (link: PersonLink) => (linked && battleOf(link.slug) ? openBattle(link.slug) : showLink(link));
   const [tiesView, setTiesView] = useState<DrawingOrText>('drawing');
-  const [allStories, setAllStories] = useState(false);
-  const lifeItems = useMemo(() => personLife(person), [person]);
+  const { items: lifeItems, undated } = useMemo(() => personLifeAndStories(person), [person]);
   const f = person.sex === 'FEMALE';
   const drawn = new Set(lifeItems.map(item => item.open?.slug));
   const battles = uniq(person.battles).filter(b => !drawn.has(b.slug));
@@ -315,7 +331,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const places = mapBattles(person, lifeItems);
   const ayahItems = personAyat(person);
   const openAyat = (at?: string) => goTo({ pathname: '/person-ayat', params: at ? { slug: person.slug, at } : { slug: person.slug } });
-  const stories = storiesOfPerson(person.slug);
+  const hasLife = life.length > 0 || lifeItems.length > 0 || undated.length > 0;
   const tieList = ties(person);
   const head = <ShareHead title={personName(person)} palette={palette} />;
   const spots = useRef(new Map<string, PartSpot>());
@@ -324,10 +340,9 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const parts = [
     person.virtues.length > 0 && (f ? 'مناقبها' : 'مناقبه'),
     person.appearance.length > 0 && (f ? 'صفتها' : 'صفته'),
-    (life.length > 0 || lifeItems.length > 0) && (f ? 'حياتها' : 'حياته'),
+    hasLife && (f ? 'حياتها' : 'حياته'),
     places.length > 0 && (f ? 'أماكنها' : 'أماكنه'),
     tieList.length > 0 && (f ? 'صلاتها' : 'صلاته'),
-    stories.length > 0 && (f ? 'قصصها' : 'قصصه'),
     ayahItems.items.length > 0 && ayahItems.title,
     hasTarjama(person.entry) && (f ? 'ترجمتها' : 'ترجمته'),
   ].filter((title): title is string => !!title);
@@ -341,11 +356,9 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {person.virtues.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} onSpot={onSpot}>
-        <HeightFold most={VIRTUES_SHOWN} palette={palette} open={marked?.virtue !== undefined}
-          more={`${f ? 'اعرض كل مناقبها' : 'اعرض كل مناقبه'} · ${num(onePerHadith(person.virtues.map((fact, at) => ({ fact, at }))).length)}`}>
-          <Virtues person={person} palette={palette} marked={marked?.virtue} />
-        </HeightFold>
+      <Part head={head} n={++n} title={f ? 'مناقبها' : 'مناقبه'} palette={palette} pad={0} gap={0} onSpot={onSpot} cap={marked?.virtue === undefined}
+        lead={linked && <OpenButton label={f ? 'افتح مناقبها' : 'افتح مناقبه'} onPress={() => goTo({ pathname: '/virtues', params: { slug: person.slug } })} />}>
+        <Virtues person={person} palette={palette} marked={marked?.virtue} />
       </Part>
     )}
 
@@ -355,14 +368,11 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
       </Part>
     )}
 
-    {(life.length > 0 || lifeItems.length > 0) && (
-      <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)} onSpot={onSpot}
+    {hasLife && (
+      <Part head={head} n={++n} title={f ? 'حياتها' : 'حياته'} palette={palette} source={lifeSources(lifeItems)} onSpot={onSpot} cap={marked?.life === undefined}
         saves={lifeItems.length > 0 ? { kind: 'life', item: person.slug, text: `${f ? 'حياتها' : 'حياته'}: ${sentenceName(person)}` } : undefined}
-        row={linked && lifeItems.length > 0 && <IconButton name="قارن" Icon={FEATURE_ICON.life} label={f ? 'قارن حياتها بغيرها' : 'قارن حياته بغيره'} onPress={() => goTo({ pathname: '/life', params: { slugs: person.slug } })} />}>
-        {lifeItems.length > 0 && <LifeTimeline items={lifeItems} palette={palette} inCard linked={linked} marked={marked?.life} />}
-        {battles.length > 0 && <Line label={f ? 'شهدت' : 'شهد'} palette={palette}><Names links={battles} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
-        {person.absentFrom.length > 0 && <Line label={f ? 'غابت عن' : 'غاب عن'} palette={palette}><Names links={uniq(person.absentFrom)} palette={palette} onPerson={onPerson} onShow={showBattle} /></Line>}
-        {life.length > 0 && <Credit facts={life} palette={palette} quotes />}
+        lead={linked && <OpenButton label={f ? 'افتح حياتها' : 'افتح حياته'} onPress={() => goTo({ pathname: '/life', params: { slugs: person.slug } })} />}>
+        <PersonLife person={person} palette={palette} linked={linked} marked={marked?.life} onPerson={onPerson} />
       </Part>
     )}
 
@@ -386,13 +396,6 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
           ? <TiesRing slug={person.slug} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
           : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onPerson={onPerson} onShow={showLink} /></Line>)}
         <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
-      </Part>
-    )}
-
-    {stories.length > 0 && (
-      <Part head={head} n={++n} title={f ? 'قصصها' : 'قصصه'} palette={palette} gap={0} onSpot={onSpot}
-        row={stories.length > STORIES_SHOWN && !allStories && <Button pill label={f ? 'كل قصصها' : 'كل قصصه'} Icon={ChevronLeft} onPress={() => setAllStories(true)} />}>
-        {(allStories ? stories : stories.slice(0, STORIES_SHOWN)).map((story, i) => <StoryLinkRow key={story.slug} story={story} palette={palette} first={i === 0} />)}
       </Part>
     )}
 
@@ -424,12 +427,12 @@ function heroSources(person: AppPerson) {
   return sourcesOf([entry, ...factSources(facts, true)]);
 }
 
-function mapBattles(person: AppPerson, life: ReturnType<typeof personLife>) {
+function mapBattles(person: AppPerson, life: LifeItem[]) {
   const slugs = [...person.battles.map(link => link.slug), ...life.flatMap(item => (item.open?.to === 'battle' ? [item.open.slug] : []))];
   return [...new Set(slugs)].flatMap(slug => battleOf(slug) ?? []).filter(battle => battle.place)
     .sort((a, b) => (a.year?.value ?? Infinity) - (b.year?.value ?? Infinity));
 }
-const placesSources = (places: AppBattle[], person: AppPerson, life: ReturnType<typeof personLife>): QuizSource[] => [
+const placesSources = (places: AppBattle[], person: AppPerson, life: LifeItem[]): QuizSource[] => [
   ...factSources(person.battles.filter(link => places.some(battle => battle.slug === link.slug)), true),
   ...lifeSources(life.filter(item => places.some(battle => battle.slug === item.open?.slug))),
   ...placeSources(places),
