@@ -61,7 +61,10 @@ export function stressFixture() {
     claim.id = 'date-'+year;
     claim.assertion.id = claim.id;
     claim.assertion.predicate = 'died.year';
-    claim.assertion.value = {parsed:year,spans:claim.statements[0].statement.spans};
+    const quote = claim.statements[0].quotes[0];
+    const text = year===60 ? 'سنة ستين' : 'سنة إحدى وستين';
+    for (const c of [quote,...claim.citations.filter(c=>c.id===quote.id)]) c.raw = c.rendered = text;
+    claim.assertion.value = {parsed:year,spans:[quote.selector.id]};
     test.evidence.push({evidence:claim,hash:revision(claim)});
     entity.facts.push({id:claim.id,predicate:'died.year',value:year,evidence:[claim.id]});
   }

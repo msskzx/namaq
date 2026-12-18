@@ -21,6 +21,9 @@ it('retains complete typed witnesses without suggesting unsupported links',async
     const changed = structuredClone(graph);
     changed.witnesses.shift();
     expect(()=>verify(changed,changed)).toThrow();
-    expect(()=>verify(graph,{...graph,target:'prod'})).toThrow();
+    for (const target of ['prod','preview'] as const) {
+      const restricted = {...graph,target};
+      expect(()=>verify(restricted,restricted)).toThrow(/invalid witness/);
+    }
   } finally { rmSync(root,{recursive:true,force:true}); }
 });

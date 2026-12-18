@@ -1,3 +1,4 @@
+import { checkedDate } from './exceptions';
 import { predicateMetadata } from '../../glossary/generated';
 import { joinName } from '../../model/name';
 import type { WorkFolder } from '../../model/types';
@@ -15,7 +16,6 @@ export function peopleRefs(folders: WorkFolder[]): EvidenceRef[] {
 export function propertyValue(evidence: Evidence) {
   const {value,predicate} = evidence.assertion;
   if ('object' in value) throw new Error('unexpected object '+evidence.id);
-  if ('parsed' in value) return value.parsed;
   if ('classified' in value) return value.classified;
   const parts = value.spans.map(span => {
     const quoted = evidence.citations.find(c => c.unit === evidence.unit.id && c.selector.id === span);
@@ -23,6 +23,11 @@ export function propertyValue(evidence: Evidence) {
     return quoted.rendered;
   });
   if (!parts.length) throw new Error('empty value '+evidence.id);
+  if ('parsed' in value) {
+    const context = value.decadeFrom && evidence.citations.find(c=>c.unit===evidence.unit.id && c.selector.id===value.decadeFrom)?.rendered;
+    if (value.decadeFrom && !context) throw new Error('missing decade '+value.decadeFrom);
+    return checkedDate(predicate,value.parsed,parts.join(' '),context);
+  }
   return predicate === 'name.full' ? joinName(parts) : parts.join(' ');
 }
 

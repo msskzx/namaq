@@ -39,3 +39,7 @@ The Maqayis builder produces 5,414 rows. Of these, 656 have no entry heading. Tw
 ## Offline book witnesses
 
 Run `npm run graph:export -- --fixture=books --target=research --writer=all`. The six evidence records cover 1:4 and its readings, the Sadi passage, the first numbered Bukhari and Muslim reports and the two كتب entries. Their artifact fingerprints travel with the typed records, in witnesses.json for JSON and Neo4j and the evidence table for SQLite. The first four have active entity kinds. The dictionary entries have no active entity definition, so they remain indexed source payloads. No relationships are asserted between these records. The source builders and the glossary stay independent of this optional research fixture.
+
+## Ordering and dates
+
+The five CatalogOrdering records remain cited source constraints under ADR 0028. The catalog validator found no disputed cycle on this checkout. Neither BEFORE nor AFTER is an active assertion predicate. Research chronology keeps one order with two read directions and shows bounds only with both premise citations. It does not mint a model edge or compute an offset. A parsed date also passes the existing predicate reader during projection. A year borrowing its decade needs both spans.
