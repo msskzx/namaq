@@ -21,6 +21,7 @@ flowchart RL
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [التراجم](tarajim.md)
+- [بين عدة أشخاص](between.md)
 - [الصلات](ties.md)
 
 ## What it opens

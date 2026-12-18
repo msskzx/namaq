@@ -23,6 +23,7 @@ flowchart RL
 - [القرآن](quran.md)
 - [الغزوات والمعارك](atlas.md)
 - [قصص السيرة](stories.md)
+- [بين عدة أشخاص](between.md)
 - [الصلات](ties.md)
 
 ## What it opens

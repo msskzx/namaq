@@ -1,6 +1,6 @@
 import { num } from './arabicNumber';
 import { ITQAN_BOOK, ITQAN_EDITION, itqanCredit, itqanPage, itqanPassage, type ItqanData } from './itqanBalagha';
-import { passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';
+import { openingOf, passage, piecesOf, type BookPiece, type Hidden, type Passage } from '../bookText';
 import type { QuizSource } from '../quiz/sources';
 
 
@@ -49,6 +49,11 @@ export const termPieces = (quotes: readonly Pick<TermQuote, 'book' | 'id' | 'tex
 
 export const examplePassage = (example: Pick<TermExample, 'id' | 'text'>): Passage => itqanPassage(example);
 
+export function exampleLead(example: Pick<TermExample, 'id' | 'text'>): Passage | undefined {
+  const lead = example.text.slice(0, Math.max(example.text.indexOf('﴿'), 0)).trimEnd();
+  return lead ? openingOf(examplePassage(example), lead) : undefined;
+}
+
 export const termPage = (quote: TermQuote) => quote.book === 'itqan' ? itqanPage(quote) : `https://shamela.ws/book/11151/${quote.id}`;
 
 export const exampleSource = (example: Pick<TermExample, 'part' | 'pages' | 'id'>): QuizSource => ({
@@ -65,7 +70,7 @@ export function itqanExample(itqan: ItqanData, entry: number): (TermExample & { 
   if (!found) return undefined;
   const [kind, heading, part, first, last, id, text, places] = found;
   const term = termOf(kind, heading);
-  const ayat = [...new Set(places.filter(place => place[4] === 1).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([surah, ayah]) => `${surah}:${ayah}`))];
+  const ayat = [...new Set(places.filter(place => place[4] === 1).map(([surah, ayah]) => `${surah}:${ayah}`))];
   return term && ayat.length ? { term, entry, text, part, pages: [first, last], id, ayat } : undefined;
 }
 

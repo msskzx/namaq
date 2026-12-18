@@ -3,7 +3,7 @@ import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
-import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, ListTree, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
+import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, type Bookmark as SavedItem } from '@shared/bookmarks';
 import { compareBookmarkAyat, savedAs } from '@shared/compareBookmarks';
 import { ayahHref, markAyah, markWord, markForgotten, toggleForgotten, mostForgotten, readAyahMarks, rememberAyah, restoreMark, subscribeAyahMarks, type AyahMark } from '@shared/ayahMarks';
@@ -22,7 +22,7 @@ import feedItemLists from '@shared/feedLists.json';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
 import { backToVisit, growPicks, savedOfSlot, savedSince, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, irabWordInFeed, isKahfDay, placeLate, type Placed, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, irabWordInFeed, isKahfDay, placeLate, type Placed, KAHF_HADITH, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -36,8 +36,9 @@ import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
-import { examplePassage, exampleSource, plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
+import { exampleLead, examplePassage, exampleSource, plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
 import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
+import { ayahRuns } from '@shared/quran/ayahRuns';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS, bookOf } from '@shared/books';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -122,9 +123,9 @@ import { juzLabel, openJuz } from '@/lib/juz';
 import { penRule, prayerPlace, prayerSettings } from '@/lib/settings';
 import { timesFor, useMinute } from '@/lib/prayer';
 import { bookState, useBooks } from '@/lib/books';
-import { SAHIH, isSahihSlug, useSahihText } from '@/lib/sahih';
-import { SahihHadithView } from '@/components/Sahih';
-import { findHadith, placeOf, type SahihSlug } from '@shared/sahih';
+import { SAHIH, isSahihSlug, useLinkedHadith, useSahihText } from '@/lib/sahih';
+import { sahihPage, SahihHadithView, SahihRouteView } from '@/components/Sahih';
+import { findHadith, placeOf, sahihName, type SahihSlug } from '@shared/sahih';
 import type { BookId } from '@shared/books';
 import { BookCard, Shelf, TUHFA } from '@/components/BookShelf';
 import { DarkSeaActions, DarkSeaCard, darkSeaName, darkSeaSourceList, openDarkSea } from './DarkSea';
@@ -1048,12 +1049,32 @@ function JuzPost({ palette }: { palette: Palette }) {
 }
 
 function KahfPost({ palette }: { palette: Palette }) {
+  const { date } = useToday();
+  const { hadith } = useLinkedHadith(KAHF_HADITH.book, KAHF_HADITH.n, true);
+  const book = SAHIH[KAHF_HADITH.book];
   const page = pageOfAyah('18:1') ?? 293;
   const read = () => openIntent({ tab: 'read', at: '18:1' });
+  const hadithSources = (hadith?.routes ?? []).map(route => ({
+    book: book.title, author: 'مسلم', edition: book.edition, url: sahihPage(book, route.shamela),
+    at: `${sahihName(book, hadith!.n, num, route.route)}، ج ${num(route.volume)}، ص ${route.pages.map(num).join('-')}`,
+  }));
   return (
-    <Post palette={palette} bleed press={{ onPress: read, hint: 'يقرأ سورة الكهف' }} head={<PostHead Icon={FEATURE_ICON.mushaf} title="سورة الكهف" sub="يوم الجمعة" open={topic('/quran', 'افتح القرآن')} palette={palette} />}
-      open={<OpenButton label="اقرأ سورة الكهف" onPress={read} palette={palette} />} source={sourcesOf([mushafPage(18, page)])}>
-      <View style={{ paddingHorizontal: PAGE_GUTTER, paddingVertical: 6 }}><PageTop page={page} palette={palette} /></View>
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} title="سورة الكهف" sub={date?.replace(/ هـ$/, '') ?? 'يوم الجمعة'} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
+      open={<OpenButton label="اقرأ سورة الكهف" onPress={read} palette={palette} />} source={sourcesOf([mushafPage(18, page), ...hadithSources])}>
+      <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
+        <OpenPart onPress={read} hint="يقرأ سورة الكهف" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <Text style={{ flexShrink: 1, color: palette.ink, fontSize: 40, lineHeight: 68, textAlign: 'right' }}>{surahName(18)}</Text>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'left' }}>{`السورة ${num(18)}`}</Text>
+            <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'left' }}>{`الجزء ${juzName(pageData(page).juz)} · ص ${num(page)}`}</Text>
+          </View>
+        </OpenPart>
+        {hadith && (
+          <OpenPart onPress={() => openSahih(KAHF_HADITH.book, hadith.n)} hint={`يفتح ${book.title} ${num(hadith.n)}`} style={{ borderTopWidth: 1, borderColor: palette.rule, paddingTop: 12, gap: 12 }}>
+            {hadith.routes.map((route, i) => <SahihRouteView key={`${route.route}-${i}`} book={book} n={hadith.n} route={route} palette={palette} big={i === 0} selectable={false} />)}
+          </OpenPart>
+        )}
+      </View>
     </Post>
   );
 }
@@ -1268,6 +1289,7 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
 
 const TERM_LINES = 5;
 const TERM_SIZE = 18;
+const LEAD_LINES = 3;
 
 function TermPost({ id, day, palette }: { id: string; day: number; palette: Palette }) {
   const term = balaghaTerms().find(each => each.name === id);
@@ -1276,11 +1298,11 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
   const name = plainName(term.name);
   const quote = term.quotes[0];
   const example = examples[day % Math.max(examples.length, 1)];
+  const lead = example && !example.inDefinition ? exampleLead(example) : undefined;
   const open = () => goTo({ pathname: '/term', params: { name: term.name } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.balagha} title="من مصطلحات البلاغة" sub={quote.book === 'itqan' ? 'الإتقان للسيوطي' : 'تلخيص المفتاح للقزويني'} open={topic('/terms', 'افتح مصطلحات البلاغة')} palette={palette} />}
       open={<OpenButton label={`${name}: تعريفه وأمثلته`} onPress={open} palette={palette} />}
-      actions={<Action Icon={ListTree} name="المصطلحات" label="مصطلحات البلاغة" onPress={() => goTo('/terms')} palette={palette} />}
       source={sourcesOf([termSource(quote)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <OpenPart onPress={open} hint={`${name}: تعريفه وأمثلته`} style={{ gap: 6 }}>
@@ -1289,8 +1311,9 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
         </OpenPart>
         {example && <>
           <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
+          {lead && <FadeCut lines={LEAD_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={lead} palette={palette} size={TERM_SIZE} selectable={false} /></FadeCut>}
           <ExampleAyat example={example} palette={palette} />
-          <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayatName(example.ayat)}</Text>
+          {ayahRuns(example.ayat, key => key).length === 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayatName(example.ayat)}</Text>}
         </>}
       </View>
     </Post>

@@ -110,7 +110,7 @@ in [records](records/README.md), `AGENTS` a rule already in AGENTS.md.
 - [ ] Where a parent clips (`overflow: hidden`, or Android bounds), the box itself is 44 pt. Neighbouring hit slops do not overlap. (AGENTS, owner 11-19)
 - [ ] Chips, pills and buttons in one row share one size. No card inside a card. Keep the 12 pt margin, padding and card borders.
 - [ ] A new card is built from the shared `Card` (one 14 px radius, the card colour) and the compare page's mark styles. No new card style. (owner 11-13, 11-14)
-- [ ] Colours mark kinds of sameness by the mutashabih books' categories, with al-Zarkashi's terms in the legend. A marked word is ink on a band, never coloured text: blue the same word, olive another spelling, purple the root, whether all rows or some share it; a tapped word lit in every row. See docs/quality/contrast.md. (owner 11-11, 11-13, 11-14, 12-01)
+- [ ] Colours mark kinds of sameness by the mutashabih books' categories, with al-Zarkashi's terms in the legend. A marked word is ink on a band, never coloured text: grey the same word, deep brown another spelling or form (owner 12-18: no purple, and no orange that looks like the yellow selection), whether all rows or some share it; a tapped word lit in every row. See docs/quality/contrast.md. (owner 11-11, 11-13, 11-14, 12-01, 12-18)
 - [ ] Toggles run left to right everywhere: on means the knob is on the right. (owner 11-09)
 - [ ] Numbers on the phone are picked with `NumberPicker` or chips, never typed, and there are no +/- steppers. The party join code is the one exception. (owner 11-10)
 - [ ] The keyboard never covers a filter, sheet or submit button. Search does not auto-focus, and tapping empty space dismisses the keyboard. (owner 11-10, 11-11)
