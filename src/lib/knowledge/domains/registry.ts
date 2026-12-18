@@ -1,7 +1,8 @@
+import { createHash } from 'node:crypto';
 import { revision } from '../closure';
 import { predicateMetadata } from '../../glossary/generated';
 import { stable } from '../../model/review';
-import type { Predicate } from '../../model/types';
+import type { Predicate, UnitFile } from '../../model/types';
 import type { Evidence } from '../evidence';
 import type { Selected } from '../publication';
 import type { Entity, EvidenceRef, Relation, Some } from '../types';
@@ -10,7 +11,7 @@ import { peopleRecords } from './people';
 export type ReadingScope = {unit:string; revision:string; start:number; end:number};
 type Registry = typeof predicateMetadata;
 type CandidateBatch = {suggestions:EvidenceRef[]; unresolved:string[]; proposals:string[]};
-type ValidatedInput = {scope:ReadingScope;records:Pick<Selected,'hash'|'evidence'>[]};
+type ValidatedInput = {file:UnitFile;scope:ReadingScope;records:Pick<Selected,'hash'|'evidence'>[]};
 export type GraphRecord = Entity | Relation | Evidence;
 export interface DomainAdapter {
   id:string;
@@ -22,8 +23,17 @@ export interface DomainAdapter {
 const compare = (a:string,b:string)=>a<b?-1:a>b?1:0;
 const same = (a:unknown,b:unknown)=>stable(JSON.parse(JSON.stringify(a)))===stable(JSON.parse(JSON.stringify(b)));
 
+export function unitScope(file:UnitFile):ReadingScope {
+  return {unit:file.unit.id,start:0,end:file.spans.length,revision:createHash('sha256').update(stable(JSON.parse(JSON.stringify(file)))).digest('hex')};
+}
+
 export function project(input:ValidatedInput,adapters:DomainAdapter[]) {
-  const {scope} = input;
+  const {scope,file} = input;
+  const source = unitScope(file);
+  const allowed = new Set(file.spans.slice(scope.start,scope.end).map(s=>s.id));
+  if (scope.unit!==source.unit || scope.revision!==source.revision || scope.end>source.end ||
+      input.records.some(({evidence:e})=>!file.assertions.some(a=>same(a,e.assertion)) ||
+        e.statements.some(s=>s.quotes.some(q=>!allowed.has(q.selector.id))))) throw new Error('wrong source scope');
   if (!scope.unit || !scope.revision || !Number.isSafeInteger(scope.start) || !Number.isSafeInteger(scope.end) ||
       scope.start<0 || scope.end<=scope.start || input.records.some(r=>r.evidence.unit.id!==scope.unit || revision(r.evidence)!==r.hash))
     throw new Error('invalid scope');
@@ -37,7 +47,13 @@ export function project(input:ValidatedInput,adapters:DomainAdapter[]) {
       throw new Error('unsupported predicate');
     runs.set(adapter.id,adapter.extract(scope,definitions));
     const records = input.records.filter(r=>definitions.includes(r.evidence.assertion.predicate));
-    for (const record of adapter.project({scope,records},predicateMetadata)) {
+    const selected = new Map(records.map(r=>[r.evidence.id,r.evidence]));
+    for (const record of adapter.project(structuredClone({file,scope,records}),predicateMetadata)) {
+      const outside = (refs:readonly string[])=>!refs.length || refs.some(id=>!selected.has(id));
+      if ('assertion' in record ? !selected.has(record.id) || !same(selected.get(record.id),record)
+        : 'attestations' in record ? outside(record.attestations) || record.facts.some(f=>outside(f.evidence))
+        : outside(record.evidence) || record.qualifiers.some(q=>outside(q.evidence)))
+        throw new Error('outside selection '+adapter.id);
       const previous = seen.get(record.id);
       if (!previous) {
         seen.set(record.id,{record:structuredClone(record),owner:adapter.id});

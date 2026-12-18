@@ -1,11 +1,13 @@
 import { expect,it } from 'vitest';
-import { peopleAdapter, project, type DomainAdapter } from './registry';
+import { peopleAdapter, unitScope, project, type DomainAdapter } from './registry';
 import { loadModel } from '../../model/load';
 import { peopleFixture } from '../../../../scripts/graph/pilot';
 
-const graph = peopleFixture(loadModel('.'));
-const scope = {unit:graph.evidence[0].evidence.unit.id,revision:'fixture',start:0,end:42};
-const input = {scope,records:graph.evidence};
+const folders = loadModel('.');
+const graph = peopleFixture(folders);
+const file = folders.flatMap(f=>f.units).find(f=>f.unit.id===graph.evidence[0].evidence.unit.id)!;
+const scope = unitScope(file);
+const input = {file,scope,records:graph.evidence};
 const adapter = (id:string,index:number):DomainAdapter=>({
   id, applies:()=>['MARRIED','name.full'],extract:()=>({suggestions:[],unresolved:[],proposals:[]}),
   project:()=>[{...graph.entities.find(e=>e.facts.length)!,facts:[],attestations:[graph.evidence[index].evidence.id]},graph.evidence[index].evidence],
@@ -24,4 +26,10 @@ it('retains two attributions and one person in both registration orders',()=>{
 it('projects only the selected People records',()=>{
   expect(project(input,[peopleAdapter]).records).toHaveLength(5);
   expect(project({...input,records:[]},[peopleAdapter]).records).toEqual([]);
+});
+
+it('rejects stale or oversized scopes and emission beyond the selection',()=>{
+  for (const edit of [{revision:'bad'},{end:100000},{end:1}])
+    expect(()=>project({...input,scope:{...scope,...edit}},[peopleAdapter])).toThrow(/scope/);
+  expect(()=>project({...input,records:[]},[adapter('bad',0)])).toThrow(/selection/);
 });
