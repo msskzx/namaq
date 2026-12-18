@@ -1,0 +1,54 @@
+import surahs from '@shared/data/quran/surahs.json';
+import type { MushafPage } from '@shared/quran/readerPage';
+import { keyOf } from '../evidence';
+import { registeredInputs } from './registered';
+
+type Variant = {at:[number,number];readings:{text:string;rawis:number[]}[]};
+type Address = {path:string;hash:string;item:number;token:number};
+type Ayah = {id:string;address:string;text:string;start:Address;end:Address;witness:string;
+  variants:Variant[];readingSource:{path:string;hash:string}};
+
+export function ayahIndex() {
+  const read = registeredInputs();
+  const {text,path,hash} = read('quran:qiraat','shared/data/quran/qiraat.json');
+  const variants:Record<string,Variant[]> = JSON.parse(text).ayat;
+  const index = new Map<string,Ayah>();
+  const keys = surahs.flatMap(s=>Array.from({length:s.numberOfAyat},(_,i)=>s.number+':'+(i+1)));
+  let surah = 0;
+  let start:Address | undefined;
+  const words:string[] = [];
+  for (let page=1;page<=604;page++) {
+    const source = read('quran:mushaf','shared/data/quran/mushaf/'+page+'.json');
+    const data:MushafPage = JSON.parse(source.text);
+    for (const [item,row] of data.items.entries()) {
+      if ('surah' in row) {
+        if (words.length || row.surah!==surah+1) throw new Error('invalid heading '+page);
+        surah = row.surah;
+      }
+      if (!('line' in row)) continue;
+      for (const [token,value] of row.line.entries()) {
+        if (value==='۞') continue;
+        const end = {path:source.path,hash:source.hash,item,token};
+        if (typeof value==='string') {
+          start ??= end;
+          words.push(value);
+          continue;
+        }
+        const address = surah+':'+value;
+        if (!start || address!==keys[index.size]) throw new Error('invalid verse '+address);
+        index.set(address,{id:keyOf('AYAH',address),address,text:words.join(' '),start,end,
+          witness:source.pinned['kfgqpc-hafs-data-v18'],variants:variants[address]??[],readingSource:{path,hash}});
+        words.length=0;
+        start=undefined;
+      }
+    }
+  }
+  if (words.length || index.size!==keys.length || Object.keys(variants).some(key=>!index.has(key))) throw new Error('incomplete Quran');
+  return index;
+}
+
+export function canonicalAyah(index:ReadonlyMap<string,Ayah>,address:string,text?:string) {
+  const verse = index.get(address);
+  if (!verse || (text!==undefined && text!==verse.text)) throw new Error('invalid canonical text '+address);
+  return verse;
+}
