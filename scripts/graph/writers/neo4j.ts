@@ -1,4 +1,4 @@
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { canonical, type Graph, type Writer } from '../package';
 
@@ -55,7 +55,9 @@ export const neo4jWriter:Writer = {
     const labels = new Set<string>();
     const types = new Set<string>();
     for (const [name,keys] of Object.entries(columns)) writeFileSync(join(dir,name+'.csv'),keys.join(',')+'\n');
-    writeFileSync(join(dir,'header.json'),canonical({header,build}));
+    const {witnesses,...metadata} = header;
+    if (witnesses) writeFileSync(join(dir,'witnesses.json'),canonical(witnesses));
+    writeFileSync(join(dir,'header.json'),canonical({header:metadata,build}));
     for (const batch of stream) {
       const path = join(dir,batch.kind+'.csv');
       const append = (...values:string[])=>appendFileSync(path,line(values));
@@ -73,6 +75,8 @@ export const neo4jWriter:Writer = {
   },
   read(dir,expectedBuild):Graph {
     const {header,build} = JSON.parse(readFileSync(join(dir,'header.json'),'utf8'));
+    const file = join(dir,'witnesses.json');
+    if (existsSync(file)) header.witnesses = JSON.parse(readFileSync(file,'utf8'));
     if (expectedBuild && build !== expectedBuild) throw new Error('build mismatch');
     return {
       ...header,

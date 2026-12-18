@@ -6,12 +6,13 @@ import { registeredInputs } from './registered';
 type Variant = {at:[number,number];readings:{text:string;rawis:number[]}[]};
 type Address = {path:string;hash:string;item:number;token:number};
 type Ayah = {id:string;address:string;text:string;start:Address;end:Address;witness:string;
-  variants:Variant[];readingSource:{path:string;hash:string}};
+  variants:Variant[];readingSource:{path:string;hash:string;source:Record<string,string>}};
 
 export function ayahIndex() {
   const read = registeredInputs();
   const {text,path,hash} = read('quran:qiraat','shared/data/quran/qiraat.json');
-  const variants:Record<string,Variant[]> = JSON.parse(text).ayat;
+  const readings = JSON.parse(text);
+  const variants:Record<string,Variant[]> = readings.ayat;
   const index = new Map<string,Ayah>();
   const keys = surahs.flatMap(s=>Array.from({length:s.numberOfAyat},(_,i)=>s.number+':'+(i+1)));
   let surah = 0;
@@ -37,7 +38,7 @@ export function ayahIndex() {
         const address = surah+':'+value;
         if (!start || address!==keys[index.size]) throw new Error('invalid verse '+address);
         index.set(address,{id:keyOf('AYAH',address),address,text:words.join(' '),start,end,
-          witness:source.pinned['kfgqpc-hafs-data-v18'],variants:variants[address]??[],readingSource:{path,hash}});
+          witness:source.pinned['kfgqpc-hafs-data-v18'],variants:variants[address]??[],readingSource:{path,hash,source:readings.source}});
         words.length=0;
         start=undefined;
       }

@@ -36,7 +36,12 @@ export const sqliteWriter:Writer = {
     const db = new DatabaseSync(join(dir,'content.sqlite'));
     try {
       db.exec(schema);
-      db.prepare('INSERT INTO metadata VALUES (?,?)').run(canonical(header),build);
+      const {witnesses,...metadata} = header;
+      db.prepare('INSERT INTO metadata VALUES (?,?)').run(canonical(metadata),build);
+      if (witnesses) {
+        const insert = db.prepare('INSERT INTO evidence VALUES (?,?)');
+        for (const witness of witnesses) insert.run(witness.id,canonical({witness}));
+      }
       const entity = db.prepare('INSERT INTO entity VALUES (?,?)');
       const relation = db.prepare('INSERT INTO relation VALUES (?,?,?,?)');
       const evidence = db.prepare('INSERT INTO evidence VALUES (?,?)');
@@ -78,7 +83,10 @@ export const sqliteWriter:Writer = {
         db.prepare('SELECT * FROM fact WHERE '+column+'=? ORDER BY ordinal').all(id).map(row=>({
           id:String(row.id),predicate:String(row.predicate),value:JSON.parse(String(row.value)),evidence:refs('property',String(row.id)),
         }));
+      const records = db.prepare('SELECT record FROM evidence ORDER BY id').all().map(e=>JSON.parse(String(e.record)));
+      const witnesses = records.flatMap(r=>r.witness ? [r.witness] : []);
       return {
+        ...(witnesses.length && {witnesses}),
         ...JSON.parse(String(db.prepare('SELECT header FROM metadata').get()?.header)),
         entities:db.prepare('SELECT * FROM entity ORDER BY id').all().map(e=>({
           ...e,attestations:refs('subject',String(e.id)),facts:facts('subject',String(e.id)),
@@ -86,7 +94,7 @@ export const sqliteWriter:Writer = {
         relations:db.prepare('SELECT * FROM relation ORDER BY id').all().map(r=>({
           id:r.id,kind:r.kind,from:r.source,to:r.target,evidence:refs('edge',String(r.id)),qualifiers:facts('edge',String(r.id)),
         })),
-        evidence:db.prepare('SELECT record FROM evidence ORDER BY id').all().map(e=>JSON.parse(String(e.record))),
+        evidence:records.filter(r=>!r.witness),
       };
     } finally { db.close(); }
   },

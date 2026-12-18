@@ -1,0 +1,26 @@
+import { mkdtempSync,rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect,it } from 'vitest';
+import { bookFixture } from './books';
+import { writers } from './export';
+import { openPackage,packageGraph,verify } from './package';
+
+it('retains complete typed witnesses without suggesting unsupported links',async()=>{
+  const root = mkdtempSync(join(tmpdir(),'books-'));
+  try {
+    const graph = bookFixture();
+    expect(graph.entities).toHaveLength(4);
+    expect(graph.relations).toHaveLength(0);
+    await packageGraph(root,graph,writers);
+    for (const writer of writers) {
+      const result = openPackage(root,writer,'research').graph;
+      expect(result.witnesses).toHaveLength(6);
+      verify(graph,result);
+    }
+    const changed = structuredClone(graph);
+    changed.witnesses.shift();
+    expect(()=>verify(changed,changed)).toThrow();
+    expect(()=>verify(graph,{...graph,target:'prod'})).toThrow();
+  } finally { rmSync(root,{recursive:true,force:true}); }
+});

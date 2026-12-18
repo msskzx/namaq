@@ -1,3 +1,4 @@
+import { bookFixture } from './books';
 import { historyPilot } from './historyAudit';
 import { validated } from '../../src/lib/knowledge/snapshot';
 import { glossaryHashes } from '../../src/lib/glossary/generated';
@@ -12,12 +13,18 @@ export const writers = [jsonWriter,sqliteWriter,neo4jWriter];
 
 async function run(args:string[]) {
   const options = args.filter(a=>a.startsWith('--writer='));
+  const books = args.includes('--fixture=books');
   const history = args.includes('--fixture=history');
-  if ((!history && !args.includes('--fixture=people')) || !args.includes('--target=research') || options.length!==1 || args.length!==3)
-    throw new Error('Expected --fixture=people|history --target=research --writer=all|json|sqlite|neo4j');
+  if ((!books && !history && !args.includes('--fixture=people')) || !args.includes('--target=research') || options.length!==1 || args.length!==3)
+    throw new Error('Expected --fixture=people|history|books --target=research --writer=all|json|sqlite|neo4j');
   const name = options[0].slice('--writer='.length);
   const selected: Writer[] = writers.filter(w=>name==='all' || name===w.name);
   if (!selected.length) throw new Error('unknown writer '+name);
+  if (books) {
+    const root = '.cache/graph/research/books';
+    console.log(root+'/'+await packageGraph(root,bookFixture(),selected));
+    return;
+  }
   if (history) {
     const {graph,report} = await historyPilot();
     const root = '.cache/graph/research/history';

@@ -1,3 +1,4 @@
+import type { Witness } from './books';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,12 +15,13 @@ export interface Graph {
   schema:1;
   projection:string;
   target:'research'|'preview'|'prod';
+  witnesses?:Witness[];
   entities:Entity[];
   relations:Relation[];
   evidence:(Selected | Pick<Selected,'hash'|'evidence'>)[];
 }
 
-export type Header = Pick<Graph,'schema'|'projection'|'target'>;
+export type Header = Pick<Graph,'schema'|'projection'|'target'|'witnesses'>;
 export type Batch = { [K in 'entities'|'relations'|'evidence']: {kind:K; records:Graph[K]} }['entities'|'relations'|'evidence'];
 
 function* batches(graph: Graph): Generator<Batch> {
@@ -50,7 +52,7 @@ export function ordered(graph:Graph): Graph {
     if (new Set(list.map(id)).size !== list.length) throw new Error('duplicate record');
     return list.toSorted((a,b)=>id(a)<id(b)?-1:id(a)>id(b)?1:0);
   };
-  return {...graph,entities:sorted(graph.entities,e=>e.id),relations:sorted(graph.relations,r=>r.id),
+  return {...graph,...(graph.witnesses && {witnesses:sorted(graph.witnesses,w=>w.id)}),entities:sorted(graph.entities,e=>e.id),relations:sorted(graph.relations,r=>r.id),
     evidence:sorted(graph.evidence,r=>r.evidence.id)};
 }
 
@@ -58,6 +60,18 @@ export function verify(expected:Graph, actual:Graph) {
   if (actual.schema !== 1 || canonical(ordered(actual)) !== canonical(ordered(expected))) throw new Error('record mismatch');
   if (!['research','preview','prod'].includes(actual.target)) throw new Error('unknown target');
   const ids = new Set(actual.entities.map(e=>e.id));
+  const witnessed = new Map<string,string>();
+  for (const {id,hash,payload} of actual.witnesses??[]) {
+    if (actual.target!=='research' || !payload.id || id!==JSON.stringify(['canonical',payload.id]) ||
+        hash!==digest(canonical(payload))) throw new Error('invalid witness '+id);
+    const [kind] = JSON.parse(payload.id);
+    if (kind==='LEXICON' && 'heading' in payload && payload.heading && payload.raw) continue;
+    if (!ids.has(payload.id) || !(kind==='AYAH' && 'address' in payload && payload.text && payload.witness ||
+        kind==='COMMENTARY' && 'first' in payload && payload.text && payload.source.hash ||
+        kind==='HADITH' && 'hadith' in payload && payload.hadith.routes.length && payload.source.hash))
+      throw new Error('unsupported witness '+id);
+    witnessed.set(id,payload.id);
+  }
   const index = new Map(actual.evidence.map(r=>[r.evidence.id,r.evidence]));
   for (const record of actual.evidence) {
     const {evidence,hash} = record;
@@ -79,7 +93,10 @@ export function verify(expected:Graph, actual:Graph) {
   const facts = [...actual.entities.flatMap(e=>e.facts),...actual.relations.flatMap(e=>e.qualifiers)];
   if (new Set(facts.map(f=>f.id)).size !== facts.length) throw new Error('duplicate fact');
   for (const entity of actual.entities) {
-    if (!entity.attestations.length || requireRefs(entity.attestations).some(r=>r.subject.key !== entity.id && r.object?.key !== entity.id))
+    const refs = entity.attestations.filter(ref=>!witnessed.has(ref));
+    for (const ref of entity.attestations) if (witnessed.has(ref) &&
+        (witnessed.get(ref)!==entity.id || JSON.parse(entity.id)[0]!==entity.kind)) throw new Error('wrong witness');
+    if (!entity.attestations.length || requireRefs(refs).some(r=>r.subject.key !== entity.id && r.object?.key !== entity.id))
       throw new Error('unattested entity '+entity.id);
     for (const fact of entity.facts) {
       if (fact.value == null || !fact.evidence.length || requireRefs(fact.evidence).some(r =>
@@ -120,8 +137,8 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
     for (const writer of writers) {
       const dir = join(stage,writer.name);
       mkdirSync(dir);
-      const {schema,projection,target} = graph;
-      await writer.write(dir,{schema,projection,target},build,batches(graph));
+      const {schema,projection,target,witnesses} = graph;
+      await writer.write(dir,{schema,projection,target,...(witnesses && {witnesses:structuredClone(witnesses)})},build,batches(graph));
       verify(graph,writer.read(dir,build));
       artifacts[writer.name] = hashes(dir);
     }

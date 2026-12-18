@@ -35,3 +35,7 @@ The Sahih lookup uses each registered edition stamp, report number and ordered r
 ## Dictionaries
 
 The Maqayis builder produces 5,414 rows. Of these, 656 have no entry heading. Two pairs have identical headings and page locators, تلب on volume 1 page 364 and جخدب on volume 1 page 513. All four rows stay addressable for research by their source text but lack individual graph IDs until better locators exist. This leaves 4,754 individually identifiable entries. Mukhtar supplies 3,475 named entries plus 295 unheaded rows. The lookup index can lead to another spelling. Only the printed heading is evidence for an entry.
+
+## Offline book witnesses
+
+Run `npm run graph:export -- --fixture=books --target=research --writer=all`. The six evidence records cover 1:4 and its readings, the Sadi passage, the first numbered Bukhari and Muslim reports and the two كتب entries. Their artifact fingerprints travel with the typed records, in witnesses.json for JSON and Neo4j and the evidence table for SQLite. The first four have active entity kinds. The dictionary entries have no active entity definition, so they remain indexed source payloads. No relationships are asserted between these records. The source builders and the glossary stay independent of this optional research fixture.
