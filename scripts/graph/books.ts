@@ -10,8 +10,7 @@ type Payload = ReturnType<typeof canonicalAyah> | ReturnType<typeof sahih> | Ret
   ReturnType<typeof lexicon>['entries'][number];
 export type Witness = {id:string;hash:string;payload:Payload};
 
-export function bookFixture() {
-  const index = ayahIndex();
+export function bookFixture(index = ayahIndex()) {
   const payloads:Payload[] = [canonicalAyah(index,'1:4'),...tafsir(index,'1:4'),sahih('bukhari',1),sahih('muslim',1),
     ...lexicon('maqayis').exact('كتب'),...lexicon('mukhtar').exact('كتب')];
   const entities:Entity[] = [];

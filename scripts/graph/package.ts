@@ -103,9 +103,16 @@ export function verify(expected:Graph, actual:Graph) {
         r.subject.key !== entity.id || r.assertion.predicate !== fact.predicate || propertyValue(r) !== fact.value)) throw new Error('invalid property '+fact.id);
     }
   }
+  const ayat = new Set(witnessed.values());
+  function supportsTarget(r:Graph['evidence'][number]['evidence'],target:string) {
+    if (r.object) return r.object.key===target;
+    const {predicate,value} = r.assertion;
+    return (predicate==='ABOUT_AYAH' || predicate==='REVEALED_ABOUT') && 'classified' in value &&
+      target===JSON.stringify(['AYAH',value.classified]) && ayat.has(target);
+  }
   for (const edge of actual.relations) {
     if (!ids.has(edge.from) || !ids.has(edge.to) || !edge.evidence.length ||
-      requireRefs(edge.evidence).some(r=>r.subject.key!==edge.from || r.object?.key!==edge.to || r.assertion.predicate!==edge.kind))
+      requireRefs(edge.evidence).some(r=>r.subject.key!==edge.from || !supportsTarget(r,edge.to) || r.assertion.predicate!==edge.kind))
       throw new Error('invalid relation '+edge.id);
     for (const fact of edge.qualifiers) {
       if (fact.value == null || !fact.evidence.length) throw new Error('invalid qualifier '+fact.id);
