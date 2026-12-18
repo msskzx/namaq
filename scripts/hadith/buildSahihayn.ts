@@ -1,6 +1,7 @@
 // see docs/audits/2026-11-18-hadith-sources.md, docs/audits/2026-11-19-sahihayn-full.md
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { type Outputs, writeBuild } from '../build/manifest';
 import { pinnedJson } from '../inputs/pinned';
 
 import type { SahihBook, SahihHadith, SahihIndex, SahihKitab, SahihKitabFile, SahihRoute, SahihText } from '../../shared/sahih';
@@ -268,13 +269,14 @@ function fixText(built: Built) {
   }
 }
 
-function write(built: Built) {
+function outputsOf(built: Built): Outputs {
   fixText(built);
   const slug = built.index.slug;
   const stamp = createHash('sha256').update(JSON.stringify(built.files.map(file => ({ n: file.n, said: file.said.length, hadith: file.hadith.map(hadith => [hadith.n, hadith.bab]) })))).digest('hex').slice(0, 16);
-  writeFileSync(`shared/data/hadith/${slug}.json`, `${JSON.stringify({ ...built.index, text: stamp } satisfies SahihIndex)}\n`);
-  mkdirSync('data/hadith/sahih', { recursive: true });
-  writeFileSync(`data/hadith/sahih/${slug}.json`, `${JSON.stringify({ stamp, kitabs: built.files } satisfies SahihText)}\n`);
+  return {
+    [`shared/data/hadith/${slug}.json`]: `${JSON.stringify({ ...built.index, text: stamp } satisfies SahihIndex)}\n`,
+    [`data/hadith/sahih/${slug}.json`]: `${JSON.stringify({ stamp, kitabs: built.files } satisfies SahihText)}\n`,
+  };
 }
 
 export function buildBukhari() {
@@ -303,7 +305,8 @@ export function buildMuslim() {
   return built;
 }
 
-if (process.argv[1]?.endsWith('buildSahihayn.ts')) {
-  write(buildBukhari());
-  write(buildMuslim());
-}
+export const sahihaynOutputs = (): Outputs => ({ ...outputsOf(buildBukhari()), ...outputsOf(buildMuslim()) });
+
+const SAHIHAYN_FILES = ['data/hadith/bukhari-numbers.json', 'data/hadith/muslim-numbers.json', 'data/hadith/sahih-text-decisions.json'];
+
+if (process.argv[1]?.endsWith('buildSahihayn.ts')) writeBuild('hadith:sahihayn', SAHIHAYN_FILES, sahihaynOutputs);

@@ -1,12 +1,18 @@
 import { bayquniyyaOutputs } from '../hadith/buildBayquniyya';
 import { fortyOutputs } from '../hadith/buildForty';
+import { sahihaynOutputs } from '../hadith/buildSahihayn';
 import { maqayisOutputs } from '../lexicon/buildMaqayis';
 import { mukhtarOutputs } from '../lexicon/buildMukhtar';
 import { balaghaTermsOutputs } from '../quran/buildBalaghaTerms';
 import { branchesOutputs } from '../quran/buildBranches';
 import { gharibOutputs } from '../quran/buildGharib';
 import { itqanBalaghaOutputs } from '../quran/buildItqanBalagha';
+import { kashshafOutputs } from '../quran/buildKashshaf';
 import { lemmasOutputs } from '../quran/buildLemmas';
+import { mutashabihOutputs } from '../quran/buildMutashabih';
+import { mutashabihAnswersOutputs } from '../quran/buildMutashabihAnswers';
+import { mutashabihBooksOutputs } from '../quran/buildMutashabihBooks';
+import { mutashabihQuotesOutputs } from '../quran/buildMutashabihQuotes';
 import { mushafOutputs } from '../quran/buildMushaf';
 import { qiraatOutputs } from '../quran/buildQiraat';
 import { wordKeysOutputs } from '../quran/buildSimilar';
@@ -26,11 +32,17 @@ export const BUILDERS: Record<string, () => Outputs> = {
   'quran:balagha-terms': balaghaTermsOutputs,
   'quran:qiraat': qiraatOutputs,
   'quran:tafsir': tafsirSadiOutputs,
+  'quran:kashshaf': kashshafOutputs,
   'quran:topics': surahTopicsOutputs,
   'quran:lemmas': lemmasOutputs,
   'quran:similar': wordKeysOutputs,
+  'quran:mutashabih': mutashabihOutputs,
+  'quran:mutashabih-books': mutashabihBooksOutputs,
+  'quran:mutashabih-answers': mutashabihAnswersOutputs,
+  'quran:mutashabih-quotes': mutashabihQuotesOutputs,
   'lexicon:mukhtar': mukhtarOutputs,
   'lexicon:maqayis': maqayisOutputs,
   'hadith:bayquniyya': bayquniyyaOutputs,
   'hadith:forty': fortyOutputs,
+  'hadith:sahihayn': sahihaynOutputs,
 };

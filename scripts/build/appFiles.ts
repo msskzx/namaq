@@ -75,7 +75,7 @@ export const APP_FILES: Record<string, AppFile> = {
   'shared/peoplePairs.json': { built: 'model:people-pairs' },
   'shared/quiz/pools.json': { built: 'model:quiz-pools' },
   'shared/quran/mutashabih/categories.json': { authored: 'the rules that sort compare cards into categories' },
-  'shared/quran/mutashabih/evidence.json': { built: 'quran:mutashabih-answers' },
+  'shared/quran/mutashabih/evidence.json': { authored: 'the cases the mutashabih books discuss, each with its book place; quran:mutashabih and quran:mutashabih-answers read it' },
   'shared/tajwid/tuhfat-al-atfal.json': { authored: 'the poem as transcribed from its named edition' },
   'shared/tarajimTiePairs.json': { built: 'model:app-people' },
 };

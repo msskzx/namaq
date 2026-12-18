@@ -400,12 +400,18 @@ seen.
 `src/app/quran/compare/similar.json`, which takes about 95 seconds and is left off the manifest while the website is
 frozen.
 
+On it since step 1b's hadith and books round (2026-12-18): `hadith:sahihayn` (the two Sahih texts and their indexes;
+its npm script still runs `hadith:linked` and `model:quiz-pools` after it, which stay off the manifest until the
+tarajim and battles families join, since they read `people.json` and `stories.json`), `quran:kashshaf`,
+`quran:mutashabih-books`, `quran:mutashabih`, `quran:mutashabih-answers` and `quran:mutashabih-quotes`.
+`shared/quran/mutashabih/evidence.json` is listed as authored: no script writes it; it holds the cases the mutashabih
+books discuss, which `quran:mutashabih` and `quran:mutashabih-answers` read.
+
 Not on it yet: `quran:irab` (Quranpedia now serves new morphology and syntax dumps, waiting for review), and the builders
-that read its files (`quran:ayah-quizzes`, `quran:book-pages`); `quran:compare-cards` (it reads its own earlier output
-while it runs); `quran:mutashabih` (its code imports `shared/quran/mutashabih/evidence.json`, which
-`quran:mutashabih-answers` makes); `quran:mutashabih-answers` and `quran:mutashabih-quotes` (they read the mutashabih books' files, which
-move with the books); `quran:recitation-sizes` (it asks the recitation server for every file's size); and the books,
-hadith, quiz, tarajim and battles families.
+that read its files (`quran:ayah-quizzes`, `quran:book-pages`, and `books:files`, which packs al-Ukbari's i'rab with the
+other downloadable books); `quran:compare-cards` (it reads its own earlier output while it runs);
+`quran:recitation-sizes` (it asks the recitation server for every file's size); `hadith:linked`; and the quiz, tarajim
+and battles families.
 
 Three files the app reads at start-up are worked out from other data so the phone does not do it on opening:
 `shared/peoplePairs.json` (`npm run model:people-pairs`), `shared/quiz/pools.json` (each quiz kind's askable ids)

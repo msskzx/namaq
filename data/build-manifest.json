@@ -38,6 +38,24 @@
    "shared/data/hadith/ibnRajab.json": "7e7d6ad2f3675d9a7a5f17dc06887596edd7088aff317b2a25804122b515de37"
   }
  },
+ "hadith:sahihayn": {
+  "command": "npm run hadith:sahihayn",
+  "pinned": {
+   "turath-1681": "4c996e02ce331188a332b4716ba9196ffb9646eb582d0873da4a8c57ab95665e",
+   "turath-1727": "04f4159a0426704a83c3f966507c2421e0f12e9553965b485294ea2870803075"
+  },
+  "files": {
+   "data/hadith/bukhari-numbers.json": "cebe25ca3f8aa11d865d22c3cb3778e71d86d01147ce7718076325a1c9ac2b18",
+   "data/hadith/muslim-numbers.json": "a9ae75839d87c6c41f7bf66cb59ce0cd0ab3fead303e180622cb7bb9268ff2ab",
+   "data/hadith/sahih-text-decisions.json": "a7916b9264848a7520da77c57d47a1cc2fb991fc7074a926b0289cd835cdcead"
+  },
+  "outputs": {
+   "data/hadith/sahih/bukhari.json": "1824f65a7e8521cecfe95c0c797932994677b70c543a807fb68878d3fe2b11f3",
+   "data/hadith/sahih/muslim.json": "31f4e3aed02c8b8b292f7ca776d599c4985be1d17c8692fee03faf7104779679",
+   "shared/data/hadith/bukhari.json": "7c34e15814e7c966ef197dfc8150c53700f3072a5cbf3a21ead1c2956d93fd7c",
+   "shared/data/hadith/muslim.json": "45e5f3d43aa6c5aa8c548df68d0c3bf8581335ab8f7ea2deed84c82bb2e42903"
+  }
+ },
  "lexicon:maqayis": {
   "command": "npm run lexicon:maqayis",
   "pinned": {
@@ -131,6 +149,21 @@
   "outputs": {
    "shared/data/quran/itqanBalagha.d.ts": "1ee3174ea1b5f8acbd4c921e882bdd14bb6006dc5f6e5cfb8691d305edc279d8",
    "shared/data/quran/itqanBalagha.js": "744a36cd4361d7d48c15d8bfeb1c3013024bfd529d94d2cfd95dbb05b22d10ab"
+  }
+ },
+ "quran:kashshaf": {
+  "command": "npm run quran:kashshaf",
+  "pinned": {
+   "quranpedia-tafsir-book-346": "d349a8bd871399e83affe58cbb36157741ce639c0a625633b357164bc81f5199"
+  },
+  "files": {
+   "scripts/quran/kashshafExclusions.json": "3e47a492e0991d598c522d4521ccd69c17e0783c200f4ec3a3fc20ea21e68696",
+   "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55",
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"
+  },
+  "outputs": {
+   "shared/data/quran/kashshaf.d.ts": "01a313bebc0749f75e41d515ee2b46f4596fc75c5b606482669f9a7daf8d089e",
+   "shared/data/quran/kashshaf.js": "9fd430194ce1e4e652a6b7fc55d140c316df5312315459812981a8cac70bc992"
   }
  },
  "quran:lemmas": {
@@ -759,6 +792,66 @@
    "shared/data/quran/mushaf/97.json": "c9d02504db092ac8751a8e5e417e50058c5192367077e31c822c4aff5c415268",
    "shared/data/quran/mushaf/98.json": "b4496748b956a511504d00d9afc9e65cd604d6c5ccf0dc0798d6d961fbda9e3b",
    "shared/data/quran/mushaf/99.json": "8809893152f74600d188f08e3770edeb1f6247b690e3436590af55701f8d8bad"
+  }
+ },
+ "quran:mutashabih": {
+  "command": "npm run quran:mutashabih",
+  "pinned": {},
+  "files": {
+   "data/quran/quranic-corpus-morphology-0.4.txt": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
+   "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55",
+   "shared/data/quran/trees.json": "01f1713695097fb0cb730d716e00271d043cba21d57b85eb2b9c50c93a800b79",
+   "shared/quran/mutashabih/evidence.json": "2d255966603dab27723da555e870c0a8fe3e536cb5e305a721fd76dfbc6f0bea"
+  },
+  "outputs": {
+   "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e"
+  }
+ },
+ "quran:mutashabih-answers": {
+  "command": "npm run quran:mutashabih-answers",
+  "pinned": {},
+  "files": {
+   "shared/data/quran/mutashabihIskafi.js": "2027d5c1b2da445a94ceda63e0fde1a4d85e3cd8976f1c4c7219ce98d961abfa",
+   "shared/data/quran/mutashabihKirmani.js": "69924a12412f4e216215605908e03ea059406f7febac33fbd080eecf5a215d7a",
+   "shared/data/quran/mutashabihZubayr.js": "a6e99d9eb0cfebb347f3ab5661f96127db712de26f60af07e67c07a73fd2b11e",
+   "shared/quran/mutashabih/evidence.json": "2d255966603dab27723da555e870c0a8fe3e536cb5e305a721fd76dfbc6f0bea"
+  },
+  "outputs": {
+   "shared/data/quran/mutashabihAnswers.d.ts": "0048c731e9a3b9438dcdb24474ccdb28b103f8acfdf08595060f23eba25ab68b",
+   "shared/data/quran/mutashabihAnswers.js": "5d1c279c45b31bab54b55b3bbee7a451481f6afdd26fc7ac3930be6fda4ac93c"
+  }
+ },
+ "quran:mutashabih-books": {
+  "command": "npm run quran:mutashabih-books",
+  "pinned": {
+   "turath-1340": "fa4e85be5a16f073b1131e6ed3ae7d6b3fca0b60483e2cddf829f5194c727628",
+   "turath-1419": "da6eac6d6c79ac3e19ff3005e2fe9564e2ffacba6edcf775cb81797a620e11ce",
+   "turath-3580": "7283591e943c74a82f6ffba22691bcb8229b7fde8a3c41d989b2c4554a89fe9a"
+  },
+  "files": {
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696"
+  },
+  "outputs": {
+   "shared/data/quran/mutashabihIskafi.d.ts": "aa8ccde67cfd3da6b8acae26decad880b4fbbd2b88529b57a55df54fb569a6a4",
+   "shared/data/quran/mutashabihIskafi.js": "2027d5c1b2da445a94ceda63e0fde1a4d85e3cd8976f1c4c7219ce98d961abfa",
+   "shared/data/quran/mutashabihKirmani.d.ts": "aa8ccde67cfd3da6b8acae26decad880b4fbbd2b88529b57a55df54fb569a6a4",
+   "shared/data/quran/mutashabihKirmani.js": "69924a12412f4e216215605908e03ea059406f7febac33fbd080eecf5a215d7a",
+   "shared/data/quran/mutashabihZubayr.d.ts": "aa8ccde67cfd3da6b8acae26decad880b4fbbd2b88529b57a55df54fb569a6a4",
+   "shared/data/quran/mutashabihZubayr.js": "a6e99d9eb0cfebb347f3ab5661f96127db712de26f60af07e67c07a73fd2b11e"
+  }
+ },
+ "quran:mutashabih-quotes": {
+  "command": "npm run quran:mutashabih-quotes",
+  "pinned": {},
+  "files": {
+   "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e",
+   "shared/data/quran/mutashabihIskafi.js": "2027d5c1b2da445a94ceda63e0fde1a4d85e3cd8976f1c4c7219ce98d961abfa",
+   "shared/data/quran/mutashabihKirmani.js": "69924a12412f4e216215605908e03ea059406f7febac33fbd080eecf5a215d7a",
+   "shared/data/quran/mutashabihZubayr.js": "a6e99d9eb0cfebb347f3ab5661f96127db712de26f60af07e67c07a73fd2b11e"
+  },
+  "outputs": {
+   "shared/data/quran/mutashabihQuotes.d.ts": "41a962c8d07adea772fdf8fb1b5c693489f44729b26a4d340a669aa3d4d43a81",
+   "shared/data/quran/mutashabihQuotes.js": "bce2a5690600bfdc2879d7f711a5fd2c13cd3bba3b2261a8f8829baca6d86e88"
   }
  },
  "quran:qiraat": {
