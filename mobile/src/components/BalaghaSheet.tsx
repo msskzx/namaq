@@ -35,7 +35,7 @@ export type BalaghaBook = 'itqan' | 'kashshaf';
 type Book = BalaghaBook;
 const BOOK_NAMES: Record<Book, string> = { itqan: 'الإتقان للسيوطي', kashshaf: 'الكشاف للزمخشري' };
 
-export function BalaghaBody({ ayah, palette, onClose, inline = false, both = true, head = true, onShown }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; both?: boolean; head?: boolean; onShown?: (book: Book) => void }) {
+export function BalaghaBody({ ayah, palette, onClose, inline = false, both = true, head = true, onShown, onTerm }: { ayah: string; palette: Palette; onClose?: () => void; inline?: boolean; both?: boolean; head?: boolean; onShown?: (book: Book) => void; onTerm?: (term: string | null) => void }) {
   useBooks();
   const sheetHead = useSheetHead();
   const itqanOn = bookState('itqan') === 'on';
@@ -54,7 +54,7 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
       </Card>
       {tabs && <Tabs options={(['itqan', 'kashshaf'] as const).map(book => ({ key: book, label: BOOK_NAMES[book] }))} value={shown} onChange={book => { setShown(book); setSpan([]); onShown?.(book); }} palette={palette} />}
       {book === 'itqan'
-        ? <Itqan paragraphs={paragraphs} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />
+        ? <Itqan paragraphs={paragraphs} palette={palette} onSpan={setSpan} onTerm={onTerm} onClose={onClose} inline={inline} />
         : <Kashshaf ayah={ayah} palette={palette} onSpan={setSpan} onClose={onClose} inline={inline} />}
     </>
   );
@@ -70,10 +70,11 @@ export function BalaghaBody({ ayah, palette, onClose, inline = false, both = tru
   );
 }
 
-function Itqan({ paragraphs, palette, onSpan, onClose, inline }: { paragraphs: ItqanParagraph[]; palette: Palette; onSpan: (span: [number, number][]) => void; onClose?: () => void; inline: boolean }) {
+function Itqan({ paragraphs, palette, onSpan, onTerm, onClose, inline }: { paragraphs: ItqanParagraph[]; palette: Palette; onSpan: (span: [number, number][]) => void; onTerm?: (term: string | null) => void; onClose?: () => void; inline: boolean }) {
   useBooks();
   const [picked, setPicked] = useState(0);
   useOnChange([paragraphs, picked, onSpan], () => onSpan(paragraphs[picked]?.words ?? []));
+  useOnChange([paragraphs, picked, onTerm], () => { const paragraph = paragraphs[picked]; onTerm?.(paragraph ? itqanParagraphTerm(paragraph) : null); });
   if (bookState('itqan') !== 'on') return inline ? null : <BookList kind="balagha" palette={palette} />;
   if (!paragraphs.length) return <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 16 }}>لم يستشهد السيوطي بهذه الآية في أنواع البلاغة.</Text>;
   return paragraphs.map((paragraph, i) => (

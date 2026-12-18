@@ -1,6 +1,8 @@
 import { expect, open, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
 import { nowPage } from '../../mobile/src/lib/later';
+import { CARD_CAP_SHARE } from '../../shared/homeFeed';
+import { num } from '../../shared/quran/arabicNumber';
 import { bookUrl } from '../../shared/books';
 import { surahName as S } from '../../shared/quran/surahNames';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
@@ -58,6 +60,25 @@ test('a section\'s «افتح» goes to the feature\'s page, not a sheet', async
   await expect(page.getByRole('button', { name: /^المصدر: .*(السعدي|تيسير الكريم الرحمن)/ }).first()).toBeVisible();
 });
 
+// Every section is capped (owner, 2026-12-18: «كلماتها» and «البلاغة» showed a whole book entry): al-Raghib's article
+// on «مثل» (al-Baqarah 17) and al-Suyuti's paragraph on Al Imran 83 stop at 2/3 of the screen; «افتح» opens the rest on
+// its page.
+test('«كلماتها» and «البلاغة» stop at 2/3 of the screen and open the rest on its page', async ({ page }) => {
+  const sections = [
+    { ayah: '2:17', card: /^المفردات للراغب · \[مثل\]$/, opens: page.getByRole('button', { name: 'الكلمة في القرآن', exact: true }), url: /\/word\?ids=/ },
+    { ayah: '3:83', card: new RegExp(`^${drawn('النَّوْعُ')}`), opens: page.getByRole('button', { name: /: تعريفه وأمثلته$/ }), url: /\/term\?name=/ },
+  ];
+  for (const { ayah, card, opens, url } of sections) {
+    await open(page, `/ayah?key=${ayah}`);
+    await opens.first().scrollIntoViewIfNeeded();
+    const box = await page.getByTestId('feed-card').filter({ has: page.getByText(card) }).first().boundingBox();
+    expect(box!.height, ayah).toBeLessThanOrEqual(page.viewportSize()!.height * CARD_CAP_SHARE + 40);
+    await opens.first().click();
+    await expect(page).toHaveURL(url);
+    await expect(page.getByRole('button', { name: new RegExp(`${num(Number(ayah.split(':')[1]))} في المصحف$`) }).first()).toBeAttached();
+  }
+});
+
 // An entry of Ibn Qutaybah tied to no word of the ayah is not dropped: it shows under «كلماتها» on the ayah as a whole.
 test('«كلماتها» keeps Ibn Qutaybah\'s entry that names no word of the ayah', async ({ page }) => {
   await open(page, '/ayah?key=2:19');
@@ -81,7 +102,7 @@ test.describe('with al-\'Ukbari downloaded', () => {
   });
 });
 
-// The balagha section's «افتح» follows the book shown: al-Kashshaf has a book page, al-Suyuti's paragraphs do not.
+// The balagha section's «افتح» follows the book shown: al-Kashshaf opens his book, al-Suyuti's paragraph its term's page.
 test.describe('with al-Kashshaf downloaded', () => {
   test.use({ seed: { 'books-saved': ['kashshaf'] } });
 

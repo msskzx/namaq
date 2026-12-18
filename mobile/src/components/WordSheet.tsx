@@ -15,7 +15,7 @@ import { corpusText, words } from '@/lib/words';
 import { washOf, type Palette } from '@/lib/theme';
 import { hiddenProps, useSlideAway } from '@/ui/motion';
 import { useTopBarSpace } from '@/ui/TopBar';
-import { StickyUnderBar, useStuckLine } from '@/ui/UnderBar';
+import { useStuckLine } from '@/ui/UnderBar';
 import AyahFlow, { AyahWords, QuranWord } from './quran/text/AyahFlow';
 import LitAyat from './quran/text/LitAyat';
 import Preserved from '@/ui/Preserved';
@@ -106,7 +106,6 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const tops = useRef(new Map<string, number>());
   const sectionsAt = useRef(0);
-  const stuck = useRef(0);
   const pageTop = useTopBarSpace() + 8;
   const line = useStuckLine();
   const under = full ? line : 0;
@@ -131,7 +130,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
     const first = places.findIndex(place => place.key.startsWith(`${at + 1}:`));
     const key = places[first].key;
     const y = tops.current.get(key);
-    if (first < shown && y !== undefined) jump(y - stuck.current - under);
+    if (first < shown && y !== undefined) jump(y - under);
     else { pending.current = key; if (first >= shown) setShown(first + PLACES_STEP); }
   };
   const total = showing === 'gharib' ? entries.length : places.length;
@@ -163,7 +162,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
           {strip}
         </Animated.View>
       </Animated.View>}
-      <ScrollView key={id} ref={scroll} onScroll={scrolled} scrollEventThrottle={16} stickyHeaderIndices={full && charted ? [1] : undefined} StickyHeaderComponent={full ? StickyUnderBar : undefined} style={{ flexShrink: 1 }}
+      <ScrollView key={id} ref={scroll} onScroll={scrolled} scrollEventThrottle={16} style={{ flexShrink: 1 }}
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: full ? pageTop : 0, gap: 10, paddingBottom: bottom }}>
         {full && <View style={{ gap: 18, marginBottom: 8 }}>
           {lemmas.length > 1 && lemmaTabs}
@@ -174,7 +173,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
             {sectionTabs}
           </View>
         </View>}
-        {full && charted && <View onLayout={event => { stuck.current = event.nativeEvent.layout.height; }} style={{ backgroundColor: palette.paper, paddingBottom: 4 }}>
+        {full && charted && <View style={{ paddingBottom: 4 }}>
           {strip}
           <Text style={{ color: palette.ink, fontSize: 15, lineHeight: 24, minHeight: 24, textAlign: 'right' }}>{surah !== null ? `منها ${num(counts[surah])} في ${surahNames[surah + 1]}` : ''}</Text>
         </View>}
@@ -187,7 +186,7 @@ export function WordView({ lemmas, onOpen, hidden, onScroll, reveal, bottom = 16
               onLayout={event => {
                 const y = event.nativeEvent.layout.y;
                 tops.current.set(key, y);
-                if (pending.current === key) { pending.current = null; jump(y - stuck.current - under); }
+                if (pending.current === key) { pending.current = null; jump(y - under); }
               }} accessibilityRole="button" accessibilityLabel={`افتح ${place} في المصحف`}>
               <AyahFlow color={palette.ink} menu={false}>
                 {text.map((word, i) => <AyahWords key={i} lit={marked.includes(i)}>{`${i ? ' ' : ''}${word}`}</AyahWords>)}

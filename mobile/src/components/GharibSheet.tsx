@@ -68,9 +68,9 @@ export function WordMeanings({ meanings, flow = true, palette }: { meanings: Wor
   return (
     <View style={{ gap: 10 }}>
       {flow && <WordChips words={words} picked={meanings.word} with={named} only={meanings.explained} onPick={meanings.pick} palette={palette} />}
+      {meanings.whole.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} whole passage={entry.passage} palette={palette} />)}
       {entries.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} passage={entry.passage} palette={palette} />)}
       {article && <BookSays name={BOOK_NAMES.mufradat} root={article[0]} passage={mufradatPassage(article)} palette={palette} />}
-      {meanings.whole.map(entry => <BookSays key={entry.at} name={BOOK_NAMES.gharib} whole passage={entry.passage} palette={palette} />)}
       {!entries.length && !article && !meanings.whole.length && meanings.bothOn && (
         <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center', paddingVertical: 8 }}>{explained.size ? 'لا كلام في الكتابين على هذه الكلمة.' : 'لا كلام في الكتابين على كلمات هذه الآية.'}</Text>
       )}

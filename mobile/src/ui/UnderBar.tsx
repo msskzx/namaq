@@ -1,11 +1,10 @@
-import { useImperativeHandle, useState, type ReactNode, type Ref } from 'react';
-import { Animated as Native, Easing, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import Animated, { interpolate, useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { useCompact } from '@/lib/chrome';
 import { usePalette } from '@/lib/theme';
-import { HIDE, SHOW, hiddenProps, useHidden } from '@/ui/motion';
-import { useOnChange } from '@/lib/hooks/useOnChange';
+import { hiddenProps, useHidden } from '@/ui/motion';
 import { TOP_BAR, useTopBarSpace } from '@/ui/TopBar';
 
 export default function UnderBar({ children, leaves = false, at = 0, onHeight, style }: {
@@ -42,26 +41,4 @@ export function useUnderBarSpace() {
 export function useStuckLine() {
   const top = useTopBarSpace();
   return useCompact() ? top - TOP_BAR : top;
-}
-
-export function StickyUnderBar({ ref, children, onLayout, scrollAnimatedValue }: {
-  ref?: Ref<{ setNextHeaderY: (y: number) => void }>;
-  children?: ReactNode; onLayout: (event: LayoutChangeEvent) => void; scrollAnimatedValue: Native.Value;
-}) {
-  const line = useStuckLine();
-  const folded = useCompact();
-  const reduced = useReducedMotion();
-  const [offset] = useState(() => new Native.Value(line));
-  const [y, setY] = useState(0);
-  useImperativeHandle(ref, () => ({ setNextHeaderY: () => {} }), []);
-  useOnChange([line], () => {
-    Native.timing(offset, { toValue: line, duration: reduced ? 0 : folded ? HIDE.duration : SHOW.duration,
-      easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  });
-  const translateY = Native.add(scrollAnimatedValue, offset).interpolate({ inputRange: [y, y + 1], outputRange: [0, 1], extrapolateLeft: 'clamp' });
-  return (
-    <Native.View onLayout={event => { setY(event.nativeEvent.layout.y); onLayout(event); }} style={{ zIndex: 10, transform: [{ translateY }] }}>
-      {children}
-    </Native.View>
-  );
 }
