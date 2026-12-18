@@ -29,22 +29,24 @@ function validate(candidate:Candidate) {
   return candidate;
 }
 
-function select(root:string,pointer:Pointer) {
+function select(root:string,pointer:Pointer,name='active') {
   const path = join(root,randomUUID());
   writeFileSync(path,JSON.stringify(pointer),{flush:true});
-  renameSync(path,join(root,'active'));
+  renameSync(path,join(root,name));
 }
 
 export function recover(root:string):Candidate {
-  const pointer:Pointer = JSON.parse(readFileSync(join(root,'active'),'utf8'));
   try {
+    const pointer:Pointer = JSON.parse(readFileSync(join(root,'active'),'utf8'));
     if (pointer.pending && pointer.previous) throw new Error('unconfirmed switch');
     const current = validate(file(root,pointer.active));
     if (pointer.pending) select(root,{active:current.hash});
     return current;
   } catch (err) {
-    if (!pointer.previous) throw err;
-    const previous = validate(file(root,pointer.previous));
+    const backup = join(root,'previous');
+    if (!existsSync(backup)) throw err;
+    const pointer:Pointer = JSON.parse(readFileSync(backup,'utf8'));
+    const previous = validate(file(root,pointer.active));
     select(root,{active:previous.hash});
     return previous;
   }
@@ -52,7 +54,7 @@ export function recover(root:string):Candidate {
 
 export function install(root:string,candidate:Candidate,options:{available?:number;hook?:(phase:'staged'|'switched')=>void}={}) {
   mkdirSync(root,{recursive:true});
-  const previous = existsSync(join(root,'active')) ? recover(root).hash : undefined;
+  const previous = (existsSync(join(root,'active')) || existsSync(join(root,'previous'))) ? recover(root).hash : undefined;
   const next = file(root,candidate.hash);
   if (previous===next.hash) {validate(candidate);return next;}
   const stats = statfsSync(root);
@@ -63,6 +65,7 @@ export function install(root:string,candidate:Candidate,options:{available?:numb
     validate({path:stage,hash:next.hash});
     renameSync(stage,next.path);
     options.hook?.('staged');
+    if (previous) select(root,{active:previous},'previous');
     select(root,{active:next.hash,previous,pending:true});
     options.hook?.('switched');
     validate(next);

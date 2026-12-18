@@ -33,6 +33,9 @@ it('recovers after both interruption points and keeps personal data separate',()
     }
     install(root,next);
     expect(recover(root).hash).toBe(next.hash);
+    writeFileSync(join(root,'active'),'{');
+    expect(recover(root).hash).toBe(first.hash);
+    install(root,next);
     writeFileSync(recover(root).path,'truncated');
     expect(recover(root).hash).toBe(first.hash);
     expect(readFileSync(personal,'utf8')).toBe('bookmark');
