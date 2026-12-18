@@ -14,8 +14,10 @@ export function checkedDate(predicate:Predicate,parsed:number,text:string,decade
   return parsed;
 }
 
-export function chronology(catalog:Pick<Catalog,'events'|'battles'|'orderings'>) {
-  const {errors,disputed} = orderingProblems(catalog);
+export function chronology(catalog:Pick<Catalog,'events'|'battles'|'orderings'>,
+  claimSources:ReadonlyMap<string,readonly string[]>,disputedYears:ReadonlySet<string>) {
+  const {errors,disputed} = orderingProblems(catalog,claimSources);
+  for (const slug of disputedYears) disputed.add(slug);
   if (errors.length) throw new Error(errors.map(e=>e.message).join('\n'));
   const dates = new Map([...catalog.events,...catalog.battles].map(e=>[e.slug,e.fields?.hijriYear]));
   const orders = [...catalog.orderings??[]];
