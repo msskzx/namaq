@@ -3076,25 +3076,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 387,
-  "owner": "PersonPage",
-  "key": "onPress",
-  "label": "صلته بشخص آخر",
-  "how": "goTo",
-  "route": "/between",
-  "opens": "بين عدة أشخاص",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 427,
+  "line": 426,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3112,7 +3094,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 428,
+  "line": 427,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح ترجمته",
@@ -3130,7 +3112,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 438,
+  "line": 437,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -3787,6 +3769,20 @@
   ]
  },
  {
+  "file": "mobile/src/components/TiesBetween.tsx",
+  "line": 79,
+  "owner": "TiesBetween",
+  "key": "onPress",
+  "label": "افتح ترجمة ‹›",
+  "how": "inTab",
+  "route": "/person",
+  "opens": "الترجمة",
+  "on": [
+   "بين عدة أشخاص",
+   "الصلات"
+  ]
+ },
+ {
   "file": "mobile/src/components/TiesChain.tsx",
   "line": 181,
   "owner": "TiesChain",
@@ -3798,7 +3794,8 @@
   "on": [
    "الرئيسية",
    "بين عدة أشخاص",
-   "مدونتي"
+   "مدونتي",
+   "الصلات"
   ]
  },
  {
@@ -4280,32 +4277,6 @@
   "opens": "مصطلحات الحديث",
   "on": [
    "منظومة البيقوني"
-  ]
- },
- {
-  "file": "mobile/src/screens/between.tsx",
-  "line": 74,
-  "owner": "BetweenScreen",
-  "key": "back",
-  "label": null,
-  "how": "goTo",
-  "route": "/tarajim",
-  "opens": "التراجم",
-  "on": [
-   "بين عدة أشخاص"
-  ]
- },
- {
-  "file": "mobile/src/screens/between.tsx",
-  "line": 103,
-  "owner": "BetweenScreen",
-  "key": "onPress",
-  "label": "افتح ترجمة ‹›",
-  "how": "inTab",
-  "route": "/person",
-  "opens": "الترجمة",
-  "on": [
-   "بين عدة أشخاص"
   ]
  },
  {
@@ -5341,7 +5312,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 37,
+  "line": 43,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -5349,12 +5320,13 @@
   "route": "/tarajim",
   "opens": "التراجم",
   "on": [
+   "بين عدة أشخاص",
    "الصلات"
   ]
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 57,
+  "line": 68,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -5362,12 +5334,13 @@
   "route": "/person",
   "opens": "الترجمة",
   "on": [
+   "بين عدة أشخاص",
    "الصلات"
   ]
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 58,
+  "line": 69,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -5375,25 +5348,13 @@
   "route": "/nasab",
   "opens": "النسب",
   "on": [
+   "بين عدة أشخاص",
    "الصلات"
   ]
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 59,
-  "owner": "TiesScreen",
-  "key": "onPress",
-  "label": "صلته بشخص آخر",
-  "how": "goTo",
-  "route": "/between",
-  "opens": "بين عدة أشخاص",
-  "on": [
-   "الصلات"
-  ]
- },
- {
-  "file": "mobile/src/screens/ties.tsx",
-  "line": 71,
+  "line": 81,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
@@ -5401,12 +5362,13 @@
   "route": "/battle",
   "opens": "الغزوة",
   "on": [
+   "بين عدة أشخاص",
    "الصلات"
   ]
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 80,
+  "line": 90,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
@@ -5414,6 +5376,7 @@
   "route": "/people",
   "opens": "كل التراجم",
   "on": [
+   "بين عدة أشخاص",
    "الصلات"
   ]
  },
