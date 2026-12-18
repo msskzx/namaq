@@ -17,6 +17,7 @@ import { useLinked } from '@/lib/linksOff';
 import Preserved from '@/ui/Preserved';
 import OpenPart from '@/ui/OpenPart';
 import { balaghaExampleWords } from '@shared/quran/balaghaBooks';
+import { ayahRuns } from '@shared/quran/ayahRuns';
 
 export const bookLine = (size: number) => size * 1.85;
 
@@ -55,7 +56,7 @@ export function TermExampleCard({ example, head, palette }: { example: TermExamp
   const linked = useLinked();
   return (
     <SharedCard palette={palette} pad={[10, 14]} gap={6} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`}
-      saves={{ kind: 'itqan', item: String(example.entry), text: `مثال من الإتقان: ${ayatName(example.ayat)}` }} row={
+      saves={{ kind: 'itqan', item: String(example.entry), text: `مثال من الإتقان: ${ayatName(example.ayat)}` }} row={ayahRuns(example.ayat, key => key).length === 1 &&
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 4 }}>
         {example.ayat.map(key => {
           const [surah, number] = key.split(':').map(Number);
