@@ -1,0 +1,119 @@
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { stable } from '../../src/lib/model/review';
+import { revision } from '../../src/lib/knowledge/closure';
+import type { Entity, Relation } from '../../src/lib/knowledge/types';
+import type { Selected } from '../../src/lib/knowledge/publication';
+import { glossaryHashes } from '../../src/lib/glossary/generated';
+
+export interface Graph {
+  schema:1;
+  projection:string;
+  target:'research'|'preview'|'prod';
+  entities:Entity[];
+  relations:Relation[];
+  evidence:(Selected | Pick<Selected,'hash'|'evidence'>)[];
+}
+
+export interface Writer {
+  name:string;
+  write(dir:string, data:Graph, build:string):void | Promise<void>;
+  read(dir:string):Graph;
+}
+
+export function canonical(value: unknown) {
+  return stable(JSON.parse(JSON.stringify(value,(_,item)=>{
+    if (typeof item === 'number' && !Number.isFinite(item)) throw new Error('non-finite value');
+    return item;
+  })));
+}
+
+export const digest = (content: string|Buffer) => createHash('sha256').update(content).digest('hex');
+
+function ordered(graph:Graph): Graph {
+  const sorted = <T>(list:T[], id:(record:T)=>string) => {
+    if (new Set(list.map(id)).size !== list.length) throw new Error('duplicate record');
+    return list.toSorted((a,b)=>id(a)<id(b)?-1:id(a)>id(b)?1:0);
+  };
+  return {...graph,entities:sorted(graph.entities,e=>e.id),relations:sorted(graph.relations,r=>r.id),
+    evidence:sorted(graph.evidence,r=>r.evidence.id)};
+}
+
+export function verify(expected:Graph, actual:Graph) {
+  if (actual.schema !== 1 || canonical(ordered(actual)) !== canonical(ordered(expected))) throw new Error('record mismatch');
+  const ids = new Set(actual.entities.map(e=>e.id));
+  const index = new Map(actual.evidence.map(r=>[r.evidence.id,r.evidence]));
+  for (const record of actual.evidence) {
+    const {evidence,hash} = record;
+    if (revision(evidence) !== hash) throw new Error('evidence hash mismatch');
+    if (actual.target !== 'research' && (!('publication' in record) || record.publication.record !== evidence.id ||
+      record.publication.revision !== hash || (actual.target==='prod' &&
+      (record.review?.revision !== hash || record.review?.record !== evidence.id)))) throw new Error('ineligible evidence');
+  }
+  function requireRefs(refs:readonly string[]) {
+    return refs.map(id => {
+      const record = index.get(id);
+      if (!record || !refs.length) throw new Error('missing evidence '+id);
+      return record;
+    });
+  }
+  for (const entity of actual.entities) {
+    if (!entity.attestations.length || requireRefs(entity.attestations).some(r=>r.subject.key !== entity.id && r.object?.key !== entity.id))
+      throw new Error('unattested entity '+entity.id);
+    for (const fact of entity.facts) {
+      if (fact.value == null || !fact.evidence.length || requireRefs(fact.evidence).some(r =>
+        r.subject.key !== entity.id || r.assertion.predicate !== fact.predicate)) throw new Error('invalid property '+fact.id);
+    }
+  }
+  for (const edge of actual.relations) {
+    if (!ids.has(edge.from) || !ids.has(edge.to) || !edge.evidence.length ||
+      requireRefs(edge.evidence).some(r=>r.subject.key!==edge.from || r.object?.key!==edge.to || r.assertion.predicate!==edge.kind))
+      throw new Error('invalid relation '+edge.id);
+    for (const fact of edge.qualifiers) {
+      if (fact.value == null || !fact.evidence.length) throw new Error('invalid qualifier '+fact.id);
+      requireRefs(fact.evidence);
+    }
+  }
+}
+
+function hashes(dir:string) {
+  return Object.fromEntries(readdirSync(dir).sort().map(name=>[name,digest(readFileSync(join(dir,name)))]));
+}
+
+export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
+  const graph = ordered(input);
+  verify(graph,graph);
+  const names = writers.map(w=>w.name).sort();
+  if (!names.length || names.some(n=>!/^[a-z]+$/.test(n)) || new Set(names).size !== names.length) throw new Error('invalid writers');
+  const identity = {schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
+    graphHash:digest(canonical(graph)),writers:names};
+  const build = digest(canonical(identity));
+  mkdirSync(root,{recursive:true});
+  const stage = mkdtempSync(join(root,'.stage-'));
+  const output = join(root,build);
+  try {
+    const artifacts:Record<string,Record<string,string>> = {};
+    for (const writer of writers) {
+      const dir = join(stage,writer.name);
+      mkdirSync(dir);
+      await writer.write(dir,structuredClone(graph),build);
+      verify(graph,writer.read(dir));
+      artifacts[writer.name] = hashes(dir);
+    }
+    const manifest = canonical({...identity,build,artifacts,counts:[graph.entities.length,graph.relations.length,graph.evidence.length]});
+    writeFileSync(join(stage,'manifest.json'),manifest);
+    if (!existsSync(output)) renameSync(stage,output);
+    else {
+      if (readFileSync(join(output,'manifest.json'),'utf8') !== manifest) throw new Error('manifest mismatch');
+      for (const name of names) if (canonical(hashes(join(output,name))) !== canonical(artifacts[name])) throw new Error('artifact mismatch');
+    }
+    const pointer = stage+'.pointer';
+    writeFileSync(pointer,build);
+    renameSync(pointer,join(root,'current'));
+    return build;
+  } finally {
+    rmSync(stage,{recursive:true,force:true});
+    rmSync(stage+'.pointer',{force:true});
+  }
+}

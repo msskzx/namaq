@@ -1,0 +1,72 @@
+import { revision } from '../../src/lib/knowledge/closure';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { canonical, packageGraph, verify, type Writer } from './package';
+import { peopleFixture, checkPilot } from './pilot';
+import { loadModel } from '../../src/lib/model/load';
+
+const graph = peopleFixture(loadModel('.'));
+it('rejects lost attribution, reversed passages, stripped diacritics and missing endpoints', () => {
+  checkPilot(graph);
+  const edited = structuredClone(graph);
+  edited.entities.pop();
+  expect(() => verify(graph,edited)).toThrow();
+  for (const modify of ['status','order','quote']) {
+    const changed = structuredClone(graph);
+    const claim = changed.evidence[0].evidence;
+    if (modify === 'status') claim.assertion.status = 'DISPUTED';
+    if (modify === 'order') claim.citations.reverse();
+    if (modify === 'quote') claim.citations[0].raw = claim.citations[0].raw.replace(/\p{M}/gu,'');
+    expect(() => verify(graph,changed)).toThrow();
+  }
+  expect(() => canonical({n:NaN})).toThrow();
+});
+it('stages every writer before switching the single pointer', async () => {
+  const root = mkdtempSync(join(tmpdir(),'graph-'));
+  const writer:Writer = {
+    name:'test', write(dir,data) {writeFileSync(join(dir,'records'),canonical(data));},
+    read(dir) {return JSON.parse(readFileSync(join(dir,'records'),'utf8'));},
+  };
+  try {
+    const build = await packageGraph(root,graph,[writer]);
+    expect(await packageGraph(root,graph,[writer])).toBe(build);
+    const broken = {...writer,name:'broken',write:()=>{ throw new Error('interrupted'); }};
+    await expect(packageGraph(root,graph,[writer,broken])).rejects.toThrow('interrupted');
+    expect(readFileSync(join(root,'current'),'utf8')).toBe(build);
+  } finally { rmSync(root,{recursive:true,force:true}); }
+});
+
+export function stressFixture() {
+  const test = structuredClone(graph);
+  const first = test.evidence[0].evidence;
+  first.statements[0].report.chain = {elements:[{kind:'GAP'},{narrator:'m,1',mode:[],modeKey:''}]};
+  test.evidence[0].hash = revision(first);
+  const other = structuredClone(first);
+  other.id = 'duplicate,"مُحَمَّد"\n|';
+  other.assertion.id = 'second';
+  other.assertion.status = 'DISPUTED';
+  test.evidence.push({evidence:other,hash:revision(other)});
+  test.relations.push({...test.relations[0],id:'parallel',evidence:[other.id]});
+  const entity = test.entities.find(e=>e.facts.length)!;
+  const source = test.evidence.find(r=>r.evidence.id===entity.facts[0].evidence[0])!.evidence;
+  for (const year of [60,61]) {
+    const claim = structuredClone(source);
+    claim.id = 'date-'+year;
+    claim.assertion.id = claim.id;
+    claim.assertion.predicate = 'died.year';
+    claim.assertion.value = {parsed:year,spans:claim.statements[0].statement.spans};
+    test.evidence.push({evidence:claim,hash:revision(claim)});
+    entity.facts.push({id:claim.id,predicate:'died.year',value:year,evidence:[claim.id]});
+  }
+  return test;
+}
+
+it('retains competing dates and parallel edges and detects changed chain order', () => {
+  const stress = stressFixture();
+  verify(stress,stress);
+  const copy = structuredClone(stress);
+  copy.evidence[0].evidence.statements[0].report.chain!.elements.reverse();
+  expect(()=>verify(stress,copy)).toThrow();
+});

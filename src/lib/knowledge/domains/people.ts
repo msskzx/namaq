@@ -2,7 +2,7 @@ import { predicateMetadata } from '../../glossary/generated';
 import { joinName } from '../../model/name';
 import type { WorkFolder } from '../../model/types';
 import { keyOf, type Evidence } from '../evidence';
-import type { Policy, Selected } from '../publication';
+import type { Policy } from '../publication';
 import { snapshot } from '../snapshot';
 import type { Entity, EvidenceRef, Relation } from '../types';
 
@@ -26,7 +26,7 @@ function propertyValue(evidence: Evidence) {
   return predicate === 'name.full' ? joinName(parts) : parts.join(' ');
 }
 
-export function peopleRecords(records: Selected[]) {
+export function peopleRecords<T extends {evidence:Evidence}>(records: T[]) {
   const entities = new Map<string,Entity>();
   const relations: Relation[] = [];
   function person(endpoint: Evidence['subject'], ref: string) {
