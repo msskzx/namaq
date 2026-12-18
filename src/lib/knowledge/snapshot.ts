@@ -1,0 +1,48 @@
+import { loadIdentities, loadTitles } from '../catalog/identity';
+import { eventSlugs } from '../catalog/loadCatalog';
+import { checkModel } from '../model/check';
+import { withModelDatabase } from '../model/database';
+import { checkInferences, loadInferences } from '../model/inference';
+import { loadModel } from '../model/load';
+import { unitLookup } from '../model/review';
+import { predicateMetadata } from '../glossary/generated';
+import { keyOf, resolveEvidence, UnresolvedMention, type Evidence } from './evidence';
+import { select, type Exclusion, type Policy } from './publication';
+import type { EvidenceRef } from './types';
+
+export async function validated<T>(project: (records: ReturnType<typeof loadModel>) => T) {
+  const folders = loadModel('.');
+  const events = await eventSlugs();
+  const issues = [...checkModel(folders,'.',events), ...checkInferences(folders,loadInferences('.'))];
+  if (issues.length) throw new Error(issues.join('\n'));
+  return withModelDatabase(folders,{agents:loadIdentities().values(), events, titles:loadTitles().keys()},
+    ({folders:checked}) => project(checked));
+}
+
+export function snapshot(folders: ReturnType<typeof loadModel>, refs: EvidenceRef[], policy:Policy) {
+  const lookup = unitLookup(folders);
+  const candidates: Evidence[] = [];
+  const excluded: Exclusion[] = [];
+  for (const ref of refs) {
+    const id = keyOf('assertion',ref.unit,ref.assertion);
+    const file = lookup(ref.unit)?.file;
+    const assertion = file?.assertions.find(a => a.id === ref.assertion);
+    if (!file || !assertion || assertion.predicate !== ref.predicate) throw new Error('invalid assertion reference '+id);
+    if (assertion.status === 'REJECTED' || assertion.status === 'LEGACY') {
+      excluded.push({id,reason:assertion.status === 'REJECTED' ? 'rejected' : 'legacy'});
+      continue;
+    }
+    if (predicateMetadata[assertion.predicate].shape === 'reserved') {
+      excluded.push({id,reason:'reserved'});
+      continue;
+    }
+    try {
+      candidates.push(resolveEvidence(ref,lookup));
+    } catch (error) {
+      if (!(error instanceof UnresolvedMention)) throw error;
+      excluded.push({id,reason:error.reason});
+    }
+  }
+  const selection = select(candidates,policy);
+  return structuredClone({...selection, excluded:[...excluded,...selection.excluded]});
+}

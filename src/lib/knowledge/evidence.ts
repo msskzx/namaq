@@ -44,6 +44,12 @@ export function citation(lookup: UnitLookup, owner: string, ref: string, root = 
   }
 }
 
+export class UnresolvedMention extends Error {
+  constructor(path:string, readonly reason:'missing attestation'|'unresolved') {
+    super(reason+' '+path);
+  }
+}
+
 export function attestation(lookup: UnitLookup, unit: string, id: string, root = '.', expectedKey?: string) {
   const file = lookup(unit)?.file;
   const path = unit+'#'+id;
@@ -54,10 +60,12 @@ export function attestation(lookup: UnitLookup, unit: string, id: string, root =
   if (!needle || mention.occurrence >= quote.rendered.split(needle).length) throw new Error('missing mention '+path);
   const candidates = file.identifications.filter(i => i.mention === id);
   const standing = candidates.length ? undefined : standingAgent(mention.exact);
-  const identification = standing ? undefined : one(candidates.filter(i => i.status !== 'REJECTED'),path);
+  const usable = candidates.filter(i => i.status !== 'REJECTED');
+  if (!standing && usable.length !== 1) throw new UnresolvedMention(path,'unresolved');
+  const identification = standing ? undefined : usable[0];
   const agent = standing ?? identification?.agent;
   const event = identification?.event;
-  if (!!agent === !!event || (!standing && !identification?.basis.length)) throw new Error('missing or ambiguous basis '+path);
+  if (!!agent === !!event || (!standing && !identification?.basis.length)) throw new UnresolvedMention(path,'missing attestation');
   const key = agent ? keyOf('PERSON',agent) : keyOf('EVENT',event!);
   if (expectedKey !== undefined && key !== expectedKey) throw new Error('wrong identity '+path);
   return { id:keyOf('mention',unit,id), key, mention, quote, identification, standing,
