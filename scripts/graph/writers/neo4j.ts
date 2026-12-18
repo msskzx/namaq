@@ -71,8 +71,9 @@ export const neo4jWriter:Writer = {
     }
     writeFileSync(join(dir,'import.cypher'),imports(labels,types,build));
   },
-  read(dir):Graph {
-    const {header} = JSON.parse(readFileSync(join(dir,'header.json'),'utf8'));
+  read(dir,expectedBuild):Graph {
+    const {header,build} = JSON.parse(readFileSync(join(dir,'header.json'),'utf8'));
+    if (expectedBuild && build !== expectedBuild) throw new Error('build mismatch');
     return {
       ...header,
       entities:rows(dir,'entities',columns.entities).map(r=>({id:r.id,kind:r.kind,

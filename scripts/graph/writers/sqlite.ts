@@ -63,9 +63,10 @@ export const sqliteWriter:Writer = {
       db.exec('COMMIT');
     } finally { db.close(); }
   },
-  read(dir) {
+  read(dir,expectedBuild) {
     const db = new DatabaseSync(join(dir,'content.sqlite'),{readOnly:true});
     try {
+      if (expectedBuild && db.prepare('SELECT build FROM metadata').get()?.build !== expectedBuild) throw new Error('build mismatch');
       if (db.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
         db.prepare('PRAGMA foreign_key_check').all().length) throw new Error('invalid SQLite graph');
       const refs = (column:'subject'|'edge'|'property',id:string) => {

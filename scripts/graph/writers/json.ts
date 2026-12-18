@@ -16,8 +16,10 @@ export const jsonWriter:Writer = {
     }
     for (const name of names) appendFileSync(join(dir,name+'.json'),']\n');
   },
-  read(dir) {
+  read(dir,expectedBuild) {
     const read = (name:string) => JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
-    return {...read('header').header,entities:read('entities'),relations:read('relations'),evidence:read('evidence')};
+    const {header,build} = read('header');
+    if (expectedBuild && build !== expectedBuild) throw new Error('build mismatch');
+    return {...header,entities:read('entities'),relations:read('relations'),evidence:read('evidence')};
   },
 };

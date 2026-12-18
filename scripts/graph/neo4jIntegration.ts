@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import assert from 'node:assert/strict';
-import { canonical, neo4jImage as image } from './package';
+import { canonical, openPackage, neo4jImage as image } from './package';
 import { checkPilot } from './pilot';
 import { neo4jWriter } from './writers/neo4j';
 
@@ -12,9 +12,8 @@ const literal = (value:string)=>JSON.stringify(value);
 
 async function integration() {
   const root = '.cache/graph/research/people';
-  const build = readFileSync(join(root,'current'),'utf8');
+  const {build,graph} = openPackage(root,neo4jWriter,'research');
   const dir = join(root,build,'neo4j');
-  const graph = neo4jWriter.read(dir);
   checkPilot(graph);
   const container = docker(['run','--rm','-d','--network','none','--hostname','localhost',
     '-e','NEO4J_AUTH=none','-e','NEO4J_server_memory_heap_initial__size=256m',

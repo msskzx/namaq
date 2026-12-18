@@ -33,7 +33,7 @@ function* batches(graph: Graph): Generator<Batch> {
 export interface Writer {
   name:string;
   write(dir:string, header:Header, build:string, stream:Iterable<Batch>):void | Promise<void>;
-  read(dir:string):Graph;
+  read(dir:string, expectedBuild?:string):Graph;
 }
 
 export function canonical(value: unknown) {
@@ -122,7 +122,7 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
       mkdirSync(dir);
       const {schema,projection,target} = graph;
       await writer.write(dir,{schema,projection,target},build,batches(graph));
-      verify(graph,writer.read(dir));
+      verify(graph,writer.read(dir,build));
       artifacts[writer.name] = hashes(dir);
     }
     const manifest = canonical({...identity,build,artifacts,counts:[graph.entities.length,graph.relations.length,graph.evidence.length]});
@@ -130,8 +130,8 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
     if (!existsSync(output)) renameSync(stage,output);
     else {
       if (readFileSync(join(output,'manifest.json'),'utf8') !== manifest) throw new Error('manifest mismatch');
-      for (const name of names) if (canonical(hashes(join(output,name))) !== canonical(artifacts[name])) throw new Error('artifact mismatch');
     }
+    for (const name of names) if (canonical(hashes(join(output,name))) !== canonical(artifacts[name])) throw new Error('artifact mismatch');
     const pointer = stage+'.pointer';
     writeFileSync(pointer,build);
     renameSync(pointer,join(root,'current'));
@@ -140,4 +140,26 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
     rmSync(stage,{recursive:true,force:true});
     rmSync(stage+'.pointer',{force:true});
   }
+}
+
+export function openPackage(root:string,writer:Writer,target:Graph['target']) {
+  const build = readFileSync(join(root,'current'),'utf8');
+  if (!/^[0-9a-f]{64}$/.test(build)) throw new Error('invalid pointer');
+  const dir = join(root,build);
+  const {artifacts,counts,build:recorded,...identity} = JSON.parse(readFileSync(join(dir,'manifest.json'),'utf8'));
+  const names = Object.keys(artifacts).sort();
+  if (build !== recorded || digest(canonical(identity)) !== build || identity.formatRevision !== 4 ||
+      !names.includes(writer.name) || canonical(identity.writers) !== canonical(names) || identity.target !== target)
+    throw new Error('package mismatch');
+  for (const name of names) {
+    if (!/^[a-z][a-z0-9]*$/.test(name) || canonical(hashes(join(dir,name))) !== canonical(artifacts[name]))
+      throw new Error('artifact mismatch');
+  }
+  const graph = writer.read(join(dir,writer.name),build);
+  if (graph.target !== target || graph.projection !== identity.projection || graph.schema !== identity.schema ||
+      digest(canonical(ordered(graph))) !== identity.graphHash ||
+      canonical([graph.entities.length,graph.relations.length,graph.evidence.length]) !== canonical(counts))
+    throw new Error('snapshot mismatch');
+  verify(graph,graph);
+  return {graph,build};
 }
