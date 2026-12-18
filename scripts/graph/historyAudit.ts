@@ -1,3 +1,4 @@
+import { selectedViews } from '../../src/lib/model/views';
 import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import { unitLookup } from '../../src/lib/model/review';
 import { historyRecords,historyRefs,location } from '../../src/lib/knowledge/domains/history';
@@ -11,7 +12,7 @@ export async function historyPilot() {
   const battles = new Set(catalog.battles.map(b=>b.slug));
   const model = new Set<string>();
   const excluded:{ref:string;reason:string}[] = [];
-  const graph = await validated(folders=>{
+  const graph = await validated((folders,db)=>{
     const lookup = unitLookup(folders);
     const records = historyRefs(folders).flatMap(ref=>{
       const status = lookup(ref.unit)!.file.assertions.find(a=>a.id===ref.assertion)!.status;
@@ -22,15 +23,16 @@ export async function historyPilot() {
       if (status==='REJECTED' || status==='LEGACY') return skip(status);
       try {
         const evidence = resolveEvidence(ref,lookup);
-        const event = evidence.object!.identification!.event!;
-        if (battles.has(event)) model.add(keyOf(ref.predicate,evidence.subject.standing??evidence.subject.identification!.agent!,event));
         return [{evidence,hash:revision(evidence)}];
       } catch (err) {
         if (err instanceof UnresolvedMention) return skip(err.reason);
         throw err;
       }
     });
-    return historyRecords(records);
+    const rows = selectedViews(db,records.map(r=>r.evidence)).roster;
+    const index = new Map(records.map(r=>[r.evidence.id,r]));
+    for (const row of rows) if (battles.has(String(row.target))) model.add(keyOf(String(row.kind),String(row.source),String(row.target)));
+    return historyRecords(rows.map(row=>index.get(String(row.id))!));
   });
   const missing = (a:Set<string>,b:Set<string>)=>[...a].filter(id=>!b.has(id)).sort();
   const catalogOnly = missing(roster,model);

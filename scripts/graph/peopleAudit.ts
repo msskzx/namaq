@@ -1,3 +1,4 @@
+import { selectedViews } from '../../src/lib/model/views';
 import { readFileSync } from 'node:fs';
 import type { AppPerson } from '../../shared/tarajim';
 import { peopleGraph, type TieKind } from '../../shared/tarajimGraph';
@@ -30,7 +31,8 @@ export async function auditPeople() {
   const source = new Set<string>();
   const excluded:Record<string,string[]> = {};
   let claims = 0;
-  await validated(folders => {
+  await validated((folders,db) => {
+    const records = [];
     const lookup = unitLookup(folders);
     for (const ref of peopleRefs(folders)) {
       const a = lookup(ref.unit)!.file.assertions.find(a => a.id === ref.assertion)!;
@@ -42,14 +44,15 @@ export async function auditPeople() {
       }
       try {
         const edge = resolveEvidence(ref,lookup);
-        const slug = (end:typeof edge.subject) => end.standing ?? end.identification!.agent!;
-        source.add(pair(a.predicate,slug(edge.subject),slug(edge.object!)));
+        records.push(edge);
         claims++;
       } catch (err) {
         if (!(err instanceof UnresolvedMention)) throw err;
         skip(err.reason);
       }
     }
+    for (const row of selectedViews(db,records).links)
+      source.add(pair(String(row.kind),String(row.source),String(row.target)));
   });
   const difference = (a:Set<string>,b:Set<string>) => [...a].filter(key => !b.has(key)).sort();
   return { claims, distinct:source.size, displayed:shown.size, inverse, excluded,

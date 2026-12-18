@@ -149,7 +149,7 @@ const PAGES_A_LEAD_RUNS = 2;
 const SAHIH_PREDICATES = new Set<ProfileEntry['predicate']>(['virtue', 'REVEALED_ABOUT', 'ABOUT_AYAH']);
 
 // see docs/person-ties.md
-export function cousinSide(entry: ProfileEntry, own: boolean): Pick<PersonLink, 'kin'> {
+export function cousinSide(entry: Pick<ProfileEntry,'word'>, own: boolean): Pick<PersonLink, 'kin'> {
   if (!entry.word) return {};
   const base: CousinSide = entry.word.kind === 'IBN_AMMA' || entry.word.kind === 'BINT_AMMA' ? 'amma' : 'amm';
   const ofLinked = own === (entry.word.of === 'object');
