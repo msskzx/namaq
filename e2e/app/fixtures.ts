@@ -269,3 +269,9 @@ export const named = (text: string, whole = true) => {
 
 /** Only what the shown page holds: a pager keeps the pages beside it drawn, hidden from VoiceOver (R0078). */
 export const shown = (target: Locator) => target.and(target.page().locator(':not([aria-hidden="true"] *)'));
+
+// What a finger could scroll inside `target`: a box that lets its overflow scroll and holds more than it shows.
+export const scrollersIn = (target: Locator) => target.evaluate(root => [root, ...root.querySelectorAll('*')].filter(node => {
+  const { overflowY } = getComputedStyle(node);
+  return (overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 1;
+}).length);

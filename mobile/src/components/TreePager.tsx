@@ -318,7 +318,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
             return (
             <View key={pieces[at].id} style={{ position: 'absolute', top: 0, left: -at * view.width, width: view.width, height: view.height, backgroundColor: palette.paper }}>
               {atMode === 'matrix'
-                ? <MatrixCard key={String(atAround)} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} top={room} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom} strip={tools || undefined}
+                ? <MatrixCard key={String(atAround)} capped={!!embedded} presentation={cardOf(pieces[at], list).presentation} palette={palette} view={view} top={room} bottom={bottom} lane={at === index ? lane : undefined} around={atAround} onTap={tap} onMove={move} footer={footer} pinFooter={!!embedded?.ayatRoom} strip={tools || undefined}
                   onFit={at === index ? embedded?.onFit : undefined}
                   growth={current && growth.studio && growth.kind === 'read' ? { now: growth.now } : undefined}
                   reading={current && growth.studio && growth.kind === 'read'} onScroll={current && !embedded ? shrink : undefined}

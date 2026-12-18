@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react';
-import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Text } from '@/ui/Text';
 import { readAyah } from '@/lib/openReader';
 import { Gesture, GestureDetector, ScrollView, type GestureType } from 'react-native-gesture-handler';
@@ -16,13 +16,15 @@ import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import IconButton from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
-import { useInsideCard } from '@/ui/Card';
+import { CARD_FADE, useInsideCard } from '@/ui/Card';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useTabSwipeHold } from '@/ui/TabSwipe';
+import { FadeEdge } from '@/ui/FadeCut';
 
 type Props = {
+  capped?: boolean;
   onFit?: OnFit;
   presentation: Presentation; palette: Palette; view: Size; lane?: Lane; around: boolean; onTap: (ayahKeys: string[] | null) => void; onMove: () => void;
   footer?: React.ReactNode;
@@ -138,7 +140,7 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
   );
 }
 
-export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, alongside, note, badge, below, strip, head, after, onScroll, top = 0, bottom = 0 }: Props) {
+export default function MatrixCard({ capped = false, onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, alongside, note, badge, below, strip, head, after, onScroll, top = 0, bottom = 0 }: Props) {
   const matrix = useMemo(() => matrixOf(presentation, around), [presentation, around]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
@@ -212,6 +214,11 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
   useAdjustOn([presentation], () => setLit(null));
   const light: Light = { lit, onWord: link => setLit(current => (current === link ? null : link)) };
   const fit = useFitReport(onFit);
+  const [tall, setTall] = useState({ frame: 0, content: 0 });
+  const sized = {
+    onLayout: (event: LayoutChangeEvent) => { fit.onLayout?.(event); const frame = event.nativeEvent.layout.height; setTall(old => (old.frame === frame ? old : { ...old, frame })); },
+    onContentSizeChange: (width: number, content: number) => { fit.onContentSizeChange?.(width, content); setTall(old => (old.content === content ? old : { ...old, content })); },
+  };
   const hold = useTabSwipeHold();
 
   if (alongside) pan.simultaneousWithExternalGesture(alongside);
@@ -219,7 +226,8 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
     <GestureDetector gesture={hold ? Gesture.Simultaneous(pan, hold) : pan}>
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
         <View style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, overflow: 'hidden', ...CARD } : { flex: 1 }}>
-        <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
+        <View style={{ flex: 1 }}>
+        <ScrollView {...sized} scrollEnabled={!capped} nestedScrollEnabled={!capped} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           {head}
           <Animated.View collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (
@@ -244,6 +252,8 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
           {!pinFooter && footer}
           {!pinFooter && after}
         </ScrollView>
+        {capped && tall.content > tall.frame + 1 && <FadeEdge height={CARD_FADE} palette={palette} />}
+        </View>
         {pinFooter && !inside && strip && <View style={{ direction: 'rtl' }}>{strip}</View>}
         </View>
         {pinFooter && footer}

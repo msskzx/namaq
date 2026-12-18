@@ -1,4 +1,4 @@
-import { expect, open, shown, swipePager, test } from './fixtures';
+import { expect, open, scrollersIn, shown, swipePager, test } from './fixtures';
 import { dark, light } from '../../mobile/src/lib/palette';
 import { nowPage } from '../../mobile/src/lib/later';
 import { CARD_CAP_SHARE } from '../../shared/homeFeed';
@@ -242,4 +242,41 @@ test('a sideways swipe on the ayah page turns to the next ayah, across the end o
   await expect(page.getByLabel(`افتح ${S(3)} ١ في المصحف`)).toBeVisible();
   await swipePager(page, -1);
   await expect(page).toHaveURL(/key=2(%3A|:)286(&|$)/);
+});
+
+// «معانيها في القرآن» on the word page (owner, 2026-12-18): Ibn Qutaybah's meanings of the word, one place at a time behind
+// its chip, in a card that stops at 2/3 of the screen; «افتح» takes the picked place to the mushaf. «زوج» has the most places.
+test('«معانيها في القرآن» shows one place at a time and stops at the cap', async ({ page }) => {
+  await open(page, '/word?ids=141');
+  const head = page.getByRole('heading', { name: 'معانيها في القرآن', exact: true });
+  await head.scrollIntoViewIfNeeded();
+  const card = page.getByTestId('feed-card').filter({ has: page.getByRole('tablist', { name: 'مواضع معانيها' }) }).first();
+  const places = card.getByRole('tab');
+  await expect.poll(() => places.count()).toBeGreaterThan(1);
+  const box = await card.boundingBox();
+  expect(box!.height).toBeLessThanOrEqual(page.viewportSize()!.height * CARD_CAP_SHARE + 40);
+  expect(await scrollersIn(card)).toBe(0);
+  const last = places.last();
+  await last.click();
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+  const place = (await last.textContent())!.replace(/\s*\(.*\)$/, '').trim();
+  await expect(card.getByText(new RegExp(`^${place} · معناها:`))).toBeVisible();
+});
+
+// A card never scrolls inside (owner, 2026-12-18): «فبأي آلاء ربكما تكذبان» stands in 31 places, more than its tree card
+// holds, so its matrix stops at the cap and fades, and «افتح متشابهات الآية» leads to the rest.
+test('a tree card on the ayah page scrolls nothing inside it, as its matrix or as its tree', async ({ page }) => {
+  await open(page, '/ayah?key=55:13');
+  const opens = page.getByRole('button', { name: 'افتح متشابهات الآية' });
+  await opens.first().scrollIntoViewIfNeeded();
+  const post = opens.first().locator('xpath=ancestor::div[.//*[@role="heading"][normalize-space()="المتشابهات"]][1]');
+  await expect(post.getByRole('heading', { name: 'المتشابهات', exact: true })).toBeVisible();
+  const box = await post.boundingBox();
+  expect(box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  await expect.poll(() => scrollersIn(post)).toBe(0);
+  const tree = post.getByRole('button', { name: 'عرض الشجرة' });
+  if (await tree.count()) {
+    await tree.click();
+    await expect.poll(() => scrollersIn(post)).toBe(0);
+  }
 });

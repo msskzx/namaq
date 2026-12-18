@@ -245,7 +245,7 @@ export default function TreeCard({ piece, list, palette, view: full, lane, aroun
   const ayahCard = fixed && (
     <GestureDetector gesture={hold ? Gesture.Simultaneous(cardSwipe, hold) : cardSwipe} touchAction="pan-y">
     <View style={{ position: 'absolute', left: 0, right: 0, top: head + view.height + toolsRoom + footHeight + AYAH_GAP, direction: 'ltr', opacity: content ? 1 : 0 }}>
-      <PathAyat ayahKeys={readKeys} presentation={card.presentation} width={full.width} palette={palette} maxHeight={(ayatRoom?.height ?? room) - AYAH_GAP - 8} onContent={setAyatHeight} shown={shownWords} around={around} reading={touring ? growth!.now : undefined} />
+      <PathAyat capped={framed} ayahKeys={readKeys} presentation={card.presentation} width={full.width} palette={palette} maxHeight={(ayatRoom?.height ?? room) - AYAH_GAP - 8} onContent={setAyatHeight} shown={shownWords} around={around} reading={touring ? growth!.now : undefined} />
     </View>
     </GestureDetector>
   );
