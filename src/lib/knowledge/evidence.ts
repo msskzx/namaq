@@ -1,0 +1,95 @@
+import { matchForm } from '../model/span';
+import { createHash } from 'node:crypto';
+import { loadSourceManifest, sourcesRoot } from '../history/sourceStore';
+import { standingAgent } from '../model/referents';
+import { splitRef } from '../model/refs';
+import { locateSpanRecord } from '../model/render';
+import { closureOf, type UnitLookup } from '../model/review';
+import type { EvidenceRef } from './types';
+
+export const keyOf = (...parts: string[]) => JSON.stringify(parts);
+const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+
+function one<T>(items: T[], path: string): T {
+  if (items.length !== 1) throw new Error(path+' expected one record, found '+items.length);
+  return items[0];
+}
+
+export function citation(lookup: UnitLookup, owner: string, ref: string, root = '.') {
+  const {unit = owner,span} = splitRef(ref);
+  const target = lookup(unit);
+  const path = owner+' → '+unit+'#'+span;
+  if (!target) throw new Error('unknown unit '+path);
+  const {folder,file} = target;
+  const selector = one(file.spans.filter(s => s.id === span),path);
+  const {edition,volume,page,layer} = selector;
+  const printing = one(folder.editions.filter(e => e.slug === edition && e.work === folder.work.slug),path+' '+edition);
+  const witness = one(folder.witnesses.filter(w => w.edition === edition),path+' witness');
+  try {
+    const source = loadSourceManifest(root,witness.slug);
+    const hit = locateSpanRecord(folder,selector,root);
+    const hadith = /^h\d+$/.test(page) && ['sahih-al-bukhari','sahih-muslim'].includes(witness.slug);
+    const filePath = hadith ? 'data/hadith/sahih/'+witness.slug.replace('sahih-al-','').replace('sahih-','')+'.json'
+      : [sourcesRoot,witness.slug,'v'+volume,page+(layer === 'MAIN' ? '.md':'.notes.md')].join('/');
+    return {
+      id:keyOf('span',unit,span), unit, selector, work:folder.work, printing, witness, volume, page, layer,
+      source:{ title:source.title, author:source.author, publisher:source.publisher, host:source.digitalHost,
+        url:source.url, filePath, retrievedAt:'retrievedAt' in source ? source.retrievedAt : null },
+      pageHash:sha(hit.body), anchor:keyOf(hit.key,String(hit.start),String(hit.end)),
+      raw:hit.body.slice(hit.start,hit.end), rendered:hit.text,
+    };
+  } catch (error) {
+    throw new Error(path+' '+witness.slug+' '+volume+'/'+page+' '+layer+' '+String(error));
+  }
+}
+
+export function attestation(lookup: UnitLookup, unit: string, id: string, root = '.') {
+  const file = lookup(unit)?.file;
+  const path = unit+'#'+id;
+  if (!file) throw new Error('unknown unit '+path);
+  const mention = one(file.mentions.filter(m => m.id === id),path);
+  const quote = citation(lookup,unit,mention.parent,root);
+  const needle = matchForm(mention.exact);
+  if (!needle || mention.occurrence >= quote.rendered.split(needle).length) throw new Error('missing mention '+path);
+  const candidates = file.identifications.filter(i => i.mention === id);
+  const standing = candidates.length ? undefined : standingAgent(mention.exact);
+  const identification = standing ? undefined : one(candidates.filter(i => i.status !== 'REJECTED'),path);
+  const agent = standing ?? identification?.agent;
+  const event = identification?.event;
+  if (!!agent === !!event || (!standing && !identification?.basis.length)) throw new Error('missing or ambiguous basis '+path);
+  const key = agent ? keyOf('PERSON',agent) : keyOf('EVENT',event!);
+  return { id:keyOf('mention',unit,id), key, mention, quote, identification, standing,
+    basis:identification?.basis.map(b => citation(lookup,unit,b.span,root)) ?? [] };
+}
+
+export function resolveEvidence(ref: EvidenceRef, lookup: UnitLookup, root = '.') {
+  const {unit} = ref;
+  const file = lookup(unit)?.file;
+  const path = unit+'#'+ref.assertion;
+  if (!file) throw new Error('unknown unit '+path);
+  const assertion = one(file.assertions.filter(a => a.id === ref.assertion),path);
+  if (assertion.status === 'REJECTED' || !assertion.restsOn.length) throw new Error('unsupported assertion '+path);
+  const subject = attestation(lookup,unit,assertion.subject,root);
+  const value = assertion.value;
+  const object = 'object' in value ? attestation(lookup,unit,value.object,root) : undefined;
+  if ((ref.from && ref.from !== subject.key) || (ref.to && ref.to !== object?.key)) throw new Error('wrong endpoint '+path);
+  const quote = (id: string) => citation(lookup,unit,id,root);
+  const statements = assertion.restsOn.map(id => {
+    const statement = one(file.statements.filter(s => s.id === id),path+' statement '+id);
+    const report = one(file.reports.filter(r => r.id === statement.report),path+' report '+statement.report);
+    if (!statement.spans.length || report.unit !== unit) throw new Error('invalid statement '+path+' '+id);
+    return { statement, report, quotes:statement.spans.map(quote) };
+  });
+  const closure = closureOf(file,assertion,[],lookup);
+  const refs = new Set(closure.spans.map(s => s.id));
+  if ('parsed' in value && value.decadeFrom) refs.add(value.decadeFrom);
+  if ('object' in value && value.word) refs.add(value.word.span);
+  for (const i of closure.identifications) for (const b of i.basis) refs.add(b.span);
+  const citations = [...refs].map(quote);
+  for (const link of closure.foreign) for (const span of link.linkSpans) citations.push(citation(lookup,link.unit,span.id,root));
+  return { id:keyOf('assertion',unit,assertion.id), unit:file.unit, assertion, subject, object, statements,
+    mentions:closure.mentions, identifications:closure.identifications, standing:closure.standing,
+    foreignLinks:closure.foreign.map(f => ({unit:f.unit,links:f.links})), citations };
+}
+
+export type Evidence = ReturnType<typeof resolveEvidence>;
