@@ -214,7 +214,7 @@
  },
  {
   "file": "mobile/src/components/BalaghaTerm.tsx",
-  "line": 64,
+  "line": 63,
   "owner": "TermExampleCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",
@@ -227,7 +227,7 @@
  },
  {
   "file": "mobile/src/components/BalaghaTerm.tsx",
-  "line": 69,
+  "line": 68,
   "owner": "TermExampleCard",
   "key": "onPress",
   "label": null,
@@ -3877,17 +3877,6 @@
    "الاختبار",
    "العلم"
   ]
- },
- {
-  "file": "mobile/src/components/quran/text/LitAyat.tsx",
-  "line": 34,
-  "owner": "RunHead",
-  "key": "onPress",
-  "label": "افتح ‹› في المصحف",
-  "how": "inTab",
-  "route": "/mushaf",
-  "opens": "المصحف عند آية",
-  "on": "every screen"
  },
  {
   "file": "mobile/src/components/scenes/RahmanPage.tsx",

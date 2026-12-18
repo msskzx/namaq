@@ -4,9 +4,7 @@ import { ayahRuns } from '@shared/quran/ayahRuns';
 import { placesLabel } from '@shared/quran/branches';
 import type { Palette } from '@/lib/theme';
 import { surahNames } from '@/lib/branches';
-import { openMushaf } from '@/lib/ways';
-import { useLinked } from '@/lib/linksOff';
-import Chip from '@/ui/Chip';
+import { Text } from '@/ui/Text';
 import AyahFlow, { AyahWords } from './AyahFlow';
 import type { AyahMenuKeys } from '@/ui/AyahMenuPress';
 
@@ -26,14 +24,7 @@ function Flow({ ayat, menu, palette }: { ayat: LitAyah[]; menu: AyahMenuKeys; pa
 }
 
 function RunHead({ keys, palette }: { keys: string[]; palette: Palette }) {
-  const linked = useLinked();
-  const name = placesLabel(keys, surahNames);
-  return (
-    <View style={{ flexDirection: 'row' }}>
-      <Chip small label={name} on={false} palette={palette} role={linked ? 'button' : 'text'}
-        accessibilityLabel={linked ? `افتح ${name} في المصحف` : name} onPress={linked ? () => openMushaf(keys[0]) : undefined} />
-    </View>
-  );
+  return <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{placesLabel(keys, surahNames)}</Text>;
 }
 
 export default function LitAyat({ ayat, menu, palette }: { ayat: LitAyah[];
