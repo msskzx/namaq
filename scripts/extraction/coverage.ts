@@ -1,3 +1,6 @@
+import { loadModel } from '../../src/lib/model/load';
+import { unitLookup } from '../../src/lib/model/review';
+import { resolveEvidence,UnresolvedMention,keyOf } from '../../src/lib/knowledge/evidence';
 import { inventory,progress } from './pages';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -23,7 +26,7 @@ export function coverage(work:Work[],runs:Run[]) {
 const outcome = z.enum(['found','absent','unsupported','failed','ambiguous']);
 const text = z.string().min(1);
 const ledger = z.strictObject({
-  intervals:z.array(z.strictObject({key:text,hash:text,from:z.number().int(),to:z.number().int(),outcome})),
+  intervals:z.array(z.strictObject({work:text.optional(),key:text,hash:text,from:z.number().int(),to:z.number().int(),outcome})),
   runs:z.array(z.strictObject({unit:text,predicate:text,source:text,witness:text,dependencies:text,definition:text,
     extractor:text,range:z.literal('whole-unit'),id:text,outcome,evidence:z.array(text),complete:z.boolean()})),
 });
@@ -34,6 +37,37 @@ export function readingLog(input:unknown) {
   return log;
 }
 
+export function confirmedRuns(work:Work[],log:ReturnType<typeof readingLog>,pages:ReturnType<typeof inventory>['pages']) {
+  if (!log.runs.length) return [];
+  const current = new Set(work.map(w=>w.id));
+  const lookup = unitLookup(loadModel('.'));
+  const source = new Map(pages.map(p=>[p.key,p]));
+  return log.runs.map(run=>{
+    if (!current.has(run.id) || !run.complete || !['found','absent'].includes(run.outcome)) return run;
+    const incomplete = {...run,complete:false};
+    const context = lookup(run.unit);
+    if (!context) return incomplete;
+    const {file,folder} = context;
+    const keys = new Set(file.spans.map(s=>{
+      const witness = folder.witnesses.find(w=>w.edition===s.edition)!;
+      return 'data/history/sources/'+witness.slug+'/v'+s.volume+'/'+s.page+(s.layer==='MAIN'?'.md':'.notes.md');
+    }));
+    const required = [...keys].flatMap(k=>source.get(k)??[]);
+    const intervals = log.intervals.filter(i=>i.work===run.id);
+    if (required.length!==keys.size || !progress(required,intervals).complete) return incomplete;
+    const claims = file.assertions.filter(a=>a.predicate===run.predicate && a.status!=='REJECTED');
+    if (run.outcome==='absent') return claims.length ? incomplete : run;
+    const ids = new Set(run.evidence);
+    if (!claims.length || ids.size!==claims.length || ids.size!==run.evidence.length) return incomplete;
+    for (const a of claims) {
+      if (a.status==='LEGACY' || !ids.has(keyOf('assertion',run.unit,a.id))) return incomplete;
+      try {resolveEvidence({unit:run.unit,assertion:a.id,predicate:a.predicate},lookup);}
+      catch (err) {if (err instanceof UnresolvedMention) return incomplete;throw err;}
+    }
+    return run;
+  });
+}
+
 if (process.argv[1]?.endsWith('/coverage.ts')) {
   const path = process.argv.slice(2).find(arg=>arg.startsWith('--ledger='))?.slice(9);
   const log = readingLog(path ? JSON.parse(readFileSync(path,'utf8')) : {runs:[],intervals:[]});
@@ -41,6 +75,6 @@ if (process.argv[1]?.endsWith('/coverage.ts')) {
   const excluded = loadGlossary().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
   const {pages,missing,unmapped,...scope} = inventory();
   const details = process.argv.includes('--details');
-  console.log(JSON.stringify({...coverage(work,log.runs),excluded,pages:progress(pages,log.intervals),...(details && {pageIndex:pages}),...scope,
+  console.log(JSON.stringify({...coverage(work,confirmedRuns(work,log,pages)),excluded,pages:progress(pages,log.intervals),...(details && {pageIndex:pages}),...scope,
     missing:details?missing:missing.length,unmapped:details?unmapped:unmapped.length},null,2));
 }
