@@ -200,3 +200,4 @@ counts for neither.
 | [R0085](R0085-ios-hides-tabs-the-web-build-keeps.md) | iOS hides the tabs the web build keeps drawn | challenge | open |
 | [R0086](R0086-measure-fixed-width-pages-at-build-time.md) | Measure fixed-width pages at build time, not on the reader's phone | challenge | solved |
 | [R0087](R0087-ios-clips-marks-past-the-text-box.md) | iOS draws a text only inside its own box, so Arabic marks past the line box are cut | challenge | solved |
+| [R0088](R0088-ease-a-folded-box-from-its-own-height-not-from-zero.md) | A folded box that is pinned at height 0 never opens on iPhone | challenge | solved |
