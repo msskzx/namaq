@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
-import { CalendarDays, ChevronLeft, Link2, MapPin, Network } from 'lucide-react-native';
+import { CalendarDays, ChevronLeft, Link2, MapPin } from 'lucide-react-native';
 import { ayatByQuote, factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
 import { surahName } from '@shared/quran/surahNames';
 import { num } from '@shared/quran/arabicNumber';
@@ -384,7 +384,6 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
         above={<Tabs palette={palette} label="كيف تُعرض الصلات" value={tiesView} onChange={setTiesView} options={DRAWING_OR_TEXT} />}
         row={linked && <>
           <OpenButton label={f ? 'افتح صلاتها' : 'افتح صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
-          <IconButton name="النسب" Icon={Network} label="النسب" onPress={() => goTo({ pathname: '/nasab', params: { slug: person.slug } })} />
           <IconButton name={f ? 'صلتها بـ…' : 'صلته بـ…'} Icon={Link2} label={f ? 'صلتها بشخص آخر' : 'صلته بشخص آخر'} onPress={() => goTo({ pathname: '/between', params: { slugs: person.slug } })} />
         </>}>
         {tiesView === 'drawing'

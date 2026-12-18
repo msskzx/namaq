@@ -262,12 +262,10 @@ test('the person page gives his nasab, draws his life and his ties', async ({ pa
   await expect(page.getByRole('dialog').getByRole('button', { name: 'رسول الله ﷺ' })).toBeVisible();
   await expect(page.getByPlaceholder('ابحث باسم أو كنية أو لقب')).not.toBeFocused();
   await page.goBack();
-  // The top bar holds only «رجوع» (owner, 2026-12-06); the ties row opens his tree, with no search over it (owner, 2026-12-04).
+  // The top bar holds only «رجوع» (owner, 2026-12-06); the tree opens from the top card alone, not again from the ties row
+  // (owner, 2026-12-18).
   await expect(page.getByRole('button', { name: 'شجرة النسب' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'النسب', exact: true }).click();
-  await expect(page).toHaveURL(/\/nasab\?slug=az-zubayr-ibn-al-awwam$/);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.goBack();
+  await expect(page.getByRole('button', { name: 'النسب', exact: true })).toHaveCount(0);
   // His ties round him: his mother opens her own page.
   await expect(page.getByRole('link', { name: loose(/^أمه: صفية/) })).toBeVisible();
   // His life on the year ruler, one year at a time (owner, 2026-12-04, #1393): year 36 holds the battle of the Camel and not

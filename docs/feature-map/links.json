@@ -3079,24 +3079,6 @@
   "line": 387,
   "owner": "PersonPage",
   "key": "onPress",
-  "label": "النسب",
-  "how": "goTo",
-  "route": "/nasab",
-  "opens": "النسب",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 388,
-  "owner": "PersonPage",
-  "key": "onPress",
   "label": "صلته بشخص آخر",
   "how": "goTo",
   "route": "/between",
@@ -3112,7 +3094,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 428,
+  "line": 427,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3130,7 +3112,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 429,
+  "line": 428,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح ترجمته",
@@ -3148,7 +3130,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 439,
+  "line": 438,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
