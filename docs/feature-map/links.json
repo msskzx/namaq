@@ -2918,7 +2918,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 154,
+  "line": 150,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2936,7 +2936,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 261,
+  "line": 257,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2955,7 +2955,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 284,
+  "line": 280,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2974,7 +2974,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 301,
+  "line": 297,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -2993,7 +2993,25 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 365,
+  "line": 333,
+  "owner": "PersonPage",
+  "key": "openAyat",
+  "label": null,
+  "how": "goTo",
+  "route": "/person-ayat",
+  "opens": "آيات في الشخص",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 360,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح مناقبه",
@@ -3011,7 +3029,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 379,
+  "line": 374,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3029,7 +3047,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 387,
+  "line": 382,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3047,7 +3065,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 389,
+  "line": 384,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3065,7 +3083,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 398,
+  "line": 393,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3083,7 +3101,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 431,
+  "line": 410,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3101,31 +3119,13 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 432,
+  "line": 411,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح ترجمته",
   "how": "goTo",
   "route": "/tarjama",
   "opens": "نص الترجمة",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 442,
-  "owner": "AyahPageLink",
-  "key": "onPress",
-  "label": null,
-  "how": "inTab",
-  "route": "/ayah",
-  "opens": "صفحة الآية",
   "on": [
    "الرئيسية",
    "الترجمة",
@@ -3290,6 +3290,7 @@
   "on": [
    "الرئيسية",
    "مدونتي",
+   "آيات في الشخص",
    "الترجمة",
    "المناقب",
    "عادت إليك",
@@ -3929,11 +3930,25 @@
    "الرئيسية",
    "حديث الصحيح",
    "حياتهم جنبًا إلى جنب",
+   "آيات في الشخص",
    "الترجمة",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
    "الاختبار",
    "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/PersonAyat.tsx",
+  "line": 86,
+  "owner": "AyahCard",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/ayah",
+  "opens": "صفحة الآية",
+  "on": [
+   "آيات في الشخص"
   ]
  },
  {
@@ -4982,6 +4997,19 @@
   ]
  },
  {
+  "file": "mobile/src/screens/personAyat.tsx",
+  "line": 23,
+  "owner": "PersonAyatScreen",
+  "key": "back",
+  "label": null,
+  "how": "goTo",
+  "route": "/tarajim",
+  "opens": "التراجم",
+  "on": [
+   "آيات في الشخص"
+  ]
+ },
+ {
   "file": "mobile/src/screens/prophets/slug.tsx",
   "line": 8,
   "owner": "ProphetScreen",
@@ -5491,6 +5519,7 @@
    "فواتح السور",
    "ترتيب السور",
    "كل التراجم",
+   "آيات في الشخص",
    "الترجمة",
    "سياسة الخصوصية",
    "قصص الأنبياء",
@@ -5562,6 +5591,7 @@
    "فواتح السور",
    "ترتيب السور",
    "كل التراجم",
+   "آيات في الشخص",
    "الترجمة",
    "سياسة الخصوصية",
    "قصص الأنبياء",
@@ -5633,6 +5663,7 @@
    "فواتح السور",
    "ترتيب السور",
    "كل التراجم",
+   "آيات في الشخص",
    "الترجمة",
    "سياسة الخصوصية",
    "قصص الأنبياء",

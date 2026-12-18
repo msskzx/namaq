@@ -24,6 +24,7 @@ flowchart RL
 - [العلم](quiz-science.md)
 - [مدونتي](library.md)
 - [أبواب الكتاب](hadith-kitab.md)
+- [آيات في الشخص](person-ayat.md)
 - [الترجمة](person.md)
 - [المناقب](virtues.md)
 - [البحث](search.md)
