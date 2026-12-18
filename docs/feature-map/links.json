@@ -4906,7 +4906,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 39,
+  "line": 41,
   "owner": "LifeScreen",
   "key": "back",
   "label": null,
@@ -4919,7 +4919,7 @@
  },
  {
   "file": "mobile/src/screens/life.tsx",
-  "line": 60,
+  "line": 62,
   "owner": "LifeScreen",
   "key": "onPerson",
   "label": null,
