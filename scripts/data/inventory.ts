@@ -4,10 +4,10 @@ import { TIE_KINDS } from '../../shared/tarajimGraph';
 import { loadIdentities, loadTitles } from '../../src/lib/catalog/identity';
 import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import { awaitingEvidence } from '../../src/lib/catalog/provenance';
-import { STATUSES_BY_RELATION } from '../../src/lib/catalog/types';
+import { ENGAGEMENTS, STORY_TAGS, UTTERANCE_KINDS, STATUSES_BY_RELATION } from '../../src/lib/catalog/types';
 import type { HistoryBatch } from '../../src/lib/history/batchSchema';
 import { loadModel } from '../../src/lib/model/load';
-import { predicates, type Predicate } from '../../src/lib/model/types';
+import { KIN_KINDS, officeKinds, predicates, type Predicate } from '../../src/lib/model/types';
 import { RELATION_ORDER } from '../../src/lib/relationship/categories';
 import { APP_FILES, entryFor } from '../build/appFiles';
 import { readManifest } from '../build/manifest';
@@ -33,8 +33,10 @@ const predicatesByShape = {
 } satisfies Record<string, Predicate[]>;
 const shapes = new Map<string,string>(Object.entries(predicatesByShape).flatMap(([shape,ids]) => ids.map(id => [id,shape] as const)));
 
-export function audit(ids: readonly string[], builds: Record<string, { outputs: Record<string,string> }>) {
+export function audit(ids: readonly string[], builds: Record<string, { outputs: Record<string,string> }>, registered = Object.keys(builds)) {
   const issues = ids.filter(id => !shapes.has(id)).map(id => model+' '+id);
+  for (const id of registered) if (!Object.hasOwn(builds,id)) issues.push(id+' has no manifest entry');
+  for (const id of Object.keys(builds)) if (!registered.includes(id)) issues.push(id+' has no registered builder');
   for (const [owner,build] of Object.entries(builds)) for (const path of Object.keys(build.outputs)) {
     const key = entryFor(path);
     const file = key && APP_FILES[key];
@@ -105,7 +107,13 @@ export async function inventory() {
     add(key,'structural','source',model,units.reduce((sum,u) => sum+(u[key]?.length ?? 0),0),'typed payload','unit references','0022');
   }
   for (const id of RELATION_ORDER) add(id,'presentation','web','src/lib/relationship/categories.ts',null,'display only','underlying assertion','0002');
-  for (const id of TIE_KINDS) add(id,'presentation','app','shared/tarajimGraph.ts',null,'display only','underlying assertion','0002');
+  for (const [scope,values] of Object.entries({ engagement: ENGAGEMENTS, story: Object.keys(STORY_TAGS), utterance: UTTERANCE_KINDS })) {
+    for (const value of values) add(scope+'/'+value,'qualifier','history',catalog,null,'preserve','catalog provenance','0039');
+  }
+  for (const [scope,values] of Object.entries({ kin: KIN_KINDS, office: officeKinds })) {
+    for (const value of values) add(scope+'/'+value,'qualifier','people',model,null,'preserve','assertion value',scope === 'kin' ? '0022':'0025');
+  }
+  for (const id of [...TIE_KINDS,'inlaw']) add(id,'presentation','app','shared/tarajimGraph.ts',null,'display only','underlying assertion','0002');
   for (const id of ['TURN_SPEAKER','RELATION']) add(id,'inference','source','src/lib/model/inference.ts',null,'approval required','premises','0022');
   const claims = readdirSync('data/history/batches').sort().flatMap(dir => {
     const batch: HistoryBatch = read('data/history/batches/'+dir+'/batch.json');
@@ -121,7 +129,8 @@ export async function inventory() {
     ['INTERPRETATION','tafsir','scripts/quran/buildTafsirSadi.ts'],
   ]) add(id,'domain input',domain,source,null,'needs adapter','witness address','0039');
   const outputs = Object.entries(builds).flatMap(([builder,b]) => Object.keys(b.outputs).map(path => ({builder,path,owner:entryFor(path) ?? (auxiliaryOutputs.get(builder)?.test(path) ? 'auxiliary' : 'unknown')})));
-  return { rows, outputs, appFiles:APP_FILES, witnesses, missingAttestations, legacy: awaitingEvidence(data), issues:audit(predicates,builds) };
+  const { BUILDERS } = await import('../build/builders');
+  return { rows, outputs, appFiles:APP_FILES, witnesses, missingAttestations, legacy: awaitingEvidence(data), issues:audit(predicates,builds,Object.keys(BUILDERS)) };
 }
 
 if (process.argv[1]?.endsWith('/inventory.ts')) void inventory().then(report => {

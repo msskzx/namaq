@@ -7,12 +7,20 @@ describe('graph inventory', () => {
       'src/lib/model/types.ts UNMAPPED', 'example missing.json',
     ]);
   });
+  it('compares registered builders and manifest entries in both directions', () => {
+    expect(audit([], { retired: { outputs: {} } }, ['missing'])).toEqual([
+      'missing has no manifest entry', 'retired has no registered builder',
+    ]);
+  });
   it('keeps unused predicates, separate presentation terms and witness gaps', async () => {
     const report = await inventory();
     expect(report.issues).toEqual([]);
     expect(report.rows).toContainEqual(expect.objectContaining({ id: 'EXPLAINS_AYAH', uses: 0 }));
     expect(report.rows).toContainEqual(expect.objectContaining({ id: 'parent', kind: 'presentation' }));
     expect(report.rows).toContainEqual(expect.objectContaining({ id: 'CHILD_OF', to: 'PERSON' }));
+    for (const id of ['inlaw','engagement/GHAZWAH','story/ISLAM','utterance/POETRY','kin/IBN_AMM','office/amir']) {
+      expect(report.rows.some(row => row.id === id)).toBe(true);
+    }
     expect(report.witnesses.some(w => w.missing.includes('retrievedAt'))).toBe(true);
     expect(report.missingAttestations).not.toContain('PERSON/awn-ibn-jaafar');
   });

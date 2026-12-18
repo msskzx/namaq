@@ -45,14 +45,14 @@ Reuse unitLookup, closureOf, revisionOf and selectForProd in src/lib/model/revie
 
 ## Inventory at task 1.2
 
-Run `node --import tsx scripts/data/inventory.ts > inventory.json` in the checkout. The SHA-256 on stderr covers compact JSON without the final newline. Two runs at this baseline produced `cbc232de0fd8c8080afa8435c7db74e17538b3234a0767c403f42a236c3bdf02`. Keep the report outside the authored data tree.
+Run `node --import tsx scripts/data/inventory.ts > inventory.json` in the checkout. The SHA-256 on stderr covers compact JSON without the final newline. Two runs at this baseline produced `3bbc25893c60d5139d56cfe8b543678fbcfa0149fb5ae71bc6f01dabd0f1793d`. Keep the report outside the authored data tree.
 
 | Family | Rows |
 | --- | ---: |
 | Model properties and relations | 19 and 10 |
 | Entities and candidate domain inputs | 6 and 7 |
-| Structural records and qualifiers | 7 and 6 |
-| Presentation terms and inferences | 60 and 2 |
+| Structural records and qualifiers | 7 and 21 |
+| Presentation terms and inferences | 61 and 2 |
 | Historical field and relation names | 46 |
 
 The 29 schema predicates include four with zero observed assertions (born.day, died.day, EXPLAINS_AYAH and is-sahabi). A null usage count means the inventory did not measure that family. Consumers are direct manifest dependencies. The 666 generated outputs include 13 auxiliary files outside the app import list. No output lacks a disposition.
