@@ -20,6 +20,16 @@ it('resumes a vocabulary edit on copies, skips replay and restores the prior sel
       return {outcome:'found',complete:true,evidence:graph.evidence.filter(r=>r.evidence.assertion.predicate===w.predicate).map(r=>r.evidence.id)};
     });
     const first = await run(root);
+    const missing = plan(entries,[{...scope[0],unit:'missing'}],'CHILD_OF','fixture');
+    await expect(cycle(root,entries,missing,graph,()=>({outcome:'absent',complete:true,evidence:[]}))).rejects.toThrow();
+    const partial = {...graph,evidence:[],entities:[],relations:[]};
+    await expect(cycle(root,entries,work(),partial,()=>({outcome:'absent',complete:true,evidence:[]}))).rejects.toThrow();
+    const resumed = join(root,'partial');
+    await expect(cycle(resumed,entries,work(),graph,w=>{
+      if (w.predicate==='name.full') throw new Error('interrupt');
+      return {outcome:'found',complete:true,evidence:[graph.evidence[0].evidence.id]};
+    })).rejects.toThrow('interrupt');
+    expect((await run(resumed)).scheduled).toEqual(['name.full']);
     const changed = entries.find(d=>d.id==='MARRIED')!;
     changed.definition+=' Fixture refinement';
     await expect(run(root,true)).rejects.toThrow('interrupt');

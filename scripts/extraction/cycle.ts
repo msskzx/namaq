@@ -56,7 +56,7 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
     const run:Run = existsSync(path) ? JSON.parse(readFileSync(path,'utf8')) :
       {...read(structuredClone(job),guide),...job};
     if (!existsSync(path)) scheduled.push(job.predicate);
-    if (Object.entries(job).some(([k,v])=>run[k as keyof Work]!==v) || !['found','absent'].includes(run.outcome) ||
+    if (Object.entries(job).some(([k,v])=>run[k as keyof Work]!==v) || run.outcome!=='found' ||
         coverage([job],[run]).complete!==1 || canonical(run.evidence.toSorted())!==canonical(found))
       throw new Error('unvalidated result '+id);
     write(path,canonical(run));
