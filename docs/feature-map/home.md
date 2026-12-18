@@ -196,7 +196,7 @@ flowchart RL
 |  | افتح تحفة الأطفال | [تحفة الأطفال](tuhfa.md) | [components/HomeFeed.tsx:1698](../../mobile/src/components/HomeFeed.tsx#L1698) |
 | `SavedParagraphPost` | (onPress) | [الكتاب](book.md) | [components/HomeFeed.tsx:1713](../../mobile/src/components/HomeFeed.tsx#L1713) |
 |  | افتح الفقرة في ‹› | [الكتاب](book.md) | [components/HomeFeed.tsx:1714](../../mobile/src/components/HomeFeed.tsx#L1714) |
-| `Feed` | (review) | [المصحف](read.md) | [components/HomeFeed.tsx:1867](../../mobile/src/components/HomeFeed.tsx#L1867) |
+| `Feed` | (review) | [المصحف](read.md) | [components/HomeFeed.tsx:1868](../../mobile/src/components/HomeFeed.tsx#L1868) |
 | `Cell` | (onPress) | [الغزوة](battle.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
 |  | (onPress) | [القصة](story.md) | [components/LifeColumns.tsx:20](../../mobile/src/components/LifeColumns.tsx#L20) |
 | `LifeColumns` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/LifeColumns.tsx:40](../../mobile/src/components/LifeColumns.tsx#L40) |
@@ -219,7 +219,7 @@ flowchart RL
 |  | (onPress) | [نص الترجمة](tarjama.md) | [components/PersonView.tsx:428](../../mobile/src/components/PersonView.tsx#L428) |
 |  | افتح ترجمته | [نص الترجمة](tarjama.md) | [components/PersonView.tsx:429](../../mobile/src/components/PersonView.tsx#L429) |
 | `AyahPageLink` | (onPress) | [صفحة الآية](ayah.md) | [components/PersonView.tsx:439](../../mobile/src/components/PersonView.tsx#L439) |
-| `CompareFeedback` | افتح في مقارنة السور | [مقارنة السور](compare.md) | [components/QuizCompare.tsx:142](../../mobile/src/components/QuizCompare.tsx#L142) |
+| `CompareFeedback` | افتح في مقارنة السور | [مقارنة السور](compare.md) | [components/QuizCompare.tsx:145](../../mobile/src/components/QuizCompare.tsx#L145) |
 | `LookViewOf` | (onPerson) | [الترجمة](person.md) | [components/QuizLook.tsx:197](../../mobile/src/components/QuizLook.tsx#L197) |
 | `QuizFeedback` | افتح في متشابهات القرآن | [متشابهات القرآن](branches.md) | [components/QuizTree.tsx:224](../../mobile/src/components/QuizTree.tsx#L224) |
 | `RahmanActions` | افتح مشهد ‹› | [المشهد](scene.md) | [components/RahmanScene.tsx:247](../../mobile/src/components/RahmanScene.tsx#L247) |

@@ -2665,7 +2665,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1867,
+  "line": 1868,
   "owner": "Feed",
   "key": "review",
   "label": null,
@@ -3153,7 +3153,7 @@
  },
  {
   "file": "mobile/src/components/QuizCompare.tsx",
-  "line": 142,
+  "line": 145,
   "owner": "CompareFeedback",
   "key": "open",
   "label": "افتح في مقارنة السور",

@@ -49,6 +49,9 @@ export function likeness(right: string, other: string): number {
   return (rhyme(other) === rhyme(right) ? 2 : 0) + (joined(other) === joined(right) ? 1 : 0) - Math.abs(wordsIn(other).length - wordsIn(right).length) / 2;
 }
 
+const contentWords = (text: string) => new Set(wordsIn(bare(text)).map(word => word.replace(/^و/, '').replace(/^ال/, '')).filter(word => word.length > 2));
+export const sharesWord = (right: string, other: string) => { const own = contentWords(right); return [...contentWords(other)].some(word => own.has(word)); };
+
 const byLikeness = <T extends { end: string }>(right: string, pool: T[]) => [...pool].sort((a, b) => likeness(right, b.end) - likeness(right, a.end));
 
 export function completeDhikrQuestions(random: Random): ChoiceQuestion[] {
@@ -58,9 +61,9 @@ export function completeDhikrQuestions(random: Random): ChoiceQuestion[] {
     return cut ? [{ item, text: item.content.text, ...cut }] : [];
   });
   return shuffle(all.flatMap(({ item, text, start, end }) => {
-    const seen = new Set([bare(end)]);
+    const picked = [end];
     const wrong = byLikeness(end, shuffle(all.filter(other => other.item !== item && !bare(text).includes(bare(other.end)) && !bare(other.text).startsWith(bare(start))), random))
-      .filter(other => !seen.has(bare(other.end)) && seen.add(bare(other.end))).slice(0, CHOICES - 1);
+      .filter(other => bare(other.end) !== bare(end) && !picked.some(each => sharesWord(each, other.end)) && picked.push(other.end)).slice(0, CHOICES - 1);
     if (wrong.length < CHOICES - 1) return [];
     const choices = shuffle([{ label: end, of: null as Dhikr | null }, ...wrong.map(other => ({ label: other.end, of: other.item }))], random);
     const question: ChoiceQuestion = {
