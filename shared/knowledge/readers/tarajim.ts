@@ -9,7 +9,8 @@ export function tarajim(input:readonly AppPerson[]) {
   return {
     people,graph:peopleGraph(people),
     find:(id:string)=>byId.get(id),
-    search:(query:string)=>people.filter(p=>matchesQuery(namesHay(p),query)),
+    search:(query:string,title?:string)=>people.filter(p=>(!title || p.titles.some(t=>t.title===title)) &&
+      (!query.trim() || matchesQuery(namesHay(p),query))),
     bookmark:(id:string,redirects:ReadonlyMap<string,string>)=>byId.get(id)??byId.get(redirects.get(id)??''),
   };
 }
