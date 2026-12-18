@@ -40,3 +40,20 @@ it('falls back to the entire scope when a dependency is missing and reports mixe
   const runs = work.map((w,i)=>({...w,outcome:'found' as const,complete:i!==0,evidence:i===1 ? []:['ref']}));
   expect(coverage(work,runs).complete).toBe(1);
 });
+
+it('activates a new predicate without changing unrelated work and ignores proposals',async()=>{
+  const {mkdtempSync,mkdirSync,writeFileSync,rmSync} = await import('node:fs');
+  const {join} = await import('node:path');
+  const {tmpdir} = await import('node:os');
+  const root = mkdtempSync(join(tmpdir(),'proposal-'));
+  try {
+    mkdirSync(join(root,'proposals'));
+    writeFileSync(join(root,'proposals','candidate.json'),'[{"id":"fixture"}]');
+    expect(diff([],loadGlossary(root))).toEqual({display:[],reading:[],removed:[]});
+  } finally {rmSync(root,{recursive:true,force:true});}
+  const row = glossary.find(d=>d.id==='CHILD_OF')!;
+  const active = [...glossary,{...row,id:'FIXTURE_ONLY'}];
+  expect(diff(glossary,active).reading).toEqual(['FIXTURE_ONLY']);
+  expect(plan(active,units,'CHILD_OF','v1')).toEqual(work);
+  expect(coverage(plan(active,units,'FIXTURE_ONLY','v1'),[]).counts.pending).toBe(3);
+});

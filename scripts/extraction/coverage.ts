@@ -1,3 +1,4 @@
+import { loadGlossary } from '../../src/lib/glossary/registry';
 import { currentPlan,type Work } from './plan';
 
 export type Run = Work & {outcome:'found'|'absent'|'ambiguous'|'unsupported'|'failed';evidence:string[];complete:boolean};
@@ -16,4 +17,8 @@ export function coverage(work:Work[],runs:Run[]) {
   return {counts,complete,total:work.length,ratio:work.length ? complete/work.length : null};
 }
 
-if (process.argv[1]?.endsWith('/coverage.ts')) console.log(JSON.stringify(coverage(currentPlan(),[]),null,2));
+if (process.argv[1]?.endsWith('/coverage.ts')) {
+  const work = currentPlan();
+  const excluded = loadGlossary().filter(d=>'shape' in d && d.shape==='reserved').length * new Set(work.map(w=>w.unit)).size;
+  console.log(JSON.stringify({...coverage(work,[]),excluded},null,2));
+}
