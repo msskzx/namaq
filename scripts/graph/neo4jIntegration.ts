@@ -38,8 +38,10 @@ async function integration(fixture:string) {
         `MATCH (a)-[r {id:item[0]}]->(b) WHERE type(r)=item[1] AND r.graphBuild='${build}'
           AND a.id=item[2] AND b.id=item[3] AND r.evidence=item[4] AND r.qualifiers=item[5]`),
     ];
-    const result = docker(exec('cypher-shell','--format','plain'),load+load+checks.join('\n')+'\n');
-    assert.equal(result.split('\n').filter(line=>line.trim().toLowerCase()==='true').length,checks.length,result);
+    for (let attempt=0;attempt<2;attempt++) {
+      const result = docker(exec('cypher-shell','--format','plain'),load+checks.join('\n')+'\n');
+      assert.equal(result.split('\n').filter(line=>line.trim().toLowerCase()==='true').length,checks.length,result);
+    }
     const reject = (query:string) => assert.throws(() => docker(exec('cypher-shell','--format','plain'),query),/zero/i);
     reject(load.replaceAll(build,'0'.repeat(64)));
     if (graph.relations.length) reject('MATCH (a)-[r]->(b) CREATE (a)-[:OTHER {id:r.id}]->(b);\n'+load);
@@ -56,6 +58,6 @@ function grouped<T>(items:T[],fields:(item:T)=>string[],query:string) {
 }
 
 async function run() {
-  for (const name of process.argv.includes('--all') ? ['people','books','history'] : ['people']) await integration(name);
+  for (const name of process.argv.includes('--corpus') ? ['corpus'] : process.argv.includes('--all') ? ['people','books','history'] : ['people']) await integration(name);
 }
 void run();

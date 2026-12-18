@@ -43,3 +43,5 @@ Run `npm run graph:export -- --projection=corpus --target=research --writer=all`
 On this branch the combined export accounts for 4,000 assertions across 348 units. It includes 3,981 supported assertions and excludes 18 unresolved assertions and one legacy record. It has 932 entities, 2,485 property records and 1,496 relationships. The six Books example payloads are included alongside every referenced ayah. The 47 canonical witnesses include two dictionary payloads without graph nodes. This is a projection of the modeled assertions with illustrative book records. It does not cover every passage of every edition.
 
 The registry also accepts a supplied selection policy in tests. Preview and Prod exclude research-only canonical witnesses and their dependent edges. No test publication or scholar decision is written to the corpus.
+
+Run `npm run graph:neo4j-test -- --corpus` after the combined export to compare the complete imported graph after the first load and again after replay. On the selected branch both passes verified all 932 entities and 1,496 relationships. The database was local, isolated and disposable.
