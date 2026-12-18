@@ -13,6 +13,7 @@ import type { EvidenceRef } from './types';
 export async function validated<T>(project: (records: ReturnType<typeof loadModel>) => T) {
   const folders = loadModel('.');
   const events = await eventSlugs();
+  if (loadInferences('.').some(i => i.status === 'APPROVED')) throw new Error('approved inference closure required before export');
   const issues = [...checkModel(folders,'.',events), ...checkInferences(folders,loadInferences('.'))];
   if (issues.length) throw new Error(issues.join('\n'));
   return withModelDatabase(folders,{agents:loadIdentities().values(), events, titles:loadTitles().keys()},
