@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { keys } from '@shared/quran/branches';
-import { cardOf, evidenceOf, matrixOf, matrixReading, readId, searchLit, treeList } from './branches';
+import { ayahOf, cardOf, evidenceOf, matrixOf, matrixReading, readId, rowOf, searchLit, treeList } from './branches';
 
 const order = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
 
@@ -55,6 +55,34 @@ describe('the matrix read-along', () => {
         expect(beat.now.slice(1)).toEqual(link ? [`link:${link}`] : []);
         expect(beat.reveal).toEqual([]);
       }
+    }
+  });
+});
+
+describe('a repeated ayah in a capped card', () => {
+  const piece = treeList().find(item => item.keys.includes('55:13'))!;
+  const { presentation } = cardOf(piece);
+  const textOf = (key: string) => ayahOf(key)!.words.join(' ');
+  const repeats = presentation.ayat.filter(ayah => textOf(ayah.key) === textOf('55:13')).map(ayah => ayah.key);
+
+  it('stands once, naming every place it repeats in (owner, 2026-12-18)', () => {
+    expect(repeats.length).toBeGreaterThan(1);
+    const merged = matrixOf(presentation, false, true);
+    const row = merged.rows.find(item => item.ayah?.ayat[0].key === '55:13')!;
+    expect([row.ayah!.ayat[0].key, ...row.ayah!.twins ?? []]).toEqual(repeats);
+    expect(merged.rows.filter(item => item.ayah?.ayat.some(ayah => repeats.includes(ayah.key)))).toHaveLength(1);
+    for (const key of repeats) expect(rowOf(merged, key)?.row).toBe(row);
+  });
+
+  it('keeps every place its own row on the matrix page, in the reading, and with the ayat around', () => {
+    for (const rows of [matrixOf(presentation, false).rows, matrixOf(presentation, true, true).rows]) {
+      expect(rows.filter(item => item.ayah?.ayat.some(ayah => repeats.includes(ayah.key)))).toHaveLength(repeats.length);
+    }
+  });
+
+  it('merges only one-ayah rows, so a run of ayat keeps its range', () => {
+    for (const each of treeList().slice(0, 200)) {
+      for (const row of matrixOf(cardOf(each).presentation, false, true).rows) if (row.ayah?.twins) expect(row.ayah.ayat).toHaveLength(1);
     }
   });
 });

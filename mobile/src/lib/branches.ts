@@ -133,7 +133,7 @@ export function rowOf(matrix: Matrix, key: string): { r: number; row: Matrix['ro
   return { r, row: { before: null, ayah: { ayat: ayat.slice(ayat.findIndex(ayah => ayah.key === key)) }, after: matrix.rows[r].after } };
 }
 
-export function matrixOf(presentation: Presentation, withAround: boolean): Matrix {
+export function matrixOf(presentation: Presentation, withAround: boolean, repeatsOnce = false): Matrix {
   const ends = curatedEnds.get(presentation) ?? ayahEnds(presentation.tree);
   const every = presentation.ayat.map(ayah => ayah.key);
   const drawn = every.map(key => all.slice(positions.get(key)!, positions.get(ends[key] ?? key)! + 1));
@@ -157,15 +157,14 @@ export function matrixOf(presentation: Presentation, withAround: boolean): Matri
       ayah: { ayat: passage.map((ayah, step) => ({ key: ayah.key, page: ayah.page, words: ayah.words, ...(matched.get(`${step}:${ayah.key}`) ?? NOTHING_SHARED), ...(repeated.get(presentation)?.[ayah.key] && { exact: new Set(repeated.get(presentation)![ayah.key]) }) })) },
       after: cellOf(around?.after[passage[passage.length - 1].key]),
     }));
-  return { columns: withAround ? ['before', 'ayah', 'after'] : ['ayah'], rows: withAround ? rows : oneOfEachText(rows) };
+  return { columns: withAround ? ['before', 'ayah', 'after'] : ['ayah'], rows: repeatsOnce && !withAround ? oneOfEachText(rows) : rows };
 }
-
-const textOf = (cell: MatrixCell) => cell?.ayat.map(ayah => ayah.words.join(' ')).join(' ۝ ') ?? '';
 
 function oneOfEachText(rows: Matrix['rows']): Matrix['rows'] {
   const firsts = new Map<string, Matrix['rows'][number]>();
   return rows.flatMap(row => {
-    const text = textOf(row.ayah);
+    if (row.ayah?.ayat.length !== 1) return [row];
+    const text = row.ayah.ayat[0].words.join(' ');
     const first = firsts.get(text);
     if (!first?.ayah) {
       firsts.set(text, row);

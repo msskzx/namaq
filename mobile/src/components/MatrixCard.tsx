@@ -150,7 +150,7 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
 }
 
 export default function MatrixCard({ capped = false, onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, alongside, note, badge, below, strip, head, after, onScroll, top = 0, bottom = 0 }: Props) {
-  const matrix = useMemo(() => matrixOf(presentation, around), [presentation, around]);
+  const matrix = useMemo(() => matrixOf(presentation, around, capped), [presentation, around, capped]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
   const framed = !pinFooter && !inside;
