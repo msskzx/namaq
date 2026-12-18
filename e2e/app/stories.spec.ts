@@ -1,4 +1,4 @@
-import { expect, open, tab, test } from './fixtures';
+import { expect, open, shown, tab, test } from './fixtures';
 import stories from '../../shared/data/events/stories.json';
 import type { AppStory } from '../../shared/stories/story';
 import { storyOrder, storyPages } from '../../shared/stories/pages';
@@ -17,15 +17,17 @@ test('the tarajim tab lists the sira stories, and Utbah\'s opens whole with Fuss
   await page.getByRole('link', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ' }).first().click();
   await expect(page).toHaveURL(/\/story\?slug=utbah-offers-and-hears-fussilat$/);
   await expect(page.getByRole('heading', { name: 'عتبة بن ربيعة يعرض على النبي ﷺ' })).toBeVisible();
-  await expect(page.getByText('عن جابر بن عبد الله', { exact: false })).toBeVisible();
-  await expect(page.getByText('فأمسك عتبة على فيه', { exact: false })).toBeVisible();
+  // The home tab stays drawn under this page, hidden from VoiceOver, and its feed shows reports from the stories and battles
+  // on some days, so the report checks read only the shown page.
+  await expect(shown(page.getByText('عن جابر بن عبد الله', { exact: false }))).toBeVisible();
+  await expect(shown(page.getByText('فأمسك عتبة على فيه', { exact: false }))).toBeVisible();
   // The ayat he recited show at first, and fold.
   const ayat = page.getByRole('button', { name: /^ما قرأه في رواية جابر: / });
   await expect(ayat).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText('وفي رواية محمد بن كعب القرظي', { exact: false })).toBeVisible();
+  await expect(shown(page.getByText('وفي رواية محمد بن كعب القرظي', { exact: false }))).toBeVisible();
   // The other reports show open under their heading, drawn outside the book's text (owner, 2026-12-12).
   await expect(page.getByRole('heading', { name: 'روايات أخرى في الكتاب' })).toBeVisible();
-  await expect(page.getByText('لما أسلم حمزة', { exact: false })).toBeVisible();
+  await expect(shown(page.getByText('لما أسلم حمزة', { exact: false }))).toBeVisible();
 });
 
 // Owner, 2026-11-21: a story whose speakers a book names is drawn as a conversation («الرسم»), each saying in its
