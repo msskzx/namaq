@@ -1,4 +1,4 @@
-import { expect, open, openSource, tab, tapOutside, test, loose, named } from './fixtures';
+import { expect, open, openSource, shown, tab, tapOutside, test, loose, named } from './fixtures';
 import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder';
 import people from '../../shared/data/tarajim/people.json';
 import { laqabFacts, type NameFact } from '../../shared/tarajimNames';
@@ -66,16 +66,18 @@ test('the tarajim hub opens the nasab on the Prophet ﷺ, Abu Bakr and Umar, and
   await page.getByRole('link', { name: /^النسب/ }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('textbox', { name: 'ابحث في التراجم' })).toHaveCount(0);
+  // The home tab stays drawn under the nasab page, hidden from VoiceOver, and its feed may hold a nasab card of the same
+  // people on some days (the Prophet ﷺ and Khadija on 2026-12-18), so the checks read only the shown page.
   // A box stands alone, so it names Abu Bakr's father in the nominative: «أبو قحافة», never «أبي قحافة».
-  await expect(page.getByText(/^أبو قحافة/)).toBeVisible();
-  await expect(page.getByText(/^الخطاب/).first()).toBeVisible();
+  await expect(shown(page.getByText(/^أبو قحافة/))).toBeVisible();
+  await expect(shown(page.getByText(/^الخطاب/)).first()).toBeVisible();
   // Each of them carries the name he is known by under his own (owner, 2026-12-04; every person, 2026-12-06).
-  for (const known of ['(رسول الله ﷺ)', '(أبو بكر الصديق)', '(عمر بن الخطاب)']) await expect(page.getByText(known, { exact: true })).toBeVisible();
+  for (const known of ['(رسول الله ﷺ)', '(أبو بكر الصديق)', '(عمر بن الخطاب)']) await expect(shown(page.getByText(known, { exact: true }))).toBeVisible();
   await page.getByRole('button', { name: 'أضف' }).click();
   // The hub under it keeps its own top-bar search of the same name; the picker's is in the sheet.
   await page.getByRole('dialog').getByRole('textbox', { name: 'ابحث في التراجم' }).fill('عثمان');
   await page.getByRole('button', { name: named('عثمان بن عفان') }).click();
-  await expect(page.getByText(/^عفان/).first()).toBeVisible();
+  await expect(shown(page.getByText(/^عفان/)).first()).toBeVisible();
 });
 
 // Under the tree each drawn person's recorded ties (spouse, cousin, companionship) whose lines meet his; a tap draws that pair
