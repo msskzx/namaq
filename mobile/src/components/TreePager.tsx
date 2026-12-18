@@ -96,14 +96,12 @@ function Actions({ piece, palette, pop, current, embedded, extra, onVideo, onSha
   );
 }
 
-function CardTools({ piece, palette, onCompare, onRotate, onView, onAround }: { piece: BranchPiece; palette: Palette; onCompare: (targets: CompareTarget[]) => void; onRotate?: () => void;
+function CardTools({ palette, onRotate, onView, onAround }: { palette: Palette; onRotate?: () => void;
   onView?: { mode: BranchView; toggle: () => void }; onAround: { on: boolean; toggle: () => void } }) {
-  const targets = useMemo(() => compareTargetsFor(piece.keys), [piece]);
   const tools = [
     ...(onView ? [{ key: 'view', Icon: onView.mode === 'tree' ? GalleryHorizontal : TreeIcon, name: onView.mode === 'tree' ? 'المصفوفة' : 'الشجرة', label: onView.mode === 'tree' ? 'عرض المصفوفة' : 'عرض الشجرة', on: false, onPress: onView.toggle }] : []),
     { key: 'around', Icon: UnfoldHorizontal, name: 'ما حولها', label: 'الآيات المحيطة', on: onAround.on, onPress: onAround.toggle },
     ...(onRotate ? [{ key: 'rotate', Icon: RotateCwSquare, name: 'دوّر', label: 'تدوير الشجرة', on: false, onPress: onRotate }] : []),
-    ...(targets.length ? [{ key: 'compare', Icon: ArrowLeftRight, name: 'قارن', label: 'في المقارنة', on: false, onPress: () => onCompare(targets) }] : []),
   ];
   return (
     <CardStrip label="أدوات البطاقة">
@@ -310,7 +308,7 @@ export default function TreePager({ pieces, list, palette, around: defaultAround
               </View>
             );
             const tools = embedded && (
-              <CardTools piece={pieces[at]} palette={palette} onCompare={compare}
+              <CardTools palette={palette}
                 onRotate={atMode === 'tree' ? () => setRotatedId(rotatedId === pieces[at].id ? null : pieces[at].id) : undefined}
                 onView={matrixOnly(pieces[at]) ? undefined : { mode: atMode, toggle: () => switchCard(pieces[at], { mode: atMode === 'tree' ? 'matrix' : 'tree' }) }}
                 onAround={{ on: atAround, toggle: () => switchCard(pieces[at], { around: !atAround }) }} />
