@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { revision } from '../../src/lib/knowledge/closure';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -87,7 +88,8 @@ it('refuses changed facts and incomplete review metadata before staging', () => 
 });
 
 import { jsonWriter } from './writers/json';
-for (const writer of [jsonWriter]) {
+import { sqliteWriter } from './writers/sqlite';
+for (const writer of [jsonWriter,sqliteWriter]) {
   it('reads the entire '+writer.name+' package outside the repository', async () => {
     const root = mkdtempSync(join(tmpdir(),'offline-'));
     try {
@@ -100,3 +102,18 @@ for (const writer of [jsonWriter]) {
     } finally { rmSync(root,{recursive:true,force:true}); }
   });
 }
+
+it('opens the single SQLite file from a fresh process without the source tree', async ()=>{
+  const root = mkdtempSync(join(tmpdir(),'reader-'));
+  try {
+    const build = await packageGraph(root,graph,[sqliteWriter]);
+    const count = execFileSync(process.execPath,['--disable-warning=ExperimentalWarning','-e',`
+      const db=new (require('node:sqlite').DatabaseSync)('content.sqlite',{readOnly:true});
+      const rows=db.prepare("SELECT e.record FROM entity a JOIN relation r ON r.source=a.id JOIN entity b ON r.target=b.id JOIN citation c ON c.edge=r.id JOIN evidence e ON e.id=c.ref WHERE r.kind='MARRIED'").all();
+      const incoming=db.prepare("SELECT COUNT(*) AS n FROM relation WHERE target=(SELECT id FROM entity WHERE id LIKE '%umm-kulthum%')").get();
+      console.log(rows.length,incoming.n,JSON.parse(rows[0].record).evidence.statements[0].quotes[0].page);
+      db.close();
+    `],{cwd:join(root,build,'sqlite'),encoding:'utf8'});
+    expect(count.trim()).toBe('1 1 501');
+  } finally {rmSync(root,{recursive:true,force:true});}
+});
