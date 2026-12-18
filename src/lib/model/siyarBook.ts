@@ -8,12 +8,17 @@ type Source = { title: string; author: string; editor: string; publisher: string
 export const SIYAR_READER_VOLUMES = [1, 2, 3, 4, 5, 6];
 const SIYAR_OWN_VOLUMES = 4;
 const NOTE_MARK = /\s*\(\s*[٠-٩]+\s*\)/gu;
+// A bracketed number that ends the name line right after its `*` anchor is al-Dhahabi's own rumz «(٤)» (the four
+// Sunan), not the editor's note mark, so it stays; «* (٣) (ع)» is a note mark followed by the rumz.
+const RUMZ_AFTER_ANCHOR = /\*\s*$/u;
+const withoutNoteMarks = (text: string) => text.replace(NOTE_MARK, (mark, at: number) =>
+  RUMZ_AFTER_ANCHOR.test(text.slice(0, at)) && /^[^\S\n]*(?:\n|$)/u.test(text.slice(at + mark.length)) ? mark : '');
 const ANCHOR = /\s*\*+/gu;
-const NUMBERED = /^([٠-٩]+) - (.*)$/u;
+const NUMBERED = /^([٠-٩]+) -\s*(.*)$/u;
 const NUMBER_ALONE = /^[٠-٩]+$/u;
 const BRACKETED = /^\[+-?\s*([^\]]+?)\s*:?\s*\]+$/u;
 
-const linesOf = (text: string) => text.replace(NOTE_MARK, '').split('\n').map(line => line.trim()).filter(Boolean);
+const linesOf = (text: string) => withoutNoteMarks(text).split('\n').map(line => line.trim()).filter(Boolean);
 
 export function siyarBook(source: Source, volumes: Volume[], pages: Pages): SiyarBookData {
   const entries: SiyarBookData['entries'] = [];

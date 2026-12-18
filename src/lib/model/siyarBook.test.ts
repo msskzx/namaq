@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import people from '@shared/data/tarajim/people.json';
@@ -11,11 +11,23 @@ const source = JSON.parse(readFileSync(join(SIYAR_PAGES, 'source.json'), 'utf8')
 const pages = siyarPages();
 const book = siyarBook(source, source.volumes, pages);
 const volumes = (source.volumes as { number: number; firstPrintedPage: number; lastPrintedPage: number }[]).filter(one => SIYAR_READER_VOLUMES.includes(one.number));
-const NOTE_MARK = /\s*\(\s*[٠-٩]+\s*\)/gu;
-const words = (text: string) => text.replace(NOTE_MARK, '').split(/\s+/u).filter(Boolean);
-const authorsWords = (part: number, text: string) => words(part >= 4
-  ? text.replace(/^[٠-٩]+(?: - |\s*\n\s*\n- )([^\n]*)/gmu, (_, name: string) => name.replace(/\*+/gu, ''))
-  : text.replace(/^\[[^\n]*\]\s*$/gmu, ''));
+const words = (text: string) => text.split(/\s+/u).filter(Boolean);
+// The numbers of the editor's notes on a page, read from that page's notes file, so a bracketed number in the text is
+// left out only when it really is a note mark. Three marks in our copy have lost their note text; their place
+// mid-sentence shows they are marks all the same.
+const MARKS_WITHOUT_NOTE: Record<string, string[]> = { '4:213': ['٣'], '6:177': ['٢'], '6:437': ['١'] };
+const notesOn = (part: number, page: number) => {
+  const path = join(SIYAR_PAGES, `v${part}`, `${page}.notes.md`);
+  const notes = existsSync(path) ? readFileSync(path, 'utf8') : '';
+  return new Set([...notes.matchAll(/\(([٠-٩]+)\)/gu)].map(match => match[1]).concat(MARKS_WITHOUT_NOTE[`${part}:${page}`] ?? []));
+};
+const withoutNoteMarks = (part: number, page: number, text: string) => {
+  const notes = notesOn(part, page);
+  return text.replace(/\s*\(\s*([٠-٩]+)\s*\)/gu, (mark, number: string) => notes.has(number) ? '' : mark);
+};
+const authorsWords = (part: number, page: number, printed: string) => words((text => part >= 4
+  ? text.replace(/^[٠-٩]+(?: -\s*|\s*\n\s*\n- )([^\n]*)/gmu, (_, name: string) => name.replace(/\*+/gu, ''))
+  : text.replace(/^\[[^\n]*\]\s*$/gmu, ''))(withoutNoteMarks(part, page, printed)));
 
 describe('al-Dhahabi\'s Siyar in the book reader (owner, 2026-12-18)', () => {
   const at = new Map(book.breaks.map(([entry, offset, part, page], i) => [`${part}:${page}`, { entry, offset, next: book.breaks[i + 1] }]));
@@ -39,7 +51,7 @@ describe('al-Dhahabi\'s Siyar in the book reader (owner, 2026-12-18)', () => {
           expect(at.has(`${volume.number}:${page}`)).toBe(false);
           continue;
         }
-        expect(pageWords(volume.number, page)).toEqual(authorsWords(volume.number, printed));
+        expect(pageWords(volume.number, page)).toEqual(authorsWords(volume.number, page, printed));
         held++;
       }
     }
@@ -50,9 +62,18 @@ describe('al-Dhahabi\'s Siyar in the book reader (owner, 2026-12-18)', () => {
     for (const volume of volumes.filter(one => one.number >= 4)) {
       const numbered = book.entries.filter(([part, head]) => part === volume.number && /^[٠-٩]+ - /u.test(head));
       const lines = Array.from({ length: volume.lastPrintedPage - volume.firstPrintedPage + 1 }, (_, i) => pages.page(volume.number, volume.firstPrintedPage + i) ?? '')
-        .join('\n').match(/^[٠-٩]+(?= - |\s*\n\s*\n- )/gmu) ?? [];
+        .join('\n').match(/^[٠-٩]+(?= -|\s*\n\s*\n- )/gmu) ?? [];
       expect(numbered.map(([, head]) => head.split(' - ')[0])).toEqual(lines);
     }
+  });
+
+  it('keeps al-Dhahabi\'s rumz «(٤)» (the four Sunan) after a name, though it is shaped like the editor\'s note mark', () => {
+    const text = book.entries.map(([, , words]) => words).join('\n');
+    const rumz = volumes.flatMap(volume => Array.from({ length: volume.lastPrintedPage - volume.firstPrintedPage + 1 }, (_, i) => pages.page(volume.number, volume.firstPrintedPage + i) ?? ''))
+      .flatMap(page => [...page.matchAll(/^(?:[٠-٩]+ )?- ([^\n*]+?)\s*\*+\s*(\([٠-٩]+\))\s*$/gmu)])
+      .map(([, name, mark]) => `${name} ${mark}`);
+    expect(rumz.length).toBe(6);
+    expect(rumz.filter(one => !text.includes(one))).toEqual([]);
   });
 
   it('has the first page of every person whose tarjama the app shows', () => {
