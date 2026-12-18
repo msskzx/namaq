@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { eventSlugs } from '../catalog/loadCatalog';
 import { loadIdentities, loadTitles } from '../catalog/identity';
-import { againstKnown, checkDatabase, knownFailuresFile } from './database';
+import { againstKnown, checkDatabase, knownFailuresFile, withModelDatabase } from './database';
 import { loadModel } from './load';
 import type { UnitFile, WorkFolder } from './types';
 
@@ -128,5 +128,38 @@ describe('the repo data', () => {
     const failing = checkDatabase(loadModel('.'), { agents: loadIdentities().values(), events: await eventSlugs(), titles: loadTitles().keys() });
     const known = JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[];
     expect(againstKnown(failing, known)).toEqual({ fresh: [], fixed: [] });
+  });
+});
+
+describe('validated snapshot', () => {
+  const entities = { agents:[{slug:'umar'}], events:[], titles:[] };
+  it('does not expose a partial database', () => {
+    const bad = folder(file => file.assertions[0].subject = 'missing');
+    const messages = checkDatabase(bad,entities);
+    expect(messages.length).toBeGreaterThan(0);
+    expect(() => withModelDatabase(bad,entities,() => 'partial')).toThrow(messages.join('\n'));
+  });
+  it('materializes values independently of the database lifetime', async () => {
+    const input = folder(file => {
+      file.assertions.push({ ...file.assertions[0], id:'kin', predicate:'PATERNAL_COUSIN', value:{ object:'m1', word:{ span:'s1',exact:'ابن عم',of:'subject',kind:'IBN_AMM' } } });
+      file.assertions[0].value = {parsed:42, spans:['s1']};
+      file.reports[0].chain = {elements:[{kind:'GAP'}, {narrator:'m1',mode:[],modeKey:'unknown'}]};
+    });
+    const copy = withModelDatabase(input,entities,({folders}) => folders);
+    input[0].units[0].assertions.length = 0;
+    await Promise.resolve();
+    const file = copy[0].units[0];
+    expect(file.assertions[0].value).toMatchObject({parsed:42});
+    expect(file.assertions[1].value).toMatchObject({word:{exact:"ابن عم"}});
+    expect(file.reports[0].chain?.elements[0]).toEqual({kind:'GAP'});
+    expect(Object.isFrozen(file.assertions)).toBe(true);
+  });
+  it('closes the read-only database when projection fails', () => {
+    let open = () => true;
+    expect(() => withModelDatabase(folder(),entities,({db}) => {
+      open = () => db.isOpen;
+      db.exec('DELETE FROM agent');
+    })).toThrow(/readonly/);
+    expect(open()).toBe(false);
   });
 });

@@ -143,8 +143,7 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles }: Entities) {
 const named = (row: Row, keys: string[]) => keys.filter((key) => row[key] !== undefined && row[key] !== null).map((key) => `${key}=${String(row[key])}`).join(' ');
 const described = (table: string, row: Row) => `${table} ${named(row, 'id' in row ? ['unit', 'id', 'slug'] : Object.keys(row))}`;
 
-export function checkDatabase(folders: WorkFolder[], entities: Entities): string[] {
-  const db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
+function populate(db: DatabaseSync, folders: WorkFolder[], entities: Entities) {
   db.exec(TABLES);
   const problems: string[] = [];
   const inserts = new Map<string, ReturnType<DatabaseSync['prepare']>>();
@@ -167,8 +166,46 @@ export function checkDatabase(folders: WorkFolder[], entities: Entities): string
     const row = db.prepare(`SELECT * FROM ${table} WHERE rowid = ?`).get(rowid) as Row;
     problems.push(`${described(table, row)}: no ${parent} row for ${named(row, key)}`);
   }
-  db.close();
   return problems;
+}
+
+function usingDatabase<T>(run: (db: DatabaseSync) => T): T {
+  const db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
+  try {
+    return run(db);
+  } finally {
+    db.close();
+  }
+}
+
+export function checkDatabase(folders: WorkFolder[], entities: Entities): string[] {
+  return usingDatabase(db => populate(db, folders, entities));
+}
+
+function freeze(value: unknown) {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    Object.values(value).forEach(freeze);
+  }
+}
+
+export function withModelDatabase<T>(input: WorkFolder[], entities: Entities,
+  use: (context: {db: DatabaseSync; folders: WorkFolder[]}) => T): T {
+  const folders = structuredClone(input);
+  return usingDatabase(db => {
+    const failures = populate(db, folders, entities);
+    if (failures.length) throw new Error(failures.join('\n'));
+    db.exec('PRAGMA query_only = ON');
+    const keys = new Set(db.prepare('SELECT unit, id FROM assertion').all().map(row => JSON.stringify([row.unit,row.id])));
+    for (const folder of folders) for (const file of folder.units) for (const a of file.assertions) {
+      if (!keys.delete(JSON.stringify([file.unit.id,a.id]))) throw new Error('missing assertion '+file.unit.id+'#'+a.id);
+    }
+    if (keys.size) throw new Error('unexpected SQL assertions');
+    freeze(folders);
+    const result = use({db,folders});
+    if (result instanceof Promise) throw new Error('materialize the snapshot synchronously');
+    return result;
+  });
 }
 
 export const knownFailuresFile = 'data/known-failures.json';
