@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import QuranComparePage from './page';
 import { NavSlotElement } from '@/components/common/NavBar';
-import { engineCards, pairCards } from './pairCards';
+import { engineCards, pairCards } from '../../../lib/quran/compare/pairCards';
 
 const locale = vi.hoisted(() => ({ language: 'ar' }));
 vi.mock('@/components/language/LanguageContext', () => ({ useLanguage: () => locale }));

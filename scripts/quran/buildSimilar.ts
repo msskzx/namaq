@@ -5,7 +5,7 @@ import { findSimilar, readAyat, wordKey } from '../../src/lib/quran/similar';
 
 // see docs/data-pipelines.md
 const MORPHOLOGY = 'data/quran/quranic-corpus-morphology-0.4.txt';
-const OUT = join(__dirname, '../../src/app/quran/compare/similar.json');
+const OUT = join(__dirname, '../../src/lib/quran/compare/similar.json');
 const KEYS = 'shared/data/quran/wordKeys.json';
 
 const readCorpus = () => readAyat(readFileSync(join(__dirname, '../..', MORPHOLOGY), 'utf8'));

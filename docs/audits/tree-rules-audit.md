@@ -1653,7 +1653,7 @@ The following read-only harnesses were run from the repo root with `npx tsx --ts
 import corpus from '@shared/data/quran/trees.json';
 import generated from '@shared/data/quran/compareCards';
 import {branchInventory} from '@shared/quran/branchInventory';
-import {pairCards,listedPairs,reviewPairs} from '@/app/quran/compare/pairCards';
+import {pairCards,listedPairs,reviewPairs} from '@/lib/quran/compare/pairCards';
 import {ALL_KINDS} from '@shared/quran/branchSearch';
 import {compareMatrixOnly} from '@shared/quran/compareViews';
 import {matrixOnly} from '@shared/quran/branchVerdicts';

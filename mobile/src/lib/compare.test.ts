@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { readBookmarks, setBookmarkStorage } from '@shared/bookmarks';
 import { ALL_KINDS_LIST, applyDraft, branchList, draftOf, EMPTY_LIST, listShowing } from './branchList';
-import { compareLinkFor } from '@/app/quran/compare/pairCards';
+import { compareLinkFor } from '@/lib/quran/compare/pairCards';
 import { treeList } from './branches';
 import type { Branch } from '@shared/quran/branches';
 import { aloneNote, besideRows, cardsFor, shownAyat, compareTargetsFor, partLabel, filteredPairs, filterOfList, landingIndex, listedPairs, listOfFilter, pairMatches, savedIdsOf, toggleCardSaved, visitsOf, type PairFilter } from './compare';
@@ -234,7 +234,7 @@ describe('compare card views', () => {
 
 describe('tree to compare', () => {
   it('offers the same surah pairs as the website for every tree, in the same order', async () => {
-    const { compareLinksFor } = await import('@/app/quran/compare/pairCards');
+    const { compareLinksFor } = await import('@/lib/quran/compare/pairCards');
     const { compareTargetsFor } = await import('./compare');
     let choosers = 0;
     for (const piece of treeList()) {

@@ -5,5 +5,5 @@ import { similarAyat } from '../../src/lib/quran/mutashabih/similar';
 import source from '../../shared/quran/quranText/corpus';
 
 const pairs = similarAyat(source.ayat as BranchAyah[]);
-writeFileSync(join(__dirname, '../../src/app/quran/compare/pairs.json'), `${JSON.stringify({ pairs })}\n`);
+writeFileSync(join(__dirname, '../../src/lib/quran/compare/pairs.json'), `${JSON.stringify({ pairs })}\n`);
 console.log('compare pairs', pairs.length);

@@ -14,7 +14,7 @@ const PAGE = ['src/app/quran/read/Mushaf.module.css',
 const DRAWN = ['mobile/src/lib/treeVideo.ts', 'mobile/src/lib/compareVideo.ts', 'mobile/src/lib/shareVideo.ts', 'mobile/src/lib/shareVideo.web.ts',
   'src/app/quran/compare/CompareVideo.tsx'];
 const BOOKS = ['tafsirSadi', 'kashshaf', 'irab', 'irabUkbari', 'itqanBalagha', 'bookPages'].map(name => `shared/data/quran/${name}.`);
-const NOT_HAFS = ['shared/data/quran/qiraat.json', 'shared/data/quran/words.json', 'src/app/quran/words/lemmas.json', 'src/app/quran/words/places.json', 'src/app/quran/compare/similar.json'];
+const NOT_HAFS = ['shared/data/quran/qiraat.json', 'shared/data/quran/words.json', 'src/app/quran/words/lemmas.json', 'src/app/quran/words/places.json', 'src/lib/quran/compare/similar.json'];
 
 const inside = (path: string, places: string[]) => places.some(place => path.startsWith(place));
 

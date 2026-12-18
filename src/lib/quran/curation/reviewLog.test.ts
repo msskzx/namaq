@@ -21,9 +21,9 @@ beforeEach(() => {
   vi.spyOn(process, 'cwd').mockReturnValue(root);
   vi.stubEnv('NODE_ENV', 'development');
   put(VERDICTS, { pairs: drafted });
-  put('src/app/quran/compare/pairs.json', { pairs: [{ a: '2:1', b: '3:1' }, { a: '2:2', b: '3:2' }, { a: '4:1', b: '5:1' }] });
-  put('src/app/quran/compare/passagePairs.json', { pairs: [] });
-  put('src/app/quran/compare/withinPairs.json', { pairs: [] });
+  put('src/lib/quran/compare/pairs.json', { pairs: [{ a: '2:1', b: '3:1' }, { a: '2:2', b: '3:2' }, { a: '4:1', b: '5:1' }] });
+  put('src/lib/quran/compare/passagePairs.json', { pairs: [] });
+  put('src/lib/quran/compare/withinPairs.json', { pairs: [] });
   put('src/lib/quran/curation/compareLinks.json', { links: [] });
 });
 afterEach(() => {
@@ -56,7 +56,7 @@ describe('the review log', () => {
   });
 
   it('restores the draft on undo, removing a verdict that did not exist', () => {
-    put('src/app/quran/compare/pairs.json', { pairs: [{ a: '2:1', b: '3:1' }, { a: '2:9', b: '3:9' }] });
+    put('src/lib/quran/compare/pairs.json', { pairs: [{ a: '2:1', b: '3:1' }, { a: '2:9', b: '3:9' }] });
     press('2/3', 'agree');
     press('2/3', 'undo');
     apply();
@@ -107,7 +107,7 @@ describe('the review log', () => {
     });
 
     it('does not publish a pair with no verdict when asked about it', () => {
-      put('src/app/quran/compare/pairs.json', { pairs: [{ a: '2:9', b: '3:9' }] });
+      put('src/lib/quran/compare/pairs.json', { pairs: [{ a: '2:9', b: '3:9' }] });
       press('2/3', 'discuss', ['2:9|3:9']);
       apply();
       expect(onDisk()['2:9|3:9']).toMatchObject({ keep: false, ask: 'owner: discuss' });
@@ -120,7 +120,7 @@ describe('the review log', () => {
     });
 
     it('gives a pair with no verdict one, and undo removes it', () => {
-      put('src/app/quran/compare/pairs.json', { pairs: [{ a: '2:9', b: '3:9' }] });
+      put('src/lib/quran/compare/pairs.json', { pairs: [{ a: '2:9', b: '3:9' }] });
       press('2/3', 'keep', ['2:9|3:9']);
       apply();
       expect(onDisk()['2:9|3:9']).toMatchObject({ keep: true, why: 'Not drafted yet (owner kept)', checked: true, draft: {} });

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import built from '@/app/quran/compare/similar.json';
+import built from '@/lib/quran/compare/similar.json';
 import { findSimilar, readAyat, SAME_ROOT, SAME_WORD, type SimilarPair, type Span } from './similar';
 
 const MORPHOLOGY = join(__dirname, '../../../data/quran/quranic-corpus-morphology-0.4.txt');

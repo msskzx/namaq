@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compareBookmarkId } from '@shared/compareBookmarks';
 import { treeInventory } from '@/app/quran/read/ayahPreview';
-import { pairOfDay } from '@/app/quran/compare/pairCards';
+import { pairOfDay } from '@/lib/quran/compare/pairCards';
 import { savedContent } from './homeFeed';
 
 describe('a saved card in the home feed', () => {

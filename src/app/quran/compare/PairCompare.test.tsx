@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { NavSlotElement } from '@/components/common/NavBar';
 import PairCompare from './PairCompare';
-import type { PairCard } from './pairCards';
+import type { PairCard } from '../../../lib/quran/compare/pairCards';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), prefetch: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));

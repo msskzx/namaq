@@ -170,6 +170,37 @@
    "shared/peoplePairs.json": "81eb2795b414c5fe9d11398b0060a8b44ef44e9edb350e3ae88cb04bdda628a3"
   }
  },
+ "model:quiz-pools": {
+  "command": "npm run model:quiz-pools",
+  "pinned": {},
+  "files": {
+   "shared/data/hadith/bukhari.json": "7c34e15814e7c966ef197dfc8150c53700f3072a5cbf3a21ead1c2956d93fd7c",
+   "shared/data/hadith/forty.json": "81dffbacac52e60b25a8e4cbcd7151dd0ed69ec920a1e8993e9ba46cf31cb144",
+   "shared/data/hadith/muslim.json": "45e5f3d43aa6c5aa8c548df68d0c3bf8581335ab8f7ea2deed84c82bb2e42903",
+   "shared/data/lexicon/mukhtar.js": "78d8eb56b7cbc0f387757fa9d7466f4618e179db34d23ec64d47b223912e4a36",
+   "shared/data/quran/branchVerdicts.json": "80f5d7dd5fbf75d28c075aa1dc716754abebdcbe8a143e35c9da34e62322b2a2",
+   "shared/data/quran/compareCards.js": "8391a16895e418a1e174efb58a26c59dc3caa211c05fc4c4994587d4d46dee11",
+   "shared/data/quran/gharib.js": "c689bb5bb14b1e4eb14f040600bbb7c654d0dfe8fe023b098315bc9e94db65ac",
+   "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55",
+   "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e",
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
+   "shared/data/quran/tanasubTrees.json": "790b9d27031596065ff1667723f5f7e19100b1a17b0310a0edefc0136ab4c15e",
+   "shared/data/quran/trees.json": "01f1713695097fb0cb730d716e00271d043cba21d57b85eb2b9c50c93a800b79",
+   "shared/data/quran/twinVerdicts.json": "d006d2637265d2e50d9140921b2842715ef37995b5a2a7bb64cbeda771253eff",
+   "shared/data/quran/words.json": "f75e6d4b72b4a295a9db0e625fe420c7c973af70dc43d32e3bb21bb9ef05aed1",
+   "shared/data/tarajim/namesQuizSkip.json": "5b761100d4597afd75ac1fbc4631bfbec33428488f41a5cc929c885964fecfe9",
+   "shared/data/tarajim/nasabSlips.json": "560b2413e326c6d8e5700070ff199aaf75e04f05c600e6255936e5485ad0c859",
+   "shared/data/tarajim/people.json": "b5ad49ab0af34a84d3d5e516f4ab895f1dae234f7dab071d02c46b52f9bbed0b",
+   "shared/data/tarajim/virtueQuizSkip.json": "d51b3a86d0fa747741d7a4fbd3ec5909ad8b040fce77f0c42598e4febe03e7bd",
+   "shared/peoplePairs.json": "81eb2795b414c5fe9d11398b0060a8b44ef44e9edb350e3ae88cb04bdda628a3",
+   "shared/quran/mutashabih/categories.json": "8e607a7f4ed5e38514978d4d94e62c2f4e19eddf56a84401c2c27a86d9de5fba",
+   "shared/quran/mutashabih/evidence.json": "2d255966603dab27723da555e870c0a8fe3e536cb5e305a721fd76dfbc6f0bea"
+  },
+  "outputs": {
+   "shared/feedLists.json": "4f462f656d9fc7a650eb5695362ed157068ffa78067b2fbd2dc914a062edcd6e",
+   "shared/quiz/pools.json": "bdda77b30249e8e1f309d1a30fa7bbbd51600c2ab3b2f49b25d8d4a26f4a0865"
+  }
+ },
  "model:tarjama": {
   "command": "npm run model:tarjama",
   "pinned": {},
@@ -205,6 +236,30 @@
   },
   "outputs": {
    "shared/data/quran/trees.json": "01f1713695097fb0cb730d716e00271d043cba21d57b85eb2b9c50c93a800b79"
+  }
+ },
+ "quran:compare-cards": {
+  "command": "npm run quran:compare-cards",
+  "pinned": {},
+  "files": {
+   "shared/data/quran/branchVerdicts.json": "80f5d7dd5fbf75d28c075aa1dc716754abebdcbe8a143e35c9da34e62322b2a2",
+   "shared/data/quran/compareViews.json": "fc41af6e1f8a70eb572244e2e307928e985fe25cc16df3556f2beea78825854d",
+   "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55",
+   "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e",
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
+   "shared/data/quran/trees.json": "01f1713695097fb0cb730d716e00271d043cba21d57b85eb2b9c50c93a800b79",
+   "shared/quran/mutashabih/categories.json": "8e607a7f4ed5e38514978d4d94e62c2f4e19eddf56a84401c2c27a86d9de5fba",
+   "shared/quran/mutashabih/evidence.json": "2d255966603dab27723da555e870c0a8fe3e536cb5e305a721fd76dfbc6f0bea",
+   "src/lib/quran/compare/pairs.json": "c5b665f506d4ea4a0583d1f4f307317af5e7b21366e218efcaa8fe42e42a5a67",
+   "src/lib/quran/compare/passagePairs.json": "c656eb8b70e61099e9c8d22c44e5d053bbbd1a8434c3c37d5d1e6ddaea10221d",
+   "src/lib/quran/compare/withinPairs.json": "9196218d54b57e6c9e0cb0c5a1b67728ed6a24c2165bb5d3618ba9739a642206",
+   "src/lib/quran/curation/compareLinks.json": "729f9827bf02cb57e56c396e7da49222bbd3aa827377b4c00066d1d3a293a5a8",
+   "src/lib/quran/curation/comparePairs.json": "67c8a0908b170d3424eb8066857ed0774d89fbd2addaa299287cb5e2efccf7c4"
+  },
+  "outputs": {
+   "shared/data/quran/compareCards.js": "8391a16895e418a1e174efb58a26c59dc3caa211c05fc4c4994587d4d46dee11",
+   "shared/data/quran/tanasubTrees.json": "790b9d27031596065ff1667723f5f7e19100b1a17b0310a0edefc0136ab4c15e",
+   "shared/data/quran/twinVerdicts.json": "d006d2637265d2e50d9140921b2842715ef37995b5a2a7bb64cbeda771253eff"
   }
  },
  "quran:gharib": {

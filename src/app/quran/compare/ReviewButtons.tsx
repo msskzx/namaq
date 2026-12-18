@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, CircleHelp, X } from 'lucide-react';
 import Button from '@/components/common/Button';
 import { useLanguage } from '@/components/language/LanguageContext';
 import { OWNER_ASK, reviewedAs, type CardAction, type ReviewAction } from '@/lib/quran/curation/reviewPage';
-import type { PairCard } from './pairCards';
+import type { PairCard } from '../../../lib/quran/compare/pairCards';
 
 async function post(a: number, b: number, action: ReviewAction | CardAction | 'undo', card?: string[]) {
   const send = () => fetch('/api/quran/compare-review', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a, b, action, card }) });
