@@ -1060,7 +1060,7 @@ function KahfHadith({ book: slug, n, palette }: { book: SahihSlug; n: number; pa
 
 function KahfPost({ palette }: { palette: Palette }) {
   const { date } = useToday();
-  const page = pageOfAyah('18:1') ?? 1;
+  const page = pageOfAyah('18:1') ?? 293;
   const read = () => openIntent({ tab: 'read', at: '18:1' });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.mushaf} title="سورة الكهف" sub={date?.replace(/ هـ$/, '') ?? 'يوم الجمعة'} open={topic('/quran', 'افتح القرآن')} palette={palette} />}
