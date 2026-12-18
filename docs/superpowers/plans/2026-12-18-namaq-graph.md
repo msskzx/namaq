@@ -1,5 +1,7 @@
 # Namaq knowledge graph implementation plan
 
+**Status** • The research graph and offline package are available. See the [verification results and remaining release work](../../plans/knowledge-graph/rollout.md#research-verification). The checklists below preserve the original plan.
+
 **Goal** • Given any exported entity, property or relationship, a reader can open the precise evidence for it. JSON, SQLite and Neo4j return the same answer.
 
 **Architecture** • Keep the books, attributed assertions and domain rules in their current homes. Compile a glossary from approved definitions, use it to guide extraction, then expose one validated set of records at L5. At L6 writers serialize the selected records with direct edges and a separate evidence index.

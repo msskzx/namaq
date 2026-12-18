@@ -33,3 +33,16 @@ The verified host copy has SHA-256 `0017aed84b95d53d76b0d683464be2b2123bdc4f34e0
 
 
 An isolated copy passed integrity and foreign key checks and resolved the page 501 marriage citation. SQLite EXCEPT comparisons in both directions found zero differing rows for entities, relations, facts, citations and evidence compared with the standalone combined graph. The 1,442 rows in links are mention-to-mention links. The other 54 graph edges refer to ayat by canonical address. The host recovery rehearsal retained the earlier pilot database under checksum `1479efa321450796fa518be23005eb1b2cad81bb8a749bf03fe447b1a1fb298d`.
+
+## Research verification
+
+The [combined export](export.md) selected 3,981 of 4,000 modeled assertions across 348 units. The 1,496 direct relationships and 2,485 properties share 932 entities. The selection report accounts for 18 unresolved assertions and one legacy exclusion. This measures coverage of the modeled assertions. See [source coverage](coverage.md) for unread material and [domain rules](domains.md) for what each parser can establish.
+
+- The data rebuild reproduced the registered assets. The final data check found zero failing rows. App lint and type checking passed.
+- The app run passed 5,100 tests with one skipped. The focused graph and reader run passed 64 tests. The standalone copy test also passed after the combined graph became the offline default.
+- The repository run with three workers passed 6,788 tests, skipped one and failed 12. The same nine feed route failures and two component failures reproduced on main at `8edc1b13`. One Quran context test timed out during the full run. All 23 tests in that file passed in isolation.
+- The manual Docker checks imported the sample exports and combined corpus twice into Neo4j and verified the results after each pass. This check runs separately from CI.
+
+## Remaining release work
+
+The research packages use local manifests and stay outside shipped assets. The app continues to use JSON. Before a production switch, resolve or explicitly exclude outstanding sources, obtain qualified evidence and publication reviews, and agree on device budgets with the owner. Test installation, recovery, native navigation and update size on a device. No production migration or bookmark changes were applied.
