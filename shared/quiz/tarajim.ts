@@ -37,7 +37,6 @@ function linesOf(people: AppPerson[]) {
   return lines;
 }
 
-
 const NASAB_PAIRS = Object.entries(pairsJson.nasab).flatMap(([a, partners]) => partners.map(b => [a, b] as const));
 const nasabOf = ([a, b]: readonly [string, string]) => nasabQuestion(byPersonSlug(a), byPersonSlug(b), PEOPLE)!;
 export const nasabQuestions = (): ChoiceQuestion[] => NASAB_PAIRS.map(nasabOf);

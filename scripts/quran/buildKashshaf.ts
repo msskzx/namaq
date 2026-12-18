@@ -31,31 +31,31 @@ export function kashshafOutputs(): Outputs {
         words.set(key, [...(words.get(key) ?? []), token]);
       }
     }
-}
-const quranWords = new Set([...words.values()].flat().map(skeleton));
-const exclusions: Exclusion[] = JSON.parse(readFileSync(join(__dirname, 'kashshafExclusions.json'), 'utf8'));
+  }
+  const quranWords = new Set([...words.values()].flat().map(skeleton));
+  const exclusions: Exclusion[] = JSON.parse(readFileSync(join(__dirname, 'kashshafExclusions.json'), 'utf8'));
 
-const passages = readPassages(dump, number => surahs.find(row => row.number === number)?.numberOfAyat ?? 0);
-const entries = passages.map(passage => {
-  const text = markQuran(passage.text, quranWords);
-  return entryOf(passage, text, litSentences({ ...passage, text }, key => words.get(key) ?? [], exclusions));
-});
+  const passages = readPassages(dump, number => surahs.find(row => row.number === number)?.numberOfAyat ?? 0);
+  const entries = passages.map(passage => {
+    const text = markQuran(passage.text, quranWords);
+    return entryOf(passage, text, litSentences({ ...passage, text }, key => words.get(key) ?? [], exclusions));
+  });
 
-const missing: string[] = [];
-for (const row of surahs) for (let ayah = 1; ayah <= row.numberOfAyat; ayah++) {
-  if (!entries.some(([s, from, to]) => s === row.number && from <= ayah && ayah <= to)) missing.push(`${row.number}:${ayah}`);
-}
-if (missing.length) throw new Error(`ayat in no passage: ${missing.join(', ')}`);
-const twice = entries.flatMap((entry, i) => entries.slice(i + 1).filter(other => other[0] === entry[0] && other[1] <= entry[2] && entry[1] <= other[2]).map(other => `${entry[0]}:${entry[1]}-${entry[2]} / ${other[1]}-${other[2]}`));
-if (twice.length) throw new Error(`ayat in two passages: ${twice.join(', ')}`);
-const empty = entries.filter(entry => !entry[6].trim()).map(([s, from]) => `${s}:${from}`);
-if (empty.length) throw new Error(`empty passages: ${empty.join(', ')}`);
+  const missing: string[] = [];
+  for (const row of surahs) for (let ayah = 1; ayah <= row.numberOfAyat; ayah++) {
+    if (!entries.some(([s, from, to]) => s === row.number && from <= ayah && ayah <= to)) missing.push(`${row.number}:${ayah}`);
+  }
+  if (missing.length) throw new Error(`ayat in no passage: ${missing.join(', ')}`);
+  const twice = entries.flatMap((entry, i) => entries.slice(i + 1).filter(other => other[0] === entry[0] && other[1] <= entry[2] && entry[1] <= other[2]).map(other => `${entry[0]}:${entry[1]}-${entry[2]} / ${other[1]}-${other[2]}`));
+  if (twice.length) throw new Error(`ayat in two passages: ${twice.join(', ')}`);
+  const empty = entries.filter(entry => !entry[6].trim()).map(([s, from]) => `${s}:${from}`);
+  if (empty.length) throw new Error(`empty passages: ${empty.join(', ')}`);
 
-const data: KashshafData = { source: { version: VERSION, book: 346, from: 'الموسوعة القرآنية https://quranpedia.net' }, entries };
-return {
-  [`${OUT}/kashshaf.js`]: `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`,
-  [`${OUT}/kashshaf.d.ts`]: `// Generated next to this file by \`npm run quran:kashshaf\`.\nimport type { KashshafData } from '../../quran/kashshaf';\ndeclare const data: KashshafData;\nexport default data;\n`,
-};
+  const data: KashshafData = { source: { version: VERSION, book: 346, from: 'الموسوعة القرآنية https://quranpedia.net' }, entries };
+  return {
+    [`${OUT}/kashshaf.js`]: `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`,
+    [`${OUT}/kashshaf.d.ts`]: `// Generated next to this file by \`npm run quran:kashshaf\`.\nimport type { KashshafData } from '../../quran/kashshaf';\ndeclare const data: KashshafData;\nexport default data;\n`,
+  };
 }
 
 if (process.argv[1]?.endsWith('buildKashshaf.ts')) writeBuild('quran:kashshaf', ['shared/data/quran/mushaf', 'shared/data/quran/surahs.json', 'scripts/quran/kashshafExclusions.json'], kashshafOutputs);
