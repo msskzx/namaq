@@ -167,7 +167,7 @@
    "shared/data/tarajim/people.json": "b5ad49ab0af34a84d3d5e516f4ab895f1dae234f7dab071d02c46b52f9bbed0b"
   },
   "outputs": {
-   "shared/peoplePairs.json": "81eb2795b414c5fe9d11398b0060a8b44ef44e9edb350e3ae88cb04bdda628a3"
+   "shared/peoplePairs.json": "2348efd4d0bb5c967a509e527979612fca1e3711deb570d24c3718fed832e1eb"
   }
  },
  "model:quiz-pools": {
@@ -192,7 +192,7 @@
    "shared/data/tarajim/nasabSlips.json": "560b2413e326c6d8e5700070ff199aaf75e04f05c600e6255936e5485ad0c859",
    "shared/data/tarajim/people.json": "b5ad49ab0af34a84d3d5e516f4ab895f1dae234f7dab071d02c46b52f9bbed0b",
    "shared/data/tarajim/virtueQuizSkip.json": "d51b3a86d0fa747741d7a4fbd3ec5909ad8b040fce77f0c42598e4febe03e7bd",
-   "shared/peoplePairs.json": "81eb2795b414c5fe9d11398b0060a8b44ef44e9edb350e3ae88cb04bdda628a3",
+   "shared/peoplePairs.json": "2348efd4d0bb5c967a509e527979612fca1e3711deb570d24c3718fed832e1eb",
    "shared/quran/mutashabih/categories.json": "8e607a7f4ed5e38514978d4d94e62c2f4e19eddf56a84401c2c27a86d9de5fba",
    "shared/quran/mutashabih/evidence.json": "2d255966603dab27723da555e870c0a8fe3e536cb5e305a721fd76dfbc6f0bea"
   },
