@@ -1528,7 +1528,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   event: () => eventItems(STORY_EVENTS),
   'surah-aim': aimItems,
   'surah-link': linkItems,
-  'surah-topics': topicSurahs,
+  'surah-topics': () => topicSurahs().filter(surah => (surahTopicsOf(Number(surah))?.sections.length ?? 0) > 1),
   group: () => groupItems(GRAPH, groupList(), PEOPLE),
   lives: () => peoplePairs.lives,
   meet: () => peoplePairs.meet,
