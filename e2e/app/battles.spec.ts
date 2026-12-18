@@ -1,4 +1,4 @@
-import { expect, open, tab, test } from './fixtures';
+import { expect, open, shown, tab, test } from './fixtures';
 
 // The battles (owner, 2026-11-18): from the tarajim tab, a battle's page with its place on a still map, its numbers,
 // its moments in the source's words and the people there (shared/data/battles/battles.json). The maps page lists them
@@ -17,7 +17,9 @@ test('the maps list the battles with their numbers, and Badr opens with its map,
   await expect(page.getByRole('img', { name: 'خريطة: بدر' })).toBeVisible();
   await expect(page.getByLabel(/^في الميدان: المسلمون ٣١٣، ٩٥٠/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'مجرى الغزوة' })).toBeVisible();
-  await expect(page.getByText('هذا جبريل آخذ برأس فرسه، عليه أداة الحرب', { exact: false })).toBeVisible();
+  // The home tab stays drawn under this page, hidden from VoiceOver, and its feed shows reports from the stories and battles
+  // on some days, so the report checks read only the shown page.
+  await expect(shown(page.getByText('هذا جبريل آخذ برأس فرسه، عليه أداة الحرب', { exact: false }))).toBeVisible();
   await expect(page.getByRole('heading', { name: 'من استشهد يومئذ' })).toBeVisible();
   // Every page shares (release 1): the head as one picture, and each scene of the course.
   await expect(page.getByRole('button', { name: 'شارك غزوة بدر' })).toBeVisible();
