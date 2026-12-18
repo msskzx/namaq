@@ -61,3 +61,18 @@ it('checks each embedded build ID and crosses the 128-record batch boundary',asy
     }
   } finally {rmSync(root,{recursive:true,force:true});}
 },30000);
+
+it('freezes the snapshot before yielding to the first writer',async()=>{
+  const graph = peopleFixture((await import('../../src/lib/model/load')).loadModel('.'));
+  const expected = structuredClone(graph);
+  const root = mkdtempSync(join(tmpdir(),'delayed-'));
+  try {
+    const writer:typeof writers[number] = {...writers[0],async write(...args){
+      await Promise.resolve();
+      graph.entities[0].kind = 'changed';
+      return writers[0].write(...args);
+    }};
+    await packageGraph(root,graph,[writer]);
+    verify(expected,openPackage(root,writer,'research').graph);
+  } finally {rmSync(root,{recursive:true,force:true});}
+});

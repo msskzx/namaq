@@ -102,7 +102,7 @@ function hashes(dir:string) {
 }
 
 export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
-  const graph = ordered(input);
+  const graph = ordered(structuredClone(input));
   verify(graph,graph);
   const names = writers.map(w=>w.name).sort();
   if (!names.length || names.some(n=>!/^[a-z][a-z0-9]*$/.test(n)) || new Set(names).size !== names.length) throw new Error('invalid writers');
