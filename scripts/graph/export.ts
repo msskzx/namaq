@@ -1,3 +1,4 @@
+import { historyPilot } from './historyAudit';
 import { validated } from '../../src/lib/knowledge/snapshot';
 import { glossaryHashes } from '../../src/lib/glossary/generated';
 import receipt from '../../data/graph/people.json';
@@ -11,11 +12,19 @@ export const writers = [jsonWriter,sqliteWriter,neo4jWriter];
 
 async function run(args:string[]) {
   const options = args.filter(a=>a.startsWith('--writer='));
-  if (!args.includes('--fixture=people') || !args.includes('--target=research') || options.length!==1 || args.length!==3)
-    throw new Error('Expected --fixture=people --target=research --writer=all|json|sqlite|neo4j');
+  const history = args.includes('--fixture=history');
+  if ((!history && !args.includes('--fixture=people')) || !args.includes('--target=research') || options.length!==1 || args.length!==3)
+    throw new Error('Expected --fixture=people|history --target=research --writer=all|json|sqlite|neo4j');
   const name = options[0].slice('--writer='.length);
   const selected: Writer[] = writers.filter(w=>name==='all' || name===w.name);
   if (!selected.length) throw new Error('unknown writer '+name);
+  if (history) {
+    const {graph,report} = await historyPilot();
+    const root = '.cache/graph/research/history';
+    const build = await packageGraph(root,{schema:1,target:'research',projection:'history',...graph},selected);
+    console.log(report.summary,root+'/'+build);
+    return;
+  }
   const graph = await validated(peopleFixture);
   checkPilot(graph);
   if (canonical(glossaryHashes) !== canonical(receipt.glossaryHashes) || receipt.graphHash !== digest(canonical(ordered(graph)))) throw new Error('stale receipt, run npm run graph:fixture');

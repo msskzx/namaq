@@ -109,7 +109,7 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
   const sources = Object.fromEntries(graph.evidence.flatMap(({evidence}) =>
     evidence.citations.map(c=>[c.source.filePath,c.pageHash])));
   const tools = {node:process.versions.node,sqlite:process.versions.sqlite,neo4j:neo4jImage};
-  const identity = {formatRevision:4,tools,sources,extractor:'people-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
+  const identity = {formatRevision:4,tools,sources,extractor:graph.projection+'-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
     graphHash:digest(canonical(graph)),writers:names};
   const build = digest(canonical(identity));
   mkdirSync(root,{recursive:true});
