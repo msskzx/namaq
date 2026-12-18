@@ -4,7 +4,7 @@ The owner asked for this on 2026-11-16 and agreed to the sketch at `/mnt/project
 
 ## What it does
 
-- The Quran hub has a «الكتب» tile. It opens a shelf of every book the app reads: al-Sa'di (comes with the app), al-'Ukbari and al-Kashshaf (downloads), and Tuhfat al-Atfal, which opens its own poem page. A book that is not on the phone shows its download button. Under a book the shelf shows only the reader's فاصلة, never a count of pages read.
+- The Quran hub has a «الكتب» tile. It opens a shelf of every book the app reads: al-Sa'di (comes with the app), al-'Ukbari and al-Kashshaf (downloads), the mutashabih books, al-Dhahabi's Siyar (a download whose contents are its own headings, `docs/person-tarjama.md`), and Tuhfat al-Atfal, which opens its own poem page. A book that is not on the phone shows its download button. Under a book the shelf shows only the reader's فاصلة, never a count of pages read.
 - A book turns page by page as its printed edition runs. One screen is one printed page with its page number at the bottom. A swipe turns it, following the finger, with the mushaf's pager (`ReaderPager.tsx`). A long page scrolls down.
 - Each passage opens with a pill naming its surah and ayat. The pill, and any Quran quote in the text, opens the mushaf at the passage's first ayah.
 - A long press on a paragraph lights it and shows four buttons: save, فاصلة, open in the mushaf, and share.

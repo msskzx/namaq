@@ -6,10 +6,6 @@
 flowchart RL
   me["الكتاب"]
   style me stroke-width:3px
-  in0(["الرئيسية"]) --> me
-  in1(["المكتبة"]) --> me
-  in2(["مدونتي"]) --> me
-  in3(["صفحة الآية"]) --> me
   me -- "…" --> out0["المصحف عند آية"]
   me -.-> sheet0{{"BookSheet"}}
   me -.-> sheet1{{"FloatingMenu"}}
@@ -20,13 +16,18 @@ flowchart RL
 - [الرئيسية](home.md)
 - [المكتبة](books.md)
 - [مدونتي](library.md)
+- [الترجمة](person.md)
+- [عادت إليك](quiz-missed.md)
+- [غرفة الاختبار الجماعي](quiz-party-code.md)
+- [الاختبار](quiz-play.md)
+- [العلم](quiz-science.md)
 - [صفحة الآية](ayah.md)
 
 ## What it opens
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:125](../../mobile/src/screens/book.tsx#L125) |
+| `BookReader` | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/book.tsx:126](../../mobile/src/screens/book.tsx#L126) |
 
 ## Sheets
 

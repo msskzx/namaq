@@ -14,7 +14,8 @@ import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
 import LitAyat from '@/components/quran/text/LitAyat';
 import { ayahMushafWords } from '@/lib/mushaf';
-import { openAyahPage, goTo, openBattle } from '@/lib/ways';
+import { openAyahPage, openBookPage, goTo, openBattle } from '@/lib/ways';
+import { siyarPlace } from '@shared/readerBooks';
 import { placeSources } from '@shared/drawingCards';
 import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
@@ -428,8 +429,8 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
     {hasTarjama(person.entry) && (
       <Part head={head} n={++n} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry)]} onSpot={onSpot}
-        press={{ onPress: () => goTo({ pathname: '/tarjama', params: { slug: person.slug } }), hint: f ? 'يفتح ترجمتها' : 'يفتح ترجمته' }}
-        row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={() => goTo({ pathname: '/tarjama', params: { slug: person.slug } })} />}>
+        press={{ onPress: () => openBookPage('siyar', siyarPlace(person.entry.volume, Number(person.entry.from))), hint: f ? 'يفتح ترجمتها في سير أعلام النبلاء' : 'يفتح ترجمته في سير أعلام النبلاء' }}
+        row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={() => openBookPage('siyar', siyarPlace(person.entry.volume, Number(person.entry.from)))} />}>
         <TarjamaCard slug={person.slug} palette={palette} />
       </Part>
     )}

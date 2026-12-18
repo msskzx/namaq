@@ -1,5 +1,5 @@
 import { bookPagesOf, type BookEntry, type BookPage, type PageBreak, type ReaderBookId } from '@shared/bookReader';
-import { kashshafEntries, mutashabihEntries, sadiEntries, ukbariEntries, type MutashabihBookData } from '@shared/readerBooks';
+import { kashshafEntries, mutashabihEntries, sadiEntries, siyarEntries, ukbariEntries, type MutashabihBookData, type SiyarBookData } from '@shared/readerBooks';
 import type { KashshafData } from '@shared/quran/kashshaf';
 import type { UkbariData } from '@shared/quran/irab';
 import breaks from '@shared/data/quran/bookPages.json';
@@ -33,6 +33,7 @@ async function load(id: ReaderBookId): Promise<ReaderBook | null> {
   if (id === 'sadi') return make(id, sadiEntries(sadi.passages), revision);
   if (id === 'kashshaf') { const data = await readBook<KashshafData>(id); return data && make(id, kashshafEntries(data), revision); }
   if (id === 'kirmani' || id === 'iskafi' || id === 'zubayr') { const data = await readBook<MutashabihBookData>(id); return data && make(id, mutashabihEntries(data), revision, data.breaks); }
+  if (id === 'siyar') { const data = await readBook<SiyarBookData>(id); return data && make(id, siyarEntries(data), revision, data.breaks); }
   const data = await readBook<UkbariData>(id);
   return data && make(id, ukbariEntries(data), revision);
 }

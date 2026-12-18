@@ -63,6 +63,7 @@ export default function BookScreen() {
 
 const keyOf = (spot: Spot) => `${spot.entry}:${spot.at}`;
 const nameOf = (surah: number | undefined) => (surah ? surahNames[surah] ?? num(surah) : surah === 0 ? 'المقدمة' : '');
+const labelOf = (entry: BookEntry | undefined) => entry?.head ?? entryLabel(entry ?? { from: 0, to: 0 }, nameOf(entry?.surah));
 
 function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: ReaderBookId; book: ReaderBook; palette: Palette; entry?: string; at?: string; ayah?: string; printed?: string }) {
   const { entries, pages } = book;
@@ -256,13 +257,14 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
 }) {
   const [kept, setKept] = useState(open ?? 'contents');
   if (open && open !== kept) setKept(open);
-  const surahs = useMemo(() => {
+  const heads = useMemo(() => {
+    if (entries.some(entry => entry.head !== undefined)) return entries.map((entry, i) => ({ key: i, number: '', label: entry.head ?? '', spot: { entry: i, at: 0 } }));
     const seen = new Map<number, Spot>();
     entries.forEach((entry, i) => { if (!seen.has(entry.surah)) seen.set(entry.surah, { entry: i, at: 0 }); });
-    return [...seen.entries()];
+    return [...seen.entries()].map(([surah, spot]) => ({ key: surah, number: surah ? num(surah) : '', label: nameOf(surah), spot }));
   }, [entries]);
   const here = pages[page]?.slices[0]?.entry ?? 0;
-  const hereSurah = entries[here]?.surah;
+  const hereKey = entries[here]?.head !== undefined ? here : entries[here]?.surah;
   const [query, setQuery] = useState('');
   const recent = useRecentSearches(`book:${id}`);
   const settled = useDebounced(query, 250);
@@ -274,15 +276,16 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
         <Tabs options={TABS.map(({ tab, label, Icon }) => ({ key: tab, label, Icon }))} value={kept} onChange={onTab} palette={palette} fill />
       </View>
       {kept === 'contents' && (
-        <FlatList data={surahs} keyExtractor={([surah]) => String(surah)} style={{ flex: 1 }} initialNumToRender={40}
-          renderItem={({ item: [surah, spot] }) => {
+        <FlatList data={heads} keyExtractor={item => String(item.key)} style={{ flex: 1 }} initialNumToRender={40}
+          initialScrollIndex={Math.max(0, heads.findIndex(item => item.key === hereKey))} onScrollToIndexFailed={() => {}}
+          renderItem={({ item: { key, number, label, spot } }) => {
             const at = pages[pageOfSpot(pages, spot)];
-            const mark = hereRow(palette, surah === hereSurah, { padding: 16, label: `${nameOf(surah)}، ${pageName(id, at.part, at.page)}` });
+            const mark = hereRow(palette, key === hereKey, { padding: 16, label: `${label}، ${pageName(id, at.part, at.page)}` });
             return (
               <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
-                style={[{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
-                <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{surah ? num(surah) : ''}</Text>
-                <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{nameOf(surah)}</Text>
+                style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
+                {number ? <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{number}</Text> : null}
+                <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
                 <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
               </Pressable>
             );
@@ -294,7 +297,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
           renderItem={({ item }) => (
             <Pressable onPress={() => onGo(item, true)} accessibilityRole="link" style={row}>
               <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{item.text}</Text>
-              <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)} · ${entryLabel(entries[item.entry] ?? { from: 0, to: 0 }, nameOf(entries[item.entry]?.surah))}`}</Text>
+              <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)} · ${labelOf(entries[item.entry])}`}</Text>
             </Pressable>
           )} />
       )}
@@ -321,7 +324,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
                   <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
                     {hit.before}<Text style={{ color: palette.ink, fontWeight: '700' }}>{hit.match}</Text>{hit.after}
                   </Text>
-                  <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${entryLabel(entries[hit.entry], nameOf(entries[hit.entry].surah))}`}</Text>
+                  <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${labelOf(entries[hit.entry])}`}</Text>
                 </Pressable>
               );
             }} />

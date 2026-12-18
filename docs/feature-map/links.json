@@ -2932,7 +2932,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 154,
+  "line": 155,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2950,7 +2950,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 261,
+  "line": 262,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2969,7 +2969,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 284,
+  "line": 285,
   "owner": "PersonHero",
   "key": "onPress",
   "label": null,
@@ -2988,7 +2988,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 301,
+  "line": 302,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -3007,7 +3007,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 365,
+  "line": 366,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح مناقبه",
@@ -3025,7 +3025,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 379,
+  "line": 380,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3043,7 +3043,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 387,
+  "line": 388,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3061,7 +3061,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 389,
+  "line": 390,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3079,7 +3079,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 398,
+  "line": 399,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3097,13 +3097,13 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 431,
+  "line": 432,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
   "how": "goTo",
-  "route": "/tarjama",
-  "opens": "نص الترجمة",
+  "route": "/book",
+  "opens": "الكتاب",
   "on": [
    "الرئيسية",
    "الترجمة",
@@ -3115,13 +3115,13 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 432,
+  "line": 433,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح ترجمته",
   "how": "goTo",
-  "route": "/tarjama",
-  "opens": "نص الترجمة",
+  "route": "/book",
+  "opens": "الكتاب",
   "on": [
    "الرئيسية",
    "الترجمة",
@@ -3133,7 +3133,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 442,
+  "line": 443,
   "owner": "AyahPageLink",
   "key": "onPress",
   "label": null,
@@ -4304,7 +4304,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 125,
+  "line": 126,
   "owner": "BookReader",
   "key": "openAyah",
   "label": "‹›:‹›",
@@ -5334,19 +5334,6 @@
   ]
  },
  {
-  "file": "mobile/src/screens/tarjama.tsx",
-  "line": 22,
-  "owner": "TarjamaScreen",
-  "key": "back",
-  "label": null,
-  "how": "goTo",
-  "route": "/tarajim",
-  "opens": "التراجم",
-  "on": [
-   "نص الترجمة"
-  ]
- },
- {
   "file": "mobile/src/screens/ties.tsx",
   "line": 43,
   "owner": "TiesScreen",
@@ -5515,7 +5502,6 @@
    "الإعدادات",
    "قصص السيرة",
    "القصة",
-   "نص الترجمة",
    "المصطلح",
    "مصطلحات البلاغة",
    "الصلات",
@@ -5586,7 +5572,6 @@
    "الإعدادات",
    "قصص السيرة",
    "القصة",
-   "نص الترجمة",
    "المصطلح",
    "مصطلحات البلاغة",
    "الصلات",
@@ -5657,7 +5642,6 @@
    "الإعدادات",
    "قصص السيرة",
    "القصة",
-   "نص الترجمة",
    "المصطلح",
    "مصطلحات البلاغة",
    "الصلات",

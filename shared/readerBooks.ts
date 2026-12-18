@@ -4,7 +4,7 @@ import type { KashshafData } from './quran/kashshaf';
 import type { BookEntry, PageBreak, ReaderBookId } from './bookReader';
 
 // see docs/plans/book-reader.md
-export const READER_BOOKS: ReaderBookId[] = ['sadi', 'ukbari', 'kashshaf', 'iskafi', 'kirmani', 'zubayr'];
+export const READER_BOOKS: ReaderBookId[] = ['sadi', 'ukbari', 'kashshaf', 'iskafi', 'kirmani', 'zubayr', 'siyar'];
 export const isReaderBook = (value: unknown): value is ReaderBookId => READER_BOOKS.includes(value as ReaderBookId);
 
 type SadiRow = [number, number, number, number, number, string];
@@ -15,8 +15,14 @@ export const ukbariEntries = (data: UkbariData): BookEntry[] => data.entries.map
 export type MutashabihBookData = { source: { book: number; sha: string }; entries: [surah: number, text: string][]; breaks: PageBreak[] };
 export const mutashabihEntries = (data: MutashabihBookData): BookEntry[] => data.entries.map(([surah, text]) => ({ surah, from: 0, to: 0, text }));
 
+export type SiyarBookData = { source: { title: string; author: string; editor: string; publisher: string; url: string }; entries: [volume: number, head: string, text: string][]; breaks: PageBreak[] };
+export const siyarEntries = (data: SiyarBookData): BookEntry[] => data.entries.map(([, head, text]) => ({ surah: 0, from: 0, to: 0, text, head }));
+const SIYAR_VOLUMES: Record<number, string> = { 1: 'السيرة ١', 2: 'السيرة ٢', 3: 'الخلفاء' };
+export const siyarVolumeName = (part: number) => SIYAR_VOLUMES[part] ?? `ج ${num(part - 3)}`;
+export const siyarPlace = (volume: number, page: number) => `${volume}:${page}`;
+
 const QURANPEDIA: Partial<Record<ReaderBookId, number>> = { sadi: 3, kashshaf: 346, ukbari: 309 };
-const SHAMELA: Partial<Record<ReaderBookId, number>> = { kirmani: 3580, iskafi: 1340, zubayr: 1419 };
+const SHAMELA: Partial<Record<ReaderBookId, number>> = { kirmani: 3580, iskafi: 1340, zubayr: 1419, siyar: 10906 };
 export const quranpediaPage = (book: ReaderBookId, part: number, page: number) =>
   SHAMELA[book] ? `https://shamela.ws/book/${SHAMELA[book]}` : `https://quranpedia.net/book/${QURANPEDIA[book]}/${part}/${page}`;
 
@@ -26,4 +32,4 @@ export function citationInBook(citation: { id: string; locator: string }): { boo
   const page = citation.locator.match(/ص\s*(\d+)/);
   return book && page ? { book, printed: `${citation.locator.match(/ج\s*(\d+)/)?.[1] ?? 1}:${page[1]}` } : null;
 }
-export const pageName = (book: ReaderBookId, part: number, page: number) => (book === 'kashshaf' ? `${num(part)}/${num(page)}` : `ص ${num(page)}`);
+export const pageName = (book: ReaderBookId, part: number, page: number) => (book === 'kashshaf' ? `${num(part)}/${num(page)}` : book === 'siyar' ? `${siyarVolumeName(part)}، ص ${num(page)}` : `ص ${num(page)}`);
