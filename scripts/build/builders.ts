@@ -1,3 +1,4 @@
+import { fixtureOutputs } from '../graph/buildFixture';
 import { appBattlesOutputs } from '../battles/buildAppBattles';
 import { landOutputs } from '../battles/buildLand';
 import { bayquniyyaOutputs } from '../hadith/buildBayquniyya';
@@ -67,4 +68,5 @@ export const BUILDERS: Record<string, Builder> = {
   'model:people-pairs': peoplePairsOutputs,
   'model:quiz-pools': quizPoolsOutputs,
   'hadith:linked': linkedSahihOutputs,
+  'graph:fixture': fixtureOutputs,
 };

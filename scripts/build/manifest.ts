@@ -17,7 +17,8 @@ export interface Build {
 }
 
 export type Outputs = Record<string, string>;
-export type Builder = () => Outputs | Promise<Outputs>;
+export type Artifacts = Record<string, string | Buffer>;
+export type Builder = () => Artifacts | Promise<Artifacts>;
 
 const fileHash = (path: string) => sha256(readFileSync(join(ROOT, path)));
 export const filesIn = (path: string): string[] => readdirSync(join(ROOT, path)).sort().flatMap(name => {
@@ -73,11 +74,11 @@ export async function writeBuild(name: string, files: string[], build: Builder) 
   writeFileSync(join(ROOT, MANIFEST), `${JSON.stringify(sorted(Object.entries({ ...readManifest(), [name]: record })), null, 1)}\n`);
 }
 
-export function rebuilt(name: string, build: Build, outputs: Outputs): string[] {
-  const current = (path: string) => (existsSync(join(ROOT, path)) ? readFileSync(join(ROOT, path), 'utf8') : undefined);
+export function rebuilt(name: string, build: Build, outputs: Artifacts): string[] {
+  const current = (path: string) => (existsSync(join(ROOT, path)) ? readFileSync(join(ROOT, path)) : undefined);
   return [
     ...Object.keys(build.outputs).filter(path => !(path in outputs)).map(path => `it no longer builds ${path}`),
     ...Object.keys(outputs).filter(path => !(path in build.outputs)).map(path => `it now builds ${path}, which it did not record`),
-    ...Object.entries(outputs).filter(([path, text]) => current(path) !== text).map(([path]) => `a rebuild changes ${path}`),
+    ...Object.entries(outputs).filter(([path, text]) => !current(path)?.equals(Buffer.from(text))).map(([path]) => `a rebuild changes ${path}`),
   ].map(problem => `${name}: ${problem}; run ${build.command}`);
 }

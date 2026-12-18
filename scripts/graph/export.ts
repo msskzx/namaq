@@ -1,5 +1,6 @@
 import { validated } from '../../src/lib/knowledge/snapshot';
-import { packageGraph, type Writer } from './package';
+import receipt from '../../data/graph/people.json';
+import { canonical, digest, ordered, packageGraph, type Writer } from './package';
 import { checkPilot, peopleFixture } from './pilot';
 import { jsonWriter } from './writers/json';
 import { sqliteWriter } from './writers/sqlite';
@@ -16,6 +17,7 @@ async function run(args:string[]) {
   if (!selected.length) throw new Error('unknown writer '+name);
   const graph = await validated(peopleFixture);
   checkPilot(graph);
+  if (receipt.graphHash !== digest(canonical(ordered(graph)))) throw new Error('stale receipt, run npm run graph:fixture');
   const root = '.cache/graph/research/people';
   const build = await packageGraph(root,graph,selected);
   console.log(root+'/'+build);

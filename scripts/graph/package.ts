@@ -8,6 +8,8 @@ import { propertyValue } from '../../src/lib/knowledge/domains/people';
 import { select, type Selected } from '../../src/lib/knowledge/publication';
 import { glossaryHashes } from '../../src/lib/glossary/generated';
 
+export const neo4jImage = 'neo4j@sha256:5a015e53de1895e7eee1574ae0325cf8c4b89587222778108c594bdd45a474b5';
+
 export interface Graph {
   schema:1;
   projection:string;
@@ -43,7 +45,7 @@ export function canonical(value: unknown) {
 
 export const digest = (content: string|Buffer) => createHash('sha256').update(content).digest('hex');
 
-function ordered(graph:Graph): Graph {
+export function ordered(graph:Graph): Graph {
   const sorted = <T>(list:T[], id:(record:T)=>string) => {
     if (new Set(list.map(id)).size !== list.length) throw new Error('duplicate record');
     return list.toSorted((a,b)=>id(a)<id(b)?-1:id(a)>id(b)?1:0);
@@ -104,7 +106,10 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
   verify(graph,graph);
   const names = writers.map(w=>w.name).sort();
   if (!names.length || names.some(n=>!/^[a-z][a-z0-9]*$/.test(n)) || new Set(names).size !== names.length) throw new Error('invalid writers');
-  const identity = {formatRevision:3,schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
+  const sources = Object.fromEntries(graph.evidence.flatMap(({evidence}) =>
+    evidence.citations.map(c=>[c.source.filePath,c.pageHash])));
+  const tools = {node:process.versions.node,sqlite:process.versions.sqlite,neo4j:neo4jImage};
+  const identity = {formatRevision:4,tools,sources,extractor:'people-v1',schema:graph.schema,projection:graph.projection,target:graph.target, glossaryHashes,
     graphHash:digest(canonical(graph)),writers:names};
   const build = digest(canonical(identity));
   mkdirSync(root,{recursive:true});
