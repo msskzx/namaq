@@ -400,19 +400,35 @@ seen.
 `src/app/quran/compare/similar.json`, which takes about 95 seconds and is left off the manifest while the website is
 frozen.
 
+On it since step 1b's hadith and books round (2026-12-18): `hadith:sahihayn` (the two Sahih texts and their indexes;
+its npm script still runs `hadith:linked` and `model:quiz-pools` after it, which stay off the manifest until the
+tarajim and battles families join, since they read `people.json` and `stories.json`), `quran:kashshaf`,
+`quran:mutashabih-books`, `quran:mutashabih`, `quran:mutashabih-answers` and `quran:mutashabih-quotes`.
+`shared/quran/mutashabih/evidence.json` is listed as authored: no script writes it; it holds the cases the mutashabih
+books discuss, which `quran:mutashabih` and `quran:mutashabih-answers` read.
+
 Not on it yet: `quran:irab` (Quranpedia now serves new morphology and syntax dumps, waiting for review), and the builders
-that read its files (`quran:ayah-quizzes`, `quran:book-pages`); `quran:compare-cards` (it reads its own earlier output
-while it runs); `quran:mutashabih` (its code imports `shared/quran/mutashabih/evidence.json`, which
-`quran:mutashabih-answers` makes); `quran:mutashabih-answers` and `quran:mutashabih-quotes` (they read the mutashabih books' files, which
-move with the books); `quran:recitation-sizes` (it asks the recitation server for every file's size); and the books,
-hadith, quiz, tarajim and battles families.
+that read its files (`quran:ayah-quizzes`, `quran:book-pages`, and `books:files`, which packs al-Ukbari's i'rab with the
+other downloadable books); `quran:compare-cards` (it reads its own earlier output while it runs, and its code sits in
+the website's `src/app`); `model:quiz-pools`, which reads the compare cards; `quran:recitation-sizes` (it asks the
+recitation server for every file's size); and `siyar:cites`, which reads every file under `shared/data`.
+
+The tarajim and battles builders joined on 2026-12-18: `model:app-hadith`, `model:app-people`, `model:tarjama`,
+`battles:app`, `model:people-pairs` and `hadith:linked`, in that order, with `battles:land` (the map's land shapes)
+and the two scene builders, `quran:rahman-scene` and `scenes:umar`. The two that load the catalog
+(`model:app-people`, `battles:app`) are async, because the catalog's files are TypeScript modules loaded with
+`import()`; `writeBuild` and the rebuild test wait for them. A builder names the catalog folder like any other data
+folder. A `.ts` file read while a builder runs counts as a data read only under `data/`; anywhere else it is code that
+loads late, and code is not recorded. `model:app-hadith` builds the app's hadith units from
+`src/lib/model/fixtures/jibril/data`, the one unit the app has today, and names that folder.
 
 Three files the app reads at start-up are worked out from other data so the phone does not do it on opening:
-`shared/peoplePairs.json` (`npm run model:people-pairs`), `shared/quiz/pools.json` (each quiz kind's askable ids)
-and `shared/feedLists.json` (the gharib and lexicon feed lists), the last two from `npm run model:quiz-pools`. Each has
-a test that rebuilds it and fails when it lags. `model:app-people` and `hadith:sahihayn` rebuild them; after changing
-compare cards, mutashabih trees, gharib, words or the Mukhtar, run `npm run model:quiz-pools`. They are not on the
-builder pipeline yet.
+`shared/peoplePairs.json` (`npm run model:people-pairs`, on the manifest), `shared/quiz/pools.json` (each quiz kind's
+askable ids) and `shared/feedLists.json` (the gharib and lexicon feed lists), the last two from
+`npm run model:quiz-pools`. Each has a test that rebuilds it and fails when it lags. `model:app-people` and
+`hadith:sahihayn` rebuild them; after changing compare cards, mutashabih trees, gharib, words or the Mukhtar, run
+`npm run model:quiz-pools`. The nasab pairs live in `shared/quiz/nasabMeet.ts`, apart from the quiz pools, so building
+the pairs does not import the pools that are built from them.
 
 ### Every file the app reads
 

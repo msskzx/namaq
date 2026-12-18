@@ -2,7 +2,7 @@ import type { AppBattle } from './battles/battle';
 import type { AppLife } from './events/life';
 import { personLifeItems } from './events/lifeTimeline';
 import { livesPairs, meetItems } from './peopleCards';
-import { nasabPairs } from './quiz/tarajim';
+import { nasabPairs } from './quiz/nasabMeet';
 import { inAppOrder, type AppPerson } from './tarajim';
 import { peopleGraph } from './tarajimGraph';
 

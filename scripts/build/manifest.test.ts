@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { importsFrom } from '../ci/testScope.mjs';
@@ -26,11 +26,17 @@ describe('the built files', () => {
     expect(Object.keys(manifest).sort()).toEqual([...names].sort());
   });
 
-  it.each(Object.entries(manifest))('%s: a rebuild gives the committed files, byte for byte, reading only the files it names', (name, build) => {
-    const { result, reads } = readsOf(BUILDERS[name]);
+  it.each(Object.entries(manifest))('%s: a rebuild gives the committed files, byte for byte, reading only the files it names', async (name, build) => {
+    const { result, reads } = await readsOf(BUILDERS[name]);
     expect(rebuilt(name, build, result)).toEqual([]);
     expect(unnamedReads(Object.keys(build.files), Object.keys(build.outputs), reads).map(path => `${name} reads ${path} without naming it`)).toEqual([]);
   }, 120_000);
+
+  it('counts a data file as read, but not the code a builder loads as it runs', async () => {
+    const place = `data/catalog/places/${readdirSync(join(ROOT, 'data/catalog/places')).find(file => file.endsWith('.ts'))}`;
+    const { reads } = await readsOf(() => [place, 'shared/sahih.ts', 'shared/data/quran/surahs.json'].map(path => readFileSync(join(ROOT, path))));
+    expect(reads).toEqual([place, 'shared/data/quran/surahs.json']);
+  });
 
   it('names what changed and the command that rebuilds it', () => {
     const [name, build] = Object.entries(manifest)[0];
