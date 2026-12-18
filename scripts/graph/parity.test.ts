@@ -26,7 +26,11 @@ it('rejects lost attribution, reversed passages, stripped diacritics and missing
 it('stages every writer before switching the single pointer', async () => {
   const root = mkdtempSync(join(tmpdir(),'graph-'));
   const writer:Writer = {
-    name:'test', write(dir,data) {writeFileSync(join(dir,'records'),canonical(data));},
+    name:'test', write(dir,header,_build,stream) {
+      const data = {...header,entities:[],relations:[],evidence:[]} as typeof graph;
+      for (const batch of stream) Object.assign(data,{[batch.kind]:batch.records});
+      writeFileSync(join(dir,'records'),canonical(data));
+    },
     read(dir) {return JSON.parse(readFileSync(join(dir,'records'),'utf8'));},
   };
   try {
@@ -69,4 +73,15 @@ it('retains competing dates and parallel edges and detects changed chain order',
   const copy = structuredClone(stress);
   copy.evidence[0].evidence.statements[0].report.chain!.elements.reverse();
   expect(()=>verify(stress,copy)).toThrow();
+});
+
+it('refuses changed facts and incomplete review metadata before staging', () => {
+  const changed = structuredClone(graph);
+  changed.entities.find(e=>e.facts.length)!.facts[0].value = 'wrong';
+  expect(()=>verify(changed,changed)).toThrow();
+  const forged = {...graph,target:'prod' as const,evidence: graph.evidence.map(r=>{
+    const stub = {record:r.evidence.id,revision:r.hash};
+    return {...r,publication:stub,review:stub};
+  })} as typeof graph;
+  expect(()=>verify(forged,forged)).toThrow();
 });

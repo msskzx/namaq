@@ -12,7 +12,7 @@ export function peopleRefs(folders: WorkFolder[]): EvidenceRef[] {
       ? [{ unit:file.unit.id, assertion:a.id, predicate:a.predicate }] : [])));
 }
 
-function propertyValue(evidence: Evidence) {
+export function propertyValue(evidence: Evidence) {
   const {value,predicate} = evidence.assertion;
   if ('object' in value) throw new Error('unexpected object '+evidence.id);
   if ('parsed' in value) return value.parsed;

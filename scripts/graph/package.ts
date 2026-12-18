@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { stable } from '../../src/lib/model/review';
 import { revision } from '../../src/lib/knowledge/closure';
 import type { Entity, Relation } from '../../src/lib/knowledge/types';
-import type { Selected } from '../../src/lib/knowledge/publication';
+import { propertyValue } from '../../src/lib/knowledge/domains/people';
+import { select, type Selected } from '../../src/lib/knowledge/publication';
 import { glossaryHashes } from '../../src/lib/glossary/generated';
 
 export interface Graph {
@@ -16,9 +17,20 @@ export interface Graph {
   evidence:(Selected | Pick<Selected,'hash'|'evidence'>)[];
 }
 
+export type Header = Pick<Graph,'schema'|'projection'|'target'>;
+export type Batch = { [K in 'entities'|'relations'|'evidence']: {kind:K; records:Graph[K]} }['entities'|'relations'|'evidence'];
+
+function* batches(graph: Graph): Generator<Batch> {
+  for (const kind of ['entities','relations','evidence'] as const) {
+    for (let start=0;start<graph[kind].length;start+=128) {
+      yield {kind,records:structuredClone(graph[kind].slice(start,start+128))} as Batch;
+    }
+  }
+}
+
 export interface Writer {
   name:string;
-  write(dir:string, data:Graph, build:string):void | Promise<void>;
+  write(dir:string, header:Header, build:string, stream:Iterable<Batch>):void | Promise<void>;
   read(dir:string):Graph;
 }
 
@@ -42,14 +54,18 @@ function ordered(graph:Graph): Graph {
 
 export function verify(expected:Graph, actual:Graph) {
   if (actual.schema !== 1 || canonical(ordered(actual)) !== canonical(ordered(expected))) throw new Error('record mismatch');
+  if (!['research','preview','prod'].includes(actual.target)) throw new Error('unknown target');
   const ids = new Set(actual.entities.map(e=>e.id));
   const index = new Map(actual.evidence.map(r=>[r.evidence.id,r.evidence]));
   for (const record of actual.evidence) {
     const {evidence,hash} = record;
     if (revision(evidence) !== hash) throw new Error('evidence hash mismatch');
-    if (actual.target !== 'research' && (!('publication' in record) || record.publication.record !== evidence.id ||
-      record.publication.revision !== hash || (actual.target==='prod' &&
-      (record.review?.revision !== hash || record.review?.record !== evidence.id)))) throw new Error('ineligible evidence');
+    if (['LEGACY','REJECTED'].includes(evidence.assertion.status)) throw new Error('unsupported evidence');
+    if (actual.target !== 'research') {
+      if (!('publication' in record)) throw new Error('missing publication');
+      const result = select([evidence],{target:actual.target,publications:[record.publication],reviews:record.review ? [record.review] : []});
+      if (!result.selected.length || (record.review && !result.selected[0].review)) throw new Error('ineligible evidence');
+    }
   }
   function requireRefs(refs:readonly string[]) {
     return refs.map(id => {
@@ -63,7 +79,7 @@ export function verify(expected:Graph, actual:Graph) {
       throw new Error('unattested entity '+entity.id);
     for (const fact of entity.facts) {
       if (fact.value == null || !fact.evidence.length || requireRefs(fact.evidence).some(r =>
-        r.subject.key !== entity.id || r.assertion.predicate !== fact.predicate)) throw new Error('invalid property '+fact.id);
+        r.subject.key !== entity.id || r.assertion.predicate !== fact.predicate || propertyValue(r) !== fact.value)) throw new Error('invalid property '+fact.id);
     }
   }
   for (const edge of actual.relations) {
@@ -97,7 +113,8 @@ export async function packageGraph(root:string, input:Graph, writers:Writer[]) {
     for (const writer of writers) {
       const dir = join(stage,writer.name);
       mkdirSync(dir);
-      await writer.write(dir,structuredClone(graph),build);
+      const {schema,projection,target} = graph;
+      await writer.write(dir,{schema,projection,target},build,batches(graph));
       verify(graph,writer.read(dir));
       artifacts[writer.name] = hashes(dir);
     }
