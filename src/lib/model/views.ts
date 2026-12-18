@@ -5,12 +5,12 @@ import { cousinSide } from './appPeople';
 const selected = `
 WITH selected AS (
   SELECT value->>'id' id, value->>'unit' unit, value->>'assertion' aid,
-    value->>'source' source, value->>'target' target, value->>'kind' kind,
+    value->>'subjectMention' subjectMention, value->>'objectMention' objectMention, value->>'source' source, value->>'target' target, value->>'kind' kind,
     value->>'forward' kin, value->>'reverse' inverse
   FROM json_each(?)
 ), links AS (
   SELECT s.* FROM selected s JOIN assertion a ON a.unit=s.unit AND a.id=s.aid AND a.predicate=s.kind
-  WHERE a.status NOT IN ('REJECTED','LEGACY') AND a.object IS NOT NULL
+  WHERE a.status NOT IN ('REJECTED','LEGACY') AND a.subject=s.subjectMention AND a.object=s.objectMention
 ), roster AS (
   SELECT * FROM links WHERE kind IN ('ABSENT_FROM','PARTICIPATED_IN')
 ), people AS (
@@ -29,7 +29,7 @@ export function selectedViews(db:DatabaseSync,records:Evidence[]) {
     const source = subject.standing ?? subject.identification?.agent;
     const target = object.standing ?? object.identification?.agent ?? object.identification?.event;
     if (!source || !target) throw new Error('unresolved endpoint '+id);
-    return {id,unit:unit.id,assertion:assertion.id,source,target,kind:assertion.predicate,
+    return {id,unit:unit.id,assertion:assertion.id,subjectMention:subject.mention.id,objectMention:object.mention.id,source,target,kind:assertion.predicate,
       forward:cousinSide(assertion.value,true).kin,reverse:cousinSide(assertion.value,false).kin};
   });
   const payload = JSON.stringify(rows);

@@ -15,6 +15,9 @@ it('preserves both directions and the original assertion for each selected tie',
       try {return [resolveEvidence(ref,lookup)];}
       catch (err) {if (err instanceof UnresolvedMention) return [];throw err;}
     });
+    const swapped = structuredClone(records[0]);
+    swapped.subject.mention.id = 'wrong';
+    expect(()=>selectedViews(db,[swapped])).toThrow();
     const views = selectedViews(db,records);
     expect(views.links).toHaveLength(records.length);
     expect(views.roster.length+views.ties.length/2).toBe(records.length);
