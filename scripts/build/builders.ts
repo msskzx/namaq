@@ -1,4 +1,5 @@
 import { appBattlesOutputs } from '../battles/buildAppBattles';
+import { landOutputs } from '../battles/buildLand';
 import { bayquniyyaOutputs } from '../hadith/buildBayquniyya';
 import { fortyOutputs } from '../hadith/buildForty';
 import { linkedSahihOutputs } from '../hadith/buildLinkedSahih';
@@ -21,10 +22,12 @@ import { mutashabihBooksOutputs } from '../quran/buildMutashabihBooks';
 import { mutashabihQuotesOutputs } from '../quran/buildMutashabihQuotes';
 import { mushafOutputs } from '../quran/buildMushaf';
 import { qiraatOutputs } from '../quran/buildQiraat';
+import { rahmanSceneOutputs } from '../quran/buildRahmanScene';
 import { wordKeysOutputs } from '../quran/buildSimilar';
 import { surahTopicsOutputs } from '../quran/buildSurahTopics';
 import { tafsirSadiOutputs } from '../quran/buildTafsirSadi';
 import { gharibWordsOutputs } from '../quran/gharibWords';
+import { umarSceneOutputs } from '../scenes/buildUmarScene';
 import type { Builder } from './manifest';
 
 // see docs/data-pipelines.md
@@ -51,10 +54,13 @@ export const BUILDERS: Record<string, Builder> = {
   'hadith:bayquniyya': bayquniyyaOutputs,
   'hadith:forty': fortyOutputs,
   'hadith:sahihayn': sahihaynOutputs,
+  'quran:rahman-scene': rahmanSceneOutputs,
+  'scenes:umar': umarSceneOutputs,
   'model:app-hadith': appHadithOutputs,
   'model:app-people': appPeopleOutputs,
   'model:tarjama': tarjamaOutputs,
   'battles:app': appBattlesOutputs,
+  'battles:land': landOutputs,
   'model:people-pairs': peoplePairsOutputs,
   'hadith:linked': linkedSahihOutputs,
 };

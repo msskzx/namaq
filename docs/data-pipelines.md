@@ -411,11 +411,11 @@ Not on it yet: `quran:irab` (Quranpedia now serves new morphology and syntax dum
 that read its files (`quran:ayah-quizzes`, `quran:book-pages`, and `books:files`, which packs al-Ukbari's i'rab with the
 other downloadable books); `quran:compare-cards` (it reads its own earlier output while it runs, and its code sits in
 the website's `src/app`); `model:quiz-pools`, which reads the compare cards; `quran:recitation-sizes` (it asks the
-recitation server for every file's size); `siyar:cites`, which reads every file under `shared/data`; and the scene
-builders.
+recitation server for every file's size); and `siyar:cites`, which reads every file under `shared/data`.
 
 The tarajim and battles builders joined on 2026-12-18: `model:app-hadith`, `model:app-people`, `model:tarjama`,
-`battles:app`, `model:people-pairs` and `hadith:linked`, in that order. The two that load the catalog
+`battles:app`, `model:people-pairs` and `hadith:linked`, in that order, with `battles:land` (the map's land shapes)
+and the two scene builders, `quran:rahman-scene` and `scenes:umar`. The two that load the catalog
 (`model:app-people`, `battles:app`) are async, because the catalog's files are TypeScript modules loaded with
 `import()`; `writeBuild` and the rebuild test wait for them. A builder names the catalog folder like any other data
 folder. A `.ts` file read while a builder runs counts as a data read only under `data/`; anywhere else it is code that

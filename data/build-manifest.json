@@ -20,6 +20,16 @@
    "shared/data/places.json": "6b87cb0e222c669dfa5c9b7d38592bcf9c64efc87cc4ebe76f8cf8c51ae00f7c"
   }
  },
+ "battles:land": {
+  "command": "npm run battles:land",
+  "pinned": {
+   "natural-earth-land-50m": "e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b"
+  },
+  "files": {},
+  "outputs": {
+   "shared/data/battles/land.json": "006ce2078750c7d9d630ea0affead9fc11089ee66b8dfdcddda1ea1890abf426"
+  }
+ },
  "hadith:bayquniyya": {
   "command": "npm run hadith:bayquniyya",
   "pinned": {
@@ -964,6 +974,17 @@
    "shared/data/quran/qiraat.json": "1f66924d9b2c15ac7527fc400a161f5e3e6395734a30f63444e187a809485ce2"
   }
  },
+ "quran:rahman-scene": {
+  "command": "npm run quran:rahman-scene",
+  "pinned": {},
+  "files": {
+   "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
+   "shared/data/quran/mutashabih.json": "b6095441517183fdc986ab7c82c239546dfc1a463b446e1118427e1cc7934a1e"
+  },
+  "outputs": {
+   "shared/data/quran/rahmanHadith.json": "f5d59b46f2c74419b467cbcc25285424c3bd603cad749ddc2807f5c0b55a490c"
+  }
+ },
  "quran:similar": {
   "command": "npm run quran:similar",
   "pinned": {},
@@ -997,6 +1018,19 @@
   },
   "outputs": {
    "shared/data/quran/surahTopics.json": "50263f2964175eb8b51fa50cc75bf9c4afd8d66da072ea0298e1aa6d78c129de"
+  }
+ },
+ "scenes:umar": {
+  "command": "npm run scenes:umar",
+  "pinned": {},
+  "files": {
+   "data/hadith/forty.json": "222059cc4fed60a4d54e49b4485d74cd0aef6396fc39d3e36b427ed17e49d0ef",
+   "data/hadith/sahih/bukhari.json": "1824f65a7e8521cecfe95c0c797932994677b70c543a807fb68878d3fe2b11f3",
+   "data/history/sources/siyar-alam-al-nubala-risalah/v3/79.md": "09b5f352a9251211592b940f34a5d758221dbf850c23f71ec9ef0cc0b8cca6fb",
+   "data/history/sources/sunan-al-tirmidhi-shakir/v5/648.md": "28dc453374459e264e3b121b0a5c24429b016b46ca3eb1f5c8141c2540d9d298"
+  },
+  "outputs": {
+   "shared/data/scenes/umarHadith.json": "2d1c9ad0410dba08be20d24619ac96e1b811a9a51acc2ba5abf6a1cb1424be42"
   }
  }
 }
