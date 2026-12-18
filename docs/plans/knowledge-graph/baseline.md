@@ -1,0 +1,44 @@
+# Graph baseline on main
+
+[Implementation plan](../../superpowers/plans/2026-12-18-namaq-graph.md) • Task 1.1 • Node v24.22.3 on Linux. CI uses Node 22. The feature branch starts at main by owner decision. No release branch was modified.
+
+| Ref | Revision | Unique commits |
+| --- | --- | --- |
+| main | 8edc1b1373d4f6752d1f812ab7d4114686e9343c | 177 |
+| release-2 | c476d6d9c31f73cd937d5695f59e068baefe5679 | 13 |
+
+Compare AGENTS.md, package.json, src/lib/model, scripts/build and docs/plans/data-pipeline with both `git diff main...origin/release-2` and `git diff main origin/release-2` limited to those paths. The first comparison found no release-only changes there. The second found 27 changed files. Main has buildAll.ts, appFiles.ts, appFiles.test.ts and ADR 0039. The release branch lacks those files and has earlier versions of catalog/identity.ts, model/database.ts and the manifest. Reconcile the 13 release-only commits at integration. Recheck both tips before proposing a merge.
+
+## Reproduction
+
+In a clean worktree install the locked root dependencies. The baseline used npm ci with lifecycle scripts disabled. Run the following in order. Snapshot tracked data before and after each rebuild.
+
+~~~sh
+npm run inputs:fetch
+npm run model:check
+npm run data:check
+npm run model:coverage
+npm run catalog:validate
+npm run catalog:ledger
+npm run history:validate -- data/history/batches/fatimah-bint-asad
+git ls-files -z shared data/build-manifest.json | xargs -0 sha256sum | sha256sum
+npm run model:app-people
+npm run data:build
+git diff --exit-code -- shared data
+npm test -- src/lib/model/database.test.ts shared/tarajimGraph.test.ts src/lib/model/appPeople.test.ts
+npm test -- src/lib/model/check.test.ts src/lib/model/review.test.ts src/lib/model/inference.test.ts scripts/build/appFiles.test.ts
+~~~
+
+## Observations
+
+- All 39 pinned inputs fetched. The model check passed for 348 units in three works. SQLite reported zero failing or known rows. The baseline contains 1,077 person records and 26 titles.
+- Coverage reported 8 of 36 sentences modeled for siyar-v6-114-umm-kulthum-bint-ali on pages 500–502, with three unresolved names. This unit has no matching historical batch. The Fatimah bint Asad batch is a separate CLI smoke test and passed with current approval.
+- Catalog validation passed with 11 batches outside their reviewed revisions. The ledger counts 690 cited values and 136 awaiting evidence across 43 battles, 225 events and 42 utterances. Keep these gaps visible. No entry in the known-failures file changed.
+- All 109 tests in the seven listed files passed. These are focused suites. Full CI also needs mobile dependencies and a generated Prisma client.
+- The People rebuild and full data:build both preserved the SHA-256 over the ordered 1,231-line checksum list, `aadee2c246eac2d8fca4a7b1621294fdc3a73ba5316f76f2c269ae88ba5d4589`.
+
+## Reuse before extending
+
+The current manifest includes 32 builders, including app People, Sahihayn, battle outputs and quiz pools. Use the async Builder contract in scripts/build/manifest.ts and APP_FILES in scripts/build/appFiles.ts. Audit appFiles.test.ts and manifest.test.ts when registering outputs. The phone graph and quiz consumers read shared/tarajimGraph.ts, shared/peoplePairs.ts and generated files. Compare projections before changing these readers.
+
+Reuse unitLookup, closureOf, revisionOf and selectForProd in src/lib/model/review.ts. Verify dependency coverage before extending them. Approved inferences already have helpers in src/lib/model/inference.ts. This checkout lacks data/reviews and data/inferences. Fixture tests cannot authorize real production exports.
