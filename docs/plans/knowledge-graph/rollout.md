@@ -24,3 +24,9 @@ Seven fresh Node 24.22.3 processes per reader on the Linux cloud host timed load
 | SQLite | 39.24 / 46.14 | 1.68 / 2.08 | 94,504 / 96,268 |
 
 The SQLite comparison currently materializes all profiles. Its slower median load is a reason to leave the existing reader in place. Device cold start, native driver performance, peak installation storage, OTA delta, saved-bookmark navigation and acceptable budgets still require a device run and owner review.
+
+## Recovery rehearsal
+
+The host-only installer stages the research database in a separate content directory. It verifies the supplied SHA-256, schema, research target, SQLite integrity, foreign keys and required tables before recording a pending switch. It opens the selected copy again before confirming it. Recovery uses the previous checksum if interrupted after the pointer moves or if the active file later fails verification. A separate personal file survived the tests. The tests also reject insufficient space, a different target and a bad checksum. Run `npm test -- scripts/build/installPhoneDatabase.test.ts`.
+
+The verified host copy has SHA-256 `1479efa321450796fa518be23005eb1b2cad81bb8a749bf03fe447b1a1fb298d`. The content pointer lives in the isolated cache. The phone has no research pointer and retains the previous JSON reader. No persistent removals or bookmark rewrites were requested.
