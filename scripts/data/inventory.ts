@@ -7,7 +7,8 @@ import { awaitingEvidence } from '../../src/lib/catalog/provenance';
 import { ENGAGEMENTS, STORY_TAGS, UTTERANCE_KINDS, STATUSES_BY_RELATION } from '../../src/lib/catalog/types';
 import type { HistoryBatch } from '../../src/lib/history/batchSchema';
 import { loadModel } from '../../src/lib/model/load';
-import { KIN_KINDS, officeKinds, predicates, type Predicate } from '../../src/lib/model/types';
+import { KIN_KINDS, officeKinds, predicates } from '../../src/lib/model/types';
+import { predicateMetadata } from '../../src/lib/glossary/generated';
 import { RELATION_ORDER } from '../../src/lib/relationship/categories';
 import { APP_FILES, entryFor } from '../build/appFiles';
 import { readManifest } from '../build/manifest';
@@ -22,19 +23,8 @@ const auxiliaryOutputs = new Map([
 
 const model = 'src/lib/model/types.ts';
 const catalog = 'src/lib/catalog/types.ts';
-const predicatesByShape = {
-  PERSON: ['CHILD_OF','MARRIED','SIBLING_OF','PATERNAL_COUSIN','COMPANION_OF'],
-  EVENT: ['PARTICIPATED_IN','ABSENT_FROM'],
-  AYAH: ['ABOUT_AYAH','REVEALED_ABOUT'],
-  classified: ['title','sex','office','is-sahabi'],
-  parsed: ['born.year','born.month','born.day','died.year','died.month','died.day','died.age','islam.age'],
-  spans: ['name.full','name.kunya','name.laqab','name.variant','virtue','appearance','died.place'],
-  reserved: ['EXPLAINS_AYAH'],
-} satisfies Record<string, Predicate[]>;
-const shapes = new Map<string,string>(Object.entries(predicatesByShape).flatMap(([shape,ids]) => ids.map(id => [id,shape] as const)));
-
 export function audit(ids: readonly string[], builds: Record<string, { outputs: Record<string,string> }>, registered = Object.keys(builds)) {
-  const issues = ids.filter(id => !shapes.has(id)).map(id => model+' '+id);
+  const issues = ids.filter(id => !Object.hasOwn(predicateMetadata,id)).map(id => model+' '+id);
   for (const id of registered) if (!Object.hasOwn(builds,id)) issues.push(id+' has no manifest entry');
   for (const id of Object.keys(builds)) if (!registered.includes(id)) issues.push(id+' has no registered builder');
   for (const [owner,build] of Object.entries(builds)) for (const path of Object.keys(build.outputs)) {
@@ -84,13 +74,9 @@ export async function inventory() {
       evidence, adr, consumers, aliases, disposition });
   }
   for (const id of predicates) {
-    const shape = shapes.get(id) ?? 'unmapped';
-    const to = id === 'EXPLAINS_AYAH' ? 'AYAH' : ['PERSON','EVENT','AYAH'].includes(shape) ? shape : '';
-    const adr = id === 'EXPLAINS_AYAH' ? '0026' : shape === 'parsed' ? '0027' : shape === 'EVENT' ? '0013' :
-      shape === 'AYAH' || id === 'COMPANION_OF' ? '0026' : ['office','is-sahabi','title'].includes(id) ? '0025' : '0022';
-    add(id, to ? 'relation':'property', shape === 'EVENT' ? 'history' : to === 'AYAH' ? 'quran':'people',
-      model, assertions.filter(a => a.predicate === id).length, shape === 'reserved' ? 'hold':'preserve',
-      'assertion.restsOn → statement.spans + report', adr, to === 'AYAH' ? 'classified' : to ? 'object':shape,id === 'EXPLAINS_AYAH' ? 'HADITH|COMMENTARY' : 'PERSON',to);
+    const {kind,shape,domain,adr,from,to} = predicateMetadata[id];
+    add(id,kind,domain,model,assertions.filter(a => a.predicate === id).length,shape === 'reserved' ? 'hold':'preserve',
+      'assertion.restsOn → statement.spans + report',adr,shape,from.join('|'),to.join('|'));
   }
   for (const [id,count] of Object.entries({ PERSON:people.size, TITLE:titles.size })) {
     add(id,'entity','people',id === 'PERSON' ? 'data/entities/people':'data/entities/titles',count,'reuse',

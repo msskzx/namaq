@@ -42,6 +42,6 @@ people | title | property | اللقب المنسوب | An attested holding of a
 people | virtue | property | المنقبة | A single virtue attributed to its speaker |  | statement |  | active | [0022](../../adr/0022-a-shown-value-rests-on-an-attributed-statement.md)
 quran | ABOUT_AYAH | relation | آية في شأنه | A verse reported to concern the person | PERSON → AYAH | statement+endpoints |  | active | [0026](../../adr/0026-companionship-and-verses-about-a-person-are-predicates.md)
 quran | AYAH | entity | آية | Verse at its verified Quran address |  | attestation |  | active | [0039](../../adr/0039-every-thing-the-app-shows-is-one-entity.md)
-quran | EXPLAINS_AYAH | relation | تفسير الآية | Reserved for an explanation of a verse | HADITH, COMMENTARY → AYAH | statement+endpoints |  | active | [0026](../../adr/0026-companionship-and-verses-about-a-person-are-predicates.md)
+quran | EXPLAINS_AYAH | relation | تفسير الآية | Reserved for an explanation of a verse | HADITH, COMMENTARY → AYAH | statement+endpoints |  | reserved | [0026](../../adr/0026-companionship-and-verses-about-a-person-are-predicates.md)
 quran | REVEALED_ABOUT | relation | نزلت فيه | Revelation explicitly attributed to the person’s circumstances | PERSON → AYAH | statement+endpoints |  | active | [0026](../../adr/0026-companionship-and-verses-about-a-person-are-predicates.md)
 tafsir | COMMENTARY | entity | شرح | Commentary entry in a work |  | attestation |  | active | [0039](../../adr/0039-every-thing-the-app-shows-is-one-entity.md)

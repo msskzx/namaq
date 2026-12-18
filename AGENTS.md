@@ -367,6 +367,7 @@ waiting for the owner, unless a real open question remains.
 
 | Thing | Entry | Guard |
 | --- | --- | --- |
+| Model predicates | `src/lib/glossary/registry.ts` and generated tuple | `scripts/glossary/generate.test.ts` and `src/lib/glossary/schema.test.ts` |
 | Quran text | the Quran module (`shared/quran/quranText/`, `mobile/src/components/quran/text/`, website `src/components/quran/text/`) | `shared/quran/oneQuranText.test.ts` |
 | Tree | builders in `shared/quran` (`createTreePresenter`, `compareTree`), drawn by each platform's `BranchTree` | `shared/quran/oneTree.test.ts` |
 | Link out of Namaq | `ExternalLink` (web and app) | `src/components/common/ExternalLink.test.tsx` |

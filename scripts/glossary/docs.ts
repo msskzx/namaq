@@ -12,7 +12,7 @@ export function glossaryDocs() {
     const reading = prompt?.contexts.length ?
       [prompt.include.join(', '), 'Check exceptions including '+prompt.exclude.join(', '), ...prompt.contexts].join('. ') : '';
     return [d.domain, d.id, d.kind, d.label, d.definition, endpoint, d.evidence, reading,
-      d.status, '['+d.adr+'](../../adr/'+adr+')'].map(s => s.replaceAll('|','\\|')).join(' | ');
+      'shape' in d && d.shape === 'reserved' ? 'reserved' : d.status, '['+d.adr+'](../../adr/'+adr+')'].map(s => s.replaceAll('|','\\|')).join(' | ');
   });
   return [
     '# Source glossary', '',
