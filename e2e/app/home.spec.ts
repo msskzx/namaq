@@ -292,7 +292,7 @@ test.describe('a new user', () => {
     test('a tap anywhere on a Forty card opens the hadith', async ({ page }) => {
       await open(page, '/');
       await page.mouse.move(380, 500);
-      const head = page.getByRole('heading', { name: 'من الحديث', exact: true }).first();
+      const head = page.getByRole('heading', { name: 'من الأربعين النووية', exact: true }).first();
       await expect(async () => {
         await page.mouse.wheel(0, 1500);
         await expect(head).toBeAttached({ timeout: 1000 });
