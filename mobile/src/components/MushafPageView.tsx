@@ -82,6 +82,8 @@ type Box = { x: number; y: number; w: number; h: number };
 type Body = { width: number; height: number; of?: string };
 
 const smallOf = (width: number) => Math.max(11, width * 0.026);
+const HEADER_ABOVE = 0.01;
+const HEADER_BELOW = 0.02;
 const headerOf = (width: number) => Math.ceil(Math.max(20, smallOf(width) * 1.6)) + 4;
 const footerOf = (width: number) => Math.ceil(smallOf(width) * 1.25) + 4;
 const bodyOf = (width: number, height: number): Body => ({
@@ -285,15 +287,15 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   return (
     // see R0058
     <View key={flowing ? 'flow' : 'page'} onLayout={onHeight ? event => onHeight(page, event.nativeEvent.layout.height) : undefined}
-      style={slice ? { width } : { width, ...(flowing ? { minHeight: height } : { height }), backgroundColor: palette.card, paddingTop: width * 0.03, paddingHorizontal: width * 0.02, paddingBottom: width * 0.02 }}>
-      {!slice && <View style={{ height: headerOf(width), flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: width * 0.05, paddingBottom: 4, gap: 6 }}>
-        <Text style={{ color: palette.muted, fontSize: small }}>{anonymous ? '' : `الجزء ${juzName(data.juz)}`}</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, flexShrink: 1 }}>
+      style={slice ? { width } : { width, ...(flowing ? { minHeight: height } : { height }), backgroundColor: palette.card, paddingTop: width * HEADER_ABOVE, paddingHorizontal: width * 0.02, paddingBottom: width * 0.02 }}>
+      {!slice && <View style={{ height: headerOf(width) + width * HEADER_BELOW, flexDirection: 'row', alignItems: 'center', paddingHorizontal: width * 0.05, paddingBottom: 4 + width * HEADER_BELOW, gap: 6 }}>
+        <Text style={{ flex: 1, textAlign: 'right', color: palette.muted, fontSize: small }}>{anonymous ? '' : `الجزء ${juzName(data.juz)}`}</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
           {!anonymous && badges.map(label => (
             <Text key={label} style={{ borderWidth: 1, borderColor: label === 'سجدة' ? palette.accent : palette.rule, color: label === 'سجدة' ? palette.ink : palette.muted, borderRadius: 10, paddingHorizontal: 7, fontSize: 11, lineHeight: 18 }}>{label}</Text>
           ))}
         </View>
-        <Text style={[{ color: palette.muted, fontSize: small }, current && surahHidden(current) ? veiled : null]}>{!anonymous && current && names[current] ? names[current] : ''}</Text>
+        <Text style={[{ flex: 1, textAlign: 'left', color: palette.muted, fontSize: small }, current && surahHidden(current) ? veiled : null]}>{!anonymous && current && names[current] ? names[current] : ''}</Text>
       </View>}
       <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), borderWidth: 1, borderColor: palette.rule }}>
         <View style={slice ? undefined : { ...(flowing ? { flexGrow: 1 } : { flex: 1 }), margin: 2, borderWidth: 1, borderColor: palette.rule, paddingHorizontal: width * 0.0125, paddingTop: width * 0.015 }}>
