@@ -20,6 +20,7 @@ flowchart RL
 - [العلم](quiz-science.md)
 - [البحث](search.md)
 - [التراجم](tarajim.md)
+- [بين عدة أشخاص](between.md)
 - [الصلات](ties.md)
 
 ## What it opens
