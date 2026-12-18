@@ -2,10 +2,10 @@ import dataFile from '@shared/data/events/life.json';
 import type { AppLife, AppLifeEntry } from '@shared/events/life';
 import { personLifeItems, type LifeItem } from '@shared/events/lifeTimeline';
 import type { AppPerson } from '@shared/tarajim';
-import { battleOf } from '@/lib/battles';
+import { battleOf } from './battles';
 import { dataOf } from '@shared/appData';
 import type { AppStory } from '@shared/stories/story';
-import { storiesOfPerson } from '@/lib/links';
+import { storiesOfPerson } from './links';
 
 const data = dataOf(dataFile);
 
@@ -29,4 +29,13 @@ export function personLifeAndStories(person: AppPerson): { items: LifeItem[]; un
     }];
   });
   return { items: [...items, ...dated], undated: rest.filter(story => placed(story) === undefined) };
+}
+
+export function lifePartner(slug: string): string | undefined {
+  const mine = new Set(lifeOf(slug).map(entry => entry.slug));
+  const shared = Object.entries(LIFE).filter(([other]) => other !== slug)
+    .map(([other, entries]) => ({ other, count: new Set(entries.filter(entry => mine.has(entry.slug)).map(entry => entry.slug)).size }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count || a.other.localeCompare(b.other));
+  return shared[0]?.other;
 }

@@ -14,7 +14,7 @@ import { usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson } from '@/lib/ways';
 import { findPerson, ofName, personName, PROPHET } from '@/lib/tarajim';
-import { lifeOf, personLife, personLifeAndStories } from '@/lib/life';
+import { lifeOf, lifePartner, personLife, personLifeAndStories } from '@/lib/life';
 import { LifeSheet } from '@/components/LifeTimeline';
 import LifeColumns from '@/components/LifeColumns';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
@@ -23,7 +23,9 @@ import { PersonLife } from '@/components/PersonView';
 const OPENING = [PROPHET, 'abu-bakr-as-siddiq'];
 function openingPeople(slugs: string) {
   const given = slugs.split(',').filter(s => findPerson(s));
-  return given.length === 0 ? OPENING : given;
+  if (given.length === 0) return OPENING;
+  const partner = given.length === 1 ? lifePartner(given[0]) : undefined;
+  return partner && findPerson(partner) ? [...given, partner] : given;
 }
 
 export default function LifeScreen() {

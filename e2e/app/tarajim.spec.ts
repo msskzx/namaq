@@ -346,7 +346,7 @@ test('the person page jumps to a section from its chips and opens his virtues on
 });
 
 // «قصصه» joined «حياته» (owner, 2026-12-18): a story he only speaks in still sits in its year, and «افتح حياته» opens his life
-// alone with «أضف», never the people list or the keyboard by itself.
+// with «أضف», never the people list or the keyboard by itself.
 test('his life holds his stories in their years and opens his own life page', async ({ page }) => {
   await open(page, '/person?slug=abu-bakr-as-siddiq');
   await expect(page.getByText(/^\S+ · قصصه$/)).toHaveCount(0);
@@ -355,7 +355,11 @@ test('his life holds his stories in their years and opens his own life page', as
   await page.getByRole('button', { name: 'افتح حياته' }).click();
   await expect(page).toHaveURL(/\/life\?slugs=abu-bakr-as-siddiq$/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  // It opens beside the one who shares most of his dated events (owner, 2026-12-18): for Abu Bakr, the Prophet ﷺ.
+  await expect(page.getByRole('button', { name: 'إزالة رسول الله ﷺ' })).toBeVisible();
+  await page.getByRole('button', { name: 'إزالة رسول الله ﷺ' }).click();
   await expect(page.getByRole('button', { name: 'أضف' })).toBeVisible();
+  await expect(page.getByText('قصص لم تُذكر سنتها').last()).toBeVisible();
 });
 
 // The page's new head and sections (owner, 2026-11-23; sketch tarajim-feed-card/sketch/person-dark.png): his age at Islam with
