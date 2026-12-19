@@ -65,7 +65,6 @@ import { RecordText } from '@/components/FortyHadith';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
 import { BattleHero, StoryHero } from './Hero';
-import TitleCells from '@/ui/TitleCells';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut from '@/ui/FadeCut';
@@ -867,7 +866,8 @@ function HadithScenePost({ id, palette }: { id: string; palette: Palette }) {
 
 const yearCell = (values: string[]): FactCell[] => (values.length ? [{ key: 'year', Icon: CalendarDays, label: 'السنة', readings: values.map(value => ({ value })) }] : []);
 const placeCell = (value?: string): FactCell[] => (value ? [{ key: 'place', Icon: MapPin, label: 'المكان', readings: [{ value }] }] : []);
-const storyYear = (page: StoryPage) => (page === 'before' ? 'قبل الهجرة' : `${num(page)} للهجرة`);
+const storyYear = (page: StoryPage) => (page === 'before' ? 'قبل الهجرة' : `سنة ${num(page)} للهجرة`);
+export const storyHead = (story: AppStory) => [story.name, (story.when?.pages ?? []).map(storyYear).join(' أو ')].filter(Boolean).join(' · ');
 
 function OpeningCardPost({ id, palette }: { id: string; palette: Palette }) {
   const card = openingList().find(each => each.id === id);
@@ -1191,25 +1191,23 @@ function SiraPost({ id, palette }: { id: string; palette: Palette }) {
   const report = story.reports[0];
   const drawn = drawnReport(report);
   return (
-    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} title="من قصص السيرة" sub={story.name} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
+    <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.stories} title="من قصص السيرة" sub={storyHead(story)} open={topic('/stories', 'افتح قصص السيرة')} palette={palette} />}
       opens={{ label: `افتح ${story.name}`, way: storyWay(story.slug), first: () => continueAfter('sira', id) }}
       share={drawn ? <StoryShare story={story} report={report} palette={palette} /> : undefined}
       source={reportSource(report, drawn)}>
-      {openIt => <SiraBody story={story} palette={palette} onOpen={openIt} headed />}
+      {openIt => <SiraBody story={story} palette={palette} onOpen={openIt} />}
     </Post>
   );
 }
 
-export function SiraBody({ story, palette, inset = 14, onOpen, headed = false }: { story: AppStory; palette: Palette; inset?: number; onOpen?: () => void; headed?: boolean }) {
+export function SiraBody({ story, palette, inset = 14, onOpen }: { story: AppStory; palette: Palette; inset?: number; onOpen?: () => void }) {
   const report = story.reports[0];
   if (!report) return null;
   const drawn = drawnReport(report);
-  const title = <TitleCells title={headed ? undefined : story.name} cells={[...yearCell((story.when?.pages ?? []).map(storyYear)), ...placeCell(story.place?.value)]} palette={palette} />;
   const words = drawn ? <ReportScene report={report} palette={palette} selectable={!onOpen} /> : <Report report={report} palette={palette} plain selectable={!onOpen} />;
   return (
     <>
       <StoryHero slug={story.slug} palette={palette} />
-      {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ${story.name}`}>{title}</OpenPart> : title}
       <View style={{ paddingHorizontal: inset, paddingVertical: 12, gap: 12 }}>
         {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ${story.name}`}>{words}</OpenPart> : words}
         {story.ayat.map(ayat => <StoryAyat key={ayat.from} ayat={ayat} palette={palette} folded />)}
