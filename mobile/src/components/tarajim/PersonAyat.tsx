@@ -62,11 +62,11 @@ export function AyatIndex({ items, palette, revealedMark, onOpen }: { items: Per
     const key = item.keys[0];
     const id = [item.told?.story.slug, ...item.keys].join(' ');
     const tag = [item.told?.story.name, revealedMark(item)].filter(Boolean).join(' · ');
-    const cells = runsOf(item.keys).map((keys, r, runs) => {
+    const cells = runsOf(item.keys).map((keys, r) => {
       return (
         <View key={keys[0]} style={{ gap: 2, paddingTop: r ? 10 : 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{runName(keys, runs[r - 1])}</Text>
+            <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{runName(keys)}</Text>
             <View style={{ flex: 1, height: 1, backgroundColor: palette.rule }} />
             {tag && !r ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'left' }}>{tag}</Text> : null}
           </View>
