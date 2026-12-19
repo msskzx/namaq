@@ -12,10 +12,10 @@ const literal = (value:string[][])=>JSON.stringify(value);
 
 async function integration(fixture:string) {
   let root = '.cache/graph/research/'+fixture;
-  if (fixture==='integrated') {
+  if (fixture==='integrated' || fixture==='recovered') {
     const {reviewHash,build}=JSON.parse(readFileSync(join(root,'current.json'),'utf8'));
     if (!/^[a-f0-9]{64}$/.test(reviewHash)) throw new Error('invalid review ID');
-    root=join(root,reviewHash);
+    root=join(root,reviewHash,fixture==='recovered'?'history':'');
     if (readFileSync(join(root,'current'),'utf8')!==build) throw new Error('wrong graph build');
   }
   const {build,graph} = openPackage(root,neo4jWriter,'research');
@@ -64,6 +64,6 @@ function grouped<T>(items:T[],fields:(item:T)=>string[],query:string) {
 }
 
 async function run() {
-  for (const name of process.argv.includes('--integrated') ? ['integrated'] : process.argv.includes('--corpus') ? ['corpus'] : process.argv.includes('--all') ? ['people','books','history'] : ['people']) await integration(name);
+  for (const name of process.argv.includes('--recovered') ? ['recovered'] : process.argv.includes('--integrated') ? ['integrated'] : process.argv.includes('--corpus') ? ['corpus'] : process.argv.includes('--all') ? ['people','books','history'] : ['people']) await integration(name);
 }
 void run();

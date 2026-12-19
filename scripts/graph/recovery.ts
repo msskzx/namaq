@@ -16,10 +16,10 @@ export function baseline() {
   if (reviewHash!==control.reviewHash || build!==control.build) throw new Error('baseline drift');
   const dir=join(root,reviewHash);
   const raw=readFileSync(join(dir,'review.json'),'utf8');
-  const {artifacts,counts,build:id,...identity}=JSON.parse(readFileSync(join(dir,build,'manifest.json'),'utf8'));
+  const {artifacts:_artifacts,counts:_counts,build:id,...identity}=JSON.parse(readFileSync(join(dir,build,'manifest.json'),'utf8'));
   if (digest(raw)!==reviewHash || id!==build || digest(canonical(identity))!==build ||
       canonical(identity.glossaryHashes)!==canonical(glossaryHashes)) throw new Error('control mismatch');
-  return {dir,review:JSON.parse(raw) as Review};
+  return {dir,graphHash:identity.graphHash as string,review:JSON.parse(raw) as Review};
 }
 
 export function inventory(review:Pick<Review,'batches'|'roster'>) {

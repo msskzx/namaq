@@ -113,6 +113,8 @@ export function verify(expected:Graph, actual:Graph) {
   const facts = [...actual.entities.flatMap(e=>e.facts),...actual.relations.flatMap(e=>e.qualifiers)];
   if (new Set(facts.map(f=>f.id)).size !== facts.length) throw new Error('duplicate fact');
   for (const entity of actual.entities) {
+    const [kind]=JSON.parse(entity.id);
+    if ((kind==='LEXICON'?'LEXICON_ENTRY':kind)!==entity.kind) throw new Error('wrong entity kind');
     const refs = entity.attestations.filter(ref=>!witnessed.has(ref));
     for (const ref of entity.attestations) if (witnessed.has(ref) &&
         (witnessed.get(ref)!==entity.id || (JSON.parse(entity.id)[0]==='LEXICON'?'LEXICON_ENTRY':JSON.parse(entity.id)[0])!==entity.kind)) throw new Error('wrong witness');
