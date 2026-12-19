@@ -389,6 +389,14 @@ the place record's name. A tie with no sentence yet is `legacy-unreviewed` and o
 place key is listed as «battle with no place». In the app, `place.tied` says the tie has a sentence, whose quote comes
 first in `place.refs`; the quiz asks «أين كانت ...؟» only for a tied place.
 
+**A battle's roster** (data plan step 5, PR 4) names only people a quote places there. `modelAttendance` in
+`src/lib/model/attendance.ts` reads every `PARTICIPATED_IN` assertion in `data/works` whose subject and object are
+identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. `appBattles` then shows a
+battle-file person who has a claim, or whom the model also places there, and adds the model's other people after them in
+Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
+unsourced list (owner card, 2026-12-19). Martyrs come from cited battle-file entries only, since martyrdom has no model
+predicate yet; a model person the book says was killed there is listed as present until it has one.
+
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
 chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn

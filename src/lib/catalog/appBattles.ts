@@ -8,6 +8,8 @@ import { appPlaces } from './appPlaces';
 import type { Catalog, Cited } from './types';
 import { legacyUnreviewed } from './types';
 import { loadIdentities } from './identity';
+import { modelAttendance } from '../model/attendance';
+import { loadModel } from '../model/load';
 
 type Citation = { volume?: string; pageReference?: string; excerptArabic?: string; extractionUrl?: string; sourceSlug?: string; passageAnchor?: string;
   /** The edition's volume, from the account the batch read (batchClaims): see citationVolume. */
@@ -100,7 +102,7 @@ export function badrPlaces(others: readonly { slug: string; name: string }[] = [
   return bukhariPlaces(chapter, [...entries, ...others.filter(other => !known.has(other.slug))]);
 }
 
-export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()])): AppBattle[] {
+export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), attended = modelAttendance(loadModel('.'))): AppBattle[] {
   const link = (slug: string): AppPersonLink => ({ slug, name: identities.get(slug)?.name ?? slug });
   const named = (slug: string): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}) });
   const { cited, refs } = citing(claims);
@@ -111,7 +113,13 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
       const pinned = battle.place && places[battle.place.value];
       const tie = battle.place ? refs(battle.place.claims) : [];
       const place = pinned ? { ...pinned, refs: [...tie, ...pinned.refs], tied: tie.length > 0 } : undefined;
+      const stated = attended.get(battle.slug) ?? new Set<string>();
       const muslims = battle.participants.filter(p => p.isMuslim && (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN');
+      const sourced = muslims.filter(p => p.claims !== legacyUnreviewed);
+      const martyred = new Set(sourced.filter(p => p.status?.includes('MARTYRED')).map(p => p.person));
+      const inFile = new Set(muslims.map(p => p.person));
+      const fromModel = [...stated].filter(person => !inFile.has(person)).sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
+      const present = [...muslims.filter(p => p.claims !== legacyUnreviewed || stated.has(p.person)).map(p => p.person), ...fromModel].filter(person => !martyred.has(person));
       return {
         slug: battle.slug,
         name: battle.name,
@@ -135,8 +143,8 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
           url: moment.source.url,
           people: moment.people.map(link),
         })),
-        martyrs: muslims.filter(p => p.status?.includes('MARTYRED')).map(p => named(p.person)),
-        present: muslims.filter(p => !p.status?.includes('MARTYRED')).map(p => named(p.person)),
+        martyrs: [...martyred].map(named),
+        present: present.map(named),
       };
     })
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'ar'))

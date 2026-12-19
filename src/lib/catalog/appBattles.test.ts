@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { appBattles, appMoments, batchClaims, citeOf } from './appBattles';
+import { legacyUnreviewed } from './types';
+import { modelAttendance } from '../model/attendance';
+import { loadModel } from '../model/load';
 import { appPlaces } from './appPlaces';
 import { loadCatalog } from './loadCatalog';
 
@@ -49,6 +52,23 @@ describe('the app battles', () => {
   it('lists the martyrs apart from the others present', () => {
     expect(badr.martyrs.length).toBeGreaterThan(0);
     expect(badr.present.some(person => badr.martyrs.some(martyr => martyr.slug === person.slug))).toBe(false);
+  });
+
+  it('names on a roster only those a quote says were there', () => {
+    const attended = modelAttendance(loadModel('.'));
+    for (const battle of catalog.battles) {
+      const shown = built.find(app => app.slug === battle.slug)!;
+      const cited = new Set(battle.participants.filter(p => p.claims !== legacyUnreviewed).map(p => p.person));
+      const stated = attended.get(battle.slug) ?? new Set();
+      expect([...shown.present, ...shown.martyrs].filter(person => !cited.has(person.slug) && !stated.has(person.slug)).map(person => `${battle.slug}: ${person.slug}`)).toEqual([]);
+    }
+  });
+
+  it("adds a name the model's quotes place at a battle, and drops one owed a quote", () => {
+    const legacy = catalog.battles.flatMap(battle => battle.participants.filter(p => p.claims === legacyUnreviewed && p.isMuslim).map(p => ({ battle: battle.slug, person: p.person })))[0];
+    const roster = (attended: Map<string, Set<string>>) => appBattles(catalog, undefined, undefined, undefined, attended).find(battle => battle.slug === legacy.battle)!.present.map(person => person.slug);
+    expect(roster(new Map())).not.toContain(legacy.person);
+    expect(roster(new Map([[legacy.battle, new Set([legacy.person])]]))).toContain(legacy.person);
   });
 
   it('writes a citation the way the app shows it', () => {

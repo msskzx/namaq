@@ -11,12 +11,13 @@
    "data/entities/places": "05f640a9a1187020cabd258a52a3bb796636165cb1de2dd8cf7595018be9e575",
    "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
    "data/history/batches": "47b684a929693088f69112e570eb960bc0dca0390d2338ca78726e47939bd038",
+   "data/works": "2cefc0b27312d32dfbbd7bd28ea5eea21339ce8b9e5d51c3289ef11549787d4b",
    "shared/data/hadith/bukhari.json": "7c34e15814e7c966ef197dfc8150c53700f3072a5cbf3a21ead1c2956d93fd7c",
    "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55",
    "shared/data/tarajim/people.json": "b5ad49ab0af34a84d3d5e516f4ab895f1dae234f7dab071d02c46b52f9bbed0b"
   },
   "outputs": {
-   "shared/data/battles/battles.json": "c87cd7bd064828194faf00632c2c60b27d937d3e7a1358abce93a4489cde5d27",
+   "shared/data/battles/battles.json": "78f8e0fe740c892a10d88908cd13700bab649c4915dc58bc4c85447d635de991",
    "shared/data/battles/moments.json": "5a033c84cad096f6b8f85b39df28baa763a102982039e5fab1fb31b6a10f0dee",
    "shared/data/events/life.json": "5a1193c3e54030a6d5d603de2a5b5812464b9343b891e47e6a47302e6c8129bd",
    "shared/data/events/stories.json": "c8d988b355d762e6053d0456e4ba0b8633cc67b1cdc7b891aa6ae54bd3e25c2f",
@@ -168,7 +169,7 @@
   "command": "npm run model:people-pairs",
   "pinned": {},
   "files": {
-   "shared/data/battles/battles.json": "c87cd7bd064828194faf00632c2c60b27d937d3e7a1358abce93a4489cde5d27",
+   "shared/data/battles/battles.json": "78f8e0fe740c892a10d88908cd13700bab649c4915dc58bc4c85447d635de991",
    "shared/data/events/life.json": "5a1193c3e54030a6d5d603de2a5b5812464b9343b891e47e6a47302e6c8129bd",
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
    "shared/data/tarajim/nasabSlips.json": "560b2413e326c6d8e5700070ff199aaf75e04f05c600e6255936e5485ad0c859",
