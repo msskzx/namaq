@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { Clapperboard, Pause, Play, RotateCcw, Send, Timer } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -60,9 +60,9 @@ export function StudioProgress({ palette }: { palette: Palette }) {
       {Array.from({ length: growth.total }, (_, i) => {
         const done = growth.status === 'done' || (growth.status !== 'idle' && i <= growth.at);
         return (
-          <Tap key={i} onPress={() => void play(i)} accessibilityRole="button" accessibilityLabel={`${LABELS[growth.kind].from} ${num(i + 1)}`} style={{ flex: 1, height: 20, justifyContent: 'center' }}>
+          <Pressable key={i} onPress={() => void play(i)} hitSlop={{ top: 12, bottom: 12, left: 2, right: 2 }} accessibilityRole="button" accessibilityLabel={`${LABELS[growth.kind].from} ${num(i + 1)}`} style={{ flex: 1, height: 20, justifyContent: 'center' }}>
             <View style={{ height: 4, borderRadius: 2, backgroundColor: done ? palette.green : palette.rule }} />
-          </Tap>
+          </Pressable>
         );
       })}
     </View>
