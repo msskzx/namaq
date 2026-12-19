@@ -13,3 +13,8 @@ export function textDirection(flat: In, native: boolean): Out {
   if (native && direction === 'rtl' && flat.textAlign === 'left') out.textAlign = 'right';
   return out;
 }
+
+export function innerAlign(flat: In, native: boolean): Pick<Out, 'textAlign'> | undefined {
+  const textAlign = flat.textAlign && textDirection(flat, native).textAlign;
+  return textAlign ? { textAlign } : undefined;
+}

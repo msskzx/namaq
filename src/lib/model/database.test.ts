@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { eventSlugs } from '../catalog/loadCatalog';
-import { loadIdentities, loadTitles } from '../catalog/identity';
+import { checkedEntities } from './checkInputs';
 import { againstKnown, checkDatabase, knownFailuresFile } from './database';
 import { loadModel } from './load';
 import type { UnitFile, WorkFolder } from './types';
@@ -25,7 +24,7 @@ function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
   }];
 }
 
-const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), { agents: [{ slug: 'umar' }], events: [], titles: [] });
+const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), { agents: [{ slug: 'umar' }], events: [], titles: [], ayat: ['3:169'], eventAyat: [] });
 
 describe('the throwaway database', () => {
   it('accepts a unit whose every link names a row', () => {
@@ -84,7 +83,7 @@ describe('the throwaway database', () => {
 
   it('refuses a title no entity holds, and a name read from a mention that is not there', () => {
     const unit = folder((file) => (file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { classified: 'al-farouq', spans: ['s1'] } }));
-    const entities = (titles: string[], mention: string) => ({ agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention } }], events: [], titles });
+    const entities = (titles: string[], mention: string) => ({ agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention } }], events: [], titles, ayat: [], eventAyat: [] });
     expect(checkDatabase(unit, entities(['al-farouq'], 'm1'))).toEqual([]);
     expect(checkDatabase(unit, entities([], 'gone')).toSorted()).toEqual([
       expect.stringMatching(/^agent_name .*: no mention row for unit=u1 mention=gone$/),
@@ -98,10 +97,18 @@ describe('the throwaway database', () => {
       file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { spans: ['s1'] } };
       file.identifications[0].agent = 'abu-bakr';
     });
-    expect(checkDatabase(unit, { agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention: 'm1' } }, { slug: 'abu-bakr' }], events: [], titles: [] }).toSorted()).toEqual([
+    expect(checkDatabase(unit, { agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention: 'm1' } }, { slug: 'abu-bakr' }], events: [], titles: [], ayat: [], eventAyat: [] }).toSorted()).toEqual([
       'agent_name agent=umar unit=u1 mention=m1: the mention is not identified as umar',
       expect.stringMatching(/^title_holding .*: NOT NULL constraint failed: title_holding.title$/),
     ]);
+  });
+
+  it('refuses a tie to an ayah the mushaf does not have, from a model assertion or a catalog event', () => {
+    const tie = (ayah: string) => (file: UnitFile) => (file.assertions[0] = { ...file.assertions[0], predicate: 'REVEALED_ABOUT', value: { classified: ayah, spans: ['s1'] } });
+    expect(check(tie('3:169'))).toEqual([]);
+    expect(check(tie('3:201'))).toEqual(['assertion_ayah unit=u1 assertion=a1 ayah=3:201: no ayah row for ayah=3:201']);
+    expect(checkDatabase(folder(), { agents: [{ slug: 'umar' }], events: ['badr'], titles: [], ayat: ['8:1'], eventAyat: [{ event: 'badr', ayah: '8:1' }, { event: 'badr', ayah: '8:76' }] }))
+      .toEqual(['event_ayah event=badr ayah=8:76: no ayah row for ayah=8:76']);
   });
 
   it("refuses a span in another work's edition and a report naming another unit", () => {
@@ -125,7 +132,7 @@ describe('the known failures', () => {
 
 describe('the repo data', () => {
   it('fails only the rows the known list holds, and the list holds no fixed row', async () => {
-    const failing = checkDatabase(loadModel('.'), { agents: loadIdentities().values(), events: await eventSlugs(), titles: loadTitles().keys() });
+    const failing = checkDatabase(loadModel('.'), await checkedEntities());
     const known = JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[];
     expect(againstKnown(failing, known)).toEqual({ fresh: [], fixed: [] });
   });
