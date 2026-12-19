@@ -10,17 +10,17 @@
 
 ## 1. Reuse structured book evidence
 
-- [ ] In scripts/graph add tests for full-domain witnesses, missing locators, qiraat attribution, changed evidence and research isolation. Verify failure first.
-- [ ] Share bulk and individual report and tafsir readers in src/lib/knowledge/domains. Preserve edition, routes, ranges, spelling, raw text and input hashes. Reuse lexicon and ayahIndex. Exclude ambiguous headings and report why.
-- [ ] Project addressable records into Entity and Relation. Support HAS_READING only with the exact source variant, verse, locus and named transmitter references. Validate the edge against its source witness, including negative tests. Do not infer roots or commentary claims.
+- [x] In scripts/graph add tests for full-domain witnesses, missing locators, qiraat attribution, changed evidence and research isolation. Verify failure first.
+- [x] Share bulk and individual report and tafsir readers in src/lib/knowledge/domains. Preserve edition, routes, ranges, spelling, raw text and input hashes. Reuse lexicon and ayahIndex. Exclude ambiguous headings and report why.
+- [x] Project addressable records into Entity and Relation. Support HAS_READING only with the exact source variant, verse, locus and named transmitter references. Validate the edge against its source witness, including negative tests. Do not infer roots or commentary claims.
 
 ## 2. Reconcile history and narration
 
-- [ ] Add failing tests for inverse links, dual uses, disputed kinship, matching prior assertions and unsupported records.
-- [ ] Use guideFor, the catalog loader and historical claims to produce a per-record review file. Include original evidence, normalized endpoints when safe, match IDs, reasons and required next action. Include event people, attendance, utterance roles, places, verse ranges, orderings and transmission sources. Do not infer direct hearing from raw isnad text.
-- [ ] Verify source totals and preserve the original conflicting or incomplete records. Distinguish structural data, missing adapter capabilities and evidence that requires reading.
+- [x] Add failing tests for inverse links, dual uses, disputed kinship, matching prior assertions and unsupported records.
+- [x] Use guideFor, the catalog loader and historical claims to produce a per-record review file. Include original evidence, normalized endpoints when safe, match IDs, reasons and required next action. Include event people, attendance, utterance roles, places, verse ranges, orderings and transmission sources. Do not infer direct hearing from raw isnad text.
+- [x] Verify source totals and preserve the original conflicting or incomplete records. Distinguish structural data, missing adapter capabilities and evidence that requires reading.
 
 ## 3. Combine and verify
 
-- [ ] Provide an opt-in research command. Merge evidence by stable ID, fail on conflicting payloads and keep all original assertions and exclusions. Write review data outside accepted graph tables.
-- [ ] Exercise the complete build and readbacks across JSON, SQLite and Neo4j files. Compare baseline records and source counts, check citations, model, data, types and targeted tests. Document exact coverage and remaining limitations. No app, source edits, approvals or fresh extraction.
+- [x] Provide an opt-in research command. Merge evidence by stable ID, fail on conflicting payloads and keep all original assertions and exclusions. Write review data outside accepted graph tables.
+- [x] Exercise the complete build and readbacks across JSON, SQLite and Neo4j files. Compare baseline records and source counts, check citations, model, data, types and targeted tests. Document exact coverage and remaining limitations. No app, source edits, approvals or fresh extraction.

@@ -72,6 +72,7 @@
     "glossary:generate": "node --import tsx scripts/glossary/generate.ts",
     "graph:phone": "node --import tsx scripts/build/buildPhoneDatabase.ts",
     "graph:fixture": "node --import tsx scripts/graph/buildFixture.ts",
+    "graph:integrate": "node --max-old-space-size=8192 --import tsx scripts/graph/integrated.ts",
     "graph:export": "node --import tsx scripts/graph/export.ts",
     "graph:neo4j-test": "node --import tsx scripts/graph/neo4jIntegration.ts",
     "glossary:validate": "node --import tsx scripts/glossary/validate.ts",

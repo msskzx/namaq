@@ -7,11 +7,17 @@ import { canonical, openPackage, neo4jImage as image } from './package';
 import { checkPilot } from './pilot';
 import { neo4jWriter } from './writers/neo4j';
 
-const docker = (args:string[],input='')=>execFileSync('docker',args,{input,encoding:'utf8',timeout:120000});
+const docker = (args:string[],input='')=>execFileSync('docker',args,{input,encoding:'utf8',timeout:300000});
 const literal = (value:string[][])=>JSON.stringify(value);
 
 async function integration(fixture:string) {
-  const root = '.cache/graph/research/'+fixture;
+  let root = '.cache/graph/research/'+fixture;
+  if (fixture==='integrated') {
+    const {reviewHash,build}=JSON.parse(readFileSync(join(root,'current.json'),'utf8'));
+    if (!/^[a-f0-9]{64}$/.test(reviewHash)) throw new Error('invalid review ID');
+    root=join(root,reviewHash);
+    if (readFileSync(join(root,'current'),'utf8')!==build) throw new Error('wrong graph build');
+  }
   const {build,graph} = openPackage(root,neo4jWriter,'research');
   const dir = join(root,build,'neo4j');
   if (fixture==='people') checkPilot(graph);
@@ -50,14 +56,14 @@ async function integration(fixture:string) {
 }
 function grouped<T>(items:T[],fields:(item:T)=>string[],query:string) {
   const checks:string[] = [];
-  for (let i=0;i<items.length;i+=20) {
-    const group = items.slice(i,i+20).map(fields);
+  for (let i=0;i<items.length;i+=100) {
+    const group = items.slice(i,i+100).map(fields);
     checks.push('UNWIND '+literal(group)+' AS item '+query+' RETURN count(*)='+group.length+' AS ok;');
   }
   return checks;
 }
 
 async function run() {
-  for (const name of process.argv.includes('--corpus') ? ['corpus'] : process.argv.includes('--all') ? ['people','books','history'] : ['people']) await integration(name);
+  for (const name of process.argv.includes('--integrated') ? ['integrated'] : process.argv.includes('--corpus') ? ['corpus'] : process.argv.includes('--all') ? ['people','books','history'] : ['people']) await integration(name);
 }
 void run();
