@@ -13,7 +13,7 @@ import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas, type QuranFasila } from '@shared/readingMarks';
-import { readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
+import { liftMark, readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
 import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
 import { forgottenAyat, isKey, nextInReview, reviewedBefore, reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import TabHint from './TabHint';
@@ -258,6 +258,19 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setUndo(null);
   };
   const liftFasila = () => { setActions(null); placeFasila({ key: firstAyahOfPage(page), page }); };
+  const lift = () => {
+    const picked = actions ? { key: actions.key, words: actions.words } : mark?.page === page && !mark.through ? { key: mark.key, words: mark.words && selectionOf(mark.key, mark.words.from, mark.words.to) } : null;
+    if (!picked) { liftFasila(); return; }
+    const kind = liftMark(readGestures().read.double);
+    const { key, words: part } = picked;
+    const on = kind === 'forgot'
+      ? toggleForgotten(part ? wordKeys(part) : key)
+      : part ? togglePartBookmark(part, selectedText(ayahWords(key), part), ayahHref(key), marks) : toggleSaved(key);
+    buzz();
+    popAt(actions?.x ?? (size?.width ?? 0) / 2, actions?.y ?? origin.current + (size?.height ?? 0) / 2, kind, on);
+    setActions(null);
+    setMark(null);
+  };
   const run = (action: GestureAction, key: string | null, x: number, y: number, word?: number, gesture?: Touching) => {
     if (action === 'tools') setTools(on => !on);
     else if (action === 'next-ayah') revealNextAyah();
@@ -450,7 +463,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
         onScrollEndDrag={() => { setScrollTop(scrolled.current); keep(); }} onMomentumScrollEnd={() => { setScrollTop(scrolled.current); keep(); }}
         style={{ flex: 1 }} contentContainerStyle={{ paddingTop: pageInsets.top, paddingBottom: keyboard ? keyboard + RECITE_BAR + 24 : pageInsets.bottom }}>
         {size && height > 0 && (
-          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} onPull={keyboard ? undefined : openIndex} onLift={keyboard || reciting ? undefined : liftFasila} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
+          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} onPull={keyboard ? undefined : openIndex} onLift={keyboard || reciting ? undefined : lift} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
             scroll={scrollGesture} onPinch={onPinch} hold={!!actions?.holding} />
         )}
       </ScrollView>
