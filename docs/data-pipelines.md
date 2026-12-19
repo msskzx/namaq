@@ -377,9 +377,9 @@ not have fails `data:check`. Later ties (Ibn Kathir's «نزلت في», quoted 
 `checkedEntities()` in the same file gathers every entity the check needs, for both `scripts/data/check.ts` and its test.
 
 **Battles, events and places** (data plan step 5, PR 2) have rows too: a `place` row per record in
-`data/entities/places`, `event_place` for a battle's place key, and `event_person` for each person a battle file names as
-a participant (role `participant`) or a story names among its people (role `story`). A battle at no place record, or a
-participant or story person with no person record, fails `data:check`; these three rules left `catalog:validate`. A
+`data/entities/places`, `event_place` for a battle's place key, and `event_person` for each person a battle file names
+(role = the entry's relation, `PARTICIPATED_IN` or `ABSENT_FROM`, so an absence never reads as attendance) or a story names
+among its people (role `STORY`). A battle at no place record, or a battle or story person with no person record, fails `data:check`; these three rules left `catalog:validate`. A
 model participation naming no battle or event already fails through `identification.event`.
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.

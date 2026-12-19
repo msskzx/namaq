@@ -1,5 +1,6 @@
 // docs/plans/data-pipeline/plan.md, L5
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import { STATUSES_BY_RELATION } from '../catalog/types';
 import { splitRef } from './refs';
 import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from './types';
 
@@ -14,7 +15,7 @@ CREATE TABLE ayah (key TEXT PRIMARY KEY);
 CREATE TABLE event_ayah (event TEXT NOT NULL REFERENCES event, ayah TEXT NOT NULL REFERENCES ayah);
 CREATE TABLE place (slug TEXT PRIMARY KEY);
 CREATE TABLE event_place (event TEXT NOT NULL REFERENCES event, place TEXT NOT NULL REFERENCES place);
-CREATE TABLE event_person (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, role TEXT NOT NULL CHECK (role IN ('participant', 'story')));
+CREATE TABLE event_person (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, role TEXT NOT NULL ${among('role', [...Object.keys(STATUSES_BY_RELATION), 'STORY'])});
 CREATE TABLE work (slug TEXT PRIMARY KEY, genre TEXT NOT NULL ${among('genre', genres)});
 CREATE TABLE edition (slug TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work, UNIQUE (work, slug));
 CREATE TABLE witness (slug TEXT PRIMARY KEY, edition TEXT NOT NULL UNIQUE REFERENCES edition);
@@ -77,7 +78,7 @@ export interface Entities {
   readonly eventAyat: Iterable<{ readonly event: string; readonly ayah: string }>;
   readonly places: Iterable<string>;
   readonly eventPlaces: Iterable<{ readonly event: string; readonly place: string }>;
-  readonly eventPeople: Iterable<{ readonly event: string; readonly agent: string; readonly role: 'participant' | 'story' }>;
+  readonly eventPeople: Iterable<{ readonly event: string; readonly agent: string; readonly role: string }>;
 }
 
 function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, eventAyat, places, eventPlaces, eventPeople }: Entities) {

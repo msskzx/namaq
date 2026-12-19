@@ -112,7 +112,7 @@ describe('the throwaway database', () => {
       .toEqual(['event_ayah event=badr ayah=8:76: no ayah row for ayah=8:76']);
   });
 
-  it('refuses a battle naming no place record and a battle or story naming no person record', () => {
+  it('refuses a battle naming no place record, a battle or story naming no person record, and a role that is no participation relation', () => {
     const entities = {
       ...none,
       agents: [{ slug: 'umar' }],
@@ -120,14 +120,16 @@ describe('the throwaway database', () => {
       places: ['badr-wells'],
       eventPlaces: [{ event: 'badr', place: 'badr-wells' }, { event: 'badr', place: 'nowhere' }],
       eventPeople: [
-        { event: 'badr', agent: 'umar', role: 'participant' as const },
-        { event: 'badr', agent: 'nobody', role: 'participant' as const },
-        { event: 'hijrah', agent: 'someone', role: 'story' as const },
+        { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN' },
+        { event: 'badr', agent: 'nobody', role: 'PARTICIPATED_IN' },
+        { event: 'hijrah', agent: 'someone', role: 'STORY' },
+        { event: 'badr', agent: 'umar', role: 'BYSTANDER' },
       ],
     };
     expect(checkDatabase(folder(), entities).toSorted()).toEqual([
-      'event_person event=badr agent=nobody role=participant: no agent row for agent=nobody',
-      'event_person event=hijrah agent=someone role=story: no agent row for agent=someone',
+      'event_person event=badr agent=nobody role=PARTICIPATED_IN: no agent row for agent=nobody',
+      "event_person event=badr agent=umar role=BYSTANDER: CHECK constraint failed: role IN ('PARTICIPATED_IN', 'ABSENT_FROM', 'STORY')",
+      'event_person event=hijrah agent=someone role=STORY: no agent row for agent=someone',
       'event_place event=badr place=nowhere: no place row for place=nowhere',
     ]);
   });
