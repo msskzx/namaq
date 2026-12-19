@@ -45,7 +45,16 @@ export function checkTables(controlFile:string,historyFile:string) {
   } finally {db.close();}
 }
 
+export function replayPath(args:string[]) {
+  if (!args.length) return;
+  const path=args.length===1 && args[0].startsWith('--replay=') ? args[0].slice(9) :
+    args.length===2 && args[0]==='--replay' ? args[1] : '';
+  if (!path.trim() || path.startsWith('--')) throw new Error('expected --replay=<decisions.json>');
+  return path;
+}
+
 async function run() {
+  const replay=replayPath(process.argv.slice(2));
   const pin=baseline();
   const {graph:prior,excluded,folders}=await validated(folders=>({...corpus(folders,folders.flatMap(f=>f.units)),folders}));
   const {graph:books,held}=library();
@@ -65,7 +74,6 @@ async function run() {
   const reviewHash=digest(audit);
   const dir=join(root,reviewHash);
   const file=join(dir,'decisions.json');
-  const replay=process.argv.find(a=>a.startsWith('--replay='))?.slice(9);
   if (replay || existsSync(file)) {
     const raw=readFileSync(replay??file,'utf8');
     checkReplay(inventory(pin.review),JSON.parse(raw).rows);

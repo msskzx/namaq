@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect,it } from 'vitest';
-import { checkTables } from './recover';
+import { checkTables,replayPath } from './recover';
 import { sqliteWriter } from './writers/sqlite';
 
 it('detects citation loss even when every relation survives',async()=>{
@@ -22,4 +22,11 @@ it('detects citation loss even when every relation survives',async()=>{
     try {changed.exec('DELETE FROM citation');} finally {changed.close();}
     expect(()=>checkTables(old,next)).toThrow(/citation/);
   } finally {rmSync(dir,{recursive:true,force:true});}
+});
+
+it('never silently substitutes a cached decision file for a requested replay',()=>{
+  expect(replayPath(['--replay','source'])).toBe('source');
+  expect(replayPath(['--replay=source'])).toBe('source');
+  for (const args of [['--replay'],['--replay='],['--replay=a','--replay=b'],['--unknown']])
+    expect(()=>replayPath(args)).toThrow(/expected/);
 });
