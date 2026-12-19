@@ -1,3 +1,4 @@
+import { predicateMetadata } from '../../src/lib/glossary/generated';
 import { eventSlugs } from '../../src/lib/catalog/loadCatalog';
 import { checkModel } from '../../src/lib/model/check';
 import { UnitFileSchema,type WorkFolder } from '../../src/lib/model/types';
@@ -51,7 +52,7 @@ export async function recoverEvidence(original:WorkFolder[],review:Review) {
 
 export function locate(c:ClaimRecord['citations'][number]) {
   const hit=/^(\d+)\/(\d+)-p\d+$/.exec(c.passageAnchor??'');
-  if (!hit || c.pageReference!==hit[2] || !/^[a-z0-9-]+$/.test(c.sourceSlug)) return;
+  if (!hit || (c.volume && c.volume!==hit[1] && c.volume!=='السيرة '+hit[1]) || c.pageReference!==hit[2] || !/^[a-z0-9-]+$/.test(c.sourceSlug)) return;
   const page=loadStorePage('.',c.sourceSlug,+hit[1],hit[2]);
   if (!page) return;
   const paragraph=pageAnchors(+hit[1],hit[2],page.body).get(hit[0]);
@@ -87,25 +88,27 @@ export function decisions(review:Review,graph:Graph,added:Awaited<ReturnType<typ
     const keys='claim' in r?[r.claim.key]:Array.isArray(r.record.claims)?r.record.claims:[];
     const linked=keys.map(key=>claims.get(key));
     const citations=linked.flatMap(row=>row?.claim.citations.map(c=>({key:row.claim.key,c,location:locate(c)}))??[]);
-    const valid=linked.filter(row=>row && row.from===r.from && row.to===r.to && ('rule' in row ? row.rule.target : undefined)===predicate);
+    const valid=linked.filter(row=>row && row.from && row.to && row.from===r.from && row.to===r.to && 'rule' in row && row.rule.target===predicate);
+    const aligned=new Set(valid.map(row=>row!.claim.key));
     const proposed=valid.flatMap(row=>added.get(row!.claim.key)??[]);
     const candidates=r.matches.flatMap(m=>refs.get(m)??[]).map(ref=>evidence.get(ref)!);
     const overlaps=[...candidates,...proposed.map(p=>p.evidence)].flatMap(e=>e.statements.flatMap(s=>s.quotes.flatMap(q=>
-      citations.filter(({c,location:l})=>l?.exact && q.layer==='MAIN' && q.witness.slug===l.source &&
+      citations.filter(({key,c,location:l})=>aligned.has(key) && l?.exact && q.pageHash===l.pageHash && q.layer==='MAIN' && q.witness.slug===l.source &&
         q.volume===l.volume && q.page===l.page && l.paragraph.includes(q.raw) &&
         matchForm(q.raw)===matchForm(c.excerptArabic)).map(({key})=>({key,assertion:e.id,span:q.id})))));
     const held=keys.map(k=>holds.get(k)).find(Boolean);
     const endpoints=[r.from,r.to].filter(k=>!k || !ids.has(k));
     const disposition=held?'interpretation required':linked.some(x=>x?.claim.disputed)?'disputed':
       proposed.length?'new evidence':!valid.length?'no aligned source claim':
-      !citations.some(c=>c.location?.exact)?'verify source text':
+      !predicate || !Object.hasOwn(predicateMetadata,predicate)?'unsupported model predicate':
+      !citations.some(c=>aligned.has(c.key) && c.location?.exact)?'verify source text':
       endpoints.length?'resolve identity':overlaps.length?'same statement, compare qualifications':
       r.matches.length?'compare testimony':'needs modeled statement';
-    for (const p of proposed) if (disposition!=='new evidence' || !overlaps.some(o=>o.assertion===p.evidence.id))
+    for (const p of proposed) if (disposition!=='new evidence' || !overlaps.some(o=>o.assertion===p.evidence.id && added.get(o.key)===p))
       throw new Error('unsupported recovery '+id);
     const endpointsKey=r.from && r.to && predicate?[r.from,r.to]:undefined;
     if (predicate==='SIBLING_OF' || predicate==='MARRIED') endpointsKey?.sort();
-    return {id,hash,keys,predicate,from:r.from,to:r.to,triple:endpointsKey && canonical([predicate,...endpointsKey]),
+    return {id,hash,keys,aligned:[...aligned],predicate,from:r.from,to:r.to,triple:endpointsKey && canonical([predicate,...endpointsKey]),
       citations,matches:r.matches,overlaps,missingBaselineEndpoints:endpoints,held,disposition,
       additions:proposed.map(p=>({id:p.evidence.id,hash:p.hash}))};
   });
