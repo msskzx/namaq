@@ -395,7 +395,8 @@ its view `model_attendance` holds every `PARTICIPATED_IN` assertion in `data/wor
 identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. The view `battle_roster`
 is that, plus cited battle-file entries (`event_person.sourced`) and named lists (`named_in`), minus anyone a cited
 entry says was absent. `battleRosters` (`src/lib/model/rosters.ts`) reads it, and refuses to build while `data:check`
-has any new failing row, even one far from battles (a refused row can stay in its table and reach the view). A mention
+has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in
+its table and reach a view). A mention
 has at most one live identification (index `one_reading`), so an ambiguous name is never two attendances. `appBattles` keeps only the order: battle-file people first, then the others in Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
 unsourced list (owner card, 2026-12-19). Martyrs come from cited battle-file entries only, since martyrdom has no model
 predicate yet; a model person the book says was killed there is listed as present until it has one.

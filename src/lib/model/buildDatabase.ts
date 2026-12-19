@@ -1,17 +1,15 @@
-import { readFileSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Catalog } from '../catalog/types';
 import { entitiesOf } from './checkInputs';
-import { againstKnown, knownFailuresFile, openDatabase } from './database';
+import { openDatabase } from './database';
 import { loadModel } from './load';
 
 // see docs/data-pipelines.md
 export function buildDatabase(catalog: Catalog): DatabaseSync {
   const { db, problems } = openDatabase(loadModel('.'), entitiesOf(catalog));
-  const { fresh } = againstKnown(problems, JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[]);
-  if (!fresh.length) return db;
+  if (!problems.length) return db;
   db.close();
-  throw new Error(`the build database refuses rows (npm run data:check):\n${fresh.join('\n')}`);
+  throw new Error(`the build database refuses rows (npm run data:check):\n${problems.join('\n')}`);
 }
 
 export function battleRosters(db: DatabaseSync): Map<string, Set<string>> {
