@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useReaderOrientation } from './useReaderOrientation';
 
 const locks = vi.hoisted(() => [] as number[]);
@@ -34,13 +34,18 @@ function mount() {
   return () => act(() => root.unmount());
 }
 
-beforeEach(() => { locks.length = 0; cleanups.length = 0; device.tablet = false; });
+const flush = () => vi.runAllTimers();
+
+beforeEach(() => { vi.useFakeTimers(); locks.length = 0; cleanups.length = 0; device.tablet = false; });
+afterEach(() => { vi.useRealTimers(); });
 
 describe('useReaderOrientation', () => {
   it('unlocks on a phone reader and locks portrait again on leaving', () => {
     mount();
     expect(locks).toEqual([0]);
     cleanups.splice(0).forEach(cleanup => cleanup());
+    expect(locks).toEqual([0]);
+    flush();
     expect(locks).toEqual([0, 3]);
   });
 
@@ -49,9 +54,22 @@ describe('useReaderOrientation', () => {
     mount();
     expect(locks).toEqual([0]);
     cleanups.shift()?.();
+    flush();
     expect(locks).toEqual([0]);
     cleanups.shift()?.();
+    flush();
     expect(locks).toEqual([0, 3]);
+  });
+
+  it('stays unlocked when the covered reader blurs before the new one focuses', () => {
+    mount();
+    cleanups.shift()?.();
+    mount();
+    flush();
+    expect(locks).not.toContain(3);
+    cleanups.shift()?.();
+    flush();
+    expect(locks.at(-1)).toBe(3);
   });
 
   it('leaves a tablet alone, since it already turns', () => {
