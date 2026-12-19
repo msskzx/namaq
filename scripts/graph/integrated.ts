@@ -32,6 +32,12 @@ export function combine(original:Graph,books:Graph):Graph {
     relations:[...original.relations,...books.relations],evidence:[...original.evidence,...books.evidence]});
 }
 
+function publish(dir:string,name:string,data:string) {
+  const temp=join(dir,randomUUID());
+  writeFileSync(temp,data);
+  renameSync(temp,join(dir,name));
+}
+
 export async function integrate() {
   const {graph:prior,excluded,folders}=await validated(folders=>({
     ...corpus(folders,folders.flatMap(f=>f.units)),folders,
@@ -44,7 +50,7 @@ export async function integrate() {
   const reviewHash=digest(audit);
   const dir=join(root,reviewHash);
   mkdirSync(dir,{recursive:true});
-  writeFileSync(join(dir,'review.json'),audit);
+  publish(dir,'review.json',audit);
   const build=await packageGraph(dir,graph,writers);
   const totals={
     entities:graph.entities.length,relations:graph.relations.length,assertions:graph.evidence.length,
@@ -53,9 +59,7 @@ export async function integrate() {
     roster:review.roster.length,matchedRoster:review.roster.filter(r=>r.matches.length).length,
     routes:review.routes.length,pairs:review.routes.reduce((n,r)=>n+r.pairs.length,0),
   };
-  const pointer=join(root,randomUUID());
-  writeFileSync(pointer,canonical({build,reviewHash,totals}));
-  renameSync(pointer,join(root,'current.json'));
+  publish(root,'current.json',canonical({build,reviewHash,totals}));
   console.log(JSON.stringify({dir,build,totals},null,2));
 }
 
