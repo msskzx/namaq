@@ -2918,7 +2918,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 151,
+  "line": 152,
   "owner": "Looks",
   "key": "onPress",
   "label": "افتح المادة كاملة في ‹›",
@@ -2936,7 +2936,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 258,
+  "line": 259,
   "owner": "PersonHero",
   "key": "tree",
   "label": "شجرة نسبه، وقارنه بغيره",
@@ -2955,26 +2955,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 281,
-  "owner": "PersonHero",
-  "key": "onPress",
-  "label": null,
-  "how": "goTo",
-  "route": "/people",
-  "opens": "كل التراجم",
-  "on": [
-   "الرئيسية",
-   "مدونتي",
-   "الترجمة",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 298,
+  "line": 289,
   "owner": "PersonLife",
   "key": "showBattle",
   "label": null,
@@ -2993,7 +2974,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 334,
+  "line": 325,
   "owner": "PersonPage",
   "key": "openTarjama",
   "label": "افتح ترجمته",
@@ -3011,7 +2992,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 335,
+  "line": 326,
   "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
@@ -3029,7 +3010,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 362,
+  "line": 353,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح مناقبه",
@@ -3047,7 +3028,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 376,
+  "line": 367,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3065,7 +3046,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 384,
+  "line": 375,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3083,7 +3064,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 386,
+  "line": 377,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3101,7 +3082,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 395,
+  "line": 386,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
@@ -3914,6 +3895,27 @@
    "حياتهم جنبًا إلى جنب",
    "آيات في الشخص",
    "الترجمة",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/tarajim/NameChips.tsx",
+  "line": 23,
+  "owner": "NameSheet",
+  "key": "holders",
+  "label": null,
+  "how": "goTo",
+  "route": "/people",
+  "opens": "كل التراجم",
+  "on": [
+   "الرئيسية",
+   "بين عدة أشخاص",
+   "مدونتي",
+   "الترجمة",
+   "الصلات",
    "عادت إليك",
    "غرفة الاختبار الجماعي",
    "الاختبار",
@@ -5331,7 +5333,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 43,
+  "line": 44,
   "owner": "TiesScreen",
   "key": "back",
   "label": null,
@@ -5345,7 +5347,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 68,
+  "line": 69,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "ترجمته",
@@ -5359,7 +5361,7 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 69,
+  "line": 70,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": "النسب",
@@ -5373,27 +5375,13 @@
  },
  {
   "file": "mobile/src/screens/ties.tsx",
-  "line": 81,
+  "line": 82,
   "owner": "TiesScreen",
   "key": "onPress",
   "label": null,
   "how": "inTab",
   "route": "/battle",
   "opens": "الغزوة",
-  "on": [
-   "بين عدة أشخاص",
-   "الصلات"
-  ]
- },
- {
-  "file": "mobile/src/screens/ties.tsx",
-  "line": 90,
-  "owner": "TiesScreen",
-  "key": "onPress",
-  "label": null,
-  "how": "goTo",
-  "route": "/people",
-  "opens": "كل التراجم",
   "on": [
    "بين عدة أشخاص",
    "الصلات"

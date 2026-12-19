@@ -18,7 +18,7 @@ import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
 import SourceLine, { sourcesOf } from '@/ui/SourceLine';
 import { PAGE_GUTTER, washOf, type Palette } from '@/lib/theme';
-import { personName, sentenceName, titleLabel, unvowelled } from '@/lib/tarajim';
+import { personName, sentenceName, unvowelled } from '@/lib/tarajim';
 import { bareName } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLifeAndStories } from '@/lib/life';
@@ -51,6 +51,7 @@ import { useLinked } from '@/lib/linksOff';
 import { hasTarjama } from '@shared/tarjamaText';
 import { TarjamaCard, tarjamaSource } from '@/components/Tarjama';
 import { AyatIndex, itemSources, personAyat } from '@/components/tarajim/PersonAyat';
+import NameChips from '@/components/tarajim/NameChips';
 
 const siyar = sourceById('siyar')!;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
@@ -257,8 +258,6 @@ export function PersonHero({ person, palette, linked: asked, onOpen }: { person:
   const linked = useLinked(asked);
   const tree = () => goTo({ pathname: '/nasab', params: { slug: person.slug } });
   const kunya = either(person.kunya.map(fact => kunyaName(fact.text)));
-  const laqabs = [...new Map(person.laqab.map(fact => [bareName(kunyaName(fact.text)), kunyaName(fact.text)])).values()]
-    .filter(laqab => !person.titles.some(title => bareName(title.name) === bareName(laqab)));
   const f = person.sex === 'FEMALE';
   const head = <ShareHead title={personName(person)} palette={palette} />;
   return (
@@ -273,15 +272,7 @@ export function PersonHero({ person, palette, linked: asked, onOpen }: { person:
           <PersonNames person={person} palette={palette} />
           {kunya && <Text style={{ ...body(palette), lineHeight: 28 }}><Text style={{ color: palette.muted, fontSize: 14 }}>{`كنيت${suffixOf(person)} `}</Text>{kunya}</Text>}
         </>}
-        {laqabs.length + person.titles.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {laqabs.map(laqab => <Chip key={laqab} label={laqab} on={false} small role="text" accessibilityLabel={`لقب${suffixOf(person)} ${laqab}`} palette={palette} />)}
-            {person.titles.map(title => (
-              <Chip key={title.title} label={titleLabel(title)} on={false} small role={linked && title.shared ? 'button' : 'text'} palette={palette}
-                onPress={linked && title.shared ? () => goTo({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
-            ))}
-          </View>
-        )}
+        <NameChips person={person} linked={linked} palette={palette} />
       </View>
       {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ترجمة ${sentenceName(person)}`}><FactCells cells={personCells(person, true)} palette={palette} /></OpenPart>
         : <FactCells cells={personCells(person, true)} palette={palette} />}
