@@ -292,3 +292,13 @@ test('a refrain stands once in the matrix, naming all its places', async ({ page
   expect((await row.getAttribute('aria-label'))!.split('، ').length).toBeGreaterThan(2);
   await expect(post.getByRole('button', { name: new RegExp(`^${S(55)} [٠-٩]+$`) })).toHaveCount(0);
 });
+
+// One record shown once (owner, 2026-12-19): when both sides of a compare card say the same words, the card draws them once and names every place.
+test('a compare card whose two sides say the same words draws them once, naming every place', async ({ page }) => {
+  await open(page, '/ayah?key=55:13');
+  const go = page.getByRole('button', { name: 'افتحها في المقارنة', exact: true });
+  await go.scrollIntoViewIfNeeded();
+  await expect(page.getByText(new RegExp(`^\\S+ ${num(13)} · ${num(16)} · `)).filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByText(new RegExp(`^\\S+ ${num(16)} · `))).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'استوديو القراءة' }).filter({ visible: true })).toHaveCount(0);
+});
