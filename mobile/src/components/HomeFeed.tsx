@@ -1819,8 +1819,8 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const [turns] = useState(turnGroup);
   const seen = useSyncExternalStore(subscribeFeedSeen, readFeedSeen);
   const bookmarks = readBookmarks();
-  const saved = useMemo(() => shownBookmarks(bookmarks).filter(item => !isCardBookmark(item.id)), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
-  const savedCards = useMemo(() => shownBookmarks(bookmarks).filter(item => isCardBookmark(item.id)), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
+  const saved = useMemo(() => shownBookmarks(bookmarks).filter(item => !isCardBookmark(item.id)), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit or refresh
+  const savedCards = useMemo(() => shownBookmarks(bookmarks).filter(item => isCardBookmark(item.id)), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit or refresh
   const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
   const forgotten = mostForgotten(due)[0];
   const settledMemorized = useSettledMemorized();

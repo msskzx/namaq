@@ -1,6 +1,7 @@
 import { drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
+import { num } from '../../shared/quran/arabicNumber';
 import * as adhan from 'adhan';
 import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/prayer';
 import { ABOUT_INTRO, ATTRIBUTIONS_INTRO } from '../../shared/infoPages';
@@ -781,6 +782,11 @@ test.describe('a returning user', () => {
       await expect(saved).toBeAttached({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
     await expect(page.getByText(`${S(2)} ٢٥٥`, { exact: true }).first()).toBeAttached();
+    const card = saved.first().locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+    // Only the saved ayah, not the mushaf lines around it: al-Baqarah 254 and 256 share 255's lines on the page.
+    await expect(card).toContainText(num(255));
+    await expect(card).not.toContainText(num(254));
+    await expect(card).not.toContainText(num(256));
   });
 
   test('a remembered ayah stays on screen lit, and its mark is removed (owner 2026-12-14)', async ({ page }) => {
