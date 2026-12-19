@@ -64,6 +64,7 @@ import { bookRecords, fromSahihayn, rajabFeedPassages, recordName } from '@share
 import { RecordText } from '@/components/FortyHadith';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
+import { BattleHero, StoryHero } from './Hero';
 import TitleCells from '@/ui/TitleCells';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
@@ -235,10 +236,12 @@ function Post({ head, open, opens, press, actions, share, picture, source, saves
   foot?: React.ReactNode;
   palette: Palette; children: React.ReactNode | ((open: () => void) => React.ReactNode) }) {
   const named = isValidElement<{ title?: string; sub?: string }>(head) ? [head.props.title, head.props.sub].filter(Boolean).join(' · ') : '';
+  const [expanded, setExpanded] = useState(false);
   const menu = useNotMine();
   const body = (openIt: () => void) => (typeof children === 'function' ? children(openIt) : children);
   const card = (lead: React.ReactNode, openIt: () => void, cardPress = press) => (
-      <CardWithRow palette={palette} pad={0} clip bleed={bleed} cap={!whole} onPress={cardPress?.onPress} accessibilityLabel={cardPress?.label} accessibilityHint={cardPress?.hint}
+      <CardWithRow palette={palette} pad={0} clip bleed={bleed} cap={!whole && !expanded} onPress={cardPress?.onPress} accessibilityLabel={cardPress?.label} accessibilityHint={cardPress?.hint}
+        whole={<OpenButton label="افتـحها كاملة" onPress={() => setExpanded(true)} />}
         lead={lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette}>{picture?.body ?? body(() => {})}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{body(openIt)}</CardWithRow>
@@ -765,6 +768,7 @@ function BattlePost({ slug, palette }: { slug: string; palette: Palette }) {
     <Post palette={palette} bleed head={<PostHead Icon={FEATURE_ICON.battles} title={battle.name} sub={battleLine(battle)} open={topic('/atlas', 'افتح الغزوات والمعارك')} palette={palette} />}
       opens={{ label: `افتح ${battle.name}`, way: battleWay(slug), hint: `يفتح ${battle.name}` }}
       source={sourcesOf(battleCardSources(battle))}>
+      <BattleHero slug={slug} palette={palette} />
       {battle.place ? <>
         <BattleMap places={[battle.place]} palette={palette} />
       </> : null}
@@ -948,7 +952,7 @@ function EventPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح ${event.title} في القصة`} onPress={open} palette={palette} />}
       source={sourcesOf(eventSources(found.event))}>
       <View style={{ paddingVertical: 12 }}>
-        <EventPlaces event={event} places={eventPlaces(event)} phase={phase} readable={false} palette={palette}
+        <EventPlaces event={event} places={eventPlaces(event)} phase={phase} readable={false} palette={palette} headed
           onOpen={open} hint={`يفتح ${event.title} في القصة`}
           onStep={() => {}} hasPrev={false} hasNext={false} onLayoutPlace={() => {}} />
       </View>
@@ -1181,19 +1185,20 @@ function SiraPost({ id, palette }: { id: string; palette: Palette }) {
       opens={{ label: `افتح ${story.name}`, way: storyWay(story.slug), first: () => continueAfter('sira', id) }}
       share={drawn ? <StoryShare story={story} report={report} palette={palette} /> : undefined}
       source={reportSource(report, drawn)}>
-      {openIt => <SiraBody story={story} palette={palette} onOpen={openIt} />}
+      {openIt => <SiraBody story={story} palette={palette} onOpen={openIt} headed />}
     </Post>
   );
 }
 
-export function SiraBody({ story, palette, inset = 16, onOpen }: { story: AppStory; palette: Palette; inset?: number; onOpen?: () => void }) {
+export function SiraBody({ story, palette, inset = 14, onOpen, headed = false }: { story: AppStory; palette: Palette; inset?: number; onOpen?: () => void; headed?: boolean }) {
   const report = story.reports[0];
   if (!report) return null;
   const drawn = drawnReport(report);
-  const title = <TitleCells title={story.name} cells={[...yearCell((story.when?.pages ?? []).map(storyYear)), ...placeCell(story.place?.value)]} palette={palette} />;
+  const title = <TitleCells title={headed ? undefined : story.name} cells={[...yearCell((story.when?.pages ?? []).map(storyYear)), ...placeCell(story.place?.value)]} palette={palette} />;
   const words = drawn ? <ReportScene report={report} palette={palette} selectable={!onOpen} /> : <Report report={report} palette={palette} plain selectable={!onOpen} />;
   return (
     <>
+      <StoryHero slug={story.slug} palette={palette} />
       {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ${story.name}`}>{title}</OpenPart> : title}
       <View style={{ paddingHorizontal: inset, paddingVertical: 12, gap: 12 }}>
         {onOpen ? <OpenPart onPress={onOpen} hint={`يفتح ${story.name}`}>{words}</OpenPart> : words}
@@ -1400,7 +1405,7 @@ function MomentPost({ id, palette }: { id: string; palette: Palette }) {
       source={sourcesOf([citeSource({ text: '', cite: moment.cite, url: moment.url })])}>
       {openIt => <>
         <OpenPart onPress={openIt} hint={`يفتح ${battle.name}`}>
-          <FactCells palette={palette}
+          <FactCells palette={palette} top={false}
             cells={[...yearCell(battle.year ? [`${num(battle.year.value)} للهجرة`] : []), ...placeCell(battleOf(battle.slug)?.place?.name)]} />
         </OpenPart>
         <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
@@ -1650,7 +1655,7 @@ function SavedPersonPost({ slug, save, palette }: { slug: string; save: React.Re
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" sub={sentenceName(person)} open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       opens={{ label: `افتح ترجمة ${ofName(person)}`, way: personWay(slug) }} actions={save}>
-      {openIt => <PersonHero person={person} palette={palette} onOpen={openIt} />}
+      {openIt => <PersonHero person={person} palette={palette} onOpen={openIt} headed />}
     </Post>
   );
 }

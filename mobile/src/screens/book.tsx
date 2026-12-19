@@ -2,6 +2,8 @@ import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, typ
 import Preserved from '@/ui/Preserved';
 import { router, useLocalSearchParams } from 'expo-router';
 import { FlatList, Pressable, ScrollView, Share, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useSwitchIn } from '@/ui/switchIn';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, BookOpenText, List, Search, Send } from 'lucide-react-native';
@@ -258,6 +260,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
 }) {
   const [kept, setKept] = useState(open ?? 'contents');
   if (open && open !== kept) setKept(open);
+  const switchIn = useSwitchIn(kept, TABS.map(each => each.tab));
   const heads = useMemo(() => {
     if (entries.some(entry => entry.head !== undefined)) return entries.map((entry, i) => ({ key: i, number: '', label: entry.head ?? '', spot: { entry: i, at: 0 } }));
     const seen = new Map<number, Spot>();
@@ -276,61 +279,63 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
       <View style={{ paddingBottom: 10 }}>
         <Tabs options={TABS.map(({ tab, label, Icon }) => ({ key: tab, label, Icon }))} value={kept} onChange={onTab} palette={palette} fill />
       </View>
-      {kept === 'contents' && (
-        <FlatList data={heads} keyExtractor={item => String(item.key)} style={{ flex: 1 }} initialNumToRender={40}
-          initialScrollIndex={Math.max(0, heads.findIndex(item => item.key === hereKey))} onScrollToIndexFailed={() => {}}
-          renderItem={({ item: { key, number, label, spot } }) => {
-            const at = pages[pageOfSpot(pages, spot)];
-            const mark = hereRow(palette, key === hereKey, { padding: 16, label: `${label}، ${pageName(id, at.part, at.page)}` });
-            return (
-              <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
-                style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
-                {number ? <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{number}</Text> : null}
-                <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
-                <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
-              </Pressable>
-            );
-          }} />
-      )}
-      {kept === 'saved' && (
-        <FlatList data={saved} keyExtractor={item => `${item.entry}:${item.at}`} style={{ flex: 1 }}
-          ListEmptyComponent={<Empty text="لم تحفظ فقرة من هذا الكتاب بعد. اضغط على فقرة مطولًا لتحفظها." palette={palette} />}
-          renderItem={({ item }) => (
-            <Pressable onPress={() => onGo(item, true)} accessibilityRole="link" style={row}>
-              <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{item.text}</Text>
-              <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)} · ${labelOf(entries[item.entry])}`}</Text>
-            </Pressable>
-          )} />
-      )}
-      {kept === 'search' && (
-        <View style={{ flex: 1 }}>
-          <SearchField value={query} onChangeText={setQuery} onSubmitEditing={() => recent.remember(query)} placeholder="كلمة أو عبارة في الكتاب" label="ابحث في الكتاب" palette={palette} style={{ marginHorizontal: 16, marginBottom: 6 }} />
-          {found.query === query && query.trim() && (
-            <Text style={{ color: palette.muted, fontSize: 13, paddingHorizontal: 16, textAlign: 'right' }}>
-              {found.hits.length ? `${found.more ? 'أول ' : ''}${num(found.hits.length)} موضعًا` : 'لا يوجد هذا في الكتاب.'}
-            </Text>
-          )}
-          <FlatList data={found.query === query ? found.hits : []} keyExtractor={hit => `${hit.entry}:${hit.at}`} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-            ListHeaderComponent={query.trim() ? undefined : (
-              <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-                <RecentSearches title="بحثت في هذا الكتاب" searches={recent.searches} onPick={setQuery} onForget={recent.forget} onForgetAll={recent.forgetAll} palette={palette} />
-              </View>
-            )}
-            renderItem={({ item: hit }) => {
-              const at = pages[hit.page];
-              const slice = at.slices.find(item => item.entry === hit.entry);
-              const paragraph = Math.max(entries[hit.entry].text.lastIndexOf('\n', hit.at) + 1, slice?.from ?? 0);
+      <Animated.View key={kept} entering={switchIn} style={{ flex: 1 }}>
+        {kept === 'contents' && (
+          <FlatList data={heads} keyExtractor={item => String(item.key)} style={{ flex: 1 }} initialNumToRender={40}
+            initialScrollIndex={Math.max(0, heads.findIndex(item => item.key === hereKey))} onScrollToIndexFailed={() => {}}
+            renderItem={({ item: { key, number, label, spot } }) => {
+              const at = pages[pageOfSpot(pages, spot)];
+              const mark = hereRow(palette, key === hereKey, { padding: 16, label: `${label}، ${pageName(id, at.part, at.page)}` });
               return (
-                <Pressable onPress={() => { recent.remember(query); onGo({ entry: hit.entry, at: paragraph }, true); }} accessibilityRole="link" style={row}>
-                  <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-                    {hit.before}<Text style={{ color: palette.ink, fontWeight: '700' }}>{hit.match}</Text>{hit.after}
-                  </Text>
-                  <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${labelOf(entries[hit.entry])}`}</Text>
+                <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
+                  style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
+                  {number ? <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{number}</Text> : null}
+                  <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
+                  <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
                 </Pressable>
               );
             }} />
-        </View>
-      )}
+        )}
+        {kept === 'saved' && (
+          <FlatList data={saved} keyExtractor={item => `${item.entry}:${item.at}`} style={{ flex: 1 }}
+            ListEmptyComponent={<Empty text="لم تحفظ فقرة من هذا الكتاب بعد. اضغط على فقرة مطولًا لتحفظها." palette={palette} />}
+            renderItem={({ item }) => (
+              <Pressable onPress={() => onGo(item, true)} accessibilityRole="link" style={row}>
+                <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{item.text}</Text>
+                <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)} · ${labelOf(entries[item.entry])}`}</Text>
+              </Pressable>
+            )} />
+        )}
+        {kept === 'search' && (
+          <View style={{ flex: 1 }}>
+            <SearchField value={query} onChangeText={setQuery} onSubmitEditing={() => recent.remember(query)} placeholder="كلمة أو عبارة في الكتاب" label="ابحث في الكتاب" palette={palette} style={{ marginHorizontal: 16, marginBottom: 6 }} />
+            {found.query === query && query.trim() && (
+              <Text style={{ color: palette.muted, fontSize: 13, paddingHorizontal: 16, textAlign: 'right' }}>
+                {found.hits.length ? `${found.more ? 'أول ' : ''}${num(found.hits.length)} موضعًا` : 'لا يوجد هذا في الكتاب.'}
+              </Text>
+            )}
+            <FlatList data={found.query === query ? found.hits : []} keyExtractor={hit => `${hit.entry}:${hit.at}`} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+              ListHeaderComponent={query.trim() ? undefined : (
+                <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+                  <RecentSearches title="بحثت في هذا الكتاب" searches={recent.searches} onPick={setQuery} onForget={recent.forget} onForgetAll={recent.forgetAll} palette={palette} />
+                </View>
+              )}
+              renderItem={({ item: hit }) => {
+                const at = pages[hit.page];
+                const slice = at.slices.find(item => item.entry === hit.entry);
+                const paragraph = Math.max(entries[hit.entry].text.lastIndexOf('\n', hit.at) + 1, slice?.from ?? 0);
+                return (
+                  <Pressable onPress={() => { recent.remember(query); onGo({ entry: hit.entry, at: paragraph }, true); }} accessibilityRole="link" style={row}>
+                    <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
+                      {hit.before}<Text style={{ color: palette.ink, fontWeight: '700' }}>{hit.match}</Text>{hit.after}
+                    </Text>
+                    <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${labelOf(entries[hit.entry])}`}</Text>
+                  </Pressable>
+                );
+              }} />
+          </View>
+        )}
+      </Animated.View>
     </Sheet>
   );
 }
