@@ -326,7 +326,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 322,
+  "line": 329,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في المتشابهات",
@@ -3215,7 +3215,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 503,
+  "line": 502,
   "owner": "Reader",
   "key": "page",
   "label": null,
@@ -5467,7 +5467,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 64,
+  "line": 65,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -5538,7 +5538,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 65,
+  "line": 66,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",
@@ -5609,7 +5609,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 80,
+  "line": 82,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",
