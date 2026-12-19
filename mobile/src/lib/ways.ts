@@ -91,6 +91,7 @@ export function followWay(way: CardWay, target?: CompareTarget) {
 }
 
 export const openBookAt = (id: string, ayah: string) => goTo({ pathname: '/book', params: { id, ayah } });
+export const openTitleHolders = (title: string) => goTo({ pathname: '/people', params: { title, at: String(Date.now()) } });
 export const openBookPage = (id: string, printed: string, aim: Aim = {}) => goTo({ pathname: '/book', params: { id, printed, ...aim } });
 
 let qiblaAsks = 0;

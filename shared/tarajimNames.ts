@@ -37,8 +37,39 @@ export function laqabFacts(people: readonly AppPerson[]): NameFact[] {
 
 export const ENTRY_NUMBER = /^[٠-٩]+ - /u;
 
-export const namePassages = (fact: PersonFact): Passage[] =>
-  (fact.sentences ?? []).filter(text => text.includes(fact.text)).map(text => passage('siyar', Number(fact.refs[0]?.page ?? 0), text.replace(ENTRY_NUMBER, ''), true));
+export const nameParts = (fact: PersonFact): string[] => fact.text.split('؛ ').filter(Boolean);
+
+const nameSentences = (fact: PersonFact): string[] => {
+  const parts = nameParts(fact);
+  return [...new Set(fact.sentences ?? [])].filter(text => parts.some(part => text.includes(part))).map(text => text.replace(ENTRY_NUMBER, ''));
+};
+const sentencePassage = (fact: PersonFact, text: string) => passage('siyar', Number(fact.refs[0]?.page ?? 0), text, true);
+
+export const namePassages = (fact: PersonFact): Passage[] => nameSentences(fact).map(text => sentencePassage(fact, text));
+
+export function nameSayings(name: CardName): { said: Passage; lit: string[] }[] {
+  const sayings = new Map<string, { said: Passage; lit: string[] }>();
+  for (const fact of name.facts) {
+    for (const text of nameSentences(fact)) {
+      if (!sayings.has(text)) sayings.set(text, { said: sentencePassage(fact, text), lit: nameParts(fact).filter(part => part !== text && text.includes(part)) });
+    }
+  }
+  return [...sayings.values()];
+}
+
+export type CardName = { key: string; name: string; facts: PersonFact[]; title?: string; shared: boolean };
+
+export function cardNames(person: AppPerson): CardName[] {
+  const laqabs = new Map<string, CardName>();
+  for (const fact of person.laqab) {
+    const name = kunyaName(fact.text);
+    const key = bareName(name);
+    if (person.titles.some(title => bareName(title.name) === key)) continue;
+    const seen = laqabs.get(key);
+    if (seen) seen.facts.push(fact); else laqabs.set(key, { key: `laqab:${key}`, name, facts: [fact], shared: false });
+  }
+  return [...laqabs.values(), ...person.titles.map(title => ({ key: `title:${title.title}`, name: title.name, facts: [title], title: title.title, shared: !!title.shared }))];
+}
 
 export const quotesFullName = (person: AppPerson, fact: PersonFact) => !!person.fullName
   && (fact.sentences ?? []).some(text => text.includes(fact.text) && bareName(text.replace(ENTRY_NUMBER, '')).includes(bareName(person.fullName!.text)));

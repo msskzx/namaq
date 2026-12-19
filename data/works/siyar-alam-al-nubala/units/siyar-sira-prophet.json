@@ -167,6 +167,14 @@
       "suffix": "، وأنا الماحي"
     },
     {
+      "id": "sp_t_mahi",
+      "edition": "siyar-risalah-1405-arnaut",
+      "volume": 1,
+      "page": "38",
+      "layer": "MAIN",
+      "exact": "وأنا الماحي الذي يمحو الله بي الكفر"
+    },
+    {
       "id": "sp_t_hashir",
       "edition": "siyar-risalah-1405-arnaut",
       "volume": 1,
@@ -3933,6 +3941,21 @@
         "classified": "ahmad",
         "spans": [
           "sp_t_ahmad"
+        ]
+      },
+      "restsOn": [
+        "st_t_names"
+      ],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "a_t_mahi",
+      "subject": "m_t_names_s",
+      "predicate": "title",
+      "value": {
+        "classified": "al-mahi",
+        "spans": [
+          "sp_t_mahi"
         ]
       },
       "restsOn": [

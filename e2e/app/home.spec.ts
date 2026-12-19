@@ -316,6 +316,20 @@ test.describe('a new user', () => {
       const [box, rowBox] = [(await card.boundingBox())!, (await row.boundingBox())!];
       expect(rowBox.y + rowBox.height).toBeLessThanOrEqual(box.y + box.height);
     });
+
+    // Owner picked «أ» (2026-12-19): the story's name and year sit in the head's one line, so the card opens on the hadith.
+    test('a sira story card names the story and its year in the head and opens on the hadith', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByRole('heading', { name: 'من قصص السيرة', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      await expect(head.locator('xpath=following-sibling::*[1]')).toHaveText(/^[^·]+( · (سنة \S+ للهجرة|قبل الهجرة))?$/);
+      const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+      await expect(card.getByText('السنة', { exact: true })).toHaveCount(0);
+    });
   });
 
   test.describe('with hadith picked', () => {
