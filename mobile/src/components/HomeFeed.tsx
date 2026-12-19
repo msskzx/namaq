@@ -13,7 +13,7 @@ import { FEED_QUIZ_KINDS, FEED_QUIZ_NAMES, feedQuizSeed, OPENINGS, openingSurah,
 import { feelAnswer } from '@/lib/haptics';
 import { answeredQuestion, dueSeeds, readMissed } from '@shared/quiz/missedQuestions';
 import { INTERESTS, interestById, interestOf, itemsOfInterest, narrowedInterests, pickedItems, surpriseMe, withItems, withoutItems, dailyOn, type DailyKind, type FeedCardKind, type ItemKind } from '@shared/interests';
-import { bookmarkKind, cardMenuSaveId, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
+import { bookmarkKind, cardOfBookmark, isCardBookmark } from '@shared/bookmarkKind';
 import { FORGOT, questionAyat, recited, RECITED, RECITE_SNIPPET } from '@shared/quiz/choiceKinds';
 import { PROPHET_NAMES } from '@shared/quiz/tarajim';
 import InTurn from '@/ui/InTurn';
@@ -21,8 +21,8 @@ import peoplePairs from '@shared/peoplePairs.json';
 import feedItemLists from '@shared/feedLists.json';
 import { lexiconEntryOf } from '@shared/feedLists';
 import type { QuizTopic } from '@shared/quiz/settings';
-import { backToVisit, growPicks, savedOfSlot, savedSince, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
-import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, irabWordInFeed, isKahfDay, placeLate, type Placed, KAHF_HADITH, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
+import { backToVisit, growPicks, savedOfSlot, leftVisit, markFeedSeen, readFeedSeen, subscribeFeedSeen, subscribeVisit, visitStart, serverVisit, type Picks } from '@shared/feedSeen';
+import { allVirtues, CARD_CAP_SHARE, feedBooks, isListKind, LIST_KINDS, listStart, type ListKind, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, isKahfDay, placeLate, type Placed, KAHF_HADITH, KAHF_SLOT, prayerSoon, type FeedSlot } from '@shared/homeFeed';
 import { factSources, pageSources, sahihSources, saidBy } from '@shared/tarajim';
 import { briefFacts, PersonBrief, PersonHero, PersonNames } from '@/components/PersonView';
 import { DRAWING_OR_TEXT, type DrawingOrText } from '@shared/drawingText';
@@ -143,7 +143,7 @@ import MukhtarCard, { mukhtarSource } from './MukhtarCard';
 import MaqayisCard from './MaqayisCard';
 import { useMaqayis } from '@/lib/maqayis';
 import { MAQAYIS_BOOK, maqayisEntry } from '@shared/lexicon/maqayis';
-import { isPageKind, savedCardOf, type PageKind, type SaveKind } from '@shared/savedIds';
+import { isPageKind, type PageKind, type SaveKind } from '@shared/savedIds';
 import Preserved from '@/ui/Preserved';
 import { words as wordCounts } from '@/lib/words';
 import { gharibSource, Mufradat } from './GharibSheet';
@@ -994,7 +994,7 @@ function SavedAyahPost({ ayah, palette }: { ayah: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={Bookmark} title="من المحفوظات" sub={`${shortNames[surah] ?? ''} ${num(number)}`} open={{ onPress: () => goTo('/library'), label: 'افتح المحفوظات' }} palette={palette} />}
       opens={{ label: 'افتح صفحة الآية', way: ayahWay(ayah) }} source={mushafOf(ayah)}>
       <View style={{ paddingVertical: 12, paddingHorizontal: PAGE_GUTTER }}>
-        <AyahLines ayah={ayah} menu={ayah} palette={palette} shown whole write={null} checked={null} />
+        <LitAyat ayat={[{ key: ayah, words: ayahMushafWords(ayah), lit: [], number }]} menu={ayah} palette={palette} />
       </View>
     </Post>
   );
@@ -1122,7 +1122,7 @@ function PrayerPost({ prayer, times, palette }: { prayer: Exclude<PrayerKey, 'su
 }
 
 type Soon = { key: string; prayer: Exclude<PrayerKey, 'sunrise'>; times: PrayerDay };
-type Late = { key: string; soon: Soon } | { key: string; item: SavedItem };
+type Late = { key: string; soon: Soon };
 
 function soonNow(): Soon | null {
   const place = prayerPlace.get();
@@ -1828,8 +1828,8 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const [turns] = useState(turnGroup);
   const seen = useSyncExternalStore(subscribeFeedSeen, readFeedSeen);
   const bookmarks = readBookmarks();
-  const saved = useMemo(() => shownBookmarks(bookmarks).filter(item => !isCardBookmark(item.id)), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
-  const savedCards = useMemo(() => shownBookmarks(bookmarks).filter(item => isCardBookmark(item.id)), [visit]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit
+  const saved = useMemo(() => shownBookmarks(bookmarks).filter(item => !isCardBookmark(item.id)), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit or refresh
+  const savedCards = useMemo(() => shownBookmarks(bookmarks).filter(item => isCardBookmark(item.id)), [visit, refresh]); // eslint-disable-line react-hooks/exhaustive-deps -- read once a visit or refresh
   const due = useSyncExternalStore(subscribeAyahMarks, readAyahMarks);
   const forgotten = mostForgotten(due)[0];
   const settledMemorized = useSettledMemorized();
@@ -1965,24 +1965,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   useOnChange([renderedKey, shown], () => { if (renderedKey && shown) markFeedSeen(renderedKey.split('\n')); });
   const prayerSoon = usePrayerSoon();
   const soon = daily('prayer') ? prayerSoon : undefined;
-  const savedNow = useSyncExternalStore(subscribeBookmarks, readBookmarks);
-  const savedAtVisit = useMemo(() => new Set([...saved, ...savedCards].map(item => item.id)), [saved, savedCards]);
-  const shownIds = new Set(rendered);
-  const inFeed = (item: SavedItem) => {
-    const kind = bookmarkKind(item);
-    const irab = kind === 'card' ? savedCardOf(item.id) : null;
-    if (irab?.kind === 'irab-word') return irabWordInFeed(irab.item, shownIds, key => {
-      const note = noteBody('irab', key, seedDay, ayahMushafWords(key));
-      return note && 'word' in note ? note.word : undefined;
-    });
-    if (kind === 'card') return [...shownIds].some(id => { const at = id.indexOf(':'); return at > 0 && cardMenuSaveId(id.slice(0, at), id.slice(at + 1)) === item.id; });
-    if (kind === 'tree') return shownIds.has(item.id) || treeList().some(piece => shownIds.has(piece.id) && aliasesOf(piece).includes(item.id));
-    if (kind === 'compare') return [...shownIds].some(id => savedAs(id, [item]).length > 0);
-    const ayah = ayahBookmarkOf(item.id)?.ayah;
-    return !!ayah && [...shownIds].some(id => id.startsWith('note-') && id.slice(id.indexOf(':') + 1) === ayah);
-  };
-  const savedLater = only || !daily('saved') ? [] : savedSince(shownBookmarks(savedNow), savedAtVisit, inFeed);
-  const wanted: Late[] = [...(soon ? [{ key: `pr${soon.key}`, soon }] : []), ...savedLater.map(item => ({ key: `ns${item.id}`, item }))];
+  const wanted: Late[] = soon ? [{ key: `pr${soon.key}`, soon }] : [];
   const wantedKey = wanted.map(card => card.key).join('\n');
   const [late, setLate] = useState<{ visit: number; cards: Placed<Late>[] }>(() => ({ visit, cards: soon ? [{ key: `pr${soon.key}`, soon, after: null }] : [] }));
   if (late.visit !== visit) setLate({ visit, cards: soon ? [{ key: `pr${soon.key}`, soon, after: null }] : [] });
@@ -1999,9 +1982,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   for (const card of only || late.visit !== visit ? [] : late.cards) {
     const anchor = card.after === null ? 0 : keys.indexOf(card.after) + 1;
     const at = anchor === 0 && card.after !== null ? keys.length : anchor;
-    posts.splice(at, 0, 'soon' in card
-      ? <PrayerPost key={card.key} prayer={card.soon.prayer} times={card.soon.times} palette={palette} />
-      : <SavedPost key={card.key} item={card.item} palette={palette} />);
+    posts.splice(at, 0, <PrayerPost key={card.key} prayer={card.soon.prayer} times={card.soon.times} palette={palette} />);
     keys.splice(at, 0, card.key);
   }
   const placed = (i: number) => {

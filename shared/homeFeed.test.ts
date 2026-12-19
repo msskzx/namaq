@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayStart, feedBooks, LIST_KINDS, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, irabWordInFeed, placeLate, prayerSoon } from './homeFeed';
+import { dayStart, feedBooks, LIST_KINDS, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, placeLate, prayerSoon } from './homeFeed';
 import { DRAWN_KINDS, FEED_CARD_KINDS, INTERESTS, onWebsite, PHONE_ONLY_KINDS, type FeedCardKind } from './interests';
 import type { PrayerDay } from './prayer';
 
@@ -134,11 +134,3 @@ describe('the feed by interests', () => {
   });
 });
 
-describe('a saved i\'rab word and the feed (owner 2026-12-13: the save keeps the picked word; #1528: a save comes this visit)', () => {
-  const shown = new Set(['note-irab:112:1']);
-  it('counts as shown only when the feed card shows that same word', () => {
-    expect(irabWordInFeed('112:1:1', shown, () => 1)).toBe(true);
-    expect(irabWordInFeed('112:1:3', shown, () => 1)).toBe(false);
-    expect(irabWordInFeed('112:2:1', shown, () => 1)).toBe(false);
-  });
-});
