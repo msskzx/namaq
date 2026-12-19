@@ -12,6 +12,7 @@ import { HERE_SAID } from '@/ui/hereRow';
 import { num } from '@shared/quran/arabicNumber';
 
 export const MAP_ASPECT = 0.85;
+export const FEED_MAP_ASPECT = 0.6;
 const ASPECT = MAP_ASPECT;
 const NEAR = 7;
 const FOUND_RING = 19;
@@ -24,8 +25,8 @@ export type MapPlace = { name: string; at: LonLat; look?: PinLook };
 
 const KNOWN = LANDMARKS.map(key => PLACES[key].name);
 
-export default function BattleMap({ places: given, palette, box: fixed, room, onPin, aspect = ASPECT }: {
-  places: readonly MapPlace[]; palette: Palette; box?: Box; room?: { top: number; bottom: number }; onPin?: (names: string[]) => void; aspect?: number;
+export default function BattleMap({ places: given, palette, box: fixed, frame, room, onPin, aspect = ASPECT }: {
+  places: readonly MapPlace[]; palette: Palette; box?: Box; frame?: readonly LonLat[]; room?: { top: number; bottom: number }; onPin?: (names: string[]) => void; aspect?: number;
 }) {
   const [width, setWidth] = useState(0);
   const key = given.map(place => `${place.name}@${place.at.join(',')}@${place.look ?? ''}`).join('|');
@@ -36,9 +37,10 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
     return LANDMARKS.map(key => PLACES[key]).filter(city => !pinned(city) && near(city));
   }, [places]);
   const boxKey = fixed?.join(',');
+  const frameKey = frame?.join('|');
   const drawing = useMemo(() => {
     if (!width) return null;
-    const box = fixed ?? coastFrame([...places.map(place => place.at), ...cities.map(city => city.at)], aspect, land as unknown as LonLat[][]);
+    const box = fixed ?? coastFrame(frame ?? [...places.map(place => place.at), ...cities.map(city => city.at)], aspect, land as unknown as LonLat[][]);
     const { height, at } = projector(box, width);
     const order: PinLook[] = ['found', 'right', 'wrong', 'lit', 'selected', 'choice', 'quiet'];
     const pins = order.flatMap(look => pinsOf(places.filter(place => (place.look ?? 'lit') === look)
@@ -55,7 +57,7 @@ export default function BattleMap({ places: given, palette, box: fixed, room, on
       pins: pins.map((pin, i) => ({ ...pin, label: named(pin.look) ? labels[i] : null, text: pinLabel(pin.name.split('، '), KNOWN) })),
       cities: shown.map((city, i) => ({ ...city, label: labels[pins.length + i] })),
     };
-  }, [width, places, cities, boxKey, room?.top, room?.bottom, aspect]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [width, places, cities, boxKey, frameKey, room?.top, room?.bottom, aspect]); // eslint-disable-line react-hooks/exhaustive-deps
   const label = (at: { x: number; y: number; anchor: 'start' | 'middle' | 'end' }, text: string, size: number) => {
     const where = { x: at.x, y: at.y, fontSize: size, textAnchor: at.anchor, fontFamily: 'Amiri' };
     return (
