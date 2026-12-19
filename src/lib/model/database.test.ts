@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkedEntities } from './checkInputs';
-import { againstKnown, checkDatabase, knownFailuresFile } from './database';
+import { againstKnown, checkDatabase, knownFailuresFile, type Entities } from './database';
 import { loadModel } from './load';
 import type { UnitFile, WorkFolder } from './types';
 
@@ -113,7 +113,8 @@ describe('the throwaway database', () => {
   });
 
   it('refuses a battle naming no place record, a battle or story naming no person record, a role that is no participation relation, and the same person twice', () => {
-    const entities = {
+    const notARelation = 'BYSTANDER' as never;
+    const entities: Entities = {
       ...none,
       agents: [{ slug: 'umar' }],
       events: ['badr', 'hijrah'],
@@ -123,7 +124,7 @@ describe('the throwaway database', () => {
         { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN' },
         { event: 'badr', agent: 'nobody', role: 'PARTICIPATED_IN' },
         { event: 'hijrah', agent: 'someone', role: 'STORY' },
-        { event: 'badr', agent: 'umar', role: 'BYSTANDER' as 'STORY' },
+        { event: 'badr', agent: 'umar', role: notARelation },
         { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN' },
       ],
     };
