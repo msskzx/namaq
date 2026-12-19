@@ -26,7 +26,7 @@ export function generate(input: Definition[]) {
     if (tokens.has(token)) throw new Error('export token collision '+token);
     tokens.add(token);
   }
-  const rows = entries.filter(row => 'order' in row).sort((a,b) => a.order-b.order);
+  const rows = entries.filter(row => 'order' in row).filter(row => row.shape !== 'reading').sort((a,b) => a.order-b.order);
   if (!rows.length) throw new Error('empty predicate vocabulary');
   const metadata = rows.map(row => {
     const {id,kind,shape,domain,adr,from} = row;

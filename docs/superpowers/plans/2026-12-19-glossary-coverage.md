@@ -27,3 +27,8 @@
 - [ ] Test for an unmapped legacy relation, invalid target and direction, missing entity coverage and loss of a pre-existing predicate. Add a machine-readable mapping with direction and review rules in scripts/glossary. Use scripts/data/inventory.ts for actual names and counts. Keep presentation labels separate from authored facts.
 - [ ] Generate a compatibility report for the 348 units, historical batch labels, domain inputs and catalog structures. Explain structural links, aliases, evidence gates and limitations. Update docs/plans/knowledge-graph/coverage.md with measured counts.
 - [ ] Run glossary validation, generation drift checks, inventory, planner, model and graph tests, data checks, app type checking and combined research export. Compare counts, selection and evidence with the prior corpus. Commit and obtain independent review. Resolve findings before handoff.
+
+## Independent plan review
+
+- [ ] Include TRIBE and explicit affiliation in task 2. A name ending alone cannot establish tribal membership.
+- [ ] In task 3 check ordered endpoint kinds for each batch claim and list exceptional keys. Inspect the command appointment at mutah/zayd-command separately. Give all 21 field labels a disposition, including dates, counts and engagement classifications. Preserve catalog data when a field has no model equivalent.

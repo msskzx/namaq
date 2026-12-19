@@ -37,7 +37,7 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
   const graph = structuredClone(input);
   verify(graph,graph);
   const glossary = registry(definitions);
-  const predicates = new Set(glossary.filter(d=>'shape' in d && d.shape!=='reserved').map(d=>d.id));
+  const predicates = new Set(glossary.filter(d=>'shape' in d && d.shape!=='reserved' && d.shape!=='reading').map(d=>d.id));
   if (graph.evidence.some(r=>!predicates.has(r.evidence.assertion.predicate))) throw new Error('inactive predicate');
   const cache = join(root,'checks');
   mkdirSync(cache,{recursive:true});

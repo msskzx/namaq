@@ -1,6 +1,7 @@
+import { plan } from '../extraction/plan';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { loadGlossary } from '../../src/lib/glossary/registry';
+import { loadGlossary, registry, readingChecklist } from '../../src/lib/glossary/registry';
 import { predicates } from '../../src/lib/glossary/generated';
 import * as model from '../../src/lib/model/types';
 import { generate, fingerprints } from './generate';
@@ -26,4 +27,19 @@ it('keeps presentation edits separate from extraction and semantics', () => {
   expect(after.display).not.toBe(before.display);
   expect(after.meaning).toBe(before.meaning);
   expect(after.extraction).toBe(before.extraction);
+});
+
+it('plans reading-only relations without admitting them into the assertion model', () => {
+  const entries = loadGlossary();
+  const child = entries.find(d => d.id === 'CHILD_OF')!;
+  const probe = { ...child, id:'READ_TEST', order:999, shape:'reading' };
+  const rows = registry([...entries,probe]);
+  expect(readingChecklist(rows,probe.id).target).toMatchObject(probe);
+  const scope = [{unit:'u',source:'s',witness:'w',dependencies:[]}];
+  const job = plan(rows,scope,probe.id,'v1')[0];
+  const changed = registry([...entries,{...probe,definition:'Changed meaning'}]);
+  expect(plan(changed,scope,probe.id,'v1')[0].id).not.toBe(job.id);
+  expect(generate(rows)).not.toContain(probe.id);
+  expect(model.AssertionSchema.shape.predicate.safeParse(probe.id).success).toBe(false);
+  expect(() => registry([...entries,{...probe,to:['MISSING']}])).toThrow(/unknown entity/);
 });
