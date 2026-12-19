@@ -108,7 +108,9 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
   return catalog.battles
     .map(battle => {
       const fields = battle.fields ?? {};
-      const place = battle.place ? places[battle.place] : undefined;
+      const pinned = battle.place && places[battle.place.value];
+      const tie = battle.place ? refs(battle.place.claims) : [];
+      const place = pinned ? { ...pinned, refs: [...tie, ...pinned.refs], tied: tie.length > 0 } : undefined;
       const muslims = battle.participants.filter(p => p.isMuslim && (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN');
       return {
         slug: battle.slug,
@@ -117,7 +119,6 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
         // غزوة, سرية or معركة is our grouping of the catalog's rows, so it shows with or without a quote.
         kind: fields.engagement && { value: KIND_NAMES[fields.engagement.value], refs: refs(fields.engagement.claims) },
         year: cited(fields.hijriYear),
-        location: cited(fields.location),
         place,
         counts: {
           muslims: cited(fields.muslimForceCount),

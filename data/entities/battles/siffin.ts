@@ -7,12 +7,11 @@ const siffin = {
   kind: 'BATTLE',
   slug: 'siffin',
   name: 'معركة صفين',
-  place: 'siffin',
+  place: { value: 'siffin', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Siffin',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 37, claims: legacyUnreviewed },
-    location: { value: 'سوريا', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'ali-ibn-abi-talib', isMuslim: true, claims: legacyUnreviewed },

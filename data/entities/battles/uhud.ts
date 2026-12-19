@@ -4,7 +4,7 @@ const uhud = {
   kind: 'BATTLE',
   slug: 'uhud',
   name: 'غزوة أحد',
-  place: 'uhud',
+  place: { value: 'uhud', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Uhud',
   /*
    * Both values came off the legacy marker when chapter five was read. The
@@ -17,7 +17,6 @@ const uhud = {
     engagement: { value: 'GHAZWAH', claims: ['sira/uhud'] },
     hijriYear: { value: 3, claims: ['sira/uhud'] },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'أحد', claims: legacyUnreviewed },
 
     /*
      * The Muslim seven hundred is not a choice between readings: Urwah's ألف

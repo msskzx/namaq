@@ -16,7 +16,6 @@ const sariyyahAbiSalamahQatan = {
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['abu-salamah/sariyyah-qatan'] },
     hijriYear: { value: 4, claims: ['abu-salamah/sariyyah-qatan'] },
-    location: { value: 'قَطَن', claims: ['abu-salamah/sariyyah-qatan'] },
     muslimForceCount: { value: 150, claims: ['abu-salamah/sariyyah-qatan'] },
   },
   participants: [{ person: 'abu-salamah', isMuslim: true, claims: ['abu-salamah/sariyyah-qatan'] }],

@@ -11,7 +11,6 @@ const zatAsSawari = {
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 34, claims: legacyUnreviewed },
-    location: { value: 'البحر المتوسط', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'uthman-ibn-affan', isMuslim: true, claims: legacyUnreviewed },

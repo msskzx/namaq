@@ -1,4 +1,4 @@
-import type { CatalogBattle } from '@/lib/catalog/types';
+import { legacyUnreviewed, type CatalogBattle } from '@/lib/catalog/types';
 
 // Abdullah ibn Jahsh carried sealed orders he was not to open for two days.
 // The killing of Ibn al-Hadrami fell in a sacred month, which the Prophet
@@ -7,7 +7,7 @@ const sariyyahNakhlah = {
   kind: 'BATTLE',
   slug: 'sariyyah-nakhlah',
   name: 'سرية نخلة',
-  place: 'nakhlah',
+  place: { value: 'nakhlah', claims: legacyUnreviewed },
   nameTransliterated: 'The Expedition of Nakhlah',
   fields: {
     engagement: { value: 'SARIYYAH', claims: ['sira/nakhlah'] },

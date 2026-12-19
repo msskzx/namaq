@@ -40,7 +40,6 @@ function ask(key: string, promptArabic: string, right: string, wrong: string[], 
   };
 }
 
-const placeName = (value: string) => value.split('،')[0].trim();
 const bareWord = (word: string) => word.replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/^ال/, '');
 
 const RECITED_SURAHS = new Set(STORIES.flatMap(story => story.ayat.filter(ayat => ayat.label.startsWith('ما قرأه')).map(ayat => Number(ayat.from.split(':')[0]))));
@@ -145,15 +144,14 @@ function battleYear(battle: AppBattle, random: Random) {
 
 
 function battlePlace(battle: AppBattle, random: Random) {
-  const place = battle.location;
-  if (!place) return null;
-  const name = placeName(place.value);
+  const place = battle.place;
+  if (!place?.tied) return null;
   const said = new Set(battle.name.split(/\s+/).map(bareWord));
-  if (name.split(/\s+/).some(word => said.has(bareWord(word)))) return null;
-  const wrong = BATTLES.flatMap(other => (other.location && other.slug !== battle.slug ? [placeName(other.location.value)] : []));
-  const question = ask(`place:${battle.slug}`, `أين ${was(battle.name)} ${battle.name}؟`, name, wrong, place.refs, { view: 'battle', slug: battle.slug }, random);
-  return question && name !== place.value ? { ...question, note: { label: 'في المصدر', text: place.value } } : question;
+  if (place.name.split(/\s+/).some(word => said.has(bareWord(word)))) return null;
+  const wrong = [...new Set(BATTLES.flatMap(other => (other.place?.tied && other.place.name !== place.name ? [other.place.name] : [])))];
+  return ask(`place:${battle.slug}`, `أين ${was(battle.name)} ${battle.name}؟`, place.name, wrong, place.refs, { view: 'battle', slug: battle.slug }, random);
 }
+
 
 export function siraQuestions(random: Random): ChoiceQuestion[] {
   const all = [
