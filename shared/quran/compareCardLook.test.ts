@@ -57,6 +57,11 @@ describe('a pair whose two sides say the same words', () => {
     expect(oneText(card)).toEqual([{ surah: 56, numbers: [74] }, { surah: 69, numbers: [52] }]);
   });
 
+  it('keeps two sides when only a mark differs, so each place keeps its own mushaf text', () => {
+    const card: PairCard = { id: 't', sides: [{ surah: 3, ayah: 89, ayat: [ayah(89, ['غفور', 'رَّحِيمٌ'])] }, { surah: 24, ayah: 5, ayat: [ayah(5, ['غفور', 'رَّحِيمٞ'])] }] };
+    expect(oneText(card)).toBeNull();
+  });
+
   it('leaves a pair that differs by one word as two sides', () => {
     const card: PairCard = { id: 'd', sides: [{ surah: 2, ayah: 1, ayat: [ayah(1, ['قال', 'رب'])] }, { surah: 7, ayah: 1, ayat: [ayah(1, ['قال', 'ربي'])] }] };
     expect(oneText(card)).toBeNull();

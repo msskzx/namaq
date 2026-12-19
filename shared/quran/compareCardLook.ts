@@ -1,6 +1,5 @@
 import { num } from './arabicNumber';
 import type { CardAyah, MarkKind, PairCard } from './compareCards';
-import { normalizeWord } from './normalize';
 import { isRefrain } from './readPlan';
 import { likeness, type Likeness } from './wordMatch';
 
@@ -138,7 +137,7 @@ export function sideView(card: PairCard, i: 0 | 1, selected = 0, folded: number[
 export const sideTitle = ({ surah, numbers, listed }: SideName, surahName: (surah: number) => string) =>
   `${surahName(surah)} ${listed ? numbers.map(n => num(n)).join(' · ') : runsLabel(numbers)}`.trim();
 
-const textOf = (ayat: CardAyah[]) => ayat.map(ayah => ayah.words.map(normalizeWord).join(' ')).join(' | ');
+const textOf = (ayat: CardAyah[]) => ayat.map(ayah => ayah.words.join(' ')).join(' | ');
 
 export function oneText(card: PairCard): SideName[] | null {
   if (card.sides[0].rows) return null;
