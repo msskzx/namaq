@@ -11,5 +11,6 @@ it('requires the original paragraph, wording and printed page even for a known s
   expect(locate(citation)?.exact).toBe(true);
   expect(locate({...citation,pageReference:'319'})).toBeUndefined();
   expect(locate({...citation,volume:'2'})).toBeUndefined();
+  expect(locate({...citation,volume:'1'})?.exact).toBe(true);
   expect(locate({...citation,excerptArabic:'لم '+excerptArabic})?.exact).toBe(false);
 });

@@ -52,7 +52,10 @@ export async function recoverEvidence(original:WorkFolder[],review:Review) {
 
 export function locate(c:ClaimRecord['citations'][number]) {
   const hit=/^(\d+)\/(\d+)-p\d+$/.exec(c.passageAnchor??'');
-  if (!hit || (c.volume && c.volume!==hit[1] && c.volume!=='السيرة '+hit[1]) || c.pageReference!==hit[2] || !/^[a-z0-9-]+$/.test(c.sourceSlug)) return;
+  const alias=hit && c.sourceSlug==='siyar-alam-al-nubala-risalah' &&
+    ((['1','2'].includes(hit[1]) && c.volume==='السيرة '+hit[1]) ||
+      (+hit[1]>=4 && c.volume===String(+hit[1]-3)));
+  if (!hit || (c.volume && c.volume!==hit[1] && !alias) || c.pageReference!==hit[2] || !/^[a-z0-9-]+$/.test(c.sourceSlug)) return;
   const page=loadStorePage('.',c.sourceSlug,+hit[1],hit[2]);
   if (!page) return;
   const paragraph=pageAnchors(+hit[1],hit[2],page.body).get(hit[0]);
@@ -96,7 +99,7 @@ export function decisions(review:Review,graph:Graph,added:Awaited<ReturnType<typ
       citations.filter(({key,c,location:l})=>aligned.has(key) && l?.exact && q.pageHash===l.pageHash && q.layer==='MAIN' && q.witness.slug===l.source &&
         q.volume===l.volume && q.page===l.page && l.paragraph.includes(q.raw) &&
         matchForm(q.raw)===matchForm(c.excerptArabic)).map(({key})=>({key,assertion:e.id,span:q.id})))));
-    const held=keys.map(k=>holds.get(k)).find(Boolean);
+    const held=keys.filter(k=>!aligned.size || aligned.has(k)).map(k=>holds.get(k)).find(Boolean);
     const endpoints=[r.from,r.to].filter(k=>!k || !ids.has(k));
     const disposition=held?'interpretation required':linked.some(x=>x?.claim.disputed)?'disputed':
       proposed.length?'new evidence':!valid.length?'no aligned source claim':
