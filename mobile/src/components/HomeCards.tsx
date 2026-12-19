@@ -48,10 +48,12 @@ export function ShelfCard({ card, palette, items, open, note = false, Icon = KIN
   card: SavedCard; palette: Palette; items: MenuItem[]; open?: { onPress: () => void; label: string }; note?: boolean; Icon?: (props: LucideProps) => React.ReactNode; label?: string;
 }) {
   const ayah = card.kind === 'ayah' || note ? ayahOfCard(card) : null;
+  const [expanded, setExpanded] = useState(false);
   return (
     <View style={{ gap: 4 }}>
       <ShelfHead card={card} Icon={Icon} label={label} palette={palette} />
-      <CardWithRow palette={palette} gap={8} faded={!card.open && !open} accessibilityLabel={`${label}: ${card.text}`} onPress={open?.onPress}
+      <CardWithRow palette={palette} gap={8} cap={!expanded} faded={!card.open && !open} accessibilityLabel={`${label}: ${card.text}`} onPress={open?.onPress}
+        whole={<OpenButton label="افتحها كاملة" onPress={() => setExpanded(true)} />}
         lead={open ? <OpenButton label={open.label} onPress={open.onPress} /> : undefined}
         row={items.map(({ id, Icon: ItemIcon, name, label, on, color, onPress }) => (
           <IconButton key={id} Icon={ItemIcon} name={name} label={label} on={on} tone={color ? 'green' : undefined} onPress={onPress} />

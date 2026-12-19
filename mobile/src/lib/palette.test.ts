@@ -113,6 +113,17 @@ describe('the row where the reader is (WCAG 1.4.11 and 1.4.3)', () => {
   });
 });
 
+describe('the toggle off track (WCAG 1.4.11)', () => {
+  it(`keeps the off track at ${WCAG_1_4_11_NON_TEXT_MINIMUM}:1 or more from the knob on it and the paper and card under it, in every palette`, () => {
+    const faint = PALETTES.flatMap(({ name, palette }) => ([
+      ['knob', palette.onAccent], ['paper', palette.paper], ['card', palette.card],
+    ] as const)
+      .filter(([, colour]) => contrastRatio(palette.toggleOff, colour) < WCAG_1_4_11_NON_TEXT_MINIMUM)
+      .map(([against, colour]) => `${name}: toggleOff ${palette.toggleOff} on ${against} ${colour}`));
+    expect(faint).toEqual([]);
+  });
+});
+
 describe('the lint rule and the palette agree on which colours are text', () => {
   it('lets a style colour use exactly the text tokens', () => {
     const linted: string[] = createRequire(import.meta.url)('../../textTokens.json');

@@ -58,3 +58,10 @@ export const hiddenProps = (hidden: boolean, shown: 'auto' | 'box-none' = 'auto'
   accessibilityElementsHidden: hidden,
   importantForAccessibility: hidden ? 'no-hide-descendants' as const : 'auto' as const,
 });
+
+export function useOnProgress(on: boolean): SharedValue<number> {
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(on ? 1 : 0);
+  useOnChange([on, progress, reduced], () => { progress.set(reduced ? (on ? 1 : 0) : withTiming(on ? 1 : 0, SHOW)); });
+  return progress;
+}
