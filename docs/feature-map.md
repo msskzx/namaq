@@ -301,7 +301,7 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `SideHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:88](../mobile/src/components/CompareCard.tsx#L88) |
 | `LaneHead` | اقرأ ‹› في المصحف | [المصحف عند آية](feature-map/mushaf.md) | [components/CompareCard.tsx:99](../mobile/src/components/CompareCard.tsx#L99) |
 | `LaneHead` | افتح في متشابهات القرآن | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:100](../mobile/src/components/CompareCard.tsx#L100) |
-| `CompareCard` | افتح في المتشابهات | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:322](../mobile/src/components/CompareCard.tsx#L322) |
+| `CompareCard` | افتح في المتشابهات | [متشابهات القرآن](feature-map/branches.md) | [components/CompareCard.tsx:329](../mobile/src/components/CompareCard.tsx#L329) |
 | `ErrorBoundary` | الرئيسية | [الرئيسية](feature-map/home.md) | [components/CrashScreen.tsx:26](../mobile/src/components/CrashScreen.tsx#L26) |
 | `Cell` | قراءة ‹› ‹› | [المصحف عند آية](feature-map/mushaf.md) | [components/MatrixCard.tsx:136](../mobile/src/components/MatrixCard.tsx#L136) |
 | `BookAnswers` | اقرأ كلام ‹› كاملًا في ‹› | [الكتاب](feature-map/book.md) | [components/MutashabihFace.tsx:50](../mobile/src/components/MutashabihFace.tsx#L50) |
@@ -322,8 +322,8 @@ What the bars and menus that nearly every screen draws can open. Each screen's p
 | `AyahMenuHost` |  | sheet `AyahSheet` | [components/AyahMenuHost.tsx:125](../mobile/src/components/AyahMenuHost.tsx#L125) |
 | `AyahMenuHost` |  | sheet `NoteSheet` | [components/AyahMenuHost.tsx:126](../mobile/src/components/AyahMenuHost.tsx#L126) |
 | `AyahMenuHost` |  | sheet `TopicSheet` | [components/AyahMenuHost.tsx:127](../mobile/src/components/AyahMenuHost.tsx#L127) |
-| `CompareCard` |  | sheet `ChoiceSheet` | [components/CompareCard.tsx:355](../mobile/src/components/CompareCard.tsx#L355) |
-| `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:356](../mobile/src/components/CompareCard.tsx#L356) |
+| `CompareCard` |  | sheet `ChoiceSheet` | [components/CompareCard.tsx:362](../mobile/src/components/CompareCard.tsx#L362) |
+| `CompareCard` |  | sheet `VideoSheet` | [components/CompareCard.tsx:363](../mobile/src/components/CompareCard.tsx#L363) |
 | `ListenHost` |  | sheet `ListenSheet` | [components/ListenHost.tsx:25](../mobile/src/components/ListenHost.tsx#L25) |
 | `MarkLegend` |  | sheet `HelpSheet` | [components/MarkLegend.tsx:17](../mobile/src/components/MarkLegend.tsx#L17) |
 | `PathAyat` |  | sheet `CompareTargetsSheet` | [components/PathAyat.tsx:80](../mobile/src/components/PathAyat.tsx#L80) |

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CardAyah, PairCard } from './compareCards';
-import { COMPARE_CARD, markColour, runsLabel, sideTitle, sideView, writtenLinks } from './compareCardLook';
+import { COMPARE_CARD, markColour, oneText, runsLabel, sideTitle, sideView, writtenLinks } from './compareCardLook';
 import { compareVideoInput, markColours, videoCard } from '../video/compareVideo';
 import { readPlan } from './readPlan';
 
@@ -41,6 +41,30 @@ describe('the compare card shared by the app and its video', () => {
     expect(input.measures).toBe(COMPARE_CARD);
     expect(input.timeline.map(segment => segment.kind)).toEqual(['card', 'end']);
     expect(runsLabel([3, 4, 5, 9])).toBe('٣–٥ · ٩');
+  });
+});
+
+describe('a pair whose two sides say the same words', () => {
+  const refrain = ['فبأي', 'آلاء', 'ربكما', 'تكذبان'];
+  it('names every place of a refrain once, in one surah title', () => {
+    const card: PairCard = { id: 'r', sides: [{ surah: 55, ayah: 13, ayat: [ayah(13, refrain)] }, { surah: 55, ayah: 16, ayat: [ayah(16, refrain)] }],
+      many: { side: 1, options: [16, 18, 21].map(n => ({ id: `o${n}`, ayah: ayah(n, refrain), shared: ayah(13, refrain) })) } };
+    expect(oneText(card)?.map(name => sideTitle(name, n => `س${n}`))).toEqual(['س55 ١٣ · ١٦ · ١٨ · ٢١']);
+  });
+
+  it('keeps both surahs named when the same words stand in two surahs', () => {
+    const card: PairCard = { id: 'p', sides: [{ surah: 56, ayah: 74, ayat: [ayah(74, ['فسبح', 'باسم'])] }, { surah: 69, ayah: 52, ayat: [ayah(52, ['فسبح', 'باسم'])] }] };
+    expect(oneText(card)).toEqual([{ surah: 56, numbers: [74] }, { surah: 69, numbers: [52] }]);
+  });
+
+  it('keeps two sides when only a mark differs, so each place keeps its own mushaf text', () => {
+    const card: PairCard = { id: 't', sides: [{ surah: 3, ayah: 89, ayat: [ayah(89, ['غفور', 'رَّحِيمٌ'])] }, { surah: 24, ayah: 5, ayat: [ayah(5, ['غفور', 'رَّحِيمٞ'])] }] };
+    expect(oneText(card)).toBeNull();
+  });
+
+  it('leaves a pair that differs by one word as two sides', () => {
+    const card: PairCard = { id: 'd', sides: [{ surah: 2, ayah: 1, ayat: [ayah(1, ['قال', 'رب'])] }, { surah: 7, ayah: 1, ayat: [ayah(1, ['قال', 'ربي'])] }] };
+    expect(oneText(card)).toBeNull();
   });
 });
 
