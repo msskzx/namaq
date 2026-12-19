@@ -23,4 +23,4 @@ export async function appBattlesOutputs(): Promise<Outputs> {
   };
 }
 
-if (process.argv[1]?.endsWith('buildAppBattles.ts')) void writeBuild('battles:app', [...CATALOG_DIRS, 'data/entities/people', 'data/hadith/sahih', 'data/history/batches', 'shared/data/hadith/bukhari.json', 'shared/data/quran/mushaf', 'shared/data/tarajim/people.json'], appBattlesOutputs);
+if (process.argv[1]?.endsWith('buildAppBattles.ts')) void writeBuild('battles:app', [...CATALOG_DIRS, 'data/entities/people', 'data/hadith/sahih', 'data/history/batches', 'data/works', 'shared/data/hadith/bukhari.json', 'shared/data/quran/mushaf', 'shared/data/tarajim/people.json'], appBattlesOutputs);
