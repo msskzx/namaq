@@ -241,7 +241,7 @@ function Post({ head, open, opens, press, actions, share, picture, source, saves
   const body = (openIt: () => void) => (typeof children === 'function' ? children(openIt) : children);
   const card = (lead: React.ReactNode, openIt: () => void, cardPress = press) => (
       <CardWithRow palette={palette} pad={0} clip bleed={bleed} cap={!whole && !expanded} onPress={cardPress?.onPress} accessibilityLabel={cardPress?.label} accessibilityHint={cardPress?.hint}
-        whole={<OpenButton label="افتـحها كاملة" onPress={() => setExpanded(true)} />}
+        whole={<OpenButton label="افتحها كاملة" onPress={() => setExpanded(true)} />}
         lead={lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
           ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette}>{picture?.body ?? body(() => {})}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{body(openIt)}</CardWithRow>

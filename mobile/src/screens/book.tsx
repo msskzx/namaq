@@ -23,6 +23,7 @@ import FasilaIcon, { FasilaRibbon } from '@/components/FasilaIcon';
 import LoadingDots from '@/ui/LoadingDots';
 import { BookList } from '@/components/Books';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
+import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 import { surahNames } from '@/lib/branches';
 import { useReaderBook, type ReaderBook } from '@/lib/readerBook';
 import { openMushaf } from '@/lib/ways';
@@ -70,6 +71,7 @@ const labelOf = (entry: BookEntry | undefined) => entry?.head ?? entryLabel(entr
 
 function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: ReaderBookId; book: ReaderBook; palette: Palette; entry?: string; at?: string; ayah?: string; printed?: string }) {
   const { entries, pages } = book;
+  useAwakeWhileFocused('book-reader');
   const shrink = useShrinkOnScroll();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();

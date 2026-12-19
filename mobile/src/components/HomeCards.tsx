@@ -53,7 +53,7 @@ export function ShelfCard({ card, palette, items, open, note = false, Icon = KIN
     <View style={{ gap: 4 }}>
       <ShelfHead card={card} Icon={Icon} label={label} palette={palette} />
       <CardWithRow palette={palette} gap={8} cap={!expanded} faded={!card.open && !open} accessibilityLabel={`${label}: ${card.text}`} onPress={open?.onPress}
-        whole={<OpenButton label="افتـحها كاملة" onPress={() => setExpanded(true)} />}
+        whole={<OpenButton label="افتحها كاملة" onPress={() => setExpanded(true)} />}
         lead={open ? <OpenButton label={open.label} onPress={open.onPress} /> : undefined}
         row={items.map(({ id, Icon: ItemIcon, name, label, on, color, onPress }) => (
           <IconButton key={id} Icon={ItemIcon} name={name} label={label} on={on} tone={color ? 'green' : undefined} onPress={onPress} />

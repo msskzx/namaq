@@ -65,6 +65,7 @@ import { useBeforePaint } from '@/lib/hooks/useBeforePaint';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
+import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 
 const PLACE = 'reader-place';
 const INDICATOR = 20;
@@ -102,6 +103,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
+  useAwakeWhileFocused('mushaf-reader');
   useOwnListenBar(focused);
   const place = useMemo(() => (own ? readJson(PLACE, isPlace) : start && { page: pageOfAyah(start.at) ?? 1, position: null }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [page, setPage] = useState(() => Math.min(PAGES, Math.max(1, place?.page ?? 1)));
