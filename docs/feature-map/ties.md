@@ -14,12 +14,13 @@ flowchart RL
   in5(["الاختبار"]) --> me
   in6(["العلم"]) --> me
   me -- "افتح ترجمة ‹›" --> out0["الترجمة"]
-  me -- "…" --> out1["التراجم"]
-  me -- "النسب" --> out2["النسب"]
-  me -- "…" --> out3["الغزوة"]
-  me -- "…" --> out4["كل التراجم"]
-  me -.-> sheet0{{"PersonPickerSheet"}}
-  me -.-> sheet1{{"TieSheet"}}
+  me -- "…" --> out1["كل التراجم"]
+  me -- "…" --> out2["التراجم"]
+  me -- "النسب" --> out3["النسب"]
+  me -- "…" --> out4["الغزوة"]
+  me -.-> sheet0{{"NameSheet"}}
+  me -.-> sheet1{{"PersonPickerSheet"}}
+  me -.-> sheet2{{"TieSheet"}}
 ```
 
 ## Ways in
@@ -38,13 +39,14 @@ flowchart RL
 | --- | --- | --- | --- |
 | `TiesBetween` | افتح ترجمة ‹› | [الترجمة](person.md) | [components/TiesBetween.tsx:79](../../mobile/src/components/TiesBetween.tsx#L79) |
 | `TiesChain` | (open) | [الترجمة](person.md) | [components/TiesChain.tsx:181](../../mobile/src/components/TiesChain.tsx#L181) |
-| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:43](../../mobile/src/screens/ties.tsx#L43) |
-|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:68](../../mobile/src/screens/ties.tsx#L68) |
-|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:69](../../mobile/src/screens/ties.tsx#L69) |
-|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:81](../../mobile/src/screens/ties.tsx#L81) |
-|  | (onPress) | [كل التراجم](people.md) | [screens/ties.tsx:90](../../mobile/src/screens/ties.tsx#L90) |
+| `NameSheet` | (holders) | [كل التراجم](people.md) | [components/tarajim/NameChips.tsx:23](../../mobile/src/components/tarajim/NameChips.tsx#L23) |
+| `TiesScreen` | (back) | [التراجم](tarajim.md) | [screens/ties.tsx:44](../../mobile/src/screens/ties.tsx#L44) |
+|  | ترجمته | [الترجمة](person.md) | [screens/ties.tsx:69](../../mobile/src/screens/ties.tsx#L69) |
+|  | النسب | [النسب](nasab.md) | [screens/ties.tsx:70](../../mobile/src/screens/ties.tsx#L70) |
+|  | (onPress) | [الغزوة](battle.md) | [screens/ties.tsx:82](../../mobile/src/screens/ties.tsx#L82) |
 
 ## Sheets
 
+- `NameSheet`
 - `PersonPickerSheet`
 - `TieSheet`

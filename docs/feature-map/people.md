@@ -13,15 +13,15 @@ flowchart RL
 
 - [الرئيسية](home.md)
 - [مدونتي](library.md)
+- [البحث](search.md)
+- [بين عدة أشخاص](between.md)
 - [الترجمة](person.md)
+- [الصلات](ties.md)
 - [عادت إليك](quiz-missed.md)
 - [غرفة الاختبار الجماعي](quiz-party-code.md)
 - [الاختبار](quiz-play.md)
 - [العلم](quiz-science.md)
-- [البحث](search.md)
 - [التراجم](tarajim.md)
-- [بين عدة أشخاص](between.md)
-- [الصلات](ties.md)
 
 ## What it opens
 
