@@ -376,6 +376,12 @@ files). Every tie to an ayah has a foreign key to it: a `REVEALED_ABOUT` or `ABO
 not have fails `data:check`. Later ties (Ibn Kathir's «نزلت في», quoted ayat in book text, saved ayat) use the same key.
 `checkedEntities()` in the same file gathers every entity the check needs, for both `scripts/data/check.ts` and its test.
 
+**Battles, events and places** (data plan step 5, PR 2) have rows too: a `place` row per record in
+`data/entities/places`, `event_place` for a battle's place key, and `event_person` for each person a battle file names as
+a participant (role `participant`) or a story names among its people (role `story`). A battle at no place record, or a
+participant or story person with no person record, fails `data:check`; these three rules left `catalog:validate`. A
+model participation naming no battle or event already fails through `identification.event`.
+
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
 chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn

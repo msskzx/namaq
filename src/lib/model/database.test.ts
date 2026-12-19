@@ -24,7 +24,8 @@ function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
   }];
 }
 
-const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), { agents: [{ slug: 'umar' }], events: [], titles: [], ayat: ['3:169'], eventAyat: [] });
+const none = { events: [], titles: [], ayat: [], eventAyat: [], places: [], eventPlaces: [], eventPeople: [] };
+const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), { ...none, agents: [{ slug: 'umar' }], ayat: ['3:169'] });
 
 describe('the throwaway database', () => {
   it('accepts a unit whose every link names a row', () => {
@@ -83,7 +84,7 @@ describe('the throwaway database', () => {
 
   it('refuses a title no entity holds, and a name read from a mention that is not there', () => {
     const unit = folder((file) => (file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { classified: 'al-farouq', spans: ['s1'] } }));
-    const entities = (titles: string[], mention: string) => ({ agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention } }], events: [], titles, ayat: [], eventAyat: [] });
+    const entities = (titles: string[], mention: string) => ({ ...none, agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention } }], titles });
     expect(checkDatabase(unit, entities(['al-farouq'], 'm1'))).toEqual([]);
     expect(checkDatabase(unit, entities([], 'gone')).toSorted()).toEqual([
       expect.stringMatching(/^agent_name .*: no mention row for unit=u1 mention=gone$/),
@@ -97,7 +98,7 @@ describe('the throwaway database', () => {
       file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { spans: ['s1'] } };
       file.identifications[0].agent = 'abu-bakr';
     });
-    expect(checkDatabase(unit, { agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention: 'm1' } }, { slug: 'abu-bakr' }], events: [], titles: [], ayat: [], eventAyat: [] }).toSorted()).toEqual([
+    expect(checkDatabase(unit, { ...none, agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention: 'm1' } }, { slug: 'abu-bakr' }] }).toSorted()).toEqual([
       'agent_name agent=umar unit=u1 mention=m1: the mention is not identified as umar',
       expect.stringMatching(/^title_holding .*: NOT NULL constraint failed: title_holding.title$/),
     ]);
@@ -107,8 +108,28 @@ describe('the throwaway database', () => {
     const tie = (ayah: string) => (file: UnitFile) => (file.assertions[0] = { ...file.assertions[0], predicate: 'REVEALED_ABOUT', value: { classified: ayah, spans: ['s1'] } });
     expect(check(tie('3:169'))).toEqual([]);
     expect(check(tie('3:201'))).toEqual(['assertion_ayah unit=u1 assertion=a1 ayah=3:201: no ayah row for ayah=3:201']);
-    expect(checkDatabase(folder(), { agents: [{ slug: 'umar' }], events: ['badr'], titles: [], ayat: ['8:1'], eventAyat: [{ event: 'badr', ayah: '8:1' }, { event: 'badr', ayah: '8:76' }] }))
+    expect(checkDatabase(folder(), { ...none, agents: [{ slug: 'umar' }], events: ['badr'], ayat: ['8:1'], eventAyat: [{ event: 'badr', ayah: '8:1' }, { event: 'badr', ayah: '8:76' }] }))
       .toEqual(['event_ayah event=badr ayah=8:76: no ayah row for ayah=8:76']);
+  });
+
+  it('refuses a battle naming no place record and a battle or story naming no person record', () => {
+    const entities = {
+      ...none,
+      agents: [{ slug: 'umar' }],
+      events: ['badr', 'hijrah'],
+      places: ['badr-wells'],
+      eventPlaces: [{ event: 'badr', place: 'badr-wells' }, { event: 'badr', place: 'nowhere' }],
+      eventPeople: [
+        { event: 'badr', agent: 'umar', role: 'participant' as const },
+        { event: 'badr', agent: 'nobody', role: 'participant' as const },
+        { event: 'hijrah', agent: 'someone', role: 'story' as const },
+      ],
+    };
+    expect(checkDatabase(folder(), entities).toSorted()).toEqual([
+      'event_person event=badr agent=nobody role=participant: no agent row for agent=nobody',
+      'event_person event=hijrah agent=someone role=story: no agent row for agent=someone',
+      'event_place event=badr place=nowhere: no place row for place=nowhere',
+    ]);
   });
 
   it("refuses a span in another work's edition and a report naming another unit", () => {
