@@ -1,6 +1,7 @@
 import { drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
+import { num } from '../../shared/quran/arabicNumber';
 import * as adhan from 'adhan';
 import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/prayer';
 import { ABOUT_INTRO, ATTRIBUTIONS_INTRO } from '../../shared/infoPages';
@@ -211,8 +212,8 @@ test.describe('a new user', () => {
     });
   });
 
-  // What is saved during a visit comes into the feed in it, below the screen edge, and nothing the reader sees moves (owner, 2026-12-12).
-  test('an ayah saved in the mushaf comes into the feed below the screen, and the cards on screen stay where they were', async ({ page }) => {
+  // A save only joins the pool the feed is drawn from; no card is put into the feed for it (owner, 2026-12-18).
+  test('an ayah saved in the mushaf adds no card to the feed of this visit, and the cards on screen stay where they were', async ({ page }) => {
     await open(page, '/');
     const saved = page.getByRole('heading', { name: 'من المحفوظات', exact: true });
     await page.mouse.move(220, 500);
@@ -238,10 +239,9 @@ test.describe('a new user', () => {
     await page.getByRole('button', { name: 'احفظ الآية', exact: true }).click();
     await page.goBack();
     await page.getByRole('tab', { name: 'الرئيسية', exact: true }).click();
-    await expect(saved).toHaveCount(1);
     expect(await onScreenHeads()).toEqual(before);
-    expect((await saved.boundingBox())!.y).toBeGreaterThan(height);
-    await expect(page.getByText(`${S(1)} ٢`, { exact: true })).toBeAttached();
+    await page.mouse.wheel(0, 3000);
+    await expect(saved).toHaveCount(0);
   });
 
   test('the home buttons open their pages', async ({ page }) => {
@@ -774,7 +774,7 @@ test.describe('a returning user', () => {
 
   // The first saved card comes after two batches of the feed (hasSavedCard in shared/feedSeen.ts), so the test scrolls to
   // the end for each batch rather than a screen at a time.
-  test('a saved ayah comes up in the feed as its mushaf lines', async ({ page }) => {
+  test('a saved ayah comes up in the feed as that ayah alone', async ({ page }) => {
     await open(page, '/');
     const saved = page.getByRole('heading', { name: 'من المحفوظات', exact: true });
     await expect(async () => {
@@ -782,6 +782,11 @@ test.describe('a returning user', () => {
       await expect(saved).toBeAttached({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
     await expect(page.getByText(`${S(2)} ٢٥٥`, { exact: true }).first()).toBeAttached();
+    const card = saved.first().locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+    // Only the saved ayah, not the mushaf lines around it: al-Baqarah 254 and 256 share 255's lines on the page.
+    await expect(card).toContainText(num(255));
+    await expect(card).not.toContainText(num(254));
+    await expect(card).not.toContainText(num(256));
   });
 
   test('a remembered ayah stays on screen lit, and its mark is removed (owner 2026-12-14)', async ({ page }) => {

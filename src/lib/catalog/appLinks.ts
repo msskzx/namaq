@@ -62,8 +62,8 @@ function writtenLinks(catalog: Catalog, problems: LinkProblem[]): Written[] {
     const id = `battle:${battle.slug}`;
     // The books that place it are what the link stands on: a place with no record has none, and is refused.
     if (battle.place) {
-      const books = places.get(battle.place)?.books ?? [];
-      cross(id, 'FOUGHT_AT', `place:${battle.place}`, books.map(book => [book.source, ...(book.volume === undefined ? [] : [book.volume]), book.page].join(':')));
+      const books = places.get(battle.place.value)?.books ?? [];
+      cross(id, 'FOUGHT_AT', `place:${battle.place.value}`, books.map(book => [book.source, ...(book.volume === undefined ? [] : [book.volume]), book.page].join(':')));
     }
     for (const participant of battle.participants)
       cross(id, participant.relation ?? 'PARTICIPATED_IN', `person:${participant.person}`, claimsSrc(participant.claims));

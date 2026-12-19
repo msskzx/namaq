@@ -19,12 +19,11 @@ const tabuk = {
   kind: 'BATTLE',
   slug: 'tabuk',
   name: 'غزوة تبوك',
-  place: 'tabuk',
+  place: { value: 'tabuk', claims: legacyUnreviewed },
   nameTransliterated: 'Expedition of Tabuk',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['tabuk/engagement'] },
     hijriYear: { value: 9, claims: ['tabuk/year'] },
-    location: { value: 'تبوك', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },

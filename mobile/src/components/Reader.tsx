@@ -43,7 +43,7 @@ import { useRecite } from './recite/useRecite';
 import { useVoiceRecite } from './recite/useVoiceRecite';
 import { listen, readListening, useListening } from '@/lib/listen';
 import { firstAyahOfPage, PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
-import { spreadOf } from '@shared/quran/readerPage';
+import { spreadOf, turn } from '@shared/quran/readerPage';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { lemmasAtMushafWord } from '@shared/quran/words';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
@@ -65,6 +65,8 @@ import { useBeforePaint } from '@/lib/hooks/useBeforePaint';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
+import { useReaderOrientation } from '@/lib/hooks/useReaderOrientation';
+import { plainKey, useKeys } from '@/lib/hooks/useKeys';
 import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 
 const PLACE = 'reader-place';
@@ -103,6 +105,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
+  useReaderOrientation();
   useAwakeWhileFocused('mushaf-reader');
   useOwnListenBar(focused);
   const place = useMemo(() => (own ? readJson(PLACE, isPlace) : start && { page: pageOfAyah(start.at) ?? 1, position: null }), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -398,6 +401,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [topic, setTopic] = useState<TopicOpen | null>(null);
   const barsLater = useLater();
   const barsBusy = !!sheet || !!reciteMenu || !!actions || !!ayahSheet || !!topic || !!noting || listenOpen || !!keyboard || reciting;
+  useKeys(press => {
+    if (!focused || barsBusy || !plainKey(press)) return false;
+    if (press.key === 'ArrowLeft') { turnByHand(turn(page, spread, 1)); return true; }
+    if (press.key === 'ArrowRight') { turnByHand(turn(page, spread, -1)); return true; }
+    return false;
+  });
   useOnChange([focused, tools, barsBusy, activity], () => {
     barsLater.cancel();
     if (focused && tools && !barsBusy) barsLater.after(BARS_IDLE, () => setTools(false));

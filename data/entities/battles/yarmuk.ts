@@ -4,7 +4,7 @@ const yarmuk = {
   kind: 'BATTLE',
   slug: 'yarmuk',
   name: 'معركة اليرموك',
-  place: 'yarmuk',
+  place: { value: 'yarmuk', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Yarmuk',
   // Carried from the old seed, which an earlier agent extracted from this same
   // work without citations. The entry does not date it, so the evidence is
@@ -13,7 +13,6 @@ const yarmuk = {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 15, claims: legacyUnreviewed },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'الأردن', claims: legacyUnreviewed },
   },
   participants: [
     // Carried from the old seed when these people left it; no batch places

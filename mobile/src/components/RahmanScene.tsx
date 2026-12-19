@@ -28,6 +28,7 @@ import { shareCard } from '@/lib/shareImage';
 import { ForcePalette, PAGE_GUTTER, RAHMAN_PAPER, type Palette } from '@/lib/theme';
 import { BLOCK_GAP, BLOCK_W, hadithRef, PAGE_H, PAGE_ROOM, PAGE_W, rahmanAyat, RahmanBlockView, RahmanPage, ScaledPage } from './scenes/RahmanPage';
 import { reportRahmanHeights, shippedRahmanHeights } from '@/lib/rahmanSizes';
+import { isWide, spreadPairs, spreadStart } from '@/ui/column';
 
 let sections: RahmanSection[] | null = null;
 const SECTIONS = () => (sections ??= rahmanSections(rahmanAyat(), rahmanHadithParts));
@@ -135,9 +136,13 @@ export default function RahmanScene() {
     if (measuring) reportRahmanHeights(heights.current);
   }, [all, measuring]);
   const [listHeight, setListHeight] = useState(height);
-  const scale = Math.min(width / PAGE_W, height / PAGE_H);
-  const list = useRef<FlatList<Laid>>(null);
-  const scrolled = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => setAt(Math.round(event.nativeEvent.contentOffset.y / listHeight)), [listHeight]);
+  const wide = isWide(width, height);
+  const scale = Math.min(width / (wide ? 2 : 1) / PAGE_W, height / PAGE_H);
+  const list = useRef<FlatList<Laid[]>>(null);
+  const scrolled = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const item = Math.round(event.nativeEvent.contentOffset.y / listHeight);
+    setAt(wide ? item * 2 : item);
+  }, [listHeight, wide]);
   const share = () => {
     if (!pages) return;
     const section = pages[at]?.section ?? 0;
@@ -158,13 +163,19 @@ export default function RahmanScene() {
         {!pages ? (
           <LoadingDots fill label={`جارٍ تجهيز مشهد ${RAHMAN_NAME}`} />
         ) : (
-          <FlatList ref={list} data={pages} keyExtractor={(_, i) => String(i)} pagingEnabled showsVerticalScrollIndicator={false}
+          <FlatList ref={list} key={wide ? 'spread' : 'page'} data={wide ? spreadPairs(pages) : pages.map(page => [page])}
+            keyExtractor={(_, i) => String(i)} pagingEnabled showsVerticalScrollIndicator={false}
             onScroll={scrolled} scrollEventThrottle={64} extraData={at} initialNumToRender={2} windowSize={3}
+            initialScrollIndex={wide ? spreadStart(at) / 2 : at}
             onLayout={event => setListHeight(event.nativeEvent.layout.height)}
             getItemLayout={(_, index) => ({ length: listHeight, offset: listHeight * index, index })}
             renderItem={({ item, index }) => (
               <TapRow onPress={() => setShown(on => !on)} group={false} style={{ height: listHeight, alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-                <ScaledPage width={PAGE_W * scale}>{pageOf(item, true, false, index === at)}</ScaledPage>
+                <View style={{ flexDirection: 'row' }}>
+                  {item.map((page, side) => (
+                    <ScaledPage key={side} width={PAGE_W * scale}>{pageOf(page, true, false, (wide ? index * 2 + side : index) === at)}</ScaledPage>
+                  ))}
+                </View>
               </TapRow>
             )} />
         )}
@@ -177,10 +188,10 @@ export default function RahmanScene() {
           </View>
         ) : null}
         {pages ? <Contents open={contents} onClose={() => setContents(false)} pages={pages} at={at}
-          onJump={page => { setContents(false); setAt(page); list.current?.scrollToIndex({ index: page, animated: false }); }} /> : null}
+          onJump={page => { setContents(false); setAt(page); list.current?.scrollToIndex({ index: wide ? spreadStart(page) / 2 : page, animated: false }); }} /> : null}
         {pages && bars ? (
           <View pointerEvents="none" style={{ position: 'absolute', bottom: insets.bottom + 14, left: 0, right: 0 }}>
-            <Text style={{ color: RAHMAN_PAPER.muted, fontSize: 14, textAlign: 'center' }}>{`${num(at + 1)} من ${num(pages.length)}`}</Text>
+            <Text style={{ color: RAHMAN_PAPER.muted, fontSize: 14, textAlign: 'center' }}>{wide && spreadStart(at) + 1 < pages.length ? `${num(spreadStart(at) + 1)}–${num(spreadStart(at) + 2)} من ${num(pages.length)}` : `${num(at + 1)} من ${num(pages.length)}`}</Text>
           </View>
         ) : null}
       </View>

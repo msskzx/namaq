@@ -6,13 +6,12 @@ const fathJerusalem = {
   kind: 'BATTLE',
   slug: 'fath-jerusalem',
   name: 'فتح بيت المقدس',
-  place: 'jerusalem',
+  place: { value: 'jerusalem', claims: legacyUnreviewed },
   nameTransliterated: 'Conquest of Jerusalem',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 16, claims: legacyUnreviewed },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'القدس', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'abu-ubaydah-ibn-al-jarrah', isMuslim: true, claims: legacyUnreviewed },

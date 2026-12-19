@@ -1,4 +1,4 @@
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Play, ShieldCheck } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
@@ -11,7 +11,6 @@ import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
 import { interestsAsked } from '@shared/interests';
 import { GestureSettings } from './ReaderSheets';
 import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, themeChoice } from '@/lib/settings';
-import { isTablet } from '@/ui/column';
 import Toggle from '@/ui/Toggle';
 import { MemorizedSetting } from './Memorized';
 import { InterestsSetting } from './Interests';
@@ -105,11 +104,9 @@ function BesideSetting({ palette }: { palette: Palette }) {
 
 function SpreadSetting({ palette }: { palette: Palette }) {
   const [on, setOn] = mushafSpread.use();
-  const { width, height } = useWindowDimensions();
-  if (!isTablet(width, height)) return null;
   return (
     <View style={{ gap: 2 }}>
-      <Toggle on={on} onChange={setOn} label="صفحتان متقابلتان في المصحف" palette={palette} />
+      <Toggle on={on} onChange={setOn} label="صفحتان متقابلتان في المصحف والكتب" palette={palette} />
       <Text style={{ color: palette.muted, fontSize: 13 }}>حين يُمال الجهاز، كالمصحف المطبوع. وإن أُوقفت فصفحة واحدة.</Text>
     </View>
   );

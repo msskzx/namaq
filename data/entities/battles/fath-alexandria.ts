@@ -7,12 +7,11 @@ const fathAlexandria = {
   kind: 'BATTLE',
   slug: 'fath-alexandria',
   name: 'فتح الإسكندرية',
-  place: 'alexandria',
+  place: { value: 'alexandria', claims: legacyUnreviewed },
   nameTransliterated: 'Conquest of Alexandria',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 20, claims: legacyUnreviewed },
-    location: { value: 'مصر', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'umar-ibn-al-khattab', isMuslim: true, claims: legacyUnreviewed },

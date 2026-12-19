@@ -15,6 +15,7 @@ import { noteRootPage } from '@/lib/ways';
 import { leave } from '@/lib/storage';
 import { reportError } from '@shared/errors';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
+import { readerHoldsOrientation } from '@/lib/hooks/useReaderOrientation';
 
 const WARM_AFTER_MS = 1500;
 
@@ -26,7 +27,7 @@ export default function AppShell({ onReady }: { onReady: () => void }) {
     startAlerts();
     syncPacks();
     const { width, height } = Dimensions.get('screen');
-    if (Platform.OS !== 'web' && !isTablet(width, height)) void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(error => reportError('app: lock portrait', error));
+    if (Platform.OS !== 'web' && !isTablet(width, height) && !readerHoldsOrientation()) void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(error => reportError('app: lock portrait', error));
     const sub = AppState.addEventListener('change', state => { if (state !== 'active') leave(); });
     const stopWarming = warmScreens(WARM_AFTER_MS);
     return () => { sub.remove(); stopWarming(); };

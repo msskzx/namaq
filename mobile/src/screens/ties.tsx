@@ -44,7 +44,7 @@ export default function TiesScreen() {
   const back = () => (at && trail.length > 1 ? walk(trail.slice(0, -1)) : router.canGoBack() ? router.back() : goTo('/tarajim'));
   const go = (to: string) => walk([...trail, to]);
   const name = (s: string) => personName(GRAPH.nodes.get(s)!);
-  const drawW = Math.min(width - 2 * PAGE_GUTTER, 480);
+  const drawW = width - 2 * PAGE_GUTTER;
   const battles = person ? [...new Map(person.battles.map(b => [b.slug, b])).values()] : [];
 
   return (
