@@ -415,6 +415,14 @@ the person it was revealed about). A range that runs backwards becomes one `from
 `shared/data/links.json`. The file holds only the links the app reads (story with person, hadith and ayah); battle, place
 and utterance links had no reader and left it (owner, 2026-12-12: website-only data goes); rosters live in `battles.json`.
 
+**Person ties** (data plan step 6, PR 3): the view `person_tie` is each stated kin tie (`CHILD_OF`, `SIBLING_OF`,
+`MARRIED`, `PATERNAL_COUSIN`, not `REJECTED`) whose two mentions read as people. A mention reads as a person through its
+live identification, or, when the unit identifies it nowhere, through its standing name («رسول الله», «النبي»: the
+table `standing_referent`, filled from `standingAgent` as the profiles do). A person page's reverse ties (children, and
+the other side of siblings, spouses and cousins) read this view. The tie's word and its inverse name stay where they
+were (`cousinSide`, `peopleGraph`), so `people.json` and `tarajimTiePairs.json` are byte-identical; a test holds the view
+and the profiles to the same ties.
+
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
 chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn
