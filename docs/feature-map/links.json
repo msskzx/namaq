@@ -326,7 +326,7 @@
  },
  {
   "file": "mobile/src/components/CompareCard.tsx",
-  "line": 322,
+  "line": 329,
   "owner": "CompareCard",
   "key": "onPress",
   "label": "افتح في المتشابهات",
