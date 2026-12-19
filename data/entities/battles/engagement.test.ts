@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ENGAGEMENTS, legacyUnreviewed, type CatalogBattle, type Provenance } from '@/lib/catalog/types';
 import translations from '@/components/language/translations';
 
-const DIR = 'data/catalog/battles';
+const DIR = 'data/entities/battles';
 const slugs = readdirSync(DIR)
   .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
   .map((name) => name.slice(0, -3));

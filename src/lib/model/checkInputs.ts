@@ -13,5 +13,11 @@ export async function checkedEntities(): Promise<Entities> {
     titles: loadTitles().keys(),
     ayat: mushafAyat(),
     eventAyat: catalog.events.flatMap(event => (event.ayat ?? []).flatMap(range => [range.from, range.to].map(ayah => ({ event: event.slug, ayah })))),
+    places: (catalog.places ?? []).map(place => place.slug),
+    eventPlaces: catalog.battles.flatMap(battle => (battle.place ? [{ event: battle.slug, place: battle.place }] : [])),
+    eventPeople: [
+      ...catalog.battles.flatMap(battle => battle.participants.map(entry => ({ event: battle.slug, agent: entry.person, role: entry.relation ?? 'PARTICIPATED_IN' }))),
+      ...catalog.events.flatMap(event => event.people.map(entry => ({ event: event.slug, agent: entry.person, role: 'STORY' }))),
+    ],
   };
 }
