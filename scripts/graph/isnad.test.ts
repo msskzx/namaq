@@ -2,6 +2,7 @@ import { mkdtempSync,rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect,it,vi } from 'vitest';
+import * as basis from './narratorBasis';
 import { writers } from './export';
 import { openPackage,packageGraph,verify } from './package';
 import { isnad,reviewKey,type RouteInput } from './isnad';
@@ -16,14 +17,16 @@ it('requires current reviews and keeps parallel routes and disputed alternatives
   const fixture={id:report,source:{hash:'stamp'},edition:{edition:'test'},hadith:{routes:[record,record]}};
   const rows:reviews.ReviewRecord[]=[];
   const inputs:RouteInput[]=[0,1].map(route=>({report,route,sourceHash:'stamp',edition:'test',record,state:'COMPLETE',gaps:[],
-    identifications:['a','b'].map(person=>[{person,basis:{locator:'p1',quote:person},status:'REVIEWED',review:route+person}])}));
+    identifications:['a','b'].map(person=>[{person,basis:{unit:'fixture',span:'p1',quote:person,pageHash:'test'},status:'REVIEWED',review:route+person}])}));
   const sign=()=>inputs.forEach(input=>input.identifications.forEach((g,i)=>g.forEach(c=>rows.push({
-    record:c.review!,revision:reviewKey(input,i),reviewer:'fixture',qualification:'fixture',date:'2026-12-19'}))));
+    record:c.review!,revision:reviewKey(input,i,c.person),reviewer:'fixture',qualification:'fixture',date:'2026-12-19'}))));
   try {
+    vi.spyOn(basis,'narratorBasis').mockReturnValue(b=>b.quote!=='missing');
     vi.spyOn(reviews,'loadReviews').mockReturnValue(rows);
     vi.spyOn(reports,'sahih').mockReturnValue(fixture as unknown as ReturnType<typeof reports.sahih>);
     expect(isnad(inputs).relations).toEqual([]);
     sign();
+    expect(()=>isnad([inputs[0],inputs[0]])).toThrow(/duplicate route/);
     const graph=isnad(inputs);
     expect(graph.relations).toHaveLength(inputs.length);
     expect(graph.relations.every(e=>e.from==='["PERSON","a"]' && e.to==='["PERSON","b"]')).toBe(true);
@@ -46,6 +49,13 @@ it('requires current reviews and keeps parallel routes and disputed alternatives
     const disputed=isnad([first]);
     expect(disputed.relations).toHaveLength(first.identifications[1].length);
     expect(disputed.witnesses!.every(w=>'isnad' in w.payload && w.payload.disputed)).toBe(true);
+    const conflict=structuredClone(inputs);
+    conflict.forEach(r=>r.segments={1:'shared'});
+    expect(()=>isnad(conflict)).toThrow(/conflicting segment/);
+    first.identifications[1][0].basis.quote='missing';
+    sign();
+    expect(isnad([first]).relations).toEqual([]);
+    first.identifications[1][0].basis.quote='b';
     first.record={...record,text:'حدثنا أ قال ب'};
     sign();
     expect(isnad([first]).relations).toEqual([]);
