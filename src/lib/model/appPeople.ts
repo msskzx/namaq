@@ -7,6 +7,7 @@ import { bareName } from '@shared/tarajimLine';
 import { OTHER_WORKS, PROPHET_NAME, TITLE_SPEAKER_AUTHOR, type AppPerson, type CousinSide, type PageRef, type PersonFact, type PersonLink, type PersonTitle } from '@shared/tarajim';
 import { identityRoot, loadIdentities, loadTitles, titleRoot } from '../catalog/identity';
 import type { Catalog } from '../catalog/types';
+import { personTies, withDatabase, type PersonTie } from './buildDatabase';
 import { loadModel } from './load';
 import { agentOfMention, profilesFromModel, type ProfileEntry } from './profile';
 import { locateSpanRecord, renderSpanRecord } from './render';
@@ -169,7 +170,7 @@ function reportLead(root: string, folder: WorkFolder, chain: SpanRecord, first: 
   return [said.body.slice(said.start), ...between, told.body.slice(0, told.start)].join(' ');
 }
 
-export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot))): AppPerson[] {
+export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.'), root = '.', identities = loadIdentities(join(root, identityRoot)), titleEntities = loadTitles(join(root, titleRoot)), ties = withDatabase(catalog, personTies)): AppPerson[] {
   const profiles = profilesFromModel(folders, root);
   const spans = new Map(folders.flatMap((folder) => folder.units.flatMap((file) => file.spans.map((span) => [span.id + '@' + file.unit.id, span] as const))));
   const units = new Map(folders.flatMap((folder) => folder.units.map((file) => [file.unit.id, file] as const)));
@@ -222,9 +223,23 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
     const exact = file.mentions.find((m) => m.id === identification.mention)?.exact;
     if (identification.agent && exact && !mentioned.has(identification.agent)) mentioned.set(identification.agent, exact);
   }
-  // Links others' entries state toward this person: their CHILD_OF is this person's child, and so on.
-  const reverse = (slug: string, predicate: ProfileEntry['predicate']) => [...profiles.entries()]
-    .flatMap(([other, entries]) => entries.filter((entry) => entry.predicate === predicate && entry.object === slug).map((entry) => ({ other, entry })));
+  // Links others' entries state toward this person (their CHILD_OF is this person's child, and so on), from the build
+  // database's person_tie view, in the order the profiles meet their sayers.
+  const byAssertion = new Map([...profiles.values()].flat().map((entry) => [`${entry.unit}#${entry.assertionId}`, entry]));
+  const towards = new Map<string, PersonTie[]>();
+  const seen = new Map([...profiles.keys()].map((slug, index) => [slug, index]));
+  const sayer = (tie: PersonTie) => {
+    const index = seen.get(tie.subject);
+    if (index === undefined) throw new Error(`${tie.unit}#${tie.assertion}: the build database's person_tie row names ${tie.subject}, whom no profile holds (docs/data-pipelines.md)`);
+    return index;
+  };
+  for (const tie of [...ties].sort((a, b) => sayer(a) - sayer(b))) towards.set(`${tie.object} ${tie.predicate}`, [...(towards.get(`${tie.object} ${tie.predicate}`) ?? []), tie]);
+  const reverse = (slug: string, predicate: ProfileEntry['predicate']) => (towards.get(`${slug} ${predicate}`) ?? [])
+    .map((tie) => {
+      const entry = byAssertion.get(`${tie.unit}#${tie.assertion}`);
+      if (!entry) throw new Error(`${tie.unit}#${tie.assertion}: the build database's person_tie row has no profile entry (docs/data-pipelines.md)`);
+      return { other: tie.subject, entry };
+    });
 
   // The Prophet's ﷺ wives are those his own entry gives as his (the nine he left, Zaynab bint Khuzaymah, Khadijah; Zad
   // al-Ma'ad's eleven). Another woman a book names is not shown as his wife on either page: al-Dhahabi brings them «للتعجب

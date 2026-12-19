@@ -13,4 +13,4 @@ export async function appPeopleOutputs(): Promise<Outputs> {
   };
 }
 
-if (process.argv[1]?.endsWith('buildAppPeople.ts')) void writeBuild('model:app-people', [...CATALOG_DIRS, 'data/entities', 'data/hadith/sahih', 'data/history/sources', 'data/works', 'shared/data/tarajim/nasabSlips.json'], appPeopleOutputs);
+if (process.argv[1]?.endsWith('buildAppPeople.ts')) void writeBuild('model:app-people', [...CATALOG_DIRS, 'data/entities', 'data/hadith/sahih', 'data/history/sources', 'data/works', 'shared/data/quran/surahs.json', 'shared/data/tarajim/nasabSlips.json'], appPeopleOutputs);

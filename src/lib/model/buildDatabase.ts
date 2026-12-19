@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { Catalog } from '../catalog/types';
 import { entitiesOf } from './checkInputs';
-import { openDatabase } from './database';
+import { openDatabase, type TIE_PREDICATES } from './database';
 import { loadModel } from './load';
 
 // see docs/data-pipelines.md
@@ -17,6 +17,12 @@ export function battleRosters(db: DatabaseSync): Map<string, Set<string>> {
   for (const { event, agent } of db.prepare('SELECT event, agent FROM battle_roster').all() as { event: string; agent: string }[])
     (rosters.get(event) ?? rosters.set(event, new Set()).get(event)!).add(agent);
   return rosters;
+}
+
+export interface PersonTie { readonly unit: string; readonly assertion: string; readonly predicate: (typeof TIE_PREDICATES)[number]; readonly subject: string; readonly object: string }
+
+export function personTies(db: DatabaseSync): PersonTie[] {
+  return db.prepare('SELECT unit, assertion, predicate, subject, object FROM person_tie ORDER BY n').all() as unknown as PersonTie[];
 }
 
 export function withDatabase<T>(catalog: Catalog, read: (db: DatabaseSync) => T): T {

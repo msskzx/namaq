@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkedEntities } from './checkInputs';
-import { againstKnown, checkDatabase, knownFailuresFile, openDatabase, type Entities } from './database';
+import { againstKnown, checkDatabase, knownFailuresFile, openDatabase, TIE_PREDICATES, type Entities } from './database';
 import { loadModel } from './load';
+import { profilesFromModel } from './profile';
 import type { UnitFile, WorkFolder } from './types';
 
 function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
@@ -186,6 +187,31 @@ describe('the battle roster view', () => {
   });
 });
 
+describe('the person tie view', () => {
+  const ties = (change: (file: UnitFile) => void) => {
+    const { db, problems } = openDatabase(folder(file => {
+      file.mentions.push({ id: 'm2', parent: 's1', exact: 'رَسُولِ اللَّهِ', occurrence: 1, role: 'REFERENT' });
+      file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'MARRIED', value: { object: 'm2' }, restsOn: ['st1'], status: 'PROPOSED' });
+      change(file);
+    }), { ...none, agents: [{ slug: 'umar' }, { slug: 'prophet-muhammad' }, { slug: 'ali' }] });
+    expect(problems).toEqual([]);
+    const rows = db.prepare('SELECT assertion, predicate, subject, object FROM person_tie').all();
+    db.close();
+    return rows.map(row => ({ ...row }));
+  };
+
+  it('reads «رسول الله» no identification names as the Prophet ﷺ, as the person pages do', () => {
+    expect(ties(() => {})).toEqual([{ assertion: 'a2', predicate: 'MARRIED', subject: 'umar', object: 'prophet-muhammad' }]);
+  });
+
+  it('follows an identification over the standing name, and drops a rejected reading or a rejected tie', () => {
+    expect(ties(file => file.identifications.push({ id: 'i2', mention: 'm2', agent: 'ali', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' })))
+      .toEqual([{ assertion: 'a2', predicate: 'MARRIED', subject: 'umar', object: 'ali' }]);
+    expect(ties(file => file.identifications.push({ id: 'i2', mention: 'm2', agent: 'ali', basis: [{ span: 's1', role: 'NASAB' }], status: 'REJECTED' }))).toEqual([]);
+    expect(ties(file => { file.assertions[1].status = 'REJECTED'; })).toEqual([]);
+  });
+});
+
 describe('the known failures', () => {
   it('counts a repeated line once for each time it fails', () => {
     expect(againstKnown(['a', 'a'], ['a'])).toEqual({ fresh: ['a'], fixed: [] });
@@ -199,4 +225,16 @@ describe('the repo data', () => {
     const known = JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[];
     expect(againstKnown(failing, known)).toEqual({ fresh: [], fixed: [] });
   });
+
+  it('holds the same person ties the profiles read, each from the same assertion', async () => {
+    const folders = loadModel('.');
+    const stated = [...profilesFromModel(folders, '.').entries()].flatMap(([subject, entries]) => entries
+      .filter(entry => (TIE_PREDICATES as readonly string[]).includes(entry.predicate) && entry.object)
+      .map(entry => `${entry.unit}#${entry.assertionId} ${entry.predicate} ${subject} ${entry.object}`));
+    const { db } = openDatabase(folders, await checkedEntities());
+    const rows = db.prepare('SELECT unit, assertion, predicate, subject, object FROM person_tie').all() as Record<string, string>[];
+    db.close();
+    expect(stated.length).toBeGreaterThan(0);
+    expect(rows.map(row => `${row.unit}#${row.assertion} ${row.predicate} ${row.subject} ${row.object}`).sort()).toEqual(stated.sort());
+  }, 60_000);
 });

@@ -160,6 +160,7 @@
    "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
    "data/history/sources": "50a5726d9b830ed15d74c7ceca531e18e88b92e4ef086f89534e88bf04e223f9",
    "data/works": "5a8e7757dbac29e5ed96b4bf4916653babadf4dfb558666b442b104a4e37b317",
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
    "shared/data/tarajim/nasabSlips.json": "560b2413e326c6d8e5700070ff199aaf75e04f05c600e6255936e5485ad0c859"
   },
   "outputs": {

@@ -2,11 +2,14 @@
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { HADITH_BOOKS } from '@shared/links';
 import { STATUSES_BY_RELATION } from '../catalog/types';
+import { standingAgent } from './referents';
 import { splitRef } from './refs';
 import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from './types';
 
 const among = (column: string, values: readonly string[]) => `CHECK (${column} IN (${values.map((value) => `'${value}'`).join(', ')}))`;
 const inUnit = (column: string, table: string) => `FOREIGN KEY (unit, ${column}) REFERENCES ${table} (unit, id)`;
+
+export const TIE_PREDICATES = ['CHILD_OF', 'SIBLING_OF', 'MARRIED', 'PATERNAL_COUSIN'] as const;
 
 const TABLES = `
 CREATE TABLE agent (slug TEXT PRIMARY KEY);
@@ -47,6 +50,7 @@ CREATE TABLE mention (unit TEXT NOT NULL, id TEXT NOT NULL, parent TEXT NOT NULL
 CREATE TABLE identification (unit TEXT NOT NULL, id TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT REFERENCES agent, event TEXT REFERENCES event,
   status TEXT NOT NULL ${among('status', identificationStatuses)}, PRIMARY KEY (unit, id), ${inUnit('mention', 'mention')},
   CHECK ((agent IS NULL) <> (event IS NULL)));
+CREATE TABLE standing_referent (unit TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT NOT NULL REFERENCES agent, UNIQUE (unit, mention), ${inUnit('mention', 'mention')});
 CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT NULL, span_unit TEXT NOT NULL, span TEXT NOT NULL,
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
@@ -76,6 +80,13 @@ CREATE VIEW battle_roster AS SELECT event, agent FROM (
     UNION SELECT event, agent FROM model_attendance
     UNION SELECT event, agent FROM named_in
   ) WHERE (event, agent) NOT IN (SELECT event, agent FROM event_person WHERE role NOT IN ('PARTICIPATED_IN', 'STORY') AND sourced = 1);
+CREATE VIEW mention_agent AS
+  SELECT unit, mention, agent FROM identification WHERE status <> 'REJECTED' AND agent IS NOT NULL
+  UNION ALL SELECT unit, mention, agent FROM standing_referent;
+CREATE VIEW person_tie AS SELECT a.rowid AS n, a.unit, a.id AS assertion, a.predicate, subject.agent AS subject, object.agent AS object FROM assertion a
+  JOIN mention_agent subject ON subject.unit = a.unit AND subject.mention = a.subject
+  JOIN mention_agent object ON object.unit = a.unit AND object.mention = a.object
+  WHERE a.predicate IN (${TIE_PREDICATES.map((p) => `'${p}'`).join(', ')}) AND a.status <> 'REJECTED';
 CREATE VIEW story_link AS
   SELECT 'event:' || event AS one, 'TOLD_IN' AS t, source AS other, source AS src, 'event:' || event AS at FROM story_source WHERE hadith = 1
   UNION ALL SELECT 'event:' || event, CASE speaks WHEN 1 THEN 'SPEAKS_IN' ELSE 'IN_EVENT' END, 'person:' || agent, source, 'event:' || event FROM story_person
@@ -156,6 +167,10 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
         for (const span of statement.spans) add('statement_span', { unit, statement: statement.id, span });
       }
       for (const mention of file.mentions) add('mention', { unit, id: mention.id, parent: mention.parent, role: mention.role });
+      for (const mention of file.mentions) {
+        const agent = file.identifications.some((identification) => identification.mention === mention.id) ? undefined : standingAgent(mention.exact);
+        if (agent) add('standing_referent', { unit, mention: mention.id, agent });
+      }
       for (const identification of file.identifications) {
         const { id, mention, agent, event, status } = identification;
         add('identification', { unit, id, mention, agent, event, status });
