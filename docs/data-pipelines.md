@@ -421,7 +421,8 @@ live identification, or, when the unit identifies it nowhere, through its standi
 table `standing_referent`, filled from `standingAgent` as the profiles do). A person page's reverse ties (children, and
 the other side of siblings, spouses and cousins) read this view. The tie's word and its inverse name stay where they
 were (`cousinSide`, `peopleGraph`), so `people.json` and `tarajimTiePairs.json` are byte-identical; a test holds the view
-and the profiles to the same ties.
+and the profiles to the same ties. A mention has at most one live reading (the unique index `one_reading`), so no tie or
+roster row is doubled. The people build opens the whole build database, so a row `data:check` refuses anywhere stops it too.
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,

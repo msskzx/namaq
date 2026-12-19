@@ -228,7 +228,12 @@ export function appPeople(catalog: Catalog, folders: WorkFolder[] = loadModel('.
   const byAssertion = new Map([...profiles.values()].flat().map((entry) => [`${entry.unit}#${entry.assertionId}`, entry]));
   const towards = new Map<string, PersonTie[]>();
   const seen = new Map([...profiles.keys()].map((slug, index) => [slug, index]));
-  for (const tie of [...ties].sort((a, b) => seen.get(a.subject)! - seen.get(b.subject)!)) towards.set(`${tie.object} ${tie.predicate}`, [...(towards.get(`${tie.object} ${tie.predicate}`) ?? []), tie]);
+  const sayer = (tie: PersonTie) => {
+    const index = seen.get(tie.subject);
+    if (index === undefined) throw new Error(`${tie.unit}#${tie.assertion}: the build database's person_tie row names ${tie.subject}, whom no profile holds (docs/data-pipelines.md)`);
+    return index;
+  };
+  for (const tie of [...ties].sort((a, b) => sayer(a) - sayer(b))) towards.set(`${tie.object} ${tie.predicate}`, [...(towards.get(`${tie.object} ${tie.predicate}`) ?? []), tie]);
   const reverse = (slug: string, predicate: ProfileEntry['predicate']) => (towards.get(`${slug} ${predicate}`) ?? [])
     .map((tie) => {
       const entry = byAssertion.get(`${tie.unit}#${tie.assertion}`);

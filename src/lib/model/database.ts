@@ -50,7 +50,7 @@ CREATE TABLE mention (unit TEXT NOT NULL, id TEXT NOT NULL, parent TEXT NOT NULL
 CREATE TABLE identification (unit TEXT NOT NULL, id TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT REFERENCES agent, event TEXT REFERENCES event,
   status TEXT NOT NULL ${among('status', identificationStatuses)}, PRIMARY KEY (unit, id), ${inUnit('mention', 'mention')},
   CHECK ((agent IS NULL) <> (event IS NULL)));
-CREATE TABLE standing_referent (unit TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT NOT NULL REFERENCES agent, ${inUnit('mention', 'mention')});
+CREATE TABLE standing_referent (unit TEXT NOT NULL, mention TEXT NOT NULL, agent TEXT NOT NULL REFERENCES agent, UNIQUE (unit, mention), ${inUnit('mention', 'mention')});
 CREATE TABLE identification_basis (unit TEXT NOT NULL, identification TEXT NOT NULL, span_unit TEXT NOT NULL, span TEXT NOT NULL,
   role TEXT NOT NULL ${among('role', basisRoles)}, ${inUnit('identification', 'identification')},
   FOREIGN KEY (span_unit, span) REFERENCES span (unit, id));
