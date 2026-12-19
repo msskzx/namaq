@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { router, useSegments, type Href } from 'expo-router';
 import type { CompareTarget } from './compare';
 import type { SahihSlug } from '@shared/sahih';
+import type { Aim } from '@shared/bookReader';
 import type { CardWay } from './home';
 import { setIntent, type Intent } from './intent';
 import { utilityView, type UtilityView } from './settings';
@@ -90,7 +91,7 @@ export function followWay(way: CardWay, target?: CompareTarget) {
 }
 
 export const openBookAt = (id: string, ayah: string) => goTo({ pathname: '/book', params: { id, ayah } });
-export const openBookPage = (id: string, printed: string) => goTo({ pathname: '/book', params: { id, printed } });
+export const openBookPage = (id: string, printed: string, aim: Aim = {}) => goTo({ pathname: '/book', params: { id, printed, ...aim } });
 
 let qiblaAsks = 0;
 let qiblaWaiting = false;

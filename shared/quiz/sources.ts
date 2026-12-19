@@ -7,7 +7,7 @@ import type { ReaderBookId } from '../bookReader';
 import type { Passage } from '../bookText';
 import { SOURCES } from '../sources';
 
-export type InBook = { book: ReaderBookId; printed: string };
+export type InBook = { book: ReaderBookId; printed: string; words?: string };
 
 export type QuizSource = { book: string; author?: string; at?: string; quote?: string; words?: Passage | readonly Passage[]; cited?: string; by?: string; url?: string; edition?: string; read?: InBook };
 

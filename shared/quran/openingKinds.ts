@@ -129,8 +129,12 @@ export const soleCard = (card: { kind: OpeningKindId }) => OPENING_CARDS.filter(
 
 export const inKind = (card: OpeningCard, kind: OpeningKindId) => card.kind === kind || card.rows.some(row => kindOf(row.surah) === kind);
 
+export const OPENING_UNTIL: Partial<Record<number, number>> = { 42: 3 };
+
 export function openingKeys(surah: number, words: (key: string) => string[]): string[] {
   if (surah === 1) return ['1:2'];
+  const until = OPENING_UNTIL[surah];
+  if (until) return Array.from({ length: until }, (_, i) => `${surah}:${i + 1}`);
   return words(`${surah}:1`).length <= 2 ? [`${surah}:1`, `${surah}:2`] : [`${surah}:1`];
 }
 
