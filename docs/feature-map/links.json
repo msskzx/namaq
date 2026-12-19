@@ -1123,7 +1123,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 539,
+  "line": 537,
   "owner": "TiePost",
   "key": "open",
   "label": "ارسم الصلة بين ‹› و‹›",
@@ -1137,7 +1137,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 541,
+  "line": 539,
   "owner": "TiePost",
   "key": "open",
   "label": "افتح التراجم",
@@ -1151,7 +1151,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 572,
+  "line": 570,
   "owner": "NamePost",
   "key": "open",
   "label": "افتح التراجم",
@@ -1165,7 +1165,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 573,
+  "line": 571,
   "owner": "NamePost",
   "key": "way",
   "label": "افتح ترجمة ‹›",
@@ -1179,7 +1179,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 602,
+  "line": 600,
   "owner": "LifePost",
   "key": "open",
   "label": null,
@@ -1193,7 +1193,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 603,
+  "line": 601,
   "owner": "LifePost",
   "key": "way",
   "label": "افتح ترجمة ‹›",
@@ -1207,7 +1207,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 617,
+  "line": 615,
   "owner": "NasabPost",
   "key": "open",
   "label": "افتح نسب ‹›",
@@ -1221,7 +1221,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 619,
+  "line": 617,
   "owner": "NasabPost",
   "key": "open",
   "label": null,
@@ -1235,7 +1235,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 633,
+  "line": 631,
   "owner": "TiesPost",
   "key": "open",
   "label": "افتح ‹›: ‹›",
@@ -1249,7 +1249,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 635,
+  "line": 633,
   "owner": "TiesPost",
   "key": "open",
   "label": null,
@@ -1263,7 +1263,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 639,
+  "line": 637,
   "owner": "TiesPost",
   "key": "onPick",
   "label": null,
@@ -1277,7 +1277,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 658,
+  "line": 656,
   "owner": "GroupPost",
   "key": "open",
   "label": "ارسم الصلة بينهم",
@@ -1291,7 +1291,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 660,
+  "line": 658,
   "owner": "GroupPost",
   "key": "open",
   "label": "افتح التراجم",
@@ -1305,7 +1305,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 679,
+  "line": 677,
   "owner": "LivesPost",
   "key": "open",
   "label": "قارن حياة ‹›",
@@ -1319,7 +1319,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 681,
+  "line": 679,
   "owner": "LivesPost",
   "key": "open",
   "label": "افتح التراجم",
@@ -1333,7 +1333,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 701,
+  "line": 699,
   "owner": "MeetPost",
   "key": "open",
   "label": "افتح النسب",
@@ -1347,7 +1347,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 706,
+  "line": 704,
   "owner": "MeetPost",
   "key": "open",
   "label": "افتح التراجم",
@@ -1361,7 +1361,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 730,
+  "line": 728,
   "owner": "RingPost",
   "key": "go",
   "label": null,
@@ -1375,7 +1375,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 744,
+  "line": 742,
   "owner": "RingPost",
   "key": "open",
   "label": null,
@@ -1389,7 +1389,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 745,
+  "line": 743,
   "owner": "RingPost",
   "key": "open",
   "label": "افتح التراجم",
@@ -1403,7 +1403,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 746,
+  "line": 744,
   "owner": "RingPost",
   "key": "open",
   "label": null,
@@ -1417,7 +1417,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 747,
+  "line": 745,
   "owner": "RingPost",
   "key": "open",
   "label": null,
@@ -1431,7 +1431,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 767,
+  "line": 765,
   "owner": "BattlePost",
   "key": "open",
   "label": "افتح الغزوات والمعارك",
@@ -1445,7 +1445,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 768,
+  "line": 766,
   "owner": "BattlePost",
   "key": "way",
   "label": "افتح ‹›",
@@ -1459,7 +1459,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 784,
+  "line": 782,
   "owner": "BattleYearPost",
   "key": "toYear",
   "label": null,
@@ -1473,7 +1473,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 788,
+  "line": 786,
   "owner": "BattleYearPost",
   "key": "open",
   "label": "افتح الغزوات والمعارك",
@@ -1487,7 +1487,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 798,
+  "line": 796,
   "owner": "BattleYearPost",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -1501,7 +1501,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 816,
+  "line": 814,
   "owner": "ArmiesPost",
   "key": "open",
   "label": "افتح الغزوات والمعارك",
@@ -1515,7 +1515,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 817,
+  "line": 815,
   "owner": "ArmiesPost",
   "key": "onPress",
   "label": "افتح الغزوات والمعارك",
@@ -1529,7 +1529,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 825,
+  "line": 823,
   "owner": "ArmiesPost",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -1543,7 +1543,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 843,
+  "line": 841,
   "owner": "HadithScenePost",
   "key": "open",
   "label": "افتح الحديث في ‹›",
@@ -1557,7 +1557,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 845,
+  "line": 843,
   "owner": "HadithScenePost",
   "key": "open",
   "label": "افتح الحديث",
@@ -1571,7 +1571,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 863,
+  "line": 861,
   "owner": "OpeningCardPost",
   "key": "open",
   "label": "افتح «‹›» في فواتح السور",
@@ -1585,7 +1585,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 865,
+  "line": 863,
   "owner": "OpeningCardPost",
   "key": "open",
   "label": "افتح فواتح السور",
@@ -1599,7 +1599,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 881,
+  "line": 879,
   "owner": "OathPost",
   "key": "open",
   "label": "افتح ‹› في الأقسام",
@@ -1613,7 +1613,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 883,
+  "line": 881,
   "owner": "OathPost",
   "key": "open",
   "label": "افتح الأقسام",
@@ -1627,7 +1627,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 898,
+  "line": 896,
   "owner": "SurahAimPost",
   "key": "open",
   "label": "افتح ترتيب السور",
@@ -1641,7 +1641,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 899,
+  "line": 897,
   "owner": "SurahAimPost",
   "key": "onPress",
   "label": "افتح سورة ‹› في ترتيب السور",
@@ -1655,7 +1655,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 902,
+  "line": 900,
   "owner": "SurahAimPost",
   "key": "onPress",
   "label": null,
@@ -1669,7 +1669,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 912,
+  "line": 910,
   "owner": "SurahLinkPost",
   "key": "open",
   "label": "افتح ترتيب السور",
@@ -1683,7 +1683,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 913,
+  "line": 911,
   "owner": "SurahLinkPost",
   "key": "onPress",
   "label": "افتح ‹› و‹› في ترتيب السور",
@@ -1697,7 +1697,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 916,
+  "line": 914,
   "owner": "SurahLinkPost",
   "key": "onPress",
   "label": null,
@@ -1711,7 +1711,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 919,
+  "line": 917,
   "owner": "SurahLinkPost",
   "key": "onOpen",
   "label": null,
@@ -1725,7 +1725,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 932,
+  "line": 930,
   "owner": "SurahTopicsPost",
   "key": "onPress",
   "label": "‹›:1",
@@ -1739,7 +1739,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 935,
+  "line": 933,
   "owner": "SurahTopicsPost",
   "key": "onJump",
   "label": "‹›:‹›",
@@ -1753,7 +1753,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 947,
+  "line": 945,
   "owner": "EventPost",
   "key": "open",
   "label": "افتح ‹› في القصة",
@@ -1767,7 +1767,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 949,
+  "line": 947,
   "owner": "EventPost",
   "key": "open",
   "label": "افتح قصص الأنبياء",
@@ -1781,7 +1781,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 976,
+  "line": 974,
   "owner": "TreeFeedPost",
   "key": "open",
   "label": "افتح متشابهات القرآن",
@@ -1794,7 +1794,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 982,
+  "line": 980,
   "owner": "SavedAyahPost",
   "key": "onPress",
   "label": "افتح المحفوظات",
@@ -1807,7 +1807,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 983,
+  "line": 981,
   "owner": "SavedAyahPost",
   "key": "way",
   "label": "افتح صفحة الآية",
@@ -1820,7 +1820,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1009,
+  "line": 1007,
   "owner": "StoryPost",
   "key": "open",
   "label": null,
@@ -1834,7 +1834,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1011,
+  "line": 1009,
   "owner": "StoryPost",
   "key": "open",
   "label": "افتح قصص الأنبياء",
@@ -1848,7 +1848,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1030,
+  "line": 1028,
   "owner": "JuzPost",
   "key": "open",
   "label": "اقرأ ‹›، جزء اليوم",
@@ -1861,7 +1861,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1033,
+  "line": 1031,
   "owner": "JuzPost",
   "key": "open",
   "label": "افتح القرآن",
@@ -1874,7 +1874,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1056,
+  "line": 1054,
   "owner": "KahfPost",
   "key": "read",
   "label": "اقرأ سورة الكهف",
@@ -1887,7 +1887,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1062,
+  "line": 1060,
   "owner": "KahfPost",
   "key": "open",
   "label": "افتح القرآن",
@@ -1900,7 +1900,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1073,
+  "line": 1071,
   "owner": "KahfPost",
   "key": "onPress",
   "label": null,
@@ -1913,7 +1913,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1091,
+  "line": 1089,
   "owner": "PrayerPost",
   "key": "open",
   "label": "افتح مواقيت الصلاة",
@@ -1926,7 +1926,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1094,
+  "line": 1092,
   "owner": "PrayerPost",
   "key": "onPress",
   "label": "مواقيت الصلاة",
@@ -1939,7 +1939,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1095,
+  "line": 1093,
   "owner": "PrayerPost",
   "key": "onPress",
   "label": "القبلة",
@@ -1952,7 +1952,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1145,
+  "line": 1143,
   "owner": "BooksPost",
   "key": "onPress",
   "label": "افتح المكتبة",
@@ -1965,7 +1965,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1148,
+  "line": 1146,
   "owner": "BooksPost",
   "key": "onPress",
   "label": null,
@@ -1978,23 +1978,23 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1159,
+  "owner": "ScenePost",
+  "key": "onPress",
+  "label": "افتح المشاهد",
+  "how": "goTo",
+  "route": "/scenes",
+  "opens": "مشاهد",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
   "line": 1161,
   "owner": "ScenePost",
   "key": "onPress",
-  "label": "افتح المشاهد",
-  "how": "goTo",
-  "route": "/scenes",
-  "opens": "مشاهد",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
-  "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1163,
-  "owner": "ScenePost",
-  "key": "onPress",
   "label": null,
   "how": "push",
   "route": "/scene",
@@ -2006,7 +2006,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1168,
+  "line": 1166,
   "owner": "ScenePost",
   "key": "onPress",
   "label": "افتح المشاهد",
@@ -2020,7 +2020,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1171,
+  "line": 1169,
   "owner": "ScenePost",
   "key": "onPress",
   "label": null,
@@ -2034,7 +2034,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1182,
+  "line": 1180,
   "owner": "SiraPost",
   "key": "open",
   "label": "افتح قصص السيرة",
@@ -2048,7 +2048,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1183,
+  "line": 1181,
   "owner": "SiraPost",
   "key": "way",
   "label": "افتح ‹›",
@@ -2062,7 +2062,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1218,
+  "line": 1216,
   "owner": "RajabPost",
   "key": "open",
   "label": "افتح ‹›",
@@ -2076,13 +2076,27 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1220,
+  "line": 1218,
   "owner": "RajabPost",
   "key": "open",
   "label": null,
   "how": "goTo",
   "route": "/hadith-book",
   "opens": "كتاب الحديث",
+  "on": [
+   "الرئيسية",
+   "مدونتي"
+  ]
+ },
+ {
+  "file": "mobile/src/components/HomeFeed.tsx",
+  "line": 1231,
+  "owner": "HadithPost",
+  "key": "open",
+  "label": "افتح ‹›",
+  "how": "goTo",
+  "route": "/hadith-forty",
+  "opens": "حديث الأربعين",
   "on": [
    "الرئيسية",
    "مدونتي"
@@ -2093,20 +2107,6 @@
   "line": 1233,
   "owner": "HadithPost",
   "key": "open",
-  "label": "افتح ‹›",
-  "how": "goTo",
-  "route": "/hadith-forty",
-  "opens": "حديث الأربعين",
-  "on": [
-   "الرئيسية",
-   "مدونتي"
-  ]
- },
- {
-  "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1235,
-  "owner": "HadithPost",
-  "key": "open",
   "label": null,
   "how": "goTo",
   "route": "/hadith-book",
@@ -2118,7 +2118,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1253,
+  "line": 1251,
   "owner": "SahihPost",
   "key": "open",
   "label": "افتح ‹› ‹›",
@@ -2132,7 +2132,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1256,
+  "line": 1254,
   "owner": "SahihPost",
   "key": "open",
   "label": "افتح ‹›",
@@ -2146,7 +2146,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1272,
+  "line": 1270,
   "owner": "RecordedPost",
   "key": "open",
   "label": "افتح ‹›",
@@ -2160,7 +2160,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1275,
+  "line": 1273,
   "owner": "RecordedPost",
   "key": "open",
   "label": null,
@@ -2174,7 +2174,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1302,
+  "line": 1300,
   "owner": "TermPost",
   "key": "open",
   "label": "‹›: تعريفه وأمثلته",
@@ -2188,7 +2188,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1304,
+  "line": 1302,
   "owner": "TermPost",
   "key": "open",
   "label": "افتح مصطلحات البلاغة",
@@ -2202,7 +2202,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1330,
+  "line": 1328,
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح صفحة الآية",
@@ -2216,7 +2216,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1330,
+  "line": 1328,
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح صفحة الآية",
@@ -2230,7 +2230,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1332,
+  "line": 1330,
   "owner": "GharibPost",
   "key": "open",
   "label": "افتح غريب القرآن",
@@ -2244,7 +2244,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1354,
+  "line": 1352,
   "owner": "LexiconPost",
   "key": "read",
   "label": "افتح المادة",
@@ -2258,7 +2258,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1356,
+  "line": 1354,
   "owner": "LexiconPost",
   "key": "open",
   "label": "افتح المعجم",
@@ -2272,7 +2272,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1376,
+  "line": 1374,
   "owner": "TuhfaPost",
   "key": "read",
   "label": "افتح المنظومة",
@@ -2286,7 +2286,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1378,
+  "line": 1376,
   "owner": "TuhfaPost",
   "key": "open",
   "label": "افتح تحفة الأطفال",
@@ -2300,7 +2300,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1400,
+  "line": 1398,
   "owner": "MomentPost",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -2314,7 +2314,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1401,
+  "line": 1399,
   "owner": "MomentPost",
   "key": "way",
   "label": "افتح ‹›",
@@ -2328,7 +2328,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1444,
+  "line": 1442,
   "owner": "NOTE_TOPICS",
   "key": "tafsir",
   "label": "افتح تفسير السعدي",
@@ -2342,7 +2342,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1445,
+  "line": 1443,
   "owner": "NOTE_TOPICS",
   "key": "balagha",
   "label": "افتح مصطلحات البلاغة",
@@ -2356,7 +2356,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1446,
+  "line": 1444,
   "owner": "NOTE_TOPICS",
   "key": "irab",
   "label": "افتح المكتبة",
@@ -2370,7 +2370,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1447,
+  "line": 1445,
   "owner": "NOTE_TOPICS",
   "key": "qiraat",
   "label": "افتح القراءات",
@@ -2384,7 +2384,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1460,
+  "line": 1458,
   "owner": "AyahNotePost",
   "key": "show",
   "label": "افتح صفحة الآية، ‹›",
@@ -2398,7 +2398,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1496,
+  "line": 1494,
   "owner": "HadithTermPost",
   "key": "onPress",
   "label": null,
@@ -2412,7 +2412,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1496,
+  "line": 1494,
   "owner": "HadithTermPost",
   "key": "open",
   "label": "افتح مصطلحات الحديث",
@@ -2426,7 +2426,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1497,
+  "line": 1495,
   "owner": "HadithTermPost",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -2440,7 +2440,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1510,
+  "line": 1508,
   "owner": "DhikrPost",
   "key": "open",
   "label": "افتح الذكر في الأذكار",
@@ -2454,7 +2454,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1512,
+  "line": 1510,
   "owner": "DhikrPost",
   "key": "onPress",
   "label": "افتح الأذكار",
@@ -2468,7 +2468,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1653,
+  "line": 1651,
   "owner": "SavedPersonPost",
   "key": "open",
   "label": "افتح التراجم",
@@ -2482,7 +2482,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1654,
+  "line": 1652,
   "owner": "SavedPersonPost",
   "key": "way",
   "label": "افتح ترجمة ‹›",
@@ -2496,7 +2496,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1663,
+  "line": 1661,
   "owner": "SavedMukhtarPost",
   "key": "onPress",
   "label": null,
@@ -2510,7 +2510,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1663,
+  "line": 1661,
   "owner": "SavedMukhtarPost",
   "key": "open",
   "label": "افتح المعجم",
@@ -2524,7 +2524,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1664,
+  "line": 1662,
   "owner": "SavedMukhtarPost",
   "key": "onPress",
   "label": "افتح المادة",
@@ -2538,7 +2538,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1674,
+  "line": 1672,
   "owner": "SavedMaqayisPost",
   "key": "open",
   "label": "افتح المعجم",
@@ -2552,7 +2552,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1689,
+  "line": 1687,
   "owner": "SavedMufradatPost",
   "key": "open",
   "label": "افتح غريب القرآن",
@@ -2566,7 +2566,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1700,
+  "line": 1698,
   "owner": "SavedExamplePost",
   "key": "open",
   "label": "افتح مصطلحات البلاغة",
@@ -2580,7 +2580,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1701,
+  "line": 1699,
   "owner": "SavedExamplePost",
   "key": "onPress",
   "label": "‹›: تعريفه وأمثلته",
@@ -2594,7 +2594,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1706,
+  "line": 1704,
   "owner": "SavedExamplePost",
   "key": "onPress",
   "label": null,
@@ -2608,7 +2608,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1719,
+  "line": 1717,
   "owner": "SavedTuhfaPartPost",
   "key": "read",
   "label": "افتح المنظومة",
@@ -2622,7 +2622,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1721,
+  "line": 1719,
   "owner": "SavedTuhfaPartPost",
   "key": "open",
   "label": "افتح تحفة الأطفال",
@@ -2636,7 +2636,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1736,
+  "line": 1734,
   "owner": "SavedParagraphPost",
   "key": "onPress",
   "label": null,
@@ -2650,7 +2650,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1737,
+  "line": 1735,
   "owner": "SavedParagraphPost",
   "key": "onPress",
   "label": "افتح الفقرة في ‹›",
@@ -2664,7 +2664,7 @@
  },
  {
   "file": "mobile/src/components/HomeFeed.tsx",
-  "line": 1890,
+  "line": 1888,
   "owner": "Feed",
   "key": "review",
   "label": null,
@@ -4305,7 +4305,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 126,
+  "line": 127,
   "owner": "BookReader",
   "key": "openAyah",
   "label": "‹›:‹›",
@@ -4946,7 +4946,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 48,
+  "line": 50,
   "owner": "OathCard",
   "key": "onPress",
   "label": null,
@@ -4959,7 +4959,7 @@
  },
  {
   "file": "mobile/src/screens/oaths.tsx",
-  "line": 53,
+  "line": 55,
   "owner": "OathCard",
   "key": "onPress",
   "label": "افتح ‹› في المصحف",

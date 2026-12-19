@@ -25,6 +25,8 @@ import Chip from '@/ui/Chip';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useLater } from '@/lib/hooks/useLater';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import Animated from 'react-native-reanimated';
+import { useSwitchIn } from '@/ui/switchIn';
 
 const KINDS: { kind: OathKind; label: string }[] = [{ kind: 'allah', label: 'أقسم الله' }, { kind: 'others', label: 'أقسم غيره' }];
 const BUILT = { allah: buildOaths('allah', ayahMushafWords), others: buildOaths('others', ayahMushafWords) };
@@ -72,6 +74,7 @@ export default function OathsScreen() {
   const [query, setQuery] = useState('');
   const typed = useDeferredValue(query);
   const rows = useMemo(() => rowsOf(kind, by, typed), [kind, by, typed]);
+  const switchIn = useSwitchIn(kind, KINDS.map(option => option.kind));
   const reached = useRef<string | undefined>(undefined);
   const atRow = at && !typed.trim() ? rows.findIndex(row => 'oath' in row && row.oath.id === at) : -1;
   const later = useLater();
@@ -88,7 +91,7 @@ export default function OathsScreen() {
       <UnderBar onHeight={setUnder} style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
         <Tabs options={KINDS.map(option => ({ key: option.kind, label: option.label }))} value={kind} onChange={pick} palette={palette} fill />
       </UnderBar>
-      <FlatList ref={list} data={rows} keyExtractor={row => ('head' in row ? row.head.on : row.oath.id)} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
+      <FlatList ref={list} data={rows} keyExtractor={row => `${kind}|${'head' in row ? row.head.on : row.oath.id}`} onScroll={event => { top.current = event.nativeEvent.contentOffset.y; shrink(event); }} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: topSpace + 2, paddingBottom: bottom, gap: 10 }}
         ListEmptyComponent={<Empty text="لا قسم فيه هذه الكلمات" palette={palette} />}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
@@ -110,12 +113,12 @@ export default function OathsScreen() {
             )}
           </View>
         }
-        renderItem={({ item }) => ('head' in item ? (
+        renderItem={({ item }) => <Animated.View entering={switchIn}>{'head' in item ? (
           <View style={{ paddingTop: 8, gap: 2 }}>
             <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: palette.ink }}>{item.head.title}</Text>
             <SourceLine sources={[{ line: citesOf(sectionQuotes(item.head)), quotes: sectionQuotes(item.head) }]} palette={palette} />
           </View>
-        ) : <OathCard oath={item.oath} palette={palette} />)} />
+        ) : <OathCard oath={item.oath} palette={palette} />}</Animated.View>} />
     </View>
   );
 }
