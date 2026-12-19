@@ -67,6 +67,7 @@
     "hadith:witness-diff": "tsx scripts/hadith/witnessDiff.ts",
     "people:identity": "tsx scripts/people/newIdentities.ts",
     "model:check": "tsx scripts/model/check.ts",
+    "data:legacy": "tsx scripts/data/legacy.ts",
     "data:check": "node --disable-warning=ExperimentalWarning --import tsx scripts/data/check.ts",
     "model:coverage": "tsx scripts/model/coverage.ts",
     "model:app-hadith": "tsx scripts/model/buildAppHadith.ts",

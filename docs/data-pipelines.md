@@ -353,6 +353,15 @@ the books name only in passing, such as kin; see docs/person-identity.md, "Not y
 adding that person's record, which waits for data work to resume. `src/lib/model/database.test.ts` runs the same
 check in the tests, so CI runs it with `npm test`.
 
+**Values with no source** are counted per family in `data/legacy-counts.json` (`npm run data:legacy`,
+`scripts/data/legacy.ts`; data plan step 2). The families: catalog battle, event and utterance values still marked
+`legacy-unreviewed` (the same values `npm run catalog:ledger` lists), model assertions with status `LEGACY`, person
+records whose sex has no source, and the prophet stories' events, which are our own annotation with no named source
+yet. `scripts/data/legacy.test.ts` fails when a family grows (give the new value a source instead) and when one falls
+without the file being lowered, so the counts only shrink: after adding sources, `npm run data:legacy -- --shrink`
+writes the lower numbers. On 2026-12-19: 114 battle values, 22 event values, 0 utterance values, 1 LEGACY assertion,
+536 person sex values, 313 prophet story events.
+
 `model:check` also fails a `REVEALED_ABOUT` or `ABOUT_AYAH` tie whose ayah is not `surah:ayah` of the mushaf (the surah's count in `shared/data/quran/surahs.json`); all 54 ties passed when it was added (2026-12-12).
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
