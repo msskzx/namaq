@@ -85,8 +85,9 @@ import LifeColumns from './LifeColumns';
 import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, meetSources, meetTies, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import type { Tie } from '@shared/tarajimGraph';
-import BattleMap from './battles/BattleMap';
-import { atlasPins, layerBox, layerOf } from '@shared/battles/atlas';
+import BattleMap, { FEED_MAP_ASPECT, type MapPlace } from './battles/BattleMap';
+import { PLACES } from '@shared/battles/places';
+import { atlasPins, layerOf } from '@shared/battles/atlas';
 import { BATTLES, battleOf } from '@/lib/battles';
 import { DrawnReport } from './HadithScene';
 import IsnadText from '@/ui/IsnadText';
@@ -773,6 +774,11 @@ function BattlePost({ slug, palette }: { slug: string; palette: Palette }) {
   );
 }
 
+const yearFrame = (places: readonly MapPlace[], life: boolean) => {
+  const lit = places.filter(place => place.look !== 'quiet');
+  return [...(lit.length ? lit : places).map(place => place.at), ...(life ? [PLACES.madinah.at] : [])];
+};
+
 function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
   const width = usePageWidth();
   const year = Number(id);
@@ -789,7 +795,7 @@ function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
       <View style={{ paddingTop: 14, paddingHorizontal: PAGE_GUTTER }}>
         <BattleYears columns={slice.columns} lit={year} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onYear={toYear} />
       </View>
-      {places.length ? <OpenPart onPress={() => toYear(year)} hint={`يفتح ${yearTitle(year)} في الغزوات والمعارك`}><BattleMap places={places} box={layer === 'life' ? layerBox(BATTLES, 'life') : undefined} palette={palette} /></OpenPart> : null}
+      {places.length ? <OpenPart onPress={() => toYear(year)} hint={`يفتح ${yearTitle(year)} في الغزوات والمعارك`}><BattleMap places={places} frame={yearFrame(places, layer === 'life')} aspect={FEED_MAP_ASPECT} palette={palette} /></OpenPart> : null}
       <View style={{ paddingBottom: 14, paddingHorizontal: PAGE_GUTTER, gap: 6 }}>
         {slice.battles.map(battle => (
           <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}

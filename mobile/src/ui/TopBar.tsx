@@ -26,8 +26,9 @@ export function useTopBarSpace() {
 const SIDE = 54;
 const NAMED_SIDE = 64;
 
-export default function TopBar({ children, middle, away: putAway = false, onSettings, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search, below }: { children?: React.ReactNode;
+export default function TopBar({ children, middle, away: putAway = false, onSettings, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search, below, end }: { children?: React.ReactNode;
   below?: React.ReactNode;
+  end?: React.ReactNode;
   away?: boolean;
   middle?: React.ReactNode;
   onSettings?: () => void; pinned?: boolean; center?: boolean;
@@ -75,6 +76,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
           </View>}
           {center ? null : children}
         </View>
+        {end}
         {quiz && <IconButton name="الاختبار" Icon={Feather} label="عُد إلى الاختبار" tone="ink" onPress={() => goTo(quiz)} />}
         {help && <IconButton name="مساعدة" Icon={CircleHelp} label="مساعدة" onPress={help} />}
         {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
