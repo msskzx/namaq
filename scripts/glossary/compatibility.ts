@@ -22,8 +22,8 @@ export function checkBaseline(entries: Definition[]) {
   for (const id of entities) if (!entries.some(d=>d.id===id && d.kind==='entity')) throw new Error('missing entity '+id);
 }
 
-const rules = new Map<string,{target:string;direction:'forward'|'reverse';note:string}>();
-function map(labels:string,target:string,note='',direction:'forward'|'reverse'='forward') {
+const rules = new Map<string,{target:string;direction:'forward'|'reverse'|'review';note:string}>();
+function map(labels:string,target:string,note='',direction:'forward'|'reverse'|'review'='forward') {
   for (const key of labels.split(' ')) rules.set(key,{target,direction,note});
 }
 map('FATHER MOTHER','CHILD_OF','Parent is the recorded subject','reverse');
@@ -35,7 +35,7 @@ map('MILK_BROTHER','MILK_SIBLING_OF');
 map('MAWLA','MAWLA_OF','Confirm client and patron roles');
 map('PATRON','MAWLA_OF','Confirm the client independently','reverse');
 map('ANSWERED_CALL_OF','CALLED_TO_ISLAM','Require a stated invitation and preserve the response','reverse');
-map('FATHER_IN_LAW GRANDSON MATERNAL_UNCLE PATERNAL_NEPHEW PATERNAL_UNCLE','KIN_OF','Retain the precise directed term. Do not invent intermediate ties');
+map('FATHER_IN_LAW GRANDSON MATERNAL_UNCLE PATERNAL_NEPHEW PATERNAL_UNCLE','KIN_OF','Check who bears the term in each passage. Preserve the wording without inventing intermediate ties','review');
 map('HOLDS_TITLE','title','Classified title reference on the person');
 for (const id of ['ABSENT_FROM','PARTICIPATED_IN','INVOLVED_IN','COMPANION_OF','PACT_BROTHER','PATERNAL_COUSIN']) map(id,id);
 
@@ -88,6 +88,7 @@ export async function report() {
   lines.push('', 'Stories use EVENT with attributed reports. NARRATOR is a role of PERSON. LEXICON_ENTRY and TRIBE need independent attestations. Books and editions identify the source. UI labels for inverse ties and derived paths do not supply testimony.', '',
     '## Historical relationships','',
     'The '+relationships.length+' claims use '+total+' labels. Direction is relative to the original subject. BATTLE specializes EVENT. Each line counts batch claims, including repeated claims. Read each passage and verify both endpoints before accepting even a forward mapping.', '',
+    'Extended kin terms need case-by-case direction. For example, the uncle in prophet/uncle-abu-talib is the object. In hamzah/uncle-prophet the uncle is the subject.', '',
     'Source | Endpoints | Count | Target | Direction | Review','--- | --- | ---: | --- | --- | ---');
   const groups = new Map<string,number>();
   for (const {key,label,subject,object} of relationships) {
@@ -96,7 +97,8 @@ export async function report() {
     const {target,direction,note} = exception
       ? {target:'Hold',direction:'Review',note:key+' records a command appointment. Do not reverse this into attendance'}
       : guideFor(entries,label,subject,object);
-    const line = [label,ends,target,direction,note].join(' | ');
+    const detail = target==='KIN_OF' ? key+' — '+note : note;
+    const line = [label,ends,target,direction,detail].join(' | ');
     groups.set(line,(groups.get(line)??0)+1);
   }
   for (const [line,count] of [...groups].sort()) {
@@ -104,7 +106,7 @@ export async function report() {
     cells.splice(2,0,String(count));
     lines.push(cells.join(' | ').trimEnd());
   }
-  lines.push('','## Historical fields','','Field | Count | Reading or retention rule','--- | ---: | ---');
+  lines.push('','## Historical fields','','A claim supporting both a field and a relationship counts in both tables.','', 'Field | Count | Reading or retention rule','--- | ---: | ---');
   for (const row of rows.filter(r=>r.kind==='legacy' && r.id.startsWith('field/'))) {
     const key=row.id.slice(6);
     const rule=fields.get(key);

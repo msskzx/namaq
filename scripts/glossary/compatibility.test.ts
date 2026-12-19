@@ -20,5 +20,7 @@ it('protects the earlier model including unused predicates and domain endpoints'
 it('audits all live labels, directions and field dispositions reproducibly',async()=>{
   const text = await report();
   expect(text).toContain('mutah/zayd-command');
+  for (const key of ['prophet/uncle-abu-talib','jabr-ibn-atik-siyar/paternal-uncle-harith','al-abbas-ibn-abd-al-muttalib-siyar11/nephew-aqil'])
+    expect(text).toContain('KIN_OF | review | '+key);
   expect(text).toBe(readFileSync('docs/plans/knowledge-graph/compatibility.md','utf8'));
 },60000);

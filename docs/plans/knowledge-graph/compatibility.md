@@ -28,6 +28,8 @@ Stories use EVENT with attributed reports. NARRATOR is a role of PERSON. LEXICON
 
 The 548 claims use 25 labels. Direction is relative to the original subject. BATTLE specializes EVENT. Each line counts batch claims, including repeated claims. Read each passage and verify both endpoints before accepting even a forward mapping.
 
+Extended kin terms need case-by-case direction. For example, the uncle in prophet/uncle-abu-talib is the object. In hamzah/uncle-prophet the uncle is the subject.
+
 Source | Endpoints | Count | Target | Direction | Review
 --- | --- | ---: | --- | --- | ---
 ABSENT_FROM | PERSON → BATTLE | 14 | ABSENT_FROM | forward |
@@ -36,13 +38,14 @@ BROTHER | PERSON → PERSON | 7 | SIBLING_OF | forward | Keep unspecified unless
 COMPANION_OF | PERSON → PERSON | 8 | COMPANION_OF | forward |
 DAUGHTER | PERSON → PERSON | 17 | CHILD_OF | forward |
 FATHER | PERSON → PERSON | 19 | CHILD_OF | reverse | Parent is the recorded subject
-FATHER_IN_LAW | PERSON → PERSON | 1 | KIN_OF | forward | Retain the precise directed term. Do not invent intermediate ties
-GRANDSON | PERSON → PERSON | 1 | KIN_OF | forward | Retain the precise directed term. Do not invent intermediate ties
+FATHER_IN_LAW | PERSON → PERSON | 1 | KIN_OF | review | abu-sufyan-ibn-harb-siyar13/father-in-law — Check who bears the term in each passage. Preserve the wording without inventing intermediate ties
+GRANDSON | PERSON → PERSON | 1 | KIN_OF | review | prophet/grandfather — Check who bears the term in each passage. Preserve the wording without inventing intermediate ties
 HALF_BROTHER | PERSON → PERSON | 17 | SIBLING_OF | forward | Retain the explicit side in evidence. Silence about a parent is insufficient
 HOLDS_TITLE | PERSON → TITLE | 5 | title | forward | Classified title reference on the person
 HUSBAND | PERSON → PERSON | 22 | MARRIED | forward |
 INVOLVED_IN | PERSON → EVENT | 97 | INVOLVED_IN | forward |
-MATERNAL_UNCLE | PERSON → PERSON | 2 | KIN_OF | forward | Retain the precise directed term. Do not invent intermediate ties
+MATERNAL_UNCLE | PERSON → PERSON | 1 | KIN_OF | review | abu-bardah-ibn-niyar-siyar13/maternalUncle — Check who bears the term in each passage. Preserve the wording without inventing intermediate ties
+MATERNAL_UNCLE | PERSON → PERSON | 1 | KIN_OF | review | saad/maternal-uncle-of-prophet — Check who bears the term in each passage. Preserve the wording without inventing intermediate ties
 MAWLA | PERSON → PERSON | 1 | MAWLA_OF | forward | Confirm client and patron roles
 MILK_BROTHER | PERSON → PERSON | 3 | MILK_SIBLING_OF | forward |
 MOTHER | PERSON → PERSON | 2 | CHILD_OF | reverse | Parent is the recorded subject
@@ -51,14 +54,19 @@ PARTICIPATED_IN | BATTLE → PERSON | 1 | Hold | Review | mutah/zayd-command rec
 PARTICIPATED_IN | PERSON → BATTLE | 196 | PARTICIPATED_IN | forward |
 PARTICIPATED_IN | PERSON → EVENT | 3 | PARTICIPATED_IN | forward |
 PATERNAL_COUSIN | PERSON → PERSON | 4 | PATERNAL_COUSIN | forward |
-PATERNAL_NEPHEW | PERSON → PERSON | 1 | KIN_OF | forward | Retain the precise directed term. Do not invent intermediate ties
-PATERNAL_UNCLE | PERSON → PERSON | 4 | KIN_OF | forward | Retain the precise directed term. Do not invent intermediate ties
+PATERNAL_NEPHEW | PERSON → PERSON | 1 | KIN_OF | review | prophet/uncle-abu-talib — Check who bears the term in each passage. Preserve the wording without inventing intermediate ties
+PATERNAL_UNCLE | PERSON → PERSON | 1 | KIN_OF | review | al-abbas-ibn-abd-al-muttalib-siyar11/nephew-aqil — Check who bears the term in each passage. Preserve the wording without inventing intermediate ties
+PATERNAL_UNCLE | PERSON → PERSON | 1 | KIN_OF | review | hamzah/uncle-prophet — Check who bears the term in each passage. Preserve the wording without inventing intermediate ties
+PATERNAL_UNCLE | PERSON → PERSON | 1 | KIN_OF | review | jabr-ibn-atik-siyar/paternal-uncle-harith — Check who bears the term in each passage. Preserve the wording without inventing intermediate ties
+PATERNAL_UNCLE | PERSON → PERSON | 1 | KIN_OF | review | waraqah/uncle-khadijah — Check who bears the term in each passage. Preserve the wording without inventing intermediate ties
 PATRON | PERSON → PERSON | 1 | MAWLA_OF | reverse | Confirm the client independently
 SISTER | PERSON → PERSON | 3 | SIBLING_OF | forward | Keep unspecified unless the text specifies shared parents
 SON | PERSON → PERSON | 76 | CHILD_OF | forward |
 WIFE | PERSON → PERSON | 25 | MARRIED | forward |
 
 ## Historical fields
+
+A claim supporting both a field and a relationship counts in both tables.
 
 Field | Count | Reading or retention rule
 --- | ---: | ---
@@ -68,7 +76,7 @@ birthYearHijri | 1 | born.year
 deathYearHijri | 71 | died.year
 description | 11 | Keep narrative with its attribution
 engagement | 9 | Keep the catalog engagement category
-fullName | 101 | name.full
+fullName | 102 | name.full
 hijriYear | 18 | Keep the cited event date. Check the actual subject before interpreting the year
 kunya | 53 | name.kunya
 location | 2 | TOOK_PLACE_AT
@@ -79,7 +87,7 @@ nonMuslimDeathCount | 2 | Keep cited battle statistics. Check scope even for per
 nonMuslimForceCount | 5 | Keep cited battle statistics. Check scope even for person records
 placeOfDeathArabic | 38 | died.place
 sex | 69 | sex
-titles | 79 | title
+titles | 81 | title
 tribalAffiliation | 21 | AFFILIATED_WITH
 utterance | 43 | UTTERANCE
 virtues | 136 | virtue

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { audit, inventory } from './inventory';
+import { audit, claimLabels, inventory } from './inventory';
 
 describe('graph inventory', () => {
+  it('counts both uses when one passage supports a title and a relationship', () => {
+    expect(claimLabels({field:'titles',relationshipType:'HOLDS_TITLE'})).toEqual(['relation/HOLDS_TITLE','field/titles']);
+    expect(()=>claimLabels({})).toThrow(/without a field/);
+  });
   it('reports missing dispositions and orphan outputs with owners', () => {
     expect(audit(['UNMAPPED'], { example: { outputs: { 'missing.json': 'sha' } } })).toEqual([
       'src/lib/model/types.ts UNMAPPED', 'example missing.json',

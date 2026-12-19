@@ -40,6 +40,14 @@ function read(path: string) {
   return JSON.parse(readFileSync(path,'utf8'));
 }
 
+export function claimLabels(claim: {relationshipType?:string;field?:string}) {
+  const labels = [];
+  if (claim.relationshipType) labels.push('relation/'+claim.relationshipType);
+  if (claim.field) labels.push('field/'+claim.field);
+  if (!labels.length) throw new Error('claim without a field or relationship');
+  return labels;
+}
+
 export async function inventory() {
   const folders = loadModel('.');
   const units = folders.flatMap(f => f.units);
@@ -125,7 +133,7 @@ export async function inventory() {
     ['Cited orderings',data.orderings?.length??0,'BEFORE'],
   ];
   const summary = {units:units.length,assertions:assertions.length,links};
-  const labels = claims.map(c => c.relationshipType ? 'relation/'+c.relationshipType : 'field/'+(c.field ?? '(no field)'));
+  const labels = claims.flatMap(claimLabels);
   for (const id of [...new Set(labels)].sort()) add(id,'legacy','history','data/history/batches',
     labels.filter(label => label === id).length,'read before migration','claim citations','0011');
   for (const [id, domain, source] of [
