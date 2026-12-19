@@ -43,3 +43,25 @@ The five sourced ties reuse the old location claims. Their refs are the same as 
 - al-Bukhari's chapter entries left unmatched: «حارثة بن الربيع» (the entry's own alias «حارثة بن سراقة» matches),
   سعد بن خولة، ظهير بن رافع، عاصم بن ثابت، عتبان بن مالك، مالك بن ربيعة أبو أسيد (split by our comma rule)، مرارة بن
   الربيع، هلال بن أمية: no record, or a record the entry can't be told apart from.
+
+## Disputed attendances kept off the rosters (owner card, 2026-12-19: keep off and list)
+
+The person page shows each with its dispute; the battle roster does not. The model marks these `DISPUTED`:
+
+- غزوة بدر: خزيمة بن ثابت
+- غزوة بدر: معيقيب بن أبي فاطمة الدوسي
+- غزوة بدر: أبو واقد الليثي
+- غزوة بدر: رفاعة بن الحارث
+- غزوة بدر: عبد الله بن زيد النجاري
+- غزوة بدر: عمرو بن عبسة
+- غزوة بدر: شداد بن أوس
+- غزوة بدر: جابر بن عبد الله
+- غزوة أحد: فضالة بن عبيد
+- غزوة خيبر: أبو هريرة
+- غزوة خيبر: أبو موسى الأشعري
+- غزوة مؤتة: أسامة بن زيد
+- معركة أجنادين: عكرمة بن أبي جهل
+- معركة اليرموك: خالد بن سعيد
+- معركة اليرموك: أبان بن سعيد
+- معركة اليرموك: عكرمة بن أبي جهل
+- معركة صفين: أبو الهيثم بن التيهان
