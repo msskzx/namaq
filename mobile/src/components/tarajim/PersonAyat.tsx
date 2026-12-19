@@ -13,9 +13,8 @@ import { SharedCard } from '@/ui/CardShare';
 import { sourcesOf } from '@/ui/SourceLine';
 import SahihSaying from '@/components/SahihSaying';
 import LitAyat from '@/components/quran/text/LitAyat';
-import AyahFlow, { AyahWords } from '@/components/quran/text/AyahFlow';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
-import { ayahMushafTokens, ayahMushafWords, HIZB_MARK } from '@/lib/mushaf';
+import { ayahMushafWords } from '@/lib/mushaf';
 import { storyAyatOf } from '@/lib/links';
 import { openAyahPage } from '@/lib/ways';
 import { personName } from '@/lib/tarajim';
@@ -23,8 +22,6 @@ import type { Palette } from '@/lib/theme';
 
 type Told = ReturnType<typeof storyAyatOf>[number];
 export type PersonAyahItem = AyahGroup & { told?: Told };
-
-const PLACE_WIDTH = 72;
 
 const ayahOrder = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
 
@@ -57,9 +54,7 @@ function runsOf(keys: string[]): Run[] {
 
 const span = ([, first, last]: Run) => `${num(first)}${last > first ? `–${num(last)}` : ''}`;
 
-const runsName = (runs: Run[]) => runs.map((run, i) => `${i && runs[i - 1][0] === run[0] ? '' : `${surahName(run[0])} `}${span(run)}`).join('، ');
-
-export const ayatName = (keys: string[]) => runsName(runsOf(keys));
+export const ayatName = (keys: string[]) => runsOf(keys).map((run, i, runs) => `${i && runs[i - 1][0] === run[0] ? '' : `${surahName(run[0])} `}${span(run)}`).join('، ');
 
 const itemLine = (item: PersonAyahItem, mark?: string) => [ayatName(item.keys), item.told?.story.name, mark].filter(Boolean).join(' · ');
 
@@ -68,26 +63,25 @@ export function AyatIndex({ items, palette, revealedMark, onOpen }: { items: Per
   return <>{items.map((item, i) => {
     const key = item.keys[0];
     const id = [item.told?.story.slug, ...item.keys].join(' ');
-    const tokens = ayahMushafTokens(key);
-    const [first, ...rest] = runsOf(item.keys);
-    const tag = [rest.length ? `و${runsName(rest)}` : '', item.told?.story.name, revealedMark(item)].filter(Boolean).join(' · ');
-    const cells = <>
-      <View style={{ width: PLACE_WIDTH, alignItems: 'center', justifyContent: 'center', borderEndWidth: 1, borderColor: palette.rule, paddingEnd: 10 }}>
-        <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{surahName(first[0])}</Text>
-        <Text numberOfLines={1} style={{ color: palette.ink, fontSize: first[2] > first[1] ? 17 : 22, textAlign: 'center' }}>{span(first)}</Text>
-      </View>
-      <View style={{ flex: 1, gap: 2, justifyContent: 'center' }}>
-        <AyahFlow color={palette.ink} menu={key} lines={2} fade>
-          {tokens.map((token, at) => <AyahWords key={at} place={token === HIZB_MARK ? undefined : { key, word: at - tokens.slice(0, at).filter(each => each === HIZB_MARK).length }}>{`${at ? ' ' : ''}${token}`}</AyahWords>)}
-        </AyahFlow>
-        {tag ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{tag}</Text> : null}
-      </View>
-    </>;
-    const style = { alignItems: 'stretch' as const, gap: 12, paddingVertical: 12, ...(i ? { borderTopWidth: 1, borderColor: palette.rule } : {}) };
+    const tag = [item.told?.story.name, revealedMark(item)].filter(Boolean).join(' · ');
+    const cells = runsOf(item.keys).map((run, r) => {
+      const keys = Array.from({ length: run[2] - run[1] + 1 }, (_, n) => `${run[0]}:${run[1] + n}`);
+      return (
+        <View key={keys[0]} style={{ gap: 2, paddingTop: r ? 10 : 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{ayatName(keys)}</Text>
+            <View style={{ flex: 1, height: 1, backgroundColor: palette.rule }} />
+            {tag && !r ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'left' }}>{tag}</Text> : null}
+          </View>
+          <LitAyat ayat={keys.map(each => ({ key: each, words: ayahMushafWords(each), lit: [], number: Number(each.split(':')[1]) }))} menu={keys} palette={palette} />
+        </View>
+      );
+    });
+    const style = { flexDirection: 'column' as const, alignItems: 'stretch' as const, gap: 2, paddingTop: i ? 14 : 6, paddingBottom: 6 };
     const label = itemLine(item, revealedMark(item));
     return onOpen
       ? <TapRow key={id} role="link" label={label} onPress={() => onOpen(key)} style={style}>{cells}</TapRow>
-      : <View key={id} style={[style, { flexDirection: 'row' }]}>{cells}</View>;
+      : <View key={id} style={style}>{cells}</View>;
   })}</>;
 }
 

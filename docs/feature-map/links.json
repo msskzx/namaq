@@ -3922,7 +3922,7 @@
  },
  {
   "file": "mobile/src/components/tarajim/PersonAyat.tsx",
-  "line": 86,
+  "line": 94,
   "owner": "AyahCard",
   "key": "onPress",
   "label": null,
