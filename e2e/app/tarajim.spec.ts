@@ -430,6 +430,15 @@ test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
     await page.getByRole('link', { name: /^سيرة عمر الفاروق رضي الله عنه، الخلفاء، ص / }).click();
     await expect(page.getByText('الخلفاء، ص ٧١', { exact: true }).first()).toBeVisible();
   });
+
+  // Hamzah's tarjama starts low on its printed page: the reader scrolls down to it, not to the page's top.
+  test('«افتح ترجمته» scrolls the page down to where his tarjama starts', async ({ page }) => {
+    await page.route(bookUrl('siyar'), route => route.fulfill({ path: 'data/books/siyar.json' }));
+    await open(page, '/person?slug=hamzah-ibn-abd-al-muttalib');
+    await page.getByRole('button', { name: 'افتح ترجمته' }).click();
+    await expect(page).toHaveURL(/\/book/);
+    await expect(shown(page.getByText(loose(/^حمزة بن عبد المطلب بن هاشم بن عبد مناف القرشي$/)))).toBeInViewport();
+  });
 });
 
 // «آيات فيه» (owner, 2026-12-18): the person's card only lists the ayat, one row each, and the reports wait on the page

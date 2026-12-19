@@ -2995,6 +2995,24 @@
   "file": "mobile/src/components/PersonView.tsx",
   "line": 334,
   "owner": "PersonPage",
+  "key": "openTarjama",
+  "label": "افتح ترجمته",
+  "how": "goTo",
+  "route": "/book",
+  "opens": "الكتاب",
+  "on": [
+   "الرئيسية",
+   "الترجمة",
+   "عادت إليك",
+   "غرفة الاختبار الجماعي",
+   "الاختبار",
+   "العلم"
+  ]
+ },
+ {
+  "file": "mobile/src/components/PersonView.tsx",
+  "line": 335,
+  "owner": "PersonPage",
   "key": "openAyat",
   "label": null,
   "how": "goTo",
@@ -3011,7 +3029,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 361,
+  "line": 362,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح مناقبه",
@@ -3029,7 +3047,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 375,
+  "line": 376,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح حياته",
@@ -3047,7 +3065,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 383,
+  "line": 384,
   "owner": "PersonPage",
   "key": "onPin",
   "label": null,
@@ -3065,7 +3083,7 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 385,
+  "line": 386,
   "owner": "PersonPage",
   "key": "onPress",
   "label": null,
@@ -3083,49 +3101,13 @@
  },
  {
   "file": "mobile/src/components/PersonView.tsx",
-  "line": 394,
+  "line": 395,
   "owner": "PersonPage",
   "key": "onPress",
   "label": "افتح صلاته",
   "how": "goTo",
   "route": "/ties",
   "opens": "الصلات",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 411,
-  "owner": "PersonPage",
-  "key": "onPress",
-  "label": null,
-  "how": "goTo",
-  "route": "/book",
-  "opens": "الكتاب",
-  "on": [
-   "الرئيسية",
-   "الترجمة",
-   "عادت إليك",
-   "غرفة الاختبار الجماعي",
-   "الاختبار",
-   "العلم"
-  ]
- },
- {
-  "file": "mobile/src/components/PersonView.tsx",
-  "line": 412,
-  "owner": "PersonPage",
-  "key": "onPress",
-  "label": "افتح ترجمته",
-  "how": "goTo",
-  "route": "/book",
-  "opens": "الكتاب",
   "on": [
    "الرئيسية",
    "الترجمة",
@@ -4305,7 +4287,7 @@
  },
  {
   "file": "mobile/src/screens/book.tsx",
-  "line": 127,
+  "line": 141,
   "owner": "BookReader",
   "key": "openAyah",
   "label": "‹›:‹›",
