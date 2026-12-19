@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ADHKAR } from '../adhkar';
-import { askedDhikr, completeDhikrQuestions, dhikrEnding } from './adhkar';
+import { askedDhikr, completeDhikrQuestions, dhikrEnding, sharesWord } from './adhkar';
 import { seededRandom } from './feedQuiz';
 import { plainText } from '../sahih';
 
@@ -56,5 +56,19 @@ describe('«أكمل الذكر»', () => {
       const askable = item.content.kind === 'text' && dhikrEnding(item.content.text) !== null;
       expect(asked.has(item.id), item.id).toBe(askable);
     }
+  });
+});
+
+describe('«أكمل الذكر» wrong endings', () => {
+  it('share no content word with the right ending or with each other, so only one choice can be true and none is ruled out by its twin', () => {
+    for (const question of questions) {
+      const labels = question.choices.map(choice => choice.labelArabic);
+      labels.forEach((label, i) => labels.slice(i + 1).forEach(other => expect(sharesWord(label, other), `${label} / ${other}`).toBe(false)));
+    }
+  });
+  it('tells a near ending apart from the right one', () => {
+    expect(sharesWord('وَالفَقْرِ وَعَذَابِ القَبْرِ', 'وَعَذَابٍ في القَبْرِ')).toBe(true);
+    expect(sharesWord('وَالفَقْرِ وَعَذَابِ القَبْرِ', 'وأغْنِنا مِنَ الفَقْرِ')).toBe(true);
+    expect(sharesWord('وبمحمد ﷺ نبيا', 'شر ما خلق')).toBe(false);
   });
 });
