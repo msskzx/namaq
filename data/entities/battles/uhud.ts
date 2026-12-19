@@ -74,7 +74,6 @@ const uhud = {
       },
       claims: ['awf/uhud'],
     },
-    { person: 'abu-ubaydah-ibn-al-jarrah', isMuslim: true, claims: ['abu-ubaydah/uhud'] },
     {
       person: 'talhah-ibn-ubaydullah',
       isMuslim: true,
@@ -206,7 +205,7 @@ const uhud = {
         value: 'نزع حلقتي المغفر من وجه النبي صلى الله عليه وسلم بفيه فسقطت ثنيتاه، فكان من أحسن الناس هتما.',
         claims: ['abu-ubaydah/uhud-rings'],
       },
-      claims: ['abu-ubaydah/uhud-rings'],
+      claims: ['abu-ubaydah/uhud', 'abu-ubaydah/uhud-rings'],
     },
     {
       person: 'ali-ibn-abi-talib',
