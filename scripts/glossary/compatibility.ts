@@ -56,7 +56,7 @@ export function guideFor(entries:Definition[],label:string,subject:string,object
   return rule;
 }
 
-const fields = new Map([
+export const fields = new Map([
   ['fullName','name.full'],['kunya','name.kunya'],['sex','sex'],['appearance','appearance'],['virtues','virtue'],
   ['titles','title'],['deathYearHijri','died.year'],['birthYearHijri','born.year'],['placeOfDeathArabic','died.place'],
   ['location','TOOK_PLACE_AT'],['tribalAffiliation','AFFILIATED_WITH'],['utterance','UTTERANCE'],
