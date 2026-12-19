@@ -6,7 +6,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, BookOpenText, List, Search, Send } from 'lucide-react-native';
 import { bookOf } from '@shared/books';
-import { entryLabel, entryOfAyah, pageOfPrinted, pageOfSpot, paragraphWords, paragraphsOf, searchBook, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
+import { entryLabel, entryOfAyah, pageOfPrinted, pageOfSpot, paragraphWords, paragraphsOf, searchBook, spotOnPage, type BookEntry, type BookPage, type ReaderBookId, type Spot } from '@shared/bookReader';
 import { isReaderBook, pageName } from '@shared/readerBooks';
 import { readFasilas, readSavedParagraphs, serverFasilas, serverSavedParagraphs, setBookFasila, setLastBookSpot, lastBookSpot, subscribeFasilas, subscribeSavedParagraphs, toggleSavedParagraph } from '@shared/readingMarks';
 import { num } from '@shared/quran/arabicNumber';
@@ -27,6 +27,7 @@ import { openMushaf } from '@/lib/ways';
 import { buzz } from '@/lib/haptics';
 import { usePalette, washOf, type Palette } from '@/lib/theme';
 import IconButton, { StandardButton } from '@/ui/IconButton';
+import { Tap } from '@/ui/Tap';
 import Tabs from '@/ui/Tabs';
 import { SearchField } from '@/ui/Field';
 import Empty from '@/ui/Empty';
@@ -39,13 +40,13 @@ import RecentSearches from '@/components/RecentSearches';
 
 // see docs/plans/book-reader.md
 export default function BookScreen() {
-  const params = useLocalSearchParams<{ id?: string; entry?: string; at?: string; ayah?: string; printed?: string }>();
+  const params = useLocalSearchParams<{ id?: string; entry?: string; at?: string; ayah?: string; printed?: string; head?: string; words?: string }>();
   const id: ReaderBookId = isReaderBook(params.id) ? params.id : 'sadi';
   const palette = usePalette();
   const book = useReaderBook(id);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
-      {book ? <BookReader key={id} id={id} book={book} palette={palette} entry={params.entry} at={params.at} ayah={params.ayah} printed={params.printed} />
+      {book ? <BookReader key={id} id={id} book={book} palette={palette} entry={params.entry} at={params.at} ayah={params.ayah} printed={params.printed} head={params.head} words={params.words} />
         : (
           <>
             <TopBar pinned shelf middle={<BookName id={id} />} />
@@ -63,25 +64,29 @@ export default function BookScreen() {
 
 const keyOf = (spot: Spot) => `${spot.entry}:${spot.at}`;
 const nameOf = (surah: number | undefined) => (surah ? surahNames[surah] ?? num(surah) : surah === 0 ? 'المقدمة' : '');
+const labelOf = (entry: BookEntry | undefined) => entry?.head ?? entryLabel(entry ?? { from: 0, to: 0 }, nameOf(entry?.surah));
 
-function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: ReaderBookId; book: ReaderBook; palette: Palette; entry?: string; at?: string; ayah?: string; printed?: string }) {
+function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }: { id: ReaderBookId; book: ReaderBook; palette: Palette; entry?: string; at?: string; ayah?: string; printed?: string; head?: string; words?: string }) {
   const { entries, pages } = book;
   const shrink = useShrinkOnScroll();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();
-  const asked = (): Spot | null => {
-    if (entry !== undefined && Number.isInteger(Number(entry))) return { entry: Math.min(entries.length - 1, Math.max(0, Number(entry))), at: Number(at) || 0 };
-    const [surah, number] = (ayah ?? '').split(':').map(Number);
-    return surah && number ? { entry: entryOfAyah(entries, surah, number), at: 0 } : null;
-  };
   const askedPage = (): number | null => {
     const [part, number] = (printed ?? '').split(':').map(Number);
     return part > 0 && number > 0 ? pageOfPrinted(pages, part, number) : null;
   };
+  const asked = (): Spot | null => {
+    if (entry !== undefined && Number.isInteger(Number(entry))) return { entry: Math.min(entries.length - 1, Math.max(0, Number(entry))), at: Number(at) || 0 };
+    const [surah, number] = (ayah ?? '').split(':').map(Number);
+    if (surah && number) return { entry: entryOfAyah(entries, surah, number), at: 0 };
+    const printedPage = askedPage();
+    return printedPage === null ? null : spotOnPage(entries, pages, printedPage, { head, words });
+  };
   const [lit, setLit] = useState<Spot | null>(asked);
+  const [aim, setAim] = useState<Spot | null>(asked);
   const [page, setPage] = useState(() => {
     const spot = asked() ?? lastBookSpot(id);
-    return askedPage() ?? (spot ? pageOfSpot(pages, spot) : 0);
+    return spot ? pageOfSpot(pages, spot) : askedPage() ?? 0;
   });
   const fasilas = useSyncExternalStore(subscribeFasilas, readFasilas, serverFasilas);
   const fasila = fasilas[id];
@@ -96,28 +101,39 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
   const moved = useRef(0);
 
   const linked = () => asked() !== null || askedPage() !== null;
-  useAdjustOn([entry, at, ayah, printed], () => {
+  useAdjustOn([entry, at, ayah, printed, head, words], () => {
     const spot = asked();
     const printedPage = askedPage();
     if (!spot && printedPage === null) return;
     setLit(spot);
-    setPage(printedPage ?? pageOfSpot(pages, spot!));
+    setAim(spot);
+    setPage(spot ? pageOfSpot(pages, spot) : printedPage!);
   });
-  useOnChange([entry, at, ayah, printed], () => {
-    if (linked()) router.setParams({ entry: undefined, at: undefined, ayah: undefined, printed: undefined });
+  useOnChange([entry, at, ayah, printed, head, words], () => {
+    if (linked()) router.setParams({ entry: undefined, at: undefined, ayah: undefined, printed: undefined, head: undefined, words: undefined });
   });
+
+  const topRoom = insets.top + AIM_ROOM;
+  const aimedAt = useRef<number | null>(null);
+  const scrollToAim = () => {
+    if (aimedAt.current !== null) scroller.current?.scrollTo({ y: Math.max(0, aimedAt.current - topRoom), animated: false });
+  };
+  const onAim = (y: number) => { aimedAt.current = y; scrollToAim(); };
+  const stopAiming = () => { aimedAt.current = null; setAim(null); };
 
   useOnChange([id, page, pages], () => {
     const first = pages[page]?.slices[0];
     if (first) setLastBookSpot(id, { entry: first.entry, at: first.from });
-    scroller.current?.scrollTo({ y: 0, animated: false });
+    if (aimedAt.current === null) scroller.current?.scrollTo({ y: 0, animated: false });
   });
 
-  const turnTo = useCallback((next: number) => { setPage(next - 1); setActions(null); }, []);
+  const turnTo = useCallback((next: number) => { setPage(next - 1); setActions(null); aimedAt.current = null; setAim(null); }, []);
   const onMove = useCallback(() => { moved.current = Date.now(); }, []);
   const goTo = (spot: Spot, light: boolean) => {
     setPage(pageOfSpot(pages, spot));
     setLit(light ? spot : null);
+    aimedAt.current = null;
+    setAim(light ? spot : null);
     setActions(null);
     setSheet(null);
   };
@@ -146,7 +162,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
   const pagerHeight = Math.max(height, heights[page + 1] ?? 0);
   const render = (at: number) => (
     <BookPageView book={id} entries={entries} page={pages[at - 1]} index={at} palette={palette} minHeight={height} bottom={bottom} top={insets.top + 56}
-      lit={lit} saved={saved} onHeight={onHeight} onLong={onLong} onTap={onTap} onAyah={openAyah} />
+      lit={lit} aim={aim} saved={saved} onHeight={onHeight} onAim={onAim} onLong={onLong} onTap={onTap} onAyah={openAyah} />
   );
   const fasilaPage = fasila ? pageOfSpot(pages, fasila) : -1;
   const spot = actions?.spot;
@@ -161,7 +177,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
   const actionsAt = actions ? { x: (size?.width ?? 300) / 2, y: actions.y } : null;
   return (
     <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-      <ScrollView ref={scroller} showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScroll={shrink} onScrollBeginDrag={() => setActions(null)} style={{ flex: 1 }}>
+      <ScrollView ref={scroller} showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScroll={shrink} onScrollBeginDrag={() => { setActions(null); stopAiming(); }} onContentSizeChange={scrollToAim} style={{ flex: 1 }}>
         {size && height > 0 && (
           <ReaderPager page={page + 1} count={pages.length} width={size.width} height={pagerHeight} onPage={turnTo} onMove={onMove} render={render} backEdge />
         )}
@@ -194,40 +210,52 @@ function BookReader({ id, book, palette, entry, at, ayah, printed }: { id: Reade
 }
 
 const MARGIN = 20;
+const AIM_ROOM = 72;
 
 function BookName({ id }: { id: ReaderBookId }) {
   const palette = usePalette();
   return <Text accessibilityRole="header" numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '600', textAlign: 'right' }}>{bookOf(id).title}</Text>;
 }
 
-const BookPageView = memo(function BookPageView({ book, entries, page, index, palette, minHeight, bottom, top, lit, saved, onHeight, onLong, onTap, onAyah }: {
+const BookPageView = memo(function BookPageView({ book, entries, page, index, palette, minHeight, bottom, top, lit, aim, saved, onHeight, onAim, onLong, onTap, onAyah }: {
   book: ReaderBookId; entries: BookEntry[]; page: BookPage; index: number; palette: Palette; minHeight: number; bottom: number; top: number;
-  lit: Spot | null; saved: ReadonlySet<string>;
-  onHeight: (page: number, height: number) => void; onLong: (spot: Spot, y: number) => void; onTap: () => void; onAyah: (surah: number, ayah: number) => void;
+  lit: Spot | null; aim: Spot | null; saved: ReadonlySet<string>;
+  onHeight: (page: number, height: number) => void; onAim: (y: number) => void; onLong: (spot: Spot, y: number) => void; onTap: () => void; onAyah: (surah: number, ayah: number) => void;
 }) {
+  const pageView = useRef<ComponentRef<typeof View>>(null);
+  const aimed = useRef<ComponentRef<typeof View>>(null);
+  const measureAim = () => {
+    if (pageView.current) aimed.current?.measureLayout(pageView.current, (_x, y) => onAim(y), () => {});
+  };
+  const aimAt = (node: ComponentRef<typeof View> | null) => {
+    aimed.current = node;
+    measureAim();
+  };
   return (
-    <Pressable onPress={onTap} accessible={false} onLayout={event => onHeight(index, event.nativeEvent.layout.height)}
+    <Pressable ref={pageView} onPress={onTap} accessible={false} onLayout={event => { onHeight(index, event.nativeEvent.layout.height); measureAim(); }}
       style={{ minHeight, paddingTop: top, paddingBottom: bottom, paddingHorizontal: MARGIN + 4, backgroundColor: palette.paper }}>
       {page.slices.map(slice => {
         const entry = entries[slice.entry];
         const previous = entries[slice.entry - 1];
         const heads = slice.from === 0 && entry.surah > 0 && !(previous && previous.surah === entry.surah && previous.from === entry.from && book === 'ukbari');
         const ayah = entry.from || 1;
+        const aimsSlice = aim?.entry === slice.entry && aim.at === slice.from;
         return (
-          <View key={`${slice.entry}:${slice.from}`}>
+          <View key={`${slice.entry}:${slice.from}`} ref={aimsSlice ? aimAt : undefined} onLayout={aimsSlice ? measureAim : undefined}>
             {heads && (
-              <Pressable onPress={() => onAyah(entry.surah, ayah)} accessibilityRole="link" accessibilityLabel={`افتح ${entryLabel(entry, surahNames[entry.surah] ?? '')} في المصحف`}
+              <Tap onPress={() => onAyah(entry.surah, ayah)} accessibilityRole="link" accessibilityLabel={`افتح ${entryLabel(entry, surahNames[entry.surah] ?? '')} في المصحف`}
                 style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10, marginBottom: 4, paddingHorizontal: 10, height: 28, borderRadius: 14, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.card }}>
                 <BookOpenText size={14} color={palette.muted} />
                 <Text style={{ color: palette.ink, fontSize: 14 }}>{entryLabel(entry, surahNames[entry.surah] ?? num(entry.surah))}</Text>
-              </Pressable>
+              </Tap>
             )}
             {paragraphsOf(entry.text, slice).map(({ at, end }) => {
               const key = `${slice.entry}:${at}`;
               const on = lit?.entry === slice.entry && lit.at === at;
+              const aimHere = !aimsSlice && aim?.entry === slice.entry && aim.at === at;
               const { words, open } = paragraphWords(book, entries, slice.entry, at, end);
               return (
-                <Pressable key={at} onLongPress={event => onLong({ entry: slice.entry, at }, event.nativeEvent.pageY)} delayLongPress={350} onPress={onTap}
+                <Pressable key={at} ref={aimHere ? aimAt : undefined} onLayout={aimHere ? measureAim : undefined} onLongPress={event => onLong({ entry: slice.entry, at }, event.nativeEvent.pageY)} delayLongPress={350} onPress={onTap}
                   style={{ marginVertical: 3, borderRadius: 8, paddingHorizontal: 4, marginHorizontal: -4, backgroundColor: on ? washOf(palette, 'ink') : 'transparent' }}>
                   {saved.has(key) && <View style={{ position: 'absolute', right: -MARGIN + 4, top: 6 }}><FasilaRibbon color={palette.root} height={16} width={8} /></View>}
                   <Preserved passage={words} quranOpen={open} quran={palette.quote} selectable={false} onQuran={entry.surah ? () => onAyah(entry.surah, ayah) : undefined}
@@ -256,13 +284,14 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
 }) {
   const [kept, setKept] = useState(open ?? 'contents');
   if (open && open !== kept) setKept(open);
-  const surahs = useMemo(() => {
+  const heads = useMemo(() => {
+    if (entries.some(entry => entry.head !== undefined)) return entries.map((entry, i) => ({ key: i, number: '', label: entry.head ?? '', spot: { entry: i, at: 0 } }));
     const seen = new Map<number, Spot>();
     entries.forEach((entry, i) => { if (!seen.has(entry.surah)) seen.set(entry.surah, { entry: i, at: 0 }); });
-    return [...seen.entries()];
+    return [...seen.entries()].map(([surah, spot]) => ({ key: surah, number: surah ? num(surah) : '', label: nameOf(surah), spot }));
   }, [entries]);
   const here = pages[page]?.slices[0]?.entry ?? 0;
-  const hereSurah = entries[here]?.surah;
+  const hereKey = entries[here]?.head !== undefined ? here : entries[here]?.surah;
   const [query, setQuery] = useState('');
   const recent = useRecentSearches(`book:${id}`);
   const settled = useDebounced(query, 250);
@@ -274,15 +303,16 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
         <Tabs options={TABS.map(({ tab, label, Icon }) => ({ key: tab, label, Icon }))} value={kept} onChange={onTab} palette={palette} fill />
       </View>
       {kept === 'contents' && (
-        <FlatList data={surahs} keyExtractor={([surah]) => String(surah)} style={{ flex: 1 }} initialNumToRender={40}
-          renderItem={({ item: [surah, spot] }) => {
+        <FlatList data={heads} keyExtractor={item => String(item.key)} style={{ flex: 1 }} initialNumToRender={40}
+          initialScrollIndex={Math.max(0, heads.findIndex(item => item.key === hereKey))} onScrollToIndexFailed={() => {}}
+          renderItem={({ item: { key, number, label, spot } }) => {
             const at = pages[pageOfSpot(pages, spot)];
-            const mark = hereRow(palette, surah === hereSurah, { padding: 16, label: `${nameOf(surah)}، ${pageName(id, at.part, at.page)}` });
+            const mark = hereRow(palette, key === hereKey, { padding: 16, label: `${label}، ${pageName(id, at.part, at.page)}` });
             return (
               <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
-                style={[{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
-                <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{surah ? num(surah) : ''}</Text>
-                <Text style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{nameOf(surah)}</Text>
+                style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
+                {number ? <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{number}</Text> : null}
+                <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
                 <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
               </Pressable>
             );
@@ -294,7 +324,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
           renderItem={({ item }) => (
             <Pressable onPress={() => onGo(item, true)} accessibilityRole="link" style={row}>
               <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{item.text}</Text>
-              <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)} · ${entryLabel(entries[item.entry] ?? { from: 0, to: 0 }, nameOf(entries[item.entry]?.surah))}`}</Text>
+              <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)} · ${labelOf(entries[item.entry])}`}</Text>
             </Pressable>
           )} />
       )}
@@ -321,7 +351,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
                   <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
                     {hit.before}<Text style={{ color: palette.ink, fontWeight: '700' }}>{hit.match}</Text>{hit.after}
                   </Text>
-                  <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${entryLabel(entries[hit.entry], nameOf(entries[hit.entry].surah))}`}</Text>
+                  <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${labelOf(entries[hit.entry])}`}</Text>
                 </Pressable>
               );
             }} />

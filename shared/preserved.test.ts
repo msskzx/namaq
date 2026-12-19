@@ -47,7 +47,7 @@ import { SAHIH_KITAB } from './quiz/sahih';
 import { HADITH_COMPLETE, HADITH_NARRATOR } from './quiz/hadith';
 import { adhkarQuotes } from './adhkarCite';
 import { paragraphsOf, paragraphWords, runsIn, type BookEntry } from './bookReader';
-import { kashshafEntries, mutashabihEntries, READER_BOOKS, sadiEntries, ukbariEntries, type MutashabihBookData } from './readerBooks';
+import { kashshafEntries, mutashabihEntries, READER_BOOKS, sadiEntries, siyarEntries, ukbariEntries, type MutashabihBookData, type SiyarBookData } from './readerBooks';
 import type { UkbariData } from './quran/irab';
 import units from './data/hadith/units.json';
 import stories from './data/events/stories.json';
@@ -556,6 +556,7 @@ describe("a book's words reach the screen only through Preserved, as the book ha
       kirmani: () => mutashabihEntries(book<MutashabihBookData>('kirmani')),
       iskafi: () => mutashabihEntries(book<MutashabihBookData>('iskafi')),
       zubayr: () => mutashabihEntries(book<MutashabihBookData>('zubayr')),
+      siyar: () => siyarEntries(book<SiyarBookData>('siyar')),
     };
     expect(Object.keys(entriesOf).sort()).toEqual([...READER_BOOKS].sort());
     for (const id of READER_BOOKS) {

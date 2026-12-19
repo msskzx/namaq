@@ -48,3 +48,5 @@ export const resetGestures = () => store.write('');
 export const subscribeGestures = store.subscribe;
 
 export const serverGestures = () => DEFAULT_GESTURES;
+
+export const liftMark = (double: GestureAction): 'forgot' | 'save' => (double === 'save' ? 'forgot' : 'save');
