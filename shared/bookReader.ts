@@ -119,6 +119,12 @@ export type Aim = { head?: string; words?: string };
 const AIM_LETTERS = 30;
 const EDITOR_NUMBERS = /\s+\S*[0-9٠-٩]/;
 
+export function aimWords(quote: string): string {
+  const lead = quote.split('…')[0].split(EDITOR_NUMBERS)[0];
+  const { at } = skeletonOf(lead);
+  return at.length > AIM_LETTERS ? lead.slice(0, at[AIM_LETTERS - 1] + 1) : lead;
+}
+
 export function spotOnPage(entries: readonly BookEntry[], pages: readonly BookPage[], page: number, aim: Aim): Spot | null {
   const spans = new Map<number, Slice>();
   for (const slice of [...(pages[page]?.slices ?? []), ...(pages[page + 1]?.slices ?? [])]) {
@@ -128,7 +134,7 @@ export function spotOnPage(entries: readonly BookEntry[], pages: readonly BookPa
   const { head } = aim;
   const titled = head ? pages[page]?.slices.find(slice => slice.from === 0 && entries[slice.entry].head?.startsWith(head)) : undefined;
   if (titled) return { entry: titled.entry, at: 0 };
-  const wanted = skeletonOf((aim.words ?? '').split('…')[0].split(EDITOR_NUMBERS)[0]).letters.slice(0, AIM_LETTERS);
+  const wanted = skeletonOf(aimWords(aim.words ?? '')).letters;
   if (wanted.length < 3) return null;
   for (const span of spans.values()) {
     const text = entries[span.entry].text;

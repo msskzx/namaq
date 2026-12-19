@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, spotOnPage, type BookEntry, type PageBreak } from './bookReader';
+import { bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, spotOnPage, aimWords, type BookEntry, type PageBreak } from './bookReader';
 import { sadiEntries } from './readerBooks';
 import sadi from './data/quran/tafsirSadi.json';
 import breaks from './data/quran/bookPages.json';
@@ -82,6 +82,13 @@ describe('the passage a link points to on a printed page', () => {
   it('finds quoted words that carry ayah numbers the book itself does not print', () => {
     const page = pages.findIndex(p => p.page === 545);
     expect(spotOnPage(lives, pages, page, { words: 'وشهد بيعة و٤ ١٨ الرضوان' })).toEqual({ entry: 1, at: lives[1].text.indexOf('وشهد') });
+  });
+
+  it('keeps of a long quote only the opening a link needs to find it', () => {
+    const long = `${lives[1].text.replace(/\n/g, ' ')} `.repeat(20);
+    const page = pages.findIndex(p => p.page === 544);
+    expect(aimWords(long).length).toBeLessThan(long.length / 10);
+    expect(spotOnPage(lives, pages, page, { words: aimWords(long) })).toEqual(spotOnPage(lives, pages, page, { words: long }));
   });
 
   it('finds nothing for words the page does not hold', () => {

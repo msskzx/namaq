@@ -2,7 +2,7 @@ import type { MutashabihBookData } from '../../readerBooks';
 import { beforeComma, leading, OPENING, unbalancedAt } from '../opening';
 import { passage, type Passage } from '../../bookText';
 import type { QuotePlaces } from './quotePlaces';
-import { skeletonOf, type Aim } from '../../bookReader';
+import { aimWords, skeletonOf, type Aim } from '../../bookReader';
 
 export type AnswerBook = 'K' | 'I' | 'G';
 export const answerBookOf = (id: string): AnswerBook | null => (/^([KIG])-?\d/.exec(id)?.[1] as AnswerBook | undefined) ?? null;
@@ -142,7 +142,7 @@ export function cardAnswers(citations: { id: string }[], answers: AnswersData, c
     const best = own.sort((a, b) => answers[b.id][0].length - answers[a.id][0].length)[0];
     if (!best) return [];
     const [text, cut, page] = answers[best.id];
-    return [{ ...each, id: best.id, passage: passage(each.reader, citationAt(cited, best.id), text, true), aim: { words: text }, cut: !!cut, page }];
+    return [{ ...each, id: best.id, passage: passage(each.reader, citationAt(cited, best.id), text, true), aim: { words: aimWords(text) }, cut: !!cut, page }];
   });
 }
 
