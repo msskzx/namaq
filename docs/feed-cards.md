@@ -169,6 +169,9 @@ A new card or quiz kind goes into an interest's `cards` or `quizzes` in the same
   (app `CardWithRow` `cap`, website `common/CappedCard`). Nothing scrolls inside a card. Question cards and recall cards
   are never capped: a question shows all its choices, a recall card its whole ayah.
 - Today's juz, the forgotten ayat, books, the prayer card and saved items stay outside the rounds.
+- Today's juz (owner 2026-12-19): the juz name, where it starts and its pages, its first ayah, then one hadith on the virtue of the
+  Quran from al-Bukhari or Muslim in the collector's own wording, a different one each day (`QURAN_VIRTUES`, `virtueOfDay` in
+  `shared/homeFeed.ts`).
 - A card never vanishes when the reader acts on it (owner, 2026-11-22). «تذكّرتها» and «نسيتها» on the recall card, and
   «قرأته» on today's juz, light up green or in the mark colour, a second tap takes them back, and the card stays where it is
   until the next visit. A juz marked read is left out for the rest of its day.

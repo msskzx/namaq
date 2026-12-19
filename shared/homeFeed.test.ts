@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { dayStart, feedBooks, LIST_KINDS, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, irabWordInFeed, placeLate, prayerSoon } from './homeFeed';
+import { dayStart, feedBooks, LIST_KINDS, feedRound, hasBooksCard, hasJuzCard, inMinutes, insertAt, irabWordInFeed, placeLate, prayerSoon, QURAN_VIRTUES, virtueOfDay } from './homeFeed';
+import linked from './data/hadith/sahihLinked.json';
+import { holdsNumber, type SahihHadith, type SahihSlug } from './sahih';
 import { DRAWN_KINDS, FEED_CARD_KINDS, INTERESTS, onWebsite, PHONE_ONLY_KINDS, type FeedCardKind } from './interests';
 import type { PrayerDay } from './prayer';
 
@@ -140,5 +142,27 @@ describe('a saved i\'rab word and the feed (owner 2026-12-13: the save keeps the
     expect(irabWordInFeed('112:1:1', shown, () => 1)).toBe(true);
     expect(irabWordInFeed('112:1:3', shown, () => 1)).toBe(false);
     expect(irabWordInFeed('112:2:1', shown, () => 1)).toBe(false);
+  });
+});
+
+describe('the Quran virtue on today\'s juz', () => {
+  const found = (book: SahihSlug, n: number) => (linked as unknown as Record<SahihSlug, { hadith: SahihHadith[] }>)[book].hadith.find(hadith => holdsNumber(hadith, n));
+  const plain = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
+
+  it('walks through every virtue, one a day, before any comes back, on days before the epoch too', () => {
+    for (const from of [-QURAN_VIRTUES.length - 2, 0, 20_000]) {
+      const run = Array.from({ length: QURAN_VIRTUES.length }, (_, i) => virtueOfDay(from + i));
+      expect(new Set(run).size).toBe(QURAN_VIRTUES.length);
+    }
+  });
+
+  it('draws each virtue from the linked Sahih bundle, with at least one route', () => {
+    for (const virtue of QURAN_VIRTUES) expect(found(virtue.book, virtue.n)?.routes.length, `${virtue.book} ${virtue.n}`).toBeGreaterThan(0);
+  });
+
+  it('shows no virtue whose text lost «صلى الله» after the Prophet\'s name', () => {
+    for (const virtue of QURAN_VIRTUES) {
+      for (const route of found(virtue.book, virtue.n)?.routes ?? []) expect(plain(route.text), `${virtue.book} ${virtue.n}`).not.toMatch(/رسول الله عليه وسلم/u);
+    }
   });
 });
