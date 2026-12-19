@@ -424,6 +424,15 @@ were (`cousinSide`, `peopleGraph`), so `people.json` and `tarajimTiePairs.json` 
 and the profiles to the same ties. A mention has at most one live reading (the unique index `one_reading`), so no tie or
 roster row is doubled. The people build opens the whole build database, so a row `data:check` refuses anywhere stops it too.
 
+**The phone database** (data plan step 8, PR 1): `npm run phone:db`, the last builder of `data:build`, writes
+`.cache/phone/namaq.db` (not committed) from the build database: the same schema with its keys and checks, the views
+turned into plain tables (`battle_roster`, `link_end`, `person_tie` and the views they read), and the check-only tables
+(`record`, `standing_referent`) left out. Its committed record is `shared/db.lock.json`: each table's row count and a
+hash of its rows in key order. It hashes rows, not the file's bytes, which change with the SQLite inside Node. The
+manifest's stale test rebuilds it, so a pull request that changes any table shows which ones. Nothing in the app reads
+the file yet. The app's content tables, shipping it with an update, and opening it on the phone come next (step 8 work
+plan, /mnt/project-files/data-plan/step8/plan.md).
+
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
 chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn
