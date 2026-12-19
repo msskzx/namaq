@@ -37,17 +37,27 @@ export function attributedReports(evidence:Evidence) {
   }));
 }
 
-export function sahih(book:SahihSlug,n:number) {
+export function sahihVolume(book:SahihSlug) {
   const read = registeredInputs();
   const source = read('hadith:sahihayn','data/hadith/sahih/'+book+'.json');
   const metadata = read('hadith:sahihayn','shared/data/hadith/'+book+'.json');
   const index:SahihIndex = JSON.parse(metadata.text);
   const data:SahihText = JSON.parse(source.text);
-  const found = findHadith(data,n);
-  if (!found || index.slug!==book || !data.stamp || index.text!==data.stamp || !found.hadith.routes.length ||
-      found.hadith.routes.some(route=>!route.text.trim() || !route.pages.length)) throw new Error('unverified report '+book+' '+n);
+  if (index.slug!==book || !data.stamp || index.text!==data.stamp) throw new Error('unverified edition '+book);
   const {kitabs,...edition} = index;
-  if (!kitabs.some(k=>k.n===found.file.n)) throw new Error("unknown kitab "+found.file.n);
-  return {id:keyOf('HADITH',book,String(found.hadith.n)),edition,kitab:found.file.n,hadith:found.hadith,
-    source:{path:source.path,hash:source.hash,index:metadata.hash,pinned:source.pinned}};
+  function record({file,hadith}:NonNullable<ReturnType<typeof findHadith>>) {
+    if (!kitabs.some(k=>k.n===file.n)) throw new Error('unknown kitab '+file.n);
+    if (!hadith.routes.length || hadith.routes.some(route=>!route.text.trim() || !route.pages.length)) return;
+    return {id:keyOf('HADITH',book,String(hadith.n)),edition,kitab:file.n,hadith,
+      source:{path:source.path,hash:source.hash,index:metadata.hash,pinned:source.pinned}};
+  }
+  return {data,record,path:source.path,hash:source.hash};
+}
+
+export function sahih(book:SahihSlug,n:number) {
+  const {data,record} = sahihVolume(book);
+  const found = findHadith(data,n);
+  const report = found && record(found);
+  if (!report) throw new Error('unverified report '+book+' '+n);
+  return report;
 }

@@ -1,3 +1,4 @@
+import { readingAt } from '../../src/lib/knowledge/domains/quran';
 import type { Witness } from './books';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -61,12 +62,22 @@ export function verify(expected:Graph, actual:Graph) {
   if (!['research','preview','prod'].includes(actual.target)) throw new Error('unknown target');
   const ids = new Set(actual.entities.map(e=>e.id));
   const witnessed = new Map<string,string>();
+  const payloads = new Map(actual.witnesses?.map(w=>[w.payload.id,w.payload]));
+  const readings = new Map<string,string>();
   for (const {id,hash,payload} of actual.witnesses??[]) {
     if (actual.target!=='research' || !payload.id || id!==JSON.stringify(['canonical',payload.id]) ||
         hash!==digest(canonical(payload))) throw new Error('invalid witness '+id);
     const [kind] = JSON.parse(payload.id);
-    if (kind==='LEXICON' && 'heading' in payload && payload.heading && payload.raw) continue;
+    if (kind==='LEXICON' && 'heading' in payload && payload.heading && payload.raw && !ids.has(payload.id)) continue;
+    if (kind==='READING' && 'rawis' in payload) {
+      const verse = payloads.get(payload.ayah);
+      if (actual.projection!=='integrated' || !verse || !('address' in verse) ||
+          canonical(readingAt(verse,payload.variant,payload.form))!==canonical(payload)) throw new Error('invalid reading witness');
+      readings.set(id,payload.ayah);
+    }
     if (!ids.has(payload.id) || !(kind==='AYAH' && 'address' in payload && payload.text && payload.witness ||
+        readings.has(id) ||
+        kind==='LEXICON' && 'heading' in payload && payload.heading && payload.raw && payload.source.hash ||
         kind==='COMMENTARY' && 'first' in payload && payload.text && payload.source.hash ||
         kind==='HADITH' && 'hadith' in payload && payload.hadith.routes.length && payload.source.hash))
       throw new Error('unsupported witness '+id);
@@ -95,7 +106,7 @@ export function verify(expected:Graph, actual:Graph) {
   for (const entity of actual.entities) {
     const refs = entity.attestations.filter(ref=>!witnessed.has(ref));
     for (const ref of entity.attestations) if (witnessed.has(ref) &&
-        (witnessed.get(ref)!==entity.id || JSON.parse(entity.id)[0]!==entity.kind)) throw new Error('wrong witness');
+        (witnessed.get(ref)!==entity.id || (JSON.parse(entity.id)[0]==='LEXICON'?'LEXICON_ENTRY':JSON.parse(entity.id)[0])!==entity.kind)) throw new Error('wrong witness');
     if (!entity.attestations.length || requireRefs(refs).some(r=>r.subject.key !== entity.id && r.object?.key !== entity.id))
       throw new Error('unattested entity '+entity.id);
     for (const fact of entity.facts) {
@@ -111,6 +122,13 @@ export function verify(expected:Graph, actual:Graph) {
       target===JSON.stringify(['AYAH',value.classified]) && ayat.has(target);
   }
   for (const edge of actual.relations) {
+    if (edge.kind==='HAS_READING') {
+      const [ref] = edge.evidence;
+      if (edge.evidence.length!==1 || !ids.has(edge.from) || !ids.has(edge.to) || edge.qualifiers.length ||
+          readings.get(ref)!==edge.from || witnessed.get(ref)!==edge.to ||
+          edge.id!==JSON.stringify(['HAS_READING',edge.from,edge.to])) throw new Error('invalid reading edge');
+      continue;
+    }
     if (!ids.has(edge.from) || !ids.has(edge.to) || !edge.evidence.length ||
       requireRefs(edge.evidence).some(r=>r.subject.key!==edge.from || !supportsTarget(r,edge.to) || r.assertion.predicate!==edge.kind))
       throw new Error('invalid relation '+edge.id);

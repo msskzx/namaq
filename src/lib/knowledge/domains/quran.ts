@@ -1,3 +1,4 @@
+import { RIWAYAT } from '@shared/quran/qiraat';
 import surahs from '@shared/data/quran/surahs.json';
 import type { MushafPage } from '@shared/quran/readerPage';
 import { keyOf } from '../evidence';
@@ -52,4 +53,17 @@ export function canonicalAyah(index:ReadonlyMap<string,Ayah>,address:string,text
   const verse = index.get(address);
   if (!verse || (text!==undefined && text!==verse.text)) throw new Error('invalid canonical text '+address);
   return verse;
+}
+
+export function readingAt(verse:Ayah,variant:number,form:number) {
+  const group = verse.variants[variant];
+  const reading = group?.readings[form];
+  if (!reading?.text.trim() || !reading.rawis.length || !group.at.every(Number.isSafeInteger) ||
+      group.at[0]<0 || group.at[1]<group.at[0]) throw new Error('invalid reading '+verse.address);
+  const rawis = reading.rawis.map(id=>{
+    if (!Number.isSafeInteger(id) || !RIWAYAT[id-1]) throw new Error('unknown rawi '+id);
+    return RIWAYAT[id-1];
+  });
+  return {id:keyOf('READING',verse.address,...group.at.map(String),reading.text,rawis.map(r=>r.id).sort().join(',')),
+    ayah:verse.id,variant,form,at:group.at,text:reading.text,rawis,source:verse.readingSource};
 }

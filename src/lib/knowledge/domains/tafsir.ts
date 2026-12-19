@@ -6,13 +6,13 @@ import { registeredInputs } from './registered';
 type Tafsir = {source:{version:string;editor:string;edition:string;publisher:string};
   passages:[number,number,number,number,number,string][]};
 
-export function tafsir(index:ReturnType<typeof ayahIndex>,address:string) {
-  canonicalAyah(index,address);
-  const [chapter,verse] = address.split(':').map(Number);
+export function tafsir(index:ReturnType<typeof ayahIndex>,address?:string) {
+  if (address!==undefined) canonicalAyah(index,address);
+  const [chapter,verse] = address?.split(':').map(Number) ?? [];
   const {path,hash,text,pinned} = registeredInputs()('quran:tafsir','shared/data/quran/tafsirSadi.json');
   const data:Tafsir = JSON.parse(text);
   return data.passages.flatMap(([surah,from,to,first,last,body])=>{
-    if (surah!==chapter || verse<from || verse>to) return [];
+    if (address!==undefined && (surah!==chapter || verse<from || verse>to)) return [];
     canonicalAyah(index,surah+':'+from);
     canonicalAyah(index,surah+':'+to);
     if (!body.trim() || first<1 || last<first) throw new Error('missing passage '+address);
