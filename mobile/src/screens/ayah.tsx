@@ -50,7 +50,7 @@ import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
 import StoryMap from '@/components/StoryMap';
 import { OpeningRows } from '@/components/OpeningRows';
-import { savable, SiraBody } from '@/components/HomeFeed';
+import { savable, SiraBody, storyHead } from '@/components/HomeFeed';
 import SaveButton, { type Saves } from '@/ui/SaveButton';
 import { reportSource } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
@@ -256,9 +256,9 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         );
       }
       return (
-        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold} saves={saves}
+        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={storyHead(section.story)} label={`افتح ${section.story.name}`} open={openTold} saves={saves}
           source={[...sourcesOf(entry?.length ? factSources(entry, true) : []), ...(story ? reportSource(story, drawnReport(story)) : [])]}>
-          <SiraBody story={section.story} palette={palette} inset={0} onOpen={openTold} headed />
+          <SiraBody story={section.story} palette={palette} inset={0} onOpen={openTold} />
         </Part>
       );
     }
