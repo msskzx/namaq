@@ -2,8 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { appBattles, appMoments, batchClaims, citeOf } from './appBattles';
 import { legacyUnreviewed } from './types';
-import { modelAttendance } from '../model/attendance';
-import { loadModel } from '../model/load';
 import { appPlaces } from './appPlaces';
 import { loadCatalog } from './loadCatalog';
 
@@ -54,14 +52,16 @@ describe('the app battles', () => {
     expect(badr.present.some(person => badr.martyrs.some(martyr => martyr.slug === person.slug))).toBe(false);
   });
 
-  it('names on a roster only those a quote says were there', () => {
-    const attended = modelAttendance(loadModel('.'));
-    for (const battle of catalog.battles) {
-      const shown = built.find(app => app.slug === battle.slug)!;
-      const cited = new Set(battle.participants.filter(p => p.claims !== legacyUnreviewed).map(p => p.person));
-      const stated = attended.get(battle.slug) ?? new Set();
-      expect([...shown.present, ...shown.martyrs].filter(person => !cited.has(person.slug) && !stated.has(person.slug)).map(person => `${battle.slug}: ${person.slug}`)).toEqual([]);
-    }
+  it("counts al-Bukhari's names of the people of Badr as a source, but not over a cited absence", () => {
+    const roster = [...badr.present, ...badr.martyrs].map(person => person.slug);
+    expect(roster).toContain('umar-ibn-al-khattab');
+    expect(roster).not.toContain('uthman-ibn-affan');
+  });
+
+  it('keeps a disputed attendance off the roster', () => {
+    const roster = (slug: string) => built.find(battle => battle.slug === slug)!.present.map(person => person.slug);
+    expect(roster('ajnadayn')).not.toContain('ikrimah-ibn-abi-jahl');
+    expect(roster('yarmuk')).not.toContain('ikrimah-ibn-abi-jahl');
   });
 
   it("adds a name the model's quotes place at a battle, and drops one owed a quote", () => {

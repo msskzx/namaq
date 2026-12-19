@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import battles from '../data/battles/battles.json';
 import people from '../data/tarajim/people.json';
 import type { AppBattle } from './battle';
-import { bukhariOrder, rosterKey } from './roster';
+import { bukhariNamed, bukhariOrder, rosterKey } from './roster';
 
 const PROPHET = 'prophet-muhammad';
 const person = (slug: string, name: string) => ({ slug, name });
@@ -44,3 +44,25 @@ describe("the names of those who were there: al-Bukhari's letters and his order 
     expect(bukhariOrder([person('abu-bakr', 'أبو بكر الصديق'), person('bilal', 'بلال بن رباح')], slug => isms[slug], PROPHET).map(each => each.slug)).toEqual(['bilal', 'abu-bakr']);
   });
 });
+
+describe("who al-Bukhari names among the people of Badr", () => {
+  const chapter = 'عَلَى حُرُوفِ الْمُعْجَمِ: أَبُو حُذَيْفَةَ بْنُ عُتْبَةَ بْنِ رَبِيعَةَ الْقُرَشِيُّ، سَعْدُ بْنُ مَالِكٍ الزُّهْرِيُّ، عُمَرُ بْنُ الْخَطَّابِ الْعَدَوِيُّ.';
+  const people = [
+    { slug: 'abu-hudhayfah', name: 'أبو حذيفة' },
+    { slug: 'utbah', name: 'عتبة بن ربيعة' },
+    { slug: 'saad', name: 'سعد بن أبي وقاص', nasab: ['سعد', 'مالك'] },
+    { slug: 'khudri', name: 'أبو سعيد الخدري', nasab: ['سعد', 'مالك'] },
+    { slug: 'umar', name: 'عمر بن الخطاب' },
+    { slug: 'umar-other', name: 'عمر' },
+  ];
+
+  it('takes a name only where an entry starts with it, never from inside a nasab or by a bare first name', () => {
+    const { named } = bukhariNamed(chapter, people, new Set(['saad']));
+    expect([...named].sort()).toEqual(['abu-hudhayfah', 'saad', 'umar']);
+  });
+
+  it('leaves an entry two people could be unmatched, unless the battle file names one of them', () => {
+    expect(bukhariNamed(chapter, people).unmatched).toEqual(['سعد بن مالك الزهري']);
+  });
+});
+

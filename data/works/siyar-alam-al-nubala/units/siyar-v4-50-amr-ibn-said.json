@@ -444,7 +444,7 @@
       "restsOn": [
         "st_as_bro"
       ],
-      "status": "PROPOSED"
+      "status": "DISPUTED"
     },
     {
       "id": "a_as_aban_yarmuk",
@@ -456,7 +456,7 @@
       "restsOn": [
         "st_as_bro"
       ],
-      "status": "PROPOSED"
+      "status": "DISPUTED"
     }
   ]
 }

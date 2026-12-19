@@ -396,6 +396,12 @@ battle-file person who has a claim, or whom the model also places there, and add
 Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
 unsourced list (owner card, 2026-12-19). Martyrs come from cited battle-file entries only, since martyrdom has no model
 predicate yet; a model person the book says was killed there is listed as present until it has one.
+For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too: `bukhariNamed` in
+`shared/battles/roster.ts` splits the chapter into its entries and takes a person only where an entry starts with one of
+their two-word namings, so a name inside a nasab («أبو حذيفة بن عتبة بن ربيعة») or a bare first name never counts; an
+entry two records could be is left unmatched unless the battle file names one of them. A cited absence in the battle
+file (`ABSENT_FROM`) keeps a person off, whatever the other sources say. Two reports of where a person was killed are
+marked `DISPUTED` in the model and follow the disputed rule.
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,

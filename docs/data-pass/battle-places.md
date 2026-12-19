@@ -29,3 +29,17 @@ The five sourced ties reuse the old location claims. Their refs are the same as 
 - Khaybar's quote «وخيبر: بليدة على ثمانية برد من المدينة» says where Khaybar is (the place record's job), not that the
   battle was there.
 - Hamra al-Asad's pin cites GeoNames 109223, the same record as al-Madinah.
+
+## Rosters (step 5 PR 4, skeptic review on #1676)
+
+- `zat-as-salasil` is named «معركة ذات السلاسل» with a legacy year 12 and kind battle, the Iraq battle. Its two sourced
+  attendances (Abu Ubaydah's cited entry, and the model's «استعمله النبي ﷺ على جيش ذات السلاسل» for Amr ibn al-As) are
+  the Prophet's sariyya of year 8. The app hides the legacy year, so the page reads as the sariyya; the name, kind and
+  year need a named source (or a split into two entities).
+- `amr-ibn-awf-ibn-mabdhul` joins Badr from al-Bukhari's entry «عمرو بن عوف حليف بني عامر بن لؤي». The record has no
+  source of its own; check that it is the same man (the halif of Banu Amir ibn Lu'ayy) or add the right record.
+- Martyrdom has no model predicate. A model person whose sentence says he was killed at a battle is listed under «ممن
+  شهدها», not with the martyrs, until it has one.
+- al-Bukhari's chapter entries left unmatched: «حارثة بن الربيع» (the entry's own alias «حارثة بن سراقة» matches),
+  سعد بن خولة، ظهير بن رافع، عاصم بن ثابت، عتبان بن مالك، مالك بن ربيعة أبو أسيد (split by our comma rule)، مرارة بن
+  الربيع، هلال بن أمية: no record, or a record the entry can't be told apart from.

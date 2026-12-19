@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { AppBattle, AppCite, AppCited, AppMomentBattle, AppPersonLink, AppReading } from '@shared/battles/battle';
 import { KIND_NAMES } from '@shared/battles/battle';
-import { bukhariPlaces, type RosterPlace } from '@shared/battles/roster';
+import { bukhariNamed, bukhariPlaces, type RosterPlace } from '@shared/battles/roster';
 import { appPlaces } from './appPlaces';
 import type { Catalog, Cited } from './types';
 import { legacyUnreviewed } from './types';
@@ -89,20 +89,31 @@ export function citing(claims: Map<string, Claim>) {
   return { refs, cited };
 }
 
-/**
- * Where al-Bukhari names each person in «تسمية من سُمّي من أهل بدر», read from our edition: the battle rosters keep his
- * order inside each letter (owner, 2026-12-04; docs/release-plan.md).
- */
-export function badrPlaces(others: readonly { slug: string; name: string }[] = [], edition = 'data/hadith/sahih/bukhari.json', people = 'shared/data/tarajim/people.json'): Record<string, RosterPlace> {
+function badrChapter(others: readonly { slug: string; name: string }[], edition: string, people: string) {
   const { kitabs } = JSON.parse(readFileSync(edition, 'utf8')) as { kitabs: { said?: string[] }[] };
   const chapter = kitabs.flatMap(kitab => kitab.said ?? []).find(text => text.includes('حُرُوفِ الْمُعْجَمِ') && text.includes('بِلَالُ بْنُ رَبَاحٍ'));
   if (!chapter) throw new Error(`al-Bukhari's names of the people of Badr are not in ${edition}`);
   const entries = JSON.parse(readFileSync(people, 'utf8')) as { slug: string; name: string; nasab?: string[] }[];
   const known = new Set(entries.map(entry => entry.slug));
-  return bukhariPlaces(chapter, [...entries, ...others.filter(other => !known.has(other.slug))]);
+  return { chapter, named: [...entries, ...others.filter(other => !known.has(other.slug))] };
 }
 
-export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), attended = modelAttendance(loadModel('.'))): AppBattle[] {
+/**
+ * Where al-Bukhari names each person in «تسمية من سُمّي من أهل بدر», read from our edition: the battle rosters keep his
+ * order inside each letter (owner, 2026-12-04; docs/release-plan.md).
+ */
+export function badrPlaces(others: readonly { slug: string; name: string }[] = [], edition = 'data/hadith/sahih/bukhari.json', people = 'shared/data/tarajim/people.json'): Record<string, RosterPlace> {
+  const { chapter, named } = badrChapter(others, edition, people);
+  return bukhariPlaces(chapter, named);
+}
+
+/** The people al-Bukhari names in «تسمية من سُمّي من أهل بدر»: a source for the Badr roster (see docs/data-pipelines.md). */
+export function badrNamed(others: readonly { slug: string; name: string }[] = [], prefer: ReadonlySet<string> = new Set(), edition = 'data/hadith/sahih/bukhari.json', people = 'shared/data/tarajim/people.json') {
+  const { chapter, named } = badrChapter(others, edition, people);
+  return bukhariNamed(chapter, named, prefer);
+}
+
+export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), attended = modelAttendance(loadModel('.')), bukhariBadr = badrNamed([...identities.values()], new Set(catalog.battles.find(battle => battle.slug === 'badr')?.participants.map(p => p.person))).named): AppBattle[] {
   const link = (slug: string): AppPersonLink => ({ slug, name: identities.get(slug)?.name ?? slug });
   const named = (slug: string): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}) });
   const { cited, refs } = citing(claims);
@@ -113,11 +124,11 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
       const pinned = battle.place && places[battle.place.value];
       const tie = battle.place ? refs(battle.place.claims) : [];
       const place = pinned ? { ...pinned, refs: [...tie, ...pinned.refs], tied: tie.length > 0 } : undefined;
-      const stated = attended.get(battle.slug) ?? new Set<string>();
+      const stated = new Set([...(attended.get(battle.slug) ?? []), ...(battle.slug === 'badr' ? bukhariBadr : [])]);
       const muslims = battle.participants.filter(p => p.isMuslim && (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN');
       const sourced = muslims.filter(p => p.claims !== legacyUnreviewed);
       const martyred = new Set(sourced.filter(p => p.status?.includes('MARTYRED')).map(p => p.person));
-      const inFile = new Set(muslims.map(p => p.person));
+      const inFile = new Set([...muslims, ...battle.participants.filter(p => (p.relation ?? 'PARTICIPATED_IN') !== 'PARTICIPATED_IN' && p.claims !== legacyUnreviewed)].map(p => p.person));
       const fromModel = [...stated].filter(person => !inFile.has(person)).sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
       const present = [...muslims.filter(p => p.claims !== legacyUnreviewed || stated.has(p.person)).map(p => p.person), ...fromModel].filter(person => !martyred.has(person));
       return {
