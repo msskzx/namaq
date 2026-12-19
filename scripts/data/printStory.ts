@@ -8,7 +8,7 @@ if (!slug) {
 void loadCatalog().then((catalog) => {
   const event = catalog.events.find((each) => each.slug === slug);
   if (!event) {
-    console.error(`no event ${slug} in data/catalog/events`);
+    console.error(`no event ${slug} in data/entities/events`);
     process.exit(1);
   }
   console.log(`${event.name} (${event.slug})\n`);

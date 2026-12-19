@@ -1,0 +1,38 @@
+import type { ViewStyle } from 'react-native';
+import { CARD, PAGE_GUTTER, type Palette } from '../lib/theme';
+
+export function cardLook(palette: Palette, { nested, bleed, atTop, pad, gap, spine, picked, dashed, outline, faded, clip }: {
+  nested: boolean;
+  bleed: boolean;
+  atTop: boolean;
+  pad: number | [number, number];
+  gap?: number;
+  spine: boolean;
+  picked: boolean;
+  dashed: boolean;
+  outline?: string;
+  faded: boolean;
+  clip: boolean;
+}): ViewStyle {
+  const padTop = typeof pad === 'number' ? pad : pad[0];
+  const padding = typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] };
+  if (nested) return {
+    borderTopWidth: atTop ? 0 : 1, borderColor: palette.rule, gap,
+    ...(faded ? { borderStyle: 'dashed' as const, backgroundColor: 'transparent' } : null),
+    ...padding, ...(clip ? { overflow: 'hidden' as const } : null),
+  };
+  if (bleed) return {
+    marginHorizontal: -PAGE_GUTTER, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.rule,
+    backgroundColor: faded ? palette.paperDeep : palette.card, gap,
+    ...(faded || dashed ? { borderStyle: 'dashed' as const } : null),
+    paddingVertical: padTop, paddingHorizontal: (typeof pad === 'number' ? pad : pad[1]) > 0 ? PAGE_GUTTER : 0,
+    ...(clip ? { overflow: 'hidden' as const } : null),
+  };
+  return {
+    ...CARD, borderWidth: 1, borderColor: picked ? palette.ink : outline ?? palette.rule,
+    backgroundColor: outline ? 'transparent' : faded ? palette.paperDeep : palette.card, gap,
+    ...padding, ...(spine ? { borderStartWidth: 5 } : null),
+    ...(dashed || faded ? { borderStyle: 'dashed' as const } : null),
+    ...(clip ? { overflow: 'hidden' as const } : null),
+  };
+}
