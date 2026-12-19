@@ -9,6 +9,11 @@ export const hasBooksCard = (slot: number) => slot % 4 === 1;
 export const isKahfDay = (now: Date) => now.getDay() === 5;
 export const KAHF_SLOT = 1;
 export const KAHF_HADITH = { book: 'muslim', n: 809 } as const;
+export const QURAN_VIRTUES = [
+  { book: 'bukhari', n: 5027 }, { book: 'bukhari', n: 5020 }, { book: 'bukhari', n: 5025 },
+  { book: 'bukhari', n: 4937 }, { book: 'muslim', n: 802 }, { book: 'muslim', n: 803 },
+] as const;
+export const virtueOfDay = (day: number) => QURAN_VIRTUES[((day % QURAN_VIRTUES.length) + QURAN_VIRTUES.length) % QURAN_VIRTUES.length];
 
 export const CARD_CAP_SHARE = 2 / 3;
 
