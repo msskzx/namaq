@@ -3215,7 +3215,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 490,
+  "line": 503,
   "owner": "Reader",
   "key": "page",
   "label": null,
