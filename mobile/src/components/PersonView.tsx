@@ -404,7 +404,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
 
     {ayahItems.items.length > 0 && (
       <Part head={head} n={++n} palette={palette} source={ayahItems.items.flatMap(itemSources)} onSpot={onSpot} title={ayahItems.title} cap
-        lead={<OpenButton label={`افتح ${ayahItems.title}`} onPress={() => openAyat()} />}>
+        lead={linked && <OpenButton label={`افتح ${ayahItems.title}`} onPress={() => openAyat()} />}>
         <AyatIndex items={ayahItems.items} palette={palette} revealedMark={ayahItems.revealedMark} onOpen={linked ? openAyat : undefined} />
       </Part>
     )}
