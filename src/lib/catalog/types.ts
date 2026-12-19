@@ -69,7 +69,6 @@ export type Engagement = (typeof ENGAGEMENTS)[number];
 /** Keys are Prisma `Battle` column names. */
 export interface CatalogBattleFields {
   readonly hijriYear?: Cited<number>;
-  readonly location?: Cited<string>;
   readonly engagement?: Cited<Engagement>;
   /**
    * One figure each, and only where a source states it. The sources count the
@@ -122,8 +121,8 @@ export interface CatalogBattle {
   /** Required because the projector creates the row when none exists. */
   readonly name: string;
   readonly nameTransliterated?: string;
-  /** Where it was fought: a place record's slug (data/entities/places). */
-  readonly place?: string;
+  /** Where it was fought: a place record's slug (data/entities/places), cited by the sentence that ties the battle to it. */
+  readonly place?: Cited<string>;
   readonly fields?: CatalogBattleFields;
   readonly dateParts?: CatalogDateParts;
   readonly participants: readonly CatalogParticipation[];

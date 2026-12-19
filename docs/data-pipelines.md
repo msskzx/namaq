@@ -382,6 +382,13 @@ not have fails `data:check`. Later ties (Ibn Kathir's «نزلت في», quoted 
 among its people (role `STORY`). A battle at no place record, or a battle or story person with no person record, fails `data:check`; these three rules left `catalog:validate`. A
 model participation naming no battle or event already fails through `identification.event`.
 
+**A battle's place** (data plan step 5, PR 3) is its place key, cited by the sentence that ties the battle to that place:
+`place: { value: '<place slug>', claims }`. The place record carries its own book quote for where the place is; the claim
+says the battle was fought there. The free «الموقع» text is gone (owner, 2026-12-12): the line under a battle's name is
+the place record's name. A tie with no sentence yet is `legacy-unreviewed` and on the unsourced list; a battle with no
+place key is listed as «battle with no place». In the app, `place.tied` says the tie has a sentence, whose quote comes
+first in `place.refs`; the quiz asks «أين كانت ...؟» only for a tied place.
+
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
 chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn

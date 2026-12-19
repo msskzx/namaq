@@ -24,8 +24,8 @@ describe('the app battles', () => {
   it('shows a value only with its quotes, and leaves out one whose evidence is owed', () => {
     expect(badr.counts.muslims).toMatchObject({ value: 313 });
     expect(badr.counts.muslims!.refs[0]).toMatchObject({ cite: 'سير أعلام النبلاء، السيرة ١، ص ٣٢٥' });
-    expect(badr.location).toBeUndefined();
-    const values = built.flatMap(battle => [battle.year, battle.location, ...Object.values(battle.counts)]);
+    expect(built.find(battle => battle.slug === 'ajnadayn')!.year).toBeUndefined();
+    const values = built.flatMap(battle => [battle.year, ...Object.values(battle.counts)]);
     expect(values.every(value => value === undefined || value.refs.length > 0)).toBe(true);
   });
 

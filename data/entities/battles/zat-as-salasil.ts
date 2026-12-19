@@ -13,7 +13,6 @@ const zatAsSalasil = {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 12, claims: legacyUnreviewed },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'العراق', claims: legacyUnreviewed },
   },
   participants: [
     // Carried from the old seed when these people left it; no batch places

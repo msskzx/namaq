@@ -12,7 +12,6 @@ const nahrawan = {
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 38, claims: legacyUnreviewed },
-    location: { value: 'العراق', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'ali-ibn-abi-talib', isMuslim: true, claims: legacyUnreviewed },

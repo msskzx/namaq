@@ -12,13 +12,12 @@ const banuQurayzah = {
   kind: 'BATTLE',
   slug: 'banu-qurayzah',
   name: 'غزوة بني قريظة',
-  place: 'madinah',
+  place: { value: 'madinah', claims: legacyUnreviewed },
   nameTransliterated: 'Siege of Banu Qurayzah',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['qurayzah/engagement'] },
     hijriYear: { value: 5, claims: ['qurayzah/year'] },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'المدينة المنورة', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'saad-ibn-muadh', isMuslim: true, status: ['MARTYRED'], claims: ['saad-muadh/qurayzah-judgement'] },
