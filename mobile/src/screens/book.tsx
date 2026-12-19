@@ -1,7 +1,9 @@
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import Preserved from '@/ui/Preserved';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { FlatList, Pressable, ScrollView, Share, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useSwitchIn } from '@/ui/switchIn';
 import { useShrinkOnScroll } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, BookOpenText, List, Search, Send } from 'lucide-react-native';
@@ -21,6 +23,7 @@ import FasilaIcon, { FasilaRibbon } from '@/components/FasilaIcon';
 import LoadingDots from '@/ui/LoadingDots';
 import { BookList } from '@/components/Books';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
+import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 import { surahNames } from '@/lib/branches';
 import { useReaderBook, type ReaderBook } from '@/lib/readerBook';
 import { openMushaf } from '@/lib/ways';
@@ -37,9 +40,14 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
 import { useRecentSearches } from '@/lib/recentSearches';
 import RecentSearches from '@/components/RecentSearches';
+import { isWide, spreadStart } from '@/ui/column';
+import { mushafSpread } from '@/lib/settings';
+import { useReaderOrientation } from '@/lib/hooks/useReaderOrientation';
+import { plainKey, useKeys } from '@/lib/hooks/useKeys';
 
 // see docs/plans/book-reader.md
 export default function BookScreen() {
+  useReaderOrientation();
   const params = useLocalSearchParams<{ id?: string; entry?: string; at?: string; ayah?: string; printed?: string; head?: string; words?: string }>();
   const id: ReaderBookId = isReaderBook(params.id) ? params.id : 'sadi';
   const palette = usePalette();
@@ -68,6 +76,7 @@ const labelOf = (entry: BookEntry | undefined) => entry?.head ?? entryLabel(entr
 
 function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }: { id: ReaderBookId; book: ReaderBook; palette: Palette; entry?: string; at?: string; ayah?: string; printed?: string; head?: string; words?: string }) {
   const { entries, pages } = book;
+  useAwakeWhileFocused('book-reader');
   const shrink = useShrinkOnScroll();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();
@@ -95,6 +104,8 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
   const [actions, setActions] = useState<{ spot: Spot; y: number } | null>(null);
   const [sheet, setSheet] = useState<'contents' | 'saved' | 'search' | null>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [spreadOn] = mushafSpread.use();
+  const spread = spreadOn && !!size && isWide(size.width, size.height);
   const [heights, setHeights] = useState<Record<number, number>>({});
   const onHeight = useCallback((at: number, h: number) => setHeights(prev => (Math.abs((prev[at] ?? 0) - h) < 1 ? prev : { ...prev, [at]: h })), []);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -159,15 +170,36 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
   };
   const where = (spot: Spot) => { const p = pages[pageOfSpot(pages, spot)]; return { part: p.part, page: p.page }; };
   const height = size ? size.height - insets.top : 0;
-  const pagerHeight = Math.max(height, heights[page + 1] ?? 0);
-  const render = (at: number) => (
-    <BookPageView book={id} entries={entries} page={pages[at - 1]} index={at} palette={palette} minHeight={height} bottom={bottom} top={insets.top + 56}
+  const shownPages = spread ? [spreadStart(page), spreadStart(page) + 1].filter(at => at < pages.length) : [page];
+  const pagerHeight = Math.max(height, ...shownPages.map(at => heights[at + 1] ?? 0));
+  const pageView = (at: number) => (
+    <BookPageView book={id} entries={entries} page={pages[at]} index={at + 1} palette={palette} minHeight={height} bottom={bottom} top={insets.top + 56}
       lit={lit} aim={aim} saved={saved} onHeight={onHeight} onAim={onAim} onLong={onLong} onTap={onTap} onAyah={openAyah} />
   );
+  const render = (at: number) => {
+    if (!spread) return pageView(at - 1);
+    const first = (at - 1) * 2;
+    return (
+      <View style={{ flexDirection: 'row', width: size?.width ?? 0 }}>
+        {[first, first + 1].map(one => (
+          <View key={one} style={{ width: (size?.width ?? 0) / 2 }}>{one < pages.length ? pageView(one) : null}</View>
+        ))}
+      </View>
+    );
+  };
+  const focused = useIsFocused();
+  useKeys(press => {
+    if (!focused || sheet || !plainKey(press)) return false;
+    const step = spread ? 2 : 1;
+    const from = spread ? spreadStart(page) : page;
+    if (press.key === 'ArrowLeft') { setPage(Math.min(pages.length - 1, from + step)); setActions(null); return true; }
+    if (press.key === 'ArrowRight') { setPage(Math.max(0, from - step)); setActions(null); return true; }
+    return false;
+  });
   const fasilaPage = fasila ? pageOfSpot(pages, fasila) : -1;
   const spot = actions?.spot;
   const isSaved = !!spot && saved.has(keyOf(spot));
-  const onFasila = fasilaPage === page;
+  const onFasila = spread ? shownPages.includes(fasilaPage) : fasilaPage === page;
   const markPage = () => {
     const first = pages[page]?.slices[0];
     if (!first) return;
@@ -179,7 +211,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
     <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
       <ScrollView ref={scroller} showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScroll={shrink} onScrollBeginDrag={() => { setActions(null); stopAiming(); }} onContentSizeChange={scrollToAim} style={{ flex: 1 }}>
         {size && height > 0 && (
-          <ReaderPager page={page + 1} count={pages.length} width={size.width} height={pagerHeight} onPage={turnTo} onMove={onMove} render={render} backEdge />
+          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? spreadStart(page) / 2 + 1 : page + 1} count={spread ? Math.ceil(pages.length / 2) : pages.length} width={size.width} height={pagerHeight} onPage={spread ? at => turnTo((at - 1) * 2 + 1) : turnTo} onMove={onMove} render={render} backEdge />
         )}
       </ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
@@ -284,6 +316,7 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
 }) {
   const [kept, setKept] = useState(open ?? 'contents');
   if (open && open !== kept) setKept(open);
+  const switchIn = useSwitchIn(kept, TABS.map(each => each.tab));
   const heads = useMemo(() => {
     if (entries.some(entry => entry.head !== undefined)) return entries.map((entry, i) => ({ key: i, number: '', label: entry.head ?? '', spot: { entry: i, at: 0 } }));
     const seen = new Map<number, Spot>();
@@ -302,61 +335,63 @@ function BookSheet({ open, onTab, onClose, id, entries, pages, page, palette, sa
       <View style={{ paddingBottom: 10 }}>
         <Tabs options={TABS.map(({ tab, label, Icon }) => ({ key: tab, label, Icon }))} value={kept} onChange={onTab} palette={palette} fill />
       </View>
-      {kept === 'contents' && (
-        <FlatList data={heads} keyExtractor={item => String(item.key)} style={{ flex: 1 }} initialNumToRender={40}
-          initialScrollIndex={Math.max(0, heads.findIndex(item => item.key === hereKey))} onScrollToIndexFailed={() => {}}
-          renderItem={({ item: { key, number, label, spot } }) => {
-            const at = pages[pageOfSpot(pages, spot)];
-            const mark = hereRow(palette, key === hereKey, { padding: 16, label: `${label}، ${pageName(id, at.part, at.page)}` });
-            return (
-              <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
-                style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
-                {number ? <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{number}</Text> : null}
-                <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
-                <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
-              </Pressable>
-            );
-          }} />
-      )}
-      {kept === 'saved' && (
-        <FlatList data={saved} keyExtractor={item => `${item.entry}:${item.at}`} style={{ flex: 1 }}
-          ListEmptyComponent={<Empty text="لم تحفظ فقرة من هذا الكتاب بعد. اضغط على فقرة مطولًا لتحفظها." palette={palette} />}
-          renderItem={({ item }) => (
-            <Pressable onPress={() => onGo(item, true)} accessibilityRole="link" style={row}>
-              <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{item.text}</Text>
-              <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)} · ${labelOf(entries[item.entry])}`}</Text>
-            </Pressable>
-          )} />
-      )}
-      {kept === 'search' && (
-        <View style={{ flex: 1 }}>
-          <SearchField value={query} onChangeText={setQuery} onSubmitEditing={() => recent.remember(query)} placeholder="كلمة أو عبارة في الكتاب" label="ابحث في الكتاب" palette={palette} style={{ marginHorizontal: 16, marginBottom: 6 }} />
-          {found.query === query && query.trim() && (
-            <Text style={{ color: palette.muted, fontSize: 13, paddingHorizontal: 16, textAlign: 'right' }}>
-              {found.hits.length ? `${found.more ? 'أول ' : ''}${num(found.hits.length)} موضعًا` : 'لا يوجد هذا في الكتاب.'}
-            </Text>
-          )}
-          <FlatList data={found.query === query ? found.hits : []} keyExtractor={hit => `${hit.entry}:${hit.at}`} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-            ListHeaderComponent={query.trim() ? undefined : (
-              <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-                <RecentSearches title="بحثت في هذا الكتاب" searches={recent.searches} onPick={setQuery} onForget={recent.forget} onForgetAll={recent.forgetAll} palette={palette} />
-              </View>
-            )}
-            renderItem={({ item: hit }) => {
-              const at = pages[hit.page];
-              const slice = at.slices.find(item => item.entry === hit.entry);
-              const paragraph = Math.max(entries[hit.entry].text.lastIndexOf('\n', hit.at) + 1, slice?.from ?? 0);
+      <Animated.View key={kept} entering={switchIn} style={{ flex: 1 }}>
+        {kept === 'contents' && (
+          <FlatList data={heads} keyExtractor={item => String(item.key)} style={{ flex: 1 }} initialNumToRender={40}
+            initialScrollIndex={Math.max(0, heads.findIndex(item => item.key === hereKey))} onScrollToIndexFailed={() => {}}
+            renderItem={({ item: { key, number, label, spot } }) => {
+              const at = pages[pageOfSpot(pages, spot)];
+              const mark = hereRow(palette, key === hereKey, { padding: 16, label: `${label}، ${pageName(id, at.part, at.page)}` });
               return (
-                <Pressable onPress={() => { recent.remember(query); onGo({ entry: hit.entry, at: paragraph }, true); }} accessibilityRole="link" style={row}>
-                  <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
-                    {hit.before}<Text style={{ color: palette.ink, fontWeight: '700' }}>{hit.match}</Text>{hit.after}
-                  </Text>
-                  <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${labelOf(entries[hit.entry])}`}</Text>
+                <Pressable onPress={() => onGo(spot, false)} accessibilityRole="link" accessibilityLabel={mark.accessibilityLabel}
+                  style={[{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }, mark.style]}>
+                  {number ? <Text style={{ width: 30, color: palette.ink, fontSize: 13 }}>{number}</Text> : null}
+                  <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 17, textAlign: 'right' }}>{label}</Text>
+                  <Text style={{ color: palette.muted, fontSize: 13 }}>{pageName(id, at.part, at.page)}</Text>
                 </Pressable>
               );
             }} />
-        </View>
-      )}
+        )}
+        {kept === 'saved' && (
+          <FlatList data={saved} keyExtractor={item => `${item.entry}:${item.at}`} style={{ flex: 1 }}
+            ListEmptyComponent={<Empty text="لم تحفظ فقرة من هذا الكتاب بعد. اضغط على فقرة مطولًا لتحفظها." palette={palette} />}
+            renderItem={({ item }) => (
+              <Pressable onPress={() => onGo(item, true)} accessibilityRole="link" style={row}>
+                <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>{item.text}</Text>
+                <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, item.part, item.page)} · ${labelOf(entries[item.entry])}`}</Text>
+              </Pressable>
+            )} />
+        )}
+        {kept === 'search' && (
+          <View style={{ flex: 1 }}>
+            <SearchField value={query} onChangeText={setQuery} onSubmitEditing={() => recent.remember(query)} placeholder="كلمة أو عبارة في الكتاب" label="ابحث في الكتاب" palette={palette} style={{ marginHorizontal: 16, marginBottom: 6 }} />
+            {found.query === query && query.trim() && (
+              <Text style={{ color: palette.muted, fontSize: 13, paddingHorizontal: 16, textAlign: 'right' }}>
+                {found.hits.length ? `${found.more ? 'أول ' : ''}${num(found.hits.length)} موضعًا` : 'لا يوجد هذا في الكتاب.'}
+              </Text>
+            )}
+            <FlatList data={found.query === query ? found.hits : []} keyExtractor={hit => `${hit.entry}:${hit.at}`} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+              ListHeaderComponent={query.trim() ? undefined : (
+                <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+                  <RecentSearches title="بحثت في هذا الكتاب" searches={recent.searches} onPick={setQuery} onForget={recent.forget} onForgetAll={recent.forgetAll} palette={palette} />
+                </View>
+              )}
+              renderItem={({ item: hit }) => {
+                const at = pages[hit.page];
+                const slice = at.slices.find(item => item.entry === hit.entry);
+                const paragraph = Math.max(entries[hit.entry].text.lastIndexOf('\n', hit.at) + 1, slice?.from ?? 0);
+                return (
+                  <Pressable onPress={() => { recent.remember(query); onGo({ entry: hit.entry, at: paragraph }, true); }} accessibilityRole="link" style={row}>
+                    <Text style={{ color: palette.ink, fontSize: 16, lineHeight: 28, textAlign: 'right' }}>
+                      {hit.before}<Text style={{ color: palette.ink, fontWeight: '700' }}>{hit.match}</Text>{hit.after}
+                    </Text>
+                    <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{`${pageName(id, at.part, at.page)} · ${labelOf(entries[hit.entry])}`}</Text>
+                  </Pressable>
+                );
+              }} />
+          </View>
+        )}
+      </Animated.View>
     </Sheet>
   );
 }

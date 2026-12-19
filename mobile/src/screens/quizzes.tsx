@@ -3,7 +3,8 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { History, PartyPopper, Target } from 'lucide-react-native';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
-import IconTile from '@/ui/IconTile';
+import { ZoomTile } from '@/ui/IconTile';
+import { pageWay } from '@/lib/ways';
 import Empty from '@/ui/Empty';
 import { usePalette } from '@/lib/theme';
 import { useShrinkOnScroll } from '@/lib/chrome';
@@ -50,18 +51,18 @@ export default function QuizzesScreen() {
           )) : <Empty text="لا نوع من الأسئلة بهذا الاسم." palette={palette} />
         ) : <>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-            <IconTile label="اختبار فردي" line="تختار الأنواع والعدد والصعوبة" Icon={Target} palette={palette} onPress={() => router.push('/quiz/solo')} />
-            <IconTile label="اختبار جماعي" line="مع أصحابك: ابدأ أو انضم برمزه" Icon={PartyPopper} palette={palette} onPress={() => router.push('/quiz/party')} />
+            <ZoomTile way={pageWay('/quiz/solo')} label="اختبار فردي" line="تختار الأنواع والعدد والصعوبة" Icon={Target} palette={palette} />
+            <ZoomTile way={pageWay('/quiz/party')} label="اختبار جماعي" line="مع أصحابك: ابدأ أو انضم برمزه" Icon={PartyPopper} palette={palette} />
           </View>
           {due.length > 0 && (
-            <IconTile wide label="عادت إليك" line="أسئلة أخطأتها، حان وقت مراجعتها" Icon={History} palette={palette} onPress={() => router.push('/quiz/missed')} />
+            <ZoomTile way={pageWay('/quiz/missed')} wide label="عادت إليك" line="أسئلة أخطأتها، حان وقت مراجعتها" Icon={History} palette={palette} />
           )}
           <Heading title="العلوم" palette={palette} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {SECTIONS.map(each => {
               const branches = shownBranches(branchesOf(each.id));
-              return <IconTile key={each.id} label={each.name} line={branches.map(branch => branch.name).join('، ')} Icon={SECTION_ICON[each.id]}
-                palette={palette} onPress={() => openScience(each.id)} />;
+              return <ZoomTile key={each.id} way={{ pathname: '/quiz/science', params: { id: each.id } }} label={each.name}
+                line={branches.map(branch => branch.name).join('، ')} Icon={SECTION_ICON[each.id]} palette={palette} />;
             })}
           </View>
         </>}

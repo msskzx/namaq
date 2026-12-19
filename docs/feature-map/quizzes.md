@@ -28,11 +28,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `QuizzesScreen` | (onPick) | [العلم](quiz-science.md) | [screens/quizzes.tsx:48](../../mobile/src/screens/quizzes.tsx#L48) |
-|  | اختبار فردي | [اختبار فردي](quiz-solo.md) | [screens/quizzes.tsx:53](../../mobile/src/screens/quizzes.tsx#L53) |
-|  | اختبار جماعي | [اختبار جماعي](quiz-party.md) | [screens/quizzes.tsx:54](../../mobile/src/screens/quizzes.tsx#L54) |
-|  | عادت إليك | [عادت إليك](quiz-missed.md) | [screens/quizzes.tsx:57](../../mobile/src/screens/quizzes.tsx#L57) |
-|  | (onPress) | [العلم](quiz-science.md) | [screens/quizzes.tsx:64](../../mobile/src/screens/quizzes.tsx#L64) |
+| `QuizzesScreen` | (onPick) | [العلم](quiz-science.md) | [screens/quizzes.tsx:49](../../mobile/src/screens/quizzes.tsx#L49) |
+|  | اختبار فردي | [اختبار فردي](quiz-solo.md) | [screens/quizzes.tsx:54](../../mobile/src/screens/quizzes.tsx#L54) |
+|  | اختبار جماعي | [اختبار جماعي](quiz-party.md) | [screens/quizzes.tsx:55](../../mobile/src/screens/quizzes.tsx#L55) |
+|  | عادت إليك | [عادت إليك](quiz-missed.md) | [screens/quizzes.tsx:58](../../mobile/src/screens/quizzes.tsx#L58) |
 
 ## Sheets
 

@@ -18,6 +18,7 @@ import OpenButton from '@/ui/OpenButton';
 import { SahihHead } from '@/components/Sahih';
 import { SAHIH } from '@/lib/sahih';
 import { DRAW_MODES, type DrawMode } from '@shared/hadith';
+import { StoryHero } from '@/components/Hero';
 
 export function StoryView({ story, palette, textOnly }: { story: AppStory; palette: Palette; textOnly?: boolean }) {
   const [main, ...rest] = story.reports;
@@ -45,6 +46,7 @@ export function StoryView({ story, palette, textOnly }: { story: AppStory; palet
     </SharedCard>
   ));
   return <>
+    {!textOnly ? <StoryHero slug={story.slug} palette={palette} /> : null}
     <View style={{ gap: 6 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 28, textAlign: 'right' }}>{story.name}</Text>
       {story.place ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{story.place.value}</Text> : null}

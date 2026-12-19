@@ -16,6 +16,7 @@ import { quotedPlace } from '@shared/battles/places';
 import { num } from '@shared/quran/arabicNumber';
 import BattleMap, { MAP_ASPECT } from '@/components/battles/BattleMap';
 import { Counts, People, Readings, Refs } from '@/components/battles/BattleParts';
+import { BattleHero } from '@/components/Hero';
 
 function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) {
   const said = battle.place?.refs.find(ref => ref.text && quotedPlace(ref.cite));
@@ -95,6 +96,7 @@ export function BattleView({ battle, palette, page = false, brief = false }: { b
   const aspect = useMapAspect();
   return <>
     {battle.place ? <View style={page ? { marginHorizontal: -PAGE_GUTTER, marginTop: -PAGE_GUTTER, aspectRatio: 1 / aspect } : { aspectRatio: 1 / aspect }}><BattleMap places={[battle.place]} palette={palette} aspect={aspect} /></View> : null}
+    {page ? <BattleHero slug={battle.slug} palette={palette} /> : null}
     <Head battle={battle} palette={palette} />
     {!brief && battle.moments.length ? <>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 18, textAlign: 'right', marginTop: 10 }}>{courseTitle(battle.kind?.value)}</Text>

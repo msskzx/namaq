@@ -11,6 +11,8 @@ import { SearchResults, useAppSearch } from '@/components/SearchResults';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useRecentSearches } from '@/lib/recentSearches';
 import RecentSearches from '@/components/RecentSearches';
+import { useKeys } from '@/lib/hooks/useKeys';
+import { useIsFocused } from 'expo-router';
 import { SearchKinds } from '@/components/SearchKinds';
 
 // see docs/plans/search-everything.md
@@ -26,6 +28,14 @@ export default function SearchScreen() {
   useAdjustOn([query], () => setOpen(null));
   const { found, waiting } = useAppSearch(query);
   const recent = useRecentSearches('all');
+  const focused = useIsFocused();
+  useKeys(press => {
+    if (!focused || press.key !== 'Escape' || press.meta || press.ctrl || press.alt) return false;
+    if (open) setOpen(null);
+    else if (query) setQuery('');
+    else back();
+    return true;
+  });
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <TopBar back={() => (open ? setOpen(null) : back())} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث', label: 'ابحث في كل شيء', onSubmitEditing: () => recent.remember(query) }} />
