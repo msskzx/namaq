@@ -3,7 +3,7 @@ import { appStories } from '../../src/lib/catalog/appStories';
 import { appLife } from '../../src/lib/catalog/appLife';
 import { appLinks, linksFile } from '../../src/lib/catalog/appLinks';
 import { appPlaces } from '../../src/lib/catalog/appPlaces';
-import { catalogRoot, loadCatalog } from '../../src/lib/catalog/loadCatalog';
+import { CATALOG_DIRS, loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import { type Outputs, writeBuild } from '../build/manifest';
 
 const json = (value: unknown) => `${JSON.stringify(value)}\n`;
@@ -23,4 +23,4 @@ export async function appBattlesOutputs(): Promise<Outputs> {
   };
 }
 
-if (process.argv[1]?.endsWith('buildAppBattles.ts')) void writeBuild('battles:app', [catalogRoot, 'data/entities/people', 'data/hadith/sahih', 'data/history/batches', 'shared/data/hadith/bukhari.json', 'shared/data/quran/mushaf', 'shared/data/tarajim/people.json'], appBattlesOutputs);
+if (process.argv[1]?.endsWith('buildAppBattles.ts')) void writeBuild('battles:app', [...CATALOG_DIRS, 'data/entities/people', 'data/hadith/sahih', 'data/history/batches', 'shared/data/hadith/bukhari.json', 'shared/data/quran/mushaf', 'shared/data/tarajim/people.json'], appBattlesOutputs);

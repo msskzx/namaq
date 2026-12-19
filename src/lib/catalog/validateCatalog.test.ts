@@ -51,27 +51,24 @@ describe('validateCatalog', () => {
   });
 
   // Owner, 2026-11-23: every place on the map names the book that places it and the GeoNames record of its pin.
-  it('rejects a place with no book or no GeoNames record, a book not in the sources list, and a battle at no known place', () => {
+  it('rejects a place with no book or no GeoNames record, and a book not in the sources list (a battle at no known place fails data:check)', () => {
     const bare = { kind: 'PLACE' as const, slug: 'nowhere', name: 'لا مكان', at: [0, 0] as const, books: [], geonames: [] };
     const unlisted = { ...bare, slug: 'unlisted', books: [{ source: 'a-blog', page: 1, shamela: 1, text: 'هنا' }], geonames: [1] };
     const unquoted = { ...bare, slug: 'unquoted', books: [{ source: 'yaqut-buldan', volume: 1, page: 1, shamela: 1, text: '' }], geonames: [1] };
-    const battle = { kind: 'BATTLE' as const, slug: 'somewhere', name: 'غزوة', place: 'atlantis', participants: [] };
-    expect(validateCatalog(catalog({ places: [bare, unlisted, unquoted], battles: [battle] }), known)).toEqual([
+    expect(validateCatalog(catalog({ places: [bare, unlisted, unquoted] }), known)).toEqual([
       { path: 'places/nowhere', message: 'no book places it' },
       { path: 'places/nowhere', message: 'no GeoNames record for its pin' },
       { path: 'places/unlisted', message: 'unknown book a-blog: list it in shared/sources.ts' },
       { path: 'places/unquoted', message: 'yaqut-buldan p. 1: no words quoted' },
-      { path: 'battles/somewhere', message: 'unknown place atlantis' },
     ]);
   });
 
-  it('accepts a battle slug the seed does not know, and still checks its people', () => {
+  it('accepts a battle slug the seed does not know (its people are checked by data:check)', () => {
     const subject = catalog({
       battles: [{ kind: 'BATTLE', slug: 'sariyyah-nakhlah', name: 'سرية نخلة', participants: [{ person: 'prophet-muhammad', isMuslim: true, claims: ['pilot/one'] }] }],
-      events: [{ kind: 'EVENT', slug: 'somewhere', name: 'حدث', type: 'OTHER', fields: {}, people: [{ person: 'ghost', claims: ['pilot/one'] }] }],
     });
 
-    expect(validateCatalog(subject, known)).toEqual([{ path: 'events/somewhere', message: 'unknown person ghost' }]);
+    expect(validateCatalog(subject, known)).toEqual([]);
   });
 
   // The column is a string so a new kind needs no migration, which puts the

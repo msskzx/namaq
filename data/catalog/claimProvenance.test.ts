@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadIdentities } from '@/lib/catalog/identity';
 import { legacyUnreviewed, type Provenance } from '@/lib/catalog/types';
@@ -16,13 +16,13 @@ const batches = readdirSync(batchesRoot).map((dir) => ({
 const identities = loadIdentities();
 const declared = new Set(batches.flatMap((batch) => batch.claims.map((claim) => claim.key)));
 
-function modules(kind: string) {
-  return readdirSync(join('data/catalog', kind))
+function modules(dir: string) {
+  return readdirSync(dir)
     .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
-    .map((file) => `${kind}/${file}`);
+    .map((file) => `${dir}/${file}`);
 }
 
-const paths = [...modules('battles'), ...modules('events'), ...modules('utterances')];
+const paths = [...modules('data/entities/battles'), ...modules('data/entities/events'), ...modules('data/catalog/utterances')];
 
 /** Every `claims` array anywhere in a module, however deeply nested. */
 function provenances(node: unknown, where: string): [string, Provenance][] {
@@ -36,7 +36,7 @@ function provenances(node: unknown, where: string): [string, Provenance][] {
 
 describe('every catalog module', () => {
   it.each(paths)('%s cites only claims a batch declares', async (path) => {
-    const file = (await import(`./${path.replace(/\.ts$/, '')}`)).default;
+    const file = (await import(resolve(path))).default;
     const cited = provenances(file, path);
 
     // A story may stand on its reports alone, which stories.test.ts checks word for word against the source.

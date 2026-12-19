@@ -2,7 +2,15 @@ import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Catalog, CatalogBattle, CatalogEvent, CatalogOrdering, CatalogPlace, CatalogUtterance } from './types';
 
-export const catalogRoot = 'data/catalog';
+const KIND_DIR = {
+  battles: 'data/entities/battles',
+  events: 'data/entities/events',
+  places: 'data/entities/places',
+  utterances: 'data/catalog/utterances',
+  orderings: 'data/catalog/orderings',
+} as const;
+
+export const CATALOG_DIRS = Object.values(KIND_DIR);
 
 /** Sorted, so repeated runs visit the same files in the same order. */
 function moduleFiles(dir: string) {
@@ -16,8 +24,8 @@ function moduleFiles(dir: string) {
   return entries.filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts')).sort();
 }
 
-async function loadKind<T>(root: string, kind: string): Promise<T[]> {
-  const dir = join(root, kind);
+async function loadKind<T>(root: string, kind: keyof typeof KIND_DIR): Promise<T[]> {
+  const dir = join(root, KIND_DIR[kind]);
   const loaded: T[] = [];
   for (const file of moduleFiles(dir)) {
     const imported = (await import(resolve(dir, file))) as { default: T };
@@ -26,8 +34,8 @@ async function loadKind<T>(root: string, kind: string): Promise<T[]> {
   return loaded;
 }
 
-/** `root` is resolved against the working directory, so run these commands from the repo root. */
-export async function loadCatalog(root = catalogRoot): Promise<Catalog> {
+/** `root` is the repo root, resolved against the working directory. */
+export async function loadCatalog(root = '.'): Promise<Catalog> {
   const [battles, events, utterances, orderings, places] = await Promise.all([
     loadKind<CatalogBattle>(root, 'battles'),
     loadKind<CatalogEvent>(root, 'events'),
@@ -39,7 +47,7 @@ export async function loadCatalog(root = catalogRoot): Promise<Catalog> {
 }
 
 /** The slugs an identification may name as an event. */
-export async function eventSlugs(root = catalogRoot) {
+export async function eventSlugs(root = '.') {
   const [battles, events] = await Promise.all([
     loadKind<CatalogBattle>(root, 'battles'),
     loadKind<CatalogEvent>(root, 'events'),

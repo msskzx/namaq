@@ -79,8 +79,6 @@ export function validateCatalog(catalog: Catalog, known: KnownSlugs): CatalogIss
       const where = `${at}.${entry.person}`;
       checkProvenance(entry.claims, known, where, issues);
       if (entry.summary) checkProvenance(entry.summary.claims, known, `${where}.summary`, issues);
-      if (!person(entry.person)) issues.push({ path: at, message: `unknown person ${entry.person}` });
-
       // A row claiming both attendance and absence is what this model exists to
       // prevent, and Postgres cannot reject it: status is an array.
       const relation = entry.relation ?? 'PARTICIPATED_IN';
@@ -103,7 +101,6 @@ export function validateCatalog(catalog: Catalog, known: KnownSlugs): CatalogIss
       // A story's person may stand on its reports instead, so long as one of its moments names them.
       else if (!event.reports?.some((report) => report.moments.some((moment) => moment.people.includes(entry.person))))
         issues.push({ path: `${at}.${entry.person}`, message: 'no claim behind this value, and no report names them' });
-      if (!person(entry.person)) issues.push({ path: at, message: `unknown person ${entry.person}` });
     });
   });
 
@@ -123,7 +120,6 @@ export function validateCatalog(catalog: Catalog, known: KnownSlugs): CatalogIss
 
   // Every place names the book that places it and the GeoNames records its pin is from (owner, 2026-11-23).
   const books = new Set(SOURCES.filter((source) => source.group === 'books').map((source) => source.id));
-  const places = new Set((catalog.places ?? []).map((place) => place.slug));
   (catalog.places ?? []).forEach((place) => {
     const at = `places/${place.slug}`;
     if (place.books.length === 0) issues.push({ path: at, message: 'no book places it' });
@@ -132,9 +128,6 @@ export function validateCatalog(catalog: Catalog, known: KnownSlugs): CatalogIss
       if (!books.has(book.source)) issues.push({ path: at, message: `unknown book ${book.source}: list it in shared/sources.ts` });
       if (!book.text) issues.push({ path: at, message: `${book.source} p. ${book.page}: no words quoted` });
     });
-  });
-  catalog.battles.forEach((battle) => {
-    if (battle.place && !places.has(battle.place)) issues.push({ path: `battles/${battle.slug}`, message: `unknown place ${battle.place}` });
   });
 
   catalog.utterances.forEach((utterance) => {
