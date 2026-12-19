@@ -6,6 +6,7 @@ import { MENU_FROM, useMarkIn } from '@/ui/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SHADE, type Palette } from '@/lib/theme';
 import { useOnChange } from '@/lib/hooks/useOnChange';
+import { ALL_ORIENTATIONS } from './column';
 
 export type MenuAt = { x: number; y: number };
 
@@ -49,7 +50,7 @@ export default function FloatingMenu({ at, label, onClose, overlay = false, top:
   );
   if (!overlay) return bar || null;
   return (
-    <Modal visible={!!at} transparent statusBarTranslucent animationType="none" onRequestClose={onClose}>
+    <Modal visible={!!at} transparent statusBarTranslucent animationType="none" supportedOrientations={[...ALL_ORIENTATIONS]} onRequestClose={onClose}>
       <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: SHADE.menuScrim }]} onPress={onClose} accessibilityLabel="أغلق" accessibilityRole="button" />
       <OutsideCard>{bar}</OutsideCard>
     </Modal>

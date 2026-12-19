@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
-import { RefreshControl, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { RefreshControl, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { newVisit } from '@shared/feedSeen';
 import TopBar, { useTopBarSpace } from '@/ui/TopBar';
@@ -15,6 +15,7 @@ import { useShrinkOnScroll } from '@/lib/chrome';
 import { useTabRetap } from '@/lib/tabRetap';
 import { usePalette } from '@/lib/theme';
 import { useLater } from '@/lib/hooks/useLater';
+import { feedColumn, PageWidthProvider } from '@/ui/column';
 
 const NEAR_END = 1200;
 const KEPT_FEEDS = 3;
@@ -46,6 +47,8 @@ export default function HomeScreen() {
     check(contentSize.height);
   };
   const bottom = useTabBarSpace();
+  const window = useWindowDimensions();
+  const feedW = feedColumn(window.width, window.height);
   const topSpace = useTopBarSpace();
   const screenBottom = useCallback(() => seenTo.current.y + seenTo.current.height, []);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -60,7 +63,9 @@ export default function HomeScreen() {
       <ScrollView ref={scroll} onScroll={onScroll} onLayout={event => { seenTo.current.height = event.nativeEvent.layout.height; check(content.current); }}
         onContentSizeChange={(_w, h) => check(h)} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} progressViewOffset={topSpace} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.card} />}
-        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 20 }}>
+        contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom }}>
+        <PageWidthProvider value={feedW}>
+        <View style={{ width: '100%', maxWidth: feedW - 32, alignSelf: 'center', gap: 20 }}>
         <HomeButtons palette={palette} />
         <InterestChips only={only} onOnly={id => { askedAt.current = 0; setOnly(id); }} palette={palette} />
         {kept.filter(view => onlyOf(view, picked) === view).map(view => (
@@ -71,6 +76,8 @@ export default function HomeScreen() {
               screenBottom={screenBottom} />
           </View>
         ))}
+        </View>
+        </PageWidthProvider>
       </ScrollView>
       <Welcome palette={palette} />
     </View>

@@ -1,6 +1,6 @@
 import { createContext, isValidElement, memo, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, Dimensions, useWindowDimensions, View } from 'react-native';
-import { usePageWidth } from '@/ui/column';
+import { feedColumn, usePageWidth } from '@/ui/column';
 import type { Href } from 'expo-router';
 import { useReadingPlace } from '@/components/MushafCard';
 import { CalendarDays, MapPin, Bookmark, Check, CircleCheck, CircleMinus, Clock, Compass, EyeOff, LibraryBig, Network, Plus, LightbulbOff, Scale, TextAlignEnd, Swords, TableOfContents, Users, type LucideProps } from 'lucide-react-native';
@@ -547,7 +547,7 @@ function TiePost({ id, palette }: { id: string; palette: Palette }) {
       source={sourcesOf(pageSources(pair.steps.flatMap(step => step.link.refs)))} bleed={shown === 'drawing'}>
       <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'
-          ? <TiesChain nodes={nodes} steps={pair.steps} first={pair.a} picked={[pair.a, pair.b]} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} inCard />
+          ? <TiesChain nodes={nodes} steps={pair.steps} first={pair.a} picked={[pair.a, pair.b]} width={width - 2 * PAGE_GUTTER} palette={palette} inCard />
           : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, pair.steps, sentenceName)}.</Text>}
       </View>
     </Post>
@@ -638,7 +638,7 @@ function TiesPost({ slug, palette }: { slug: string; palette: Palette }) {
       open={<OpenButton label={`افتح ${title}: ${sentenceName(person)}`} onPress={open} palette={palette} />}
       source={sourcesOf(tiesSources(GRAPH, slug))} bleed>
       <View style={{ paddingVertical: 14, paddingHorizontal: PAGE_GUTTER }}>
-        <TiesRing slug={slug} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onPick={to => openPerson(to)} onShow={setTie} />
+        <TiesRing slug={slug} width={width - 2 * PAGE_GUTTER} palette={palette} onPick={to => openPerson(to)} onShow={setTie} />
       </View>
       <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
     </Post>
@@ -666,7 +666,7 @@ function GroupPost({ id, palette }: { id: string; palette: Palette }) {
       source={sourcesOf(stepSources(group.steps))} bleed={shown === 'drawing'}>
       <View style={{ paddingVertical: 14, paddingHorizontal: shown === 'drawing' ? PAGE_GUTTER : 14, gap: 6 }}>
         {shown === 'drawing'
-          ? <TiesChain nodes={group.nodes} steps={group.steps} first={group.nodes[0]} picked={group.id.startsWith('inlaws:') ? [group.nodes[0]] : picked} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} inCard />
+          ? <TiesChain nodes={group.nodes} steps={group.steps} first={group.nodes[0]} picked={group.id.startsWith('inlaws:') ? [group.nodes[0]] : picked} width={width - 2 * PAGE_GUTTER} palette={palette} inCard />
           : <Text style={{ color: palette.ink, fontSize: 18, lineHeight: 32, textAlign: 'right' }}>{chainSentence(GRAPH, group.steps, sentenceName)}.</Text>}
       </View>
     </Post>
@@ -717,11 +717,15 @@ function MeetPost({ id, palette }: { id: string; palette: Palette }) {
   );
 }
 
-let rings: Ring[] | undefined;
-const ringList_ = () => (rings ??= (() => {
-  const width = Math.min(Dimensions.get('window').width - 2 * PAGE_GUTTER, 480);
-  return ringList(GRAPH, PEOPLE, slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug)), width) !== null);
-})());
+let rings: { width: number; list: Ring[] } | undefined;
+const ringList_ = () => {
+  const window = Dimensions.get('window');
+  const width = feedColumn(window.width, window.height) - 2 * PAGE_GUTTER;
+  if (rings?.width !== width) {
+    rings = { width, list: ringList(GRAPH, PEOPLE, slug => foldedKinds(tiesOf(slug), ringRoom(width)), slugs => roundLayout(slugs.map(slug => ringName(slug)), width) !== null) };
+  }
+  return rings.list;
+};
 
 function RingPost({ id, palette }: { id: string; palette: Palette }) {
   const width = usePageWidth();
@@ -730,7 +734,7 @@ function RingPost({ id, palette }: { id: string; palette: Palette }) {
   const ring = ringList_().find(each => each.id === id);
   if (!ring) return null;
   const go = (slug: string) => openPerson(slug);
-  const drawW = Math.min(width - 2 * PAGE_GUTTER, 480);
+  const drawW = width - 2 * PAGE_GUTTER;
   const kin = ring.by === 'kin' ? kinOf(GRAPH, ring.slug, ring.kind) : undefined;
   const nodes = ring.people.map(slug => {
     const own = kin?.sure.find(each => each.to === slug);
@@ -797,7 +801,7 @@ function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
       open={<OpenButton label={`افتح ${yearTitle(year)} في الغزوات والمعارك`} onPress={() => toYear(year)} palette={palette} />}
       source={sourcesOf(uniqueSources([...battleYearSources(BATTLES, year), ...(layer === 'life' ? atlasSources(BATTLES, 'life', year) : [])]))}>
       <View style={{ paddingTop: 14, paddingHorizontal: PAGE_GUTTER }}>
-        <BattleYears columns={slice.columns} lit={year} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onYear={toYear} />
+        <BattleYears columns={slice.columns} lit={year} width={width - 2 * PAGE_GUTTER} palette={palette} onYear={toYear} />
       </View>
       {places.length ? <OpenPart onPress={() => toYear(year)} hint={`يفتح ${yearTitle(year)} في الغزوات والمعارك`}><BattleMap places={places} frame={yearFrame(places, layer === 'life')} aspect={FEED_MAP_ASPECT} palette={palette} /></OpenPart> : null}
       <View style={{ paddingBottom: 14, paddingHorizontal: PAGE_GUTTER, gap: 6 }}>
