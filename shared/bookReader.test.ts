@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, type BookEntry, type PageBreak } from './bookReader';
+import { bookPagesOf, entryOfAyah, pageOfSpot, paragraphsOf, runsIn, searchBook, spotOnPage, type BookEntry, type PageBreak } from './bookReader';
 import { sadiEntries } from './readerBooks';
 import sadi from './data/quran/tafsirSadi.json';
 import breaks from './data/quran/bookPages.json';
@@ -51,6 +51,41 @@ describe('book pages', () => {
     expect(hits.map(hit => [hit.page, hit.entry])).toEqual([[2, 1], [2, 1]]);
     expect(searchBook(entries, pages, 'الحمد لله').hits[0].match).toBe('الْحَمْدُ لِلَّهِ');
     expect(searchBook(entries, pages, 'ا').hits).toEqual([]);
+  });
+});
+
+describe('the passage a link points to on a printed page', () => {
+  const lives: BookEntry[] = [
+    { surah: 0, from: 0, to: 0, head: '١١٣ - فلان', text: 'فلان بن فلان.\nوقال أبو الغادية: كذا' },
+    { surah: 0, from: 0, to: 0, head: '١١٤ - أبو الغادية', text: 'أبو الغادية الصحابي.\nقال الذهبي: له صحبة،\nوشهد بيعة الرضوان.' },
+  ];
+  const second = lives[1].text.indexOf('له');
+  const pages = bookPagesOf(lives, [[0, 0, 5, 543], [1, 0, 5, 544], [1, second, 5, 545]]);
+
+  it('opens a biography at its own head, not at the name met earlier on the page', () => {
+    const page = pages.findIndex(p => p.page === 543);
+    expect(spotOnPage(lives, pages, page, { head: '١١٤ - ' })).toBeNull();
+    expect(spotOnPage(lives, pages, page + 1, { head: '١١٤ - ' })).toEqual({ entry: 1, at: 0 });
+  });
+
+  it('finds quoted words past vowel marks and punctuation, at the start of their paragraph', () => {
+    const page = pages.findIndex(p => p.page === 544);
+    const paragraph = lives[1].text.indexOf('قال الذهبي');
+    expect(spotOnPage(lives, pages, page, { words: 'لَهُ صُحْبَةٌ، وَشَهِدَ' })).toEqual({ entry: 1, at: paragraph });
+  });
+
+  it('finds words that a page break cuts, on the page the link names', () => {
+    const page = pages.findIndex(p => p.page === 544);
+    expect(pageOfSpot(pages, spotOnPage(lives, pages, page, { words: 'قال الذهبي له صحبة' })!)).toBe(page);
+  });
+
+  it('finds quoted words that carry ayah numbers the book itself does not print', () => {
+    const page = pages.findIndex(p => p.page === 545);
+    expect(spotOnPage(lives, pages, page, { words: 'وشهد بيعة و٤ ١٨ الرضوان' })).toEqual({ entry: 1, at: lives[1].text.indexOf('وشهد') });
+  });
+
+  it('finds nothing for words the page does not hold', () => {
+    expect(spotOnPage(lives, pages, 0, { words: 'بيعة الرضوان' })).toBeNull();
   });
 });
 

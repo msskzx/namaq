@@ -2,7 +2,7 @@ import type { MutashabihBookData } from '../../readerBooks';
 import { beforeComma, leading, OPENING, unbalancedAt } from '../opening';
 import { passage, type Passage } from '../../bookText';
 import type { QuotePlaces } from './quotePlaces';
-
+import { skeletonOf, type Aim } from '../../bookReader';
 
 export type AnswerBook = 'K' | 'I' | 'G';
 export const answerBookOf = (id: string): AnswerBook | null => (/^([KIG])-?\d/.exec(id)?.[1] as AnswerBook | undefined) ?? null;
@@ -17,15 +17,6 @@ const ANSWER: Record<AnswerBook, RegExp> = {
   G: /(?:^|[\s.:])(?=فالجواب|والجواب|الجواب|وجوابه|ووجهه|ووجه ذلك)/,
 };
 
-function fold(char: string): string {
-  if (/[ً-ٰٟـ]/.test(char)) return '';
-  if (/[أإآٱ]/.test(char)) return 'ا';
-  if (char === 'ى' || char === 'ئ') return 'ي';
-  if (char === 'ة') return 'ه';
-  if (char === 'ؤ') return 'و';
-  return /[ء-ي]/.test(char) ? char : '';
-}
-
 const skeletons = new Map<string, { letters: string; at: number[] }>();
 function skeleton(text: string): { letters: string; at: number[] } {
   const known = skeletons.get(text);
@@ -33,15 +24,6 @@ function skeleton(text: string): { letters: string; at: number[] } {
   const made = skeletonOf(text);
   if (text.length > 2000) skeletons.set(text, made);
   return made;
-}
-function skeletonOf(text: string): { letters: string; at: number[] } {
-  let letters = '';
-  const at: number[] = [];
-  for (let i = 0; i < text.length; i++) {
-    const letter = fold(text[i]);
-    if (letter) { letters += letter; at.push(i); }
-  }
-  return { letters, at };
 }
 
 const MATCHED = 30;
@@ -143,7 +125,7 @@ export const ANSWER_BOOKS: { book: AnswerBook; name: string; title: string; read
   { book: 'G', name: 'ابن الزبير', title: 'ملاك التأويل', reader: 'zubayr' },
 ];
 
-export type CardAnswer = (typeof ANSWER_BOOKS)[number] & { id: string; passage: Passage; cut: boolean; page: string };
+export type CardAnswer = (typeof ANSWER_BOOKS)[number] & { id: string; passage: Passage; aim: Aim; cut: boolean; page: string };
 
 const orders = new WeakMap<readonly string[], Map<string, number>>();
 export function citationAt(cited: readonly string[], id: string): number {
@@ -160,7 +142,7 @@ export function cardAnswers(citations: { id: string }[], answers: AnswersData, c
     const best = own.sort((a, b) => answers[b.id][0].length - answers[a.id][0].length)[0];
     if (!best) return [];
     const [text, cut, page] = answers[best.id];
-    return [{ ...each, id: best.id, passage: passage(each.reader, citationAt(cited, best.id), text, true), cut: !!cut, page }];
+    return [{ ...each, id: best.id, passage: passage(each.reader, citationAt(cited, best.id), text, true), aim: { words: text }, cut: !!cut, page }];
   });
 }
 

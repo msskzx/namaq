@@ -96,6 +96,49 @@ export function pageOfPrinted(pages: BookPage[], part: number, page: number): nu
   return found;
 }
 
+function fold(char: string): string {
+  if (/[ً-ٰٟـ]/.test(char)) return '';
+  if (/[أإآٱ]/.test(char)) return 'ا';
+  if (char === 'ى' || char === 'ئ') return 'ي';
+  if (char === 'ة') return 'ه';
+  if (char === 'ؤ') return 'و';
+  return /[ء-ي]/.test(char) ? char : '';
+}
+
+export function skeletonOf(text: string): { letters: string; at: number[] } {
+  let letters = '';
+  const at: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const letter = fold(text[i]);
+    if (letter) { letters += letter; at.push(i); }
+  }
+  return { letters, at };
+}
+
+export type Aim = { head?: string; words?: string };
+const AIM_LETTERS = 30;
+const EDITOR_NUMBERS = /\s+\S*[0-9٠-٩]/;
+
+export function spotOnPage(entries: readonly BookEntry[], pages: readonly BookPage[], page: number, aim: Aim): Spot | null {
+  const spans = new Map<number, Slice>();
+  for (const slice of [...(pages[page]?.slices ?? []), ...(pages[page + 1]?.slices ?? [])]) {
+    const known = spans.get(slice.entry);
+    spans.set(slice.entry, known ? { ...known, to: slice.to } : slice);
+  }
+  const { head } = aim;
+  const titled = head ? pages[page]?.slices.find(slice => slice.from === 0 && entries[slice.entry].head?.startsWith(head)) : undefined;
+  if (titled) return { entry: titled.entry, at: 0 };
+  const wanted = skeletonOf((aim.words ?? '').split('…')[0].split(EDITOR_NUMBERS)[0]).letters.slice(0, AIM_LETTERS);
+  if (wanted.length < 3) return null;
+  for (const span of spans.values()) {
+    const text = entries[span.entry].text;
+    const { letters, at } = skeletonOf(text.slice(span.from, span.to));
+    const found = letters.indexOf(wanted);
+    if (found >= 0) return { entry: span.entry, at: Math.max(span.from, text.lastIndexOf('\n', span.from + at[found]) + 1) };
+  }
+  return null;
+}
+
 const MARKS = '[\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED]*';
 const LETTERS: Record<string, string> = { 'ا': '[اأإآٱ]', 'أ': '[اأإآٱ]', 'إ': '[اأإآٱ]', 'آ': '[اأإآٱ]', 'ٱ': '[اأإآٱ]', 'ه': '[هة]', 'ة': '[هة]', 'ي': '[يى]', 'ى': '[يى]' };
 const escape = (c: string) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
