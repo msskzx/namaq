@@ -46,7 +46,6 @@ export function collectQuotedValues(catalog: Catalog): QuotedValue[] {
 
   catalog.battles.forEach((battle) => {
     const at = `battles/${battle.slug}`;
-    add(at, `${at}.location`, battle.fields?.location);
     battle.participants.forEach((entry) => add(at, `${at}.${entry.person}.summary`, entry.summary));
   });
 

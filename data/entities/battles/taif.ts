@@ -8,12 +8,11 @@ const taif = {
   kind: 'BATTLE',
   slug: 'taif',
   name: 'غزوة الطائف',
-  place: 'taif',
+  place: { value: 'taif', claims: legacyUnreviewed },
   nameTransliterated: 'Siege of Taif',
   fields: {
     engagement: { value: 'GHAZWAH', claims: legacyUnreviewed },
     hijriYear: { value: 8, claims: ['taif/year'] },
-    location: { value: 'الطائف', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'abu-bakr-as-siddiq', isMuslim: true, claims: legacyUnreviewed },

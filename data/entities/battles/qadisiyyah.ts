@@ -6,13 +6,12 @@ const qadisiyyah = {
   kind: 'BATTLE',
   slug: 'qadisiyyah',
   name: 'معركة القادسية',
-  place: 'qadisiyyah',
+  place: { value: 'qadisiyyah', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of al-Qadisiyyah',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 15, claims: ['saad/qadisiyyah'] },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'العراق', claims: legacyUnreviewed },
   },
   participants: [
     // Carried from the old seed when these people left it; no batch places

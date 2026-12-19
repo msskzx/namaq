@@ -24,8 +24,7 @@ export type AppBattle = {
   name: string;
   kind?: AppCited<string>;
   year?: AppCited<number>;
-  location?: AppCited<string>;
-  place?: { name: string; at: LonLat; refs: AppCite[] };
+  place?: { name: string; at: LonLat; refs: AppCite[]; tied: boolean };
   counts: { muslims?: AppCited<number>; others?: AppCited<number>; muslimsKilled?: AppCited<number>; othersKilled?: AppCited<number> };
   moments: AppMoment[];
   martyrs: AppPersonLink[];
@@ -55,11 +54,11 @@ export function placeRefs(battle: Pick<AppBattle, 'place'>): AppCite[][] {
 
 const bare = (text: string) => normalizeWord(text).replace(/^ال/, '');
 
-export function searchBattles<B extends Pick<AppBattle, 'name' | 'place' | 'location'>>(battles: readonly B[], query: string): B[] {
+export function searchBattles<B extends Pick<AppBattle, 'name' | 'place'>>(battles: readonly B[], query: string): B[] {
   const words = query.split(/\s+/).filter(Boolean).map(bare).filter(Boolean);
   if (!words.length) return [];
   return battles.filter(battle => {
-    const said = [battle.name, battle.place?.name, battle.location?.value].filter(Boolean).join(' ').split(/\s+/).map(bare);
+    const said = [battle.name, battle.place?.name].filter(Boolean).join(' ').split(/\s+/).map(bare);
     return words.every(word => said.some(each => each.includes(word)));
   });
 }

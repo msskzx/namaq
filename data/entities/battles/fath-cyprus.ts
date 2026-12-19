@@ -7,12 +7,11 @@ const fathCyprus = {
   kind: 'BATTLE',
   slug: 'fath-cyprus',
   name: 'فتح قبرص',
-  place: 'cyprus',
+  place: { value: 'cyprus', claims: legacyUnreviewed },
   nameTransliterated: 'Conquest of Cyprus',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 28, claims: legacyUnreviewed },
-    location: { value: 'قبرص', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'uthman-ibn-affan', isMuslim: true, claims: legacyUnreviewed },

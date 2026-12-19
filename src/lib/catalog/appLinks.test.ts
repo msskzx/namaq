@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { kindOf } from '@shared/links';
 import { appLinks, linksFile } from './appLinks';
 import { loadCatalog } from './loadCatalog';
+import { legacyUnreviewed } from './types';
 import type { Catalog, CatalogEvent, Provenance } from './types';
 
 const story = (people: CatalogEvent['people'], ayat: CatalogEvent['ayat'] = []): CatalogEvent => ({
@@ -62,7 +63,7 @@ describe('every link, both ways (owner, 2026-11-24)', async () => {
   it('joins a battle and its place both ways on the books that place it, and refuses a place with no record', () => {
     const books = [{ source: 'biladi-maalim', page: 41, shamela: 36, text: 'وهي اليوم بلدة' }];
     const place = { kind: 'PLACE' as const, slug: 'badr', name: 'بدر', at: [38.8, 23.8] as const, books, geonames: [107744] };
-    const battle = { kind: 'BATTLE' as const, slug: 'badr', name: 'بدر', place: 'badr', participants: [] };
+    const battle = { kind: 'BATTLE' as const, slug: 'badr', name: 'بدر', place: { value: 'badr', claims: legacyUnreviewed }, participants: [] } as const;
     const { links, problems } = appLinks(catalog({ battles: [battle], places: [place] }));
     expect(problems).toEqual([]);
     expect(links['battle:badr']).toContainEqual({ t: 'FOUGHT_AT', to: 'place:badr', src: ['biladi-maalim:41'], at: ['battle:badr'] });

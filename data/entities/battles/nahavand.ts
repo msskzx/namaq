@@ -7,12 +7,11 @@ const nahavand = {
   kind: 'BATTLE',
   slug: 'nahavand',
   name: 'معركة نهاوند',
-  place: 'nahavand',
+  place: { value: 'nahavand', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Nahavand',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 21, claims: legacyUnreviewed },
-    location: { value: 'إيران', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'umar-ibn-al-khattab', isMuslim: true, claims: legacyUnreviewed },
