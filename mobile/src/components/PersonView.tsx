@@ -396,7 +396,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
           <OpenButton label={f ? 'افتح صلاتها' : 'افتح صلاته'} onPress={() => goTo({ pathname: '/ties', params: { slug: person.slug } })} />
         </>}>
         {tiesView === 'drawing'
-          ? <TiesRing slug={person.slug} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
+          ? <TiesRing slug={person.slug} width={width - 2 * PAGE_GUTTER} palette={palette} onPick={onPerson} onShow={setTie} marked={marked?.tie} />
           : tieList.map(tie => <Line key={tie.label} label={tie.label} palette={palette}><Names links={tie.links} palette={palette} onPerson={onPerson} onShow={showLink} /></Line>)}
         <Credit facts={tieList.flatMap(tie => tie.links)} palette={palette} quotes />
       </Part>

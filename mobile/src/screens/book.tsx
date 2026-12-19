@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import Preserved from '@/ui/Preserved';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { FlatList, Pressable, ScrollView, Share, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSwitchIn } from '@/ui/switchIn';
@@ -40,9 +40,14 @@ import { useOnChange } from '@/lib/hooks/useOnChange';
 import { hereRow } from '@/ui/hereRow';
 import { useRecentSearches } from '@/lib/recentSearches';
 import RecentSearches from '@/components/RecentSearches';
+import { isWide, spreadStart } from '@/ui/column';
+import { mushafSpread } from '@/lib/settings';
+import { useReaderOrientation } from '@/lib/hooks/useReaderOrientation';
+import { plainKey, useKeys } from '@/lib/hooks/useKeys';
 
 // see docs/plans/book-reader.md
 export default function BookScreen() {
+  useReaderOrientation();
   const params = useLocalSearchParams<{ id?: string; entry?: string; at?: string; ayah?: string; printed?: string; head?: string; words?: string }>();
   const id: ReaderBookId = isReaderBook(params.id) ? params.id : 'sadi';
   const palette = usePalette();
@@ -99,6 +104,8 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
   const [actions, setActions] = useState<{ spot: Spot; y: number } | null>(null);
   const [sheet, setSheet] = useState<'contents' | 'saved' | 'search' | null>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [spreadOn] = mushafSpread.use();
+  const spread = spreadOn && !!size && isWide(size.width, size.height);
   const [heights, setHeights] = useState<Record<number, number>>({});
   const onHeight = useCallback((at: number, h: number) => setHeights(prev => (Math.abs((prev[at] ?? 0) - h) < 1 ? prev : { ...prev, [at]: h })), []);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -163,15 +170,36 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
   };
   const where = (spot: Spot) => { const p = pages[pageOfSpot(pages, spot)]; return { part: p.part, page: p.page }; };
   const height = size ? size.height - insets.top : 0;
-  const pagerHeight = Math.max(height, heights[page + 1] ?? 0);
-  const render = (at: number) => (
-    <BookPageView book={id} entries={entries} page={pages[at - 1]} index={at} palette={palette} minHeight={height} bottom={bottom} top={insets.top + 56}
+  const shownPages = spread ? [spreadStart(page), spreadStart(page) + 1].filter(at => at < pages.length) : [page];
+  const pagerHeight = Math.max(height, ...shownPages.map(at => heights[at + 1] ?? 0));
+  const pageView = (at: number) => (
+    <BookPageView book={id} entries={entries} page={pages[at]} index={at + 1} palette={palette} minHeight={height} bottom={bottom} top={insets.top + 56}
       lit={lit} aim={aim} saved={saved} onHeight={onHeight} onAim={onAim} onLong={onLong} onTap={onTap} onAyah={openAyah} />
   );
+  const render = (at: number) => {
+    if (!spread) return pageView(at - 1);
+    const first = (at - 1) * 2;
+    return (
+      <View style={{ flexDirection: 'row', width: size?.width ?? 0 }}>
+        {[first, first + 1].map(one => (
+          <View key={one} style={{ width: (size?.width ?? 0) / 2 }}>{one < pages.length ? pageView(one) : null}</View>
+        ))}
+      </View>
+    );
+  };
+  const focused = useIsFocused();
+  useKeys(press => {
+    if (!focused || sheet || !plainKey(press)) return false;
+    const step = spread ? 2 : 1;
+    const from = spread ? spreadStart(page) : page;
+    if (press.key === 'ArrowLeft') { setPage(Math.min(pages.length - 1, from + step)); setActions(null); return true; }
+    if (press.key === 'ArrowRight') { setPage(Math.max(0, from - step)); setActions(null); return true; }
+    return false;
+  });
   const fasilaPage = fasila ? pageOfSpot(pages, fasila) : -1;
   const spot = actions?.spot;
   const isSaved = !!spot && saved.has(keyOf(spot));
-  const onFasila = fasilaPage === page;
+  const onFasila = spread ? shownPages.includes(fasilaPage) : fasilaPage === page;
   const markPage = () => {
     const first = pages[page]?.slices[0];
     if (!first) return;
@@ -183,7 +211,7 @@ function BookReader({ id, book, palette, entry, at, ayah, printed, head, words }
     <View style={{ flex: 1 }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
       <ScrollView ref={scroller} showsVerticalScrollIndicator={false} scrollEventThrottle={32} onScroll={shrink} onScrollBeginDrag={() => { setActions(null); stopAiming(); }} onContentSizeChange={scrollToAim} style={{ flex: 1 }}>
         {size && height > 0 && (
-          <ReaderPager page={page + 1} count={pages.length} width={size.width} height={pagerHeight} onPage={turnTo} onMove={onMove} render={render} backEdge />
+          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? spreadStart(page) / 2 + 1 : page + 1} count={spread ? Math.ceil(pages.length / 2) : pages.length} width={size.width} height={pagerHeight} onPage={spread ? at => turnTo((at - 1) * 2 + 1) : turnTo} onMove={onMove} render={render} backEdge />
         )}
       </ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
