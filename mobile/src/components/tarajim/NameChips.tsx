@@ -45,14 +45,15 @@ function NameSheet({ name, linked, onClose, palette }: { name?: CardName; linked
 export default function NameChips({ person, linked, titlesOnly = false, palette }: { person: AppPerson; linked: boolean; titlesOnly?: boolean; palette: Palette }) {
   const names = useMemo(() => cardNames(person).filter(name => !titlesOnly || name.title), [person, titlesOnly]);
   const [open, setOpen] = useState<CardName | undefined>();
+  const [used, setUsed] = useState(false);
   if (!names.length) return null;
   return <>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {names.map(name => (
         <Chip key={name.key} label={labelOf(name)} on={open?.key === name.key} small palette={palette}
-          accessibilityLabel={`${labelOf(name)}، نصه في الكتاب`} onPress={() => setOpen(name)} />
+          accessibilityLabel={`${labelOf(name)}، نصه في الكتاب`} onPress={() => { setUsed(true); setOpen(name); }} />
       ))}
     </View>
-    <NameSheet name={open} linked={linked} onClose={() => setOpen(undefined)} palette={palette} />
+    {used && <NameSheet name={open} linked={linked} onClose={() => setOpen(undefined)} palette={palette} />}
   </>;
 }
