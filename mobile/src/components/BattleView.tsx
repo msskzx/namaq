@@ -24,10 +24,10 @@ function HeadBody({ battle, palette }: { battle: AppBattle; palette: Palette }) 
     <View style={{ gap: 8 }}>
       <Text style={{ color: palette.amber, fontSize: 15, textAlign: 'right' }}>{battleLine(battle)}</Text>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 44, textAlign: 'right' }}>{battle.name}</Text>
-      {battle.location ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{battle.location.value}</Text> : null}
+      {battle.place ? <Text style={{ color: palette.muted, fontSize: 16, textAlign: 'right' }}>{battle.place.name}</Text> : null}
       {said ? <QuoteBar pieces={[{ text: said.text, name: false }]} tone={palette.rule} size={17} palette={palette} /> : null}
-      <Refs refs={[battle.kind, battle.year, battle.location, battle.place].flatMap(value => value?.refs ?? [])} palette={palette} />
-      <Readings values={[battle.kind, battle.year, battle.location]} palette={palette} />
+      <Refs refs={[battle.kind, battle.year, battle.place].flatMap(value => value?.refs ?? [])} palette={palette} />
+      <Readings values={[battle.kind, battle.year]} palette={palette} />
     </View>
   );
 }
@@ -38,7 +38,7 @@ function Head({ battle, palette }: { battle: AppBattle; palette: Palette }) {
       <HeadBody battle={battle} palette={palette} />
       <View style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8 }}>
         <PassageSave saves={{ kind: 'battle', item: battle.slug, text: battle.name }} />
-        <PassageShare label={`شارك ${battle.name}`} palette={palette} gap={10} sources={sourcesOf(uniqueSources([battle.kind, battle.year, battle.location, battle.place]
+        <PassageShare label={`شارك ${battle.name}`} palette={palette} gap={10} sources={sourcesOf(uniqueSources([battle.kind, battle.year, battle.place]
           .flatMap(value => value?.refs ?? []).map(citeSource)))}>
           {battle.place ? <View style={{ aspectRatio: 1 / MAP_ASPECT }}><BattleMap places={[battle.place]} palette={palette} /></View> : null}
           <HeadBody battle={battle} palette={palette} />

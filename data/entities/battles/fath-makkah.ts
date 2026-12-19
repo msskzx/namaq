@@ -6,13 +6,12 @@ const fathMakkah = {
   kind: 'BATTLE',
   slug: 'fath-makkah',
   name: 'فتح مكة',
-  place: 'makkah',
+  place: { value: 'makkah', claims: legacyUnreviewed },
   nameTransliterated: 'Conquest of Mecca',
   fields: {
     engagement: { value: 'GHAZWAH', claims: legacyUnreviewed },
     hijriYear: { value: 8, claims: ['fath-makkah/year'] },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'مكة المكرمة', claims: legacyUnreviewed },
   },
   participants: [
     // Carried from the old seed when these people left it; no batch places

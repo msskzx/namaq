@@ -39,7 +39,7 @@ const citedOf = (values: readonly ({ refs: AppCite[] } | undefined)[]) =>
   uniqueSources(values.flatMap(value => value?.refs ?? []).map(citeSource));
 export const placeSources = (battles: readonly AppBattle[]) => citedOf(battles.map(battle => battle.place));
 export const yearPlaceSources = (battle: AppBattle) => citedOf([battle.year, battle.place]);
-export const battleHeadSources = (battle: AppBattle) => citedOf([battle.kind, battle.year, battle.location]);
+export const battleHeadSources = (battle: AppBattle) => citedOf([battle.kind, battle.year]);
 export const battleCardSources = (battle: AppBattle) => uniqueSources([...battleHeadSources(battle), ...citedOf([battle.place])]);
 const countsSources = (battle: AppBattle) => {
   const { muslims, others, muslimsKilled, othersKilled } = battleOnCard(battle).counts;

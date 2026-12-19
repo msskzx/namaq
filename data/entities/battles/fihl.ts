@@ -6,13 +6,12 @@ const fihl = {
   kind: 'BATTLE',
   slug: 'fihl',
   name: 'معركة فحل',
-  place: 'fihl',
+  place: { value: 'fihl', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Fihl',
   fields: {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 13, claims: legacyUnreviewed },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'الأردن', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'abu-ubaydah-ibn-al-jarrah', isMuslim: true, claims: legacyUnreviewed },

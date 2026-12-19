@@ -42,7 +42,7 @@ describe('collectQuotedValues', () => {
           kind: 'BATTLE',
           slug: 'uhud',
           name: 'أُحُدٌ',
-          fields: { location: { value: 'بُنُ حُظَيْنٍ', claims }, hijriYear: { value: 3, claims } },
+          fields: { hijriYear: { value: 3, claims } },
           participants: [{ person: 'hamzah', isMuslim: true, claims, summary: { value: 'قُتِلَ', claims } }],
         },
       ],
@@ -52,7 +52,6 @@ describe('collectQuotedValues', () => {
       ],
     });
     expect(rows.map((entry) => entry.path)).toEqual([
-      'battles/uhud.location',
       'battles/uhud.hamzah.summary',
       'utterances/u.textArabic',
     ]);

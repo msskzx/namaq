@@ -4,7 +4,7 @@ const jamal = {
   kind: 'BATTLE',
   slug: 'jamal',
   name: 'معركة الجمل',
-  place: 'old-basra',
+  place: { value: 'old-basra', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of the Camel',
   // The entry dates the killing, not the battle: he was killed at Jamal and
   // his killing was in 36, so the battle was. Same move as plague-of-amwas,
@@ -15,7 +15,6 @@ const jamal = {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 36, claims: ['talhah/death-year', 'talhah/jamal'] },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'البصرة', claims: legacyUnreviewed },
   },
   participants: [
     // Carried from the old seed when these people left it; no batch places

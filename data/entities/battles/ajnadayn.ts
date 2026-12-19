@@ -11,7 +11,6 @@ const ajnadayn = {
     engagement: { value: 'BATTLE', claims: legacyUnreviewed },
     hijriYear: { value: 13, claims: legacyUnreviewed },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'فلسطين', claims: legacyUnreviewed },
   },
   participants: [
     { person: 'abu-ubaydah-ibn-al-jarrah', isMuslim: true, claims: legacyUnreviewed },

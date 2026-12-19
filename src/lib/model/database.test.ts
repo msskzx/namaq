@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkedEntities } from './checkInputs';
-import { againstKnown, checkDatabase, knownFailuresFile } from './database';
+import { againstKnown, checkDatabase, knownFailuresFile, type Entities } from './database';
 import { loadModel } from './load';
 import type { UnitFile, WorkFolder } from './types';
 
@@ -112,8 +112,9 @@ describe('the throwaway database', () => {
       .toEqual(['event_ayah event=badr ayah=8:76: no ayah row for ayah=8:76']);
   });
 
-  it('refuses a battle naming no place record, a battle or story naming no person record, and a role that is no participation relation', () => {
-    const entities = {
+  it('refuses a battle naming no place record, a battle or story naming no person record, a role that is no participation relation, and the same person twice', () => {
+    const notARelation = 'BYSTANDER' as never;
+    const entities: Entities = {
       ...none,
       agents: [{ slug: 'umar' }],
       events: ['badr', 'hijrah'],
@@ -123,12 +124,14 @@ describe('the throwaway database', () => {
         { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN' },
         { event: 'badr', agent: 'nobody', role: 'PARTICIPATED_IN' },
         { event: 'hijrah', agent: 'someone', role: 'STORY' },
-        { event: 'badr', agent: 'umar', role: 'BYSTANDER' },
+        { event: 'badr', agent: 'umar', role: notARelation },
+        { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN' },
       ],
     };
     expect(checkDatabase(folder(), entities).toSorted()).toEqual([
       'event_person event=badr agent=nobody role=PARTICIPATED_IN: no agent row for agent=nobody',
       "event_person event=badr agent=umar role=BYSTANDER: CHECK constraint failed: role IN ('PARTICIPATED_IN', 'ABSENT_FROM', 'STORY')",
+      'event_person event=badr agent=umar role=PARTICIPATED_IN: UNIQUE constraint failed: event_person.event, event_person.agent, event_person.role',
       'event_person event=hijrah agent=someone role=STORY: no agent row for agent=someone',
       'event_place event=badr place=nowhere: no place row for place=nowhere',
     ]);

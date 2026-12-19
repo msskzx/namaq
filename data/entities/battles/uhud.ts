@@ -4,7 +4,7 @@ const uhud = {
   kind: 'BATTLE',
   slug: 'uhud',
   name: 'غزوة أحد',
-  place: 'uhud',
+  place: { value: 'uhud', claims: legacyUnreviewed },
   nameTransliterated: 'Battle of Uhud',
   /*
    * Both values came off the legacy marker when chapter five was read. The
@@ -17,7 +17,6 @@ const uhud = {
     engagement: { value: 'GHAZWAH', claims: ['sira/uhud'] },
     hijriYear: { value: 3, claims: ['sira/uhud'] },
     // Carried from the retired prisma/battleSeedData.ts entry, uncited.
-    location: { value: 'أحد', claims: legacyUnreviewed },
 
     /*
      * The Muslim seven hundred is not a choice between readings: Urwah's ألف
@@ -75,7 +74,6 @@ const uhud = {
       },
       claims: ['awf/uhud'],
     },
-    { person: 'abu-ubaydah-ibn-al-jarrah', isMuslim: true, claims: ['abu-ubaydah/uhud'] },
     {
       person: 'talhah-ibn-ubaydullah',
       isMuslim: true,
@@ -207,7 +205,7 @@ const uhud = {
         value: 'نزع حلقتي المغفر من وجه النبي صلى الله عليه وسلم بفيه فسقطت ثنيتاه، فكان من أحسن الناس هتما.',
         claims: ['abu-ubaydah/uhud-rings'],
       },
-      claims: ['abu-ubaydah/uhud-rings'],
+      claims: ['abu-ubaydah/uhud', 'abu-ubaydah/uhud-rings'],
     },
     {
       person: 'ali-ibn-abi-talib',

@@ -12,12 +12,11 @@ const ghazwahHamraAlAsad = {
   kind: 'BATTLE',
   slug: 'ghazwah-hamra-al-asad',
   name: 'غزوة حمراء الأسد',
-  place: 'hamra-al-asad',
+  place: { value: 'hamra-al-asad', claims: ['sira/hamra-al-asad'] },
   nameTransliterated: 'The Expedition of Hamra al-Asad',
   fields: {
     engagement: { value: 'GHAZWAH', claims: ['sira/hamra-al-asad'] },
     hijriYear: { value: 3, claims: ['sira/hamra-al-asad'] },
-    location: { value: 'حمراء الأسد، على ثمانية أميال من المدينة', claims: ['sira/hamra-al-asad'] },
   },
   participants: [
     { person: 'prophet-muhammad', isMuslim: true, claims: ['sira/hamra-al-asad'] },
