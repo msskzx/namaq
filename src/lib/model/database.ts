@@ -60,6 +60,7 @@ CREATE TABLE event_link (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, P
 CREATE TABLE event_link_unit (unit TEXT NOT NULL, link TEXT NOT NULL, target TEXT NOT NULL REFERENCES unit, UNIQUE (unit, link, target),
   ${inUnit('link', 'event_link')});
 CREATE TABLE event_basis (unit TEXT NOT NULL, link TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('link', 'event_link')}, ${inUnit('span', 'span')});
+CREATE UNIQUE INDEX one_reading ON identification (unit, mention) WHERE status <> 'REJECTED';
 CREATE VIEW model_attendance AS SELECT DISTINCT event_id.event, agent_id.agent FROM assertion a
   JOIN identification agent_id ON agent_id.unit = a.unit AND agent_id.mention = a.subject AND agent_id.status <> 'REJECTED' AND agent_id.agent IS NOT NULL
   JOIN identification event_id ON event_id.unit = a.unit AND event_id.mention = a.object AND event_id.status <> 'REJECTED' AND event_id.event IS NOT NULL

@@ -174,6 +174,15 @@ describe('the battle roster view', () => {
     expect(roster(attended('DISPUTED'))).toEqual([]);
     expect(roster(attended('PROPOSED'), { eventPeople: [{ event: 'badr', agent: 'umar', role: 'ABSENT_FROM', sourced: true }] })).toEqual([]);
     expect(roster(attended('PROPOSED'), { eventPeople: [{ event: 'badr', agent: 'umar', role: 'ABSENT_FROM', sourced: false }] })).toEqual(['umar']);
+    expect(roster(folder(), { eventPeople: [{ event: 'badr', agent: 'ali', role: 'PARTICIPATED_IN', sourced: true }, { event: 'badr', agent: 'ali', role: 'ABSENT_FROM', sourced: true }] })).toEqual([]);
+  });
+
+  it('refuses a second live reading of one mention, so an ambiguous name never becomes two attendances', () => {
+    const failing = check(file => {
+      file.identifications.push({ id: 'i2', mention: 'm1', agent: 'umar', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });
+      file.identifications.push({ id: 'i3', mention: 'm1', agent: 'umar', basis: [{ span: 's1', role: 'NASAB' }], status: 'REJECTED' });
+    });
+    expect(failing.filter(line => line.includes('UNIQUE'))).toEqual(['identification unit=u1 id=i2: UNIQUE constraint failed: identification.unit, identification.mention']);
   });
 });
 
