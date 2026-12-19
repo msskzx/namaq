@@ -1,3 +1,7 @@
+import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
+import { loadModel } from '../../src/lib/model/load';
+import { inventory } from '../data/inventory';
+import { library } from './library';
 import { expect,it } from 'vitest';
 import { loadGlossary } from '../../src/lib/glossary/registry';
 import { keyOf } from '../../src/lib/knowledge/evidence';
@@ -28,18 +32,28 @@ it('keeps printed narrator names, modes and route boundaries without asserting i
 it('compares named verses without inventing a target or claiming the entire range',()=>{
   const range={from:'1:1',to:'1:2',kind:'REVEALED_ABOUT' as const,evidence:[]};
   const match=matchIndex({entities:[],relations:[{id:'one',kind:range.kind,from:keyOf('PERSON','p'),to:keyOf('AYAH','1:1'),evidence:['ref'],qualifiers:[]}]});
+  expect(()=>verseReview({...range,to:'1:8'},match)).toThrow(/invalid catalog range/);
+  expect(()=>verseReview({...range,from:'999:1',to:'999:1'},match)).toThrow(/invalid catalog range/);
   expect(verseReview(range,match).matches).toEqual([]);
   expect(verseReview({...range,about:'p'},match).matches.map(m=>m.edges)).toEqual([['one'],[]]);
 });
 it('accounts for live historical and catalog records including all battle reports',async()=>{
-  const review=await reconciliation({target:'research',schema:1,projection:'test',entities:[],relations:[],evidence:[]},[]);
+  const folders=loadModel('.');
+  const {graph}=library();
+  const review=await reconciliation(graph,folders);
   const records=review.batches.flatMap(b=>b.records);
-  expect(records.filter(r=>r.claim.relationshipType)).toHaveLength(548);
-  expect(records.filter(r=>r.claim.relationshipType && r.field)).toHaveLength(3);
-  expect(review.roster).toHaveLength(253);
-  expect(review.moments.filter(m=>m.moment.isnad && m.moment.quote)).toHaveLength(7);
-  expect(review.events.flatMap(e=>e.people)).toHaveLength(635);
-  expect(review.events.flatMap(e=>e.verses)).toHaveLength(43);
-  expect(review.utterances).toHaveLength(42);
-  expect(review.orderings).toHaveLength(5);
-},30000);
+  const {relationships}=await inventory();
+  const catalog=await loadCatalog();
+  expect(records.filter(r=>r.claim.relationshipType).map(r=>r.claim.key)).toEqual(relationships.map(r=>r.key));
+  expect(records.filter(r=>r.claim.relationshipType && r.field).length).toBeGreaterThan(0);
+  expect(review.roster.map(r=>r.record)).toEqual(catalog.battles.flatMap(b=>b.participants));
+  expect(review.moments.map(m=>m.moment)).toEqual(catalog.battles.flatMap(b=>b.moments??[]));
+  expect(review.events.flatMap(e=>e.people)).toHaveLength(catalog.events.flatMap(e=>e.people).length);
+  expect(review.events.flatMap(e=>e.verses.map(v=>v.range))).toEqual(catalog.events.flatMap(e=>e.ayat??[]));
+  expect(review.utterances.map(u=>u.record)).toEqual(catalog.utterances);
+  expect(review.orderings.map(o=>o.record)).toEqual(catalog.orderings);
+  expect(review.isnads.map(i=>i.report)).toEqual(folders.flatMap(f=>f.units.flatMap(u=>u.reports.filter(r=>r.isnadSpan))));
+  const routes=graph.witnesses!.flatMap(w=>'hadith' in w.payload?w.payload.hadith.routes:[]);
+  expect(review.routes.length).toBeGreaterThan(0);
+  expect(review.routes.map(r=>r.pairs.length)).toEqual(routes.map(r=>Math.max(0,(r.chain?.length??0)-1)));
+},90000);

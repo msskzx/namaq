@@ -76,8 +76,9 @@ export function verify(expected:Graph, actual:Graph) {
       throw new Error('unverified verse '+payload.address);
     if (kind==='READING' && 'rawis' in payload) {
       const verse = payloads.get(payload.ayah);
-      if (actual.projection!=='integrated' || !verse || !('address' in verse) ||
-          canonical(readingAt(verse,payload.variant,payload.form,markers))!==canonical(payload)) throw new Error('invalid reading witness');
+      const registered = verse && 'address' in verse && verses?.get(verse.address);
+      if (!registered || registered.id!==payload.ayah ||
+          canonical(readingAt(registered,payload.variant,payload.form,markers))!==canonical(payload)) throw new Error('invalid reading witness');
       readings.set(id,payload.ayah);
     }
     if (!ids.has(payload.id) || !(kind==='AYAH' && 'address' in payload && payload.text && payload.witness ||

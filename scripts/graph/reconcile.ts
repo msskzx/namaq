@@ -1,3 +1,4 @@
+import surahs from '@shared/data/quran/surahs.json';
 import { readdirSync } from 'node:fs';
 import { loadIdentities,loadTitles } from '../../src/lib/catalog/identity';
 import type { CatalogStoryAyat } from '../../src/lib/catalog/types';
@@ -62,7 +63,9 @@ export function routeReview(report:ReturnType<typeof sahih>) {
 export function verseReview(range:CatalogStoryAyat,match:ReturnType<typeof matchIndex>) {
   const [chapter,start]=range.from.split(':').map(Number);
   const [last,end]=range.to.split(':').map(Number);
-  if (chapter!==last || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || end<start || start<1 || end>286)
+  const surah=surahs.find(s=>s.number===chapter);
+  if (!surah || chapter!==last || range.from!==chapter+':'+start || range.to!==chapter+':'+end ||
+      !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || end<start || start<1 || end>surah.numberOfAyat)
     throw new Error('invalid catalog range '+range.from+' '+range.to);
   const check=range.kind==='RECITED'?'RECITED_IN':range.about?'REVEALED_ABOUT':'verify revelation subject';
   const matches=range.kind==='REVEALED_ABOUT' && range.about ?
