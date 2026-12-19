@@ -406,6 +406,14 @@ entry two records could be is left unmatched unless the battle file names one of
 file (`ABSENT_FROM`) keeps a person off, whatever the other sources say. Two reports of where a person was killed are
 marked `DISPUTED` in the model and follow the disputed rule.
 
+**Story links** (data plan step 6, PR 2) are rows too: `story_source` (each report of a story, `hadith = 1` for a numbered
+Sahih report, whose number a CHECK holds), `story_person` (a person the story names, on a claim or on the report whose
+moment names them; `speaks` for a turn's speaker) and `story_ayah` (one row per ayah of a recited or revealed range, with
+the person it was revealed about). A range that runs backwards becomes one `from..to` row that no ayah matches, so
+`data:check` refuses it. The view `link_end` gives each link from both ends, and `appLinks` groups it into
+`shared/data/links.json`. The file holds only the links the app reads (story with person, hadith and ayah); battle, place
+and utterance links had no reader and left it (owner, 2026-12-12: website-only data goes); rosters live in `battles.json`.
+
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
 chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn

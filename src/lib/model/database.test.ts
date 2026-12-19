@@ -24,7 +24,7 @@ function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
   }];
 }
 
-const none = { events: [], titles: [], ayat: [], eventAyat: [], places: [], eventPlaces: [], eventPeople: [], namedIn: [] };
+const none = { events: [], titles: [], ayat: [], storySources: [], storyPeople: [], storyAyat: [], places: [], eventPlaces: [], eventPeople: [], namedIn: [] };
 const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), { ...none, agents: [{ slug: 'umar' }], ayat: ['3:169'] });
 
 describe('the throwaway database', () => {
@@ -108,8 +108,8 @@ describe('the throwaway database', () => {
     const tie = (ayah: string) => (file: UnitFile) => (file.assertions[0] = { ...file.assertions[0], predicate: 'REVEALED_ABOUT', value: { classified: ayah, spans: ['s1'] } });
     expect(check(tie('3:169'))).toEqual([]);
     expect(check(tie('3:201'))).toEqual(['assertion_ayah unit=u1 assertion=a1 ayah=3:201: no ayah row for ayah=3:201']);
-    expect(checkDatabase(folder(), { ...none, agents: [{ slug: 'umar' }], events: ['badr'], ayat: ['8:1'], eventAyat: [{ event: 'badr', ayah: '8:1' }, { event: 'badr', ayah: '8:76' }] }))
-      .toEqual(['event_ayah event=badr ayah=8:76: no ayah row for ayah=8:76']);
+    expect(checkDatabase(folder(), { ...none, agents: [{ slug: 'umar' }], events: ['badr'], ayat: ['8:1'], storyAyat: [{ event: 'badr', kind: 'REVEALED_ABOUT' as const, ayah: '8:1', source: 's' }, { event: 'badr', kind: 'REVEALED_ABOUT' as const, ayah: '8:76', source: 's' }] }))
+      .toEqual(['story_ayah event=badr kind=REVEALED_ABOUT ayah=8:76 source=s: no ayah row for ayah=8:76']);
   });
 
   it('refuses a battle naming no place record, a battle or story naming no person record, a role that is no participation relation, and the same person twice', () => {
