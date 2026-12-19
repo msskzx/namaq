@@ -55,7 +55,7 @@ export default function BulbPop({ pop, palette }: { pop: Pop | null; palette: Pa
   const before = useAnimatedStyle(() => ({ opacity: 1 - turned.get() }));
   const after = useAnimatedStyle(() => ({ opacity: turned.get() }));
   if (!pop || reduced) return null;
-  const mark = pop.kind === 'fasila' ? { path: FASILA, tone: palette.accent } : { path: BOOKMARK, tone: palette.root };
+  const mark = pop.kind === 'fasila' ? { path: FASILA, tone: palette.accent } : { path: BOOKMARK, tone: palette.green };
   return (
     <Animated.View pointerEvents="none" style={[styles.pop, { left: pop.x - SIZE / 2, top: pop.y - SIZE / 2 }, box]}>
       {pop.kind === 'forgot' ? <>
