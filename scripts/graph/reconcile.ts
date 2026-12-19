@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { loadIdentities,loadTitles } from '../../src/lib/catalog/identity';
+import type { CatalogStoryAyat } from '../../src/lib/catalog/types';
 import { loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import { loadGlossary } from '../../src/lib/glossary/registry';
 import type { Definition } from '../../src/lib/glossary/schema';
@@ -58,6 +59,20 @@ export function routeReview(report:ReturnType<typeof sahih>) {
   });
 }
 
+export function verseReview(range:CatalogStoryAyat,match:ReturnType<typeof matchIndex>) {
+  const [chapter,start]=range.from.split(':').map(Number);
+  const [last,end]=range.to.split(':').map(Number);
+  if (chapter!==last || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || end<start || start<1 || end>286)
+    throw new Error('invalid catalog range '+range.from+' '+range.to);
+  const check=range.kind==='RECITED'?'RECITED_IN':range.about?'REVEALED_ABOUT':'verify revelation subject';
+  const matches=range.kind==='REVEALED_ABOUT' && range.about ?
+    Array.from({length:end-start+1},(_,i)=>{
+      const address=chapter+':'+(start+i);
+      return {address,edges:match('REVEALED_ABOUT',keyOf('PERSON',range.about!),keyOf('AYAH',address))};
+    }) : [];
+  return {range,check,matches,reason:'compare the attributed range as a whole before accepting any link'};
+}
+
 export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
   const entries=loadGlossary();
   const match=matchIndex(graph);
@@ -75,20 +90,24 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
     const from=keyOf('PERSON',p.person);
     const to=keyOf('EVENT',b.slug);
     const predicate=p.relation??'PARTICIPATED_IN';
-    return {from,to,predicate,record:p,matches:match(predicate,from,to)};
+    const matches=match(predicate,from,to);
+    return {from,to,predicate,record:p,matches,reason:matches.length?'compare status and testimony':'read attendance evidence'};
   }));
   const places=catalog.battles.map(b=>({battle:b.slug,place:b.place,locator:location(b,catalog.places??[]),
     reason:b.place?'verify event at place':'missing place'}));
+  const moments=catalog.battles.flatMap(b=>(b.moments??[]).map((moment,i)=>({
+    battle:b.slug,index:i,moment,reason:'resolve named people and transmission before linking',
+  })));
   const events=catalog.events.map(event=>{
     const to=keyOf('EVENT',event.slug);
     const reports=event.reports??[];
     return {event:event.slug,inGraph:known.has(to),people:event.people.map(p=>({
       from:keyOf('PERSON',p.person),to,predicate:'INVOLVED_IN',claims:p.claims,
+      reason:'identify a stated role before adapting the event. A mention alone is insufficient',
       mentions:reports.flatMap((r,i)=>r.moments.flatMap((m,j)=>m.people.includes(p.person)?[{report:i,moment:j}]:[])),
-    })),reports,verses:(event.ayat??[]).map(range=>({range,
-      check:range.kind==='RECITED'?'RECITED_IN':range.about?'REVEALED_ABOUT':'verify revelation subject'}))};
+    })),reports,verses:(event.ayat??[]).map(range=>verseReview(range,match))};
   });
-  const utterances=catalog.utterances.map(record=>({record,links:[
+  const utterances=catalog.utterances.map(record=>({record,reason:'verify the speaker, subject and occasion separately against the quoted source',links:[
     ['SPOKEN_BY','PERSON',record.speaker],['ABOUT_PERSON','PERSON',record.subject],
     ['SAID_DURING','EVENT',record.event],['SAID_DURING','BATTLE',record.battle],
   ].flatMap(([predicate,kind,slug])=>slug && kind?[{predicate,from:keyOf('UTTERANCE',record.slug),to:endpoint(kind,slug)}]:[])}));
@@ -97,5 +116,6 @@ export async function reconciliation(graph:Graph,folders:WorkFolder[]) {
     [{report,quote:citation(lookup,u.unit.id,report.isnadSpan)}]:[])));
   const routes=graph.witnesses?.flatMap(w=>'hadith' in w.payload?routeReview(w.payload):[])??[];
   return {status:'review only',batches,identities,titles,roster,places,events,utterances,
-    orderings:catalog.orderings??[],isnads,routes};
+    moments,orderings:(catalog.orderings??[]).map(record=>({record,reason:'retain the cited ordering without deriving a date'})),
+    isnads,routes};
 }

@@ -1,7 +1,7 @@
 import { expect,it } from 'vitest';
 import { loadGlossary } from '../../src/lib/glossary/registry';
 import { keyOf } from '../../src/lib/knowledge/evidence';
-import { reviewClaims, matchIndex, routeReview } from './reconcile';
+import { reviewClaims, matchIndex, routeReview, verseReview, reconciliation } from './reconcile';
 import { sahih } from '../../src/lib/knowledge/domains/hadith';
 
 it('matches only normalized endpoints while retaining disputes, fields and original evidence',()=>{
@@ -25,3 +25,21 @@ it('keeps printed narrator names, modes and route boundaries without asserting i
   expect(routes[0].pairs[0]).not.toHaveProperty('id');
   expect(routes[1].route).toBe(1);
 });
+it('compares named verses without inventing a target or claiming the entire range',()=>{
+  const range={from:'1:1',to:'1:2',kind:'REVEALED_ABOUT' as const,evidence:[]};
+  const match=matchIndex({entities:[],relations:[{id:'one',kind:range.kind,from:keyOf('PERSON','p'),to:keyOf('AYAH','1:1'),evidence:['ref'],qualifiers:[]}]});
+  expect(verseReview(range,match).matches).toEqual([]);
+  expect(verseReview({...range,about:'p'},match).matches.map(m=>m.edges)).toEqual([['one'],[]]);
+});
+it('accounts for live historical and catalog records including all battle reports',async()=>{
+  const review=await reconciliation({target:'research',schema:1,projection:'test',entities:[],relations:[],evidence:[]},[]);
+  const records=review.batches.flatMap(b=>b.records);
+  expect(records.filter(r=>r.claim.relationshipType)).toHaveLength(548);
+  expect(records.filter(r=>r.claim.relationshipType && r.field)).toHaveLength(3);
+  expect(review.roster).toHaveLength(253);
+  expect(review.moments.filter(m=>m.moment.isnad && m.moment.quote)).toHaveLength(7);
+  expect(review.events.flatMap(e=>e.people)).toHaveLength(635);
+  expect(review.events.flatMap(e=>e.verses)).toHaveLength(43);
+  expect(review.utterances).toHaveLength(42);
+  expect(review.orderings).toHaveLength(5);
+},30000);
