@@ -34,7 +34,7 @@
   "command": "npm run graph:fixture",
   "pinned": {},
   "files": {
-   "data/glossary": "b71c27afa6fa480d0d81424700c6f26bda7f942e6ea17ae2c731eb8e39994636",
+   "data/glossary": "341b4ad819260668a554b95bbb01ed7330a4f28011bc280675a674f6e50b9be5",
    "data/history/sources/siyar-alam-al-nubala-risalah": "f19e08aa04899eb20901c9839000fc569c4039ef858f67865f12343ee0dd4d4c",
    "data/works": "2cefc0b27312d32dfbbd7bd28ea5eea21339ce8b9e5d51c3289ef11549787d4b",
    "scripts/graph/people.fixture.json": "724e331fec369a771952a103897ac29b33f8803d6f403450fc2368e83596af95",
@@ -44,7 +44,7 @@
    "src/lib/model/span.ts": "c38c74271e59b0d7f6661ffca1406d19ed14b66d3dd488b76fd2048e9a25a7b7"
   },
   "outputs": {
-   "data/graph/people.json": "22cac084106e10fdb81424fd177f143924f5f86f2b7bf6635baa0329a146209e"
+   "data/graph/people.json": "f509e18a074c5586cbf01acaede97c6e2987d24d02d7aaad2915acb407bb2043"
   }
  },
  "hadith:bayquniyya": {

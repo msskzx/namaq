@@ -41,5 +41,159 @@
       "من رهطه"
     ],
     "context": "Record the exact term and whose relative it describes."
+  },
+  {
+    "id": "prompt.SIBLING_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الأخوّة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "SIBLING_OF",
+    "evidence": "reading only",
+    "include": [
+      "شقيق",
+      "أخوه لأبيه",
+      "أخته لأمه"
+    ],
+    "exclude": [
+      "من الرضاعة",
+      "آخى بينهما"
+    ],
+    "context": "Keep the exact term. Silence about one parent leaves the type unspecified. Preserve the wording in evidence until the adapter supports a separate qualifier."
+  },
+  {
+    "id": "prompt.PACT_BROTHER",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "المؤاخاة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "PACT_BROTHER",
+    "evidence": "reading only",
+    "include": [
+      "آخى بين",
+      "كان أخاه في المؤاخاة"
+    ],
+    "exclude": [
+      "أخوه لأمه"
+    ],
+    "context": "Identify both parties and the pact. The person arranging it is a separate role."
+  },
+  {
+    "id": "prompt.MILK_SIBLING_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الأخوّة من الرضاعة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "MILK_SIBLING_OF",
+    "evidence": "reading only",
+    "include": [
+      "أخوه من الرضاعة",
+      "أخته من الرضاع"
+    ],
+    "exclude": [
+      "أخوه لأبيه"
+    ],
+    "context": "Require explicit milk kinship. A shared household alone is insufficient."
+  },
+  {
+    "id": "prompt.MAWLA_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الولاء",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "MAWLA_OF",
+    "evidence": "reading only",
+    "include": [
+      "مولى",
+      "والى"
+    ],
+    "exclude": [
+      "مولى غير معين"
+    ],
+    "context": "Resolve the direction from the passage. Retain the wording and leave ambiguous roles unresolved. Do not infer manumission."
+  },
+  {
+    "id": "prompt.CALLED_TO_ISLAM",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الدعوة إلى الإسلام",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "CALLED_TO_ISLAM",
+    "evidence": "reading only",
+    "include": [
+      "دعاه إلى الإسلام",
+      "أسلم بدعائه"
+    ],
+    "exclude": [
+      "أسلم معه"
+    ],
+    "context": "Record acceptance only if stated. Preserve who called whom and any explicit response."
+  },
+  {
+    "id": "prompt.AFFILIATED_WITH",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "الانتماء القبلي",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "AFFILIATED_WITH",
+    "evidence": "reading only",
+    "include": [
+      "من بني",
+      "حليف بني"
+    ],
+    "exclude": [
+      "تشابه النسبة"
+    ],
+    "context": "Preserve descent, alliance or clientage as stated. Never infer lineage from a name alone."
+  },
+  {
+    "id": "prompt.KIN_OF",
+    "kind": "vocabulary",
+    "domain": "people",
+    "label": "قرابة منصوصة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "KIN_OF",
+    "evidence": "reading only",
+    "include": [
+      "خاله",
+      "عمه",
+      "سبطه",
+      "أبو زوجته",
+      "ابن أخيه",
+      "ابن خاله"
+    ],
+    "exclude": [
+      "ابنه",
+      "أخوه الشقيق"
+    ],
+    "context": "Require the exact directed kin term and both identities. Preserve side and degree. Leave ambiguous terms open. Do not synthesize intermediate parents or duplicate a derived path."
   }
 ]

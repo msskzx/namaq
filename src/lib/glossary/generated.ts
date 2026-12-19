@@ -30,4 +30,4 @@ export const predicateMetadata = {
   "REVEALED_ABOUT": {"kind":"relation","shape":"classified","domain":"quran","adr":"0026","from":["PERSON"],"to":["AYAH"],"token":"REVEALED_ABOUT"},
   "office": {"kind":"property","shape":"classified","domain":"people","adr":"0025","from":["PERSON"],"to":[],"token":"OFFICE"},
 } as const;
-export const glossaryHashes = {"display":"d90fb441d820b86a665d6a543447d2fd8c59245accd7060efc3ce381ec18e0a6","extraction":"d1281c66a0073b8e8ccf762c06f3f31cdd648f8a528728317e595a20a222cbd0","meaning":"6cae4d7e86ea611506a78f6aebe52ef372f0dcf82b402f057c527e1e31b1f910","revisions":"00d772ed1d1b59eea212c4b2efebf95d944bb7308e6bf3d8a8e121a3519d3bed"} as const;
+export const glossaryHashes = {"display":"eea9283e32283d3787645315a4ebc7b70793a8f3ccb35701678d64a8481881bf","extraction":"3cb433acf8b05c21acad54f3dd73a19b21fe818a043e2b0b98b244402e615c3d","meaning":"b0fd537d87f28395ec496be2cbd8515b0b2fa27683e5f8ddccebe939c8954c1f","revisions":"df0f37152d33194203a32786057f49c29f66ee315365d84eb1f19d9d26dafea4"} as const;

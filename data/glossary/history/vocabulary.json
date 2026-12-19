@@ -19,5 +19,110 @@
       "ضرب له بسهمه"
     ],
     "context": "Check for negation and distinguish a share from attendance."
+  },
+  {
+    "id": "prompt.INVOLVED_IN",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "له دور في",
+    "definition": "Manual reading cues only",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "INVOLVED_IN",
+    "evidence": "reading only",
+    "include": [
+      "كان ممن",
+      "أمره أن"
+    ],
+    "exclude": [
+      "ذكر اسمه"
+    ],
+    "context": "Require a statement of the role. Mere mention, a share or an appointment cannot establish attendance. Preserve any explicit absence."
+  },
+  {
+    "id": "prompt.TOOK_PLACE_AT",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "وقع في",
+    "definition": "Manual reading cues only",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "TOOK_PLACE_AT",
+    "evidence": "reading only",
+    "include": [
+      "وقعت في",
+      "كان موضعها"
+    ],
+    "exclude": [
+      "خرج من"
+    ],
+    "context": "Require the passage to place the event there. A modern pin or a departure point alone is insufficient."
+  },
+  {
+    "id": "prompt.SPOKEN_BY",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "قاله",
+    "definition": "Manual reading cues only",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "SPOKEN_BY",
+    "evidence": "reading only",
+    "include": [
+      "قال",
+      "أنشد"
+    ],
+    "exclude": [
+      "روي عن"
+    ],
+    "context": "Separate the quoted speaker from the transmitter. Resolve the speaker from the attribution or a cited witness."
+  },
+  {
+    "id": "prompt.ABOUT_PERSON",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "قيل فيه",
+    "definition": "Manual reading cues only",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "ABOUT_PERSON",
+    "evidence": "reading only",
+    "include": [
+      "قال فيه",
+      "رثاه"
+    ],
+    "exclude": [
+      "قال له"
+    ],
+    "context": "Identify the subject independently from speaker and addressee."
+  },
+  {
+    "id": "prompt.SAID_DURING",
+    "kind": "vocabulary",
+    "domain": "history",
+    "label": "قيل في",
+    "definition": "Manual reading cues only",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "SAID_DURING",
+    "evidence": "reading only",
+    "include": [
+      "قال يوم",
+      "أنشد يوم"
+    ],
+    "exclude": [
+      "رثاه بعد"
+    ],
+    "context": "Require an explicit occasion linking the utterance to the event. Later commentary belongs to a different context."
   }
 ]

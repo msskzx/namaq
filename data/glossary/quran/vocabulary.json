@@ -1,0 +1,65 @@
+[
+  {
+    "id": "prompt.RECITED_IN",
+    "kind": "vocabulary",
+    "domain": "quran",
+    "label": "تليت في",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "RECITED_IN",
+    "evidence": "reading only",
+    "include": [
+      "تلا",
+      "قرأ عليهم"
+    ],
+    "exclude": [
+      "نزلت في"
+    ],
+    "context": "Cite the recitation and verified verse address. Keep the range and alternate reports distinct. Never infer revelation from recitation."
+  },
+  {
+    "id": "prompt.REVEALED_ABOUT_EVENT",
+    "kind": "vocabulary",
+    "domain": "quran",
+    "label": "نزلت في شأن الحدث",
+    "definition": "Manual reading cues only",
+    "adr": "0026",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "REVEALED_ABOUT_EVENT",
+    "evidence": "reading only",
+    "include": [
+      "نزلت يوم",
+      "فأنزل الله"
+    ],
+    "exclude": [
+      "تلاها يوم"
+    ],
+    "context": "Identify the event from the report. An omitted person alone establishes no link. Use REVEALED_ABOUT for an identified person."
+  },
+  {
+    "id": "prompt.HAS_READING",
+    "kind": "vocabulary",
+    "domain": "quran",
+    "label": "وردت فيها قراءة",
+    "definition": "Manual reading cues only",
+    "adr": "0022",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "predicate": "HAS_READING",
+    "evidence": "reading only",
+    "include": [
+      "قرأ",
+      "قراءة"
+    ],
+    "exclude": [
+      "اختلاف الرسم"
+    ],
+    "context": "Require the named reading, its source and the affected words. Preserve the witness spelling."
+  }
+]

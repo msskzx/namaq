@@ -44,5 +44,112 @@
     "qualifiers": [
       "status"
     ]
+  },
+  {
+    "id": "INVOLVED_IN",
+    "kind": "relation",
+    "domain": "history",
+    "label": "له دور في",
+    "definition": "A specific role in a named event outside the attendance predicates",
+    "adr": "0013",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 38,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "PERSON"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": [
+      "role"
+    ]
+  },
+  {
+    "id": "TOOK_PLACE_AT",
+    "kind": "relation",
+    "domain": "history",
+    "label": "وقع في",
+    "definition": "The place at which the source locates an event or battle",
+    "adr": "0029",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 39,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "EVENT"
+    ],
+    "to": [
+      "PLACE"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "SPOKEN_BY",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قاله",
+    "definition": "Utterance to its identified speaker",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 40,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "UTTERANCE"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "ABOUT_PERSON",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قيل فيه",
+    "definition": "Utterance to the person explicitly identified as its subject",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 41,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "UTTERANCE"
+    ],
+    "to": [
+      "PERSON"
+    ],
+    "qualifiers": []
+  },
+  {
+    "id": "SAID_DURING",
+    "kind": "relation",
+    "domain": "history",
+    "label": "قيل في",
+    "definition": "Utterance to the event or battle at which it was spoken",
+    "adr": "0015",
+    "revision": 1,
+    "status": "active",
+    "handler": "manual",
+    "order": 42,
+    "shape": "reading",
+    "evidence": "statement+endpoints",
+    "from": [
+      "UTTERANCE"
+    ],
+    "to": [
+      "EVENT"
+    ],
+    "qualifiers": []
   }
 ]
