@@ -1,6 +1,8 @@
 import { NAWAWI } from '@/lib/nawawi';
 import { useCallback, useDeferredValue, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useSwitchIn } from '@/ui/switchIn';
 import { useFocusEffect } from 'expo-router';
 import { fortyWay, openBab, openBook, openKitab, openSahih, goTo, sahihWay } from '@/lib/ways';
 import { searchForty } from '@shared/hadith';
@@ -88,6 +90,8 @@ const FORTY_COUNT = FORTY.entries.length;
 
 type Found = 'hadith' | 'babs' | 'forty';
 
+const FOUND: readonly Found[] = ['hadith', 'babs', 'forty'];
+
 const SEARCH_STEP = 40;
 
 function Hit({ hit, words, palette }: { hit: SahihHit; words?: Passage; palette: Palette }) {
@@ -123,6 +127,7 @@ export default function HadithScreen() {
   ] as const).filter(list => list.key === 'hadith' || list.size) : [];
   const list: Found = (picked?.typed === typed ? lists.find(each => each.key === picked.key)?.key : undefined)
     ?? (reading ? 'hadith' : lists.find(each => each.size)?.key ?? 'hadith');
+  const switchIn = useSwitchIn(list, FOUND);
   const [drawn, setDrawn] = useState({ typed: '', list, count: SEARCH_STEP });
   const count = drawn.typed === typed && drawn.list === list ? drawn.count : SEARCH_STEP;
   const [, setSeen] = useState(0);
@@ -139,20 +144,22 @@ export default function HadithScreen() {
       <ScrollView ref={scroll} onScroll={scrolled} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingTop: topSpace + 16, paddingBottom: bottom, gap: 12 }}>
         {found ? <>
           {lists.length > 1 && <Tabs label="نتائج البحث" options={lists.map(({ key, label }) => ({ key, label }))} value={list} onChange={key => setPicked({ typed, key })} palette={palette} fill />}
-          {list === 'babs' && found.babs.slice(0, count).map(hit => {
-            const title = SAHIH[hit.book].kitabs.find(each => each.n === hit.kitab)?.babs[hit.bab ?? 0]?.title;
-            return <Hit key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} words={title ? babWords(hit.book, hit.kitab, title) : undefined} palette={palette} />;
-          })}
-          {list === 'forty' && forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
-          {list === 'hadith' && <>
-            {found.hadith.slice(0, count).map(hit => {
-              const hadith = texts[hit.book] && findHadith(texts[hit.book]!, hit.n)?.hadith;
-              return hadith ? <Hit key={`h-${hit.book}-${hit.n}`} hit={hit} words={openingWords(hit.book, hadith)} palette={palette} /> : null;
+          <Animated.View key={list} entering={switchIn} style={{ gap: 12 }}>
+            {list === 'babs' && found.babs.slice(0, count).map(hit => {
+              const title = SAHIH[hit.book].kitabs.find(each => each.n === hit.kitab)?.babs[hit.bab ?? 0]?.title;
+              return <Hit key={`b-${hit.book}-${hit.kitab}-${hit.bab}`} hit={hit} words={title ? babWords(hit.book, hit.kitab, title) : undefined} palette={palette} />;
             })}
-            {reading ? <LoadingDots label="يقرأ نص الصحيحين" />
-              : !found.hadith.length && missing.length < SAHIH_SLUGS.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
-            {missing.map(slug => <SahihDownload key={slug} slug={slug} state={states[slug]} palette={palette} />)}
-          </>}
+            {list === 'forty' && forty.slice(0, count).map(entry => <FortyCard key={entry.n} entry={entry} palette={palette} onPress={() => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } })} />)}
+            {list === 'hadith' && <>
+              {found.hadith.slice(0, count).map(hit => {
+                const hadith = texts[hit.book] && findHadith(texts[hit.book]!, hit.n)?.hadith;
+                return hadith ? <Hit key={`h-${hit.book}-${hit.n}`} hit={hit} words={openingWords(hit.book, hadith)} palette={palette} /> : null;
+              })}
+              {reading ? <LoadingDots label="يقرأ نص الصحيحين" />
+                : !found.hadith.length && missing.length < SAHIH_SLUGS.length && <Empty text="لا حديث فيه هذه الكلمات" palette={palette} />}
+              {missing.map(slug => <SahihDownload key={slug} slug={slug} state={states[slug]} palette={palette} />)}
+            </>}
+          </Animated.View>
         </> : <>
           {read && <ContinueCard read={read} palette={palette} />}
           {SAHIH_SLUGS.map((slug, i) => (
