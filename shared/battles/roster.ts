@@ -30,6 +30,20 @@ export function bukhariPlaces(chapter: string, people: readonly Named[]): Record
   return places;
 }
 
+// see docs/data-pipelines.md
+export function bukhariNamed(chapter: string, people: readonly Named[], prefer: ReadonlySet<string> = new Set()): { named: Set<string>; unmatched: string[] } {
+  const entries = chapter.slice(chapter.indexOf(':') + 1).split(/[،.]/).flatMap(entry => entry.split(' وَهُوَ ')).map(entry => plain(entry).trim().replace(/^و(اخوه )?/, '')).filter(Boolean);
+  const named = new Set<string>();
+  const unmatched: string[] = [];
+  for (const entry of entries) {
+    const claimants = people.filter(person => namings(person).some(naming => naming.includes(' ') && `${entry} `.startsWith(`${naming} `)));
+    const chosen = claimants.length > 1 ? claimants.filter(person => prefer.has(person.slug)) : claimants;
+    if (chosen.length === 1) named.add(chosen[0].slug);
+    else unmatched.push(entry);
+  }
+  return { named, unmatched };
+}
+
 const collator = new Intl.Collator('ar');
 
 // see docs/release-plan.md
