@@ -145,7 +145,6 @@ describe('a saved i\'rab word and the feed (owner 2026-12-13: the save keeps the
   });
 });
 
-// Owner, 2026-12-19: «جزء اليوم» shows a different hadith on the virtue of the Quran each time, in the collector's own wording.
 describe('the Quran virtue on today\'s juz', () => {
   const found = (book: SahihSlug, n: number) => (linked as unknown as Record<SahihSlug, { hadith: SahihHadith[] }>)[book].hadith.find(hadith => holdsNumber(hadith, n));
   const plain = (text: string) => text.replace(/[\u064B-\u0652\u0670]/gu, '');
@@ -161,7 +160,6 @@ describe('the Quran virtue on today\'s juz', () => {
     for (const virtue of QURAN_VIRTUES) expect(found(virtue.book, virtue.n)?.routes.length, `${virtue.book} ${virtue.n}`).toBeGreaterThan(0);
   });
 
-  // Review of #1663: Muslim 802 in our copy reads «قال رسول الله عليه وسلم», «صلى الله» lost in digitization.
   it('shows no virtue whose text lost «صلى الله» after the Prophet\'s name', () => {
     for (const virtue of QURAN_VIRTUES) {
       for (const route of found(virtue.book, virtue.n)?.routes ?? []) expect(plain(route.text), `${virtue.book} ${virtue.n}`).not.toMatch(/رسول الله عليه وسلم/u);
