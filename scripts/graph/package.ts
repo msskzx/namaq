@@ -1,3 +1,4 @@
+import { checkIsnad } from './isnad';
 import { ayahIndex,readingAt } from '../../src/lib/knowledge/domains/quran';
 import type { Witness } from './books';
 import { createHash } from 'node:crypto';
@@ -60,6 +61,8 @@ export function ordered(graph:Graph): Graph {
 export function verify(expected:Graph, actual:Graph) {
   if (actual.schema !== 1 || canonical(ordered(actual)) !== canonical(ordered(expected))) throw new Error('record mismatch');
   if (!['research','preview','prod'].includes(actual.target)) throw new Error('unknown target');
+  if (actual.projection==='isnad') return checkIsnad(actual);
+  if (actual.relations.some(r=>r.kind==='NARRATED_FROM')) throw new Error('isnad only');
   const ids = new Set(actual.entities.map(e=>e.id));
   const witnessed = new Map<string,string>();
   const markers=new Map<string,number[]>();

@@ -1,3 +1,4 @@
+import type { Transmission } from './isnad';
 import { ayahIndex,canonicalAyah,type readingAt } from '../../src/lib/knowledge/domains/quran';
 import { sahih } from '../../src/lib/knowledge/domains/hadith';
 import { tafsir } from '../../src/lib/knowledge/domains/tafsir';
@@ -6,7 +7,7 @@ import { keyOf } from '../../src/lib/knowledge/evidence';
 import { canonical,digest,type Graph } from './package';
 import type { Entity } from '../../src/lib/knowledge/types';
 
-export type Payload = ReturnType<typeof readingAt> | ReturnType<typeof canonicalAyah> | ReturnType<typeof sahih> | ReturnType<typeof tafsir>[number] |
+export type Payload = Transmission | ReturnType<typeof readingAt> | ReturnType<typeof canonicalAyah> | ReturnType<typeof sahih> | ReturnType<typeof tafsir>[number] |
   ReturnType<typeof lexicon>['entries'][number];
 export type Witness = {id:string;hash:string;payload:Payload};
 
