@@ -60,7 +60,7 @@ import TapRow from '@/ui/TapRow';
 import OpenPart from '@/ui/OpenPart';
 import { STORIES } from '@/lib/stories';
 import { FORTY, fortyEntry, HADITH, RAJAB } from '@/lib/hadith';
-import { bookRecords, fromSahihayn, rajabFeedPassages, recordName } from '@shared/hadith';
+import { bookRecords, compilerOf, fromSahihayn, rajabFeedPassages, recordName } from '@shared/hadith';
 import { RecordText } from '@/components/FortyHadith';
 import IbnRajab from '@/components/IbnRajab';
 import { ReportScene, Report, reportSource, StoryAyat, StoryShare } from './stories/StoryParts';
@@ -1236,7 +1236,7 @@ function HadithPost({ id, palette }: { id: string; palette: Palette }) {
   if (!entry) return null;
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
   return (
-    <Post palette={palette} press={{ onPress: open, hint: 'يفتح الحديث' }} head={<PostHead Icon={FEATURE_ICON.hadith} title="من الحديث" sub={entry.heading} open={fortyTopic()} palette={palette} />}
+    <Post palette={palette} press={{ onPress: open, hint: 'يفتح الحديث' }} head={<PostHead Icon={FEATURE_ICON.hadith} title={`من ${compilerOf(entry).title}`} sub={entry.heading} open={fortyTopic()} palette={palette} />}
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
       source={sourcesOf([compiledSource(entry)])}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
@@ -1276,7 +1276,7 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
   const open = () => goTo({ pathname: '/hadith-forty', params: { n: String(entry.n) } });
   const size = { color: palette.ink, fontSize: 17, lineHeight: RECORDED_LINE, textAlign: 'right' as const };
   return (
-    <Post palette={palette} press={{ onPress: open, hint: `يفتح ${entry.heading}` }} head={<PostHead Icon={FEATURE_ICON.chain} title="من أخرجه" sub={entry.heading} open={fortyTopic()} palette={palette} />}
+    <Post palette={palette} press={{ onPress: open, hint: `يفتح ${entry.heading}` }} head={<PostHead Icon={FEATURE_ICON.chain} title="من أخرجه" sub={`${entry.heading} من ${compilerOf(entry).title}`} open={fortyTopic()} palette={palette} />}
       open={<OpenButton label={`افتح ${entry.heading}`} onPress={open} palette={palette} />}
       source={sourcesOf(uniqueSources(entry.records.map(recordSource)))}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 14 }}>
@@ -1555,7 +1555,7 @@ const LIST_OF: Record<ListKind, () => readonly string[]> = {
   event: () => eventItems(STORY_EVENTS),
   'surah-aim': aimItems,
   'surah-link': linkItems,
-  'surah-topics': topicSurahs,
+  'surah-topics': () => topicSurahs().filter(surah => (surahTopicsOf(Number(surah))?.sections.length ?? 0) > 1),
   group: () => groupItems(GRAPH, groupList(), PEOPLE),
   lives: () => peoplePairs.lives,
   meet: () => peoplePairs.meet,
@@ -1775,7 +1775,7 @@ function SurpriseLine({ interest, added, palette }: { interest: string; added: b
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
       <Text style={{ flex: 1, color: palette.muted, fontSize: 13, textAlign: 'right' }}>{added ? `أُضيف «${name}» إلى اهتماماتك` : `من غير اهتماماتك: ${name}`}</Text>
-      <Button Icon={added ? Check : Plus} label={added ? 'تراجع' : 'أضفه'} accessibilityLabel={added ? `أزل «${name}» من اهتماماتي` : `أضف «${name}» إلى اهتماماتي`}
+      <Button Icon={added ? Check : Plus} variant="plain" label={added ? 'تراجع' : 'أضفه'} accessibilityLabel={added ? `أزل «${name}» من اهتماماتي` : `أضف «${name}» إلى اهتماماتي`}
         onPress={() => pickedItems.write((added ? withoutItems : withItems)(pickedItems.read(), kinds))} />
     </View>
   );
@@ -1794,6 +1794,7 @@ function RemovedLine({ interest, kinds, onUndo, palette }: { interest: string; k
 }
 
 const STEP_CARDS = INTERESTS.length;
+const SURPRISE_ROOM = 14;
 const FIRST_CARDS = 3;
 
 export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = null, shown = true, refresh = 0 }: { palette: Palette; nearEnd: number;
@@ -1939,7 +1940,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
       };
       posts.push(
         <CardMenuContext.Provider key={key} value={menu}>
-          {slot.surprise ? <View style={{ gap: 4 }}><SurpriseLine interest={slot.interest} added={showing.has(slot.interest)} palette={palette} />{post}</View> : post}
+          {slot.surprise ? <View style={{ marginTop: SURPRISE_ROOM }}><SurpriseLine interest={slot.interest} added={showing.has(slot.interest)} palette={palette} />{post}</View> : post}
         </CardMenuContext.Provider>,
       );
     });
