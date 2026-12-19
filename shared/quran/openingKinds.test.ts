@@ -62,6 +62,12 @@ describe('opening kinds', () => {
     expect(openingKeys(37, words)).toEqual(['37:1', '37:2']);
   });
 
+  // Owner, 2026-12-19: al-Shura's row stopped at «حم ۝ عسق», before the words its card compares; it runs to ayah 3.
+  it('runs al-Shura\'s opening to «العزيز الحكيم» in ayah 3', () => {
+    expect(openingKeys(42, words)).toEqual(['42:1', '42:2', '42:3']);
+    expect(marked(row('ha-mim', 42), true).length + marked(row('ha-mim', 42), false).length).toBeGreaterThan(1);
+  });
+
   it('colours the words the surahs of a card share, as the matrix does: all of them fully, only some faded', () => {
     expect(marked(row('alif-lam-ra', 10), false).join(' ')).toMatch(/ٱلۡكِتَٰبِ/);
     expect(marked(row('ha-mim', 40), true).join(' ')).toMatch(/حمٓ/);
