@@ -39,6 +39,7 @@ export async function cycle(root:string,definitions:Definition[],work:Work[],inp
   const glossary = registry(definitions);
   const predicates = new Set(glossary.filter(d=>'shape' in d && d.shape!=='reserved' && d.shape!=='reading').map(d=>d.id));
   if (graph.evidence.some(r=>!predicates.has(r.evidence.assertion.predicate))) throw new Error('inactive predicate');
+  if (work.some(job=>!predicates.has(job.predicate))) throw new Error('unsupported assertion work');
   const cache = join(root,'checks');
   mkdirSync(cache,{recursive:true});
   const runs:Run[] = [];
