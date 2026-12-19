@@ -1,4 +1,4 @@
-import { drag, expect, longPress, middle, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
+import { drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
 import * as adhan from 'adhan';
@@ -11,6 +11,7 @@ import corpus from '../../shared/quran/quranText/corpus';
 import { dailyPair } from '../../shared/dailyPick';
 import { compareMatrixOnly } from '../../shared/quran/compareViews';
 import type { StoredCards } from '../../shared/quran/compareCards';
+import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
@@ -292,6 +293,28 @@ test.describe('a new user', () => {
       await expect(page.getByText('السعدي (ت ١٣٧٦هـ)').first()).toBeAttached();
       await page.getByRole('link', { name: 'تيسير الكريم الرحمن' }).first().click();
       await expect(page).toHaveURL(/\/book/);
+    });
+  });
+
+  // Owner, 2026-12-18: every card stays within its cap. The battles card drew the whole sira map in a tall box, so the
+  // cap cut it at Mecca and hid the battles under it (owner's phone, 2026-12-19).
+  test.describe('with the sira picked', () => {
+    test.use({ seed: { interests: '["sira"]', 'interests-surprise': '0' } });
+
+    test('the battles card fits its cap and shows its first battle', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByRole('heading', { name: 'من الغزوات والمعارك', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+      await card.scrollIntoViewIfNeeded();
+      expect(await innerHeight(card)).toBeLessThanOrEqual(Math.round(page.viewportSize()!.height * CARD_CAP_SHARE));
+      const row = card.getByRole('link', { name: /^افتح / }).first();
+      const [box, rowBox] = [(await card.boundingBox())!, (await row.boundingBox())!];
+      expect(rowBox.y + rowBox.height).toBeLessThanOrEqual(box.y + box.height);
     });
   });
 

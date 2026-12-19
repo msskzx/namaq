@@ -6,7 +6,7 @@ import OpenButton from '@/ui/OpenButton';
 import { CardWithRow } from '@/ui/Card';
 import FactCells from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
-import Pickable from '@/ui/Pickable';
+import Chip from '@/ui/Chip';
 import type { Source } from '@/ui/sourceSlot';
 import { num } from '@shared/quran/arabicNumber';
 import { MUFRADAT_BOOK, MUFRADAT_EDITION, mufradatCredit, mufradatPage, type GharibPlaced, type MufradatEntry } from '@shared/quran/gharib';
@@ -37,6 +37,10 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
   const branches = useMemo(() => gharibBranches(entries), [entries]);
   const [picked, setPicked] = useState(0);
   const branch = branches[Math.min(picked, branches.length - 1)];
+  const chipName = (at: number) => {
+    const same = branches.filter(each => each.key === branches[at].key);
+    return same.length > 1 ? `${placeOf(branches[at].key)} (${num(same.indexOf(branches[at]) + 1)})` : placeOf(branches[at].key);
+  };
   const placeOf = (key: string) => { const [surah, number] = key.split(':').map(Number); return `${surahNames[surah] ?? num(surah)} ${num(number)}`; };
   return (
     <View style={{ gap: 18 }}>
@@ -67,16 +71,19 @@ export default function WordFace({ name, root, count, ayat, counts, entries, art
       {branch && (
         <View style={{ gap: 4 }}>
           <PostHead Icon={FEATURE_ICON.words} title="معانيها في القرآن" sub="عند ابن قتيبة، بلفظه" palette={palette} />
-          <CardWithRow palette={palette} pad={[10, 14]} gap={10} source={gharibSource(branch)}
+          <CardWithRow cap palette={palette} pad={[10, 14]} gap={10} source={gharibSource(branch)}
             lead={<OpenButton label={`افتح ${placeOf(branch.key)} في المصحف`} onPress={() => onOpen(branch.key)} />}>
-            {branches.length > 1 && branches.map((each, i) => (
-              <Pickable key={`${each.key}/${each.at}`} picked={picked === i} onPick={() => setPicked(i)} label={`${placeOf(each.key)}: ${each.meaning}`}>
-                <View style={{ gap: 2, borderTopWidth: i ? 1 : 0, borderTopColor: palette.rule, paddingTop: i ? 10 : 0 }}>
-                  <LitAyat ayat={[{ key: each.key, words: ayahMushafWords(each.key), lit: each.words }]} menu={each.key} palette={palette} />
-                  <Text style={{ color: picked === i ? palette.ink : palette.muted, fontSize: 15, textAlign: 'right' }}>{`${placeOf(each.key)} · معناها: ${each.meaning}`}</Text>
-                </View>
-              </Pickable>
-            ))}
+            {branches.length > 1 && (
+              <View accessibilityRole="tablist" accessibilityLabel="مواضع معانيها" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {branches.map((each, i) => (
+                  <Chip key={`${each.key}/${each.at}`} small role="tab" label={chipName(i)} on={picked === i} onPress={() => setPicked(i)} palette={palette} />
+                ))}
+              </View>
+            )}
+            <View style={{ gap: 2 }}>
+              <LitAyat ayat={[{ key: branch.key, words: ayahMushafWords(branch.key), lit: branch.words }]} menu={branch.key} palette={palette} />
+              <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{`${placeOf(branch.key)} · معناها: ${branch.meaning}`}</Text>
+            </View>
             <OpenPart onPress={() => onOpen(branch.key)} hint={`يفتح ${placeOf(branch.key)} في المصحف`}>
               <QuoteBar palette={palette}>
                 <Preserved passage={branch.passage} quran={palette.quote} selectable={false} style={{ ...bookStyle, color: palette.ink }} />

@@ -14,6 +14,16 @@ const LILLAH = 'لِلَّهِ';
 const ALAMIN = 'ٱلۡعَٰلَمِينَ';
 const RABB = 'رَبِّ';
 
+/** A one-finger swipe up the page, as touch events: the web export's pan gestures follow touches, not the mouse wheel. */
+const swipeUp = async (page: Page) => {
+  const cdp = await page.context().newCDPSession(page);
+  const { width, height } = page.viewportSize()!;
+  const x = width / 2;
+  const from = height * 0.75;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from }] });
+  for (let step = 1; step <= 12; step++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from - step * height * 0.03 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+};
 const pressWord = async (page: import('@playwright/test').Page, word: string) => {
   const target = page.getByText(word, { exact: true }).first();
   await expect(target).toBeVisible();
@@ -750,7 +760,6 @@ test.describe('moving the فاصلة', () => {
   test.use({ seed: { 'reading-fasila': { quran: { key: '2:1', page: 2 } } } });
   const fasilaPage = (page: import('@playwright/test').Page) => stored<{ quran?: { page: number } }>(page, 'reading-fasila').then(marks => marks?.quran?.page);
 
-  // The swipe up (owner, 2026-12-02) makes the same move. The web export cannot drive a vertical pull, so the swipe itself waits for the owner's check on the phone.
   test('moving the فاصلة offers to put it back where it was', async ({ page }) => {
     await open(page, '/read');
     await page.getByText(HAMD, { exact: true }).first().click();
@@ -759,5 +768,40 @@ test.describe('moving the فاصلة', () => {
     await page.getByRole('button', { name: new RegExp(`^أعد الفاصلة إلى ${S(2)}`) }).click();
     await expect.poll(() => fasilaPage(page)).toBe(2);
     await expect(page.getByRole('button', { name: /^أعد الفاصلة/ })).toHaveCount(0);
+  });
+
+  // Owner, 2026-12-02: a one-finger swipe up with nothing selected moves the فاصلة to the page shown.
+  // Owner, 2026-12-17: with a word, some words or an ayah selected, it applies the mark the double tap does not.
+  const forgot = (page: Page) => stored<Record<string, unknown>>(page, 'ayah-forgot').then(due => Object.keys(due ?? {}));
+  const saved = (page: Page) => stored<{ id: string }[]>(page, 'bookmarks').then(list => (list ?? []).map(item => item.id));
+
+  test('a swipe up with nothing selected moves the فاصلة', async ({ page }) => {
+    await open(page, '/read');
+    await expect(page.getByText(HAMD, { exact: true }).first()).toBeVisible();
+    await swipeUp(page);
+    await expect.poll(() => fasilaPage(page)).toBe(1);
+    expect(await forgot(page)).toEqual([]);
+  });
+
+  test('a swipe up on a pressed word marks that word forgotten when the double tap saves', async ({ page }) => {
+    await open(page, '/read');
+    await pressWord(page, HAMD);
+    await swipeUp(page);
+    await expect.poll(() => forgot(page)).toEqual(['1:2:0']);
+    await expect(page.getByRole('toolbar')).toHaveCount(0);
+    expect(await fasilaPage(page)).toBe(2);
+  });
+
+  test.describe('when the double tap marks forgotten', () => {
+    test.use({ seed: { 'reading-fasila': { quran: { key: '2:1', page: 2 } }, 'reader-gestures': { read: { double: 'forgot' } } } });
+
+    test('a swipe up on a tapped ayah saves the ayah', async ({ page }) => {
+      await open(page, '/read');
+      await page.getByText(HAMD, { exact: true }).first().click();
+      await swipeUp(page);
+      await expect.poll(() => saved(page)).toEqual([expect.stringContaining('1:2')]);
+      expect(await forgot(page)).toEqual([]);
+      expect(await fasilaPage(page)).toBe(2);
+    });
   });
 });

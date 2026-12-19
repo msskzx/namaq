@@ -35,7 +35,7 @@ export function bookState(id: BookId): BookState {
 export const useBooks = () => useSyncExternalStore(subscribe, () => version);
 
 const folder = () => new Directory(Paths.document, 'books');
-const TEXT_AT: Partial<Record<BookId, number>> = { maqayis: 4, kashshaf: 6, ukbari: 5, kirmani: 1, iskafi: 1, zubayr: 1 };
+const TEXT_AT: Partial<Record<BookId, number>> = { maqayis: 4, kashshaf: 6, ukbari: 5, kirmani: 1, iskafi: 1, zubayr: 1, siyar: 2 };
 const readable = (id: BookId, data: unknown) => {
   if (bookOf(id).kind === 'hadith') {
     const kitabs = (data as { kitabs?: unknown } | null)?.kitabs;
@@ -47,7 +47,7 @@ const readable = (id: BookId, data: unknown) => {
   if (!book || typeof book !== 'object' || !book.source || typeof book.source !== 'object' || !Array.isArray(book.entries)
     || !book.entries.every(entry => Array.isArray(entry) && typeof entry[at] === 'string')) throw new Error('not a book');
   const pageBreaks = (book as { breaks?: unknown }).breaks;
-  if (bookOf(id).kind === 'mutashabih' && !(Array.isArray(pageBreaks) && pageBreaks.length
+  if ((bookOf(id).kind === 'mutashabih' || id === 'siyar') && !(Array.isArray(pageBreaks) && pageBreaks.length
     && pageBreaks.every(row => Array.isArray(row) && row.length === 4 && row.every(Number.isInteger)))) throw new Error('not a book');
   return data;
 };

@@ -23,7 +23,7 @@ flowchart RL
 - [حياتهم جنبًا إلى جنب](life.md)
 - [النسب](nasab.md)
 - [الترجمة](person.md)
-- [نص الترجمة](tarjama.md)
+- [آيات في الشخص](person-ayat.md)
 - [بين عدة أشخاص](between.md)
 - [الصلات](ties.md)
 - [المناقب](virtues.md)

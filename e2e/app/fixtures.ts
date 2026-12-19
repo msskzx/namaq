@@ -269,3 +269,16 @@ export const named = (text: string, whole = true) => {
 
 /** Only what the shown page holds: a pager keeps the pages beside it drawn, hidden from VoiceOver (R0078). */
 export const shown = (target: Locator) => target.and(target.page().locator(':not([aria-hidden="true"] *)'));
+
+// What a finger could scroll inside `target`: a box that lets its overflow scroll and holds more than it shows.
+export const scrollersIn = (target: Locator) => target.evaluate(root => [root, ...root.querySelectorAll('*')].filter(node => {
+  const { overflowY } = getComputedStyle(node);
+  return (overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 1;
+}).length);
+
+// The height a card draws inside its own padding and border, to set against the cap the card stops at.
+export const innerHeight = (card: Locator) => card.evaluate(node => {
+  const style = getComputedStyle(node);
+  const edges = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'] as const;
+  return Math.round(node.getBoundingClientRect().height - edges.reduce((sum, edge) => sum + parseFloat(style[edge]), 0));
+});

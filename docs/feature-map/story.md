@@ -24,6 +24,7 @@ flowchart RL
 - [البحث](search.md)
 - [القرآن](quran.md)
 - [حديث الصحيح](hadith-sahih.md)
+- [آيات في الشخص](person-ayat.md)
 - [صفحة الآية](ayah.md)
 - [قصص السيرة](stories.md)
 

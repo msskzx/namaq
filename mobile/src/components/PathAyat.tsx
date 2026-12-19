@@ -11,8 +11,11 @@ import { Cell } from './MatrixCard';
 import IconButton from '@/ui/IconButton';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useLinked } from '@/lib/linksOff';
+import { CARD_FADE } from '@/ui/Card';
+import { FadeEdge } from '@/ui/FadeCut';
 
-export default function PathAyat({ ayahKeys, presentation, palette, width, onLayout, maxHeight, shown, around = false, reading, onContent }: {
+export default function PathAyat({ capped = false, ayahKeys, presentation, palette, width, onLayout, maxHeight, shown, around = false, reading, onContent }: {
+  capped?: boolean;
   onContent?: (height: number) => void;
   reading?: Set<string>; ayahKeys: string[]; presentation: Presentation; palette: Palette; width: number;
   around?: boolean;
@@ -53,7 +56,8 @@ export default function PathAyat({ ayahKeys, presentation, palette, width, onLay
   if (!matrix || ayahKeys.length === 0) return null;
   return (
     <View {...({ dir: 'ltr' } as object)} onLayout={event => onLayout?.(event.nativeEvent.layout.height)} style={{ paddingHorizontal: 12, paddingBottom: 8, marginTop: maxHeight ? 0 : -18, direction: 'ltr' }}>
-      <ScrollView ref={scroller} nestedScrollEnabled scrollEnabled={!!maxHeight && heights.content > heights.view + 1} style={{ maxHeight }}
+      <View>
+      <ScrollView ref={scroller} nestedScrollEnabled={!capped} scrollEnabled={!capped && !!maxHeight && heights.content > heights.view + 1} style={{ maxHeight }}
         onLayout={event => { const view = event.nativeEvent.layout.height; setHeights(old => old.view === view ? old : { ...old, view }); }}
         onContentSizeChange={(_w, content) => { onContent?.(content); setHeights(old => old.content === content ? old : { ...old, content }); }} contentContainerStyle={{ gap: 8 }} showsVerticalScrollIndicator={false}>
         {ayahKeys.map(key => {
@@ -71,6 +75,8 @@ export default function PathAyat({ ayahKeys, presentation, palette, width, onLay
             tools={linked && targets.length > 0 && <IconButton name="قارن" Icon={ArrowLeftRight} label={`قارن ${place}`} onPress={() => (targets.length === 1 ? openCompare(targets[0]) : setChoosing(targets))} size="small" />} />;
         })}
       </ScrollView>
+      {capped && heights.content > heights.view + 1 && <FadeEdge height={CARD_FADE} palette={palette} />}
+      </View>
       <CompareTargetsSheet targets={choosing} onPick={target => { setChoosing(null); openCompare(target); }} onClose={() => setChoosing(null)} palette={palette} />
     </View>
   );

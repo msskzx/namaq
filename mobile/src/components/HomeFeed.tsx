@@ -85,8 +85,9 @@ import LifeColumns from './LifeColumns';
 import { CALIPHS_MEET, groupItems, groupOf, groupSources, kinOf, meetSources, meetTies, ringList, stepSources, type GroupSource, type Ring } from '@shared/peopleCards';
 import { lifeSources, type LifeItem } from '@shared/events/lifeTimeline';
 import type { Tie } from '@shared/tarajimGraph';
-import BattleMap from './battles/BattleMap';
-import { atlasPins, layerBox, layerOf } from '@shared/battles/atlas';
+import BattleMap, { FEED_MAP_ASPECT, type MapPlace } from './battles/BattleMap';
+import { PLACES } from '@shared/battles/places';
+import { atlasPins, layerOf } from '@shared/battles/atlas';
 import { BATTLES, battleOf } from '@/lib/battles';
 import { DrawnReport } from './HadithScene';
 import IsnadText from '@/ui/IsnadText';
@@ -522,9 +523,7 @@ function TarajimPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       opens={{ label: `افتح ترجمة ${ofName(pick.person)}`, way: personWay(pick.person.slug) }}
       source={sourcesOf([...factSources(briefFacts(pick.person), true), ...briefFacts(pick.person).flatMap(fact => sahihSources(fact).slice(0, fact.sahih?.length ?? 0))])}>
-      {openIt => <View style={{ padding: 14 }}>
-        <PersonBrief person={pick.person} palette={palette} onOpen={openIt} />
-      </View>}
+      {openIt => <PersonBrief person={pick.person} palette={palette} onOpen={openIt} />}
     </Post>
   );
 }
@@ -775,6 +774,11 @@ function BattlePost({ slug, palette }: { slug: string; palette: Palette }) {
   );
 }
 
+const yearFrame = (places: readonly MapPlace[], life: boolean) => {
+  const lit = places.filter(place => place.look !== 'quiet');
+  return [...(lit.length ? lit : places).map(place => place.at), ...(life ? [PLACES.madinah.at] : [])];
+};
+
 function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
   const width = usePageWidth();
   const year = Number(id);
@@ -791,7 +795,7 @@ function BattleYearPost({ id, palette }: { id: string; palette: Palette }) {
       <View style={{ paddingTop: 14, paddingHorizontal: PAGE_GUTTER }}>
         <BattleYears columns={slice.columns} lit={year} width={Math.min(width - 2 * PAGE_GUTTER, 480)} palette={palette} onYear={toYear} />
       </View>
-      {places.length ? <OpenPart onPress={() => toYear(year)} hint={`يفتح ${yearTitle(year)} في الغزوات والمعارك`}><BattleMap places={places} box={layer === 'life' ? layerBox(BATTLES, 'life') : undefined} palette={palette} /></OpenPart> : null}
+      {places.length ? <OpenPart onPress={() => toYear(year)} hint={`يفتح ${yearTitle(year)} في الغزوات والمعارك`}><BattleMap places={places} frame={yearFrame(places, layer === 'life')} aspect={FEED_MAP_ASPECT} palette={palette} /></OpenPart> : null}
       <View style={{ paddingBottom: 14, paddingHorizontal: PAGE_GUTTER, gap: 6 }}>
         {slice.battles.map(battle => (
           <TapRow key={battle.slug} role="link" label={`افتح ${battle.name}`} style={{ flexDirection: 'column', justifyContent: 'center' }}
@@ -881,7 +885,7 @@ function OathPost({ id, palette }: { id: string; palette: Palette }) {
   const open = () => goTo({ pathname: '/oaths', params: { at: id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} title="من الأقسام" sub={[place, oath.who].filter(Boolean).join(' · ')} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />}
-      open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />}
+      open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />} press={{ onPress: open, hint: `يفتح ${place} في الأقسام` }}
       source={sourcesOf(oathSources(id))}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 6 }}><OathWords oath={oath} palette={palette} /></View>
     </Post>

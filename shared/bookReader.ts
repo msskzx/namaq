@@ -2,8 +2,8 @@ import { num } from './quran/arabicNumber';
 import { passage, type Passage } from './bookText';
 
 // see docs/plans/book-reader.md
-export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr';
-export type BookEntry = { surah: number; from: number; to: number; text: string };
+export type ReaderBookId = 'sadi' | 'kashshaf' | 'ukbari' | 'kirmani' | 'iskafi' | 'zubayr' | 'siyar';
+export type BookEntry = { surah: number; from: number; to: number; text: string; head?: string };
 export type PageBreak = [number, number, number, number];
 export type Slice = { entry: number; from: number; to: number };
 export type BookPage = { part: number; page: number; slices: Slice[] };
@@ -94,6 +94,55 @@ export function pageOfPrinted(pages: BookPage[], part: number, page: number): nu
   let found = 0;
   pages.forEach((item, i) => { if (item.part < part || (item.part === part && item.page <= page)) found = i; });
   return found;
+}
+
+function fold(char: string): string {
+  if (/[ً-ٰٟـ]/.test(char)) return '';
+  if (/[أإآٱ]/.test(char)) return 'ا';
+  if (char === 'ى' || char === 'ئ') return 'ي';
+  if (char === 'ة') return 'ه';
+  if (char === 'ؤ') return 'و';
+  return /[ء-ي]/.test(char) ? char : '';
+}
+
+export function skeletonOf(text: string): { letters: string; at: number[] } {
+  let letters = '';
+  const at: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const letter = fold(text[i]);
+    if (letter) { letters += letter; at.push(i); }
+  }
+  return { letters, at };
+}
+
+export type Aim = { head?: string; words?: string };
+const AIM_LETTERS = 30;
+const EDITOR_NUMBERS = /\s+\S*[0-9٠-٩]/;
+
+export function aimWords(quote: string): string {
+  const lead = quote.split('…')[0].split(EDITOR_NUMBERS)[0];
+  const { at } = skeletonOf(lead);
+  return at.length > AIM_LETTERS ? lead.slice(0, at[AIM_LETTERS - 1] + 1) : lead;
+}
+
+export function spotOnPage(entries: readonly BookEntry[], pages: readonly BookPage[], page: number, aim: Aim): Spot | null {
+  const spans = new Map<number, Slice>();
+  for (const slice of [...(pages[page]?.slices ?? []), ...(pages[page + 1]?.slices ?? [])]) {
+    const known = spans.get(slice.entry);
+    spans.set(slice.entry, known ? { ...known, to: slice.to } : slice);
+  }
+  const { head } = aim;
+  const titled = head ? pages[page]?.slices.find(slice => slice.from === 0 && entries[slice.entry].head?.startsWith(head)) : undefined;
+  if (titled) return { entry: titled.entry, at: 0 };
+  const wanted = skeletonOf(aimWords(aim.words ?? '')).letters;
+  if (wanted.length < 3) return null;
+  for (const span of spans.values()) {
+    const text = entries[span.entry].text;
+    const { letters, at } = skeletonOf(text.slice(span.from, span.to));
+    const found = letters.indexOf(wanted);
+    if (found >= 0) return { entry: span.entry, at: Math.max(span.from, text.lastIndexOf('\n', span.from + at[found]) + 1) };
+  }
+  return null;
 }
 
 const MARKS = '[\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED]*';

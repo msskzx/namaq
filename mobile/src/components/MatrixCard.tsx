@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react';
-import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Text } from '@/ui/Text';
 import { readAyah } from '@/lib/openReader';
 import { Gesture, GestureDetector, ScrollView, type GestureType } from 'react-native-gesture-handler';
@@ -16,13 +16,15 @@ import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
 import { BACK_EDGE_SLOP } from '@/lib/stackOptions';
 import IconButton from '@/ui/IconButton';
 import { Tap } from '@/ui/Tap';
-import { useInsideCard } from '@/ui/Card';
+import { CARD_FADE, useInsideCard } from '@/ui/Card';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
 import { useTabSwipeHold } from '@/ui/TabSwipe';
+import { FadeEdge } from '@/ui/FadeCut';
 
 type Props = {
+  capped?: boolean;
   onFit?: OnFit;
   presentation: Presentation; palette: Palette; view: Size; lane?: Lane; around: boolean; onTap: (ayahKeys: string[] | null) => void; onMove: () => void;
   footer?: React.ReactNode;
@@ -58,6 +60,15 @@ function isLit(ayah: MatrixAyah, i: number, light?: Light, read?: Read) {
   if (!read?.now.size) return false;
   return read.now.has(readId(read.row, ayah.key, i)) || !!(link && read.now.has(`link:${link}`));
 }
+
+const placesLine = (keys: string[]) => {
+  const bySurah = new Map<number, number[]>();
+  for (const key of keys) {
+    const [surah, number] = key.split(':').map(Number);
+    bySurah.set(surah, [...bySurah.get(surah) ?? [], number]);
+  }
+  return [...bySurah].map(([surah, numbers]) => `${surahNames[surah]} ${numbers.map(num).join('، ')}`).join('؛ ');
+};
 
 const UNSEEN = { color: 'transparent' } as const;
 function ayahRuns({ ayah, palette, light, read, shown = Infinity }: { ayah: MatrixAyah; palette: Palette; light?: Light; read?: Read; shown?: number }) {
@@ -100,11 +111,11 @@ export function Cell({ cell, at, palette, width, current, onPress, light, note, 
   return (
     // see R0055
     <View style={stacked ? { width, paddingVertical: 8 } : { width, opacity: current ? 1 : 0.45, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD, paddingHorizontal: 12, paddingVertical: 8 }}>
-    <Tap onPress={onPress} accessible={!!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={`${surahNames[surah]} ${range}`}>
+    <Tap onPress={onPress} accessible={!!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={cell.twins ? placesLine([own.key, ...cell.twins]) : `${surahNames[surah]} ${range}`}>
       <View {...({ dir: 'ltr' } as object)} onLayout={event => setHead(event.nativeEvent.layout.height)} style={{ direction: 'ltr', flexDirection: 'row-reverse', alignItems: 'center', gap: 4, marginBottom: 4, minHeight: 26 }}>
         <View style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: current && !still ? (tools ? 64 : 32) : 0 }}>
           <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'center' }}>
-            {lastSurah !== surah ? `${surahNames[surah]} ${num(number)} ثم ${surahNames[lastSurah]} ${num(lastNumber)}` : `${surahNames[surah]} ${range}`}{at === 'before' ? ' · قبلها' : at === 'after' ? ' · بعدها' : ''}
+            {cell.twins ? placesLine([own.key, ...cell.twins]) : lastSurah !== surah ? `${surahNames[surah]} ${num(number)} ثم ${surahNames[lastSurah]} ${num(lastNumber)}` : `${surahNames[surah]} ${range}`}{at === 'before' ? ' · قبلها' : at === 'after' ? ' · بعدها' : ''}
           </Text>
           {at === 'ayah' && badge?.(own.key)}
         </View>
@@ -138,8 +149,8 @@ export function MatrixShare({ presentation, palette, width }: { presentation: Pr
   );
 }
 
-export default function MatrixCard({ onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, alongside, note, badge, below, strip, head, after, onScroll, top = 0, bottom = 0 }: Props) {
-  const matrix = useMemo(() => matrixOf(presentation, around), [presentation, around]);
+export default function MatrixCard({ capped = false, onFit, presentation, palette, view, lane, around, onTap, onMove, footer, pinFooter = false, growth, reading, onColumn, alongside, note, badge, below, strip, head, after, onScroll, top = 0, bottom = 0 }: Props) {
+  const matrix = useMemo(() => matrixOf(presentation, around, capped), [presentation, around, capped]);
   const count = matrix.columns.length;
   const inside = useInsideCard();
   const framed = !pinFooter && !inside;
@@ -212,6 +223,11 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
   useAdjustOn([presentation], () => setLit(null));
   const light: Light = { lit, onWord: link => setLit(current => (current === link ? null : link)) };
   const fit = useFitReport(onFit);
+  const [tall, setTall] = useState({ frame: 0, content: 0 });
+  const sized = {
+    onLayout: (event: LayoutChangeEvent) => { fit.onLayout?.(event); const frame = event.nativeEvent.layout.height; setTall(old => (old.frame === frame ? old : { ...old, frame })); },
+    onContentSizeChange: (width: number, content: number) => { fit.onContentSizeChange?.(width, content); setTall(old => (old.content === content ? old : { ...old, content })); },
+  };
   const hold = useTabSwipeHold();
 
   if (alongside) pan.simultaneousWithExternalGesture(alongside);
@@ -219,7 +235,8 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
     <GestureDetector gesture={hold ? Gesture.Simultaneous(pan, hold) : pan}>
       <View collapsable={false} style={{ width: view.width, height: view.height, overflow: 'hidden', direction: 'ltr' }}>
         <View style={pinFooter && !inside ? { flex: 1, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, overflow: 'hidden', ...CARD } : { flex: 1 }}>
-        <ScrollView {...fit} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
+        <View style={{ flex: 1 }}>
+        <ScrollView {...sized} scrollEnabled={!capped} nestedScrollEnabled={!capped} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: (framed ? 12 : 0) + top, paddingBottom: (framed ? 12 : 0) + bottom }} showsVerticalScrollIndicator={false}>
           {head}
           <Animated.View collapsable={false} style={[{ width: count * step - GAP + 2 * PAD, paddingHorizontal: PAD, paddingVertical: 4 }, framed && { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.rule, ...CARD }, lanes]}>
             {matrix.rows.map((row, r) => (
@@ -244,6 +261,8 @@ export default function MatrixCard({ onFit, presentation, palette, view, lane, a
           {!pinFooter && footer}
           {!pinFooter && after}
         </ScrollView>
+        {capped && tall.content > tall.frame + 1 && <FadeEdge height={CARD_FADE} palette={palette} />}
+        </View>
         {pinFooter && !inside && strip && <View style={{ direction: 'rtl' }}>{strip}</View>}
         </View>
         {pinFooter && footer}

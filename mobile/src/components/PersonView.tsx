@@ -1,9 +1,8 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { usePageWidth } from '@/ui/column';
-import { CalendarDays, ChevronLeft, MapPin } from 'lucide-react-native';
-import { ayatByQuote, factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
-import { surahName } from '@shared/quran/surahNames';
+import { CalendarDays, MapPin } from 'lucide-react-native';
+import { factSources, kunyaName, namePieces, onePerHadith, pageLabel, pageSources, PROPHET_SAYS, saidBy, virtueGroups, volumeLabel, type AppPerson, type PersonFact, type PersonLink } from '@shared/tarajim';
 import { num } from '@shared/quran/arabicNumber';
 import { sourceById } from '@shared/sources';
 import { Text } from '@/ui/Text';
@@ -12,9 +11,8 @@ import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
-import LitAyat from '@/components/quran/text/LitAyat';
-import { ayahMushafWords } from '@/lib/mushaf';
-import { openAyahPage, goTo, openBattle } from '@/lib/ways';
+import { openBookPage, goTo, openBattle } from '@/lib/ways';
+import { siyarPlace } from '@shared/readerBooks';
 import { placeSources } from '@shared/drawingCards';
 import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
@@ -25,9 +23,7 @@ import { bareName } from '@shared/tarajimLine';
 import { agesOf, either, placesOf, wordsEither, yearsOf } from '@shared/tarajimReadings';
 import { personLifeAndStories } from '@/lib/life';
 import { battleOf } from '@/lib/battles';
-import { storyAyatOf } from '@/lib/links';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
-import { citeSource } from '@shared/quiz/sources';
 import LifeTimeline from '@/components/LifeTimeline';
 import { FEATURE_ICON } from '@/components/featureIcons';
 import Tabs from '@/ui/Tabs';
@@ -54,6 +50,7 @@ import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
 import { hasTarjama } from '@shared/tarjamaText';
 import { TarjamaCard, tarjamaSource } from '@/components/Tarjama';
+import { AyatIndex, itemSources, personAyat } from '@/components/tarajim/PersonAyat';
 
 const siyar = sourceById('siyar')!;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
@@ -333,9 +330,9 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const battles = uniq(person.battles).filter(b => !drawn.has(b.slug));
   const life = [...battles, ...person.absentFrom];
   const places = mapBattles(person, lifeItems);
-  const ayat = person.ayat.filter(fact => typeof fact.value === 'string');
-  const told = storyAyatOf(person.slug, ayat.map(fact => fact.value as string));
-  const allRevealed = ayat.every(fact => fact.kind === 'REVEALED_ABOUT');
+  const ayahItems = personAyat(person);
+  const openTarjama = () => openBookPage('siyar', siyarPlace(person.entry.volume, Number(person.entry.from)), person.entry.number ? { head: `${person.entry.number} - ` } : {});
+  const openAyat = (at?: string) => goTo({ pathname: '/person-ayat', params: at ? { slug: person.slug, at } : { slug: person.slug } });
   const hasLife = life.length > 0 || lifeItems.length > 0 || undated.length > 0;
   const tieList = ties(person);
   const head = <ShareHead title={personName(person)} palette={palette} />;
@@ -348,7 +345,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     hasLife && (f ? 'حياتها' : 'حياته'),
     places.length > 0 && (f ? 'أماكنها' : 'أماكنه'),
     tieList.length > 0 && (f ? 'صلاتها' : 'صلاته'),
-    (ayat.length > 0 || told.length > 0) && (allRevealed ? (f ? 'آيات نزلت فيها' : 'آيات نزلت فيه') : (f ? 'آيات فيها' : 'آيات فيه')),
+    ayahItems.items.length > 0 && ayahItems.title,
     hasTarjama(person.entry) && (f ? 'ترجمتها' : 'ترجمته'),
   ].filter((title): title is string => !!title);
   let n = 0;
@@ -404,43 +401,21 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
       </Part>
     )}
 
-    {(ayat.length > 0 || told.length > 0) && (
-      <Part head={head} n={++n} palette={palette} source={[...factSources(ayat, true), ...told.flatMap(({ ayat: set }) => set.refs.map(citeSource))]} onSpot={onSpot}
-        title={allRevealed ? (f ? 'آيات نزلت فيها' : 'آيات نزلت فيه') : (f ? 'آيات فيها' : 'آيات فيه')}>
-        {ayatByQuote(ayat).map(({ facts, keys }) => (
-          <View key={keys.join(' ')} style={{ gap: 8 }}>
-            <LitAyat ayat={keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
-            <AyahPageLink keys={keys} label={`${ayatName(keys)}${facts.some(fact => fact.kind === 'REVEALED_ABOUT') && !allRevealed ? (f ? ' · نزلت فيها' : ' · نزلت فيه') : ''}`} linked={linked} palette={palette} />
-            {facts.map(fact => (fact.sahih
-              ? <SahihSaying key={fact.text} fact={fact} names={namesOf(person)} palette={palette} />
-              : <QuoteBar key={fact.text} pieces={namePieces(fact.text, namesOf(person))} palette={palette} size={17} />))}
-          </View>
-        ))}
-        {told.map(({ story, ayat: set, keys }) => (
-          <View key={story.slug + set.from} style={{ gap: 8 }}>
-            <LitAyat ayat={keys.map(key => ({ key, words: ayahMushafWords(key), lit: [], number: Number(key.split(':')[1]) }))} menu={keys} palette={palette} />
-            <AyahPageLink keys={keys} label={ayatName(keys)} linked={linked} palette={palette} />
-            <StoryLinkRow story={story} palette={palette} />
-          </View>
-        ))}
-        {ayat.length > 0 && <Credit facts={ayat} palette={palette} quotes />}
+    {ayahItems.items.length > 0 && (
+      <Part head={head} n={++n} palette={palette} source={ayahItems.items.flatMap(itemSources)} onSpot={onSpot} title={ayahItems.title} cap
+        lead={<OpenButton label={`افتح ${ayahItems.title}`} onPress={() => openAyat()} />}>
+        <AyatIndex items={ayahItems.items} palette={palette} revealedMark={ayahItems.revealedMark} onOpen={linked ? openAyat : undefined} />
       </Part>
     )}
     {hasTarjama(person.entry) && (
       <Part head={head} n={++n} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry)]} onSpot={onSpot}
-        press={{ onPress: () => goTo({ pathname: '/tarjama', params: { slug: person.slug } }), hint: f ? 'يفتح ترجمتها' : 'يفتح ترجمته' }}
-        row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={() => goTo({ pathname: '/tarjama', params: { slug: person.slug } })} />}>
+        press={{ onPress: openTarjama, hint: f ? 'يفتح ترجمتها في سير أعلام النبلاء' : 'يفتح ترجمته في سير أعلام النبلاء' }}
+        row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={openTarjama} />}>
         <TarjamaCard slug={person.slug} palette={palette} />
       </Part>
     )}
     <TieSheet tie={tie} onClose={() => setTie(undefined)} palette={palette} />
   </View>;
-}
-
-function AyahPageLink({ keys, label, linked, palette }: { keys: string[]; label: string; linked: boolean; palette: Palette }) {
-  return linked
-    ? <Button variant="plain" label={label} Icon={ChevronLeft} onPress={() => openAyahPage(keys[0])} />
-    : <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>{label}</Text>;
 }
 
 function heroSources(person: AppPerson) {
@@ -464,17 +439,6 @@ const placesSources = (places: AppBattle[], person: AppPerson, life: LifeItem[])
   ...lifeSources(life.filter(item => places.some(battle => battle.slug === item.open?.slug))),
   ...placeSources(places),
 ];
-
-function ayatName(keys: string[]) {
-  const runs: [number, number, number][] = [];
-  for (const [surah, ayah] of keys.map(key => key.split(':').map(Number))) {
-    const last = runs[runs.length - 1];
-    if (last && last[0] === surah && last[2] === ayah - 1) last[2] = ayah;
-    else runs.push([surah, ayah, ayah]);
-  }
-  const named = runs.map(([surah, first, last], i) => `${i && runs[i - 1][0] === surah ? '' : `${surahName(surah)} `}${num(first)}${last > first ? `–${num(last)}` : ''}`);
-  return named.join('، ');
-}
 
 function uniq(links: PersonLink[]) {
   return links.filter((link, i) => links.findIndex(other => other.slug === link.slug) === i);

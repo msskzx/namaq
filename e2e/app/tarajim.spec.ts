@@ -3,6 +3,7 @@ import { mushafMarkOrder as drawn } from '../../shared/quran/quranText/markOrder
 import people from '../../shared/data/tarajim/people.json';
 import { laqabFacts, type NameFact } from '../../shared/tarajimNames';
 import type { AppPerson } from '../../shared/tarajim';
+import { bookUrl } from '../../shared/books';
 
 // The tarajim tab (owner, 2026-11-18; a hub since 2026-11-19, the full list on its own page): only the people whose Siyar
 // entry is converted (shared/data/tarajim/people.json), each with a page built from the entry, and the nasab tree where lines meet.
@@ -29,15 +30,12 @@ test('the tarajim tab opens the list of converted people, filters by title, and 
   await expect(page.getByRole('heading', { name: /مناقبه/ })).toBeVisible();
 });
 
-// «ترجمته» (owner, 2026-12-12): al-Dhahabi's whole entry at the end of the page, its opening in the card, all of it behind «افتح».
-test("a person's page ends with al-Dhahabi's entry, and «افتح ترجمته» opens it whole", async ({ page }) => {
+// «ترجمته» (owner, 2026-12-12): al-Dhahabi's entry at the end of the page, its opening in the card; «افتح ترجمته» opens the Siyar in the reader (test below).
+test("a person's page ends with the opening of al-Dhahabi's entry", async ({ page }) => {
   await open(page, '/person?slug=abdullah-ibn-as-saib');
   await expect(page.getByRole('heading', { name: /ترجمته/ })).toBeVisible();
   await expect(page.getByText(loose(/^عبد الله بن السائب القرشي \(بخ، م، ٤\)/)).first()).toBeVisible();
-  await page.getByRole('button', { name: 'افتح ترجمته' }).click();
-  await expect(page).toHaveURL(/\/tarjama\?slug=abdullah-ibn-as-saib/);
-  await expect(page.getByText(loose(/فدعا له/))).toBeVisible();
-  await expect(page.getByText('سير أعلام النبلاء ٣/٣٩٠', { exact: true }).last()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'افتح ترجمته' })).toBeVisible();
 });
 
 test('the nasab tree shows where two lines meet', async ({ page }) => {
@@ -375,9 +373,11 @@ test('the person page heads with his facts, maps his battles and gives the ayah 
   await yarmuk.click();
   await expect(page).toHaveURL(/\/battle\?slug=/);
   await page.goBack();
-  const ayah = page.getByRole('button', { name: /^آلِ عِمْرَانْ ١٧٢/ });
-  await ayah.scrollIntoViewIfNeeded();
-  await ayah.click();
+  const row = page.getByRole('link', { name: /^آلِ عِمْرَانْ ١٧٢/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page).toHaveURL(/\/person-ayat\?slug=az-zubayr-ibn-al-awwam/);
+  await page.getByRole('button', { name: /^آلِ عِمْرَانْ ١٧٢/ }).click();
   await expect(page).toHaveURL(/\/ayah\?key=3%3A172|\/ayah\?key=3:172/);
 });
 
@@ -412,4 +412,44 @@ test('a person saved from the head of his page comes up in «مدونتي» unde
   await open(page, '/library');
   await expect(page.getByText(/^ترجمة · محفوظة /)).toBeVisible();
   await expect(page.getByRole('button', { name: /^افتح ترجمة الزبير/ })).toBeVisible();
+});
+
+// A person's tarjama is read in the book reader, page by printed page, not on a long page of its own (owner, 2026-12-18).
+test.describe('with al-Dhahabi\'s Siyar on the phone', () => {
+  test.use({ seed: { 'books-saved': ['siyar'] } });
+
+  test('«افتح ترجمته» opens the Siyar in the reader at his first page, and its contents list the book\'s own headings', async ({ page }) => {
+    await page.route(bookUrl('siyar'), route => route.fulfill({ path: 'data/books/siyar.json' }));
+    await open(page, '/person?slug=abu-bakr-as-siddiq');
+    await page.getByRole('button', { name: 'افتح ترجمته' }).click();
+    await expect(page).toHaveURL(/\/book/);
+    // The editor's bracketed heading names the contents row; the page holds al-Dhahabi's words only.
+    await expect(page.getByText(/\[- أبو بكر الصديق/)).toHaveCount(0);
+    await expect(page.getByText('الخلفاء، ص ٧', { exact: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'فهرس الكتاب ومحفوظاته' }).click();
+    await page.getByRole('link', { name: /^سيرة عمر الفاروق رضي الله عنه، الخلفاء، ص / }).click();
+    await expect(page.getByText('الخلفاء، ص ٧١', { exact: true }).first()).toBeVisible();
+  });
+
+  // Hamzah's tarjama starts low on its printed page: the reader scrolls down to it, not to the page's top.
+  test('«افتح ترجمته» scrolls the page down to where his tarjama starts', async ({ page }) => {
+    await page.route(bookUrl('siyar'), route => route.fulfill({ path: 'data/books/siyar.json' }));
+    await open(page, '/person?slug=hamzah-ibn-abd-al-muttalib');
+    await page.getByRole('button', { name: 'افتح ترجمته' }).click();
+    await expect(page).toHaveURL(/\/book/);
+    await expect(shown(page.getByText(loose(/^حمزة بن عبد المطلب بن هاشم بن عبد مناف القرشي$/)))).toBeInViewport();
+  });
+});
+
+// «آيات فيه» (owner, 2026-12-18): the person's card only lists the ayat, one row each, and the reports wait on the page
+// «افتح» opens, where each ayah is its own card with its reports under a line. An ayah two reports name shows once.
+test('the ayat card lists each ayah once and opens the page at the tapped ayah', async ({ page }) => {
+  await open(page, '/person?slug=saad-ibn-abi-waqqas');
+  const report = loose(/قاتل أمه/);
+  await expect(page.getByRole('link', { name: loose(/الأنعام ٥٢–٥٣/) })).toHaveCount(1);
+  await expect(page.getByText(report)).toHaveCount(0);
+  await page.getByRole('link', { name: loose(/العنكبوت ٨/) }).click();
+  await expect(page).toHaveURL(/\/person-ayat\?slug=saad-ibn-abi-waqqas&at=29%3A8/);
+  await expect(page.getByText(report).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: loose(/^الأنعام/) })).toHaveCount(1);
 });

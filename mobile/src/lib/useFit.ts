@@ -15,9 +15,9 @@ export function useFitReport(onFit?: OnFit) {
   };
 }
 
-export function useFitHeight(start: number) {
+export function useFitHeight(start: number, share = FIT_SHARE) {
   const { height: screen } = useWindowDimensions();
-  const most = Math.round(screen * FIT_SHARE);
+  const most = Math.round(screen * share);
   const [fitted, setFitted] = useState<number | null>(null);
   const height = Math.min(fitted ?? start, most);
   const shown = useRef(height);
