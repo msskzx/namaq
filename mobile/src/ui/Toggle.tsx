@@ -1,15 +1,27 @@
-import { View } from 'react-native';
+import Animated, { interpolate, interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
 import { Text } from '@/ui/Text';
 import type { Palette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
+import { useOnProgress } from '@/ui/motion';
+
+const TRACK = 46;
+const KNOB = 22;
+const TRAVEL = TRACK - KNOB - 6;
 
 export default function Toggle({ on, onChange, label, palette, disabled = false }: { on: boolean; onChange: (on: boolean) => void; label: string; palette: Palette; disabled?: boolean }) {
+  const progress = useOnProgress(on);
+  const off = palette.toggleOff;
+  const track = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(progress.get(), [0, 1], [off, palette.accent]),
+    backgroundColor: interpolateColor(progress.get(), [0, 1], [off, palette.accentFill]),
+  }));
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(progress.get(), [0, 1], [0, TRAVEL]) }] }));
   return (
     <Tap onPress={() => !disabled && onChange(!on)} accessibilityRole="switch" accessibilityState={{ checked: on, disabled }} accessibilityLabel={label}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 10, opacity: disabled ? 0.5 : 1, paddingVertical: 6 }}>
-      <View style={{ width: 46, height: 28, borderRadius: 14, padding: 2, borderWidth: 1, borderColor: on ? palette.accent : palette.rule, backgroundColor: on ? palette.accentFill : palette.rule, direction: 'ltr', alignItems: on ? 'flex-end' : 'flex-start' }}>
-        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: palette.onAccent }} />
-      </View>
+      <Animated.View style={[{ width: TRACK, height: 28, borderRadius: 14, padding: 2, borderWidth: 1, direction: 'ltr', alignItems: 'flex-start' }, track]}>
+        <Animated.View style={[{ width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: palette.onAccent }, knob]} />
+      </Animated.View>
       <Text style={{ color: palette.ink, fontSize: 15 }}>{label}</Text>
     </Tap>
   );

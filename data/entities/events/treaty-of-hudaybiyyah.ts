@@ -3,7 +3,7 @@ import { legacyUnreviewed, type CatalogEvent } from '@/lib/catalog/types';
 
 /**
  * Carried from the retired prisma/eventSeedData.ts entry, uncited. Distinct
- * from the `hudaybiyyah` battle record (data/catalog/battles/hudaybiyyah.ts):
+ * from the `hudaybiyyah` battle record (data/entities/battles/hudaybiyyah.ts):
  * the seed modeled the treaty as both an event and a battle, and this module
  * only carries the event side forward.
  *

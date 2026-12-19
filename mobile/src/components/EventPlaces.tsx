@@ -33,7 +33,7 @@ const openCompare = (target: CompareTarget) => {
   goTo('/compare');
 };
 
-export default function EventPlaces({ event, places, phase, focus, onStep, hasPrev, hasNext, onLayoutPlace, palette, readable = true, onOpen, hint }: {
+export default function EventPlaces({ event, places, phase, focus, onStep, hasPrev, hasNext, onLayoutPlace, palette, readable = true, onOpen, hint, headed = false }: {
   event: EventView;
   places: Place[];
   phase: string;
@@ -45,6 +45,7 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
   readable?: boolean;
   onOpen?: () => void;
   hint?: string;
+  headed?: boolean;
   palette: Palette;
 }) {
   const targets = useMemo(() => compareTargetsFor(places.flatMap(p => p.segments.flatMap(g => g.lines.map(line => `${p.surah}:${line.ayah}`)))), [places]);
@@ -86,11 +87,11 @@ export default function EventPlaces({ event, places, phase, focus, onStep, hasPr
       accessibilityActions={[...(hasNext ? [{ name: 'increment', label: 'الحدث التالي' }] : []), ...(hasPrev ? [{ name: 'decrement', label: 'الحدث السابق' }] : [])]}
       onAccessibilityAction={e => { if (e.nativeEvent.actionName === 'increment') onStep(1); else if (e.nativeEvent.actionName === 'decrement') onStep(-1); }}>
       {onOpen ? <OpenPart onPress={onOpen} hint={hint ?? 'يفتح القصة'}>
-        <Text style={{ color: groupColor(palette, event.phase), fontSize: 14, fontWeight: '600' }}>{phase}</Text>
+        {!headed && <Text style={{ color: groupColor(palette, event.phase), fontSize: 14, fontWeight: '600' }}>{phase}</Text>}
         <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', lineHeight: 32 }}>{event.title}</Text>
       </OpenPart> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: groupColor(palette, event.phase), fontSize: 14, fontWeight: '600' }}>{phase}</Text>
+          {!headed && <Text style={{ color: groupColor(palette, event.phase), fontSize: 14, fontWeight: '600' }}>{phase}</Text>}
           <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 22, fontWeight: '700', lineHeight: 32 }}>{event.title}</Text>
         </View>
       </View>}

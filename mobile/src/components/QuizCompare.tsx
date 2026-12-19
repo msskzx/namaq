@@ -4,6 +4,7 @@ import { useFitReport, type OnFit } from '@/lib/useFit';
 import { BookSearch, type LucideProps } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { num } from '@shared/quran/arabicNumber';
+import { byMushaf } from '@shared/quran/growth';
 import { addCompareHint, blankWords, compareCorrections, compareHintsOf, compareLabel, comparePieces, type CompareAsk, type CompareLine } from '@shared/quiz/compareAnswers';
 import { neededCut, verdict, type Correction } from '@shared/quiz/feedback';
 import type { Hints } from '@shared/quiz/hints';
@@ -48,6 +49,8 @@ function Bar({ name, label, onPress, Icon }: { name: string; label: string; onPr
   );
 }
 
+const inMushafOrder = (ask: CompareAsk, shown: React.ReactNode, asked: React.ReactNode) => (byMushaf(ask.shown.key, ask.asked.key) < 0 ? [shown, asked] : [asked, shown]);
+
 const Buttons = ({ children }: { children: React.ReactNode }) =>
   <UnderCard><View style={{ direction: 'rtl', flexDirection: 'row', justifyContent: 'flex-start', paddingHorizontal: 8 }}>{children}</View></UnderCard>;
 
@@ -70,12 +73,12 @@ export function CompareInputs({ question, typed, onType, palette, header, hints:
   const hint = () => (onHints ?? setOwn)(addCompareHint(ask, typed, hints));
   const lines = (
     <View style={{ gap: 10, padding: 12 }}>
-      <Line line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>
-      <Line line={ask.asked} palette={palette}>
-        {pieces.map((piece, i) => 'given' in piece
-          ? wordsOf(ask.asked, piece.given, palette, String(i))
-          : <RowItem key={i}><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>)}
-      </Line>
+      {inMushafOrder(ask, <Line key="shown" line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>,
+        <Line key="asked" line={ask.asked} palette={palette}>
+          {pieces.map((piece, i) => 'given' in piece
+            ? wordsOf(ask.asked, piece.given, palette, String(i))
+            : <RowItem key={i}><BlankBoxes blank={blanks[piece.blank]} index={piece.blank} write={write} palette={palette} hint={shown[piece.blank]} name={`الفراغ ${num(piece.blank + 1)}`} /></RowItem>)}
+        </Line>)}
     </View>
   );
   const strip = !typing && onCheck && <QuizStrip hint={{ label: 'تلميح: حرف آخر من كل فراغ', onPress: hint }} onCheck={onCheck} empty={!typed.some(text => text.trim() !== '')} check={checkAs} />;
@@ -145,8 +148,8 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
       <ScrollView {...fit} style={{ flex: 1 }}>
         {header}
         <View style={{ gap: 10, padding: 12 }}>
-          <Line line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>
-          <Line line={ask.asked} palette={palette}
+          {inMushafOrder(ask, <Line key="shown" line={ask.shown} palette={palette}>{wordsOf(ask.shown, ask.shown.words.map((_, i) => i), palette)}</Line>,
+          <Line key="asked" line={ask.asked} palette={palette}
             after={<View style={{ gap: 6, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderColor: palette.rule }}>
               {rows.map(row => <Mark key={row.index} row={row} palette={palette} hinted={!!hints?.[row.index]} />)}
             </View>}>
@@ -159,7 +162,7 @@ export function CompareFeedback({ question, typed, palette, header, hints, onFit
                 <AyahWords key={`${i}:${at}`} look={at < cut ? { textDecorationLine: 'underline', textDecorationColor: palette.ink } : undefined}>{word}</AyahWords>
               ))];
             })}
-          </Line>
+          </Line>)}
           <QuizSources sources={question.sources} palette={palette} />
         </View>
         {linked && !hosted && <Buttons>
