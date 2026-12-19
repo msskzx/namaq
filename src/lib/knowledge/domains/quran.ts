@@ -9,7 +9,7 @@ type Address = {path:string;hash:string;item:number;token:number};
 type Ayah = {id:string;address:string;text:string;start:Address;end:Address;witness:string;
   variants:Variant[];readingSource:{path:string;hash:string;source:Record<string,string>}};
 
-export function ayahIndex() {
+export function ayahIndex(markers?:Map<string,number[]>) {
   const read = registeredInputs();
   const {text,path,hash} = read('quran:qiraat','shared/data/quran/qiraat.json');
   const readings = JSON.parse(text);
@@ -17,6 +17,7 @@ export function ayahIndex() {
   const index = new Map<string,Ayah>();
   const keys = surahs.flatMap(s=>Array.from({length:s.numberOfAyat},(_,i)=>s.number+':'+(i+1)));
   let surah = 0;
+  let skipped:number[] = [];
   let start:Address | undefined;
   const words:string[] = [];
   for (let page=1;page<=604;page++) {
@@ -29,7 +30,7 @@ export function ayahIndex() {
       }
       if (!('line' in row)) continue;
       for (const [token,value] of row.line.entries()) {
-        if (value==='۞') continue;
+        if (value==='۞') {skipped.push(words.length+skipped.length); continue;}
         const end = {path:source.path,hash:source.hash,item,token};
         if (typeof value==='string') {
           start ??= end;
@@ -38,6 +39,8 @@ export function ayahIndex() {
         }
         const address = surah+':'+value;
         if (!start || address!==keys[index.size]) throw new Error('invalid verse '+address);
+        if (skipped.length) markers?.set(address,skipped);
+        skipped=[];
         index.set(address,{id:keyOf('AYAH',address),address,text:words.join(' '),start,end,
           witness:source.pinned['kfgqpc-hafs-data-v18'],variants:variants[address]??[],readingSource:{path,hash,source:readings.source}});
         words.length=0;
@@ -55,15 +58,18 @@ export function canonicalAyah(index:ReadonlyMap<string,Ayah>,address:string,text
   return verse;
 }
 
-export function readingAt(verse:Ayah,variant:number,form:number) {
+export function readingAt(verse:Ayah,variant:number,form:number,markers:ReadonlyMap<string,number[]>) {
   const group = verse.variants[variant];
   const reading = group?.readings[form];
   if (!reading?.text.trim() || !reading.rawis.length || !group.at.every(Number.isSafeInteger) ||
       group.at[0]<0 || group.at[1]<group.at[0]) throw new Error('invalid reading '+verse.address);
+  const skipped=markers.get(verse.address)??[];
+  const locus=group.at.map(i=>i-skipped.filter(marker=>marker<i).length);
+  if (group.at.some(i=>skipped.includes(i)) || locus[1]>=verse.text.split(' ').length) throw new Error('invalid locus '+verse.address);
   const rawis = reading.rawis.map(id=>{
     if (!Number.isSafeInteger(id) || !RIWAYAT[id-1]) throw new Error('unknown rawi '+id);
     return RIWAYAT[id-1];
   });
   return {id:keyOf('READING',verse.address,...group.at.map(String),reading.text,rawis.map(r=>r.id).sort().join(',')),
-    ayah:verse.id,variant,form,at:group.at,text:reading.text,rawis,source:verse.readingSource};
+    ayah:verse.id,variant,form,at:group.at,locus,text:reading.text,rawis,source:verse.readingSource};
 }

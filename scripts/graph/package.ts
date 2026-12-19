@@ -1,4 +1,4 @@
-import { readingAt } from '../../src/lib/knowledge/domains/quran';
+import { ayahIndex,readingAt } from '../../src/lib/knowledge/domains/quran';
 import type { Witness } from './books';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -62,6 +62,8 @@ export function verify(expected:Graph, actual:Graph) {
   if (!['research','preview','prod'].includes(actual.target)) throw new Error('unknown target');
   const ids = new Set(actual.entities.map(e=>e.id));
   const witnessed = new Map<string,string>();
+  const markers=new Map<string,number[]>();
+  const verses=actual.projection==='integrated' ? ayahIndex(markers) : undefined;
   const payloads = new Map(actual.witnesses?.map(w=>[w.payload.id,w.payload]));
   const readings = new Map<string,string>();
   for (const {id,hash,payload} of actual.witnesses??[]) {
@@ -69,10 +71,13 @@ export function verify(expected:Graph, actual:Graph) {
         hash!==digest(canonical(payload))) throw new Error('invalid witness '+id);
     const [kind] = JSON.parse(payload.id);
     if (kind==='LEXICON' && 'heading' in payload && payload.heading && payload.raw && !ids.has(payload.id)) continue;
+    if (verses && kind==='AYAH' && 'address' in payload &&
+        (!verses.has(payload.address) || canonical(verses.get(payload.address))!==canonical(payload)))
+      throw new Error('unverified verse '+payload.address);
     if (kind==='READING' && 'rawis' in payload) {
       const verse = payloads.get(payload.ayah);
       if (actual.projection!=='integrated' || !verse || !('address' in verse) ||
-          canonical(readingAt(verse,payload.variant,payload.form))!==canonical(payload)) throw new Error('invalid reading witness');
+          canonical(readingAt(verse,payload.variant,payload.form,markers))!==canonical(payload)) throw new Error('invalid reading witness');
       readings.set(id,payload.ayah);
     }
     if (!ids.has(payload.id) || !(kind==='AYAH' && 'address' in payload && payload.text && payload.witness ||

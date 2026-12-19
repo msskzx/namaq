@@ -5,7 +5,16 @@ import { library, verseRecords } from './library';
 import { canonical,digest,verify } from './package';
 
 it('rejects changed reading evidence, endpoints and non-research use',()=>{
-  const graph = verseRecords([ayahIndex().get('1:4')!]);
+  const markers=new Map<string,number[]>();
+  const index=ayahIndex(markers);
+  const shifted=verseRecords([index.get('4:163')!],markers);
+  expect(shifted.witnesses!.some(w=>'rawis' in w.payload && w.payload.at[0]===25 && w.payload.locus[0]===24)).toBe(true);
+  verify(shifted,shifted);
+  const forged=structuredClone(index.get('1:4')!);
+  forged.variants[0].readings[0].text='forged';
+  const altered=verseRecords([forged],markers);
+  expect(()=>verify(altered,altered)).toThrow(/unverified verse/);
+  const graph = verseRecords([index.get('1:4')!],markers);
   expect(graph.relations).toHaveLength(2);
   verify(graph,graph);
   const witness = graph.witnesses!.find(w=>'rawis' in w.payload)!;

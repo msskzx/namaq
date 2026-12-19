@@ -16,7 +16,7 @@ function attest(graph:Graph,payload:Payload) {
   return id;
 }
 
-export function verseRecords(verses:Iterable<ReturnType<typeof canonicalAyah>>) {
+export function verseRecords(verses:Iterable<ReturnType<typeof canonicalAyah>>,markers:ReadonlyMap<string,number[]>) {
   const {target} = readingChecklist(loadGlossary(),'HAS_READING');
   if (target.kind!=='relation' || target.shape!=='reading' || target.from.join()!=='AYAH' ||
       target.to.join()!=='READING' || !target.qualifiers.includes('locus')) throw new Error('unexpected reading rule');
@@ -24,7 +24,7 @@ export function verseRecords(verses:Iterable<ReturnType<typeof canonicalAyah>>) 
   for (const verse of verses) {
     attest(graph,verse);
     for (const [i,group] of verse.variants.entries()) for (const j of group.readings.keys()) {
-      const reading = readingAt(verse,i,j);
+      const reading = readingAt(verse,i,j,markers);
       const ref = attest(graph,reading);
       graph.relations.push({id:keyOf(target.id,verse.id,reading.id),kind:target.id,
         from:verse.id,to:reading.id,evidence:[ref],qualifiers:[]});
@@ -34,8 +34,9 @@ export function verseRecords(verses:Iterable<ReturnType<typeof canonicalAyah>>) 
 }
 
 export function library() {
-  const index = ayahIndex();
-  const graph = verseRecords(index.values());
+  const markers=new Map<string,number[]>();
+  const index = ayahIndex(markers);
+  const graph = verseRecords(index.values(),markers);
   const held:{book:string;index:number;reason:string;path:string;hash:string}[] = [];
   for (const passage of tafsir(index)) attest(graph,passage);
   for (const book of ['bukhari','muslim'] as const) {
