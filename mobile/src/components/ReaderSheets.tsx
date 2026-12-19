@@ -25,7 +25,7 @@ export type Jump = { page: number; key: string; mark: boolean; through?: string 
 const name = (surah: { number: number }) => surahName(surah.number);
 const join = (words: string[]) => words.map(word => `${quranText(word)} `).join('');
 const JUZ_ROW = 48;
-const SURAH_ROW = 40;
+const SURAH_ROW = 44;
 
 
 type Row =

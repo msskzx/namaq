@@ -522,9 +522,7 @@ function TarajimPost({ id, palette }: { id: string; palette: Palette }) {
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.person} title="من التراجم" open={topic('/tarajim', 'افتح التراجم')} palette={palette} />}
       opens={{ label: `افتح ترجمة ${ofName(pick.person)}`, way: personWay(pick.person.slug) }}
       source={sourcesOf([...factSources(briefFacts(pick.person), true), ...briefFacts(pick.person).flatMap(fact => sahihSources(fact).slice(0, fact.sahih?.length ?? 0))])}>
-      {openIt => <View style={{ padding: 14 }}>
-        <PersonBrief person={pick.person} palette={palette} onOpen={openIt} />
-      </View>}
+      {openIt => <PersonBrief person={pick.person} palette={palette} onOpen={openIt} />}
     </Post>
   );
 }
@@ -881,7 +879,7 @@ function OathPost({ id, palette }: { id: string; palette: Palette }) {
   const open = () => goTo({ pathname: '/oaths', params: { at: id } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.oaths} title="من الأقسام" sub={[place, oath.who].filter(Boolean).join(' · ')} open={topic('/oaths', 'افتح الأقسام')} palette={palette} />}
-      open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />}
+      open={<OpenButton label={`افتح ${place} في الأقسام`} onPress={open} palette={palette} />} press={{ onPress: open, hint: `يفتح ${place} في الأقسام` }}
       source={sourcesOf(oathSources(id))}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 6 }}><OathWords oath={oath} palette={palette} /></View>
     </Post>

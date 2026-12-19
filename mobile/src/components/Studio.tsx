@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { Clapperboard, Pause, Play, RotateCcw, Send, Timer } from 'lucide-react-native';
 import { num } from '@shared/quran/arabicNumber';
@@ -6,13 +6,14 @@ import { closeStudio, openStudio, pause, play, setPrefs, SPEEDS, stop, TIMERS, u
 import type { StudioKind } from '@/lib/growPlayer';
 import type { Palette } from '@/lib/theme';
 import IconButton, { StandardButton } from '@/ui/IconButton';
+import { Tap } from '@/ui/Tap';
 
 function Chip({ label, text, onPress, palette, active }: { label: string; text: string; onPress: () => void; palette: Palette; active?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
       style={{ minWidth: 44, height: 36, paddingHorizontal: 8, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: active ? palette.accent : palette.rule }}>
       <Text style={{ color: palette.ink, fontWeight: active ? '700' : 'normal', fontSize: 14, fontVariant: ['tabular-nums'], writingDirection: 'ltr' }}>{text}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -59,9 +60,9 @@ export function StudioProgress({ palette }: { palette: Palette }) {
       {Array.from({ length: growth.total }, (_, i) => {
         const done = growth.status === 'done' || (growth.status !== 'idle' && i <= growth.at);
         return (
-          <Pressable key={i} onPress={() => void play(i)} accessibilityRole="button" accessibilityLabel={`${LABELS[growth.kind].from} ${num(i + 1)}`} style={{ flex: 1, height: 20, justifyContent: 'center' }}>
+          <Tap key={i} onPress={() => void play(i)} accessibilityRole="button" accessibilityLabel={`${LABELS[growth.kind].from} ${num(i + 1)}`} style={{ flex: 1, height: 20, justifyContent: 'center' }}>
             <View style={{ height: 4, borderRadius: 2, backgroundColor: done ? palette.green : palette.rule }} />
-          </Pressable>
+          </Tap>
         );
       })}
     </View>

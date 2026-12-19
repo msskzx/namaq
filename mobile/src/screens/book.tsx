@@ -27,6 +27,7 @@ import { openMushaf } from '@/lib/ways';
 import { buzz } from '@/lib/haptics';
 import { usePalette, washOf, type Palette } from '@/lib/theme';
 import IconButton, { StandardButton } from '@/ui/IconButton';
+import { Tap } from '@/ui/Tap';
 import Tabs from '@/ui/Tabs';
 import { SearchField } from '@/ui/Field';
 import Empty from '@/ui/Empty';
@@ -217,11 +218,11 @@ const BookPageView = memo(function BookPageView({ book, entries, page, index, pa
         return (
           <View key={`${slice.entry}:${slice.from}`}>
             {heads && (
-              <Pressable onPress={() => onAyah(entry.surah, ayah)} accessibilityRole="link" accessibilityLabel={`افتح ${entryLabel(entry, surahNames[entry.surah] ?? '')} في المصحف`}
+              <Tap onPress={() => onAyah(entry.surah, ayah)} accessibilityRole="link" accessibilityLabel={`افتح ${entryLabel(entry, surahNames[entry.surah] ?? '')} في المصحف`}
                 style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10, marginBottom: 4, paddingHorizontal: 10, height: 28, borderRadius: 14, borderWidth: 1, borderColor: palette.rule, backgroundColor: palette.card }}>
                 <BookOpenText size={14} color={palette.muted} />
                 <Text style={{ color: palette.ink, fontSize: 14 }}>{entryLabel(entry, surahNames[entry.surah] ?? num(entry.surah))}</Text>
-              </Pressable>
+              </Tap>
             )}
             {paragraphsOf(entry.text, slice).map(({ at, end }) => {
               const key = `${slice.entry}:${at}`;
