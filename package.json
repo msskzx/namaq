@@ -75,6 +75,7 @@
     "graph:export": "node --import tsx scripts/graph/export.ts",
     "graph:neo4j-test": "node --import tsx scripts/graph/neo4jIntegration.ts",
     "glossary:validate": "node --import tsx scripts/glossary/validate.ts",
+    "glossary:compatibility": "node --import tsx scripts/glossary/compatibility.ts",
     "glossary:docs": "node --import tsx scripts/glossary/docs.ts",
     "model:check": "tsx scripts/model/check.ts",
     "data:check": "node --disable-warning=ExperimentalWarning --import tsx scripts/data/check.ts",

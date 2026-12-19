@@ -10,25 +10,25 @@
 
 ## 1. Separate reading scope from assertion support
 
-- [ ] In scripts/glossary/generate.test.ts exercise a reading-only relationship. Confirm failure before changing the registry.
-- [ ] Extend the relation shape in src/lib/glossary/schema.ts. In scripts/glossary/generate.ts exclude reading-only entries from the assertion enum and metadata. Keep validation, hashing, docs, planning and definition diffs active. Keep EXPLAINS_AYAH reserved.
-- [ ] Show direction, qualifiers and reading status in scripts/glossary/docs.ts. Test the checklist, work IDs, schema rejection, missing endpoints and generated file parity. Regenerate docs and run glossary and planner tests.
-- [ ] Commit and obtain independent review.
+- [x] In scripts/glossary/generate.test.ts exercise a reading-only relationship. Confirm failure before changing the registry.
+- [x] Extend the relation shape in src/lib/glossary/schema.ts. In scripts/glossary/generate.ts exclude reading-only entries from the assertion enum and metadata. Keep validation, hashing, docs, planning and definition diffs active. Keep EXPLAINS_AYAH reserved.
+- [x] Show direction, qualifiers and reading status in scripts/glossary/docs.ts. Test the checklist, work IDs, schema rejection, missing endpoints and generated file parity. Regenerate docs and run glossary and planner tests.
+- [x] Commit and obtain independent review.
 
 ## 2. Add curated definitions and evidence rules
 
-- [ ] Add failing tests for the audited domain inputs, person ties, narration, historical and verse links. Keep existing IDs and directions. Add SURAH, WORD, READING, ROOT and LEXICON_ENTRY under data/glossary. Reuse HADITH, COMMENTARY and EVENT for reports, interpretations and story events.
-- [ ] Cover pact and milk kinship, half siblings, client and patron roles, conversion invitations and responses, direct testimony of extended kin, narration between people and of a report. Retain chain mode and gaps. Never assume hearing from عن or turn negation into a positive claim.
-- [ ] Cover involvement, location, utterance speaker, subject and context, recitation and verse ranges. Preserve absence and ordering separately. Include Arabic cues, counterexamples and statement plus endpoint requirements. Leave incidental narrative and unapproved proposals out.
-- [ ] Regenerate TypeScript, glossary docs, fixture and manifest. Run relevant tests and verify reading plans. Commit and obtain independent review.
+- [x] Add failing tests for the audited domain inputs, person ties, narration, historical and verse links. Keep existing IDs and directions. Add SURAH, WORD, READING, ROOT and LEXICON_ENTRY under data/glossary. Reuse HADITH, COMMENTARY and EVENT for reports, interpretations and story events.
+- [x] Cover pact and milk kinship, half siblings, client and patron roles, conversion invitations and responses, direct testimony of extended kin, narration between people and of a report. Retain chain mode and gaps. Never assume hearing from عن or turn negation into a positive claim.
+- [x] Cover involvement, location, utterance speaker, subject and context, recitation and verse ranges. Preserve absence and ordering separately. Include Arabic cues, counterexamples and statement plus endpoint requirements. Leave incidental narrative and unapproved proposals out.
+- [x] Regenerate TypeScript, glossary docs, fixture and manifest. Run relevant tests and verify reading plans. Commit and obtain independent review.
 
 ## 3. Check compatibility against live inputs
 
-- [ ] Test for an unmapped legacy relation, invalid target and direction, missing entity coverage and loss of a pre-existing predicate. Add a machine-readable mapping with direction and review rules in scripts/glossary. Use scripts/data/inventory.ts for actual names and counts. Keep presentation labels separate from authored facts.
-- [ ] Generate a compatibility report for the 348 units, historical batch labels, domain inputs and catalog structures. Explain structural links, aliases, evidence gates and limitations. Update docs/plans/knowledge-graph/coverage.md with measured counts.
-- [ ] Run glossary validation, generation drift checks, inventory, planner, model and graph tests, data checks, app type checking and combined research export. Compare counts, selection and evidence with the prior corpus. Commit and obtain independent review. Resolve findings before handoff.
+- [x] Test for an unmapped legacy relation, invalid target and direction, missing entity coverage and loss of a pre-existing predicate. Add a machine-readable mapping with direction and review rules in scripts/glossary. Use scripts/data/inventory.ts for actual names and counts. Keep presentation labels separate from authored facts.
+- [x] Generate a compatibility report for the 348 units, historical batch labels, domain inputs and catalog structures. Explain structural links, aliases, evidence gates and limitations. Update docs/plans/knowledge-graph/coverage.md with measured counts.
+- [x] Run glossary validation, generation drift checks, inventory, planner, model and graph tests, data checks, app type checking and combined research export. Compare counts, selection and evidence with the prior corpus. Commit and obtain independent review. Resolve findings before handoff.
 
 ## Independent plan review
 
-- [ ] Include TRIBE and explicit affiliation in task 2. A name ending alone cannot establish tribal membership.
-- [ ] In task 3 check ordered endpoint kinds for each batch claim and list exceptional keys. Inspect the command appointment at mutah/zayd-command separately. Give all 21 field labels a disposition, including dates, counts and engagement classifications. Preserve catalog data when a field has no model equivalent.
+- [x] Include TRIBE and explicit affiliation in task 2. A name ending alone cannot establish tribal membership.
+- [x] In task 3 check ordered endpoint kinds for each batch claim and list exceptional keys. Inspect the command appointment at mutah/zayd-command separately. Give all 21 field labels a disposition, including dates, counts and engagement classifications. Preserve catalog data when a field has no model equivalent.

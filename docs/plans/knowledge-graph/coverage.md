@@ -2,7 +2,11 @@
 
 `npm run glossary:diff -- --base=HEAD` compares the active glossary with a Git revision. Proposals stay outside the registry. Display changes rebuild labels. A change to the meaning or examples of a predicate requires another reading, including prior negative results.
 
-`npm run extraction:plan -- --predicate=CHILD_OF` prints work IDs for 348 authored units. The initial scope conservatively includes every modeled unit for each of 28 available predicates. EXPLAINS_AYAH is reserved and accounts for 348 excluded pairs. The 9,744 remaining pairs are pending in the absence of a reading ledger. No findings have been converted into claims of complete reading. This count says nothing about pages without authored units.
+`npm run extraction:plan -- --predicate=CHILD_OF` prints work IDs for 348 authored units. The planner pairs every modeled unit with 28 assertion predicates and 18 additional reading relations. EXPLAINS_AYAH remains reserved and accounts for 348 excluded pairs. The 16,008 available pairs include 9,744 for the prior predicates and 6,264 for manual review. All are pending without a reading ledger. Readers can select a single predicate and unit for review.
+
+Use `npm run extraction:plan -- --predicate=NARRATED_FROM` for one guided reading. Reading-only findings require a domain adapter and evidence checks before the assertion model can accept them. A positive finding cannot count as a completed assertion through the research cycle yet. See the [compatibility report](compatibility.md) for historical mappings and unresolved directions.
+
+No findings have been converted into claims of complete reading. This count says nothing about pages without authored units.
 
 Work IDs cover the unit, work and witness revision, transitively referenced units, active predicate and endpoint definitions, vocabulary and extractor. Unknown dependencies expand to all units. Identity file changes invalidate all units and a replaced witness invalidates its entire work. This can request more reading than strictly needed. Reviewed revisions and output hashes are checked again when applying a scoped change.
 

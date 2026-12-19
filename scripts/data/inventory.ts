@@ -106,6 +106,25 @@ export async function inventory() {
     const batch: HistoryBatch = read('data/history/batches/'+dir+'/batch.json');
     return batch.claims;
   });
+  const relationships = claims.flatMap(c => c.relationshipType ? [{
+    key:c.key, label:c.relationshipType, subject:c.subjectKind, object:c.relatedSubjectKind ?? '',
+  }] : []);
+  const ranges = data.events.flatMap(e=>e.ayat??[]);
+  const links: [string,number,string][] = [
+    ['Model reports with an isnad span', units.flatMap(u=>u.reports).filter(r=>r.isnadSpan).length,'NARRATED_FROM'],
+    ['Catalog reports with isnad text', data.events.flatMap(e=>e.reports??[]).filter(r=>r.isnad).length,'NARRATED_FROM'],
+    ['People linked to events',data.events.flatMap(e=>e.people).length,'INVOLVED_IN'],
+    ['Battles with place references',data.battles.filter(b=>b.place).length,'TOOK_PLACE_AT'],
+    ['Utterance speakers',data.utterances.filter(u=>u.speaker).length,'SPOKEN_BY'],
+    ['Utterance subjects',data.utterances.filter(u=>u.subject).length,'ABOUT_PERSON'],
+    ['Utterance events',data.utterances.filter(u=>u.event).length,'SAID_DURING'],
+    ['Utterance battles',data.utterances.filter(u=>u.battle).length,'SAID_DURING'],
+    ['Recited ranges',ranges.filter(r=>r.kind==='RECITED').length,'RECITED_IN'],
+    ['Revelation ranges with a person',ranges.filter(r=>r.kind==='REVEALED_ABOUT' && r.about).length,'REVEALED_ABOUT'],
+    ['Revelation ranges without a person',ranges.filter(r=>r.kind==='REVEALED_ABOUT' && !r.about).length,'REVEALED_ABOUT_EVENT'],
+    ['Cited orderings',data.orderings?.length??0,'BEFORE'],
+  ];
+  const summary = {units:units.length,assertions:assertions.length,links};
   const labels = claims.map(c => c.relationshipType ? 'relation/'+c.relationshipType : 'field/'+(c.field ?? '(no field)'));
   for (const id of [...new Set(labels)].sort()) add(id,'legacy','history','data/history/batches',
     labels.filter(label => label === id).length,'read before migration','claim citations','0011');
@@ -117,7 +136,7 @@ export async function inventory() {
   ]) add(id,'domain input',domain,source,null,'needs adapter','witness address','0039');
   const outputs = Object.entries(builds).flatMap(([builder,b]) => Object.keys(b.outputs).map(path => ({builder,path,owner:entryFor(path) ?? (auxiliaryOutputs.get(builder)?.test(path) ? 'auxiliary' : 'unknown')})));
   const { BUILDERS } = await import('../build/builders');
-  return { rows, outputs, appFiles:APP_FILES, witnesses, missingAttestations, legacy: awaitingEvidence(data), issues:audit(predicates,builds,Object.keys(BUILDERS)) };
+  return { rows, relationships, summary, outputs, appFiles:APP_FILES, witnesses, missingAttestations, legacy: awaitingEvidence(data), issues:audit(predicates,builds,Object.keys(BUILDERS)) };
 }
 
 if (process.argv[1]?.endsWith('/inventory.ts')) void inventory().then(report => {

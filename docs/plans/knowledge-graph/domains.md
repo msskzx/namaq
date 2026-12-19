@@ -38,7 +38,7 @@ The Maqayis builder produces 5,414 rows. Of these, 656 have no entry heading. Tw
 
 ## Offline book witnesses
 
-Run `npm run graph:export -- --fixture=books --target=research --writer=all`. The six evidence records cover 1:4 and its readings, the Sadi passage, the first numbered Bukhari and Muslim reports and the two كتب entries. Their artifact fingerprints travel with the typed records, in witnesses.json for JSON and Neo4j and the evidence table for SQLite. The first four have active entity kinds. The dictionary entries have no active entity definition, so they remain indexed source payloads. No relationships are asserted between these records. The source builders and the glossary stay independent of this optional research fixture.
+Run `npm run graph:export -- --fixture=books --target=research --writer=all`. The six evidence records cover 1:4 and its readings, the Sadi passage, the first numbered Bukhari and Muslim reports and the two كتب entries. Their artifact fingerprints travel with the typed records, in witnesses.json for JSON and Neo4j and the evidence table for SQLite. The first four have active entity kinds. The glossary now defines LEXICON_ENTRY. This fixture still keeps both entries as indexed source payloads until the adapter can attest each entry. No relationships are asserted between these records. The source builders and the glossary stay independent of this optional research fixture.
 
 ## Ordering and dates
 
