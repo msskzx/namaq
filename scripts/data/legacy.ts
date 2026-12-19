@@ -4,7 +4,6 @@ import { loadIdentities } from '../../src/lib/catalog/identity';
 import { awaitingEvidence } from '../../src/lib/catalog/provenance';
 import { legacyUnreviewed } from '../../src/lib/catalog/types';
 import { loadModel } from '../../src/lib/model/load';
-import { STORIES } from '../../shared/quran/prophets/stories';
 
 // see docs/data-pipelines.md
 
@@ -22,7 +21,6 @@ export async function legacyCounts(): Promise<LegacyCounts> {
     'catalog utterance values': catalogOf('utterances'),
     'model assertions marked LEGACY': assertions.filter(assertion => assertion.status === 'LEGACY').length,
     'person sex with no source': [...loadIdentities().values()].filter(person => person.sex?.claims === legacyUnreviewed).length,
-    'prophet story events with no source': Object.values(STORIES).reduce((sum, story) => sum + story.events.length, 0),
   };
 }
 
