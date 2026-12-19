@@ -24,6 +24,8 @@ import type { Palette } from '@/lib/theme';
 type Told = ReturnType<typeof storyAyatOf>[number];
 export type PersonAyahItem = AyahGroup & { told?: Told };
 
+const PLACE_WIDTH = 72;
+
 const ayahOrder = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return surah * 1000 + ayah; };
 
 export function personAyat(person: AppPerson) {
@@ -41,16 +43,23 @@ export function personAyat(person: AppPerson) {
 export const itemSources = (item: PersonAyahItem): QuizSource[] =>
   [...item.quotes.flatMap(quote => factSources(quote.facts, true)), ...(item.told?.ayat.refs.map(citeSource) ?? [])];
 
-export function ayatName(keys: string[]) {
-  const runs: [number, number, number][] = [];
+type Run = [number, number, number];
+
+function runsOf(keys: string[]): Run[] {
+  const runs: Run[] = [];
   for (const [surah, ayah] of keys.map(key => key.split(':').map(Number))) {
     const last = runs[runs.length - 1];
     if (last && last[0] === surah && last[2] === ayah - 1) last[2] = ayah;
     else runs.push([surah, ayah, ayah]);
   }
-  const named = runs.map(([surah, first, last], i) => `${i && runs[i - 1][0] === surah ? '' : `${surahName(surah)} `}${num(first)}${last > first ? `–${num(last)}` : ''}`);
-  return named.join('، ');
+  return runs;
 }
+
+const span = ([, first, last]: Run) => `${num(first)}${last > first ? `–${num(last)}` : ''}`;
+
+const runsName = (runs: Run[]) => runs.map((run, i) => `${i && runs[i - 1][0] === run[0] ? '' : `${surahName(run[0])} `}${span(run)}`).join('، ');
+
+export const ayatName = (keys: string[]) => runsName(runsOf(keys));
 
 const itemLine = (item: PersonAyahItem, mark?: string) => [ayatName(item.keys), item.told?.story.name, mark].filter(Boolean).join(' · ');
 
@@ -60,19 +69,24 @@ export function AyatIndex({ items, palette, revealedMark, onOpen }: { items: Per
     const key = item.keys[0];
     const id = [item.told?.story.slug, ...item.keys].join(' ');
     const tokens = ayahMushafTokens(key);
-    const line = itemLine(item, revealedMark(item));
+    const [first, ...rest] = runsOf(item.keys);
+    const tag = [rest.length ? `و${runsName(rest)}` : '', item.told?.story.name, revealedMark(item)].filter(Boolean).join(' · ');
     const cells = <>
-      <View style={{ flex: 1, gap: 2 }}>
-        <AyahFlow color={palette.ink} menu={key} lines={1} fade>
+      <View style={{ width: PLACE_WIDTH, alignItems: 'center', justifyContent: 'center', borderEndWidth: 1, borderColor: palette.rule, paddingEnd: 10 }}>
+        <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'center' }}>{surahName(first[0])}</Text>
+        <Text numberOfLines={1} style={{ color: palette.ink, fontSize: first[2] > first[1] ? 17 : 22, textAlign: 'center' }}>{span(first)}</Text>
+      </View>
+      <View style={{ flex: 1, gap: 2, justifyContent: 'center' }}>
+        <AyahFlow color={palette.ink} menu={key} lines={2} fade>
           {tokens.map((token, at) => <AyahWords key={at} place={token === HIZB_MARK ? undefined : { key, word: at - tokens.slice(0, at).filter(each => each === HIZB_MARK).length }}>{`${at ? ' ' : ''}${token}`}</AyahWords>)}
         </AyahFlow>
-        <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{line}</Text>
+        {tag ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{tag}</Text> : null}
       </View>
-      {onOpen && <ChevronLeft size={18} color={palette.muted} />}
     </>;
-    const style = { alignItems: 'center' as const, gap: 10, paddingVertical: 8, ...(i ? { borderTopWidth: 1, borderColor: palette.rule } : {}) };
+    const style = { alignItems: 'stretch' as const, gap: 12, paddingVertical: 12, ...(i ? { borderTopWidth: 1, borderColor: palette.rule } : {}) };
+    const label = itemLine(item, revealedMark(item));
     return onOpen
-      ? <TapRow key={id} role="link" label={line} onPress={() => onOpen(key)} style={style}>{cells}</TapRow>
+      ? <TapRow key={id} role="link" label={label} onPress={() => onOpen(key)} style={style}>{cells}</TapRow>
       : <View key={id} style={[style, { flexDirection: 'row' }]}>{cells}</View>;
   })}</>;
 }
