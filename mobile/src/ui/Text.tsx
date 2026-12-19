@@ -2,7 +2,7 @@ import { cloneElement, createContext, Fragment, isValidElement, useContext, type
 import { PixelRatio, Platform, StyleSheet, Text as NativeText, TextInput as NativeTextInput, type StyleProp, type TextStyle } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import { UI_FONT, UI_FONT_BOLD } from '@/lib/theme';
-import { textDirection } from '@/lib/rtl';
+import { innerAlign, textDirection } from '@/lib/rtl';
 import { UI_SCALE } from '@shared/quran/compareCardLook';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
 import { inkFor, inkHitSlop, measuresWithoutRoom, textBox, type Ink } from '@/ui/inkRoom';
@@ -89,7 +89,7 @@ export function Text({ style, children, ...props }: ComponentProps<typeof Native
   const parent = useContext(Inside);
   const ui = uiStyle(style, parent);
   const text = parent
-    ? <NativeText selectable={false} {...props} style={ui.style}>{inMushafOrder(children)}</NativeText>
+    ? <NativeText selectable={false} {...props} style={[ui.style, innerAlign(StyleSheet.flatten(style) ?? {}, NATIVE)]}>{inMushafOrder(children)}</NativeText>
     : <RootText {...props} style={ui.style}>{inMushafOrder(children)}</RootText>;
   return ui.role === parent ? text : <Inside.Provider value={ui.role}>{text}</Inside.Provider>;
 }

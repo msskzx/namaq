@@ -33,7 +33,7 @@ flowchart RL
 | --- | --- | --- | --- |
 | `SahihSaying` | افتح ‹› | [حديث الصحيح](hadith-sahih.md) | [components/SahihSaying.tsx:38](../../mobile/src/components/SahihSaying.tsx#L38) |
 | `StoryLinkRow` | (onPress) | [القصة](story.md) | [components/stories/StoryParts.tsx:91](../../mobile/src/components/stories/StoryParts.tsx#L91) |
-| `AyahCard` | (onPress) | [صفحة الآية](ayah.md) | [components/tarajim/PersonAyat.tsx:94](../../mobile/src/components/tarajim/PersonAyat.tsx#L94) |
+| `AyahCard` | (onPress) | [صفحة الآية](ayah.md) | [components/tarajim/PersonAyat.tsx:91](../../mobile/src/components/tarajim/PersonAyat.tsx#L91) |
 | `PersonAyatScreen` | (back) | [التراجم](tarajim.md) | [screens/personAyat.tsx:23](../../mobile/src/screens/personAyat.tsx#L23) |
 
 ## Sheets

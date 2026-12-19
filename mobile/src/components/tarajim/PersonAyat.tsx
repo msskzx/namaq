@@ -15,6 +15,7 @@ import SahihSaying from '@/components/SahihSaying';
 import LitAyat from '@/components/quran/text/LitAyat';
 import { StoryLinkRow } from '@/components/stories/StoryParts';
 import { ayahMushafWords } from '@/lib/mushaf';
+import { ayahRuns } from '@shared/quran/ayahRuns';
 import { storyAyatOf } from '@/lib/links';
 import { openAyahPage } from '@/lib/ways';
 import { personName } from '@/lib/tarajim';
@@ -40,21 +41,18 @@ export function personAyat(person: AppPerson) {
 export const itemSources = (item: PersonAyahItem): QuizSource[] =>
   [...item.quotes.flatMap(quote => factSources(quote.facts, true)), ...(item.told?.ayat.refs.map(citeSource) ?? [])];
 
-type Run = [number, number, number];
+const surahOf = (key: string) => Number(key.split(':')[0]);
 
-function runsOf(keys: string[]): Run[] {
-  const runs: Run[] = [];
-  for (const [surah, ayah] of keys.map(key => key.split(':').map(Number))) {
-    const last = runs[runs.length - 1];
-    if (last && last[0] === surah && last[2] === ayah - 1) last[2] = ayah;
-    else runs.push([surah, ayah, ayah]);
-  }
-  return runs;
-}
+const span = (run: string[]) => {
+  const [first, last] = [run[0], run[run.length - 1]].map(key => Number(key.split(':')[1]));
+  return `${num(first)}${last > first ? `–${num(last)}` : ''}`;
+};
 
-const span = ([, first, last]: Run) => `${num(first)}${last > first ? `–${num(last)}` : ''}`;
+const runsOf = (keys: string[]) => ayahRuns(keys, key => key);
 
-export const ayatName = (keys: string[]) => runsOf(keys).map((run, i, runs) => `${i && runs[i - 1][0] === run[0] ? '' : `${surahName(run[0])} `}${span(run)}`).join('، ');
+const runName = (run: string[], before?: string[]) => `${before && surahOf(before[0]) === surahOf(run[0]) ? '' : `${surahName(surahOf(run[0]))} `}${span(run)}`;
+
+export const ayatName = (keys: string[]) => runsOf(keys).map((run, i, runs) => runName(run, runs[i - 1])).join('، ');
 
 const itemLine = (item: PersonAyahItem, mark?: string) => [ayatName(item.keys), item.told?.story.name, mark].filter(Boolean).join(' · ');
 
@@ -64,12 +62,11 @@ export function AyatIndex({ items, palette, revealedMark, onOpen }: { items: Per
     const key = item.keys[0];
     const id = [item.told?.story.slug, ...item.keys].join(' ');
     const tag = [item.told?.story.name, revealedMark(item)].filter(Boolean).join(' · ');
-    const cells = runsOf(item.keys).map((run, r) => {
-      const keys = Array.from({ length: run[2] - run[1] + 1 }, (_, n) => `${run[0]}:${run[1] + n}`);
+    const cells = runsOf(item.keys).map((keys, r, runs) => {
       return (
         <View key={keys[0]} style={{ gap: 2, paddingTop: r ? 10 : 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{ayatName(keys)}</Text>
+            <Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{runName(keys, runs[r - 1])}</Text>
             <View style={{ flex: 1, height: 1, backgroundColor: palette.rule }} />
             {tag && !r ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'left' }}>{tag}</Text> : null}
           </View>
