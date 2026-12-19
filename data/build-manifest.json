@@ -9,11 +9,14 @@
    "data/entities/events": "06dfe415e8721abbd85d7b23c707caf5560e6b13fc611624bab5218ba81a3146",
    "data/entities/people": "77bbdbc6c123bda6df23c9a7d344ef1392f02dd4b22531cc7b4a6041e7275684",
    "data/entities/places": "05f640a9a1187020cabd258a52a3bb796636165cb1de2dd8cf7595018be9e575",
+   "data/entities/titles": "d30c1ab7ea72a48924a23242fac528120c958e5f1d208bb4ae04025d4e3d93d8",
    "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
    "data/history/batches": "47b684a929693088f69112e570eb960bc0dca0390d2338ca78726e47939bd038",
+   "data/known-failures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
    "data/works": "5a8e7757dbac29e5ed96b4bf4916653babadf4dfb558666b442b104a4e37b317",
    "shared/data/hadith/bukhari.json": "7c34e15814e7c966ef197dfc8150c53700f3072a5cbf3a21ead1c2956d93fd7c",
    "shared/data/quran/mushaf": "4da86d1461ac56156eff9367cea88f0e6f091d427d5051699ff9d42e6ee36f55",
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
    "shared/data/tarajim/people.json": "f4f6d7abb83d5e19f7bd8a9dce9b5b1efe73b956b026516ca5fb0fc26ccdd724"
   },
   "outputs": {

@@ -15,7 +15,8 @@ CREATE TABLE ayah (key TEXT PRIMARY KEY);
 CREATE TABLE event_ayah (event TEXT NOT NULL REFERENCES event, ayah TEXT NOT NULL REFERENCES ayah);
 CREATE TABLE place (slug TEXT PRIMARY KEY);
 CREATE TABLE event_place (event TEXT NOT NULL REFERENCES event, place TEXT NOT NULL REFERENCES place);
-CREATE TABLE event_person (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, role TEXT NOT NULL ${among('role', [...Object.keys(STATUSES_BY_RELATION), 'STORY'])}, UNIQUE (event, agent, role));
+CREATE TABLE event_person (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, role TEXT NOT NULL ${among('role', [...Object.keys(STATUSES_BY_RELATION), 'STORY'])}, sourced INTEGER NOT NULL CHECK (sourced IN (0, 1)), UNIQUE (event, agent, role));
+CREATE TABLE named_in (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, source TEXT NOT NULL, UNIQUE (event, agent, source));
 CREATE TABLE work (slug TEXT PRIMARY KEY, genre TEXT NOT NULL ${among('genre', genres)});
 CREATE TABLE edition (slug TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work, UNIQUE (work, slug));
 CREATE TABLE witness (slug TEXT PRIMARY KEY, edition TEXT NOT NULL UNIQUE REFERENCES edition);
@@ -59,6 +60,15 @@ CREATE TABLE event_link (unit TEXT NOT NULL REFERENCES unit, id TEXT NOT NULL, P
 CREATE TABLE event_link_unit (unit TEXT NOT NULL, link TEXT NOT NULL, target TEXT NOT NULL REFERENCES unit, UNIQUE (unit, link, target),
   ${inUnit('link', 'event_link')});
 CREATE TABLE event_basis (unit TEXT NOT NULL, link TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('link', 'event_link')}, ${inUnit('span', 'span')});
+CREATE VIEW model_attendance AS SELECT DISTINCT event_id.event, agent_id.agent FROM assertion a
+  JOIN identification agent_id ON agent_id.unit = a.unit AND agent_id.mention = a.subject AND agent_id.status <> 'REJECTED' AND agent_id.agent IS NOT NULL
+  JOIN identification event_id ON event_id.unit = a.unit AND event_id.mention = a.object AND event_id.status <> 'REJECTED' AND event_id.event IS NOT NULL
+  WHERE a.predicate = 'PARTICIPATED_IN' AND a.status NOT IN ('REJECTED', 'DISPUTED');
+CREATE VIEW battle_roster AS SELECT event, agent FROM (
+    SELECT event, agent FROM event_person WHERE role = 'PARTICIPATED_IN' AND sourced = 1
+    UNION SELECT event, agent FROM model_attendance
+    UNION SELECT event, agent FROM named_in
+  ) WHERE (event, agent) NOT IN (SELECT event, agent FROM event_person WHERE role NOT IN ('PARTICIPATED_IN', 'STORY') AND sourced = 1);
 `;
 
 type Row = Record<string, SQLInputValue | undefined>;
@@ -78,10 +88,11 @@ export interface Entities {
   readonly eventAyat: Iterable<{ readonly event: string; readonly ayah: string }>;
   readonly places: Iterable<string>;
   readonly eventPlaces: Iterable<{ readonly event: string; readonly place: string }>;
-  readonly eventPeople: Iterable<{ readonly event: string; readonly agent: string; readonly role: keyof typeof STATUSES_BY_RELATION | 'STORY' }>;
+  readonly eventPeople: Iterable<{ readonly event: string; readonly agent: string; readonly role: keyof typeof STATUSES_BY_RELATION | 'STORY'; readonly sourced: boolean }>;
+  readonly namedIn: Iterable<{ readonly event: string; readonly agent: string; readonly source: string }>;
 }
 
-function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, eventAyat, places, eventPlaces, eventPeople }: Entities) {
+function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, eventAyat, places, eventPlaces, eventPeople, namedIn }: Entities) {
   const rows: [table: string, row: Row][] = [];
   const add = (table: string, row: Row) => rows.push([table, row]);
   const named: Row[] = [];
@@ -95,7 +106,8 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, eventAyat
   for (const { event, ayah } of eventAyat) add('event_ayah', { event, ayah });
   for (const slug of places) add('place', { slug });
   for (const { event, place } of eventPlaces) add('event_place', { event, place });
-  for (const { event, agent, role } of eventPeople) add('event_person', { event, agent, role });
+  for (const { event, agent, role, sourced } of eventPeople) add('event_person', { event, agent, role, sourced: Number(sourced) });
+  for (const { event, agent, source } of namedIn) add('named_in', { event, agent, source });
   for (const { work, editions, witnesses, units } of folders) {
     add('work', { slug: work.slug, genre: work.genre });
     for (const edition of editions) add('edition', { slug: edition.slug, work: edition.work });
@@ -161,7 +173,8 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, eventAyat
 const named = (row: Row, keys: string[]) => keys.filter((key) => row[key] !== undefined && row[key] !== null).map((key) => `${key}=${String(row[key])}`).join(' ');
 const described = (table: string, row: Row) => `${table} ${named(row, 'id' in row ? ['unit', 'id', 'slug'] : Object.keys(row))}`;
 
-export function checkDatabase(folders: WorkFolder[], entities: Entities): string[] {
+// see docs/data-pipelines.md
+export function openDatabase(folders: WorkFolder[], entities: Entities): { db: DatabaseSync; problems: string[] } {
   const db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
   db.exec(TABLES);
   const problems: string[] = [];
@@ -185,6 +198,11 @@ export function checkDatabase(folders: WorkFolder[], entities: Entities): string
     const row = db.prepare(`SELECT * FROM ${table} WHERE rowid = ?`).get(rowid) as Row;
     problems.push(`${described(table, row)}: no ${parent} row for ${named(row, key)}`);
   }
+  return { db, problems };
+}
+
+export function checkDatabase(folders: WorkFolder[], entities: Entities): string[] {
+  const { db, problems } = openDatabase(folders, entities);
   db.close();
   return problems;
 }

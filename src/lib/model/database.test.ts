@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkedEntities } from './checkInputs';
-import { againstKnown, checkDatabase, knownFailuresFile, type Entities } from './database';
+import { againstKnown, checkDatabase, knownFailuresFile, openDatabase, type Entities } from './database';
 import { loadModel } from './load';
 import type { UnitFile, WorkFolder } from './types';
 
@@ -24,7 +24,7 @@ function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
   }];
 }
 
-const none = { events: [], titles: [], ayat: [], eventAyat: [], places: [], eventPlaces: [], eventPeople: [] };
+const none = { events: [], titles: [], ayat: [], eventAyat: [], places: [], eventPlaces: [], eventPeople: [], namedIn: [] };
 const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), { ...none, agents: [{ slug: 'umar' }], ayat: ['3:169'] });
 
 describe('the throwaway database', () => {
@@ -121,18 +121,18 @@ describe('the throwaway database', () => {
       places: ['badr-wells'],
       eventPlaces: [{ event: 'badr', place: 'badr-wells' }, { event: 'badr', place: 'nowhere' }],
       eventPeople: [
-        { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN' },
-        { event: 'badr', agent: 'nobody', role: 'PARTICIPATED_IN' },
-        { event: 'hijrah', agent: 'someone', role: 'STORY' },
-        { event: 'badr', agent: 'umar', role: notARelation },
-        { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN' },
+        { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN', sourced: true },
+        { event: 'badr', agent: 'nobody', role: 'PARTICIPATED_IN', sourced: true },
+        { event: 'hijrah', agent: 'someone', role: 'STORY', sourced: true },
+        { event: 'badr', agent: 'umar', role: notARelation, sourced: true },
+        { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN', sourced: true },
       ],
     };
     expect(checkDatabase(folder(), entities).toSorted()).toEqual([
-      'event_person event=badr agent=nobody role=PARTICIPATED_IN: no agent row for agent=nobody',
-      "event_person event=badr agent=umar role=BYSTANDER: CHECK constraint failed: role IN ('PARTICIPATED_IN', 'ABSENT_FROM', 'STORY')",
-      'event_person event=badr agent=umar role=PARTICIPATED_IN: UNIQUE constraint failed: event_person.event, event_person.agent, event_person.role',
-      'event_person event=hijrah agent=someone role=STORY: no agent row for agent=someone',
+      'event_person event=badr agent=nobody role=PARTICIPATED_IN sourced=1: no agent row for agent=nobody',
+      "event_person event=badr agent=umar role=BYSTANDER sourced=1: CHECK constraint failed: role IN ('PARTICIPATED_IN', 'ABSENT_FROM', 'STORY')",
+      'event_person event=badr agent=umar role=PARTICIPATED_IN sourced=1: UNIQUE constraint failed: event_person.event, event_person.agent, event_person.role',
+      'event_person event=hijrah agent=someone role=STORY sourced=1: no agent row for agent=someone',
       'event_place event=badr place=nowhere: no place row for place=nowhere',
     ]);
   });
@@ -146,6 +146,34 @@ describe('the throwaway database', () => {
       'report unit=u1 id=r1: CHECK constraint failed: named_unit = unit',
       'span unit=u1 id=s1: no edition row for work=w edition=elsewhere',
     ]));
+  });
+});
+
+describe('the battle roster view', () => {
+  const attended = (status: 'PROPOSED' | 'DISPUTED') => folder(file => {
+    file.mentions.push({ id: 'm2', parent: 's1', exact: 'بدر', occurrence: 1, role: 'REFERENT' });
+    file.identifications.push({ id: 'i2', mention: 'm2', event: 'badr', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });
+    file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'PARTICIPATED_IN', value: { object: 'm2' }, restsOn: ['st1'], status });
+  });
+  const roster = (folders: WorkFolder[], entities: Partial<Entities> = {}) => {
+    const { db, problems } = openDatabase(folders, { ...none, agents: [{ slug: 'umar' }, { slug: 'ali' }, { slug: 'uthman' }], events: ['badr'], ...entities });
+    expect(problems).toEqual([]);
+    const rows = db.prepare('SELECT agent FROM battle_roster ORDER BY agent').all().map(row => (row as { agent: string }).agent);
+    db.close();
+    return rows;
+  };
+
+  it('names whom a model sentence, a cited battle-file entry or a named list places there, and no one owed a source', () => {
+    expect(roster(attended('PROPOSED'), {
+      eventPeople: [{ event: 'badr', agent: 'ali', role: 'PARTICIPATED_IN', sourced: true }, { event: 'badr', agent: 'uthman', role: 'PARTICIPATED_IN', sourced: false }],
+    })).toEqual(['ali', 'umar']);
+    expect(roster(folder(), { namedIn: [{ event: 'badr', agent: 'uthman', source: 'list' }] })).toEqual(['uthman']);
+  });
+
+  it('leaves out a disputed sentence, and anyone a cited entry says was absent', () => {
+    expect(roster(attended('DISPUTED'))).toEqual([]);
+    expect(roster(attended('PROPOSED'), { eventPeople: [{ event: 'badr', agent: 'umar', role: 'ABSENT_FROM', sourced: true }] })).toEqual([]);
+    expect(roster(attended('PROPOSED'), { eventPeople: [{ event: 'badr', agent: 'umar', role: 'ABSENT_FROM', sourced: false }] })).toEqual(['umar']);
   });
 });
 

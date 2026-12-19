@@ -389,14 +389,16 @@ the place record's name. A tie with no sentence yet is `legacy-unreviewed` and o
 place key is listed as «battle with no place». In the app, `place.tied` says the tie has a sentence, whose quote comes
 first in `place.refs`; the quiz asks «أين كانت ...؟» only for a tied place.
 
-**A battle's roster** (data plan step 5, PR 4) names only people a quote places there. `modelAttendance` in
-`src/lib/model/attendance.ts` reads every `PARTICIPATED_IN` assertion in `data/works` whose subject and object are
-identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. `appBattles` then shows a
-battle-file person who has a claim, or whom the model also places there, and adds the model's other people after them in
-Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
+**A battle's roster** (data plan step 5, PR 4) names only people a quote places there. Since step 6 the
+build database decides who: `openDatabase` (`src/lib/model/database.ts`) is the same database `data:check` fills, and
+its view `model_attendance` holds every `PARTICIPATED_IN` assertion in `data/works` whose subject and object are
+identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. The view `battle_roster`
+is that, plus cited battle-file entries (`event_person.sourced`) and named lists (`named_in`), minus anyone a cited
+entry says was absent. `battleRosters` (`src/lib/model/rosters.ts`) reads it, and refuses to build while `data:check`
+has a new failing row. `appBattles` keeps only the order: battle-file people first, then the others in Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
 unsourced list (owner card, 2026-12-19). Martyrs come from cited battle-file entries only, since martyrdom has no model
 predicate yet; a model person the book says was killed there is listed as present until it has one.
-For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too: `bukhariNamed` in
+For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too (its names are the `named_in` rows): `bukhariNamed` in
 `shared/battles/roster.ts` splits the chapter into its entries and takes a person only where an entry starts with one of
 their two-word namings, so a name inside a nasab («أبو حذيفة بن عتبة بن ربيعة») or a bare first name never counts; an
 entry two records could be is left unmatched unless the battle file names one of them. A cited absence in the battle
