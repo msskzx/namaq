@@ -61,3 +61,12 @@ it('requires current reviews and keeps parallel routes and disputed alternatives
     expect(isnad([first]).relations).toEqual([]);
   } finally {vi.restoreAllMocks();rmSync(root,{recursive:true,force:true});}
 });
+
+it('round-trips a separate empty view when no identifications have reviews',async()=>{
+  const root=mkdtempSync(join(tmpdir(),'no-reviews-'));
+  try {
+    const graph=isnad([]);
+    await packageGraph(root,graph,writers);
+    for (const writer of writers) verify(graph,openPackage(root,writer,'research').graph);
+  } finally {rmSync(root,{recursive:true,force:true});}
+});

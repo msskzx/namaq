@@ -96,6 +96,7 @@ export function isnad(inputs:RouteInput[]):Graph {
       }
     }
   }
+  if (!graph.witnesses!.length) delete graph.witnesses;
   return ordered({...graph,entities:[...entities.values()]});
 }
 
