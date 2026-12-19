@@ -73,14 +73,10 @@ export interface Entities {
   readonly agents: Iterable<{ readonly slug: string; readonly nameFrom?: { readonly unit: string; readonly mention: string } }>;
   readonly events: Iterable<string>;
   readonly titles: Iterable<string>;
-  /** Every ayah of the mushaf as `surah:ayah`: the ayah entity (data plan step 7). */
   readonly ayat: Iterable<string>;
-  /** The ayat a catalog event names, each end of a range on its own. */
   readonly eventAyat: Iterable<{ readonly event: string; readonly ayah: string }>;
   readonly places: Iterable<string>;
-  /** A battle's place key (data plan step 5). */
   readonly eventPlaces: Iterable<{ readonly event: string; readonly place: string }>;
-  /** A person a battle file names as a participant, or a story names among its people. */
   readonly eventPeople: Iterable<{ readonly event: string; readonly agent: string; readonly role: 'participant' | 'story' }>;
 }
 

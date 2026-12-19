@@ -366,7 +366,7 @@ one that just got a source. After adding sources, `npm run data:unsourced -- --s
 any new value is unlisted. On 2026-12-19: 114 battle values, 22 event values, 0 utterance values, 1 LEGACY assertion,
 536 person sex values.
 
-`model:check` also fails a `REVEALED_ABOUT` or `ABOUT_AYAH` tie whose ayah is not `surah:ayah` of the mushaf (the surah's count in `shared/data/quran/surahs.json`); all 54 ties passed when it was added (2026-12-12).
+`model:check` also fails a `REVEALED_ABOUT` or `ABOUT_AYAH` tie whose ayah is not `surah:ayah` of the mushaf (the surah's count in `shared/data/quran/surahs.json`); all 54 ties passed when it was added (2026-12-12). Since step 7 `data:check` covers the same rule (`assertion_ayah`), so this copy leaves `model:check` in the next PR that removes its link rules.
 
 **The ayah is an entity** (data plan step 7, 2026-12-19), keyed `surah:ayah`. The database gets one `ayah` row for each
 of the mushaf's 6,236 ayat (`mushafAyat()` in `src/lib/model/checkInputs.ts`, from the ayah counts in
