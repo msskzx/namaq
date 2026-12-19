@@ -11,7 +11,8 @@ import type { Saves } from '@/ui/SaveButton';
 import Chip from '@/ui/Chip';
 import Button from '@/ui/Button';
 import BattleMap from '@/components/battles/BattleMap';
-import { goTo, openBattle } from '@/lib/ways';
+import { openBookPage, goTo, openBattle } from '@/lib/ways';
+import { siyarPlace } from '@shared/readerBooks';
 import { placeSources } from '@shared/drawingCards';
 import type { AppBattle } from '@shared/battles/battle';
 import IconButton from '@/ui/IconButton';
@@ -330,6 +331,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const life = [...battles, ...person.absentFrom];
   const places = mapBattles(person, lifeItems);
   const ayahItems = personAyat(person);
+  const openTarjama = () => openBookPage('siyar', siyarPlace(person.entry.volume, Number(person.entry.from)), person.entry.number ? { head: `${person.entry.number} - ` } : {});
   const openAyat = (at?: string) => goTo({ pathname: '/person-ayat', params: at ? { slug: person.slug, at } : { slug: person.slug } });
   const hasLife = life.length > 0 || lifeItems.length > 0 || undated.length > 0;
   const tieList = ties(person);
@@ -407,8 +409,8 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
     {hasTarjama(person.entry) && (
       <Part head={head} n={++n} title={f ? 'ترجمتها' : 'ترجمته'} palette={palette} source={[tarjamaSource(person.entry)]} onSpot={onSpot}
-        press={{ onPress: () => goTo({ pathname: '/tarjama', params: { slug: person.slug } }), hint: f ? 'يفتح ترجمتها' : 'يفتح ترجمته' }}
-        row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={() => goTo({ pathname: '/tarjama', params: { slug: person.slug } })} />}>
+        press={{ onPress: openTarjama, hint: f ? 'يفتح ترجمتها في سير أعلام النبلاء' : 'يفتح ترجمته في سير أعلام النبلاء' }}
+        row={<OpenButton label={f ? 'افتح ترجمتها' : 'افتح ترجمته'} onPress={openTarjama} />}>
         <TarjamaCard slug={person.slug} palette={palette} />
       </Part>
     )}

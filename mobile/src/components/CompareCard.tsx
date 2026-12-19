@@ -14,7 +14,7 @@ import CompareTree from './CompareTree';
 import { Gap, PartRule, Silent, StartRule } from './StoryParts';
 import type { Palette } from '@/lib/theme';
 import AyahFlow, { AyahWords } from './quran/text/AyahFlow';
-import { COMPARE_CARD, sideTitle, sideView, writtenLinks, type SideName } from '@shared/quran/compareCardLook';
+import { COMPARE_CARD, oneText, sideTitle, sideView, writtenLinks, type SideName } from '@shared/quran/compareCardLook';
 import { nextSpeed, useReadAlong } from './useReadAlong';
 import VideoSheet from './VideoSheet';
 import { shareCard } from '@/lib/shareImage';
@@ -152,7 +152,8 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside }: { card: Pair
   const [view, setView] = useState<BranchView>('matrix');
   const [treeSheet, setTreeSheet] = useState(false);
   const [beside, setBeside] = useState(besideLayout.get);
-  const matrixOnly = compareMatrixOnly(card);
+  const one = useMemo(() => oneText(card), [card]);
+  const matrixOnly = compareMatrixOnly(card) || !!one;
   const tree = view === 'tree' && !read.studio && !matrixOnly;
   const sides = shownAyat(card, selected);
   const [aroundOn, setAround] = useState(aroundSetting.get);
@@ -287,8 +288,14 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside }: { card: Pair
     </View>
   );
 
+  const oneBody = one && (
+    <View style={{ gap: COMPARE_CARD.sideGap }}>
+      <SideHead label={one.map(name => sideTitle(name, surahName)).join('؛ ')} at={readAt(one[0], card.sides[0], 0)} palette={palette} group={card.group} bare={!!onOpen} />
+      <RunningAyat ayat={sides[0].ayat} surah={sides[0].surah} before={around?.before[0]} after={around?.after[0]} palette={palette} light={() => ({ lit: null })} />
+    </View>
+  );
   const body = (
-      tree ? <>
+      oneBody ? oneBody : tree ? <>
         {pickers}
         {parts ? rowSides(sides).map((row, r) => (
           <View key={r} style={{ gap: 4 }}>
@@ -324,9 +331,9 @@ function CompareCard({ card, palette, onPageVideo, onOpen, aside }: { card: Pair
   const tools: { key: string; Icon: Choice['Icon']; name: string; label: string; on: boolean; onPress: () => void }[] = [
     ...(treeChoices.length === 2 ? [{ key: 'tree', Icon: TreeIcon, name: 'الشجرة', label: 'المتشابهات', on: tree, onPress: () => setTreeSheet(true) }]
       : treeChoices.map(choice => ({ key: choice.key, Icon: choice.Icon, name: choice.name, label: choice.accessibilityLabel ?? choice.label, on: false, onPress: choice.onPress }))),
-    ...(tree ? [] : [{ key: 'beside', Icon: beside ? Rows2 : Columns2, name: beside ? 'تحت بعض' : 'متجاورتان', label: beside ? 'السورتان بعضهما تحت بعض' : 'السورتان جنبًا إلى جنب', on: false, onPress: () => setBeside(!beside) }]),
+    ...(tree || one ? [] : [{ key: 'beside', Icon: beside ? Rows2 : Columns2, name: beside ? 'تحت بعض' : 'متجاورتان', label: beside ? 'السورتان بعضهما تحت بعض' : 'السورتان جنبًا إلى جنب', on: false, onPress: () => setBeside(!beside) }]),
     ...(parts ? [] : [{ key: 'around', Icon: UnfoldHorizontal, name: 'ما حولها', label: 'الآيات المحيطة', on: aroundOn, onPress: () => setAround(!aroundOn) }]),
-    { key: 'studio', Icon: Clapperboard, name: 'استوديو', label: 'استوديو القراءة', on: false, onPress: read.open },
+    ...(one ? [] : [{ key: 'studio', Icon: Clapperboard, name: 'استوديو', label: 'استوديو القراءة', on: false, onPress: read.open }]),
   ];
   return (
     <View style={{ gap: 4 }}>

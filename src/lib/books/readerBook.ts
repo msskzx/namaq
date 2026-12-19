@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { bookPagesOf, type BookEntry, type BookPage, type PageBreak, type ReaderBookId } from '@shared/bookReader';
-import { kashshafEntries, mutashabihEntries, sadiEntries, ukbariEntries, type MutashabihBookData } from '@shared/readerBooks';
+import { kashshafEntries, mutashabihEntries, sadiEntries, siyarEntries, ukbariEntries, type MutashabihBookData, type SiyarBookData } from '@shared/readerBooks';
 import type { KashshafData } from '@shared/quran/kashshaf';
 import type { UkbariData } from '@shared/quran/irab';
 import breaks from '@shared/data/quran/bookPages.json';
@@ -31,6 +31,10 @@ const LOADERS: Record<ReaderBookId, () => Promise<{ entries: BookEntry[]; breaks
   kirmani: mutashabih('mutashabihKirmani.js'),
   iskafi: mutashabih('mutashabihIskafi.js'),
   zubayr: mutashabih('mutashabihZubayr.js'),
+  siyar: async () => {
+    const data = JSON.parse(await readFile(path.join(process.cwd(), 'data', 'books', 'siyar.json'), 'utf8')) as SiyarBookData;
+    return { entries: siyarEntries(data), breaks: data.breaks };
+  },
 };
 
 const cache = new Map<ReaderBookId, Promise<ReaderBook>>();
