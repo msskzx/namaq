@@ -37,12 +37,13 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   const words = on && !filled && !banded ? palette.ink : color;
   const bgOn = band ?? (lit ? palette.paperDeep : tint ?? palette.accentFill);
   const borderOn = band ?? accent;
+  const bgOff = clear(bgOn);
   const borderOff = dashed ? accent : muted ? clear(palette.rule) : palette.rule;
   const wordsOff = muted ? palette.muted : palette.ink;
   const wordsOn = band || lit ? palette.ink : tint ? palette.onTint : palette.onAccent;
   const checkOn = band ? palette.ink : lit ? accent : tint ? palette.onTint : palette.onAccent;
   const shell = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(progress.get(), [0, 1], [clear(bgOn), bgOn]),
+    backgroundColor: interpolateColor(progress.get(), [0, 1], [bgOff, bgOn]),
     borderColor: interpolateColor(progress.get(), [0, 1], [borderOff, borderOn]),
   }));
   const moving = useAnimatedStyle(() => ({ color: interpolateColor(progress.get(), [0, 1], [wordsOff, wordsOn]) }));
