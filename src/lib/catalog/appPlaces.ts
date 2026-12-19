@@ -1,4 +1,4 @@
-// The places of data/catalog/places as the app draws them (shared/battles/places.ts): each book's words with its page
+// The places of data/entities/places as the app draws them (shared/battles/places.ts): each book's words with its page
 // and link, then the GeoNames records of the pin. scripts/battles/buildAppBattles.ts writes them to shared/data/places.json.
 import type { AppCite } from '@shared/battles/battle';
 import { GEONAMES } from '@shared/battles/geonames';

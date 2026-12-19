@@ -122,7 +122,7 @@ export interface CatalogBattle {
   /** Required because the projector creates the row when none exists. */
   readonly name: string;
   readonly nameTransliterated?: string;
-  /** Where it was fought: a place record's slug (data/catalog/places). */
+  /** Where it was fought: a place record's slug (data/entities/places). */
   readonly place?: string;
   readonly fields?: CatalogBattleFields;
   readonly dateParts?: CatalogDateParts;

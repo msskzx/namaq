@@ -1,4 +1,4 @@
-import { catalogRoot, loadCatalog } from '../../src/lib/catalog/loadCatalog';
+import { CATALOG_DIRS, loadCatalog } from '../../src/lib/catalog/loadCatalog';
 import { appPeople } from '../../src/lib/model/appPeople';
 import { tieItem } from '../../shared/feedItems';
 import { inAppOrder } from '../../shared/tarajim';
@@ -13,4 +13,4 @@ export async function appPeopleOutputs(): Promise<Outputs> {
   };
 }
 
-if (process.argv[1]?.endsWith('buildAppPeople.ts')) void writeBuild('model:app-people', [catalogRoot, 'data/entities', 'data/hadith/sahih', 'data/history/sources', 'data/works', 'shared/data/tarajim/nasabSlips.json'], appPeopleOutputs);
+if (process.argv[1]?.endsWith('buildAppPeople.ts')) void writeBuild('model:app-people', [...CATALOG_DIRS, 'data/entities', 'data/hadith/sahih', 'data/history/sources', 'data/works', 'shared/data/tarajim/nasabSlips.json'], appPeopleOutputs);

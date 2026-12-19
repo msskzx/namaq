@@ -6,17 +6,18 @@ the app reads is built from those files. The plan behind this is
 
 **The model** under `data/works/` holds the books' own words cut into spans,
 with mentions, identifications and assertions pointing at them. **Entities**
-under `data/entities/` give each person and title a key and a name.
-**The catalog** under `data/catalog/` still holds battles, events, places and
-the person values not yet moved into the model. **History batches** under
+under `data/entities/` give each person, title, battle, event and place a key;
+the battle, event and place records still carry their catalog values (read by
+`loadCatalog`) until step 5 moves those values into the model. **The catalog**
+under `data/catalog/` keeps utterances and orderings. **History batches** under
 `data/history/` hold source editions and the stored printed pages.
 
 ```mermaid
 flowchart TB
   subgraph authoring["Authored by hand"]
     works["data/works/<br/>spans, mentions, assertions"]
-    entities["data/entities/<br/>people, titles"]
-    catalog["data/catalog/<br/>battles, events, places"]
+    entities["data/entities/<br/>people, titles,<br/>battles, events, places"]
+    catalog["data/catalog/<br/>utterances, orderings"]
     history["data/history/<br/>sources, pages"]
   end
 
