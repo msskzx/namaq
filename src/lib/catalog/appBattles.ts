@@ -8,7 +8,7 @@ import type { Catalog, Cited } from './types';
 import { legacyUnreviewed } from './types';
 import { loadIdentities } from './identity';
 import { badrPlaces } from './badr';
-import { battleRosters } from '../model/rosters';
+import { battleRosters, withDatabase } from '../model/buildDatabase';
 
 type Citation = { volume?: string; pageReference?: string; excerptArabic?: string; extractionUrl?: string; sourceSlug?: string; passageAnchor?: string;
   /** The edition's volume, from the account the batch read (batchClaims): see citationVolume. */
@@ -88,7 +88,7 @@ export function citing(claims: Map<string, Claim>) {
   return { refs, cited };
 }
 
-export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), rosters = battleRosters(catalog)): AppBattle[] {
+export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), rosters = withDatabase(catalog, battleRosters)): AppBattle[] {
   const link = (slug: string): AppPersonLink => ({ slug, name: identities.get(slug)?.name ?? slug });
   const named = (slug: string): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}) });
   const { cited, refs } = citing(claims);

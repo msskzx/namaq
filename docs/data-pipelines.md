@@ -395,7 +395,8 @@ its view `model_attendance` holds every `PARTICIPATED_IN` assertion in `data/wor
 identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. The view `battle_roster`
 is that, plus cited battle-file entries (`event_person.sourced`) and named lists (`named_in`), minus anyone a cited
 entry says was absent. `battleRosters` (`src/lib/model/rosters.ts`) reads it, and refuses to build while `data:check`
-has any new failing row, even one far from battles (a refused row can stay in its table and reach the view). A mention
+has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in
+its table and reach a view). A mention
 has at most one live identification (index `one_reading`), so an ambiguous name is never two attendances. `appBattles` keeps only the order: battle-file people first, then the others in Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
 unsourced list (owner card, 2026-12-19). Martyrs come from cited battle-file entries only, since martyrdom has no model
 predicate yet; a model person the book says was killed there is listed as present until it has one.
@@ -405,6 +406,14 @@ their two-word namings, so a name inside a nasab («أبو حذيفة بن عت�
 entry two records could be is left unmatched unless the battle file names one of them. A cited absence in the battle
 file (`ABSENT_FROM`) keeps a person off, whatever the other sources say. Two reports of where a person was killed are
 marked `DISPUTED` in the model and follow the disputed rule.
+
+**Story links** (data plan step 6, PR 2) are rows too: `story_source` (each report of a story, `hadith = 1` for a numbered
+Sahih report, whose number a CHECK holds), `story_person` (a person the story names, on a claim or on the report whose
+moment names them; `speaks` for a turn's speaker) and `story_ayah` (one row per ayah of a recited or revealed range, with
+the person it was revealed about). A range that runs backwards becomes one `from..to` row that no ayah matches, so
+`data:check` refuses it. The view `link_end` gives each link from both ends, and `appLinks` groups it into
+`shared/data/links.json`. The file holds only the links the app reads (story with person, hadith and ayah); battle, place
+and utterance links had no reader and left it (owner, 2026-12-12: website-only data goes); rosters live in `battles.json`.
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,

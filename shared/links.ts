@@ -1,5 +1,5 @@
 
-export const ID_KINDS = ['person', 'ayah', 'hadith', 'battle', 'event', 'utterance', 'place'] as const;
+export const ID_KINDS = ['person', 'ayah', 'hadith', 'event'] as const;
 export type IdKind = (typeof ID_KINDS)[number];
 
 export const HADITH_BOOKS: Readonly<Record<string, string>> = { 'sahih-al-bukhari': 'bukhari', 'sahih-muslim': 'muslim' };
@@ -14,13 +14,6 @@ export const LINK_TYPES = {
   TOLD_IN: 'رُويت القصة في الحديث',
   IN_EVENT: 'في القصة',
   SPEAKS_IN: 'تكلم في القصة',
-  PARTICIPATED_IN: 'شهدها',
-  ABSENT_FROM: 'غاب عنها',
-  IN_MOMENT: 'ذُكر في خبر من أخبارها',
-  FOUGHT_AT: 'كانت فيه',
-  SAID: 'قالها',
-  ABOUT: 'قيلت فيه',
-  SAID_AT: 'قيلت فيها',
 } as const;
 export type CrossLinkType = keyof typeof LINK_TYPES;
 

@@ -1,5 +1,6 @@
 // docs/plans/data-pipeline/plan.md, L5
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import { HADITH_BOOKS } from '@shared/links';
 import { STATUSES_BY_RELATION } from '../catalog/types';
 import { splitRef } from './refs';
 import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from './types';
@@ -12,7 +13,12 @@ CREATE TABLE agent (slug TEXT PRIMARY KEY);
 CREATE TABLE event (slug TEXT PRIMARY KEY);
 CREATE TABLE title (slug TEXT PRIMARY KEY);
 CREATE TABLE ayah (key TEXT PRIMARY KEY);
-CREATE TABLE event_ayah (event TEXT NOT NULL REFERENCES event, ayah TEXT NOT NULL REFERENCES ayah);
+CREATE TABLE story_source (event TEXT NOT NULL REFERENCES event, source TEXT NOT NULL, hadith INTEGER NOT NULL CHECK (hadith IN (0, 1)),
+  CHECK (hadith = 0 OR ${Object.values(HADITH_BOOKS).map((book) => `(source GLOB 'hadith:${book}:[1-9]*' AND NOT substr(source, ${`hadith:${book}:`.length + 1}) GLOB '*[^0-9]*')`).join(' OR ')}));
+CREATE TABLE story_person (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, source TEXT NOT NULL CHECK (source <> ''),
+  speaks INTEGER NOT NULL CHECK (speaks IN (0, 1)));
+CREATE TABLE story_ayah (event TEXT NOT NULL REFERENCES event, kind TEXT NOT NULL ${among('kind', ['RECITED', 'REVEALED_ABOUT'])},
+  ayah TEXT NOT NULL REFERENCES ayah, about TEXT REFERENCES agent, source TEXT NOT NULL CHECK (source <> ''));
 CREATE TABLE place (slug TEXT PRIMARY KEY);
 CREATE TABLE event_place (event TEXT NOT NULL REFERENCES event, place TEXT NOT NULL REFERENCES place);
 CREATE TABLE event_person (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, role TEXT NOT NULL ${among('role', [...Object.keys(STATUSES_BY_RELATION), 'STORY'])}, sourced INTEGER NOT NULL CHECK (sourced IN (0, 1)), UNIQUE (event, agent, role));
@@ -70,6 +76,13 @@ CREATE VIEW battle_roster AS SELECT event, agent FROM (
     UNION SELECT event, agent FROM model_attendance
     UNION SELECT event, agent FROM named_in
   ) WHERE (event, agent) NOT IN (SELECT event, agent FROM event_person WHERE role NOT IN ('PARTICIPATED_IN', 'STORY') AND sourced = 1);
+CREATE VIEW story_link AS
+  SELECT 'event:' || event AS one, 'TOLD_IN' AS t, source AS other, source AS src, 'event:' || event AS at FROM story_source WHERE hadith = 1
+  UNION ALL SELECT 'event:' || event, CASE speaks WHEN 1 THEN 'SPEAKS_IN' ELSE 'IN_EVENT' END, 'person:' || agent, source, 'event:' || event FROM story_person
+  UNION ALL SELECT 'event:' || event, kind, 'ayah:' || ayah, source, 'event:' || event FROM story_ayah
+  UNION ALL SELECT 'person:' || about, kind, 'ayah:' || ayah, source, 'event:' || event FROM story_ayah WHERE about IS NOT NULL;
+CREATE VIEW link_end AS SELECT one AS end_id, t, other AS to_id, src, at FROM story_link
+  UNION ALL SELECT other, t, one, src, at FROM story_link;
 `;
 
 type Row = Record<string, SQLInputValue | undefined>;
@@ -86,14 +99,16 @@ export interface Entities {
   readonly events: Iterable<string>;
   readonly titles: Iterable<string>;
   readonly ayat: Iterable<string>;
-  readonly eventAyat: Iterable<{ readonly event: string; readonly ayah: string }>;
+  readonly storySources: Iterable<{ readonly event: string; readonly source: string; readonly hadith: boolean }>;
+  readonly storyPeople: Iterable<{ readonly event: string; readonly agent: string; readonly source: string; readonly speaks: boolean }>;
+  readonly storyAyat: Iterable<{ readonly event: string; readonly kind: 'RECITED' | 'REVEALED_ABOUT'; readonly ayah: string; readonly about?: string; readonly source: string }>;
   readonly places: Iterable<string>;
   readonly eventPlaces: Iterable<{ readonly event: string; readonly place: string }>;
   readonly eventPeople: Iterable<{ readonly event: string; readonly agent: string; readonly role: keyof typeof STATUSES_BY_RELATION | 'STORY'; readonly sourced: boolean }>;
   readonly namedIn: Iterable<{ readonly event: string; readonly agent: string; readonly source: string }>;
 }
 
-function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, eventAyat, places, eventPlaces, eventPeople, namedIn }: Entities) {
+function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySources, storyPeople, storyAyat, places, eventPlaces, eventPeople, namedIn }: Entities) {
   const rows: [table: string, row: Row][] = [];
   const add = (table: string, row: Row) => rows.push([table, row]);
   const named: Row[] = [];
@@ -104,7 +119,9 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, eventAyat
   for (const slug of events) add('event', { slug });
   for (const slug of titles) add('title', { slug });
   for (const key of ayat) add('ayah', { key });
-  for (const { event, ayah } of eventAyat) add('event_ayah', { event, ayah });
+  for (const { event, source, hadith } of storySources) add('story_source', { event, source, hadith: Number(hadith) });
+  for (const { event, agent, source, speaks } of storyPeople) add('story_person', { event, agent, source, speaks: Number(speaks) });
+  for (const { event, kind, ayah, about, source } of storyAyat) add('story_ayah', { event, kind, ayah, about, source });
   for (const slug of places) add('place', { slug });
   for (const { event, place } of eventPlaces) add('event_place', { event, place });
   for (const { event, agent, role, sourced } of eventPeople) add('event_person', { event, agent, role, sourced: Number(sourced) });
