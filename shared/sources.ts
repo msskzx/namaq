@@ -568,6 +568,12 @@ export const SOURCES: Source[] = [
     licence: { ar: 'ملك عام.', en: 'Public domain.' }, uses: [USE.battles],
   },
   {
+    id: 'natural-earth-relief', group: 'data', files: ['mobile/assets/maps/', 'scripts/battles/relief.py'],
+    title: { ar: 'Natural Earth: تضاريس مظللة بألوان الارتفاع', en: 'Natural Earth: shaded relief with hypsometric tints' },
+    edition: 'HYP_LR_SR_OB_DR بمقياس ١:١٠ ملايين، مقصوصة على ما بين مصر وفارس، ونسخة داكنة منها', link: { url: 'https://www.naturalearthdata.com', label: 'naturalearthdata.com' },
+    licence: { ar: 'ملك عام.', en: 'Public domain.' }, uses: [USE.battles],
+  },
+  {
     id: 'geonames', group: 'data', files: ['data/entities/places/', 'shared/data/places.json'],
     title: { ar: 'GeoNames: معجم الأماكن الجغرافية', en: 'GeoNames geographical database' },
     edition: 'ملفات البلدان من download.geonames.org، ٢٠٢٦-١١-٢٣؛ لكل موضع رقم سجله', link: { url: 'https://www.geonames.org', label: 'geonames.org' },

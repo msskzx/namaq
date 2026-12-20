@@ -13,7 +13,6 @@ flowchart RL
   in4(["البحث"]) --> me
   in5(["التراجم"]) --> me
   me -- "افتح ‹›" --> out0["الغزوة"]
-  me -.-> sheet0{{"DrawerSheet"}}
 ```
 
 ## Ways in
@@ -29,9 +28,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:48](../../mobile/src/screens/atlas.tsx#L48) |
-| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:65](../../mobile/src/screens/atlas.tsx#L65) |
+| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:64](../../mobile/src/screens/atlas.tsx#L64) |
+| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:81](../../mobile/src/screens/atlas.tsx#L81) |
+| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:103](../../mobile/src/screens/atlas.tsx#L103) |
 
 ## Sheets
 
-- `DrawerSheet`
+None of its own.

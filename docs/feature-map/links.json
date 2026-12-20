@@ -3951,7 +3951,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 48,
+  "line": 64,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3964,8 +3964,21 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 65,
+  "line": 81,
   "owner": "AtlasBattle",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "الغزوات والمعارك"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/atlas.tsx",
+  "line": 103,
+  "owner": "BattleCard",
   "key": "onPress",
   "label": null,
   "how": "inTab",

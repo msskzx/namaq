@@ -8,6 +8,7 @@ test('the maps list the battles with their numbers, and Badr opens with its map,
   await tab(page, 'التراجم').click();
   await page.getByRole('link', { name: 'الغزوات والمعارك' }).click();
   await expect(page.getByRole('link', { name: 'الخرائط' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'بدر', exact: true }).click();
   await expect(page.getByLabel(/^المسلمون ٣١٣، المشركون ٩٥٠/)).toBeAttached();
   await expect(page.getByText(/^مجرى الغزوة في /).first()).toBeAttached();
   await page.getByRole('button', { name: /^غزوة بدر/ }).click();

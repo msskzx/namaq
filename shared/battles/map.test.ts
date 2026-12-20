@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import land from '../data/battles/land.json';
-import { clearOfPins, clipRing, coastFrame, frameOf, landPath, landShare, MOST_LAND, pinLabel, pinsOf, placeLabels, projector, type LonLat } from './map';
+import { clearOfPins, clipRing, coastFrame, frameOf, landPath, landShare, MOST_LAND, RELIEF_EXTENT, pinLabel, pinsOf, placeLabels, projector, squeezeOf, zoomedBox, type Box, type LonLat } from './map';
 import { PLACES } from './places';
 
 const square: LonLat[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
@@ -129,5 +131,64 @@ describe('the names on a map', () => {
     expect(clear).toEqual({ x: 140, y: 100, name: 'b' });
     expect(same.x).toBe(100);
     expect(same.y).toBeLessThan(100 - reach);
+  });
+});
+
+describe('zooming the map with the fingers', () => {
+  const size = { width: 400, height: 800 };
+  const still = { scale: 1, x: 0, y: 0 };
+  const year = zoomedBox(frameOf([PLACES.madinah.at, PLACES.makkah.at, PLACES.tabuk.at], size.height / size.width), size, still, [20, 0, 60, 60]);
+  const squeeze = squeezeOf(year);
+  const at = (box: Box, place: LonLat) => projector(box, size.width, squeeze).at(place);
+  const near = (a: readonly number[], b: readonly number[]) => a.forEach((value, i) => expect(value).toBeCloseTo(b[i], 0));
+
+  it('keeps the place under the fingers under them when the pinch ends', () => {
+    const under = at(year, PLACES.madinah.at);
+    const scale = 2.5;
+    const view = { scale, x: (under[0] - size.width / 2) * (1 - scale), y: (under[1] - size.height / 2) * (1 - scale) };
+    const zoomed = zoomedBox(year, size, view, year, squeeze);
+    near(at(zoomed, PLACES.madinah.at), under);
+    expect(zoomed[2] - zoomed[0]).toBeCloseTo((year[2] - year[0]) / scale, 5);
+  });
+
+  it('moves the map with a drag, the place following the finger', () => {
+    const before = at(year, PLACES.makkah.at);
+    const moved = zoomedBox(year, size, { scale: 1, x: 40, y: -60 }, year, squeeze);
+    near(at(moved, PLACES.makkah.at), [before[0] + 40, before[1] - 60]);
+  });
+
+  it('never zooms out wider than the year it opened on', () => {
+    const out = zoomedBox(year, size, { scale: 0.3, x: 0, y: 0 }, year);
+    expect(out[2] - out[0]).toBeCloseTo(year[2] - year[0], 5);
+  });
+
+  it('keeps a year taller than the land the app carries where it opened, not pushed to one edge', () => {
+    const tall: Box = zoomedBox([10, 0, 60, 54], size, still, [10, 0, 60, 54]);
+    near(zoomedBox(tall, size, { scale: 1, x: 0, y: 300 }, tall, squeezeOf(tall)), zoomedBox(tall, size, still, tall, squeezeOf(tall)));
+  });
+
+  it('never moves off the land and sea the app carries', () => {
+    const far: Box = zoomedBox(year, size, { scale: 4, x: 5000, y: -5000 }, year);
+    expect(far[0]).toBeGreaterThanOrEqual(RELIEF_EXTENT[0] - 1e-9);
+    expect(far[1]).toBeGreaterThanOrEqual(RELIEF_EXTENT[1] - 1e-9);
+    expect(far[2]).toBeLessThanOrEqual(RELIEF_EXTENT[2] + 1e-9);
+    expect(far[3]).toBeLessThanOrEqual(RELIEF_EXTENT[3] + 1e-9);
+  });
+});
+
+describe('the relief picture under the map', () => {
+  const root = join(__dirname, '../..');
+  const script = readFileSync(join(root, 'scripts/battles/relief.py'), 'utf8');
+  const perDegree = Number(script.match(/^PIXELS_PER_DEGREE = (\d+)$/m)![1]);
+  const [west, south, east, north] = script.match(/^WEST, SOUTH, EAST, NORTH = (.+)$/m)![1].split(',').map(Number);
+  const sizeOf = (file: string) => {
+    const bytes = readFileSync(join(root, 'mobile/assets/maps', file));
+    expect(bytes.toString('ascii', 12, 16)).toBe('VP8 ');
+    return [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff];
+  };
+
+  it('is cut from the same box the map places it on, so coasts meet the pins', () => {
+    expect([west, south, east, north]).toEqual([...RELIEF_EXTENT]);
+    for (const file of ['relief-dark.webp', 'relief-light.webp']) expect(sizeOf(file), file).toEqual([(east - west) * perDegree, (north - south) * perDegree]);
   });
 });
