@@ -49,9 +49,18 @@ export const termPieces = (quotes: readonly Pick<TermQuote, 'book' | 'id' | 'tex
 
 export const examplePassage = (example: Pick<TermExample, 'id' | 'text'>): Passage => itqanPassage(example);
 
+const QUOTED = /﴿[^﴾]*﴾/g;
+const OWN_WORDS = /[\p{L}]/u;
+
 export function exampleLead(example: Pick<TermExample, 'id' | 'text'>): Passage | undefined {
   const lead = example.text.slice(0, Math.max(example.text.indexOf('﴿'), 0)).trimEnd();
   return lead ? openingOf(examplePassage(example), lead) : undefined;
+}
+
+export function exampleRest(example: Pick<TermExample, 'id' | 'text'>): Passage | undefined {
+  const from = example.text.indexOf('﴿');
+  const rest = from > 0 ? example.text.slice(from) : '';
+  return OWN_WORDS.test(rest.replace(QUOTED, '')) ? passage('itqan', example.id, rest, true) : undefined;
 }
 
 export const termPage = (quote: TermQuote) => quote.book === 'itqan' ? itqanPage(quote) : `https://shamela.ws/book/11151/${quote.id}`;

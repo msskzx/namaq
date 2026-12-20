@@ -36,9 +36,8 @@ import TiesChain, { kindColor } from './TiesChain';
 import LifeTimeline, { LifeSheet } from './LifeTimeline';
 import { personLife } from '@/lib/life';
 import { drawsLine } from '@shared/events/lifeTimeline';
-import { exampleLead, examplePassage, exampleSource, plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
-import { BookWords, bookLine, ExampleAyat, ayatName } from './BalaghaTerm';
-import { ayahRuns } from '@shared/quran/ayahRuns';
+import { exampleSource, plainName, termPassage, termSource } from '@shared/quran/balaghaTerms';
+import { BookWords, bookLine, ExampleView, Said, ayatName } from './BalaghaTerm';
 import { clock, FIVE, PRAYER_NAMES, type PrayerDay, type PrayerKey } from '@shared/prayer';
 import { BOOKS, bookOf } from '@shared/books';
 import { isReaderBook, pageName } from '@shared/readerBooks';
@@ -1300,7 +1299,6 @@ function RecordedPost({ id, palette }: { id: string; palette: Palette }) {
 
 const TERM_LINES = 5;
 const TERM_SIZE = 18;
-const LEAD_LINES = 3;
 
 function TermPost({ id, day, palette }: { id: string; day: number; palette: Palette }) {
   const term = balaghaTerms().find(each => each.name === id);
@@ -1309,7 +1307,6 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
   const name = plainName(term.name);
   const quote = term.quotes[0];
   const example = examples[day % Math.max(examples.length, 1)];
-  const lead = example && !example.inDefinition ? exampleLead(example) : undefined;
   const open = () => goTo({ pathname: '/term', params: { name: term.name } });
   return (
     <Post palette={palette} head={<PostHead Icon={FEATURE_ICON.balagha} title="من مصطلحات البلاغة" sub={quote.book === 'itqan' ? 'الإتقان للسيوطي' : 'تلخيص المفتاح للقزويني'} open={topic('/terms', 'افتح مصطلحات البلاغة')} palette={palette} />}
@@ -1318,14 +1315,9 @@ function TermPost({ id, day, palette }: { id: string; day: number; palette: Pale
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
         <OpenPart onPress={open} hint={`${name}: تعريفه وأمثلته`} style={{ gap: 6 }}>
           <Text style={{ color: palette.ink, fontSize: 24, textAlign: 'right' }}>{name}</Text>
-          <FadeCut lines={TERM_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={termPassage(quote)} palette={palette} size={TERM_SIZE} selectable={false} /></FadeCut>
+          <Said palette={palette}><FadeCut lines={TERM_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={termPassage(quote)} palette={palette} size={TERM_SIZE} selectable={false} /></FadeCut></Said>
         </OpenPart>
-        {example && <>
-          <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6, marginVertical: 4 }} />
-          {lead && <FadeCut lines={LEAD_LINES} lineHeight={bookLine(TERM_SIZE)} palette={palette}><BookWords passage={lead} palette={palette} size={TERM_SIZE} selectable={false} /></FadeCut>}
-          <ExampleAyat example={example} palette={palette} />
-          {ayahRuns(example.ayat, key => key).length === 1 && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayatName(example.ayat)}</Text>}
-        </>}
+        {example && <ExampleView example={example} size={TERM_SIZE} selectable={false} palette={palette} />}
       </View>
     </Post>
   );
@@ -1712,11 +1704,7 @@ function SavedExamplePost({ entry, save, palette }: { entry: number; save: React
       open={<OpenButton label={`${name}: تعريفه وأمثلته`} onPress={() => goTo({ pathname: '/term', params: { name: example.term } })} palette={palette} />}
       actions={save} share={false} source={sourcesOf([exampleSource(example)])}>
       <View style={{ paddingHorizontal: 14, paddingVertical: 12, gap: 6 }}>
-        <ExampleAyat example={example} palette={palette} />
-        <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
-        <OpenPart onPress={() => goTo({ pathname: '/term', params: { name: example.term } })} hint={`${name}: تعريفه وأمثلته`}>
-          <BookWords passage={examplePassage(example)} palette={palette} selectable={false} />
-        </OpenPart>
+        <ExampleView example={example} selectable={false} palette={palette} />
       </View>
     </Post>
   );

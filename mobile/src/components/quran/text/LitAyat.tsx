@@ -24,17 +24,24 @@ function Flow({ ayat, menu, palette }: { ayat: LitAyah[]; menu: AyahMenuKeys; pa
 }
 
 function RunHead({ keys, palette }: { keys: string[]; palette: Palette }) {
-  return <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{placesLabel(keys, surahNames)}</Text>;
+  const line = <View style={{ flex: 1, height: 1, backgroundColor: palette.rule }} />;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6 }}>
+      {line}
+      <Text accessibilityRole="header" style={{ color: palette.muted, fontSize: 14 }}>{placesLabel(keys, surahNames)}</Text>
+      {line}
+    </View>
+  );
 }
 
-export default function LitAyat({ ayat, menu, palette }: { ayat: LitAyah[];
-  menu: AyahMenuKeys; palette: Palette }) {
+export default function LitAyat({ ayat, menu, named = false, palette }: { ayat: LitAyah[];
+  menu: AyahMenuKeys; named?: boolean; palette: Palette }) {
   const runs = ayahRuns(ayat, ayah => ayah.key);
-  if (runs.length === 1) return <Flow ayat={ayat} menu={menu} palette={palette} />;
+  if (runs.length === 1 && !named) return <Flow ayat={ayat} menu={menu} palette={palette} />;
   return (
     <View style={{ gap: 4 }}>
       {runs.map((run, r) => (
-        <View key={run[0].key ?? r} style={{ gap: 4, paddingTop: r ? 10 : 0, borderTopWidth: r ? 1 : 0, borderColor: `${palette.rule}55` }}>
+        <View key={run[0].key ?? r} style={{ gap: 4 }}>
           <RunHead keys={run.flatMap(ayah => (ayah.key ? [ayah.key] : []))} palette={palette} />
           <Flow ayat={run} menu={runMenu(menu, run)} palette={palette} />
         </View>

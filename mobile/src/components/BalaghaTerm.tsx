@@ -5,7 +5,7 @@ import { sourcesOf } from '@/ui/SourceLine';
 import Chip from '@/ui/Chip';
 import { num } from '@shared/quran/arabicNumber';
 import { partLit } from '@shared/quran/quranText/bands';
-import { examplePassage, exampleSource, termPassage, termSource, type BalaghaTerm, type TermExample, type TermQuote } from '@shared/quran/balaghaTerms';
+import { exampleLead, exampleRest, exampleSource, termPassage, termSource, type BalaghaTerm, type TermExample, type TermQuote } from '@shared/quran/balaghaTerms';
 import type { Passage } from '@shared/bookText';
 import { surahNames } from '@/lib/branches';
 import { placesLabel } from '@shared/quran/branches';
@@ -15,7 +15,7 @@ import type { Palette } from '@/lib/theme';
 import LitAyat from './quran/text/LitAyat';
 import { useLinked } from '@/lib/linksOff';
 import Preserved from '@/ui/Preserved';
-import OpenPart from '@/ui/OpenPart';
+import EdgeBar from '@/ui/EdgeBar';
 import { balaghaExampleWords } from '@shared/quran/balaghaBooks';
 
 export const bookLine = (size: number) => size * 1.85;
@@ -37,7 +37,7 @@ export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
       {term.defines && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>تعريفه</Text>}
       {term.quotes.map((quote, i) => (
         <View key={`${quote.book}${quote.id}/${i}`}>
-          <BookWords passage={termPassage(quote)} palette={palette} />
+          <Said palette={palette}><BookWords passage={termPassage(quote)} palette={palette} /></Said>
           {mixed && quote.book !== term.quotes[i + 1]?.book && <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right', marginBottom: 8 }}>{BY[quote.book]}</Text>}
         </View>
       ))}
@@ -47,12 +47,29 @@ export function TermQuotes({ term, head, palette }: { term: BalaghaTerm;
 
 export const ayatName = (ayat: string[]) => placesLabel(ayat, surahNames);
 
-export function ExampleAyat({ example, palette }: { example: Pick<TermExample, 'entry' | 'ayat'>; palette: Palette }) {
-  return <LitAyat ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: partLit(balaghaExampleWords(example, key), ayahMushafWords(key).length), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
+export function Said({ palette, children }: { palette: Palette; children: React.ReactNode }) {
+  return <EdgeBar tone={palette.rule} width={2}>{children}</EdgeBar>;
+}
+
+export function ExampleAyat({ example, named = false, palette }: { example: Pick<TermExample, 'entry' | 'ayat'>; named?: boolean; palette: Palette }) {
+  return <LitAyat named={named} ayat={example.ayat.map(key => ({ key, words: ayahMushafWords(key), lit: partLit(balaghaExampleWords(example, key), ayahMushafWords(key).length), number: Number(key.split(':')[1]) }))} menu={example.ayat} palette={palette} />;
+}
+
+export function ExampleView({ example, size = 18, selectable = true, palette }: { example: TermExample & { inDefinition?: boolean }; size?: number; selectable?: boolean; palette: Palette }) {
+  const lead = example.inDefinition ? undefined : exampleLead(example);
+  const rest = example.inDefinition ? undefined : exampleRest(example);
+  return (
+    <View style={{ gap: 6 }}>
+      {lead && <Said palette={palette}><BookWords passage={lead} palette={palette} size={size} selectable={selectable} /></Said>}
+      <ExampleAyat example={example} named palette={palette} />
+      {rest && <Said palette={palette}><BookWords passage={rest} palette={palette} size={size} selectable={selectable} /></Said>}
+    </View>
+  );
 }
 
 export function TermExampleCard({ example, head, palette }: { example: TermExample & { inDefinition?: boolean }; head?: React.ReactNode; palette: Palette }) {
   const linked = useLinked();
+  const note = example.inDefinition && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>ذكرها في كلامه المنقول في التعريف أعلاه.</Text>;
   return (
     <SharedCard palette={palette} pad={[10, 14]} gap={6} source={sourcesOf([exampleSource(example)])} shareHead={head} shareLabel={`شارك المثال ${ayatName(example.ayat)}`}
       saves={{ kind: 'itqan', item: String(example.entry), text: `مثال من الإتقان: ${ayatName(example.ayat)}` }} row={
@@ -63,15 +80,8 @@ export function TermExampleCard({ example, head, palette }: { example: TermExamp
           return <Chip key={key} small label={name} on={false} palette={palette} accessibilityLabel={linked ? `افتح ${name} في المصحف` : undefined} role={linked ? 'button' : 'text'} onPress={linked ? () => openMushaf(key) : undefined} />;
         })}
       </View>}>
-      <ExampleAyat example={example} palette={palette} />
-      <View style={{ height: 1, backgroundColor: palette.rule, opacity: 0.6 }} />
-      {linked && example.ayat.length === 1 ? <OpenPart onPress={() => openMushaf(example.ayat[0])} hint="يفتح الآية في المصحف">
-        {example.inDefinition
-          ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>ذكرها في كلامه المنقول في التعريف أعلاه.</Text>
-          : <BookWords passage={examplePassage(example)} palette={palette} selectable={false} />}
-      </OpenPart> : example.inDefinition
-        ? <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>ذكرها في كلامه المنقول في التعريف أعلاه.</Text>
-        : <BookWords passage={examplePassage(example)} palette={palette} />}
+      <ExampleView example={example} palette={palette} />
+      {note}
     </SharedCard>
   );
 }

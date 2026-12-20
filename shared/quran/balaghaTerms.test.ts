@@ -3,7 +3,7 @@ import terms from '../data/quran/balaghaTerms';
 import itqan from '../data/quran/itqanBalagha';
 import { itqanAt } from './itqanBalagha';
 import { bookText } from '../bookText';
-import { exampleLead, exampleWords, examplesOf, termOfParagraph, plainName, searchTerms, termCredit, termExamples, termNamed, termOf, termPage, termsByChapter } from './balaghaTerms';
+import { exampleLead, exampleRest, exampleWords, examplesOf, termOfParagraph, plainName, searchTerms, termCredit, termExamples, termNamed, termOf, termPage, termsByChapter } from './balaghaTerms';
 
 describe('balagha terms', () => {
   it('holds a term for every heading the balagha cards use, each with words quoted from a book', () => {
@@ -52,6 +52,18 @@ describe('balagha terms', () => {
     expect(bookText(lead.text)).toBe('مُبَالَغَةٌ بِالْوَصْفِ: بِأَنْ يَخْرُجَ إِلَى حَدِّ الِاسْتِحَالَةِ، وَمِنْهُ:');
     expect(lead.cut).toBe(true);
     expect(exampleLead({ id: vasf.id, text: '﴿يَكَادُ زَيْتُهَا يُضِيءُ﴾ وَمِنْهُ' })).toBeUndefined();
+  });
+
+  it('keeps every word of the paragraph between the words before the ayat and the rest, which shows only when it holds his own words', () => {
+    for (const example of termExamples(itqan, 'الْمُبَالَغَةُ').concat(termExamples(itqan, 'الْجِنَاسُ'))) {
+      const lead = exampleLead(example);
+      const rest = exampleRest(example);
+      const shown = [lead && bookText(lead.text), rest && bookText(rest.text)].filter(Boolean).join('');
+      expect(example.text.replace(/\s/g, '').startsWith(shown.replace(/\s/g, ''))).toBe(true);
+      if (!rest) expect(example.text.slice(example.text.indexOf('﴿')).replace(/﴿[^﴾]*﴾/g, '')).not.toMatch(/\p{L}/u);
+    }
+    expect(exampleRest({ id: 1, text: 'وَمِنْهُ: ﴿يَكَادُ زَيْتُهَا يُضِيءُ﴾ .' })).toBeUndefined();
+    expect(exampleRest({ id: 1, text: 'وَمِنْهُ: ﴿يَكَادُ﴾ أَيْ يَقْرُبُ' })?.cut).toBe(true);
   });
 
   it('marks an example whose paragraph is already quoted as the definition', () => {
