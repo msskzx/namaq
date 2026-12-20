@@ -9,7 +9,7 @@ import { STORY_WHEN, type StoryWhen } from './storyWhen';
 import { siyarSiraUrl } from './siyarPages';
 import type { AppCite } from '@shared/battles/battle';
 import type { StoryWhenApp } from '@shared/stories/story';
-import type { Catalog, CatalogReportSource, CatalogStoryAyat, CatalogStoryEvidence, CatalogTurn } from './types';
+import type { Catalog, CatalogReportSource, CatalogStoryAyat, CatalogStoryEvidence, CatalogTurn, CatalogEvent } from './types';
 import { isHadithSource, legacyUnreviewed, STORY_TAGS } from './types';
 import { loadIdentities } from './identity';
 
@@ -60,6 +60,8 @@ const AYAT_KIND: Record<CatalogStoryAyat['kind'], string> = { RECITED: 'ما ق�
  * («وهذا لا يصح») stays in the quotes but gets no page.
  */
 /** The battle a story is set in, from storyWhen.ts. */
+const named = (event: CatalogEvent, { person, claims }: CatalogEvent['people'][number]) =>
+  (claims !== undefined && claims !== legacyUnreviewed && claims.length > 0) || (event.reports ?? []).some(report => report.moments.some(moment => moment.people.includes(person)));
 const battleOf = (slug: string) => { const when = STORY_WHEN[slug]; return when?.kind === 'battle' ? when.slug : undefined; };
 
 /** How al-Dhahabi rejects a reading: «وهذا لا يصح», «وهم بين». */
@@ -120,8 +122,9 @@ export function appStories(catalog: Catalog, claims = batchClaims(), identities 
         ...(when ? { when } : {}),
         ...(location && placeRefs.length ? { place: { value: location.value, refs: placeRefs } } : {}),
         tags: (event.tags ?? []).map(tag => STORY_TAGS[tag]),
-        // The Prophet ﷺ first among a story's people (owner, 2026-11-21), the rest as the story names them.
-        people: [...event.people].sort((a, b) => Number(b.person === PROPHET_AGENT) - Number(a.person === PROPHET_AGENT)).map(person => link(person.person)),
+        // The Prophet ﷺ first among a story's people (owner, 2026-11-21), the rest as the story names them; a person
+        // the catalog places there with no source and no report naming them stays off (owner card, 2026-12-20).
+        people: event.people.filter(person => named(event, person)).sort((a, b) => Number(b.person === PROPHET_AGENT) - Number(a.person === PROPHET_AGENT)).map(person => link(person.person)),
         reports: event.reports!.map(report => {
           // Drawn as a conversation only when every moment is split (owner, 2026-11-21: never half a drawing).
           const drawn = report.moments.every(moment => moment.turns?.length);

@@ -424,6 +424,17 @@ were (`cousinSide`, `peopleGraph`), so `people.json` and `tarajimTiePairs.json` 
 and the profiles to the same ties. A mention has at most one live reading (the unique index `one_reading`), so no tie or
 roster row is doubled. The people build opens the whole build database, so a row `data:check` refuses anywhere stops it too.
 
+**Every shown row keeps its quote** (owner, 2026-12-20: a fact with no reference is the gap he warned against). The
+batches' claims load as `claim` with their quoted citations in `claim_quote`; a battle-file entry's claims are
+`event_person_claim`; al-Bukhari's list keeps the words that name each person (`named_in.entry`). The view
+`roster_source` gives each roster name with every source that puts it there (a claim, a model assertion, a list
+entry), and `assertion_quote` gives each assertion's spans, its own or its statements'. The view `unquoted` lists
+every shown row that cannot open a quote: a roster name, a person tie (a marriage, sibling or cousin tie counts its
+other side's sentence too), a story person or a story ayah. `data:check` refuses each one, and so does every build
+that opens the database. A catalog entry marked `legacy-unreviewed` is no source: it gives no `story_person` row, and
+a story shows a person only from a cited claim or a report that names them (owner card, 2026-12-20: hidden and listed
+in `data/unsourced-values.json`).
+
 **The phone database** (data plan step 8, PR 1): `npm run phone:db`, the last builder of `data:build`, writes
 `.cache/phone/namaq.db` (not committed) from the build database: the same schema with its keys and checks, the views
 turned into plain tables (`battle_roster`, `link_end`, `person_tie` and the views they read), and the check-only tables

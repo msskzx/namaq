@@ -1,7 +1,7 @@
 // docs/plans/data-pipeline/plan.md, L5
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { HADITH_BOOKS } from '@shared/links';
-import { STATUSES_BY_RELATION } from '../catalog/types';
+import { legacyUnreviewed, STATUSES_BY_RELATION } from '../catalog/types';
 import { standingAgent } from './referents';
 import { splitRef } from './refs';
 import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from './types';
@@ -24,8 +24,13 @@ CREATE TABLE story_ayah (event TEXT NOT NULL REFERENCES event, kind TEXT NOT NUL
   ayah TEXT NOT NULL REFERENCES ayah, about TEXT REFERENCES agent, source TEXT NOT NULL CHECK (source <> ''));
 CREATE TABLE place (slug TEXT PRIMARY KEY);
 CREATE TABLE event_place (event TEXT NOT NULL REFERENCES event, place TEXT NOT NULL REFERENCES place);
-CREATE TABLE event_person (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, role TEXT NOT NULL ${among('role', [...Object.keys(STATUSES_BY_RELATION), 'STORY'])}, sourced INTEGER NOT NULL CHECK (sourced IN (0, 1)), UNIQUE (event, agent, role));
-CREATE TABLE named_in (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, source TEXT NOT NULL, UNIQUE (event, agent, source));
+CREATE TABLE event_person (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, role TEXT NOT NULL ${among('role', [...Object.keys(STATUSES_BY_RELATION), 'STORY'])}, UNIQUE (event, agent, role));
+CREATE TABLE named_in (event TEXT NOT NULL REFERENCES event, agent TEXT NOT NULL REFERENCES agent, source TEXT NOT NULL,
+  entry TEXT NOT NULL CHECK (entry <> ''), UNIQUE (event, agent, source));
+CREATE TABLE claim (key TEXT PRIMARY KEY);
+CREATE TABLE claim_quote (claim TEXT NOT NULL REFERENCES claim, source TEXT NOT NULL, volume TEXT, page TEXT, quote TEXT NOT NULL CHECK (quote <> ''));
+CREATE TABLE event_person_claim (event TEXT NOT NULL, agent TEXT NOT NULL, role TEXT NOT NULL, claim TEXT NOT NULL REFERENCES claim,
+  UNIQUE (event, agent, role, claim), FOREIGN KEY (event, agent, role) REFERENCES event_person (event, agent, role));
 CREATE TABLE work (slug TEXT PRIMARY KEY, genre TEXT NOT NULL ${among('genre', genres)});
 CREATE TABLE edition (slug TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work, UNIQUE (work, slug));
 CREATE TABLE witness (slug TEXT PRIMARY KEY, edition TEXT NOT NULL UNIQUE REFERENCES edition);
@@ -71,15 +76,16 @@ CREATE TABLE event_link_unit (unit TEXT NOT NULL, link TEXT NOT NULL, target TEX
   ${inUnit('link', 'event_link')});
 CREATE TABLE event_basis (unit TEXT NOT NULL, link TEXT NOT NULL, span TEXT NOT NULL, ${inUnit('link', 'event_link')}, ${inUnit('span', 'span')});
 CREATE UNIQUE INDEX one_reading ON identification (unit, mention) WHERE status <> 'REJECTED';
-CREATE VIEW model_attendance AS SELECT DISTINCT event_id.event, agent_id.agent FROM assertion a
+CREATE VIEW model_attendance AS SELECT DISTINCT event_id.event, agent_id.agent, a.unit, a.id AS assertion FROM assertion a
   JOIN identification agent_id ON agent_id.unit = a.unit AND agent_id.mention = a.subject AND agent_id.status <> 'REJECTED' AND agent_id.agent IS NOT NULL
   JOIN identification event_id ON event_id.unit = a.unit AND event_id.mention = a.object AND event_id.status <> 'REJECTED' AND event_id.event IS NOT NULL
   WHERE a.predicate = 'PARTICIPATED_IN' AND a.status NOT IN ('REJECTED', 'DISPUTED');
-CREATE VIEW battle_roster AS SELECT event, agent FROM (
-    SELECT event, agent FROM event_person WHERE role = 'PARTICIPATED_IN' AND sourced = 1
-    UNION SELECT event, agent FROM model_attendance
-    UNION SELECT event, agent FROM named_in
-  ) WHERE (event, agent) NOT IN (SELECT event, agent FROM event_person WHERE role NOT IN ('PARTICIPATED_IN', 'STORY') AND sourced = 1);
+CREATE VIEW roster_source AS
+  SELECT event, agent, 'claim' AS kind, claim AS ref FROM event_person_claim WHERE role = 'PARTICIPATED_IN'
+  UNION ALL SELECT event, agent, 'assertion', unit || '#' || assertion FROM model_attendance
+  UNION ALL SELECT event, agent, 'list', source || ': ' || entry FROM named_in;
+CREATE VIEW battle_roster AS SELECT DISTINCT event, agent FROM roster_source
+  WHERE (event, agent) NOT IN (SELECT event, agent FROM event_person_claim WHERE role NOT IN ('PARTICIPATED_IN', 'STORY'));
 CREATE VIEW mention_agent AS
   SELECT unit, mention, agent FROM identification WHERE status <> 'REJECTED' AND agent IS NOT NULL
   UNION ALL SELECT unit, mention, agent FROM standing_referent;
@@ -87,6 +93,22 @@ CREATE VIEW person_tie AS SELECT a.rowid AS n, a.unit, a.id AS assertion, a.pred
   JOIN mention_agent subject ON subject.unit = a.unit AND subject.mention = a.subject
   JOIN mention_agent object ON object.unit = a.unit AND object.mention = a.object
   WHERE a.predicate IN (${TIE_PREDICATES.map((p) => `'${p}'`).join(', ')}) AND a.status <> 'REJECTED';
+CREATE VIEW assertion_quote AS
+  SELECT unit, assertion, span FROM assertion_span
+  UNION SELECT r.unit, r.assertion, ss.span FROM rests_on r JOIN statement_span ss ON ss.unit = r.unit AND ss.statement = r.statement;
+CREATE VIEW unquoted AS
+  SELECT 'battle_roster' AS shown, event || ' ' || agent AS row FROM battle_roster b WHERE NOT EXISTS (
+    SELECT 1 FROM roster_source s WHERE s.event = b.event AND s.agent = b.agent AND (
+      (s.kind = 'claim' AND EXISTS (SELECT 1 FROM claim_quote q WHERE q.claim = s.ref))
+      OR (s.kind = 'assertion' AND EXISTS (SELECT 1 FROM assertion_quote q WHERE q.unit || '#' || q.assertion = s.ref))
+      OR s.kind = 'list'))
+  UNION ALL SELECT 'person_tie', unit || '#' || assertion FROM person_tie t WHERE NOT EXISTS (
+    SELECT 1 FROM person_tie same JOIN assertion_quote q ON q.unit = same.unit AND q.assertion = same.assertion
+    WHERE same.predicate = t.predicate AND ((same.subject = t.subject AND same.object = t.object)
+      OR (t.predicate <> 'CHILD_OF' AND same.subject = t.object AND same.object = t.subject)))
+  UNION ALL SELECT 'story_person', event || ' ' || agent FROM story_person p GROUP BY event, agent
+    HAVING SUM(source <> '${legacyUnreviewed}' AND (source NOT LIKE 'claim:%' OR EXISTS (SELECT 1 FROM claim_quote q WHERE 'claim:' || q.claim = p.source))) = 0
+  UNION ALL SELECT 'story_ayah', event || ' ' || ayah FROM story_ayah GROUP BY event, kind, ayah, about HAVING SUM(source <> '') = 0;
 CREATE VIEW story_link AS
   SELECT 'event:' || event AS one, 'TOLD_IN' AS t, source AS other, source AS src, 'event:' || event AS at FROM story_source WHERE hadith = 1
   UNION ALL SELECT 'event:' || event, CASE speaks WHEN 1 THEN 'SPEAKS_IN' ELSE 'IN_EVENT' END, 'person:' || agent, source, 'event:' || event FROM story_person
@@ -115,11 +137,12 @@ export interface Entities {
   readonly storyAyat: Iterable<{ readonly event: string; readonly kind: 'RECITED' | 'REVEALED_ABOUT'; readonly ayah: string; readonly about?: string; readonly source: string }>;
   readonly places: Iterable<string>;
   readonly eventPlaces: Iterable<{ readonly event: string; readonly place: string }>;
-  readonly eventPeople: Iterable<{ readonly event: string; readonly agent: string; readonly role: keyof typeof STATUSES_BY_RELATION | 'STORY'; readonly sourced: boolean }>;
-  readonly namedIn: Iterable<{ readonly event: string; readonly agent: string; readonly source: string }>;
+  readonly eventPeople: Iterable<{ readonly event: string; readonly agent: string; readonly role: keyof typeof STATUSES_BY_RELATION | 'STORY'; readonly claims: readonly string[] }>;
+  readonly namedIn: Iterable<{ readonly event: string; readonly agent: string; readonly source: string; readonly entry: string }>;
+  readonly claims: Iterable<{ readonly key: string; readonly quotes: readonly { readonly source: string; readonly volume?: string; readonly page?: string; readonly quote: string }[] }>;
 }
 
-function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySources, storyPeople, storyAyat, places, eventPlaces, eventPeople, namedIn }: Entities) {
+function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySources, storyPeople, storyAyat, places, eventPlaces, eventPeople, namedIn, claims }: Entities) {
   const rows: [table: string, row: Row][] = [];
   const add = (table: string, row: Row) => rows.push([table, row]);
   const named: Row[] = [];
@@ -135,8 +158,15 @@ function rowsOf(folders: WorkFolder[], { agents, events, titles, ayat, storySour
   for (const { event, kind, ayah, about, source } of storyAyat) add('story_ayah', { event, kind, ayah, about, source });
   for (const slug of places) add('place', { slug });
   for (const { event, place } of eventPlaces) add('event_place', { event, place });
-  for (const { event, agent, role, sourced } of eventPeople) add('event_person', { event, agent, role, sourced: Number(sourced) });
-  for (const { event, agent, source } of namedIn) add('named_in', { event, agent, source });
+  for (const { key, quotes } of claims) {
+    add('claim', { key });
+    for (const { source, volume, page, quote } of quotes) add('claim_quote', { claim: key, source, volume, page, quote });
+  }
+  for (const { event, agent, role, claims: cited } of eventPeople) {
+    add('event_person', { event, agent, role });
+    for (const claim of cited) add('event_person_claim', { event, agent, role, claim });
+  }
+  for (const { event, agent, source, entry } of namedIn) add('named_in', { event, agent, source, entry });
   for (const { work, editions, witnesses, units } of folders) {
     add('work', { slug: work.slug, genre: work.genre });
     for (const edition of editions) add('edition', { slug: edition.slug, work: edition.work });
@@ -225,6 +255,7 @@ export function openDatabase(folders: WorkFolder[], entities: Entities): { db: D
   const unnamed = db.prepare(`SELECT * FROM agent_name n WHERE NOT EXISTS (SELECT 1 FROM identification i
     WHERE i.unit = n.unit AND i.mention = n.mention AND i.agent = n.agent AND i.status <> 'REJECTED')`).all() as Row[];
   for (const row of unnamed) problems.push(`${described('agent_name', row)}: the mention is not identified as ${String(row.agent)}`);
+  for (const { shown, row } of db.prepare('SELECT shown, row FROM unquoted').all() as { shown: string; row: string }[]) problems.push(`${shown} ${row}: shown with no quote to open (docs/data-pipelines.md)`);
   const failed = db.prepare('PRAGMA foreign_key_check').all() as { table: string; rowid: number; parent: string; fkid: number }[];
   for (const { table, rowid, parent, fkid } of failed) {
     const key = (db.prepare(`PRAGMA foreign_key_list(${table})`).all() as { id: number; from: string }[]).filter((each) => each.id === fkid).map((each) => each.from);

@@ -31,17 +31,20 @@ export function bukhariPlaces(chapter: string, people: readonly Named[]): Record
 }
 
 // see docs/data-pipelines.md
-export function bukhariNamed(chapter: string, people: readonly Named[], prefer: ReadonlySet<string> = new Set()): { named: Set<string>; unmatched: string[] } {
+export function bukhariNamed(chapter: string, people: readonly Named[], prefer: ReadonlySet<string> = new Set()): { named: Set<string>; entries: Map<string, string>; unmatched: string[] } {
   const entries = chapter.slice(chapter.indexOf(':') + 1).split(/[،.]/).flatMap(entry => entry.split(' وَهُوَ ')).map(entry => plain(entry).trim().replace(/^و(اخوه )?/, '')).filter(Boolean);
   const named = new Set<string>();
+  const words = new Map<string, string>();
   const unmatched: string[] = [];
   for (const entry of entries) {
     const claimants = people.filter(person => namings(person).some(naming => naming.includes(' ') && `${entry} `.startsWith(`${naming} `)));
     const chosen = claimants.length > 1 ? claimants.filter(person => prefer.has(person.slug)) : claimants;
-    if (chosen.length === 1) named.add(chosen[0].slug);
-    else unmatched.push(entry);
+    if (chosen.length === 1) {
+      named.add(chosen[0].slug);
+      if (!words.has(chosen[0].slug)) words.set(chosen[0].slug, entry);
+    } else unmatched.push(entry);
   }
-  return { named, unmatched };
+  return { named, entries: words, unmatched };
 }
 
 const collator = new Intl.Collator('ar');
