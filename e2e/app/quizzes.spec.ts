@@ -583,14 +583,14 @@ test('a quiz card shares as a video: the question, then its answer, inside the s
   await expect.poll(() => page.frames().length).toBeGreaterThan(1);
   const recorder = page.frames().find(frame => frame !== page.mainFrame())!;
   type Shot = { uri: string; width: number; height: number };
-  type Input = { question: Shot; answer: Shot; layout: { x: number; scale: number; brandY: number; shotY: number; lineY: number }; safe: { left: number; right: number; top: number; bottom: number } };
+  type Input = { question: Shot; answer: Shot; layout: { x: number; scale: number; shotY: number; lineY: number }; safe: { left: number; right: number; top: number; bottom: number } };
   await expect.poll(() => recorder.evaluate(() => typeof (window as unknown as { INPUT?: unknown }).INPUT)).toBe('object');
   const input = await recorder.evaluate(() => (window as unknown as { INPUT: Input }).INPUT);
   expect(input.question.uri).not.toBe(input.answer.uri);
   const { layout, safe } = input;
   expect(layout.x).toBeGreaterThanOrEqual(safe.left - 0.5);
   expect(layout.x + input.question.width * layout.scale).toBeLessThanOrEqual(safe.right + 0.5);
-  expect(layout.brandY).toBeGreaterThanOrEqual(safe.top - 0.5);
+  expect(layout.shotY).toBeGreaterThanOrEqual(safe.top - 0.5);
   expect(layout.shotY + Math.max(input.question.height, input.answer.height) * layout.scale).toBeLessThanOrEqual(safe.bottom + 0.5);
   await expect(page.getByRole('button', { name: 'شارك الفيديو' })).toBeVisible({ timeout: 30_000 });
 });

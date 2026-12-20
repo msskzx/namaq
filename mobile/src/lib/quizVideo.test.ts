@@ -6,14 +6,14 @@ import { filmable, QUIZ_TIMELINE, quizLayout, quizVideoPage, SAFE } from './quiz
 const shot = (width: number, height: number) => ({ uri: 'data:image/png;base64,AAAA', width, height });
 
 describe('the quiz video keeps clear of the platforms\' buttons and captions (owner, 2026-12-16)', () => {
-  it('puts the mark, the question, its thinking line and the answer inside the safe band, whatever the card\'s shape', () => {
+  it('puts the question, its thinking line and the answer inside the safe band, whatever the card\'s shape', () => {
     for (const [question, answer] of [[shot(1080, 600), shot(1080, 1500)], [shot(1080, 4000), shot(1080, 900)], [shot(1080, 200), shot(1080, 220)]]) {
       const place = quizLayout(question, answer);
       const width = question.width * place.scale;
       const tallest = Math.max(question.height, answer.height) * place.scale;
       expect(place.x).toBeGreaterThanOrEqual(SAFE.left - 0.5);
       expect(place.x + width).toBeLessThanOrEqual(SAFE.right + 0.5);
-      expect(place.brandY).toBeGreaterThanOrEqual(SAFE.top - 0.5);
+      expect(place.shotY).toBeGreaterThanOrEqual(SAFE.top - 0.5);
       expect(place.shotY + question.height * place.scale).toBeLessThanOrEqual(place.lineY);
       expect(place.shotY + tallest).toBeLessThanOrEqual(SAFE.bottom + 0.5);
       expect(place.lineY).toBeLessThan(SAFE.bottom);
