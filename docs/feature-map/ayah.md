@@ -34,6 +34,7 @@ flowchart RL
 |  | ‹›:‹› | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:88](../../mobile/src/screens/ayah.tsx#L88) |
 | `AyahPage` | افتح ‹› في المصحف | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:116](../../mobile/src/screens/ayah.tsx#L116) |
 |  | سمّع من هذه الآية | [المصحف](read.md) | [screens/ayah.tsx:118](../../mobile/src/screens/ayah.tsx#L118) |
+|  | (onPress) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:124](../../mobile/src/screens/ayah.tsx#L124) |
 |  | (onPress) | [المصحف عند آية](mushaf.md) | [screens/ayah.tsx:125](../../mobile/src/screens/ayah.tsx#L125) |
 | `TreesPart` | افتح متشابهات الآية | [متشابهات القرآن](branches.md) | [screens/ayah.tsx:168](../../mobile/src/screens/ayah.tsx#L168) |
 | `SectionPart` | التفسير في الكتاب | [الكتاب](book.md) | [screens/ayah.tsx:189](../../mobile/src/screens/ayah.tsx#L189) |

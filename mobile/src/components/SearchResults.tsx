@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowLeftRight, ChevronDown, ChevronLeft, HandHeart, History, List, NotebookPen, ScrollText, TextSearch, type LucideProps } from 'lucide-react-native';
@@ -10,7 +10,6 @@ import Preserved from '@/ui/Preserved';
 import Card from '@/ui/Card';
 import TapRow from '@/ui/TapRow';
 import TreeIcon from '@/components/TreeIcon';
-import WordSheet from '@/components/WordSheet';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
 import LitAyat from '@/components/quran/text/LitAyat';
 import { FEATURE_ICON } from '@/components/featureIcons';
@@ -52,7 +51,7 @@ export const GROUPS: Record<SearchKind, { title: string; Icon: (props: LucidePro
 
 const ayahLabel = (key: string) => { const [surah, ayah] = key.split(':').map(Number); return `${surahName(surah)} ${num(ayah)}`; };
 
-function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Palette; onWord: (id: number) => void; onPick?: () => void }) {
+function HitRow({ hit, palette, onPick }: { hit: SearchHit; palette: Palette; onPick?: () => void }) {
   const act = (run: () => void) => () => { onPick?.(); run(); };
   const row = { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 6, paddingVertical: 6, borderBottomWidth: 1, borderColor: `${palette.rule}60` } as const;
   const pressed = (on: boolean) => (on ? { backgroundColor: palette.paperDeep } : null);
@@ -66,14 +65,14 @@ function HitRow({ hit, palette, onWord, onPick }: { hit: SearchHit; palette: Pal
       );
     case 'ayah':
       return (
-        <Card palette={palette} pad={[8, 12]} onPress={act(() => openMushaf(hit.key))} accessibilityRole="link" accessibilityLabel={ayahLabel(hit.key)} style={{ marginBottom: 8 }}>
+        <Card palette={palette} pad={[8, 12]} onPress={act(() => openMushaf(hit.key, { from: hit.from, to: hit.to }))} accessibilityRole="link" accessibilityLabel={ayahLabel(hit.key)} style={{ marginBottom: 8 }}>
           <LitAyat ayat={[{ key: hit.key, words: hit.words, lit: [[hit.from, hit.to]], number: Number(hit.key.split(':')[1]) }]} menu={hit.key} palette={palette} />
           <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'right' }}>{ayahLabel(hit.key)}</Text>
         </Card>
       );
     case 'word':
       return (
-        <Pressable onPress={act(() => onWord(hit.id))} accessibilityRole="button" accessibilityLabel={`${hit.name}، ${num(hit.count)} مرة`} style={({ pressed: on }) => [row, pressed(on)]}>
+        <Pressable onPress={act(() => goTo({ pathname: '/word', params: { ids: String(hit.id) } }))} accessibilityRole="link" accessibilityLabel={`${hit.name}، ${num(hit.count)} مرة`} style={({ pressed: on }) => [row, pressed(on)]}>
           <QuranWord look={{ color: palette.ink }} place={{ flex: 1, textAlign: 'right' }}>{hit.name}</QuranWord>
           <Text style={{ color: palette.muted, fontSize: 16 }}>{num(hit.count)}</Text>
         </Pressable>
@@ -223,7 +222,6 @@ export function useAppSearch(query: string, keep?: (kind: SearchKind) => boolean
 export function SearchResults({ groups, open, onOpen, onPick, palette }: {
   groups: SearchGroup[]; open: SearchKind | null; onOpen: (kind: SearchKind | null) => void; onPick?: () => void; palette: Palette;
 }) {
-  const [word, setWord] = useState<number[] | null>(null);
   return (
     <>
       {(open ? groups.filter(group => group.kind === open) : groups).map(group => {
@@ -241,12 +239,11 @@ export function SearchResults({ groups, open, onOpen, onPick, palette }: {
               </View>
               {open ? <ChevronDown size={22} color={palette.ink} /> : more ? <ChevronLeft size={22} color={palette.ink} /> : null}
             </Pressable>
-            {shown.map(hit => <HitRow key={hitKey(hit)} hit={hit} palette={palette} onWord={id => setWord([id])} onPick={onPick} />)}
+            {shown.map(hit => <HitRow key={hitKey(hit)} hit={hit} palette={palette} onPick={onPick} />)}
             {open && group.hits.length > GROUP_MAX && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center', marginTop: 6 }}>{`أول ${num(GROUP_MAX)} نتيجة، زد كلمة لتضييق البحث.`}</Text>}
           </View>
         );
       })}
-      <WordSheet lemmas={word} onClose={() => setWord(null)} palette={palette} />
     </>
   );
 }

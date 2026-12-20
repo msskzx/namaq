@@ -11,7 +11,7 @@ export type AyahMenuKeys = string | readonly string[] | false;
 
 const menuKeys = (menu: AyahMenuKeys): string[] => (menu === false ? [] : typeof menu === 'string' ? [menu] : [...menu]);
 
-const HOLD_MS = 500;
+export const HOLD_MS = 500;
 const PAN_REACH = 40;
 
 type Dragging = { key: string; anchor: number; now: number; boxes: (WordBox | null)[]; measured: boolean };

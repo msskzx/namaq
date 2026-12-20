@@ -51,3 +51,15 @@ export function heldLines(boxes: readonly ({ y: number; h: number } | null | und
   const top = Math.min(...held.map(box => box.y));
   return { top, height: Math.max(...held.map(box => box.y + box.h)) - top };
 }
+
+export type WordSpan = { from: number; to: number };
+
+export const wordSpanParam = (word: number | WordSpan) => (typeof word === 'number' ? String(word) : word.from === word.to ? String(word.from) : `${word.from}-${word.to}`);
+
+export function parseWordSpan(param: string | undefined): WordSpan | undefined {
+  const match = param?.match(/^(\d+)(?:-(\d+))?$/);
+  if (!match) return undefined;
+  const from = Number(match[1]);
+  const to = match[2] === undefined ? from : Number(match[2]);
+  return to >= from ? { from, to } : undefined;
+}

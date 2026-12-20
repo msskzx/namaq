@@ -7,6 +7,7 @@ import type { CardWay } from './home';
 import { setIntent, type Intent } from './intent';
 import { utilityView, type UtilityView } from './settings';
 import { hasPagesAbove, type TabsState } from './tabGroups';
+import { wordSpanParam, type WordSpan } from '@shared/quran/selection';
 
 const TAB_OF: Record<Intent['tab'], Href> = { branches: '/branches', compare: '/compare', read: '/read' };
 
@@ -127,8 +128,8 @@ export function useWayHref(way: Way): Href | null {
 
 export const openAyahPage = (key: string, at?: string, word?: number, scholar?: string) => openWay(ayahWay(key, at, word, scholar));
 
-export const openMushaf = (at: string, word?: number, through?: string) =>
-  openInTab('/mushaf', { at, ...(word !== undefined ? { word: String(word) } : {}), ...(through && through !== at ? { through } : {}) });
+export const openMushaf = (at: string, word?: number | WordSpan, through?: string) =>
+  openInTab('/mushaf', { at, ...(word !== undefined ? { word: wordSpanParam(word) } : {}), ...(through && through !== at ? { through } : {}) });
 
 export const openProphetStory = (slug: string, event?: number) =>
   openInTab('/prophets/[slug]', { slug, ...(event !== undefined ? { event: String(event) } : {}) });

@@ -1,3 +1,4 @@
+import { surahName as S } from '../../shared/quran/surahNames';
 import { expect, longPress, open, test, openCards } from './fixtures';
 
 // The home and Quran buttons hold page stacks, so the back arrow (and the swipe from the right edge on a phone) goes one page back.
@@ -123,6 +124,20 @@ test('a person found from home opens in the home tab, and back returns to the se
   await expect(page.getByRole('tab', { name: 'الرئيسية' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('button', { name: 'رجوع' }).last().click();
   await expect(page).toHaveURL(/\/search/);
+});
+
+// Owner, 2026-12-20: every search result opens its own page, not a sheet over the search; an ayah opens the mushaf
+// with the words searched for picked.
+test('an ayah found from home opens the mushaf with the searched word picked, and a found word opens its word page', async ({ page }) => {
+  await open(page, '/');
+  await page.getByRole('button', { name: 'البحث' }).click();
+  await page.getByLabel('ابحث في كل شيء').fill('الراشدون');
+  await page.getByRole('link', { name: `${S(49)} ٧` }).first().click();
+  await expect(page).toHaveURL(/\/mushaf\?at=49(%3A|:)7&word=\d+$/);
+  await page.getByRole('button', { name: 'رجوع' }).last().click();
+  await expect(page).toHaveURL(/\/search/);
+  await page.getByRole('link', { name: /، ١ مرة$/ }).first().click();
+  await expect(page).toHaveURL(/\/word\?ids=/);
 });
 
 // The mushaf and the library have no bar button of their own: the bar lights the Quran or home button over them. Leaving

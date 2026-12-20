@@ -534,6 +534,23 @@ test('an opened word shows where it gathers: a bar picks a surah, names it with 
   await expect(strip).not.toBeInViewport();
 });
 
+// Owner, 2026-12-20: the chart sits folded until touched, and a word whose places are all in one surah has none.
+test('a word\'s chart starts folded and grows at the first touch, and a word of one surah has no chart', async ({ page }) => {
+  await open(page, '/words');
+  await page.getByLabel('ابحث عن كلمة في القرآن').fill('موسى');
+  await page.getByRole('button', { name: /، .* مرة$/ }).first().click();
+  const strip = page.getByLabel('عدد مرات ورودها في كل سورة');
+  await strip.scrollIntoViewIfNeeded();
+  const folded = (await strip.boundingBox())!;
+  await page.mouse.click(folded.x + folded.width * (1 - 6.5 / 114), folded.y + 10);
+  await expect.poll(async () => (await strip.boundingBox())?.height ?? 0).toBeGreaterThan(folded.height * 2);
+  await open(page, '/words');
+  await page.getByLabel('ابحث عن كلمة في القرآن').fill('الراشدون');
+  await page.getByRole('button', { name: /، ١ مرة$/ }).first().click();
+  await expect(page.getByRole('button', { name: /^افتح .* في المصحف$/ }).first()).toBeVisible();
+  await expect(page.getByLabel('عدد مرات ورودها في كل سورة')).toHaveCount(0);
+});
+
 test("a word's page opens with al-Raghib's words on its root and Ibn Qutaybah's meanings at their whole ayat, each opening his entry", async ({ page }) => {
   await open(page, '/words');
   await page.getByLabel('ابحث عن كلمة في القرآن').fill('فتنة');
