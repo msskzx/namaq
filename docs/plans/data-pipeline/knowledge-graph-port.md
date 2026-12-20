@@ -26,8 +26,9 @@ a person or an agent.
   (checked when loaded), or scratch files kept out of the repo. A step only Python can do runs outside the pipeline as
   a one-off tool whose output is reviewed, like `scripts/fonts/honorifics.py`.
 - Nothing in CI needs Docker, Neo4j or more memory than the normal jobs.
-- The repo's PR template; two reviewers, skeptic first (these PRs touch guards and the pipeline); the last approving
-  reviewer merges.
+- The repo's PR template. Two reviewers, skeptic first, for anything with a guard, a pipeline step or source text (the
+  glossary, evidence index and ledger); one reviewer for a PR that only adds docs or moves code with byte-identical
+  output and no new rule (owner, 2026-12-20). The last approving reviewer merges, never the writer.
 - What is adopted gets a line in `docs/plans/data-pipeline/plan.md`; no new plan folder.
 
 ## Each piece
@@ -50,7 +51,7 @@ a person or an agent.
    #114 and Zad al-Ma'ad 1/109-110 experiments come along as examples. Their findings become model assertions only
    through normal review.
 
-## Left on the branch
+## Left on the branch (do not add to main)
 
 The Neo4j writer and its Docker test; `src/lib/knowledge/database.ts` (the second schema); the publication gate; the
 graph build (`scripts/graph`, `src/lib/knowledge/domains`, `graph:integrate`); the research database, its installer
