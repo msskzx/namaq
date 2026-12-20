@@ -33,6 +33,13 @@ const pressWord = async (page: import('@playwright/test').Page, word: string) =>
     await expect(page.getByRole('toolbar')).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 15_000 });
 };
+/** The eye opens the one recite sheet (owner, 2026-12-20): pick where to start, then start. */
+const reciteFrom = async (page: Page, row?: RegExp, start: string | RegExp = 'ابدأ التسميع') => {
+  await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
+  if (row) await page.getByRole('radio', { name: row }).click();
+  await page.getByRole('button', { name: start }).click();
+  await expect(page.getByRole('radiogroup', { name: 'من أين تبدأ؟' })).toHaveCount(0);
+};
 /** «نسيت» and «احفظ» open a bubble over the button: the ayah, or the lit words (owner, 2026-11-19, 2026-12-05). */
 const bubble = async (page: import('@playwright/test').Page, button: string, choice: string) => {
   await page.getByRole('button', { name: button, exact: true }).click();
@@ -587,8 +594,7 @@ test('recite from the top bar starts at the page start', async ({ page }) => {
   await open(page, '/read');
   // A tapped ayah is selected, but the top bar still recites from the page's first ayah (owner, 2026-11-17).
   await page.getByText(IHDINA, { exact: true }).first().click();
-  await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
-  await page.getByRole('button', { name: 'سمّع من أول الصفحة' }).click();
+  await reciteFrom(page);
   await expect.poll(start).toBe('1:1');
   await reciteBarsHidden(page);
 });
@@ -598,8 +604,7 @@ test('the recite bar keeps the owner\'s order, right to left, and every button f
   await page.setViewportSize({ width: 360, height: 800 });
   await open(page, '/read');
   await page.getByText(IHDINA, { exact: true }).first().click();
-  await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
-  await page.getByRole('button', { name: 'سمّع من أول الصفحة' }).click();
+  await reciteFrom(page);
   const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
   const edge = (await bar.boundingBox())!;
   const fromLeft = ['اطوِ', 'أنهِ', 'أعد الصفحة', 'تراجع', 'اكتب', 'آية', 'كلمة'];
@@ -613,14 +618,15 @@ test('the recite bar keeps the owner\'s order, right to left, and every button f
   }
 });
 
-test('the eye offers the selected ayah, and nothing to continue or review on a first visit', async ({ page }) => {
+test('the recite sheet offers the page and the selected ayah, and nothing to continue or review on a first visit', async ({ page }) => {
   const start = async () => (await stored<{ position: { start: string } }>(page, 'reader-recite-last'))?.position.start;
   await open(page, '/read');
   await page.getByText(IHDINA, { exact: true }).first().click();
   await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
-  const menu = page.getByRole('toolbar', { name: 'ابدأ التسميع' });
-  await expect(menu.getByRole('button')).toHaveCount(2);
-  await menu.getByRole('button', { name: 'سمّع من الآية المختارة' }).click();
+  const starts = page.getByRole('radiogroup', { name: 'من أين تبدأ؟' }).getByRole('radio');
+  await expect(starts).toHaveCount(2);
+  await page.getByRole('radio', { name: /^من الآية المختارة/ }).click();
+  await page.getByRole('button', { name: 'ابدأ التسميع' }).click();
   await expect.poll(start).toBe('1:6');
 });
 
@@ -629,20 +635,47 @@ test.describe('the eye with a recitation to continue and a forgotten ayah', () =
   test('continues where the recitation stopped', async ({ page }) => {
     await open(page, '/read');
     await page.getByText(HAMD, { exact: true }).first().click();
-    await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
-    await page.getByRole('button', { name: 'تابع التسميع من حيث توقفت' }).click();
+    await reciteFrom(page, /^تابع من حيث توقفت/);
     await expect.poll(() => readerPage(page)).toBe(3);
     await expect(page.getByRole('button', { name: 'أظهر الآية التالية' })).toBeVisible();
   });
   test('reviews what was forgotten', async ({ page }) => {
     await open(page, '/read');
     await page.getByText(HAMD, { exact: true }).first().click();
-    await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
-    await page.getByRole('button', { name: 'راجع ما نسيت' }).click();
+    await reciteFrom(page, /^ما نسيت/, 'راجع آية واحدة');
     await expect.poll(() => readerPage(page)).toBe(2);
     await expect(page.getByText(/مراجعة/)).toBeVisible();
   });
 });
+
+test.describe('reviewing only some of what was forgotten', () => {
+  test.use({ seed: { 'ayah-forgot': { '2:5': { forgot: 1, at: 1 }, '2:255:3': { forgot: 1, at: 2 }, '3:7': { forgot: 1, at: 3 }, '3:8': { forgot: 1, at: 4 }, '36:1': { forgot: 1, at: 5 } } } });
+  // Owner, 2026-12-20: the forgotten review starts only after a setup step that picks which forgotten ayat to recite.
+  test('reviews only the surahs picked, from the first of them', async ({ page }) => {
+    await open(page, '/read');
+    await page.getByText(HAMD, { exact: true }).first().click();
+    await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
+    await page.getByRole('radio', { name: /^ما نسيت/ }).click();
+    await expect(page.getByRole('button', { name: 'راجع ٥ آيات' })).toBeVisible();
+    await page.getByRole('radio', { name: 'سور أختارها' }).click();
+    await expect(page.getByRole('button', { name: /^راجع / })).toBeDisabled();
+    await page.getByRole('checkbox', { name: new RegExp(`^${S(3)}`) }).click();
+    await page.getByRole('button', { name: 'راجع آيتين' }).click();
+    await expect.poll(() => readerPage(page)).toBe(50);
+    await expect(page.getByLabel('مراجعة ١ من ٢')).toBeVisible();
+  });
+});
+
+// Owner, 2026-12-20: the long-press menu sits above or below the held line, never over it.
+for (const word of [HAMD, IHDINA]) {
+  test(`the long-press menu leaves the held line of «${word}» in sight`, async ({ page }) => {
+    await open(page, '/read');
+    await pressWord(page, word);
+    const held = (await page.getByText(word, { exact: true }).first().boundingBox())!;
+    const menu = (await page.getByRole('toolbar').first().boundingBox())!;
+    expect(menu.y + menu.height <= held.y || menu.y >= held.y + held.height, `menu ${JSON.stringify(menu)} over the word ${JSON.stringify(held)}`).toBe(true);
+  });
+}
 
 const LONG_REVIEWS = [
   { surahs: [2], shown: 'مراجعة ١ من ٢٨٦' },
@@ -657,8 +690,7 @@ for (const { surahs, shown } of LONG_REVIEWS) {
       await page.setViewportSize({ width: 360, height: 800 });
       await open(page, '/read');
       await page.getByText(HAMD, { exact: true }).first().click();
-      await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
-      await page.getByRole('button', { name: 'راجع ما نسيت' }).click();
+      await reciteFrom(page, /^ما نسيت/, /^راجع /);
       const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
       const edge = (await bar.boundingBox())!;
       const inside = (box: { x: number; y: number; width: number; height: number }) => {
@@ -701,8 +733,7 @@ test('the recite bar floats over a full-size page, goes wherever it is dragged, 
   await page.waitForTimeout(300);
   const before = await pageTop();
   await page.getByText(HAMD, { exact: true }).first().click();
-  await page.getByRole('button', { name: 'تسميع: أخفِ الآيات وأظهرها واحدة واحدة' }).click();
-  await page.getByRole('button', { name: 'سمّع من أول الصفحة' }).click();
+  await reciteFrom(page);
   const bar = page.getByRole('toolbar', { name: 'أدوات التسميع' });
   const box = async () => (await bar.boundingBox())!;
   expect((await box()).y).toBeGreaterThan(600);

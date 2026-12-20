@@ -3182,7 +3182,7 @@
  },
  {
   "file": "mobile/src/components/Reader.tsx",
-  "line": 513,
+  "line": 517,
   "owner": "Reader",
   "key": "page",
   "label": null,

@@ -4,7 +4,7 @@ import { Text } from '@/ui/Text';
 import { ArrowLeftRight, Bookmark, GalleryHorizontal, NotebookPen, Send, Trash2, type LucideProps } from 'lucide-react-native';
 import { readBookmarks, subscribeBookmarks, toggleBookmark, type Bookmark as Saved } from '@shared/bookmarks';
 import { notesByDate, readAyahNotes, subscribeAyahNotes, writeAyahNote } from '@shared/ayahNotes';
-import { markAyah, markWord } from '@shared/ayahMarks';
+import { markAyah } from '@shared/ayahMarks';
 import { BOOKMARK_KIND_LABEL, type BookmarkKind } from '@shared/bookmarkKind';
 import { num } from '@shared/quran/arabicNumber';
 import TreeIcon from './TreeIcon';
@@ -116,5 +116,5 @@ export function useHomeCards(palette: Palette) {
   return { cards, noteCards, savedItems, noteItems, openOf, openAyah, menus };
 }
 
-export const reviewForgotten = (forgotten: string[]) => openIntent({ tab: 'read', at: markAyah(forgotten[0]), word: markWord(forgotten[0]), recite: true, review: true });
+export const reviewForgotten = () => openIntent({ tab: 'read', setup: 'forgotten' });
 export const REVIEW_LABEL = 'راجع ما نسيت';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forgotToggle, inAyahRun, isForgotten, isPhrase, selectedText, selectionOf, wordAtPoint, wordKeys } from './selection';
+import { forgotToggle, inAyahRun, isForgotten, isPhrase, selectedText, selectionOf, wordAtPoint, wordKeys, heldLines } from './selection';
 
 describe('reader selection', () => {
   it('runs from the pressed word to the finger, either way', () => {
@@ -46,5 +46,17 @@ describe('a marked run of ayat', () => {
     expect(inAyahRun('2:5', null, '2:5')).toBe(true);
     expect(inAyahRun('2:5', null, '2:6')).toBe(false);
     expect(inAyahRun(null, '2:9', '2:5')).toBe(false);
+  });
+});
+
+describe('the lines a held selection covers', () => {
+  const box = (y: number) => ({ x: 0, y, w: 40, h: 30 });
+  it('reaches from the top of its highest word to the bottom of its lowest, so the menu can sit clear of them', () => {
+    expect(heldLines([box(100), box(100), box(150), box(150)], 1, 1)).toEqual({ top: 100, height: 30 });
+    expect(heldLines([box(100), box(100), box(150), box(150)], 1, 2)).toEqual({ top: 100, height: 80 });
+  });
+  it('skips words not measured yet, and says nothing when none of them is', () => {
+    expect(heldLines([null, box(150)], 0, 1)).toEqual({ top: 150, height: 30 });
+    expect(heldLines([null, null], 0, 1)).toBeUndefined();
   });
 });

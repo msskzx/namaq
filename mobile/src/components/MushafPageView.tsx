@@ -8,7 +8,7 @@ import { Text } from '@/ui/Text';
 import type { MushafPage, WordGroup } from '@shared/quran/readerPage';
 import { hizbLabel, isSajda, juzName } from '@shared/quran/mushafMarks';
 import { num } from '@shared/quran/arabicNumber';
-import { inAyahRun, wordAtPoint } from '@shared/quran/selection';
+import { heldLines, inAyahRun, wordAtPoint, type HeldLines } from '@shared/quran/selection';
 import { useWordViews } from '@/lib/hooks/useWordViews';
 import type { PageModel, reciteView } from '@shared/quran/recitePage';
 import { Mistyped, tint, Veil, WriteBox } from './quran/text/WriteBoxes';
@@ -51,8 +51,8 @@ type Props = {
   forgot: Readonly<Record<string, unknown>>;
   saved: ReadonlySet<string>;
   savedWords?: ReadonlySet<string>;
-  onTouch: (touch: Touch, key: string | null, x: number, y: number, word?: number) => void;
-  onSelect?: (key: string, anchor: number, now: number, x: number, y: number, done: boolean) => void;
+  onTouch: (touch: Touch, key: string | null, x: number, y: number, word?: number, lines?: HeldLines) => void;
+  onSelect?: (key: string, anchor: number, now: number, x: number, y: number, done: boolean, lines?: HeldLines) => void;
   write?: Write | null;
   checked?: Checked | null;
   zoom?: number;
@@ -221,7 +221,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
   const veiled = { color: 'transparent', backgroundColor: tint(palette.muted, 0.1), borderRadius: 4 } as const;
   const upcoming = { backgroundColor: palette.paper } as const;
   const small = smallOf(width);
-  const { hold: holdWord, boxesOf } = useWordViews();
+  const { hold: holdWord, boxesOf, linesOf } = useWordViews();
   const dragging = useRef<{ key: string; anchor: number; now: number; boxes: (Box | null)[] } | null>(null);
   const [selecting, setSelecting] = useState<string | null>(null);
   const startDrag = (key: string, anchor: number) => {
@@ -234,7 +234,9 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
     onPress: (event: GestureResponderEvent) => onTouch('tap', key, event.nativeEvent.pageX, event.nativeEvent.pageY, word),
     onLongPress: (event: GestureResponderEvent) => {
       if (key && word !== undefined && onSelect) startDrag(key, word);
-      onTouch('long', key, event.nativeEvent.pageX, event.nativeEvent.pageY, word);
+      const { pageX, pageY } = event.nativeEvent;
+      if (key && word !== undefined) void linesOf(key, word, word).then(lines => onTouch('long', key, pageX, pageY, word, lines));
+      else onTouch('long', key, pageX, pageY, word);
     },
     onPressMove: (event: GestureResponderEvent) => {
       const session = dragging.current;
@@ -249,7 +251,7 @@ function MushafPageView({ page, data, model, palette, width, height, top, names,
       if (!session) return;
       dragging.current = null;
       setSelecting(null);
-      onSelect?.(session.key, session.anchor, session.now, event.nativeEvent.pageX, event.nativeEvent.pageY, true);
+      onSelect?.(session.key, session.anchor, session.now, event.nativeEvent.pageX, event.nativeEvent.pageY, true, heldLines(session.boxes, Math.min(session.anchor, session.now), Math.max(session.anchor, session.now)));
     },
     delayLongPress: 500,
     ...(key && selecting === key ? { pressRetentionOffset: HOLD } : {}),

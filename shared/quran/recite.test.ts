@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareKeys, forgottenOrder, isHidden, nextAyah, nextForgotten, positionQuery, previousKey, readPosition, revealAyah, reviewHref, reviewPosition, forgottenAyat, nextInReview, reviewedBefore, revealWord, stepBack, type RecitePosition } from './recite';
+import { compareKeys, forgottenOrder, isHidden, nextAyah, nextForgotten, positionQuery, previousKey, readPosition, revealAyah, reviewHref, reviewPosition, forgottenAyat, nextInReview, reviewedBefore, revealWord, stepBack, type RecitePosition, ALL_FORGOTTEN, forgottenBySurah, isReviewScope, reviewAyatIn, reviewStart } from './recite';
 
 const counts = new Map([[56, 96], [57, 29]]);
 const order = ['56:95', '56:96', '57:1', '57:2', '57:3'];
@@ -94,5 +94,37 @@ describe('mixed forgotten ayat and words', () => {
     expect(nextForgotten(keys, '2:255')).toBe('2:255:2');
     expect(nextForgotten(keys, '2:255:2')).toBe('2:255:10');
     expect(nextForgotten(keys, '2:255:10')).toBeNull();
+  });
+});
+
+describe('choosing which forgotten ayat to review', () => {
+  const ayat = forgottenAyat(['2:5', '2:255:3', '3:7', '18:10', '36:1', '36:2']);
+
+  it('keeps every forgotten ayah, one surah\'s, a few chosen surahs\' or one juz\'s', () => {
+    expect(reviewAyatIn(ayat, ALL_FORGOTTEN)).toEqual(ayat);
+    expect(reviewAyatIn(ayat, { kind: 'surahs', surahs: [36] })).toEqual(['36:1', '36:2']);
+    expect(reviewAyatIn(ayat, { kind: 'surahs', surahs: [2, 18] })).toEqual(['2:5', '2:255', '18:10']);
+    expect(reviewAyatIn(ayat, { kind: 'juz', juz: 3 })).toEqual(['2:255', '3:7']);
+  });
+
+  it('counts the forgotten ayat of each surah, in the mushaf\'s order', () => {
+    expect(forgottenBySurah(ayat)).toEqual([{ surah: 2, count: 2 }, { surah: 3, count: 1 }, { surah: 18, count: 1 }, { surah: 36, count: 2 }]);
+  });
+
+  it('starts at the first chosen ayah on or after the page, or the first one when none comes after it', () => {
+    expect(reviewStart(ayat, '3:1')).toBe('3:7');
+    expect(reviewStart(ayat, '40:1')).toBe('2:5');
+    expect(reviewStart(ayat, null)).toBe('2:5');
+    expect(reviewStart([], '3:1')).toBeNull();
+  });
+
+  it('reads back only a scope it could have saved', () => {
+    expect(isReviewScope({ kind: 'all' })).toBe(true);
+    expect(isReviewScope({ kind: 'juz', juz: 30 })).toBe(true);
+    expect(isReviewScope({ kind: 'juz', juz: 31 })).toBe(false);
+    expect(isReviewScope({ kind: 'surahs', surahs: [2, 114] })).toBe(true);
+    expect(isReviewScope({ kind: 'surahs', surahs: [] })).toBe(false);
+    expect(isReviewScope({ kind: 'surahs', surahs: [0] })).toBe(false);
+    expect(isReviewScope(null)).toBe(false);
   });
 });

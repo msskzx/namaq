@@ -25,3 +25,10 @@ export const TREE_LINES = TREE_LAYOUT.ending.tops.map(top => {
 });
 
 export const TILE_SHARE = { tile: 0.45, half: 0.35, view: 0.42, words: 0.55 } as const;
+
+export const MARK_SAMPLE = {
+  key: '2:2',
+  words: ['ذَٰلِكَ', 'ٱلۡكِتَٰبُ', 'لَا', 'رَيۡبَۛ', 'فِيهِۛ', 'هُدٗى', 'لِّلۡمُتَّقِينَ'],
+  sister: { key: '32:2', words: ['تَنزِيلُ', 'ٱلۡكِتَٰبِ', 'لَا', 'رَيۡبَ', 'فِيهِ', 'مِن', 'رَّبِّ', 'ٱلۡعَٰلَمِينَ'] },
+  shared: [[1, 1], [2, 2], [3, 3], [4, 4]] as const,
+} as const;
