@@ -6,4 +6,4 @@ Ship checklist (docs/ship-checklist.md): paste the ticked sections, or none appl
 
 Shared pieces: none
 
-Records used: none
+<!-- Records used: R00xx (only when a record changed a decision; otherwise delete this line) -->
