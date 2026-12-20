@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import terms from '../data/quran/balaghaTerms';
 import itqan from '../data/quran/itqanBalagha';
 import { itqanAt } from './itqanBalagha';
-import { bookText } from '../bookText';
+import { bookText, closingOf, passage } from '../bookText';
 import { exampleLead, exampleRest, exampleWords, examplesOf, termOfParagraph, plainName, searchTerms, termCredit, termExamples, termNamed, termOf, termPage, termsByChapter } from './balaghaTerms';
 
 describe('balagha terms', () => {
@@ -54,16 +54,25 @@ describe('balagha terms', () => {
     expect(exampleLead({ id: vasf.id, text: '﴿يَكَادُ زَيْتُهَا يُضِيءُ﴾ وَمِنْهُ' })).toBeUndefined();
   });
 
-  it('keeps every word of the paragraph between the words before the ayat and the rest, which shows only when it holds his own words', () => {
-    for (const example of termExamples(itqan, 'الْمُبَالَغَةُ').concat(termExamples(itqan, 'الْجِنَاسُ'))) {
+  it('leaves out no word of a paragraph: his own words sit in the lead or the rest, and every quote is drawn as an ayah or kept in the rest (owner: never drop a word)', () => {
+    const shown = terms.terms.flatMap(term => examplesOf(itqan, term)).filter(example => !example.inDefinition);
+    expect(shown.some(example => example.undrawn && exampleRest(example))).toBe(true);
+    for (const example of shown) {
       const lead = exampleLead(example);
       const rest = exampleRest(example);
-      const shown = [lead && bookText(lead.text), rest && bookText(rest.text)].filter(Boolean).join('');
-      expect(example.text.replace(/\s/g, '').startsWith(shown.replace(/\s/g, ''))).toBe(true);
-      if (!rest) expect(example.text.slice(example.text.indexOf('﴿')).replace(/﴿[^﴾]*﴾/g, '')).not.toMatch(/\p{L}/u);
+      const start = lead ? bookText(lead.text).length : 0;
+      const end = rest ? example.text.length - bookText(rest.text).length : example.text.length;
+      expect(example.text.slice(start, end).trim().replace(/﴿[^﴾]*﴾/g, '')).not.toMatch(/\p{L}/u);
+      if (!rest) expect(example.undrawn).toBe(false);
     }
-    expect(exampleRest({ id: 1, text: 'وَمِنْهُ: ﴿يَكَادُ زَيْتُهَا يُضِيءُ﴾ .' })).toBeUndefined();
-    expect(exampleRest({ id: 1, text: 'وَمِنْهُ: ﴿يَكَادُ﴾ أَيْ يَقْرُبُ' })?.cut).toBe(true);
+  });
+
+  it('cuts the rest only where it closes the paragraph', () => {
+    const whole = passage('itqan', 1, 'وَمِنْهُ: ﴿يَكَادُ﴾ أَيْ يَقْرُبُ');
+    expect(bookText(closingOf(whole, '﴿يَكَادُ﴾ أَيْ يَقْرُبُ').text)).toBe('﴿يَكَادُ﴾ أَيْ يَقْرُبُ');
+    expect(() => closingOf(whole, '﴿يَكَادُ﴾')).toThrow();
+    expect(exampleRest({ id: 1, text: 'وَمِنْهُ: ﴿يَكَادُ زَيْتُهَا يُضِيءُ﴾ .', undrawn: false })).toBeUndefined();
+    expect(exampleRest({ id: 1, text: 'وَمِنْهُ: ﴿يَكَادُ زَيْتُهَا يُضِيءُ﴾ .', undrawn: true })?.cut).toBe(true);
   });
 
   it('marks an example whose paragraph is already quoted as the definition', () => {
