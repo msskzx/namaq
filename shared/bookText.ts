@@ -22,6 +22,12 @@ export function openingOf(words: Passage, text: string): Passage {
   return passage(words.book, words.at, text, !!words.cut || text !== whole);
 }
 
+export function closingOf(words: Passage, text: string): Passage {
+  const whole = words.text[BOOK];
+  if (!text || !whole.endsWith(text)) throw new Error(`«${text.slice(0, 30)}» does not close the passage`);
+  return passage(words.book, words.at, text, !!words.cut || text !== whole);
+}
+
 export const UNPLACED = -1;
 
 export const unplacedPieces = (pieces: readonly BookPiece[] | undefined): BookPiece[] | undefined =>
