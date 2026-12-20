@@ -68,6 +68,7 @@ import TitleCells from '@/ui/TitleCells';
 import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut from '@/ui/FadeCut';
+import StepDots from '@/ui/StepDots';
 import { momentWords } from '@shared/hadith/reportText';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
@@ -1033,6 +1034,21 @@ function HadithRoutes({ slug, hadith, palette }: { slug: SahihSlug; hadith: Sahi
   );
 }
 
+const JUZ_OPENING_AYAT = 3;
+const JUZ_OPENING_WORDS = 25;
+const JUZ_AYAH_LINES = 3;
+const JUZ_AYAH_LINE = 58;
+
+function juzOpeningEnd(surah: number, ayah: number) {
+  let end = ayah;
+  let words = ayahMushafWords(`${surah}:${end}`).length;
+  while (end - ayah + 1 < JUZ_OPENING_AYAT && words < JUZ_OPENING_WORDS && ayahMushafWords(`${surah}:${end + 1}`).length) {
+    end += 1;
+    words += ayahMushafWords(`${surah}:${end}`).length;
+  }
+  return end;
+}
+
 function JuzPost({ palette }: { palette: Palette }) {
   const { day, date, juz } = useToday();
   const [read, setRead] = useState(() => juzRead(day));
@@ -1043,6 +1059,7 @@ function JuzPost({ palette }: { palette: Palette }) {
   const after = JUZ_INDEX[juz[juz.length - 1]];
   const page = pageOfAyah(`${start.surah}:${start.ayah}`) ?? 1;
   const last = after ? (pageOfAyah(`${after.surah}:${after.ayah}`) ?? MUSHAF_PAGES + 1) - 1 : MUSHAF_PAGES;
+  const end = juzOpeningEnd(start.surah, start.ayah);
   const open = () => openJuz(juz[0]);
   const toggle = () => setRead(on => { writeJson(JUZ_READ, on ? 0 : day); return !on; });
   return (
@@ -1053,17 +1070,20 @@ function JuzPost({ palette }: { palette: Palette }) {
       <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 12 }}>
         <OpenPart onPress={open} hint={`يقرأ ${juzLabel(juz)} من الصفحة ${num(page)}`} style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <Text accessibilityRole="header" style={{ flexShrink: 1, color: palette.ink, fontSize: 32, fontWeight: '700', textAlign: 'right' }}>
+            <Text accessibilityRole="header" style={{ flexShrink: 1, color: palette.ink, fontSize: 20, fontWeight: '700', textAlign: 'right' }}>
               {juz.length > 1 ? juzLabel(juz) : `الجزء ${juzName(juz[0])}`}
             </Text>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'left' }}>{`من ${SURAH_NAMES[start.surah]} ${num(start.ayah)}`}</Text>
-              <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'left' }}>{`ص ${num(page)} – ${num(last)}`}</Text>
+              <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{`من ${SURAH_NAMES[start.surah]} ${num(start.ayah)}`}</Text>
+              <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'left' }}>{`ص ${num(page)} – ${num(last)}`}</Text>
             </View>
           </View>
-          <View pointerEvents="none">
-            <AyatRange from={`${start.surah}:${start.ayah}`} to={`${start.surah}:${start.ayah}`} palette={palette} />
-          </View>
+          <StepDots names={JUZ_INDEX.map((_, i) => juzLabel([i + 1]))} at={juz[0] - 1} palette={palette} spread label={`${juzLabel(juz)} من ${num(JUZ_INDEX.length)}`} />
+          <FadeCut lines={JUZ_AYAH_LINES} lineHeight={JUZ_AYAH_LINE} palette={palette}>
+            <View pointerEvents="none">
+              <AyatRange from={`${start.surah}:${start.ayah}`} to={`${start.surah}:${end}`} palette={palette} />
+            </View>
+          </FadeCut>
         </OpenPart>
         {hadith && <HadithRoutes slug={virtue.book} hadith={hadith} palette={palette} />}
       </View>
