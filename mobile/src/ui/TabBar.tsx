@@ -30,6 +30,7 @@ const FULL = TAB_BAR.height;
 const SMALL = 44;
 const ICON_SMALL = 0.8;
 const LABEL = 16;
+const IMMERSIVE_PAGES = new Set(['read', 'mushaf', 'atlas']);
 const LABEL_BOX = Math.ceil(LABEL * UI_SCALE);
 
 export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
@@ -46,7 +47,7 @@ export default function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const row = useAnimatedStyle(() => ({ height: interpolate(shrink.get(), [0, 1], [FULL, SMALL]) }));
   const icon = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(shrink.get(), [0, 1], [1, ICON_SMALL]) }] }));
   const name = useAnimatedStyle(() => ({ height: interpolate(shrink.get(), [0, 1], [LABEL_BOX, 0]), opacity: interpolate(shrink.get(), [0, 0.5], [1, 0], 'clamp') }));
-  const away = ((page === 'read' || page === 'mushaf') && immersive) || HIDES_BAR.has(page);
+  const away = (IMMERSIVE_PAGES.has(page) && immersive) || HIDES_BAR.has(page);
   const slide = useSlideAway(away, 'bottom', FULL + tabBarBottom(insets.bottom) + 24);
   return (
     <Animated.View {...hiddenProps(away, 'box-none')} style={[{ position: 'absolute', left: TAB_BAR.side + side, right: TAB_BAR.side + side, bottom: tabBarBottom(insets.bottom),

@@ -1,6 +1,8 @@
 import type { ViewStyle } from 'react-native';
 import { CARD, PAGE_GUTTER, type Palette } from '../lib/theme';
 
+export const CARD_EDGE = 1;
+
 export function cardLook(palette: Palette, { nested, bleed, atTop, pad, gap, spine, picked, dashed, outline, faded, clip }: {
   nested: boolean;
   bleed: boolean;
@@ -29,7 +31,7 @@ export function cardLook(palette: Palette, { nested, bleed, atTop, pad, gap, spi
     ...(clip ? { overflow: 'hidden' as const } : null),
   };
   return {
-    ...CARD, borderWidth: 1, borderColor: picked ? palette.ink : outline ?? palette.rule,
+    ...CARD, borderWidth: CARD_EDGE, borderColor: picked ? palette.ink : outline ?? palette.rule,
     backgroundColor: outline ? 'transparent' : faded ? palette.paperDeep : palette.card, gap,
     ...padding, ...(spine ? { borderStartWidth: 5 } : null),
     ...(dashed || faded ? { borderStyle: 'dashed' as const } : null),

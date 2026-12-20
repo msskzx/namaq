@@ -12,9 +12,9 @@ export function fitCamera(content: Size, view: Size): Camera {
   return { s, x: (view.width - content.width * s) / 2, y: (view.height - content.height * s) / 2 };
 }
 
-export function zoomAt(camera: Camera, factor: number, fx: number, fy: number, min: number): Camera {
+export function zoomAt(camera: Camera, factor: number, fx: number, fy: number, min: number, max = MAX_SCALE): Camera {
   'worklet';
-  const s = Math.min(MAX_SCALE, Math.max(min * 0.6, camera.s * factor));
+  const s = Math.min(max, Math.max(min * 0.6, camera.s * factor));
   const k = s / camera.s;
   return { s, x: fx - (fx - camera.x) * k, y: fy - (fy - camera.y) * k };
 }
@@ -27,6 +27,14 @@ export function clampCamera(camera: Camera, content: Size, view: Size): Camera {
     return Math.min(0, Math.max(room - drawn, offset));
   };
   return { s: camera.s, x: axis(camera.x, content.width, view.width), y: axis(camera.y, content.height, view.height) };
+}
+
+export type Rect = Size & { x: number; y: number };
+
+export function clampToRect(camera: Camera, rect: Rect, view: Size): Camera {
+  'worklet';
+  const held = clampCamera({ s: camera.s, x: camera.x + rect.x * camera.s, y: camera.y + rect.y * camera.s }, rect, view);
+  return { s: camera.s, x: held.x - rect.x * camera.s, y: held.y - rect.y * camera.s };
 }
 
 export function settleCamera(camera: Camera, content: Size, view: Size): Camera {

@@ -23,10 +23,12 @@ export const TOP_BAR_SEARCH_MAX = 480;
 export function useTopBarSpace() {
   return useSafeAreaInsets().top + HEIGHT;
 }
+export const FLOAT_DROP = 6;
 const SIDE = 54;
 const NAMED_SIDE = 64;
 
-export default function TopBar({ children, middle, away: putAway = false, onSettings, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search, below, end }: { children?: React.ReactNode;
+export default function TopBar({ children, middle, away: putAway = false, onSettings, pinned = false, center = false, help, back: backTo, hub = false, shelf = false, search, below, end, floating = false }: { children?: React.ReactNode;
+  floating?: boolean;
   below?: React.ReactNode;
   end?: React.ReactNode;
   away?: boolean;
@@ -56,7 +58,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
   // see R0077
   return (
     <Animated.View {...hiddenProps(putAway, 'box-none')} style={[pinned ? { height: insets.top + HEIGHT } : [StyleSheet.absoluteFill, { bottom: undefined, height: insets.top + HEIGHT, zIndex: 2 }], bar.content]}>
-      <Animated.View {...hiddenProps(folded)} style={[{ position: 'absolute', top: insets.top, left: 0, right: 0, height: HEIGHT }, row.content]}>
+      <Animated.View {...hiddenProps(folded)} style={[floating ? { position: 'absolute', top: insets.top + FLOAT_DROP, left: 12, right: 12, height: HEIGHT, borderRadius: HEIGHT / 2, overflow: 'hidden', borderWidth: 1, borderColor: palette.glassEdge } : { position: 'absolute', top: insets.top, left: 0, right: 0, height: HEIGHT }, row.content]}>
       {glass}
       <View style={{ height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
         {withSettings && <Tap onPress={() => goTo('/')} accessibilityRole="button" accessibilityLabel="الصفحة الرئيسية" hitSlop={8} style={{ flexShrink: 0 }}>
@@ -74,7 +76,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
           {search && <View style={{ flex: 1, minWidth: 0, maxWidth: TOP_BAR_SEARCH_MAX }}>
             {typeof search === 'function'
               ? <SearchOpener palette={palette} label="البحث" hint="ابحث في كل شيء" onPress={search} />
-              : <SearchField {...search} palette={palette} style={{ height: 40 }} />}
+              : <SearchField {...search} palette={palette} style={floating ? { height: 40, borderWidth: 0, backgroundColor: 'transparent' } : { height: 40 }} />}
           </View>}
           {center ? null : children}
         </View>
@@ -85,7 +87,7 @@ export default function TopBar({ children, middle, away: putAway = false, onSett
       </View>
       {below && <View pointerEvents="box-none" style={{ position: 'absolute', top: HEIGHT + 8, left: 0, right: 0, alignItems: 'center' }}>{below}</View>}
       </Animated.View>
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top }}>{glass}</View>
+      {!floating && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top }}>{glass}</View>}
     </Animated.View>
   );
 }

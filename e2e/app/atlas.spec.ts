@@ -15,21 +15,45 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('heading', { name: /^السنة ٩/ })).toBeVisible();
   await expect(page.getByRole('img', { name: /^خريطة: .*تبوك/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^غزوة تبوك/ })).toBeVisible();
+  // The colour key waits behind its button so the year row stays one line, as in a maps app (owner, 2026-12-20).
+  await expect(page.getByText('مواضع السنة المختارة')).toHaveCount(0);
+  await page.getByRole('button', { name: 'مفتاح الألوان' }).click();
+  await expect(page.getByText('مواضع السنة المختارة')).toBeVisible();
   await page.getByRole('button', { name: 'السنة ١٥' }).click();
   await expect(page.getByRole('button', { name: /^معركة القادسية/ })).toBeVisible();
 
-  // The sheet comes up while a search is typed, so its results stay above the keyboard, and goes back down to show the pick.
+  // A search covers the map with its results, as in a maps app, and a pick goes back to the map (owner, 2026-12-20).
   await page.getByLabel('ابحث في الغزوات والمعارك').fill('اليرموك');
-  await expect(page.getByRole('button', { name: 'أنزل اللوح' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'الغزوات والمعارك' })).toBeVisible();
   await page.getByRole('button', { name: 'معركة اليرموك' }).click();
-  await expect(page.getByRole('button', { name: 'ارفع اللوح' })).toBeVisible();
-  // A pick finds its battle in place (owner, 2026-12-04): no second sheet; its year stays, its card is marked and its pin ringed.
+  await expect(page.getByRole('heading', { name: 'الغزوات والمعارك' })).toHaveCount(0);
+  // A pick finds its battle in place (owner, 2026-12-04): no second sheet; its year opens on its card and its pin is ringed.
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // The whole card is its battle's button (owner, 2026-12-04: a tap on a card opens it), named by its own words so the quote is read out.
   await expect(page.getByRole('button', { name: /^معركة اليرموك.+/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^(?!افتح ).*اليرموك، أنت هنا$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
+
+  // The map's one-finger drag leaves the back edge free (skeptic, PR 1684): the way back from the map still works.
+  await page.getByRole('button', { name: 'رجوع' }).last().click();
+  await expect(page.getByRole('link', { name: 'الغزوات والمعارك' })).toBeVisible();
+});
+
+// Owner, 2026-12-20 (sketch /mnt/project-files/battles-map-redesign/gmaps-dark.png): a tap on the map hides the search,
+// the ruler, the cards and the tab bar so the map fills the screen; the year's pill, or another tap, brings them back.
+test('a tap on the map shows the map alone with its year, and the year pill brings the bars back', async ({ page }) => {
+  await open(page, '/atlas?year=8');
+  await expect(page.getByRole('heading', { name: /^السنة ٨/ })).toBeVisible();
+  const map = page.getByRole('img', { name: /^خريطة: / });
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.click(width * 0.7, height * 0.62);
+  const pill = page.getByRole('button', { name: 'السنة ٨، أظهر الأدوات' });
+  await expect(pill).toBeVisible();
+  await expect(map).toBeVisible();
+  await pill.click();
+  await expect(pill).toHaveCount(0);
+  await expect(page.getByLabel('ابحث في الغزوات والمعارك')).toBeVisible();
 });
 
 test.describe('the year card', () => {

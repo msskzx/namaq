@@ -493,7 +493,10 @@ under `shared/data`; and the three engine-pair builders (`quran:compare-pairs`, 
 
 The tarajim and battles builders joined on 2026-12-18: `model:app-hadith`, `model:app-people`, `model:tarjama`,
 `battles:app`, `model:people-pairs` and `hadith:linked`, in that order, with `battles:land` (the map's land shapes)
-and the two scene builders, `quran:rahman-scene` and `scenes:umar`. The two that load the catalog
+and the two scene builders, `quran:rahman-scene` and `scenes:umar`. The map's relief picture (`mobile/assets/maps/relief-{dark,light}.webp`) is not on the list: no builder can read
+the 240 MB Natural Earth raster in CI. `python3 scripts/battles/relief.py <HYP_LR_SR_OB_DR.tif> mobile/assets/maps` writes
+both from `HYP_LR_SR_OB_DR.zip` (naturalearthdata.com, 10m raster), and `shared/battles/map.test.ts` checks that
+their size matches the box the map draws them in. The two that load the catalog
 (`model:app-people`, `battles:app`) are async, because the catalog's files are TypeScript modules loaded with
 `import()`; `writeBuild` and the rebuild test wait for them. A builder names the catalog folder like any other data
 folder. A `.ts` file read while a builder runs counts as a data read only under `data/`; anywhere else it is code that

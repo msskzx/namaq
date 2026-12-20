@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { mushafMarkOrder } from '@shared/quran/quranText/markOrder';
-import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Image as SvgImage, Rect, Text as SvgText } from 'react-native-svg';
 import land from '@shared/data/battles/land.json';
-import { clearOfPins, coastFrame, LABEL_HALO, landPath, MAP_MARK, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
+import { clearOfPins, coastFrame, LABEL_HALO, MAP_MARK, RELIEF_EXTENT, PIN_JOIN, pinLabel, pinsOf, placeLabels, projector, type Box, type LonLat } from '@shared/battles/map';
 import { LANDMARKS, PLACES } from '@shared/battles/places';
 import type { Palette } from '@/lib/theme';
 import TapRow from '@/ui/TapRow';
@@ -20,13 +20,17 @@ const FOUND_RING = 19;
 export type PinLook = 'found' | 'lit' | 'quiet' | 'choice' | 'selected' | 'right' | 'wrong';
 const DOT: Record<PinLook, number> = { found: 7.5, lit: 7.5, right: 8.5, selected: 7.5, wrong: 7.5, choice: 7.5, quiet: 5 };
 const DOT_EDGE = 2;
-const HALO: Record<PinLook, number> = { found: FOUND_RING + 1, lit: MAP_MARK.litGlow, right: MAP_MARK.litGlow, selected: 15, wrong: 15, choice: 8, quiet: 6 };
+const HALO: Record<PinLook, number> = { found: FOUND_RING + 2, lit: MAP_MARK.litGlow, right: MAP_MARK.litGlow, selected: 15, wrong: 15, choice: 8, quiet: 6 };
 export type MapPlace = { name: string; at: LonLat; look?: PinLook };
 
 const KNOWN = LANDMARKS.map(key => PLACES[key].name);
+const RELIEF: Record<Palette['scheme'], number> = {
+  dark: require('../../../assets/maps/relief-dark.webp'),
+  light: require('../../../assets/maps/relief-light.webp'),
+};
 
-export default function BattleMap({ places: given, palette, box: fixed, frame, room, onPin, aspect = ASPECT }: {
-  places: readonly MapPlace[]; palette: Palette; box?: Box; frame?: readonly LonLat[]; room?: { top: number; bottom: number }; onPin?: (names: string[]) => void; aspect?: number;
+export default function BattleMap({ places: given, palette, box: fixed, squeeze, frame, room, onPin, aspect = ASPECT }: {
+  places: readonly MapPlace[]; palette: Palette; box?: Box; squeeze?: number; frame?: readonly LonLat[]; room?: { top: number; bottom: number }; onPin?: (names: string[]) => void; aspect?: number;
 }) {
   const [width, setWidth] = useState(0);
   const key = given.map(place => `${place.name}@${place.at.join(',')}@${place.look ?? ''}`).join('|');
@@ -41,7 +45,7 @@ export default function BattleMap({ places: given, palette, box: fixed, frame, r
   const drawing = useMemo(() => {
     if (!width) return null;
     const box = fixed ?? coastFrame(frame ?? [...places.map(place => place.at), ...cities.map(city => city.at)], aspect, land as unknown as LonLat[][]);
-    const { height, at } = projector(box, width);
+    const { height, at } = projector(box, width, squeeze);
     const order: PinLook[] = ['found', 'right', 'wrong', 'lit', 'selected', 'choice', 'quiet'];
     const pins = order.flatMap(look => pinsOf(places.filter(place => (place.look ?? 'lit') === look)
       .map(place => { const [x, y] = at(place.at); return { name: place.name, x, y }; }), PIN_JOIN).map(pin => ({ ...pin, look })))
@@ -52,12 +56,14 @@ export default function BattleMap({ places: given, palette, box: fixed, frame, r
       ...pins.map(pin => ({ x: pin.x, y: pin.y, text: named(pin.look) ? pinLabel(pin.name.split('، '), KNOWN) : '', size: MAP_MARK.pinName, r: HALO[pin.look] })),
       ...shown.map(city => ({ x: city.x, y: city.y, text: city.name, size: MAP_MARK.cityName, r: MAP_MARK.city / 2 })),
     ], width, height, room);
+    const [left, top] = at([RELIEF_EXTENT[0], RELIEF_EXTENT[3]]);
+    const [right, bottom] = at([RELIEF_EXTENT[2], RELIEF_EXTENT[1]]);
     return {
-      height, d: landPath(land as unknown as LonLat[][], box, width),
+      height, relief: { x: left, y: top, width: right - left, height: bottom - top },
       pins: pins.map((pin, i) => ({ ...pin, label: named(pin.look) ? labels[i] : null, text: pinLabel(pin.name.split('، '), KNOWN) })),
       cities: shown.map((city, i) => ({ ...city, label: labels[pins.length + i] })),
     };
-  }, [width, places, cities, boxKey, frameKey, room?.top, room?.bottom, aspect]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [width, places, cities, boxKey, frameKey, room?.top, room?.bottom, aspect, squeeze]); // eslint-disable-line react-hooks/exhaustive-deps
   const label = (at: { x: number; y: number; anchor: 'start' | 'middle' | 'end' }, text: string, size: number) => {
     const where = { x: at.x, y: at.y, fontSize: size, textAnchor: at.anchor, fontFamily: 'Amiri' };
     return (
@@ -100,7 +106,7 @@ export default function BattleMap({ places: given, palette, box: fixed, frame, r
       {drawing && (
         <Svg width={width} height={drawing.height} style={{ direction: 'ltr' }}>
           <Rect width={width} height={drawing.height} fill={palette.paper} />
-          <Path d={drawing.d} fill={palette.paperDeep} stroke={palette.rule} strokeOpacity={0.9} strokeWidth={0.8} fillRule="evenodd" />
+          <SvgImage href={RELIEF[palette.scheme]} {...drawing.relief} preserveAspectRatio="none" />
           {drawing.cities.map(({ name, x, y, label: at }) => (
             <G key={name}>
               <Rect x={x - MAP_MARK.city / 2} y={y - MAP_MARK.city / 2} width={MAP_MARK.city} height={MAP_MARK.city} fill={palette.ink} />

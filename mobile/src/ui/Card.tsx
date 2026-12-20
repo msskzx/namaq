@@ -29,8 +29,9 @@ function useLifted() {
 
 export const CARD_FADE = 72;
 
-export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, foot, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
+export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, sourceLine, foot, bare = false, children, ...card }: Omit<React.ComponentProps<typeof Card>, 'children'> & {
   lead?: React.ReactNode;
+  bare?: boolean;
   row?: React.ReactNode;
   menu?: MoreItem[];
   cap?: boolean;
@@ -66,12 +67,12 @@ export function CardWithRow({ lead, row, menu, cap = false, whole: cut, source, 
     <View style={{ gap: 4 }}>
       <SourceSlotContext.Provider value={sourceSlot}>
         <RowSlot.Provider value={slot}>
-          <Card testID="feed-card" {...card}>
+          {bare ? children : <Card testID="feed-card" {...card}>
             {cuts ? (
               <CutWindow most={most} fade={CARD_FADE} palette={palette} gap={card.gap} onTall={setTall}>{children}</CutWindow>
             ) : children}
             {foot}
-          </Card>
+          </Card>}
         </RowSlot.Provider>
       </SourceSlotContext.Provider>
       {buttonRow(lifted, menu, capped && !lead ? cut : lead)}

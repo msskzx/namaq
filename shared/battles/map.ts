@@ -5,6 +5,9 @@ export const PIN_JOIN = 24;
 export type LonLat = readonly [number, number];
 export type Box = readonly [number, number, number, number];
 
+export const MAP_EXTENT: Box = [20, 6, 58, 48];
+export const RELIEF_EXTENT: Box = [20, -2, 58, 58];
+
 export function clipRing(ring: readonly LonLat[], [west, south, east, north]: Box): LonLat[] {
   const edges: [(p: LonLat) => boolean, (a: LonLat, b: LonLat) => LonLat][] = [
     [p => p[0] >= west, (a, b) => [west, a[1] + ((b[1] - a[1]) * (west - a[0])) / (b[0] - a[0])]],
@@ -79,8 +82,8 @@ export function coastFrame(places: readonly LonLat[], aspect: number, land: read
   return box;
 }
 
-export function projector([west, south, east, north]: Box, width: number) {
-  const squeeze = Math.cos((((south + north) / 2) * Math.PI) / 180);
+export function projector(box: Box, width: number, squeeze = squeezeOf(box)) {
+  const [west, south, east, north] = box;
   const scale = width / ((east - west) * squeeze);
   return {
     height: (north - south) * scale,
@@ -88,8 +91,34 @@ export function projector([west, south, east, north]: Box, width: number) {
   };
 }
 
-export function landPath(land: readonly (readonly LonLat[])[], box: Box, width: number): string {
-  const { at } = projector(box, width);
+export type MapView = { s: number; x: number; y: number };
+export type MapSize = { width: number; height: number };
+
+export const squeezeOf = ([, south, , north]: Box) => Math.cos((((south + north) / 2) * Math.PI) / 180);
+
+export function zoomLimit(widest: Box, extent: Box = RELIEF_EXTENT): Box {
+  return [Math.min(extent[0], widest[0]), Math.min(extent[1], widest[1]), Math.max(extent[2], widest[2]), Math.max(extent[3], widest[3])];
+}
+
+export function zoomedBox(box: Box, { width, height }: MapSize, { s, x, y }: MapView, widest: Box, squeeze = squeezeOf(box), extent: Box = RELIEF_EXTENT): Box {
+  const [west, , east, north] = box;
+  const limit = zoomLimit(widest, extent);
+  const perX = (east - west) / width;
+  const perY = perX * squeeze;
+  const lonAt = (px: number) => west + ((px - x) / s) * perX;
+  const latAt = (py: number) => north - ((py - y) / s) * perY;
+  const span = Math.min(widest[2] - widest[0], lonAt(width) - lonAt(0));
+  const tall = (height * span * squeeze) / width;
+  const middle = (lonAt(0) + lonAt(width)) / 2;
+  const shiftLon = span >= limit[2] - limit[0] ? (west + east) / 2 - middle : Math.max(limit[0] - (middle - span / 2), Math.min(0, limit[2] - (middle + span / 2)));
+  const top = latAt(0);
+  const shiftLat = tall >= limit[3] - limit[1] ? north - top : Math.max(limit[1] - (top - tall), Math.min(0, limit[3] - top));
+  const left = middle - span / 2 + shiftLon;
+  return [left, top + shiftLat - tall, left + span, top + shiftLat];
+}
+
+export function landPath(land: readonly (readonly LonLat[])[], box: Box, width: number, squeeze?: number): string {
+  const { at } = projector(box, width, squeeze);
   const margin = 0.2;
   const outer: Box = [box[0] - margin, box[1] - margin, box[2] + margin, box[3] + margin];
   return land

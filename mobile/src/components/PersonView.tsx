@@ -50,15 +50,15 @@ import { Credit } from '@/components/Credit';
 import { useLinked } from '@/lib/linksOff';
 import { hasTarjama } from '@shared/tarjamaText';
 import { TarjamaCard, tarjamaSource } from '@/components/Tarjama';
-import { AyatIndex, itemSources, personAyat } from '@/components/tarajim/PersonAyat';
+import { AyatCards, itemSources, personAyat } from '@/components/tarajim/PersonAyat';
 import NameChips from '@/components/tarajim/NameChips';
 
 const siyar = sourceById('siyar')!;
 const body = (palette: Palette) => ({ color: palette.ink, fontSize: 17, lineHeight: 30, textAlign: 'right' as const });
 const muted = (palette: Palette) => ({ color: palette.muted, fontSize: 14, textAlign: 'right' as const });
 
-function Part({ n, title, palette, children, above, row, lead, cap = false, source, head, pad, gap = 10, saves, bleed = false, onSpot, press }: { n: number; title: string; palette: Palette; children: React.ReactNode;
-  lead?: React.ReactNode; cap?: boolean;
+function Part({ n, title, palette, children, above, row, lead, cap = false, source, head, pad, gap = 10, saves, bleed = false, bare = false, aside, onSpot, press }: { n: number; title: string; palette: Palette; children: React.ReactNode;
+  lead?: React.ReactNode; cap?: boolean; bare?: boolean; aside?: string;
   pad?: number; gap?: number; saves?: Saves; bleed?: boolean; onSpot?: (title: string, view: PartSpot | null) => void;
   press?: { onPress: () => void; hint: string };
   head: React.ReactNode;
@@ -67,9 +67,12 @@ function Part({ n, title, palette, children, above, row, lead, cap = false, sour
   source?: QuizSource[] }) {
   return (
     <View style={{ gap: 8 }} ref={onSpot && (view => onSpot(title, view))}>
-      <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+        <Text accessibilityRole="header" style={{ flex: 1, color: palette.ink, fontSize: 15, textAlign: 'right' }}>{num(n)} · {title}</Text>
+        {aside ? <Text style={{ color: palette.muted, fontSize: 13, textAlign: 'left' }}>{aside}</Text> : null}
+      </View>
       {above}
-      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} row={row} lead={lead} cap={cap} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
+      <SharedCard palette={palette} gap={gap} pad={pad} clip={pad === 0} bleed={bleed} bare={bare} row={row} lead={lead} cap={cap} saves={saves} source={source && sourcesOf(source)} shareLabel={`شارك ${title}`} onPress={press?.onPress} accessibilityHint={press?.hint}
         shareHead={<>{head}<Text style={{ color: palette.ink, fontSize: 15, textAlign: 'right', paddingHorizontal: 8 }}>{title}</Text></>}>{children}</SharedCard>
     </View>
   );
@@ -316,6 +319,7 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
   const [tie, setTie] = useState<Pick<Tie, 'to' | 'link' | 'reversed'> | undefined>();
   const showLink = (link: PersonLink) => setTie({ to: link.slug, link });
   const [tiesView, setTiesView] = useState<DrawingOrText>('drawing');
+  const [ayahAt, setAyahAt] = useState(0);
   const { items: lifeItems, undated } = useMemo(() => personLifeAndStories(person), [person]);
   const f = person.sex === 'FEMALE';
   const drawn = new Set(lifeItems.map(item => item.open?.slug));
@@ -394,9 +398,10 @@ export function PersonPage({ person, palette, linked: asked, marked, onPerson: a
     )}
 
     {ayahItems.items.length > 0 && (
-      <Part head={head} n={++n} palette={palette} source={ayahItems.items.flatMap(itemSources)} onSpot={onSpot} title={ayahItems.title} cap
+      <Part head={head} n={++n} palette={palette} source={ayahItems.items.flatMap(itemSources)} onSpot={onSpot} title={ayahItems.title} bare
+        aside={ayahItems.items.length > 1 ? `${num(ayahAt + 1)} من ${num(ayahItems.items.length)}` : undefined}
         lead={linked && <OpenButton label={`افتح ${ayahItems.title}`} onPress={() => openAyat()} />}>
-        <AyatIndex items={ayahItems.items} palette={palette} revealedMark={ayahItems.revealedMark} onOpen={linked ? openAyat : undefined} />
+        <AyatCards items={ayahItems.items} palette={palette} revealedMark={ayahItems.revealedMark} onIndex={setAyahAt} onOpen={linked ? openAyat : undefined} />
       </Part>
     )}
     {hasTarjama(person.entry) && (

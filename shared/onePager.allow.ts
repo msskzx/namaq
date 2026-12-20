@@ -14,7 +14,7 @@ export const TO_MOVE: Record<string, Allowed> = {
 };
 
 export const STAYS: Record<string, Allowed> = {
-  [PAGER]: { counts: { pagingEnabled: 1, onTouchMove: 1, onTouchEnd: 1 }, reason: 'the one entry for a page-to-page swipe; a part that swipes itself holds it while touched' },
+  [PAGER]: { counts: { pagingEnabled: 1, snapToInterval: 1, onTouchMove: 1, onTouchEnd: 1 }, reason: 'the one entry for a page-to-page swipe, with `peek` for cards that show the next one\'s edge; a part that swipes itself holds it while touched' },
   'mobile/src/ui/TabSwipe.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'slides the five main tabs from their first pages; the tabs are the navigator\'s screens, not a list of pages' },
   'mobile/src/components/RahmanScene.tsx': { counts: { pagingEnabled: 1 }, reason: 'vertical scene steps, not a sideways page turn; Pager is horizontal' },
   'mobile/src/components/ReaderPager.tsx': { counts: { 'Gesture.Pan(': 3 }, reason: 'the mushaf: page turn with pinch, zoom and the pull for the index in one gesture set (R0058)' },
@@ -27,7 +27,7 @@ export const STAYS: Record<string, Allowed> = {
   'mobile/src/ui/OrderTray.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'drags a surah to its place in the list' },
   'mobile/src/ui/AyahMenuPress.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'a long press then a drag selects ayat or words' },
   'mobile/src/ui/BarStrip.tsx': { counts: { onMoveShouldSetResponder: 1, onResponderMove: 1, onResponderRelease: 1 }, reason: 'a slide along the bars picks one bar, not a page turn' },
-  'mobile/src/ui/DrawerSheet.tsx': { counts: { 'PanResponder.create': 1 }, reason: 'drags the drawer sheet up and down' },
+  'mobile/src/ui/ZoomPan.tsx': { counts: { 'Gesture.Pan(': 1 }, reason: 'moves a zoomed map with one finger, as in a maps app; not a page turn' },
 };
 
 export const HAND_PAGERS: Record<string, { importers: string[] }> = {
