@@ -45,6 +45,9 @@ export function nameCut(name: string, cut: (bare: string) => string) {
   return name.split(/\s+/u).slice(0, own.split(/\s+/u).filter(Boolean).length).join(' ');
 }
 
+export const PROPHET_PAGE_TITLE = 'محمد رسول الله ﷺ';
+export const pageTitle = (person: AppPerson) => (person.slug === PROPHET ? PROPHET_PAGE_TITLE : personName(person));
+
 const PROPHET_TITLE = { fact: 'siyar-sira-prophet#a_t_rasul', said: 'رسول الله ﷺ' };
 
 export function knownAs(slug: string): string | undefined {
