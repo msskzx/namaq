@@ -5,7 +5,7 @@ import { badrNamed } from '../catalog/badr';
 import { loadIdentities, loadTitles } from '../catalog/identity';
 import { loadCatalog } from '../catalog/loadCatalog';
 import { HADITH_BOOKS } from '@shared/links';
-import { isHadithSource, legacyUnreviewed, type Catalog, type CatalogReportSource, type CatalogStoryEvidence, type Provenance } from '../catalog/types';
+import { isHadithSource, legacyUnreviewed, type Catalog, type CatalogEvent, type CatalogReportSource, type CatalogStoryEvidence, type Provenance } from '../catalog/types';
 import type { Entities } from './database';
 
 export const mushafAyat = (): string[] => surahs.flatMap(surah => Array.from({ length: surah.numberOfAyat }, (_, k) => `${surah.number}:${k + 1}`));
@@ -21,6 +21,15 @@ function ayahRange(order: readonly string[], from: string, to: string): string[]
   const last = order.indexOf(to);
   return first < 0 || last < first ? [`${from}..${to}`] : order.slice(first, last + 1);
 }
+
+// see docs/data-pipelines.md
+export const storyPersonSources = (event: CatalogEvent) => [
+  ...event.people.flatMap(({ person, claims }) => (claims ? claimSources(claims).map(source => ({ event: event.slug, agent: person, source, speaks: false })) : [])),
+  ...(event.reports ?? []).flatMap(report => report.moments.flatMap(moment => [
+    ...moment.people.map(person => ({ event: event.slug, agent: person, source: reportSource(report.source), speaks: false })),
+    ...(moment.turns ?? []).flatMap(turn => (turn.speaker?.person ? [{ event: event.slug, agent: turn.speaker.person, source: reportSource(report.source), speaks: true }] : [])),
+  ])),
+];
 
 export const BUKHARI_BADR = 'bukhari:tasmiyat-ahl-badr';
 const BATCHES = 'data/history/batches';
@@ -43,13 +52,7 @@ export function entitiesOf(catalog: Catalog, identities = loadIdentities(), batc
     titles: loadTitles().keys(),
     ayat: order,
     storySources: catalog.events.flatMap(event => (event.reports ?? []).map(report => ({ event: event.slug, source: reportSource(report.source), hadith: isHadithSource(report.source) }))),
-    storyPeople: catalog.events.flatMap(event => [
-      ...event.people.flatMap(({ person, claims }) => (claims ? claimSources(claims).map(source => ({ event: event.slug, agent: person, source, speaks: false })) : [])),
-      ...(event.reports ?? []).flatMap(report => report.moments.flatMap(moment => [
-        ...moment.people.map(person => ({ event: event.slug, agent: person, source: reportSource(report.source), speaks: false })),
-        ...(moment.turns ?? []).flatMap(turn => (turn.speaker?.person ? [{ event: event.slug, agent: turn.speaker.person, source: reportSource(report.source), speaks: true }] : [])),
-      ])),
-    ]),
+    storyPeople: catalog.events.flatMap(storyPersonSources),
     storyAyat: catalog.events.flatMap(event => (event.ayat ?? []).flatMap(range => ayahRange(order, range.from, range.to).flatMap(ayah =>
       (range.evidence.length ? range.evidence.map(evidenceSource) : ['']).map(source => ({ event: event.slug, kind: range.kind, ayah, about: range.about, source }))))),
     places: (catalog.places ?? []).map(place => place.slug),

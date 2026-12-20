@@ -188,10 +188,6 @@
    "rows": 348,
    "sha256": "2d10d82a3a8af67516280e5b5c8b280995b9b62051b95ae1b230a810eaedc1ea"
   },
-  "unquoted": {
-   "rows": 0,
-   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-  },
   "witness": {
    "rows": 3,
    "sha256": "78b63a546e2d49eff214ad838eaa858984d2cfb9dacd465ba1815601c6433653"

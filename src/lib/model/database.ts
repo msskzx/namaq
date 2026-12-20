@@ -1,7 +1,7 @@
 // docs/plans/data-pipeline/plan.md, L5
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { HADITH_BOOKS } from '@shared/links';
-import { legacyUnreviewed, STATUSES_BY_RELATION } from '../catalog/types';
+import { STATUSES_BY_RELATION } from '../catalog/types';
 import { standingAgent } from './referents';
 import { splitRef } from './refs';
 import { assertionStatuses, basisRoles, genres, identificationStatuses, layers, mentionRoles, predicates, statementRoles, voices, type Chain, type WorkFolder } from './types';
@@ -107,8 +107,7 @@ CREATE VIEW unquoted AS
     WHERE same.predicate = t.predicate AND ((same.subject = t.subject AND same.object = t.object)
       OR (t.predicate <> 'CHILD_OF' AND same.subject = t.object AND same.object = t.subject)))
   UNION ALL SELECT 'story_person', event || ' ' || agent FROM story_person p GROUP BY event, agent
-    HAVING SUM(source <> '${legacyUnreviewed}' AND (source NOT LIKE 'claim:%' OR EXISTS (SELECT 1 FROM claim_quote q WHERE 'claim:' || q.claim = p.source))) = 0
-  UNION ALL SELECT 'story_ayah', event || ' ' || ayah FROM story_ayah GROUP BY event, kind, ayah, about HAVING SUM(source <> '') = 0;
+    HAVING SUM(source NOT LIKE 'claim:%' OR EXISTS (SELECT 1 FROM claim_quote q WHERE 'claim:' || q.claim = p.source)) = 0;
 CREATE VIEW story_link AS
   SELECT 'event:' || event AS one, 'TOLD_IN' AS t, source AS other, source AS src, 'event:' || event AS at FROM story_source WHERE hadith = 1
   UNION ALL SELECT 'event:' || event, CASE speaks WHEN 1 THEN 'SPEAKS_IN' ELSE 'IN_EVENT' END, 'person:' || agent, source, 'event:' || event FROM story_person
@@ -255,7 +254,7 @@ export function openDatabase(folders: WorkFolder[], entities: Entities): { db: D
   const unnamed = db.prepare(`SELECT * FROM agent_name n WHERE NOT EXISTS (SELECT 1 FROM identification i
     WHERE i.unit = n.unit AND i.mention = n.mention AND i.agent = n.agent AND i.status <> 'REJECTED')`).all() as Row[];
   for (const row of unnamed) problems.push(`${described('agent_name', row)}: the mention is not identified as ${String(row.agent)}`);
-  for (const { shown, row } of db.prepare('SELECT shown, row FROM unquoted').all() as { shown: string; row: string }[]) problems.push(`${shown} ${row}: shown with no quote to open (docs/data-pipelines.md)`);
+  for (const { shown, row } of db.prepare('SELECT shown, row FROM unquoted').all() as { shown: string; row: string }[]) problems.push(`${shown} ${row}: shown with no source text to open (docs/data-pipelines.md)`);
   const failed = db.prepare('PRAGMA foreign_key_check').all() as { table: string; rowid: number; parent: string; fkid: number }[];
   for (const { table, rowid, parent, fkid } of failed) {
     const key = (db.prepare(`PRAGMA foreign_key_list(${table})`).all() as { id: number; from: string }[]).filter((each) => each.id === fkid).map((each) => each.from);

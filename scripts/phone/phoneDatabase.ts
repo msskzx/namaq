@@ -10,7 +10,7 @@ import { buildDatabase } from '../../src/lib/model/buildDatabase';
 
 export const PHONE_DB = '.cache/phone/namaq.db';
 export const PHONE_LOCK = 'shared/db.lock.json';
-const CHECK_ONLY = ['record', 'standing_referent'];
+export const CHECK_ONLY = ['record', 'standing_referent', 'unquoted'];
 
 export interface TableLock { readonly rows: number; readonly sha256: string }
 

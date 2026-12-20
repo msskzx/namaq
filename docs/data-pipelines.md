@@ -424,16 +424,21 @@ were (`cousinSide`, `peopleGraph`), so `people.json` and `tarajimTiePairs.json` 
 and the profiles to the same ties. A mention has at most one live reading (the unique index `one_reading`), so no tie or
 roster row is doubled. The people build opens the whole build database, so a row `data:check` refuses anywhere stops it too.
 
-**Every shown row keeps its quote** (owner, 2026-12-20: a fact with no reference is the gap he warned against). The
-batches' claims load as `claim` with their quoted citations in `claim_quote`; a battle-file entry's claims are
+**Every shown row keeps its source text** (owner, 2026-12-20: a fact with no reference is the gap he warned against).
+The batches' claims load as `claim` with their quoted citations in `claim_quote`; a battle-file entry's claims are
 `event_person_claim`; al-Bukhari's list keeps the words that name each person (`named_in.entry`). The view
 `roster_source` gives each roster name with every source that puts it there (a claim, a model assertion, a list
 entry), and `assertion_quote` gives each assertion's spans, its own or its statements'. The view `unquoted` lists
-every shown row that cannot open a quote: a roster name, a person tie (a marriage, sibling or cousin tie counts its
-other side's sentence too), a story person or a story ayah. `data:check` refuses each one, and so does every build
-that opens the database. A catalog entry marked `legacy-unreviewed` is no source: it gives no `story_person` row, and
-a story shows a person only from a cited claim or a report that names them (owner card, 2026-12-20: hidden and listed
-in `data/unsourced-values.json`).
+every shown row with no source text it can open: a roster name whose claims have no quoted citation and no other
+source, a person tie no sentence states (for a marriage, sibling or cousin tie the other side's sentence counts), a
+story person whose only claims have no quoted citation. A list entry, a report and a hadith count as text we hold.
+`data:check` refuses each one, and so does every build that opens the database. The check asks that a text exists,
+not that it supports the row; reading that is the data pass.
+
+A catalog entry marked `legacy-unreviewed` is no source. `storyPersonSources` (`src/lib/model/checkInputs.ts`) is the
+one rule for a story's people: the build database's `story_person` rows and the story's people list in
+`stories.json` both come from it, so a person with only the marker is in neither (owner card, 2026-12-20). The marker
+itself is listed in `data/unsourced-values.json`, which fails CI when it grows, so a new one is never dropped unseen.
 
 **The phone database** (data plan step 8, PR 1): `npm run phone:db`, the last builder of `data:build`, writes
 `.cache/phone/namaq.db` (not committed) from the build database: the same schema with its keys and checks, the views

@@ -191,11 +191,11 @@ describe('the battle roster view', () => {
 
 describe('a shown row and its quote', () => {
   const unquoted = (folders: WorkFolder[], entities: Partial<Entities>) =>
-    checkDatabase(folders, { ...none, agents: [{ slug: 'umar' }, { slug: 'ali' }], events: ['badr'], ...entities }).filter(line => line.includes('no quote to open'));
+    checkDatabase(folders, { ...none, agents: [{ slug: 'umar' }, { slug: 'ali' }], events: ['badr'], ...entities }).filter(line => line.includes('no source text to open'));
 
   it('refuses a roster name whose only source is a claim with no quoted citation', () => {
     const entry = { event: 'badr', agent: 'ali', role: 'PARTICIPATED_IN' as const, claims: ['bare'] };
-    expect(unquoted(folder(), { eventPeople: [entry], claims: [{ key: 'bare', quotes: [] }] })).toEqual(['battle_roster badr ali: shown with no quote to open (docs/data-pipelines.md)']);
+    expect(unquoted(folder(), { eventPeople: [entry], claims: [{ key: 'bare', quotes: [] }] })).toEqual(['battle_roster badr ali: shown with no source text to open (docs/data-pipelines.md)']);
     expect(unquoted(folder(), { eventPeople: [{ ...entry, claims: ['c'] }] })).toEqual([]);
   });
 
@@ -205,7 +205,7 @@ describe('a shown row and its quote', () => {
       file.identifications.push({ id: 'i2', mention: 'm2', agent: 'ali', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });
       file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'MARRIED', value: { object: 'm2' }, restsOn, status: 'LEGACY' });
     });
-    expect(unquoted(tie([]), {})).toEqual(['person_tie u1#a2: shown with no quote to open (docs/data-pipelines.md)']);
+    expect(unquoted(tie([]), {})).toEqual(['person_tie u1#a2: shown with no source text to open (docs/data-pipelines.md)']);
     expect(unquoted(tie(['st1']), {})).toEqual([]);
     const both = tie([]);
     both[0].units[0].assertions.push({ id: 'a3', subject: 'm2', predicate: 'MARRIED', value: { object: 'm1' }, restsOn: ['st1'], status: 'PROPOSED' });
@@ -214,7 +214,7 @@ describe('a shown row and its quote', () => {
 
   it('refuses a story person whose every source is a claim with no quote', () => {
     const person = { event: 'badr', agent: 'ali', speaks: false };
-    expect(unquoted(folder(), { storyPeople: [{ ...person, source: 'claim:bare' }], claims: [{ key: 'bare', quotes: [] }] })).toEqual(['story_person badr ali: shown with no quote to open (docs/data-pipelines.md)']);
+    expect(unquoted(folder(), { storyPeople: [{ ...person, source: 'claim:bare' }], claims: [{ key: 'bare', quotes: [] }] })).toEqual(['story_person badr ali: shown with no source text to open (docs/data-pipelines.md)']);
     expect(unquoted(folder(), { storyPeople: [{ ...person, source: 'claim:c' }, { ...person, source: 'hadith:bukhari:1' }] })).toEqual([]);
   });
 });
