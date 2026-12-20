@@ -30,6 +30,10 @@ test('the tarajim tab opens the maps; a year on the ruler lights its places and 
   await expect(page.getByRole('button', { name: /^(?!افتح ).*اليرموك، أنت هنا$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^المصدر: .*معجم البلدان.*GeoNames/ }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'لم يذكر المصدر سنتها' })).toBeVisible();
+
+  // The map's one-finger drag leaves the back edge free (skeptic, PR 1684): the way back from the map still works.
+  await page.getByRole('button', { name: 'رجوع' }).last().click();
+  await expect(page.getByRole('link', { name: 'الغزوات والمعارك' })).toBeVisible();
 });
 
 // Owner, 2026-12-20 (sketch /mnt/project-files/battles-map-redesign/gmaps-dark.png): a tap on the map hides the search,

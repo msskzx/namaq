@@ -91,18 +91,22 @@ export function projector(box: Box, width: number, squeeze = squeezeOf(box)) {
   };
 }
 
-export type MapView = { scale: number; x: number; y: number };
+export type MapView = { s: number; x: number; y: number };
 export type MapSize = { width: number; height: number };
 
 export const squeezeOf = ([, south, , north]: Box) => Math.cos((((south + north) / 2) * Math.PI) / 180);
 
-export function zoomedBox(box: Box, { width, height }: MapSize, { scale, x, y }: MapView, widest: Box, squeeze = squeezeOf(box), extent: Box = RELIEF_EXTENT): Box {
+export function zoomLimit(widest: Box, extent: Box = RELIEF_EXTENT): Box {
+  return [Math.min(extent[0], widest[0]), Math.min(extent[1], widest[1]), Math.max(extent[2], widest[2]), Math.max(extent[3], widest[3])];
+}
+
+export function zoomedBox(box: Box, { width, height }: MapSize, { s, x, y }: MapView, widest: Box, squeeze = squeezeOf(box), extent: Box = RELIEF_EXTENT): Box {
   const [west, , east, north] = box;
-  const limit: Box = [Math.min(extent[0], widest[0]), Math.min(extent[1], widest[1]), Math.max(extent[2], widest[2]), Math.max(extent[3], widest[3])];
+  const limit = zoomLimit(widest, extent);
   const perX = (east - west) / width;
   const perY = perX * squeeze;
-  const lonAt = (px: number) => west + (width / 2 + (px - width / 2 - x) / scale) * perX;
-  const latAt = (py: number) => north - (height / 2 + (py - height / 2 - y) / scale) * perY;
+  const lonAt = (px: number) => west + ((px - x) / s) * perX;
+  const latAt = (py: number) => north - ((py - y) / s) * perY;
   const span = Math.min(widest[2] - widest[0], lonAt(width) - lonAt(0));
   const tall = (height * span * squeeze) / width;
   const middle = (lonAt(0) + lonAt(width)) / 2;

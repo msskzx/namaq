@@ -28,9 +28,9 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:64](../../mobile/src/screens/atlas.tsx#L64) |
-| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:81](../../mobile/src/screens/atlas.tsx#L81) |
-| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:103](../../mobile/src/screens/atlas.tsx#L103) |
+| `BattleRow` | افتح ‹› | [الغزوة](battle.md) | [screens/atlas.tsx:65](../../mobile/src/screens/atlas.tsx#L65) |
+| `AtlasBattle` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:82](../../mobile/src/screens/atlas.tsx#L82) |
+| `BattleCard` | (onPress) | [الغزوة](battle.md) | [screens/atlas.tsx:104](../../mobile/src/screens/atlas.tsx#L104) |
 
 ## Sheets
 
