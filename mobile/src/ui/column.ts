@@ -16,6 +16,8 @@ export function isTablet(width: number, height: number) {
 
 export const isWide = (width: number, height: number) => width >= WIDE && width > height;
 
+export const showsSpread = (width: number, height: number) => isTablet(width, height) && isWide(width, height);
+
 export const spreadPairs = <T,>(items: readonly T[]): T[][] =>
   Array.from({ length: Math.ceil(items.length / 2) }, (_, i) => items.slice(i * 2, i * 2 + 2));
 

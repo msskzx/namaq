@@ -3637,7 +3637,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 65,
+  "line": 68,
   "owner": "SettingsList",
   "key": "replay",
   "label": "اعرض الترحيب من جديد",
@@ -3650,7 +3650,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 59,
+  "line": 62,
   "owner": "LINKS",
   "key": null,
   "label": "عن نمق",
@@ -3663,7 +3663,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 60,
+  "line": 63,
   "owner": "LINKS",
   "key": null,
   "label": "المصادر والتراخيص",
@@ -3676,7 +3676,7 @@
  },
  {
   "file": "mobile/src/components/Settings.tsx",
-  "line": 61,
+  "line": 64,
   "owner": "LINKS",
   "key": null,
   "label": "سياسة الخصوصية",

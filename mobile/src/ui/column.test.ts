@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { feedColumn, isWide, spreadPairs, spreadStart } from './column';
+import { Platform } from 'react-native';
+import { feedColumn, isWide, showsSpread, spreadPairs, spreadStart } from './column';
 
 vi.mock('react-native', () => ({ Platform: { OS: 'ios', isPad: true }, useWindowDimensions: () => ({ width: 0, height: 0 }) }));
 
@@ -9,6 +10,14 @@ describe('wide landscape', () => {
     expect(isWide(1180, 820)).toBe(true);
     expect(isWide(820, 1180)).toBe(false);
     expect(isWide(852, 393)).toBe(false);
+  });
+
+  it('shows two facing pages on a tablet lying down only, never on a phone (owner, 2026-12-20)', () => {
+    expect(showsSpread(1180, 820)).toBe(true);
+    expect(showsSpread(820, 1180)).toBe(false);
+    Object.assign(Platform, { isPad: false });
+    expect(showsSpread(956, 440)).toBe(false);
+    Object.assign(Platform, { isPad: true });
   });
 
   it('keeps the feed column at 680 standing and narrows it lying down', () => {

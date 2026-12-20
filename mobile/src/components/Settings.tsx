@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/Text';
 import { BookOpen, ChevronLeft, Hand, Palette as PaletteIcon, PenLine, Play, ShieldCheck } from 'lucide-react-native';
 import { goTo } from '@/lib/ways';
@@ -12,6 +12,7 @@ import { interestsAsked } from '@shared/interests';
 import { GestureSettings } from './ReaderSheets';
 import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, themeChoice } from '@/lib/settings';
 import Toggle from '@/ui/Toggle';
+import { isTablet } from '@/ui/column';
 import { MemorizedSetting } from './Memorized';
 import { InterestsSetting } from './Interests';
 import { PEN_NAMES, PenSetting } from './recite/PenSetting';
@@ -25,8 +26,10 @@ export function MushafSettings({ palette }: { palette: Palette }) {
   const [spread] = mushafSpread.use();
   const [beside] = besideLayout.use();
   const [pen] = penRule.use();
+  const { width, height } = useWindowDimensions();
+  const tablet = isTablet(width, height);
   const lookLabel = `${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''} · ${MARK_MODE_NAMES[marks].ar}`;
-  const mushafLabel = [spread ? 'صفحتان حين يُمال الجهاز' : 'صفحة واحدة', beside ? 'المقارنة جنبًا إلى جنب' : 'المقارنة بعضها تحت بعض'].join(' · ');
+  const mushafLabel = [...(tablet ? [spread ? 'صفحتان حين يُمال الجهاز' : 'صفحة واحدة'] : []), beside ? 'المقارنة جنبًا إلى جنب' : 'المقارنة بعضها تحت بعض'].join(' · ');
   return (
     <>
       <SettingRow Icon={PaletteIcon} title="المظهر" value={lookLabel} palette={palette}>
@@ -40,7 +43,7 @@ export function MushafSettings({ palette }: { palette: Palette }) {
         <View style={{ gap: 12, paddingBottom: 8 }}>
           <AroundSetting palette={palette} />
           <BesideSetting palette={palette} />
-          <SpreadSetting palette={palette} />
+          {tablet ? <SpreadSetting palette={palette} /> : null}
         </View>
       </SettingRow>
       <SettingRow Icon={Hand} title="اللمسات في المصحف" value="القراءة والتسميع" palette={palette}>
