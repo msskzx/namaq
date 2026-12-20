@@ -80,7 +80,8 @@ export const openingSources = (card: Pick<OpeningCard, 'refs'>) =>
   uniqueSources((card.refs ?? []).flatMap(ref => (ref.cite ? [authorCiteSource({ text: ref.text, cite: ref.cite, url: ref.url })] : [])));
 export const openingItems = (cards: readonly OpeningCard[]) => cards.filter(card => openingSources(card).length > 0).map(card => card.id);
 
-export const oathSources = (id: string) => uniqueSources((OATH_QUOTES[id] ?? []).map(authorCiteSource));
+export const quoteSources = (quotes: readonly { text: string; cite: string; url?: string }[]) => uniqueSources(quotes.map(authorCiteSource));
+export const oathSources = (id: string) => quoteSources(OATH_QUOTES[id] ?? []);
 export const oathItems = (oaths: readonly Pick<OathView, 'id'>[]) => oaths.filter(oath => oathSources(oath.id).length > 0).map(oath => oath.id);
 
 const toldInPlaces = (event: StoryEvent) => new Set(event.segments.map(segment => segment.surah)).size > 1;

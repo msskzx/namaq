@@ -55,8 +55,8 @@ function Conditions({ surah, after, palette }: { surah: number; after: number; p
   );
 }
 
-export function OpeningRows({ card, palette, still, conditions }: { card: OpeningCard; palette: Palette; still?: boolean;
-  conditions?: boolean }) {
+export function OpeningRows({ card, palette, still, conditions, under }: { card: OpeningCard; palette: Palette; still?: boolean;
+  conditions?: boolean; under?: (surah: number) => React.ReactNode }) {
   const [lit, setLit] = useState<string | null>(null);
   const light = still ? undefined : { lit, onWord: (link: string) => setLit(now => (now === link ? null : link)) };
   return <>
@@ -69,6 +69,7 @@ export function OpeningRows({ card, palette, still, conditions }: { card: Openin
             <Text style={{ color: palette.muted, fontSize: 14 }}>{surahNames[row.surah]}</Text>
           </Tap>
           <Ayah surah={row.surah} words={row.words} menu={ends.map(end => `${row.surah}:${end}`)} palette={palette} light={light} />
+          {under?.(row.surah)}
           {conditions && CONDITION_SPANS[row.surah] && <Folded credit="الشرط وجوابه" bare palette={palette}><Conditions surah={row.surah} after={Math.max(...ends)} palette={palette} /></Folded>}
         </View>
       );
