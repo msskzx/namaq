@@ -1,9 +1,11 @@
+import { useContext } from 'react';
 import { View } from 'react-native';
 import { ChevronRight, Search, X, type LucideProps } from 'lucide-react-native';
 import { usePalette } from '@/lib/theme';
 import { Tap } from '@/ui/Tap';
 import { Text } from '@/ui/Text';
 import { BUTTON_HEIGHT } from '@/ui/Button';
+import { InCardRow } from '@/ui/cardContext';
 
 type IconType = (props: LucideProps) => React.ReactNode;
 
@@ -41,8 +43,10 @@ type Props = Look & {
   centre?: number;
 };
 
-export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone = 'muted', on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button', centre = ICON_CENTRE }: Props) {
+export default function IconButton({ Icon, name, label = name, onPress, size = 'bar', tone: given, on, fill = false, round = false, big = false, disabled, render, dot, expanded, role = 'button', centre = ICON_CENTRE }: Props) {
   const palette = usePalette();
+  const inRow = useContext(InCardRow);
+  const tone = given ?? (inRow ? 'ink' : 'muted');
   const dims = round ? ICON_BUTTON[big ? 'roundBig' : 'round'] : ICON_BUTTON[size];
   const off = tone === 'ink' ? palette.ink : tone === 'green' ? palette.green : palette.muted;
   const lit = on ? (tone === 'green' ? palette.green : palette.accent) : off;
