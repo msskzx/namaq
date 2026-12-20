@@ -36,9 +36,9 @@
    "schema": "fb60a4ea803c5ecbf946d8a609db3aa8926251976014beb70b4b70df75bdde20"
   },
   "battle_roster": {
-   "rows": 344,
-   "sha256": "3dcd187a904b185859cae4b38b474b2a836ed648b15b7bfa870e79660d8ca636",
-   "schema": "67b47e62b5da89f2087621054faef57809273491b669d045ee316b37be6959f0"
+   "rows": 362,
+   "sha256": "e4b85dfc873f16a72357023110ba8c316ddc1176928e177b10efa7c25102dd9d",
+   "schema": "a0afd5fa6d41a2fec156c67682d3a3253ae9e6ecdb25b9b135394296784122a0"
   },
   "claim": {
    "rows": 1276,
@@ -120,6 +120,11 @@
    "sha256": "b4808982044977a8d4be4188a502622d733c0253142aadd7b7f4f246075a1258",
    "schema": "ad372e08f3a4ce738433aa7c60ea006446a27d0b7e08b2d42e02c9245c77b0df"
   },
+  "model_event_tie": {
+   "rows": 330,
+   "sha256": "db01d1c2f6753a88108ae6063472457169b888220b10c9e141498b3b346c5297",
+   "schema": "ddd31c0446070824317828c7d36a53c82f6fa5168c92d7b2ed87ccc2e59e6d01"
+  },
   "named_in": {
    "rows": 36,
    "sha256": "729eca6b5d23604f2792f7a0ad93759147a6f8b4823dcecd0366f0f4c6453d72",
@@ -160,9 +165,14 @@
    "sha256": "b4897905cc8ea3c05d0693930302db5da2aa7ba31573a9fc8135bdf86d3f0f68",
    "schema": "8bfd552c80eaf6ab5fafc7873f0bd2fb4cfe9dc5beeb19c1b6ad9c9f852a9a1c"
   },
+  "roster_absence": {
+   "rows": 28,
+   "sha256": "832497b8c2ef24a0c627cc498462a40559a3ee0bb48c469bb17d01f264bab71a",
+   "schema": "b8b2ee8b8890297af264e09212c7493975a965be27baad84daf3df90e0e7331d"
+  },
   "roster_source": {
-   "rows": 508,
-   "sha256": "e9b19db4f045f2c07beb71922d9a6da35d8da4392ffe0ef80bff084ddc669ee6",
+   "rows": 528,
+   "sha256": "700b575192a1ec25ae02d59b3015d4b5596ab29d3a39b1d727e9d511219a3aba",
    "schema": "0d4a48aa2e6dc41bfb6b7c96f9006adeaf55151312401cdc222e0d1608d22f12"
   },
   "sharh_basis": {

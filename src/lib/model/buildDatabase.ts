@@ -12,10 +12,11 @@ export function buildDatabase(catalog: Catalog): DatabaseSync {
   throw new Error(`the build database refuses rows (npm run data:check):\n${problems.join('\n')}`);
 }
 
-export function battleRosters(db: DatabaseSync): Map<string, Set<string>> {
-  const rosters = new Map<string, Set<string>>();
-  for (const { event, agent } of db.prepare('SELECT event, agent FROM battle_roster').all() as { event: string; agent: string }[])
-    (rosters.get(event) ?? rosters.set(event, new Set()).get(event)!).add(agent);
+/** Each battle's roster: the people shown, each with whether the sources disagree on it («على خلاف»). */
+export function battleRosters(db: DatabaseSync): Map<string, Map<string, boolean>> {
+  const rosters = new Map<string, Map<string, boolean>>();
+  for (const { event, agent, disputed } of db.prepare('SELECT event, agent, disputed FROM battle_roster').all() as { event: string; agent: string; disputed: number }[])
+    (rosters.get(event) ?? rosters.set(event, new Map()).get(event)!).set(agent, disputed === 1);
   return rosters;
 }
 

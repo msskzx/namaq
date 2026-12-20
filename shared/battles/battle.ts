@@ -7,7 +7,8 @@ export type AppCite = { text: string; cite: string; url?: string };
 export type AppReading = { text: string; refs: AppCite[] };
 export type AppCited<T> = { value: T; refs: AppCite[]; others?: AppReading[] };
 
-export type AppPersonLink = { slug: string; name: string; bukhari?: RosterPlace };
+/** `disputed`: the sources disagree whether he was there; each report shows on his page (owner, 2026-12-20: state both). */
+export type AppPersonLink = { slug: string; name: string; bukhari?: RosterPlace; disputed?: true };
 
 export type AppMoment = {
   title: string;

@@ -38,15 +38,19 @@ The five sourced ties reuse the old location claims. Their refs are the same as 
   year need a named source (or a split into two entities).
 - `amr-ibn-awf-ibn-mabdhul` joins Badr from al-Bukhari's entry «عمرو بن عوف حليف بني عامر بن لؤي». The record has no
   source of its own; check that it is the same man (the halif of Banu Amir ibn Lu'ayy) or add the right record.
-- Martyrdom has no model predicate. A model person whose sentence says he was killed at a battle is listed under «ممن
-  شهدها», not with the martyrs, until it has one.
+- OPEN QUESTION, waiting for a book: is a person killed at a battle named under «ممن شهدها» or under «الشهداء»? The
+  owner is not the one to decide it (2026-12-20); a book that lists a battle's people this way decides. Until then a model
+  person whose sentence says he was killed there is listed under «ممن شهدها», since martyrdom has no model predicate.
 - al-Bukhari's chapter entries left unmatched: «حارثة بن الربيع» (the entry's own alias «حارثة بن سراقة» matches),
   سعد بن خولة، ظهير بن رافع، عاصم بن ثابت، عتبان بن مالك، مالك بن ربيعة أبو أسيد (split by our comma rule)، مرارة بن
   الربيع، هلال بن أمية: no record, or a record the entry can't be told apart from.
 
-## Disputed attendances kept off the rosters (owner card, 2026-12-19: keep off and list)
+## Disputed attendances shown «على خلاف» (owner 2026-12-20: state both reports, favour neither)
 
-The person page shows each with its dispute; the battle roster does not. The model marks these `DISPUTED`:
+Was: kept off and listed (owner card, 2026-12-19). Now each is on the roster with «على خلاف», and the person's page shows
+every report with its own quote. Sa'd ibn Ubadah at Badr joins them (Urwah and al-Bukhari say he was there, Ibn Sa'd that
+he was not), and Abu Mas'ud al-Badri at Badr is marked. Uthman and Sa'id ibn Zayd stay off Badr's roster: their only
+source for it is al-Bukhari's list, which counts those given a share, against their cited absence. The model marks these `DISPUTED`:
 
 - غزوة بدر: خزيمة بن ثابت
 - غزوة بدر: معيقيب بن أبي فاطمة الدوسي

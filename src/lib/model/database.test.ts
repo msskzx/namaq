@@ -161,7 +161,8 @@ describe('the battle roster view', () => {
   const roster = (folders: WorkFolder[], entities: Partial<Entities> = {}) => {
     const { db, problems } = openDatabase(folders, { ...none, agents: [{ slug: 'umar' }, { slug: 'ali' }, { slug: 'uthman' }], events: ['badr'], ...entities });
     expect(problems).toEqual([]);
-    const rows = db.prepare('SELECT agent FROM battle_roster ORDER BY agent').all().map(row => (row as { agent: string }).agent);
+    const rows = db.prepare('SELECT agent, disputed FROM battle_roster ORDER BY agent').all().map(row => (row as { agent: string; disputed: number }))
+      .map(row => (row.disputed ? `${row.agent} على خلاف` : row.agent));
     db.close();
     return rows;
   };
@@ -173,11 +174,17 @@ describe('the battle roster view', () => {
     expect(roster(folder(), { namedIn: [{ event: 'badr', agent: 'uthman', source: 'list', entry: 'عثمان بن عفان' }] })).toEqual(['uthman']);
   });
 
-  it('leaves out a disputed sentence, and anyone a cited entry says was absent', () => {
-    expect(roster(attended('DISPUTED'))).toEqual([]);
-    expect(roster(attended('PROPOSED'), { eventPeople: [{ event: 'badr', agent: 'umar', role: 'ABSENT_FROM', claims: ['c'] }] })).toEqual([]);
-    expect(roster(attended('PROPOSED'), { eventPeople: [{ event: 'badr', agent: 'umar', role: 'ABSENT_FROM', claims: [] }] })).toEqual(['umar']);
-    expect(roster(folder(), { eventPeople: [{ event: 'badr', agent: 'ali', role: 'PARTICIPATED_IN', claims: ['c'] }, { event: 'badr', agent: 'ali', role: 'ABSENT_FROM', claims: ['c'] }] })).toEqual([]);
+  it('shows a disputed sentence, or a report against a cited absence, as «على خلاف»', () => {
+    const absent = (claims: string[]) => ({ event: 'badr', agent: 'umar', role: 'ABSENT_FROM' as const, claims });
+    expect(roster(attended('DISPUTED'))).toEqual(['umar على خلاف']);
+    expect(roster(attended('PROPOSED'), { eventPeople: [absent(['c'])] })).toEqual(['umar على خلاف']);
+    expect(roster(attended('PROPOSED'), { eventPeople: [absent([])] })).toEqual(['umar']);
+    expect(roster(folder(), { eventPeople: [{ event: 'badr', agent: 'ali', role: 'PARTICIPATED_IN', claims: ['c'] }, { event: 'badr', agent: 'ali', role: 'ABSENT_FROM', claims: ['c'] }] })).toEqual(['ali على خلاف']);
+  });
+
+  it("leaves out a name only a list gives against a cited absence: al-Bukhari counts Uthman, who stayed behind, among Badr's people", () => {
+    expect(roster(folder(), { namedIn: [{ event: 'badr', agent: 'uthman', source: 'list', entry: 'عثمان بن عفان' }],
+      eventPeople: [{ event: 'badr', agent: 'uthman', role: 'ABSENT_FROM', claims: ['c'] }] })).toEqual([]);
   });
 
   it('refuses a second live reading of one mention, so an ambiguous name never becomes two attendances', () => {

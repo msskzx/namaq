@@ -14,6 +14,7 @@ import SplitBar from '@/ui/SplitBar';
 import UnitDots from '@/ui/UnitDots';
 import type { Palette } from '@/lib/theme';
 import { useLinked } from '@/lib/linksOff';
+import { DOUBT } from '@/components/TiesChain';
 
 export { battleLine } from '@shared/battles/battle';
 
@@ -112,7 +113,7 @@ export function People({ people, palette, tints, more = [], roster = false }: { 
       {shown.map(person => {
         const tint = tints?.get(person.slug);
         const page = linked && !!findPerson(person.slug);
-        return <Chip key={person.slug} label={person.slug === PROPHET_AGENT ? PROPHET_LABEL : personName(person)} on={!!tint} lit={!!tint} tint={tint} small grow={roster} palette={palette}
+        return <Chip key={person.slug} label={person.slug === PROPHET_AGENT ? PROPHET_LABEL : person.disputed ? `${personName(person)} (${DOUBT})` : personName(person)} on={!!tint} lit={!!tint} tint={tint} small grow={roster} palette={palette}
           role={page ? 'button' : 'text'} onPress={page ? () => openPerson(person.slug) : undefined} />;
       })}
       {more.map(one => <Chip key={one.name} label={one.name} on lit tint={one.tint} role="text" small palette={palette} />)}

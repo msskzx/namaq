@@ -19,7 +19,7 @@
    "shared/data/tarajim/people.json": "f4f6d7abb83d5e19f7bd8a9dce9b5b1efe73b956b026516ca5fb0fc26ccdd724"
   },
   "outputs": {
-   "shared/data/battles/battles.json": "953e6400132d5e9e74b0f4296c9091be46a62389ede4f61ce3fa1afafec0e448",
+   "shared/data/battles/battles.json": "cac9f2e117427398b26298487cd41d7a93ded9b69c6e3bb4837077d9ed0590a1",
    "shared/data/battles/moments.json": "5a033c84cad096f6b8f85b39df28baa763a102982039e5fab1fb31b6a10f0dee",
    "shared/data/events/life.json": "5a1193c3e54030a6d5d603de2a5b5812464b9343b891e47e6a47302e6c8129bd",
    "shared/data/events/stories.json": "3464cca26c64523f6da10f11912eabe2883add27d4c38e899e0140ebba212239",
@@ -173,7 +173,7 @@
   "command": "npm run model:people-pairs",
   "pinned": {},
   "files": {
-   "shared/data/battles/battles.json": "953e6400132d5e9e74b0f4296c9091be46a62389ede4f61ce3fa1afafec0e448",
+   "shared/data/battles/battles.json": "cac9f2e117427398b26298487cd41d7a93ded9b69c6e3bb4837077d9ed0590a1",
    "shared/data/events/life.json": "5a1193c3e54030a6d5d603de2a5b5812464b9343b891e47e6a47302e6c8129bd",
    "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
    "shared/data/tarajim/nasabSlips.json": "560b2413e326c6d8e5700070ff199aaf75e04f05c600e6255936e5485ad0c859",
@@ -242,7 +242,7 @@
    "shared/data/tarajim/people.json": "f4f6d7abb83d5e19f7bd8a9dce9b5b1efe73b956b026516ca5fb0fc26ccdd724"
   },
   "outputs": {
-   "shared/db.lock.json": "b026ff18473850327d24a53bac4c60ba2f453d68e383935281ba56ef464ccfc2"
+   "shared/db.lock.json": "42f0ca7d11718036243c12e6bc3bb1660c850ecbb18703820c875ff81f44518a"
   }
  },
  "quran:balagha-terms": {

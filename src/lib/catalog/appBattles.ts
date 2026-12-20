@@ -90,7 +90,7 @@ export function citing(claims: Map<string, Claim>) {
 
 export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), rosters = withDatabase(catalog, battleRosters)): AppBattle[] {
   const link = (slug: string): AppPersonLink => ({ slug, name: identities.get(slug)?.name ?? slug });
-  const named = (slug: string): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}) });
+  const named = (slug: string, disputed = false): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}), ...(disputed && { disputed: true as const }) });
   const { cited, refs } = citing(claims);
   const places = appPlaces(catalog);
   return catalog.battles
@@ -99,11 +99,11 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
       const pinned = battle.place && places[battle.place.value];
       const tie = battle.place ? refs(battle.place.claims) : [];
       const place = pinned ? { ...pinned, refs: [...tie, ...pinned.refs], tied: tie.length > 0 } : undefined;
-      const roster = rosters.get(battle.slug) ?? new Set<string>();
+      const roster = rosters.get(battle.slug) ?? new Map<string, boolean>();
       const muslims = battle.participants.filter(p => p.isMuslim && (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN');
       const martyred = new Set(muslims.filter(p => p.claims !== legacyUnreviewed && p.status?.includes('MARTYRED')).map(p => p.person));
       const inFile = new Set(battle.participants.filter(p => (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN').map(p => p.person));
-      const fromModel = [...roster].filter(person => !inFile.has(person)).sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
+      const fromModel = [...roster.keys()].filter(person => !inFile.has(person)).sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
       const present = [...muslims.map(p => p.person).filter(person => roster.has(person)), ...fromModel].filter(person => !martyred.has(person));
       return {
         slug: battle.slug,
@@ -128,8 +128,8 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
           url: moment.source.url,
           people: moment.people.map(link),
         })),
-        martyrs: [...martyred].map(named),
-        present: present.map(named),
+        martyrs: [...martyred].map(person => named(person)),
+        present: present.map(person => named(person, roster.get(person))),
       };
     })
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'ar'))
