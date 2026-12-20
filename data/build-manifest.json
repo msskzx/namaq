@@ -224,6 +224,25 @@
    "shared/data/tarajim/tarjama.json": "b8801efb1b122f5ceb0b31ef36599525b7cdd7c1410b6a18f0520740892b1842"
   }
  },
+ "phone:db": {
+  "command": "npm run phone:db",
+  "pinned": {},
+  "files": {
+   "data/catalog/orderings": "3cb56649bd69e5a7242a9d961d4787b6b996f8220093631c69bab7356b5e7a68",
+   "data/catalog/utterances": "2b466028d07b65236f9fc8eb02d12cc75687b815be600edfaac0b8bd74c3f032",
+   "data/entities": "8705865bc8ff5f55cbba76d7d988a86bcc08a7db849e82f22e5fee89093d1271",
+   "data/entities/battles": "8fae376567649c2dfc1d462b6ed6e96e29f5812c2df52a4e503a38fff66b0dae",
+   "data/entities/events": "06dfe415e8721abbd85d7b23c707caf5560e6b13fc611624bab5218ba81a3146",
+   "data/entities/places": "05f640a9a1187020cabd258a52a3bb796636165cb1de2dd8cf7595018be9e575",
+   "data/hadith/sahih": "4c93f3d9464d91d7b0094229c58cdf04f77a8a17cc80b2e23673ab6d662c7e84",
+   "data/works": "5a8e7757dbac29e5ed96b4bf4916653babadf4dfb558666b442b104a4e37b317",
+   "shared/data/quran/surahs.json": "8a81a4fa0d6f54fefe24a23fefb2027ee72240e1b2a58b9ab1722d6eabcf6696",
+   "shared/data/tarajim/people.json": "f4f6d7abb83d5e19f7bd8a9dce9b5b1efe73b956b026516ca5fb0fc26ccdd724"
+  },
+  "outputs": {
+   "shared/db.lock.json": "1cab67a9b45879f655d80ff1aeb9629103b30ca5a80514b66e37a63b410372b1"
+  }
+ },
  "quran:balagha-terms": {
   "command": "npm run quran:balagha-terms",
   "pinned": {

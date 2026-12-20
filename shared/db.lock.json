@@ -1,0 +1,180 @@
+{
+ "tables": {
+  "agent": {
+   "rows": 1077,
+   "sha256": "e056b453a26adab16909555adef1bd6aa3c6b58efd9144f6f4953e95b80124b0"
+  },
+  "agent_name": {
+   "rows": 387,
+   "sha256": "d776fe1934099c69f994e87a69046729d20d71cad84be030999299432806ff87"
+  },
+  "assertion": {
+   "rows": 4001,
+   "sha256": "06acd7eeb62e2803c4a58fc375da700a9f71a753a321b6c7135f6d54296a3f9f"
+  },
+  "assertion_ayah": {
+   "rows": 54,
+   "sha256": "c456637f392a40c5c68969fe9a20aab2bb4b3f4717d8fcb5eb46a4ec2cd30ebf"
+  },
+  "assertion_span": {
+   "rows": 2788,
+   "sha256": "6be36a5f243ebfc18ba9ff2b1fc193aee216877df18a854b7e8606a992a0862a"
+  },
+  "ayah": {
+   "rows": 6236,
+   "sha256": "7ad4053be77b11f4314ca533504480ee043c234c41197f2db4795121214082a1"
+  },
+  "battle_roster": {
+   "rows": 344,
+   "sha256": "3dcd187a904b185859cae4b38b474b2a836ed648b15b7bfa870e79660d8ca636"
+  },
+  "edition": {
+   "rows": 3,
+   "sha256": "9911001af44b079fb6c592cfe8284435a68ab8c7ee775f26de6914b7fa5bd912"
+  },
+  "event": {
+   "rows": 268,
+   "sha256": "c0934a1f64e412fc4e483080880396b457bb59909430dcae04ac7cbd45962f1e"
+  },
+  "event_basis": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "event_link": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "event_link_unit": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "event_person": {
+   "rows": 887,
+   "sha256": "f0a3e432a1a10334c455ba517185d8d239eabae16ef152b3d2e402f565f88732"
+  },
+  "event_place": {
+   "rows": 25,
+   "sha256": "2773e84b8714b89fd4f10aa968c4167de0edf7fe57589ff78ca11c72eaeee355"
+  },
+  "identification": {
+   "rows": 3173,
+   "sha256": "5cf15ddc62236579d63b4e5b3705c39bbb72dd4769aa106b0a1f4fd2a2b15f41"
+  },
+  "identification_basis": {
+   "rows": 3190,
+   "sha256": "59524acfb4d4599b22464bb3413015ac785064e95c49a32e002f8d62b6834a81"
+  },
+  "link_end": {
+   "rows": 5710,
+   "sha256": "fcf366708bbd8d19e19192a3962192fbbf34c9f67286d482c8959ce116ca4bb0"
+  },
+  "mention": {
+   "rows": 4346,
+   "sha256": "e18cba0e7a9ea469aeafa1c90543c20b1f926e622b6c3cc8dd09bfcf9c76e268"
+  },
+  "mention_agent": {
+   "rows": 2996,
+   "sha256": "3903d30af2027267f9729dee351e15556bb535692e28a3d76c627a79d298349e"
+  },
+  "model_attendance": {
+   "rows": 271,
+   "sha256": "f67de9ed5e173cede2cec0430108c10dafc61ef0fc6de5b79bcb8ff62affecd1"
+  },
+  "named_in": {
+   "rows": 36,
+   "sha256": "cacb30ee55e0712ecc41987e6dc7f2106f2a1fa352462df75d03ead06e11e7a0"
+  },
+  "narrator": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "person_tie": {
+   "rows": 999,
+   "sha256": "c85819b8c663ee4855507e0ebbd8e81887c6fe7d3cca16c816b51f2bf88b6f29"
+  },
+  "place": {
+   "rows": 23,
+   "sha256": "c616249a03046dc23f5f407df64ad466b2bbe80d224a9b838d8dad9984e4de3f"
+  },
+  "quoted_in": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "report": {
+   "rows": 1551,
+   "sha256": "113cfdb4c8e32679317eeecb7ab6091fe33805dad69278e069e0731badc7749e"
+  },
+  "report_span": {
+   "rows": 1467,
+   "sha256": "cc26155566210d74e0a05c22c59034a0c8a2b1ed5b13caf4614a69e928548f39"
+  },
+  "rests_on": {
+   "rows": 4262,
+   "sha256": "b4897905cc8ea3c05d0693930302db5da2aa7ba31573a9fc8135bdf86d3f0f68"
+  },
+  "sharh_basis": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sharh_link": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "span": {
+   "rows": 6886,
+   "sha256": "caf0c3c934a60a2b5ecc3579d04bf2cac39ac29802e771c4163ec83c7cb06620"
+  },
+  "statement": {
+   "rows": 2711,
+   "sha256": "4415c29b0c47b8113f0f64cfdcd0c524af6b8f2847b7bbe8cf772f47758caf0b"
+  },
+  "statement_span": {
+   "rows": 3019,
+   "sha256": "20fdff84d7f149f23b8cf94445f7488286173f3750d3ca8de19a90b3aba0bc3d"
+  },
+  "story_ayah": {
+   "rows": 137,
+   "sha256": "aca532dcaf45a4a1cfba5927f584418dcea6f71f85cd79c3242e5e3b28307220"
+  },
+  "story_link": {
+   "rows": 2855,
+   "sha256": "9a67e7d4195a507505d9be46f0bc1bcab872b23e9c27b43e8f7ae6f5f119bdea"
+  },
+  "story_person": {
+   "rows": 2295,
+   "sha256": "3e1cf63a7f146201a9d8517a21d9732479b74c4384b0f000bf238237285f60ec"
+  },
+  "story_source": {
+   "rows": 375,
+   "sha256": "b7bb006d0941c2db1f0e0132816ae6ae58079dd0fd838b5925494474f7252f51"
+  },
+  "title": {
+   "rows": 27,
+   "sha256": "84117aff58e89e0e5ed9de8d00b53769c0aff9a9152b10ee1b4c45334188ec69"
+  },
+  "title_holding": {
+   "rows": 106,
+   "sha256": "0e39c6a377e5a6fef54a429bd483f5e1a1ed76bbdbf3434741bb14a5975697f3"
+  },
+  "turn": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "turn_span": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "unit": {
+   "rows": 348,
+   "sha256": "2d10d82a3a8af67516280e5b5c8b280995b9b62051b95ae1b230a810eaedc1ea"
+  },
+  "witness": {
+   "rows": 3,
+   "sha256": "78b63a546e2d49eff214ad838eaa858984d2cfb9dacd465ba1815601c6433653"
+  },
+  "work": {
+   "rows": 3,
+   "sha256": "332a8d6e62185ffd32da5c2412fc6469bfc7d6e08163ccd5f8fe670cdd1f519f"
+  }
+ }
+}
