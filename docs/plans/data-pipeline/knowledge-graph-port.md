@@ -1,6 +1,6 @@
 # Porting the knowledge-graph branch onto main
 
-Owner decisions of 2026-12-20, after comparing `codex/knowledge-graph` (Mohamed Azab, Mohamed Elzohairy) with this
+Owner decisions of 2026-12-20, after comparing `codex/knowledge-graph` (Mohamed Azab, who also commits as Mohamed Elzohairy) with this
 plan. The full comparison: https://claude.ai/artifact/Q5Mbk7QRHBXiZy4ZLVBtGs. Written for whoever opens the PRs,
 a person or an agent.
 
