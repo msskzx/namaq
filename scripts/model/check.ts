@@ -15,7 +15,7 @@ async function main() {
     process.exit(1);
   }
   const inferences = loadInferences(root);
-  const events = await eventSlugs(`${root}/data/catalog`);
+  const events = await eventSlugs(root);
   const issues = [...checkModel(folders, root, events), ...checkInferences(folders, inferences)];
   for (const issue of issues) console.error(`FAIL ${issue}`);
   if (issues.length === 0) {

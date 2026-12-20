@@ -21,10 +21,10 @@ flowchart RL
 
 | Part of the screen | Label | Opens | Code |
 | --- | --- | --- | --- |
-| `SettingsList` | اعرض الترحيب من جديد | [الرئيسية](home.md) | [components/Settings.tsx:66](../../mobile/src/components/Settings.tsx#L66) |
-| `LINKS` | عن نمق | [عن نمق](about.md) | [components/Settings.tsx:60](../../mobile/src/components/Settings.tsx#L60) |
-|  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/Settings.tsx:61](../../mobile/src/components/Settings.tsx#L61) |
-|  | سياسة الخصوصية | [سياسة الخصوصية](privacy.md) | [components/Settings.tsx:62](../../mobile/src/components/Settings.tsx#L62) |
+| `SettingsList` | اعرض الترحيب من جديد | [الرئيسية](home.md) | [components/Settings.tsx:68](../../mobile/src/components/Settings.tsx#L68) |
+| `LINKS` | عن نمق | [عن نمق](about.md) | [components/Settings.tsx:62](../../mobile/src/components/Settings.tsx#L62) |
+|  | المصادر والتراخيص | [المصادر والتراخيص](attributions.md) | [components/Settings.tsx:63](../../mobile/src/components/Settings.tsx#L63) |
+|  | سياسة الخصوصية | [سياسة الخصوصية](privacy.md) | [components/Settings.tsx:64](../../mobile/src/components/Settings.tsx#L64) |
 | `SettingsScreen` | (back) | [الرئيسية](home.md) | [screens/settings.tsx:18](../../mobile/src/screens/settings.tsx#L18) |
 
 ## Sheets

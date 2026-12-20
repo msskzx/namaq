@@ -13,7 +13,7 @@ import { readBookmarks, subscribeBookmarks } from '@shared/bookmarks';
 import { ayahHref, markAyah, wordMarkKey, markForgotten, toggleForgotten, rememberAyah, readAyahMarks, subscribeAyahMarks } from '@shared/ayahMarks';
 import { readAyahNotes, subscribeAyahNotes } from '@shared/ayahNotes';
 import { readFasilas, serverFasilas, setQuranFasila, subscribeFasilas, type QuranFasila } from '@shared/readingMarks';
-import { readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
+import { liftMark, readGestures, type Gesture as Touching, type GestureAction } from '@shared/readerGestures';
 import { forgotToggle, inSelection, isForgotten, isPhrase, selectedText, selectionOf, wordKeys, type Selection } from '@shared/quran/selection';
 import { forgottenAyat, isKey, nextInReview, reviewedBefore, reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import TabHint from './TabHint';
@@ -43,7 +43,7 @@ import { useRecite } from './recite/useRecite';
 import { useVoiceRecite } from './recite/useVoiceRecite';
 import { listen, readListening, useListening } from '@/lib/listen';
 import { firstAyahOfPage, PAGES, pageData, pageOfAyah, surahBefore } from '@/lib/mushaf';
-import { spreadOf } from '@shared/quran/readerPage';
+import { spreadOf, turn } from '@shared/quran/readerPage';
 import { pageModel, reciteView } from '@shared/quran/recitePage';
 import { lemmasAtMushafWord } from '@shared/quran/words';
 import { sectionAt, surahTopicsOf } from '@shared/quran/surahTopics';
@@ -58,13 +58,16 @@ import { settleZoom } from '@/lib/pageZoom';
 import { useIntent } from '@/lib/intent';
 import { usePalette } from '@/lib/theme';
 import { hintsSeen, mushafSpread, penRule } from '@/lib/settings';
-import { isWide } from '@/ui/column';
+import { showsSpread } from '@/ui/column';
 import { surahName, SURAH_TITLES } from '@shared/quran/surahNames';
 import { useOnChange } from '@/lib/hooks/useOnChange';
 import { useBeforePaint } from '@/lib/hooks/useBeforePaint';
 import { useLatest } from '@/lib/hooks/useLatest';
 import { useLater } from '@/lib/hooks/useLater';
 import { useWhileOpen } from '@/lib/hooks/useWhileOpen';
+import { useReaderOrientation } from '@/lib/hooks/useReaderOrientation';
+import { plainKey, useKeys } from '@/lib/hooks/useKeys';
+import { useAwakeWhileFocused } from '@/lib/hooks/useAwakeWhileFocused';
 
 const PLACE = 'reader-place';
 const INDICATOR = 20;
@@ -102,6 +105,8 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
+  useReaderOrientation();
+  useAwakeWhileFocused('mushaf-reader');
   useOwnListenBar(focused);
   const place = useMemo(() => (own ? readJson(PLACE, isPlace) : start && { page: pageOfAyah(start.at) ?? 1, position: null }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [page, setPage] = useState(() => Math.min(PAGES, Math.max(1, place?.page ?? 1)));
@@ -258,6 +263,19 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
     setUndo(null);
   };
   const liftFasila = () => { setActions(null); placeFasila({ key: firstAyahOfPage(page), page }); };
+  const lift = () => {
+    const picked = actions ? { key: actions.key, words: actions.words } : mark?.page === page && !mark.through ? { key: mark.key, words: mark.words && selectionOf(mark.key, mark.words.from, mark.words.to) } : null;
+    if (!picked) { liftFasila(); return; }
+    const kind = liftMark(readGestures().read.double);
+    const { key, words: part } = picked;
+    const on = kind === 'forgot'
+      ? toggleForgotten(part ? wordKeys(part) : key)
+      : part ? togglePartBookmark(part, selectedText(ayahWords(key), part), ayahHref(key), marks) : toggleSaved(key);
+    buzz();
+    popAt(actions?.x ?? (size?.width ?? 0) / 2, actions?.y ?? origin.current + (size?.height ?? 0) / 2, kind, on);
+    setActions(null);
+    setMark(null);
+  };
   const run = (action: GestureAction, key: string | null, x: number, y: number, word?: number, gesture?: Touching) => {
     if (action === 'tools') setTools(on => !on);
     else if (action === 'next-ayah') revealNextAyah();
@@ -286,7 +304,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   }, [actionsRef]);
   const openIndex = useCallback(() => { setActions(null); setSheet('index'); }, []);
   const [spreadOn] = mushafSpread.use();
-  const spread = spreadOn && !!size && isWide(size.width, size.height) && !flowing && !reciting;
+  const spread = spreadOn && !!size && showsSpread(size.width, size.height) && !flowing && !reciting;
   const markFor = (gesture: Touching, key: string | null, word?: number) =>
     setMark(current => (key && !(gesture === 'tap' && current?.key === key) ? { key, page: pageOfAyah(key) ?? page, ...(gesture === 'long' && word !== undefined ? { words: { from: word, to: word } } : {}) } : null));
   const touches = usePageTouch((gesture, key, x, y, word) => {
@@ -383,6 +401,12 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
   const [topic, setTopic] = useState<TopicOpen | null>(null);
   const barsLater = useLater();
   const barsBusy = !!sheet || !!reciteMenu || !!actions || !!ayahSheet || !!topic || !!noting || listenOpen || !!keyboard || reciting;
+  useKeys(press => {
+    if (!focused || barsBusy || !plainKey(press)) return false;
+    if (press.key === 'ArrowLeft') { turnByHand(turn(page, spread, 1)); return true; }
+    if (press.key === 'ArrowRight') { turnByHand(turn(page, spread, -1)); return true; }
+    return false;
+  });
   useOnChange([focused, tools, barsBusy, activity], () => {
     barsLater.cancel();
     if (focused && tools && !barsBusy) barsLater.after(BARS_IDLE, () => setTools(false));
@@ -450,7 +474,7 @@ export default function Reader({ start }: { start?: ReaderStart } = {}) {
         onScrollEndDrag={() => { setScrollTop(scrolled.current); keep(); }} onMomentumScrollEnd={() => { setScrollTop(scrolled.current); keep(); }}
         style={{ flex: 1 }} contentContainerStyle={{ paddingTop: pageInsets.top, paddingBottom: keyboard ? keyboard + RECITE_BAR + 24 : pageInsets.bottom }}>
         {size && height > 0 && (
-          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} onPull={keyboard ? undefined : openIndex} onLift={keyboard || reciting ? undefined : liftFasila} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
+          <ReaderPager key={spread ? 'spread' : 'page'} page={spread ? Math.ceil(page / 2) : page} count={spread ? Math.ceil(PAGES / 2) : PAGES} width={size.width} height={pagerHeight} onPage={spread ? at => turnByHand(at * 2 - 1) : turnByHand} onMove={onMove} render={render} onPull={keyboard ? undefined : openIndex} onLift={keyboard || reciting ? undefined : lift} zoom={zoom} onZoom={zoomTo} scrollTop={scrollTop}
             scroll={scrollGesture} onPinch={onPinch} hold={!!actions?.holding} />
         )}
       </ScrollView>

@@ -3,11 +3,10 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { SEAM } from '@/ui/WordBand';
 import { Text } from '@/ui/Text';
-import { QURAN_FONT, usePalette } from '@/lib/theme';
+import { QURAN_FONT } from '@/lib/theme';
 import { breakLines } from '@/lib/pageZoom';
 import { FLOW_LINE, WORD_GAP } from '@shared/quran/quranText/flow';
 import { mushafText } from '@shared/quran/mushafText';
-import { FadeEdge } from '@/ui/FadeCut';
 
 export function QuranLine({ spread, width, scale = 1, gap, origin = 'right', children }: { spread: boolean; width: number; scale?: number; gap: number;
   origin?: 'right' | 'center'; children: ReactNode }) {
@@ -25,7 +24,6 @@ const BAND_ROUND = 4;
 const MEASURE_ROOM = 100 * BASE;
 const widths = new Map<string, number>();
 const ELLIPSIS = '…';
-const FADE_WORDS = 3;
 
 export type Piece<W> = { text: string; bold: boolean; words: W[]; newLine?: boolean };
 
@@ -39,17 +37,15 @@ export type Tail<W> = { head: Piece<W>; tail: Piece<W> };
 
 const widthKey = (piece: { text: string; bold: boolean }, scale: number) => `${scale}${piece.bold ? 'b' : 'r'}${piece.text}`;
 
-export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf, center = false, lines, fade = false, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
+export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf, center = false, lines, label, guess = 0 }: { pieces: Piece<W>[]; size: number; color: string;
   draw: (piece: Piece<W>, at: number) => ReactNode;
   band?: (piece: Piece<W>) => string | undefined;
   tailOf?: (piece: Piece<W>) => Tail<W> | null;
   center?: boolean;
   lines?: number;
-  fade?: boolean;
   label?: string;
   guess?: number }) {
   const { fontScale } = useWindowDimensions();
-  const palette = usePalette();
   const [width, setWidth] = useState(guess);
   const [, setKnown] = useState(0);
   const key = (piece: { text: string; bold: boolean }) => widthKey(piece, fontScale);
@@ -75,7 +71,7 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf,
   const cut = !!lines && rows.length > lines;
   const room = width - gap - sized({ text: ELLIPSIS, bold: false });
   const fit = (from: number, to: number): number => to - from > 1 && span(from, to) > room ? fit(from, to - 1) : to;
-  const shown = cut ? rows.slice(0, lines).map((row, n) => n === lines - 1 && !fade ? { ...row, to: fit(row.from, row.to) } : row) : rows;
+  const shown = cut ? rows.slice(0, lines).map((row, n) => n === lines - 1 ? { ...row, to: fit(row.from, row.to) } : row) : rows;
   return (
     <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={{ direction: 'rtl', minHeight: line }}
       accessible={!!label} accessibilityLabel={label}>
@@ -124,10 +120,9 @@ export default function QuranLines<W>({ pieces, size, color, draw, band, tailOf,
                   tail && <Fragment key={`t${end}`}>{draw(tail.tail, end - 1)}</Fragment>,
                 ];
               })}
-              {more && !fade && <View style={{ width: gap }} />}
-              {more && !fade && <Text style={{ fontFamily: QURAN_FONT, fontSize: size, lineHeight: line, color }}>{ELLIPSIS}</Text>}
+              {more && <View style={{ width: gap }} />}
+              {more && <Text style={{ fontFamily: QURAN_FONT, fontSize: size, lineHeight: line, color }}>{ELLIPSIS}</Text>}
             </QuranLine>
-            {more && fade && <FadeEdge side="left" height={size * FADE_WORDS} palette={palette} />}
           </View>
         );
       })}

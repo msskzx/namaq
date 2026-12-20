@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useLocalSearchParams } from 'expo-router';
 import { atlasStops, atStop, battlesAt, rulerMarks, screenBox, stopPins, type AtlasStop } from '@shared/battles/atlas';
@@ -19,6 +19,8 @@ import DrawerSheet, { type DrawerRest, type DrawerSpot } from '@/ui/DrawerSheet'
 import { HERE_SAID, hereRow } from '@/ui/hereRow';
 import Reference from '@/ui/Reference';
 import { useAdjustOn } from '@/lib/hooks/useAdjustOn';
+import { useOnChange } from '@/lib/hooks/useOnChange';
+import { isWide } from '@/ui/column';
 import { sourcesOf } from '@/ui/SourceLine';
 import { usePalette, type Palette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
@@ -103,11 +105,13 @@ export default function AtlasScreen() {
   const [found, setFound] = useState<Found>();
   const [spot, setSpot] = useState<DrawerSpot>();
   const [rest, setRest] = useState<DrawerRest>('half');
+  const wide = isWide(size.width, size.height);
+  const panelW = wide ? Math.min(400, Math.round(size.width * 0.36)) : 0;
   const low = Math.round(size.height * 0.56);
   const floor = size.height - bottom - PEEK;
-  const mapEnd = (rest === 'down' ? floor : low) - LEGEND;
-  const box = useMemo(() => (size.width && barsEnd ? screenBox(BATTLES, { width: size.width, height: size.height, top: barsEnd, bottom: mapEnd - PIN_ROOM }) : undefined),
-    [size.width, size.height, barsEnd, mapEnd]);
+  const mapEnd = wide ? size.height - bottom - LEGEND - 8 : (rest === 'down' ? floor : low) - LEGEND;
+  const box = useMemo(() => (size.width && barsEnd ? screenBox(BATTLES, { width: size.width - panelW, height: size.height, top: barsEnd, bottom: mapEnd - PIN_ROOM }) : undefined),
+    [size.width, size.height, barsEnd, mapEnd, panelW]);
   const pins = useMemo(() => stopPins(BATTLES, stop), [stop]);
   const matches = useMemo(() => searchBattles(BATTLES, query), [query]);
   const foundPlaces = useMemo(() => {
@@ -125,6 +129,8 @@ export default function AtlasScreen() {
   const unplaced = stop !== 'undated' && battles.every(battle => !battle.place);
   const pickStop = (to: AtlasStop) => { setStop(to); setFound(undefined); };
   const spots = useRef(new Map<string, number>());
+  const panel = useRef<ComponentRef<typeof ScrollView>>(null);
+  useOnChange([spot], () => { if (wide && spot) panel.current?.scrollTo({ y: Math.max(0, spot.y - 12), animated: true }); });
   const find = (to: AtlasStop, here: AppBattle[]) => {
     setQuery('');
     setStop(to);
@@ -147,19 +153,8 @@ export default function AtlasScreen() {
     if (at) findPlaces([at.place!.name]);
     else if (to !== undefined) pickStop(to);
   });
-  return (
-    <View style={{ flex: 1, backgroundColor: palette.paper, overflow: 'hidden' }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-      {box && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
-        <BattleMap places={lookedUp} box={box} room={{ top: barsEnd, bottom: mapEnd }} palette={palette} onPin={findPlaces} />
-      </View>}
-      {barsEnd > 0 && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: mapEnd }}>
-        <Legend palette={palette} />
-      </View>}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: palette.paper }} onLayout={event => setBarsEnd(Math.round(event.nativeEvent.layout.height))}>
-        <TopBar pinned back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
-      </View>
-      {size.height > 0 && barsEnd > 0 && (
-        <DrawerSheet low={low} high={barsEnd} floor={floor} bottom={bottom} raised={query.trim() !== ''} keep={spot} onRest={setRest} palette={palette}>
+  const list = (
+    <>
           {query.trim() ? (
             matches.length || foundPlaces.length || foundYear
               ? <View style={{ gap: 6 }}>
@@ -186,8 +181,32 @@ export default function AtlasScreen() {
               : battles.some(battle => !battle.place) && <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{`«${NO_PLACE}»: لم يعيّن كتاب موضعها، فلا دبوس لها`}</Text>}
             {battles.map(battle => <AtlasBattle key={battle.slug} battle={battle} here={!!shown?.slugs.includes(battle.slug)} onSpot={y => { spots.current.set(battle.slug, y); if (battle === firstFound) setSpot({ y: battle === battles[0] ? 0 : y }); }} palette={palette} />)}
           </>}
+    </>
+  );
+  return (
+    <View style={{ flex: 1, backgroundColor: palette.paper, overflow: 'hidden' }} onLayout={event => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
+      {box && <View style={{ position: 'absolute', top: 0, left: 0, right: panelW, bottom: 0, overflow: 'hidden' }}>
+        <BattleMap places={lookedUp} box={box} room={{ top: barsEnd, bottom: mapEnd }} palette={palette} onPin={findPlaces} />
+      </View>}
+      {barsEnd > 0 && <View pointerEvents="none" style={wide
+        ? { position: 'absolute', left: 0, right: panelW, bottom: bottom + 8 }
+        : { position: 'absolute', left: 0, right: 0, top: mapEnd }}>
+        <Legend palette={palette} />
+      </View>}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: palette.paper }} onLayout={event => setBarsEnd(Math.round(event.nativeEvent.layout.height))}>
+        <TopBar pinned back={back} search={{ value: query, onChangeText: setQuery, placeholder: 'ابحث في الغزوات والمعارك', label: 'ابحث في الغزوات والمعارك' }} />
+      </View>
+      {size.height > 0 && barsEnd > 0 && (wide ? (
+        <View style={{ position: 'absolute', right: 0, top: barsEnd, bottom: 0, width: panelW, backgroundColor: palette.card, borderLeftWidth: 1, borderColor: palette.rule }}>
+          <ScrollView ref={panel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: bottom + 12, gap: 12 }}>
+            {list}
+          </ScrollView>
+        </View>
+      ) : (
+        <DrawerSheet low={low} high={barsEnd} floor={floor} bottom={bottom} raised={query.trim() !== ''} keep={spot} onRest={setRest} palette={palette}>
+          {list}
         </DrawerSheet>
-      )}
+      ))}
     </View>
   );
 }

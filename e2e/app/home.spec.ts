@@ -1,6 +1,7 @@
-import { drag, expect, longPress, middle, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
+import { drag, expect, innerHeight, longPress, middle, mushafAt, onScreen, open, readerPage, reciteBarsHidden, returningUser, stored, test, wheelToEnd, type Seed } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { surahName as S } from '../../shared/quran/surahNames';
+import { num } from '../../shared/quran/arabicNumber';
 import * as adhan from 'adhan';
 import { DEFAULT_PRAYER_SETTINGS, prayerDay, type Adhan } from '../../shared/prayer';
 import { ABOUT_INTRO, ATTRIBUTIONS_INTRO } from '../../shared/infoPages';
@@ -11,6 +12,7 @@ import corpus from '../../shared/quran/quranText/corpus';
 import { dailyPair } from '../../shared/dailyPick';
 import { compareMatrixOnly } from '../../shared/quran/compareViews';
 import type { StoredCards } from '../../shared/quran/compareCards';
+import { CARD_CAP_SHARE } from '../../shared/homeFeed';
 
 test.describe('a new user', () => {
   test('home shows the few buttons, the reading card with the date, and the feed', async ({ page }) => {
@@ -210,8 +212,8 @@ test.describe('a new user', () => {
     });
   });
 
-  // What is saved during a visit comes into the feed in it, below the screen edge, and nothing the reader sees moves (owner, 2026-12-12).
-  test('an ayah saved in the mushaf comes into the feed below the screen, and the cards on screen stay where they were', async ({ page }) => {
+  // A save only joins the pool the feed is drawn from; no card is put into the feed for it (owner, 2026-12-18).
+  test('an ayah saved in the mushaf adds no card to the feed of this visit, and the cards on screen stay where they were', async ({ page }) => {
     await open(page, '/');
     const saved = page.getByRole('heading', { name: 'من المحفوظات', exact: true });
     await page.mouse.move(220, 500);
@@ -237,10 +239,9 @@ test.describe('a new user', () => {
     await page.getByRole('button', { name: 'احفظ الآية', exact: true }).click();
     await page.goBack();
     await page.getByRole('tab', { name: 'الرئيسية', exact: true }).click();
-    await expect(saved).toHaveCount(1);
     expect(await onScreenHeads()).toEqual(before);
-    expect((await saved.boundingBox())!.y).toBeGreaterThan(height);
-    await expect(page.getByText(`${S(1)} ٢`, { exact: true })).toBeAttached();
+    await page.mouse.wheel(0, 3000);
+    await expect(saved).toHaveCount(0);
   });
 
   test('the home buttons open their pages', async ({ page }) => {
@@ -295,6 +296,42 @@ test.describe('a new user', () => {
     });
   });
 
+  // Owner, 2026-12-18: every card stays within its cap. The battles card drew the whole sira map in a tall box, so the
+  // cap cut it at Mecca and hid the battles under it (owner's phone, 2026-12-19).
+  test.describe('with the sira picked', () => {
+    test.use({ seed: { interests: '["sira"]', 'interests-surprise': '0' } });
+
+    test('the battles card fits its cap and shows its first battle', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByRole('heading', { name: 'من الغزوات والمعارك', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+      await card.scrollIntoViewIfNeeded();
+      expect(await innerHeight(card)).toBeLessThanOrEqual(Math.round(page.viewportSize()!.height * CARD_CAP_SHARE));
+      const row = card.getByRole('link', { name: /^افتح / }).first();
+      const [box, rowBox] = [(await card.boundingBox())!, (await row.boundingBox())!];
+      expect(rowBox.y + rowBox.height).toBeLessThanOrEqual(box.y + box.height);
+    });
+
+    // Owner picked «أ» (2026-12-19): the story's name and year sit in the head's one line, so the card opens on the hadith.
+    test('a sira story card names the story and its year in the head and opens on the hadith', async ({ page }) => {
+      await open(page, '/');
+      await page.mouse.move(380, 500);
+      const head = page.getByRole('heading', { name: 'من قصص السيرة', exact: true }).first();
+      await expect(async () => {
+        await page.mouse.wheel(0, 1500);
+        await expect(head).toBeAttached({ timeout: 1000 });
+      }).toPass({ timeout: 30_000 });
+      await expect(head.locator('xpath=following-sibling::*[1]')).toHaveText(/^[^·]+( · (سنة \S+ للهجرة|قبل الهجرة))?$/);
+      const card = head.locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+      await expect(card.getByText('السنة', { exact: true })).toHaveCount(0);
+    });
+  });
+
   test.describe('with hadith picked', () => {
     test.use({ seed: { interests: '["hadith"]', 'interests-surprise': '0' } });
 
@@ -302,7 +339,7 @@ test.describe('a new user', () => {
     test('a tap anywhere on a Forty card opens the hadith', async ({ page }) => {
       await open(page, '/');
       await page.mouse.move(380, 500);
-      const head = page.getByRole('heading', { name: 'من الحديث', exact: true }).first();
+      const head = page.getByRole('heading', { name: 'من الأربعين النووية', exact: true }).first();
       await expect(async () => {
         await page.mouse.wheel(0, 1500);
         await expect(head).toBeAttached({ timeout: 1000 });
@@ -751,7 +788,7 @@ test.describe('a returning user', () => {
 
   // The first saved card comes after two batches of the feed (hasSavedCard in shared/feedSeen.ts), so the test scrolls to
   // the end for each batch rather than a screen at a time.
-  test('a saved ayah comes up in the feed as its mushaf lines', async ({ page }) => {
+  test('a saved ayah comes up in the feed as that ayah alone', async ({ page }) => {
     await open(page, '/');
     const saved = page.getByRole('heading', { name: 'من المحفوظات', exact: true });
     await expect(async () => {
@@ -759,6 +796,11 @@ test.describe('a returning user', () => {
       await expect(saved).toBeAttached({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
     await expect(page.getByText(`${S(2)} ٢٥٥`, { exact: true }).first()).toBeAttached();
+    const card = saved.first().locator('xpath=ancestor::div[.//*[@data-testid="feed-card"]][1]').getByTestId('feed-card');
+    // Only the saved ayah, not the mushaf lines around it: al-Baqarah 254 and 256 share 255's lines on the page.
+    await expect(card).toContainText(num(255));
+    await expect(card).not.toContainText(num(254));
+    await expect(card).not.toContainText(num(256));
   });
 
   test('a remembered ayah stays on screen lit, and its mark is removed (owner 2026-12-14)', async ({ page }) => {

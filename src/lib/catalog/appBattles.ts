@@ -3,11 +3,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { AppBattle, AppCite, AppCited, AppMomentBattle, AppPersonLink, AppReading } from '@shared/battles/battle';
 import { KIND_NAMES } from '@shared/battles/battle';
-import { bukhariPlaces, type RosterPlace } from '@shared/battles/roster';
 import { appPlaces } from './appPlaces';
 import type { Catalog, Cited } from './types';
 import { legacyUnreviewed } from './types';
 import { loadIdentities } from './identity';
+import { badrPlaces } from './badr';
+import { battleRosters, withDatabase } from '../model/buildDatabase';
 
 type Citation = { volume?: string; pageReference?: string; excerptArabic?: string; extractionUrl?: string; sourceSlug?: string; passageAnchor?: string;
   /** The edition's volume, from the account the batch read (batchClaims): see citationVolume. */
@@ -87,20 +88,7 @@ export function citing(claims: Map<string, Claim>) {
   return { refs, cited };
 }
 
-/**
- * Where al-Bukhari names each person in «تسمية من سُمّي من أهل بدر», read from our edition: the battle rosters keep his
- * order inside each letter (owner, 2026-12-04; docs/release-plan.md).
- */
-export function badrPlaces(others: readonly { slug: string; name: string }[] = [], edition = 'data/hadith/sahih/bukhari.json', people = 'shared/data/tarajim/people.json'): Record<string, RosterPlace> {
-  const { kitabs } = JSON.parse(readFileSync(edition, 'utf8')) as { kitabs: { said?: string[] }[] };
-  const chapter = kitabs.flatMap(kitab => kitab.said ?? []).find(text => text.includes('حُرُوفِ الْمُعْجَمِ') && text.includes('بِلَالُ بْنُ رَبَاحٍ'));
-  if (!chapter) throw new Error(`al-Bukhari's names of the people of Badr are not in ${edition}`);
-  const entries = JSON.parse(readFileSync(people, 'utf8')) as { slug: string; name: string; nasab?: string[] }[];
-  const known = new Set(entries.map(entry => entry.slug));
-  return bukhariPlaces(chapter, [...entries, ...others.filter(other => !known.has(other.slug))]);
-}
-
-export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()])): AppBattle[] {
+export function appBattles(catalog: Catalog, claims = batchClaims(), identities = loadIdentities(), badr = badrPlaces([...identities.values()]), rosters = withDatabase(catalog, battleRosters)): AppBattle[] {
   const link = (slug: string): AppPersonLink => ({ slug, name: identities.get(slug)?.name ?? slug });
   const named = (slug: string): AppPersonLink => ({ ...link(slug), ...(badr[slug] ? { bukhari: badr[slug] } : {}) });
   const { cited, refs } = citing(claims);
@@ -108,8 +96,15 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
   return catalog.battles
     .map(battle => {
       const fields = battle.fields ?? {};
-      const place = battle.place ? places[battle.place] : undefined;
+      const pinned = battle.place && places[battle.place.value];
+      const tie = battle.place ? refs(battle.place.claims) : [];
+      const place = pinned ? { ...pinned, refs: [...tie, ...pinned.refs], tied: tie.length > 0 } : undefined;
+      const roster = rosters.get(battle.slug) ?? new Set<string>();
       const muslims = battle.participants.filter(p => p.isMuslim && (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN');
+      const martyred = new Set(muslims.filter(p => p.claims !== legacyUnreviewed && p.status?.includes('MARTYRED')).map(p => p.person));
+      const inFile = new Set(battle.participants.filter(p => (p.relation ?? 'PARTICIPATED_IN') === 'PARTICIPATED_IN').map(p => p.person));
+      const fromModel = [...roster].filter(person => !inFile.has(person)).sort((a, b) => link(a).name.localeCompare(link(b).name, 'ar'));
+      const present = [...muslims.map(p => p.person).filter(person => roster.has(person)), ...fromModel].filter(person => !martyred.has(person));
       return {
         slug: battle.slug,
         name: battle.name,
@@ -117,7 +112,6 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
         // غزوة, سرية or معركة is our grouping of the catalog's rows, so it shows with or without a quote.
         kind: fields.engagement && { value: KIND_NAMES[fields.engagement.value], refs: refs(fields.engagement.claims) },
         year: cited(fields.hijriYear),
-        location: cited(fields.location),
         place,
         counts: {
           muslims: cited(fields.muslimForceCount),
@@ -134,8 +128,8 @@ export function appBattles(catalog: Catalog, claims = batchClaims(), identities 
           url: moment.source.url,
           people: moment.people.map(link),
         })),
-        martyrs: muslims.filter(p => p.status?.includes('MARTYRED')).map(p => named(p.person)),
-        present: muslims.filter(p => !p.status?.includes('MARTYRED')).map(p => named(p.person)),
+        martyrs: [...martyred].map(named),
+        present: present.map(named),
       };
     })
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'ar'))

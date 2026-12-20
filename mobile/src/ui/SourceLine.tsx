@@ -84,7 +84,7 @@ function Cited({ quote, onClose, palette }: { quote: Quote; onClose: () => void;
       {said ?? (quote.text ? <Text style={QUOTE(palette)}>{`«${quote.text}»`}</Text> : null)}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <ExternalLink url={quote.url} color={palette.ink} size={14} style={{ textAlign: 'right', paddingVertical: 4 }}>{quote.cite}</ExternalLink>
-        {quote.read && <OpenInBook book={quote.read.book} printed={quote.read.printed} onClose={onClose} palette={palette} />}
+        {quote.read && <OpenInBook book={quote.read.book} printed={quote.read.printed} words={quote.read.words} onClose={onClose} palette={palette} />}
       </View>
     </View>
   );

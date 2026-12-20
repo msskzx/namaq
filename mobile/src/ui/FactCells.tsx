@@ -6,10 +6,10 @@ import type { Palette } from '@/lib/theme';
 export type Reading = { value: string; note?: string };
 export type FactCell = { key: string; Icon?: LucideIcon; label: string; readings: Reading[]; content?: React.ReactNode };
 
-export default function FactCells({ cells, palette, open = false }: { cells: FactCell[]; palette: Palette; open?: boolean }) {
+export default function FactCells({ cells, palette, open = false, top = true, bottom = true }: { cells: FactCell[]; palette: Palette; open?: boolean; top?: boolean; bottom?: boolean }) {
   if (!cells.length) return null;
   return (
-    <View style={{ flexDirection: 'row', borderTopWidth: open ? 0 : 1, borderBottomWidth: open ? 0 : 1, borderColor: `${palette.rule}66` }}>
+    <View style={{ flexDirection: 'row', borderTopWidth: open || !top ? 0 : 1, borderBottomWidth: open || !bottom ? 0 : 1, borderColor: `${palette.rule}66` }}>
       {cells.map((cell, i) => (
         <View key={cell.key} style={{ flex: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center', gap: 6,
           borderRightWidth: i ? 1 : 0, borderColor: `${palette.rule}66` }}>

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { appBattles, appMoments, batchClaims, citeOf } from './appBattles';
+import { legacyUnreviewed } from './types';
 import { appPlaces } from './appPlaces';
 import { loadCatalog } from './loadCatalog';
 
@@ -24,8 +25,8 @@ describe('the app battles', () => {
   it('shows a value only with its quotes, and leaves out one whose evidence is owed', () => {
     expect(badr.counts.muslims).toMatchObject({ value: 313 });
     expect(badr.counts.muslims!.refs[0]).toMatchObject({ cite: 'سير أعلام النبلاء، السيرة ١، ص ٣٢٥' });
-    expect(badr.location).toBeUndefined();
-    const values = built.flatMap(battle => [battle.year, battle.location, ...Object.values(battle.counts)]);
+    expect(built.find(battle => battle.slug === 'ajnadayn')!.year).toBeUndefined();
+    const values = built.flatMap(battle => [battle.year, ...Object.values(battle.counts)]);
     expect(values.every(value => value === undefined || value.refs.length > 0)).toBe(true);
   });
 
@@ -49,6 +50,25 @@ describe('the app battles', () => {
   it('lists the martyrs apart from the others present', () => {
     expect(badr.martyrs.length).toBeGreaterThan(0);
     expect(badr.present.some(person => badr.martyrs.some(martyr => martyr.slug === person.slug))).toBe(false);
+  });
+
+  it("counts al-Bukhari's names of the people of Badr as a source, but not over a cited absence", () => {
+    const roster = [...badr.present, ...badr.martyrs].map(person => person.slug);
+    expect(roster).toContain('umar-ibn-al-khattab');
+    expect(roster).not.toContain('uthman-ibn-affan');
+  });
+
+  it('keeps a disputed attendance off the roster', () => {
+    const roster = (slug: string) => built.find(battle => battle.slug === slug)!.present.map(person => person.slug);
+    expect(roster('ajnadayn')).not.toContain('ikrimah-ibn-abi-jahl');
+    expect(roster('yarmuk')).not.toContain('ikrimah-ibn-abi-jahl');
+  });
+
+  it("adds a name the model's quotes place at a battle, and drops one owed a quote", () => {
+    const legacy = catalog.battles.flatMap(battle => battle.participants.filter(p => p.claims === legacyUnreviewed && p.isMuslim).map(p => ({ battle: battle.slug, person: p.person })))[0];
+    const roster = (rosters: Map<string, Set<string>>) => appBattles(catalog, undefined, undefined, undefined, rosters).find(battle => battle.slug === legacy.battle)!.present.map(person => person.slug);
+    expect(roster(new Map())).not.toContain(legacy.person);
+    expect(roster(new Map([[legacy.battle, new Set([legacy.person])]]))).toContain(legacy.person);
   });
 
   it('writes a citation the way the app shows it', () => {

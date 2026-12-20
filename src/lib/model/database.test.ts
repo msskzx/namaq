@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { eventSlugs } from '../catalog/loadCatalog';
-import { loadIdentities, loadTitles } from '../catalog/identity';
-import { againstKnown, checkDatabase, knownFailuresFile } from './database';
+import { checkedEntities } from './checkInputs';
+import { againstKnown, checkDatabase, knownFailuresFile, openDatabase, TIE_PREDICATES, type Entities } from './database';
 import { loadModel } from './load';
+import { profilesFromModel } from './profile';
 import type { UnitFile, WorkFolder } from './types';
 
 function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
@@ -25,7 +25,8 @@ function folder(change: (file: UnitFile) => void = () => {}): WorkFolder[] {
   }];
 }
 
-const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), { agents: [{ slug: 'umar' }], events: [], titles: [] });
+const none = { events: [], titles: [], ayat: [], storySources: [], storyPeople: [], storyAyat: [], places: [], eventPlaces: [], eventPeople: [], namedIn: [] };
+const check = (change?: (file: UnitFile) => void) => checkDatabase(folder(change), { ...none, agents: [{ slug: 'umar' }], ayat: ['3:169'] });
 
 describe('the throwaway database', () => {
   it('accepts a unit whose every link names a row', () => {
@@ -84,7 +85,7 @@ describe('the throwaway database', () => {
 
   it('refuses a title no entity holds, and a name read from a mention that is not there', () => {
     const unit = folder((file) => (file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { classified: 'al-farouq', spans: ['s1'] } }));
-    const entities = (titles: string[], mention: string) => ({ agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention } }], events: [], titles });
+    const entities = (titles: string[], mention: string) => ({ ...none, agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention } }], titles });
     expect(checkDatabase(unit, entities(['al-farouq'], 'm1'))).toEqual([]);
     expect(checkDatabase(unit, entities([], 'gone')).toSorted()).toEqual([
       expect.stringMatching(/^agent_name .*: no mention row for unit=u1 mention=gone$/),
@@ -98,9 +99,42 @@ describe('the throwaway database', () => {
       file.assertions[0] = { ...file.assertions[0], predicate: 'title', value: { spans: ['s1'] } };
       file.identifications[0].agent = 'abu-bakr';
     });
-    expect(checkDatabase(unit, { agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention: 'm1' } }, { slug: 'abu-bakr' }], events: [], titles: [] }).toSorted()).toEqual([
+    expect(checkDatabase(unit, { ...none, agents: [{ slug: 'umar', nameFrom: { unit: 'u1', mention: 'm1' } }, { slug: 'abu-bakr' }] }).toSorted()).toEqual([
       'agent_name agent=umar unit=u1 mention=m1: the mention is not identified as umar',
       expect.stringMatching(/^title_holding .*: NOT NULL constraint failed: title_holding.title$/),
+    ]);
+  });
+
+  it('refuses a tie to an ayah the mushaf does not have, from a model assertion or a catalog event', () => {
+    const tie = (ayah: string) => (file: UnitFile) => (file.assertions[0] = { ...file.assertions[0], predicate: 'REVEALED_ABOUT', value: { classified: ayah, spans: ['s1'] } });
+    expect(check(tie('3:169'))).toEqual([]);
+    expect(check(tie('3:201'))).toEqual(['assertion_ayah unit=u1 assertion=a1 ayah=3:201: no ayah row for ayah=3:201']);
+    expect(checkDatabase(folder(), { ...none, agents: [{ slug: 'umar' }], events: ['badr'], ayat: ['8:1'], storyAyat: [{ event: 'badr', kind: 'REVEALED_ABOUT' as const, ayah: '8:1', source: 's' }, { event: 'badr', kind: 'REVEALED_ABOUT' as const, ayah: '8:76', source: 's' }] }))
+      .toEqual(['story_ayah event=badr kind=REVEALED_ABOUT ayah=8:76 source=s: no ayah row for ayah=8:76']);
+  });
+
+  it('refuses a battle naming no place record, a battle or story naming no person record, a role that is no participation relation, and the same person twice', () => {
+    const notARelation = 'BYSTANDER' as never;
+    const entities: Entities = {
+      ...none,
+      agents: [{ slug: 'umar' }],
+      events: ['badr', 'hijrah'],
+      places: ['badr-wells'],
+      eventPlaces: [{ event: 'badr', place: 'badr-wells' }, { event: 'badr', place: 'nowhere' }],
+      eventPeople: [
+        { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN', sourced: true },
+        { event: 'badr', agent: 'nobody', role: 'PARTICIPATED_IN', sourced: true },
+        { event: 'hijrah', agent: 'someone', role: 'STORY', sourced: true },
+        { event: 'badr', agent: 'umar', role: notARelation, sourced: true },
+        { event: 'badr', agent: 'umar', role: 'PARTICIPATED_IN', sourced: true },
+      ],
+    };
+    expect(checkDatabase(folder(), entities).toSorted()).toEqual([
+      'event_person event=badr agent=nobody role=PARTICIPATED_IN sourced=1: no agent row for agent=nobody',
+      "event_person event=badr agent=umar role=BYSTANDER sourced=1: CHECK constraint failed: role IN ('PARTICIPATED_IN', 'ABSENT_FROM', 'STORY')",
+      'event_person event=badr agent=umar role=PARTICIPATED_IN sourced=1: UNIQUE constraint failed: event_person.event, event_person.agent, event_person.role',
+      'event_person event=hijrah agent=someone role=STORY sourced=1: no agent row for agent=someone',
+      'event_place event=badr place=nowhere: no place row for place=nowhere',
     ]);
   });
 
@@ -116,6 +150,68 @@ describe('the throwaway database', () => {
   });
 });
 
+describe('the battle roster view', () => {
+  const attended = (status: 'PROPOSED' | 'DISPUTED') => folder(file => {
+    file.mentions.push({ id: 'm2', parent: 's1', exact: 'بدر', occurrence: 1, role: 'REFERENT' });
+    file.identifications.push({ id: 'i2', mention: 'm2', event: 'badr', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });
+    file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'PARTICIPATED_IN', value: { object: 'm2' }, restsOn: ['st1'], status });
+  });
+  const roster = (folders: WorkFolder[], entities: Partial<Entities> = {}) => {
+    const { db, problems } = openDatabase(folders, { ...none, agents: [{ slug: 'umar' }, { slug: 'ali' }, { slug: 'uthman' }], events: ['badr'], ...entities });
+    expect(problems).toEqual([]);
+    const rows = db.prepare('SELECT agent FROM battle_roster ORDER BY agent').all().map(row => (row as { agent: string }).agent);
+    db.close();
+    return rows;
+  };
+
+  it('names whom a model sentence, a cited battle-file entry or a named list places there, and no one owed a source', () => {
+    expect(roster(attended('PROPOSED'), {
+      eventPeople: [{ event: 'badr', agent: 'ali', role: 'PARTICIPATED_IN', sourced: true }, { event: 'badr', agent: 'uthman', role: 'PARTICIPATED_IN', sourced: false }],
+    })).toEqual(['ali', 'umar']);
+    expect(roster(folder(), { namedIn: [{ event: 'badr', agent: 'uthman', source: 'list' }] })).toEqual(['uthman']);
+  });
+
+  it('leaves out a disputed sentence, and anyone a cited entry says was absent', () => {
+    expect(roster(attended('DISPUTED'))).toEqual([]);
+    expect(roster(attended('PROPOSED'), { eventPeople: [{ event: 'badr', agent: 'umar', role: 'ABSENT_FROM', sourced: true }] })).toEqual([]);
+    expect(roster(attended('PROPOSED'), { eventPeople: [{ event: 'badr', agent: 'umar', role: 'ABSENT_FROM', sourced: false }] })).toEqual(['umar']);
+    expect(roster(folder(), { eventPeople: [{ event: 'badr', agent: 'ali', role: 'PARTICIPATED_IN', sourced: true }, { event: 'badr', agent: 'ali', role: 'ABSENT_FROM', sourced: true }] })).toEqual([]);
+  });
+
+  it('refuses a second live reading of one mention, so an ambiguous name never becomes two attendances', () => {
+    const failing = check(file => {
+      file.identifications.push({ id: 'i2', mention: 'm1', agent: 'umar', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' });
+      file.identifications.push({ id: 'i3', mention: 'm1', agent: 'umar', basis: [{ span: 's1', role: 'NASAB' }], status: 'REJECTED' });
+    });
+    expect(failing.filter(line => line.includes('UNIQUE'))).toEqual(['identification unit=u1 id=i2: UNIQUE constraint failed: identification.unit, identification.mention']);
+  });
+});
+
+describe('the person tie view', () => {
+  const ties = (change: (file: UnitFile) => void) => {
+    const { db, problems } = openDatabase(folder(file => {
+      file.mentions.push({ id: 'm2', parent: 's1', exact: 'رَسُولِ اللَّهِ', occurrence: 1, role: 'REFERENT' });
+      file.assertions.push({ id: 'a2', subject: 'm1', predicate: 'MARRIED', value: { object: 'm2' }, restsOn: ['st1'], status: 'PROPOSED' });
+      change(file);
+    }), { ...none, agents: [{ slug: 'umar' }, { slug: 'prophet-muhammad' }, { slug: 'ali' }] });
+    expect(problems).toEqual([]);
+    const rows = db.prepare('SELECT assertion, predicate, subject, object FROM person_tie').all();
+    db.close();
+    return rows.map(row => ({ ...row }));
+  };
+
+  it('reads «رسول الله» no identification names as the Prophet ﷺ, as the person pages do', () => {
+    expect(ties(() => {})).toEqual([{ assertion: 'a2', predicate: 'MARRIED', subject: 'umar', object: 'prophet-muhammad' }]);
+  });
+
+  it('follows an identification over the standing name, and drops a rejected reading or a rejected tie', () => {
+    expect(ties(file => file.identifications.push({ id: 'i2', mention: 'm2', agent: 'ali', basis: [{ span: 's1', role: 'NASAB' }], status: 'PROPOSED' })))
+      .toEqual([{ assertion: 'a2', predicate: 'MARRIED', subject: 'umar', object: 'ali' }]);
+    expect(ties(file => file.identifications.push({ id: 'i2', mention: 'm2', agent: 'ali', basis: [{ span: 's1', role: 'NASAB' }], status: 'REJECTED' }))).toEqual([]);
+    expect(ties(file => { file.assertions[1].status = 'REJECTED'; })).toEqual([]);
+  });
+});
+
 describe('the known failures', () => {
   it('counts a repeated line once for each time it fails', () => {
     expect(againstKnown(['a', 'a'], ['a'])).toEqual({ fresh: ['a'], fixed: [] });
@@ -125,8 +221,20 @@ describe('the known failures', () => {
 
 describe('the repo data', () => {
   it('fails only the rows the known list holds, and the list holds no fixed row', async () => {
-    const failing = checkDatabase(loadModel('.'), { agents: loadIdentities().values(), events: await eventSlugs(), titles: loadTitles().keys() });
+    const failing = checkDatabase(loadModel('.'), await checkedEntities());
     const known = JSON.parse(readFileSync(knownFailuresFile, 'utf8')) as string[];
     expect(againstKnown(failing, known)).toEqual({ fresh: [], fixed: [] });
   });
+
+  it('holds the same person ties the profiles read, each from the same assertion', async () => {
+    const folders = loadModel('.');
+    const stated = [...profilesFromModel(folders, '.').entries()].flatMap(([subject, entries]) => entries
+      .filter(entry => (TIE_PREDICATES as readonly string[]).includes(entry.predicate) && entry.object)
+      .map(entry => `${entry.unit}#${entry.assertionId} ${entry.predicate} ${subject} ${entry.object}`));
+    const { db } = openDatabase(folders, await checkedEntities());
+    const rows = db.prepare('SELECT unit, assertion, predicate, subject, object FROM person_tie').all() as Record<string, string>[];
+    db.close();
+    expect(stated.length).toBeGreaterThan(0);
+    expect(rows.map(row => `${row.unit}#${row.assertion} ${row.predicate} ${row.subject} ${row.object}`).sort()).toEqual(stated.sort());
+  }, 60_000);
 });

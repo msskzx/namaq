@@ -11,8 +11,8 @@ import { MARK_MODE_NAMES } from '@shared/quran/wordMatch';
 import { interestsAsked } from '@shared/interests';
 import { GestureSettings } from './ReaderSheets';
 import { around, besideLayout, cardTints, haptics, hintsSeen, markMode, mushafSpread, penRule, themeChoice } from '@/lib/settings';
-import { isTablet } from '@/ui/column';
 import Toggle from '@/ui/Toggle';
+import { isTablet } from '@/ui/column';
 import { MemorizedSetting } from './Memorized';
 import { InterestsSetting } from './Interests';
 import { PEN_NAMES, PenSetting } from './recite/PenSetting';
@@ -26,8 +26,10 @@ export function MushafSettings({ palette }: { palette: Palette }) {
   const [spread] = mushafSpread.use();
   const [beside] = besideLayout.use();
   const [pen] = penRule.use();
+  const { width, height } = useWindowDimensions();
+  const tablet = isTablet(width, height);
   const lookLabel = `${THEME_TILES.find(tile => tile.key === currentTile(theme, tints))?.ar ?? ''} · ${MARK_MODE_NAMES[marks].ar}`;
-  const mushafLabel = [spread ? 'صفحتان حين يُمال الجهاز' : 'صفحة واحدة', beside ? 'المقارنة جنبًا إلى جنب' : 'المقارنة بعضها تحت بعض'].join(' · ');
+  const mushafLabel = [...(tablet ? [spread ? 'صفحتان حين يُمال الجهاز' : 'صفحة واحدة'] : []), beside ? 'المقارنة جنبًا إلى جنب' : 'المقارنة بعضها تحت بعض'].join(' · ');
   return (
     <>
       <SettingRow Icon={PaletteIcon} title="المظهر" value={lookLabel} palette={palette}>
@@ -41,7 +43,7 @@ export function MushafSettings({ palette }: { palette: Palette }) {
         <View style={{ gap: 12, paddingBottom: 8 }}>
           <AroundSetting palette={palette} />
           <BesideSetting palette={palette} />
-          <SpreadSetting palette={palette} />
+          {tablet ? <SpreadSetting palette={palette} /> : null}
         </View>
       </SettingRow>
       <SettingRow Icon={Hand} title="اللمسات في المصحف" value="القراءة والتسميع" palette={palette}>
@@ -105,11 +107,9 @@ function BesideSetting({ palette }: { palette: Palette }) {
 
 function SpreadSetting({ palette }: { palette: Palette }) {
   const [on, setOn] = mushafSpread.use();
-  const { width, height } = useWindowDimensions();
-  if (!isTablet(width, height)) return null;
   return (
     <View style={{ gap: 2 }}>
-      <Toggle on={on} onChange={setOn} label="صفحتان متقابلتان في المصحف" palette={palette} />
+      <Toggle on={on} onChange={setOn} label="صفحتان متقابلتان في المصحف والكتب" palette={palette} />
       <Text style={{ color: palette.muted, fontSize: 13 }}>حين يُمال الجهاز، كالمصحف المطبوع. وإن أُوقفت فصفحة واحدة.</Text>
     </View>
   );

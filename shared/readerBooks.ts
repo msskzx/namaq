@@ -1,7 +1,7 @@
 import { num } from './quran/arabicNumber';
 import type { UkbariData } from './quran/irab';
 import type { KashshafData } from './quran/kashshaf';
-import type { BookEntry, PageBreak, ReaderBookId } from './bookReader';
+import { aimWords, type BookEntry, type PageBreak, type ReaderBookId } from './bookReader';
 
 // see docs/plans/book-reader.md
 export const READER_BOOKS: ReaderBookId[] = ['sadi', 'ukbari', 'kashshaf', 'iskafi', 'kirmani', 'zubayr', 'siyar'];
@@ -27,9 +27,9 @@ export const quranpediaPage = (book: ReaderBookId, part: number, page: number) =
   SHAMELA[book] ? `https://shamela.ws/book/${SHAMELA[book]}` : `https://quranpedia.net/book/${QURANPEDIA[book]}/${part}/${page}`;
 
 const CITED: Record<string, ReaderBookId> = { K: 'kirmani', I: 'iskafi', G: 'zubayr' };
-export function citationInBook(citation: { id: string; locator: string }): { book: ReaderBookId; printed: string } | null {
+export function citationInBook(citation: { id: string; locator: string; quote?: string }): { book: ReaderBookId; printed: string; words?: string } | null {
   const book = CITED[citation.id[0]];
   const page = citation.locator.match(/ص\s*(\d+)/);
-  return book && page ? { book, printed: `${citation.locator.match(/ج\s*(\d+)/)?.[1] ?? 1}:${page[1]}` } : null;
+  return book && page ? { book, printed: `${citation.locator.match(/ج\s*(\d+)/)?.[1] ?? 1}:${page[1]}`, ...(citation.quote && { words: aimWords(citation.quote) }) } : null;
 }
 export const pageName = (book: ReaderBookId, part: number, page: number) => (book === 'kashshaf' ? `${num(part)}/${num(page)}` : book === 'siyar' ? `${siyarVolumeName(part)}، ص ${num(page)}` : `ص ${num(page)}`);

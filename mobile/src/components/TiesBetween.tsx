@@ -58,7 +58,7 @@ export function TiesBetween({ picked }: { picked: string[] }) {
   const root = [...picked].sort((a, b) => steps.filter(st => st.from === b || st.to === b).length - steps.filter(st => st.from === a || st.to === a).length || (GRAPH.ties.get(b)?.length ?? 0) - (GRAPH.ties.get(a)?.length ?? 0) || a.localeCompare(b))[0];
   const focus = (lit.length === 1 ? drawn.includes(lit[0]) : steps.some(step => lit.includes(step.from) && lit.includes(step.to))) ? lit : [];
   const one = focus.length === 1 && GRAPH.nodes.get(focus[0])!.inApp ? focus[0] : undefined;
-  const drawW = Math.min(width - 2 * PAGE_GUTTER, 480);
+  const drawW = width - 2 * PAGE_GUTTER;
   const plain = (slug: string) => sentenceName(GRAPH.nodes.get(slug)!);
   const clauses = steps.map(step => stepClause(GRAPH, step, sentenceName));
   return (

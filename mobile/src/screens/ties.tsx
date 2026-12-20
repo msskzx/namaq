@@ -18,9 +18,10 @@ import { PAGE_GUTTER, usePalette } from '@/lib/theme';
 import { useTabBarSpace } from '@/ui/tabBarSpace';
 import { goTo, openPerson, openBattle } from '@/lib/ways';
 import { battleOf } from '@/lib/battles';
-import { findPerson, GRAPH, ofName, personName, sentenceName, titleLabel, unvowelled } from '@/lib/tarajim';
+import { findPerson, GRAPH, ofName, personName, sentenceName, unvowelled } from '@/lib/tarajim';
 import TiesRing, { TieSheet, tiesOf } from '@/components/TiesRing';
 import { Credit } from '@/components/Credit';
+import NameChips from '@/components/tarajim/NameChips';
 import PersonPickerSheet from '@/components/PersonPickerSheet';
 import { TiesBetween, openingPeople } from '@/components/TiesBetween';
 
@@ -43,7 +44,7 @@ export default function TiesScreen() {
   const back = () => (at && trail.length > 1 ? walk(trail.slice(0, -1)) : router.canGoBack() ? router.back() : goTo('/tarajim'));
   const go = (to: string) => walk([...trail, to]);
   const name = (s: string) => personName(GRAPH.nodes.get(s)!);
-  const drawW = Math.min(width - 2 * PAGE_GUTTER, 480);
+  const drawW = width - 2 * PAGE_GUTTER;
   const battles = person ? [...new Map(person.battles.map(b => [b.slug, b])).values()] : [];
 
   return (
@@ -84,12 +85,7 @@ export default function TiesScreen() {
         </>}
         {person.titles.length > 0 && <>
           <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'right' }}>{person.sex === 'FEMALE' ? 'ألقابها وأوصافها' : 'ألقابه وأوصافه'}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {person.titles.map(title => (
-              <Chip key={title.title} label={titleLabel(title)} on={false} palette={palette}
-                onPress={title.shared ? () => goTo({ pathname: '/people', params: { title: title.title, at: String(Date.now()) } }) : undefined} />
-            ))}
-          </View>
+          <NameChips person={person} linked titlesOnly palette={palette} />
         </>}
         {groups.length === 0 && <Text style={{ color: palette.muted, fontSize: 15, textAlign: 'right' }}>لا صلات مذكورة في الترجمة.</Text>}
         <Credit facts={groups.flatMap(g => g.ties.map(tie => tie.link))} palette={palette} />

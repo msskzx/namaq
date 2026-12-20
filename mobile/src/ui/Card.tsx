@@ -1,7 +1,8 @@
 import { useContext, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { View, useWindowDimensions, type AccessibilityRole, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { CARD_CAP_SHARE } from '@shared/homeFeed';
-import { CARD, PAGE_GUTTER, type Palette } from '@/lib/theme';
+import { type Palette } from '@/lib/theme';
+import { cardLook } from '@/ui/cardLook';
 import { Tap } from '@/ui/Tap';
 import MoreMenu, { type MoreItem } from '@/ui/MoreMenu';
 import { SourceSlotContext, type Source } from '@/ui/sourceSlot';
@@ -129,19 +130,7 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     else setLaidOut(count => count + 1);
     onLayout?.(event);
   };
-  const look: ViewStyle = nested ? {
-    borderTopWidth: atTop ? 0 : 1, borderColor: palette.rule, gap,
-    ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
-    ...(clip ? { overflow: 'hidden' } : null),
-  } : bleed ? {
-    marginHorizontal: -PAGE_GUTTER, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.rule, backgroundColor: palette.card, gap,
-    paddingVertical: padTop, paddingHorizontal: (typeof pad === 'number' ? pad : pad[1]) > 0 ? PAGE_GUTTER : 0,
-    ...(clip ? { overflow: 'hidden' } : null),
-  } : {
-    ...CARD, borderWidth: 1, borderColor: picked ? palette.ink : outline ?? palette.rule, backgroundColor: outline ? 'transparent' : palette.card, gap,
-    ...(typeof pad === 'number' ? { padding: pad } : { paddingVertical: pad[0], paddingHorizontal: pad[1] }),
-    ...(spine ? { borderStartWidth: 5 } : null), ...(dashed ? { borderStyle: 'dashed' } : null), ...(clip ? { overflow: 'hidden' } : null),
-  };
+  const look = cardLook(palette, { nested, bleed, atTop, pad, gap, spine, picked, dashed, outline, faded, clip });
   const a11y = { accessibilityRole, accessibilityLabel, accessibilityHint, accessibilityState, onLayout: laid, testID: testID ?? (nested ? 'inner-card' : 'card') };
   const both = (view: ComponentRef<typeof View> | null) => {
     own.current = view;
@@ -149,10 +138,10 @@ export default function Card({ palette, pad = CARD_PAD, gap, spine = false, pick
     else if (ref) ref.current = view;
   };
   const inner = <InsideCard.Provider value><OuterCardContext.Provider value={context}>{children}</OuterCardContext.Provider></InsideCard.Provider>;
-  if (!onPress && !onLongPress) return <View ref={both} {...a11y} style={[look, style, { opacity: faded ? 0.55 : 1 }]}>{inner}</View>;
+  if (!onPress && !onLongPress) return <View ref={both} {...a11y} style={[look, style]}>{inner}</View>;
   return (
     <Tap ref={both} {...a11y} accessibilityRole={accessibilityRole ?? 'button'} onPress={onPress} onLongPress={onLongPress}
-      style={({ pressed }) => [look, style, { opacity: (faded ? 0.55 : 1) * (pressed ? 0.75 : 1) }]}>
+      style={({ pressed }) => [look, style, { opacity: pressed ? 0.75 : 1 }]}>
       {inner}
     </Tap>
   );

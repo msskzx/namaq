@@ -12,7 +12,7 @@ import handVowels from './qiraatVowels.json';
 import { trimShared } from './qiraatTrim';
 
 // see docs/plans/quran-qiraat.md
-const VERSION = '2026-12-12';
+const VERSION = '2026-12-19';
 const DATA = join(__dirname, '../../shared/data/quran');
 const OUT = 'shared/data/quran/qiraat.json';
 const REVIEW = process.argv[2] ?? join(tmpdir(), 'qiraat-review.md');

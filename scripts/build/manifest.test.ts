@@ -33,7 +33,7 @@ describe('the built files', () => {
   }, 120_000);
 
   it('counts a data file as read, but not the code a builder loads as it runs', async () => {
-    const place = `data/catalog/places/${readdirSync(join(ROOT, 'data/catalog/places')).find(file => file.endsWith('.ts'))}`;
+    const place = `data/entities/places/${readdirSync(join(ROOT, 'data/entities/places')).find(file => file.endsWith('.ts'))}`;
     const { reads } = await readsOf(() => [place, 'shared/sahih.ts', 'shared/data/quran/surahs.json'].map(path => readFileSync(join(ROOT, path))));
     expect(reads).toEqual([place, 'shared/data/quran/surahs.json']);
   });

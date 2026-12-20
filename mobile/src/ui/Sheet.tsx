@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { OutsideCard } from '@/ui/cardContext';
 import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
-import { COLUMN, PageWidthProvider } from './column';
+import { ALL_ORIENTATIONS, COLUMN, PageWidthProvider } from './column';
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -83,7 +83,7 @@ function Presented({ open, onClose, palette, tall, task, title, onDismiss, child
   return (
     <>
     {open && <CloseOnLeave onClose={onClose} />}
-    <Modal visible={shown} transparent animationType="none" onRequestClose={full ? leaving.ask : onClose} onDismiss={onDismiss} statusBarTranslucent>
+    <Modal visible={shown} transparent animationType="none" supportedOrientations={[...ALL_ORIENTATIONS]} onRequestClose={full ? leaving.ask : onClose} onDismiss={onDismiss} statusBarTranslucent>
       <SourceSlotContext.Provider value={null}>
       <AyahMenuContext.Provider value={null}>
       <GestureHandlerRootView style={{ flex: 1, paddingBottom: keyboard }}>

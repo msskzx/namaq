@@ -60,10 +60,10 @@ export default function BattleView({ battle, inset = false }: { battle: AppBattl
       {battle.place && <BattleMap place={battle.place} />}
       <div className="flex flex-col gap-1.5 p-4">
         <p className="text-lg">{battleLine(battle)}</p>
-        {battle.location && <p className="text-lg">{battle.location.value}</p>}
-        <Refs refs={[battle.kind, battle.year, battle.location].flatMap(value => value?.refs ?? [])} />
+        {battle.place && <p className="text-lg">{battle.place.name}</p>}
+        <Refs refs={[battle.kind, battle.year].flatMap(value => value?.refs ?? [])} />
         {placeRefs(battle).map(refs => <Refs key={refs[0]?.cite} refs={refs} />)}
-        <Readings values={[battle.kind, battle.year, battle.location]} />
+        <Readings values={[battle.kind, battle.year]} />
       </div>
     </CardWithRow>
     <Counts battle={battle} Heading={Heading} />

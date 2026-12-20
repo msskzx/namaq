@@ -6,17 +6,18 @@ the app reads is built from those files. The plan behind this is
 
 **The model** under `data/works/` holds the books' own words cut into spans,
 with mentions, identifications and assertions pointing at them. **Entities**
-under `data/entities/` give each person and title a key and a name.
-**The catalog** under `data/catalog/` still holds battles, events, places and
-the person values not yet moved into the model. **History batches** under
+under `data/entities/` give each person, title, battle, event and place a key;
+the battle, event and place records still carry their catalog values (read by
+`loadCatalog`) until step 5 moves those values into the model. **The catalog**
+under `data/catalog/` keeps utterances and orderings. **History batches** under
 `data/history/` hold source editions and the stored printed pages.
 
 ```mermaid
 flowchart TB
   subgraph authoring["Authored by hand"]
     works["data/works/<br/>spans, mentions, assertions"]
-    entities["data/entities/<br/>people, titles"]
-    catalog["data/catalog/<br/>battles, events, places"]
+    entities["data/entities/<br/>people, titles,<br/>battles, events, places"]
+    catalog["data/catalog/<br/>utterances, orderings"]
     history["data/history/<br/>sources, pages"]
   end
 
@@ -353,14 +354,91 @@ the books name only in passing, such as kin; see docs/person-identity.md, "Not y
 adding that person's record, which waits for data work to resume. `src/lib/model/database.test.ts` runs the same
 check in the tests, so CI runs it with `npm test`.
 
-`model:check` also fails a `REVEALED_ABOUT` or `ABOUT_AYAH` tie whose ayah is not `surah:ayah` of the mushaf (the surah's count in `shared/data/quran/surahs.json`); all 54 ties passed when it was added (2026-12-12).
+**Values with no source** are listed one by one, per family, in `data/unsourced-values.json` (`npm run data:unsourced`,
+`scripts/data/unsourced.ts`; data plan step 2). The families: catalog battle, event and utterance values still marked
+`legacy-unreviewed` (the same values `npm run catalog:ledger` lists; id = subject and path, a list item named by its
+person or slug rather than its position), model assertions with status `LEGACY` (unit and assertion id), and person
+records whose sex has no source (slug). The prophet stories' events (our own annotation, no named source yet) are not
+listed: an event has no source field yet; they get a family once an event can carry a source.
+`scripts/data/unsourced.test.ts` fails when a value is not on the list (give it a source instead) and when a listed value
+got a source without being taken off. Listing ids rather than counting means a new unsourced value cannot hide behind
+one that just got a source. After adding sources, `npm run data:unsourced -- --shrink` takes them off; it refuses while
+any new value is unlisted. On 2026-12-19: 114 battle values, 22 event values, 0 utterance values, 1 LEGACY assertion,
+536 person sex values.
+
+`model:check` also fails a `REVEALED_ABOUT` or `ABOUT_AYAH` tie whose ayah is not `surah:ayah` of the mushaf (the surah's count in `shared/data/quran/surahs.json`); all 54 ties passed when it was added (2026-12-12). Since step 7 `data:check` covers the same rule (`assertion_ayah`), so this copy leaves `model:check` in the next PR that removes its link rules.
+
+**The ayah is an entity** (data plan step 7, 2026-12-19), keyed `surah:ayah`. The database gets one `ayah` row for each
+of the mushaf's 6,236 ayat (`mushafAyat()` in `src/lib/model/checkInputs.ts`, from the ayah counts in
+`shared/data/quran/surahs.json`; no file per ayah, since the key is the whole entity and its text stays in the mushaf
+files). Every tie to an ayah has a foreign key to it: a `REVEALED_ABOUT` or `ABOUT_AYAH` assertion (`assertion_ayah`,
+54 today) and each end of an ayah range a catalog event names (`event_ayah`, 86 ends). A tie to an ayah the mushaf does
+not have fails `data:check`. Later ties (Ibn Kathir's «نزلت في», quoted ayat in book text, saved ayat) use the same key.
+`checkedEntities()` in the same file gathers every entity the check needs, for both `scripts/data/check.ts` and its test.
+
+**Battles, events and places** (data plan step 5, PR 2) have rows too: a `place` row per record in
+`data/entities/places`, `event_place` for a battle's place key, and `event_person` for each person a battle file names
+(role = the entry's relation, `PARTICIPATED_IN` or `ABSENT_FROM`, so an absence never reads as attendance) or a story names
+among its people (role `STORY`). A battle at no place record, or a battle or story person with no person record, fails `data:check`; these three rules left `catalog:validate`. A
+model participation naming no battle or event already fails through `identification.event`.
+
+**A battle's place** (data plan step 5, PR 3) is its place key, cited by the sentence that ties the battle to that place:
+`place: { value: '<place slug>', claims }`. The place record carries its own book quote for where the place is; the claim
+says the battle was fought there. The free «الموقع» text is gone (owner, 2026-12-12): the line under a battle's name is
+the place record's name. A tie with no sentence yet is `legacy-unreviewed` and on the unsourced list; a battle with no
+place key is listed as «battle with no place». In the app, `place.tied` says the tie has a sentence, whose quote comes
+first in `place.refs`; the quiz asks «أين كانت ...؟» only for a tied place.
+
+**A battle's roster** (data plan step 5, PR 4) names only people a quote places there. Since step 6 the
+build database decides who: `openDatabase` (`src/lib/model/database.ts`) is the same database `data:check` fills, and
+its view `model_attendance` holds every `PARTICIPATED_IN` assertion in `data/works` whose subject and object are
+identified (al-Dhahabi's «شهد بدرًا» and the like), leaving out `DISPUTED` and `REJECTED` ones. The view `battle_roster`
+is that, plus cited battle-file entries (`event_person.sourced`) and named lists (`named_in`), minus anyone a cited
+entry says was absent. `battleRosters` (`src/lib/model/rosters.ts`) reads it, and refuses to build while `data:check`
+has any failing row, even one far from battles or parked in `data/known-failures.json` (a refused row can stay in
+its table and reach a view). A mention
+has at most one live identification (index `one_reading`), so an ambiguous name is never two attendances. `appBattles` keeps only the order: battle-file people first, then the others in Arabic order. A battle-file person with only `legacy-unreviewed` and no model sentence is hidden and stays on the
+unsourced list (owner card, 2026-12-19). Martyrs come from cited battle-file entries only, since martyrdom has no model
+predicate yet; a model person the book says was killed there is listed as present until it has one.
+For Badr, al-Bukhari's «تسمية من سمي من أهل بدر» in our edition is a source too (its names are the `named_in` rows): `bukhariNamed` in
+`shared/battles/roster.ts` splits the chapter into its entries and takes a person only where an entry starts with one of
+their two-word namings, so a name inside a nasab («أبو حذيفة بن عتبة بن ربيعة») or a bare first name never counts; an
+entry two records could be is left unmatched unless the battle file names one of them. A cited absence in the battle
+file (`ABSENT_FROM`) keeps a person off, whatever the other sources say. Two reports of where a person was killed are
+marked `DISPUTED` in the model and follow the disputed rule.
+
+**Story links** (data plan step 6, PR 2) are rows too: `story_source` (each report of a story, `hadith = 1` for a numbered
+Sahih report, whose number a CHECK holds), `story_person` (a person the story names, on a claim or on the report whose
+moment names them; `speaks` for a turn's speaker) and `story_ayah` (one row per ayah of a recited or revealed range, with
+the person it was revealed about). A range that runs backwards becomes one `from..to` row that no ayah matches, so
+`data:check` refuses it. The view `link_end` gives each link from both ends, and `appLinks` groups it into
+`shared/data/links.json`. The file holds only the links the app reads (story with person, hadith and ayah); battle, place
+and utterance links had no reader and left it (owner, 2026-12-12: website-only data goes); rosters live in `battles.json`.
+
+**Person ties** (data plan step 6, PR 3): the view `person_tie` is each stated kin tie (`CHILD_OF`, `SIBLING_OF`,
+`MARRIED`, `PATERNAL_COUSIN`, not `REJECTED`) whose two mentions read as people. A mention reads as a person through its
+live identification, or, when the unit identifies it nowhere, through its standing name («رسول الله», «النبي»: the
+table `standing_referent`, filled from `standingAgent` as the profiles do). A person page's reverse ties (children, and
+the other side of siblings, spouses and cousins) read this view. The tie's word and its inverse name stay where they
+were (`cousinSide`, `peopleGraph`), so `people.json` and `tarajimTiePairs.json` are byte-identical; a test holds the view
+and the profiles to the same ties. A mention has at most one live reading (the unique index `one_reading`), so no tie or
+roster row is doubled. The people build opens the whole build database, so a row `data:check` refuses anywhere stops it too.
+
+**The phone database** (data plan step 8, PR 1): `npm run phone:db`, the last builder of `data:build`, writes
+`.cache/phone/namaq.db` (not committed) from the build database: the same schema with its keys and checks, the views
+turned into plain tables (`battle_roster`, `link_end`, `person_tie` and the views they read), and the check-only tables
+(`record`, `standing_referent`) left out. Its committed record is `shared/db.lock.json`: each table's row count and a
+hash of its rows in key order. It hashes rows, not the file's bytes, which change with the SQLite inside Node. The
+manifest's stale test rebuilds it, so a pull request that changes any table shows which ones. Nothing in the app reads
+the file yet. The app's content tables, shipping it with an update, and opening it on the phone come next (step 8 work
+plan, /mnt/project-files/data-plan/step8/plan.md).
 
 The rules `model:check` holds for links are not removed yet. They go family by family once the keys here cover them.
 The keys now cover these `model:check` rules: unknown span (mention parent, statement, turn, frame, isnad, voice basis,
 chain mode, marker and tahwil, assertion value, `decadeFrom`, kin word, sharh and event basis), unknown mention (turn
 speaker and addressee, chain narrator, report origin, identification, assertion subject and object), unknown statement
 and report, a report naming another unit, a scene quoted in an unknown turn, an unknown event, an unknown sharh or event
-link unit, a duplicate id in a unit, a duplicate sharh link, an edition with two witnesses. The agent key is new:
+link unit, a duplicate id in a unit, a duplicate sharh link, an edition with two witnesses, an ayah that is not in the mushaf. The agent key is new:
 `model:check` never asked that an identified person have a record (owner, 2026-12-01: a tie joins only people who both
 have records; a missing record is fixed by adding it, and a record is a name, not a profile page).
 

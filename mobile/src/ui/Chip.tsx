@@ -1,11 +1,16 @@
 import { View } from 'react-native';
+import Animated, { interpolate, interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
 import { Check, type LucideProps } from 'lucide-react-native';
 import { StandardButton } from '@/ui/IconButton';
 import { num } from '@shared/quran/arabicNumber';
-import { Text } from '@/ui/Text';
+import { MovingText, Text } from '@/ui/Text';
 import { Tap } from '@/ui/Tap';
+import { useOnProgress } from '@/ui/motion';
 import type { Palette } from '@/lib/theme';
 import { QuranWord } from '@/components/quran/text/AyahFlow';
+
+const clear = (color: string) => (color.length === 7 ? `${color}00` : color);
+const CHECK = 13;
 
 export default function Chip({ label, on, onPress, palette, role = 'button', check = false, lit = false, tint, quran = false, dashed = false, small = false, count, onClear, Icon, accessibilityLabel, grow = false, muted = false, band }: {
   label: string; on: boolean; onPress?: () => void; palette: Palette;
@@ -24,11 +29,26 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   muted?: boolean;
   band?: string;
 }) {
+  const progress = useOnProgress(on);
   const accent = tint ?? palette.accent;
   const filled = on && !lit;
   const banded = on && !!band;
   const color = filled ? (tint ? palette.onTint : palette.onAccent) : banded ? palette.ink : on ? accent : muted ? palette.muted : palette.ink;
   const words = on && !filled && !banded ? palette.ink : color;
+  const bgOn = band ?? (lit ? palette.paperDeep : tint ?? palette.accentFill);
+  const borderOn = band ?? accent;
+  const bgOff = clear(bgOn);
+  const borderOff = dashed ? accent : muted ? clear(palette.rule) : palette.rule;
+  const wordsOff = muted ? palette.muted : palette.ink;
+  const wordsOn = band || lit ? palette.ink : tint ? palette.onTint : palette.onAccent;
+  const checkOn = band ? palette.ink : lit ? accent : tint ? palette.onTint : palette.onAccent;
+  const shell = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.get(), [0, 1], [bgOff, bgOn]),
+    borderColor: interpolateColor(progress.get(), [0, 1], [borderOff, borderOn]),
+  }));
+  const moving = useAnimatedStyle(() => ({ color: interpolateColor(progress.get(), [0, 1], [wordsOff, wordsOn]) }));
+  const counting = useAnimatedStyle(() => ({ color: interpolateColor(progress.get(), [0, 1], [palette.muted, palette.ink]) }));
+  const checked = useAnimatedStyle(() => ({ opacity: progress.get(), transform: [{ scale: interpolate(progress.get(), [0, 1], [0.6, 1]) }] }));
   if (onClear) return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32, paddingStart: 12, paddingEnd: 4, flexShrink: 1, borderRadius: 999, borderWidth: 1, borderColor: palette.rule }}>
       <Text numberOfLines={1} style={{ flexShrink: 1, color: palette.ink, fontSize: 14 }}>{label}</Text>
@@ -38,13 +58,19 @@ export default function Chip({ label, on, onPress, palette, role = 'button', che
   return (
     <Tap onPress={onPress} disabled={!onPress} hitSlop={small ? 6 : 4} accessibilityRole={role} accessibilityLabel={accessibilityLabel}
       accessibilityState={role === 'radio' || role === 'checkbox' ? { checked: on } : role === 'text' ? undefined : { selected: on }} aria-selected={role === 'tab' ? on : undefined} aria-checked={role === 'radio' || role === 'checkbox' ? on : undefined}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, ...(grow ? { flexGrow: 1, justifyContent: 'center' as const } : null), ...(small ? { height: 32 } : { minHeight: 36 }), paddingHorizontal: quran ? 14 : 12, borderRadius: 999,
-        borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid', borderColor: banded ? band : filled ? (tint ?? palette.accent) : on || dashed ? accent : muted ? 'transparent' : palette.rule,
-        backgroundColor: filled ? (tint ?? palette.accentFill) : banded ? band : on ? palette.paperDeep : 'transparent', opacity: pressed ? 0.6 : 1 })}>
-      {check && on && <Check size={13} color={color} />}
-      {Icon && <Icon size={15} color={color} />}
-      {quran ? <QuranWord look={{ color: words }}>{label}</QuranWord> : <Text style={{ flexShrink: 1, fontSize: small ? 14 : 15, color: words, textAlign: 'center' }}>{label}</Text>}
-      {count !== undefined && <Text style={{ color: on ? palette.ink : palette.muted, fontSize: 11 }}>{num(count)}</Text>}
+      style={({ pressed }) => ({ ...(grow ? { flexGrow: 1 } : null), opacity: pressed ? 0.6 : 1 })}>
+      <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, flexGrow: 1, ...(grow ? { justifyContent: 'center' as const } : null), ...(small ? { height: 32 } : { minHeight: 36 }), paddingHorizontal: quran ? 14 : 12, borderRadius: 999,
+        borderWidth: 1, borderStyle: dashed ? 'dashed' : 'solid' }, shell]}>
+        {check && (
+          <Animated.View style={[{ width: CHECK, height: CHECK, alignItems: 'center', justifyContent: 'center' }, checked]}>
+            <Check size={CHECK} color={checkOn} />
+          </Animated.View>
+        )}
+        {Icon && <Icon size={15} color={color} />}
+        {quran ? <QuranWord look={{ color: words }}>{label}</QuranWord>
+          : <MovingText moving={moving} style={{ flexShrink: 1, fontSize: small ? 14 : 15, color: wordsOff, textAlign: 'center' }}>{label}</MovingText>}
+        {count !== undefined && <MovingText moving={counting} style={{ color: palette.muted, fontSize: 11 }}>{num(count)}</MovingText>}
+      </Animated.View>
     </Tap>
   );
 }

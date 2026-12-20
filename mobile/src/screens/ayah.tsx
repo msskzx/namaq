@@ -50,7 +50,7 @@ import LitAyat from '@/components/quran/text/LitAyat';
 import OathWords from '@/components/OathWords';
 import StoryMap from '@/components/StoryMap';
 import { OpeningRows } from '@/components/OpeningRows';
-import { savable, SiraBody } from '@/components/HomeFeed';
+import { savable, SiraBody, storyHead } from '@/components/HomeFeed';
 import SaveButton, { type Saves } from '@/ui/SaveButton';
 import { reportSource } from '@/components/stories/StoryParts';
 import { oathList, openingList } from '@/lib/quranViews';
@@ -119,9 +119,9 @@ const AyahPage = memo(function AyahPage({ ayah: key, at, word: wordParam, palett
           <IconButton name={note ? 'تدوينتك' : 'دوّن'} Icon={NotebookPen} label={note ? 'ما دوّنته عن الآية' : 'دوّن عن الآية'} on={!!note} onPress={() => onNote(key)} />
           <IconButton name="شارك" Icon={Send} label="شارك" onPress={() => shareAyah(key, palette, note)} />
         </>}>
-        <View style={{ padding: 12 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></View>
+        <View style={{ padding: 14 }}><LitAyat ayat={[{ key, words: ayahMushafWords(key), lit: [], number, forgot: at => forgotWord(due, key, at), saved }]} menu={key} palette={palette} /></View>
         <OpenPart onPress={() => openMushaf(key)} hint={`يفتح ${title} في المصحف`}>
-          <FactCells palette={palette} cells={[
+          <FactCells palette={palette} bottom={false} cells={[
             { key: 'surah', label: 'السورة', readings: [{ value: surahName(surah) }] },
             { key: 'ayah', label: 'الآية', readings: [{ value: num(number), note: `من ${num(ayahCounts.get(surah) ?? number)}` }] },
             { key: 'juz', label: 'الجزء', readings: [{ value: num(juzOf(key)) }] },
@@ -256,7 +256,7 @@ const SectionPart = memo(function SectionPart({ section, ayah, word, tapped, pal
         );
       }
       return (
-        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={section.story.name} label={`افتح ${section.story.name}`} open={openTold} saves={saves}
+        <Part {...common} Icon={ScrollText} title="من قصص السيرة" sub={storyHead(section.story)} label={`افتح ${section.story.name}`} open={openTold} saves={saves}
           source={[...sourcesOf(entry?.length ? factSources(entry, true) : []), ...(story ? reportSource(story, drawnReport(story)) : [])]}>
           <SiraBody story={section.story} palette={palette} inset={0} onOpen={openTold} />
         </Part>

@@ -36,7 +36,7 @@ and the quiz asked 17 questions with that answer.
 
 ## links.json
 
-`shared/data/links.json` holds no tie between two people. The catalog's relations
+`shared/data/links.json` holds only story links (see docs/data-pipelines.md), no tie between two people. The catalog's relations
 built their other side by type, which gave al-Kilabiyya as the Prophet's ﷺ wife,
 and the phone read none of them. The person records will give them (release plan,
 step 5).
