@@ -24,6 +24,17 @@ describe('oath readings', () => {
     expect(oathGroups(null)[0].surahs).toEqual(OATH_OPENINGS);
   });
 
+  it("pairs al-Suyuti's word with the surah his own clause names beside it", () => {
+    const named: Record<number, string> = { 37: 'الصافات', 51: 'الذاريات', 52: 'الطور', 53: 'النجم', 77: 'المرسلات', 79: 'النازعات', 85: 'البروج', 86: 'الطارق',
+      89: 'الفجر', 91: 'الشمس', 92: 'الليل', 93: 'الضحى', 95: 'التين', 100: 'العاديات', 103: 'العصر' };
+    expect(Object.keys(named).map(Number).sort((a, b) => a - b)).toEqual(OATH_OPENINGS);
+    for (const surah of OATH_OPENINGS) {
+      const reading = oathReadings(surah).find(each => each.scholar === 'suyuti')!;
+      const clause = reading.quotes[0].text.split('،').find(part => part.includes(reading.word!));
+      expect(clause, String(surah)).toContain(named[surah]);
+    }
+  });
+
   it('gives al-Suyuti al-Nazi\'at as he wrote it, «بالحيوان الناطق»', () => {
     expect(oathReadings(79).find(reading => reading.scholar === 'suyuti')?.word).toBe('بالحيوان الناطق');
   });
