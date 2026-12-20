@@ -442,9 +442,11 @@ itself is listed in `data/unsourced-values.json`, which fails CI when it grows, 
 
 **The phone database** (data plan step 8, PR 1): `npm run phone:db`, the last builder of `data:build`, writes
 `.cache/phone/namaq.db` (not committed) from the build database: the same schema with its keys and checks, the views
-turned into plain tables (`battle_roster`, `link_end`, `person_tie` and the views they read), and the check-only tables
-(`record`, `standing_referent`) left out. Its committed record is `shared/db.lock.json`: each table's row count and a
-hash of its rows in key order. It hashes rows, not the file's bytes, which change with the SQLite inside Node. The
+turned into plain tables with declared types (`battle_roster`, `link_end`, `person_tie` and the views they read; `link_end`
+holds each link once), indexes on the columns readers look up by, and the check-only tables (`record`,
+`standing_referent`, `unquoted`) left out. Its committed record is `shared/db.lock.json`: each table's row count, a hash
+of its rows sorted by every column, and a hash of its schema and indexes, so a renamed column or a dropped index shows
+in the diff too. It hashes rows, not the file's bytes, which change with the SQLite inside Node. The
 manifest's stale test rebuilds it, so a pull request that changes any table shows which ones. Nothing in the app reads
 the file yet. The app's content tables, shipping it with an update, and opening it on the phone come next (step 8 work
 plan, /mnt/project-files/data-plan/step8/plan.md).

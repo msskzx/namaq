@@ -114,7 +114,7 @@ CREATE VIEW story_link AS
   UNION ALL SELECT 'event:' || event, kind, 'ayah:' || ayah, source, 'event:' || event FROM story_ayah
   UNION ALL SELECT 'person:' || about, kind, 'ayah:' || ayah, source, 'event:' || event FROM story_ayah WHERE about IS NOT NULL;
 CREATE VIEW link_end AS SELECT one AS end_id, t, other AS to_id, src, at FROM story_link
-  UNION ALL SELECT other, t, one, src, at FROM story_link;
+  UNION SELECT other, t, one, src, at FROM story_link;
 `;
 
 type Row = Record<string, SQLInputValue | undefined>;
