@@ -3,12 +3,13 @@ import { Tap } from '@/ui/Tap';
 import type { Palette } from '@/lib/theme';
 import { MIN_TAP } from '@/ui/tapSize';
 
-export default function StepDots({ names, at, onPick, palette, column = false, done, label }: { names: string[]; at: number; onPick?: (step: number) => void; palette: Palette;
+export default function StepDots({ names, at, onPick, palette, column = false, done, label, spread = false }: { names: string[]; at: number; onPick?: (step: number) => void; palette: Palette;
   column?: boolean;
   done?: readonly boolean[];
-  label?: string }) {
+  label?: string;
+  spread?: boolean }) {
   if (!onPick) return (
-    <View accessible accessibilityLabel={label} style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+    <View accessible accessibilityLabel={label} style={spread ? { flexDirection: 'row', justifyContent: 'space-between' } : { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
       {names.map((name, i) => {
         const color = done?.[i] ? palette.green : i === at ? palette.accent : undefined;
         return <View key={`${i}:${name}`} style={{ width: 9, height: 9, borderRadius: 5, borderWidth: 1, borderColor: color ?? palette.rule, backgroundColor: color ?? 'transparent' }} />;
