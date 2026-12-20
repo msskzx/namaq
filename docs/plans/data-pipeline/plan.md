@@ -175,6 +175,8 @@ CI runs again on every PR (owner leans this way; runs took 3 to 5 minutes; the r
 
 ## Order of work
 
+**Where we are (owner, 2026-12-20): the data pass is underway.** The pipeline steps below and the data pass run side by side. Work written as "data-pass work", "in the data pass" or "waits for the data pass", here or in docs/release-plan.md, can be done now.
+
 ### First order (owner, 2026-12-01): steps 1 to 5 done
 
 1. **Main green** (#1301): one `checkCatalog` function for the CLI and the test; a stale approval reads "not reviewed at this revision".
