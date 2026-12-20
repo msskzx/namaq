@@ -871,9 +871,11 @@ test.describe('a returning user', () => {
     await expect(page.getByRole('button', { name: 'تذكّرتها', exact: true }).first()).toBeVisible();
   });
 
-  test('the forgotten review opens the mushaf in recite mode', async ({ page }) => {
+  test('the forgotten review opens the recite sheet with what was forgotten picked, then the mushaf in recite mode', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'راجع ما نسيت' }).click();
+    await expect(page.getByRole('radio', { name: /^ما نسيت/ })).toBeChecked();
+    await page.getByRole('button', { name: /^راجع / }).click();
     await expect.poll(() => readerPage(page)).toBe(294);
     await reciteBarsHidden(page);
   });

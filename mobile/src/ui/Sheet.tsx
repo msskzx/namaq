@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { OutsideCard } from '@/ui/cardContext';
 import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
 import { ALL_ORIENTATIONS, COLUMN, PageWidthProvider } from './column';
@@ -44,14 +44,17 @@ function Presented({ open, onClose, palette, tall, task, title, onDismiss, child
   const { height: screen } = useWindowDimensions();
   const [shown, setShown] = useState(open);
   const drag = useSharedValue(open ? 0 : screen);
+  const openNow = useRef(open);
+  const settle = () => { if (!openNow.current) setShown(false); };
   const keyboard = useKeyboardHeight(shown && !!tall);
 
   useOnChange([open], () => {
+    openNow.current = open;
     if (open) {
       setShown(true);
       drag.set(withTiming(0, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
     } else {
-      drag.set(withTiming(screen, { duration: CLOSE_MS, easing: Easing.in(Easing.quad) }, done => { if (done) scheduleOnRN(setShown, false); }));
+      drag.set(withTiming(screen, { duration: CLOSE_MS, easing: Easing.in(Easing.quad) }, done => { if (done) scheduleOnRN(settle); }));
     }
   });
 

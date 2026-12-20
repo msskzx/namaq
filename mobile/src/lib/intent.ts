@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 export type Intent =
   | { tab: 'branches'; open?: string; query?: string; saved?: boolean; surah?: number; juz?: number; ayah?: string; view?: 'tree' }
   | { tab: 'compare'; lead: number; other?: number; ayat?: string[] }
-  | { tab: 'read'; at?: string; page?: number; recite?: boolean; review?: boolean; word?: number };
+  | { tab: 'read'; at?: string; page?: number; recite?: boolean; setup?: 'forgotten' };
 
 let pending: Intent | null = null;
 const listeners = new Set<() => void>();

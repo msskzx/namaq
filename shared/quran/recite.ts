@@ -1,4 +1,5 @@
 import { ayahHref } from '../ayahMarks';
+import { juzOf } from './juz';
 
 export type AyahKey = string;
 export type RecitePosition = {
@@ -99,3 +100,32 @@ export function nextInReview(ayat: readonly AyahKey[], current: AyahKey, from: A
 }
 
 export const reviewedBefore = (ayat: readonly AyahKey[], current: AyahKey, from: AyahKey) => ayat.filter(key => reviewCompare(key, current, from) < 0).length;
+
+export type ReviewScope = { kind: 'all' } | { kind: 'surahs'; surahs: number[] } | { kind: 'juz'; juz: number };
+export const ALL_FORGOTTEN: ReviewScope = { kind: 'all' };
+
+export function inReviewScope(key: AyahKey, scope: ReviewScope) {
+  if (scope.kind === 'all') return true;
+  if (scope.kind === 'juz') return juzOf(key) === scope.juz;
+  return scope.surahs.includes(parseKey(key).surah);
+}
+
+export const reviewAyatIn = (ayat: readonly AyahKey[], scope: ReviewScope) => ayat.filter(key => inReviewScope(key, scope));
+
+export function isReviewScope(value: unknown): value is ReviewScope {
+  if (typeof value !== 'object' || value === null) return false;
+  const scope = value as Record<string, unknown>;
+  if (scope.kind === 'all') return true;
+  if (scope.kind === 'juz') return Number.isInteger(scope.juz) && (scope.juz as number) >= 1 && (scope.juz as number) <= 30;
+  return scope.kind === 'surahs' && Array.isArray(scope.surahs) && scope.surahs.length > 0
+    && scope.surahs.every(surah => Number.isInteger(surah) && surah >= 1 && surah <= 114);
+}
+
+export function forgottenBySurah(ayat: readonly AyahKey[]) {
+  const counts = new Map<number, number>();
+  for (const key of ayat) { const { surah } = parseKey(key); counts.set(surah, (counts.get(surah) ?? 0) + 1); }
+  return [...counts].sort((a, b) => a[0] - b[0]).map(([surah, count]) => ({ surah, count }));
+}
+
+export const reviewStart = (ayat: readonly AyahKey[], from: AyahKey | null) =>
+  (from ? ayat.find(key => compareKeys(key, from) >= 0) : undefined) ?? ayat[0] ?? null;

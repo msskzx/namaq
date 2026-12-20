@@ -104,7 +104,7 @@ import TreePost from './TreePost';
 import { aliasesOf } from '@/lib/branchList';
 import { shownBookmarks } from '@/lib/home';
 import { REVIEW_LABEL, reviewForgotten } from './HomeCards';
-import { forgottenOrder, reviewPosition, type RecitePosition } from '@shared/quran/recite';
+import { reviewPosition, type RecitePosition } from '@shared/quran/recite';
 import { pageModel } from '@shared/quran/recitePage';
 import RecitePill from './recite/RecitePill';
 import CardStrip, { StripHalf } from '@/ui/CardStrip';
@@ -1934,7 +1934,7 @@ export const Feed = memo(function Feed({ palette, nearEnd, screenBottom, only = 
   const next = (kind: string) => { const at = used[kind] ?? 0; used[kind] = at + 1; return at; };
   for (let round = 0; round < batches; round++) {
     if (round === 0 && !only) {
-      if (asked?.review && daily('recall')) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} review={() => reviewForgotten(forgottenOrder(Object.keys(due)))} palette={palette} />);
+      if (asked?.review && daily('recall')) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} review={reviewForgotten} palette={palette} />);
       else if (asked && daily('recall')) posts.push(<ForgottenPost key={`ask${asked.ayah}`} ayah={asked.ayah} palette={palette} />);
       if (hasJuzCard(round) && juz && showJuz && daily('juz')) posts.push(<JuzPost key={`j${day}`} palette={palette} />);
     }
