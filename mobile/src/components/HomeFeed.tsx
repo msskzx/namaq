@@ -69,6 +69,7 @@ import FactCells, { type FactCell } from '@/ui/FactCells';
 import QuoteBar from '@/ui/QuoteBar';
 import FadeCut from '@/ui/FadeCut';
 import StepDots from '@/ui/StepDots';
+import { cardFlowWidth, flowLine } from '@/components/quran/text/AyahFlow';
 import { momentWords } from '@shared/hadith/reportText';
 import type { AppStory, StoryPage } from '@shared/stories/story';
 import { drawnReport } from '@shared/stories/story';
@@ -1051,7 +1052,6 @@ function HadithRoutes({ slug, hadith, palette }: { slug: SahihSlug; hadith: Sahi
 const JUZ_OPENING_AYAT = 3;
 const JUZ_OPENING_WORDS = 25;
 const JUZ_AYAH_LINES = 3;
-const JUZ_AYAH_LINE = 58;
 
 function juzOpeningEnd(surah: number, ayah: number) {
   let end = ayah;
@@ -1068,6 +1068,8 @@ function JuzPost({ palette }: { palette: Palette }) {
   const [read, setRead] = useState(() => juzRead(day));
   const virtue = virtueOfDay(day);
   const { hadith } = useLinkedHadith(virtue.book, virtue.n, true);
+  const screen = usePageWidth();
+  const [ayatWidth, setAyatWidth] = useState(0);
   if (!juz) return null;
   const start = JUZ_INDEX[juz[0] - 1];
   const after = JUZ_INDEX[juz[juz.length - 1]];
@@ -1093,8 +1095,8 @@ function JuzPost({ palette }: { palette: Palette }) {
             </View>
           </View>
           <StepDots names={JUZ_INDEX.map((_, i) => juzLabel([i + 1]))} at={juz[0] - 1} palette={palette} spread label={`${juzLabel(juz)} من ${num(JUZ_INDEX.length)}`} />
-          <FadeCut lines={JUZ_AYAH_LINES} lineHeight={JUZ_AYAH_LINE} palette={palette}>
-            <View pointerEvents="none">
+          <FadeCut lines={JUZ_AYAH_LINES} lineHeight={flowLine(ayatWidth || cardFlowWidth(screen))} palette={palette}>
+            <View pointerEvents="none" onLayout={event => setAyatWidth(event.nativeEvent.layout.width)}>
               <AyatRange from={`${start.surah}:${start.ayah}`} to={`${start.surah}:${end}`} palette={palette} />
             </View>
           </FadeCut>
