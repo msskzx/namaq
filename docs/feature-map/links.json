@@ -3955,7 +3955,7 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 48,
+  "line": 68,
   "owner": "BattleRow",
   "key": "onPress",
   "label": "افتح ‹›",
@@ -3968,8 +3968,21 @@
  },
  {
   "file": "mobile/src/screens/atlas.tsx",
-  "line": 65,
+  "line": 85,
   "owner": "AtlasBattle",
+  "key": "onPress",
+  "label": null,
+  "how": "inTab",
+  "route": "/battle",
+  "opens": "الغزوة",
+  "on": [
+   "الغزوات والمعارك"
+  ]
+ },
+ {
+  "file": "mobile/src/screens/atlas.tsx",
+  "line": 107,
+  "owner": "BattleCard",
   "key": "onPress",
   "label": null,
   "how": "inTab",
@@ -5428,7 +5441,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 62,
+  "line": 64,
   "owner": "TopBar",
   "key": "onPress",
   "label": "الصفحة الرئيسية",
@@ -5499,7 +5512,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 68,
+  "line": 70,
   "owner": "TopBar",
   "key": "onPress",
   "label": "أدوات القرآن",
@@ -5570,7 +5583,7 @@
  },
  {
   "file": "mobile/src/ui/TopBar.tsx",
-  "line": 69,
+  "line": 71,
   "owner": "TopBar",
   "key": "onPress",
   "label": "المكتبة",

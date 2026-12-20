@@ -78,6 +78,18 @@ test("the quizzes tab: a science's tree puts the tapped kind's question on the p
 
 // Owner, 2026-12-16: choice rows sat against the outer card's border. They keep an inset inside it, with a
 // smaller corner than the card's, and the strip stays full-bleed at its foot.
+// Owner, 2026-12-20 (screenshot): two tiles side by side have one height, whatever the length of their lines.
+test('the quizzes tab sets each row of tiles to one height', async ({ page }) => {
+  await open(page, '/quizzes');
+  const sciences = ['علوم القرآن', 'علوم اللغة العربية', 'علوم الحديث', 'السيرة والتاريخ'];
+  await expect(page.getByRole('link', { name: sciences[0], exact: true })).toBeVisible();
+  const boxes = await Promise.all(sciences.map(name => page.getByRole('link', { name, exact: true }).boundingBox()));
+  const rows = new Map<number, number[]>();
+  for (const box of boxes) rows.set(Math.round(box!.y), [...(rows.get(Math.round(box!.y)) ?? []), Math.round(box!.height)]);
+  expect([...rows.values()].some(heights => heights.length > 1)).toBe(true);
+  for (const heights of rows.values()) expect(new Set(heights).size).toBe(1);
+});
+
 test('quiz choices sit inside the card with an inset, and the strip stays full-bleed', async ({ page }) => {
   await open(page, '/quiz/science?id=history');
   await page.getByRole('radio', { name: 'ما الكنية؟', exact: true }).click();

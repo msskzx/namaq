@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampCamera, fitCamera, pickDirection, settleCamera, zoomAt } from './camera';
+import { clampCamera, clampToRect, fitCamera, pickDirection, settleCamera, zoomAt } from './camera';
 
 const view = { width: 400, height: 600 };
 const wide = { width: 1600, height: 600 };
@@ -31,6 +31,25 @@ describe('tree camera', () => {
     const camera = clampCamera({ s: 1, x: 200, y: -5000 }, wide, view);
     expect(camera).toEqual({ s: 1, x: 0, y: 0 });
     expect(clampCamera({ s: 1, x: -5000, y: 0 }, wide, view).x).toBe(400 - 1600);
+  });
+});
+
+describe('a map that moves over a picture larger than the screen', () => {
+  const picture = { x: -200, y: -300, width: 800, height: 1200 };
+
+  it('lets a drag show the picture past the screen edge, and stops where the picture ends', () => {
+    expect(clampToRect({ s: 1, x: 150, y: -100 }, picture, view)).toEqual({ s: 1, x: 150, y: -100 });
+    expect(clampToRect({ s: 1, x: 900, y: -900 }, picture, view)).toEqual({ s: 1, x: 200, y: -(picture.y + picture.height - view.height) });
+  });
+
+  it('stops a zoomed map at the picture edges too', () => {
+    const held = clampToRect({ s: 2, x: 5000, y: 5000 }, picture, view);
+    expect(held.x + picture.x * held.s).toBe(0);
+    expect(held.y + picture.y * held.s).toBe(0);
+  });
+
+  it('never zooms past the most it is given', () => {
+    expect(zoomAt({ s: 1, x: 0, y: 0 }, 20, 0, 0, 1, 5).s).toBe(5);
   });
 });
 
