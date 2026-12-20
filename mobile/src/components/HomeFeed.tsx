@@ -163,6 +163,8 @@ import { STORY_GROUPS } from '@shared/quran/prophets/storyGroup';
 import { check, DEFAULT_LIST, DEFAULT_SOLO, isCompare, isTree, pick, questionState, reveal, startSolo, typeAnswer, type SoloQuestion, type SoloRun } from '@/lib/quiz';
 import { readAyah } from '@/lib/openReader';
 import QuizChoice, { QuizPrompt } from './QuizChoice';
+import QuizVideo from './QuizVideo';
+import { filmable } from '@/lib/quizVideo';
 import { orderJuz } from '@shared/quiz/orderAnswer';
 import { aimItems, aimSources, linkItems, linkSources, type OrderSurah } from '@shared/quran/surahOrder';
 import { BookWords as OrderWords, LinkWords, orderSurahList, SurahCard } from '@/components/OrderSurah';
@@ -221,13 +223,14 @@ function SwapButton<K extends string>({ options, value, onChange, Icons }: { opt
 const DRAWING_ICONS: Record<DrawingOrText, IconType> = { drawing: Network, text: TextAlignEnd };
 const ARMIES_ICONS: Record<ArmiesTab, IconType> = { field: Users, killed: Swords };
 
-function Post({ head, open, opens, press, actions, share, picture, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
+function Post({ head, open, opens, press, actions, share, picture, video, source, saves, palette, whole = false, bleed = false, foot, children }: { head: React.ReactNode;
   open?: React.ReactNode;
   opens?: { label: string; way: Way; first?: () => void; hint?: string };
   press?: { onPress: () => void; label?: string; hint?: string };
   actions?: React.ReactNode;
   share?: React.ReactNode | false;
   picture?: { head: React.ReactNode; body: React.ReactNode };
+  video?: () => void;
   source?: Source[];
   saves?: Omit<Saves, 'text'>;
   whole?: boolean;
@@ -242,7 +245,7 @@ function Post({ head, open, opens, press, actions, share, picture, source, saves
       <CardWithRow palette={palette} pad={0} clip bleed={bleed} cap={!whole && !expanded} onPress={cardPress?.onPress} accessibilityLabel={cardPress?.label} accessibilityHint={cardPress?.hint}
         whole={<OpenButton label="افتحها كاملة" onPress={() => setExpanded(true)} />}
         lead={lead} row={<>{actions}{saves ? <SaveButton saves={{ ...saves, text: named }} /> : <SaveAction text={named} />}{share === undefined
-          ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette}>{picture?.body ?? body(() => {})}</CardShare>
+          ? <CardShare head={picture?.head ?? head} sources={source} bleed={bleed} palette={palette} onVideo={video}>{picture?.body ?? body(() => {})}</CardShare>
           : share || null}</>} menu={menu} source={source} sourceLine={sourceLine(palette)} foot={foot}>{body(openIt)}</CardWithRow>
   );
   return (
@@ -465,6 +468,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
   const [runOf, setRunOf] = useState(asked);
   if (runOf !== asked) { setRunOf(asked); setRun(asked); }
   const reported = useRef<string | null>(null);
+  const [filming, setFilming] = useState(false);
   useOnChange([run, kind, seed], () => {
     if (!run?.checked[0] || reported.current === `${kind}:${seed}`) return;
     reported.current = `${kind}:${seed}`;
@@ -481,8 +485,12 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
       onMark={did => { reported.current = null; setRun(asked && did ? pick(asked, did === 'forgot' ? FORGOT : RECITED) : asked); }} palette={palette} />;
   }
   const prompt = question.promptArabic && question.promptArabic !== FEED_QUIZ_NAMES[kind] ? <QuizPrompt question={question} palette={palette} calm={isTree(question)} /> : undefined;
+  const film = !isTree(question) && !isCompare(question) && filmable(question) ? question : null;
   return (
+    <>
+    {film && <QuizVideo question={film} open={filming} onClose={() => setFilming(false)} palette={palette} />}
     <Post palette={palette} head={<PostHead Icon={QUIZ_ICON[kind as FeedKind]} title={FEED_QUIZ_NAMES[kind]} sub={sub} open={home ? topic('/quizzes', 'افتح الاختبارات') : undefined} palette={palette} />} whole
+      video={film ? () => setFilming(true) : undefined}
       open={answered ? <OpenButton label="افتح ما يشرح الجواب" onPress={() => openAnswer(question)} palette={palette} />
         : undefined}>
       {isCompare(question)
@@ -506,6 +514,7 @@ const QuizPost = memo(function QuizPost({ kind, seed, palette, sub, home = true 
             : <QuizInputs onFit={onFit} onCheck={() => { const next = check(run); feelAnswer(questionState(next, 0) === 'correct'); setRun(next); }} question={question} typed={run.typed[0]} onType={(node, text) => setRun(now => now && typeAnswer(now, node, text))} palette={palette} names={shortNames} header={prompt} />}
         </View>}
     </Post>
+    </>
   );
 });
 

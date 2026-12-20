@@ -73,11 +73,11 @@ export function PictureRefs({ sources, palette }: { sources: Source[]; palette: 
   );
 }
 
-export default function CardShare({ label = 'شارك البطاقة', head, sources, palette, pad, gap, bleed = false, children }: { label?: string; head?: React.ReactNode;
-  sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; bleed?: boolean;
+export default function CardShare({ label = 'شارك البطاقة', head, sources, palette, pad, gap, bleed = false, onVideo, children }: { label?: string; head?: React.ReactNode;
+  sources?: Source[]; palette: Palette; pad?: React.ComponentProps<typeof Card>['pad']; gap?: number; bleed?: boolean; onVideo?: () => void;
   children: React.ReactNode | ((inner: number) => React.ReactNode) }) {
   const side = typeof pad === 'number' ? pad : Array.isArray(pad) ? pad[1] : 0;
-  return <IconButton name="شارك" Icon={Send} label={label} onPress={() => shareCard({ bleed, content: width => (
+  return <IconButton name="شارك" Icon={Send} label={label} onPress={() => shareCard({ bleed, onVideo, content: width => (
     <CardPicture head={head} sources={sources} width={width} palette={palette} pad={pad} gap={gap} bleed={bleed}>{typeof children === 'function' ? children(width - 2 * side) : children}</CardPicture>
   ) })} />;
 }
